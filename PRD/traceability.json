@@ -3594,18 +3594,18 @@
         },
         {
           "id": "BRN-0003",
-          "reviewed_revision": 3,
-          "review_note": "Mapped when the file was added; reviewed against revision 3."
+          "reviewed_revision": 4,
+          "review_note": "Read r4: Kind normalised from goal to idea for uniform records. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0004",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Read r3: Kind normalised from constraint to idea for uniform records. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0005",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Read r3: its sources predate uniform records and are marked as a legacy gap. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0007",
@@ -3649,8 +3649,8 @@
         },
         {
           "id": "BRN-0015",
-          "reviewed_revision": 4,
-          "review_note": "Mapped when the file was added; reviewed against revision 4."
+          "reviewed_revision": 5,
+          "review_note": "Read r5: Kind normalised from constraint to idea for uniform records. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0016",
@@ -3659,43 +3659,43 @@
         },
         {
           "id": "BRN-0020",
-          "reviewed_revision": 4,
-          "review_note": "Mapped when the file was added; reviewed against revision 4."
+          "reviewed_revision": 5,
+          "review_note": "Read r5: its sources predate uniform records and are marked as a legacy gap. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0022",
-          "reviewed_revision": 4,
-          "review_note": "Mapped when the file was added; reviewed against revision 4."
+          "reviewed_revision": 5,
+          "review_note": "Read r5: its sources predate uniform records and are marked as a legacy gap. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0023",
-          "reviewed_revision": 4,
-          "review_note": "Mapped when the file was added; reviewed against revision 4."
+          "reviewed_revision": 5,
+          "review_note": "Read r5: Kind normalised from resolved_question to decision for uniform records. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0024",
-          "reviewed_revision": 5,
-          "review_note": "Mapped when the file was added; reviewed against revision 5."
+          "reviewed_revision": 6,
+          "review_note": "Read r6: Kind normalised from resolved_question to decision for uniform records. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0026",
-          "reviewed_revision": 5,
-          "review_note": "Mapped when the file was added; reviewed against revision 5."
+          "reviewed_revision": 6,
+          "review_note": "Read r6: Kind normalised from resolved_question to decision for uniform records. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0027",
-          "reviewed_revision": 3,
-          "review_note": "Mapped when the file was added; reviewed against revision 3."
+          "reviewed_revision": 4,
+          "review_note": "Read r4: Kind normalised from resolved_question to decision for uniform records. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0029",
-          "reviewed_revision": 4,
-          "review_note": "Mapped when the file was added; reviewed against revision 4."
+          "reviewed_revision": 5,
+          "review_note": "Read r5: Kind normalised from resolved_question to decision for uniform records. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0031",
-          "reviewed_revision": 4,
-          "review_note": "Mapped when the file was added; reviewed against revision 4."
+          "reviewed_revision": 5,
+          "review_note": "Read r5: Kind normalised from resolved_question to decision for uniform records. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0034",
@@ -3704,43 +3704,43 @@
         },
         {
           "id": "BRN-0035",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Read r3: its sources predate uniform records and are marked as a legacy gap. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0036",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Read r3: its sources predate uniform records and are marked as a legacy gap. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0037",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Read r3: its sources predate uniform records and are marked as a legacy gap. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0039",
-          "reviewed_revision": 3,
-          "review_note": "Mapped when the file was added; reviewed against revision 3."
+          "reviewed_revision": 4,
+          "review_note": "Read r4: its sources predate uniform records and are marked as a legacy gap. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0040",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Read r3: its sources predate uniform records and are marked as a legacy gap. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0041",
-          "reviewed_revision": 3,
-          "review_note": "Mapped when the file was added; reviewed against revision 3."
+          "reviewed_revision": 4,
+          "review_note": "Read r4: its sources predate uniform records and are marked as a legacy gap. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0042",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Read r3: its sources predate uniform records and are marked as a legacy gap. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0043",
-          "reviewed_revision": 3,
-          "review_note": "Mapped when the file was added; reviewed against revision 3."
+          "reviewed_revision": 4,
+          "review_note": "Read r4: Kind normalised from resolved_question to decision for uniform records. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0044",
@@ -3749,58 +3749,58 @@
         },
         {
           "id": "BRN-0045",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Read r3: its sources predate uniform records and are marked as a legacy gap. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0046",
-          "reviewed_revision": 5,
-          "review_note": "Mapped when the file was added; reviewed against revision 5."
+          "reviewed_revision": 6,
+          "review_note": "Read r6: Kind normalised from resolved_question to decision for uniform records. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0047",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Read r3: its sources predate uniform records and are marked as a legacy gap. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0048",
-          "reviewed_revision": 5,
-          "review_note": "Mapped when the file was added; reviewed against revision 5."
+          "reviewed_revision": 6,
+          "review_note": "Read r6: Kind normalised from resolved_question to decision for uniform records. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0049",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Read r3: its sources predate uniform records and are marked as a legacy gap. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0050",
-          "reviewed_revision": 4,
-          "review_note": "Mapped when the file was added; reviewed against revision 4."
+          "reviewed_revision": 5,
+          "review_note": "Read r5: Kind normalised from resolved_question to decision for uniform records. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0051",
-          "reviewed_revision": 3,
-          "review_note": "Mapped when the file was added; reviewed against revision 3."
+          "reviewed_revision": 4,
+          "review_note": "Read r4: Kind normalised from resolved_question to decision for uniform records. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0052",
-          "reviewed_revision": 3,
-          "review_note": "Mapped when the file was added; reviewed against revision 3."
+          "reviewed_revision": 4,
+          "review_note": "Read r4: its sources predate uniform records and are marked as a legacy gap. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0053",
-          "reviewed_revision": 3,
-          "review_note": "Mapped when the file was added; reviewed against revision 3."
+          "reviewed_revision": 4,
+          "review_note": "Read r4: Kind normalised from resolved_question to decision for uniform records. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0054",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Read r3: its sources predate uniform records and are marked as a legacy gap. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0055",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Read r3: Kind normalised from resolved_question to decision for uniform records. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "REQ-0018",
@@ -3854,13 +3854,13 @@
         },
         {
           "id": "ARC-0026",
-          "reviewed_revision": 4,
-          "review_note": "Mapped when the file was added; reviewed against revision 4."
+          "reviewed_revision": 5,
+          "review_note": "Read r5: Kind normalised from design_constraint to constraint for uniform records. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "IMP-0007",
-          "reviewed_revision": 7,
-          "review_note": "Mapped when the file was added; reviewed against revision 7."
+          "reviewed_revision": 8,
+          "review_note": "Read r8: Kind normalised from delivery_task to task for uniform records. Record metadata only; the file's contract is unchanged."
         }
       ],
       "reviewed_sha256": "cc01b35620159be75ac4e4b361929747c16ac7a03e7620f3b4ad4a8a757dc8cf"
@@ -3883,18 +3883,18 @@
         },
         {
           "id": "BRN-0003",
-          "reviewed_revision": 3,
-          "review_note": "Mapped when the file was added; reviewed against revision 3."
+          "reviewed_revision": 4,
+          "review_note": "Read r4: Kind normalised from goal to idea for uniform records. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0004",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Read r3: Kind normalised from constraint to idea for uniform records. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0005",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Read r3: its sources predate uniform records and are marked as a legacy gap. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0007",
@@ -3938,8 +3938,8 @@
         },
         {
           "id": "BRN-0015",
-          "reviewed_revision": 4,
-          "review_note": "Mapped when the file was added; reviewed against revision 4."
+          "reviewed_revision": 5,
+          "review_note": "Read r5: Kind normalised from constraint to idea for uniform records. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0016",
@@ -3948,43 +3948,43 @@
         },
         {
           "id": "BRN-0020",
-          "reviewed_revision": 4,
-          "review_note": "Mapped when the file was added; reviewed against revision 4."
+          "reviewed_revision": 5,
+          "review_note": "Read r5: its sources predate uniform records and are marked as a legacy gap. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0022",
-          "reviewed_revision": 4,
-          "review_note": "Mapped when the file was added; reviewed against revision 4."
+          "reviewed_revision": 5,
+          "review_note": "Read r5: its sources predate uniform records and are marked as a legacy gap. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0023",
-          "reviewed_revision": 4,
-          "review_note": "Mapped when the file was added; reviewed against revision 4."
+          "reviewed_revision": 5,
+          "review_note": "Read r5: Kind normalised from resolved_question to decision for uniform records. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0024",
-          "reviewed_revision": 5,
-          "review_note": "Mapped when the file was added; reviewed against revision 5."
+          "reviewed_revision": 6,
+          "review_note": "Read r6: Kind normalised from resolved_question to decision for uniform records. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0026",
-          "reviewed_revision": 5,
-          "review_note": "Mapped when the file was added; reviewed against revision 5."
+          "reviewed_revision": 6,
+          "review_note": "Read r6: Kind normalised from resolved_question to decision for uniform records. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0027",
-          "reviewed_revision": 3,
-          "review_note": "Mapped when the file was added; reviewed against revision 3."
+          "reviewed_revision": 4,
+          "review_note": "Read r4: Kind normalised from resolved_question to decision for uniform records. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0029",
-          "reviewed_revision": 4,
-          "review_note": "Mapped when the file was added; reviewed against revision 4."
+          "reviewed_revision": 5,
+          "review_note": "Read r5: Kind normalised from resolved_question to decision for uniform records. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0031",
-          "reviewed_revision": 4,
-          "review_note": "Mapped when the file was added; reviewed against revision 4."
+          "reviewed_revision": 5,
+          "review_note": "Read r5: Kind normalised from resolved_question to decision for uniform records. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0034",
@@ -3993,43 +3993,43 @@
         },
         {
           "id": "BRN-0035",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Read r3: its sources predate uniform records and are marked as a legacy gap. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0036",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Read r3: its sources predate uniform records and are marked as a legacy gap. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0037",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Read r3: its sources predate uniform records and are marked as a legacy gap. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0039",
-          "reviewed_revision": 3,
-          "review_note": "Mapped when the file was added; reviewed against revision 3."
+          "reviewed_revision": 4,
+          "review_note": "Read r4: its sources predate uniform records and are marked as a legacy gap. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0040",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Read r3: its sources predate uniform records and are marked as a legacy gap. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0041",
-          "reviewed_revision": 3,
-          "review_note": "Mapped when the file was added; reviewed against revision 3."
+          "reviewed_revision": 4,
+          "review_note": "Read r4: its sources predate uniform records and are marked as a legacy gap. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0042",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Read r3: its sources predate uniform records and are marked as a legacy gap. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0043",
-          "reviewed_revision": 3,
-          "review_note": "Mapped when the file was added; reviewed against revision 3."
+          "reviewed_revision": 4,
+          "review_note": "Read r4: Kind normalised from resolved_question to decision for uniform records. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0044",
@@ -4038,58 +4038,58 @@
         },
         {
           "id": "BRN-0045",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Read r3: its sources predate uniform records and are marked as a legacy gap. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0046",
-          "reviewed_revision": 5,
-          "review_note": "Mapped when the file was added; reviewed against revision 5."
+          "reviewed_revision": 6,
+          "review_note": "Read r6: Kind normalised from resolved_question to decision for uniform records. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0047",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Read r3: its sources predate uniform records and are marked as a legacy gap. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0048",
-          "reviewed_revision": 5,
-          "review_note": "Mapped when the file was added; reviewed against revision 5."
+          "reviewed_revision": 6,
+          "review_note": "Read r6: Kind normalised from resolved_question to decision for uniform records. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0049",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Read r3: its sources predate uniform records and are marked as a legacy gap. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0050",
-          "reviewed_revision": 4,
-          "review_note": "Mapped when the file was added; reviewed against revision 4."
+          "reviewed_revision": 5,
+          "review_note": "Read r5: Kind normalised from resolved_question to decision for uniform records. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0051",
-          "reviewed_revision": 3,
-          "review_note": "Mapped when the file was added; reviewed against revision 3."
+          "reviewed_revision": 4,
+          "review_note": "Read r4: Kind normalised from resolved_question to decision for uniform records. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0052",
-          "reviewed_revision": 3,
-          "review_note": "Mapped when the file was added; reviewed against revision 3."
+          "reviewed_revision": 4,
+          "review_note": "Read r4: its sources predate uniform records and are marked as a legacy gap. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0053",
-          "reviewed_revision": 3,
-          "review_note": "Mapped when the file was added; reviewed against revision 3."
+          "reviewed_revision": 4,
+          "review_note": "Read r4: Kind normalised from resolved_question to decision for uniform records. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0054",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Read r3: its sources predate uniform records and are marked as a legacy gap. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0055",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Read r3: Kind normalised from resolved_question to decision for uniform records. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "REQ-0018",
@@ -4143,13 +4143,13 @@
         },
         {
           "id": "ARC-0026",
-          "reviewed_revision": 4,
-          "review_note": "Mapped when the file was added; reviewed against revision 4."
+          "reviewed_revision": 5,
+          "review_note": "Read r5: Kind normalised from design_constraint to constraint for uniform records. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "IMP-0007",
-          "reviewed_revision": 7,
-          "review_note": "Mapped when the file was added; reviewed against revision 7."
+          "reviewed_revision": 8,
+          "review_note": "Read r8: Kind normalised from delivery_task to task for uniform records. Record metadata only; the file's contract is unchanged."
         }
       ],
       "reviewed_sha256": "4ba76dd1275478471678694d46562c0b89ad6d73c02596c0484dc3ba15ecfa89"
@@ -4172,18 +4172,18 @@
         },
         {
           "id": "BRN-0003",
-          "reviewed_revision": 3,
-          "review_note": "Mapped when the file was added; reviewed against revision 3."
+          "reviewed_revision": 4,
+          "review_note": "Read r4: Kind normalised from goal to idea for uniform records. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0004",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Read r3: Kind normalised from constraint to idea for uniform records. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0005",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Read r3: its sources predate uniform records and are marked as a legacy gap. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0007",
@@ -4227,8 +4227,8 @@
         },
         {
           "id": "BRN-0015",
-          "reviewed_revision": 4,
-          "review_note": "Mapped when the file was added; reviewed against revision 4."
+          "reviewed_revision": 5,
+          "review_note": "Read r5: Kind normalised from constraint to idea for uniform records. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0016",
@@ -4237,43 +4237,43 @@
         },
         {
           "id": "BRN-0020",
-          "reviewed_revision": 4,
-          "review_note": "Mapped when the file was added; reviewed against revision 4."
+          "reviewed_revision": 5,
+          "review_note": "Read r5: its sources predate uniform records and are marked as a legacy gap. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0022",
-          "reviewed_revision": 4,
-          "review_note": "Mapped when the file was added; reviewed against revision 4."
+          "reviewed_revision": 5,
+          "review_note": "Read r5: its sources predate uniform records and are marked as a legacy gap. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0023",
-          "reviewed_revision": 4,
-          "review_note": "Mapped when the file was added; reviewed against revision 4."
+          "reviewed_revision": 5,
+          "review_note": "Read r5: Kind normalised from resolved_question to decision for uniform records. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0024",
-          "reviewed_revision": 5,
-          "review_note": "Mapped when the file was added; reviewed against revision 5."
+          "reviewed_revision": 6,
+          "review_note": "Read r6: Kind normalised from resolved_question to decision for uniform records. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0026",
-          "reviewed_revision": 5,
-          "review_note": "Mapped when the file was added; reviewed against revision 5."
+          "reviewed_revision": 6,
+          "review_note": "Read r6: Kind normalised from resolved_question to decision for uniform records. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0027",
-          "reviewed_revision": 3,
-          "review_note": "Mapped when the file was added; reviewed against revision 3."
+          "reviewed_revision": 4,
+          "review_note": "Read r4: Kind normalised from resolved_question to decision for uniform records. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0029",
-          "reviewed_revision": 4,
-          "review_note": "Mapped when the file was added; reviewed against revision 4."
+          "reviewed_revision": 5,
+          "review_note": "Read r5: Kind normalised from resolved_question to decision for uniform records. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0031",
-          "reviewed_revision": 4,
-          "review_note": "Mapped when the file was added; reviewed against revision 4."
+          "reviewed_revision": 5,
+          "review_note": "Read r5: Kind normalised from resolved_question to decision for uniform records. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0034",
@@ -4282,43 +4282,43 @@
         },
         {
           "id": "BRN-0035",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Read r3: its sources predate uniform records and are marked as a legacy gap. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0036",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Read r3: its sources predate uniform records and are marked as a legacy gap. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0037",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Read r3: its sources predate uniform records and are marked as a legacy gap. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0039",
-          "reviewed_revision": 3,
-          "review_note": "Mapped when the file was added; reviewed against revision 3."
+          "reviewed_revision": 4,
+          "review_note": "Read r4: its sources predate uniform records and are marked as a legacy gap. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0040",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Read r3: its sources predate uniform records and are marked as a legacy gap. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0041",
-          "reviewed_revision": 3,
-          "review_note": "Mapped when the file was added; reviewed against revision 3."
+          "reviewed_revision": 4,
+          "review_note": "Read r4: its sources predate uniform records and are marked as a legacy gap. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0042",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Read r3: its sources predate uniform records and are marked as a legacy gap. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0043",
-          "reviewed_revision": 3,
-          "review_note": "Mapped when the file was added; reviewed against revision 3."
+          "reviewed_revision": 4,
+          "review_note": "Read r4: Kind normalised from resolved_question to decision for uniform records. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0044",
@@ -4327,58 +4327,58 @@
         },
         {
           "id": "BRN-0045",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Read r3: its sources predate uniform records and are marked as a legacy gap. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0046",
-          "reviewed_revision": 5,
-          "review_note": "Mapped when the file was added; reviewed against revision 5."
+          "reviewed_revision": 6,
+          "review_note": "Read r6: Kind normalised from resolved_question to decision for uniform records. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0047",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Read r3: its sources predate uniform records and are marked as a legacy gap. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0048",
-          "reviewed_revision": 5,
-          "review_note": "Mapped when the file was added; reviewed against revision 5."
+          "reviewed_revision": 6,
+          "review_note": "Read r6: Kind normalised from resolved_question to decision for uniform records. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0049",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Read r3: its sources predate uniform records and are marked as a legacy gap. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0050",
-          "reviewed_revision": 4,
-          "review_note": "Mapped when the file was added; reviewed against revision 4."
+          "reviewed_revision": 5,
+          "review_note": "Read r5: Kind normalised from resolved_question to decision for uniform records. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0051",
-          "reviewed_revision": 3,
-          "review_note": "Mapped when the file was added; reviewed against revision 3."
+          "reviewed_revision": 4,
+          "review_note": "Read r4: Kind normalised from resolved_question to decision for uniform records. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0052",
-          "reviewed_revision": 3,
-          "review_note": "Mapped when the file was added; reviewed against revision 3."
+          "reviewed_revision": 4,
+          "review_note": "Read r4: its sources predate uniform records and are marked as a legacy gap. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0053",
-          "reviewed_revision": 3,
-          "review_note": "Mapped when the file was added; reviewed against revision 3."
+          "reviewed_revision": 4,
+          "review_note": "Read r4: Kind normalised from resolved_question to decision for uniform records. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0054",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Read r3: its sources predate uniform records and are marked as a legacy gap. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0055",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Read r3: Kind normalised from resolved_question to decision for uniform records. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "REQ-0018",
@@ -4432,13 +4432,13 @@
         },
         {
           "id": "ARC-0026",
-          "reviewed_revision": 4,
-          "review_note": "Mapped when the file was added; reviewed against revision 4."
+          "reviewed_revision": 5,
+          "review_note": "Read r5: Kind normalised from design_constraint to constraint for uniform records. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "IMP-0007",
-          "reviewed_revision": 7,
-          "review_note": "Mapped when the file was added; reviewed against revision 7."
+          "reviewed_revision": 8,
+          "review_note": "Read r8: Kind normalised from delivery_task to task for uniform records. Record metadata only; the file's contract is unchanged."
         }
       ],
       "reviewed_sha256": "e128e6bcd8ff9417c8f95acf450a7b180f9e4b187edc3b1b7031059e35217a21"
@@ -4461,18 +4461,18 @@
         },
         {
           "id": "BRN-0003",
-          "reviewed_revision": 3,
-          "review_note": "Mapped when the file was added; reviewed against revision 3."
+          "reviewed_revision": 4,
+          "review_note": "Read r4: Kind normalised from goal to idea for uniform records. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0004",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Read r3: Kind normalised from constraint to idea for uniform records. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0005",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Read r3: its sources predate uniform records and are marked as a legacy gap. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0007",
@@ -4516,8 +4516,8 @@
         },
         {
           "id": "BRN-0015",
-          "reviewed_revision": 4,
-          "review_note": "Mapped when the file was added; reviewed against revision 4."
+          "reviewed_revision": 5,
+          "review_note": "Read r5: Kind normalised from constraint to idea for uniform records. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0016",
@@ -4526,43 +4526,43 @@
         },
         {
           "id": "BRN-0020",
-          "reviewed_revision": 4,
-          "review_note": "Mapped when the file was added; reviewed against revision 4."
+          "reviewed_revision": 5,
+          "review_note": "Read r5: its sources predate uniform records and are marked as a legacy gap. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0022",
-          "reviewed_revision": 4,
-          "review_note": "Mapped when the file was added; reviewed against revision 4."
+          "reviewed_revision": 5,
+          "review_note": "Read r5: its sources predate uniform records and are marked as a legacy gap. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0023",
-          "reviewed_revision": 4,
-          "review_note": "Mapped when the file was added; reviewed against revision 4."
+          "reviewed_revision": 5,
+          "review_note": "Read r5: Kind normalised from resolved_question to decision for uniform records. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0024",
-          "reviewed_revision": 5,
-          "review_note": "Mapped when the file was added; reviewed against revision 5."
+          "reviewed_revision": 6,
+          "review_note": "Read r6: Kind normalised from resolved_question to decision for uniform records. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0026",
-          "reviewed_revision": 5,
-          "review_note": "Mapped when the file was added; reviewed against revision 5."
+          "reviewed_revision": 6,
+          "review_note": "Read r6: Kind normalised from resolved_question to decision for uniform records. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0027",
-          "reviewed_revision": 3,
-          "review_note": "Mapped when the file was added; reviewed against revision 3."
+          "reviewed_revision": 4,
+          "review_note": "Read r4: Kind normalised from resolved_question to decision for uniform records. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0029",
-          "reviewed_revision": 4,
-          "review_note": "Mapped when the file was added; reviewed against revision 4."
+          "reviewed_revision": 5,
+          "review_note": "Read r5: Kind normalised from resolved_question to decision for uniform records. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0031",
-          "reviewed_revision": 4,
-          "review_note": "Mapped when the file was added; reviewed against revision 4."
+          "reviewed_revision": 5,
+          "review_note": "Read r5: Kind normalised from resolved_question to decision for uniform records. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0034",
@@ -4571,43 +4571,43 @@
         },
         {
           "id": "BRN-0035",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Read r3: its sources predate uniform records and are marked as a legacy gap. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0036",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Read r3: its sources predate uniform records and are marked as a legacy gap. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0037",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Read r3: its sources predate uniform records and are marked as a legacy gap. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0039",
-          "reviewed_revision": 3,
-          "review_note": "Mapped when the file was added; reviewed against revision 3."
+          "reviewed_revision": 4,
+          "review_note": "Read r4: its sources predate uniform records and are marked as a legacy gap. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0040",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Read r3: its sources predate uniform records and are marked as a legacy gap. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0041",
-          "reviewed_revision": 3,
-          "review_note": "Mapped when the file was added; reviewed against revision 3."
+          "reviewed_revision": 4,
+          "review_note": "Read r4: its sources predate uniform records and are marked as a legacy gap. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0042",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Read r3: its sources predate uniform records and are marked as a legacy gap. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0043",
-          "reviewed_revision": 3,
-          "review_note": "Mapped when the file was added; reviewed against revision 3."
+          "reviewed_revision": 4,
+          "review_note": "Read r4: Kind normalised from resolved_question to decision for uniform records. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0044",
@@ -4616,58 +4616,58 @@
         },
         {
           "id": "BRN-0045",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Read r3: its sources predate uniform records and are marked as a legacy gap. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0046",
-          "reviewed_revision": 5,
-          "review_note": "Mapped when the file was added; reviewed against revision 5."
+          "reviewed_revision": 6,
+          "review_note": "Read r6: Kind normalised from resolved_question to decision for uniform records. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0047",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Read r3: its sources predate uniform records and are marked as a legacy gap. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0048",
-          "reviewed_revision": 5,
-          "review_note": "Mapped when the file was added; reviewed against revision 5."
+          "reviewed_revision": 6,
+          "review_note": "Read r6: Kind normalised from resolved_question to decision for uniform records. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0049",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Read r3: its sources predate uniform records and are marked as a legacy gap. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0050",
-          "reviewed_revision": 4,
-          "review_note": "Mapped when the file was added; reviewed against revision 4."
+          "reviewed_revision": 5,
+          "review_note": "Read r5: Kind normalised from resolved_question to decision for uniform records. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0051",
-          "reviewed_revision": 3,
-          "review_note": "Mapped when the file was added; reviewed against revision 3."
+          "reviewed_revision": 4,
+          "review_note": "Read r4: Kind normalised from resolved_question to decision for uniform records. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0052",
-          "reviewed_revision": 3,
-          "review_note": "Mapped when the file was added; reviewed against revision 3."
+          "reviewed_revision": 4,
+          "review_note": "Read r4: its sources predate uniform records and are marked as a legacy gap. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0053",
-          "reviewed_revision": 3,
-          "review_note": "Mapped when the file was added; reviewed against revision 3."
+          "reviewed_revision": 4,
+          "review_note": "Read r4: Kind normalised from resolved_question to decision for uniform records. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0054",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Read r3: its sources predate uniform records and are marked as a legacy gap. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0055",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Read r3: Kind normalised from resolved_question to decision for uniform records. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "REQ-0018",
@@ -4721,13 +4721,13 @@
         },
         {
           "id": "ARC-0026",
-          "reviewed_revision": 4,
-          "review_note": "Mapped when the file was added; reviewed against revision 4."
+          "reviewed_revision": 5,
+          "review_note": "Read r5: Kind normalised from design_constraint to constraint for uniform records. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "IMP-0007",
-          "reviewed_revision": 7,
-          "review_note": "Mapped when the file was added; reviewed against revision 7."
+          "reviewed_revision": 8,
+          "review_note": "Read r8: Kind normalised from delivery_task to task for uniform records. Record metadata only; the file's contract is unchanged."
         }
       ],
       "reviewed_sha256": "959d64975a2c6b57bed1b52f0a10eb8353bc6db907806c89afc6713497198920"
@@ -4984,18 +4984,18 @@
         },
         {
           "id": "BRN-0003",
-          "reviewed_revision": 3,
-          "review_note": "Mapped when the file was added; reviewed against revision 3."
+          "reviewed_revision": 4,
+          "review_note": "Read r4: Kind normalised from goal to idea for uniform records. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0004",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Read r3: Kind normalised from constraint to idea for uniform records. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0005",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Read r3: its sources predate uniform records and are marked as a legacy gap. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0007",
@@ -5039,8 +5039,8 @@
         },
         {
           "id": "BRN-0015",
-          "reviewed_revision": 4,
-          "review_note": "Mapped when the file was added; reviewed against revision 4."
+          "reviewed_revision": 5,
+          "review_note": "Read r5: Kind normalised from constraint to idea for uniform records. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0016",
@@ -5049,43 +5049,43 @@
         },
         {
           "id": "BRN-0020",
-          "reviewed_revision": 4,
-          "review_note": "Mapped when the file was added; reviewed against revision 4."
+          "reviewed_revision": 5,
+          "review_note": "Read r5: its sources predate uniform records and are marked as a legacy gap. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0022",
-          "reviewed_revision": 4,
-          "review_note": "Mapped when the file was added; reviewed against revision 4."
+          "reviewed_revision": 5,
+          "review_note": "Read r5: its sources predate uniform records and are marked as a legacy gap. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0023",
-          "reviewed_revision": 4,
-          "review_note": "Mapped when the file was added; reviewed against revision 4."
+          "reviewed_revision": 5,
+          "review_note": "Read r5: Kind normalised from resolved_question to decision for uniform records. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0024",
-          "reviewed_revision": 5,
-          "review_note": "Mapped when the file was added; reviewed against revision 5."
+          "reviewed_revision": 6,
+          "review_note": "Read r6: Kind normalised from resolved_question to decision for uniform records. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0026",
-          "reviewed_revision": 5,
-          "review_note": "Mapped when the file was added; reviewed against revision 5."
+          "reviewed_revision": 6,
+          "review_note": "Read r6: Kind normalised from resolved_question to decision for uniform records. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0027",
-          "reviewed_revision": 3,
-          "review_note": "Mapped when the file was added; reviewed against revision 3."
+          "reviewed_revision": 4,
+          "review_note": "Read r4: Kind normalised from resolved_question to decision for uniform records. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0029",
-          "reviewed_revision": 4,
-          "review_note": "Mapped when the file was added; reviewed against revision 4."
+          "reviewed_revision": 5,
+          "review_note": "Read r5: Kind normalised from resolved_question to decision for uniform records. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0031",
-          "reviewed_revision": 4,
-          "review_note": "Mapped when the file was added; reviewed against revision 4."
+          "reviewed_revision": 5,
+          "review_note": "Read r5: Kind normalised from resolved_question to decision for uniform records. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0034",
@@ -5094,43 +5094,43 @@
         },
         {
           "id": "BRN-0035",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Read r3: its sources predate uniform records and are marked as a legacy gap. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0036",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Read r3: its sources predate uniform records and are marked as a legacy gap. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0037",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Read r3: its sources predate uniform records and are marked as a legacy gap. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0039",
-          "reviewed_revision": 3,
-          "review_note": "Mapped when the file was added; reviewed against revision 3."
+          "reviewed_revision": 4,
+          "review_note": "Read r4: its sources predate uniform records and are marked as a legacy gap. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0040",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Read r3: its sources predate uniform records and are marked as a legacy gap. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0041",
-          "reviewed_revision": 3,
-          "review_note": "Mapped when the file was added; reviewed against revision 3."
+          "reviewed_revision": 4,
+          "review_note": "Read r4: its sources predate uniform records and are marked as a legacy gap. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0042",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Read r3: its sources predate uniform records and are marked as a legacy gap. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0043",
-          "reviewed_revision": 3,
-          "review_note": "Mapped when the file was added; reviewed against revision 3."
+          "reviewed_revision": 4,
+          "review_note": "Read r4: Kind normalised from resolved_question to decision for uniform records. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0044",
@@ -5139,58 +5139,58 @@
         },
         {
           "id": "BRN-0045",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Read r3: its sources predate uniform records and are marked as a legacy gap. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0046",
-          "reviewed_revision": 5,
-          "review_note": "Mapped when the file was added; reviewed against revision 5."
+          "reviewed_revision": 6,
+          "review_note": "Read r6: Kind normalised from resolved_question to decision for uniform records. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0047",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Read r3: its sources predate uniform records and are marked as a legacy gap. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0048",
-          "reviewed_revision": 5,
-          "review_note": "Mapped when the file was added; reviewed against revision 5."
+          "reviewed_revision": 6,
+          "review_note": "Read r6: Kind normalised from resolved_question to decision for uniform records. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0049",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Read r3: its sources predate uniform records and are marked as a legacy gap. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0050",
-          "reviewed_revision": 4,
-          "review_note": "Mapped when the file was added; reviewed against revision 4."
+          "reviewed_revision": 5,
+          "review_note": "Read r5: Kind normalised from resolved_question to decision for uniform records. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0051",
-          "reviewed_revision": 3,
-          "review_note": "Mapped when the file was added; reviewed against revision 3."
+          "reviewed_revision": 4,
+          "review_note": "Read r4: Kind normalised from resolved_question to decision for uniform records. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0052",
-          "reviewed_revision": 3,
-          "review_note": "Mapped when the file was added; reviewed against revision 3."
+          "reviewed_revision": 4,
+          "review_note": "Read r4: its sources predate uniform records and are marked as a legacy gap. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0053",
-          "reviewed_revision": 3,
-          "review_note": "Mapped when the file was added; reviewed against revision 3."
+          "reviewed_revision": 4,
+          "review_note": "Read r4: Kind normalised from resolved_question to decision for uniform records. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0054",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Read r3: its sources predate uniform records and are marked as a legacy gap. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0055",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Read r3: Kind normalised from resolved_question to decision for uniform records. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "REQ-0018",
@@ -5244,13 +5244,13 @@
         },
         {
           "id": "ARC-0026",
-          "reviewed_revision": 4,
-          "review_note": "Mapped when the file was added; reviewed against revision 4."
+          "reviewed_revision": 5,
+          "review_note": "Read r5: Kind normalised from design_constraint to constraint for uniform records. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "IMP-0007",
-          "reviewed_revision": 7,
-          "review_note": "Mapped when the file was added; reviewed against revision 7."
+          "reviewed_revision": 8,
+          "review_note": "Read r8: Kind normalised from delivery_task to task for uniform records. Record metadata only; the file's contract is unchanged."
         }
       ],
       "reviewed_sha256": "68b09b9942cc2eb6df0a38a016feec8999bd3c3ce709d5586be06d70d9a16d95"
@@ -5741,18 +5741,18 @@
         },
         {
           "id": "BRN-0003",
-          "reviewed_revision": 3,
-          "review_note": "Mapped when the file was added; reviewed against revision 3."
+          "reviewed_revision": 4,
+          "review_note": "Read r4: Kind normalised from goal to idea for uniform records. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0004",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Read r3: Kind normalised from constraint to idea for uniform records. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0005",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Read r3: its sources predate uniform records and are marked as a legacy gap. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0007",
@@ -5796,8 +5796,8 @@
         },
         {
           "id": "BRN-0015",
-          "reviewed_revision": 4,
-          "review_note": "Mapped when the file was added; reviewed against revision 4."
+          "reviewed_revision": 5,
+          "review_note": "Read r5: Kind normalised from constraint to idea for uniform records. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0016",
@@ -5806,43 +5806,43 @@
         },
         {
           "id": "BRN-0020",
-          "reviewed_revision": 4,
-          "review_note": "Mapped when the file was added; reviewed against revision 4."
+          "reviewed_revision": 5,
+          "review_note": "Read r5: its sources predate uniform records and are marked as a legacy gap. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0022",
-          "reviewed_revision": 4,
-          "review_note": "Mapped when the file was added; reviewed against revision 4."
+          "reviewed_revision": 5,
+          "review_note": "Read r5: its sources predate uniform records and are marked as a legacy gap. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0023",
-          "reviewed_revision": 4,
-          "review_note": "Mapped when the file was added; reviewed against revision 4."
+          "reviewed_revision": 5,
+          "review_note": "Read r5: Kind normalised from resolved_question to decision for uniform records. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0024",
-          "reviewed_revision": 5,
-          "review_note": "Mapped when the file was added; reviewed against revision 5."
+          "reviewed_revision": 6,
+          "review_note": "Read r6: Kind normalised from resolved_question to decision for uniform records. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0026",
-          "reviewed_revision": 5,
-          "review_note": "Mapped when the file was added; reviewed against revision 5."
+          "reviewed_revision": 6,
+          "review_note": "Read r6: Kind normalised from resolved_question to decision for uniform records. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0027",
-          "reviewed_revision": 3,
-          "review_note": "Mapped when the file was added; reviewed against revision 3."
+          "reviewed_revision": 4,
+          "review_note": "Read r4: Kind normalised from resolved_question to decision for uniform records. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0029",
-          "reviewed_revision": 4,
-          "review_note": "Mapped when the file was added; reviewed against revision 4."
+          "reviewed_revision": 5,
+          "review_note": "Read r5: Kind normalised from resolved_question to decision for uniform records. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0031",
-          "reviewed_revision": 4,
-          "review_note": "Mapped when the file was added; reviewed against revision 4."
+          "reviewed_revision": 5,
+          "review_note": "Read r5: Kind normalised from resolved_question to decision for uniform records. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0034",
@@ -5851,43 +5851,43 @@
         },
         {
           "id": "BRN-0035",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Read r3: its sources predate uniform records and are marked as a legacy gap. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0036",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Read r3: its sources predate uniform records and are marked as a legacy gap. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0037",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Read r3: its sources predate uniform records and are marked as a legacy gap. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0039",
-          "reviewed_revision": 3,
-          "review_note": "Mapped when the file was added; reviewed against revision 3."
+          "reviewed_revision": 4,
+          "review_note": "Read r4: its sources predate uniform records and are marked as a legacy gap. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0040",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Read r3: its sources predate uniform records and are marked as a legacy gap. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0041",
-          "reviewed_revision": 3,
-          "review_note": "Mapped when the file was added; reviewed against revision 3."
+          "reviewed_revision": 4,
+          "review_note": "Read r4: its sources predate uniform records and are marked as a legacy gap. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0042",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Read r3: its sources predate uniform records and are marked as a legacy gap. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0043",
-          "reviewed_revision": 3,
-          "review_note": "Mapped when the file was added; reviewed against revision 3."
+          "reviewed_revision": 4,
+          "review_note": "Read r4: Kind normalised from resolved_question to decision for uniform records. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0044",
@@ -5896,58 +5896,58 @@
         },
         {
           "id": "BRN-0045",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Read r3: its sources predate uniform records and are marked as a legacy gap. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0046",
-          "reviewed_revision": 5,
-          "review_note": "Mapped when the file was added; reviewed against revision 5."
+          "reviewed_revision": 6,
+          "review_note": "Read r6: Kind normalised from resolved_question to decision for uniform records. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0047",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Read r3: its sources predate uniform records and are marked as a legacy gap. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0048",
-          "reviewed_revision": 5,
-          "review_note": "Mapped when the file was added; reviewed against revision 5."
+          "reviewed_revision": 6,
+          "review_note": "Read r6: Kind normalised from resolved_question to decision for uniform records. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0049",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Read r3: its sources predate uniform records and are marked as a legacy gap. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0050",
-          "reviewed_revision": 4,
-          "review_note": "Mapped when the file was added; reviewed against revision 4."
+          "reviewed_revision": 5,
+          "review_note": "Read r5: Kind normalised from resolved_question to decision for uniform records. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0051",
-          "reviewed_revision": 3,
-          "review_note": "Mapped when the file was added; reviewed against revision 3."
+          "reviewed_revision": 4,
+          "review_note": "Read r4: Kind normalised from resolved_question to decision for uniform records. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0052",
-          "reviewed_revision": 3,
-          "review_note": "Mapped when the file was added; reviewed against revision 3."
+          "reviewed_revision": 4,
+          "review_note": "Read r4: its sources predate uniform records and are marked as a legacy gap. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0053",
-          "reviewed_revision": 3,
-          "review_note": "Mapped when the file was added; reviewed against revision 3."
+          "reviewed_revision": 4,
+          "review_note": "Read r4: Kind normalised from resolved_question to decision for uniform records. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0054",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Read r3: its sources predate uniform records and are marked as a legacy gap. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0055",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Read r3: Kind normalised from resolved_question to decision for uniform records. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "REQ-0055",
@@ -5996,8 +5996,8 @@
         },
         {
           "id": "TST-0057",
-          "reviewed_revision": 6,
-          "review_note": "Mapped when the file was added; reviewed against revision 6."
+          "reviewed_revision": 7,
+          "review_note": "Read r7: Kind normalised from unit_test to automated_test for uniform records. Record metadata only; the file's contract is unchanged."
         }
       ],
       "reviewed_sha256": "683ac4bca2c3f8c800b099918c80f76f645cc20965bc61beb57f657ca415e84a"
@@ -6020,18 +6020,18 @@
         },
         {
           "id": "BRN-0003",
-          "reviewed_revision": 3,
-          "review_note": "Mapped when the file was added; reviewed against revision 3."
+          "reviewed_revision": 4,
+          "review_note": "Read r4: Kind normalised from goal to idea for uniform records. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0004",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Read r3: Kind normalised from constraint to idea for uniform records. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0005",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Read r3: its sources predate uniform records and are marked as a legacy gap. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0007",
@@ -6075,8 +6075,8 @@
         },
         {
           "id": "BRN-0015",
-          "reviewed_revision": 4,
-          "review_note": "Mapped when the file was added; reviewed against revision 4."
+          "reviewed_revision": 5,
+          "review_note": "Read r5: Kind normalised from constraint to idea for uniform records. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0016",
@@ -6085,43 +6085,43 @@
         },
         {
           "id": "BRN-0020",
-          "reviewed_revision": 4,
-          "review_note": "Mapped when the file was added; reviewed against revision 4."
+          "reviewed_revision": 5,
+          "review_note": "Read r5: its sources predate uniform records and are marked as a legacy gap. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0022",
-          "reviewed_revision": 4,
-          "review_note": "Mapped when the file was added; reviewed against revision 4."
+          "reviewed_revision": 5,
+          "review_note": "Read r5: its sources predate uniform records and are marked as a legacy gap. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0023",
-          "reviewed_revision": 4,
-          "review_note": "Mapped when the file was added; reviewed against revision 4."
+          "reviewed_revision": 5,
+          "review_note": "Read r5: Kind normalised from resolved_question to decision for uniform records. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0024",
-          "reviewed_revision": 5,
-          "review_note": "Mapped when the file was added; reviewed against revision 5."
+          "reviewed_revision": 6,
+          "review_note": "Read r6: Kind normalised from resolved_question to decision for uniform records. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0026",
-          "reviewed_revision": 5,
-          "review_note": "Mapped when the file was added; reviewed against revision 5."
+          "reviewed_revision": 6,
+          "review_note": "Read r6: Kind normalised from resolved_question to decision for uniform records. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0027",
-          "reviewed_revision": 3,
-          "review_note": "Mapped when the file was added; reviewed against revision 3."
+          "reviewed_revision": 4,
+          "review_note": "Read r4: Kind normalised from resolved_question to decision for uniform records. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0029",
-          "reviewed_revision": 4,
-          "review_note": "Mapped when the file was added; reviewed against revision 4."
+          "reviewed_revision": 5,
+          "review_note": "Read r5: Kind normalised from resolved_question to decision for uniform records. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0031",
-          "reviewed_revision": 4,
-          "review_note": "Mapped when the file was added; reviewed against revision 4."
+          "reviewed_revision": 5,
+          "review_note": "Read r5: Kind normalised from resolved_question to decision for uniform records. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0034",
@@ -6130,43 +6130,43 @@
         },
         {
           "id": "BRN-0035",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Read r3: its sources predate uniform records and are marked as a legacy gap. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0036",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Read r3: its sources predate uniform records and are marked as a legacy gap. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0037",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Read r3: its sources predate uniform records and are marked as a legacy gap. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0039",
-          "reviewed_revision": 3,
-          "review_note": "Mapped when the file was added; reviewed against revision 3."
+          "reviewed_revision": 4,
+          "review_note": "Read r4: its sources predate uniform records and are marked as a legacy gap. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0040",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Read r3: its sources predate uniform records and are marked as a legacy gap. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0041",
-          "reviewed_revision": 3,
-          "review_note": "Mapped when the file was added; reviewed against revision 3."
+          "reviewed_revision": 4,
+          "review_note": "Read r4: its sources predate uniform records and are marked as a legacy gap. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0042",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Read r3: its sources predate uniform records and are marked as a legacy gap. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0043",
-          "reviewed_revision": 3,
-          "review_note": "Mapped when the file was added; reviewed against revision 3."
+          "reviewed_revision": 4,
+          "review_note": "Read r4: Kind normalised from resolved_question to decision for uniform records. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0044",
@@ -6175,58 +6175,58 @@
         },
         {
           "id": "BRN-0045",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Read r3: its sources predate uniform records and are marked as a legacy gap. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0046",
-          "reviewed_revision": 5,
-          "review_note": "Mapped when the file was added; reviewed against revision 5."
+          "reviewed_revision": 6,
+          "review_note": "Read r6: Kind normalised from resolved_question to decision for uniform records. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0047",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Read r3: its sources predate uniform records and are marked as a legacy gap. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0048",
-          "reviewed_revision": 5,
-          "review_note": "Mapped when the file was added; reviewed against revision 5."
+          "reviewed_revision": 6,
+          "review_note": "Read r6: Kind normalised from resolved_question to decision for uniform records. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0049",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Read r3: its sources predate uniform records and are marked as a legacy gap. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0050",
-          "reviewed_revision": 4,
-          "review_note": "Mapped when the file was added; reviewed against revision 4."
+          "reviewed_revision": 5,
+          "review_note": "Read r5: Kind normalised from resolved_question to decision for uniform records. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0051",
-          "reviewed_revision": 3,
-          "review_note": "Mapped when the file was added; reviewed against revision 3."
+          "reviewed_revision": 4,
+          "review_note": "Read r4: Kind normalised from resolved_question to decision for uniform records. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0052",
-          "reviewed_revision": 3,
-          "review_note": "Mapped when the file was added; reviewed against revision 3."
+          "reviewed_revision": 4,
+          "review_note": "Read r4: its sources predate uniform records and are marked as a legacy gap. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0053",
-          "reviewed_revision": 3,
-          "review_note": "Mapped when the file was added; reviewed against revision 3."
+          "reviewed_revision": 4,
+          "review_note": "Read r4: Kind normalised from resolved_question to decision for uniform records. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0054",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Read r3: its sources predate uniform records and are marked as a legacy gap. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0055",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Read r3: Kind normalised from resolved_question to decision for uniform records. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "REQ-0055",
@@ -6270,8 +6270,8 @@
         },
         {
           "id": "TST-0057",
-          "reviewed_revision": 6,
-          "review_note": "Mapped when the file was added; reviewed against revision 6."
+          "reviewed_revision": 7,
+          "review_note": "Read r7: Kind normalised from unit_test to automated_test for uniform records. Record metadata only; the file's contract is unchanged."
         }
       ],
       "reviewed_sha256": "78ebdd4926b1828b89977175b2c7748fe0f0d8566dc896e86f48c798d610882c"
@@ -6294,18 +6294,18 @@
         },
         {
           "id": "BRN-0003",
-          "reviewed_revision": 3,
-          "review_note": "Mapped when the file was added; reviewed against revision 3."
+          "reviewed_revision": 4,
+          "review_note": "Read r4: Kind normalised from goal to idea for uniform records. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0004",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Read r3: Kind normalised from constraint to idea for uniform records. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0005",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Read r3: its sources predate uniform records and are marked as a legacy gap. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0007",
@@ -6349,8 +6349,8 @@
         },
         {
           "id": "BRN-0015",
-          "reviewed_revision": 4,
-          "review_note": "Mapped when the file was added; reviewed against revision 4."
+          "reviewed_revision": 5,
+          "review_note": "Read r5: Kind normalised from constraint to idea for uniform records. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0016",
@@ -6359,43 +6359,43 @@
         },
         {
           "id": "BRN-0020",
-          "reviewed_revision": 4,
-          "review_note": "Mapped when the file was added; reviewed against revision 4."
+          "reviewed_revision": 5,
+          "review_note": "Read r5: its sources predate uniform records and are marked as a legacy gap. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0022",
-          "reviewed_revision": 4,
-          "review_note": "Mapped when the file was added; reviewed against revision 4."
+          "reviewed_revision": 5,
+          "review_note": "Read r5: its sources predate uniform records and are marked as a legacy gap. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0023",
-          "reviewed_revision": 4,
-          "review_note": "Mapped when the file was added; reviewed against revision 4."
+          "reviewed_revision": 5,
+          "review_note": "Read r5: Kind normalised from resolved_question to decision for uniform records. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0024",
-          "reviewed_revision": 5,
-          "review_note": "Mapped when the file was added; reviewed against revision 5."
+          "reviewed_revision": 6,
+          "review_note": "Read r6: Kind normalised from resolved_question to decision for uniform records. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0026",
-          "reviewed_revision": 5,
-          "review_note": "Mapped when the file was added; reviewed against revision 5."
+          "reviewed_revision": 6,
+          "review_note": "Read r6: Kind normalised from resolved_question to decision for uniform records. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0027",
-          "reviewed_revision": 3,
-          "review_note": "Mapped when the file was added; reviewed against revision 3."
+          "reviewed_revision": 4,
+          "review_note": "Read r4: Kind normalised from resolved_question to decision for uniform records. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0029",
-          "reviewed_revision": 4,
-          "review_note": "Mapped when the file was added; reviewed against revision 4."
+          "reviewed_revision": 5,
+          "review_note": "Read r5: Kind normalised from resolved_question to decision for uniform records. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0031",
-          "reviewed_revision": 4,
-          "review_note": "Mapped when the file was added; reviewed against revision 4."
+          "reviewed_revision": 5,
+          "review_note": "Read r5: Kind normalised from resolved_question to decision for uniform records. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0034",
@@ -6404,43 +6404,43 @@
         },
         {
           "id": "BRN-0035",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Read r3: its sources predate uniform records and are marked as a legacy gap. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0036",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Read r3: its sources predate uniform records and are marked as a legacy gap. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0037",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Read r3: its sources predate uniform records and are marked as a legacy gap. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0039",
-          "reviewed_revision": 3,
-          "review_note": "Mapped when the file was added; reviewed against revision 3."
+          "reviewed_revision": 4,
+          "review_note": "Read r4: its sources predate uniform records and are marked as a legacy gap. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0040",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Read r3: its sources predate uniform records and are marked as a legacy gap. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0041",
-          "reviewed_revision": 3,
-          "review_note": "Mapped when the file was added; reviewed against revision 3."
+          "reviewed_revision": 4,
+          "review_note": "Read r4: its sources predate uniform records and are marked as a legacy gap. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0042",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Read r3: its sources predate uniform records and are marked as a legacy gap. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0043",
-          "reviewed_revision": 3,
-          "review_note": "Mapped when the file was added; reviewed against revision 3."
+          "reviewed_revision": 4,
+          "review_note": "Read r4: Kind normalised from resolved_question to decision for uniform records. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0044",
@@ -6449,58 +6449,58 @@
         },
         {
           "id": "BRN-0045",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Read r3: its sources predate uniform records and are marked as a legacy gap. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0046",
-          "reviewed_revision": 5,
-          "review_note": "Mapped when the file was added; reviewed against revision 5."
+          "reviewed_revision": 6,
+          "review_note": "Read r6: Kind normalised from resolved_question to decision for uniform records. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0047",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Read r3: its sources predate uniform records and are marked as a legacy gap. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0048",
-          "reviewed_revision": 5,
-          "review_note": "Mapped when the file was added; reviewed against revision 5."
+          "reviewed_revision": 6,
+          "review_note": "Read r6: Kind normalised from resolved_question to decision for uniform records. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0049",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Read r3: its sources predate uniform records and are marked as a legacy gap. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0050",
-          "reviewed_revision": 4,
-          "review_note": "Mapped when the file was added; reviewed against revision 4."
+          "reviewed_revision": 5,
+          "review_note": "Read r5: Kind normalised from resolved_question to decision for uniform records. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0051",
-          "reviewed_revision": 3,
-          "review_note": "Mapped when the file was added; reviewed against revision 3."
+          "reviewed_revision": 4,
+          "review_note": "Read r4: Kind normalised from resolved_question to decision for uniform records. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0052",
-          "reviewed_revision": 3,
-          "review_note": "Mapped when the file was added; reviewed against revision 3."
+          "reviewed_revision": 4,
+          "review_note": "Read r4: its sources predate uniform records and are marked as a legacy gap. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0053",
-          "reviewed_revision": 3,
-          "review_note": "Mapped when the file was added; reviewed against revision 3."
+          "reviewed_revision": 4,
+          "review_note": "Read r4: Kind normalised from resolved_question to decision for uniform records. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0054",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Read r3: its sources predate uniform records and are marked as a legacy gap. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0055",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Read r3: Kind normalised from resolved_question to decision for uniform records. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "REQ-0055",
@@ -6534,13 +6534,13 @@
         },
         {
           "id": "ARC-0026",
-          "reviewed_revision": 4,
-          "review_note": "Mapped when the file was added; reviewed against revision 4."
+          "reviewed_revision": 5,
+          "review_note": "Read r5: Kind normalised from design_constraint to constraint for uniform records. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "TST-0057",
-          "reviewed_revision": 6,
-          "review_note": "Mapped when the file was added; reviewed against revision 6."
+          "reviewed_revision": 7,
+          "review_note": "Read r7: Kind normalised from unit_test to automated_test for uniform records. Record metadata only; the file's contract is unchanged."
         }
       ],
       "reviewed_sha256": "87f9cd178fa73c2138a1244940f5417f0214d2e1ea4425483ff294390a0879f0"
@@ -6563,18 +6563,18 @@
         },
         {
           "id": "BRN-0003",
-          "reviewed_revision": 3,
-          "review_note": "Mapped when the file was added; reviewed against revision 3."
+          "reviewed_revision": 4,
+          "review_note": "Read r4: Kind normalised from goal to idea for uniform records. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0004",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Read r3: Kind normalised from constraint to idea for uniform records. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0005",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Read r3: its sources predate uniform records and are marked as a legacy gap. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0007",
@@ -6618,8 +6618,8 @@
         },
         {
           "id": "BRN-0015",
-          "reviewed_revision": 4,
-          "review_note": "Mapped when the file was added; reviewed against revision 4."
+          "reviewed_revision": 5,
+          "review_note": "Read r5: Kind normalised from constraint to idea for uniform records. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0016",
@@ -6628,43 +6628,43 @@
         },
         {
           "id": "BRN-0020",
-          "reviewed_revision": 4,
-          "review_note": "Mapped when the file was added; reviewed against revision 4."
+          "reviewed_revision": 5,
+          "review_note": "Read r5: its sources predate uniform records and are marked as a legacy gap. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0022",
-          "reviewed_revision": 4,
-          "review_note": "Mapped when the file was added; reviewed against revision 4."
+          "reviewed_revision": 5,
+          "review_note": "Read r5: its sources predate uniform records and are marked as a legacy gap. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0023",
-          "reviewed_revision": 4,
-          "review_note": "Mapped when the file was added; reviewed against revision 4."
+          "reviewed_revision": 5,
+          "review_note": "Read r5: Kind normalised from resolved_question to decision for uniform records. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0024",
-          "reviewed_revision": 5,
-          "review_note": "Mapped when the file was added; reviewed against revision 5."
+          "reviewed_revision": 6,
+          "review_note": "Read r6: Kind normalised from resolved_question to decision for uniform records. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0026",
-          "reviewed_revision": 5,
-          "review_note": "Mapped when the file was added; reviewed against revision 5."
+          "reviewed_revision": 6,
+          "review_note": "Read r6: Kind normalised from resolved_question to decision for uniform records. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0027",
-          "reviewed_revision": 3,
-          "review_note": "Mapped when the file was added; reviewed against revision 3."
+          "reviewed_revision": 4,
+          "review_note": "Read r4: Kind normalised from resolved_question to decision for uniform records. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0029",
-          "reviewed_revision": 4,
-          "review_note": "Mapped when the file was added; reviewed against revision 4."
+          "reviewed_revision": 5,
+          "review_note": "Read r5: Kind normalised from resolved_question to decision for uniform records. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0031",
-          "reviewed_revision": 4,
-          "review_note": "Mapped when the file was added; reviewed against revision 4."
+          "reviewed_revision": 5,
+          "review_note": "Read r5: Kind normalised from resolved_question to decision for uniform records. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0034",
@@ -6673,43 +6673,43 @@
         },
         {
           "id": "BRN-0035",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Read r3: its sources predate uniform records and are marked as a legacy gap. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0036",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Read r3: its sources predate uniform records and are marked as a legacy gap. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0037",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Read r3: its sources predate uniform records and are marked as a legacy gap. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0039",
-          "reviewed_revision": 3,
-          "review_note": "Mapped when the file was added; reviewed against revision 3."
+          "reviewed_revision": 4,
+          "review_note": "Read r4: its sources predate uniform records and are marked as a legacy gap. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0040",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Read r3: its sources predate uniform records and are marked as a legacy gap. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0041",
-          "reviewed_revision": 3,
-          "review_note": "Mapped when the file was added; reviewed against revision 3."
+          "reviewed_revision": 4,
+          "review_note": "Read r4: its sources predate uniform records and are marked as a legacy gap. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0042",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Read r3: its sources predate uniform records and are marked as a legacy gap. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0043",
-          "reviewed_revision": 3,
-          "review_note": "Mapped when the file was added; reviewed against revision 3."
+          "reviewed_revision": 4,
+          "review_note": "Read r4: Kind normalised from resolved_question to decision for uniform records. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0044",
@@ -6718,58 +6718,58 @@
         },
         {
           "id": "BRN-0045",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Read r3: its sources predate uniform records and are marked as a legacy gap. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0046",
-          "reviewed_revision": 5,
-          "review_note": "Mapped when the file was added; reviewed against revision 5."
+          "reviewed_revision": 6,
+          "review_note": "Read r6: Kind normalised from resolved_question to decision for uniform records. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0047",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Read r3: its sources predate uniform records and are marked as a legacy gap. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0048",
-          "reviewed_revision": 5,
-          "review_note": "Mapped when the file was added; reviewed against revision 5."
+          "reviewed_revision": 6,
+          "review_note": "Read r6: Kind normalised from resolved_question to decision for uniform records. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0049",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Read r3: its sources predate uniform records and are marked as a legacy gap. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0050",
-          "reviewed_revision": 4,
-          "review_note": "Mapped when the file was added; reviewed against revision 4."
+          "reviewed_revision": 5,
+          "review_note": "Read r5: Kind normalised from resolved_question to decision for uniform records. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0051",
-          "reviewed_revision": 3,
-          "review_note": "Mapped when the file was added; reviewed against revision 3."
+          "reviewed_revision": 4,
+          "review_note": "Read r4: Kind normalised from resolved_question to decision for uniform records. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0052",
-          "reviewed_revision": 3,
-          "review_note": "Mapped when the file was added; reviewed against revision 3."
+          "reviewed_revision": 4,
+          "review_note": "Read r4: its sources predate uniform records and are marked as a legacy gap. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0053",
-          "reviewed_revision": 3,
-          "review_note": "Mapped when the file was added; reviewed against revision 3."
+          "reviewed_revision": 4,
+          "review_note": "Read r4: Kind normalised from resolved_question to decision for uniform records. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0054",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Read r3: its sources predate uniform records and are marked as a legacy gap. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "BRN-0055",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Read r3: Kind normalised from resolved_question to decision for uniform records. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "REQ-0055",
@@ -6803,13 +6803,13 @@
         },
         {
           "id": "ARC-0026",
-          "reviewed_revision": 4,
-          "review_note": "Mapped when the file was added; reviewed against revision 4."
+          "reviewed_revision": 5,
+          "review_note": "Read r5: Kind normalised from design_constraint to constraint for uniform records. Record metadata only; the file's contract is unchanged."
         },
         {
           "id": "TST-0057",
-          "reviewed_revision": 6,
-          "review_note": "Mapped when the file was added; reviewed against revision 6."
+          "reviewed_revision": 7,
+          "review_note": "Read r7: Kind normalised from unit_test to automated_test for uniform records. Record metadata only; the file's contract is unchanged."
         }
       ],
       "reviewed_sha256": "1a766ecc5d06537bb8680dfd898541820ca3e119fdf9bc107624ab271969b6fb"
