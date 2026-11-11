@@ -183,10 +183,12 @@ export function useLiveHistory(image: AppImage, address: StoreAddress | undefine
     pending.current = requestAnimationFrame(() => { pending.current = undefined; void send(false) })
   }).current
   useLayoutEffect(() => {
+    // What a held view draws (a preview) says nothing of which capsules the live world keeps a history of.
+    if (held) return
     const now = new Set(paused ? [] : [...kept.keys()].map(id => keyOf(address, id)))
     for (const key of running.current) if (!now.has(key)) { breakRun(key); seen.current.delete(key); running.current.delete(key) }
     for (const key of now) running.current.add(key)
-    if (kept.size && !paused && !held) schedule()
+    if (kept.size && !paused) schedule()
   })
   const recording = kept.size > 0
   useEffect(() => {

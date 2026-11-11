@@ -2,7 +2,8 @@
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039
 // Goal 25d (REQ-0048): a command's preview stays in its worldline. While the shell draws what saving the text would give,
 // the signals and layout boxes that drawing would raise never reach the live session; Escape leaves the live session
-// exactly as it was, and once the command is saved the live session is told about the world as saved.
+// exactly as it was, and once the command is saved the live session is told about the world as saved. Nor does a capsule
+// only the preview draws start its machines in the live session.
 import '@testing-library/jest-dom/vitest'
 import { act, cleanup, fireEvent, render, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeAll, expect, test, vi } from 'vitest'
@@ -81,4 +82,49 @@ test('a preview raises no signal or layout box into the live session; Escape lea
   width = 120
   view.rerender(shell())
   await waitFor(async () => { await frames(); expect([...raised].sort()).toEqual([`layout.box ${TEXT}`, `signal.moved ${TEXT}`]) })
+})
+
+test('a capsule only the preview draws starts no machine in the live session; once saved it does', async () => {
+  // The live world has the home page's text hidden.
+  const fake = fakeStore({ image: structuredClone(cas), revision: 3, values: [stored(TEXT, 'placement.shown', 'personal', false)] })
+  vi.stubGlobal('fetch', vi.fn(async (input: RequestInfo | URL, init?: RequestInit) =>
+    String(input).endsWith('.wasm') ? new Response(module) : fake.fetch(input, init)))
+  const drawn: string[] = []
+  const bar: BarRuntime = { ready: true, hasBindings: false, has: id => id === 'cas.bar.bottom', draw: id => { drawn.push(id) },
+    isOpen: () => true, setOpen() {}, errorFor: () => undefined, popOut: () => undefined, floating: () => false, hasPopOut: () => false,
+    menuEntry() {}, ...machineStub() }
+  const storeAt = async (revision: number): Promise<FoldStore> =>
+    ({ address, revision, rows: [], values: await loadStoredValues(address, fake.fetch), refresh: vi.fn(async () => undefined) })
+  let store = await storeAt(3)
+  const shell = () => <ImageView image={withStoredValues(compiled, [...store.values ?? []], PROFILE).image} compiled={compiled} store={store}
+    barRuntime={bar} />
+  const view = render(shell())
+  const shown = () => view.container.querySelector(`[data-capsule-id="${TEXT}"]`)
+  const input = within(view.container.querySelector<HTMLElement>('[data-capsule-id="cas.bar.bottom.command"]')!).getByRole('combobox')
+  const status = () => input.getAttribute('aria-describedby')?.split(' ').map(id => document.getElementById(id)?.textContent).join(' ')
+  const type = (text: string) => fireEvent.change(input, { target: { value: text } })
+  await frames()
+  expect(shown()).toBeNull()
+  expect(drawn).not.toContain(TEXT)
+  // The preview draws it; the live session is not asked to start its machines.
+  const command = `${TEXT} set setting placement.shown value true`
+  type(' '); type('')
+  await waitFor(() => { type(command); expect(status()).toContain('Preview') })
+  await waitFor(() => expect(shown()).not.toBeNull())
+  await frames()
+  expect(drawn).not.toContain(TEXT)
+  // Escape: it is gone again, and was never started.
+  fireEvent.keyDown(input, { key: 'Escape' })
+  if ((input as HTMLInputElement).value) fireEvent.keyDown(input, { key: 'Escape' })
+  await waitFor(() => expect(shown()).toBeNull())
+  await frames()
+  expect(drawn).not.toContain(TEXT)
+  // Saved, the world as saved draws it, through the live session.
+  type(command)
+  await waitFor(() => expect(status()).toContain('Preview'))
+  fireEvent.keyDown(input, { key: 'Enter' })
+  await waitFor(() => expect(fake.changeSets()).toHaveLength(1))
+  store = await storeAt(4)
+  view.rerender(shell())
+  await waitFor(() => expect(drawn).toContain(TEXT))
 })

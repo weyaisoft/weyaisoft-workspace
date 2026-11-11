@@ -188,12 +188,14 @@ test('while held, as while a command previews, nothing is recorded and the run g
   let box: LiveBox = { x: 1, y: 2, width: 3, height: 4 }
   const frame = () => new Promise(resolve => requestAnimationFrame(resolve))
   const pause = () => new Promise(resolve => setTimeout(resolve, 5))
-  const hook = renderHook(({ held }) => useLiveHistory(kept, address, () => box, () => ({ visible: true }), false, held),
-    { initialProps: { held: false } })
+  const plain = await image()
+  const hook = renderHook(({ drawn, held }) => useLiveHistory(drawn, address, () => box, () => ({ visible: true }), false, held),
+    { initialProps: { drawn: kept, held: false } })
   await waitFor(async () => expect(await last('session')).toHaveProperty('record.box.x', 1))
   const first = (await last('session') as { record: { time_ms: number } }).record.time_ms
-  // The preview moves the box: nothing is recorded, not even as the page goes away.
-  hook.rerender({ held: true })
+  // The preview moves the box and switches the history off: nothing is recorded, not even as the page goes away, and
+  // the history the live world keeps runs on.
+  hook.rerender({ drawn: plain, held: true })
   box = { x: 9, y: 2, width: 3, height: 4 }
   window.dispatchEvent(new Event('resize'))
   await frame(); await frame()
@@ -204,7 +206,7 @@ test('while held, as while a command previews, nothing is recorded and the run g
   expect(await last('session')).toHaveProperty('record.box.x', 1)
   // Cleared, the box is back where it was: that equals the last record, so nothing new is sent.
   box = { x: 1, y: 2, width: 3, height: 4 }
-  hook.rerender({ held: false })
+  hook.rerender({ drawn: kept, held: false })
   await frame(); await frame()
   expect(await last('session')).toHaveProperty('record.time_ms', first)
   // The next change is recorded on the same run, so the held time is covered by the record before it, not left a gap.

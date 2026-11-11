@@ -252,34 +252,45 @@ for (const width of [1440, 375]) {
   })
 
   // Each keystroke's latency is from its keydown to the frame painted after it: a frame callback then a task, so the
-  // render the text's preview causes, and its paint, are inside it. Keys go one at a time, each once the last is measured.
+  // render the text's preview causes, and its paint, are inside it. Keys go one at a time, each once the last is measured:
+  // the command typed, then its last value edited over and over (deleting and typing digits), where most keys preview.
   test(`at ${width} px the preview's latency while typing and deleting is measured and reported`, async () => {
     await withStore(width, async (page, fake) => {
       const line = page.locator(`[data-capsule-id="${LINE}"]`), input = line.locator('input')
       await tabTo(page, fake)
-      await page.evaluate(() => {
+      // Each sample also says whether the frame it waited for showed a preview (the status under the field says so).
+      await page.evaluate(line => {
         window.keyLatency = []
         addEventListener('keydown', () => {
           const start = performance.now()
-          requestAnimationFrame(() => setTimeout(() => window.keyLatency.push(performance.now() - start)))
+          requestAnimationFrame(() => setTimeout(() => window.keyLatency.push({ ms: performance.now() - start,
+            preview: !!document.querySelector(`[data-capsule-id="${line}"] [role="status"]`)?.textContent?.startsWith('Preview') })))
         }, true)
-      })
+      }, LINE)
       const measured = () => page.evaluate(() => window.keyLatency.length)
-      const keys = [...DONE.split(''), ...Array(12).fill('Backspace')]
+      const text = 'cas.header.home set setting text.name value "Start" : cas.floating set setting appearance.opacity value 60'
+      const edits = Array(10).fill(['Backspace', 'Backspace', '4', '5', 'Backspace', 'Backspace', '6', '0']).flat()
+      const keys = [...text.split(''), ...edits]
       for (const [n, key] of keys.entries()) {
         await page.keyboard.press(key === ' ' ? 'Space' : key)
         await expect.poll(measured).toBe(n + 1)
       }
-      expect(await input.inputValue()).toBe(DONE.slice(0, -12))
+      expect(await input.inputValue()).toBe(text)
       expect(await input.evaluate(e => e === document.activeElement)).toBe(true)
       expect(commands(fake)).toHaveLength(0)
-      const taken = await page.evaluate(() => window.keyLatency), samples = [...taken].sort((a, b) => a - b)
-      expect(samples).toHaveLength(keys.length)
-      expect(samples.every(Number.isFinite)).toBe(true)
-      const at = q => samples[Math.min(samples.length - 1, Math.ceil(q * samples.length) - 1)]
+      const taken = await page.evaluate(() => window.keyLatency)
+      expect(taken).toHaveLength(keys.length)
+      expect(taken.every(sample => Number.isFinite(sample.ms))).toBe(true)
+      const previewed = taken.filter(sample => sample.preview)
+      expect(previewed.length, 'some keystrokes draw a preview').toBeGreaterThan(0)
       const ms = value => `${value.toFixed(1)} ms`
-      console.log(`preview latency at ${width} px over ${samples.length} keystrokes (${DONE.length} typed, 12 deleted):`,
-        `median ${ms(at(0.5))}, p95 ${ms(at(0.95))}, max ${ms(samples[samples.length - 1])} (key ${taken.indexOf(samples[samples.length - 1]) + 1})`)
+      const summary = list => {
+        const sorted = list.map(sample => sample.ms).sort((a, b) => a - b), max = sorted[sorted.length - 1]
+        const at = q => sorted[Math.min(sorted.length - 1, Math.ceil(q * sorted.length) - 1)]
+        return `median ${ms(at(0.5))}, p95 ${ms(at(0.95))}, max ${ms(max)} (key ${taken.findIndex(sample => sample.ms === max) + 1})`
+      }
+      console.log(`preview latency at ${width} px over ${taken.length} keystrokes (${text.length} typed, then ${edits.length} edits): ${summary(taken)};`,
+        `the ${previewed.length} that drew a preview: ${summary(previewed)}`)
     })
   })
 
