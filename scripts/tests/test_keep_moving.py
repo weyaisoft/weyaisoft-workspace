@@ -90,13 +90,30 @@ class KeepMoving(unittest.TestCase):
         self.assertEqual(self.stops({"session_id": "s"}, {"session_id": "s", "background_tasks": [{"id": "b1"}]},
                                     {"stop_hook_active": True, "session_id": "s"}), ["block", None, "block"])
 
-    def test_an_unreadable_record_counts_as_no_block_before(self):
+    def test_a_marker_it_cannot_check_falls_back_to_the_flag(self):
+        real = Path.stat
+
+        def stat(path, *args, **kwargs):
+            if "keep-moving" in str(path):
+                raise PermissionError("denied")
+            return real(path, *args, **kwargs)
+
+        with patch.object(Path, "stat", stat):
+            self.assertEqual(self.stops({"session_id": "s"}, {"stop_hook_active": True, "session_id": "s"},
+                                        {"stop_hook_active": True, "session_id": "s"}), ["block", None, None])
+
+    def test_no_usable_session_id_falls_back_to_the_flag(self):
+        for session in (None, "", "../escape", 7):
+            hook = {"session_id": session}
+            self.assertEqual(self.stops(hook, {**hook, "stop_hook_active": True}), ["block", None], session)
+
+    def test_sessions_keep_separate_markers(self):
         with tempfile.TemporaryDirectory() as root:
-            Path(root, "temp").mkdir()
-            Path(root, "temp", "keep-moving.json").write_text("not json", encoding="utf-8")
-            hook = {"stop_hook_active": True, "session_id": "s"}
-            self.assertEqual(self.run_hook(hook, memory("in_progress"), root)["decision"], "block")
-            self.assertIsNone(self.run_hook(hook, memory("in_progress"), root))
+            self.run_hook({"session_id": "a"}, memory("in_progress"), root)
+            self.run_hook({"session_id": "b"}, memory("in_progress"), root)
+            self.assertEqual(sorted(p.name for p in Path(root, "temp", "keep-moving").iterdir()), ["a", "b"])
+            self.assertIsNone(self.run_hook({"stop_hook_active": True, "session_id": "a"}, memory("in_progress"), root))
+            self.assertEqual([p.name for p in Path(root, "temp", "keep-moving").iterdir()], ["b"])
 
     def test_without_a_record_it_falls_back_to_the_flag(self):
         with tempfile.TemporaryDirectory() as root:
