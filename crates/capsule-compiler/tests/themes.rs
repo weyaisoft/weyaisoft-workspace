@@ -181,6 +181,26 @@ fn a_theme_failing_a_frame_pair_is_refused_at_compile_naming_the_pair() {
     assert!(!refused.iter().any(|r| r.contains("theme dark frame pair")), "only the failing theme is named: {refused:?}");
 }
 
+/// FAIL-0001: a theme failing a frame pair is refused at the theme's token, read from a file or from a change set, not
+/// at core's frame_pairs row.
+#[test]
+fn a_frame_pair_refusal_points_at_the_themes_token() {
+    let mut docs = themes_world();
+    let surface = doc(&mut docs, "themes/light.json")["tokens"]["surface"]["value"].clone();
+    doc(&mut docs, "themes/light.json")["tokens"]["text_2"]["value"] = surface;
+    let refused = reasons(&check(&docs, &[]));
+    let contrast: Vec<_> = refused.iter().filter(|r| r.contains("frame pair text_2 on surface")).collect();
+    assert!(!contrast.is_empty() && contrast.iter().all(|r| r.starts_with("T_CONTRAST  themes/light.json.tokens.text_2:")),
+        "{refused:?}");
+    let mut session = without_light();
+    let mut light = read("themes/light.json");
+    light["tokens"]["text_2"]["value"] = light["tokens"]["surface"]["value"].clone();
+    let refused = theme_refusals(&mut session, json!([light]));
+    assert!(refused.iter().any(|r| r.starts_with("T_CONTRAST  spec.themes[0].tokens.text_2:")
+        && r.contains("frame pair text_2 on surface")), "{refused:?}");
+    assert!(!refused.iter().any(|r| r.contains("core.json")), "{refused:?}");
+}
+
 /// Goal 1: a change set's theme failing a frame pair is refused naming it, and nothing is saved.
 #[test]
 fn a_change_sets_theme_failing_a_frame_pair_is_refused_naming_the_pair() {

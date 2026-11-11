@@ -13,6 +13,7 @@ import * as ImageAsOfProcedure from "../image_as_of_procedure";
 import * as LastingProcedure from "../lasting_procedure";
 import * as LiveHistoryAsOfProcedure from "../live_history_as_of_procedure";
 import * as PersonStateProcedure from "../person_state_procedure";
+import * as ReadStoreAuditProcedure from "../read_store_audit_procedure";
 import * as ReadWorldRevisionProcedure from "../read_world_revision_procedure";
 import * as RollbackPlanProcedure from "../rollback_plan_procedure";
 import * as SettingValuesProcedure from "../setting_values_procedure";
@@ -33,6 +34,8 @@ export type LiveHistoryAsOfArgs = __Infer<typeof LiveHistoryAsOfProcedure.params
 export type LiveHistoryAsOfResult = __Infer<typeof LiveHistoryAsOfProcedure.returnType>;
 export type PersonStateArgs = __Infer<typeof PersonStateProcedure.params>;
 export type PersonStateResult = __Infer<typeof PersonStateProcedure.returnType>;
+export type ReadStoreAuditArgs = __Infer<typeof ReadStoreAuditProcedure.params>;
+export type ReadStoreAuditResult = __Infer<typeof ReadStoreAuditProcedure.returnType>;
 export type ReadWorldRevisionArgs = __Infer<typeof ReadWorldRevisionProcedure.params>;
 export type ReadWorldRevisionResult = __Infer<typeof ReadWorldRevisionProcedure.returnType>;
 export type RollbackPlanArgs = __Infer<typeof RollbackPlanProcedure.params>;

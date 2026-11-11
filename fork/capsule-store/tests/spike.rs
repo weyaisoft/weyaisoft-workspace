@@ -700,6 +700,30 @@ fn measure_call() {
     }
 }
 
+/// Goal 26: the store audit on a generated world, run by run as the module schedules it, at the batch size the module
+/// uses. Prints each run's seconds and peak live heap, then the verdict; the world must pass.
+#[test]
+#[ignore]
+fn measure_audit() {
+    assert!(!cfg!(debug_assertions), "measure the audit in release mode");
+    let world = PathBuf::from(std::env::var("S4_WORLD").unwrap());
+    let mut store = loaded(&world);
+    let capsules = store.capsules.len();
+    let mut runs = vec![];
+    let started = Instant::now();
+    while store.audit_due {
+        store.audit_due = false;
+        PEAK.store(LIVE.load(Ordering::Relaxed), Ordering::Relaxed);
+        let run = Instant::now();
+        audit_store(&mut store, AUDIT_BATCH_CAPSULES).unwrap();
+        runs.push(json!({"seconds":run.elapsed().as_secs_f64(),"peak_live_heap_bytes":PEAK.load(Ordering::Relaxed)}));
+    }
+    let audit = store_audit(&store).unwrap();
+    println!("AUDIT\t{}", json!({"capsules":capsules,"batch_capsules":AUDIT_BATCH_CAPSULES,"runs":runs,
+        "total_seconds":started.elapsed().as_secs_f64(),"status":audit.status,"batches":audit.batches}));
+    assert_eq!(audit.status, "passed", "{}", audit.refusals);
+}
+
 #[test]
 #[ignore]
 fn export_fixture() {

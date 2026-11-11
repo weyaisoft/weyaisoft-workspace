@@ -15,62 +15,6 @@ pub fn plan_load(documents: &[(String,String)], batch_capsules: usize) -> Result
     order_load(documents, batch_capsules)
 }
 
-fn order_load(documents: &[(String,String)], batch_capsules: usize) -> Result<Vec<Vec<(String,String)>>,String> {
-    use std::collections::{BTreeSet, HashMap};
-    let parsed: Vec<Value> = documents.iter().map(|(_,text)| serde_json::from_str(text).map_err(|e|e.to_string())).collect::<Result<_,_>>()?;
-    let mut providers: HashMap<String,BTreeSet<usize>> = HashMap::new();
-    for (index, doc) in parsed.iter().enumerate() {
-        let mut declare = |name: &str| { if !name.is_empty() { providers.entry(name.into()).or_default().insert(index); } };
-        for field in ["id", "name"] { if let Some(id) = doc[field].as_str() { declare(id); } }
-        if doc["schema"] == "capsuleer/setting-value@1" { declare(&setting_id(doc)); }
-        for field in ["capsules", "settings", "types", "units", "events", "effects", "ops", "renderers"] {
-            for value in doc[field].as_array().into_iter().flatten() {
-                for key in ["id", "name"] { if let Some(id) = value[key].as_str() { declare(id); } }
-            }
-        }
-        if doc["schema"] == "capsuleer/package@1" || doc["schema"] == "capsuleer/text@1" {
-            let field = if doc["schema"] == "capsuleer/text@1" { "entries" } else { "text" };
-            for key in doc[field].as_object().into_iter().flat_map(|v|v.keys()) { declare(key); }
-        }
-    }
-    fn references(value: &Value, providers: &HashMap<String,BTreeSet<usize>>, last: &mut usize) {
-        match value {
-            Value::String(name) => if let Some(indices) = providers.get(name) { if let Some(index) = indices.last() { *last = (*last).max(*index); } },
-            Value::Array(items) => for item in items { references(item, providers, last); },
-            Value::Object(items) => for (name,item) in items {
-                if let Some(indices) = providers.get(name) { if let Some(index) = indices.last() { *last = (*last).max(*index); } }
-                references(item, providers, last);
-            },
-            _ => (),
-        }
-    }
-    let mut through: Vec<_> = (0..parsed.len()).collect();
-    for (i,doc) in parsed.iter().enumerate() { references(doc, &providers, &mut through[i]); }
-    // A change set's set and reset entries address stored values, which declare no id or name of their own.
-    for (i,doc) in parsed.iter().enumerate().filter(|(_,doc)| doc["schema"] == "capsuleer/change-set@1") {
-        let addresses = list(&doc["set"]).iter().map(|entry| setting_id(&entry["value"])).chain(list(&doc["reset"]).iter().map(setting_id));
-        for address in addresses {
-            if let Some(index) = providers.get(&address).and_then(|indices| indices.last()) { through[i] = through[i].max(*index); }
-        }
-    }
-    let count = |doc: &Value| if doc["schema"] == "capsuleer/capsule@1" { 1 } else { doc["capsules"].as_array().map_or(0,Vec::len) };
-    let mut batches = vec![];
-    let mut start = 0;
-    while start < documents.len() {
-        let (mut end, mut scanned, mut capsules) = (start, start, 0);
-        loop {
-            while scanned <= end {
-                end = end.max(through[scanned]);
-                capsules += count(&parsed[scanned]); scanned += 1;
-            }
-            if end + 1 == documents.len() || capsules + count(&parsed[end+1]) > batch_capsules { break; }
-            end += 1;
-        }
-        batches.push(documents[start..=end].to_vec()); start = end + 1;
-    }
-    Ok(batches)
-}
-
 #[cfg(test)]
 // trace: TST-0008
 mod ordering_tests {
@@ -134,11 +78,27 @@ pub struct MemoryStore {
     /// Live-state records by seq (goal 24e), and the last seq given, as the module's auto_inc gives them.
     pub live: BTreeMap<u64, LiveRecord>,
     pub live_seq: u64,
+    /// The store audit's report and the checked prefix it carries between batches (goal 26).
+    pub audit: Option<StoreAudit>,
+    pub audit_state: Option<AuditState>,
+    /// Whether an audit run is due: the module schedules one after a commit that tells clients of a new revision, and
+    /// after a run that leaves batches to check.
+    pub audit_due: bool,
     /// Effect requests by id (goal 25c), and the last id given, as the module's auto_inc gives them.
     pub requests: BTreeMap<u64, EffectRequest>,
     pub request_seq: u64,
 }
 impl MemoryStore {
+    /// Runs the audit the module would schedule, batch after batch, until none is due; gives how many runs it took.
+    pub fn run_audit(&mut self, batch_capsules: usize) -> Result<usize, String> {
+        let mut runs = 0;
+        while self.audit_due {
+            self.audit_due = false;
+            audit_store(self, batch_capsules)?;
+            runs += 1;
+        }
+        Ok(runs)
+    }
     /// Plays a build that released exactly what `change`'s catalogue steps save from this store's world: each step's
     /// resulting catalogue, and its carried migration.
     pub fn plays_release(&mut self, change: &Value) {
@@ -183,6 +143,14 @@ impl Backend for MemoryStore {
         for seq in drop { self.live.remove(seq); }
         let kept = self.live.get_mut(&row.seq).ok_or_else(|| format!("Live-state record {} is not kept", row.seq))?;
         *kept = row;
+        Ok(())
+    }
+    fn audit(&self) -> Option<StoreAudit> { self.audit.clone() }
+    fn audit_state(&self) -> Option<AuditState> { self.audit_state.clone() }
+    fn commit_audit(&mut self, audit: StoreAudit, state: Option<AuditState>, more: bool) -> Result<(), String> {
+        self.audit = Some(audit);
+        self.audit_state = state;
+        self.audit_due = more;
         Ok(())
     }
     fn requests(&self, profile: &str) -> Vec<EffectRequest> { self.requests.values().filter(|r| r.profile == profile).cloned().collect() }
@@ -246,7 +214,7 @@ impl Backend for MemoryStore {
         if let Some(image) = patch.image { self.image = Some(image); wrote!(); }
         if let Some(row) = patch.log { self.log.insert(row.revision,row); wrote!(); }
         for mut row in patch.requests { self.request_seq += 1; row.id = self.request_seq; self.requests.insert(row.id, row); wrote!(); }
-        if let Some(row) = patch.notification { self.notification = Some(row); wrote!(); }
+        if let Some(row) = patch.notification { self.notification = Some(row); self.audit_due = true; wrote!(); }
         self.metadata = patch.world;
         wrote!();
         Ok(())

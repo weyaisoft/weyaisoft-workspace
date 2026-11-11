@@ -21,8 +21,20 @@ pub struct ImageJob {
     pub scheduled_at: spacetimedb::ScheduleAt,
 }
 
+#[table(accessor = audit_job, scheduled(audit_store))]
+#[derive(Clone)]
+pub struct AuditJob {
+    #[primary_key]
+    #[auto_inc]
+    pub scheduled_id: u64,
+    pub scheduled_at: spacetimedb::ScheduleAt,
+}
+
 struct Tables<'a>(&'a ReducerContext);
 thread_local! { static CACHE: std::cell::RefCell<SessionCache> = std::cell::RefCell::new(SessionCache::default()); }
+// The audit job whose run is in progress. The Fork runs a scheduled reducer in the transaction that still holds its job
+// row and deletes that row by id only after the reducer returns, so the running job is never an outstanding one.
+thread_local! { static RUNNING_AUDIT: std::cell::Cell<Option<u64>> = const { std::cell::Cell::new(None) }; }
 impl Backend for Tables<'_> {
     fn world(&self) -> World { self.0.db.world().singleton().find(0).unwrap_or_default() }
     fn document(&self, ordinal: u64) -> Option<Document> { self.0.db.document().ordinal().find(ordinal) }
@@ -56,6 +68,16 @@ impl Backend for Tables<'_> {
         for seq in drop { self.0.db.live_history().seq().delete(seq); }
         if self.0.db.live_history().seq().find(row.seq).is_none() { return Err(format!("Live-state record {} is not kept", row.seq)); }
         self.0.db.live_history().seq().update(row);
+        Ok(())
+    }
+    fn audit(&self) -> Option<StoreAudit> { self.0.db.store_audit().singleton().find(0) }
+    fn audit_state(&self) -> Option<AuditState> { self.0.db.audit_state().singleton().find(0) }
+    fn commit_audit(&mut self, audit: StoreAudit, state: Option<AuditState>, more: bool) -> Result<(), String> {
+        if self.0.db.store_audit().singleton().find(0).is_some() { self.0.db.store_audit().singleton().update(audit); }
+        else { self.0.db.store_audit().try_insert(audit).map_err(|e| e.to_string())?; }
+        self.0.db.audit_state().singleton().delete(0);
+        if let Some(state) = state { self.0.db.audit_state().try_insert(state).map_err(|e| e.to_string())?; }
+        if more { schedule_audit(self.0)?; }
         Ok(())
     }
     fn requests(&self, profile: &str) -> Vec<EffectRequest> {
@@ -112,6 +134,8 @@ impl Backend for Tables<'_> {
         // A log entry is only ever inserted: one at a revision already logged fails, and the transaction with it.
         if let Some(row) = patch.log { self.0.db.change_set_log().try_insert(row).map_err(|e| e.to_string())?; }
         for row in patch.requests { self.0.db.effect_request().try_insert(row).map_err(|e| e.to_string())?; }
+        // A new revision, or a sealed load, is audited after commit; one outstanding run coalesces them.
+        if patch.notification.is_some() { schedule_audit(self.0)?; }
         if let Some(row) = patch.notification {
             if self.0.db.world_revision().singleton().find(0).is_some() {
                 self.0.db.world_revision().singleton().update(row);
@@ -152,6 +176,31 @@ pub fn emit_app_image(ctx: &ReducerContext, _job: ImageJob) -> Result<(),String>
         log::error!("APP_IMAGE_EMIT_FAILED {}", json!({"revision":revision,"error":error}));
     }
     result
+}
+fn schedule_audit(ctx: &ReducerContext) -> Result<(), String> {
+    let running = RUNNING_AUDIT.with(std::cell::Cell::get);
+    if ctx.db.audit_job().iter().any(|job| Some(job.scheduled_id) != running) { return Ok(()); }
+    // Ids come from the sequence and are never reused, so the next run's row can't be the one the Fork deletes.
+    ctx.db.audit_job().try_insert(AuditJob { scheduled_id:0, scheduled_at:ctx.timestamp.into() }).map(|_| ()).map_err(|e| e.to_string())
+}
+/// Goal 26: one batch of the store's audit per run, scheduled after commits; a failed audit is logged with its report.
+#[reducer]
+pub fn audit_store(ctx: &ReducerContext, job: AuditJob) -> Result<(),String> {
+    if ctx.sender() != ctx.database_identity() { return Err("the store audit is scheduled by the module".into()); }
+    let mut store = Tables(ctx);
+    RUNNING_AUDIT.with(|running| running.set(Some(job.scheduled_id)));
+    let ran = super::audit_store(&mut store, AUDIT_BATCH_CAPSULES);
+    RUNNING_AUDIT.with(|running| running.set(None));
+    ran?;
+    if let Some(audit) = store.audit().filter(|audit| audit.status == "failed" && audit.finished_ms == store.now_ms()) {
+        log::error!("STORE_AUDIT_FAILED {}", json!({"revision":audit.revision,"refusals":audit.refusals}));
+    }
+    Ok(())
+}
+/// Clients and scripts read the store audit's report through this procedure (goal 26).
+#[procedure]
+pub fn read_store_audit(ctx: &mut ProcedureContext) -> Option<StoreAudit> {
+    ctx.with_tx(|tx| super::store_audit(&Tables(tx)))
 }
 fn linear_bytes() -> usize { core::arch::wasm32::memory_size::<0>() * 65536 }
 #[derive(Default)]
