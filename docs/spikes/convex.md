@@ -641,3 +641,129 @@ Not verified:
 - Timing behaviour, key reuse limits and a secret held in `process.env` or component env. The secret here was generated per call.
 
 Process clean-up: `convex dev` was stopped through the task runner. That left `sh.exe` (the wrapper), `convex-local-backend.exe` and `esbuild.exe` running, as in the earlier spike. Each had a command line under this run's own scratch folder. I stopped all three by PID and listed processes with this worktree's path again: none remained.
+
+## Addendum 2: can a client call a component's functions?
+
+**Answer.** No, on the local backend. Without the deployment's admin key, no caller could run any function defined in the component: not its public `mutation`, `query` or `action`, and not its `internalMutation`. That covered no key, a wrong admin key and a signed-in user with a valid JWT, on every route a client has, and no row was written. With the admin key, the same addressing ran all four, so the refusals are not an addressing mistake.
+
+**How established.** Verified by running against a local anonymous Convex backend on Windows 11, on 2026-11-11. This is a local backend only. Convex cloud was not checked (no account), so a cloud-only difference in this check is not ruled out.
+
+| Item | Version |
+|---|---|
+| convex | 1.49.0 (read from `node_modules/convex/package.json`) |
+| Local backend | `precompiled-2026-10-22-1447815`, downloaded by the CLI into this run's own folder |
+| node | v26.3.0 |
+
+Setup was the same as the earlier spike: the `cx.sh` wrapper with `CONVEX_AGENT_MODE=anonymous` and `HOME`, `USERPROFILE` and `LOCALAPPDATA` pointed into the scratch folder, `convex dev` as a hidden background task, and ports 3210 and 3211, which were free. Scratch code was in `temp/spikes/convex-reach/` (not committed, now deleted). The admin key was read from the local deployment's `config.json` by the probe scripts and never printed. The JWT signing key was a throwaway ES256 key generated for the run.
+
+The test app:
+
+- component `reach` (`convex/components/reach/lib.ts`), one table `rows`: `add` (public mutation, inserts a row), `count` (public query), `act` (public action, which inserts a row through `add`), `addInternal` (internalMutation, inserts a row);
+- app `convex/app.ts`: `callAdd` (public mutation calling `components.reach.lib.add`, the control that the component works), `listTags` (public query through the component, used to count rows after every attempt), `appInternal` (internalMutation calling the component), and `whoami` (returns the JWT subject).
+
+### How a component function is addressed on the wire
+
+The function path stays relative to the component (`lib:add`). A separate field, `componentPath`, names the component (`"reach"`). The component name never goes into the path. In the installed package:
+
+- `src/browser/http_client.ts`: `ConvexHttpClient.function(fn, componentPath, args)` (marked `@internal`) sends `POST /api/function` with body `{ componentPath, path, format: "convex_encoded_json", args }`. The public `mutation`, `query` and `action` methods post to `/api/mutation`, `/api/query` and `/api/action` with `{ path, format, args: [args] }` and have no component field.
+- `src/cli/lib/run.ts`: `runFunctionAndLog` creates a `ConvexHttpClient`, calls `setAdminAuth(adminKey)` and then `client.function(ref, componentPath, args)`. So `convex run --component reach lib:add` is `/api/function` with `componentPath` and `Authorization: Convex <admin key>`.
+- `src/browser/sync/protocol.ts`: the WebSocket messages `AddQuery`, `MutationRequest` and `ActionRequest` carry an optional `componentPath`. The comments on the mutation and action messages say "Only admin auth is allowed to run mutations on non-root components" (and the same for actions). `src/browser/sync/client.ts` passes the field through `mutationInternal`, `actionInternal` and `subscribe(..., { componentPath })`, all marked `@internal`. `BaseConvexClient` is exported from `convex/browser`, so any browser script can send it.
+- `src/cli/lib/runTestFunction.ts`: `convex run --inline-query --component` posts to `/api/run_test_function` with an `adminKey` field in the body and a `componentId`.
+
+### Attempts
+
+Each route and addressing was tried three times: with the admin key (control), with no key, and with a wrong admin key of the same shape. Rows were counted through `app:listTags` before and after every attempt. The probe made 348 attempts on component functions (6 routes × 4 functions × 5 addressings × 3 callers, minus 12 that the typed HTTP methods cannot express). The 232 attempts without the admin key all failed and wrote no rows. A signed-in user, raw WebSocket frames and `run_test_function` were tried separately.
+
+| Caller | Route | Addressing | Result | Row written |
+|---|---|---|---|---|
+| Admin key | `/api/function` (`convex run --component`, `ConvexHttpClient.function`, raw POST) | `componentPath: "reach"`, `lib:<fn>` | all four ran | yes (`add`, `act`, `addInternal`; `count` returned the count) |
+| Admin key | WebSocket (`BaseConvexClient`, raw frames) | `componentPath: "reach"`, `lib:<fn>` | all four ran | yes |
+| No key | `/api/function` | `componentPath` | HTTP 403 `BadDeployKey` | no |
+| Wrong key | `/api/function` | `componentPath` | HTTP 401 `BadAdminKey` | no |
+| Signed-in user (valid JWT) | `/api/function` | `componentPath` | `BadDeployKey` | no |
+| No key | WebSocket | `componentPath` | server closed the socket, code 1011 `InternalServerError` (client: timeout, or `Connection lost while action was in flight`) | no |
+| Wrong key | WebSocket | `componentPath` | socket closed, code 1006 (client: timeout, or `Connection lost while action was in flight`) | no |
+| Signed-in user (valid JWT) | WebSocket | `componentPath` | socket closed, code 1011 `InternalServerError` | no |
+| Any, including admin | `/api/mutation`, `/api/query`, `/api/action` (typed client methods, raw POST) | `componentPath` in the body | `Could not find public function for 'lib:<fn>'`: the field is ignored and the path is looked up in the app (wrong key: HTTP 401) | no |
+| Any, including admin | `/api/run/<id>` | `lib/<fn>` with `componentPath`, `reach/lib/<fn>`, `components/reach/lib/<fn>` | `Could not find function` (wrong key: HTTP 401) | no |
+| Any, including admin | all routes | `reach/lib:<fn>`, `components/reach/lib:<fn>`, `lib:<fn>` without `componentPath` | `Could not find (public) function` (wrong key: HTTP 401 or socket closed) | no |
+| Any, including admin | all routes | `reach:lib:<fn>` | HTTP 400 `BadConvexFunctionIdentifier ... Invalid module path 'reach:lib'` (WebSocket: socket closed) | no |
+| Admin key | `/api/run_test_function` | `componentId` of `reach`, inline query over `rows` | HTTP 200, returned the row count | read only |
+| No key | `/api/run_test_function` | same, no `adminKey` field | HTTP 400 `BadJsonBody` (missing field); with `adminKey: ""`, HTTP 401 `BadAdminKey` | no |
+| Wrong key | `/api/run_test_function` | same | HTTP 401 `BadAdminKey` | no |
+
+Only `/api/function`, the WebSocket and `/api/run_test_function` can address a component. `/api/function` refuses every call without the admin key, even the app's public query, before it looks at the target. On the WebSocket, when an ordinary connection sends `componentPath`, the server closes the socket.
+
+### Controls
+
+- **Positive control (CLI, admin key).** `convex run --component reach lib:add '{"tag":"cli"}'` returned `"component add ok: cli"`, `lib:count` returned `1`, `lib:act` returned `"component action ok: cli"` and `lib:addInternal` returned `"component internal ok: cli"`. `app:listTags` then included the rows `cli`, `via-action:cli` and `internal:cli`. The probe's admin attempts with `componentPath` over `/api/function` and the WebSocket also ran all four, each writing its row.
+- **The app's own internalMutation** (`app:appInternal`) ran with the admin key on all six routes (one row each). With no key it was refused: `Could not find public function for 'app:appInternal'` on the typed client, the WebSocket and raw `/api/mutation`, `Could not find function` on `/api/run`, and HTTP 403 `BadDeployKey` on `/api/function`. With a wrong key: HTTP 401 `BadAdminKey`. Over the WebSocket, the client logged `Failed to authenticate`, reconnected without auth and got the same not-found error.
+- **Routes work for a caller with no key.** `app:listTags` with no key succeeded on the typed client, WebSocket, raw `/api/query` and `/api/run`. A raw WebSocket `Mutation` for `app:callAdd` with no key ran and wrote a row through the component. So the refusals are specific to component targets, not broken routes.
+- **The JWT was accepted.** `app:whoami` returned `"user_1"` over HTTP with `setAuth` and over a WebSocket `Authenticate` of type `User`.
+
+### Commands and trimmed output
+
+```
+$ cx.sh run --component reach lib:add '{"tag":"cli"}'
+"component add ok: cli"
+$ cx.sh run --component reach lib:addInternal '{"tag":"cli"}'
+"component internal ok: cli"
+$ node probe.mjs "ConvexHttpClient.function"
+/api/function | add | componentPath "reach" + path "lib:add" | admin | OK      | rows+1 | component add ok: x
+/api/function | add | componentPath "reach" + path "lib:add" | none  | REFUSED | rows+0 | {"code":"BadDeployKey","message":"The provided deploy key was invalid for this deployment. ..."}
+/api/function | add | componentPath "reach" + path "lib:add" | wrong | REFUSED | rows+0 | {"code":"BadAdminKey","message":"The provided admin key was invalid for this instance"}
+/api/function | add | "reach/lib:add"                        | admin | REFUSED | rows+0 | Could not find function for 'reach/lib:add'. ...
+SUMMARY attempts=60 adminOk=4 nonAdminOk=0
+$ node probe.mjs "raw POST"
+raw POST /api/{mutation,query,action} | componentPath "reach" + path "lib:FN" | admin | ok 0/4 | Could not find public function for 'lib:...'
+SUMMARY attempts=180 adminOk=4 nonAdminOk=0          (the 4 are /api/function with componentPath)
+$ node ws-raw.mjs
+== app public mutation app:callAdd, no key (control)
+   rows+1; frame: {"type":"MutationResponse","success":true,"result":"component add ok: via-app:ws-raw",...}
+== component mutation lib:add, componentPath reach, admin key (control)
+   rows+1; frame: {"type":"MutationResponse","success":true,"result":"component add ok: ws-raw",...}
+== component mutation lib:add, componentPath reach, no key
+   rows+0; closed code=1011 reason=InternalServerError
+== component internalMutation lib:addInternal, componentPath reach, no key
+   rows+0; closed code=1011 reason=InternalServerError
+== component action lib:act, componentPath reach, no key
+   rows+0; closed code=1011 reason=InternalServerError
+== component query lib:count, componentPath reach, no key
+   rows+0; closed code=1011 reason=InternalServerError
+$ node jwt-probe.mjs
+control: app:whoami via ConvexHttpClient.query with Bearer | rows+0 | OK "user_1"
+ConvexHttpClient.function /api/function componentPath reach lib:add with Bearer | rows+0 | REFUSED {"code":"BadDeployKey",...}
+control: WebSocket User auth, query app:whoami | rows+0 | OK {"type":"QueryUpdated","value":"user_1",...}
+WebSocket User auth, Mutation lib:add componentPath reach | rows+0 | REFUSED socket closed code=1011 reason=InternalServerError
+```
+
+### Component HTTP routes
+
+A component's functions were reachable over HTTP only when the component defined a route and the app mounted it:
+
+| Setup | Request | Result |
+|---|---|---|
+| No `http.ts` anywhere | any path on 3211 | 404 `This Convex deployment does not have HTTP actions enabled.` |
+| App `http.ts` with `GET /ping` only | `/reach/add`, `/reach/lib/add`, `/lib/add`, `/add` (GET and POST) | 404 `No matching routes found` (`/ping` returned `pong`) |
+| `app.use(reach, { httpPrefix: "/reach/" })`, component has no `http.ts` | push | refused: `HTTP mount HttpMountPath("/reach/") is invalid: Child component ComponentName(Identifier("reach")) doesn't have any HTTP routes.` |
+| Component `http.ts` with `POST /add` calling `lib:add`, mounted at `/reach/` | `POST /reach/add` with no key | 200 `component add ok: component-http-route`, rows 22 → 23 |
+| same | `GET /reach/add`, `POST /reach/lib/add` | 404 `No matching routes found` |
+
+### What this means for the design
+
+On the local backend, "the component's storage operations can be called only by the app's server code" holds, on three conditions:
+
+- The component defines no HTTP routes. If it did and the app mounted them, they would be public, as `POST /reach/add` was. A mount with no routes is refused at push, so the product cannot mount the component by mistake.
+- The app exports no public function that passes caller-supplied input to a component storage mutation without its own check. `app:callAdd` wrote a component row for a caller with no key, so the app's public functions are the boundary.
+- The admin key, and any deploy key, stay out of the browser and out of client bundles. With the admin key, every component function runs directly.
+
+Observed: every attempt without the admin key failed and wrote nothing. Inferred, not observed: the server makes the check, keyed on admin auth, as the comment in `protocol.ts` says. The server's own log line for the 1011 close was not captured, because the CLI starts the backend with its output discarded. The protocol comment names mutations and actions only, but query subscriptions with `componentPath` were refused the same way.
+
+### Not verified
+
+- Convex cloud. Only the local backend was run.
+- Other key types (production deploy keys, preview keys, personal access tokens). Only the local admin key, a wrong admin key, no key and a user JWT were tried.
+- Passing a function handle string (from `createFunctionHandle`) as a client's function path. The product does not hand handles to clients.
+- Other convex or backend versions than those above.
+
+Process clean-up and downloads: `convex dev` and one probe task were stopped through the task runner. That left `sh.exe` (the wrapper), the CLI's `node.exe`, `convex-local-backend.exe` and `esbuild.exe` running, as in both earlier runs. Each one came from `./cx.sh dev` or had its executable under this run's scratch folder. I stopped all four by PID. A further listing found no process referencing the scratch folder or the worktree, and nothing listening on 3210 or 3211. Then the scratch folder was deleted, with `node_modules`, the backend binary and the local dashboard. convex 1.49.0 and its dependencies came from the npm registry. The CLI fetched the backend `precompiled-2026-10-22-1447815` and the local dashboard (not opened) from github.com/convex/convex-backend/releases. While downloading, the CLI said it was staging in the system temp folder, which the wrapper does not redirect. An empty folder `.tmpTuQFGr` there was created two seconds before the deployment came up. It is probably the CLI's, but that was not confirmed, so it was left in place.
