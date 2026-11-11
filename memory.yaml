@@ -53,7 +53,7 @@ open_questions: []
 active_tasks:
   - id: goal26a_store_audit
     outcome: "Goal 26 slice a (REQ-0024, REQ-0025, ARC-0014) - the store audits itself after commits: the whole materialised world is checked again in batches, one per scheduled run, and the report names what a corrupted store holds that the rules refuse."
-    status: in_progress
+    status: done
     acceptance_check: "A sealed load and every new revision are audited batch by batch and pass; a corrupted capsule or an unreadable row is named in the report while nothing else is written; a save during an audit restarts it at the new revision; the audit passes on a 50,000-capsule world with each run measured; live, a corrupted copy of owner's store is named by the audit after the next save."
     evidence:
       - "Built on branch feat/store-audit."
@@ -66,6 +66,7 @@ active_tasks:
       - "Review round 2 (roadshow-progress:review-high, fresh agent, diff 463137db..88420577): pass - the fix holds for both callers in the Fork (scheduler.rs deletes the running row by id after the run; sequence ids are never reused, so a stale RUNNING_AUDIT after a trap is harmless); bindings match the module. Ran cargo test --test store_audit 8 passed and the wasm check. Non-blocking: memory at 50,000 capsules is unproven in the Fork (added to the measurement row on PRD/triage.md); the live run predated the fix (rerun above)."
       - "Fork probe of the fix (temp/live-26a/probe.py, own standalone on port 3496, the baseline and CAS without the example change sets plus a generated 6,000-capsule world): the sealed load's audit ran 3 scheduled batches in the Fork (898.6 ms, 3,269.5 ms, 1,728.4 ms) and passed revision 0, 3 batches; after capsule cas.app's type was corrupted and a change set saved, the audit of revision 1 failed 4.9 s later naming cas.app, R_UNKNOWN_NAME (probe-result.txt). With the example change sets, the same world's load failed with HTTP 402; emit_app_image failed after 10.6 s on this world. Both on PRD/triage.md."
       - "Bindings regenerated (Fork CLI 2.7.0, spacetimedb-cli generate --lang typescript): read_store_audit_procedure.ts added, index.ts, types.ts and types/procedures.ts gain it; the audit tables are private."
+      - "Local gate on bcddacf9bd181aabbff6ac61aa9d0420482fa5f4 - scripts/ci.py --event pr --base origin/main: scripts/ci.py --event pr --base origin/main: impacted tests: 8 steps passed in 2138.4s; ci: gate passed"
     blockers: []
   - id: goal25d_preview_apart
     outcome: "Goal 25 slice d (REQ-0048) - a command's preview stays in its worldline: its signals, layout boxes and live history never reach the live session; its latency while typing is measured and reported at 1440 and 375 px."
