@@ -3,6 +3,7 @@
 // good configurations get the documented defaults and come back frozen.
 import { describe, expect, it } from "vitest";
 import { ConfigError, SETTINGS, checkConfig, validateConfig } from "../../src/config/index.js";
+import { validateRedirect } from "../../src/redirect/index.js";
 
 const fn = (): undefined => undefined;
 const github = () => ({ id: "github", kind: "oauth2", authorizationUrl: fn, exchangeCode: fn, fetchProfile: fn });
@@ -546,5 +547,103 @@ describe("TST-0057 configuration validator", () => {
       providers = [github()];
     }
     expect(refusal(new Config()).issues).toEqual([{ setting: "config", problem: "must be a plain object" }]);
+  });
+});
+
+// The settings that become redirect targets follow the redirect module's rule (checkRedirectTarget), so a config
+// that validates never holds a target validateRedirect would refuse or a Location header cannot carry.
+describe("redirect-target settings follow the redirect module's rule", () => {
+  const TARGET_SETTINGS = ["afterSignInUrl", "afterSignOutUrl", "signInUrl"] as const;
+  // The xn-- origin is listed so the non-ASCII host case is refused for its form alone.
+  const LISTED = ["https://app.example.com", "https://docs.example.com:8443", "https://xn--bcher-kva.example"];
+
+  function withTarget(setting: string, value: string): Record<string, unknown> {
+    return { ...base(), allowedRedirectOrigins: LISTED, [setting]: value };
+  }
+
+  const FORM_PROBLEM =
+    "must be written as a URL parser writes it back: lower-case scheme and host, the host in its ASCII (xn--) form, no default port, no dot segments, a / before any ? or #, and non-ASCII characters in the path, query and fragment percent-encoded (a bare origin may leave out the final /)";
+
+  const refused: readonly { readonly name: string; readonly value: string; readonly problem: string }[] = [
+    {
+      name: "a non-ASCII path",
+      value: "/zq-главная",
+      problem: "must use only visible ASCII characters in a relative path; percent-encode any other character",
+    },
+    { name: "a path with a backslash inside", value: "/zq\\sentinel", problem: "must not contain a backslash" },
+    { name: "a path with a space", value: "/zq sentinel", problem: "must not contain spaces or other whitespace" },
+    { name: "an absolute URL with an explicit default port", value: "https://app.example.com:443/zq-sentinel", problem: FORM_PROBLEM },
+    { name: "an absolute URL with an upper-case host", value: "https://APP.EXAMPLE.COM/zq-sentinel", problem: FORM_PROBLEM },
+    // Review round 1: values an owner writes naturally, refused with a message that says what to change.
+    {
+      name: "an absolute URL with a non-ASCII path",
+      value: "https://app.example.com/zq-sentinel-главная",
+      problem: FORM_PROBLEM,
+    },
+    { name: "an absolute URL with a non-ASCII host", value: "https://bücher.example/zq-sentinel", problem: FORM_PROBLEM },
+    { name: "an absolute URL with a query and no / before it", value: "https://app.example.com?zq-sentinel=1", problem: FORM_PROBLEM },
+  ];
+
+  const accepted: readonly { readonly name: string; readonly value: string }[] = [
+    { name: "the root path", value: "/" },
+    { name: "a percent-encoded path", value: "/%D0%B3%D0%BB%D0%B0%D0%B2%D0%BD%D0%B0%D1%8F?q=%E6%97%A5#top" },
+    { name: "a bare listed origin", value: "https://app.example.com" },
+    { name: "a bare listed origin with a port", value: "https://docs.example.com:8443" },
+    { name: "a serialised absolute URL on a listed origin", value: "https://docs.example.com:8443/a/b?c=d#e" },
+    { name: "a listed origin with the final /", value: "https://app.example.com/" },
+  ];
+
+  for (const setting of TARGET_SETTINGS) {
+    describe(setting, () => {
+      it.each(refused)("refuses $name by name, never the value", ({ value, problem }) => {
+        const error = refusal(withTarget(setting, value));
+        expect(error.issues).toEqual([{ setting, problem }]);
+        expect(exposedText(error)).not.toContain(value);
+        expect(exposedText(error)).not.toContain("sentinel");
+        // The same text is one the redirect module refuses.
+        const config = validateConfig({ ...base(), allowedRedirectOrigins: LISTED });
+        expect(validateRedirect(value, { config }).fellBack).toBe(true);
+      });
+
+      it.each(accepted)("accepts $name as a legal Location header the redirect module keeps", ({ value }) => {
+        const config = validateConfig(withTarget(setting, value));
+        expect(config[setting]).toBe(value);
+        expect(() => new Headers({ location: value })).not.toThrow();
+        expect(validateRedirect(value, { config })).toEqual({ target: value, fellBack: false });
+      });
+    });
+  }
+
+  it("keeps the defaults valid under the rule", () => {
+    const config = validateConfig(base());
+    for (const setting of TARGET_SETTINGS) {
+      expect(() => new Headers({ location: config[setting] })).not.toThrow();
+      expect(validateRedirect(config[setting], { config }).fellBack).toBe(false);
+    }
+  });
+
+  it("makes the redirect module's fallback a legal Location header for every afterSignInUrl that validates", () => {
+    const candidates = [
+      ...refused.map((c) => c.value),
+      ...accepted.map((c) => c.value),
+      "/日本",
+      "/a\tb",
+      "/a b",
+      "/café",
+      "https://app.example.com/日本",
+      "https://app.example.com:443",
+      "https://user@app.example.com/",
+      "https://app.example.com/a/../b",
+    ];
+    let validated = 0;
+    for (const value of candidates) {
+      const result = checkConfig(withTarget("afterSignInUrl", value));
+      if (!result.ok) continue;
+      validated += 1;
+      const fallback = validateRedirect("/日本", { config: result.config });
+      expect(fallback).toEqual({ target: value, fellBack: true });
+      expect(() => new Response(null, { status: 302, headers: { location: fallback.target } })).not.toThrow();
+    }
+    expect(validated).toBe(accepted.length);
   });
 });
