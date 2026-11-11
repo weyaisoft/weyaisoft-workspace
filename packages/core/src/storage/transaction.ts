@@ -1,0 +1,86 @@
+// trace: BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0026 BRN-0027 BRN-0029 BRN-0031 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 REQ-0020 REQ-0058 REQ-0068 ARC-0005 IMP-0008
+// The small transaction interface flow functions are written against (ARC-0005, ARC-0036): get, query by named
+// index, insert, patch, delete, and schedule and jobPending for the sweep guards. An adapter runs one flow function
+// inside one of its own transactions, so the protocol has one code path. The time comes from the transaction, never
+// from Date.now(), so an adapter's clock is the one source in tests and a Convex mutation supplies its own.
+
+import type { Doc, IndexName, TableFields, TableName, UserDoc } from "./records.js";
+
+/** A value an index can hold. A missing optional field sorts before every other value. */
+export type IndexValue = string | number | boolean | undefined;
+
+/**
+ * Which rows an index query returns. `eq` gives the values of the first fields of the index, in order; `lt`, `lte`,
+ * `gt` and `gte` bound the field after them. `after` is the `_id` of the last row of the previous page: the query
+ * returns the rows that follow it in the index order. `limit` bounds how many rows are read and returned.
+ */
+export interface IndexRange {
+  readonly eq?: readonly IndexValue[];
+  readonly lt?: IndexValue;
+  readonly lte?: IndexValue;
+  readonly gt?: IndexValue;
+  readonly gte?: IndexValue;
+  readonly order?: "asc" | "desc";
+  readonly limit?: number;
+  readonly after?: string;
+}
+
+/** The fields of a patch. A field set to undefined is removed from the row. */
+export type Patch<T extends TableName> = { [K in keyof TableFields[T]]?: TableFields[T][K] | undefined };
+
+/** The work a scheduled job runs, as a call of one storage operation in a transaction of its own. */
+export type ScheduledJob =
+  | { readonly operation: "cleanupBatch"; readonly userId: string }
+  | { readonly operation: "sweepRateLimits" }
+  | { readonly operation: "sweepAuthEvents" };
+
+export interface Transaction extends OperationContext {
+  /** The time, in milliseconds since the epoch, for the whole operation. */
+  now(): number;
+  get<T extends TableName>(table: T, id: string): Promise<Doc<T> | null>;
+  query<T extends TableName>(table: T, index: IndexName<T>, range?: IndexRange): Promise<Doc<T>[]>;
+  /** Inserts a row and returns its id. Repeating the values of a unique index is refused. */
+  insert<T extends TableName>(table: T, fields: TableFields[T]): Promise<string>;
+  patch<T extends TableName>(table: T, id: string, fields: Patch<T>): Promise<void>;
+  delete(table: TableName, id: string): Promise<void>;
+  /** Schedules a job to run in a transaction of its own after `delayMs` and returns its id. */
+  schedule(delayMs: number, job: ScheduledJob): Promise<string>;
+  /** True while a scheduled job has not started. */
+  jobPending(jobId: string): Promise<boolean>;
+}
+
+/** A hook runs inside the operation that triggered it; an error it throws is not caught and discards the operation's writes. */
+export type Hook<E> = (event: E) => void | Promise<void>;
+
+export interface Hooks {
+  readonly onUserCreated?: Hook<{ readonly user: UserDoc }>;
+  readonly onUserUpdated?: Hook<{ readonly user: UserDoc }>;
+  readonly onUserDeleted?: Hook<{ readonly user: UserDoc }>;
+  readonly onSignIn?: Hook<{ readonly user: UserDoc; readonly sessionId: string }>;
+}
+
+/** The fixed window of one rate-limit bucket. */
+export interface RateLimitSetting {
+  readonly limit: number;
+  readonly windowSeconds: number;
+}
+
+/** The settings the flows read, passed in with the operation (names follow the configuration settings they come from). */
+export interface StorageSettings {
+  /** session.lifetimeSeconds */
+  readonly sessionLifetimeSeconds: number;
+  /** refresh.reuseGraceSeconds */
+  readonly refreshReuseGraceSeconds: number;
+  /** authEvents.retentionSeconds */
+  readonly authEventsRetentionSeconds: number;
+  /** rateLimits.sign_in_account */
+  readonly signInAccountLimit: RateLimitSetting;
+  /** rateLimits.session_refresh */
+  readonly sessionRefreshLimit: RateLimitSetting;
+}
+
+/** What an operation receives besides the data: its settings and the hooks it runs. */
+export interface OperationContext {
+  readonly settings: StorageSettings;
+  readonly hooks: Hooks;
+}
