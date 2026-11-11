@@ -474,7 +474,8 @@
     },
     {
       "files": [
-        "**/packages/core/test/cli/**"
+        "**/packages/core/test/cli/**",
+        "**/packages/core/test/cli-check/**"
       ],
       "rules": {
         "no-restricted-imports": [
