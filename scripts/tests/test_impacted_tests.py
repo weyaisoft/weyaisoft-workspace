@@ -330,7 +330,7 @@ class Stamp(unittest.TestCase):
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
         self.stamp = Path(folder.name) / "impacted-tests.json"
-        for name, value in (("STAMP", self.stamp),):
+        for name, value in (("STAMP", self.stamp), ("PROGRESS", Path(folder.name) / "progress.json")):
             patcher = mock.patch.object(impacted_tests, name, value)
             patcher.start()
             self.addCleanup(patcher.stop)
@@ -368,6 +368,88 @@ class Stamp(unittest.TestCase):
             code, plan, out = self.main({"tree": "t1", "base": "b1"}, [step])
         self.assertEqual(code, 1)
         self.assertFalse(self.stamp.exists())
+
+
+def step(name, code=0):
+    return {"name": name, "cwd": ROOT, "run": [sys.executable, "-c", f"raise SystemExit({code})"]}
+
+
+class Progress(unittest.TestCase):
+    """A clean run remembers HEAD and what it left; a run from a commit built on it carries on from there."""
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        for name, value in (("STAMP", Path(folder.name) / "stamp.json"), ("PROGRESS", Path(folder.name) / "progress.json")):
+            patcher = mock.patch.object(impacted_tests, name, value)
+            patcher.start()
+            self.addCleanup(patcher.stop)
+        self.progress = impacted_tests.PROGRESS
+
+    def main(self, head, planned, ancestor=True, clean=True):
+        ran = []
+        real = impacted_tests.run
+
+        def run(steps, left=None):
+            ran.extend(s["name"] for s in steps)
+            return real(steps, left)
+        key = {"tree": f"tree-{head}", "base": "b"} if clean else None
+        with mock.patch.object(impacted_tests, "stamp_key", return_value=key),                 mock.patch.object(impacted_tests, "git", return_value=head),                 mock.patch.object(impacted_tests, "is_ancestor", return_value=ancestor),                 mock.patch.object(impacted_tests, "plan", side_effect=lambda base: list(planned)) as plan,                 mock.patch.object(impacted_tests, "run", run),                 contextlib.redirect_stdout(io.StringIO()) as out, contextlib.redirect_stderr(io.StringIO()):
+            code = impacted_tests.main(["--base", "origin/main"])
+        return code, plan, ran, out.getvalue()
+
+    def test_a_failed_run_is_carried_on_from_its_head_with_only_what_it_left_and_the_change_since(self):
+        fixed = self.progress.with_name("fixed")
+        fails = {"name": "fails", "cwd": ROOT, "run": [sys.executable, "-c",
+                                                         f"import os; raise SystemExit(0 if os.path.exists({str(fixed)!r}) else 3)"]}
+        code, plan, ran, out = self.main("h1", [step("passes"), fails, step("after")])
+        self.assertEqual(code, 1)
+        saved = json.loads(self.progress.read_text(encoding="utf-8"))
+        self.assertEqual((saved["head"], [s["name"] for s in saved["left"]]), ("h1", ["fails", "after"]))
+        self.assertEqual(saved["left"][0]["cwd"], ".")
+        # The fix: what failed now passes; the commit since reaches one new step.
+        fixed.write_text("", encoding="utf-8")
+        code, plan, ran, out = self.main("h2", [step("new")])
+        plan.assert_called_once_with("h1")
+        self.assertEqual(ran, ["fails", "after", "new"])
+        self.assertIn("since h1", out)
+        self.assertEqual(json.loads(self.progress.read_text(encoding="utf-8")), {"head": "h2", "left": []})
+
+    def test_a_head_not_built_on_the_remembered_one_runs_everything_against_the_base(self):
+        self.main("h1", [step("fails", 3)])
+        code, plan, ran, out = self.main("other", [step("all")], ancestor=False)
+        plan.assert_called_once_with("origin/main")
+        self.assertEqual(ran, ["all"])
+
+    def test_a_tree_with_changes_neither_uses_nor_keeps_progress(self):
+        self.main("h1", [step("fails", 3)])
+        before = self.progress.read_text(encoding="utf-8")
+        code, plan, ran, out = self.main("h2", [step("all")], clean=False)
+        plan.assert_called_once_with("origin/main")
+        self.assertEqual(self.progress.read_text(encoding="utf-8"), before)
+
+    def test_an_unreadable_record_counts_as_none(self):
+        self.progress.write_text("{not json", encoding="utf-8")
+        code, plan, ran, out = self.main("h1", [step("all")])
+        plan.assert_called_once_with("origin/main")
+
+    def test_a_failed_vitest_step_is_left_less_the_files_that_passed_and_runs_after_the_other_steps(self):
+        vitest = {"name": "vitest related (2 changed files)", "cwd": impacted_tests.APP, "report": True,
+                  "run": ["node", "vitest.mjs", "related", "--run", "--bail", "1", "--passWithNoTests", "--reporter=json", "a.ts"]}
+        narrowed = impacted_tests.narrowed(vitest, {"src/a.test.ts", "b-browser.test.mjs"})
+        self.assertEqual(narrowed["run"], ["node", "vitest.mjs", "related", "--run", "--bail", "1", "--passWithNoTests",
+                                           "--exclude", "**/b-browser.test.mjs", "--exclude", "**/src/a.test.ts", "--reporter=json", "a.ts"])
+        self.assertIs(impacted_tests.narrowed(vitest, set()), vitest)
+        self.assertEqual([s["name"] for s in impacted_tests.merged([narrowed, step("x")], [step("x"), step("y")])],
+                         ["x", "y", narrowed["name"]])
+
+    def test_the_passed_files_come_from_vitest_s_json_report(self):
+        with tempfile.TemporaryDirectory() as folder:
+            report = Path(folder) / "report.json"
+            report.write_text(json.dumps({"testResults": [
+                {"name": str(impacted_tests.APP / "src" / "a.test.ts"), "status": "passed"},
+                {"name": str(impacted_tests.APP / "b-browser.test.mjs"), "status": "failed"}]}), encoding="utf-8")
+            self.assertEqual(impacted_tests.passed_files(report), {"src/a.test.ts"})
+            self.assertEqual(impacted_tests.passed_files(Path(folder) / "missing.json"), set())
 
 
 class Run(unittest.TestCase):

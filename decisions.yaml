@@ -1510,3 +1510,22 @@ decisions:
     consequences:
       - "app/src/command.tsx (runCommand's seen and the changed outcome, the line's changed status), packages/cas/frame/text.en-GB.json (cas.command.changed)."
       - "The steps are compared whole (capsule, action and arguments), so a step that resolves to another capsule after a rename counts as changed."
+  - id: gate_carries_on_from_last_run
+    date: "2026-11-11"
+    title: A gate after a fix runs only what the last run left and what the commits since reach
+    status: accepted
+    context: >-
+      owner, 2026-11-11, after catching it more than once - "you better not be running full gates for small changes that
+      should be scoped to the changes again". scripts/impacted_tests.py planned from the whole branch's diff against
+      origin/main on every run, so a one-line test fix after a failed gate reran every test the branch reached (about 130
+      files, 40 minutes, for goal 25c). Its stamp only skipped a run on the very same tree.
+    decision: >-
+      Decided by the builder (wwud; owner can overturn). On a clean tree each run saves HEAD and the steps it left in
+      temp/impacted-progress.json: none after a pass; after a failure, the failed step and those after it, a vitest step
+      narrowed by --exclude to the test files its JSON report doesn't show passed. A later run from a commit built on that
+      HEAD plans from it rather than the base, runs the left steps first and the app's tests last, and saves again. A head
+      not built on it, a tree with changes or an unreadable record plans from the base as before.
+    consequences:
+      - "scripts/impacted_tests.py (read_progress, save_progress, merged, narrowed, passed_files; run fills what it left; the vitest step writes a JSON report); scripts/tests/test_impacted_tests.py (Progress)."
+      - "Every test the branch reaches has passed at some commit of the branch, and everything changed since was tested again."
+      - "temp/ is each worktree's own, so the record follows the worktree; a rebase leaves HEAD not built on it, which falls back to the base."

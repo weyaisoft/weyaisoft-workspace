@@ -190,6 +190,15 @@ active_tasks:
       - "2026-11-09 18:13 GMT - paused for the move to T3 Code (HANDOVER.md, branch records/handover-2026-11-09). Goal 13 slices a to d merged (PRs 508, 510, 511, 514); slice e in progress on feat/cas-script-tests (task goal13e_cas_script_tests); 'a secret never appears in a trace or log' not started; then goals 14 to 17 and 20 to 27."
       - "Goal 12 done (PR 501, 2026-11-09). Next is goal 13 (REQ-0041); goal 9's run-trace work is already on main (PRs 480 and 481), so goal 13 builds on it - task goal13a_machine_trace."
     blockers: []
+  - id: fix_gate_carries_on
+    outcome: "Critical (owner, 2026-11-11, repeated: gates rerun the whole branch for a one-line fix) - after a run on a clean tree, the next gate from a commit built on it runs only the steps it left (the failed one narrowed to the test files that hadn't passed, and those after it) and the tests the commits since reach."
+    status: in_progress
+    acceptance_check: "A clean run that fails remembers HEAD and what it left; a later run from a descendant commit plans from that HEAD, runs the left steps first and nothing that already passed; a vitest step is left less the files its JSON report says passed; a non-descendant head, a tree with changes or an unreadable record falls back to the base."
+    evidence:
+      - "Built on branch fix/gate-delta."
+      - "scripts/tests - test_impacted_tests.py 36 passed (Progress: carried on from its head, non-descendant head, tree with changes, unreadable record, narrowed vitest step, passed files from the JSON report); test_ci.py OK."
+      - "vitest 3.2.4 (app/) - the json reporter's testResults give each test file's status; vitest related --exclude \"**/src/map-zoom.test.ts\" src/map-zoom.ts found no test files, while a plain relative path did not exclude it under vitest run."
+    blockers: []
   - id: fix_live_history_timers
     outcome: "Critical (main's tests red) - src/live-history.test.tsx waits on real time (three 5 ms setTimeout waits, so a later record's time is later) but ran in the parallel unit project, so test-scheduling.test.mjs's D1 rule failed on main for every change that runs it."
     status: done
