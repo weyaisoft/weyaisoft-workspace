@@ -41326,7 +41326,7 @@ files:
     reviewed_revision: 6
     review_note: Ticket 2717 - reviewed TST-0009 revision 6 - only its evidence moved, from validate.mjs
       and the differential to capc's corpus and nearest-name tests; no change needed here.
-  reviewed_sha256: 8600a2e9b983b596c98fb7a5df3fc070cb12b81a254b78332de21628144bb5aa
+  reviewed_sha256: bb3667c7bbf0d0a23cd8fea2c78e0719b4645dd926d9324a681dc6f35c24fb9b
 - path: capsuleer-schemas/examples/invalid/access-missing.json
   role: support
   mode: manifest
@@ -92717,6 +92717,34 @@ files:
     reviewed_revision: 1
     review_note: Origin of REQ-0051 or TST-0036; reviewed for goal 17's refused secret wire examples.
   reviewed_sha256: 62074a91bfb6e52c08d8eac9d434a66f21890e77502bca56bc146327bf12c526
+- path: capsuleer-schemas/examples/invalid/theme-base-missing.json
+  role: support
+  mode: manifest
+  reason: JSON can't hold a trace comment; goal 27d refused example (TST-0007) for R_THEME_BASE, pinned
+    in expect-capc.json
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: ea6c24e8efb79e4e9ae1bebcff0e3bb871f30d0bb5a59b0f51d12407c1acc85f
 - path: capsuleer-schemas/examples/invalid/theme-twice.json
   role: support
   mode: manifest
@@ -124955,7 +124983,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: e7d3bcffced042d1823912eec36ddb26f46425f18b99ba2e6d001381a2cb1ed8
+  reviewed_sha256: 96dd6178a1c503c116e3a57cc9c11f42edb48d6504ce1ec69551c3e4655575d7
 - path: packages/cas/.gitattributes
   role: support
   mode: inline

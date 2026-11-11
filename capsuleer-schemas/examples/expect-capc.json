@@ -2609,6 +2609,11 @@
   "path": ".capsules[0].wires[0]",
   "message": "wire leakpass.report -> leakpass.report.post would pass a text value off as a status_api secret"
  },
+ "theme-base-missing.json": {
+  "code": "R_THEME_BASE",
+  "path": ".themes[0].based_on",
+  "message": "theme plain is based on nowhere, which isn't a held theme other than itself with no base of its own"
+ },
  "theme-follow-device-text.json": {
   "code": "T_VALUE",
   "path": ".values.appearance.theme_follow_device",
