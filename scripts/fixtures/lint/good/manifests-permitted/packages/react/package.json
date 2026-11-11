@@ -1,0 +1,9 @@
+{
+  "name": "@evo-auth/react",
+  "dependencies": {
+    "nitrogen": "1.0.0"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0"
+  }
+}
