@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0001",
-  "revision": 13,
+  "revision": 14,
   "document": "brainstorm",
   "status": "accepted",
   "title": "Brainstorm",
@@ -3073,10 +3073,10 @@
     },
     {
       "id": "BRN-0056",
-      "revision": 1,
+      "revision": 2,
       "kind": "decision",
       "title": "Review 9: the spec author's rulings on the gaps the first build tasks found",
-      "description": "Source: .design/evo-auth-spec-review-9.md, the spec author's rulings of 2026-11-11 on nine gaps the first build tasks found in the accepted records (the configuration task IMP-0007, the lint task IMP-0028 and the scaffold review). Where it differs from the spec or reviews 1 to 8, review 9 wins. As with the earlier reviews, the points were settled by the spec's author at the owner's direction, not by the owner (BRN-0018). All nine proposals were accepted. RULING 1 (rate-limit names). The seven buckets are named, and each name is the config key rateLimits.<name>.{limit, windowSeconds} and the storage key prefix: redirect_fallback_site (the whole site, 100 per 600 s), redirect_fallback (client address, 1 per 600 s), callback_refusal (client address, 20 per 600 s), sign_in_account (provider account, 10 per 600 s), session_refresh (session, token and handshake, 60 per 600 s), self_read (client address, GET /me and GET /sessions, 300 per 600 s) and self_service (session, the self-service POSTs, 30 per 600 s). RULING 2 (the 405). A fourteenth code, method_not_allowed (405), with an Allow header listing the route's methods; it also covers OPTIONS, since there is no CORS, and HEAD at the handshake (Allow: GET). RULING 3 (statuses). The developer's choices are confirmed: proxy_refused 403, oauth_failed 400, unauthenticated 401, unavailable 503, and 401 for invalid_refresh, session_ended and refresh_reuse; every 401 sends WWW-Authenticate: Bearer realm=\"evo-auth\". RULING 4 (limits). reverification.maxAgeSeconds 60 to 3600; each bucket's limit a whole number from 1 to 1,000,000; windowSeconds 1 to 86,400; every seconds setting a whole number. RULING 5 (the logger). createAuth(config, secrets, { logger }): an optional third argument, kept out of the config. RULING 6 (proxy secret). EVO_AUTH_PROXY_SECRET has the master secret's strength rule, at least 32 bytes of base64url, refused at start-up otherwise, and start-up is also refused when it equals EVO_AUTH_SECRET, because the proxy secret sits on the app server and a reused value would put the master secret there (REQ-0033). RULING 7 (EVO_AUTH_JWKS). It is not a product variable; it appears only in the Convex spike's account of what was run (BRN-0019, BRN-0041). The ruling also says that Convex's auth config points at the JWKS route under publicUrl and that a data-URI JWKS, if ever needed, is derived from EVO_AUTH_PUBLIC_KEYS, never from a second copy. The accepted architecture already gives Convex a data-URI JWKS derived from EVO_AUTH_PUBLIC_KEYS (ARC-0007, ARC-0015), so the records keep that design and state that EVO_AUTH_JWKS is not a variable: a data URI needs no fetch from Convex to the app and avoids the unverified caching of a URL JWKS (ARC-0015). RULING 8 (globals in core). no-restricted-globals across packages/core/src except src/cli, with fixtures, stated in REQ-0061: process, Buffer, global, __dirname, __filename, require, module, setImmediate, window, document, localStorage and sessionStorage are refused; crypto, fetch, Request, Response, Headers, URL, TextEncoder and TextDecoder stay allowed. RULING 9 (auth-event retention, the point reviews 4 and 5 left open, BRN-0048, BRN-0050). A setting authEvents.retentionSeconds, default 7,776,000 (90 days), range 86,400 to 34,560,000 (1 to 400 days); expiresAt is set when each row is written and the ARC-0036 guarded sweep removes at most 1,000 per run; changing the setting does not rewrite existing rows and the docs say so; account deletion also removes that user's auth events through the same batched deletion, which the records did not yet require. The author's recommendation: record these, then add the ruling 6 and ruling 8 checks to the first config and lint tasks, because both cost almost nothing now and are awkward to add after code depends on the loose behaviour.",
+      "description": "Source: .design/evo-auth-spec-review-9.md, the spec author's rulings of 2026-11-11 on nine gaps the first build tasks found in the accepted records (the configuration task IMP-0007, the lint task IMP-0028 and the scaffold review). Where it differs from the spec or reviews 1 to 8, review 9 wins. As with the earlier reviews, the points were settled by the spec's author at the owner's direction, not by the owner (BRN-0018). All nine proposals were accepted. RULING 1 (rate-limit names). The seven buckets are named, and each name is the config key rateLimits.<name>.{limit, windowSeconds} and the storage key prefix: redirect_fallback_site (the whole site, 100 per 600 s), redirect_fallback (client address, 1 per 600 s), callback_refusal (client address, 20 per 600 s), sign_in_account (provider account, 10 per 600 s), session_refresh (session, token and handshake, 60 per 600 s), self_read (client address, GET /me and GET /sessions, 300 per 600 s) and self_service (session, the self-service POSTs, 30 per 600 s). RULING 2 (the 405). A fourteenth code, method_not_allowed (405), with an Allow header listing the route's methods; it also covers OPTIONS, since there is no CORS, and HEAD at the handshake (Allow: GET). RULING 3 (statuses). The developer's choices are confirmed: proxy_refused 403, oauth_failed 400, unauthenticated 401, unavailable 503, and 401 for invalid_refresh, session_ended and refresh_reuse; every 401 sends WWW-Authenticate: Bearer realm=\"evo-auth\". RULING 4 (limits). reverification.maxAgeSeconds 60 to 3600; each bucket's limit a whole number from 1 to 1,000,000; windowSeconds 1 to 86,400; every seconds setting a whole number. RULING 5 (the logger). createAuth(config, secrets, { logger }): an optional third argument, kept out of the config. RULING 6 (proxy secret). EVO_AUTH_PROXY_SECRET has the master secret's strength rule, at least 32 bytes of base64url, refused at start-up otherwise, and start-up is also refused when it equals EVO_AUTH_SECRET, because the proxy secret sits on the app server and a reused value would put the master secret there (REQ-0033). RULING 7 (EVO_AUTH_JWKS). It is not a product variable; it appears only in the Convex spike's account of what was run (BRN-0019, BRN-0041). The ruling also says that Convex's auth config points at the JWKS route under publicUrl and that a data-URI JWKS, if ever needed, is derived from EVO_AUTH_PUBLIC_KEYS, never from a second copy. AMENDED BY REVIEW 10 (BRN-0057): the author withdrew that first sentence of ruling 7; the data-URI JWKS derived from EVO_AUTH_PUBLIC_KEYS is the only design for Convex, with no URL option and no setting. The accepted architecture already gives Convex a data-URI JWKS derived from EVO_AUTH_PUBLIC_KEYS (ARC-0007, ARC-0015), so the records keep that design and state that EVO_AUTH_JWKS is not a variable: a data URI needs no fetch from Convex to the app and avoids the unverified caching of a URL JWKS (ARC-0015). RULING 8 (globals in core). no-restricted-globals across packages/core/src except src/cli, with fixtures, stated in REQ-0061: process, Buffer, global, __dirname, __filename, require, module, setImmediate, window, document, localStorage and sessionStorage are refused; crypto, fetch, Request, Response, Headers, URL, TextEncoder and TextDecoder stay allowed. RULING 9 (auth-event retention, the point reviews 4 and 5 left open, BRN-0048, BRN-0050). A setting authEvents.retentionSeconds, default 7,776,000 (90 days), range 86,400 to 34,560,000 (1 to 400 days); expiresAt is set when each row is written and the ARC-0036 guarded sweep removes at most 1,000 per run; changing the setting does not rewrite existing rows and the docs say so; account deletion also removes that user's auth events through the same batched deletion, which the records did not yet require. The author's recommendation: record these, then add the ruling 6 and ruling 8 checks to the first config and lint tasks, because both cost almost nothing now and are awkward to add after code depends on the loose behaviour.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -3133,6 +3133,65 @@
         {
           "revision": 1,
           "summary": "Recorded from .design/evo-auth-spec-review-9.md; the lead accepted it on the author's ruling in review 9."
+        },
+        {
+          "revision": 2,
+          "summary": "Marked the first sentence of ruling 7 as withdrawn by review 10 ruling 1 (BRN-0057)."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "BRN-0057",
+      "revision": 1,
+      "kind": "decision",
+      "title": "Review 10: the spec author's rulings on where Convex gets the keys and what createAuthProxy and getAuth take",
+      "description": "Source: .design/evo-auth-spec-review-10.md, the spec author's rulings of 2026-11-11 on two points left open by applying review 9 (BRN-0056). Where it differs from the spec or reviews 1 to 9, review 10 wins. As with the earlier reviews, the points were settled by the spec's author at the owner's direction, not by the owner (BRN-0018). RULING 1 (where Convex gets the public keys). Convex's auth config gets a data-URI JWKS derived from EVO_AUTH_PUBLIC_KEYS, and that is the only design: no URL option and no setting. The author withdrew the first sentence of review 9's ruling 7, which said the auth config points at the JWKS route under publicUrl; it was written without checking ARC-0007, and the records were already right (ARC-0007, ARC-0015). Both reasons for the data URI hold: a Convex cloud deployment cannot fetch a localhost publicUrl, the usual development setup, and the Convex spike did not verify how Convex caches a URL JWKS, so a key added before it signs could be refused for an unknown time. The JWKS route under publicUrl stays for other verifiers. ADDITION. The remaining spike work, alongside AES-GCM and the production-cookie probe, also checks whether changing EVO_AUTH_PUBLIC_KEYS on the deployment is enough for auth.config to pick up the new key, or whether a redeploy is also needed. The documented rotation steps and the keys activate step follow that result, and the activate step stays refused until Convex accepts a token signed by the new key. RULING 2 (what createAuthProxy and getAuth take). The proposal to pass the shared config first is accepted, with these signatures: createAuthProxy(config, { target, clientAddress }, secrets, { logger }) returns the Fetch function the app mounts; target and clientAddress are both required, with no defaults; target is never derived from publicUrl, because the two differ by design; basePath, cookies.prefix and cookies.devMode come from the shared config, so they cannot drift; secrets is fromEnv(env, 'proxy'); the fourth argument is optional. createGetAuth(config, secrets, { logger }) returns getAuth(request); secrets is fromEnv(env, 'render'); the third argument is optional. The factory is named createGetAuth to match createAuth and createAuthProxy: createGetAuth is what core exports and getAuth is the function the app holds. The app writes const getAuth = createGetAuth(config, fromEnv(env, 'render')), so getAuth(request) in the React text stays correct as written. The author named ARC-0004 and ARC-0016 for the signatures, the items that carry the React text and the example app, the generated API reference, and, for ruling 1, the key-rotation docs and the keys activate step.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0016",
+        "BRN-0020",
+        "BRN-0022",
+        "BRN-0039",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0056",
+        "BRN-0057"
+      ],
+      "links": [
+        {
+          "id": "BRN-0056",
+          "relation": "derives_from",
+          "reviewed_revision": 2,
+          "review_note": "Review 10 answers the two points left open by applying review 9, and withdraws the first sentence of its ruling 7."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Recorded from .design/evo-auth-spec-review-10.md; the lead accepted it on the author's ruling in review 10."
         }
       ],
       "evidence": []

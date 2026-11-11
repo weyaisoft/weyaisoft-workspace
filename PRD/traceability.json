@@ -579,7 +579,7 @@
           "review_note": "Mapped when the file was added; reviewed against revision 4."
         }
       ],
-      "reviewed_sha256": "1b7bc8f66ea96025b4df86c1ce0c4f54ce0d0eb2f1846a807fd3da8f2962a72f"
+      "reviewed_sha256": "0d523ebd0fd409b57fe84d62bbc68f8f68a8387a870da7212d1217d8c65b5042"
     },
     {
       "path": ".design/evo-auth-spec-review-2.md",
@@ -1040,7 +1040,7 @@
         },
         {
           "id": "REQ-0006",
-          "reviewed_revision": 5,
+          "reviewed_revision": 6,
           "review_note": "Mapped when the file was added; reviewed against revision 5."
         },
         {
@@ -1060,7 +1060,7 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
+          "reviewed_revision": 6,
           "review_note": "Mapped when the file was added; reviewed against revision 4."
         },
         {
@@ -1588,7 +1588,7 @@
         },
         {
           "id": "REQ-0006",
-          "reviewed_revision": 5,
+          "reviewed_revision": 6,
           "review_note": "Mapped when the file was added; reviewed against revision 5."
         },
         {
@@ -1608,7 +1608,7 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
+          "reviewed_revision": 6,
           "review_note": "Mapped when the file was added; reviewed against revision 4."
         },
         {
@@ -2040,7 +2040,7 @@
         },
         {
           "id": "REQ-0006",
-          "reviewed_revision": 5,
+          "reviewed_revision": 6,
           "review_note": "Mapped when the file was added; reviewed against revision 5."
         },
         {
@@ -2060,7 +2060,7 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
+          "reviewed_revision": 6,
           "review_note": "Mapped when the file was added; reviewed against revision 4."
         },
         {
@@ -2274,7 +2274,7 @@
         },
         {
           "id": "REQ-0006",
-          "reviewed_revision": 5,
+          "reviewed_revision": 6,
           "review_note": "Mapped when the file was added; reviewed against revision 5."
         },
         {
@@ -2294,7 +2294,7 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
+          "reviewed_revision": 6,
           "review_note": "Mapped when the file was added; reviewed against revision 4."
         },
         {
@@ -2508,7 +2508,7 @@
         },
         {
           "id": "REQ-0006",
-          "reviewed_revision": 5,
+          "reviewed_revision": 6,
           "review_note": "Mapped when the file was added; reviewed against revision 5."
         },
         {
@@ -2528,7 +2528,7 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
+          "reviewed_revision": 6,
           "review_note": "Mapped when the file was added; reviewed against revision 4."
         },
         {
@@ -2742,7 +2742,7 @@
         },
         {
           "id": "REQ-0006",
-          "reviewed_revision": 5,
+          "reviewed_revision": 6,
           "review_note": "Mapped when the file was added; reviewed against revision 5."
         },
         {
@@ -2762,7 +2762,7 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
+          "reviewed_revision": 6,
           "review_note": "Mapped when the file was added; reviewed against revision 4."
         },
         {
@@ -2976,7 +2976,7 @@
         },
         {
           "id": "REQ-0006",
-          "reviewed_revision": 5,
+          "reviewed_revision": 6,
           "review_note": "Mapped when the file was added; reviewed against revision 5."
         },
         {
@@ -2996,7 +2996,7 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
+          "reviewed_revision": 6,
           "review_note": "Mapped when the file was added; reviewed against revision 4."
         },
         {
@@ -3210,7 +3210,7 @@
         },
         {
           "id": "REQ-0006",
-          "reviewed_revision": 5,
+          "reviewed_revision": 6,
           "review_note": "Mapped when the file was added; reviewed against revision 5."
         },
         {
@@ -3230,7 +3230,7 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
+          "reviewed_revision": 6,
           "review_note": "Mapped when the file was added; reviewed against revision 4."
         },
         {
@@ -3444,7 +3444,7 @@
         },
         {
           "id": "REQ-0006",
-          "reviewed_revision": 5,
+          "reviewed_revision": 6,
           "review_note": "Mapped when the file was added; reviewed against revision 5."
         },
         {
@@ -3464,7 +3464,7 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
+          "reviewed_revision": 6,
           "review_note": "Mapped when the file was added; reviewed against revision 4."
         },
         {
@@ -3678,7 +3678,7 @@
         },
         {
           "id": "REQ-0006",
-          "reviewed_revision": 5,
+          "reviewed_revision": 6,
           "review_note": "Mapped when the file was added; reviewed against revision 5."
         },
         {
@@ -3698,7 +3698,7 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
+          "reviewed_revision": 6,
           "review_note": "Mapped when the file was added; reviewed against revision 4."
         },
         {
@@ -3912,7 +3912,7 @@
         },
         {
           "id": "REQ-0006",
-          "reviewed_revision": 5,
+          "reviewed_revision": 6,
           "review_note": "Mapped when the file was added; reviewed against revision 5."
         },
         {
@@ -3932,7 +3932,7 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
+          "reviewed_revision": 6,
           "review_note": "Mapped when the file was added; reviewed against revision 4."
         },
         {
@@ -4181,7 +4181,7 @@
         },
         {
           "id": "REQ-0056",
-          "reviewed_revision": 6,
+          "reviewed_revision": 7,
           "review_note": "Mapped when the file was added; reviewed against revision 5."
         },
         {
@@ -4435,7 +4435,7 @@
         },
         {
           "id": "REQ-0056",
-          "reviewed_revision": 6,
+          "reviewed_revision": 7,
           "review_note": "Mapped when the file was added; reviewed against revision 5."
         },
         {
@@ -4689,7 +4689,7 @@
         },
         {
           "id": "REQ-0056",
-          "reviewed_revision": 6,
+          "reviewed_revision": 7,
           "review_note": "Mapped when the file was added; reviewed against revision 5."
         },
         {
@@ -4943,7 +4943,7 @@
         },
         {
           "id": "REQ-0056",
-          "reviewed_revision": 6,
+          "reviewed_revision": 7,
           "review_note": "Mapped when the file was added; reviewed against revision 5."
         },
         {
@@ -5197,7 +5197,7 @@
         },
         {
           "id": "REQ-0056",
-          "reviewed_revision": 6,
+          "reviewed_revision": 7,
           "review_note": "Mapped when the file was added; reviewed against revision 5."
         },
         {
@@ -5451,7 +5451,7 @@
         },
         {
           "id": "REQ-0056",
-          "reviewed_revision": 6,
+          "reviewed_revision": 7,
           "review_note": "Mapped when the file was added; reviewed against revision 5."
         },
         {
@@ -5705,7 +5705,7 @@
         },
         {
           "id": "REQ-0056",
-          "reviewed_revision": 6,
+          "reviewed_revision": 7,
           "review_note": "Mapped when the file was added; reviewed against revision 5."
         },
         {
@@ -5959,7 +5959,7 @@
         },
         {
           "id": "REQ-0056",
-          "reviewed_revision": 6,
+          "reviewed_revision": 7,
           "review_note": "Mapped when the file was added; reviewed against revision 5."
         },
         {
@@ -6178,7 +6178,7 @@
         },
         {
           "id": "REQ-0006",
-          "reviewed_revision": 5,
+          "reviewed_revision": 6,
           "review_note": "Mapped when the file was added; reviewed against revision 5."
         },
         {
@@ -6198,7 +6198,7 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
+          "reviewed_revision": 6,
           "review_note": "Mapped when the file was added; reviewed against revision 4."
         },
         {
@@ -6412,7 +6412,7 @@
         },
         {
           "id": "REQ-0006",
-          "reviewed_revision": 5,
+          "reviewed_revision": 6,
           "review_note": "Mapped when the file was added; reviewed against revision 5."
         },
         {
@@ -6432,7 +6432,7 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
+          "reviewed_revision": 6,
           "review_note": "Mapped when the file was added; reviewed against revision 4."
         },
         {
@@ -6646,7 +6646,7 @@
         },
         {
           "id": "REQ-0006",
-          "reviewed_revision": 5,
+          "reviewed_revision": 6,
           "review_note": "Mapped when the file was added; reviewed against revision 5."
         },
         {
@@ -6666,7 +6666,7 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
+          "reviewed_revision": 6,
           "review_note": "Mapped when the file was added; reviewed against revision 4."
         },
         {
@@ -6900,7 +6900,7 @@
         },
         {
           "id": "REQ-0056",
-          "reviewed_revision": 6,
+          "reviewed_revision": 7,
           "review_note": "Mapped when the file was added; reviewed against revision 5."
         },
         {
@@ -7134,7 +7134,7 @@
         },
         {
           "id": "REQ-0056",
-          "reviewed_revision": 6,
+          "reviewed_revision": 7,
           "review_note": "Mapped when the file was added; reviewed against revision 5."
         },
         {
@@ -7368,7 +7368,7 @@
         },
         {
           "id": "REQ-0056",
-          "reviewed_revision": 6,
+          "reviewed_revision": 7,
           "review_note": "Mapped when the file was added; reviewed against revision 5."
         },
         {
@@ -7602,7 +7602,7 @@
         },
         {
           "id": "REQ-0056",
-          "reviewed_revision": 6,
+          "reviewed_revision": 7,
           "review_note": "Mapped when the file was added; reviewed against revision 5."
         },
         {
@@ -7836,7 +7836,7 @@
         },
         {
           "id": "REQ-0056",
-          "reviewed_revision": 6,
+          "reviewed_revision": 7,
           "review_note": "Mapped when the file was added; reviewed against revision 5."
         },
         {
@@ -8070,7 +8070,7 @@
         },
         {
           "id": "REQ-0056",
-          "reviewed_revision": 6,
+          "reviewed_revision": 7,
           "review_note": "Mapped when the file was added; reviewed against revision 5."
         },
         {
@@ -8284,7 +8284,7 @@
         },
         {
           "id": "REQ-0006",
-          "reviewed_revision": 5,
+          "reviewed_revision": 6,
           "review_note": "Mapped when the file was added; reviewed against revision 5."
         },
         {
@@ -8304,7 +8304,7 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
+          "reviewed_revision": 6,
           "review_note": "Mapped when the file was added; reviewed against revision 4."
         },
         {
@@ -8518,7 +8518,7 @@
         },
         {
           "id": "REQ-0006",
-          "reviewed_revision": 5,
+          "reviewed_revision": 6,
           "review_note": "Mapped when the file was added; reviewed against revision 5."
         },
         {
@@ -8538,7 +8538,7 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
+          "reviewed_revision": 6,
           "review_note": "Mapped when the file was added; reviewed against revision 4."
         },
         {
@@ -8752,7 +8752,7 @@
         },
         {
           "id": "REQ-0006",
-          "reviewed_revision": 5,
+          "reviewed_revision": 6,
           "review_note": "Mapped when the file was added; reviewed against revision 5."
         },
         {
@@ -8772,7 +8772,7 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
+          "reviewed_revision": 6,
           "review_note": "Mapped when the file was added; reviewed against revision 4."
         },
         {
@@ -8986,7 +8986,7 @@
         },
         {
           "id": "REQ-0006",
-          "reviewed_revision": 5,
+          "reviewed_revision": 6,
           "review_note": "Mapped when the file was added; reviewed against revision 5."
         },
         {
@@ -9006,7 +9006,7 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
+          "reviewed_revision": 6,
           "review_note": "Mapped when the file was added; reviewed against revision 4."
         },
         {
@@ -9220,7 +9220,7 @@
         },
         {
           "id": "REQ-0006",
-          "reviewed_revision": 5,
+          "reviewed_revision": 6,
           "review_note": "Mapped when the file was added; reviewed against revision 5."
         },
         {
@@ -9240,7 +9240,7 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
+          "reviewed_revision": 6,
           "review_note": "Mapped when the file was added; reviewed against revision 4."
         },
         {
@@ -9454,7 +9454,7 @@
         },
         {
           "id": "REQ-0006",
-          "reviewed_revision": 5,
+          "reviewed_revision": 6,
           "review_note": "Mapped when the file was added; reviewed against revision 5."
         },
         {
@@ -9474,7 +9474,7 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
+          "reviewed_revision": 6,
           "review_note": "Mapped when the file was added; reviewed against revision 4."
         },
         {
@@ -9688,7 +9688,7 @@
         },
         {
           "id": "REQ-0006",
-          "reviewed_revision": 5,
+          "reviewed_revision": 6,
           "review_note": "Mapped when the file was added; reviewed against revision 5."
         },
         {
@@ -9708,7 +9708,7 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
+          "reviewed_revision": 6,
           "review_note": "Mapped when the file was added; reviewed against revision 4."
         },
         {
@@ -9922,7 +9922,7 @@
         },
         {
           "id": "REQ-0006",
-          "reviewed_revision": 5,
+          "reviewed_revision": 6,
           "review_note": "Mapped when the file was added; reviewed against revision 5."
         },
         {
@@ -9942,7 +9942,7 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
+          "reviewed_revision": 6,
           "review_note": "Mapped when the file was added; reviewed against revision 4."
         },
         {
@@ -10156,7 +10156,7 @@
         },
         {
           "id": "REQ-0006",
-          "reviewed_revision": 5,
+          "reviewed_revision": 6,
           "review_note": "Mapped when the file was added; reviewed against revision 5."
         },
         {
@@ -10176,7 +10176,7 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
+          "reviewed_revision": 6,
           "review_note": "Mapped when the file was added; reviewed against revision 4."
         },
         {
@@ -10398,7 +10398,7 @@
         },
         {
           "id": "REQ-0006",
-          "reviewed_revision": 5,
+          "reviewed_revision": 6,
           "review_note": "Mapped when the file was added; reviewed against revision 5."
         },
         {
@@ -10418,7 +10418,7 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
+          "reviewed_revision": 6,
           "review_note": "Mapped when the file was added; reviewed against revision 4."
         },
         {
@@ -10946,7 +10946,7 @@
         },
         {
           "id": "REQ-0006",
-          "reviewed_revision": 5,
+          "reviewed_revision": 6,
           "review_note": "Mapped when the file was added; reviewed against revision 5."
         },
         {
@@ -10966,7 +10966,7 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
+          "reviewed_revision": 6,
           "review_note": "Mapped when the file was added; reviewed against revision 4."
         },
         {
@@ -11185,7 +11185,7 @@
         },
         {
           "id": "REQ-0006",
-          "reviewed_revision": 5,
+          "reviewed_revision": 6,
           "review_note": "Mapped when the file was added; reviewed against revision 5."
         },
         {
@@ -11205,7 +11205,7 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
+          "reviewed_revision": 6,
           "review_note": "Mapped when the file was added; reviewed against revision 4."
         },
         {
@@ -58833,7 +58833,7 @@
         },
         {
           "id": "REQ-0006",
-          "reviewed_revision": 5,
+          "reviewed_revision": 6,
           "review_note": "Mapped when the file was added; reviewed against revision 5."
         },
         {
@@ -58853,7 +58853,7 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
+          "reviewed_revision": 6,
           "review_note": "Mapped when the file was added; reviewed against revision 4."
         },
         {
@@ -59072,7 +59072,7 @@
         },
         {
           "id": "REQ-0006",
-          "reviewed_revision": 5,
+          "reviewed_revision": 6,
           "review_note": "Mapped when the file was added; reviewed against revision 5."
         },
         {
@@ -59092,7 +59092,7 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
+          "reviewed_revision": 6,
           "review_note": "Mapped when the file was added; reviewed against revision 4."
         },
         {
@@ -59311,7 +59311,7 @@
         },
         {
           "id": "REQ-0006",
-          "reviewed_revision": 5,
+          "reviewed_revision": 6,
           "review_note": "Mapped when the file was added; reviewed against revision 5."
         },
         {
@@ -59331,7 +59331,7 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
+          "reviewed_revision": 6,
           "review_note": "Mapped when the file was added; reviewed against revision 4."
         },
         {
@@ -59550,7 +59550,7 @@
         },
         {
           "id": "REQ-0006",
-          "reviewed_revision": 5,
+          "reviewed_revision": 6,
           "review_note": "Mapped when the file was added; reviewed against revision 5."
         },
         {
@@ -59570,7 +59570,7 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
+          "reviewed_revision": 6,
           "review_note": "Mapped when the file was added; reviewed against revision 4."
         },
         {
@@ -59789,7 +59789,7 @@
         },
         {
           "id": "REQ-0006",
-          "reviewed_revision": 5,
+          "reviewed_revision": 6,
           "review_note": "Mapped when the file was added; reviewed against revision 5."
         },
         {
@@ -59809,7 +59809,7 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
+          "reviewed_revision": 6,
           "review_note": "Mapped when the file was added; reviewed against revision 4."
         },
         {
@@ -60028,7 +60028,7 @@
         },
         {
           "id": "REQ-0006",
-          "reviewed_revision": 5,
+          "reviewed_revision": 6,
           "review_note": "Mapped when the file was added; reviewed against revision 5."
         },
         {
@@ -60048,7 +60048,7 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
+          "reviewed_revision": 6,
           "review_note": "Mapped when the file was added; reviewed against revision 4."
         },
         {
@@ -60267,7 +60267,7 @@
         },
         {
           "id": "REQ-0006",
-          "reviewed_revision": 5,
+          "reviewed_revision": 6,
           "review_note": "Mapped when the file was added; reviewed against revision 5."
         },
         {
@@ -60287,7 +60287,7 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
+          "reviewed_revision": 6,
           "review_note": "Mapped when the file was added; reviewed against revision 4."
         },
         {
@@ -60506,7 +60506,7 @@
         },
         {
           "id": "REQ-0006",
-          "reviewed_revision": 5,
+          "reviewed_revision": 6,
           "review_note": "Mapped when the file was added; reviewed against revision 5."
         },
         {
@@ -60526,7 +60526,7 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
+          "reviewed_revision": 6,
           "review_note": "Mapped when the file was added; reviewed against revision 4."
         },
         {
@@ -60745,7 +60745,7 @@
         },
         {
           "id": "REQ-0006",
-          "reviewed_revision": 5,
+          "reviewed_revision": 6,
           "review_note": "Mapped when the file was added; reviewed against revision 5."
         },
         {
@@ -60765,7 +60765,7 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
+          "reviewed_revision": 6,
           "review_note": "Mapped when the file was added; reviewed against revision 4."
         },
         {
@@ -60984,7 +60984,7 @@
         },
         {
           "id": "REQ-0006",
-          "reviewed_revision": 5,
+          "reviewed_revision": 6,
           "review_note": "Mapped when the file was added; reviewed against revision 5."
         },
         {
@@ -61004,7 +61004,7 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
+          "reviewed_revision": 6,
           "review_note": "Mapped when the file was added; reviewed against revision 4."
         },
         {
@@ -61223,7 +61223,7 @@
         },
         {
           "id": "REQ-0006",
-          "reviewed_revision": 5,
+          "reviewed_revision": 6,
           "review_note": "Mapped when the file was added; reviewed against revision 5."
         },
         {
@@ -61243,7 +61243,7 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
+          "reviewed_revision": 6,
           "review_note": "Mapped when the file was added; reviewed against revision 4."
         },
         {
@@ -61462,7 +61462,7 @@
         },
         {
           "id": "REQ-0006",
-          "reviewed_revision": 5,
+          "reviewed_revision": 6,
           "review_note": "Mapped when the file was added; reviewed against revision 5."
         },
         {
@@ -61482,7 +61482,7 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
+          "reviewed_revision": 6,
           "review_note": "Mapped when the file was added; reviewed against revision 4."
         },
         {
@@ -61701,7 +61701,7 @@
         },
         {
           "id": "REQ-0006",
-          "reviewed_revision": 5,
+          "reviewed_revision": 6,
           "review_note": "Mapped when the file was added; reviewed against revision 5."
         },
         {
@@ -61721,7 +61721,7 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
+          "reviewed_revision": 6,
           "review_note": "Mapped when the file was added; reviewed against revision 4."
         },
         {
@@ -61940,7 +61940,7 @@
         },
         {
           "id": "REQ-0006",
-          "reviewed_revision": 5,
+          "reviewed_revision": 6,
           "review_note": "Mapped when the file was added; reviewed against revision 5."
         },
         {
@@ -61960,7 +61960,7 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
+          "reviewed_revision": 6,
           "review_note": "Mapped when the file was added; reviewed against revision 4."
         },
         {
@@ -63162,11 +63162,11 @@
         },
         {
           "id": "DOC-0003",
-          "reviewed_revision": 11,
+          "reviewed_revision": 12,
           "review_note": "The record after reviews 1 to 8 and the security looks were applied; each pass's diff was read by the lead against its brief before merging, and the item and history checks passed on the merged result."
         }
       ],
-      "reviewed_sha256": "d73eef7e82ba64c8fc5451c3329202bb67ef6a809b619649205a8cc6bf49bf6b"
+      "reviewed_sha256": "d9ecd0be2203245c38945462a30f87d38efc58adfead9c45adc41d177a03e115"
     },
     {
       "path": "PRD/brainstorm.json",
@@ -63196,11 +63196,11 @@
         },
         {
           "id": "DOC-0001",
-          "reviewed_revision": 13,
+          "reviewed_revision": 14,
           "review_note": "The record after reviews 1 to 8 and the security looks were applied; each pass's diff was read by the lead against its brief before merging, and the item and history checks passed on the merged result."
         }
       ],
-      "reviewed_sha256": "0646488a56f6166fe690a9dbbb99015ef89b5504a3b4d6ea85b4255f25597fc9"
+      "reviewed_sha256": "d342520d7a54b5f592e009c3f3930423a80a7d164f983a619695a9ddaf9f22b3"
     },
     {
       "path": "PRD/implementation.json",
@@ -63230,11 +63230,11 @@
         },
         {
           "id": "DOC-0004",
-          "reviewed_revision": 13,
+          "reviewed_revision": 14,
           "review_note": "The record after reviews 1 to 8 and the security looks were applied; each pass's diff was read by the lead against its brief before merging, and the item and history checks passed on the merged result."
         }
       ],
-      "reviewed_sha256": "e7c1d02609728d648580ec1cfd4e111dcd224402cd16b203820293b532c4c154"
+      "reviewed_sha256": "2bb750e4837593522ff109d49b39b73f2d40e640e65768e9bd347d786ed72492"
     },
     {
       "path": "PRD/prd.json",
@@ -63264,11 +63264,11 @@
         },
         {
           "id": "DOC-0002",
-          "reviewed_revision": 13,
+          "reviewed_revision": 14,
           "review_note": "The record after reviews 1 to 8 and the security looks were applied; each pass's diff was read by the lead against its brief before merging, and the item and history checks passed on the merged result."
         }
       ],
-      "reviewed_sha256": "57865567aba54b709c85ba2316f2478cc755a532c6c867e8a4f796402fcb5c2e"
+      "reviewed_sha256": "521515d722bcb574f1f232a075debdc3edc084a7ca4947719095444274d685f1"
     },
     {
       "path": "PRD/traceability.json",
@@ -65708,7 +65708,7 @@
         },
         {
           "id": "REQ-0006",
-          "reviewed_revision": 5,
+          "reviewed_revision": 6,
           "review_note": "Mapped when the file was added; reviewed against revision 5."
         },
         {
@@ -65728,7 +65728,7 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
+          "reviewed_revision": 6,
           "review_note": "Mapped when the file was added; reviewed against revision 4."
         },
         {
@@ -65942,7 +65942,7 @@
         },
         {
           "id": "REQ-0006",
-          "reviewed_revision": 5,
+          "reviewed_revision": 6,
           "review_note": "Mapped when the file was added; reviewed against revision 5."
         },
         {
@@ -65962,7 +65962,7 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
+          "reviewed_revision": 6,
           "review_note": "Mapped when the file was added; reviewed against revision 4."
         },
         {
@@ -66176,7 +66176,7 @@
         },
         {
           "id": "REQ-0006",
-          "reviewed_revision": 5,
+          "reviewed_revision": 6,
           "review_note": "Mapped when the file was added; reviewed against revision 5."
         },
         {
@@ -66196,7 +66196,7 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
+          "reviewed_revision": 6,
           "review_note": "Mapped when the file was added; reviewed against revision 4."
         },
         {

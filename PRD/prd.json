@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0002",
-  "revision": 13,
+  "revision": 14,
   "document": "product_requirements",
   "status": "accepted",
   "title": "Product Requirements",
@@ -209,10 +209,10 @@
     },
     {
       "id": "REQ-0006",
-      "revision": 5,
+      "revision": 6,
       "kind": "requirement",
       "title": "Packages and distribution",
-      "description": "A pnpm workspace in strict TypeScript, licensed MIT, with packages/core (@evo-auth/core), packages/convex (@evo-auth/convex), packages/react (@evo-auth/react) and examples/tanstack-convex, the main example; packages/server follows in phase 2. Protocol and crypto have one code path in core; storage and HTTP are plugged in by adapters behind the Fetch handler (REQ-0057, REQ-0058). Core also holds the two server-side helpers, getAuth and createAuthProxy, and the evo-auth command line behind its own bin entry. getAuth and the proxy run on the app server and use no React, so a server that only renders or proxies needs no React install; review 1 point 10 listed getAuth under the React package, and this placement replaces that. The command line is not reachable from a library entry (REQ-0004). The React package holds the provider, hooks, components and the Convex bridge. The Convex adapter is a Convex component (REQ-0051). Distribution is by release tarball (REQ-0063); the owner's steps are REQ-0050. Check: no entry point of @evo-auth/react exports getAuth or createAuthProxy, and no library entry point of core imports the command line.",
+      "description": "A pnpm workspace in strict TypeScript, licensed MIT, with packages/core (@evo-auth/core), packages/convex (@evo-auth/convex), packages/react (@evo-auth/react) and examples/tanstack-convex, the main example; packages/server follows in phase 2. Protocol and crypto have one code path in core; storage and HTTP are plugged in by adapters behind the Fetch handler (REQ-0057, REQ-0058). Core also holds the two server-side helpers, getAuth, which the app makes with createGetAuth, and createAuthProxy (review 10 ruling 2), and the evo-auth command line behind its own bin entry. getAuth and the proxy run on the app server and use no React, so a server that only renders or proxies needs no React install; review 1 point 10 listed getAuth under the React package, and this placement replaces that. The command line is not reachable from a library entry (REQ-0004). The React package holds the provider, hooks, components and the Convex bridge. The Convex adapter is a Convex component (REQ-0051). Distribution is by release tarball (REQ-0063); the owner's steps are REQ-0050. Check: no entry point of @evo-auth/react exports createGetAuth, getAuth or createAuthProxy, and no library entry point of core imports the command line.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -268,6 +268,10 @@
         {
           "revision": 5,
           "summary": "Accepted by the lead (IMP-0004) on the spec author's rulings in reviews 1 to 8; status draft to accepted, contract unchanged."
+        },
+        {
+          "revision": 6,
+          "summary": "Review 10 ruling 2: core exports createGetAuth, the factory that makes getAuth; the check names it."
         }
       ],
       "evidence": []
@@ -2119,10 +2123,10 @@
     },
     {
       "id": "REQ-0031",
-      "revision": 4,
+      "revision": 5,
       "kind": "requirement",
       "title": "Server rendering",
-      "description": "getAuth(request) classifies the request as signed-in, signed-out or handshake (REQ-0043), verifies the access token from the session cookie and returns { state, accessToken?, expiresAt?, user? } (REQ-0047). It mints nothing and never handles the refresh token. A request in the handshake state gets the 307 of REQ-0043. Only GET document requests are handshaken: a HEAD request, and a request marked as a prefetch (Sec-Purpose or Purpose: prefetch), are answered from the session cookie alone and never rotate a token. For a method other than GET or HEAD, getAuth returns signed-in only when Origin is in allowedOrigins, or when Sec-Fetch-Site is same-origin and no Origin is sent; otherwise it returns signed-out with reason origin, so the session cookie cannot drive the app's own server functions from another site. getAuth takes only the render role's values, the public keys (REQ-0056), and reads uat in the form of REQ-0081. It works with any Fetch-based framework; TanStack Start is the main example. A server-rendered page shows the signed-in state with no flash, and with no redirect while the session cookie is valid; after the access token has expired it costs one handshake redirect. Check: a cross-site POST with a valid session cookie gets signed-out with reason origin; a prefetch and a HEAD request with an expired session cookie get no handshake redirect.",
+      "description": "getAuth(request) classifies the request as signed-in, signed-out or handshake (REQ-0043), verifies the access token from the session cookie and returns { state, accessToken?, expiresAt?, user? } (REQ-0047). It mints nothing and never handles the refresh token. A request in the handshake state gets the 307 of REQ-0043. Only GET document requests are handshaken: a HEAD request, and a request marked as a prefetch (Sec-Purpose or Purpose: prefetch), are answered from the session cookie alone and never rotate a token. For a method other than GET or HEAD, getAuth returns signed-in only when Origin is in allowedOrigins, or when Sec-Fetch-Site is same-origin and no Origin is sent; otherwise it returns signed-out with reason origin, so the session cookie cannot drive the app's own server functions from another site. The app makes getAuth with createGetAuth(config, fromEnv(env, 'render')), so it holds only the render role's values, the public keys (REQ-0056, review 10 ruling 2), and reads uat in the form of REQ-0081. It works with any Fetch-based framework; TanStack Start is the main example. A server-rendered page shows the signed-in state with no flash, and with no redirect while the session cookie is valid; after the access token has expired it costs one handshake redirect. Check: a cross-site POST with a valid session cookie gets signed-out with reason origin; a prefetch and a HEAD request with an expired session cookie get no handshake redirect.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -2187,6 +2191,10 @@
         {
           "revision": 4,
           "summary": "Accepted by the lead (IMP-0004) on the spec author's rulings in reviews 1 to 8; status draft to accepted, contract unchanged."
+        },
+        {
+          "revision": 5,
+          "summary": "Review 10 ruling 2: getAuth is made with createGetAuth from the render role's values."
         }
       ],
       "evidence": []
@@ -2765,8 +2773,8 @@
         {
           "id": "REQ-0031",
           "relation": "derives_from",
-          "reviewed_revision": 4,
-          "review_note": "Read REQ-0031 r3: getAuth now applies an Origin rule to non-GET requests, takes only the render role's public keys, and never handshakes HEAD or prefetch requests. This item was revised in the same change to match."
+          "reviewed_revision": 5,
+          "review_note": "Read REQ-0031 r5: getAuth is made with createGetAuth from the render role (review 10 ruling 2); the behaviour is unchanged."
         },
         {
           "id": "BRN-0035",
@@ -2904,8 +2912,8 @@
         {
           "id": "REQ-0031",
           "relation": "derives_from",
-          "reviewed_revision": 4,
-          "review_note": "Read REQ-0031 r3: getAuth now applies an Origin rule to non-GET requests, takes only the render role's public keys, and never handshakes HEAD or prefetch requests. This item was revised in the same change to match."
+          "reviewed_revision": 5,
+          "review_note": "Read REQ-0031 r5: getAuth is made with createGetAuth from the render role (review 10 ruling 2); the behaviour is unchanged."
         },
         {
           "id": "BRN-0035",
@@ -3277,8 +3285,8 @@
         {
           "id": "REQ-0031",
           "relation": "derives_from",
-          "reviewed_revision": 4,
-          "review_note": "Read REQ-0031 r3: getAuth now applies an Origin rule to non-GET requests, takes only the render role's public keys, and never handshakes HEAD or prefetch requests. Checked against this item; no change needed here."
+          "reviewed_revision": 5,
+          "review_note": "Read REQ-0031 r5: getAuth is made with createGetAuth from the render role (review 10 ruling 2); the behaviour is unchanged."
         },
         {
           "id": "BRN-0042",
@@ -3862,10 +3870,10 @@
     },
     {
       "id": "REQ-0056",
-      "revision": 6,
+      "revision": 7,
       "kind": "requirement",
       "title": "Secrets come from env through fromEnv()",
-      "description": "Secrets come from the environment through fromEnv(env, role), under documented EVO_AUTH_* names. The roles are render (the public keys only, for getAuth), proxy (EVO_AUTH_PROXY_SECRET only, for createAuthProxy) and auth (everything, for the auth endpoints); each role requires and returns only its own variables, and getAuth and createAuthProxy accept only their role's object. EVO_AUTH_SECRET is the master secret: base64url text that decodes to 32 or more bytes. fromEnv refuses a value that is not base64url or decodes to fewer bytes. EVO_AUTH_PROXY_SECRET has the same rule, base64url text that decodes to 32 or more bytes, and fromEnv refuses it otherwise. Start-up is refused when EVO_AUTH_PROXY_SECRET decodes to the same bytes as EVO_AUTH_SECRET: the proxy secret sits on the app server, so a reused value would put the master secret there (REQ-0033). Role auth reads both and refuses the pair; role proxy sees only the proxy secret, so evo-auth check, which reads both names, also reports it (review 9 ruling 6). The decoded bytes are the input key material for HKDF-SHA-256 with the fixed salt evo-auth, and each internal key has its own versioned label: evo-auth/v1/client-address for the address HMAC key, evo-auth/v1/oauth-flow for the sign-in cookie's AES-256-GCM key (REQ-0075), and evo-auth/v1/refresh-mac for the refresh MAC key, imported as a non-extractable HMAC-SHA-256 key (REQ-0008). No internal key is a separate secret. EVO_AUTH_PROXY_SECRET is shared by the auth deployment and the app's proxy only. The signing keys are EVO_AUTH_SIGNING_KEY and EVO_AUTH_PUBLIC_KEYS (REQ-0011), and the GitHub provider reads EVO_AUTH_GITHUB_CLIENT_ID and EVO_AUTH_GITHUB_CLIENT_SECRET. The configuration the developer writes holds none of them (REQ-0055); fromEnv returns them as a separate object passed to createAuth. Check: fromEnv refuses a master secret or a proxy secret that decodes to 31 bytes or is not base64url, naming the variable and never the value; role auth refuses a proxy secret equal to the master secret, naming both variables and neither value; role render and role proxy return no other secret; the keys derived for the three labels differ.",
+      "description": "Secrets come from the environment through fromEnv(env, role), under documented EVO_AUTH_* names. The roles are render (the public keys only, for createGetAuth, which makes getAuth), proxy (EVO_AUTH_PROXY_SECRET only, for createAuthProxy) and auth (everything, for the auth endpoints); each role requires and returns only its own variables, and createGetAuth and createAuthProxy accept only their role's object (review 10 ruling 2). EVO_AUTH_SECRET is the master secret: base64url text that decodes to 32 or more bytes. fromEnv refuses a value that is not base64url or decodes to fewer bytes. EVO_AUTH_PROXY_SECRET has the same rule, base64url text that decodes to 32 or more bytes, and fromEnv refuses it otherwise. Start-up is refused when EVO_AUTH_PROXY_SECRET decodes to the same bytes as EVO_AUTH_SECRET: the proxy secret sits on the app server, so a reused value would put the master secret there (REQ-0033). Role auth reads both and refuses the pair; role proxy sees only the proxy secret, so evo-auth check, which reads both names, also reports it (review 9 ruling 6). The decoded bytes are the input key material for HKDF-SHA-256 with the fixed salt evo-auth, and each internal key has its own versioned label: evo-auth/v1/client-address for the address HMAC key, evo-auth/v1/oauth-flow for the sign-in cookie's AES-256-GCM key (REQ-0075), and evo-auth/v1/refresh-mac for the refresh MAC key, imported as a non-extractable HMAC-SHA-256 key (REQ-0008). No internal key is a separate secret. EVO_AUTH_PROXY_SECRET is shared by the auth deployment and the app's proxy only. The signing keys are EVO_AUTH_SIGNING_KEY and EVO_AUTH_PUBLIC_KEYS (REQ-0011), and the GitHub provider reads EVO_AUTH_GITHUB_CLIENT_ID and EVO_AUTH_GITHUB_CLIENT_SECRET. The configuration the developer writes holds none of them (REQ-0055); fromEnv returns them as a separate object passed to createAuth. Check: fromEnv refuses a master secret or a proxy secret that decodes to 31 bytes or is not base64url, naming the variable and never the value; role auth refuses a proxy secret equal to the master secret, naming both variables and neither value; role render and role proxy return no other secret; the keys derived for the three labels differ.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -3980,6 +3988,10 @@
         {
           "revision": 6,
           "summary": "EVO_AUTH_PROXY_SECRET has the strength rule of EVO_AUTH_SECRET and start-up is refused when the two are equal (review 9 ruling 6)."
+        },
+        {
+          "revision": 7,
+          "summary": "Review 10 ruling 2: the render role is for createGetAuth, the factory that makes getAuth."
         }
       ],
       "evidence": []
@@ -4301,8 +4313,8 @@
         {
           "id": "REQ-0056",
           "relation": "derives_from",
-          "reviewed_revision": 6,
-          "review_note": "Read r6: EVO_AUTH_PROXY_SECRET has the strength rule of EVO_AUTH_SECRET and start-up is refused when the two are equal (review 9 ruling 6). No change needed here: the proxy secret gains the master secret's strength rule and must differ from it; this item reads or uses neither rule."
+          "reviewed_revision": 7,
+          "review_note": "Read REQ-0056 r7: the render role serves createGetAuth (review 10 ruling 2); the secret rules are unchanged."
         },
         {
           "id": "BRN-0046",
@@ -4389,8 +4401,8 @@
         {
           "id": "REQ-0006",
           "relation": "derives_from",
-          "reviewed_revision": 5,
-          "review_note": "Read REQ-0006 r4: records getAuth, createAuthProxy and the CLI in core with the reason; distribution and owner steps now live only in REQ-0063 and REQ-0050. Checked against this item; no change needed here."
+          "reviewed_revision": 6,
+          "review_note": "Read REQ-0006 r6: core exports createGetAuth, which makes getAuth (review 10 ruling 2); the package layout is unchanged."
         }
       ],
       "history": [
@@ -4515,8 +4527,8 @@
         {
           "id": "REQ-0006",
           "relation": "derives_from",
-          "reviewed_revision": 5,
-          "review_note": "Read REQ-0006 r4: records getAuth, createAuthProxy and the CLI in core with the reason; distribution and owner steps now live only in REQ-0063 and REQ-0050. Checked against this item; no change needed here."
+          "reviewed_revision": 6,
+          "review_note": "Read REQ-0006 r6: core exports createGetAuth, which makes getAuth (review 10 ruling 2); the package layout is unchanged."
         },
         {
           "id": "BRN-0043",
@@ -4601,8 +4613,8 @@
         {
           "id": "REQ-0056",
           "relation": "derives_from",
-          "reviewed_revision": 6,
-          "review_note": "Read r6: EVO_AUTH_PROXY_SECRET has the strength rule of EVO_AUTH_SECRET and start-up is refused when the two are equal (review 9 ruling 6). No change needed here: the proxy secret gains the master secret's strength rule and must differ from it; this item reads or uses neither rule."
+          "reviewed_revision": 7,
+          "review_note": "Read REQ-0056 r7: the render role serves createGetAuth (review 10 ruling 2); the secret rules are unchanged."
         }
       ],
       "history": [
