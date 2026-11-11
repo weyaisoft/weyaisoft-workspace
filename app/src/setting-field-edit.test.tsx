@@ -247,11 +247,11 @@ test('D1 a save the store refuses only because another part of the app moved the
 test('D1 the resend keeps the stored revision the save began with, so a change to the same value since is still refused', async () => {
   const view = await open({ image: imageFor(), values: [stored(NAV, THICKNESS, 'personal', 224, { revision: 7 })] })
   // The world moved, and this same value was changed meanwhile (to revision 8) where this page didn't see it.
-  view.fake.world.revision = 4
+  view.fake.world.revision = 9
   Object.assign(view.source.values.find(doc => doc.capsule === NAV && doc.setting === THICKNESS)!, { value: 410, revision: 8 })
   commit(view.control(), '320', 'Enter')
   await waitFor(() => expect(view.fake.changeSets()).toHaveLength(2))
-  expect(view.fake.changeSets().map(change => change.base_world_revision)).toEqual([3, 4])
+  expect(view.fake.changeSets().map(change => change.base_world_revision)).toEqual([3, 9])
   personalSet(view.fake.changeSets()[1], NAV, THICKNESS, 320, 7)
   await waitFor(() => expect(view.field()).toHaveTextContent(/Not saved/))
   expect(view.source.values.find(doc => doc.capsule === NAV && doc.setting === THICKNESS)?.value).toBe(410)

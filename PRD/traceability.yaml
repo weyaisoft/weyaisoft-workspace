@@ -9565,7 +9565,7 @@ files:
   - id: REQ-0002
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
-  reviewed_sha256: 05df9b9cdc97be241a605a35eac55688313f15508708c389935ea26e1d6ce168
+  reviewed_sha256: 524d98816c3d75eb5d803dc715b6b7f5d06abf075ce2399f4d19cb0f033025be
 - path: README.md
   role: support
   mode: inline
@@ -10115,7 +10115,7 @@ files:
   - id: TST-0011
     reviewed_revision: 5
     review_note: Mapped when the file was added; reviewed against revision 5.
-  reviewed_sha256: 2ceef27775b6f4d2325fe703d3188e07536ff4dc35e8ce98eaaabc0950dd930a
+  reviewed_sha256: fbe9ab167f65d556e3b6aef0186327def430c2a9d6e8edacffac4ca794e0583b
 - path: app/capsule-machine-edges.test.mjs
   role: test
   mode: inline
@@ -35023,7 +35023,7 @@ files:
   - id: TST-0016
     reviewed_revision: 5
     review_note: Ticket 2224 - exercise both menu keys and focus entry and return for Close and native Escape cancellation.
-  reviewed_sha256: 63358e4ea2752af399fa78b4be7972bceb386305101ad243587e7935da0bb371
+  reviewed_sha256: b5b767a21dfa5b87031a23aee84bf050fcbbc73fbd255dd0e18b5f33c2616e67
 - path: app/src/setting-field-words.test.tsx
   role: test
   mode: inline
@@ -35344,7 +35344,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 1877 - setting-field capsules over the six layers and type locks, with per-field
       refusal display; reset and saving are deferred.
-  reviewed_sha256: e6d4c474bfa0a0a1d8d3a31a291fbace07734d7fcd4c1274a39c730a413dc013
+  reviewed_sha256: 5ec1e840043efee76edaf08ef5b9a8abb8610a055dfb203fe0470935cb070c09
 - path: app/src/settings-dialog.tsx
   role: implementation
   mode: inline
@@ -124983,7 +124983,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 55bedc6937c4515f81aa77c96cfb43dfcfb549f3524bacdfbe984e9c0e4668cf
+  reviewed_sha256: 467f63fc749a26948cc105bb8cfc40d209405bea8b1745760fcb5b4e4856da7f
 - path: packages/cas/.gitattributes
   role: support
   mode: inline
