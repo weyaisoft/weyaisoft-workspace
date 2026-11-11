@@ -1357,7 +1357,7 @@ items:
     summary: Links and origins updated in the plan audit of 2026-10-27.
   evidence: []
 - id: TST-0008
-  revision: 4
+  revision: 5
   kind: acceptance_test
   title: Change sets save all or nothing
   description: Tests show the experiment's script-and-trigger case saves as one change set; a change set with
@@ -1365,7 +1365,7 @@ items:
     dependency; every kind of entry (capsules, deletions, text, scoped setting values and resets, global
     overrides, personal state, and type, catalogue and schema revisions) has a valid and a refused example; and
     a save stopped part way in the store leaves no partial row.
-  status: accepted
+  status: verified
   origin_ids:
   - BRN-0007
   - BRN-0010
@@ -1406,7 +1406,20 @@ items:
     summary: Cover every kind of entry and items behind a failed dependency; saving is the store's (plan audit).
   - revision: 4
     summary: Links and origins updated in the plan audit of 2026-10-27.
-  evidence: []
+  - revision: 5
+    summary: "Verified - goal 27d closed the gap the goal 27 status audit named (listed in task goal27d_release_gaps, memory.yaml): the script-and-trigger change set saved whole, every failing item named, a change set's own text refused, and a save stopped part way in the Fork."
+  evidence:
+  - path: fork/capsule-store/tests/change_sets.rs
+    check: cd fork/capsule-store && cargo test --offline --test spike --test change_sets (17 tests passed)
+    result: pass
+  - path: crates/capsule-compiler/tests/state_changes.rs
+    check: cargo test --offline -p capsule-compiler --test setting_changes --test state_changes --test schema_adoption
+      (71 tests passed)
+    result: pass
+  - path: capsuleer-schemas/examples/expect-capc.json
+    check: cargo run --offline -q -p capsule-compiler --bin capc -- corpus (91 valid documents together; 569 refused
+      examples, each with its pinned refusal)
+    result: pass
 - id: TST-0009
   revision: 6
   kind: acceptance_test
@@ -2133,7 +2146,7 @@ items:
     summary: Links and origins updated in the plan audit of 2026-10-27.
   evidence: []
 - id: TST-0020
-  revision: 4
+  revision: 5
   kind: acceptance_test
   title: A failing capsule is contained and the shell stays responsive
   description: A capsule forced to fail shows its reason while the rest keep working; half-arrived data never
@@ -2142,7 +2155,7 @@ items:
     headless Chromium at 1440 by 900 draws at least 200 frames in 5 seconds, counted by animation-frame
     callbacks, with the host and build recorded - the gate TradeSniper adopted after its re-render storm; and
     every screen works at 375 px wide.
-  status: accepted
+  status: verified
   origin_ids:
   - BRN-0007
   - BRN-0008
@@ -2188,7 +2201,16 @@ items:
     summary: Test data states and subscription updates, and pin the performance workload and measurement (plan audit).
   - revision: 4
     summary: Links and origins updated in the plan audit of 2026-10-27.
-  evidence: []
+  - revision: 5
+    summary: "Verified - goal 27d closed the gap the goal 27 status audit named (listed in task goal27d_release_gaps, memory.yaml): the responsiveness run draws the standard CAS fixture world through the live store path."
+  evidence:
+  - path: app/src/live-store.test.tsx
+    check: cd app && npx vitest run --configLoader runner keyboard-pass-browser.test.mjs src/live-store.test.tsx
+      src/capsule-state.test.tsx floating-browser.test.mjs screen-isolation.test.mjs (5 files, 102 tests passed)
+    result: pass
+  - path: app/screen-check.mjs
+    check: cd app && node screen-check.mjs --faults cas-image.json demo-image.json (exit 0)
+    result: pass
 - id: TST-0021
   revision: 9
   kind: acceptance_test
@@ -2236,8 +2258,9 @@ items:
     review_note: Reviewed TST-0007 revision 4 (plan audit, 2026-10-27) - links and origins only; no change needed here.
   - id: TST-0008
     relation: depends_on
-    reviewed_revision: 4
-    review_note: Reviewed TST-0008 revision 4 (plan audit, 2026-10-27) - links and origins only; no change needed here.
+    reviewed_revision: 5
+    review_note: Reviewed TST-0008 revision 5 - verified once goal 27d closed its audit gap; no change needed
+      here.
   - id: TST-0009
     relation: depends_on
     reviewed_revision: 6
@@ -2285,8 +2308,9 @@ items:
     review_note: Reviewed TST-0019 revision 5 (plan audit, 2026-10-27) - links and origins only; no change needed here.
   - id: TST-0020
     relation: depends_on
-    reviewed_revision: 4
-    review_note: Reviewed TST-0020 revision 4 (plan audit, 2026-10-27) - links and origins only; no change needed here.
+    reviewed_revision: 5
+    review_note: Reviewed TST-0020 revision 5 - verified once goal 27d closed its audit gap; no change needed
+      here.
   - id: TST-0022
     relation: depends_on
     reviewed_revision: 4
@@ -2305,20 +2329,24 @@ items:
     review_note: Reviewed TST-0025 revision 5 (plan audit, 2026-10-27) - links and origins only; no change needed here.
   - id: TST-0026
     relation: depends_on
-    reviewed_revision: 5
-    review_note: Reviewed TST-0026 revision 5 (plan audit, 2026-10-27) - links and origins only; no change needed here.
+    reviewed_revision: 6
+    review_note: Reviewed TST-0026 revision 6 - verified once goal 27d closed its audit gap; no change needed
+      here.
   - id: TST-0028
     relation: depends_on
-    reviewed_revision: 3
-    review_note: Reviewed TST-0028 revision 3 (plan audit, 2026-10-27) - links and origins only; no change needed here.
+    reviewed_revision: 4
+    review_note: Reviewed TST-0028 revision 4 - verified once goal 27d closed its audit gap; no change needed
+      here.
   - id: TST-0029
     relation: depends_on
-    reviewed_revision: 3
-    review_note: Reviewed TST-0029 revision 3 (plan audit, 2026-10-27) - links and origins only; no change needed here.
+    reviewed_revision: 4
+    review_note: Reviewed TST-0029 revision 4 - verified once goal 27d closed its audit gap; no change needed
+      here.
   - id: TST-0030
     relation: depends_on
-    reviewed_revision: 3
-    review_note: Reviewed TST-0030 revision 3 (plan audit, 2026-10-27) - links and origins only; no change needed here.
+    reviewed_revision: 4
+    review_note: Reviewed TST-0030 revision 4 - verified once goal 27d closed its audit gap; no change needed
+      here.
   - id: TST-0031
     relation: depends_on
     reviewed_revision: 3
@@ -2329,8 +2357,9 @@ items:
     review_note: Reviewed TST-0032 revision 5 (plan audit, 2026-10-27) - links and origins only; no change needed here.
   - id: TST-0033
     relation: depends_on
-    reviewed_revision: 5
-    review_note: Reviewed TST-0033 revision 5 (plan audit, 2026-10-27) - links and origins only; no change needed here.
+    reviewed_revision: 6
+    review_note: Reviewed TST-0033 revision 6 - verified once goal 27d closed its audit gap; no change needed
+      here.
   - id: TST-0034
     relation: depends_on
     reviewed_revision: 3
@@ -2740,14 +2769,14 @@ items:
     summary: Links and origins updated in the plan audit of 2026-10-27.
   evidence: []
 - id: TST-0026
-  revision: 5
+  revision: 6
   kind: acceptance_test
   title: Effects are declared and every run can be traced and tested
   description: An effect or emit missing from the catalogue is refused; an effect outside its handler's
     permissions is refused; an approval request unanswered past its expiry fails closed; a script past its
     stated effect volume is stopped; a forced failure's trace shows where and why; a secret value never appears
     in a trace or log; every CAS script has a passing test capsule; a test capsule never runs a real effect.
-  status: accepted
+  status: verified
   origin_ids:
   - BRN-0007
   - BRN-0008
@@ -2805,7 +2834,23 @@ items:
     summary: Links and origins updated in the plan audit of 2026-10-27.
   - revision: 5
     summary: Links and origins updated in the plan audit of 2026-10-27.
-  evidence: []
+  - revision: 6
+    summary: "Verified - goal 27d closed the gap the goal 27 status audit named (listed in task goal27d_release_gaps, memory.yaml): an approval after expiry runs nothing in the store and the app."
+  evidence:
+  - path: crates/capsule-compiler/tests/corpus.rs
+    check: cargo test --offline -p capsule-compiler --test corpus (7 tests passed)
+    result: pass
+  - path: crates/capsule-runtime/tests/scripts.rs
+    check: cargo test --offline -p capsule-runtime --test scripts --test machines --test cas_script_tests --test
+      test_capsules --test token (294 tests passed)
+    result: pass
+  - path: fork/capsule-store/tests/effect_requests.rs
+    check: cd fork/capsule-store && cargo test --offline --test effect_requests (3 tests passed)
+    result: pass
+  - path: app/src/command-line.test.tsx
+    check: cd app && npx vitest run --configLoader runner src/command-line.test.tsx command-browser.test.mjs
+      src/preview-apart.test.tsx (3 files, 33 tests passed)
+    result: pass
 - id: TST-0027
   revision: 4
   kind: acceptance_test
@@ -2900,13 +2945,13 @@ items:
     summary: Links and origins updated in the plan audit of 2026-10-27.
   evidence: []
 - id: TST-0028
-  revision: 3
+  revision: 4
   kind: acceptance_test
   title: Capsules know where they are, correctly and cheaply
   description: A spatially aware capsule's box matches the box map at 1440 and 375 px and after a resize; relations to
     connected capsules are correct; a capsule moving itself on every layout event stops at its run budget; with the
     toggle off it gets no layout events.
-  status: accepted
+  status: verified
   origin_ids:
   - BRN-0007
   - BRN-0008
@@ -2946,7 +2991,14 @@ items:
     summary: Links and origins updated in the plan audit of 2026-10-27.
   - revision: 3
     summary: Links and origins updated in the plan audit of 2026-10-27.
-  evidence: []
+  - revision: 4
+    summary: "Verified - goal 27d closed the gap the goal 27 status audit named (listed in task goal27d_release_gaps, memory.yaml): a capsule moving itself on every layout event stops at its run budget."
+  evidence:
+  - path: app/src/spatial-hook.test.tsx
+    check: cd app && npx vitest run --configLoader runner gallery-browser.test.mjs src/spatial.test.ts
+      src/spatial-hook.test.tsx spatial-runtime.test.mjs src/signals.test.ts src/signals-hook.test.tsx
+      signals-browser.test.mjs (7 files, 61 tests passed)
+    result: pass
 - id: IMP-0025
   revision: 3
   kind: product_delivery
@@ -3013,14 +3065,14 @@ items:
     summary: Links and origins updated in the plan audit of 2026-10-27.
   evidence: []
 - id: TST-0029
-  revision: 3
+  revision: 4
   kind: acceptance_test
   title: Signals and tokens are right and cheap
   description: Each signal flips exactly when its condition does at 1440 and 375 px, including the first
     observation, a reset, and a capsule folded, hidden or scrolled out; equal resolved states give equal tokens,
     a change to the resolved state gives a new one, and a write shadowed by a higher layer doesn't; retokenise
     refreshes it; a self-reacting capsule stops at its chain budget; with signals off no events are raised.
-  status: accepted
+  status: verified
   origin_ids:
   - BRN-0007
   - BRN-0008
@@ -3061,16 +3113,27 @@ items:
     summary: Test baselines, folded and offscreen visibility, shadowed writes and the chain budget (plan audit).
   - revision: 3
     summary: Links and origins updated in the plan audit of 2026-10-27.
-  evidence: []
+  - revision: 4
+    summary: "Verified - goal 27d closed the gap the goal 27 status audit named (listed in task goal27d_release_gaps, memory.yaml): signal flips in a real browser at 1440 and 375 px."
+  evidence:
+  - path: crates/capsule-runtime/tests/token.rs
+    check: cargo test --offline -p capsule-runtime --test scripts --test machines --test cas_script_tests --test
+      test_capsules --test token (294 tests passed)
+    result: pass
+  - path: app/signals-browser.test.mjs
+    check: cd app && npx vitest run --configLoader runner gallery-browser.test.mjs src/spatial.test.ts
+      src/spatial-hook.test.tsx spatial-runtime.test.mjs src/signals.test.ts src/signals-hook.test.tsx
+      signals-browser.test.mjs (7 files, 61 tests passed)
+    result: pass
 - id: TST-0030
-  revision: 3
+  revision: 4
   kind: acceptance_test
   title: Histories answer as-of questions truthfully
   description: As-of queries return the state that held then, including after a box or signal change with no
     content change; a time before recording began or after eviction returns no record with the covered range;
     redraw from history matches a capture taken then; diffs name every changed field; retention limits hold; one
     profile's history isn't readable by another.
-  status: accepted
+  status: verified
   origin_ids:
   - BRN-0007
   - BRN-0008
@@ -3111,7 +3174,17 @@ items:
     summary: Test box and signal history, the no-record answer and profile privacy (plan audit).
   - revision: 3
     summary: Links and origins updated in the plan audit of 2026-10-27.
-  evidence: []
+  - revision: 4
+    summary: "Verified - goal 27d closed the gap the goal 27 status audit named (listed in task goal27d_release_gaps, memory.yaml): a redraw matches the capture taken at its revision."
+  evidence:
+  - path: fork/capsule-store/tests/redraw.rs
+    check: cd fork/capsule-store && cargo test --offline --test as_of --test live_history --test history --test redraw
+      (31 tests passed)
+    result: pass
+  - path: app/src/history-diff.test.tsx
+    check: cd app && npx vitest run --configLoader runner src/history-diff.test.tsx src/live-history.test.tsx
+      src/redraw.test.tsx (3 files, 24 tests passed)
+    result: pass
 - id: TST-0031
   revision: 3
   kind: acceptance_test
@@ -3305,7 +3378,7 @@ items:
     summary: Links and origins updated in the plan audit of 2026-10-27.
   evidence: []
 - id: TST-0033
-  revision: 5
+  revision: 6
   kind: acceptance_test
   title: The preview follows the text and saves nothing until Enter
   description: Suggestions list only the focused capsule's valid actions and values, and typing a name focuses
@@ -3315,7 +3388,7 @@ items:
     and can be rolled back; a commit on a moved world is recomputed and confirmed again; no outside effect runs
     before Enter, one that would asks for approval on Enter, and a refused or expired approval leaves the saved
     changes and offers rollback; Escape discards; preview latency is reported at 1440 and 375 px.
-  status: accepted
+  status: verified
   origin_ids:
   - BRN-0007
   - BRN-0008
@@ -3365,7 +3438,13 @@ items:
     summary: Links and origins updated in the plan audit of 2026-10-27.
   - revision: 5
     summary: Links and origins updated in the plan audit of 2026-10-27.
-  evidence: []
+  - revision: 6
+    summary: "Verified - goal 27d closed the gap the goal 27 status audit named (listed in task goal27d_release_gaps, memory.yaml): the preview at every keystroke and deletion, and every token unchanged after clearing."
+  evidence:
+  - path: app/src/command-line.test.tsx
+    check: cd app && npx vitest run --configLoader runner src/command-line.test.tsx command-browser.test.mjs
+      src/preview-apart.test.tsx (3 files, 33 tests passed)
+    result: pass
 - id: TST-0034
   revision: 3
   kind: acceptance_test
