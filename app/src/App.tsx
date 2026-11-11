@@ -37,7 +37,7 @@ import { useSignals, type Status } from './signals'
 import { useLiveHistory } from './live-history'
 import { capsuleState, isEmpty, StoreStateContext, useOverdue, type CapsuleState, type StoreState } from './capsule-state'
 import { countBadge, drawsOutputs, statusLine } from './status-line'
-import { fittedImage, type StoredValueError } from './store'
+import { fittedImage, storedValues, withStoredValues, type StoredValue, type StoredValueError } from './store'
 import { RedrawBanner, RedrawContext, imageWords, useRedraw } from './redraw'
 import { useKeepFocus, useLiveStore } from './live-store'
 import { boundSetting, SettingAnnouncer, SettingEditContext, useSettingEdits } from './setting-field'
@@ -55,7 +55,8 @@ export interface CapsuleBox {
   centre: Point
   corners: { topLeft: Point; topRight: Point; bottomRight: Point; bottomLeft: Point }
 }
-declare global { interface Window { capsuleBoxes?: () => CapsuleBox[] } }
+declare global { interface Window { capsuleBoxes?: () => CapsuleBox[]; capsuleImage?: () => AppImage
+  capsuleSnapshot?: () => { image: AppImage; values: StoredValue[]; profile: string } } }
 
 // In document order, so the same drawing always lists the same way, however its elements registered (ticket 2451): a
 // capsule that remounts re-registers at the map's end, which used to move it in the list.
@@ -329,6 +330,14 @@ export function ImageView({ image: saved, locale = 'en-GB', appId, pageId, barRu
   // Where the person put capsules from their menus this session (ticket 2019) stands in for the stored placement.target,
   // as a new image, so everything redraws in place as it does for a live update.
   const placed = useMemo(() => withTargets(source, moved.targets), [source, moved.targets])
+  // Goal 24f (REQ-0046): the image the person's app draws now - the store's image with their stored values fitted in and
+  // this session's placements - read as window.capsuleBoxes is, so the screen check can run on what the store-backed shell
+  // shows (app/screen-check.mjs takes it as an image file).
+  useEffect(() => {
+    const read = () => placed
+    window.capsuleImage = read
+    return () => { if (window.capsuleImage === read) delete window.capsuleImage }
+  }, [placed])
   // A named layout previewed from the menu (ticket 2580) draws in place of the person's own values; the menu itself keeps
   // reading the person's own image.
   // Goal 12: the drag and layout-switch machines run in the bar runtime beside the bar and pop-out machines.
@@ -1052,6 +1061,16 @@ export function App() {
   const installed = useRef(false)
   if (barRuntime.ready) installed.current = true
   useKeepFocus(shown.image)
+  // Goal 24f (REQ-0046): what the store-backed app draws from - the image as the store emitted it, the profile's stored
+  // values and the profile - so the screen check can draw the same (app/screen-check.mjs takes it as a snapshot file, and
+  // ?image=&values=&profile= below draws it as this app does).
+  useEffect(() => {
+    const compiled = view.compiled, store = view.store
+    if (!compiled || !store?.values) return
+    const values = store.values, read = () => ({ image: compiled, values, profile: store.address.profile })
+    window.capsuleSnapshot = read
+    return () => { if (window.capsuleSnapshot === read) delete window.capsuleSnapshot }
+  }, [view.compiled, view.store])
   useEffect(() => {
     if (live.active) return
     const controller = new AbortController()
@@ -1060,7 +1079,16 @@ export function App() {
         const response = await fetch(query.get('image') ?? defaultImage, { signal: controller.signal })
         if (!response.ok) throw Error(`Cannot load app image: HTTP ${response.status}.`)
         const image = await readImage(await response.json())
-        if (!controller.signal.aborted) setLoaded({ image })
+        // With ?values= (a list of stored setting values) and ?profile=, the image is drawn with them fitted in, as the
+        // store-backed app draws its stored values: the runtime opens the image as given (goal 24f).
+        const at = query.get('values')
+        if (at === null) { if (!controller.signal.aborted) setLoaded({ image }); return }
+        const profile = query.get('profile')
+        if (!profile) throw Error('An image drawn with stored values names their profile (?profile=).')
+        const reply = await fetch(at, { signal: controller.signal })
+        if (!reply.ok) throw Error(`Cannot load stored values: HTTP ${reply.status}.`)
+        const drawn = withStoredValues(image, storedValues(await reply.json(), profile), profile)
+        if (!controller.signal.aborted) setLoaded({ image: drawn.image, compiled: image, errors: drawn.errors })
       } catch (error) { if (!controller.signal.aborted) setLoaded({ error: (error as Error).message }) }
     }
     void load()

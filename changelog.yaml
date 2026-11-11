@@ -3414,3 +3414,97 @@ entries:
       - app/src/store.ts
       - app/src/history.tsx
       - app/src/App.tsx
+  - date: "2026-11-10"
+    task_id: goal24e_live_history
+    summary: Goal 24 slice e - the app keeps a live history of what each capsule showed, by second, on the device or in the store, and Where was it? answers for any second it covers, naming a gap when the app wasn't showing it.
+    status: verified
+    changes:
+      - "Decision live_state_history (builder, wwud). fork/capsule-store - record_live_state takes fresh (the first record a page sends for a capsule, or the first after its recording pauses), which always adds a row and never stretches an earlier one; a change while the page stays open holds the last record up to the change; each record covers its time to its held_ms; live_history_as_of refuses a time in a gap, naming it."
+      - "app/src/live-history.tsx - keeps each capsule's live state on the device or in the store (Keep history), runs broken when recording pauses or a key stops being kept; Where was it? answers for a second, or names the gap; app/src/store.ts recordLiveState (fresh) and the gap reply; the fake store's record_live_state and live_history_as_of; cas.history.where.gap; store bindings regenerated."
+      - "AGENTS.md, skills capsuleer-build and capsuleer-review, HANDOVER.md and decision solo_build_internal_review - at most 3 internal sub-agents at once in total (owner, 2026-11-10)."
+      - "PRD/triage.md - the queued keepalive race and review round 3's seven non-blocking findings."
+    verification:
+      - "Store - tests/live_history.rs 5 passed (new a_reopened_app_never_stretches_the_record_from_before_it_closed). App - live-history.test.tsx 9 passed (a device reopen leaves a gap; the store keepalive sends fresh); tsc clean."
+      - "Code and UI review (one internal reviewer, review-high, each round): round 2 fail, one blocking - a page reopened on the same state stretched the record from before it closed over the closed time; fixed (a28194de) with fresh records and per-record coverage. Round 3 pass, eight non-blocking findings: the decision's word count fixed, seven to PRD/triage.md."
+      - "Live check on a fresh copy of owner's store (temp/live-24e/live.mjs): a reload adds a fresh record; closing the page moved the coverage to the close with no new record; reopening 5 s later on the same state added a fresh record, and the store and Where was it? named the gap from 23:19:11 to 23:19:16 GMT; 0 console errors."
+      - "Local gate on bdf1f5d1 (after merging main with goal 24d) - scripts/ci.py --event pr --base origin/main: ci: gate passed (impacted tests: 17 steps passed in 3486.1s)"
+    evidence:
+      - fork/capsule-store/src/lib.rs
+      - fork/capsule-store/src/module.rs
+      - fork/capsule-store/tests/live_history.rs
+      - app/src/live-history.tsx
+      - app/src/live-history.test.tsx
+      - app/src/store.ts
+      - app/src/fixtures/store.ts
+  - date: "2026-11-11"
+    task_id: goal24f_rollback_screen
+    summary: Goal 24 slice f - the screen check passes after a rollback; it runs on what the store-backed app draws, before a change, after it and after Roll back to here, at 1440 and 375 px.
+    status: verified
+    changes:
+      - "Decision screen_check_on_drawn_store_image (builder, wwud). app/src/App.tsx and app/src/store.ts - the store-backed app hands a snapshot of what it draws (image, stored values, profile) to the screen check; app/screen-check.mjs checks a snapshot at both widths, every page and keyboard order."
+      - "app/rollback-screen.test.mjs - against the store's fake: snapshots before three saves, after them and after Roll back to here..., the screen check passing on each and the image after the rollback equal to the one before."
+      - "PRD/triage.md - review round 1's four non-blocking findings."
+    verification:
+      - "app/rollback-screen.test.mjs 4 passed (fake store, headless); tsc clean."
+      - "Live check on a fresh copy of owner's store (temp/live-24f/live.mjs; ports 3469/5339): world revision 11, 582 capsules; the screen check passed (14 page and width checks) before, after an agent put and a drop (revisions 12-13) and after the rollback (revision 14); the image after the rollback equals the one before, every capsule; 0 console errors."
+      - "Code and UI review (one internal reviewer, review-high): round 1 pass; it ran tsc, rollback-screen.test.mjs (4 passed) and screen-check.mjs on cas-image.json (both widths, 6 pages). Four non-blocking findings to PRD/triage.md."
+      - "Local gate on 6b671a75 (after merging main with goal 24e) - scripts/ci.py --event pr --base origin/main: impacted tests: 7 steps passed in 1952.1s; ci: gate passed"
+  - date: "2026-11-11"
+    task_id: goal25a_command_focus
+    summary: "Goal 25 slice a - suggestions follow the focused capsule and typing a capsule's name focuses it: a first step may be on the capsule that had focus, its actions come first, and the capsule the text is on is marked and named."
+    status: verified
+    changes:
+      - "Decision command_follows_focus (builder, wwud). crates/capsule-runtime/src/command.rs and crates/capsule-runtime-wasm - a command read with a focused capsule: a first step whose first word is that capsule's action is on it, its actions are offered first, and the reply names the capsule the text is on with its title."
+      - "app/src/command.tsx and app/src/runtime.ts - the frame follows focus from the start; the field reads its text on the latest capsule focus was in outside its own bar, marks the capsule the text is on and says On {capsule}; cas.command.on; cas-image.json re-emitted."
+      - "PRD/triage.md - review rounds 1 and 2's non-blocking findings."
+    verification:
+      - "Decision (builder, wwud) - command_follows_focus."
+      - "cargo test -p capsule-runtime --test command 16 passed (new a_focused_capsule_stands_in_for_the_first_steps); cargo test -p capsule-runtime-wasm --test command 4 passed (new a_command_may_be_on_the_focused_capsule; replies name on); command-line.test.tsx 6 passed and command.test.ts 18 passed; tsc clean; cas-image.json re-emitted (cas.command.on)."
+      - "Review round 1 (roadshow-progress:review-high): fail, one blocking - focus on the bar the line lives in (passed through by keyboard on the way to the field) became the focus. Fixed: a capsule holding the line's section is never its focus. Non-blocking, fixed: a line with a focus opens the runtime session (On {capsule} before typing); a line drawn anew keeps its focus. To PRD/triage.md: On {capsule} has no live role; the mark's lookup scans every capsule."
+      - "The first live runs found the line, drawn only once its bar opens, never saw the focus before it. Fixed: the frame follows focus from the start (each capsule focus has been in, latest last) and the field takes the latest drawn outside its section and every capsule holding it; command-line.test.tsx's bar test draws the line only after the bar opens (fails with the earlier code). command-line.test.tsx 7 and command.test.ts 18 passed; tsc clean."
+      - "Live check on a fresh copy of owner's store (temp/live-25a/live.mjs, result.txt; ports 3479/5349), by keyboard at 1440 and 375 px: cas.header.map's grip, then the bottom bar's strip and Enter, then Tab to the field - the field says On Map and marks the map (in view), keyboard focus stays in the field, set is suggested first; at 1440 set setting appearance.opacity value 60 previews, Enter saved one change set (revision 11 to 12) with the value on cas.header.map; cas.header.ho leaves the mark, cas.header.home moves it and the words (On Home); leaving the field takes the mark away; 0 console errors. Screenshots focus-1440.png and focus-375.png looked at: dashed outline on Map, On Map under the field, no overflow at 375."
+      - "Review round 2 (roadshow-progress:review-high, 8b9ae86b..3de28ff4): pass, round 1's blocking finding fixed; it ran the scoped vitest (25 passed), tsc, both runtime command tests and the wasm build, and checked the keyboard and mouse paths on the live copy (On Map, On History, On Home; never the bar or the line; 0 console errors). Three non-blocking findings to PRD/triage.md: an undrawn visited capsule is skipped, every line adds an unread focus listener, no test for an undrawn one."
+      - "Local gate on ed1f1a76 - scripts/ci.py --event pr --base origin/main: impacted tests: 13 steps passed in 2149.0s; ci: gate passed"
+  - date: "2026-11-11"
+    task_id: goal25b_live_preview
+    summary: "Goal 25 slice b - the command's preview follows each live update while the person types, and an Enter on a world that moved since the preview, where the command now reads to other steps, saves nothing, shows the new preview and asks for Enter again."
+    status: verified
+    changes:
+      - "Decision command_stale_enter (builder, wwud). app/src/command.tsx - the preview is the text read on the store's current values; Enter reads the text again on the store's latest image and values and saves only when it reads to the steps previewed, else reads the store again and says Not saved: the app changed since the preview; cas.command.changed."
+      - "PRD/triage.md - review round 1's three non-blocking findings."
+    verification:
+      - "Decision (builder, wwud) - command_stale_enter."
+      - "command.test.ts 19 passed (new: an Enter on a world that moved saves only when the command reads to the steps previewed) and command-line.test.tsx 8 passed (new: the preview follows the store, and an Enter on a world that moved since asks for Enter again, then saves); tsc clean; cas-image.json re-emitted (cas.command.changed)."
+      - "Live check on a fresh copy of owner's store (temp/live-25b/live.mjs, result.txt; ports 3481/5351), page A typing while page B saves, at 1440 and 375 px: A's preview of Home at 60 followed B's save of the map's opacity (40, 45) and kept Home at 60; with A's live messages held back B renamed Home (Start, Begin), and A's Enter on text naming it by the new name saved nothing (revision 14, 19), said the app changed and showed the command on Home (0.7, 0.75), text and keyboard focus kept, no sideways scroll; the next Enter saved one change set (14 to 15, 19 to 20) with the value stored; 0 console errors. Screenshots changed-1440.png and changed-375.png looked at: On Start / On Begin, the dashed mark on the renamed tab, the message wraps under the field."
+      - "vitest related to app/src/command.tsx: 60 files, 2132 tests passed; tsc clean."
+      - "Review round 1 (roadshow-progress:review-high, fc2c2ca8..07de4014): pass; it ran the scoped vitest (27 passed) and tsc, and checked the changed, same-steps, refusal and second-Enter paths. Three non-blocking findings to PRD/triage.md: the moved-world check reads the image row's revision, which trails the world revision; a failed refresh still says the preview moved; no test pins the revision guard."
+      - "Local gate on 50bddb4a - scripts/ci.py --event pr --base origin/main: impacted tests: 13 steps passed in 2077.7s; ci: gate passed"
+  - date: "2026-11-11"
+    task_id: goal25c_effect_approvals
+    summary: "Goal 25 slice c - a command may name outside effects; they wait in the store as approval requests tied to the command's revision, survive a restart, and the command line lists them with Approve and Deny; a refused, expired or failed one offers rollback."
+    status: verified
+    changes:
+      - "Decision command_effect_requests (builder, wwud). crates/capsule-runtime/src/command.rs - a step may name a core catalogue effect with a request lifetime (notify, open_capsule) and its ports."
+      - "fork/capsule-store - the effect_request table; apply_command saves a command's change set and its requests in one transaction; settle_request settles one of the profile's own once (done, failed with why, or refused), never after its lifetime; effect_requests reads them, expired past their lifetime; bindings regenerated; tests/effect_requests.rs."
+      - "app/src/store.ts (saveCommand with effects, loadEffectRequests, settleRequest), app/src/command.tsx (pending status, the requests list with Approve and Deny, rollback offer and panel per request, focus after settling), app/src/bar-runtime.ts (hand), app/src/App.tsx, app/src/style.css, the fake store's procedures, 13 text keys; cas-image.json re-emitted."
+      - "PRD/triage.md - review round 1's five non-blocking findings."
+    verification:
+      - "Decision (builder, wwud) - command_effect_requests."
+      - "cargo test --test effect_requests (capsule-store) 3 passed (new: a saved command's effects wait for approval tied to its revision, including one naming only effects; a refused request or change set saves neither; a request settles once by its profile and reads expired after its lifetime); cargo test -p capsule-runtime --test command 17 passed (new an_effect_step_names_its_ports_and_leaves_the_capsule_as_it_was); command.test.ts 2 new tests (saving with apply_command, settling once; a malformed or another profile's request refused) and command-line.test.tsx 2 new tests (pending status, listed after Enter, still listed after a restart, Deny offers rollback, Approve runs it once; without handlers Approve settles failed); tsc clean; bindings regenerated; cas-image.json re-emitted."
+      - "Live check on a fresh copy of owner's store (temp/live-25c/live.mjs, result.txt; ports 3483/5353) at 1440 and 375 px: typing notify to owner message cas.command.saved said Enter asks approval for notify, nothing requested before Enter; Enter saved a revision (19, 23) with its request awaiting; the app opened again still listed it waiting; Deny settled it refused and offered Roll back to before revision N, which opened the rollback panel under it; Escape closed the panel, kept the bar open and gave focus back to the offer; open_capsule capsule cas.header.map, approved, settled done and focused the map; no sideways scroll; 0 console errors. The first runs found no rollback offer in the real app (only History was given the drawn world); fixed in App.tsx. Screenshots waiting-1440.png and denied-375.png looked at."
+      - "Review round 1 (roadshow-progress:review-high, 490af10d..010516c9 and a96daf3d): pass, no blocking findings; it ran the store, runtime and command tests (3, 17, 31 passed), tsc, and the flow live at 1440 and 375 (waiting, reopened, denied, rollback panel, Escape). Fixed from its non-blocking findings: focus after Deny (or a failed Approve) moves to the request's rollback offer, else its row, once it reads settled; one command's requests, sharing a revision, each open their own rollback panel (ids and open state by request); the expiry reread waits at least a second; the store test traces REQ-0048 and its map notes describe it. command-line.test.tsx 10 passed (the focus check and the two-effect case fail without the fixes); tsc clean. Five to PRD/triage.md: check_only drops requests; the profile is the caller's word; the fake's request checks differ; requestable parses the catalogue per request; Approve reads done when no handler acted."
+      - "Gate on 93fafa3c failed at app/keyboard-pass-browser.test.mjs goal 4 (expected 5 to be 6 change sets): captured in the page, Enter came before the command line's first session had opened, so nothing was previewed (seen null) while the app held revision 6 and the store 7, and the line answered as goal 25b says - not saved, the app changed since the preview. Clean on this branch it failed 4 of 4; on feat/app-precheck (no 25c) it passed 3 of 3, so something on this branch delays the line's first session (inferred, not measured: likely its first-use work, the effect requests read when a line is drawn). The test's runCommand now waits for the preview before Enter, as a person would; the file then passed 14 of 14 twice."
+      - "Review of 5e60f1b7 (roadshow-progress:review-high) - pass: the wait models a person (goal 25b's rule works as specified; command-line.test.tsx:257 covers it) and every caller's command previews; its notes went to PRD/triage.md (the unexplained revision gap) or were taken here (the cause marked inferred)."
+      - "Gates: on 93fafa3c the workflow steps, the scripts tests and the cargo tests passed and vitest related stopped at the keyboard pass (93 files passed, 1 failed, the rest not reached under --bail 1); the same related files had passed in a verbose run on that code at 05:00-05:27 GMT; on 5e60f1b7, scripts/ci.py --event pr --base 93fafa3c (only the change since) passed, 7 steps in 370.8 s, and validate_traceability.py --base origin/main exited 0."
+      - "Local gate on 5e60f1b7 - scripts/ci.py --event pr --base origin/main: ci: gate passed (--base 93fafa3c, the change since the last gate; 7 steps in 370.8s)"
+  - date: "2026-11-11"
+    task_id: fix_live_history_timers
+    summary: "Critical fix (main's tests red) - src/live-history.test.tsx waits on real time, so it runs in the app's timers project, where the scheduling check expects it, rather than the unit project."
+    status: verified
+    changes:
+      - "app/vite.config.ts - src/live-history.test.tsx joins the timers project's file list."
+    verification:
+      - "Found by goal 26b's impacted tests; on origin/main ebfe92db the D1 rule of app/test-scheduling.test.mjs failed naming src/live-history.test.tsx."
+      - "app (fix branch) - vitest run test-scheduling.test.mjs src/live-history.test.tsx: 2 files, 68 tests passed (live-history in the timers project)."
+      - "Review (roadshow-progress:review-high) - pass, no blocking findings; vitest list shows the file once, as [timers] src/live-history.test.tsx."
+      - "Local gate on 6e3ab4b2 - scripts/ci.py --event pr --base origin/main: ci: gate passed (impacted tests: 7 steps passed in 312.2s)"
