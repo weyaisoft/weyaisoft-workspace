@@ -1,4 +1,24 @@
 {
+ "access-missing.json": {
+  "code": "A_ACCESS_MISSING",
+  "path": ".put[0].capsule.trace.access",
+  "message": "trace access must name everything its target could reach (missing observability.program.setting)"
+ },
+ "access-record.json": {
+  "code": "A_ACCESS_RECORD",
+  "path": ".put[0].capsule.trace.steps[2]",
+  "message": "trace access must include every recorded capsule"
+ },
+ "access-source.json": {
+  "code": "A_ACCESS_SOURCE",
+  "path": ".put[0].capsule.trace.steps[0].inputs.in.source.capsule",
+  "message": "trace access must include each value source capsule"
+ },
+ "access-unreachable.json": {
+  "code": "A_ACCESS_UNREACHABLE",
+  "path": ".put[0].capsule.trace.access[5]",
+  "message": "trace access names a capsule its target cannot reach"
+ },
  "app-with-home.json": {
   "code": "R_HOME_ROOT",
   "path": ".capsules[0].home",
@@ -43,6 +63,11 @@
   "code": "T_VALUE",
   "path": ".values.appearance.shape",
   "message": "value is not a declared choice"
+ },
+ "catalogue-unstepped.json": {
+  "code": "E_CATALOGUE_UNSTEPPED",
+  "path": ".version",
+  "message": "setting catalogue version 2 doesn't match the content the ledger records for it: a setting was added or revised without a version step; raise the version to 3, record its sha256 in the ledger and add its migration"
  },
  "catalogue-version-no-migration.json": {
   "code": "E_CATALOGUE_MIGRATION",
@@ -739,6 +764,16 @@
   "path": ".capsules[2].home.host",
   "message": "dh.dock has no host \"children\""
  },
+ "duplicate-touch.json": {
+  "code": "R_DUPLICATE_TOUCH",
+  "path": ".put[1]",
+  "message": "capsule occurs more than once in put/delete"
+ },
+ "effect-declaration.json": {
+  "code": "L_EFFECT_DECLARATION",
+  "path": ".put[0].capsule.logic.op",
+  "message": "script must declare max_effects on itself or its type"
+ },
  "effect-lowers-money.json": {
   "code": "L_EFFECT_MONEY",
   "path": ".capsules[2].logic.op",
@@ -758,6 +793,11 @@
   "code": "R_UNKNOWN_NAME",
   "path": ".capsules[2].logic.op.action",
   "message": "unknown effect send_email"
+ },
+ "effective-op.json": {
+  "code": "T_EFFECTIVE_OP",
+  "path": ".put[0].capsule.logic.op",
+  "message": "missing \"duration_ms\""
  },
  "emit-uncatalogued.json": {
   "code": "R_UNKNOWN_NAME",
@@ -919,6 +959,11 @@
   "path": ".id",
   "message": "a family member's id must start with header.tabs."
  },
+ "family-type.json": {
+  "code": "F_TYPE",
+  "path": ".type.id",
+  "message": "type rule does not make family members"
+ },
  "flow-cycle.json": {
   "code": "L_FLOW_CYCLE",
   "path": ".capsules[0].flow",
@@ -929,10 +974,20 @@
   "path": ".capsules[2].home.host",
   "message": "host does not accept type table"
  },
+ "held-reference.json": {
+  "code": "R_HELD_REFERENCE",
+  "path": ".put[0].capsule.wires[0].from.capsule",
+  "message": "statusline.panel.main names statusline.panel.main.message@statusline.panel.main@1, a held copy of revision 1 of statusline.panel.main"
+ },
  "home-loop.json": {
   "code": "R_HOME_CYCLE",
   "path": ".capsules[0].home",
   "message": "home chain loops back"
+ },
+ "json-broken.json": {
+  "code": "P_JSON",
+  "path": "",
+  "message": "EOF while parsing a value at line 1 column 55"
  },
  "keymap-clash.json": {
   "code": "T_KEYMAP",
@@ -964,6 +1019,26 @@
   "path": ".capsules[0].values.content.keymap.bindings.bindings[0]",
   "message": "wheel requires a stepping action"
  },
+ "lasting-instance.json": {
+  "code": "R_LASTING_INSTANCE",
+  "path": ".lasting[0]",
+  "message": "lasting value lifetimes.person on lifetimes.run for mia: a shared variable belongs to no machine instance"
+ },
+ "lasting-lifetime.json": {
+  "code": "R_LASTING_LIFETIME",
+  "path": ".lasting[0]",
+  "message": "lasting value customshow.machine.value for everyone: customshow.machine.value's lifetime is session, and the store keeps only person and world values"
+ },
+ "lasting-profile.json": {
+  "code": "R_LASTING_PROFILE",
+  "path": ".lasting[0]",
+  "message": "lasting value lifetimes.run.world for mia: a world value is everyone's and names no profile"
+ },
+ "lasting-variable.json": {
+  "code": "R_LASTING_VARIABLE",
+  "path": ".lasting[0]",
+  "message": "lasting value rooms.main for everyone: rooms.main is not a variable"
+ },
  "layout-lock-non-bool.json": {
   "code": "T_VALUE",
   "path": ".value",
@@ -993,6 +1068,21 @@
   "code": "A_SETTING_POLICY",
   "path": ".values.behaviour.foldable",
   "message": "setting behaviour.foldable is locked for type control"
+ },
+ "log-key.json": {
+  "code": "TXT_LOG_KEY",
+  "path": ".put[0].capsule.logic.op.message_key",
+  "message": "log needs a resolving message_key"
+ },
+ "logic-policy-capsule.json": {
+  "code": "L_LOGIC_POLICY",
+  "path": ".put[0].capsule.logic.op",
+  "message": "capsule type has logic switched off"
+ },
+ "logic-policy-off.json": {
+  "code": "A_LOGIC_POLICY",
+  "path": ".types[0].type.policy",
+  "message": "a logic type must leave the logic group on"
  },
  "loop-exits-over-effects.json": {
   "code": "L_EFFECT_BUDGET",
@@ -1164,6 +1254,16 @@
   "path": ".values.interaction.menu",
   "message": "unknown capsule menus.nowhere"
  },
+ "menu-part.json": {
+  "code": "A_MENU_PART",
+  "path": ".put[0].capsule.values.content.menu.items.items[0]",
+  "message": "menu styles an undeclared part"
+ },
+ "menu-scope.json": {
+  "code": "A_MENU_SCOPE",
+  "path": ".put[0].capsule.values.content.menu.items.items[0]",
+  "message": "menu writes a setting in a scope it does not allow"
+ },
  "menu-setting-off.json": {
   "code": "A_MENU_SETTING_OFF",
   "path": "examples/valid/menu-tables.json.values.content.menu.items.items[1]",
@@ -1188,6 +1288,11 @@
   "code": "E_MIGRATION_GAP",
   "path": ".from_version",
   "message": "migrations setting-catalogue: the chain has a gap: no migration from version 9"
+ },
+ "migration-step.json": {
+  "code": "E_MIGRATION_STEP",
+  "path": ".to_version",
+  "message": "a migration moves exactly one version"
  },
  "name-too-long.json": {
   "code": "T_VALUE",
@@ -1784,10 +1889,35 @@
   "path": ".put[0].capsule.logic.op",
   "message": "unknown op sort_custom"
  },
+ "package-event-source.json": {
+  "code": "E_PACKAGE_EVENT_SOURCE",
+  "path": ".events[0].raised_by",
+  "message": "event globe.spun can't be raised by the renderer or engine; only the core lists those events"
+ },
+ "package-namespace.json": {
+  "code": "E_PACKAGE_NAMESPACE",
+  "path": ".events[0].id",
+  "message": "events spin.done must start with globe."
+ },
  "package-needs-renderer.json": {
   "code": "R_UNKNOWN_NAME",
   "path": ".requires.renderers[0]",
   "message": "unknown renderer webgl_globe"
+ },
+ "package-owner.json": {
+  "code": "E_PACKAGE_OWNER",
+  "path": ".capsules[0].owner",
+  "message": "capsule globe.check must be owned by package globe"
+ },
+ "package-renderer.json": {
+  "code": "E_PACKAGE_RENDERER",
+  "path": ".types[0].renderer",
+  "message": "type globe.rule uses renderer logic_node without declaring it"
+ },
+ "package-setting-namespace.json": {
+  "code": "E_PACKAGE_SETTING_NAMESPACE",
+  "path": ".settings[0].id",
+  "message": "setting layout.other.third must be namespaced as <group>.globe.<name>"
  },
  "package-with-script.json": {
   "code": "S_FIELD",
@@ -2009,6 +2139,11 @@
   "path": "",
   "message": "unknown field note"
  },
+ "schema-unknown.json": {
+  "code": "S_DOCUMENT",
+  "path": "",
+  "message": "unknown schema capsuleer/widget@1"
+ },
  "script-exit-two-steps.json": {
   "code": "L_FLOW_DUPLICATE",
   "path": ".put[0].capsule.flow[2]",
@@ -2028,6 +2163,11 @@
   "code": "L_TRIGGER_MISSING",
   "path": ".put[0].capsule.flow",
   "message": "a script needs a trigger"
+ },
+ "script-use-owner.json": {
+  "code": "L_SCRIPT_USE_OWNER",
+  "path": ".put[0].capsule.logic.op",
+  "message": "a use of script alerts.log lives inside a script; a program or state_machine can use only a program"
  },
  "secret-bound-text.json": {
   "code": "T_SECRET_BINDING",
@@ -2098,6 +2238,11 @@
   "code": "T_SHARED_TYPE",
   "path": ".capsules[0].ports[2].value_type",
   "message": "select ports sharing T must have the same value type"
+ },
+ "set-unchecked.json": {
+  "code": "R_UNCHECKED",
+  "path": ".set[0]",
+  "message": "unchecked: the put of capsule rooms.main was refused"
  },
  "setting-field-binds-record.json": {
   "code": "F_BINDING_KIND",
@@ -2374,10 +2519,25 @@
   "path": ".capsules[1].home.host",
   "message": "host does not accept type step"
  },
+ "step-owner.json": {
+  "code": "L_STEP_OWNER",
+  "path": ".put[0].capsule.logic.op",
+  "message": "a wait step lives inside a script"
+ },
+ "step-type.json": {
+  "code": "L_STEP_TYPE",
+  "path": ".put[0].capsule.logic.op",
+  "message": "step capsule and catalogue script-step kind must agree"
+ },
  "step-unreachable.json": {
   "code": "L_FLOW_UNREACHABLE",
   "path": ".capsules[0].flow",
   "message": "step su.s.end cannot be reached from a trigger"
+ },
+ "test-duplicate-trigger.json": {
+  "code": "X_TEST_DUPLICATE",
+  "path": ".put[0].capsule.test.triggers[1]",
+  "message": "fixed trigger is declared twice"
  },
  "test-error-exit-unexpected.json": {
   "code": "X_TEST_STUB_RESULT",
@@ -2414,6 +2574,11 @@
   "path": ".put[0].capsule.test.inputs.tick",
   "message": "signal requires an occurrence, not a stored value"
  },
+ "test-verdict.json": {
+  "code": "X_TEST_VERDICT",
+  "path": ".put[0].capsule.test.expect.verdict",
+  "message": "expected verdict requires a program verdict"
+ },
  "text-as-host.json": {
   "code": "R_UNKNOWN_HOST",
   "path": ".capsules[2].home.host",
@@ -2423,6 +2588,11 @@
   "code": "TXT_DESCRIPTION_INTENT",
   "path": ".put[0].capsule.text.description",
   "message": "its description only repeats its intent"
+ },
+ "text-duplicate-key.json": {
+  "code": "TXT_DUPLICATE_KEY",
+  "path": ".text.capsule.revisions.control.title",
+  "message": "text key capsule.revisions.control.title defined twice for en-GB"
  },
  "text-key-missing.json": {
   "code": "TXT_MISSING_KEY",
@@ -2459,6 +2629,16 @@
   "path": ".tokens.corner",
   "message": "a shape token must be named shape; theme misnamed names it corner"
  },
+ "theme-twice.json": {
+  "code": "R_THEME_TWICE",
+  "path": ".themes[1]",
+  "message": "theme dark occurs more than once in themes"
+ },
+ "theme-version.json": {
+  "code": "R_THEME_VERSION",
+  "path": ".themes[0].version",
+  "message": "theme dark has version 2, but the world holds version 2"
+ },
  "theme-wallpaper-url.json": {
   "code": "S_ENUM",
   "path": ".tokens.wallpaper.value",
@@ -2479,6 +2659,11 @@
   "path": ".steps[3].capsule",
   "message": "trace must not record alerts.on_alert.each, still open at alerts.on_alert.tell's redacted outcome"
  },
+ "trace-member.json": {
+  "code": "X_TRACE_MEMBER",
+  "path": ".put[0].capsule.trace.steps[4].capsule",
+  "message": "trace step must belong to its target component"
+ },
  "trace-old-unresolved-secret.json": {
   "code": "T_SECRET_RECORD",
   "path": ".steps[1].inputs.token",
@@ -2498,6 +2683,11 @@
   "code": "C_TRACE_PATH",
   "path": ".steps[2].capsule",
   "message": "trace must not record observability.branch_script.start, after observability.branch_script.branch's redacted outcome"
+ },
+ "trace-stored-revision.json": {
+  "code": "R_TRACE_STORED_REVISION",
+  "path": ".put[0].capsule.trace.world_revision",
+  "message": "a change set stores a trace only at the revision it produces (1), not 5"
  },
  "trigger-unknown-event.json": {
   "code": "R_UNKNOWN_NAME",
@@ -2589,6 +2779,11 @@
   "path": ".capsules[4].logic.op.revision",
   "message": "matches 0 of oneOf"
  },
+ "use-unheld.json": {
+  "code": "R_COMPONENT_UNHELD",
+  "path": ".capsules[1].logic.op.revision",
+  "message": "use pins revision 1 of uf.q, which is at revision 2 and holds no copy of revision 1"
+ },
  "value-types-canonical-differs.json": {
   "code": "T_SHARED_TYPE",
   "path": ".capsules[0].ports[1].value_type",
@@ -2603,6 +2798,11 @@
   "code": "L_LOCAL_BINDING",
   "path": ".capsules[2].bindings[0]",
   "message": "a local variable must be wired inside its component"
+ },
+ "variable-owner.json": {
+  "code": "L_VARIABLE_OWNER",
+  "path": ".put[0].capsule.logic.op",
+  "message": "a local variable lives inside a program, script or state_machine"
  },
  "variable-two-writers.json": {
   "code": "L_VARIABLE_WRITERS",

@@ -2502,12 +2502,13 @@ mod tests {
         assert!(errors
             .iter()
             .any(|e| e.code == "T_SHARED_TYPE" && e.capsule == "probe.compare"));
-        c["ports"][0]["name"] = json!("absent");
+        // TST-0007: an unknown port name gets the op's port names, nearest first (outs is one edit from out, four from
+        // a and b, which tie and keep name order).
+        c["ports"][0]["name"] = json!("outs");
         errors.clear();
         ports(&w, &Schemas::default(), &c, "$", &mut errors);
-        assert!(errors
-            .iter()
-            .any(|e| e.code == "T_UNKNOWN_PORT" && !e.nearest.is_empty()));
+        let unknown = errors.iter().find(|e| e.code == "T_UNKNOWN_PORT").expect("an unknown port is refused");
+        assert_eq!(unknown.nearest, ["out", "a", "b"]);
         errors.clear();
         for unit in ["percent", "ms"] {
             w.tables.get_mut("unit").unwrap().insert(

@@ -1,0 +1,158 @@
+{
+  "schema": "capsuleer/change-set@1",
+  "id": "observe.bad_trace_access",
+  "made_by": {
+    "kind": "agent",
+    "id": "builder"
+  },
+  "intent": "Refuse an invalid trace, log or isolated-test contract.",
+  "base_world_revision": 0,
+  "check_only": true,
+  "put": [
+    {
+      "capsule": {
+        "schema": "capsuleer/capsule@1",
+        "id": "observability.trace",
+        "type": {
+          "id": "trace",
+          "version": 1
+        },
+        "revision": 2,
+        "owner": {
+          "kind": "package",
+          "id": "observability"
+        },
+        "origin": {
+          "made_by": {
+            "kind": "package",
+            "id": "observability"
+          },
+          "created_ms": 1793059200000
+        },
+        "text": {
+          "title_key": "capsule.observability.trace.title",
+          "intent": "Declares a checked trace observability example.",
+          "description": "Defines static inputs, trace records or isolated expectations; execution and recording belong to the runtime."
+        },
+        "trace": {
+          "schema": "capsuleer/trace@1",
+          "run_id": "observability.run",
+          "world_revision": 1,
+          "target": {
+            "capsule": "observability.program",
+            "revision": 1
+          },
+          "access": [
+            "observability.program",
+            "observability.program.invert",
+            "observability.program.private",
+            "observability.program.derived",
+            "observability.program.setting",
+            "rooms.main"
+          ],
+          "steps": [
+            {
+              "capsule": "observability.program.invert",
+              "op": "not",
+              "inputs": {
+                "in": {
+                  "secret": false,
+                  "source": {
+                    "kind": "port",
+                    "capsule": "observability.program.invert",
+                    "port": "in"
+                  },
+                  "value": false
+                }
+              },
+              "outputs": {
+                "out": {
+                  "secret": false,
+                  "source": {
+                    "kind": "port",
+                    "capsule": "observability.program.invert",
+                    "port": "out"
+                  },
+                  "value": true
+                }
+              },
+              "exit": null,
+              "error_code": null
+            },
+            {
+              "capsule": "observability.program.private",
+              "op": "const",
+              "inputs": {},
+              "outputs": {
+                "out": {
+                  "secret": true,
+                  "source": {
+                    "kind": "port",
+                    "capsule": "observability.program.private",
+                    "port": "out"
+                  }
+                }
+              },
+              "exit": {
+                "secret": true
+              },
+              "error_code": {
+                "secret": true
+              }
+            },
+            {
+              "capsule": "observability.program.derived",
+              "op": "not",
+              "inputs": {
+                "in": {
+                  "secret": true,
+                  "source": {
+                    "kind": "port",
+                    "capsule": "observability.program.derived",
+                    "port": "in"
+                  }
+                }
+              },
+              "outputs": {
+                "out": {
+                  "secret": true,
+                  "source": {
+                    "kind": "port",
+                    "capsule": "observability.program.derived",
+                    "port": "out"
+                  }
+                }
+              },
+              "exit": {
+                "secret": true
+              },
+              "error_code": {
+                "secret": true
+              }
+            },
+            {
+              "capsule": "observability.program.setting",
+              "op": "input",
+              "inputs": {},
+              "outputs": {
+                "out": {
+                  "secret": true,
+                  "source": {
+                    "kind": "port",
+                    "capsule": "observability.program.setting",
+                    "port": "out"
+                  }
+                }
+              },
+              "exit": null,
+              "error_code": null
+            }
+          ]
+        }
+      },
+      "replaces_revision": 1
+    }
+  ],
+  "delete": [],
+  "text": {}
+}

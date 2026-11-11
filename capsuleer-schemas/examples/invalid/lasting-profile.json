@@ -1,0 +1,22 @@
+{
+  "schema": "capsuleer/change-set@1",
+  "id": "lasting.case",
+  "made_by": {
+    "kind": "agent",
+    "id": "builder"
+  },
+  "intent": "Store a lasting value the variable cannot take.",
+  "base_world_revision": 0,
+  "check_only": true,
+  "put": [],
+  "delete": [],
+  "text": {},
+  "lasting": [
+    {
+      "variable": "lifetimes.run.world",
+      "profile": "mia",
+      "value": true,
+      "replaces_revision": null
+    }
+  ]
+}
