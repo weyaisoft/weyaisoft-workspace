@@ -16144,7 +16144,7 @@ files:
     reviewed_revision: 2
     review_note: 'Ticket 1640: one app-level load/open error, normal initial capsule forms at desktop
       and phone widths, inert machine gestures; per-capsule start errors remain contained.'
-  reviewed_sha256: b9ed311f7fb4b43b06e2caabe024d3c1fc9eea26ee763ded75b5bb45c2f5d3c6
+  reviewed_sha256: 663a0581afa37eb79306bd051d3770b40cf1138485212ffb05982e8e39ed7485
 - path: app/runtime-edges.test.mjs
   role: test
   mode: inline
