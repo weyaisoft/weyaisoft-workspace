@@ -16,13 +16,21 @@
       "roles": {}
     }
   },
-  "facts": {},
+  "facts": {
+    "design_authority": "The spec's author, through the review files next to the spec (DEC-0001).",
+    "owner_items": [
+      "A GitHub OAuth app, only for real GitHub sign-in; tests use a fake GitHub.",
+      "A git remote, if a backup push or release downloads are wanted.",
+      "The go-ahead for each release tag and tarball upload; npm publishing."
+    ],
+    "convex_local_backend": "CONVEX_AGENT_MODE=anonymous runs a local Convex backend with no account; Convex cloud behaviour is unverified."
+  },
   "preferences": {},
   "open_questions": [
     {
       "id": "OQ-0001",
-      "question": "Refresh cookie on Path=/ named __Host-evo_refresh instead of the spec's evo_refresh on Path=/auth? Recommended: yes, or the server cannot see the session on page requests.",
-      "status": "open",
+      "question": "Refresh cookie on Path=/ named __Host-evo_refresh instead of the spec's evo_refresh on Path=/auth? Recommended: yes, or the server cannot see the session on page requests. Resolved 2026-11-11: No (review 1, review 3 A). The refresh cookie is __Secure-evo_refresh on the auth base path; page requests learn the session through the handshake, and the cookie is used only for the session named in the signed-in marker.",
+      "status": "resolved",
       "references": [
         "BRN-0023",
         "REQ-0042"
@@ -30,8 +38,8 @@
     },
     {
       "id": "OQ-0002",
-      "question": "Let server rendering read the session without rotating the refresh token, with one refresh at a time across tabs? Recommended: yes, or ordinary reloads trip the theft alarm.",
-      "status": "open",
+      "question": "Let server rendering read the session without rotating the refresh token, with one refresh at a time across tabs? Recommended: yes, or ordinary reloads trip the theft alarm. Resolved 2026-11-11: No (review 1). Every exchange rotates the refresh token; a reuse grace window and one refresh at a time across tabs cover reloads.",
+      "status": "resolved",
       "references": [
         "BRN-0024",
         "REQ-0043"
@@ -39,8 +47,8 @@
     },
     {
       "id": "OQ-0003",
-      "question": "Add three signed-in endpoints: list my sessions and accounts, revoke my session, delete my account? Recommended: yes; UserProfile and useSessions need them.",
-      "status": "open",
+      "question": "Add three signed-in endpoints: list my sessions and accounts, revoke my session, delete my account? Recommended: yes; UserProfile and useSessions need them. Resolved 2026-11-11: Yes (review 1): /me, /sessions, /sessions/revoke and /account/delete, the last behind reverification.",
+      "status": "resolved",
       "references": [
         "BRN-0025",
         "REQ-0044"
@@ -48,8 +56,8 @@
     },
     {
       "id": "OQ-0004",
-      "question": "Have the app's proxy forward the client address with a shared secret, and hash addresses with a keyed HMAC? Recommended: yes; it adds two secrets.",
-      "status": "open",
+      "question": "Have the app's proxy forward the client address with a shared secret, and hash addresses with a keyed HMAC? Recommended: yes; it adds two secrets. Resolved 2026-11-11: Yes (review 1, review 3 B). One master secret with derived keys; the proxy secret is required on Convex outside development mode and the proxy must be given a client-address function.",
+      "status": "resolved",
       "references": [
         "BRN-0026",
         "REQ-0045"
@@ -57,8 +65,8 @@
     },
     {
       "id": "OQ-0005",
-      "question": "Use one configured public base URL as the issuer, the OAuth callback base and Convex's issuer? Recommended: yes.",
-      "status": "open",
+      "question": "Use one configured public base URL as the issuer, the OAuth callback base and Convex's issuer? Recommended: yes. Resolved 2026-11-11: Yes (review 1): publicUrl.",
+      "status": "resolved",
       "references": [
         "BRN-0027",
         "REQ-0046"
@@ -66,8 +74,8 @@
     },
     {
       "id": "OQ-0006",
-      "question": "Hand the access token and user summary from the server render to the provider as initial state? Recommended: yes.",
-      "status": "open",
+      "question": "Hand the access token and user summary from the server render to the provider as initial state? Recommended: yes. Resolved 2026-11-11: Yes (review 1): getAuth(request) feeds the provider's initial state.",
+      "status": "resolved",
       "references": [
         "BRN-0028",
         "REQ-0047"
@@ -75,8 +83,8 @@
     },
     {
       "id": "OQ-0007",
-      "question": "Approve the dependency list and the package names @evo-auth/core, @evo-auth/convex and @evo-auth/react? Nothing is installed until approved.",
-      "status": "open",
+      "question": "Approve the dependency list and the package names @evo-auth/core, @evo-auth/convex and @evo-auth/react? Nothing is installed until approved. Resolved 2026-11-11: Settled by the spec's author (reviews 1 and 2); @types/node added. Nothing is installed before the first build task.",
+      "status": "resolved",
       "references": [
         "BRN-0029",
         "REQ-0048"
@@ -84,8 +92,8 @@
     },
     {
       "id": "OQ-0008",
-      "question": "Adopt Evo_Bench's development method in AGENTS.md and set the review role to Opus 5.5 high in agents.json? The spec asks for both; the repository currently differs.",
-      "status": "open",
+      "question": "Adopt Evo_Bench's development method in AGENTS.md and set the review role to Opus 5.5 high in agents.json? The spec asks for both; the repository currently differs. Resolved 2026-11-11: Settled (review 2, DEC-0002): the method is in AGENTS.md with the author's changes; agents.json stays as the owner set it.",
+      "status": "resolved",
       "references": [
         "BRN-0030",
         "REQ-0049"
@@ -93,8 +101,8 @@
     },
     {
       "id": "OQ-0009",
-      "question": "Owner to provide: a GitHub OAuth app, a git remote for this repository, and a Convex deployment for the example app if a local one needs an account.",
-      "status": "open",
+      "question": "Owner to provide: a GitHub OAuth app, a git remote for this repository, and a Convex deployment for the example app if a local one needs an account. Resolved 2026-11-11: Not a design question. A local Convex backend runs with no account (Convex spike). A GitHub OAuth app and a git remote are the owner's to provide when wanted; neither blocks the build (see facts.owner_items).",
+      "status": "resolved",
       "references": [
         "BRN-0031",
         "REQ-0050"
@@ -102,8 +110,8 @@
     },
     {
       "id": "OQ-0010",
-      "question": "Package the Convex adapter as a library with prefixed tables rather than a Convex component? Recommended: library, unless the Convex spike shows a component keeps same-transaction hooks.",
-      "status": "open",
+      "question": "Package the Convex adapter as a library with prefixed tables rather than a Convex component? Recommended: library, unless the Convex spike shows a component keeps same-transaction hooks. Resolved 2026-11-11: Component (review 2, DEC-0005).",
+      "status": "resolved",
       "references": [
         "BRN-0032",
         "REQ-0051"
@@ -111,8 +119,8 @@
     },
     {
       "id": "OQ-0011",
-      "question": "Tie the OAuth state to the browser with a short-lived __Host-evo_oauth cookie? Recommended: yes; without it a callback link can sign someone in to another person's account.",
-      "status": "open",
+      "question": "Tie the OAuth state to the browser with a short-lived __Host-evo_oauth cookie? Recommended: yes; without it a callback link can sign someone in to another person's account. Resolved 2026-11-11: Yes (review 1), then replaced in review 3 C by a sealed sign-in cookie that carries the state.",
+      "status": "resolved",
       "references": [
         "BRN-0033",
         "REQ-0052"
@@ -120,8 +128,8 @@
     },
     {
       "id": "OQ-0012",
-      "question": "RedirectToSignIn: the spec sends the current location as redirect, but the redirect allowlist is exact-match. Planned: send a configured allowlisted URL and keep the return path in sessionStorage. Accept?",
-      "status": "open",
+      "question": "RedirectToSignIn: the spec sends the current location as redirect, but the redirect allowlist is exact-match. Planned: send a configured allowlisted URL and keep the return path in sessionStorage. Accept? Resolved 2026-11-11: Superseded (review 1): redirects are validated by origin, so the current location is sent and nothing is kept in sessionStorage.",
+      "status": "resolved",
       "references": [
         "ARC-0018",
         "REQ-0016",
@@ -132,19 +140,20 @@
   "active_tasks": [
     {
       "id": "TASK-0001",
-      "outcome": "The Evo_Auth spec is converted into brainstorm, PRD, architecture and implementation records that the owner has accepted.",
-      "status": "blocked",
-      "acceptance_check": "Every open question OQ-0001 to OQ-0012 has a recorded decision and the affected planning items are moved from draft to accepted (IMP-0004).",
+      "outcome": "The Evo_Auth spec is converted into brainstorm, PRD, architecture and implementation records that are accepted on the spec author's rulings.",
+      "status": "in_progress",
+      "acceptance_check": "Reviews 1 to 3 and the security and coverage reviews are applied to the four records, a verification review of those fixes passes, the item and history checks pass, and the lead moves the planning items from draft to accepted (IMP-0004).",
       "evidence": [
         "PRD/brainstorm.json",
         "PRD/prd.json",
         "PRD/architecture.json",
         "PRD/implementation.json",
-        "changelog.json entry of 2026-11-11 for TASK-0001"
+        "changelog.json entry of 2026-11-11 for TASK-0001",
+        ".design/evo-auth-spec-review-1.md, -2.md, -3.md",
+        "docs/spikes/convex.md, docs/spikes/start-and-cookies.md",
+        "decisions.json DEC-0001 to DEC-0008"
       ],
-      "blockers": [
-        "The owner's answers to OQ-0001 to OQ-0012 after the read-back."
-      ]
+      "blockers": []
     },
     {
       "id": "TASK-0002",
