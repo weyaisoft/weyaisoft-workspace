@@ -63663,7 +63663,7 @@
           "review_note": "Starter mapping; inspect before recording content review."
         }
       ],
-      "reviewed_sha256": "a4334dbb52b585b152d68f7f2faffee4526296289aa15b91e3722871eb86e752"
+      "reviewed_sha256": "861692ba2fb2309464a0b75f33f5828b4e55ec17617d4992d04dfddf185cecae"
     },
     {
       "path": "decisions.json",
