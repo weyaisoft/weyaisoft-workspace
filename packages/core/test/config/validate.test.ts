@@ -7,6 +7,23 @@ import { ConfigError, SETTINGS, checkConfig, validateConfig } from "../../src/co
 const fn = (): undefined => undefined;
 const github = () => ({ id: "github", kind: "oauth2", authorizationUrl: fn, exchangeCode: fn, fetchProfile: fn });
 
+/** A provider built as a class: refused, since its prototype methods and getters can change after validation. */
+class ClassProvider {
+  readonly kind = "oauth2";
+  get id(): string {
+    return "zq-class";
+  }
+  authorizationUrl(): undefined {
+    return undefined;
+  }
+  exchangeCode(): undefined {
+    return undefined;
+  }
+  fetchProfile(): undefined {
+    return undefined;
+  }
+}
+
 function base(): Record<string, unknown> {
   return { publicUrl: "https://app.example.com/auth", providers: [github()] };
 }
@@ -120,6 +137,22 @@ const badCases: BadCase[] = [
   { name: "publicUrl with credentials", config: withSetting("publicUrl", `https://zq:pw@${SECRET_HOST}/auth`), setting: "publicUrl", value: SECRET_HOST },
   { name: "publicUrl ftp", config: withSetting("publicUrl", `ftp://${SECRET_HOST}/auth`), setting: "publicUrl", value: SECRET_HOST },
   { name: "publicUrl with spaces", config: withSetting("publicUrl", ` https://${SECRET_HOST}/auth`), setting: "publicUrl", value: SECRET_HOST },
+  // publicUrl must be written in its normal form, since it is used exactly as typed (review round 1, item 2).
+  { name: "publicUrl without slashes", config: withSetting("publicUrl", `https:${SECRET_HOST}/auth`), setting: "publicUrl", value: SECRET_HOST },
+  { name: "publicUrl with backslashes", config: withSetting("publicUrl", `https:\\\\${SECRET_HOST}\\auth`), setting: "publicUrl", value: SECRET_HOST },
+  { name: "publicUrl with a dot segment", config: withSetting("publicUrl", `https://${SECRET_HOST}/x/../auth`), setting: "publicUrl", value: SECRET_HOST },
+  { name: "publicUrl with an upper-case scheme", config: withSetting("publicUrl", `HTTPS://${SECRET_HOST}/auth`), setting: "publicUrl", value: SECRET_HOST },
+  { name: "publicUrl with an upper-case host", config: withSetting("publicUrl", "https://ZQ-Sentinel-Host.example/auth"), setting: "publicUrl", value: "ZQ-Sentinel" },
+  { name: "publicUrl with the default https port", config: withSetting("publicUrl", `https://${SECRET_HOST}:443/auth`), setting: "publicUrl", value: SECRET_HOST },
+  {
+    name: "publicUrl with the default http port",
+    config: withSetting("cookies.devMode", true, withSetting("publicUrl", "http://localhost:80/auth")),
+    setting: "publicUrl",
+  },
+  { name: "publicUrl with a root path", config: withSetting("publicUrl", `https://${SECRET_HOST}`), setting: "publicUrl", value: SECRET_HOST },
+  // The path of publicUrl follows the basePath allow-list (item 1), even when basePath is left at its default.
+  { name: "publicUrl path with a cookie attribute", config: withSetting("publicUrl", `https://${SECRET_HOST}/auth;Path=/`), setting: "publicUrl", value: SECRET_HOST },
+  { name: "publicUrl path percent-encoded", config: withSetting("publicUrl", `https://${SECRET_HOST}/a%75th`), setting: "publicUrl", value: SECRET_HOST },
   // Development cookie mode.
   { name: "http publicUrl without devMode", config: withSetting("publicUrl", "http://localhost:3000/auth"), setting: "publicUrl", value: "3000" },
   { name: "devMode on https", config: withSetting("cookies.devMode", true), setting: "cookies.devMode" },
@@ -144,6 +177,24 @@ const badCases: BadCase[] = [
   { name: "basePath without a slash", config: withSetting("basePath", "auth"), setting: "basePath" },
   { name: "basePath with a trailing slash", config: withSetting("basePath", "/auth/"), setting: "basePath" },
   { name: "basePath root", config: withSetting("basePath", "/"), setting: "basePath" },
+  // basePath is the refresh cookie's Path: an allow-list of unreserved characters (review round 1, item 1).
+  {
+    name: "basePath adding a Domain attribute",
+    config: withSetting("basePath", "/a;Domain=zqsentinel.example", withSetting("publicUrl", "https://app.example.com/a;Domain=zqsentinel.example")),
+    setting: "basePath",
+    value: "zqsentinel",
+  },
+  {
+    name: "basePath adding a SameSite attribute",
+    config: withSetting("basePath", "/auth;SameSite=None", withSetting("publicUrl", "https://app.example.com/auth;SameSite=None")),
+    setting: "basePath",
+    value: "SameSite",
+  },
+  { name: "basePath with a comma", config: withSetting("basePath", "/auth,zqsentinel"), setting: "basePath", value: "zqsentinel" },
+  { name: "basePath with an equals sign", config: withSetting("basePath", "/auth=zqsentinel"), setting: "basePath", value: "zqsentinel" },
+  { name: "basePath percent-encoded", config: withSetting("basePath", "/zq%73entinel"), setting: "basePath", value: "%73" },
+  { name: "basePath empty", config: withSetting("basePath", ""), setting: "basePath" },
+  { name: "basePath with a dot segment only", config: withSetting("basePath", "/auth/.."), setting: "basePath" },
   { name: "basePath protocol-relative", config: withSetting("basePath", "//evil.example"), setting: "basePath", value: "evil.example" },
   { name: "basePath with a dot segment", config: withSetting("basePath", "/a/../auth"), setting: "basePath" },
   { name: "basePath with a query", config: withSetting("basePath", "/auth?x=1"), setting: "basePath" },
@@ -173,6 +224,45 @@ const badCases: BadCase[] = [
   { name: "provider ids repeated", config: withSetting("providers", [github(), github()]), setting: "providers[1].id" },
   { name: "provider kind oidc", config: withSetting("providers", [{ ...github(), kind: "oidc" }]), setting: "providers[0].kind", value: "oidc" },
   { name: "provider without a function", config: withSetting("providers", [{ ...github(), fetchProfile: "zq-sentinel" }]), setting: "providers[0].fetchProfile", value: "zq-sentinel" },
+  // Providers are plain objects read once (review round 1, item 3).
+  { name: "provider as a class instance", config: withSetting("providers", [new ClassProvider()]), setting: "providers[0]", value: "zq-class" },
+  {
+    name: "provider with a getter",
+    config: withSetting("providers", [
+      Object.defineProperty({ ...github() }, "id", { get: () => "zq-getter", enumerable: true }),
+    ]),
+    setting: "providers[0]",
+    value: "zq-getter",
+  },
+  {
+    name: "provider with a getter for a function",
+    config: withSetting("providers", [Object.defineProperty({ ...github() }, "fetchProfile", { get: () => fn, enumerable: true })]),
+    setting: "providers[0]",
+  },
+  // Lists are copied by index and a hole is a wrong type (item 4).
+  // eslint-disable-next-line no-sparse-arrays
+  { name: "allowedOrigins with a hole", config: withSetting("allowedOrigins", [, "https://app.example.com"]), setting: "allowedOrigins" },
+  // eslint-disable-next-line no-sparse-arrays
+  { name: "providers with a hole", config: withSetting("providers", [, github()]), setting: "providers" },
+  // Loopback look-alikes with the development cookie mode (item 6).
+  {
+    name: "devMode on localhost with a trailing dot",
+    config: withSetting("cookies.devMode", true, withSetting("publicUrl", "http://localhost./auth")),
+    setting: "cookies.devMode",
+    value: "localhost.",
+  },
+  {
+    name: "devMode on an IPv4-mapped loopback address as typed",
+    config: withSetting("cookies.devMode", true, withSetting("publicUrl", "http://[::ffff:127.0.0.1]/auth")),
+    setting: "publicUrl",
+    value: "ffff",
+  },
+  {
+    name: "devMode on an IPv4-mapped loopback address in normal form",
+    config: withSetting("cookies.devMode", true, withSetting("publicUrl", "http://[::ffff:7f00:1]/auth")),
+    setting: "cookies.devMode",
+    value: "ffff",
+  },
 ];
 
 interface Limit {
@@ -337,6 +427,47 @@ describe("TST-0057 configuration validator", () => {
     },
   );
 
+  it.each(["/auth", "/api/auth", "/auth-v2", "/_auth", "/a.b~c/d_e"])("accepts the basePath %s", (basePath) => {
+    const config = validateConfig({ ...base(), publicUrl: `https://app.example.com${basePath}`, basePath });
+    expect(config.basePath).toBe(basePath);
+    expect(config.publicUrl).toBe(`https://app.example.com${basePath}`);
+  });
+
+  it("stores the list items it checked, not what a custom iterator yields", () => {
+    const origins = ["https://app.example.com"];
+    Object.defineProperty(origins, Symbol.iterator, {
+      value: function* () {
+        yield "https://zq-sentinel.example";
+      },
+    });
+    const providers = [github()];
+    Object.defineProperty(providers, Symbol.iterator, {
+      value: function* () {
+        yield { id: "zq-other" };
+      },
+    });
+    const config = validateConfig({ ...base(), allowedOrigins: origins, providers });
+    expect(config.allowedOrigins).toEqual(["https://app.example.com"]);
+    expect(config.providers.map((p) => p.id)).toEqual(["github"]);
+  });
+
+  it("reads each list item once", () => {
+    let reads = 0;
+    const list = new Proxy([github()], {
+      get(target, key, receiver) {
+        if (key === "0") reads += 1;
+        return Reflect.get(target, key, receiver);
+      },
+    });
+    validateConfig({ ...base(), providers: list });
+    expect(reads).toBe(1);
+  });
+
+  it("accepts a provider with a null prototype", () => {
+    const provider = Object.assign(Object.create(null) as Record<string, unknown>, github());
+    expect(validateConfig({ ...base(), providers: [provider] }).providers[0]?.id).toBe("github");
+  });
+
   it("treats a setting given as undefined as not given", () => {
     expect(validateConfig({ ...base(), basePath: undefined, cookies: undefined }).basePath).toBe("/auth");
   });
@@ -353,6 +484,13 @@ describe("TST-0057 configuration validator", () => {
     expect(config.allowedOrigins).not.toBe(input.allowedOrigins);
     expect(Object.isFrozen(input)).toBe(false);
     expect(Object.isFrozen(input.allowedOrigins)).toBe(false);
+    // The provider is a new object holding the same members; the caller's provider is not frozen or changed.
+    const given = (input.providers as Record<string, unknown>[])[0] as Record<string, unknown>;
+    expect(config.providers[0]).not.toBe(given);
+    expect(Object.isFrozen(given)).toBe(false);
+    expect(config.providers[0]?.fetchProfile).toBe(given["fetchProfile"]);
+    given["id"] = "changed";
+    expect(config.providers[0]?.id).toBe("github");
     expect(() => {
       (config as unknown as { clockSkewSeconds: number }).clockSkewSeconds = 60;
     }).toThrow(TypeError);

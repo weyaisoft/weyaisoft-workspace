@@ -14,6 +14,13 @@ export type SettingFormat =
   | "redirectTarget"
   | "origin";
 
+/**
+ * basePath, and therefore the path of publicUrl: one or more segments of unreserved URL characters (RFC 3986), no
+ * trailing slash and no percent-encoding. It is the refresh cookie's Path (REQ-0042), so nothing in it can end the
+ * attribute.
+ */
+export const BASE_PATH_PATTERN = /^(\/[A-Za-z0-9._~-]+)+$/;
+
 /** A default computed from the validated publicUrl. */
 export type DerivedDefault = "publicUrlOrigin" | "publicUrlOriginList";
 
@@ -137,8 +144,8 @@ const SETTING_LIST: readonly SettingDefinition[] = [
     required: true,
     defaultText: "none (required)",
     limitsText:
-      "an absolute http or https URL with no query, fragment or user name, whose path equals basePath; http needs cookies.devMode",
-    doc: "The absolute URL the browser uses for the auth endpoints: the origin plus basePath, for example https://app.example.com/auth. Used exactly as the token issuer (iss), the base of each provider callback ({publicUrl}/{id}/callback) and the JWKS location ({publicUrl}/.well-known/jwks.json).",
+      "an absolute http or https URL in its normal form (lower-case scheme and host, no default port, no dot segments) with no query, fragment or user name, whose path equals basePath; http needs cookies.devMode",
+    doc: "The absolute URL the browser uses for the auth endpoints: the origin plus basePath, for example https://app.example.com/auth. Used exactly as the token issuer (iss), the base of each provider callback ({publicUrl}/{id}/callback) and the JWKS location ({publicUrl}/.well-known/jwks.json), so it must be written exactly as a URL parser would write it back: the origin followed by the path and nothing else.",
     sources: ["ARC-0004", "REQ-0046", "REQ-0055"],
   },
   {
@@ -148,8 +155,9 @@ const SETTING_LIST: readonly SettingDefinition[] = [
     required: false,
     default: "/auth",
     defaultText: "/auth",
-    limitsText: "a URL path starting with one /, already in normalised form, with no trailing /, query or fragment",
-    doc: "The path under which the auth endpoints are served; the refresh cookie's Path.",
+    limitsText:
+      "one or more /segments of letters, digits and . _ ~ - (the pattern ^(/[A-Za-z0-9._~-]+)+$), with no trailing /, no percent-encoding and no . or .. segment",
+    doc: "The path under which the auth endpoints are served; the refresh cookie's Path. Only unreserved URL characters are allowed, so the value can be written into the cookie's Path attribute unchanged and cannot add another attribute such as Domain or SameSite.",
     sources: ["ARC-0004", "REQ-0055", "REQ-0042"],
   },
   {

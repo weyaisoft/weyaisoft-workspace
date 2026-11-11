@@ -3,6 +3,7 @@
 // keys, wrong types and out-of-range values, and names the setting and what is wrong, never the value. The result
 // is a new, deeply frozen object; the caller's object is not changed.
 import {
+  BASE_PATH_PATTERN,
   PROVIDER_FUNCTIONS,
   PROVIDER_KINDS,
   PROVIDER_MEMBERS,
@@ -113,7 +114,21 @@ function isPlainObject(value: unknown): value is Record<string, unknown> {
   return proto === Object.prototype || proto === null;
 }
 
-/** An unknown key is named only when it looks like a setting name; anything else is described, not printed. */
+/**
+ * Copies an array by index into a new plain array, reading length and each item once, so the values checked are
+ * the values stored (a custom iterator or a getter cannot hand over different ones). A hole makes it undefined.
+ */
+function copyList(value: unknown): unknown[] | undefined {
+  if (!Array.isArray(value)) return undefined;
+  const length = value.length;
+  const copy: unknown[] = [];
+  for (let i = 0; i < length; i += 1) {
+    if (!Object.prototype.hasOwnProperty.call(value, i)) return undefined;
+    copy.push(value[i]);
+  }
+  return copy;
+}
+
 /** True when the text holds a C0 control character or DEL. */
 function hasControl(value: string): boolean {
   for (let i = 0; i < value.length; i += 1) {
@@ -123,6 +138,7 @@ function hasControl(value: string): boolean {
   return false;
 }
 
+/** An unknown key is named only when it looks like a setting name; anything else is described, not printed. */
 function displayKey(key: string): string {
   return SAFE_KEY.test(key) ? key : "(unreadable key)";
 }
@@ -160,15 +176,24 @@ function checkPublicUrl(value: string): Problem {
   if (value.includes("?")) return "must not have a query";
   if (value.includes("#")) return "must not have a fragment";
   if (url.username !== "" || url.password !== "") return "must not contain a user name or password";
+  // Stored and used exactly as typed (iss, callback base, JWKS location), so it must already be the parsed form.
+  if (value !== url.origin + url.pathname) {
+    return "must be written in its normal form: lower-case scheme and host, no default port, no dot segments, the origin followed by the path";
+  }
+  if (!isBasePath(url.pathname)) return `its path must be ${BASE_PATH_RULE}`;
   return undefined;
 }
 
+const BASE_PATH_RULE =
+  "one or more /segments of letters, digits and . _ ~ -, with no trailing /, no percent-encoding and no . or .. segment";
+
+/** The allow-list, then the parsed form, so a . or .. segment (which the allow-list's characters permit) is refused. */
+function isBasePath(value: string): boolean {
+  return BASE_PATH_PATTERN.test(value) && new URL(value, PATH_BASE).pathname === value;
+}
+
 function checkBasePath(value: string): Problem {
-  const shape = "must be a URL path starting with one /, in normalised form, with no trailing /, query or fragment";
-  if (!value.startsWith("/") || value.length < 2 || value.endsWith("/") || hasControl(value)) return shape;
-  if (value.includes("?") || value.includes("#")) return shape;
-  if (new URL(value, PATH_BASE).pathname !== value) return shape;
-  return undefined;
+  return isBasePath(value) ? undefined : `must be ${BASE_PATH_RULE}`;
 }
 
 function checkOrigin(value: string): Problem {
@@ -216,25 +241,49 @@ function checkString(setting: SettingDefinition, value: string): Problem {
   }
 }
 
-function checkProviders(value: unknown, issues: ConfigIssue[]): boolean {
-  if (!Array.isArray(value)) {
+/** What checkLeaf returns for a value it refused. */
+const INVALID: unique symbol = Symbol("invalid");
+
+const NOT_PLAIN_PROVIDER = "must be a plain object as returned by a provider factory, with plain data members";
+
+/**
+ * Reads a provider's members once, from own data properties of a plain object. A class instance or a getter is
+ * refused: either could hand back a different value after validation. Undefined when refused.
+ */
+function readProvider(provider: unknown): Record<string, unknown> | undefined {
+  if (!isPlainObject(provider)) return undefined;
+  const record: Record<string, unknown> = {};
+  for (const key of Object.keys(provider)) {
+    const descriptor = Object.getOwnPropertyDescriptor(provider, key);
+    if (descriptor === undefined || !("value" in descriptor)) return undefined;
+    record[key] = descriptor.value;
+  }
+  return record;
+}
+
+/** Checks the provider list. Returns a new list of new frozen provider objects (functions by reference). */
+function checkProviders(value: unknown, issues: ConfigIssue[]): unknown {
+  const list = copyList(value);
+  if (list === undefined) {
     issues.push({ setting: "providers", problem: "must be a list of provider objects" });
-    return false;
+    return INVALID;
   }
   const before = issues.length;
   const seen = new Set<string>();
-  value.forEach((provider: unknown, index) => {
+  const copies: Record<string, unknown>[] = [];
+  list.forEach((provider: unknown, index) => {
     const at = `providers[${index}]`;
-    if (provider === null || typeof provider !== "object" || Array.isArray(provider)) {
-      issues.push({ setting: at, problem: "must be a provider object" });
+    const record = readProvider(provider);
+    if (record === undefined) {
+      issues.push({ setting: at, problem: NOT_PLAIN_PROVIDER });
       return;
     }
-    const record = provider as Record<string, unknown>;
     for (const key of Object.keys(record)) {
       if (!(PROVIDER_MEMBERS as readonly string[]).includes(key)) {
         issues.push({ setting: `${at}.${displayKey(key)}`, problem: "is not a provider member" });
       }
     }
+    copies.push(Object.freeze({ ...record }));
     const id = record["id"];
     if (typeof id !== "string" || !PROVIDER_ID.test(id)) {
       issues.push({ setting: `${at}.id`, problem: "must be lower-case letters, digits and single hyphens" });
@@ -250,39 +299,40 @@ function checkProviders(value: unknown, issues: ConfigIssue[]): boolean {
       if (typeof record[member] !== "function") issues.push({ setting: `${at}.${member}`, problem: "must be a function" });
     }
   });
-  return issues.length === before;
+  return issues.length === before ? copies : INVALID;
 }
 
-/** Checks one given value against its definition. Returns true when it is valid. */
-function checkLeaf(setting: SettingDefinition, value: unknown, issues: ConfigIssue[]): boolean {
-  const fail = (problem: string, at = setting.name): false => {
+/** Checks one given value against its definition. Returns the value to store (a copy for lists), or INVALID. */
+function checkLeaf(setting: SettingDefinition, value: unknown, issues: ConfigIssue[]): unknown {
+  const fail = (problem: string, at = setting.name): typeof INVALID => {
     issues.push({ setting: at, problem });
-    return false;
+    return INVALID;
   };
   switch (setting.type) {
     case "integer": {
       const problem = checkInteger(setting, value);
-      return problem === undefined ? true : fail(problem);
+      return problem === undefined ? value : fail(problem);
     }
     case "boolean":
-      return typeof value === "boolean" ? true : fail("must be true or false");
+      return typeof value === "boolean" ? value : fail("must be true or false");
     case "string": {
       if (typeof value !== "string") return fail("must be a string");
       const problem = checkString(setting, value);
-      return problem === undefined ? true : fail(problem);
+      return problem === undefined ? value : fail(problem);
     }
     case "string[]": {
-      if (!Array.isArray(value)) return fail("must be a list of strings");
+      const list = copyList(value);
+      if (list === undefined) return fail("must be a list of strings");
       let ok = true;
-      value.forEach((item: unknown, index) => {
+      list.forEach((item: unknown, index) => {
         const at = `${setting.name}[${index}]`;
-        if (typeof item !== "string") ok = fail("must be a string", at);
-        else {
-          const problem = checkString(setting, item);
-          if (problem !== undefined) ok = fail(problem, at);
+        const problem = typeof item === "string" ? checkString(setting, item) : "must be a string";
+        if (problem !== undefined) {
+          fail(problem, at);
+          ok = false;
         }
       });
-      return ok;
+      return ok ? list : INVALID;
     }
     case "Provider[]":
       return checkProviders(value, issues);
@@ -345,8 +395,8 @@ export function checkConfig(input: unknown): ConfigCheck {
       if (setting.required) issues.push({ setting: setting.name, problem: "is required" });
       continue;
     }
-    const value = given.get(setting.name);
-    if (checkLeaf(setting, value, issues)) valid.set(setting.name, value);
+    const checked = checkLeaf(setting, given.get(setting.name), issues);
+    if (checked !== INVALID) valid.set(setting.name, checked);
   }
 
   const resolved = new Map<string, unknown>();
@@ -400,7 +450,8 @@ export function checkConfig(input: unknown): ConfigCheck {
   const config: Record<string, unknown> = {};
   for (const setting of SETTINGS) {
     const value = resolved.get(setting.name);
-    setPath(config, setting.name, Array.isArray(value) ? [...value] : value);
+    // Lists are already new arrays (copied by index before checking) or fresh defaults; stored as they are.
+    setPath(config, setting.name, value);
   }
   return { ok: true, config: deepFreeze(config) as unknown as AuthConfig };
 }

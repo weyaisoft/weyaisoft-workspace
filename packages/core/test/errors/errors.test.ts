@@ -100,10 +100,62 @@ describe("AuthError", () => {
     expect(String(thrown)).not.toContain("zq_sentinel_code");
   });
 
-  it("rounds Retry-After up and ignores a bad value", () => {
-    expect(new AuthError("rate_limited", { retryAfterSeconds: 12.2 }).retryAfterSeconds).toBe(13);
-    expect(new AuthError("rate_limited", { retryAfterSeconds: Number.NaN }).retryAfterSeconds).toBeUndefined();
-    expect(new AuthError("rate_limited", { retryAfterSeconds: -1 }).retryAfterSeconds).toBeUndefined();
+  it("keeps a whole-number Retry-After from 1 to 86400 on rate_limited", () => {
+    expect(new AuthError("rate_limited", { retryAfterSeconds: 1 }).retryAfterSeconds).toBe(1);
+    expect(new AuthError("rate_limited", { retryAfterSeconds: 86_400 }).retryAfterSeconds).toBe(86_400);
+    expect(new AuthError("rate_limited").retryAfterSeconds).toBeUndefined();
+  });
+
+  it.each([
+    ["a fraction", 12.25],
+    ["zero", 0],
+    ["a negative", -5],
+    ["beyond a day", 86_401],
+    ["1e21", 1e21],
+    ["NaN", Number.NaN],
+    ["Infinity", Number.POSITIVE_INFINITY],
+    ["a string", "60"],
+  ])("refuses %s as retryAfterSeconds without echoing it", (_label, value) => {
+    let thrown: unknown;
+    try {
+      new AuthError("rate_limited", { retryAfterSeconds: value as number });
+    } catch (error) {
+      thrown = error;
+    }
+    expect(thrown).toBeInstanceOf(TypeError);
+    if (typeof value === "number" && Number.isFinite(value) && value !== 0) {
+      expect(String(thrown)).not.toContain(String(value));
+    }
+  });
+
+  it("refuses retryAfterSeconds on any code but rate_limited", () => {
+    expect(() => new AuthError("unauthenticated", { retryAfterSeconds: 60 })).toThrow(TypeError);
+  });
+
+  it("cannot be changed after it is built", () => {
+    const error = new AuthError("unauthenticated");
+    for (const [key, value] of [
+      ["status", 200],
+      ["code", "not_found"],
+      ["name", "Error"],
+      ["message", "zq-changed"],
+      ["allow", ["GET"]],
+      ["retryAfterSeconds", 5],
+    ] as const) {
+      expect(() => {
+        (error as unknown as Record<string, unknown>)[key] = value;
+      }, key).toThrow(TypeError);
+      expect(() => Object.defineProperty(error, key, { value }), key).toThrow(TypeError);
+    }
+    expect(error.status).toBe(401);
+    expect(error.code).toBe("unauthenticated");
+    expect(error.message).toBe("unauthenticated");
+  });
+
+  it("keeps its stack usable (not frozen)", () => {
+    const error = new AuthError("not_found");
+    expect(error.stack).toContain("AuthError");
+    expect(() => Error.captureStackTrace(error)).not.toThrow();
   });
 
   it("keeps a frozen copy of the allowed methods for method_not_allowed", () => {
@@ -121,6 +173,23 @@ describe("AuthError", () => {
     ["a header injection", ["GET\r\nSet-Cookie: zq"]],
   ])("refuses method_not_allowed with %s", (_label, allow) => {
     expect(() => new AuthError("method_not_allowed", allow === undefined ? {} : { allow })).toThrow(TypeError);
+  });
+
+  it("refuses a sparse allow list", () => {
+    const allow: string[] = [];
+    allow[1] = "GET";
+    expect(() => new AuthError("method_not_allowed", { allow })).toThrow(TypeError);
+  });
+
+  it("copies the allow list by index, ignoring a custom iterator", () => {
+    const allow = ["GET"];
+    Object.defineProperty(allow, Symbol.iterator, {
+      value: function* () {
+        yield "GET\r\nSet-Cookie: zq";
+      },
+    });
+    const error = new AuthError("method_not_allowed", { allow });
+    expect(error.allow).toEqual(["GET"]);
   });
 
   it("refuses an allow list on any other code", () => {
@@ -167,6 +236,23 @@ describe("renderAuthError", () => {
     expect(response.status).toBe(405);
     expect(response.headers.get("Allow")).toBe("GET");
     expect(response.headers.get("Location")).toBeNull();
+  });
+
+  it("takes the status and headers from the code table, not from the instance", async () => {
+    // An object inheriting from the error can shadow its fields; render must ignore them.
+    const shadowed = Object.create(new AuthError("unauthenticated")) as AuthError;
+    Object.defineProperty(shadowed, "status", { value: 200 });
+    Object.defineProperty(shadowed, "allow", { value: ["GET"] });
+    Object.defineProperty(shadowed, "retryAfterSeconds", { value: 1e21 });
+    const shadowedResponse = renderAuthError(shadowed, { navigation: false, ...target });
+    expect(shadowedResponse.status).toBe(401);
+    expect(shadowedResponse.headers.get("WWW-Authenticate")).toBe('Bearer realm="evo-auth"');
+    expect(shadowedResponse.headers.get("Allow")).toBeNull();
+    expect(shadowedResponse.headers.get("Retry-After")).toBeNull();
+    const fake = { code: "zq_not_a_code", status: 200 } as unknown as AuthError;
+    const response = renderAuthError(fake, { navigation: false, ...target });
+    expect(response.status).toBe(503);
+    expect(await response.json()).toEqual({ error: "unavailable" });
   });
 
   it("sets Retry-After on a rate-limited refusal", () => {

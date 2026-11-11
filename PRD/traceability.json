@@ -3849,13 +3849,13 @@
         },
         {
           "id": "ARC-0004",
-          "reviewed_revision": 8,
-          "review_note": "Reviewed against revision 8 (review 9: seven named buckets with limits, reverification and retention ranges, whole-number seconds, logger kept out of the config)."
+          "reviewed_revision": 9,
+          "review_note": "Reviewed against revision 9 (review 10 ruling 2 changed only the createAuthProxy and createGetAuth signatures; the config, its validation and the logger type here are unchanged)."
         },
         {
           "id": "ARC-0026",
-          "reviewed_revision": 6,
-          "review_note": "Reviewed against revision 6 (review 9: fourteenth code method_not_allowed with Allow, WWW-Authenticate on every 401, logger as createAuth third argument)."
+          "reviewed_revision": 7,
+          "review_note": "Reviewed against revision 7 (review 10 ruling 2 made the logger the last argument of all three factories; the code table, AuthError and the logger type here are unchanged)."
         },
         {
           "id": "IMP-0007",
@@ -3863,7 +3863,7 @@
           "review_note": "Reviewed against revision 9 (review 9 contract: buckets, ranges, retention, proxy-secret entry, method_not_allowed, test/log path)."
         }
       ],
-      "reviewed_sha256": "517eceee46062290792dd8d394d7748b0f5dbeb28121918bc00eb95481df97ba"
+      "reviewed_sha256": "1272fb5d48a6d4ed3a26c00c7d0fda8635bc3f2c5a6a117006d3746942d68d9f"
     },
     {
       "path": "packages/core/src/config/index.ts",
@@ -4138,13 +4138,13 @@
         },
         {
           "id": "ARC-0004",
-          "reviewed_revision": 8,
-          "review_note": "Reviewed against revision 8 (review 9: seven named buckets with limits, reverification and retention ranges, whole-number seconds, logger kept out of the config)."
+          "reviewed_revision": 9,
+          "review_note": "Reviewed against revision 9 (review 10 ruling 2 changed only the createAuthProxy and createGetAuth signatures; the config, its validation and the logger type here are unchanged)."
         },
         {
           "id": "ARC-0026",
-          "reviewed_revision": 6,
-          "review_note": "Reviewed against revision 6 (review 9: fourteenth code method_not_allowed with Allow, WWW-Authenticate on every 401, logger as createAuth third argument)."
+          "reviewed_revision": 7,
+          "review_note": "Reviewed against revision 7 (review 10 ruling 2 made the logger the last argument of all three factories; the code table, AuthError and the logger type here are unchanged)."
         },
         {
           "id": "IMP-0007",
@@ -4427,13 +4427,13 @@
         },
         {
           "id": "ARC-0004",
-          "reviewed_revision": 8,
-          "review_note": "Reviewed against revision 8 (review 9: seven named buckets with limits, reverification and retention ranges, whole-number seconds, logger kept out of the config)."
+          "reviewed_revision": 9,
+          "review_note": "Reviewed against revision 9 (review 10 ruling 2 changed only the createAuthProxy and createGetAuth signatures; the config, its validation and the logger type here are unchanged)."
         },
         {
           "id": "ARC-0026",
-          "reviewed_revision": 6,
-          "review_note": "Reviewed against revision 6 (review 9: fourteenth code method_not_allowed with Allow, WWW-Authenticate on every 401, logger as createAuth third argument)."
+          "reviewed_revision": 7,
+          "review_note": "Reviewed against revision 7 (review 10 ruling 2 made the logger the last argument of all three factories; the code table, AuthError and the logger type here are unchanged)."
         },
         {
           "id": "IMP-0007",
@@ -4441,7 +4441,7 @@
           "review_note": "Reviewed against revision 9 (review 9 contract: buckets, ranges, retention, proxy-secret entry, method_not_allowed, test/log path)."
         }
       ],
-      "reviewed_sha256": "643b1dc2d88b87344aa21b2002ff92f6110dbc70d21ec18cf80d16d58ee8bab9"
+      "reviewed_sha256": "43ce51c56777be0f7c72dce2abfcbd6721aefd4042e213e7f7fbddbbc45bbff8"
     },
     {
       "path": "packages/core/src/errors/index.ts",
@@ -4716,13 +4716,13 @@
         },
         {
           "id": "ARC-0004",
-          "reviewed_revision": 8,
-          "review_note": "Reviewed against revision 8 (review 9: seven named buckets with limits, reverification and retention ranges, whole-number seconds, logger kept out of the config)."
+          "reviewed_revision": 9,
+          "review_note": "Reviewed against revision 9 (review 10 ruling 2 changed only the createAuthProxy and createGetAuth signatures; the config, its validation and the logger type here are unchanged)."
         },
         {
           "id": "ARC-0026",
-          "reviewed_revision": 6,
-          "review_note": "Reviewed against revision 6 (review 9: fourteenth code method_not_allowed with Allow, WWW-Authenticate on every 401, logger as createAuth third argument)."
+          "reviewed_revision": 7,
+          "review_note": "Reviewed against revision 7 (review 10 ruling 2 made the logger the last argument of all three factories; the code table, AuthError and the logger type here are unchanged)."
         },
         {
           "id": "IMP-0007",
@@ -4730,7 +4730,7 @@
           "review_note": "Reviewed against revision 9 (review 9 contract: buckets, ranges, retention, proxy-secret entry, method_not_allowed, test/log path)."
         }
       ],
-      "reviewed_sha256": "b1c52d3559dddd55365ace63860ab49761245731b3ccf698c882f83eadd2103b"
+      "reviewed_sha256": "a2e05f53a7a9ef444d59050c1a5f02653c9d3dc4c16a4fe5c83bbdcb98eda12b"
     },
     {
       "path": "packages/core/src/index.ts",
@@ -5239,13 +5239,13 @@
         },
         {
           "id": "ARC-0004",
-          "reviewed_revision": 8,
-          "review_note": "Reviewed against revision 8 (review 9: seven named buckets with limits, reverification and retention ranges, whole-number seconds, logger kept out of the config)."
+          "reviewed_revision": 9,
+          "review_note": "Reviewed against revision 9 (review 10 ruling 2 changed only the createAuthProxy and createGetAuth signatures; the config, its validation and the logger type here are unchanged)."
         },
         {
           "id": "ARC-0026",
-          "reviewed_revision": 6,
-          "review_note": "Reviewed against revision 6 (review 9: fourteenth code method_not_allowed with Allow, WWW-Authenticate on every 401, logger as createAuth third argument)."
+          "reviewed_revision": 7,
+          "review_note": "Reviewed against revision 7 (review 10 ruling 2 made the logger the last argument of all three factories; the code table, AuthError and the logger type here are unchanged)."
         },
         {
           "id": "IMP-0007",
@@ -5991,8 +5991,8 @@
         },
         {
           "id": "ARC-0004",
-          "reviewed_revision": 8,
-          "review_note": "Reviewed against revision 8 (review 9: seven named buckets with limits, reverification and retention ranges, whole-number seconds, logger kept out of the config)."
+          "reviewed_revision": 9,
+          "review_note": "Reviewed against revision 9 (review 10 ruling 2 changed only the createAuthProxy and createGetAuth signatures; the config, its validation and the logger type here are unchanged)."
         },
         {
           "id": "TST-0057",
@@ -6265,8 +6265,8 @@
         },
         {
           "id": "ARC-0004",
-          "reviewed_revision": 8,
-          "review_note": "Reviewed against revision 8 (review 9: seven named buckets with limits, reverification and retention ranges, whole-number seconds, logger kept out of the config)."
+          "reviewed_revision": 9,
+          "review_note": "Reviewed against revision 9 (review 10 ruling 2 changed only the createAuthProxy and createGetAuth signatures; the config, its validation and the logger type here are unchanged)."
         },
         {
           "id": "TST-0057",
@@ -6274,7 +6274,7 @@
           "review_note": "Reviewed against revision 8 (review 9 additions: each bound incl. the seven buckets, fractional values, unknown bucket, logger in config)."
         }
       ],
-      "reviewed_sha256": "ef902cb7a7d9fc90b59d9e4547177789cccff8362f9a0aacecd72764fd9c13e8"
+      "reviewed_sha256": "627723a0d1752ae52d7201f175276406dbc714ba7746099ce5907cc983702a28"
     },
     {
       "path": "packages/core/test/errors/errors.test.ts",
@@ -6534,8 +6534,8 @@
         },
         {
           "id": "ARC-0026",
-          "reviewed_revision": 6,
-          "review_note": "Reviewed against revision 6 (review 9: fourteenth code method_not_allowed with Allow, WWW-Authenticate on every 401, logger as createAuth third argument)."
+          "reviewed_revision": 7,
+          "review_note": "Reviewed against revision 7 (review 10 ruling 2 made the logger the last argument of all three factories; the code table, AuthError and the logger type here are unchanged)."
         },
         {
           "id": "TST-0057",
@@ -6543,7 +6543,7 @@
           "review_note": "Reviewed against revision 8 (review 9 additions: each bound incl. the seven buckets, fractional values, unknown bucket, logger in config)."
         }
       ],
-      "reviewed_sha256": "2bc3c42d594bb2a6c682e189b763bb34a42ab2f3c4c8f952d2513a9a16a5ff71"
+      "reviewed_sha256": "a31770be19e7cd1f42b2cbf7b1e2e7b6cddaf441455a4f6bb46a397ba69e549d"
     },
     {
       "path": "packages/core/test/log/log.test.ts",
@@ -6803,8 +6803,8 @@
         },
         {
           "id": "ARC-0026",
-          "reviewed_revision": 6,
-          "review_note": "Reviewed against revision 6 (review 9: fourteenth code method_not_allowed with Allow, WWW-Authenticate on every 401, logger as createAuth third argument)."
+          "reviewed_revision": 7,
+          "review_note": "Reviewed against revision 7 (review 10 ruling 2 made the logger the last argument of all three factories; the code table, AuthError and the logger type here are unchanged)."
         },
         {
           "id": "TST-0057",

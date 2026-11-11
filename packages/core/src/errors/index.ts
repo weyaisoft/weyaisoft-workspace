@@ -110,15 +110,36 @@ export const WWW_AUTHENTICATE = 'Bearer realm="evo-auth"';
 
 const HTTP_METHOD = /^[A-Z]+$/;
 
+/** The longest window a rate-limit bucket can have (rateLimits.<name>.windowSeconds), so the longest Retry-After. */
+const MAX_RETRY_AFTER_SECONDS = 86_400;
+
 export interface AuthErrorOptions {
-  /** Seconds until a tripped rate-limit window ends; rendered as Retry-After. */
+  /** rate_limited only: whole seconds until the tripped window ends, 1 to 86,400; rendered as Retry-After. */
   readonly retryAfterSeconds?: number;
-  /** The route's methods, required for method_not_allowed and rendered as Allow; refused for any other code. */
+  /** method_not_allowed only, and required there: the route's methods, rendered as Allow. */
   readonly allow?: readonly string[];
 }
 
+/** Copies the allow list by index (length and each item read once), so the methods checked are the ones kept. */
+function copyMethods(value: unknown): string[] | undefined {
+  if (!Array.isArray(value)) return undefined;
+  const length = value.length;
+  if (length === 0) return undefined;
+  const copy: string[] = [];
+  for (let i = 0; i < length; i += 1) {
+    if (!Object.prototype.hasOwnProperty.call(value, i)) return undefined;
+    const method: unknown = value[i];
+    if (typeof method !== "string" || !HTTP_METHOD.test(method)) return undefined;
+    copy.push(method);
+  }
+  return copy;
+}
+
 /**
- * The one refusal. Its message is the reason code alone, so it can never carry request input.
+ * The one refusal. Its message is the reason code alone, so it can never carry request input. Its fields are
+ * read-only, and renderAuthError takes the status and headers from the code table, so changing a field after
+ * construction cannot change the response. The instance is not frozen: a frozen Error breaks
+ * Error.captureStackTrace and tools that tag errors.
  */
 export class AuthError extends Error {
   override readonly name = "AuthError";
@@ -131,21 +152,31 @@ export class AuthError extends Error {
   constructor(code: ErrorCode, options: AuthErrorOptions = {}) {
     const status = STATUS_BY_CODE.get(code);
     if (status === undefined) throw new TypeError("AuthError needs a reason code from the code table");
-    const allow = options.allow;
+    let allow: readonly string[] | undefined;
     if (code === "method_not_allowed") {
-      if (allow === undefined || allow.length === 0 || !allow.every((m) => typeof m === "string" && HTTP_METHOD.test(m))) {
-        throw new TypeError("method_not_allowed needs the route's methods as upper-case method names");
+      const methods = copyMethods(options.allow);
+      if (methods === undefined) {
+        throw new TypeError("method_not_allowed needs the route's methods as a list of upper-case method names");
       }
-    } else if (allow !== undefined) {
+      allow = Object.freeze(methods);
+    } else if (options.allow !== undefined) {
       throw new TypeError("only method_not_allowed carries the route's methods");
     }
+    const retry = options.retryAfterSeconds;
+    if (retry !== undefined) {
+      if (code !== "rate_limited") throw new TypeError("only rate_limited carries retryAfterSeconds");
+      if (typeof retry !== "number" || !Number.isInteger(retry) || retry < 1 || retry > MAX_RETRY_AFTER_SECONDS) {
+        throw new TypeError("retryAfterSeconds must be a whole number from 1 to 86400");
+      }
+    }
     super(code);
-    this.allow = allow === undefined ? undefined : Object.freeze([...allow]);
     this.code = code;
     this.status = status;
-    const retry = options.retryAfterSeconds;
-    this.retryAfterSeconds =
-      typeof retry === "number" && Number.isFinite(retry) && retry >= 0 ? Math.ceil(retry) : undefined;
+    this.retryAfterSeconds = retry;
+    this.allow = allow;
+    for (const key of ["name", "message", "code", "status", "retryAfterSeconds", "allow"]) {
+      Object.defineProperty(this, key, { writable: false, configurable: false });
+    }
   }
 }
 
@@ -169,16 +200,21 @@ export interface RenderErrorOptions {
  * is used, so nothing is echoed.
  */
 export function renderAuthError(error: AuthError, options: RenderErrorOptions): Response {
+  // Everything comes from the code and the code table; anything that is not a code renders as unavailable.
+  const code: ErrorCode = isErrorCode(error.code) ? error.code : "unavailable";
+  const status = STATUS_BY_CODE.get(code) ?? 503;
   const headers = new Headers();
-  if (error.retryAfterSeconds !== undefined) headers.set("Retry-After", String(error.retryAfterSeconds));
-  if (options.navigation && error.code !== "method_not_allowed") {
+  if (code === "rate_limited" && error.retryAfterSeconds !== undefined) {
+    headers.set("Retry-After", String(error.retryAfterSeconds));
+  }
+  if (options.navigation && code !== "method_not_allowed") {
     const location = new URL(options.signInUrl, new URL(options.publicUrl).origin);
-    location.searchParams.set("error", error.code);
+    location.searchParams.set("error", code);
     headers.set("Location", location.href);
     return new Response(null, { status: 303, headers });
   }
   headers.set("Content-Type", "application/json");
-  if (error.status === 401) headers.set("WWW-Authenticate", WWW_AUTHENTICATE);
-  if (error.allow !== undefined) headers.set("Allow", error.allow.join(", "));
-  return new Response(JSON.stringify({ error: error.code }), { status: error.status, headers });
+  if (status === 401) headers.set("WWW-Authenticate", WWW_AUTHENTICATE);
+  if (code === "method_not_allowed" && error.allow !== undefined) headers.set("Allow", error.allow.join(", "));
+  return new Response(JSON.stringify({ error: code }), { status, headers });
 }
