@@ -250,14 +250,14 @@ items:
     summary: Say how a consumer picks up a fixed component, as BRN-0010 promised (plan audit).
   evidence: []
 - id: REQ-0011
-  revision: 2
+  revision: 3
   kind: product_requirement
   title: A script is a capsule of capsules that the validator can prove bounded and safe
   description: A script holds steps joined by flow from at least one trigger. Every step is reachable, each exit leads
     to one step, the flow has no cycles, every loop has a maximum count, and a script affects anything outside itself
     only through effect steps, where moving money needs approval. Its values come from wired rules, cells and
     variables, checked like a program's.
-  status: implemented
+  status: verified
   origin_ids:
   - BRN-0011
   links:
@@ -271,15 +271,37 @@ items:
   - revision: 2
     summary: Implemented - every implementing item (IMP-0007) is implemented after the goal 27 clause-by-clause check
       (PRD/research/goal27-status-audit.md); stays short of verified until TST-0007 is verified.
-  evidence: []
+  - revision: 3
+    summary: Verified - every implementing item (IMP-0007) is implemented and every acceptance test (TST-0007)
+      verified, the last of them by goal 27d or goal 27b (PRD/research/goal27-status-audit.md); evidence from the
+      tests.
+  evidence:
+  - path: capsuleer-schemas/examples/expect-capc.json
+    check: cargo run --offline -q -p capsule-compiler --bin capc -- corpus (91 valid documents together; 569 refused
+      examples, each with its pinned refusal)
+    result: pass
+  - path: crates/capsule-compiler/tests/refusal_codes.rs
+    check: cargo test --offline -p capsule-compiler --test corpus --test nearest_names --test refusal_codes --test
+      incremental (73 tests passed)
+    result: pass
+  - path: crates/capsule-compiler/src/types.rs
+    check: cargo test --offline -p capsule-compiler --lib
+      inherited_signature_unifies_compare_inputs_and_suggests_ports (1 tests passed)
+    result: pass
+  - path: crates/capsule-types/tests/generated.rs
+    check: cargo test --offline -p capsule-types --test generated (1 tests passed)
+    result: pass
+  - path: crates/capsule-compiler-wasm/tests/abi.rs
+    check: cargo test --offline -p capsule-compiler-wasm --test abi (3 tests passed)
+    result: pass
 - id: REQ-0012
-  revision: 2
+  revision: 3
   kind: product_requirement
   title: Apps and groups organise capsules without changing what they do
   description: An app capsule is a root with no home, holding any capsule. A group holds any capsule and adds no
     behaviour; for hosts and for belonging to a program or script its members count as its parent's, so a host
     refuses a type inside a group exactly as it would outside one.
-  status: implemented
+  status: verified
   origin_ids:
   - BRN-0015
   - BRN-0016
@@ -298,7 +320,29 @@ items:
   - revision: 2
     summary: Implemented - every implementing item (IMP-0007) is implemented after the goal 27 clause-by-clause check
       (PRD/research/goal27-status-audit.md); stays short of verified until TST-0007 is verified.
-  evidence: []
+  - revision: 3
+    summary: Verified - every implementing item (IMP-0007) is implemented and every acceptance test (TST-0007)
+      verified, the last of them by goal 27d or goal 27b (PRD/research/goal27-status-audit.md); evidence from the
+      tests.
+  evidence:
+  - path: capsuleer-schemas/examples/expect-capc.json
+    check: cargo run --offline -q -p capsule-compiler --bin capc -- corpus (91 valid documents together; 569 refused
+      examples, each with its pinned refusal)
+    result: pass
+  - path: crates/capsule-compiler/tests/refusal_codes.rs
+    check: cargo test --offline -p capsule-compiler --test corpus --test nearest_names --test refusal_codes --test
+      incremental (73 tests passed)
+    result: pass
+  - path: crates/capsule-compiler/src/types.rs
+    check: cargo test --offline -p capsule-compiler --lib
+      inherited_signature_unifies_compare_inputs_and_suggests_ports (1 tests passed)
+    result: pass
+  - path: crates/capsule-types/tests/generated.rs
+    check: cargo test --offline -p capsule-types --test generated (1 tests passed)
+    result: pass
+  - path: crates/capsule-compiler-wasm/tests/abi.rs
+    check: cargo test --offline -p capsule-compiler-wasm --test abi (3 tests passed)
+    result: pass
 - id: REQ-0013
   revision: 1
   kind: product_requirement
@@ -319,7 +363,7 @@ items:
     summary: Draft the platform requirement from the vision; it stays draft until the first release's scope is agreed.
   evidence: []
 - id: REQ-0014
-  revision: 2
+  revision: 3
   kind: product_requirement
   title: A capsule that doesn't say what it is, why it exists and who made it is refused
   description: Every capsule has an id, a label whose text exists in en-GB, a one-line intent, a description and a
@@ -327,7 +371,7 @@ items:
     Placeholders and text that only repeats the label or intent are refused. Every text key resolves in en-GB; a
     setting is never removed and never newer than its catalogue; migrations form an unbroken chain to the catalogue's
     version.
-  status: implemented
+  status: verified
   origin_ids:
   - BRN-0019
   links:
@@ -341,7 +385,29 @@ items:
   - revision: 2
     summary: Implemented - every implementing item (IMP-0007) is implemented after the goal 27 clause-by-clause check
       (PRD/research/goal27-status-audit.md); stays short of verified until TST-0007 is verified.
-  evidence: []
+  - revision: 3
+    summary: Verified - every implementing item (IMP-0007) is implemented and every acceptance test (TST-0007)
+      verified, the last of them by goal 27d or goal 27b (PRD/research/goal27-status-audit.md); evidence from the
+      tests.
+  evidence:
+  - path: capsuleer-schemas/examples/expect-capc.json
+    check: cargo run --offline -q -p capsule-compiler --bin capc -- corpus (91 valid documents together; 569 refused
+      examples, each with its pinned refusal)
+    result: pass
+  - path: crates/capsule-compiler/tests/refusal_codes.rs
+    check: cargo test --offline -p capsule-compiler --test corpus --test nearest_names --test refusal_codes --test
+      incremental (73 tests passed)
+    result: pass
+  - path: crates/capsule-compiler/src/types.rs
+    check: cargo test --offline -p capsule-compiler --lib
+      inherited_signature_unifies_compare_inputs_and_suggests_ports (1 tests passed)
+    result: pass
+  - path: crates/capsule-types/tests/generated.rs
+    check: cargo test --offline -p capsule-types --test generated (1 tests passed)
+    result: pass
+  - path: crates/capsule-compiler-wasm/tests/abi.rs
+    check: cargo test --offline -p capsule-compiler-wasm --test abi (3 tests passed)
+    result: pass
 - id: REQ-0015
   revision: 1
   kind: product_requirement
@@ -578,19 +644,16 @@ items:
     review_note: Part of the CAS release.
   - id: REQ-0011
     relation: depends_on
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0011 revision 2 - its status moved after the goal 27 status audit; no change
-      needed here.
+    reviewed_revision: 3
+    review_note: Reviewed REQ-0011 revision 3 - verified once its acceptance tests were; no change needed here.
   - id: REQ-0012
     relation: depends_on
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0012 revision 2 - its status moved after the goal 27 status audit; no change
-      needed here.
+    reviewed_revision: 3
+    review_note: Reviewed REQ-0012 revision 3 - verified once its acceptance tests were; no change needed here.
   - id: REQ-0014
     relation: depends_on
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0014 revision 2 - its status moved after the goal 27 status audit; no change
-      needed here.
+    reviewed_revision: 3
+    review_note: Reviewed REQ-0014 revision 3 - verified once its acceptance tests were; no change needed here.
   - id: REQ-0015
     relation: depends_on
     reviewed_revision: 1
@@ -633,9 +696,8 @@ items:
       needed here.
   - id: REQ-0031
     relation: depends_on
-    reviewed_revision: 5
-    review_note: Reviewed REQ-0031 revision 5 - its status moved after the goal 27 status audit; no change
-      needed here.
+    reviewed_revision: 6
+    review_note: Reviewed REQ-0031 revision 6 - verified once its acceptance tests were; no change needed here.
   - id: REQ-0032
     relation: depends_on
     reviewed_revision: 3
@@ -682,14 +744,12 @@ items:
     review_note: Part of the CAS release.
   - id: REQ-0043
     relation: depends_on
-    reviewed_revision: 3
-    review_note: Reviewed REQ-0043 revision 3 - its status moved after the goal 27 status audit; no change
-      needed here.
+    reviewed_revision: 4
+    review_note: Reviewed REQ-0043 revision 4 - verified once its acceptance tests were; no change needed here.
   - id: REQ-0044
     relation: depends_on
-    reviewed_revision: 3
-    review_note: Reviewed REQ-0044 revision 3 - its status moved after the goal 27 status audit; no change
-      needed here.
+    reviewed_revision: 4
+    review_note: Reviewed REQ-0044 revision 4 - verified once its acceptance tests were; no change needed here.
   - id: REQ-0045
     relation: depends_on
     reviewed_revision: 2
@@ -705,9 +765,8 @@ items:
     review_note: Part of the CAS release.
   - id: REQ-0048
     relation: depends_on
-    reviewed_revision: 3
-    review_note: Reviewed REQ-0048 revision 3 - its status moved after the goal 27 status audit; no change
-      needed here.
+    reviewed_revision: 4
+    review_note: Reviewed REQ-0048 revision 4 - verified once its acceptance tests were; no change needed here.
   - id: REQ-0050
     relation: depends_on
     reviewed_revision: 3
@@ -1067,7 +1126,7 @@ items:
       float-resize-browser.test.mjs bar-size-browser.test.mjs layouts-browser.test.mjs (8 files, 52 passed)
     result: pass
 - id: REQ-0031
-  revision: 5
+  revision: 6
   kind: product_requirement
   title: Every setting is a capsule, layered, and a refused value is shown, never guessed
   description: Each setting field is a capsule reached from its capsule's cog and can be placed like any capsule. A
@@ -1080,7 +1139,7 @@ items:
     Acceptance - each layer wins in the stated order and a lock holds; a refused write shows its reason on its field
     and changes nothing; a reset returns the next layer's value; a value read after any revision it came from changes
     is the new resolved value.
-  status: implemented
+  status: verified
   origin_ids:
   - BRN-0023
   - BRN-0024
@@ -1106,7 +1165,23 @@ items:
   - revision: 5
     summary: Implemented - every implementing item (IMP-0016) is implemented after the goal 27 clause-by-clause check
       (PRD/research/goal27-status-audit.md); stays short of verified until TST-0015 is verified.
-  evidence: []
+  - revision: 6
+    summary: Verified - every implementing item (IMP-0016) is implemented and every acceptance test (TST-0015)
+      verified, the last of them by goal 27d or goal 27b (PRD/research/goal27-status-audit.md); evidence from the
+      tests.
+  evidence:
+  - path: crates/capsule-compiler/tests/machine_settings.rs
+    check: cargo test --offline -p capsule-compiler --test machine_settings --test use_revisions (19 tests passed)
+    result: pass
+  - path: app/src/setting-field-edit.test.tsx
+    check: cd app && npx vitest run --configLoader runner src/setting-field.test.tsx src/setting-field-edit.test.tsx
+      src/setting-field-words.test.tsx src/reset-all.test.tsx src/make-default.test.tsx (5 files, 160 tests passed)
+    result: pass
+  - path: app/setting-field-edit-browser.test.mjs
+    check: cd app && npx vitest run --configLoader runner setting-field-browser.test.mjs
+      setting-field-edit-browser.test.mjs reset-all-browser.test.mjs make-default-browser.test.mjs (4 files, 37 tests
+      passed)
+    result: pass
 - id: REQ-0032
   revision: 3
   kind: product_requirement
@@ -1328,9 +1403,8 @@ items:
     review_note: Reviewed against the survey's run-semantics and bounds rows (D1 to D5, T5, T6, F2, P4).
   - id: REQ-0011
     relation: derives_from
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0011 revision 2 - its status moved after the goal 27 status audit; no change
-      needed here.
+    reviewed_revision: 3
+    review_note: Reviewed REQ-0011 revision 3 - verified once its acceptance tests were; no change needed here.
   history:
   - revision: 1
     summary: Draft run semantics and bounds from the scripting survey.
@@ -1362,9 +1436,8 @@ items:
     review_note: Reviewed against the survey's error rows (X1 to X4, X6).
   - id: REQ-0011
     relation: derives_from
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0011 revision 2 - its status moved after the goal 27 status audit; no change
-      needed here.
+    reviewed_revision: 3
+    review_note: Reviewed REQ-0011 revision 3 - verified once its acceptance tests were; no change needed here.
   history:
   - revision: 1
     summary: Draft error handling from the scripting survey.
@@ -1396,9 +1469,8 @@ items:
       F3) and its interval fix.
   - id: REQ-0011
     relation: derives_from
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0011 revision 2 - its status moved after the goal 27 status audit; no change
-      needed here.
+    reviewed_revision: 3
+    review_note: Reviewed REQ-0011 revision 3 - verified once its acceptance tests were; no change needed here.
   history:
   - revision: 1
     summary: Draft data types and ops from the scripting survey.
@@ -1432,9 +1504,8 @@ items:
     review_note: Reviewed against the survey's events, state-machine and scope rows (T1 to T4, T7, H1, H2, S1, S2, P3).
   - id: REQ-0011
     relation: derives_from
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0011 revision 2 - its status moved after the goal 27 status audit; no change
-      needed here.
+    reviewed_revision: 3
+    review_note: Reviewed REQ-0011 revision 3 - verified once its acceptance tests were; no change needed here.
   history:
   - revision: 1
     summary: Draft events, time and state from the scripting survey.
@@ -1468,9 +1539,8 @@ items:
     review_note: Reviewed against the survey's effects and observability rows (J1, J2, J5, O1 to O3).
   - id: REQ-0011
     relation: derives_from
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0011 revision 2 - its status moved after the goal 27 status audit; no change
-      needed here.
+    reviewed_revision: 3
+    review_note: Reviewed REQ-0011 revision 3 - verified once its acceptance tests were; no change needed here.
   history:
   - revision: 1
     summary: Draft effect catalogues, traces, logs and tests from the scripting survey.
@@ -1509,7 +1579,7 @@ items:
     summary: Accepted - owner approved the CAS plan on 2026-10-27.
   evidence: []
 - id: REQ-0043
-  revision: 3
+  revision: 4
   kind: product_requirement
   title: A capsule can know its own position and size and where its connected capsules are
   description: A capsule with spatial awareness switched on reads its own box - position, size, centre and
@@ -1522,7 +1592,7 @@ items:
     for left of, above, inside, overlapping and distance; a capsule that moves itself on every layout event
     stops at its chain budget (REQ-0037) instead of looping; with the toggle off no layout events are produced
     for it.
-  status: implemented
+  status: verified
   origin_ids:
   - BRN-0011
   - BRN-0013
@@ -1553,9 +1623,18 @@ items:
   - revision: 3
     summary: Implemented - every implementing item (IMP-0024) is implemented after the goal 27 clause-by-clause check
       (PRD/research/goal27-status-audit.md); stays short of verified until TST-0028 is verified.
-  evidence: []
+  - revision: 4
+    summary: Verified - every implementing item (IMP-0024) is implemented and every acceptance test (TST-0028)
+      verified, the last of them by goal 27d or goal 27b (PRD/research/goal27-status-audit.md); evidence from the
+      tests.
+  evidence:
+  - path: app/src/spatial-hook.test.tsx
+    check: cd app && npx vitest run --configLoader runner gallery-browser.test.mjs src/spatial.test.ts
+      src/spatial-hook.test.tsx spatial-runtime.test.mjs src/signals.test.ts src/signals-hook.test.tsx
+      signals-browser.test.mjs (7 files, 61 tests passed)
+    result: pass
 - id: REQ-0044
-  revision: 3
+  revision: 4
   kind: product_requirement
   title: A capsule knows its own state and its token, and says when they change
   description: Each capsule can switch on, independently, signals that answer whether it has changed, moved, is
@@ -1571,7 +1650,7 @@ items:
     first observation and a reset; equal resolved states give equal tokens and a change to the resolved state
     gives a new one, while a write hidden under a higher layer leaves the token unchanged; retokenise refreshes
     it; a capsule reacting to its own signals stops at its chain budget.
-  status: implemented
+  status: verified
   origin_ids:
   - BRN-0011
   - BRN-0013
@@ -1589,9 +1668,8 @@ items:
     review_note: Reviewed against the signals and token owner asked for.
   - id: REQ-0043
     relation: derives_from
-    reviewed_revision: 3
-    review_note: Reviewed REQ-0043 revision 3 - its status moved after the goal 27 status audit; no change
-      needed here.
+    reviewed_revision: 4
+    review_note: Reviewed REQ-0043 revision 4 - verified once its acceptance tests were; no change needed here.
   - id: REQ-0040
     relation: derives_from
     reviewed_revision: 3
@@ -1604,7 +1682,20 @@ items:
   - revision: 3
     summary: Implemented - every implementing item (IMP-0025) is implemented after the goal 27 clause-by-clause check
       (PRD/research/goal27-status-audit.md); stays short of verified until TST-0029 is verified.
-  evidence: []
+  - revision: 4
+    summary: Verified - every implementing item (IMP-0025) is implemented and every acceptance test (TST-0029)
+      verified, the last of them by goal 27d or goal 27b (PRD/research/goal27-status-audit.md); evidence from the
+      tests.
+  evidence:
+  - path: crates/capsule-runtime/tests/token.rs
+    check: cargo test --offline -p capsule-runtime --test scripts --test machines --test cas_script_tests --test
+      test_capsules --test token (294 tests passed)
+    result: pass
+  - path: app/signals-browser.test.mjs
+    check: cd app && npx vitest run --configLoader runner gallery-browser.test.mjs src/spatial.test.ts
+      src/spatial-hook.test.tsx spatial-runtime.test.mjs src/signals.test.ts src/signals-hook.test.tsx
+      signals-browser.test.mjs (7 files, 61 tests passed)
+    result: pass
 - id: REQ-0045
   revision: 2
   kind: product_requirement
@@ -1639,9 +1730,8 @@ items:
     review_note: Reviewed against histories, as-of questions and token diffs.
   - id: REQ-0044
     relation: derives_from
-    reviewed_revision: 3
-    review_note: Reviewed REQ-0044 revision 3 - its status moved after the goal 27 status audit; no change
-      needed here.
+    reviewed_revision: 4
+    review_note: Reviewed REQ-0044 revision 4 - verified once its acceptance tests were; no change needed here.
   - id: REQ-0025
     relation: derives_from
     reviewed_revision: 3
@@ -1749,7 +1839,7 @@ items:
     summary: A formal grammar with examples before the parser, defined action results and exact spatial placement (plan audit).
   evidence: []
 - id: REQ-0048
-  revision: 3
+  revision: 4
   kind: product_requirement
   title: The command bar suggests as you type and previews the result live, saving nothing until Enter
   description: A command bar, reachable by keyboard, suggests only what the focused capsule can do and the valid
@@ -1771,7 +1861,7 @@ items:
     a stale commit is recomputed, not forced; no outside effect runs before Enter, and one that would needs
     approval; a refused or expired approval leaves the saved changes and offers rollback; preview latency while
     typing is measured and reported at 1440 and 375 px.
-  status: implemented
+  status: verified
   origin_ids:
   - BRN-0011
   - BRN-0013
@@ -1794,9 +1884,8 @@ items:
     review_note: Reviewed REQ-0047 revision 2 in the plan audit; no further change needed here.
   - id: REQ-0044
     relation: derives_from
-    reviewed_revision: 3
-    review_note: Reviewed REQ-0044 revision 3 - its status moved after the goal 27 status audit; no change
-      needed here.
+    reviewed_revision: 4
+    review_note: Reviewed REQ-0044 revision 4 - verified once its acceptance tests were; no change needed here.
   - id: REQ-0046
     relation: derives_from
     reviewed_revision: 3
@@ -1810,7 +1899,15 @@ items:
   - revision: 3
     summary: Implemented - every implementing item (IMP-0026) is implemented after the goal 27 clause-by-clause check
       (PRD/research/goal27-status-audit.md); stays short of verified until TST-0033 is verified.
-  evidence: []
+  - revision: 4
+    summary: Verified - every implementing item (IMP-0026) is implemented and every acceptance test (TST-0033)
+      verified, the last of them by goal 27d or goal 27b (PRD/research/goal27-status-audit.md); evidence from the
+      tests.
+  evidence:
+  - path: app/src/command-line.test.tsx
+    check: cd app && npx vitest run --configLoader runner src/command-line.test.tsx command-browser.test.mjs
+      src/preview-apart.test.tsx (3 files, 33 tests passed)
+    result: pass
 - id: REQ-0049
   revision: 2
   kind: product_requirement

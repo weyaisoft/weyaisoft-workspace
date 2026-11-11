@@ -281,19 +281,16 @@ items:
     review_note: Compiler rule, per the description.
   - id: REQ-0011
     relation: implements
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0011 revision 2 - its status moved after the goal 27 status audit; no change
-      needed here.
+    reviewed_revision: 3
+    review_note: Reviewed REQ-0011 revision 3 - verified once its acceptance tests were; no change needed here.
   - id: REQ-0012
     relation: implements
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0012 revision 2 - its status moved after the goal 27 status audit; no change
-      needed here.
+    reviewed_revision: 3
+    review_note: Reviewed REQ-0012 revision 3 - verified once its acceptance tests were; no change needed here.
   - id: REQ-0014
     relation: implements
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0014 revision 2 - its status moved after the goal 27 status audit; no change
-      needed here.
+    reviewed_revision: 3
+    review_note: Reviewed REQ-0014 revision 3 - verified once its acceptance tests were; no change needed here.
   history:
   - revision: 1
     summary: Draft one implementation of the schema rules, for owner to check.
@@ -524,9 +521,8 @@ items:
     review_note: Reviewed REQ-0040 revision 3 in the plan audit; no further change needed here.
   - id: REQ-0031
     relation: implements
-    reviewed_revision: 5
-    review_note: Reviewed REQ-0031 revision 5 - its status moved after the goal 27 status audit; no change
-      needed here.
+    reviewed_revision: 6
+    review_note: Reviewed REQ-0031 revision 6 - verified once its acceptance tests were; no change needed here.
   - id: ARC-0011
     relation: depends_on
     reviewed_revision: 3
@@ -612,9 +608,8 @@ items:
       needed here.
   - id: REQ-0031
     relation: implements
-    reviewed_revision: 5
-    review_note: Reviewed REQ-0031 revision 5 - its status moved after the goal 27 status audit; no change
-      needed here.
+    reviewed_revision: 6
+    review_note: Reviewed REQ-0031 revision 6 - verified once its acceptance tests were; no change needed here.
   - id: REQ-0036
     relation: implements
     reviewed_revision: 2
@@ -716,9 +711,8 @@ items:
       needed here.
   - id: REQ-0031
     relation: implements
-    reviewed_revision: 5
-    review_note: Reviewed REQ-0031 revision 5 - its status moved after the goal 27 status audit; no change
-      needed here.
+    reviewed_revision: 6
+    review_note: Reviewed REQ-0031 revision 6 - verified once its acceptance tests were; no change needed here.
   - id: REQ-0032
     relation: implements
     reviewed_revision: 3
@@ -1014,9 +1008,8 @@ items:
   links:
   - id: REQ-0043
     relation: implements
-    reviewed_revision: 3
-    review_note: Reviewed REQ-0043 revision 3 - its status moved after the goal 27 status audit; no change
-      needed here.
+    reviewed_revision: 4
+    review_note: Reviewed REQ-0043 revision 4 - verified once its acceptance tests were; no change needed here.
   - id: ARC-0012
     relation: depends_on
     reviewed_revision: 4
@@ -1074,9 +1067,8 @@ items:
   links:
   - id: REQ-0044
     relation: implements
-    reviewed_revision: 3
-    review_note: Reviewed REQ-0044 revision 3 - its status moved after the goal 27 status audit; no change
-      needed here.
+    reviewed_revision: 4
+    review_note: Reviewed REQ-0044 revision 4 - verified once its acceptance tests were; no change needed here.
   - id: REQ-0045
     relation: implements
     reviewed_revision: 2
@@ -1153,9 +1145,8 @@ items:
     review_note: Reviewed REQ-0047 revision 2 in the plan audit; no further change needed here.
   - id: REQ-0048
     relation: implements
-    reviewed_revision: 3
-    review_note: Reviewed REQ-0048 revision 3 - its status moved after the goal 27 status audit; no change
-      needed here.
+    reviewed_revision: 4
+    review_note: Reviewed REQ-0048 revision 4 - verified once its acceptance tests were; no change needed here.
   - id: ARC-0009
     relation: depends_on
     reviewed_revision: 4

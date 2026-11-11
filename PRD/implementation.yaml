@@ -353,19 +353,16 @@ items:
     review_note: Ported compiler rule.
   - id: REQ-0011
     relation: implements
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0011 revision 2 - its status moved after the goal 27 status audit; no change
-      needed here.
+    reviewed_revision: 3
+    review_note: Reviewed REQ-0011 revision 3 - verified once its acceptance tests were; no change needed here.
   - id: REQ-0012
     relation: implements
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0012 revision 2 - its status moved after the goal 27 status audit; no change
-      needed here.
+    reviewed_revision: 3
+    review_note: Reviewed REQ-0012 revision 3 - verified once its acceptance tests were; no change needed here.
   - id: REQ-0014
     relation: implements
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0014 revision 2 - its status moved after the goal 27 status audit; no change
-      needed here.
+    reviewed_revision: 3
+    review_note: Reviewed REQ-0014 revision 3 - verified once its acceptance tests were; no change needed here.
   history:
   - revision: 1
     summary: Plan the compiler's first delivery for owner to approve.
@@ -972,9 +969,8 @@ items:
   links:
   - id: REQ-0031
     relation: implements
-    reviewed_revision: 5
-    review_note: Reviewed REQ-0031 revision 5 - its status moved after the goal 27 status audit; no change
-      needed here.
+    reviewed_revision: 6
+    review_note: Reviewed REQ-0031 revision 6 - verified once its acceptance tests were; no change needed here.
   - id: ARC-0015
     relation: implements
     reviewed_revision: 6
@@ -1389,7 +1385,7 @@ items:
       src/map-zoom.test.ts src/map-wires.test.tsx map-zoom-browser.test.mjs (6 files, 57 tests passed)
     result: pass
 - id: TST-0007
-  revision: 5
+  revision: 6
   kind: acceptance_test
   title: The compiler gives every example its pinned verdict, explains refusals and builds identical images
   description: Fail-fast Rust tests show the compiler gives every valid and refused example the verdict pinned in
@@ -1399,7 +1395,7 @@ items:
     crates/capsule-compiler/tests/refusal_codes.rs (decision refusal_codes_no_document_causes); an unknown port or type name gets the nearest valid names; compiling the same world twice
     gives identical image bytes; and regenerating the Rust and TypeScript types from the schemas gives the committed
     output.
-  status: accepted
+  status: verified
   origin_ids:
   - BRN-0007
   - BRN-0010
@@ -1438,19 +1434,16 @@ items:
       needed here.
   - id: REQ-0011
     relation: verifies
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0011 revision 2 - its status moved after the goal 27 status audit; no change
-      needed here.
+    reviewed_revision: 3
+    review_note: Reviewed REQ-0011 revision 3 - verified once its acceptance tests were; no change needed here.
   - id: REQ-0012
     relation: verifies
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0012 revision 2 - its status moved after the goal 27 status audit; no change
-      needed here.
+    reviewed_revision: 3
+    review_note: Reviewed REQ-0012 revision 3 - verified once its acceptance tests were; no change needed here.
   - id: REQ-0014
     relation: verifies
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0014 revision 2 - its status moved after the goal 27 status audit; no change
-      needed here.
+    reviewed_revision: 3
+    review_note: Reviewed REQ-0014 revision 3 - verified once its acceptance tests were; no change needed here.
   history:
   - revision: 1
     summary: Plan the compiler's acceptance test.
@@ -1464,7 +1457,27 @@ items:
     summary: Reworded for capc as the one checker - validate.mjs was deleted by ticket 2717, so the verdicts are the
       ones pinned in capsuleer-schemas/examples/expect-capc.json (goal 27 status audit) - and for the refusal codes no
       document can cause (decision refusal_codes_no_document_causes, goal 27d).
-  evidence: []
+  - revision: 6
+    summary: "Verified - the gaps the goal 27 status audit named (PRD/research/goal27-status-audit.md) are closed: every refusal code a document can cause has a pinned refused example checked for its capsule id and fix (goal 27d), an unknown port gets the op's port names nearest first, and the generated types are checked by a Rust test (crates/capsule-types/tests/generated.rs)."
+  evidence:
+  - path: capsuleer-schemas/examples/expect-capc.json
+    check: cargo run --offline -q -p capsule-compiler --bin capc -- corpus (91 valid documents together; 569 refused
+      examples, each with its pinned refusal)
+    result: pass
+  - path: crates/capsule-compiler/tests/refusal_codes.rs
+    check: cargo test --offline -p capsule-compiler --test corpus --test nearest_names --test refusal_codes --test
+      incremental (73 tests passed)
+    result: pass
+  - path: crates/capsule-compiler/src/types.rs
+    check: cargo test --offline -p capsule-compiler --lib
+      inherited_signature_unifies_compare_inputs_and_suggests_ports (1 tests passed)
+    result: pass
+  - path: crates/capsule-types/tests/generated.rs
+    check: cargo test --offline -p capsule-types --test generated (1 tests passed)
+    result: pass
+  - path: crates/capsule-compiler-wasm/tests/abi.rs
+    check: cargo test --offline -p capsule-compiler-wasm --test abi (3 tests passed)
+    result: pass
 - id: TST-0008
   revision: 5
   kind: acceptance_test
@@ -1946,7 +1959,7 @@ items:
       bar-size-browser.test.mjs layouts-browser.test.mjs (8 files, 52 passed)
     result: pass
 - id: TST-0015
-  revision: 6
+  revision: 7
   kind: acceptance_test
   title: Setting layers resolve in order and refusals change nothing
   description: Each of the six layers wins in the schema set's order, including a capsule's own value over its type
@@ -1955,7 +1968,7 @@ items:
     person's own; setting fields can be placed like any capsule; a refused write shows its reason on its field and
     leaves the stored value unchanged; a resolved value follows each new stored value and capsule revision live, and a
     newer type revision takes effect at restart (decisions capsule_caches and type_revisions_until_restart).
-  status: accepted
+  status: verified
   origin_ids:
   - BRN-0007
   - BRN-0008
@@ -1988,9 +2001,8 @@ items:
   links:
   - id: REQ-0031
     relation: verifies
-    reviewed_revision: 5
-    review_note: Reviewed REQ-0031 revision 5 - its status moved after the goal 27 status audit; no change
-      needed here.
+    reviewed_revision: 6
+    review_note: Reviewed REQ-0031 revision 6 - verified once its acceptance tests were; no change needed here.
   - id: IMP-0016
     relation: depends_on
     reviewed_revision: 6
@@ -2011,7 +2023,21 @@ items:
     summary: Reworded the cache clause to follow decisions capsule_caches and type_revisions_until_restart
       (PRD/research/goal27-status-audit.md); stays accepted until a test moves a setting field and uses it in its new
       place (PRD/triage.md).
-  evidence: []
+  - revision: 7
+    summary: "Verified - the gaps the goal 27 status audit named (PRD/research/goal27-status-audit.md) are closed: a setting field moved into another capsule draws there and still saves its setting (goal 27d)."
+  evidence:
+  - path: crates/capsule-compiler/tests/machine_settings.rs
+    check: cargo test --offline -p capsule-compiler --test machine_settings --test use_revisions (19 tests passed)
+    result: pass
+  - path: app/src/setting-field-edit.test.tsx
+    check: cd app && npx vitest run --configLoader runner src/setting-field.test.tsx src/setting-field-edit.test.tsx
+      src/setting-field-words.test.tsx src/reset-all.test.tsx src/make-default.test.tsx (5 files, 160 tests passed)
+    result: pass
+  - path: app/setting-field-edit-browser.test.mjs
+    check: cd app && npx vitest run --configLoader runner setting-field-browser.test.mjs
+      setting-field-edit-browser.test.mjs reset-all-browser.test.mjs make-default-browser.test.mjs (4 files, 37 tests
+      passed)
+    result: pass
 - id: TST-0016
   revision: 6
   kind: acceptance_test
@@ -2421,9 +2447,8 @@ items:
     review_note: Reviewed REQ-0022 revision 9 in the plan audit; no further change needed here.
   - id: TST-0007
     relation: depends_on
-    reviewed_revision: 5
-    review_note: Reviewed TST-0007 revision 5 - reworded for capc corpus and its pinned verdicts now
-      validate.mjs is gone; no change needed here.
+    reviewed_revision: 6
+    review_note: Reviewed TST-0007 revision 6 - verified once its audit gaps closed; no change needed here.
   - id: TST-0008
     relation: depends_on
     reviewed_revision: 5
@@ -2456,9 +2481,8 @@ items:
     review_note: Reviewed TST-0014 revision 7; status and evidence confirm the existing dependency without changing its contract.
   - id: TST-0015
     relation: depends_on
-    reviewed_revision: 6
-    review_note: Reviewed TST-0015 revision 6 - its cache clause now follows the decisions; no change needed
-      here.
+    reviewed_revision: 7
+    review_note: Reviewed TST-0015 revision 7 - verified once its audit gaps closed; no change needed here.
   - id: TST-0016
     relation: depends_on
     reviewed_revision: 6
@@ -3149,9 +3173,8 @@ items:
   links:
   - id: REQ-0043
     relation: implements
-    reviewed_revision: 3
-    review_note: Reviewed REQ-0043 revision 3 - its status moved after the goal 27 status audit; no change
-      needed here.
+    reviewed_revision: 4
+    review_note: Reviewed REQ-0043 revision 4 - verified once its acceptance tests were; no change needed here.
   - id: ARC-0020
     relation: implements
     reviewed_revision: 3
@@ -3213,9 +3236,8 @@ items:
   links:
   - id: REQ-0043
     relation: verifies
-    reviewed_revision: 3
-    review_note: Reviewed REQ-0043 revision 3 - its status moved after the goal 27 status audit; no change
-      needed here.
+    reviewed_revision: 4
+    review_note: Reviewed REQ-0043 revision 4 - verified once its acceptance tests were; no change needed here.
   - id: IMP-0024
     relation: depends_on
     reviewed_revision: 4
@@ -3271,9 +3293,8 @@ items:
   links:
   - id: REQ-0044
     relation: implements
-    reviewed_revision: 3
-    review_note: Reviewed REQ-0044 revision 3 - its status moved after the goal 27 status audit; no change
-      needed here.
+    reviewed_revision: 4
+    review_note: Reviewed REQ-0044 revision 4 - verified once its acceptance tests were; no change needed here.
   - id: REQ-0045
     relation: implements
     reviewed_revision: 2
@@ -3355,9 +3376,8 @@ items:
   links:
   - id: REQ-0044
     relation: verifies
-    reviewed_revision: 3
-    review_note: Reviewed REQ-0044 revision 3 - its status moved after the goal 27 status audit; no change
-      needed here.
+    reviewed_revision: 4
+    review_note: Reviewed REQ-0044 revision 4 - verified once its acceptance tests were; no change needed here.
   - id: IMP-0025
     relation: depends_on
     reviewed_revision: 4
@@ -3551,9 +3571,8 @@ items:
     review_note: Reviewed REQ-0047 revision 2 in the plan audit; no further change needed here.
   - id: REQ-0048
     relation: implements
-    reviewed_revision: 3
-    review_note: Reviewed REQ-0048 revision 3 - its status moved after the goal 27 status audit; no change
-      needed here.
+    reviewed_revision: 4
+    review_note: Reviewed REQ-0048 revision 4 - verified once its acceptance tests were; no change needed here.
   - id: ARC-0022
     relation: implements
     reviewed_revision: 3
@@ -3720,9 +3739,8 @@ items:
   links:
   - id: REQ-0048
     relation: verifies
-    reviewed_revision: 3
-    review_note: Reviewed REQ-0048 revision 3 - its status moved after the goal 27 status audit; no change
-      needed here.
+    reviewed_revision: 4
+    review_note: Reviewed REQ-0048 revision 4 - verified once its acceptance tests were; no change needed here.
   - id: IMP-0026
     relation: depends_on
     reviewed_revision: 6
