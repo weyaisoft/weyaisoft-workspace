@@ -2,7 +2,7 @@
 # Every substantive entry is an item; use kind to distinguish goals, risks, questions, etc.
 schema_version: 1
 id: DOC-0004
-revision: 41
+revision: 42
 document: implementation_plan
 status: draft
 title: Implementation and verification
@@ -2333,8 +2333,8 @@ items:
     review_note: Reviewed TST-0033 revision 5 (plan audit, 2026-10-27) - links and origins only; no change needed here.
   - id: TST-0034
     relation: depends_on
-    reviewed_revision: 2
-    review_note: Reviewed TST-0034 revision 2 (plan audit, 2026-10-27) - links and origins only; no change needed here.
+    reviewed_revision: 3
+    review_note: Reviewed TST-0034 revision 3 (goal 27d) - its choose, fallback and restart wording now follows REQ-0009 and decision type_revisions_until_restart; TST-0021 still needs it to pass on the release build.
   - id: IMP-0027
     relation: depends_on
     reviewed_revision: 4
@@ -3367,15 +3367,16 @@ items:
     summary: Links and origins updated in the plan audit of 2026-10-27.
   evidence: []
 - id: TST-0034
-  revision: 2
+  revision: 3
   kind: acceptance_test
   title: The capsule foundation behaves at run time as its requirements say
-  description: A variable with two writers is refused and one written once is read everywhere; choose and
-    fallback give the first available value and fall back when one is missing; a use pinned exactly keeps its
-    revision after the component changes, while a following use picks up the new one at the next compile, and a
-    running app keeps its revisions until restart; a cache op keeps the last value through a gap up to its
-    maximum age, then gives unknown; a type default change reaches every capsule of that type without its own
-    value.
+  description: A variable with two writers is refused and one written once is read everywhere; a select rule
+    gives its then or else input by its condition, and a fallback rule gives its otherwise input when its value
+    input is unknown or an error; a use pinned exactly keeps its revision after the component changes, while a
+    following use picks up the new one at the next compile, and a running app keeps the type revisions it
+    started on until it restarts while stored values and other changes reach it live; a cache op keeps the last
+    value through a gap up to its maximum age, then gives unknown; a type default change reaches every capsule
+    of that type without its own value.
   status: accepted
   origin_ids:
   - BRN-0007
@@ -3433,6 +3434,9 @@ items:
     summary: Add run-time acceptance for the capsule foundation (plan audit).
   - revision: 2
     summary: Links and origins updated in the plan audit of 2026-10-27.
+  - revision: 3
+    summary: Choose and fallback reworded to REQ-0009's select and fallback rules, and revisions kept until restart
+      narrowed to type revisions, as decision type_revisions_until_restart says (goal 27d).
   evidence: []
 - id: IMP-0027
   revision: 4
