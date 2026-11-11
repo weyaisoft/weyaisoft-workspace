@@ -179,6 +179,12 @@ class AppSelection(unittest.TestCase):
         self.assertEqual(steps[1]["run"][-1], str(ROOT / "app/src/bar-runtime.ts"))
         self.assertIn("--bail", steps[1]["run"])
 
+    def test_compiler_crates_add_the_files_that_load_the_compiler(self):
+        with mock.patch.object(impacted_tests, "compiler_loaders", return_value=["app/src/precheck.ts"]):
+            steps = impacted_tests.app_tests(["crates/capsule-compiler/src/lib.rs"], {"capsule-compiler-wasm"})
+        self.assertIn("capsule-compiler-wasm", steps[0]["run"])
+        self.assertEqual(steps[1]["run"][-1], str(ROOT / "app/src/precheck.ts"))
+
     def test_a_deleted_app_file_is_stood_in_for_by_the_files_that_still_name_it(self):
         with mock.patch.object(impacted_tests, "app_code_naming", return_value=["app/src/uses-gone.ts"]) as naming:
             steps = impacted_tests.app_tests(["app/src/gone-for-good.ts"], set())

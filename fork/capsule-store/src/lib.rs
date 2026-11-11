@@ -515,8 +515,9 @@ pub fn lasting_values(store: &impl Backend, profile: Option<&str>) -> Vec<Lastin
     rows
 }
 /// The stored lasting values in the form Session::seed_lasting takes.
-fn seed_lasting_rows(store: &impl Backend) -> Result<Vec<Value>,String> {
-    store.lasting_rows().into_iter().map(|row| {
+fn seed_lasting_rows(store: &impl Backend) -> Result<Vec<Value>,String> { lasting_seeds(store.lasting_rows()) }
+fn lasting_seeds(rows: Vec<LastingValue>) -> Result<Vec<Value>,String> {
+    rows.into_iter().map(|row| {
         let value: Value = serde_json::from_str(&row.value).map_err(|e| format!("lasting value {} has no JSON value: {e}", row.id))?;
         let mut seed = json!({"variable":row.variable,"value":value,"revision":row.revision});
         if !row.instance.is_empty() { seed["instance"] = json!(row.instance); }
@@ -532,8 +533,9 @@ fn seed_held(session: &mut Session, store: &impl Backend, revision: u64) -> Resu
     if seeded.accepted() { Ok(()) } else { Err(report(&seeded)) }
 }
 /// The stored rows in the form Session::seed_person_state takes.
-fn seed_rows(store: &impl Backend) -> Result<Vec<Value>,String> {
-    store.person_rows().into_iter().map(|row| {
+fn seed_rows(store: &impl Backend) -> Result<Vec<Value>,String> { person_seeds(store.person_rows()) }
+fn person_seeds(rows: Vec<PersonState>) -> Result<Vec<Value>,String> {
+    rows.into_iter().map(|row| {
         let value: Value = serde_json::from_str(&row.value).map_err(|e| format!("person state {} has no JSON value: {e}", row.id))?;
         Ok(json!({"capsule":row.capsule,"field":row.field,"profile":row.profile,"value":value,"revision":row.revision}))
     }).collect()
@@ -1450,6 +1452,25 @@ pub fn audit_store(store: &mut impl Backend, batch_capsules: usize) -> Result<bo
 pub fn audited_documents(rows: Rows) -> Result<Vec<(String, String)>, String> {
     Ok(materialize_values(rows)?.into_iter().filter(|(_, doc)| doc["schema"] != "capsuleer/change-set@1")
         .map(|(name, doc)| (name, doc.to_string())).collect())
+}
+/// The world a client opens to check its change sets before sending them (ARC-0014; capsule-compiler-wasm's capc_open):
+/// the documents the audit checks, with only the setting values setting_values gives the reader, plus the reader's own
+/// person state and the lasting values lasting_values gives them, in the form the session's seeds take. Another
+/// person's personal values and another profile's rows are never in it (REQ-0022). The client builds from it the
+/// session the store builds from its rows, so a change set of the reader's own is checked as the store will check it.
+pub fn client_world(store: &impl Backend, profile: Option<&str>) -> Result<String,String> {
+    let world = store.world();
+    if !world.ready { return Err("world loading is not complete".into()); }
+    let mut rows = store.rows();
+    // A stored value is a document of its own: a value withheld from the reader takes its document with it.
+    let readable: std::collections::BTreeSet<String> = setting_values(store, None, profile).into_iter().map(|v| v.id).collect();
+    let withheld: std::collections::BTreeSet<u64> = rows.settings.iter().filter(|v| !readable.contains(&v.id)).map(|v| v.document).collect();
+    rows.documents.retain(|d| !withheld.contains(&d.ordinal));
+    rows.settings.retain(|v| !withheld.contains(&v.document));
+    let documents = audited_documents(rows)?;
+    let state = profile.filter(|p| !p.is_empty()).map(|p| store.profile_rows(p)).unwrap_or_default();
+    Ok(json!({"world_revision": world.revision, "documents": documents, "person_state": person_seeds(state)?,
+              "lasting": lasting_seeds(lasting_values(store, profile))?}).to_string())
 }
 /// The store audit's report, read by the module's procedure and the native harness.
 pub fn store_audit(store: &impl Backend) -> Option<StoreAudit> { store.audit() }

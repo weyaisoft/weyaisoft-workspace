@@ -280,6 +280,12 @@ pub fn app_image(ctx: &mut ProcedureContext) -> Option<AppImage> {
 pub fn read_world_revision(ctx: &mut ProcedureContext) -> Option<WorldRevision> {
     ctx.with_tx(|tx| super::world_revision(&Tables(tx)))
 }
+/// Clients read the world they check their change sets against before sending them through this procedure (goal 26b):
+/// the stored documents with only what the given profile may read, as JSON for the compiler's capc_open.
+#[procedure]
+pub fn client_world(ctx: &mut ProcedureContext, profile: Option<String>) -> Result<String,String> {
+    ctx.with_tx(|tx| super::client_world(&Tables(tx), profile.as_deref()))
+}
 /// A store published from a newer build adopts the core catalogue and the themes that build ships (decision
 /// revision_writes_rulings Q2; shipped_theme_repair): one checked revision, or a refusal with nothing written. It takes
 /// no content from its caller. scripts/dev_store.py calls it after republishing.

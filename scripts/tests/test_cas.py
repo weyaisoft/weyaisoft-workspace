@@ -349,7 +349,7 @@ class CasTests(unittest.TestCase):
         self.assertEqual(code, 0, out + err)
         ((argv, kwargs),) = self.runtime_builds()
         self.assertEqual(argv, ["cargo", "build", "--release", "--offline", "--target", "wasm32-unknown-unknown",
-                                "-p", "capsule-runtime-wasm"])
+                                "-p", "capsule-runtime-wasm", "-p", "capsule-compiler-wasm"])
         self.assertEqual(kwargs["cwd"], cas.ROOT)
         self.assertEqual(kwargs["creationflags"], CREATE_NO_WINDOW)
         self.assertEqual(kwargs["stdin"], subprocess.DEVNULL)

@@ -3575,3 +3575,35 @@ entries:
       - "PRD/triage.md: non-blocking review findings from rounds 1 to 5."
     verification:
       - "Local gate on bd9d78bd - scripts/ci.py --event pr --base origin/main: PR gate (scripts/ci.py --event pr --base origin/main) at bd9d78bd - ci: gate passed, impacted tests: 12 steps passed in 2172.8s; validate_traceability.py --base origin/main exit 0."
+  - date: "2026-11-11"
+    task_id: goal27c_screen_menus
+    summary: "Goal 27 slice c: the screen check runs on the store-backed shell at 1440 and 375 px with every menu, submenu and dialog open. Each must fit the screen, show nothing cut off, close with Escape and return focus to the capsule that opened it, while the browser refuses every store write so the database copy is unchanged."
+    status: verified
+    changes:
+      - "app/screen-check.mjs: --store URL --profile NAME opens the live shell, walks every distinct menu on the first page, its submenus and the dialogs their items open, at 1440 and 375 px; every page refuses the six store write calls and proves it with a probe call."
+      - "--faults adds a menu pushed off screen and a cut-off menu label, both caught in each image at each width (79 faults caught)."
+      - "Five review notes on PRD/triage.md, among them keepalive writes on page close that page.route doesn't see."
+    verification:
+      - "Store-backed run (app/screen-check.mjs --store http://127.0.0.1:3497 --profile owner, the copy of the app's database at temp/cas-demo): exit 0; the snapshot's pages passed at 1440 and 375 px, and on the live shell 8 distinct menus and 15 distinct dialogs passed at each width, among them Save layout, Rename and each Hide confirmation; read_world_revision 11 before and after; rerun after dialogs were named by kind: 8 distinct menus and 17 distinct dialogs at each width, revision still 11."
+      - "app/screen-check.mjs --faults cas-image.json demo-image.json: exit 0, 79 injected faults caught, among them a menu pushed off screen and a cut-off menu label in each image at 1440 and 375 px. The first run missed the label fault (the injection set a width on a flex: 1 label, which flex ignores) and then the unreachable-tab fault (the menu walk left the page changed); the injection now pins the label's flex size and the page is reloaded after the menu walk."
+      - "Review round 1 failed it: the first store-backed page (the snapshot) didn't refuse writes, so a profile with state.history on would have had live-state rows written. open() now refuses the six write calls on every page when --store is given, and each store-backed page proves it with a malformed write call that must get the check's 530. Rerun with --store http://127.0.0.1:3497 --profile owner: exit 0, 8 distinct menus and 17 distinct dialogs at each width, read_world_revision 11 before and after."
+      - "Review round 2 passed it (the store-backed and fault runs repeated, every bad command line refused); its four non-blocking notes are on PRD/triage.md, among them keepalive writes on page close that page.route does not see."
+      - "Local gate on 68d59566 - scripts/ci.py --event pr --base origin/main: PR gate (scripts/ci.py --event pr --base origin/main) at 68d59566 - ci: gate passed, workflow steps: 4 passed in 28.0s, impacted tests: 7 steps passed in 412.4s; validate_traceability.py --base origin/main exit 0."
+  - date: "2026-11-11"
+    task_id: goal26b_app_precheck
+    summary: "Goal 26 slice b: the app checks each change set with the compiler built for WebAssembly, against the world the store gives it (client_world), before sending it. An invalid one is refused at once with the compiler's codes, even with the store stopped, and nothing is sent; without a held world at the edit's base or without the compiler, the app sends unchecked and the store decides."
+    status: verified
+    changes:
+      - "fork/capsule-store: a client_world procedure gives the materialised world's documents at a revision, and tests/client_world.rs pins it."
+      - "crates/capsule-compiler-wasm: a precheck entry point checks a change set against a held world and returns the compiler's verdicts."
+      - "app/src/precheck.ts and store.ts: the app holds the store's world, follows its saves, and checks each change set before posting it; precheck.test.ts covers refusal, sending, and the unchecked fallback."
+      - "scripts/cas.py builds the compiler module beside the runtime on every start; scripts/tests/test_cas.py expects both."
+      - "scripts/impacted_tests.py maps the new files to their tests."
+      - "decisions.yaml app_checks_before_sending; four review findings on PRD/triage.md."
+    verification:
+      - "Decision (builder, wwud) - app_checks_before_sending."
+      - "Review (roadshow-progress:review-high, 74cc46ce..6866b1e0) - pass, four non-blocking findings to PRD/triage.md save one: it held that apply_command doesn't exist, but on goal 25c's branch (93fafa3c) fork/capsule-store/src/module.rs:286 takes (name, change_set, profile, requests) and lib.rs:1696 saves the change set through apply_cached as apply_change_set does, its effect requests being rows apart from the world. Reviewer ran: cargo test --test client_world 4 passed; capsule-compiler-wasm tests 3 passed; vitest precheck, live-store and store tests 109 passed; tsc clean; test_impacted_tests 31 OK."
+      - "app/src/live-store.test.tsx - the two reread expectations wait for client_world too; 43 passed."
+      - "Live (temp/live-26b.mjs, headless Chrome, scripts/cas.py on a copy of owner's store, ports 3497 and 5367, republished with this branch) - at 320 and 1440 px the app read app_image, setting_values, person_state, lasting and client_world and held world revision 11, with no console errors and no sideways overflow; with the standalone then stopped, an edit of rooms.main layout.width to \"wide\" was refused in 43 ms with \"Refused before sending: T_VALUE: layout.width: expected a whole number.\" and no request was sent, while 1000 passed the check and was sent, failing with \"Cannot reach the store at http://127.0.0.1:3497: Failed to fetch\". Screenshots looked at: the app renders as before."
+      - "app/src/fixtures/store.ts - the fake store refuses client_world (it holds no documents to build a world from), as a real store refuses one it can't build, so the app sends unchecked instead of failing a 404; tsc clean; vitest run menu-browser.test.mjs src/live-store.test.tsx src/precheck.test.ts: 3 files, 113 tests passed."
+      - "Local gate on 7be404ac - scripts/ci.py --event pr --base origin/main: scripts/ci.py --event pr --base origin/main after merging main: impacted tests 17 steps passed in 3201.9s, ci: gate passed"
