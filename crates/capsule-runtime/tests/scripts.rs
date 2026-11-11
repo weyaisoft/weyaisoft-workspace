@@ -4157,6 +4157,29 @@ mod trace_acceptance {
         };
         assert_eq!(forged(&nested, 3, "nestq.on_alert.outer"), 1);
         assert_eq!(forged(&called, 1, "nestq.caller.each"), 1);
+        // A loop whose body and done exits both lead to the deciding step: over an empty list it finishes first, the
+        // runtime records the finished visit, and capc accepts it as written.
+        let mut merged: Json = serde_json::from_str(include_str!("trace-loops.json")).unwrap();
+        let capsules = merged["capsules"].as_array_mut().unwrap();
+        capsules.retain(|c| !matches!(c["id"].as_str(), Some("nestq.on_alert.groups" | "nestq.on_alert.outer")));
+        let script = capsules.iter_mut().find(|c| c["id"] == "nestq.on_alert").unwrap();
+        let touches_gone = |end: &Json| matches!(end.as_str(), Some("nestq.on_alert.groups" | "nestq.on_alert.outer"));
+        script["flow"].as_array_mut().unwrap().retain(|f| !touches_gone(&f["from"]) && !touches_gone(&f["to"]));
+        script["flow"].as_array_mut().unwrap().extend([
+            json!({"from": "nestq.on_alert.big", "exit": "then", "to": "nestq.on_alert.each"}),
+            json!({"from": "nestq.on_alert.each", "exit": "done", "to": "nestq.on_alert.tell"})]);
+        script["wires"].as_array_mut().unwrap().retain(|w| !touches_gone(&w["from"]["capsule"]) && !touches_gone(&w["to"]["capsule"]));
+        script["wires"].as_array_mut().unwrap().push(json!({"from": {"capsule": "nestq.on_alert.start", "port": "who"},
+            "to": {"capsule": "nestq.on_alert.each", "port": "items"}}));
+        let mut docs = compiler_support::corpus();
+        docs.push(("trace-loops.json".into(), merged));
+        let image = Image::load(&compiler_support::emit(&docs).unwrap_or_else(|r| panic!("{:?}", compiler_support::reasons(&r)))).unwrap();
+        let inputs = Inputs::new().at(AT).json("nestq.on_alert.start", "who", json!([])).traced();
+        let finished = Session::new(&image, "en-GB").run("nestq.on_alert", "nestq.on_alert.start", &inputs).unwrap()
+            .trace(&image, "qa.trace.finished").unwrap();
+        assert_eq!(recorded(&finished), a(&["on_alert.start", "on_alert.bump", "on_alert.big", "on_alert.each", "on_alert.tell"]));
+        assert_eq!(finished["steps"][3]["exit"], "done");
+        assert_eq!(compiler_support::reasons(&compiler_support::check(&docs, &[("trace.json".into(), finished)])), Vec::<String>::new());
     }
 
     #[test]

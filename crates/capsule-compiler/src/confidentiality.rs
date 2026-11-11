@@ -906,6 +906,25 @@ fn loops_around<'a>(w: &'a World, step: &str) -> BTreeSet<&'a str> {
     }
     around
 }
+/// Whether `step` can run without passing through `looped`'s body: reachable from its script's starts (the steps no
+/// flow leads into) with that body exit taken out, as when the loop's done or catch exit also leads to it. Such a loop
+/// may have finished before the step ran, and the runtime records a finished visit.
+fn reached_without_body(w: &World, looped: &str, step: &str) -> bool {
+    let flow = w.get("capsule", step).and_then(|c| types::container(w, c)).map_or(&[][..], |owner| list(&owner["flow"]));
+    let edges: Vec<(&str, &str)> = flow.iter().filter(|f| !(f["from"] == looped && f["exit"] == "body"))
+        .map(|f| (s(&f["from"]), s(&f["to"]))).collect();
+    let mut pending: Vec<&str> = flow.iter().map(|f| s(&f["from"])).filter(|n| !flow.iter().any(|f| f["to"] == *n)).collect();
+    let mut seen = BTreeSet::new();
+    while let Some(at) = pending.pop() {
+        if at == step {
+            return true;
+        }
+        if seen.insert(at) {
+            pending.extend(edges.iter().filter(|(from, _)| *from == at).map(|(_, to)| *to));
+        }
+    }
+    false
+}
 /// FAIL-0017: the loops a run of `target` that a trace ends at `end` visits only once, with that visit still open at the
 /// end, so a record of one can only claim the visit the runtime leaves out. They are the outermost of the loops open
 /// around the end: around it in its own script, or around the one use step that calls its script, up to the target. A
@@ -920,7 +939,7 @@ fn open_once<'a>(w: &'a World, nodes: &'a BTreeSet<String>, target: &str, end: &
         let Some(owner) = w.get("capsule", at).and_then(|c| types::container(w, c)).map(|o| s(&o["id"])) else {
             return BTreeSet::new();
         };
-        levels.push(loops_around(w, at));
+        levels.push(loops_around(w, at).into_iter().filter(|l| !reached_without_body(w, l, at)).collect::<BTreeSet<_>>());
         if owner == target {
             break;
         }
