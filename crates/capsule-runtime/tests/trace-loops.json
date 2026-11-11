@@ -1,0 +1,1621 @@
+{
+ "schema": "capsuleer/package@1",
+ "name": "nestq",
+ "version": "1.0.0",
+ "publisher": "capsuleer",
+ "requires": {
+  "schema_versions": {},
+  "renderers": []
+ },
+ "events": [
+  {
+   "id": "nestq.alert",
+   "purpose": "An alert raised for the people who should hear about it.",
+   "raised_by": [
+    "logic"
+   ],
+   "payload": [
+    {
+     "name": "who",
+     "value_type": {
+      "kind": "list",
+      "item": {
+       "kind": "text",
+       "max_bytes": 64,
+       "format": "token"
+      },
+      "max_items": 16
+     },
+     "purpose": "The ids of the people to tell."
+    }
+   ]
+  }
+ ],
+ "capsules": [
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "nestq.count",
+   "type": {
+    "id": "variable",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "nestq"
+   },
+   "text": {
+    "title_key": "capsule.alerts.count.title",
+    "intent": "The count variable, shown as an example of the capsule schema.",
+    "description": "An example variable capsule: it holds a shared named value, starting at \"0\". A named, typed value, local to a program or script or shared; read by wire or binding, set only by one script's set steps."
+   },
+   "logic": {
+    "op": {
+     "name": "variable",
+     "value_type": {
+      "kind": "decimal",
+      "unit": "count"
+     },
+     "value": "0",
+     "audience": "shared",
+     "lifetime": "session"
+    }
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "nestq"
+    },
+    "created_ms": 1793059200000
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "nestq.log",
+   "type": {
+    "id": "script",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "nestq"
+   },
+   "text": {
+    "title_key": "capsule.alerts.log.title",
+    "intent": "The log script, shown as an example of the capsule schema.",
+    "description": "An example script capsule: it runs its steps in order when triggered. A script: steps joined by flow from a trigger, with rules, cells, variables and uses as its values. A capsule of capsules, with no foreign code."
+   },
+   "logic": {
+    "op": {
+     "name": "script",
+     "max_effects": 0
+    }
+   },
+   "ports": [
+    {
+     "name": "logged",
+     "direction": "out",
+     "value_type": {
+      "kind": "bool"
+     }
+    }
+   ],
+   "flow": [
+    {
+     "from": "nestq.log.start",
+     "exit": "next",
+     "to": "nestq.log.end"
+    }
+   ],
+   "wires": [
+    {
+     "from": {
+      "capsule": "nestq.log.yes",
+      "port": "out"
+     },
+     "to": {
+      "capsule": "nestq.log.end",
+      "port": "logged"
+     }
+    }
+   ],
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "nestq"
+    },
+    "created_ms": 1793059200000
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "nestq.log.start",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "nestq"
+   },
+   "text": {
+    "title_key": "capsule.alerts.log.start.title",
+    "intent": "The start step, shown as an example of the capsule schema.",
+    "description": "An example step capsule: it starts the script on a call. A script step: trigger, branch, loop, set, return or effect, joined to the next by the script's flow."
+   },
+   "home": {
+    "capsule": "nestq.log",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "trigger",
+     "on": "call"
+    }
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "nestq"
+    },
+    "created_ms": 1793059200000
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "nestq.log.yes",
+   "type": {
+    "id": "rule",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "nestq"
+   },
+   "text": {
+    "title_key": "capsule.alerts.log.yes.title",
+    "intent": "The yes rule, shown as an example of the capsule schema.",
+    "description": "An example rule capsule: it holds the fixed value true. A logic capsule: runs one op from the logic engine on its ports."
+   },
+   "home": {
+    "capsule": "nestq.log",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "const",
+     "value_type": {
+      "kind": "bool"
+     },
+     "value": true
+    }
+   },
+   "ports": [
+    {
+     "name": "out",
+     "direction": "out",
+     "value_type": {
+      "kind": "bool"
+     }
+    }
+   ],
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "nestq"
+    },
+    "created_ms": 1793059200000
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "nestq.log.end",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "nestq"
+   },
+   "text": {
+    "title_key": "capsule.alerts.log.end.title",
+    "intent": "The end step, shown as an example of the capsule schema.",
+    "description": "An example step capsule: it ends the script and gives its outputs. A script step: trigger, branch, loop, set, return or effect, joined to the next by the script's flow."
+   },
+   "home": {
+    "capsule": "nestq.log",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "return"
+    }
+   },
+   "ports": [
+    {
+     "name": "logged",
+     "direction": "in",
+     "value_type": {
+      "kind": "bool"
+     }
+    }
+   ],
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "nestq"
+    },
+    "created_ms": 1793059200000
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "nestq.on_alert",
+   "type": {
+    "id": "script",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "nestq"
+   },
+   "text": {
+    "title_key": "capsule.alerts.on_alert.title",
+    "intent": "The on alert script, shown as an example of the capsule schema.",
+    "description": "An example script capsule: it runs its steps in order when triggered. A script: steps joined by flow from a trigger, with rules, cells, variables and uses as its values. A capsule of capsules, with no foreign code."
+   },
+   "logic": {
+    "op": {
+     "name": "script",
+     "max_effects": 64
+    }
+   },
+   "flow": [
+    {
+     "from": "nestq.on_alert.start",
+     "exit": "next",
+     "to": "nestq.on_alert.bump"
+    },
+    {
+     "from": "nestq.on_alert.bump",
+     "exit": "next",
+     "to": "nestq.on_alert.big"
+    },
+    {
+     "from": "nestq.on_alert.each",
+     "exit": "body",
+     "to": "nestq.on_alert.tell"
+    },
+    {
+     "from": "nestq.on_alert.big",
+     "exit": "else",
+     "to": "nestq.on_alert.log"
+    },
+    {
+     "from": "nestq.on_alert.log",
+     "exit": "next",
+     "to": "nestq.on_alert.end"
+    },
+    {
+     "from": "nestq.on_alert.big",
+     "exit": "then",
+     "to": "nestq.on_alert.outer"
+    },
+    {
+     "from": "nestq.on_alert.outer",
+     "exit": "body",
+     "to": "nestq.on_alert.each"
+    },
+    {
+     "from": "nestq.on_alert.outer",
+     "exit": "done",
+     "to": "nestq.on_alert.end"
+    }
+   ],
+   "wires": [
+    {
+     "from": {
+      "capsule": "nestq.on_alert.one",
+      "port": "out"
+     },
+     "to": {
+      "capsule": "nestq.on_alert.add",
+      "port": "b"
+     }
+    },
+    {
+     "from": {
+      "capsule": "nestq.on_alert.add",
+      "port": "out"
+     },
+     "to": {
+      "capsule": "nestq.on_alert.bump",
+      "port": "value"
+     }
+    },
+    {
+     "from": {
+      "capsule": "nestq.on_alert.add",
+      "port": "out"
+     },
+     "to": {
+      "capsule": "nestq.on_alert.over",
+      "port": "a"
+     }
+    },
+    {
+     "from": {
+      "capsule": "nestq.on_alert.ten",
+      "port": "out"
+     },
+     "to": {
+      "capsule": "nestq.on_alert.over",
+      "port": "b"
+     }
+    },
+    {
+     "from": {
+      "capsule": "nestq.on_alert.over",
+      "port": "out"
+     },
+     "to": {
+      "capsule": "nestq.on_alert.big",
+      "port": "when"
+     }
+    },
+    {
+     "from": {
+      "capsule": "nestq.on_alert.each",
+      "port": "item"
+     },
+     "to": {
+      "capsule": "nestq.on_alert.tell",
+      "port": "to"
+     }
+    },
+    {
+     "from": {
+      "capsule": "nestq.on_alert.groups",
+      "port": "out"
+     },
+     "to": {
+      "capsule": "nestq.on_alert.outer",
+      "port": "items"
+     }
+    },
+    {
+     "from": {
+      "capsule": "nestq.on_alert.outer",
+      "port": "item"
+     },
+     "to": {
+      "capsule": "nestq.on_alert.each",
+      "port": "items"
+     }
+    }
+   ],
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "nestq"
+    },
+    "created_ms": 1793059200000
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "nestq.on_alert.start",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "nestq"
+   },
+   "text": {
+    "title_key": "capsule.alerts.on_alert.start.title",
+    "intent": "The start step, shown as an example of the capsule schema.",
+    "description": "An example step capsule: it starts the script on a event (alerts.alert). A script step: trigger, branch, loop, set, return or effect, joined to the next by the script's flow."
+   },
+   "home": {
+    "capsule": "nestq.on_alert",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "trigger",
+     "on": "event",
+     "ref": "nestq.alert"
+    }
+   },
+   "ports": [
+    {
+     "name": "who",
+     "direction": "out",
+     "value_type": {
+      "kind": "list",
+      "item": {
+       "kind": "text",
+       "max_bytes": 64,
+       "format": "token"
+      },
+      "max_items": 16
+     }
+    }
+   ],
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "nestq"
+    },
+    "created_ms": 1793059200000
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "nestq.on_alert.one",
+   "type": {
+    "id": "rule",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "nestq"
+   },
+   "text": {
+    "title_key": "capsule.alerts.on_alert.one.title",
+    "intent": "The one rule, shown as an example of the capsule schema.",
+    "description": "An example rule capsule: it holds the fixed value \"1\". A logic capsule: runs one op from the logic engine on its ports."
+   },
+   "home": {
+    "capsule": "nestq.on_alert",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "const",
+     "value_type": {
+      "kind": "decimal",
+      "unit": "count"
+     },
+     "value": "1"
+    }
+   },
+   "ports": [
+    {
+     "name": "out",
+     "direction": "out",
+     "value_type": {
+      "kind": "decimal",
+      "unit": "count"
+     }
+    }
+   ],
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "nestq"
+    },
+    "created_ms": 1793059200000
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "nestq.on_alert.ten",
+   "type": {
+    "id": "rule",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "nestq"
+   },
+   "text": {
+    "title_key": "capsule.alerts.on_alert.ten.title",
+    "intent": "The ten rule, shown as an example of the capsule schema.",
+    "description": "An example rule capsule: it holds the fixed value \"10\". A logic capsule: runs one op from the logic engine on its ports."
+   },
+   "home": {
+    "capsule": "nestq.on_alert",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "const",
+     "value_type": {
+      "kind": "decimal",
+      "unit": "count"
+     },
+     "value": "0"
+    }
+   },
+   "ports": [
+    {
+     "name": "out",
+     "direction": "out",
+     "value_type": {
+      "kind": "decimal",
+      "unit": "count"
+     }
+    }
+   ],
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "nestq"
+    },
+    "created_ms": 1793059200000
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "nestq.on_alert.add",
+   "type": {
+    "id": "rule",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "nestq"
+   },
+   "text": {
+    "title_key": "capsule.alerts.on_alert.add.title",
+    "intent": "The add rule, shown as an example of the capsule schema.",
+    "description": "An example rule capsule: it works out the add of its inputs. A logic capsule: runs one op from the logic engine on its ports."
+   },
+   "home": {
+    "capsule": "nestq.on_alert",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "math",
+     "fn": "add"
+    }
+   },
+   "ports": [
+    {
+     "name": "a",
+     "direction": "in",
+     "value_type": {
+      "kind": "decimal",
+      "unit": "count"
+     }
+    },
+    {
+     "name": "b",
+     "direction": "in",
+     "value_type": {
+      "kind": "decimal",
+      "unit": "count"
+     }
+    },
+    {
+     "name": "out",
+     "direction": "out",
+     "value_type": {
+      "kind": "decimal",
+      "unit": "count"
+     }
+    }
+   ],
+   "bindings": [
+    {
+     "port": "a",
+     "source": {
+      "kind": "variable",
+      "ref": "nestq.count"
+     }
+    }
+   ],
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "nestq"
+    },
+    "created_ms": 1793059200000
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "nestq.on_alert.over",
+   "type": {
+    "id": "rule",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "nestq"
+   },
+   "text": {
+    "title_key": "capsule.alerts.on_alert.over.title",
+    "intent": "The over rule, shown as an example of the capsule schema.",
+    "description": "An example rule capsule: it compares its inputs (gt) and gives true or false. A logic capsule: runs one op from the logic engine on its ports."
+   },
+   "home": {
+    "capsule": "nestq.on_alert",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "compare",
+     "cmp": "gt"
+    }
+   },
+   "ports": [
+    {
+     "name": "a",
+     "direction": "in",
+     "value_type": {
+      "kind": "decimal",
+      "unit": "count"
+     }
+    },
+    {
+     "name": "b",
+     "direction": "in",
+     "value_type": {
+      "kind": "decimal",
+      "unit": "count"
+     }
+    },
+    {
+     "name": "out",
+     "direction": "out",
+     "value_type": {
+      "kind": "bool"
+     }
+    }
+   ],
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "nestq"
+    },
+    "created_ms": 1793059200000
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "nestq.on_alert.bump",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "nestq"
+   },
+   "text": {
+    "title_key": "capsule.alerts.on_alert.bump.title",
+    "intent": "The bump step, shown as an example of the capsule schema.",
+    "description": "An example step capsule: it sets the variable alerts.count. A script step: trigger, branch, loop, set, return or effect, joined to the next by the script's flow."
+   },
+   "home": {
+    "capsule": "nestq.on_alert",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "set",
+     "variable": "nestq.count"
+    }
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "nestq"
+    },
+    "created_ms": 1793059200000
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "nestq.on_alert.big",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "nestq"
+   },
+   "text": {
+    "title_key": "capsule.alerts.on_alert.big.title",
+    "intent": "The big step, shown as an example of the capsule schema.",
+    "description": "An example step capsule: it takes the then or else path depending on its condition. A script step: trigger, branch, loop, set, return or effect, joined to the next by the script's flow."
+   },
+   "home": {
+    "capsule": "nestq.on_alert",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "branch"
+    }
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "nestq"
+    },
+    "created_ms": 1793059200000
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "nestq.on_alert.each",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "nestq"
+   },
+   "text": {
+    "title_key": "capsule.alerts.on_alert.each.title",
+    "intent": "The each step, shown as an example of the capsule schema.",
+    "description": "An example step capsule: it repeats its body (for each), at most 16 times. A script step: trigger, branch, loop, set, return or effect, joined to the next by the script's flow."
+   },
+   "home": {
+    "capsule": "nestq.on_alert",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "loop",
+     "kind": "for_each",
+     "max_iterations": 16
+    }
+   },
+   "ports": [
+    {
+     "name": "items",
+     "direction": "in",
+     "value_type": {
+      "kind": "list",
+      "item": {
+       "kind": "text",
+       "max_bytes": 64,
+       "format": "token"
+      },
+      "max_items": 16
+     }
+    },
+    {
+     "name": "item",
+     "direction": "out",
+     "value_type": {
+      "kind": "text",
+      "max_bytes": 64,
+      "format": "token"
+     }
+    }
+   ],
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "nestq"
+    },
+    "created_ms": 1793059200000
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "nestq.on_alert.tell",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "nestq"
+   },
+   "text": {
+    "title_key": "capsule.alerts.on_alert.tell.title",
+    "intent": "The tell step, shown as an example of the capsule schema.",
+    "description": "An example step capsule: it performs the notify action. A script step: trigger, branch, loop, set, return or effect, joined to the next by the script's flow."
+   },
+   "home": {
+    "capsule": "nestq.on_alert",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "effect",
+     "action": "notify",
+     "moves_money": false,
+     "needs_approval": false
+    }
+   },
+   "bindings": [
+    {
+     "port": "message",
+     "source": {
+      "kind": "context",
+      "ref": "notice.message"
+     }
+    }
+   ],
+   "ports": [
+    {
+     "name": "to",
+     "direction": "in",
+     "value_type": {
+      "kind": "text",
+      "max_bytes": 64,
+      "format": "token"
+     }
+    }
+   ],
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "nestq"
+    },
+    "created_ms": 1793059200000
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "nestq.on_alert.log",
+   "type": {
+    "id": "use",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "nestq"
+   },
+   "text": {
+    "title_key": "capsule.alerts.on_alert.log.title",
+    "intent": "The log use, shown as an example of the capsule schema.",
+    "description": "An example use capsule: it runs alerts.log at revision 1 by reference. A program or script used by reference, pinned to a revision, with exactly its interface ports."
+   },
+   "home": {
+    "capsule": "nestq.on_alert",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "use",
+     "component": "nestq.log",
+     "revision": 1
+    }
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "nestq"
+    },
+    "created_ms": 1793059200000
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "nestq.on_alert.end",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "nestq"
+   },
+   "text": {
+    "title_key": "capsule.alerts.on_alert.end.title",
+    "intent": "The end step, shown as an example of the capsule schema.",
+    "description": "An example step capsule: it ends the script and gives its outputs. A script step: trigger, branch, loop, set, return or effect, joined to the next by the script's flow."
+   },
+   "home": {
+    "capsule": "nestq.on_alert",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "return"
+    }
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "nestq"
+    },
+    "created_ms": 1793059200000
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "type": {
+    "id": "rule",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "nestq"
+   },
+   "text": {
+    "title_key": "capsule.alerts.on_alert.one.title",
+    "intent": "The one rule, shown as an example of the capsule schema.",
+    "description": "An example rule capsule: it holds the fixed value \"1\". A logic capsule: runs one op from the logic engine on its ports."
+   },
+   "home": {
+    "capsule": "nestq.on_alert",
+    "host": "steps"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "nestq"
+    },
+    "created_ms": 1793059200000
+   },
+   "id": "nestq.on_alert.groups",
+   "logic": {
+    "op": {
+     "name": "const",
+     "value_type": {
+      "kind": "list",
+      "item": {
+       "kind": "list",
+       "item": {
+        "kind": "text",
+        "max_bytes": 64,
+        "format": "token"
+       },
+       "max_items": 16
+      },
+      "max_items": 4
+     },
+     "value": [
+      [],
+      [
+       "a"
+      ]
+     ]
+    }
+   },
+   "ports": [
+    {
+     "name": "out",
+     "direction": "out",
+     "value_type": {
+      "kind": "list",
+      "item": {
+       "kind": "list",
+       "item": {
+        "kind": "text",
+        "max_bytes": 64,
+        "format": "token"
+       },
+       "max_items": 16
+      },
+      "max_items": 4
+     }
+    }
+   ]
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "nestq"
+   },
+   "text": {
+    "title_key": "capsule.alerts.on_alert.each.title",
+    "intent": "The each step, shown as an example of the capsule schema.",
+    "description": "An example step capsule: it repeats its body (for each), at most 16 times. A script step: trigger, branch, loop, set, return or effect, joined to the next by the script's flow."
+   },
+   "home": {
+    "capsule": "nestq.on_alert",
+    "host": "steps"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "nestq"
+    },
+    "created_ms": 1793059200000
+   },
+   "id": "nestq.on_alert.outer",
+   "logic": {
+    "op": {
+     "name": "loop",
+     "kind": "for_each",
+     "max_iterations": 4
+    }
+   },
+   "ports": [
+    {
+     "name": "items",
+     "direction": "in",
+     "value_type": {
+      "kind": "list",
+      "item": {
+       "kind": "list",
+       "item": {
+        "kind": "text",
+        "max_bytes": 64,
+        "format": "token"
+       },
+       "max_items": 16
+      },
+      "max_items": 4
+     }
+    },
+    {
+     "name": "item",
+     "direction": "out",
+     "value_type": {
+      "kind": "list",
+      "item": {
+       "kind": "text",
+       "max_bytes": 64,
+       "format": "token"
+      },
+      "max_items": 16
+     }
+    }
+   ]
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "nestq.caller",
+   "type": {
+    "id": "script",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "nestq"
+   },
+   "text": {
+    "title_key": "capsule.alerts.on_alert.title",
+    "intent": "The on alert script, shown as an example of the capsule schema.",
+    "description": "An example script capsule: it runs its steps in order when triggered. A script: steps joined by flow from a trigger, with rules, cells, variables and uses as its values. A capsule of capsules, with no foreign code."
+   },
+   "logic": {
+    "op": {
+     "name": "script",
+     "max_effects": 4
+    }
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "nestq"
+    },
+    "created_ms": 1793059200000
+   },
+   "flow": [
+    {
+     "from": "nestq.caller.go",
+     "exit": "next",
+     "to": "nestq.caller.each"
+    },
+    {
+     "from": "nestq.caller.each",
+     "exit": "body",
+     "to": "nestq.caller.call"
+    },
+    {
+     "from": "nestq.caller.each",
+     "exit": "done",
+     "to": "nestq.caller.end"
+    }
+   ],
+   "wires": [
+    {
+     "from": {
+      "capsule": "nestq.caller.names",
+      "port": "out"
+     },
+     "to": {
+      "capsule": "nestq.caller.each",
+      "port": "items"
+     }
+    }
+   ]
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "nestq.caller.go",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "nestq"
+   },
+   "text": {
+    "title_key": "capsule.alerts.on_alert.start.title",
+    "intent": "The start step, shown as an example of the capsule schema.",
+    "description": "An example step capsule: it starts the script on a event (alerts.alert). A script step: trigger, branch, loop, set, return or effect, joined to the next by the script's flow."
+   },
+   "home": {
+    "capsule": "nestq.caller",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "trigger",
+     "on": "event",
+     "ref": "nestq.alert"
+    }
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "nestq"
+    },
+    "created_ms": 1793059200000
+   },
+   "ports": [
+    {
+     "name": "who",
+     "direction": "out",
+     "value_type": {
+      "kind": "list",
+      "item": {
+       "kind": "text",
+       "max_bytes": 64,
+       "format": "token"
+      },
+      "max_items": 16
+     }
+    }
+   ]
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "nestq.caller.names",
+   "type": {
+    "id": "rule",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "nestq"
+   },
+   "text": {
+    "title_key": "capsule.alerts.on_alert.one.title",
+    "intent": "The one rule, shown as an example of the capsule schema.",
+    "description": "An example rule capsule: it holds the fixed value \"1\". A logic capsule: runs one op from the logic engine on its ports."
+   },
+   "home": {
+    "capsule": "nestq.caller",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "const",
+     "value_type": {
+      "kind": "list",
+      "item": {
+       "kind": "text",
+       "max_bytes": 64,
+       "format": "token"
+      },
+      "max_items": 4
+     },
+     "value": [
+      "x"
+     ]
+    }
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "nestq"
+    },
+    "created_ms": 1793059200000
+   },
+   "ports": [
+    {
+     "name": "out",
+     "direction": "out",
+     "value_type": {
+      "kind": "list",
+      "item": {
+       "kind": "text",
+       "max_bytes": 64,
+       "format": "token"
+      },
+      "max_items": 4
+     }
+    }
+   ]
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "nestq.caller.each",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "nestq"
+   },
+   "text": {
+    "title_key": "capsule.alerts.on_alert.each.title",
+    "intent": "The each step, shown as an example of the capsule schema.",
+    "description": "An example step capsule: it repeats its body (for each), at most 16 times. A script step: trigger, branch, loop, set, return or effect, joined to the next by the script's flow."
+   },
+   "home": {
+    "capsule": "nestq.caller",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "loop",
+     "kind": "for_each",
+     "max_iterations": 4
+    }
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "nestq"
+    },
+    "created_ms": 1793059200000
+   },
+   "ports": [
+    {
+     "name": "items",
+     "direction": "in",
+     "value_type": {
+      "kind": "list",
+      "item": {
+       "kind": "text",
+       "max_bytes": 64,
+       "format": "token"
+      },
+      "max_items": 4
+     }
+    },
+    {
+     "name": "item",
+     "direction": "out",
+     "value_type": {
+      "kind": "text",
+      "max_bytes": 64,
+      "format": "token"
+     }
+    }
+   ]
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "nestq.caller.call",
+   "type": {
+    "id": "use",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "nestq"
+   },
+   "text": {
+    "title_key": "capsule.alerts.on_alert.log.title",
+    "intent": "The log use, shown as an example of the capsule schema.",
+    "description": "An example use capsule: it runs alerts.log at revision 1 by reference. A program or script used by reference, pinned to a revision, with exactly its interface ports."
+   },
+   "home": {
+    "capsule": "nestq.caller",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "use",
+     "component": "nestq.cb",
+     "revision": 1
+    }
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "nestq"
+    },
+    "created_ms": 1793059200000
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "nestq.caller.end",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "nestq"
+   },
+   "text": {
+    "title_key": "capsule.alerts.on_alert.end.title",
+    "intent": "The end step, shown as an example of the capsule schema.",
+    "description": "An example step capsule: it ends the script and gives its outputs. A script step: trigger, branch, loop, set, return or effect, joined to the next by the script's flow."
+   },
+   "home": {
+    "capsule": "nestq.caller",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "return"
+    }
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "nestq"
+    },
+    "created_ms": 1793059200000
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "nestq.cb",
+   "type": {
+    "id": "script",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "nestq"
+   },
+   "text": {
+    "title_key": "capsule.alerts.log.title",
+    "intent": "The log script, shown as an example of the capsule schema.",
+    "description": "An example script capsule: it runs its steps in order when triggered. A script: steps joined by flow from a trigger, with rules, cells, variables and uses as its values. A capsule of capsules, with no foreign code."
+   },
+   "logic": {
+    "op": {
+     "name": "script",
+     "max_effects": 1
+    }
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "nestq"
+    },
+    "created_ms": 1793059200000
+   },
+   "flow": [
+    {
+     "from": "nestq.cb.go",
+     "exit": "next",
+     "to": "nestq.cb.tell"
+    },
+    {
+     "from": "nestq.cb.tell",
+     "exit": "next",
+     "to": "nestq.cb.end"
+    }
+   ],
+   "wires": [
+    {
+     "from": {
+      "capsule": "nestq.cb.who",
+      "port": "out"
+     },
+     "to": {
+      "capsule": "nestq.cb.tell",
+      "port": "to"
+     }
+    }
+   ]
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "nestq.cb.go",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "nestq"
+   },
+   "text": {
+    "title_key": "capsule.alerts.log.start.title",
+    "intent": "The start step, shown as an example of the capsule schema.",
+    "description": "An example step capsule: it starts the script on a call. A script step: trigger, branch, loop, set, return or effect, joined to the next by the script's flow."
+   },
+   "home": {
+    "capsule": "nestq.cb",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "trigger",
+     "on": "call"
+    }
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "nestq"
+    },
+    "created_ms": 1793059200000
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "nestq.cb.who",
+   "type": {
+    "id": "rule",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "nestq"
+   },
+   "text": {
+    "title_key": "capsule.alerts.on_alert.one.title",
+    "intent": "The one rule, shown as an example of the capsule schema.",
+    "description": "An example rule capsule: it holds the fixed value \"1\". A logic capsule: runs one op from the logic engine on its ports."
+   },
+   "home": {
+    "capsule": "nestq.cb",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "const",
+     "value_type": {
+      "kind": "text",
+      "max_bytes": 64,
+      "format": "token"
+     },
+     "value": "ann"
+    }
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "nestq"
+    },
+    "created_ms": 1793059200000
+   },
+   "ports": [
+    {
+     "name": "out",
+     "direction": "out",
+     "value_type": {
+      "kind": "text",
+      "max_bytes": 64,
+      "format": "token"
+     }
+    }
+   ]
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "nestq.cb.tell",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "nestq"
+   },
+   "text": {
+    "title_key": "capsule.alerts.on_alert.tell.title",
+    "intent": "The tell step, shown as an example of the capsule schema.",
+    "description": "An example step capsule: it performs the notify action. A script step: trigger, branch, loop, set, return or effect, joined to the next by the script's flow."
+   },
+   "home": {
+    "capsule": "nestq.cb",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "effect",
+     "action": "notify",
+     "moves_money": false,
+     "needs_approval": false
+    }
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "nestq"
+    },
+    "created_ms": 1793059200000
+   },
+   "ports": [
+    {
+     "name": "to",
+     "direction": "in",
+     "value_type": {
+      "kind": "text",
+      "max_bytes": 64,
+      "format": "token"
+     }
+    }
+   ],
+   "bindings": [
+    {
+     "port": "message",
+     "source": {
+      "kind": "context",
+      "ref": "notice.message"
+     }
+    }
+   ]
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "nestq.cb.end",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "nestq"
+   },
+   "text": {
+    "title_key": "capsule.alerts.log.end.title",
+    "intent": "The end step, shown as an example of the capsule schema.",
+    "description": "An example step capsule: it ends the script and gives its outputs. A script step: trigger, branch, loop, set, return or effect, joined to the next by the script's flow."
+   },
+   "home": {
+    "capsule": "nestq.cb",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "return"
+    }
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "nestq"
+    },
+    "created_ms": 1793059200000
+   }
+  }
+ ]
+}

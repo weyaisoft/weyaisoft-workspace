@@ -3561,3 +3561,17 @@ entries:
       - "Fork probe of the fix (temp/live-26a/probe.py, own standalone on port 3496, the baseline and CAS without the example change sets plus a generated 6,000-capsule world): the sealed load's audit ran 3 scheduled batches in the Fork (898.6 ms, 3,269.5 ms, 1,728.4 ms) and passed revision 0, 3 batches; after capsule cas.app's type was corrupted and a change set saved, the audit of revision 1 failed 4.9 s later naming cas.app, R_UNKNOWN_NAME (probe-result.txt). With the example change sets, the same world's load failed with HTTP 402; emit_app_image failed after 10.6 s on this world. Both on PRD/triage.md."
       - "Bindings regenerated (Fork CLI 2.7.0, spacetimedb-cli generate --lang typescript): read_store_audit_procedure.ts added, index.ts, types.ts and types/procedures.ts gain it; the audit tables are private."
       - "Local gate on bcddacf9bd181aabbff6ac61aa9d0420482fa5f4 - scripts/ci.py --event pr --base origin/main: scripts/ci.py --event pr --base origin/main: impacted tests: 8 steps passed in 2138.4s; ci: gate passed"
+  - date: "2026-11-11"
+    task_id: goal27a_failure_log
+    summary: "Goal 27 slice a: five compiler faults in the CAS failure log are fixed or pinned and closed. A use of a script outside a script is refused (FAIL-0016); a theme's frame-pair refusal points at the theme's token (FAIL-0001); a shared-type mismatch is refused once per port (FAIL-0020, pinned, no longer reproduced); confidentiality labels carry on past a secret decision through loop passes, a call's return, finally, compensation and catch, and capc refuses a trace record of a loop visit the runtime leaves open (FAIL-0017); a step a confidential value enters at has its outcome hidden (FAIL-0018)."
+    status: verified
+    changes:
+      - "crates/capsule-compiler/src/logic.rs: L_SCRIPT_USE_OWNER refuses a use of a script outside a script."
+      - "crates/capsule-compiler/src/contrast.rs and themes test: a frame-pair refusal names the theme's token."
+      - "crates/capsule-compiler/src/confidentiality.rs: labels follow a secret decision onward; open_once claims only loops that can't have finished before the deciding step (finishes_before); outcome labels for secret and variable steps."
+      - "crates/capsule-runtime/tests/scripts.rs and trace-loops.json: traces ending inside nested loops or a called script pass capc as written, and a forged record of an open loop visit is refused."
+      - "crates/capsule-compiler/tests/corpus.rs: pinning tests for FAIL-0018 and FAIL-0020; a new refused example in the corpus."
+      - "packages/cas/failures.yaml: FAIL-0001, 0016, 0017, 0018 and 0020 closed with PR 552 and their tests."
+      - "PRD/triage.md: non-blocking review findings from rounds 1 to 5."
+    verification:
+      - "Local gate on bd9d78bd - scripts/ci.py --event pr --base origin/main: PR gate (scripts/ci.py --event pr --base origin/main) at bd9d78bd - ci: gate passed, impacted tests: 12 steps passed in 2172.8s; validate_traceability.py --base origin/main exit 0."

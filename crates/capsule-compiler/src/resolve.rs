@@ -377,6 +377,9 @@ struct World {
     changes: Vec<Entry>,
     traces: Vec<Entry>,
     themes: BTreeMap<String, Value>,
+    // Where each theme was read from (a file, or a change set's spec.themes[N]), so a refusal points at the theme
+    // (FAIL-0001). Checkpoint state leaves it out; a theme read back from one is named instead.
+    theme_paths: BTreeMap<String, String>,
     // The colour pairs the CAS frame draws (core's frame_pairs), which every theme is checked against.
     frame_pairs: Vec<Entry>,
     revision: u64,
@@ -668,6 +671,7 @@ impl World {
             "capsuleer/theme@1" => {
                 theme_token_names(doc, path, errors);
                 self.themes.insert(s(&doc["id"]).into(), doc.clone());
+                self.theme_paths.insert(s(&doc["id"]).into(), path.into());
             }
             "capsuleer/capsule@1" => self.insert("capsule", doc, path.into(), errors),
             "capsuleer/capsule-type@1" => self.insert("type", doc, path.into(), errors),
@@ -2464,6 +2468,7 @@ fn themes_revised(d: &Value, path: &str, w: &World, trial: &mut World, errors: &
             }
         }
         trial.themes.insert(id.into(), theme.clone());
+        trial.theme_paths.insert(id.into(), p.clone());
         saved.push((p, theme));
     }
     let kinds = |t: &Value| entries(&t["tokens"]).filter(|(_, token)| !OPTIONAL_TOKEN_KINDS.contains(&s(&token["kind"])))
