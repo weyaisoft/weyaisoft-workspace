@@ -40563,7 +40563,7 @@ files:
     reviewed_revision: 6
     review_note: Ticket 2717 - reviewed TST-0009 revision 6 - only its evidence moved, from validate.mjs
       and the differential to capc's corpus and nearest-name tests; no change needed here.
-  reviewed_sha256: 36e14b22726c242dd86e38bcf17d9cf7f10e4030e73a4044205a9e001a1e0c27
+  reviewed_sha256: 7c4d8d089392e8cef24ab0eae469b513da25c06c0f5478cdb8cd96a855009444
 - path: capsuleer-schemas/examples/invalid/app-with-home.json
   role: support
   mode: manifest
@@ -91145,7 +91145,7 @@ files:
   - id: TST-0026
     reviewed_revision: 5
     review_note: Mapped when the file was added; reviewed against revision 5.
-  reviewed_sha256: null
+  reviewed_sha256: cf83646ea8ced40250c436cc7623165ea0d366cb8f8148b6bb6dffdc2d55ed1b
 - path: capsuleer-schemas/examples/invalid/trace-old-unresolved-secret.json
   role: test
   mode: manifest
@@ -91834,7 +91834,7 @@ files:
   - id: TST-0026
     reviewed_revision: 5
     review_note: Mapped when the file was added; reviewed against revision 5.
-  reviewed_sha256: null
+  reviewed_sha256: f586e5f645cb9518efb4b68d5feb892ce67b5dd81638b602bd92aab3a2d39551
 - path: capsuleer-schemas/examples/invalid/trigger-unknown-event.json
   role: test
   mode: manifest
@@ -104393,7 +104393,7 @@ files:
   - id: BRN-0039
     reviewed_revision: 1
     review_note: Ticket 517 - an origin of ARC-0014; reviewed for incremental labels.
-  reviewed_sha256: 7e2eaa2512d3dd38c4189481efdcb1c6db6bca57ec03b7b715f335b785fe1dd8
+  reviewed_sha256: fdf6838b7b93982af8a607183b2390237bc8cf15f5b303b05870df1538753b6b
 - path: crates/capsule-compiler/src/contrast.rs
   role: implementation
   mode: inline
@@ -104540,7 +104540,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 990 - select changed capsules, type defaults and themes without a whole-world
       style scan.
-  reviewed_sha256: cbbeb6504ac7736b92977822fad4d42bdfa5a48320c847b7ba2606b6e48756af
+  reviewed_sha256: fe25f02e4597dbd104806aa97afea9df6fc95df2374806cd1252297a92e44656
 - path: crates/capsule-compiler/src/emit.rs
   role: implementation
   mode: inline
@@ -105286,7 +105286,7 @@ files:
     reviewed_revision: 1
     review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
       timing; stage-two rules remain full checks.
-  reviewed_sha256: 5b9eb693ae6a1dbcd3f4e5aec61fd47973c9b28efe9f7b9a1257984975358b1a
+  reviewed_sha256: ab31826ce3abe2e0b3282261cd6c25537af597f78d46e5befd2a8fc03b3f33e8
 - path: crates/capsule-compiler/src/manual.rs
   role: implementation
   mode: inline
@@ -106016,7 +106016,7 @@ files:
   - id: REQ-0051
     reviewed_revision: 1
     review_note: Ticket 2507 - a requirement IMP-0022 implements, cited with it.
-  reviewed_sha256: 13a040f91e6ae40167463f241eed8c2b660217f9c436f74633bb8a73087c60b7
+  reviewed_sha256: ad24b17057fafdfc4aa09942f1eab40165a33331b8b3a5e4668fe7cf817c5902
 - path: crates/capsule-compiler/src/schema.rs
   role: implementation
   mode: inline
@@ -107279,7 +107279,7 @@ files:
     reviewed_revision: 6
     review_note: Ticket 2717 - reviewed TST-0009 revision 6 - this test is now TST-0009's evidence, with
       nearest_names.rs; no change needed here.
-  reviewed_sha256: 28baf7f1061e129c8818ecd937e5460b3e24741456b74cf527973b26ba2f53c8
+  reviewed_sha256: 4a636c113438627dbe4670a0cb464a2aa70eaea55efa64fd2de2fd6c3353dec8
 - path: crates/capsule-compiler/tests/lasting_values.rs
   role: test
   mode: inline
@@ -111400,7 +111400,7 @@ files:
   - id: TST-0017
     reviewed_revision: 5
     review_note: Ticket 2679 - the image carries every shipped theme; emit refuses an unshipped choice or mismatched tokens.
-  reviewed_sha256: 7400d53574d75977fc57ed7fdba3ab249c254acf49987baa74f33da99d1b9115
+  reviewed_sha256: b052b5cf453892a4769138c9a0c80ed56974ffb6cde86b4adf304d9113b82c79
 - path: crates/capsule-compiler/tests/value_formats.rs
   role: test
   mode: inline
@@ -122546,7 +122546,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 977eab5c12df834bb42113637e24a31a93d45299db533819d42818cd7f755b00
+  reviewed_sha256: f94f1a7f3eb977bf779c241352e47eb190e9ce6c31847a870b9a69b65ef4f8c5
 - path: packages/cas/.gitattributes
   role: support
   mode: inline
