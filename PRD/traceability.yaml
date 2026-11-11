@@ -9566,7 +9566,7 @@ files:
   - id: REQ-0002
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
-  reviewed_sha256: 88b1dedb1cc9a2d083e980bacd8f0cf90d832a90bd03960c96ff7a4ba7c1693b
+  reviewed_sha256: 286de71ad62a6ff219e8d9925ddf48e73d952b96f686b69ab1fd572f40a6e563
 - path: README.md
   role: support
   mode: inline
@@ -18138,7 +18138,7 @@ files:
   - id: TST-0018
     reviewed_revision: 6
     review_note: Ticket 2095 - About opens from the brand and shows loaded app facts with keyed labels and English fallbacks.
-  reviewed_sha256: 511acf5278564bf254da57e91bd40730314d51c8be96f05813cd4116242c73a3
+  reviewed_sha256: d8fd340738e74512a71a5b174c1f52b774227b6e65bb5048815be7f3e183ab99
 - path: app/src/app-map.test.ts
   role: test
   mode: inline
@@ -26272,7 +26272,7 @@ files:
   - id: BRN-0039
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
-  reviewed_sha256: 90f875874448cc44af276635a87bd8bbb6d73cb5a1fe42679eacef54ca5bcf40
+  reviewed_sha256: 8b4004ea67f2d64ef828f155ecc942b8b64e1c9cf4a526d84a6654baf11872e8
 - path: app/src/redraw.test.tsx
   role: test
   mode: inline
@@ -122214,7 +122214,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: bf0b89e1e502f2cfb9f97a08dc60b2ec62aebe584191015cf5afface27e7f117
+  reviewed_sha256: 2477d010cca06998a1e781e9f4e9ffba740a082f12876899622637a14d4fd664
 - path: packages/cas/.gitattributes
   role: support
   mode: inline

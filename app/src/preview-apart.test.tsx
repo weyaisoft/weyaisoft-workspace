@@ -182,3 +182,45 @@ test('a program only the preview draws is never read, watched or stepped through
   view.rerender(shell())
   await waitFor(() => expect(read).toContain(`status ${PANEL}`))
 })
+
+test('a capsule the live world draws keeps its status line and watch while a preview shows', async () => {
+  // The status-line example's panel, placed in the app and drawn live, its status read from its own program.
+  const PANEL = 'statusline.panel.main'
+  const source = structuredClone(cas) as unknown as AppImage
+  source.capsules[PANEL].home = { capsule: 'cas.app', host: 'contents', revision: 1 }
+  setFixed(source.capsules[PANEL], 'placement.target', 'home'); setFixed(source.capsules[PANEL], 'placement.order', 90)
+  const placed = await readImage(source)
+  const fake = fakeStore({ image: structuredClone(source), revision: 3, values: [] })
+  vi.stubGlobal('fetch', vi.fn(async (input: RequestInfo | URL, init?: RequestInit) =>
+    String(input).endsWith('.wasm') ? new Response(module) : fake.fetch(input, init)))
+  const read: string[] = []
+  let version = 0
+  const runtime = (): BarRuntime => ({ ready: true, hasBindings: false, has: id => id === 'cas.bar.bottom', draw() {},
+    isOpen: () => true, setOpen() {}, errorFor: () => undefined, popOut: () => undefined, floating: () => false,
+    hasPopOut: () => false, menuEntry() {}, ...machineStub(),
+    status: program => { read.push(`status ${program}`); return `Ready ${version}` },
+    count: () => undefined, watch, stamp: () => version })
+  const watch = (program: string) => { read.push(`watch ${program}`); return () => {} }
+  let bar = runtime()
+  const store: FoldStore = { address, revision: 3, rows: [], values: await loadStoredValues(address, fake.fetch),
+    refresh: vi.fn(async () => undefined) }
+  const shell = () => <ImageView image={withStoredValues(placed, [...store.values ?? []], PROFILE).image} compiled={placed} store={store}
+    barRuntime={bar} />
+  const view = render(shell())
+  const line = () => view.container.querySelector(`[data-capsule-id="${PANEL}"] [data-part="status_line"]`)?.textContent
+  const input = within(view.container.querySelector<HTMLElement>('[data-capsule-id="cas.bar.bottom.command"]')!).getByRole('combobox')
+  const status = () => input.getAttribute('aria-describedby')?.split(' ').map(id => document.getElementById(id)?.textContent).join(' ')
+  const type = (text: string) => fireEvent.change(input, { target: { value: text } })
+  await waitFor(() => expect(line()).toBe('Ready 0'))
+  // While another capsule's change previews, the panel's status is still read through the live session.
+  type(' '); type('')
+  await waitFor(() => { type(`${TEXT} set setting placement.shown value false`); expect(status()).toContain('Preview') })
+  read.length = 0
+  // A runtime redraw during the preview, as a timed program's step brings, keeps it read and drawn.
+  version = 1; bar = runtime()
+  view.rerender(shell())
+  await waitFor(() => expect(line()).toBe('Ready 1'))
+  expect(read).toContain(`status ${PANEL}`)
+  // Watching keeps the runtime's own function, so the redraw subscribed the panel again for nothing.
+  expect(read).not.toContain(`watch ${PANEL}`)
+})

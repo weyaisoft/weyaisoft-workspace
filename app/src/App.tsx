@@ -295,23 +295,29 @@ export function ImageView({ image: saved, locale = 'en-GB', appId, pageId, barRu
   // is compared with what the live session was last told, and each capsule drawn then is drawn through it again.
   const previewing = !!previewed
   const raiseLive = previewing ? undefined : barRuntime?.raise
-  // The programs whose status or count the live frame has read since this image came: while text previews, only those
-  // are read or watched through the live session, so a program only the preview draws is never evaluated or stepped.
-  const liveReads = useMemo(() => new Set<string>(), [barRuntime, saved])
+  // The programs whose status or count the live frame has read since the world as saved last changed: while text
+  // previews, only those are read or watched through the live session, so a program only the preview draws is never
+  // evaluated or stepped. The set starts again only on a frame that isn't previewing, so a runtime redraw or a store
+  // refresh during a preview keeps the live capsules' status lines and watches.
+  const liveReads = useRef({ saved, programs: new Set<string>() })
+  if (!previewing && liveReads.current.saved !== saved) liveReads.current = { saved, programs: new Set<string>() }
+  const reads = liveReads.current.programs
+  // Watching keeps the runtime's own identity, which holds across its redraws, so a watched capsule isn't subscribed again.
+  const liveWatch = barRuntime?.watch
+  const watch = useMemo(() => liveWatch && (previewing
+    ? (program: string, notify: () => void) => reads.has(program) ? liveWatch(program, notify) : () => {}
+    : (program: string, notify: () => void) => { reads.add(program); return liveWatch(program, notify) }), [previewing, liveWatch, reads])
   const frameRuntime = useMemo(() => {
     if (!barRuntime) return barRuntime
-    const { status, count, watch, stamp } = barRuntime
-    if (!previewing) return { ...barRuntime,
-      status: status && ((program: string) => { liveReads.add(program); return status(program) }),
-      count: count && ((program: string) => { liveReads.add(program); return count(program) }),
-      watch: watch && ((program: string, notify: () => void) => { liveReads.add(program); return watch(program, notify) }) }
-    const live = (program: string) => liveReads.has(program)
-    return { ...barRuntime, draw: drawNothing,
-      status: status && ((program: string) => live(program) ? status(program) : undefined),
-      count: count && ((program: string) => live(program) ? count(program) : undefined),
-      watch: watch && ((program: string, notify: () => void) => live(program) ? watch(program, notify) : () => {}),
-      stamp: stamp && ((program: string) => live(program) ? stamp(program) : 0) }
-  }, [previewing, barRuntime, liveReads])
+    const { status, count, stamp } = barRuntime
+    if (!previewing) return { ...barRuntime, watch,
+      status: status && ((program: string) => { reads.add(program); return status(program) }),
+      count: count && ((program: string) => { reads.add(program); return count(program) }) }
+    return { ...barRuntime, draw: drawNothing, watch,
+      status: status && ((program: string) => reads.has(program) ? status(program) : undefined),
+      count: count && ((program: string) => reads.has(program) ? count(program) : undefined),
+      stamp: stamp && ((program: string) => reads.has(program) ? stamp(program) : 0) }
+  }, [previewing, barRuntime, reads, watch])
   const source = fitted.image
   // An app capsule with no home is a root; so is one whose home places it nowhere (a loop, a missing capsule or host,
   // goal 6), which can only be drawn as one, its placement error shown on it.
