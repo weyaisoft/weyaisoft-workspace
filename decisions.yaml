@@ -1449,3 +1449,24 @@ decisions:
       - "fork/capsule-store: history(limit, person), revision_at and setting_values_as_of_time, with their procedures; app/src/store.ts loadHistory sends the profile and settingValuesAsOfTime reads by time; the app's bindings are regenerated."
       - "A time picker, the diff between two times and the redraw are later slices of goal 24."
       - "A change set that mixes the reader's entries with another person's shows the reader its maker, name and intent, which can describe the other person's change (PRD/triage.md)."
+  - id: screen_check_on_drawn_store_image
+    date: "2026-11-10"
+    title: The screen check draws a store-backed app's image from a snapshot of the store's image, the profile's stored values and the profile
+    status: accepted
+    context: >-
+      Goal 24 slice f (REQ-0046) accepts a rollback only when "the screen check passes afterwards". The screen check
+      (app/screen-check.mjs) draws an image file through the app's static ?image= path, where the runtime opens the image
+      it is given. The image a store-backed app draws carries the profile's stored values in its store layers (shared,
+      personal, global_override), which the image schema forbids, so the static path's runtime refused them and the check
+      failed on any image with a stored value, before or after a rollback.
+    decision: >-
+      Decided by the builder (wwud; owner can overturn). The store-backed app exposes window.capsuleSnapshot(): the
+      image as the store emitted it, the profile's stored values and the profile, as window.capsuleBoxes exposes boxes.
+      The static path takes ?values= (a list of capsuleer/setting-value@1 documents, each checked as one the store sends)
+      and ?profile=, and draws as the store-backed app does: the runtime opens the image as given and the values are fitted
+      in for drawing (withStoredValues). screen-check.mjs takes such a snapshot file in place of an image file, serves its
+      image and values, and reads what each capsule should show from the image the app drew (window.capsuleImage).
+      --faults stays on image files.
+    consequences:
+      - "app/src/App.tsx (capsuleSnapshot, the static path's values), app/src/store.ts (storedValues), app/screen-check.mjs (snapshot files), app/rollback-screen.test.mjs (the screen check before three saves, after them and after a rollback)."
+      - "An image file runs as before; a snapshot without a list of values and a profile, or a stored value that isn't a setting-value document for that profile, is refused."

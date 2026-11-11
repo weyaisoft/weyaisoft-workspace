@@ -142,6 +142,14 @@ function worldRevisionRow(value: unknown, message: string): { world: number; ima
   return { world: value[1], image: image ?? -1 }
 }
 
+// Stored values read from a file (goal 24f: the snapshot the screen check draws, as window.capsuleSnapshot gives it): a
+// list of capsuleer/setting-value@1 documents, each checked as one the store sends for the profile; anything else is
+// refused.
+export function storedValues(documents: unknown, profile: string): StoredValue[] {
+  if (!Array.isArray(documents)) throw Error('Stored values are a list of capsuleer/setting-value@1 documents.')
+  return documents.map(document => storedValue(JSON.stringify(document), profile))
+}
+
 // A stored value document, checked against setting-value.schema.json and the fields its scope needs, as capc checks
 // a stored value (policy.rs's value_unit): a personal value names its person, a locale value its locale, and only an
 // override has enabled. The store sends no other person's personal values (REQ-0022), so one that arrives is refused.

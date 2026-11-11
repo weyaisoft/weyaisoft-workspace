@@ -172,6 +172,18 @@ active_tasks:
       - "Branch fix/redraw-in-place - drawing() keeps its components across images; they read image, scene and locale from DrawnContext. keyboard-reach 14 and rollback 4 passed; the new check failed on main's old App.tsx."
       - "The whole app suite then found the error boundaries cleared an error in the commit that caught it (bar-icon-browser's error fallback); fixed with getDerivedStateFromProps. Whole app suite: 128 files, 3090 passed, 3 skipped. Internal review: four rounds, the last a pass; all must-fix and should-fix items fixed, notes on PRD/triage.md."
     blockers: []
+  - id: goal24f_rollback_screen
+    outcome: "Goal 24 slice f (REQ-0046) - the screen check passes after a rollback: it runs on what the store-backed app draws, before a change, after it and after Roll back to here…"
+    status: done
+    acceptance_check: "After saves and a rollback to the revision before them, the image the app draws equals the one before, capsule for capsule, and screen-check.mjs passes at both widths, every page and keyboard order on a snapshot taken before, after the saves and after the rollback, in tests against the fake store and live on a copy of owner's store."
+    evidence:
+      - "Built on branch feat/rollback-screen."
+      - "Decision (builder, wwud) - screen_check_on_drawn_store_image."
+      - "app/rollback-screen.test.mjs 4 passed (fake store, headless): the screen check passes on snapshots before three saves, after them and after Roll back to here..., and the image after equals the one before."
+      - "Live check on a fresh copy of owner's store (temp/live-24f/live.mjs, result.txt; ports 3469/5339): world revision 11, 582 capsules; screen check passed (14 page and width checks) on the snapshot before, after an agent put and a drop (revisions 12-13) and after the rollback (revision 14); the image after the rollback equals the one before, every capsule; 0 console errors."
+      - "Review round 1 (roadshow-progress:review-high): pass; it ran tsc (clean), rollback-screen.test.mjs (4 passed) and node screen-check.mjs cas-image.json (both widths, 6 pages). Four non-blocking findings to PRD/triage.md: no test that the static ?values= path draws what the store-backed app drew, the snapshot refusals untested and reported as a timeout, state rows not in the snapshot, the stripped image for held entries."
+      - "Local gate on 6b671a75: impacted tests: 7 steps passed in 1952.1s; ci: gate passed"
+    blockers: []
   - id: goal24e_live_history
     outcome: "Goal 24 slice e (REQ-0045) - a capsule that switches on Keep history has its live state (resolved settings, box, signals) recorded on change, kept as its retention says, and the History page answers where it was at a UK time."
     status: done

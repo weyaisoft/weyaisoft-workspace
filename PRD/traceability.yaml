@@ -9566,7 +9566,7 @@ files:
   - id: REQ-0002
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
-  reviewed_sha256: e7586e2ee04ccf685774901ccdd3d80c188dd0745cd7afee99aeaafef8a74942
+  reviewed_sha256: 647b69ac9fcdc8fbfef7fcc7edc7a20cdc1b186d9243cbbc0fc561f7d2c15513
 - path: README.md
   role: support
   mode: inline
@@ -15758,6 +15758,90 @@ files:
     reviewed_revision: 7
     review_note: Reviewed TST-0014 revision 7 - verified with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   reviewed_sha256: fa54b3ebfeb42974c2f1659d7146581b4fa41a62b01329874af1dadacfb5db04
+- path: app/rollback-screen.test.mjs
+  role: test
+  mode: inline
+  reason: Goal 24f - the screen check passes after a rollback, on snapshots of what the store-backed app draws before three saves, after them and after Roll back to here….
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0045
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: REQ-0046
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: TST-0030
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  reviewed_sha256: db06812769c2f4df59cb7843ef093ba4813f3ecdc1a3657604f3e59c5eb991e2
 - path: app/rollback-browser.test.mjs
   role: test
   mode: inline
@@ -16499,7 +16583,7 @@ files:
   - id: TST-0018
     reviewed_revision: 6
     review_note: Ticket 2095 - exercise the header brand alongside the other focus stops in forward and reverse walks.
-  reviewed_sha256: 0ad060b4de58dd50cac58efbfd1315d79e19b80c5a2315b0f784946b8e17bec1
+  reviewed_sha256: b24ec3801435dd3edf8984d2ad177e410472d784d5ed94ec30e132bd617ae8bc
 - path: app/screen-harness.html
   role: test
   mode: inline
@@ -18138,7 +18222,7 @@ files:
   - id: TST-0018
     reviewed_revision: 6
     review_note: Ticket 2095 - About opens from the brand and shows loaded app facts with keyed labels and English fallbacks.
-  reviewed_sha256: bed24f184fa5f536260f1cccc9c6c821672a7aa76ca009bbe16d6dd92c75156b
+  reviewed_sha256: 3d236b1ab4f7383a9351b42eef4c016b4b99dc3bc0775581ca082610affc4c78
 - path: app/src/app-map.test.ts
   role: test
   mode: inline
@@ -35557,7 +35641,7 @@ files:
   - id: IMP-0025
     reviewed_revision: 3
     review_note: Ticket 2759 - the first slice of content-history lookup from kept change sets.
-  reviewed_sha256: dceb37ce95305bee2d4de05365e112ba29166d3074299ab83e1e06e627111a40
+  reviewed_sha256: 0337cb12081b03e609fc29f35b3dba46fee39090e31c16f1ef1d71bcb81bd20d
 - path: app/src/stored-layers.test.tsx
   role: test
   mode: inline
@@ -102430,7 +102514,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 41dfba4ed328e7ccfaa5cdf3176a5ee963b599fe25c8bee38663c68c757ddc39
+  reviewed_sha256: 5b4086e435b4196e551ebdc50f9fc14a9840aab67c1c93c090b62da071b4c61c
 - path: crates/capsule-compiler-wasm/Cargo.toml
   role: implementation
   mode: inline
@@ -116245,7 +116329,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 0f0bb3f69d0c045fa83861a8c47677d9bb2da254ce60f71605337c258648655d
+  reviewed_sha256: 04fe53066f34aabed50f8740118b22b96485c03b8bf4e1e55dc2e1a084a79016
 - path: docs/dashboard/README.md
   role: support
   mode: inline
@@ -121638,7 +121722,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 617fe1f4894e432e8cffe3f617407fa7d528c728bf7e27ade1ceb470fc76bd6d
+  reviewed_sha256: 1e22eadf9490173c291233bf92f3a148660921b1c22f0224939a083f7b9164a4
 - path: packages/cas/.gitattributes
   role: support
   mode: inline
