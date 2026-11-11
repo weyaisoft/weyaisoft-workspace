@@ -18,6 +18,7 @@ These rules apply to both hosts. The linked repository-rules references retain t
 ## When planning or recording changes
 
 - Use [prd-records](.agents/skills/prd-records/SKILL.md) and [repository-rules: planning and records](.agents/skills/repository-rules/references/records.md). Keep stable IDs, revisions, upstream reviews, exact file mappings and evidence. Record substantive requests and unfinished commitments as active tasks.
+- Turn a pitch or idea into a spec with [prd-spec](.agents/skills/prd-spec/SKILL.md).
 - Complete accepted PRD and architecture before release implementation. Review impact before changing upstream contracts. A hash refresh or schema pass does not establish semantic acceptance.
 
 ## When implementing or checking work

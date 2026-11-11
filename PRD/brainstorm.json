@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0001",
-  "revision": 10,
+  "revision": 11,
   "document": "brainstorm",
   "status": "accepted",
   "title": "Brainstorm",
@@ -58,8 +58,8 @@
     },
     {
       "id": "BRN-0003",
-      "revision": 3,
-      "kind": "goal",
+      "revision": 4,
+      "kind": "idea",
       "title": "Owner's goals in priority order",
       "description": "1. No third-party sign-ups: the only outside account is the identity provider the end user picks (GitHub first). 2. Few dependencies: core has zero runtime dependencies (WebCrypto and fetch only); React and Convex are peer dependencies of their own packages; the spec's rule is to ask the owner before adding any dependency, and review 1 point 10 approved a named list (REQ-0048). 3. Usable by any project: any user or agent can configure it in any repository, and it may be open-sourced (BRN-0034); no project comes first. 4. Secure by default: this is security code and gets the strictest treatment.",
       "status": "accepted",
@@ -87,14 +87,18 @@
         {
           "revision": 3,
           "summary": "Accepted by the lead (IMP-0004) on the spec author's rulings in reviews 1 to 8; status draft to accepted, contract unchanged."
+        },
+        {
+          "revision": 4,
+          "summary": "Kind normalised from goal to idea for uniform records."
         }
       ],
       "evidence": []
     },
     {
       "id": "BRN-0004",
-      "revision": 2,
-      "kind": "constraint",
+      "revision": 3,
+      "kind": "idea",
       "title": "A rebuild of Clerk's behaviour, not a copy of Clerk",
       "description": "Clerk's server is closed source; only its client SDKs are public (MIT, github.com/clerk/javascript). Do not use Clerk's name, branding or UI look. If any SDK code is adapted, keep the MIT notice. Prefer writing our own.",
       "status": "accepted",
@@ -118,13 +122,17 @@
         {
           "revision": 2,
           "summary": "Accepted by the lead (IMP-0004) on the spec author's rulings in reviews 1 to 8; status draft to accepted, contract unchanged."
+        },
+        {
+          "revision": 3,
+          "summary": "Kind normalised from constraint to idea for uniform records."
         }
       ],
       "evidence": []
     },
     {
       "id": "BRN-0005",
-      "revision": 2,
+      "revision": 3,
       "kind": "research_finding",
       "title": "How Clerk works: the model being rebuilt",
       "description": "From the spec, section 2, citing clerk.com/docs/how-clerk-works/overview. Hybrid sessions: sign-in creates a server session row plus a long-lived client token in an HttpOnly, SameSite=Lax __client cookie on the auth domain and a short-lived session JWT in a __session cookie on the app domain; token expiry is decoupled from session lifetime. The session JWT lives 60 seconds and the SDK refreshes on a 50-second interval, so a revoked session loses access within a minute. Backends verify the JWT locally with the public key (no call per request). For server rendering with an expired token, Clerk redirects to its auth domain (a handshake). In production the auth server sits on a subdomain via CNAME so its cookie is first-party. Token claims (v2): azp, exp, fva, iat, iss, jti, nbf, sid, sub, v, plus pla, fea, sts and an o organisation object (id, slg, rol, per); custom claims under 1.2 KB; browsers cap cookies at 4 KB. Webhooks go through Svix (at-least-once, unordered, dedupe by svix-id); EVO_AUTH's embedded mode writes users into the app's own database and needs none. Convex integration: auth.config.ts names the issuer and applicationID convex, the client uses ConvexProviderWithClerk, functions read ctx.auth.getUserIdentity(), and Convex leaves out fva so a refresh does not re-run queries. Checked first-hand on 2026-11-11 against the overview page: the 60-second lifetime, the 50-second interval, both cookies and their attributes, the decoupling of token expiry from session lifetime, the handshake and the CNAME setup. The claims list, the size limits, the webhook details and the Convex details are as the spec states them and were not re-read here.",
@@ -149,14 +157,21 @@
         {
           "revision": 2,
           "summary": "Accepted by the lead (IMP-0004) on the spec author's rulings in reviews 1 to 8; status draft to accepted, contract unchanged."
+        },
+        {
+          "revision": 3,
+          "summary": "its sources predate uniform records and are marked as a legacy gap."
         }
       ],
-      "evidence": []
+      "evidence": [],
+      "legacy_gaps": [
+        "sources"
+      ]
     },
     {
       "id": "BRN-0006",
-      "revision": 2,
-      "kind": "scope",
+      "revision": 3,
+      "kind": "idea",
       "title": "Clerk features left out of v1",
       "description": "From clerk.com/pricing, per the spec: SMS codes, SAML/OIDC enterprise SSO, SCIM directory sync, Web3 wallets, billing, bot Protect checks, the hosted dashboard, satellite domains and impersonation. None is built in v1. Each is a new decision for the owner.",
       "status": "accepted",
@@ -180,6 +195,10 @@
         {
           "revision": 2,
           "summary": "Accepted by the lead (IMP-0004) on the spec author's rulings in reviews 1 to 8; status draft to accepted, contract unchanged."
+        },
+        {
+          "revision": 3,
+          "summary": "Kind normalised from scope to idea for uniform records."
         }
       ],
       "evidence": []
@@ -206,7 +225,7 @@
         {
           "id": "BRN-0003",
           "relation": "derives_from",
-          "reviewed_revision": 3,
+          "reviewed_revision": 4,
           "review_note": "Read BRN-0003 r2: goal 3 is use by any project, user or agent in any repository, and the dependency rule points at the list review 1 approved. The shape was rewritten to match."
         }
       ],
@@ -252,7 +271,7 @@
         {
           "id": "BRN-0005",
           "relation": "derives_from",
-          "reviewed_revision": 2,
+          "reviewed_revision": 3,
           "review_note": "Adapts Clerk's hybrid session model: longer access tokens, a first-party refresh cookie and no handshake."
         }
       ],
@@ -310,7 +329,7 @@
         {
           "id": "BRN-0003",
           "relation": "derives_from",
-          "reviewed_revision": 3,
+          "reviewed_revision": 4,
           "review_note": "Read BRN-0003 r2: goal 3 is use by any project, user or agent in any repository, and the dependency rule points at the list review 1 approved. The provider text was revised to match."
         }
       ],
@@ -635,8 +654,8 @@
     },
     {
       "id": "BRN-0015",
-      "revision": 4,
-      "kind": "constraint",
+      "revision": 5,
+      "kind": "idea",
       "title": "Security requirements, all mandatory",
       "description": "Tokens: 256-bit random from crypto.getRandomValues, stored only as SHA-256 hashes, compared in constant time. PKCE S256 and single-use state on every OAuth flow, with the attempt bound to the starting browser by the __Host-evo_oauth cookie. Redirects: a relative path (one leading /, not // or /\\) or an absolute URL whose origin is in allowedRedirectOrigins (exact origins, no RegExps); anything else falls back to afterSignInUrl and records a warning, so there are no open redirects. Cookies: the refresh cookie is HttpOnly, Secure, SameSite=Lax, first-party and limited to Path={basePath}; the session cookie is HttpOnly on Path=/; the uat cookie holds no secret and is not HttpOnly; the development cookie mode drops the prefixes and Secure and refuses to start unless publicUrl is http on a loopback host; no cookie ever carries Domain. The refresh token is only ever exchanged by rotating it, and reuse outside the grace window revokes the session. Secrets (client secret, private keys, the master secret, the proxy secret) only in environment variables; never logged, returned or stored in tables. Logs name events, never tokens or arguments. A ban revokes all sessions. Revocation takes effect within one access-token lifetime, and at once wherever a check reads storage, because revoke and account deletion set a flag in their first mutation that those checks read. Account deletion needs recent proof of identity (reverification). Unknown or malformed input gets one generic refusal. Do not guess. No inline scripts in the package's own pages or components, so they work under a strict CSP; a framework that adds inline scripts needs a nonce generated fresh for each response. REVIEW 2 AND THE SPIKES. CSRF: the Origin check on POST endpoints is the defence, not SameSite, because Playwright's WebKit sent Lax cookies on cross-site POST; a POST whose Origin is missing or null is refused, and the allowed list is allowedOrigins, separate from allowedRedirectOrigins (BRN-0042, BRN-0043). Clock skew for token checks: default 5 seconds, maximum 60. The app's proxy sees the refresh cookie on {basePath}/* requests, so it must not log request headers; the refresh cookie never reaches page routes. Access tokens are signed only in actions, after the state change commits.",
       "status": "accepted",
@@ -649,7 +668,7 @@
         {
           "id": "BRN-0003",
           "relation": "derives_from",
-          "reviewed_revision": 3,
+          "reviewed_revision": 4,
           "review_note": "Read BRN-0003 r2: goal 3 is use by any project, user or agent in any repository, and the dependency rule points at the list review 1 approved. The security requirements were revised to match."
         }
       ],
@@ -669,6 +688,10 @@
         {
           "revision": 4,
           "summary": "Accepted by the lead (IMP-0004) on the spec author's rulings in reviews 1 to 8; status draft to accepted, contract unchanged."
+        },
+        {
+          "revision": 5,
+          "summary": "Kind normalised from constraint to idea for uniform records."
         }
       ],
       "evidence": []
@@ -718,8 +741,8 @@
     },
     {
       "id": "BRN-0017",
-      "revision": 3,
-      "kind": "scope",
+      "revision": 4,
+      "kind": "idea",
       "title": "Phases and what phase 1 leaves out",
       "description": "Phase 1: GitHub sign-in on Convex and any Fetch-based framework. It covers core with the Fetch handler, the storage adapter interface and the in-memory adapter; the Convex adapter; the React package; the GitHub provider; the evo-auth CLI; the example app (TanStack Start and Convex); public-project basics and publish-ready packages; with the security requirements and the tests and acceptance passing. Left out of phase 1 (review 1 point 11): a dashboard; Clerk-style development and production instance keys (one env set per deployment is enough); JWT templates; satellite and multi-domain setups; organisations; webhooks (phase 2, with the standalone server); language packs (English only, overridable); RegExp redirect origins; impersonation; MFA and passkeys; the generic OAuth/OIDC provider (phase 2). Phase 2 (any project): the standalone server package (Node HTTP and SQLite, same core); signed webhooks for apps whose database is elsewhere (HMAC-SHA256, id and timestamp headers, at-least-once delivery, dedupe by id); the generic OAuth/OIDC provider. More providers come only as the owner picks them. Phase 3 (if a project needs it): organisations, roles and permissions in an o claim like Clerk's, and invitations.",
       "status": "accepted",
@@ -747,6 +770,10 @@
         {
           "revision": 3,
           "summary": "Accepted by the lead (IMP-0004) on the spec author's rulings in reviews 1 to 8; status draft to accepted, contract unchanged."
+        },
+        {
+          "revision": 4,
+          "summary": "Kind normalised from scope to idea for uniform records."
         }
       ],
       "evidence": []
@@ -792,7 +819,7 @@
     },
     {
       "id": "BRN-0019",
-      "revision": 3,
+      "revision": 4,
       "kind": "research_finding",
       "title": "Convex authentication facts checked against Convex's docs",
       "description": "Read on 2026-11-11 at docs.convex.dev/auth/advanced/custom-jwt, docs.convex.dev/api/interfaces/server.UserIdentity and docs.convex.dev/auth/advanced/custom-auth. A customJwt provider takes type, applicationID (optional), issuer, jwks and algorithm; only RS256 and ES256 are supported. jwks may be a data URI (the docs' example begins data:text/plain;charset=utf-8;base64,). Tokens must have header fields kid, alg and typ and payload fields sub, iss and exp; iat is expected by Convex clients for token refreshing. issuer must exactly match the token's iss; when applicationID is set it must exactly match aud; the docs warn that omitting applicationID is often insecure. UserIdentity has tokenIdentifier, subject from sub, issuer from iss, name from name and pictureUrl from picture; other claims are readable by key. ConvexProviderWithAuth takes client and useAuth; useAuth returns { isLoading, isAuthenticated, fetchAccessToken }, where fetchAccessToken takes { forceRefreshToken } and resolves to a token or null; the docs' example memoises it. This confirms the spec's section 9 claims about the customJwt provider, ES256, the data URI and the name and pictureUrl mapping. SPIKE RESULT (BRN-0041, docs/spikes/convex.md). customJwt accepted ES256 with a URL JWKS and with a data-URI JWKS. getUserIdentity() returned issuer, subject, tokenIdentifier (iss|sub) and the custom claims name, picture, sid and v, and left out aud, iat, exp, nbf and jti. At runtime the field is picture, not the pictureUrl that the types and this page declare, so the mapping above is corrected: read picture. A wrong aud and an expired token were rejected. On a local deployment, convex env set EVO_AUTH_JWKS with no code push made a new key accepted and a removed key rejected at once for both forms. The CLI requires every environment variable named in auth.config.ts to be set, despite a ?? fallback.",
@@ -829,13 +856,20 @@
         {
           "revision": 3,
           "summary": "Accepted by the lead (IMP-0004) on the spec author's rulings in reviews 1 to 8; status draft to accepted, contract unchanged."
+        },
+        {
+          "revision": 4,
+          "summary": "its sources predate uniform records and are marked as a legacy gap."
         }
       ],
-      "evidence": []
+      "evidence": [],
+      "legacy_gaps": [
+        "sources"
+      ]
     },
     {
       "id": "BRN-0020",
-      "revision": 4,
+      "revision": 5,
       "kind": "research_finding",
       "title": "Convex HTTP actions, runtime and components: facts that shape the adapter",
       "description": "Read on 2026-11-11 at docs.convex.dev/functions/http-actions, docs.convex.dev/functions/runtimes and docs.convex.dev/components/authoring. HTTP actions are served at https://<deployment>.convex.site, which is a different site from the app, so a cookie set there is not first-party to the app unless the app proxies the requests. Handlers take a Fetch Request and return a Response, can call runQuery, runMutation and runAction, have no Node.js APIs, and must add CORS headers themselves. Routes are registered per method by exact path or by pathPrefix. Queries and mutations are deterministic: Math.random is seeded, Date.now is frozen for the function run, and fetch is available in actions only. The runtime lists crypto, SubtleCrypto and CryptoKey, but the page does not say whether crypto.getRandomValues is allowed inside a mutation; the spike answers it below. A Convex component is isolated from the app: it cannot read the app's environment variables, ctx.auth is not available inside it, and it calls back into the app only through function handles. Not read first-hand (seen in search results citing Convex's audit-logging page and changelog): ctx.meta.getRequestMetadata() returns ip and userAgent in mutations and actions from convex 1.38.0, and convex-test 0.0.59 adds t.withRequestMetadata. How ip is derived is not documented; the spike answers it below for a local deployment. SPIKE ANSWERS (BRN-0041, docs/spikes/convex.md). getRandomValues, randomUUID, SHA-256, HMAC, HKDF, JWK import and export and ECDSA P-256 verify work in queries, mutations, actions and HTTP actions. ECDSA sign and generateKey throw 'Can't use cryptographic randomness in queries and mutations' there and work in actions and HTTP actions. So the unverified point above is answered: random bytes are allowed in a mutation, signing is not. ctx.auth.getUserIdentity() returns null inside a component and the component cannot read the app's env, as the components page says. ctx.meta.getRequestMetadata() exists in mutations and actions and not in queries; locally ip is the leftmost X-Forwarded-For entry taken without validation (not-an-ip was returned), or 127.0.0.1 without that header, and X-Real-IP and Forwarded are ignored. How Convex cloud derives ip stays unverified because it needs an account. One mutation may write at most 16,000 documents, and each delete counts as a read against the 4,096 limit.",
@@ -882,13 +916,20 @@
         {
           "revision": 4,
           "summary": "Accepted by the lead (IMP-0004) on the spec author's rulings in reviews 1 to 8; status draft to accepted, contract unchanged."
+        },
+        {
+          "revision": 5,
+          "summary": "its sources predate uniform records and are marked as a legacy gap."
         }
       ],
-      "evidence": []
+      "evidence": [],
+      "legacy_gaps": [
+        "sources"
+      ]
     },
     {
       "id": "BRN-0021",
-      "revision": 2,
+      "revision": 3,
       "kind": "research_finding",
       "title": "GitHub OAuth facts checked against GitHub's docs",
       "description": "Read on 2026-11-11 at docs.github.com/en/apps/oauth-apps/building-oauth-apps/authorizing-oauth-apps and GitHub's changelog entry of 2025-07-14. PKCE is supported for OAuth apps and GitHub Apps since 2025-07-14; only S256 is accepted. The token request to /login/oauth/access_token lists client_secret as required, and code_verifier as required when a challenge was sent; this confirms the spec's statement that the exchange still needs client_secret. The temporary code expires after 10 minutes. With no scope requested the granted scope is an empty list. The response is JSON when the request sends Accept: application/json. The redirect_uri must exactly match the registered callback URL when wildcard matching is disabled.",
@@ -915,13 +956,20 @@
         {
           "revision": 2,
           "summary": "Accepted by the lead (IMP-0004) on the spec author's rulings in reviews 1 to 8; status draft to accepted, contract unchanged."
+        },
+        {
+          "revision": 3,
+          "summary": "its sources predate uniform records and are marked as a legacy gap."
         }
       ],
-      "evidence": []
+      "evidence": [],
+      "legacy_gaps": [
+        "sources"
+      ]
     },
     {
       "id": "BRN-0022",
-      "revision": 4,
+      "revision": 5,
       "kind": "research_finding",
       "title": "Test and framework tooling facts",
       "description": "Read on 2026-11-11 at docs.convex.dev/testing/convex-test, tanstack.com/start/latest/docs/framework/react/guide/server-routes and pnpm.io/package-sources. convex-test: t.fetch(path, init) calls HTTP actions; t.withIdentity sets the identity; fake timers drive scheduled functions; the mock enforces no size or time limits, runs on a mock of the Edge runtime that may differ from Convex, and has no cron support. It installs with vitest and @edge-runtime/vm. How it handles environment variables is not on the page. TanStack Start server routes: createFileRoute from @tanstack/react-router with server.handlers keyed by HTTP method; a handler receives { request, params, context } and returns a Response; a splat route file such as routes/file/$.ts reads the rest of the path from params._splat. No official TanStack Start guide for proxying or for relaying an upstream Set-Cookie header was found; the Start spike answers it below. pnpm: a git dependency can pin a tag after # and select a subdirectory with path:, joined by &, in the form #ref&path:/packages/x. A git dependency that ships sources must be prepared on install; the details are on another page; the spikes and review 2 answer it below. SPIKE ANSWERS. Start (BRN-0042): a server route src/routes/auth/$.ts proxies /auth/* and relays several Set-Cookie headers one by one, 302 and 307 untouched (it needs redirect: manual) and POST bodies including a 3 MB stream, the same on the dev server and a Node production build; no official guide covers it, so the spike is the source. convex-test 0.0.69 (BRN-0041): it covers components, HTTP actions and request metadata; it does not block cryptographic randomness in mutations; it enforces no limits unless transactionLimits: true is passed; component env took the value in the test's process.env, and the test did not show whether that went through the app.use binding. pnpm (BRN-0041): a git-tag install of a monorepo package with a sibling core worked on pnpm 10.16.0 with a prepare script when core was a peer dependency from the same tag, and pnpm 10.34.9 refused the prepare script unless each git package was listed with its exact commit hash; review 2 point 2 then moved distribution to release tarballs (BRN-0043). Still unverified: pnpm 11 and 12.",
@@ -972,14 +1020,21 @@
         {
           "revision": 4,
           "summary": "Accepted by the lead (IMP-0004) on the spec author's rulings in reviews 1 to 8; status draft to accepted, contract unchanged."
+        },
+        {
+          "revision": 5,
+          "summary": "its sources predate uniform records and are marked as a legacy gap."
         }
       ],
-      "evidence": []
+      "evidence": [],
+      "legacy_gaps": [
+        "sources"
+      ]
     },
     {
       "id": "BRN-0023",
-      "revision": 4,
-      "kind": "resolved_question",
+      "revision": 5,
+      "kind": "decision",
       "title": "The refresh cookie's Path=/auth hides it from server-rendered page requests",
       "description": "The spec sets the refresh cookie's Path to /auth (section 4) and asks for a narrow Path (section 11). It also says the app server can refresh internally when a request has a refresh cookie (section 4), and acceptance check 2 needs a reloaded page to render signed in with no flash and no redirect. A browser sends a Path=/auth cookie only on requests under /auth, so a request for a page such as / or /dashboard carries no refresh cookie and the server cannot tell the user is signed in. Outcome (review 1 point 1, 2026-11-11; settled by the spec's author from Clerk research, at the owner's direction; not an owner decision): the bug is real, since a Path=/auth cookie never reaches page requests, but Path=/ is rejected: it would send the long-lived credential with every page load and through the app's logs, which Clerk deliberately avoids (BRN-0035). Three cookies instead: __Host-evo_session (the access token, Path=/), __Secure-evo_refresh (Path={basePath}, never reaches page routes) and __Host-evo_uat (a non-secret marker, Path=/). The handshake of BRN-0024 removes the signed-out render after the access token expires. The __Secure- refresh cookie can still be set from a sibling subdomain; review 3 binds it to the session named in uat (BRN-0046, REQ-0081). See REQ-0042.",
       "status": "accepted",
@@ -1000,7 +1055,7 @@
         {
           "id": "BRN-0035",
           "relation": "derives_from",
-          "reviewed_revision": 2,
+          "reviewed_revision": 3,
           "review_note": "Read BRN-0035 r1: Clerk's split cookies and handshake, as stated in review 1 and not re-read here. The outcome rests on Clerk's split cookies as review 1 states them."
         }
       ],
@@ -1020,14 +1075,18 @@
         {
           "revision": 4,
           "summary": "Accepted by the lead (IMP-0004) on the spec author's rulings in reviews 1 to 8; status draft to accepted, contract unchanged."
+        },
+        {
+          "revision": 5,
+          "summary": "Kind normalised from resolved_question to decision for uniform records."
         }
       ],
       "evidence": []
     },
     {
       "id": "BRN-0024",
-      "revision": 5,
-      "kind": "resolved_question",
+      "revision": 6,
+      "kind": "decision",
       "title": "Rotating the refresh token on every use causes false theft alarms",
       "description": "The spec rotates the refresh token on every use and revokes the whole session when a used token is presented again. It also has the app server refresh internally during server rendering. Ordinary use then presents used tokens without theft: a page load whose response the browser never stores (a quick double reload, leaving during a slow render) leaves the browser holding a token the server has already rotated; several tabs restored at once send the same cookie; two tabs can refresh in the same moment. A rotated cookie on a server-rendered page is also a risk if that page is ever stored by a shared cache. Outcome (review 1 point 2 (and 7), 2026-11-11; settled by the spec's author from Clerk research, at the owner's direction; not an owner decision): a server-only read that does not rotate is rejected: anyone holding a stolen refresh cookie could load pages and receive access tokens indefinitely, and reuse detection would never fire. One rule stands: the refresh token is only ever exchanged by rotating it. Server rendering uses Clerk's three-state handshake instead (BRN-0035): a valid session cookie is signed in; no session cookie and uat at 0 or missing is signed out; an expired or missing session cookie with uat naming a session (review 3 ruling A gives uat the form {signedInSeconds}.{sessionId}) gets a 307 to {basePath}/handshake, which rotates and redirects back, and a refused refresh token clears the cookies and sets uat to 0. The false-alarm races (a double reload, restored tabs, an abandoned response) are handled as Okta and Auth0 do, with a short grace window (BRN-0036): refresh.reuseGraceSeconds, default 30, maximum 60, 0 turns it off; only the immediately previous token may be exchanged again, which issues a sibling; when one sibling is used the others are invalidated; any other reuse revokes the session; each is recorded in authEvents. Browser tabs keep a Web Locks single-flight. The grace window is adopted from the start. See REQ-0043 and REQ-0066. REVIEW 2 AND THE START SPIKE (BRN-0042, BRN-0043). Only GET document requests are handshaken, since a 307 keeps the method (review 2 said GET and HEAD; HEAD was dropped after the security review, BRN-0045); client-side navigation refreshes through POST {basePath}/token. A handshake ends in new tokens, or in cleared cookies with the uat marker reset when the refresh token is refused; review 3 adds that a transient failure (rate limit, storage error, failed sign) sets no cookie and the provider then tries POST {basePath}/token once (BRN-0046). As a backstop a loop guard allows one handshake attempt per navigation, marked on the redirect, then treats the request as signed out: a handshake that changed no cookies looped 19 to 21 times in Chromium, Firefox and WebKit until the browser stopped it. The 307 responses carry Cache-Control: private, no-store and Vary: Cookie like the pages. See REQ-0043 and REQ-0080.",
       "status": "accepted",
@@ -1049,13 +1108,13 @@
         {
           "id": "BRN-0035",
           "relation": "derives_from",
-          "reviewed_revision": 2,
+          "reviewed_revision": 3,
           "review_note": "Read BRN-0035 r1: Clerk's split cookies and handshake, as stated in review 1 and not re-read here. The handshake outcome rests on Clerk's handshake as review 1 states it."
         },
         {
           "id": "BRN-0036",
           "relation": "derives_from",
-          "reviewed_revision": 2,
+          "reviewed_revision": 3,
           "review_note": "Read BRN-0036 r1: the Okta and Auth0 reuse grace window, as stated in review 1 and not re-read here. The grace window outcome rests on the Okta and Auth0 practice review 1 cites."
         }
       ],
@@ -1079,14 +1138,18 @@
         {
           "revision": 5,
           "summary": "Accepted by the lead (IMP-0004) on the spec author's rulings in reviews 1 to 8; status draft to accepted, contract unchanged."
+        },
+        {
+          "revision": 6,
+          "summary": "Kind normalised from resolved_question to decision for uniform records."
         }
       ],
       "evidence": []
     },
     {
       "id": "BRN-0025",
-      "revision": 5,
-      "kind": "resolved_question",
+      "revision": 6,
+      "kind": "decision",
       "title": "The endpoint table has nothing for the user's own sessions and account",
       "description": "The React package needs useSessions(), and UserProfile needs linked accounts, active sessions with revoke, and delete account (spec section 10). The endpoint table (section 6) has no operation for listing a user's sessions and accounts, revoking one of the user's own sessions, or deleting the user's own account, and the backend API (section 8) is server only. Proposal: three signed-in operations on the auth surface: list my sessions and linked accounts, revoke one of my sessions, delete my account. This fills a gap the spec implies; it adds endpoints. Outcome (review 1 point 4, 2026-11-11; settled by the spec's author from Clerk research, at the owner's direction; not an owner decision): agreed, with a fourth operation and reverification for account deletion. GET {basePath}/me, GET {basePath}/sessions, POST {basePath}/sessions/revoke and POST {basePath}/account/delete; each needs a Bearer access token whose session is live and whose user is not banned, and the POSTs pass the Origin check. Account deletion also needs the session's lastVerifiedAt within reverification.maxAgeSeconds (default 600), otherwise it returns 403 reverification_required, the UI sends the user through the provider again and then retries; the architecture adds a fresh confirm click before the retry (REQ-0028). The check reads the session row, not a token claim (BRN-0038). Review 1 added /me without removing GET {basePath}/session. Review 2 point 6b settles it: GET {basePath}/session is dropped and /me replaces it, returning the user, linked accounts, the session id and its expiry (BRN-0043). See REQ-0044 and REQ-0065.",
       "status": "accepted",
@@ -1118,7 +1181,7 @@
         {
           "id": "BRN-0038",
           "relation": "derives_from",
-          "reviewed_revision": 2,
+          "reviewed_revision": 3,
           "review_note": "Read BRN-0038 r1: Clerk's reverification and per-user actions, as stated in review 1 and not re-read here. Reverification for deletion rests on Clerk's model as review 1 states it."
         }
       ],
@@ -1142,14 +1205,18 @@
         {
           "revision": 5,
           "summary": "Accepted by the lead (IMP-0004) on the spec author's rulings in reviews 1 to 8; status draft to accepted, contract unchanged."
+        },
+        {
+          "revision": 6,
+          "summary": "Kind normalised from resolved_question to decision for uniform records."
         }
       ],
       "evidence": []
     },
     {
       "id": "BRN-0026",
-      "revision": 5,
-      "kind": "resolved_question",
+      "revision": 6,
+      "kind": "decision",
       "title": "Per-IP rate limits need the real client address through the app's proxy",
       "description": "The spec limits start, callback and token per client address. When the app's server proxies /auth/* to the adapter, the adapter sees the proxy's address, so every user would share one counter. A forwarded-address header is only safe when it comes from the app's server; a header anyone can send lets a caller pick a new counter on each request. Outcome (review 1 point 5, 2026-11-11; settled by the spec's author from Clerk research, at the owner's direction; not an owner decision): the proxy sends the client address with a shared secret, and internal keys derive from one master secret. When EVO_AUTH_PROXY_SECRET is set the adapter accepts the client address only from X-Evo-Client-IP together with X-Evo-Proxy-Secret (constant-time check) and refuses requests that lack the secret; without a proxy secret an adapter uses the connection address where it has one and trusts no forwarded header. A Convex HTTP action has no connection address, so review 2 point 3 had the Convex adapter use request metadata's address; review 3 replaced that (below). Addresses are stored only as an HMAC-SHA256 with IPv6 cut to /64, keyed from EVO_AUTH_SECRET through HKDF. Rate limits also count per session and per provider account where known. The secrets are EVO_AUTH_SECRET (32+ bytes), EVO_AUTH_PROXY_SECRET, the signing keys and each provider's client secret, with no separate address-hash key. Clerk does not face this problem: its auth server runs on its own subdomain and sees the client address directly. See REQ-0045 and REQ-0056. REVIEW 2 AND THE SPIKES. Locally that address is the leftmost X-Forwarded-For entry, taken without validation (BRN-0041); what Convex cloud puts there was not checked because it needs an account. Per-session and per-account limits apply regardless, and evo-auth check prints which IP mode is active. In Start, getRequestIP() returns the socket address and ignores forwarding headers, while getRequestIP({ xForwardedFor: true }) returns a value the client sets; a proxy that deletes the client's X-Evo-Client-IP and X-Evo-Proxy-Secret and sets its own keeps forged values from reaching the adapter (BRN-0042). See REQ-0075. REVIEW 3 (BRN-0046). On Convex the proxy is mandatory: registerRoutes refuses to start without EVO_AUTH_PROXY_SECRET unless the development cookie mode is on, so the metadata address is used only in local development. createAuthProxy takes a required clientAddress(request) with a recipe for each common host and an explicit socket recipe, because behind a platform load balancer the socket address is the balancer's; the proxy deletes Forwarded, X-Forwarded-* and X-Real-IP before forwarding. Start stores nothing, so no pending-state cap is needed. See REQ-0083.",
       "status": "accepted",
@@ -1190,14 +1257,18 @@
         {
           "revision": 5,
           "summary": "Accepted by the lead (IMP-0004) on the spec author's rulings in reviews 1 to 8; status draft to accepted, contract unchanged."
+        },
+        {
+          "revision": 6,
+          "summary": "Kind normalised from resolved_question to decision for uniform records."
         }
       ],
       "evidence": []
     },
     {
       "id": "BRN-0027",
-      "revision": 3,
-      "kind": "resolved_question",
+      "revision": 4,
+      "kind": "decision",
       "title": "Which URL is the issuer",
       "description": "The spec says iss is the deployment URL. With the Convex adapter there are two URLs: the Convex site URL that serves the HTTP actions, and the app's public origin that the browser uses through the proxy. Convex requires its configured issuer to equal iss exactly, and GitHub's callback URL is built from the same base. Proposal: the issuer is one configured public base URL, the origin the browser uses to reach /auth, and that one value is used for iss, the OAuth callback URL and Convex's auth config. Outcome (review 1 point 6, 2026-11-11; settled by the spec's author from Clerk research, at the owner's direction; not an owner decision): agreed, following Clerk, whose iss is the public URL of its auth server (Clerk session-token docs, as stated in review 1). One required setting, publicUrl, holds the absolute URL the browser uses for auth endpoints (origin plus basePath, for example https://app.example.com/auth). It is used exactly as the iss claim, the base of each provider callback ({publicUrl}/github/callback), the JWKS location ({publicUrl}/.well-known/jwks.json) and the issuer in Convex's auth.config.ts. See REQ-0046.",
       "status": "accepted",
@@ -1227,14 +1298,18 @@
         {
           "revision": 3,
           "summary": "Accepted by the lead (IMP-0004) on the spec author's rulings in reviews 1 to 8; status draft to accepted, contract unchanged."
+        },
+        {
+          "revision": 4,
+          "summary": "Kind normalised from resolved_question to decision for uniform records."
         }
       ],
       "evidence": []
     },
     {
       "id": "BRN-0028",
-      "revision": 5,
-      "kind": "resolved_question",
+      "revision": 6,
+      "kind": "decision",
       "title": "How the server-rendered page hands the session to the browser",
       "description": "After a reload the browser holds no access token, because it lives in memory only. When the server refreshes during rendering it holds a new access token and a rotated refresh cookie. Outcome (review 1 point 7, 2026-11-11; settled by the spec's author from Clerk research, at the owner's direction; not an owner decision): the server render hands the user summary and the access token to the provider as initial state, now that point 1 is settled: getAuth passes on the access token it already verified from the session cookie and mints nothing new. getAuth(request) returns { state, accessToken?, expiresAt?, user? }; the app passes it to <AuthProvider initialState> so the page hydrates signed in and Convex authenticates at once; if the token expires within 30 seconds the provider refreshes straight away. Signed-in responses carry Cache-Control: private, no-store and Vary: Cookie. See REQ-0047. SPIKE RESULT (BRN-0042). A route loader that calls a createServerFn reading the cookie put its result in one inline script in the HTML, and the client hydrated from it with no refetch. In that payload < is written \\x3C and quotes, backslashes, U+2028 and U+2029 are escaped, so a hostile cookie value stayed inert in all three browsers. The page carries three inline scripts, so under a strict CSP each response needs a fresh nonce; the example app shows it and the docs say so (review 2 point 6e). The 200 and the 307 both carry Cache-Control: private, no-store and Vary: Cookie, set before the early exit.",
       "status": "accepted",
@@ -1264,7 +1339,7 @@
         {
           "id": "BRN-0035",
           "relation": "derives_from",
-          "reviewed_revision": 2,
+          "reviewed_revision": 3,
           "review_note": "Read BRN-0035 r1: Clerk's split cookies and handshake, as stated in review 1 and not re-read here. The outcome follows the three server-render states review 1 takes from Clerk."
         }
       ],
@@ -1288,14 +1363,18 @@
         {
           "revision": 5,
           "summary": "Accepted by the lead (IMP-0004) on the spec author's rulings in reviews 1 to 8; status draft to accepted, contract unchanged."
+        },
+        {
+          "revision": 6,
+          "summary": "Kind normalised from resolved_question to decision for uniform records."
         }
       ],
       "evidence": []
     },
     {
       "id": "BRN-0029",
-      "revision": 4,
-      "kind": "resolved_question",
+      "revision": 5,
+      "kind": "decision",
       "title": "Dependencies that need the owner's approval",
       "description": "The spec says to ask the owner before adding any dependency. Proposed package names: @evo-auth/core, @evo-auth/convex and @evo-auth/react. The spec names the folders only. Proposed peer dependencies: react for the react package; convex for the convex package and, as an optional peer, for the react package's Convex bridge; and the core package as a peer of both so that they carry no dependencies of their own. Proposed development dependencies for the workspace: typescript, vitest, convex-test, @edge-runtime/vm, convex, react, react-dom, their type packages, @types/node and jsdom. Proposed for the example app only: @tanstack/react-start, @tanstack/react-router, vite and what TanStack Start's template requires. Proposed for browser acceptance: @playwright/test. Outcome (review 1 point 10, 2026-11-11; settled by the spec's author from Clerk research, at the owner's direction; not an owner decision): confirmed with changes. Package names are @evo-auth/core, @evo-auth/convex and @evo-auth/react; nothing is published yet, and checking that the npm scope is free before the first publish is the owner's. Development dependencies: all of those proposed (typescript, vitest, convex-test, @edge-runtime/vm, convex, react, react-dom, @types/react, @types/react-dom, jsdom, @playwright/test) plus oxlint for lint, including a rule that core imports nothing from convex or react; no formatter, testing-library or bundler. Review 1's list left out @types/node, which the proposal had and which strict TypeScript normally needs for node:http; review 2 point 6d adds it to the development dependencies (BRN-0043). Build: tsc -b to ESM with exports maps and types. Distribution is by release tarballs made by pnpm pack (review 2 point 2): no package has a prepare script, built output is not committed, and core is a peer dependency of every adapter (BRN-0007, BRN-0043). The fake GitHub is written with node:http and no dependency. Example app only: TanStack Start, TanStack Router, Vite and the React plugin Vite needs. Versions are checked at install; Playwright's browser download is approved. A dependency outside this list still falls under the spec's rule to ask first; review 1 does not change that. See REQ-0048.",
       "status": "accepted",
@@ -1323,13 +1402,13 @@
         {
           "id": "BRN-0003",
           "relation": "derives_from",
-          "reviewed_revision": 3,
+          "reviewed_revision": 4,
           "review_note": "Read BRN-0003 r2: goal 3 is use by any project, user or agent in any repository, and the dependency rule points at the list review 1 approved. The outcome approves the dependency list the reworded rule points at."
         },
         {
           "id": "BRN-0043",
           "relation": "derives_from",
-          "reviewed_revision": 3,
+          "reviewed_revision": 4,
           "review_note": "Read BRN-0043 r2: notes that review 3 amends ruling 3 (proxy mandatory on Convex, no state cap) and ruling 5 (transient handshake sets no cookie). Checked against this item; no change needed here."
         }
       ],
@@ -1349,14 +1428,18 @@
         {
           "revision": 4,
           "summary": "Accepted by the lead (IMP-0004) on the spec author's rulings in reviews 1 to 8; status draft to accepted, contract unchanged."
+        },
+        {
+          "revision": 5,
+          "summary": "Kind normalised from resolved_question to decision for uniform records."
         }
       ],
       "evidence": []
     },
     {
       "id": "BRN-0030",
-      "revision": 5,
-      "kind": "resolved_question",
+      "revision": 6,
+      "kind": "decision",
       "title": "The build method and the agents file differ from the spec's working rules",
       "description": "The spec's section 14 asks for another repository's development method (one branch per change, affected tests once on the finished commit, one review stage, local merge, no pull requests or paid CI, no QA stage) and for particular models per role, where agents.json, the owner's file and the authority for models, sets other levels. Outcome (review 1 point 11, 2026-11-11; settled by the spec's author from Clerk research, at the owner's direction; not an owner decision): review 1 removes section 14's references to another repository's path, the owner's development method and Claude-only agents from the spec: they are working rules for this repository's own AGENTS.md, not product requirements, so they leave the product plan (REQ-0041, REQ-0049). Review 1 did not say whether this repository's AGENTS.md and agents.json change to match section 14. Outcome (review 2 point 7, 2026-11-11; settled by the spec's author at the owner's direction; not an owner decision): the method section was carried into this repository's AGENTS.md with the author's changes. The other repository's decision references are dropped. Tokens, sessions, cookies and key handling are added to the edge-case rule. Up to 5 review rounds apply to auth logic, in the one review stage that covers security, with no separate security stage. The three-browser Playwright suite runs in the full suite after each merge and nightly, not on every commit. Release tags and tarball uploads count as publishing and each release needs the owner's go-ahead; a backup push of the default branch does not. agents.json stays as the owner set it, so the review role is not changed; auth logic and its review go to the Opus 5.5 high roles, well-specified work to Sonnet 5.5 and mechanical work to Haiku 5.5. AGENTS.md and agents.json remain the authority for method and models (BRN-0018). See REQ-0049, REQ-0050 and REQ-0078.",
       "status": "accepted",
@@ -1391,7 +1474,7 @@
         {
           "id": "BRN-0043",
           "relation": "derives_from",
-          "reviewed_revision": 3,
+          "reviewed_revision": 4,
           "review_note": "Read BRN-0043 r2: notes that review 3 amends ruling 3 (proxy mandatory on Convex, no state cap) and ruling 5 (transient handshake sets no cookie). This item was revised in the same change to match."
         }
       ],
@@ -1415,14 +1498,18 @@
         {
           "revision": 5,
           "summary": "Accepted by the lead (IMP-0004) on the spec author's rulings in reviews 1 to 8; status draft to accepted, contract unchanged."
+        },
+        {
+          "revision": 6,
+          "summary": "Kind normalised from resolved_question to decision for uniform records."
         }
       ],
       "evidence": []
     },
     {
       "id": "BRN-0031",
-      "revision": 4,
-      "kind": "resolved_question",
+      "revision": 5,
+      "kind": "decision",
       "title": "Things only the owner can provide",
       "description": "A GitHub OAuth app (client id and secret) on the owner's GitHub account, for real sign-in. Automated tests use the fake GitHub and do not need it. Local development may need a second app, because an OAuth app is recalled to have one callback URL (unverified). A git remote for this repository, so that projects can install a tag. None is configured. A Convex deployment for the example app. A local one runs without a Convex account under CONVEX_AGENT_MODE=anonymous (beta); the Convex spike ran it that way, and the CLI downloads the backend binary from GitHub releases on first use (BRN-0041). Outcome (review 1 point 10 and 11, 2026-11-11; settled by the spec's author from Clerk research, at the owner's direction; not an owner decision): the owner-only items are these three, each needed at a stated point; review 2 point 7 adds a fourth, listed after them. (1) A GitHub OAuth app (client id and secret) on the owner's account: needed for the first real GitHub sign-in, which is acceptance check 1 run against real GitHub; automated tests use the fake GitHub and do not need it. (2) A git remote for this repository: needed when another repository installs a release by URL (a file path works without one); none is configured. (3) The npm scope check and the first publish (review 1 point 10): needed before the first npm publish; nothing is published. Publishing the same tarballs to npm also needs an npm account (review 2 point 2). Settled by checks, not by the owner: whether a local Convex deployment runs without a Convex account (verified by the Convex spike: it does) and how many callback URLs an OAuth app allows, which is still unverified (the first registration; evo-auth check prints the exact callback URL for each provider). (4) Each release's go-ahead (review 2 point 7, BRN-0043): a release tag and its tarball upload count as publishing and need the owner's go-ahead every time; a backup push of the default branch does not.",
       "status": "accepted",
@@ -1458,7 +1545,7 @@
         {
           "id": "BRN-0041",
           "relation": "derives_from",
-          "reviewed_revision": 3,
+          "reviewed_revision": 4,
           "review_note": "Read BRN-0041 r2: adds the AES-GCM and HKDF addendum: sealing works in an HTTP action on a local backend; Convex cloud is unverified; the secret encoding must be fixed. Checked against this item; no change needed here."
         }
       ],
@@ -1478,14 +1565,18 @@
         {
           "revision": 4,
           "summary": "Accepted by the lead (IMP-0004) on the spec author's rulings in reviews 1 to 8; status draft to accepted, contract unchanged."
+        },
+        {
+          "revision": 5,
+          "summary": "Kind normalised from resolved_question to decision for uniform records."
         }
       ],
       "evidence": []
     },
     {
       "id": "BRN-0032",
-      "revision": 5,
-      "kind": "resolved_question",
+      "revision": 6,
+      "kind": "decision",
       "title": "Convex packaging: a component, verified by the spike, with a library as the recorded fallback",
       "description": "The adapter can be a Convex component, isolated from the app, or a library whose tables are added to the app's schema. A component would enforce the spec's rule that the app never writes the auth tables and avoid table-name clashes with the app, such as users. (Table isolation is general knowledge of Convex components, not re-read on 2026-11-11.) A component cannot read the app's secrets or ctx.auth and reaches the app's hooks only through function handles; whether its writes and a hook's writes commit and roll back together was not on the page read. A library is simpler to build and package and runs hooks with the app's own context, but keeps the app out of the tables by convention only and needs prefixed table names. Outcome (review 1 point 9, 2026-11-11; settled by the spec's author from Clerk research, at the owner's direction; not an owner decision): flipped: a component is preferred, with a library as the fallback. Isolated tables suit any repository, with no name clashes, and the app cannot write the auth tables directly, which enforces \"all writes through the adapter\" by construction. A spike decides. Ship a Convex component if all three hold: (1) a hook called through a function handle runs in the same transaction and can abort it; (2) it installs from a git tag with pnpm's #<tag>&path:/packages/convex (pnpm 9 or later); (3) the app mounts the auth routes from its own convex/http.ts with one call. If any fails, ship a library with prefixed tables. The spike result is recorded as BRN-0041. Review 1 itself noted that the Convex docs do not state (1) outright (BRN-0039). See REQ-0051. OUTCOME (the Convex spike of 2026-11-11, docs/spikes/convex.md, BRN-0041, and review 2; settled by running and by the spec's author at the owner's direction, not an owner decision): the adapter is a Convex component. (1) Verified: a hook called through a function handle runs in the caller's transaction; if the error escapes, the hook's, the component's and the app's earlier writes roll back, and if the component catches it only the hook's writes roll back. (3) Verified: one registerRoutes call in the app's convex/http.ts mounts a pathPrefix handler for GET and POST. (2) A git-tag install worked on pnpm 10.16.0 with a prepare script and core as a peer dependency from the same tag, but pnpm 10.34.9 refuses the prepare script unless each git package is listed with its exact commit hash; review 2 point 2 therefore replaced the git install with release tarballs (BRN-0043, REQ-0063), so this condition is met by another route. Whether pnpm pack rewrites workspace: ranges in peerDependencies is open and is settled by inspecting a packed manifest (BRN-0044). Costs the spike measured: component codegen needs a deployment so _generated files are committed; ctx.auth is null inside a component, so the app's HTTP action passes the verified subject in; the component cannot read the app's env, and the design passes it no secret at all (REQ-0051). The library with prefixed tables stays as a recorded fallback: it behaves the same when its hook runs through ctx.runMutation, but it keeps the app out of the tables by convention only. See REQ-0051.",
       "status": "accepted",
@@ -1514,19 +1605,19 @@
         {
           "id": "BRN-0020",
           "relation": "derives_from",
-          "reviewed_revision": 4,
+          "reviewed_revision": 5,
           "review_note": "Read BRN-0020 r3: the leftover \"needs the Convex spike\" notes now point to the spike answers; no fact changed. This item was revised in the same change to match."
         },
         {
           "id": "BRN-0039",
           "relation": "derives_from",
-          "reviewed_revision": 3,
+          "reviewed_revision": 4,
           "review_note": "Read BRN-0039 r2: records that the spike ran and closed the gap: conditions 1 and 3 verified, condition 2 met by release tarballs. Checked against this item's current text."
         },
         {
           "id": "BRN-0041",
           "relation": "derives_from",
-          "reviewed_revision": 3,
+          "reviewed_revision": 4,
           "review_note": "Read BRN-0041 r2: adds the AES-GCM and HKDF addendum: sealing works in an HTTP action on a local backend; Convex cloud is unverified; the secret encoding must be fixed. This item was revised in the same change to match."
         }
       ],
@@ -1550,14 +1641,18 @@
         {
           "revision": 5,
           "summary": "Accepted by the lead (IMP-0004) on the spec author's rulings in reviews 1 to 8; status draft to accepted, contract unchanged."
+        },
+        {
+          "revision": 6,
+          "summary": "Kind normalised from resolved_question to decision for uniform records."
         }
       ],
       "evidence": []
     },
     {
       "id": "BRN-0033",
-      "revision": 5,
-      "kind": "resolved_question",
+      "revision": 6,
+      "kind": "decision",
       "title": "The OAuth state is not tied to the browser that started sign-in",
       "description": "The spec keeps state and code_verifier in a server row and checks the state on callback. Nothing ties that row to the browser that began the flow. An attacker can start sign-in, approve with their own GitHub account, stop before the callback and send the callback link to someone else; that person's browser is then signed in to the attacker's account (login CSRF), and what they save lands in an account the attacker controls. Outcome (review 1 point 3, 2026-11-11; settled by the spec's author from Clerk research, at the owner's direction; not an owner decision): agreed. Clerk binds an OAuth attempt to the browser's own client cookie (BRN-0035); this gives the same binding without a client object. start sets __Host-evo_oauth (HttpOnly, Secure, SameSite=Lax, Path=/, Max-Age 600) which at first held a random 256-bit nonce matched against a hash in the state row and, after review 3, holds the sealed attempt (below). callback requires the cookie, checks it in constant time, clears it, and refuses with one generic error on any mismatch. SameSite=Lax is enough because the callback is a top-level GET navigation from the provider (review 1's reasoning; the example app's browser test confirms it). See REQ-0052. SPIKE RESULT (BRN-0042). The Lax behaviour was checked in the Start and browser spike. A SameSite=Lax cookie was sent on a top-level GET that arrives from another site (redirect, link, GET form) and withheld on a cross-site POST, fetch, image and iframe in Chromium and Firefox. Playwright's WebKit sent Lax and Strict cookies on every one of those requests, so it does not enforce SameSite. The OAuth flow itself was not run. Because Playwright's WebKit stores Secure and __Host- cookies on http://localhost but never sends them, __Host-evo_oauth needs the same development cookie mode as the other prefixed cookies (inferred from the cookie test, not run); the mode refuses to start unless publicUrl is http on a loopback host (BRN-0043). REVIEW 3 (BRN-0046). The cookie now carries the whole attempt, sealed with AES-256-GCM: state, code verifier, provider, redirect, intent, session id and expiry. There is no state row and no separate nonce. A callback link opened in a browser that did not start the flow still has no cookie and is refused.",
       "status": "accepted",
@@ -1585,13 +1680,13 @@
         {
           "id": "BRN-0035",
           "relation": "derives_from",
-          "reviewed_revision": 2,
+          "reviewed_revision": 3,
           "review_note": "Read BRN-0035 r1: Clerk's split cookies and handshake, as stated in review 1 and not re-read here. The nonce cookie is one of the three review 1 cookie additions modelled on Clerk."
         },
         {
           "id": "BRN-0042",
           "relation": "derives_from",
-          "reviewed_revision": 2,
+          "reviewed_revision": 3,
           "review_note": "Read BRN-0042 r1: the browser spike's Lax and prefixed-cookie results, which this item's cookie relies on."
         }
       ],
@@ -1615,6 +1710,10 @@
         {
           "revision": 5,
           "summary": "Accepted by the lead (IMP-0004) on the spec author's rulings in reviews 1 to 8; status draft to accepted, contract unchanged."
+        },
+        {
+          "revision": 6,
+          "summary": "Kind normalised from resolved_question to decision for uniform records."
         }
       ],
       "evidence": []
@@ -1641,7 +1740,7 @@
         {
           "id": "BRN-0003",
           "relation": "derives_from",
-          "reviewed_revision": 3,
+          "reviewed_revision": 4,
           "review_note": "Read BRN-0003 r2: goal 3 is use by any project, user or agent in any repository, and the dependency rule points at the list review 1 approved. This idea builds on the reworded scope and goals."
         }
       ],
@@ -1671,7 +1770,7 @@
     },
     {
       "id": "BRN-0035",
-      "revision": 2,
+      "revision": 3,
       "kind": "research_finding",
       "title": "Research: Clerk's split cookies and handshake, as stated in review 1",
       "description": "As stated in review 1, not re-read in this repository. Source named by review 1 (points 1 and 2): https://clerk.com/docs/how-clerk-works/overview and https://clerk.com/docs/guides/development/sdk-development/terminology. Clerk never sends its long-lived credential to app pages. __client sits on the auth domain, and the docs say this keeps it out of the app's logs if those leak. Pages receive only __session, a 60-second JWT on the app domain, and __client_uat, a non-secret \"updated at\" marker that tells the server whether the user should be signed in. The server sorts each request into three states: signed-in (a valid __session), signed-out (no token) and handshake (an expired token with __client_uat above 0). In the handshake state it returns a 307 to the auth server's handshake endpoint, which reads the long-lived cookie, sets fresh cookies and redirects back; the app server never handles the long-lived credential. In an OAuth sign-in the attempt belongs to the browser's own client (its __client cookie), so a callback completes only in the browser that started it. Review 1 also gives Clerk's iss claim as \"your instance's Frontend API URL\" (https://clerk.com/docs/guides/sessions/session-tokens) and says Clerk's auth server runs on its own subdomain through a CNAME, so it sees the client's address directly. Review 1 uses this to reject the earlier Path=/ refresh cookie and the non-rotating server read.",
@@ -1685,7 +1784,7 @@
         {
           "id": "BRN-0005",
           "relation": "derives_from",
-          "reviewed_revision": 2,
+          "reviewed_revision": 3,
           "review_note": "Read BRN-0005 r1: unchanged: how Clerk works, as the spec describes it. Adds the cookie and handshake detail review 1 states to the Clerk model."
         }
       ],
@@ -1697,13 +1796,20 @@
         {
           "revision": 2,
           "summary": "Accepted by the lead (IMP-0004) on the spec author's rulings in reviews 1 to 8; status draft to accepted, contract unchanged."
+        },
+        {
+          "revision": 3,
+          "summary": "its sources predate uniform records and are marked as a legacy gap."
         }
       ],
-      "evidence": []
+      "evidence": [],
+      "legacy_gaps": [
+        "sources"
+      ]
     },
     {
       "id": "BRN-0036",
-      "revision": 2,
+      "revision": 3,
       "kind": "research_finding",
       "title": "Research: refresh-token reuse grace window at Okta and Auth0, as stated in review 1",
       "description": "As stated in review 1, not re-read in this repository. Sources named by review 1 (point 2): https://developer.okta.com/docs/guides/refresh-tokens/main/ and https://auth0.com/docs/secure/tokens/refresh-tokens/configure-refresh-token-rotation. The ordinary races around rotation (a double reload, restored tabs, an abandoned response) are what Okta and Auth0 handle with a short grace window. Okta's default is 30 seconds, adjustable from 0 to 60. Auth0 calls it the \"rotation overlap period\", and only the immediately previous token may be reused within it.",
@@ -1730,13 +1836,20 @@
         {
           "revision": 2,
           "summary": "Accepted by the lead (IMP-0004) on the spec author's rulings in reviews 1 to 8; status draft to accepted, contract unchanged."
+        },
+        {
+          "revision": 3,
+          "summary": "its sources predate uniform records and are marked as a legacy gap."
         }
       ],
-      "evidence": []
+      "evidence": [],
+      "legacy_gaps": [
+        "sources"
+      ]
     },
     {
       "id": "BRN-0037",
-      "revision": 2,
+      "revision": 3,
       "kind": "research_finding",
       "title": "Research: Clerk's origin-based redirect rule with a fallback, as stated in review 1",
       "description": "As stated in review 1, not re-read in this repository. Sources named by review 1 (point 8): https://clerk.com/docs/react/reference/components/clerk-provider, with the default list traced in https://github.com/jballo/camino/issues/87. Clerk checks redirect URLs by origin: allowedRedirectOrigins (strings or RegExps) defaults to the app's own origin. An unmatched URL is not an error; Clerk uses the fallback (signInFallbackRedirectUrl, default /) and logs a warning. Review 1 judges this better than an exact-URL list plus sessionStorage, and leaves out RegExps because they are easy to get wrong.",
@@ -1761,7 +1874,7 @@
         {
           "id": "BRN-0015",
           "relation": "derives_from",
-          "reviewed_revision": 4,
+          "reviewed_revision": 5,
           "review_note": "Read BRN-0015 r3: adds the Origin check as the CSRF defence, no Domain, the development cookie mode's loopback rule, the revocation flag, the clock-skew limits, no proxy header logging, and the CSP nonce. Checked against this item's current text."
         }
       ],
@@ -1773,13 +1886,20 @@
         {
           "revision": 2,
           "summary": "Accepted by the lead (IMP-0004) on the spec author's rulings in reviews 1 to 8; status draft to accepted, contract unchanged."
+        },
+        {
+          "revision": 3,
+          "summary": "its sources predate uniform records and are marked as a legacy gap."
         }
       ],
-      "evidence": []
+      "evidence": [],
+      "legacy_gaps": [
+        "sources"
+      ]
     },
     {
       "id": "BRN-0038",
-      "revision": 2,
+      "revision": 3,
       "kind": "research_finding",
       "title": "Research: Clerk's reverification and per-user actions, as stated in review 1",
       "description": "As stated in review 1, not re-read in this repository. Source named by review 1 (point 4): https://clerk.com/docs/guides/secure/reverification. Per-user actions go through Clerk's frontend API, which per the docs covers \"listing a user's sessions\". Deleting an account and other sensitive actions need reverification: recent proof of identity, with a default window of 10 minutes for Clerk's own protected actions. Clerk's fva claim changes every minute, and Convex had to strip it to stop queries re-running, so review 1 has the check read the session row rather than a token claim.",
@@ -1793,7 +1913,7 @@
         {
           "id": "BRN-0005",
           "relation": "derives_from",
-          "reviewed_revision": 2,
+          "reviewed_revision": 3,
           "review_note": "Read BRN-0005 r1: unchanged: how Clerk works, as the spec describes it. Adds reverification and per-user actions to the Clerk model."
         }
       ],
@@ -1805,13 +1925,20 @@
         {
           "revision": 2,
           "summary": "Accepted by the lead (IMP-0004) on the spec author's rulings in reviews 1 to 8; status draft to accepted, contract unchanged."
+        },
+        {
+          "revision": 3,
+          "summary": "its sources predate uniform records and are marked as a legacy gap."
         }
       ],
-      "evidence": []
+      "evidence": [],
+      "legacy_gaps": [
+        "sources"
+      ]
     },
     {
       "id": "BRN-0039",
-      "revision": 3,
+      "revision": 4,
       "kind": "research_finding",
       "title": "Research: Convex component transactions and the gap in them, as stated in review 1",
       "description": "As stated in review 1, not re-read in this repository. Sources named by review 1 (point 9): https://docs.convex.dev/components/using, https://labs.convex.dev/better-auth/features/triggers, https://pnpm.io/package-sources and https://github.com/orgs/pnpm/discussions/8194. Convex says: \"All writes for a top-level mutation call, including writes performed by calls into other components' mutations, are committed at the same time.\" Better Auth's Convex component runs its triggers in the same transaction, and a trigger that throws stops the commit. Convex Auth v2 moved to a component. The gap review 1 names: the official docs do not state outright that a callback through a function handle shares the caller's transaction. That is the first of the three conditions of the Convex packaging spike (REQ-0051). The second, installing from a git tag with pnpm's #<tag>&path:/packages/convex (pnpm 9 or later), rests on the pnpm pages; BRN-0022 records the #ref&path: form as read there on 2026-11-11, and the version floor is review 1's statement. The third, mounting the auth routes from the app's own convex/http.ts with one call, is also for the spike. The spike has since run (BRN-0041, docs/spikes/convex.md): a hook called through a function handle runs in the caller's transaction and a throw rolls everything back, and one registerRoutes call mounts the routes, so conditions 1 and 3 are verified. Condition 2 worked on pnpm 10.16.0 and was blocked on 10.34.9 without an exact-hash allowlist; review 2 point 2 replaced the git install with release tarballs (BRN-0043). The gap this finding named is closed.",
@@ -1833,7 +1960,7 @@
         {
           "id": "BRN-0020",
           "relation": "derives_from",
-          "reviewed_revision": 4,
+          "reviewed_revision": 5,
           "review_note": "Read BRN-0020 r3: the leftover \"needs the Convex spike\" notes now point to the spike answers; no fact changed. Checked against this item; no change needed here."
         },
         {
@@ -1855,13 +1982,20 @@
         {
           "revision": 3,
           "summary": "Accepted by the lead (IMP-0004) on the spec author's rulings in reviews 1 to 8; status draft to accepted, contract unchanged."
+        },
+        {
+          "revision": 4,
+          "summary": "its sources predate uniform records and are marked as a legacy gap."
         }
       ],
-      "evidence": []
+      "evidence": [],
+      "legacy_gaps": [
+        "sources"
+      ]
     },
     {
       "id": "BRN-0040",
-      "revision": 2,
+      "revision": 3,
       "kind": "research_finding",
       "title": "Research: Clerk's configuration surface, as stated in review 1",
       "description": "As stated in review 1, not re-read in this repository. Review 1 (point 11) states that Clerk's own configuration surface supports its candidates; it gives no separate source for the list, and the nearest source it cites is https://clerk.com/docs/react/reference/components/clerk-provider. The surface: a public identifier and a secret key in env; signInUrl, signInFallbackRedirectUrl, afterSignOutUrl and allowedRedirectOrigins on the provider; appearance and localization for the look and the text; session and token lifetimes, clock skew, enabled providers and restrictions in settings. Review 1 keeps from Clerk: public and secret settings kept apart; the redirect and after-sign-out URLs; allowed redirect origins; appearance through CSS variables and class-name slots; overridable UI strings; lifetimes and clock skew; providers on or off; user bans; typed public and private metadata (TypeScript generics).",
@@ -1877,7 +2011,7 @@
         {
           "id": "BRN-0005",
           "relation": "derives_from",
-          "reviewed_revision": 2,
+          "reviewed_revision": 3,
           "review_note": "Read BRN-0005 r1: unchanged: how Clerk works, as the spec describes it. Adds Clerk's configuration surface to the Clerk model."
         },
         {
@@ -1895,13 +2029,20 @@
         {
           "revision": 2,
           "summary": "Accepted by the lead (IMP-0004) on the spec author's rulings in reviews 1 to 8; status draft to accepted, contract unchanged."
+        },
+        {
+          "revision": 3,
+          "summary": "its sources predate uniform records and are marked as a legacy gap."
         }
       ],
-      "evidence": []
+      "evidence": [],
+      "legacy_gaps": [
+        "sources"
+      ]
     },
     {
       "id": "BRN-0041",
-      "revision": 3,
+      "revision": 4,
       "kind": "research_finding",
       "title": "Spike: Convex behaviour before the adapter is designed, with the AES-GCM addendum (docs/spikes/convex.md)",
       "description": "Report: docs/spikes/convex.md, run on 2026-11-11 against a local anonymous Convex deployment (convex 1.49.0, node v26.3.0, pnpm 10.16.0 and 10.34.9, convex-test 0.0.69). No Convex account, login or API key was used. Verdict of the report: the adapter should be a Convex component. VERIFIED BY RUNNING. (1) A hook the component calls through a function handle runs inside the caller's transaction. If the error escapes, the hook's, the component's and the app's earlier writes all roll back; if the component catches it, only the hook's writes roll back and the component's commit. A library with prefixed tables behaves the same when the hook runs through ctx.runMutation. (2) A git-tag install of a monorepo package with a sibling core works on pnpm 10.16.0 with a prepare script that builds dist, provided core is a peer dependency installed from the same tag. workspace:* in dependencies fails (ERR_PNPM_WORKSPACE_PKG_NOT_FOUND), and a git URL to core in the same repository fails inside the nested install. pnpm 10.34.9 refuses the prepare script unless each git package is listed in onlyBuiltDependencies with its exact commit hash, or dangerouslyAllowAllBuilds is set. Component codegen needs a deployment, so the component's _generated/ files must be committed. Review 2 point 2 then replaced the git install with release tarballs (BRN-0043). (3) One registerRoutes call in the app's convex/http.ts registers a pathPrefix handler for GET and POST. Secrets reach the component as arguments read from the app's process.env, or through component env bound in app.use. The component cannot read the app's env (an app-only variable read as null). ctx.auth.getUserIdentity() returns null inside a component even with a valid Bearer token, so the app's HTTP action passes the verified subject in. Request metadata (ip, user agent) carries from the HTTP action into the component. (4) WebCrypto: getRandomValues, randomUUID, SHA-256, HMAC, HKDF, JWK import and export and ECDSA P-256 verify work in queries, mutations, actions and HTTP actions. ECDSA sign and generateKey throw \"Can't use cryptographic randomness in queries and mutations\" there and work in actions and HTTP actions. (5) customJwt accepts ES256 with a URL JWKS and with a data-URI JWKS. getUserIdentity() returns issuer, subject, tokenIdentifier (iss|sub) and the custom claims name, picture, sid and v; aud, iat, exp, nbf and jti are left out. At runtime the field is picture, not the pictureUrl the types declare. A wrong aud and an expired token are rejected. Locally, after convex env set EVO_AUTH_JWKS with no code push, a new key was accepted and a removed key rejected at once for both forms. The CLI requires every environment variable named in auth.config.ts to be set, despite a ?? fallback. (6) ctx.meta.getRequestMetadata() exists in mutations and actions (convex 1.38.0; scheduledFunctionId 1.42.0; authToken 1.42.2, from the installed changelog) and not in queries. Locally ip is the leftmost X-Forwarded-For entry taken without validation (a value of not-an-ip was returned), or 127.0.0.1 without that header; X-Real-IP and Forwarded are ignored. (7) One mutation may write at most 16,000 documents (16,001 was refused and left no rows). Each delete also counts as a read against the 4,096 limit: 4,000 deletes counted 4,006 reads, and 4,094 and 4,100 were refused. (8) npx convex run runs internal functions, with --component and --identity; clients cannot call them. (9) A local deployment runs with no account under CONVEX_AGENT_MODE=anonymous (beta); the CLI downloads the backend binary from GitHub releases on first use, and stopping convex dev twice left convex-local-backend running. (10) convex-test 0.0.69 covers components (registerComponent, including hook rollback), HTTP actions (t.fetch) and request metadata (withRequestMetadata, since 0.0.59). It does not block cryptographic randomness in mutations; it enforces no limits unless transactionLimits: true is passed, and then refuses 16,001 writes but allows 5,000 deletes in one mutation; ip comes from withRequestMetadata, not from an X-Forwarded-For header sent with t.fetch; component env took the value in the test's process.env, and the test did not show whether that went through the app.use binding. UNVERIFIED, AND WHY. Convex cloud behaviour: how ip is derived behind Convex's proxy, whether a URL JWKS is cached and for how long, and whether cloud re-evaluates auth.config.ts on an env change (all need an account). The 32,000-documents-scanned read limit (the local backend timed out first; the value is from the docs only). pnpm 11 and 12 (not run); the pnpm git-dependency rules come from observed behaviour and error text, not a docs page; that the nested install used pnpm 10.16.0 because of the packageManager field is likely but unconfirmed. Bundling core into the adapter's dist (not tried). ctx.auth.signJwt, which the 1.48.0 changelog adds (noticed, not tested). Whether getRandomValues in mutations comes from a seeded generator (only shown to differ between runs). ADDENDUM: AES-256-GCM AND HKDF IN AN HTTP ACTION (the last section of docs/spikes/convex.md; local anonymous backend precompiled-2026-10-22-1447815, convex 1.49.0, node v26.3.0). VERIFIED BY RUNNING. In an HTTP action, HKDF-SHA-256 (salt evo-auth, info evo-auth/v1/oauth-flow) derives an AES-256-GCM key, and AES-GCM seals and opens a JSON payload with the cookie name as additional authenticated data; a flipped ciphertext byte, a different additional-data string and a key derived with another info label each fail to open (OperationError: Decryption failed). HMAC-SHA-256 sign and getRandomValues work there too, and a mutation, a query and an action give the same results. A sealed payload with a 43-character state and verifier, a 300-character redirect and a 32-character session id is 750 characters. NOT VERIFIED. Convex cloud; IV uniqueness across many seals; the error for a truncated or malformed sealed value; timing; a secret held in env. The spike gave HKDF the UTF-8 bytes of the secret's base64url text and gave HMAC the raw bytes, so the design must fix one encoding (REQ-0056).",
@@ -1930,13 +2071,13 @@
         {
           "id": "BRN-0020",
           "relation": "derives_from",
-          "reviewed_revision": 4,
+          "reviewed_revision": 5,
           "review_note": "Read BRN-0020 r3: the leftover \"needs the Convex spike\" notes now point to the spike answers; no fact changed. This item was revised in the same change to match."
         },
         {
           "id": "BRN-0039",
           "relation": "derives_from",
-          "reviewed_revision": 3,
+          "reviewed_revision": 4,
           "review_note": "Read BRN-0039 r2: the transaction gap that review 1 named, now closed by the spike's run. This finding holds the run."
         }
       ],
@@ -1952,13 +2093,20 @@
         {
           "revision": 3,
           "summary": "Accepted by the lead (IMP-0004) on the spec author's rulings in reviews 1 to 8; status draft to accepted, contract unchanged."
+        },
+        {
+          "revision": 4,
+          "summary": "its sources predate uniform records and are marked as a legacy gap."
         }
       ],
-      "evidence": []
+      "evidence": [],
+      "legacy_gaps": [
+        "sources"
+      ]
     },
     {
       "id": "BRN-0042",
-      "revision": 2,
+      "revision": 3,
       "kind": "research_finding",
       "title": "Spike: TanStack Start and browser cookie behaviour (docs/spikes/start-and-cookies.md)",
       "description": "Report: docs/spikes/start-and-cookies.md, run on 2026-11-11 on Windows 11 (node v26.3.0, pnpm 10.16.0, @tanstack/react-start 1.169.5, @tanstack/react-router 1.170.46, nitro 3.0.261103-rc, vite 8.3.8, playwright 1.65.0 with Chromium 158.0.8127.18, Firefox 159.0 and WebKit 27.2, which is Playwright's Windows build and not Safari). The upstream auth host was a short stand-in script. VERIFIED BY RUNNING. (1) A server route src/routes/auth/$.ts proxies /auth/* and relays several Set-Cookie headers (one by one), 302 and 307 untouched (it needs redirect: manual), Cookie, Authorization, User-Agent and Origin, and POST bodies including 3 MB streamed; the output was the same on the dev server and a Node production build. A browser-sent X-Forwarded-For passes through unless the proxy drops it; a proxy that deletes the client's X-Evo-Client-IP and X-Evo-Proxy-Secret and sets its own keeps forged values from reaching the upstream. (2) A global request middleware reads cookies and answers a real 307 with an empty body before any render, and setResponseHeader sets Cache-Control: private, no-store and Vary: Cookie on the 200 and on the 307, as long as it runs before the early exit (the first version left them off the 307). (3) A route loader that calls a createServerFn reading the cookie puts its result in one inline script in the HTML and the client hydrates from it with no refetch. In that payload < is written \\x3C, quotes and backslashes are escaped and U+2028 and U+2029 are escaped, so a hostile cookie value stayed inert in all three browsers. The page carries three inline scripts (scroll restoration, the hydration payload and a stream-boundary script). (4) getRequestIP() returns the Node socket address and ignores forwarding headers; getRequestIP({ xForwardedFor: true }) returns the first X-Forwarded-For value, which a client sets. The Request object has no address. (5) Chromium and Firefox store and send Secure, __Host- and __Secure- cookies on http://localhost and http://127.0.0.1. Playwright's WebKit stores them but never sends them, and they are absent from document.cookie. Firefox accepted a __Host- cookie with Domain=localhost on localhost (it rejected it on 127.0.0.1). (6) A cookie with Path=/auth goes to /auth/token, /auth, /auth/ and /auth/handshake and is withheld from /, /dashboard and /authx, in all three browsers. (7) SameSite=Lax is sent on a top-level GET that arrives from another site (redirect, link, GET form) and withheld on a cross-site POST, fetch, image and iframe in Chromium and Firefox. WebKit sent Lax and Strict cookies on every one of those requests, so Playwright's WebKit does not enforce SameSite. (8) The handshake round trip (307 to the handshake, cookies set, 307 back) works in all three browsers when the browser accepts the cookies: the second page request carries the new cookies, and a clearing handshake ends on a normal signed-out page. A handshake that changes no cookies looped until the browser stopped it (19 responses in Chromium, 21 in Firefox, 20 in WebKit). In WebKit with prefixed Secure cookies the uat cookie never came back, so a signed-in user got a signed-out page and no handshake ran; with plain names it worked. (9) Web Locks and BroadcastChannel exist in all three; a lock in one tab blocks the same name in another tab of the origin and is released when the holding tab closes. UNVERIFIED, AND WHY. CSP nonce behaviour: no CSP test was run. Third-party guides and GitHub issue 8789 say createRouter({ ssr: { nonce } }) covers the inline scripts and report a regression for a nonce set after router creation in router-core 1.171.31 and later; not checked by the spike. The effect of a 307 on /_serverFn calls and on POST page requests (so client-side navigation refreshing through POST {basePath}/token, and handshaking only GET and HEAD, are inferences, not runs). Real Safari and iOS, other Chrome and Edge channels, mobile browsers and other operating systems. That the OAuth cookie __Host-evo_oauth needs the same development switch (inferred from the cookie test; the OAuth flow was not run). Compressed upstream responses, HEAD and OPTIONS through the proxy, a trusted reverse proxy in front of Start, and navigator.locks on a plain http origin that is not localhost (it exists only in secure contexts). TypeScript type checking of the spike code. The stability reading: the Start docs call it stable while names changed between recent minors and Nitro is still a release candidate; the spike's own advice (not a requirement) is to pin exact versions and keep the Start adapter small.",
@@ -1984,7 +2132,7 @@
         {
           "id": "BRN-0022",
           "relation": "derives_from",
-          "reviewed_revision": 4,
+          "reviewed_revision": 5,
           "review_note": "Read BRN-0022 r3: the leftover \"needs the spike\" notes now point to the spike answers; no fact changed. Checked against this item; no change needed here."
         },
         {
@@ -2002,14 +2150,21 @@
         {
           "revision": 2,
           "summary": "Accepted by the lead (IMP-0004) on the spec author's rulings in reviews 1 to 8; status draft to accepted, contract unchanged."
+        },
+        {
+          "revision": 3,
+          "summary": "its sources predate uniform records and are marked as a legacy gap."
         }
       ],
-      "evidence": []
+      "evidence": [],
+      "legacy_gaps": [
+        "sources"
+      ]
     },
     {
       "id": "BRN-0043",
-      "revision": 3,
-      "kind": "resolved_question",
+      "revision": 4,
+      "kind": "decision",
       "title": "Review 2: the spec author's rulings on seven points raised after the spikes",
       "description": "Source: .design/evo-auth-spec-review-2.md, the spec author's rulings of 2026-11-11 on seven points raised after the two spikes (BRN-0041, BRN-0042). Where it differs from review 1 or the spec, review 2 wins; review 1 wins over the spec. As with the earlier points, these were settled by the spec's author at the owner's direction, not by the owner as design decisions (BRN-0018). What the spikes confirmed: a component hook through a function handle shares the caller's transaction and a throw rolls everything back; one registerRoutes call mounts the routes; customJwt accepts ES256 with a URL or data-URI JWKS; the /auth proxy relays several Set-Cookie headers and 307s intact; a 307 before render works; the handshake's second page request carries the new cookies in Chromium, Firefox and WebKit. The Convex adapter is therefore a component (BRN-0032). RULINGS AND WHERE EACH IS RECORDED. 1. Signing (agreed, with two additions). In Convex, ECDSA sign and generateKey fail in queries and mutations: the mutation commits the session or rotation and returns, then the HTTP action signs the access token; keys are generated by the command line or an action, never in a mutation. Added: the HTTP action sets both cookies in one response, and only after signing succeeds, so a failed sign returns an error with no Set-Cookie and the browser still holds the previous refresh token for the grace retry; the private key lives in env, written by keys, and only actions read it (REQ-0072, REQ-0011). 2. Distribution. Use release tarballs and drop prepare entirely, not kept as an undocumented path: pnpm 10.26 started blocking git dependencies' prepare scripts and the allowlist key now carries the resolved git hash. Do not commit dist. Core stays a peer dependency of every adapter, so an app ends up with one copy. Check the packed package.json. Put each tarball's SHA-256 in the release notes and have init print the install command. Publishing the same tarballs to npm needs an npm account, which is the owner's call (REQ-0063, REQ-0073, REQ-0074, REQ-0006, REQ-0060, REQ-0050). 3. Client address without a proxy secret (agreed). It also asked for a global cap on pending OAuth states with cleanup of expired rows (replaced by review 3 ruling C: start stores nothing); check prints which IP mode is active (REQ-0045, REQ-0075, REQ-0060). 4. Batching (agreed on one condition). Revoke and account deletion set a revoked or deleted flag in the first mutation and token checks read it, so access ends at once and the batches only tidy up; batches are 1,000 deletes chained with runAfter(0) (REQ-0076, REQ-0023, REQ-0034). 5. Browsers (agreed, plus three things). The development cookie mode is required and refuses to start unless publicUrl is http on a loopback host; the Origin check is the CSRF defence, not SameSite, and a POST whose Origin is missing or null is refused; the cookie writer never emits Domain; a handshake ends in new tokens or in cleared cookies, uat marker included (review 3 ruling D adds a transient case that sets no cookie), with the one-attempt loop guard as the backstop; cache headers go on the 307s too (REQ-0042, REQ-0017, REQ-0043, REQ-0080, REQ-0047, REQ-0055). 6. Gaps left by review 1. (a) Clock skew: default 5 seconds, maximum 60 (REQ-0069, REQ-0055). (b) GET {basePath}/session is dropped; /me replaces it and returns the user, the session id and the expiry (REQ-0015, REQ-0044). (c) The Origin check on POSTs has its own allowedOrigins list, default the origin of publicUrl, separate from allowedRedirectOrigins (REQ-0017, REQ-0055). (d) @types/node is added to the development dependencies (REQ-0048). (e) Strict CSP: Start's server render adds inline scripts, so a strict CSP needs a fresh nonce for each response; the example app shows it and the docs say so; the product's own pages ship no inline scripts (REQ-0029, REQ-0077). 7. Working rules. The development method is carried into this repository's AGENTS.md with changes: the other repository's decision references dropped; tokens, sessions, cookies and key handling in the edge-case rule; up to 5 review rounds for auth logic, in the one review stage that covers security, with no separate security stage; the three-browser Playwright suite in the full suite after each merge and nightly, not on every commit; release tags and tarball uploads count as publishing and each release needs the owner's go-ahead, while a backup push of the default branch does not; this repository keeps its own agents.json (BRN-0030, REQ-0049, REQ-0050, REQ-0078). Open after review 2: whether pnpm pack rewrites workspace: ranges inside peerDependencies (BRN-0044). AMENDED BY REVIEW 3 (BRN-0046): ruling 3's client address without a proxy secret no longer applies on Convex, where registerRoutes refuses to start without the proxy secret unless the development cookie mode is on; the cap on pending OAuth states is replaced by a sign-in start that stores nothing; ruling 5's handshake gains a transient outcome that sets no cookie.",
       "status": "accepted",
@@ -2036,13 +2191,13 @@
         {
           "id": "BRN-0041",
           "relation": "derives_from",
-          "reviewed_revision": 3,
+          "reviewed_revision": 4,
           "review_note": "Read BRN-0041 r2: adds the AES-GCM and HKDF addendum: sealing works in an HTTP action on a local backend; Convex cloud is unverified; the secret encoding must be fixed. This item was revised in the same change to match."
         },
         {
           "id": "BRN-0042",
           "relation": "derives_from",
-          "reviewed_revision": 2,
+          "reviewed_revision": 3,
           "review_note": "Read BRN-0042 r1: the Start and browser spike's verified results and unverified list. Review 2 rulings 3, 5 and 6 answer them."
         },
         {
@@ -2064,6 +2219,10 @@
         {
           "revision": 3,
           "summary": "Accepted by the lead (IMP-0004) on the spec author's rulings in reviews 1 to 8; status draft to accepted, contract unchanged."
+        },
+        {
+          "revision": 4,
+          "summary": "Kind normalised from resolved_question to decision for uniform records."
         }
       ],
       "evidence": []
@@ -2099,7 +2258,7 @@
         {
           "id": "BRN-0043",
           "relation": "derives_from",
-          "reviewed_revision": 3,
+          "reviewed_revision": 4,
           "review_note": "Read BRN-0043 r2: notes that review 3 amends ruling 3 (proxy mandatory on Convex, no state cap) and ruling 5 (transient handshake sets no cookie). Checked against this item; no change needed here."
         },
         {
@@ -2119,7 +2278,7 @@
     },
     {
       "id": "BRN-0045",
-      "revision": 2,
+      "revision": 3,
       "kind": "research_finding",
       "title": "Security and coverage reviews of the requirements and architecture",
       "description": "Two independent reviews of the requirements and architecture built on review 2, both of 2026-11-11. SECURITY REVIEW. It found nothing that forges a token or skips a signature or audience check. Sixteen findings, three of them high: (1) a refresh cookie set from a sibling subdomain (the __Secure- prefix allows Domain) could fix a victim into the attacker's session through the GET handshake, or, as a duplicate name, sign the victim out after every sign-in; (2) behind a platform load balancer every user shares one socket address, so per-address limits become one site-wide limit, and direct mode on Convex trusted a client-chosen X-Forwarded-For; (3) one global cap on pending OAuth state rows let anyone keep the cap full and stop every sign-in. Medium: (4) the session cookie authorises the app's own endpoints with no CSRF guard on non-GET requests; (5) the proxy forwarded every header and did not keep the upstream path inside basePath; (6) the simplest integration put every secret on the app server; (7) storage operations were called atomic where reuse detection needs them serializable; (8) limiter rows grew without bound and sign-out, /me and /sessions had no bucket; (9) nothing checked that the active signing key is one verifiers trust; (10) with GitHub's wildcard redirect matching, a sibling-subdomain callback could take an authorisation code, depending on unverified GitHub behaviour. Low: (11) reverification start read a refresh row without the reuse rules; (12) corrections to the session state machine (time read inside the operation, invariant I3, when theft is detected, the order of checks); (13) tabs adopted broadcast tokens unchecked; (14) a signed-out render never retried in the browser; (15) keys could land in a file git would pick up; (16) signing in again left the old session live. It also judged sixteen architecture decisions sound, with changes: the default limits, a documented cost for retries after the grace window, the kid recomputed from the key, prefetch requests not handshaken, HEAD reconsidered, the codeVerifier statement corrected, the security model saying all code in the app's Convex deployment can read the secrets, and the fresh confirm click presented as a UX safeguard rather than a defence against script injection. Findings 1 to 3, 10, 11 and 16 touched earlier rulings and went to the spec's author (review 3, BRN-0046). COVERAGE REVIEW. It mapped every source point to the records and found: the spec's 1.2 KB claim limit missing; the edge-case wording of review 2 point 7 absent from REQ-0078; an invented reason for having no ban command; getAuth placed in core with no recorded reason; spike results stated more strongly than measured (body decoding in the proxy, the socket address behind a reverse proxy, the read-count model, anonymous mode being beta, the local backend left running); stale option text in resolved questions; twelve contradictions between records (D1 to D12, among them the handshake that always ends in tokens or cleared cookies, and the reverify read); requirements with no observable check or bundling unrelated contracts; and open-source gaps (upgrade and breaking-change policy, supported versions, vulnerability response, an error-code reference, checked mount snippets, a GitHub OAuth app guide, rotating the master and proxy secrets). D1, D6 and the ban command went to the spec's author (review 3).",
@@ -2148,19 +2307,19 @@
         {
           "id": "BRN-0043",
           "relation": "derives_from",
-          "reviewed_revision": 3,
+          "reviewed_revision": 4,
           "review_note": "Both reviews read the requirements and architecture as revised after review 2, whose rulings they test."
         },
         {
           "id": "BRN-0041",
           "relation": "derives_from",
-          "reviewed_revision": 3,
+          "reviewed_revision": 4,
           "review_note": "Both reviews weigh the Convex spike results, including what the spike left unverified."
         },
         {
           "id": "BRN-0042",
           "relation": "derives_from",
-          "reviewed_revision": 2,
+          "reviewed_revision": 3,
           "review_note": "Both reviews weigh the Start and browser spike, among them the socket address and the untested proxy cases."
         }
       ],
@@ -2172,14 +2331,21 @@
         {
           "revision": 2,
           "summary": "Accepted by the lead (IMP-0004) on the spec author's rulings in reviews 1 to 8; status draft to accepted, contract unchanged."
+        },
+        {
+          "revision": 3,
+          "summary": "its sources predate uniform records and are marked as a legacy gap."
         }
       ],
-      "evidence": []
+      "evidence": [],
+      "legacy_gaps": [
+        "sources"
+      ]
     },
     {
       "id": "BRN-0046",
-      "revision": 5,
-      "kind": "resolved_question",
+      "revision": 6,
+      "kind": "decision",
       "title": "Review 3: the spec author's rulings on the security and coverage reviews",
       "description": "Source: .design/evo-auth-spec-review-3.md, the spec author's rulings of 2026-11-11 on seven points from the reviews in BRN-0045. Where it differs from the spec, review 1 or review 2, review 3 wins. As with the earlier points, they were settled by the spec's author at the owner's direction, not by the owner (BRN-0018). RULINGS. A. Cookie tossing: the refresh token is {sessionId}.{secret} and only a hash of the secret is stored; __Host-{prefix}_uat holds {signedInSeconds}.{sessionId}, or 0 when signed out; the handshake, POST /token, sign-out and reverify use, among every refresh cookie value sent, the one whose session-id prefix equals the session in uat, with no storage lookup per value; an unmatched value is ignored and never clears anything; when uat is 0 the handshake ignores every refresh cookie; the docs name the threat, a hostile or compromised sibling subdomain (REQ-0008, REQ-0042, REQ-0081, REQ-0082). B. Client address: createAuthProxy takes a required clientAddress(request) with no default, with a recipe for each common host and an explicit socket recipe; the proxy deletes Forwarded, X-Forwarded-* and X-Real-IP; on Convex, registerRoutes refuses to start without the proxy secret unless the development cookie mode is on, which replaces direct mode on Convex (review 2 ruling 3); start needs at most a loose per-address bucket; per-address callback, token and handshake buckets count only refused exchanges, and successful ones are limited per session (REQ-0045, REQ-0083, REQ-0019). C. Start stores nothing: __Host-{prefix}_oauth holds a sealed {state, codeVerifier, provider, redirect, intent, sessionId, exp}: AES-256-GCM, a random 96-bit IV for each seal, the cookie name as additional authenticated data, the key derived by HKDF from the master secret; HttpOnly, SameSite=Lax; the callback checks exp first, opens it, compares the state in constant time and clears it; two sign-in tabs overwrite each other and the losing tab gets the generic refusal and a fresh sign-in link; the oauthStates table, its cap and its cleanup go. AES-GCM in an HTTP action was to be checked first, with the row design (a counter document, a cap of at least 100,000, applied after the per-address bucket) as the fallback (REQ-0013, REQ-0052, REQ-0075). The Convex spike's addendum then ran it on a local backend (BRN-0041). D. A transient handshake failure (rate limit, storage error, failed sign) sets no cookie and returns once under the loop guard; a 429 carries Retry-After; no-store stays; the provider then tries POST /token once when uat says signed in and leaves uat alone if that also fails transiently; a refused refresh token still clears. This amends review 2 ruling 5 (REQ-0090, REQ-0043, REQ-0080). E. Reverification start accepts the current-generation unused token, or the previous one inside the grace window, for the session named in uat; anything else known is reuse and revokes the session; it sends prompt=select_account; the callback refuses a GitHub account not linked to the session's user and leaves the session untouched; success stamps the existing session and neither replaces nor revokes it. The ruling calls the stamp reverifiedAt; the records keep the name lastVerifiedAt. The docs say reverification is only as strong as the user's GitHub session (REQ-0065). F. exchangeCode always sends redirect_uri; the fake GitHub refuses a mismatch; the docs and check warn prominently to turn wildcard redirect matching off, which is the real fix. GitHub documents only that it can use redirect_uri to match at the exchange, so what it does on a mismatch is unverified (GitHub, Authorizing OAuth apps, as cited by review 3) (REQ-0013, REQ-0060, REQ-0089). G. Ban is an internal function, run only with deployment access; there is no evo-auth ban. This supersedes the banning wording of spec section 8 (REQ-0025). CHANGES APPLIED WITHOUT A QUESTION, confirmed by the author: getAuth's Origin rule for non-GET requests; the proxy's path pinning and header allowlist; fromEnv split by role (render, proxy, auth); serializable storage operations; expiring limiter rows and buckets for sign-out, /me and /sessions; the signing preflight's thumbprint check and a key activate step; broadcast tokens adopted only for the tab's own user and session; the callback revoking the session it replaces, except a reverify callback, which keeps its session; a git-ignored keys file; a claim size limit (the spec's 1.2 KB) with length limits on name and picture; exact framework versions in the example app; docs on upgrades, supported versions and rotating the master secret, which say that in-flight sign-ins fail and limiter rows reset. The author's open risks: AES-GCM on Convex cloud, and GitHub's undocumented checks at the exchange. AMENDED BY REVIEW 4 (BRN-0048), so this record does not state these points as the current plan: ruling A's transient refusal of duplicate matching values is replaced by picking, by secret hash, the value that matches one of the session's live token rows; ruling E gains that a new session starts with lastVerifiedAt unset, so only a reverify callback sets it; ruling B's loose start bucket is removed; the applied expiry of limiter rows moves out of limiter writes into a batched sweep with a singleton guard; and sign-out with no matching value also expires the product's own refresh cookie. AMENDED BY REVIEWS 6 AND 7 (BRN-0051, BRN-0053): ruling A's token {sessionId}.{secret} with a stored hash of the secret is replaced by {sid}.{gen}.{nonce}.{mac} with only the hash of the nonce stored, and matching by secret hash against token rows is replaced by the MAC check and the nonce hashes on the session row. AMENDED BY REVIEW 8 (BRN-0055): sign-out no longer has a per-address bucket; /me and /sessions keep theirs.",
       "status": "accepted",
@@ -2208,19 +2374,19 @@
         {
           "id": "BRN-0045",
           "relation": "derives_from",
-          "reviewed_revision": 2,
+          "reviewed_revision": 3,
           "review_note": "The seven questions review 3 answers come from these two reviews."
         },
         {
           "id": "BRN-0043",
           "relation": "derives_from",
-          "reviewed_revision": 3,
+          "reviewed_revision": 4,
           "review_note": "Review 3 amends review 2 rulings 3 and 5."
         },
         {
           "id": "BRN-0041",
           "relation": "derives_from",
-          "reviewed_revision": 3,
+          "reviewed_revision": 4,
           "review_note": "Ruling C asked for AES-GCM in an HTTP action to be checked first; the spike addendum records that check."
         }
       ],
@@ -2244,13 +2410,17 @@
         {
           "revision": 5,
           "summary": "Accepted by the lead (IMP-0004) on the spec author's rulings in reviews 1 to 8; status draft to accepted, contract unchanged."
+        },
+        {
+          "revision": 6,
+          "summary": "Kind normalised from resolved_question to decision for uniform records."
         }
       ],
       "evidence": []
     },
     {
       "id": "BRN-0047",
-      "revision": 2,
+      "revision": 3,
       "kind": "research_finding",
       "title": "Second security check of the review 3 fixes",
       "description": "A second independent security check, of 2026-11-11, read the requirements and architecture as revised for review 3 (BRN-0046) and the Convex spike addendum. It found nothing that forges a token and judged all sixteen findings of the first security review and rulings B to F carried, with ruling A and ruling G partly closed. The report itself is not kept in the repository; this item records its findings. NEW FINDINGS. N1, medium: sign-out and the replaced revocation at sign-in acted on the session named by the refresh value's prefix with no check of the secret, and a session id is not secret (it is in uat, the sid claim, useAuth().sessionId and GET /sessions), so anyone outside a browser could revoke a known session with a forged cookie pair and a forged Origin. N2, medium: start, callback and handshake are GETs with no Origin check, so any web page could trip a visitor's per-address buckets with cookieless cross-site requests and lock out everyone behind that address; the start bucket also wrote a row on every start, against REQ-0075's \"start writes no storage row\". N3, medium and inferred: deleting up to 10 expired rows inside every limiter write would make concurrent limiter writes, refreshes included, conflict on the same oldest rows. N4, low: a value tossed by a sibling with the victim's own session id made every handshake, POST /token, reverify start and sign-out a transient refusal; it went to the author. N5, low: a silent sign-in counted as a fresh verification, so script on the app origin could sign in again and delete the account without the account picker; it went to the author. N6, low: redirect_fallback events grew without limit from rotated IPv6 addresses. N7, medium, from published cookie-parsing research and not tested in a browser: an unpinned cookie reader that trims names with String.prototype.trim would read a sibling's lookalike uat whose name starts with U+00A0, U+FEFF or U+2000 as the real one and reopen login CSRF. N8, low: the documented ban wrapper was not required to be an internal function. MINOR: reverify start's revoking read had no named storage operation, and REQ-0015's handshake line left out the refresh cookie. It judged the other choices made while applying review 3 safe, except the duplicate refusal (N4) and the start bucket (N2). It could not judge AES-GCM on Convex cloud, whether a Convex component can register a cron, whether browsers send names that start with non-ASCII whitespace, or whether GitHub accepts a code twice. The spec's author ruled on N4 and N5 and on the list of the other changes (review 4, BRN-0048).",
@@ -2281,19 +2451,19 @@
         {
           "id": "BRN-0046",
           "relation": "derives_from",
-          "reviewed_revision": 5,
+          "reviewed_revision": 6,
           "review_note": "Read r4: Marked the sign-out bucket among the changes applied after review 3, which review 8 ruling Q1 removes."
         },
         {
           "id": "BRN-0045",
           "relation": "derives_from",
-          "reviewed_revision": 2,
+          "reviewed_revision": 3,
           "review_note": "The check re-examined each of the first security review's sixteen findings as carried after review 3."
         },
         {
           "id": "BRN-0041",
           "relation": "derives_from",
-          "reviewed_revision": 3,
+          "reviewed_revision": 4,
           "review_note": "The check weighed the Convex spike and its addendum, including the AES-GCM check on a local backend."
         }
       ],
@@ -2305,14 +2475,21 @@
         {
           "revision": 2,
           "summary": "Accepted by the lead (IMP-0004) on the spec author's rulings in reviews 1 to 8; status draft to accepted, contract unchanged."
+        },
+        {
+          "revision": 3,
+          "summary": "its sources predate uniform records and are marked as a legacy gap."
         }
       ],
-      "evidence": []
+      "evidence": [],
+      "legacy_gaps": [
+        "sources"
+      ]
     },
     {
       "id": "BRN-0048",
-      "revision": 5,
-      "kind": "resolved_question",
+      "revision": 6,
+      "kind": "decision",
       "title": "Review 4: the spec author's rulings on the second security check",
       "description": "Source: .design/evo-auth-spec-review-4.md, the spec author's rulings of 2026-11-11 on the second security check (BRN-0047). Where it differs from the spec or reviews 1 to 3, review 4 wins. As with the earlier points, they were settled by the spec's author at the owner's direction, not by the owner (BRN-0018). RULING 1 (N4, amends ruling A). The real refresh value has to win, with no cap on candidates. The operation reads the session's live token rows by session id in one read (the current row, plus the previous row while it is inside the grace window), hashes every value carrying the prefix that matches uat, compares the hashes in memory and uses the value that matches. Only when no value matches a live row are the values looked up in history for reuse detection, at most 4 lookups; the real cookie is absent then, so the cap buries nothing. If no value matches a live row and none hits history, all are ignored. This applies to the handshake, POST /token, sign-out and reverify start, and the transient refusal for more than one matching value goes (REQ-0081, REQ-0090). RULING 2 (N5, amends ruling E). A new session starts with lastVerifiedAt unset; only a reverify callback whose authorize request carried prompt=select_account sets it. Showing the picker on every sign-in was rejected as an extra click for every user. The docs say a script on the app origin can still navigate to reverify and the picker then needs a real click on github.com, so this limits script injection but does not defeat it (REQ-0007, REQ-0065, REQ-0082). AGREED WITHOUT A RULING: (a, N1) sign-out and the replaced revocation look the matching value up by secret hash in the same operation and act only when a row of that session exists; the operations take the secret hash, never a bare session id; (b, N2) start has no bucket and writes no storage, requests carrying nothing to check and Origin-refused requests count toward no bucket, per-address refusal buckets count only refusals after a storage read or after the oauth cookie opened, and the security model says users sharing an address can still use up each other's refusal buckets; (c, N3) a limiter write deletes only its own expired row and other expired rows go through the batched cleanup, which needs a singleton guard (a document holding the scheduled job's id), and whether a Convex component can register its own cron is unverified; (d, N6) redirect_fallback events also pass one site-wide bucket of 100 per 600 s, above which the fallback still happens and only the event is skipped; (e, N7, corrected by the author) the cookie reader splits pairs on ; and each pair at its first =, trims only ASCII space and tab, compares names byte for byte and ignores a pair with no =; a pair whose raw name carries anything else is ignored and does not make the real name absent; a name is absent only when it appears byte-identically more than once; tests cover names starting with U+00A0, U+FEFF and U+2000, which come from published research and were not tested in a browser; (f, N8) the documented and example ban function is an internalMutation, and a test asserts it is absent from the app's public API; (g) reverify start's revoking read gets a named storage operation, and REQ-0015's handshake line names the refresh cookie. CHOICES MADE WHILE APPLYING REVIEW 3: all stand, with two corrections: the handshake refuses any request carrying Sec-Purpose: prefetch without rotating anything, beside the 405 for HEAD, because browsers and extensions prefetch on their own; and sign-out with no matching value also expires the product's own host-only refresh cookie. Auth-event retention stays out of the records as a new setting would be; it is logged as a tracked item. The author's assessment: Complexity High, Confidence 85%, with three unproven points: AES-GCM in a Convex HTTP action (verified on a local backend per the spike addendum, BRN-0041; Convex cloud is unverified), GitHub's checks at the exchange, and the Unicode cookie cases. Order advised: build the cookie reader and the token-matching path with their tests first, including a Playwright run of the tossing and Unicode cases in all three browsers. AMENDED BY REVIEW 5 (BRN-0050), so this record does not state these points as the current plan: ruling 1's cap of 4 history lookups is removed, because in the theft case the victim's own cookie is the old token and a cap can bury it; with no live match every distinct candidate is looked up in history, only for a live session, and a refused request also counts toward a per-session refusal bucket. Point b gains that a reverify start refused after its storage read counts toward the token and handshake refusal bucket; point d gains the bucket order, site-wide first; the three-browser probe of point e also runs with the production cookie names on two sibling hosts. AMENDED BY REVIEWS 6 AND 7 (BRN-0051, BRN-0053): ruling 1's read of live token rows and its comparison of secret hashes are replaced by the MAC check in the route handler and the nonce hashes on the session row; its \"first live match wins\" gives way to reuse whenever a valid old token is present (review 7 ruling A); point a's operations take verified candidates, never a secret hash, and still never a bare session id. AMENDED BY REVIEW 8 (BRN-0055), so this record does not state these points as the current plan: point b's token and handshake refusal bucket per address goes, so the handshake, POST /token, sign-out and reverify start have no per-address bucket, and the callback refusal bucket is the only per-address refusal bucket left.",
       "status": "accepted",
@@ -2343,19 +2520,19 @@
         {
           "id": "BRN-0047",
           "relation": "derives_from",
-          "reviewed_revision": 2,
+          "reviewed_revision": 3,
           "review_note": "Review 4 answers the second security check: rulings on N4 and N5 and agreement with the other points."
         },
         {
           "id": "BRN-0046",
           "relation": "derives_from",
-          "reviewed_revision": 5,
+          "reviewed_revision": 6,
           "review_note": "Read r4: Marked the sign-out bucket among the changes applied after review 3, which review 8 ruling Q1 removes."
         },
         {
           "id": "BRN-0041",
           "relation": "derives_from",
-          "reviewed_revision": 3,
+          "reviewed_revision": 4,
           "review_note": "The lead's note under review 4 cites the spike addendum for AES-GCM and HKDF on a local backend."
         }
       ],
@@ -2379,13 +2556,17 @@
         {
           "revision": 5,
           "summary": "Accepted by the lead (IMP-0004) on the spec author's rulings in reviews 1 to 8; status draft to accepted, contract unchanged."
+        },
+        {
+          "revision": 6,
+          "summary": "Kind normalised from resolved_question to decision for uniform records."
         }
       ],
       "evidence": []
     },
     {
       "id": "BRN-0049",
-      "revision": 2,
+      "revision": 3,
       "kind": "research_finding",
       "title": "Independent recheck of the review 4 fixes",
       "description": "An independent recheck, of 2026-11-11, read the requirements, architecture and delivery records as revised for review 4 (BRN-0048) and the second security check (BRN-0047). Its verdict was fit to build on: findings N1 to N8, the two wording points and every ruling, note and correction of review 4 are carried with the same numbers and names, and it found no path that forges a token, takes over a session or lets an outsider sign a user out. The report itself is not kept in the repository; this item records its findings. NEW FINDINGS, all low. (1) Reverify start ran a storage operation with no rate-limit bucket: GET {basePath}/github/start?intent=reverify with a made-up uat and refresh pair cost one mutation and up to five index reads, refused and uncounted, while the same request to the handshake is capped. (2) The cap of 4 history lookups let a thief who also controls a sibling subdomain switch reuse detection off: once the thief has rotated the victim's stolen token, the victim's own cookie is the old token, and four tossed values with the victim's session id at longer paths push it to fifth place, so it is never looked up; the victim is signed out locally and the thief keeps the session until its absolute expiry. No fixed window avoids it. It offered either stating the limit in the security model or looking every candidate up in history at roughly 100 to 170 index reads per refused request at an 8 KB Cookie header (inferred, not measured), and recommended the first. (3) The three-browser cookie probe ran only in the development cookie mode, which drops the __Host- prefix, so it never tested the browser rule that the cookie reader relies on; a nameless cookie set from a sibling whose value starts with __Host-{prefix}_uat= is the known way around it. Current Chrome and Firefox are reported to reject such cookies; WebKit was not confirmed and nothing has run in a browser. (4) With the per-address redirect_fallback bucket checked first, rotating IPv6 addresses could still insert a limiter row per start request. (5) Under the recorded fallback design only, the per-address start bucket would bring back the cross-site lockout of N2. It judged the choices made while applying review 4 safe, apart from (1) and (5). It could not judge whether WebKit rejects nameless __Host- cookies, whether a Convex mutation's read of scheduled jobs takes part in conflict checks, sweep contention under a flood (inferred, not measured), or a sibling overflowing the cookie jar, which signs a user out but takes nothing over; AES-GCM on Convex cloud and GitHub's redirect_uri checks stay unverified as recorded. The spec's author ruled on (2) and agreed with the rest (review 5, BRN-0050).",
@@ -2418,13 +2599,13 @@
         {
           "id": "BRN-0048",
           "relation": "derives_from",
-          "reviewed_revision": 5,
+          "reviewed_revision": 6,
           "review_note": "Read r4: Marked the point of review 4 that review 8 ruling Q1 amends (point b's token and handshake refusal bucket per address), so this record does not state it as the current plan."
         },
         {
           "id": "BRN-0047",
           "relation": "derives_from",
-          "reviewed_revision": 2,
+          "reviewed_revision": 3,
           "review_note": "The recheck confirmed findings N1 to N8 of the second security check closed."
         }
       ],
@@ -2436,14 +2617,21 @@
         {
           "revision": 2,
           "summary": "Accepted by the lead (IMP-0004) on the spec author's rulings in reviews 1 to 8; status draft to accepted, contract unchanged."
+        },
+        {
+          "revision": 3,
+          "summary": "its sources predate uniform records and are marked as a legacy gap."
         }
       ],
-      "evidence": []
+      "evidence": [],
+      "legacy_gaps": [
+        "sources"
+      ]
     },
     {
       "id": "BRN-0050",
-      "revision": 4,
-      "kind": "resolved_question",
+      "revision": 5,
+      "kind": "decision",
       "title": "Review 5: the spec author's rulings on the recheck of the review 4 fixes",
       "description": "Source: .design/evo-auth-spec-review-5.md, the spec author's rulings of 2026-11-11 on the independent recheck of the review 4 fixes (BRN-0049). Where it differs from the spec or reviews 1 to 4, review 5 wins. As with the earlier points, they were settled by the spec's author at the owner's direction, not by the owner (BRN-0018). RULING 1 (recheck finding 2, amends review 4 ruling 1). The history lookup has no cap: with no live match, every candidate is looked up in history. Review 4's reasoning that the real cookie is absent in that case was wrong, because in the theft case the victim's own cookie is the old token and a cap can bury exactly the value detection needs; the stricter treatment also makes the code simpler. Two guards keep the cost bounded: history lookups run only after the live-row read has found a live session for the session id, so a made-up or dead session id stops after one read; and the candidates are deduplicated first, and a refused request counts toward the per-address refusal bucket and a per-session refusal bucket. Without the per-session bucket an attacker sending crafted headers for their own session from rotating IPv6 /64s gets about 170 reads per request with no limit; with it the cost stops at their own session, and new sessions are already capped at 10 sign-ins per 600 s per account. The roughly 100 to 170 reads at an 8 KB Cookie header is inferred, not measured; the measured figure is to be recorded when the code exists. AGREED WITHOUT A RULING. (a, finding 1) A reverify start refused after its storage read counts toward the token and handshake refusal bucket per address (300 per 600 s), peeked before the read; a start without candidates and every plain start touch no bucket; a cross-site image sends no Lax cookies, so this does not reopen the cross-site lockout. (b, finding 3) The three-browser cookie probe also runs with the production cookie names over HTTPS on two sibling hosts under one registrable domain, planting from the sibling a nameless cookie whose value starts with __Host-{prefix}_uat=, the lowercase name __host-{prefix}_uat with Domain, and the U+00A0, U+FEFF and U+2000 lookalikes; it passes when no browser sends a planted value as the real uat and records what each browser does. The author added that the nameless plant matters most: on a signed-out victim a planted uat would stand alone and, paired with a tossed refresh token, reopen login CSRF, so a browser that sends a planted value as the real uat blocks release until that hole is closed. (c, finding 4) redirect_fallback: the site-wide bucket is hit first and the per-address bucket only when the site bucket admits, so above 100 per 600 s neither bucket writes a row. (d, finding 5) Under the recorded fallback design only, start stores and counts only when Sec-Fetch-Dest is document or the header is absent; any other destination is refused with no row written. (e) A refresh value that matches no live row but hits history counts as reuse at sign-out and at sign-in too, since one matcher serves every route; the requirement states the rule once and tests cover an old real token at sign-out and at sign-in. (f) Auth-event retention is logged as a tracked item, outside these records. The author's assessment: Complexity High, Confidence 85%, with three unproven points: the production-cookie browser probe of (b), AES-GCM in a Convex HTTP action (verified on a local backend per the spike addendum, BRN-0041; Convex cloud is unverified), and GitHub's checks at the exchange, which only turning wildcard matching off fully covers. Order advised: run the probe of (b) before building on the cookie design, since it is the one check whose failure would reopen a closed attack. AMENDED BY REVIEWS 6 AND 7 (BRN-0051, BRN-0053), so this record does not state these points as the current plan: ruling 1's history lookups and its per-session refusal bucket are replaced by refresh tokens that prove their own origin by MAC, checked in memory before any storage call; the 100 to 170 read figure no longer applies; item e's \"hits history\" becomes a valid MAC on a superseded generation; a request whose candidates all fail the MAC counts toward no bucket. AMENDED BY REVIEW 8 (BRN-0055), so this record does not state these points as the current plan: item a is replaced; a reverify start counts toward no bucket and acts on reverifyStart's outcome in full, and the token and handshake refusal bucket per address it counted toward is removed.",
       "status": "accepted",
@@ -2476,19 +2664,19 @@
         {
           "id": "BRN-0049",
           "relation": "derives_from",
-          "reviewed_revision": 2,
+          "reviewed_revision": 3,
           "review_note": "Review 5 answers the recheck: a ruling on finding 2 and agreement with findings 1, 3, 4 and 5."
         },
         {
           "id": "BRN-0048",
           "relation": "derives_from",
-          "reviewed_revision": 5,
+          "reviewed_revision": 6,
           "review_note": "Read r4: Marked the point of review 4 that review 8 ruling Q1 amends (point b's token and handshake refusal bucket per address), so this record does not state it as the current plan."
         },
         {
           "id": "BRN-0041",
           "relation": "derives_from",
-          "reviewed_revision": 3,
+          "reviewed_revision": 4,
           "review_note": "The lead's note under review 5 cites the spike addendum for AES-GCM and HKDF on a local backend."
         }
       ],
@@ -2508,14 +2696,18 @@
         {
           "revision": 4,
           "summary": "Accepted by the lead (IMP-0004) on the spec author's rulings in reviews 1 to 8; status draft to accepted, contract unchanged."
+        },
+        {
+          "revision": 5,
+          "summary": "Kind normalised from resolved_question to decision for uniform records."
         }
       ],
       "evidence": []
     },
     {
       "id": "BRN-0051",
-      "revision": 3,
-      "kind": "resolved_question",
+      "revision": 4,
+      "kind": "decision",
       "title": "Review 6: the spec author's ruling on the per-session refusal bucket",
       "description": "Source: .design/evo-auth-spec-review-6.md, the spec author's ruling of 2026-11-11 on one point found while applying review 5. Where it differs from the spec or reviews 1 to 5, review 6 wins. As with the earlier points, it was settled by the spec's author at the owner's direction, not by the owner (BRN-0018). QUESTION. As applied from review 5 ruling 1, a refused request with no live match counted toward the per-session refusal bucket refresh_refusal_session, and a tripped bucket stopped the history lookups. The session id is not secret and a thief has it, so after rotating the stolen token the thief could keep the bucket tripped with 30 junk requests per 600 s from anywhere; the victim's old token then met a tripped bucket, got a transient refusal and was never looked up, so reuse was never detected. This needed no sibling subdomain. RULING 1. Neither skipping the bucket for small requests nor dropping it at about 85 times more reads: refresh tokens prove their own origin. The token is {sid}.{gen}.{nonce}.{mac}, where mac is an HMAC over sid, gen and nonce with a key from EVO_AUTH_SECRET through HKDF under its own label. A live match is gen equal to the session's current generation (or the previous one inside the grace window), a valid MAC and a nonce the row holds for that generation. A valid MAC with a gen older than the live window is reuse, because only the server can make a valid MAC, and the session is revoked; this replaces the history lookup completely. A value whose MAC fails is junk, rejected in memory. The per-session refusal bucket and the history lookups go; the deduplication and the per-address refusal bucket stay. Nothing is left to keep tripped, so a thief cannot suppress detection, with or without a sibling subdomain. A read-only database leak still yields no usable token, because the MAC key is not in the database. Grace and sibling rules stay, and the same matcher runs at the handshake, POST /token, sign-out, sign-in and reverify start. The stated cost: rotating EVO_AUTH_SECRET now signs everyone out. The real value still wins among duplicates, because there is no cap anywhere. RULING 2. Two repairs: a delivery task's \"nothing in the product reads a session without rotating\" becomes \"nothing issues tokens without rotating\", since reverify start reads and issues nothing; the reverification test gains its dependency on the start route's task. The author's assessment: Complexity High, Confidence 85%. Order advised: an independent check of this matcher alone before it is applied across the records (BRN-0052). AMENDED BY REVIEW 7 (BRN-0053), so this record does not state these points as the current plan: junk counts toward no bucket at all, not the per-address refusal bucket; a request carrying a live token and a valid old one is reuse; the nonce hash is taken over the nonce text; the session id is 128 random bits made by the product; \"every refused request costs exactly one read\" becomes a small fixed set of reads. AMENDED BY REVIEW 8 (BRN-0055): the per-address refusal bucket that ruling 1 keeps is removed from the handshake, POST /token, sign-out and reverify start.",
       "status": "accepted",
@@ -2549,13 +2741,13 @@
         {
           "id": "BRN-0050",
           "relation": "derives_from",
-          "reviewed_revision": 4,
+          "reviewed_revision": 5,
           "review_note": "Read r3: Marked item a of review 5, which review 8 ruling Q1 replaces (reverify start refusals counted toward the token and handshake refusal bucket, peeked before the read)."
         },
         {
           "id": "BRN-0041",
           "relation": "derives_from",
-          "reviewed_revision": 3,
+          "reviewed_revision": 4,
           "review_note": "Review 6 relies on the Convex spike showing HMAC and HKDF working in queries and mutations."
         }
       ],
@@ -2571,13 +2763,17 @@
         {
           "revision": 3,
           "summary": "Accepted by the lead (IMP-0004) on the spec author's rulings in reviews 1 to 8; status draft to accepted, contract unchanged."
+        },
+        {
+          "revision": 4,
+          "summary": "Kind normalised from resolved_question to decision for uniform records."
         }
       ],
       "evidence": []
     },
     {
       "id": "BRN-0052",
-      "revision": 3,
+      "revision": 4,
       "kind": "research_finding",
       "title": "Independent check of the review 6 refresh token",
       "description": "An independent check, of 2026-11-11, looked at the {sid}.{gen}.{nonce}.{mac} matcher of review 6 (BRN-0051) alone, against the requirements, architecture and delivery records and the Convex spike. The report itself is not kept in the repository; this item records its findings. VERDICT: sound once the details are settled. If the MAC is computed only after the state change commits, a valid MAC proves the server issued that exact token for that session and generation, so a valid MAC on a generation behind the live window is proof of reuse with no history lookup. It walked theft with the victim returning after and inside the grace window, two tabs, a lost response, a failed sign after commit, a token from an old browser profile and a revoked, expired or deleted session, and found each ends as the records intend. CASES REVIEW 6 DID NOT NAME. A valid MAC on the previous generation with a nonce that is not the used one (a dropped sibling) is reuse; a valid MAC on the current generation with a nonce the row does not hold cannot happen without a leaked key or a database restore and is also reuse; a generation newer than current matches nothing and revokes nothing; a request with a live token and a valid old one went to the author. ATTACKERS. A sibling subdomain can plant only junk, which costs no storage and buries nothing; a network attacker who knows a session id but holds no token can do nothing; a thief with one old token can revoke that session, as before; a read-only database copy yields no token. A holder of the master secret can forge a valid MAC on generation 0 for any known session id and so force that session's revocation; storing SHA-256 of the nonce keeps the master secret plus a database copy from yielding a usable token. CONSTRUCTION. Key by HKDF-SHA-256 with the label evo-auth/v1/refresh-mac; HMAC-SHA-256, the full 32 bytes, over the ASCII text {sid}.{gen}.{nonce}; no field can contain a dot; gen strict decimal; comparison with timingSafeEqual; parse failure, wrong length and wrong MAC one outcome, junk. PLACEMENT. The MAC is checked in the route handler before any storage call, because the Convex component reads no environment variables and holds no secrets; the storage operations take the session id and the verified candidates as {generation, nonceHash} through a type only core's verify function makes, and are server-only. The MAC for a new token must be computed after commit, from the generation the operation returns. RATE LIMITS. Counting junk per address would cost a limiter write per junk request and could let a sibling lock out a shared address; it recommended junk count nowhere. A request with a valid MAC costs a fixed set of reads: the session, its user for the liveness check and the limiter row; \"exactly one read\" was loose. It listed, record by record, what had to be removed or rewritten, gave the wording to write and listed new tests. It could not judge whether Convex document ids are ever reused, whether component mutations are unreachable from clients, cookie-jar eviction by a sibling, HMAC key derivation on Convex cloud (verified on a local backend only) or the timing of timingSafeEqual in the Convex runtime; a database restored to an earlier point signs users out and revokes nobody. The author ruled on its two open points and its details (review 7, BRN-0053). AMENDED BY REVIEW 8 (BRN-0055): the limiter row is not among the reads of a refused request, because no limiter is consulted there; a database restore revokes as refresh_reuse a user holding a grace sibling issued after the backup.",
@@ -2613,13 +2809,13 @@
         {
           "id": "BRN-0051",
           "relation": "derives_from",
-          "reviewed_revision": 3,
+          "reviewed_revision": 4,
           "review_note": "Read r2: Marked ruling 1's per-address refusal bucket, which review 8 ruling Q1 removes from the four routes that act on a refresh value."
         },
         {
           "id": "BRN-0041",
           "relation": "derives_from",
-          "reviewed_revision": 3,
+          "reviewed_revision": 4,
           "review_note": "The check weighed the Convex spike: no environment variables in the component, and HKDF and HMAC on a local backend only."
         }
       ],
@@ -2635,14 +2831,21 @@
         {
           "revision": 3,
           "summary": "Accepted by the lead (IMP-0004) on the spec author's rulings in reviews 1 to 8; status draft to accepted, contract unchanged."
+        },
+        {
+          "revision": 4,
+          "summary": "its sources predate uniform records and are marked as a legacy gap."
         }
       ],
-      "evidence": []
+      "evidence": [],
+      "legacy_gaps": [
+        "sources"
+      ]
     },
     {
       "id": "BRN-0053",
-      "revision": 3,
-      "kind": "resolved_question",
+      "revision": 4,
+      "kind": "decision",
       "title": "Review 7: the spec author's rulings on the check of the review 6 refresh token",
       "description": "Source: .design/evo-auth-spec-review-7.md, the spec author's rulings of 2026-11-11 on the independent check of the review 6 refresh token (BRN-0052). Where it differs from the spec or reviews 1 to 6, review 7 wins. As with the earlier points, they were settled by the spec's author at the owner's direction, not by the owner (BRN-0018). RULING A (a live token and a valid old one in one request). R: any valid old token revokes the session, whatever else is present. An honest browser sends two refresh values only after basePath is changed to a path nested under the old one, and signing each user out once is an acceptable price; an old token sent alone already revokes, so R gives an attacker nothing new; R keeps the evidence when a thief plants a newer token through a sibling subdomain. This replaces review 4 ruling 1's \"first live match wins\" wherever a valid old token is present. RULING B (requests whose candidates all fail the MAC). (i): junk counts nowhere. It makes no storage call, counts toward no bucket and gets the generic refusal. Review 6's \"counts toward nothing but the per-address refusal bucket\" was wrong, because a limiter write per junk request undoes the in-memory check. Junk still costs an HTTP action call; that is host-level abuse, which EVO_AUTH does not try to solve. DETAILS AGREED, WITH THREE CHANGES. (1) The MAC is verified in the route handler before any storage call, because the Convex component reads no environment variables and holds no secrets; storage operations take the session id and the verified candidates as {generation, nonceHash} through a type only core's verify function makes; no operation revokes on a session id without a valid-MAC candidate. Change: this rests on component mutations being unreachable from clients, which is unverified, so the existing Convex spike gains a check that calls a component mutation from a client and expects a refusal, run before item 1 is built on that assumption. (2) The MAC for a new token is computed after its storage operation commits, from the session id and generation the operation returns; the signing pipeline's step 1 makes the nonce and its hash, step 3 computes the MAC and signs the access token, and a failure there is signing_failed with no Set-Cookie while the committed change stands. (3) Storage keeps only SHA-256 of the nonce on the session row (currentNonceHashes, previousNonceHash, previousUsedAt); the refreshTokens table and all token history go. (4) Construction: HKDF-SHA-256 with the label evo-auth/v1/refresh-mac, HMAC-SHA-256 over the ASCII text {sid}.{gen}.{nonce}, full 32 bytes, gen strict decimal of at most 9 digits, a 32-byte nonce as 43 base64url characters, timingSafeEqual, and one junk outcome. Change to 3 and 4: the hash is taken over the exact nonce text that was MACed, not over decoded bytes, so a non-canonical base64url spelling of the same bytes cannot match. (5) A dropped grace sibling and a current-generation nonce the row does not hold are reuse; a generation newer than current matches nothing and revokes nothing, which also covers a database restored from backup: users are signed out quietly with nothing revoked. (6) A session id is never reused. Change: do not depend on Convex never reusing document ids; the session id is 128 random bits in base64url, stored as an indexed field, so non-reuse holds by construction. (7) The docs state two costs: rotating EVO_AUTH_SECRET signs everyone out, and anyone holding the master secret can forge a token for a known session id and force that session's revocation. (8) \"Every refused request costs exactly one read\" becomes the same small fixed set of reads: the session, its user for the liveness check and the limiter row. Still unverified: HKDF to an HMAC key on Convex cloud; testing it needs a cloud deployment, and until one exists the local backend result stands. The author's assessment: Complexity High, Confidence 87%; what remains is the production-cookie browser probe, AES-GCM inside a Convex HTTP action (verified on a local backend per the spike addendum, BRN-0041; Convex cloud is unverified), GitHub's checks at the exchange and the two Convex checks above. Order advised: apply A, B and the details, then run one spike covering the remaining local checks: component mutations from a client, AES-GCM in an HTTP action and the production-cookie probe. AMENDED BY REVIEW 8 (BRN-0055), so this record does not state these points as the current plan: detail 8's list of reads loses the limiter row, since no limiter is consulted for a refused refresh request (ruling Q1); detail 5's restore case becomes \"a restore signs users out; a user holding a grace sibling issued after the backup is revoked as refresh_reuse instead\" (ruling Q2); the component-mutation check of detail 1 has run and was refused for every caller without the admin key on a local backend, under three conditions that each have a check, with Convex cloud unverified.",
       "status": "accepted",
@@ -2678,19 +2881,19 @@
         {
           "id": "BRN-0052",
           "relation": "derives_from",
-          "reviewed_revision": 3,
+          "reviewed_revision": 4,
           "review_note": "Read r2: Marked the points review 8 amends: the limiter row among the reads of a refused request (ruling Q1) and the restore case (ruling Q2)."
         },
         {
           "id": "BRN-0051",
           "relation": "derives_from",
-          "reviewed_revision": 3,
+          "reviewed_revision": 4,
           "review_note": "Read r2: Marked ruling 1's per-address refusal bucket, which review 8 ruling Q1 removes from the four routes that act on a refresh value."
         },
         {
           "id": "BRN-0041",
           "relation": "derives_from",
-          "reviewed_revision": 3,
+          "reviewed_revision": 4,
           "review_note": "Review 7 adds a component-mutation check to the Convex spike and keeps HKDF to an HMAC key on cloud as unverified."
         }
       ],
@@ -2706,13 +2909,17 @@
         {
           "revision": 3,
           "summary": "Accepted by the lead (IMP-0004) on the spec author's rulings in reviews 1 to 8; status draft to accepted, contract unchanged."
+        },
+        {
+          "revision": 4,
+          "summary": "Kind normalised from resolved_question to decision for uniform records."
         }
       ],
       "evidence": []
     },
     {
       "id": "BRN-0054",
-      "revision": 2,
+      "revision": 3,
       "kind": "research_finding",
       "title": "Last security look at the applied review 6 and 7 records",
       "description": "An independent security look, of 2026-11-11, at the four records after reviews 6 and 7 were applied (BRN-0051, BRN-0053) and at the Convex spike's Addendum 2. The report itself is not kept in the repository; this item records its findings. VERDICT: fit to accept once its fixes are made; reviews 6 and 7 are carried faithfully. HIGH: the three conditions behind \"only the app's server code can call the component's storage operations\" were stated nowhere and checked by nothing: the component defines no HTTP routes; no public app function passes caller input to exchangeRefresh, signOut, reverifyStart or completeSignIn, and the convex storage adapter is not exported; admin and deploy keys never reach the browser. The verified-candidate brand does not survive the function boundary, so any path past the handler lets a caller revoke any session whose id they know. MEDIUM: the verified candidate carries no sid, so only the reader's prefix filter tied a token to the uat session; verifyRefresh should take the session id and return junk unless the token's sid matches byte for byte, with a test sending another session's valid old token with the victim's uat. LOW: the no-bare-session-id rule read as covering revokeSession and the sign_failed revocation; reverify start's bucket peek could run before the MAC check; \"never reused\" was credited to the refusal of an existing id rather than the 128 random bits; a comma was missing between two HKDF labels. KNOWN POINTS: the lead's acceptance task still read against reviews 1 to 4; IMP-0016, IMP-0003 and ARC-0015 still described the client-reach check as pending; IMP-0041 and TST-0068 read as a request to the owner. QUESTIONS FOR THE AUTHOR: (Q1) a caller on the victim's public address could keep the token and handshake refusal bucket tripped with a revoked session's valid-MAC token, so the victim's old token met a 429 and reuse went undetected; (Q2) a database restore revokes as refresh_reuse a user holding a grace sibling issued after the backup, so \"revokes nobody\" was wrong. It could not judge Convex cloud, whether the storage adapter will in fact be exported, traceability.json or the link review notes. The author ruled on Q1, Q2 and the details (review 8, BRN-0055).",
@@ -2750,13 +2957,13 @@
         {
           "id": "BRN-0053",
           "relation": "derives_from",
-          "reviewed_revision": 3,
+          "reviewed_revision": 4,
           "review_note": "Read r2: Marked the points of review 7 that review 8 amends (detail 8's list of reads, detail 5's restore case) and recorded that detail 1's component-mutation check has run."
         },
         {
           "id": "BRN-0041",
           "relation": "derives_from",
-          "reviewed_revision": 3,
+          "reviewed_revision": 4,
           "review_note": "The look used the Convex spike, whose Addendum 2 holds the client-reach run."
         }
       ],
@@ -2768,14 +2975,21 @@
         {
           "revision": 2,
           "summary": "Accepted by the lead (IMP-0004) on the spec author's rulings in reviews 1 to 8; status draft to accepted, contract unchanged."
+        },
+        {
+          "revision": 3,
+          "summary": "its sources predate uniform records and are marked as a legacy gap."
         }
       ],
-      "evidence": []
+      "evidence": [],
+      "legacy_gaps": [
+        "sources"
+      ]
     },
     {
       "id": "BRN-0055",
-      "revision": 2,
-      "kind": "resolved_question",
+      "revision": 3,
+      "kind": "decision",
       "title": "Review 8: the spec author's rulings on the last security look",
       "description": "Source: .design/evo-auth-spec-review-8.md, the spec author's rulings of 2026-11-11 on two points from the last security look (BRN-0054) and on the Convex check asked for in review 7. Where it differs from the spec or reviews 1 to 7, review 8 wins. As with the earlier points, they were settled by the spec's author at the owner's direction, not by the owner (BRN-0018). RULING Q1 (a caller on the victim's address can keep reuse detection switched off). One step past reading the session whenever a candidate's MAC verifies: the per-address refusal bucket is dropped from the four routes that act on a refresh value, the handshake, POST {basePath}/token, sign-out and reverify start. Once a valid-MAC candidate gets its read, blocking the outcome saves nothing, and the bucket writes a limiter row on every refusal; it was there to stop probing and cheap guessing, which MAC tokens remove. The rule: junk makes no storage call and counts nowhere; a candidate whose MAC verifies is always read and its outcome is acted on in full (a live match rotates under the per-session success limit, reuse revokes, any other refusal gets the generic refusal); nothing shared can be tripped, so a caller on the same public address cannot switch off reuse detection or block another user's refresh. The security model gains one line: someone holding a real token, even one from a revoked session, can make the server do the small fixed set of reads (the session and its user) per request with no limit from the product; raw request volume is left to the host's rate limiting. The callback bucket stays, because it protects GitHub calls, and so does the per-session success limit. This replaces review 5 item a. RULING Q2 (a database restore can record a false theft). The restore line becomes \"a restore signs users out; a user holding a grace sibling issued after the backup is revoked as refresh_reuse instead\": the user is signed out either way, and the logged reason should say what really happened. DETAILS. (1) Agreed: verifyRefresh(key, value, sessionId) returns junk unless the token's sid equals the session id from uat byte for byte; the reader's prefix filter alone is not a security boundary. (2) Agreed: the no-bare-session-id rule covers the operations that act on a refresh value (exchangeRefresh, signOut, reverifyStart, and completeSignIn for the replaced session); revokeSession, revokeAllSessions, banUser, deleteUserStart and the sign_failed revocation take ids from a verified Bearer token, an admin call or the operation just committed, never from a cookie. (3) No longer needed: with no bucket on reverify start there is nothing to peek. (4) Agreed: \"never reused\" is credited to the 128 random bits; refusing an existing id is only a guard. COMPONENT REACH. Reported: on a local backend (convex 1.49.0) no caller without the admin key could run any component function, public or internal, on any client route (232 refused attempts, no row written), while the admin key ran all four; it holds on three conditions, that the component defines no HTTP routes, that the app-side package exports no public function forwarding caller input to a refresh operation, and that admin and deploy keys never reach the browser; Convex cloud is unverified (docs/spikes/convex.md, Addendum 2). Ruling: the three conditions are right, and each gets its check: no http.ts in the component, a test over the app package's public exports, and a scan that no key reaches the client bundle. The author's assessment: Complexity High, Confidence 88%; dropping the bucket removes a mechanism instead of adding one, and what remains is the production-cookie browser probe, AES-GCM inside a Convex HTTP action (verified on a local backend per the spike addendum, BRN-0041; Convex cloud is unverified), GitHub's checks at the exchange and the Convex cloud checks. Order advised: apply Q1 and Q2, then run the production-cookie probe, the last assumption that can be proven on a developer machine.",
       "status": "accepted",
@@ -2813,19 +3027,19 @@
         {
           "id": "BRN-0054",
           "relation": "derives_from",
-          "reviewed_revision": 2,
+          "reviewed_revision": 3,
           "review_note": "Review 8 answers the two questions and the details of the last security look."
         },
         {
           "id": "BRN-0053",
           "relation": "derives_from",
-          "reviewed_revision": 3,
+          "reviewed_revision": 4,
           "review_note": "Read r2: Marked the points of review 7 that review 8 amends (detail 8's list of reads, detail 5's restore case) and recorded that detail 1's component-mutation check has run."
         },
         {
           "id": "BRN-0041",
           "relation": "derives_from",
-          "reviewed_revision": 3,
+          "reviewed_revision": 4,
           "review_note": "The component-reach ruling rests on the spike, Addendum 2."
         }
       ],
@@ -2837,6 +3051,10 @@
         {
           "revision": 2,
           "summary": "Accepted by the lead (IMP-0004) on the spec author's rulings in reviews 1 to 8; status draft to accepted, contract unchanged."
+        },
+        {
+          "revision": 3,
+          "summary": "Kind normalised from resolved_question to decision for uniform records."
         }
       ],
       "evidence": []

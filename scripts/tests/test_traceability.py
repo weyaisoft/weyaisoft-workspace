@@ -14,6 +14,7 @@ import yaml
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
 import validate_traceability as trace
+import spec
 import update_trace_hashes
 from git_test_support import isolate_git_environment
 
@@ -24,7 +25,8 @@ def link(identity, relation):
 
 
 def item(identity, links=(), status="accepted"):
-    return {"id": identity, "revision": 1, "kind": "fixture",
+    kind = {"BRN": "idea", "REQ": "requirement", "ARC": "component", "IMP": "task", "TST": "automated_test"}[identity[:3]]
+    return {"id": identity, "revision": 1, "kind": kind,
             "title": f"Contract for {identity}", "description": "A concrete fixture contract.",
             "status": status, "origin_ids": ["BRN-0001"], "links": list(links),
             "history": [{"revision": 1, "summary": "Initial contract."}], "evidence": []}
@@ -540,6 +542,102 @@ class TraceabilityTests(unittest.TestCase):
         finally:
             trace.subprocess.run = real
         self.assertEqual(calls[0].get("creationflags"), getattr(subprocess, "CREATE_NO_WINDOW", 0))
+
+
+    def test_accepted_standing_rule_must_reach_every_delivery_task(self):
+        rule = dict(item("BRN-0002"), kind="standing_rule", origin_ids=["BRN-0002"], status="draft")
+        task = item("IMP-0001", status="implemented")
+        items = {"BRN-0002": rule, "IMP-0001": task}
+        trace.validate_rules(items)  # A draft rule binds nothing yet.
+        rule["status"] = "accepted"
+        with self.assertRaisesRegex(trace.TraceError, "standing rule"):
+            trace.validate_rules(items)
+        task["origin_ids"] = ["BRN-0001", "BRN-0002"]
+        trace.validate_rules(items)
+        task["origin_ids"] = ["BRN-0001"]
+        task["kind"] = "method"  # The planning-method starter is the kit itself, not delivery.
+        trace.validate_rules(items)
+
+    def add_mockup(self, name="REQ-0001", state="approved"):
+        path = f"PRD/mockups/{name}.html"
+        self.write(path, "<!-- trace: BRN-0001 REQ-0001 -->\n<p>Mock</p>\n")
+        self.add_mapping(path, ["BRN-0001", "REQ-0001"], role="planning")
+        approval = {"state": state} if state == "pending" else {"state": state, "date": "2026-11-11"}
+        self.record("REQ-0001")["mockup"] = {"path": path, "approval": approval}
+
+    def test_mockup_has_one_place_and_gates_acceptance(self):
+        self.add_mockup()
+        self.save()
+        trace.validate(self.root)
+        self.record("REQ-0001")["mockup"]["approval"] = {"state": "pending"}
+        self.rejected("needs its mockup approved")
+        self.record("REQ-0001")["status"] = "draft"
+        self.record("ARC-0001")["status"] = "draft"
+        self.record("IMP-0001")["status"] = "draft"
+        self.record("TST-0001")["status"] = "draft"
+        self.save()
+        trace.validate(self.root)  # A draft requirement may wait on its mockup.
+
+    def test_mockup_named_for_another_requirement_is_rejected(self):
+        self.add_mockup()
+        self.record("REQ-0001")["mockup"]["path"] = "PRD/mockups/REQ-0002.html"
+        self.write("PRD/mockups/REQ-0002.html", "<!-- trace: BRN-0001 REQ-0001 -->\n")
+        self.add_mapping("PRD/mockups/REQ-0002.html", ["BRN-0001", "REQ-0001"], role="planning")
+        self.rejected("mockup must be PRD/mockups/REQ-0001.html")
+
+    def test_mockup_file_without_a_requirement_is_rejected(self):
+        self.add_mockup()
+        del self.record("REQ-0001")["mockup"]
+        self.rejected("no requirement names this mockup")
+
+    def test_prd_holds_only_records_readme_and_mockups(self):
+        self.write("PRD/notes.md", "<!-- trace: BRN-0001 REQ-0001 -->\nLoose notes.\n")
+        self.add_mapping("PRD/notes.md", ["BRN-0001", "REQ-0001"], role="planning")
+        self.rejected("PRD holds only the records")
+        self.write("PRD/adoption.yaml", "# trace: BRN-0001 REQ-0001\nlegacy_files:\n- PRD/notes.md\n")
+        self.add_mapping("PRD/adoption.yaml", ["BRN-0001", "REQ-0001"], role="planning")
+        self.save()
+        trace.validate(self.root)  # Listed at adoption, waiting to be rehomed.
+        (self.root / "PRD/notes.md").unlink()
+        self.files = [entry for entry in self.files if entry["path"] != "PRD/notes.md"]
+        self.rejected("no longer exists; remove it from legacy_files")
+
+
+    def test_records_reject_free_form_kinds_and_untyped_findings(self):
+        self.record("REQ-0001")["kind"] = "product_requirement"
+        self.rejected("is not one of")
+        self.record("REQ-0001")["kind"] = "requirement"
+        self.docs["PRD/brainstorm.yaml"]["items"].append(
+            dict(item("BRN-0002"), kind="research_finding", origin_ids=["BRN-0002"]))
+        self.rejected("brainstorm")
+        self.record("BRN-0002")["sources"] = [{"ref": "https://example.invalid/guide", "checked": "2026-11-11"}]
+        self.save()
+        trace.validate(self.root)
+
+    def test_spec_renders_from_records_and_ticket_reads_back_gaps(self):
+        self.add_mockup(state="approved")
+        self.record("TST-0001").update(kind="user_check", steps=["Open the app", "See the mock's layout"])
+        self.docs["PRD/brainstorm.yaml"]["items"].append(
+            dict(item("BRN-0002", status="draft"), kind="open_question", origin_ids=["BRN-0002"],
+                 title="Which theme ships first?"))
+        self.save()
+        items, name = spec.load(self.root)
+        text = spec.render(items, name)
+        for expected in ("## Requirements and their checks", "`PRD/mockups/REQ-0001.html` (approved on 2026-11-11)",
+                         "2. See the mock's layout", "## Build order", "1. **IMP-0001**", "Which theme ships first?"):
+            self.assertIn(expected, text)
+        brief, gaps = spec.ticket(items, "IMP-0001")
+        self.assertFalse(gaps, brief)
+        self.record("REQ-0001")["mockup"]["approval"] = {"state": "pending"}
+        self.docs["PRD/brainstorm.yaml"]["items"].append(
+            dict(item("BRN-0003"), kind="standing_rule", origin_ids=["BRN-0003"], title="Schema driven"))
+        self.save()
+        brief, gaps = spec.ticket(*[spec.load(self.root)[0], "IMP-0001"])
+        self.assertTrue(gaps)
+        self.assertIn("REQ-0001 mockup is pending", brief)
+        self.assertIn("standing rule BRN-0003 (Schema driven)", brief)
+        with self.assertRaisesRegex(trace.TraceError, "not a delivery task"):
+            spec.ticket(items, "REQ-0001")
 
 
 if __name__ == "__main__":

@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0003",
-  "revision": 9,
+  "revision": 10,
   "document": "architecture",
   "status": "accepted",
   "title": "Architecture",
@@ -1174,7 +1174,7 @@
         {
           "id": "ARC-0026",
           "relation": "depends_on",
-          "reviewed_revision": 4,
+          "reviewed_revision": 5,
           "review_note": "Read ARC-0026 r3: cap_reached is gone; the codes live in one table that feeds the error-code reference. This item was revised in the same change to match."
         },
         {
@@ -2281,8 +2281,8 @@
     },
     {
       "id": "ARC-0019",
-      "revision": 8,
-      "kind": "design_constraint",
+      "revision": 9,
+      "kind": "constraint",
       "title": "Appearance, accessibility and CSP",
       "description": "Styles ship as one CSS file, @evo-auth/react/styles.css, that the app imports; nothing injects styles at run time and no component renders a style attribute, so a strict style-src needs no exception. Every colour, radius, spacing and font is a CSS variable (--evo-color-*, --evo-radius-*, --evo-font-*); no colour is hard-coded. appearance has two parts: classNames, a slot-to-class map for every styled component's named parts (for example card, header, providerButton, avatar, menu, menuItem, dialog, sessionRow), added beside the defaults; and variables, applied after mount through the CSSOM, which CSP does not block. For a first paint with custom variables under a strict CSP the docs tell the app to set them in its own stylesheet. Both options have defaults, so a component works with neither. Accessibility: keyboard operation for every control, visible focus, the menu-button and modal-dialog patterns with focus return and Escape, labelled controls, WCAG 2.2 AA contrast with the default tokens and layouts that work at 320 px; a test computes the contrast ratios of REQ-0029 from the light and dark token values. CSP: the package's components and pages ship no inline script. A framework that adds inline scripts needs a nonce made fresh for each response: in the TanStack Start example a request middleware makes 16 random bytes per response, puts them in the Content-Security-Policy header (script-src 'nonce-...' with no unsafe-inline) and passes them to createRouter({ ssr: { nonce } }). Whether that option covers all three of Start's inline scripts is unverified; the three-browser check of REQ-0077 in ARC-0025 settles it, and the nonce lives in one example module so a fix stays there.",
       "status": "accepted",
@@ -2392,6 +2392,10 @@
         {
           "revision": 8,
           "summary": "Accepted by the lead (IMP-0004) on the spec author's rulings in reviews 1 to 8; status draft to accepted, contract unchanged."
+        },
+        {
+          "revision": 9,
+          "summary": "Kind normalised from design_constraint to constraint for uniform records."
         }
       ],
       "evidence": []
@@ -2868,7 +2872,7 @@
         {
           "id": "REQ-0071",
           "relation": "implements",
-          "reviewed_revision": 6,
+          "reviewed_revision": 7,
           "review_note": "Read r5: Origins recomputed: BRN-0054, BRN-0055 now reachable through the review 8 links of its upstream items; contract unchanged."
         },
         {
@@ -2999,7 +3003,7 @@
         {
           "id": "REQ-0036",
           "relation": "implements",
-          "reviewed_revision": 3,
+          "reviewed_revision": 4,
           "review_note": "The six acceptance checks run against this app."
         },
         {
@@ -3047,7 +3051,7 @@
         {
           "id": "ARC-0019",
           "relation": "depends_on",
-          "reviewed_revision": 8,
+          "reviewed_revision": 9,
           "review_note": "Read r7: Origins recomputed: BRN-0054, BRN-0055 now reachable through the review 8 links of its upstream items; contract unchanged."
         },
         {
@@ -3178,13 +3182,13 @@
         {
           "id": "REQ-0071",
           "relation": "implements",
-          "reviewed_revision": 6,
+          "reviewed_revision": 7,
           "review_note": "Read r5: Origins recomputed: BRN-0054, BRN-0055 now reachable through the review 8 links of its upstream items; contract unchanged."
         },
         {
           "id": "REQ-0036",
           "relation": "implements",
-          "reviewed_revision": 3,
+          "reviewed_revision": 4,
           "review_note": "Playwright runs the six acceptance checks on the example app."
         },
         {
@@ -3262,8 +3266,8 @@
     },
     {
       "id": "ARC-0026",
-      "revision": 4,
-      "kind": "design_constraint",
+      "revision": 5,
+      "kind": "constraint",
       "title": "Logging and error policy",
       "description": "Every failure on the auth surface is one AuthError with a reason code and an HTTP status, rendered as {error: code} or, for GET navigation routes, as a redirect to signInUrl with error=code. The codes are defined in one table in core, from which the error-code reference is generated (ARC-0039): invalid_request, origin_refused, proxy_refused, rate_limited, oauth_failed, invalid_refresh, session_ended, refresh_reuse, unauthenticated, not_found, reverification_required, signing_failed and unavailable. A refusal never echoes input and never says whether a user, account or session exists; unknown or malformed input is refused, never guessed at. Logging goes through one injected logger (console by default) that takes an event name and a code only: never a token, cookie, header, secret, function argument, raw address or redirect value. Convex functions are written so their arguments carry no secret (ARC-0015). Unexpected exceptions are caught at the handler, logged by name and returned as unavailable.",
       "status": "accepted",
@@ -3334,6 +3338,10 @@
         {
           "revision": 4,
           "summary": "Accepted by the lead (IMP-0004) on the spec author's rulings in reviews 1 to 8; status draft to accepted, contract unchanged."
+        },
+        {
+          "revision": 5,
+          "summary": "Kind normalised from design_constraint to constraint for uniform records."
         }
       ],
       "evidence": []
@@ -3608,8 +3616,8 @@
     },
     {
       "id": "ARC-0029",
-      "revision": 8,
-      "kind": "design_constraint",
+      "revision": 9,
+      "kind": "constraint",
       "title": "Room for later phases without building them",
       "description": "Phase 1 builds nothing for phases 2 and 3. The seams they will use exist for phase 1's own reasons: the storage interface and its flow functions (a SQLite adapter for the standalone server), the Fetch handler (a Node HTTP server package), the provider interface with its reserved oidc kind (the generic OAuth/OIDC provider), the audit writer and hooks (a later webhook sender), and the v claim (a later token version that may carry an o claim). No seam is added for any feature excluded from v1 or left out of phase 1: no dashboard, instance keys, JWT templates, satellite domains, organisations, webhooks, language packs, RegExp redirect origins, impersonation, MFA or passkeys.",
       "status": "accepted",
@@ -3667,25 +3675,25 @@
         {
           "id": "REQ-0038",
           "relation": "implements",
-          "reviewed_revision": 3,
+          "reviewed_revision": 4,
           "review_note": "Seams for the standalone server, webhooks and the generic OIDC provider exist; none is built."
         },
         {
           "id": "REQ-0039",
           "relation": "implements",
-          "reviewed_revision": 2,
+          "reviewed_revision": 3,
           "review_note": "The v claim leaves room for an o claim later; nothing is built."
         },
         {
           "id": "REQ-0040",
           "relation": "implements",
-          "reviewed_revision": 2,
+          "reviewed_revision": 3,
           "review_note": "No seam is added for any excluded Clerk feature."
         },
         {
           "id": "REQ-0070",
           "relation": "implements",
-          "reviewed_revision": 2,
+          "reviewed_revision": 3,
           "review_note": "Nothing on the phase 1 exclusion list is built or given a seam."
         },
         {
@@ -3739,6 +3747,10 @@
         {
           "revision": 8,
           "summary": "Accepted by the lead (IMP-0004) on the spec author's rulings in reviews 1 to 8; status draft to accepted, contract unchanged."
+        },
+        {
+          "revision": 9,
+          "summary": "Kind normalised from design_constraint to constraint for uniform records."
         }
       ],
       "evidence": []
@@ -4639,8 +4651,8 @@
     },
     {
       "id": "ARC-0038",
-      "revision": 6,
-      "kind": "design_constraint",
+      "revision": 7,
+      "kind": "constraint",
       "title": "Public-project files and portability check",
       "description": "The repository carries README.md with a quick start an agent can follow alone (install from tarballs, init, keys generate, check, mount, run), LICENSE (MIT), an SPDX-License-Identifier: MIT header in every source file, SECURITY.md with private reporting through GitHub security advisories once the owner's git remote exists, the versions that get fixes and the handling steps, with no promised response times (REQ-0087), docs/security-model.md with the limits of REQ-0082, CHANGELOG.md in Keep a Changelog form, CONTRIBUTING.md and semantic versioning from 0.1.0. docs/ also carries docs/upgrading.md with the upgrade and component schema policy (REQ-0085), docs/supported-versions.md listing only versions a recorded full-suite run passed on (REQ-0086, ARC-0025), docs/rotating-secrets.md for the master and proxy secrets (REQ-0084) and docs/github-oauth-app.md with the wildcard warning before the first step (REQ-0089). A repository check fails when a file is missing, a source file lacks the header, the version is below 0.1.0, or any source, default or example contains a machine path (a drive letter path, a home directory path) or names another repository, or when one of the named docs is missing, the security model lacks one of its twelve points or the GitHub guide's callback URL differs from the one evo-auth check prints.",
       "status": "accepted",
@@ -4768,14 +4780,18 @@
         {
           "revision": 6,
           "summary": "Accepted by the lead (IMP-0004) on the spec author's rulings in reviews 1 to 8; status draft to accepted, contract unchanged."
+        },
+        {
+          "revision": 7,
+          "summary": "Kind normalised from design_constraint to constraint for uniform records."
         }
       ],
       "evidence": []
     },
     {
       "id": "ARC-0039",
-      "revision": 7,
-      "kind": "design_constraint",
+      "revision": 8,
+      "kind": "constraint",
       "title": "Reference docs generated from the config definition",
       "description": "A generator in the repository reads the config definition and the EVO_AUTH_* names from core and writes docs/reference/configuration.md: each setting's name, type, default, limits and description, and each variable's purpose and strength rule. From the table of reason codes (ARC-0026) it writes docs/reference/errors.md: each code, its HTTP status, what it means and what the integrator or user can do. Hand edits are not made to either file. A check runs the generator into memory and fails when a committed file differs, and it runs with the repository checks.",
       "status": "accepted",
@@ -4852,7 +4868,7 @@
         {
           "id": "ARC-0026",
           "relation": "depends_on",
-          "reviewed_revision": 4,
+          "reviewed_revision": 5,
           "review_note": "Reads the table of reason codes."
         }
       ],
@@ -4884,6 +4900,10 @@
         {
           "revision": 7,
           "summary": "Accepted by the lead (IMP-0004) on the spec author's rulings in reviews 1 to 8; status draft to accepted, contract unchanged."
+        },
+        {
+          "revision": 8,
+          "summary": "Kind normalised from design_constraint to constraint for uniform records."
         }
       ],
       "evidence": []

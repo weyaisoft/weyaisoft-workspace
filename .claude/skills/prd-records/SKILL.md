@@ -9,7 +9,7 @@ Read `AGENTS.md`, `PRD/README.md` and the relevant records. Validate against `te
 
 ## Put each fact in one place
 
-- Planning contracts belong in `PRD/brainstorm.json`, `prd.json`, `architecture.json` or `implementation.json`.
+- Planning contracts belong in `PRD/brainstorm.json`, `prd.json`, `architecture.json` or `implementation.json`, with a `kind` from the stage's fixed list and its typed fields (`PRD/README.md`). Mockups belong in `PRD/mockups/REQ-NNNN.html`; nothing else goes in `PRD/`.
 - File-to-contract links belong in `PRD/traceability.json` and native file annotations.
 - Current facts, preferences, questions and active tasks belong in `memory.json`.
 - Durable choices and rationale belong in `decisions.json`.
