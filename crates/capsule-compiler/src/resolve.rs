@@ -514,6 +514,28 @@ impl World {
     fn table(&self, kind: &str) -> &Table {
         &self.tables[kind]
     }
+    /// FAIL-0015: the base a theme names in based_on, when it is a held theme other than itself that names no base of
+    /// its own; None for a theme with no based_on or an unusable one, which themes_revised and the emit refuse.
+    fn theme_base(&self, theme: &Value) -> Option<&Value> {
+        theme["based_on"].as_str().and_then(|id| self.themes.get(id))
+            .filter(|base| base["id"] != theme["id"] && base["based_on"].is_null())
+    }
+    /// FAIL-0015: every held theme as readers see it. A theme based on another takes each token it doesn't declare from
+    /// that base, so a release that adds a token to the shipped themes reaches a tried theme as well. The wallpaper,
+    /// density and shape tokens stay each theme's own choice (goal 22), so they never come from the base.
+    fn themes_resolved(&self) -> BTreeMap<String, Value> {
+        self.themes.iter().map(|(id, theme)| {
+            let mut theme = theme.clone();
+            if let Some(base) = self.theme_base(&theme) {
+                for (name, token) in entries(&base["tokens"]) {
+                    if !OPTIONAL_TOKEN_KINDS.contains(&s(&token["kind"])) && theme["tokens"].get(name).is_none() {
+                        theme["tokens"][name] = token.clone();
+                    }
+                }
+            }
+            (id.clone(), theme)
+        }).collect()
+    }
     fn get(&self, kind: &str, id: &str) -> Option<&Value> {
         if kind == "capsule" {
             self.note(id);
@@ -2469,15 +2491,23 @@ fn themes_revised(d: &Value, path: &str, w: &World, trial: &mut World, errors: &
     let kinds = |t: &Value| entries(&t["tokens"]).filter(|(_, token)| !OPTIONAL_TOKEN_KINDS.contains(&s(&token["kind"])))
         .map(|(name, token)| (name.clone(), token["kind"].clone())).collect::<BTreeMap<_, _>>();
     let default = w.get("setting", "appearance.theme").map(|d| s(&d["default"]).to_string()).filter(|id| trial.themes.contains_key(id));
+    // FAIL-0015: tokens compare as readers see them, a based theme's filled from its base.
+    let resolved = trial.themes_resolved();
     for (p, theme) in saved {
         let id = s(&theme["id"]);
+        if !theme["based_on"].is_null() && trial.theme_base(theme).is_none() {
+            issue(errors, "R_THEME_BASE", "", &format!("{p}.based_on"), format!(
+                "theme {id} is based on {}, which isn't a held theme other than itself with no base of its own", s(&theme["based_on"])),
+                "Base a theme on a theme the world holds, such as a shipped one.");
+            continue;
+        }
         let others: Vec<&String> = match &default {
             Some(other) if other != id => vec![other],
             _ => trial.themes.keys().filter(|other| *other != id).collect(),
         };
-        let mine = kinds(theme);
+        let mine = kinds(&resolved[id]);
         for other in others {
-            let theirs = kinds(&trial.themes[other]);
+            let theirs = kinds(&resolved[other]);
             if let Some(token) = mine.keys().chain(theirs.keys()).find(|token| mine.get(*token) != theirs.get(*token)) {
                 let mut error = Diagnostic::new(Phase::Types, "T_TOKEN", "", &format!("{p}.tokens"), format!(
                     "T_TOKEN: theme {id} must declare the same tokens, of the same kinds, as the theme {other}; token {token} differs"));

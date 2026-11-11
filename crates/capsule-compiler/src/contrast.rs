@@ -37,8 +37,10 @@ impl Selection {
                 .filter(|(_, e)| result.types.contains(s(&e.value["type"]["id"])))
                 .map(|(id, _)| id.clone()));
         }
-        result.themes.extend(trial.themes.iter().filter(|(id, theme)| base.themes.get(*id) != Some(*theme))
-            .map(|(id, _)| id.clone()));
+        // FAIL-0015: a based theme changes when its base does, so themes compare as readers see them.
+        let held = base.themes_resolved();
+        result.themes.extend(trial.themes_resolved().into_iter().filter(|(id, theme)| held.get(id) != Some(theme))
+            .map(|(id, _)| id));
         result
     }
 }
@@ -123,7 +125,8 @@ pub(super) fn check(world: &World, errors: &mut Vec<Diagnostic>) {
             subjects.push(("capsule", id, &entry.path, parts));
         }
     }
-    for (theme_id, theme) in &world.themes {
+    let themes = world.themes_resolved();
+    for (theme_id, theme) in &themes {
         // A trial that changes no theme leaves the frame pairs as the held world checked them.
         if selection.is_none_or(|q| q.all || q.themes.contains(theme_id)) {
             frame_pairs(world, theme_id, theme, errors);

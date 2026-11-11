@@ -3540,6 +3540,10 @@ export namespace theme {
     version: number;
     label_key: value_types.DottedId;
     colour_scheme?: ThemeColourScheme;
+    /**
+     * A held theme, with no based_on of its own, that gives this theme each token it doesn't declare (all but wallpaper, density and shape), so a theme a person tries keeps working when a release adds a token to the shipped themes (FAIL-0015).
+     */
+    based_on?: value_types.Token;
     tokens: Record<string, ThemeTokensValue>;
   }
 

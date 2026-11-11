@@ -5388,6 +5388,9 @@ pub mod theme {
         pub label_key: super::value_types::DottedId,
         #[serde(rename = "colour_scheme", default, deserialize_with = "crate::present")]
         pub colour_scheme: Option<ThemeColourScheme>,
+        /// A held theme, with no based_on of its own, that gives this theme each token it doesn't declare (all but wallpaper, density and shape), so a theme a person tries keeps working when a release adds a token to the shipped themes (FAIL-0015).
+        #[serde(rename = "based_on", default, deserialize_with = "crate::present")]
+        pub based_on: Option<super::value_types::Token>,
         #[serde(rename = "tokens")]
         pub tokens: std::collections::BTreeMap<String, ThemeTokensValue>,
     }
