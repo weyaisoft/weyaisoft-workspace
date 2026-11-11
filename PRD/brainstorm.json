@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0001",
-  "revision": 8,
+  "revision": 9,
   "document": "brainstorm",
   "status": "draft",
   "title": "Brainstorm",
@@ -300,10 +300,10 @@
     },
     {
       "id": "BRN-0010",
-      "revision": 7,
+      "revision": 8,
       "kind": "idea",
       "title": "Auth HTTP surface under {basePath}",
-      "description": "Under {basePath} (default /auth): GET {basePath}/:provider/start?redirect= creates state and PKCE, sets __Host-evo_oauth and redirects to the provider. redirect is a relative path or an absolute URL whose origin is in allowedRedirectOrigins; anything else falls back to afterSignInUrl and records a warning event, within the redirect_fallback limits below. GET {basePath}/:provider/callback checks the oauth cookie and state, exchanges the code, upserts user and account, creates the session, sets the three cookies and redirects. GET {basePath}/handshake?redirect=<relative path> rotates the refresh token, sets new session, refresh and uat cookies and returns a 307. POST {basePath}/token rotates and returns { accessToken, expiresAt }. POST {basePath}/signout revokes the session that one of its refresh values matches and clears the cookies (review 4, below). GET {basePath}/session is dropped (review 2 point 6b). Self-service, each needing a Bearer access token whose session is live and whose user is not banned: GET {basePath}/me (user, linked accounts, the session id and its expiry), GET {basePath}/sessions, POST {basePath}/sessions/revoke, POST {basePath}/account/delete (needs reverification). GET {publicUrl}/.well-known/jwks.json returns the public keys. POST endpoints check Origin against allowedOrigins, a list of its own that defaults to the origin of publicUrl and is separate from allowedRedirectOrigins; a POST whose Origin is missing or null is refused; SameSite is not the defence, because Playwright's WebKit sent Lax cookies on cross-site POST (BRN-0042). Every error is one generic refusal with a reason code; nothing echoes input or reveals whether a user exists. Rate limits on callback, token and handshake (a plain start has none since review 4, and a reverify start counts only its refusals since review 5, below) count per client-address HMAC, per session and per provider account where one is known, with a fixed-window counter in storage and no library. Client address: when EVO_AUTH_PROXY_SECRET is set, only from X-Evo-Client-IP together with X-Evo-Proxy-Secret (constant-time check), and requests without the secret are refused; without it, the connection address, trusting no forwarded header. REVIEW 2 AND THE SPIKES. evo-auth check prints which IP mode is active. {basePath}/handshake handshakes only document requests. In Convex the state change commits first, then the HTTP action signs and sets all cookies in one response only after signing succeeds; a failed sign returns an error with no Set-Cookie (BRN-0043). REVIEW 3 AND THE REVIEWS (BRN-0045, BRN-0046). On Convex the proxy is mandatory: registerRoutes refuses to start without EVO_AUTH_PROXY_SECRET unless the development cookie mode is on. start stores nothing (review 4 later removes its loose per-address bucket, below); per-address callback, token and handshake buckets count only refused exchanges, and successful ones are limited per session or per provider account; sign-out, /me and /sessions get buckets. Only GET document requests are handshaken; HEAD is not. REVIEW 4 AND THE SECOND SECURITY CHECK (BRN-0047, BRN-0048). start has no bucket (review 5, below, adds a reverify start's refusal count) and writes no storage, except the redirect_fallback buckets when it refuses a redirect. A request carrying nothing to check and a request refused by the Origin check count toward no bucket, and per-address refusal buckets count only refusals made after a storage read or after the oauth cookie opened. The handshake answers HEAD with 405 and refuses a prefetch without rotating anything. Sign-out revokes only a session that one of the request's refresh values matches (by secret hash until review 6, below), and always expires the session cookie and the product's own refresh cookie and sets uat to 0. REVIEW 5 AND THE RECHECK (BRN-0049, BRN-0050). A reverify start refused after its storage read counts toward the token and handshake refusal bucket per address; a plain start and a start without refresh candidates touch no bucket. The site-wide redirect_fallback bucket is hit first and the per-address one only when the site bucket admits. A refresh value that matches no live row but hits history was made reuse at sign-out and sign-in too. REVIEWS 6 AND 7 (BRN-0051, BRN-0053). The refresh token proves its own origin by MAC, which the route checks before any storage call; a value whose MAC fails is ignored, makes no storage call and counts toward no bucket; a valid MAC on a superseded generation is reuse at every route, even beside a live token; the per-session refusal bucket and the history lookups are gone.",
+      "description": "Under {basePath} (default /auth): GET {basePath}/:provider/start?redirect= creates state and PKCE, sets __Host-evo_oauth and redirects to the provider. redirect is a relative path or an absolute URL whose origin is in allowedRedirectOrigins; anything else falls back to afterSignInUrl and records a warning event, within the redirect_fallback limits below. GET {basePath}/:provider/callback checks the oauth cookie and state, exchanges the code, upserts user and account, creates the session, sets the three cookies and redirects. GET {basePath}/handshake?redirect=<relative path> rotates the refresh token, sets new session, refresh and uat cookies and returns a 307. POST {basePath}/token rotates and returns { accessToken, expiresAt }. POST {basePath}/signout revokes the session that one of its refresh values matches and clears the cookies (review 4, below). GET {basePath}/session is dropped (review 2 point 6b). Self-service, each needing a Bearer access token whose session is live and whose user is not banned: GET {basePath}/me (user, linked accounts, the session id and its expiry), GET {basePath}/sessions, POST {basePath}/sessions/revoke, POST {basePath}/account/delete (needs reverification). GET {publicUrl}/.well-known/jwks.json returns the public keys. POST endpoints check Origin against allowedOrigins, a list of its own that defaults to the origin of publicUrl and is separate from allowedRedirectOrigins; a POST whose Origin is missing or null is refused; SameSite is not the defence, because Playwright's WebKit sent Lax cookies on cross-site POST (BRN-0042). Every error is one generic refusal with a reason code; nothing echoes input or reveals whether a user exists. Rate limits on callback, token and handshake (a plain start has none since review 4, and a reverify start counts only its refusals since review 5, below) count per client-address HMAC, per session and per provider account where one is known, with a fixed-window counter in storage and no library. Client address: when EVO_AUTH_PROXY_SECRET is set, only from X-Evo-Client-IP together with X-Evo-Proxy-Secret (constant-time check), and requests without the secret are refused; without it, the connection address, trusting no forwarded header. REVIEW 2 AND THE SPIKES. evo-auth check prints which IP mode is active. {basePath}/handshake handshakes only document requests. In Convex the state change commits first, then the HTTP action signs and sets all cookies in one response only after signing succeeds; a failed sign returns an error with no Set-Cookie (BRN-0043). REVIEW 3 AND THE REVIEWS (BRN-0045, BRN-0046). On Convex the proxy is mandatory: registerRoutes refuses to start without EVO_AUTH_PROXY_SECRET unless the development cookie mode is on. start stores nothing (review 4 later removes its loose per-address bucket, below); per-address callback, token and handshake buckets count only refused exchanges, and successful ones are limited per session or per provider account; sign-out, /me and /sessions get buckets. Only GET document requests are handshaken; HEAD is not. REVIEW 4 AND THE SECOND SECURITY CHECK (BRN-0047, BRN-0048). start has no bucket (review 5, below, adds a reverify start's refusal count) and writes no storage, except the redirect_fallback buckets when it refuses a redirect. A request carrying nothing to check and a request refused by the Origin check count toward no bucket, and per-address refusal buckets count only refusals made after a storage read or after the oauth cookie opened. The handshake answers HEAD with 405 and refuses a prefetch without rotating anything. Sign-out revokes only a session that one of the request's refresh values matches (by secret hash until review 6, below), and always expires the session cookie and the product's own refresh cookie and sets uat to 0. REVIEW 5 AND THE RECHECK (BRN-0049, BRN-0050). A reverify start refused after its storage read counts toward the token and handshake refusal bucket per address; a plain start and a start without refresh candidates touch no bucket. The site-wide redirect_fallback bucket is hit first and the per-address one only when the site bucket admits. A refresh value that matches no live row but hits history was made reuse at sign-out and sign-in too. REVIEWS 6 AND 7 (BRN-0051, BRN-0053). The refresh token proves its own origin by MAC, which the route checks before any storage call; a value whose MAC fails is ignored, makes no storage call and counts toward no bucket; a valid MAC on a superseded generation is reuse at every route, even beside a live token; the per-session refusal bucket and the history lookups are gone. REVIEW 8 (BRN-0055). The handshake, POST {basePath}/token, sign-out and reverify start have no per-address bucket: junk makes no storage call and counts nowhere, a refresh value whose MAC verifies is always read and its outcome acted on in full, and the review 5 line above on reverify start's refusal count is replaced.",
       "status": "draft",
       "origin_ids": [
         "BRN-0002",
@@ -355,6 +355,10 @@
         {
           "revision": 7,
           "summary": "Reviews 6 and 7 (BRN-0051, BRN-0053): the review 4 and 5 lines on matching by secret hash and history hits are marked as replaced, and the MAC check, the junk rule (ruling B) and reuse beside a live token (ruling A) are added."
+        },
+        {
+          "revision": 8,
+          "summary": "Review 8 (BRN-0055): the per-address buckets of the handshake, POST {basePath}/token, sign-out and reverify start are marked as removed and the review 5 reverify start line as replaced. Text references only; a derives_from link to BRN-0055 would form a cycle."
         }
       ],
       "evidence": []
@@ -498,8 +502,8 @@
         {
           "id": "BRN-0010",
           "relation": "derives_from",
-          "reviewed_revision": 7,
-          "review_note": "Read BRN-0010 r7: matching by secret hash and history hits is marked replaced; the MAC check, the junk rule and reuse beside a live token are added. Nothing in this item depends on the changed text."
+          "reviewed_revision": 8,
+          "review_note": "Read r8: Review 8 (BRN-0055): the per-address buckets of the handshake, POST {basePath}/token, sign-out and reverify start are marked as removed and the review 5 reverify start line as replaced."
         },
         {
           "id": "BRN-0011",
@@ -782,8 +786,8 @@
         {
           "id": "BRN-0010",
           "relation": "derives_from",
-          "reviewed_revision": 7,
-          "review_note": "Read BRN-0010 r7: matching by secret hash and history hits is marked replaced; the MAC check, the junk rule and reuse beside a live token are added. Nothing in this item depends on the changed text."
+          "reviewed_revision": 8,
+          "review_note": "Read r8: Review 8 (BRN-0055): the per-address buckets of the handshake, POST {basePath}/token, sign-out and reverify start are marked as removed and the review 5 reverify start line as replaced."
         }
       ],
       "history": [
@@ -1012,8 +1016,8 @@
         {
           "id": "BRN-0010",
           "relation": "derives_from",
-          "reviewed_revision": 7,
-          "review_note": "Read BRN-0010 r7: matching by secret hash and history hits is marked replaced; the MAC check, the junk rule and reuse beside a live token are added. Nothing in this item depends on the changed text."
+          "reviewed_revision": 8,
+          "review_note": "Read r8: Review 8 (BRN-0055): the per-address buckets of the handshake, POST {basePath}/token, sign-out and reverify start are marked as removed and the review 5 reverify start line as replaced."
         },
         {
           "id": "BRN-0038",
@@ -1062,8 +1066,8 @@
         {
           "id": "BRN-0010",
           "relation": "derives_from",
-          "reviewed_revision": 7,
-          "review_note": "Read BRN-0010 r7: matching by secret hash and history hits is marked replaced; the MAC check, the junk rule and reuse beside a live token are added. Nothing in this item depends on the changed text."
+          "reviewed_revision": 8,
+          "review_note": "Read r8: Review 8 (BRN-0055): the per-address buckets of the handshake, POST {basePath}/token, sign-out and reverify start are marked as removed and the review 5 reverify start line as replaced."
         }
       ],
       "history": [
@@ -1607,8 +1611,8 @@
         {
           "id": "BRN-0010",
           "relation": "derives_from",
-          "reviewed_revision": 7,
-          "review_note": "Read BRN-0010 r7: matching by secret hash and history hits is marked replaced; the MAC check, the junk rule and reuse beside a live token are added. Nothing in this item depends on the changed text."
+          "reviewed_revision": 8,
+          "review_note": "Read r8: Review 8 (BRN-0055): the per-address buckets of the handshake, POST {basePath}/token, sign-out and reverify start are marked as removed and the review 5 reverify start line as replaced."
         },
         {
           "id": "BRN-0015",
@@ -1998,10 +2002,10 @@
     },
     {
       "id": "BRN-0046",
-      "revision": 3,
+      "revision": 4,
       "kind": "resolved_question",
       "title": "Review 3: the spec author's rulings on the security and coverage reviews",
-      "description": "Source: .design/evo-auth-spec-review-3.md, the spec author's rulings of 2026-11-11 on seven points from the reviews in BRN-0045. Where it differs from the spec, review 1 or review 2, review 3 wins. As with the earlier points, they were settled by the spec's author at the owner's direction, not by the owner (BRN-0018). RULINGS. A. Cookie tossing: the refresh token is {sessionId}.{secret} and only a hash of the secret is stored; __Host-{prefix}_uat holds {signedInSeconds}.{sessionId}, or 0 when signed out; the handshake, POST /token, sign-out and reverify use, among every refresh cookie value sent, the one whose session-id prefix equals the session in uat, with no storage lookup per value; an unmatched value is ignored and never clears anything; when uat is 0 the handshake ignores every refresh cookie; the docs name the threat, a hostile or compromised sibling subdomain (REQ-0008, REQ-0042, REQ-0081, REQ-0082). B. Client address: createAuthProxy takes a required clientAddress(request) with no default, with a recipe for each common host and an explicit socket recipe; the proxy deletes Forwarded, X-Forwarded-* and X-Real-IP; on Convex, registerRoutes refuses to start without the proxy secret unless the development cookie mode is on, which replaces direct mode on Convex (review 2 ruling 3); start needs at most a loose per-address bucket; per-address callback, token and handshake buckets count only refused exchanges, and successful ones are limited per session (REQ-0045, REQ-0083, REQ-0019). C. Start stores nothing: __Host-{prefix}_oauth holds a sealed {state, codeVerifier, provider, redirect, intent, sessionId, exp}: AES-256-GCM, a random 96-bit IV for each seal, the cookie name as additional authenticated data, the key derived by HKDF from the master secret; HttpOnly, SameSite=Lax; the callback checks exp first, opens it, compares the state in constant time and clears it; two sign-in tabs overwrite each other and the losing tab gets the generic refusal and a fresh sign-in link; the oauthStates table, its cap and its cleanup go. AES-GCM in an HTTP action was to be checked first, with the row design (a counter document, a cap of at least 100,000, applied after the per-address bucket) as the fallback (REQ-0013, REQ-0052, REQ-0075). The Convex spike's addendum then ran it on a local backend (BRN-0041). D. A transient handshake failure (rate limit, storage error, failed sign) sets no cookie and returns once under the loop guard; a 429 carries Retry-After; no-store stays; the provider then tries POST /token once when uat says signed in and leaves uat alone if that also fails transiently; a refused refresh token still clears. This amends review 2 ruling 5 (REQ-0090, REQ-0043, REQ-0080). E. Reverification start accepts the current-generation unused token, or the previous one inside the grace window, for the session named in uat; anything else known is reuse and revokes the session; it sends prompt=select_account; the callback refuses a GitHub account not linked to the session's user and leaves the session untouched; success stamps the existing session and neither replaces nor revokes it. The ruling calls the stamp reverifiedAt; the records keep the name lastVerifiedAt. The docs say reverification is only as strong as the user's GitHub session (REQ-0065). F. exchangeCode always sends redirect_uri; the fake GitHub refuses a mismatch; the docs and check warn prominently to turn wildcard redirect matching off, which is the real fix. GitHub documents only that it can use redirect_uri to match at the exchange, so what it does on a mismatch is unverified (GitHub, Authorizing OAuth apps, as cited by review 3) (REQ-0013, REQ-0060, REQ-0089). G. Ban is an internal function, run only with deployment access; there is no evo-auth ban. This supersedes the banning wording of spec section 8 (REQ-0025). CHANGES APPLIED WITHOUT A QUESTION, confirmed by the author: getAuth's Origin rule for non-GET requests; the proxy's path pinning and header allowlist; fromEnv split by role (render, proxy, auth); serializable storage operations; expiring limiter rows and buckets for sign-out, /me and /sessions; the signing preflight's thumbprint check and a key activate step; broadcast tokens adopted only for the tab's own user and session; the callback revoking the session it replaces, except a reverify callback, which keeps its session; a git-ignored keys file; a claim size limit (the spec's 1.2 KB) with length limits on name and picture; exact framework versions in the example app; docs on upgrades, supported versions and rotating the master secret, which say that in-flight sign-ins fail and limiter rows reset. The author's open risks: AES-GCM on Convex cloud, and GitHub's undocumented checks at the exchange. AMENDED BY REVIEW 4 (BRN-0048), so this record does not state these points as the current plan: ruling A's transient refusal of duplicate matching values is replaced by picking, by secret hash, the value that matches one of the session's live token rows; ruling E gains that a new session starts with lastVerifiedAt unset, so only a reverify callback sets it; ruling B's loose start bucket is removed; the applied expiry of limiter rows moves out of limiter writes into a batched sweep with a singleton guard; and sign-out with no matching value also expires the product's own refresh cookie. AMENDED BY REVIEWS 6 AND 7 (BRN-0051, BRN-0053): ruling A's token {sessionId}.{secret} with a stored hash of the secret is replaced by {sid}.{gen}.{nonce}.{mac} with only the hash of the nonce stored, and matching by secret hash against token rows is replaced by the MAC check and the nonce hashes on the session row.",
+      "description": "Source: .design/evo-auth-spec-review-3.md, the spec author's rulings of 2026-11-11 on seven points from the reviews in BRN-0045. Where it differs from the spec, review 1 or review 2, review 3 wins. As with the earlier points, they were settled by the spec's author at the owner's direction, not by the owner (BRN-0018). RULINGS. A. Cookie tossing: the refresh token is {sessionId}.{secret} and only a hash of the secret is stored; __Host-{prefix}_uat holds {signedInSeconds}.{sessionId}, or 0 when signed out; the handshake, POST /token, sign-out and reverify use, among every refresh cookie value sent, the one whose session-id prefix equals the session in uat, with no storage lookup per value; an unmatched value is ignored and never clears anything; when uat is 0 the handshake ignores every refresh cookie; the docs name the threat, a hostile or compromised sibling subdomain (REQ-0008, REQ-0042, REQ-0081, REQ-0082). B. Client address: createAuthProxy takes a required clientAddress(request) with no default, with a recipe for each common host and an explicit socket recipe; the proxy deletes Forwarded, X-Forwarded-* and X-Real-IP; on Convex, registerRoutes refuses to start without the proxy secret unless the development cookie mode is on, which replaces direct mode on Convex (review 2 ruling 3); start needs at most a loose per-address bucket; per-address callback, token and handshake buckets count only refused exchanges, and successful ones are limited per session (REQ-0045, REQ-0083, REQ-0019). C. Start stores nothing: __Host-{prefix}_oauth holds a sealed {state, codeVerifier, provider, redirect, intent, sessionId, exp}: AES-256-GCM, a random 96-bit IV for each seal, the cookie name as additional authenticated data, the key derived by HKDF from the master secret; HttpOnly, SameSite=Lax; the callback checks exp first, opens it, compares the state in constant time and clears it; two sign-in tabs overwrite each other and the losing tab gets the generic refusal and a fresh sign-in link; the oauthStates table, its cap and its cleanup go. AES-GCM in an HTTP action was to be checked first, with the row design (a counter document, a cap of at least 100,000, applied after the per-address bucket) as the fallback (REQ-0013, REQ-0052, REQ-0075). The Convex spike's addendum then ran it on a local backend (BRN-0041). D. A transient handshake failure (rate limit, storage error, failed sign) sets no cookie and returns once under the loop guard; a 429 carries Retry-After; no-store stays; the provider then tries POST /token once when uat says signed in and leaves uat alone if that also fails transiently; a refused refresh token still clears. This amends review 2 ruling 5 (REQ-0090, REQ-0043, REQ-0080). E. Reverification start accepts the current-generation unused token, or the previous one inside the grace window, for the session named in uat; anything else known is reuse and revokes the session; it sends prompt=select_account; the callback refuses a GitHub account not linked to the session's user and leaves the session untouched; success stamps the existing session and neither replaces nor revokes it. The ruling calls the stamp reverifiedAt; the records keep the name lastVerifiedAt. The docs say reverification is only as strong as the user's GitHub session (REQ-0065). F. exchangeCode always sends redirect_uri; the fake GitHub refuses a mismatch; the docs and check warn prominently to turn wildcard redirect matching off, which is the real fix. GitHub documents only that it can use redirect_uri to match at the exchange, so what it does on a mismatch is unverified (GitHub, Authorizing OAuth apps, as cited by review 3) (REQ-0013, REQ-0060, REQ-0089). G. Ban is an internal function, run only with deployment access; there is no evo-auth ban. This supersedes the banning wording of spec section 8 (REQ-0025). CHANGES APPLIED WITHOUT A QUESTION, confirmed by the author: getAuth's Origin rule for non-GET requests; the proxy's path pinning and header allowlist; fromEnv split by role (render, proxy, auth); serializable storage operations; expiring limiter rows and buckets for sign-out, /me and /sessions; the signing preflight's thumbprint check and a key activate step; broadcast tokens adopted only for the tab's own user and session; the callback revoking the session it replaces, except a reverify callback, which keeps its session; a git-ignored keys file; a claim size limit (the spec's 1.2 KB) with length limits on name and picture; exact framework versions in the example app; docs on upgrades, supported versions and rotating the master secret, which say that in-flight sign-ins fail and limiter rows reset. The author's open risks: AES-GCM on Convex cloud, and GitHub's undocumented checks at the exchange. AMENDED BY REVIEW 4 (BRN-0048), so this record does not state these points as the current plan: ruling A's transient refusal of duplicate matching values is replaced by picking, by secret hash, the value that matches one of the session's live token rows; ruling E gains that a new session starts with lastVerifiedAt unset, so only a reverify callback sets it; ruling B's loose start bucket is removed; the applied expiry of limiter rows moves out of limiter writes into a batched sweep with a singleton guard; and sign-out with no matching value also expires the product's own refresh cookie. AMENDED BY REVIEWS 6 AND 7 (BRN-0051, BRN-0053): ruling A's token {sessionId}.{secret} with a stored hash of the secret is replaced by {sid}.{gen}.{nonce}.{mac} with only the hash of the nonce stored, and matching by secret hash against token rows is replaced by the MAC check and the nonce hashes on the session row. AMENDED BY REVIEW 8 (BRN-0055): sign-out no longer has a per-address bucket; /me and /sessions keep theirs.",
       "status": "draft",
       "origin_ids": [
         "BRN-0002",
@@ -2056,6 +2060,10 @@
         {
           "revision": 3,
           "summary": "Marked the points of review 3 that reviews 6 and 7 replace (ruling A's token format and stored secret hash, and matching by secret hash), so this record does not state them as the current plan."
+        },
+        {
+          "revision": 4,
+          "summary": "Marked the sign-out bucket among the changes applied after review 3, which review 8 ruling Q1 removes."
         }
       ],
       "evidence": []
@@ -2093,8 +2101,8 @@
         {
           "id": "BRN-0046",
           "relation": "derives_from",
-          "reviewed_revision": 3,
-          "review_note": "Read BRN-0046 r3: the review 3 points that reviews 6 and 7 replace are marked; nothing else changed. Nothing in this item depends on the changed text."
+          "reviewed_revision": 4,
+          "review_note": "Read r4: Marked the sign-out bucket among the changes applied after review 3, which review 8 ruling Q1 removes."
         },
         {
           "id": "BRN-0045",
@@ -2119,10 +2127,10 @@
     },
     {
       "id": "BRN-0048",
-      "revision": 3,
+      "revision": 4,
       "kind": "resolved_question",
       "title": "Review 4: the spec author's rulings on the second security check",
-      "description": "Source: .design/evo-auth-spec-review-4.md, the spec author's rulings of 2026-11-11 on the second security check (BRN-0047). Where it differs from the spec or reviews 1 to 3, review 4 wins. As with the earlier points, they were settled by the spec's author at the owner's direction, not by the owner (BRN-0018). RULING 1 (N4, amends ruling A). The real refresh value has to win, with no cap on candidates. The operation reads the session's live token rows by session id in one read (the current row, plus the previous row while it is inside the grace window), hashes every value carrying the prefix that matches uat, compares the hashes in memory and uses the value that matches. Only when no value matches a live row are the values looked up in history for reuse detection, at most 4 lookups; the real cookie is absent then, so the cap buries nothing. If no value matches a live row and none hits history, all are ignored. This applies to the handshake, POST /token, sign-out and reverify start, and the transient refusal for more than one matching value goes (REQ-0081, REQ-0090). RULING 2 (N5, amends ruling E). A new session starts with lastVerifiedAt unset; only a reverify callback whose authorize request carried prompt=select_account sets it. Showing the picker on every sign-in was rejected as an extra click for every user. The docs say a script on the app origin can still navigate to reverify and the picker then needs a real click on github.com, so this limits script injection but does not defeat it (REQ-0007, REQ-0065, REQ-0082). AGREED WITHOUT A RULING: (a, N1) sign-out and the replaced revocation look the matching value up by secret hash in the same operation and act only when a row of that session exists; the operations take the secret hash, never a bare session id; (b, N2) start has no bucket and writes no storage, requests carrying nothing to check and Origin-refused requests count toward no bucket, per-address refusal buckets count only refusals after a storage read or after the oauth cookie opened, and the security model says users sharing an address can still use up each other's refusal buckets; (c, N3) a limiter write deletes only its own expired row and other expired rows go through the batched cleanup, which needs a singleton guard (a document holding the scheduled job's id), and whether a Convex component can register its own cron is unverified; (d, N6) redirect_fallback events also pass one site-wide bucket of 100 per 600 s, above which the fallback still happens and only the event is skipped; (e, N7, corrected by the author) the cookie reader splits pairs on ; and each pair at its first =, trims only ASCII space and tab, compares names byte for byte and ignores a pair with no =; a pair whose raw name carries anything else is ignored and does not make the real name absent; a name is absent only when it appears byte-identically more than once; tests cover names starting with U+00A0, U+FEFF and U+2000, which come from published research and were not tested in a browser; (f, N8) the documented and example ban function is an internalMutation, and a test asserts it is absent from the app's public API; (g) reverify start's revoking read gets a named storage operation, and REQ-0015's handshake line names the refresh cookie. CHOICES MADE WHILE APPLYING REVIEW 3: all stand, with two corrections: the handshake refuses any request carrying Sec-Purpose: prefetch without rotating anything, beside the 405 for HEAD, because browsers and extensions prefetch on their own; and sign-out with no matching value also expires the product's own host-only refresh cookie. Auth-event retention stays out of the records as a new setting would be; it is logged as a tracked item. The author's assessment: Complexity High, Confidence 85%, with three unproven points: AES-GCM in a Convex HTTP action (verified on a local backend per the spike addendum, BRN-0041; Convex cloud is unverified), GitHub's checks at the exchange, and the Unicode cookie cases. Order advised: build the cookie reader and the token-matching path with their tests first, including a Playwright run of the tossing and Unicode cases in all three browsers. AMENDED BY REVIEW 5 (BRN-0050), so this record does not state these points as the current plan: ruling 1's cap of 4 history lookups is removed, because in the theft case the victim's own cookie is the old token and a cap can bury it; with no live match every distinct candidate is looked up in history, only for a live session, and a refused request also counts toward a per-session refusal bucket. Point b gains that a reverify start refused after its storage read counts toward the token and handshake refusal bucket; point d gains the bucket order, site-wide first; the three-browser probe of point e also runs with the production cookie names on two sibling hosts. AMENDED BY REVIEWS 6 AND 7 (BRN-0051, BRN-0053): ruling 1's read of live token rows and its comparison of secret hashes are replaced by the MAC check in the route handler and the nonce hashes on the session row; its \"first live match wins\" gives way to reuse whenever a valid old token is present (review 7 ruling A); point a's operations take verified candidates, never a secret hash, and still never a bare session id.",
+      "description": "Source: .design/evo-auth-spec-review-4.md, the spec author's rulings of 2026-11-11 on the second security check (BRN-0047). Where it differs from the spec or reviews 1 to 3, review 4 wins. As with the earlier points, they were settled by the spec's author at the owner's direction, not by the owner (BRN-0018). RULING 1 (N4, amends ruling A). The real refresh value has to win, with no cap on candidates. The operation reads the session's live token rows by session id in one read (the current row, plus the previous row while it is inside the grace window), hashes every value carrying the prefix that matches uat, compares the hashes in memory and uses the value that matches. Only when no value matches a live row are the values looked up in history for reuse detection, at most 4 lookups; the real cookie is absent then, so the cap buries nothing. If no value matches a live row and none hits history, all are ignored. This applies to the handshake, POST /token, sign-out and reverify start, and the transient refusal for more than one matching value goes (REQ-0081, REQ-0090). RULING 2 (N5, amends ruling E). A new session starts with lastVerifiedAt unset; only a reverify callback whose authorize request carried prompt=select_account sets it. Showing the picker on every sign-in was rejected as an extra click for every user. The docs say a script on the app origin can still navigate to reverify and the picker then needs a real click on github.com, so this limits script injection but does not defeat it (REQ-0007, REQ-0065, REQ-0082). AGREED WITHOUT A RULING: (a, N1) sign-out and the replaced revocation look the matching value up by secret hash in the same operation and act only when a row of that session exists; the operations take the secret hash, never a bare session id; (b, N2) start has no bucket and writes no storage, requests carrying nothing to check and Origin-refused requests count toward no bucket, per-address refusal buckets count only refusals after a storage read or after the oauth cookie opened, and the security model says users sharing an address can still use up each other's refusal buckets; (c, N3) a limiter write deletes only its own expired row and other expired rows go through the batched cleanup, which needs a singleton guard (a document holding the scheduled job's id), and whether a Convex component can register its own cron is unverified; (d, N6) redirect_fallback events also pass one site-wide bucket of 100 per 600 s, above which the fallback still happens and only the event is skipped; (e, N7, corrected by the author) the cookie reader splits pairs on ; and each pair at its first =, trims only ASCII space and tab, compares names byte for byte and ignores a pair with no =; a pair whose raw name carries anything else is ignored and does not make the real name absent; a name is absent only when it appears byte-identically more than once; tests cover names starting with U+00A0, U+FEFF and U+2000, which come from published research and were not tested in a browser; (f, N8) the documented and example ban function is an internalMutation, and a test asserts it is absent from the app's public API; (g) reverify start's revoking read gets a named storage operation, and REQ-0015's handshake line names the refresh cookie. CHOICES MADE WHILE APPLYING REVIEW 3: all stand, with two corrections: the handshake refuses any request carrying Sec-Purpose: prefetch without rotating anything, beside the 405 for HEAD, because browsers and extensions prefetch on their own; and sign-out with no matching value also expires the product's own host-only refresh cookie. Auth-event retention stays out of the records as a new setting would be; it is logged as a tracked item. The author's assessment: Complexity High, Confidence 85%, with three unproven points: AES-GCM in a Convex HTTP action (verified on a local backend per the spike addendum, BRN-0041; Convex cloud is unverified), GitHub's checks at the exchange, and the Unicode cookie cases. Order advised: build the cookie reader and the token-matching path with their tests first, including a Playwright run of the tossing and Unicode cases in all three browsers. AMENDED BY REVIEW 5 (BRN-0050), so this record does not state these points as the current plan: ruling 1's cap of 4 history lookups is removed, because in the theft case the victim's own cookie is the old token and a cap can bury it; with no live match every distinct candidate is looked up in history, only for a live session, and a refused request also counts toward a per-session refusal bucket. Point b gains that a reverify start refused after its storage read counts toward the token and handshake refusal bucket; point d gains the bucket order, site-wide first; the three-browser probe of point e also runs with the production cookie names on two sibling hosts. AMENDED BY REVIEWS 6 AND 7 (BRN-0051, BRN-0053): ruling 1's read of live token rows and its comparison of secret hashes are replaced by the MAC check in the route handler and the nonce hashes on the session row; its \"first live match wins\" gives way to reuse whenever a valid old token is present (review 7 ruling A); point a's operations take verified candidates, never a secret hash, and still never a bare session id. AMENDED BY REVIEW 8 (BRN-0055), so this record does not state these points as the current plan: point b's token and handshake refusal bucket per address goes, so the handshake, POST /token, sign-out and reverify start have no per-address bucket, and the callback refusal bucket is the only per-address refusal bucket left.",
       "status": "draft",
       "origin_ids": [
         "BRN-0002",
@@ -2157,8 +2165,8 @@
         {
           "id": "BRN-0046",
           "relation": "derives_from",
-          "reviewed_revision": 3,
-          "review_note": "Read BRN-0046 r3: the review 3 points that reviews 6 and 7 replace are marked; nothing else changed. This item was revised in the same change to match."
+          "reviewed_revision": 4,
+          "review_note": "Read r4: Marked the sign-out bucket among the changes applied after review 3, which review 8 ruling Q1 removes."
         },
         {
           "id": "BRN-0041",
@@ -2179,6 +2187,10 @@
         {
           "revision": 3,
           "summary": "Marked the points of review 4 that reviews 6 and 7 replace (ruling 1's token-row read and secret hashes, its first-live-match rule, and point a's secret-hash arguments), so this record does not state them as the current plan."
+        },
+        {
+          "revision": 4,
+          "summary": "Marked the point of review 4 that review 8 ruling Q1 amends (point b's token and handshake refusal bucket per address), so this record does not state it as the current plan."
         }
       ],
       "evidence": []
@@ -2218,8 +2230,8 @@
         {
           "id": "BRN-0048",
           "relation": "derives_from",
-          "reviewed_revision": 3,
-          "review_note": "Read BRN-0048 r3: the review 4 points that reviews 6 and 7 replace are marked; nothing else changed. Nothing in this item depends on the changed text."
+          "reviewed_revision": 4,
+          "review_note": "Read r4: Marked the point of review 4 that review 8 ruling Q1 amends (point b's token and handshake refusal bucket per address), so this record does not state it as the current plan."
         },
         {
           "id": "BRN-0047",
@@ -2238,10 +2250,10 @@
     },
     {
       "id": "BRN-0050",
-      "revision": 2,
+      "revision": 3,
       "kind": "resolved_question",
       "title": "Review 5: the spec author's rulings on the recheck of the review 4 fixes",
-      "description": "Source: .design/evo-auth-spec-review-5.md, the spec author's rulings of 2026-11-11 on the independent recheck of the review 4 fixes (BRN-0049). Where it differs from the spec or reviews 1 to 4, review 5 wins. As with the earlier points, they were settled by the spec's author at the owner's direction, not by the owner (BRN-0018). RULING 1 (recheck finding 2, amends review 4 ruling 1). The history lookup has no cap: with no live match, every candidate is looked up in history. Review 4's reasoning that the real cookie is absent in that case was wrong, because in the theft case the victim's own cookie is the old token and a cap can bury exactly the value detection needs; the stricter treatment also makes the code simpler. Two guards keep the cost bounded: history lookups run only after the live-row read has found a live session for the session id, so a made-up or dead session id stops after one read; and the candidates are deduplicated first, and a refused request counts toward the per-address refusal bucket and a per-session refusal bucket. Without the per-session bucket an attacker sending crafted headers for their own session from rotating IPv6 /64s gets about 170 reads per request with no limit; with it the cost stops at their own session, and new sessions are already capped at 10 sign-ins per 600 s per account. The roughly 100 to 170 reads at an 8 KB Cookie header is inferred, not measured; the measured figure is to be recorded when the code exists. AGREED WITHOUT A RULING. (a, finding 1) A reverify start refused after its storage read counts toward the token and handshake refusal bucket per address (300 per 600 s), peeked before the read; a start without candidates and every plain start touch no bucket; a cross-site image sends no Lax cookies, so this does not reopen the cross-site lockout. (b, finding 3) The three-browser cookie probe also runs with the production cookie names over HTTPS on two sibling hosts under one registrable domain, planting from the sibling a nameless cookie whose value starts with __Host-{prefix}_uat=, the lowercase name __host-{prefix}_uat with Domain, and the U+00A0, U+FEFF and U+2000 lookalikes; it passes when no browser sends a planted value as the real uat and records what each browser does. The author added that the nameless plant matters most: on a signed-out victim a planted uat would stand alone and, paired with a tossed refresh token, reopen login CSRF, so a browser that sends a planted value as the real uat blocks release until that hole is closed. (c, finding 4) redirect_fallback: the site-wide bucket is hit first and the per-address bucket only when the site bucket admits, so above 100 per 600 s neither bucket writes a row. (d, finding 5) Under the recorded fallback design only, start stores and counts only when Sec-Fetch-Dest is document or the header is absent; any other destination is refused with no row written. (e) A refresh value that matches no live row but hits history counts as reuse at sign-out and at sign-in too, since one matcher serves every route; the requirement states the rule once and tests cover an old real token at sign-out and at sign-in. (f) Auth-event retention is logged as a tracked item, outside these records. The author's assessment: Complexity High, Confidence 85%, with three unproven points: the production-cookie browser probe of (b), AES-GCM in a Convex HTTP action (verified on a local backend per the spike addendum, BRN-0041; Convex cloud is unverified), and GitHub's checks at the exchange, which only turning wildcard matching off fully covers. Order advised: run the probe of (b) before building on the cookie design, since it is the one check whose failure would reopen a closed attack. AMENDED BY REVIEWS 6 AND 7 (BRN-0051, BRN-0053), so this record does not state these points as the current plan: ruling 1's history lookups and its per-session refusal bucket are replaced by refresh tokens that prove their own origin by MAC, checked in memory before any storage call; the 100 to 170 read figure no longer applies; item e's \"hits history\" becomes a valid MAC on a superseded generation; a request whose candidates all fail the MAC counts toward no bucket.",
+      "description": "Source: .design/evo-auth-spec-review-5.md, the spec author's rulings of 2026-11-11 on the independent recheck of the review 4 fixes (BRN-0049). Where it differs from the spec or reviews 1 to 4, review 5 wins. As with the earlier points, they were settled by the spec's author at the owner's direction, not by the owner (BRN-0018). RULING 1 (recheck finding 2, amends review 4 ruling 1). The history lookup has no cap: with no live match, every candidate is looked up in history. Review 4's reasoning that the real cookie is absent in that case was wrong, because in the theft case the victim's own cookie is the old token and a cap can bury exactly the value detection needs; the stricter treatment also makes the code simpler. Two guards keep the cost bounded: history lookups run only after the live-row read has found a live session for the session id, so a made-up or dead session id stops after one read; and the candidates are deduplicated first, and a refused request counts toward the per-address refusal bucket and a per-session refusal bucket. Without the per-session bucket an attacker sending crafted headers for their own session from rotating IPv6 /64s gets about 170 reads per request with no limit; with it the cost stops at their own session, and new sessions are already capped at 10 sign-ins per 600 s per account. The roughly 100 to 170 reads at an 8 KB Cookie header is inferred, not measured; the measured figure is to be recorded when the code exists. AGREED WITHOUT A RULING. (a, finding 1) A reverify start refused after its storage read counts toward the token and handshake refusal bucket per address (300 per 600 s), peeked before the read; a start without candidates and every plain start touch no bucket; a cross-site image sends no Lax cookies, so this does not reopen the cross-site lockout. (b, finding 3) The three-browser cookie probe also runs with the production cookie names over HTTPS on two sibling hosts under one registrable domain, planting from the sibling a nameless cookie whose value starts with __Host-{prefix}_uat=, the lowercase name __host-{prefix}_uat with Domain, and the U+00A0, U+FEFF and U+2000 lookalikes; it passes when no browser sends a planted value as the real uat and records what each browser does. The author added that the nameless plant matters most: on a signed-out victim a planted uat would stand alone and, paired with a tossed refresh token, reopen login CSRF, so a browser that sends a planted value as the real uat blocks release until that hole is closed. (c, finding 4) redirect_fallback: the site-wide bucket is hit first and the per-address bucket only when the site bucket admits, so above 100 per 600 s neither bucket writes a row. (d, finding 5) Under the recorded fallback design only, start stores and counts only when Sec-Fetch-Dest is document or the header is absent; any other destination is refused with no row written. (e) A refresh value that matches no live row but hits history counts as reuse at sign-out and at sign-in too, since one matcher serves every route; the requirement states the rule once and tests cover an old real token at sign-out and at sign-in. (f) Auth-event retention is logged as a tracked item, outside these records. The author's assessment: Complexity High, Confidence 85%, with three unproven points: the production-cookie browser probe of (b), AES-GCM in a Convex HTTP action (verified on a local backend per the spike addendum, BRN-0041; Convex cloud is unverified), and GitHub's checks at the exchange, which only turning wildcard matching off fully covers. Order advised: run the probe of (b) before building on the cookie design, since it is the one check whose failure would reopen a closed attack. AMENDED BY REVIEWS 6 AND 7 (BRN-0051, BRN-0053), so this record does not state these points as the current plan: ruling 1's history lookups and its per-session refusal bucket are replaced by refresh tokens that prove their own origin by MAC, checked in memory before any storage call; the 100 to 170 read figure no longer applies; item e's \"hits history\" becomes a valid MAC on a superseded generation; a request whose candidates all fail the MAC counts toward no bucket. AMENDED BY REVIEW 8 (BRN-0055), so this record does not state these points as the current plan: item a is replaced; a reverify start counts toward no bucket and acts on reverifyStart's outcome in full, and the token and handshake refusal bucket per address it counted toward is removed.",
       "status": "draft",
       "origin_ids": [
         "BRN-0002",
@@ -2278,8 +2290,8 @@
         {
           "id": "BRN-0048",
           "relation": "derives_from",
-          "reviewed_revision": 3,
-          "review_note": "Read BRN-0048 r3: the review 4 points that reviews 6 and 7 replace are marked; nothing else changed. This item was revised in the same change to match."
+          "reviewed_revision": 4,
+          "review_note": "Read r4: Marked the point of review 4 that review 8 ruling Q1 amends (point b's token and handshake refusal bucket per address), so this record does not state it as the current plan."
         },
         {
           "id": "BRN-0041",
@@ -2296,16 +2308,20 @@
         {
           "revision": 2,
           "summary": "Marked the points of review 5 that reviews 6 and 7 replace (ruling 1's history lookup, per-session refusal bucket and read figure, and item e's history hit), so this record does not state them as the current plan."
+        },
+        {
+          "revision": 3,
+          "summary": "Marked item a of review 5, which review 8 ruling Q1 replaces (reverify start refusals counted toward the token and handshake refusal bucket, peeked before the read)."
         }
       ],
       "evidence": []
     },
     {
       "id": "BRN-0051",
-      "revision": 1,
+      "revision": 2,
       "kind": "resolved_question",
       "title": "Review 6: the spec author's ruling on the per-session refusal bucket",
-      "description": "Source: .design/evo-auth-spec-review-6.md, the spec author's ruling of 2026-11-11 on one point found while applying review 5. Where it differs from the spec or reviews 1 to 5, review 6 wins. As with the earlier points, it was settled by the spec's author at the owner's direction, not by the owner (BRN-0018). QUESTION. As applied from review 5 ruling 1, a refused request with no live match counted toward the per-session refusal bucket refresh_refusal_session, and a tripped bucket stopped the history lookups. The session id is not secret and a thief has it, so after rotating the stolen token the thief could keep the bucket tripped with 30 junk requests per 600 s from anywhere; the victim's old token then met a tripped bucket, got a transient refusal and was never looked up, so reuse was never detected. This needed no sibling subdomain. RULING 1. Neither skipping the bucket for small requests nor dropping it at about 85 times more reads: refresh tokens prove their own origin. The token is {sid}.{gen}.{nonce}.{mac}, where mac is an HMAC over sid, gen and nonce with a key from EVO_AUTH_SECRET through HKDF under its own label. A live match is gen equal to the session's current generation (or the previous one inside the grace window), a valid MAC and a nonce the row holds for that generation. A valid MAC with a gen older than the live window is reuse, because only the server can make a valid MAC, and the session is revoked; this replaces the history lookup completely. A value whose MAC fails is junk, rejected in memory. The per-session refusal bucket and the history lookups go; the deduplication and the per-address refusal bucket stay. Nothing is left to keep tripped, so a thief cannot suppress detection, with or without a sibling subdomain. A read-only database leak still yields no usable token, because the MAC key is not in the database. Grace and sibling rules stay, and the same matcher runs at the handshake, POST /token, sign-out, sign-in and reverify start. The stated cost: rotating EVO_AUTH_SECRET now signs everyone out. The real value still wins among duplicates, because there is no cap anywhere. RULING 2. Two repairs: a delivery task's \"nothing in the product reads a session without rotating\" becomes \"nothing issues tokens without rotating\", since reverify start reads and issues nothing; the reverification test gains its dependency on the start route's task. The author's assessment: Complexity High, Confidence 85%. Order advised: an independent check of this matcher alone before it is applied across the records (BRN-0052). AMENDED BY REVIEW 7 (BRN-0053), so this record does not state these points as the current plan: junk counts toward no bucket at all, not the per-address refusal bucket; a request carrying a live token and a valid old one is reuse; the nonce hash is taken over the nonce text; the session id is 128 random bits made by the product; \"every refused request costs exactly one read\" becomes a small fixed set of reads.",
+      "description": "Source: .design/evo-auth-spec-review-6.md, the spec author's ruling of 2026-11-11 on one point found while applying review 5. Where it differs from the spec or reviews 1 to 5, review 6 wins. As with the earlier points, it was settled by the spec's author at the owner's direction, not by the owner (BRN-0018). QUESTION. As applied from review 5 ruling 1, a refused request with no live match counted toward the per-session refusal bucket refresh_refusal_session, and a tripped bucket stopped the history lookups. The session id is not secret and a thief has it, so after rotating the stolen token the thief could keep the bucket tripped with 30 junk requests per 600 s from anywhere; the victim's old token then met a tripped bucket, got a transient refusal and was never looked up, so reuse was never detected. This needed no sibling subdomain. RULING 1. Neither skipping the bucket for small requests nor dropping it at about 85 times more reads: refresh tokens prove their own origin. The token is {sid}.{gen}.{nonce}.{mac}, where mac is an HMAC over sid, gen and nonce with a key from EVO_AUTH_SECRET through HKDF under its own label. A live match is gen equal to the session's current generation (or the previous one inside the grace window), a valid MAC and a nonce the row holds for that generation. A valid MAC with a gen older than the live window is reuse, because only the server can make a valid MAC, and the session is revoked; this replaces the history lookup completely. A value whose MAC fails is junk, rejected in memory. The per-session refusal bucket and the history lookups go; the deduplication and the per-address refusal bucket stay. Nothing is left to keep tripped, so a thief cannot suppress detection, with or without a sibling subdomain. A read-only database leak still yields no usable token, because the MAC key is not in the database. Grace and sibling rules stay, and the same matcher runs at the handshake, POST /token, sign-out, sign-in and reverify start. The stated cost: rotating EVO_AUTH_SECRET now signs everyone out. The real value still wins among duplicates, because there is no cap anywhere. RULING 2. Two repairs: a delivery task's \"nothing in the product reads a session without rotating\" becomes \"nothing issues tokens without rotating\", since reverify start reads and issues nothing; the reverification test gains its dependency on the start route's task. The author's assessment: Complexity High, Confidence 85%. Order advised: an independent check of this matcher alone before it is applied across the records (BRN-0052). AMENDED BY REVIEW 7 (BRN-0053), so this record does not state these points as the current plan: junk counts toward no bucket at all, not the per-address refusal bucket; a request carrying a live token and a valid old one is reuse; the nonce hash is taken over the nonce text; the session id is 128 random bits made by the product; \"every refused request costs exactly one read\" becomes a small fixed set of reads. AMENDED BY REVIEW 8 (BRN-0055): the per-address refusal bucket that ruling 1 keeps is removed from the handshake, POST /token, sign-out and reverify start.",
       "status": "draft",
       "origin_ids": [
         "BRN-0002",
@@ -2337,8 +2353,8 @@
         {
           "id": "BRN-0050",
           "relation": "derives_from",
-          "reviewed_revision": 2,
-          "review_note": "Review 6 replaces review 5 ruling 1: the history lookup and the per-session refusal bucket it added."
+          "reviewed_revision": 3,
+          "review_note": "Read r3: Marked item a of review 5, which review 8 ruling Q1 replaces (reverify start refusals counted toward the token and handshake refusal bucket, peeked before the read)."
         },
         {
           "id": "BRN-0041",
@@ -2351,16 +2367,20 @@
         {
           "revision": 1,
           "summary": "Recorded from .design/evo-auth-spec-review-6.md (2026-11-11): ruling 1, the self-proving refresh token that replaces the history lookup and the per-session refusal bucket, the two approved repairs, the assessment and the advised order, with the points review 7 amends marked."
+        },
+        {
+          "revision": 2,
+          "summary": "Marked ruling 1's per-address refusal bucket, which review 8 ruling Q1 removes from the four routes that act on a refresh value."
         }
       ],
       "evidence": []
     },
     {
       "id": "BRN-0052",
-      "revision": 1,
+      "revision": 2,
       "kind": "research_finding",
       "title": "Independent check of the review 6 refresh token",
-      "description": "An independent check, of 2026-11-11, looked at the {sid}.{gen}.{nonce}.{mac} matcher of review 6 (BRN-0051) alone, against the requirements, architecture and delivery records and the Convex spike. The report itself is not kept in the repository; this item records its findings. VERDICT: sound once the details are settled. If the MAC is computed only after the state change commits, a valid MAC proves the server issued that exact token for that session and generation, so a valid MAC on a generation behind the live window is proof of reuse with no history lookup. It walked theft with the victim returning after and inside the grace window, two tabs, a lost response, a failed sign after commit, a token from an old browser profile and a revoked, expired or deleted session, and found each ends as the records intend. CASES REVIEW 6 DID NOT NAME. A valid MAC on the previous generation with a nonce that is not the used one (a dropped sibling) is reuse; a valid MAC on the current generation with a nonce the row does not hold cannot happen without a leaked key or a database restore and is also reuse; a generation newer than current matches nothing and revokes nothing; a request with a live token and a valid old one went to the author. ATTACKERS. A sibling subdomain can plant only junk, which costs no storage and buries nothing; a network attacker who knows a session id but holds no token can do nothing; a thief with one old token can revoke that session, as before; a read-only database copy yields no token. A holder of the master secret can forge a valid MAC on generation 0 for any known session id and so force that session's revocation; storing SHA-256 of the nonce keeps the master secret plus a database copy from yielding a usable token. CONSTRUCTION. Key by HKDF-SHA-256 with the label evo-auth/v1/refresh-mac; HMAC-SHA-256, the full 32 bytes, over the ASCII text {sid}.{gen}.{nonce}; no field can contain a dot; gen strict decimal; comparison with timingSafeEqual; parse failure, wrong length and wrong MAC one outcome, junk. PLACEMENT. The MAC is checked in the route handler before any storage call, because the Convex component reads no environment variables and holds no secrets; the storage operations take the session id and the verified candidates as {generation, nonceHash} through a type only core's verify function makes, and are server-only. The MAC for a new token must be computed after commit, from the generation the operation returns. RATE LIMITS. Counting junk per address would cost a limiter write per junk request and could let a sibling lock out a shared address; it recommended junk count nowhere. A request with a valid MAC costs a fixed set of reads: the session, its user for the liveness check and the limiter row; \"exactly one read\" was loose. It listed, record by record, what had to be removed or rewritten, gave the wording to write and listed new tests. It could not judge whether Convex document ids are ever reused, whether component mutations are unreachable from clients, cookie-jar eviction by a sibling, HMAC key derivation on Convex cloud (verified on a local backend only) or the timing of timingSafeEqual in the Convex runtime; a database restored to an earlier point signs users out and revokes nobody. The author ruled on its two open points and its details (review 7, BRN-0053).",
+      "description": "An independent check, of 2026-11-11, looked at the {sid}.{gen}.{nonce}.{mac} matcher of review 6 (BRN-0051) alone, against the requirements, architecture and delivery records and the Convex spike. The report itself is not kept in the repository; this item records its findings. VERDICT: sound once the details are settled. If the MAC is computed only after the state change commits, a valid MAC proves the server issued that exact token for that session and generation, so a valid MAC on a generation behind the live window is proof of reuse with no history lookup. It walked theft with the victim returning after and inside the grace window, two tabs, a lost response, a failed sign after commit, a token from an old browser profile and a revoked, expired or deleted session, and found each ends as the records intend. CASES REVIEW 6 DID NOT NAME. A valid MAC on the previous generation with a nonce that is not the used one (a dropped sibling) is reuse; a valid MAC on the current generation with a nonce the row does not hold cannot happen without a leaked key or a database restore and is also reuse; a generation newer than current matches nothing and revokes nothing; a request with a live token and a valid old one went to the author. ATTACKERS. A sibling subdomain can plant only junk, which costs no storage and buries nothing; a network attacker who knows a session id but holds no token can do nothing; a thief with one old token can revoke that session, as before; a read-only database copy yields no token. A holder of the master secret can forge a valid MAC on generation 0 for any known session id and so force that session's revocation; storing SHA-256 of the nonce keeps the master secret plus a database copy from yielding a usable token. CONSTRUCTION. Key by HKDF-SHA-256 with the label evo-auth/v1/refresh-mac; HMAC-SHA-256, the full 32 bytes, over the ASCII text {sid}.{gen}.{nonce}; no field can contain a dot; gen strict decimal; comparison with timingSafeEqual; parse failure, wrong length and wrong MAC one outcome, junk. PLACEMENT. The MAC is checked in the route handler before any storage call, because the Convex component reads no environment variables and holds no secrets; the storage operations take the session id and the verified candidates as {generation, nonceHash} through a type only core's verify function makes, and are server-only. The MAC for a new token must be computed after commit, from the generation the operation returns. RATE LIMITS. Counting junk per address would cost a limiter write per junk request and could let a sibling lock out a shared address; it recommended junk count nowhere. A request with a valid MAC costs a fixed set of reads: the session, its user for the liveness check and the limiter row; \"exactly one read\" was loose. It listed, record by record, what had to be removed or rewritten, gave the wording to write and listed new tests. It could not judge whether Convex document ids are ever reused, whether component mutations are unreachable from clients, cookie-jar eviction by a sibling, HMAC key derivation on Convex cloud (verified on a local backend only) or the timing of timingSafeEqual in the Convex runtime; a database restored to an earlier point signs users out and revokes nobody. The author ruled on its two open points and its details (review 7, BRN-0053). AMENDED BY REVIEW 8 (BRN-0055): the limiter row is not among the reads of a refused request, because no limiter is consulted there; a database restore revokes as refresh_reuse a user holding a grace sibling issued after the backup.",
       "status": "draft",
       "origin_ids": [
         "BRN-0002",
@@ -2393,8 +2413,8 @@
         {
           "id": "BRN-0051",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "The check examined the review 6 matcher alone, as review 6 advised."
+          "reviewed_revision": 2,
+          "review_note": "Read r2: Marked ruling 1's per-address refusal bucket, which review 8 ruling Q1 removes from the four routes that act on a refresh value."
         },
         {
           "id": "BRN-0041",
@@ -2407,16 +2427,20 @@
         {
           "revision": 1,
           "summary": "Recorded the independent check of 2026-11-11 of the review 6 refresh token (verdict sound once settled; two points for the author; the wording and tests it gave) as the source of review 7."
+        },
+        {
+          "revision": 2,
+          "summary": "Marked the points review 8 amends: the limiter row among the reads of a refused request (ruling Q1) and the restore case (ruling Q2)."
         }
       ],
       "evidence": []
     },
     {
       "id": "BRN-0053",
-      "revision": 1,
+      "revision": 2,
       "kind": "resolved_question",
       "title": "Review 7: the spec author's rulings on the check of the review 6 refresh token",
-      "description": "Source: .design/evo-auth-spec-review-7.md, the spec author's rulings of 2026-11-11 on the independent check of the review 6 refresh token (BRN-0052). Where it differs from the spec or reviews 1 to 6, review 7 wins. As with the earlier points, they were settled by the spec's author at the owner's direction, not by the owner (BRN-0018). RULING A (a live token and a valid old one in one request). R: any valid old token revokes the session, whatever else is present. An honest browser sends two refresh values only after basePath is changed to a path nested under the old one, and signing each user out once is an acceptable price; an old token sent alone already revokes, so R gives an attacker nothing new; R keeps the evidence when a thief plants a newer token through a sibling subdomain. This replaces review 4 ruling 1's \"first live match wins\" wherever a valid old token is present. RULING B (requests whose candidates all fail the MAC). (i): junk counts nowhere. It makes no storage call, counts toward no bucket and gets the generic refusal. Review 6's \"counts toward nothing but the per-address refusal bucket\" was wrong, because a limiter write per junk request undoes the in-memory check. Junk still costs an HTTP action call; that is host-level abuse, which EVO_AUTH does not try to solve. DETAILS AGREED, WITH THREE CHANGES. (1) The MAC is verified in the route handler before any storage call, because the Convex component reads no environment variables and holds no secrets; storage operations take the session id and the verified candidates as {generation, nonceHash} through a type only core's verify function makes; no operation revokes on a session id without a valid-MAC candidate. Change: this rests on component mutations being unreachable from clients, which is unverified, so the existing Convex spike gains a check that calls a component mutation from a client and expects a refusal, run before item 1 is built on that assumption. (2) The MAC for a new token is computed after its storage operation commits, from the session id and generation the operation returns; the signing pipeline's step 1 makes the nonce and its hash, step 3 computes the MAC and signs the access token, and a failure there is signing_failed with no Set-Cookie while the committed change stands. (3) Storage keeps only SHA-256 of the nonce on the session row (currentNonceHashes, previousNonceHash, previousUsedAt); the refreshTokens table and all token history go. (4) Construction: HKDF-SHA-256 with the label evo-auth/v1/refresh-mac, HMAC-SHA-256 over the ASCII text {sid}.{gen}.{nonce}, full 32 bytes, gen strict decimal of at most 9 digits, a 32-byte nonce as 43 base64url characters, timingSafeEqual, and one junk outcome. Change to 3 and 4: the hash is taken over the exact nonce text that was MACed, not over decoded bytes, so a non-canonical base64url spelling of the same bytes cannot match. (5) A dropped grace sibling and a current-generation nonce the row does not hold are reuse; a generation newer than current matches nothing and revokes nothing, which also covers a database restored from backup: users are signed out quietly with nothing revoked. (6) A session id is never reused. Change: do not depend on Convex never reusing document ids; the session id is 128 random bits in base64url, stored as an indexed field, so non-reuse holds by construction. (7) The docs state two costs: rotating EVO_AUTH_SECRET signs everyone out, and anyone holding the master secret can forge a token for a known session id and force that session's revocation. (8) \"Every refused request costs exactly one read\" becomes the same small fixed set of reads: the session, its user for the liveness check and the limiter row. Still unverified: HKDF to an HMAC key on Convex cloud; testing it needs a cloud deployment, and until one exists the local backend result stands. The author's assessment: Complexity High, Confidence 87%; what remains is the production-cookie browser probe, AES-GCM inside a Convex HTTP action (verified on a local backend per the spike addendum, BRN-0041; Convex cloud is unverified), GitHub's checks at the exchange and the two Convex checks above. Order advised: apply A, B and the details, then run one spike covering the remaining local checks: component mutations from a client, AES-GCM in an HTTP action and the production-cookie probe.",
+      "description": "Source: .design/evo-auth-spec-review-7.md, the spec author's rulings of 2026-11-11 on the independent check of the review 6 refresh token (BRN-0052). Where it differs from the spec or reviews 1 to 6, review 7 wins. As with the earlier points, they were settled by the spec's author at the owner's direction, not by the owner (BRN-0018). RULING A (a live token and a valid old one in one request). R: any valid old token revokes the session, whatever else is present. An honest browser sends two refresh values only after basePath is changed to a path nested under the old one, and signing each user out once is an acceptable price; an old token sent alone already revokes, so R gives an attacker nothing new; R keeps the evidence when a thief plants a newer token through a sibling subdomain. This replaces review 4 ruling 1's \"first live match wins\" wherever a valid old token is present. RULING B (requests whose candidates all fail the MAC). (i): junk counts nowhere. It makes no storage call, counts toward no bucket and gets the generic refusal. Review 6's \"counts toward nothing but the per-address refusal bucket\" was wrong, because a limiter write per junk request undoes the in-memory check. Junk still costs an HTTP action call; that is host-level abuse, which EVO_AUTH does not try to solve. DETAILS AGREED, WITH THREE CHANGES. (1) The MAC is verified in the route handler before any storage call, because the Convex component reads no environment variables and holds no secrets; storage operations take the session id and the verified candidates as {generation, nonceHash} through a type only core's verify function makes; no operation revokes on a session id without a valid-MAC candidate. Change: this rests on component mutations being unreachable from clients, which is unverified, so the existing Convex spike gains a check that calls a component mutation from a client and expects a refusal, run before item 1 is built on that assumption. (2) The MAC for a new token is computed after its storage operation commits, from the session id and generation the operation returns; the signing pipeline's step 1 makes the nonce and its hash, step 3 computes the MAC and signs the access token, and a failure there is signing_failed with no Set-Cookie while the committed change stands. (3) Storage keeps only SHA-256 of the nonce on the session row (currentNonceHashes, previousNonceHash, previousUsedAt); the refreshTokens table and all token history go. (4) Construction: HKDF-SHA-256 with the label evo-auth/v1/refresh-mac, HMAC-SHA-256 over the ASCII text {sid}.{gen}.{nonce}, full 32 bytes, gen strict decimal of at most 9 digits, a 32-byte nonce as 43 base64url characters, timingSafeEqual, and one junk outcome. Change to 3 and 4: the hash is taken over the exact nonce text that was MACed, not over decoded bytes, so a non-canonical base64url spelling of the same bytes cannot match. (5) A dropped grace sibling and a current-generation nonce the row does not hold are reuse; a generation newer than current matches nothing and revokes nothing, which also covers a database restored from backup: users are signed out quietly with nothing revoked. (6) A session id is never reused. Change: do not depend on Convex never reusing document ids; the session id is 128 random bits in base64url, stored as an indexed field, so non-reuse holds by construction. (7) The docs state two costs: rotating EVO_AUTH_SECRET signs everyone out, and anyone holding the master secret can forge a token for a known session id and force that session's revocation. (8) \"Every refused request costs exactly one read\" becomes the same small fixed set of reads: the session, its user for the liveness check and the limiter row. Still unverified: HKDF to an HMAC key on Convex cloud; testing it needs a cloud deployment, and until one exists the local backend result stands. The author's assessment: Complexity High, Confidence 87%; what remains is the production-cookie browser probe, AES-GCM inside a Convex HTTP action (verified on a local backend per the spike addendum, BRN-0041; Convex cloud is unverified), GitHub's checks at the exchange and the two Convex checks above. Order advised: apply A, B and the details, then run one spike covering the remaining local checks: component mutations from a client, AES-GCM in an HTTP action and the production-cookie probe. AMENDED BY REVIEW 8 (BRN-0055), so this record does not state these points as the current plan: detail 8's list of reads loses the limiter row, since no limiter is consulted for a refused refresh request (ruling Q1); detail 5's restore case becomes \"a restore signs users out; a user holding a grace sibling issued after the backup is revoked as refresh_reuse instead\" (ruling Q2); the component-mutation check of detail 1 has run and was refused for every caller without the admin key on a local backend, under three conditions that each have a check, with Convex cloud unverified.",
       "status": "draft",
       "origin_ids": [
         "BRN-0002",
@@ -2450,14 +2474,14 @@
         {
           "id": "BRN-0052",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Review 7 answers the independent check: rulings on its points A and B and agreement with its details, with three changes."
+          "reviewed_revision": 2,
+          "review_note": "Read r2: Marked the points review 8 amends: the limiter row among the reads of a refused request (ruling Q1) and the restore case (ruling Q2)."
         },
         {
           "id": "BRN-0051",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Review 7 amends review 6: junk counts nowhere, a valid old token beside a live one is reuse, and the session id becomes product-made."
+          "reviewed_revision": 2,
+          "review_note": "Read r2: Marked ruling 1's per-address refusal bucket, which review 8 ruling Q1 removes from the four routes that act on a refresh value."
         },
         {
           "id": "BRN-0041",
@@ -2470,6 +2494,133 @@
         {
           "revision": 1,
           "summary": "Recorded from .design/evo-auth-spec-review-7.md (2026-11-11): rulings A (R) and B (i), the eight details with the three changes (session ids, the nonce-text hash, the component-mutation spike check), the remaining unverified point, the assessment and the advised order."
+        },
+        {
+          "revision": 2,
+          "summary": "Marked the points of review 7 that review 8 amends (detail 8's list of reads, detail 5's restore case) and recorded that detail 1's component-mutation check has run."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "BRN-0054",
+      "revision": 1,
+      "kind": "research_finding",
+      "title": "Last security look at the applied review 6 and 7 records",
+      "description": "An independent security look, of 2026-11-11, at the four records after reviews 6 and 7 were applied (BRN-0051, BRN-0053) and at the Convex spike's Addendum 2. The report itself is not kept in the repository; this item records its findings. VERDICT: fit to accept once its fixes are made; reviews 6 and 7 are carried faithfully. HIGH: the three conditions behind \"only the app's server code can call the component's storage operations\" were stated nowhere and checked by nothing: the component defines no HTTP routes; no public app function passes caller input to exchangeRefresh, signOut, reverifyStart or completeSignIn, and the convex storage adapter is not exported; admin and deploy keys never reach the browser. The verified-candidate brand does not survive the function boundary, so any path past the handler lets a caller revoke any session whose id they know. MEDIUM: the verified candidate carries no sid, so only the reader's prefix filter tied a token to the uat session; verifyRefresh should take the session id and return junk unless the token's sid matches byte for byte, with a test sending another session's valid old token with the victim's uat. LOW: the no-bare-session-id rule read as covering revokeSession and the sign_failed revocation; reverify start's bucket peek could run before the MAC check; \"never reused\" was credited to the refusal of an existing id rather than the 128 random bits; a comma was missing between two HKDF labels. KNOWN POINTS: the lead's acceptance task still read against reviews 1 to 4; IMP-0016, IMP-0003 and ARC-0015 still described the client-reach check as pending; IMP-0041 and TST-0068 read as a request to the owner. QUESTIONS FOR THE AUTHOR: (Q1) a caller on the victim's public address could keep the token and handshake refusal bucket tripped with a revoked session's valid-MAC token, so the victim's old token met a 429 and reuse went undetected; (Q2) a database restore revokes as refresh_reuse a user holding a grace sibling issued after the backup, so \"revokes nobody\" was wrong. It could not judge Convex cloud, whether the storage adapter will in fact be exported, traceability.json or the link review notes. The author ruled on Q1, Q2 and the details (review 8, BRN-0055).",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0016",
+        "BRN-0020",
+        "BRN-0022",
+        "BRN-0039",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054"
+      ],
+      "links": [
+        {
+          "id": "BRN-0053",
+          "relation": "derives_from",
+          "reviewed_revision": 2,
+          "review_note": "Read r2: Marked the points of review 7 that review 8 amends (detail 8's list of reads, detail 5's restore case) and recorded that detail 1's component-mutation check has run."
+        },
+        {
+          "id": "BRN-0041",
+          "relation": "derives_from",
+          "reviewed_revision": 2,
+          "review_note": "The look used the Convex spike, whose Addendum 2 holds the client-reach run."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Recorded the last independent security look of 2026-11-11 (verdict fit to accept once fixed; one High, one Medium and four Low findings, three known points and two questions for the author) as the source of review 8."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "BRN-0055",
+      "revision": 1,
+      "kind": "resolved_question",
+      "title": "Review 8: the spec author's rulings on the last security look",
+      "description": "Source: .design/evo-auth-spec-review-8.md, the spec author's rulings of 2026-11-11 on two points from the last security look (BRN-0054) and on the Convex check asked for in review 7. Where it differs from the spec or reviews 1 to 7, review 8 wins. As with the earlier points, they were settled by the spec's author at the owner's direction, not by the owner (BRN-0018). RULING Q1 (a caller on the victim's address can keep reuse detection switched off). One step past reading the session whenever a candidate's MAC verifies: the per-address refusal bucket is dropped from the four routes that act on a refresh value, the handshake, POST {basePath}/token, sign-out and reverify start. Once a valid-MAC candidate gets its read, blocking the outcome saves nothing, and the bucket writes a limiter row on every refusal; it was there to stop probing and cheap guessing, which MAC tokens remove. The rule: junk makes no storage call and counts nowhere; a candidate whose MAC verifies is always read and its outcome is acted on in full (a live match rotates under the per-session success limit, reuse revokes, any other refusal gets the generic refusal); nothing shared can be tripped, so a caller on the same public address cannot switch off reuse detection or block another user's refresh. The security model gains one line: someone holding a real token, even one from a revoked session, can make the server do the small fixed set of reads (the session and its user) per request with no limit from the product; raw request volume is left to the host's rate limiting. The callback bucket stays, because it protects GitHub calls, and so does the per-session success limit. This replaces review 5 item a. RULING Q2 (a database restore can record a false theft). The restore line becomes \"a restore signs users out; a user holding a grace sibling issued after the backup is revoked as refresh_reuse instead\": the user is signed out either way, and the logged reason should say what really happened. DETAILS. (1) Agreed: verifyRefresh(key, value, sessionId) returns junk unless the token's sid equals the session id from uat byte for byte; the reader's prefix filter alone is not a security boundary. (2) Agreed: the no-bare-session-id rule covers the operations that act on a refresh value (exchangeRefresh, signOut, reverifyStart, and completeSignIn for the replaced session); revokeSession, revokeAllSessions, banUser, deleteUserStart and the sign_failed revocation take ids from a verified Bearer token, an admin call or the operation just committed, never from a cookie. (3) No longer needed: with no bucket on reverify start there is nothing to peek. (4) Agreed: \"never reused\" is credited to the 128 random bits; refusing an existing id is only a guard. COMPONENT REACH. Reported: on a local backend (convex 1.49.0) no caller without the admin key could run any component function, public or internal, on any client route (232 refused attempts, no row written), while the admin key ran all four; it holds on three conditions, that the component defines no HTTP routes, that the app-side package exports no public function forwarding caller input to a refresh operation, and that admin and deploy keys never reach the browser; Convex cloud is unverified (docs/spikes/convex.md, Addendum 2). Ruling: the three conditions are right, and each gets its check: no http.ts in the component, a test over the app package's public exports, and a scan that no key reaches the client bundle. The author's assessment: Complexity High, Confidence 88%; dropping the bucket removes a mechanism instead of adding one, and what remains is the production-cookie browser probe, AES-GCM inside a Convex HTTP action (verified on a local backend per the spike addendum, BRN-0041; Convex cloud is unverified), GitHub's checks at the exchange and the Convex cloud checks. Order advised: apply Q1 and Q2, then run the production-cookie probe, the last assumption that can be proven on a developer machine.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0016",
+        "BRN-0020",
+        "BRN-0022",
+        "BRN-0039",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055"
+      ],
+      "links": [
+        {
+          "id": "BRN-0054",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Review 8 answers the two questions and the details of the last security look."
+        },
+        {
+          "id": "BRN-0053",
+          "relation": "derives_from",
+          "reviewed_revision": 2,
+          "review_note": "Read r2: Marked the points of review 7 that review 8 amends (detail 8's list of reads, detail 5's restore case) and recorded that detail 1's component-mutation check has run."
+        },
+        {
+          "id": "BRN-0041",
+          "relation": "derives_from",
+          "reviewed_revision": 2,
+          "review_note": "The component-reach ruling rests on the spike, Addendum 2."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Recorded from .design/evo-auth-spec-review-8.md (2026-11-11): rulings Q1 (no per-address bucket on the four routes that act on a refresh value) and Q2 (the restore line), details 1, 2 and 4 agreed and 3 dropped, the component-reach ruling with its three checks, the assessment and the advised order."
         }
       ],
       "evidence": []
