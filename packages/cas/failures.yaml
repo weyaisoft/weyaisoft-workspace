@@ -151,6 +151,7 @@ failures:
     status: closed
     fix: PR 483
     test: {file: crates/capsule-compiler/src/schema.rs, name: 'shipped_valid_documents_satisfy_the_native_schema_subset'}
+  # FAIL-0020 no longer reproduced when goal 27a looked: PR 552 adds the test that pins one refusal per port, with no code change.
   - id: FAIL-0020
     date: '2026-11-08'
     kind: compiler_fault

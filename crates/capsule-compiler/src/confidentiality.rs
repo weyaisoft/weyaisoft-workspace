@@ -888,7 +888,6 @@ pub(super) fn effect_unit(w: &World, typed: &types::Typed, id: &str, e: &super::
         }
     }
 }
-#[allow(clippy::too_many_arguments)]
 /// The loops a step runs inside, in its own script: those whose body exit leads to it, directly or through steps that do.
 fn loops_around<'a>(w: &'a World, step: &str) -> BTreeSet<&'a str> {
     let flow = w.get("capsule", step).and_then(|c| types::container(w, c)).map_or(&[][..], |owner| list(&owner["flow"]));
@@ -907,6 +906,7 @@ fn loops_around<'a>(w: &'a World, step: &str) -> BTreeSet<&'a str> {
     }
     around
 }
+#[allow(clippy::too_many_arguments)]
 pub(super) fn trace(
     w: &World,
     ports: &types::Ports,
@@ -927,12 +927,17 @@ pub(super) fn trace(
     let (mut decided, mut first) = (BTreeSet::new(), None);
     // A program's members don't run one after another, so only a script's or machine's run ends at a secret decision.
     let ordered = w.get("capsule", s(&t["target"]["capsule"])).is_some_and(|c| op_of(w, c).0 != "program");
-    // FAIL-0017: the step such a run's trace ends at. A loop still open around it is left out as the runtime leaves it
-    // out: how many passes it took, and so its outcome, is decided inside it.
-    let end = list(&t["steps"]).iter().map(|step| s(&step["capsule"])).find(|node| {
+    // FAIL-0017: the step such a run's trace ends at. The visit of each loop still open around it is left out as the
+    // runtime leaves it out: how many passes it took, and so its outcome, is decided inside it. That visit is the loop's
+    // last record before the end; an earlier, finished visit ran before any secret decision and is recorded.
+    let steps: Vec<&str> = list(&t["steps"]).iter().map(|step| s(&step["capsule"])).collect();
+    let end = steps.iter().position(|node| {
         w.get("capsule", node).is_some_and(|c| !op_of(w, c).0.is_empty()) && nodes.contains(*node) && !labels.reached(node) && labels.outcome(node)
     }).filter(|_| ordered);
-    let open = end.map(|end| (end, loops_around(w, end)));
+    let open: BTreeMap<usize, &str> = end.map_or_else(BTreeMap::new, |end| {
+        let before = &steps[..end];
+        loops_around(w, steps[end]).into_iter().filter_map(|l| before.iter().rposition(|n| *n == l)).map(|i| (i, steps[end])).collect()
+    });
     for (i, step) in list(&t["steps"]).iter().enumerate() {
         let node = s(&step["capsule"]);
         let at = format!("{path}.steps[{i}]");
@@ -970,7 +975,7 @@ pub(super) fn trace(
         // which way it went.
         if labels.reached(node) {
             issue(errors, "C_TRACE_PATH", cap, &format!("{at}.capsule"), format!("trace must not record {node}, reached through a redacted outcome"));
-        } else if let Some((end, _)) = open.as_ref().filter(|(_, around)| first.is_none() && around.contains(node)) {
+        } else if let Some(end) = open.get(&i) {
             issue(errors, "C_TRACE_PATH", cap, &format!("{at}.capsule"), format!("trace must not record {node}, still open at {end}'s redacted outcome"));
         } else if let Some(first) = first.filter(|_| ordered) {
             issue(errors, "C_TRACE_PATH", cap, &format!("{at}.capsule"), format!("trace must not record {node}, after {first}'s redacted outcome"));
