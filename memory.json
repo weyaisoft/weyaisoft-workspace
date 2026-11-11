@@ -140,16 +140,6 @@
   ],
   "active_tasks": [
     {
-      "id": "TASK-0003",
-      "outcome": "The records say how long auth events are kept and what removes them.",
-      "status": "open",
-      "acceptance_check": "A requirement states the retention of auth event rows, a task builds the cleanup and a test checks it; the spec's author settles the period.",
-      "evidence": [
-        "Raised in reviews 4 and 5 (section 4 and item 2f) as a point to track, not to design yet."
-      ],
-      "blockers": []
-    },
-    {
       "id": "TASK-0004",
       "status": "in_progress",
       "outcome": "Evo_Auth is built to the accepted plan: the core, Convex and React packages, the example app and the docs.",
