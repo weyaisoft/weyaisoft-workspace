@@ -9566,7 +9566,7 @@ files:
   - id: REQ-0002
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
-  reviewed_sha256: null
+  reviewed_sha256: f16528bb4f8f5588ab152f6bd7154e86b0607e6fd73e7bd3188beca26725c2cd
 - path: README.md
   role: support
   mode: inline
@@ -117027,7 +117027,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: null
+  reviewed_sha256: 883f32bc874bd39fab253d09a140ca0ad28ce7dea4e2600214fe17c5a69e7117
 - path: docs/dashboard/README.md
   role: support
   mode: inline
@@ -119877,7 +119877,7 @@ files:
   - id: REQ-0046
     reviewed_revision: 2
     review_note: Ticket 2759 - cited because IMP-0025 implements it; the kept change set text is what the rollback slice will read.
-  reviewed_sha256: null
+  reviewed_sha256: 69fcfb79b26f9c82d71e6ec629497e6c24ae654cc32e7827cded861b9ffb35e4
 - path: app/test-fonts/DejaVuSans.ttf
   role: support
   mode: manifest
@@ -120175,7 +120175,7 @@ files:
   - id: REQ-0046
     reviewed_revision: 2
     review_note: Ticket 2759 - cited because IMP-0025 implements it; the kept change set text is what the rollback slice will read.
-  reviewed_sha256: null
+  reviewed_sha256: 6d554d8bd77468ca92d6d4859af041c205ad4478899179134005a2c0329b7491
 - path: fork/capsule-store/src/native.rs
   role: implementation
   mode: inline
@@ -120322,7 +120322,7 @@ files:
   - id: REQ-0046
     reviewed_revision: 2
     review_note: Ticket 2759 - cited because IMP-0025 implements it; the kept change set text is what the rollback slice will read.
-  reviewed_sha256: null
+  reviewed_sha256: 70e23e00423fbccd96b4a73be37a285a1796f59ddeeb4f53da6203d3c6f8fd76
 - path: fork/capsule-store/test_probe.py
   role: test
   mode: inline
@@ -122531,7 +122531,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: null
+  reviewed_sha256: 7126aba07b90d6529c0ff6fd87ffe10eb3a05318d9bca4e622b97131997873a8
 - path: packages/cas/.gitattributes
   role: support
   mode: inline
