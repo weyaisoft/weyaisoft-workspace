@@ -56,7 +56,10 @@ export type RuntimeSnapshot = Record<string, { state?: string; instances?: Recor
 // Goal 25a: focus names the capsule that has focus, which a first step may then leave unnamed; on is the capsule the
 // text is on (the last one it reached, else the focused one), with its title.
 export type CommandOn = { capsule: string; title: string }
-export type CommandReply = ({ steps: { capsule: string; action: string; setting: string; value?: unknown }[] }
+// Goal 25c: an effect a command names, one of the core catalogue's with a request lifetime, with each port's value (a
+// capsule's id, or text). Saving the command asks for its approval; nothing runs before then.
+export type CommandEffect = { effect: string; ports: Record<string, string> }
+export type CommandReply = ({ steps: { capsule: string; action: string; setting: string; value?: unknown }[]; effects?: CommandEffect[] }
   | { refused: { at: number; reason: string; choices: string[] } }) & { on?: CommandOn }
 export type StoredRow = [string, string, string, unknown]
 export interface TokenReply { tokens: Record<string, string>; refused: Record<string, { code: string; reason: string }> }

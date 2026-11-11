@@ -10,7 +10,7 @@ import catalogue from '../../capsuleer-schemas/catalogue/settings.json'
 import { LAYERS, object, opName, readImage, settingEntry, type AppImage, type Fields } from './image'
 import { fitsSchema } from './keys'
 import { machineStatesFor } from './capsule-machines'
-import type { StoredRow } from './runtime'
+import type { CommandEffect, StoredRow } from './runtime'
 
 export interface StoreAddress { store: string; db: string; profile: string; fault?: 'layout-switch' }
 // A stored setting-value document (capsuleer/setting-value@1), as the store keeps it.
@@ -695,9 +695,12 @@ export function commandValues(steps: readonly CommandStep[], values: readonly St
 // Saves a command (ticket 2785) as one change set at the given world revision, with the intent "Command: <text>", writing
 // commandPlan's sets and resets. A plan refused is refused before anything is sent. It resolves when the store accepted
 // the whole set; a refusal or an unreachable store rejects with the reason, and the store writes none of it.
+// Goal 25c: a command that names effects is saved through the store's apply_command instead, which keeps each effect as a
+// request awaiting the profile's approval, tied to the revision the change set makes, in the same transaction. Such a
+// command may have no steps: its change set then changes nothing.
 export async function saveCommand(address: StoreAddress, base: number, text: string, steps: CommandStep[], values: StoredValue[],
-  fetcher: Fetcher = (input, init) => fetch(input, init)): Promise<void> {
-  const { set, reset } = commandPlan(steps, values, address.profile)
+  fetcher: Fetcher = (input, init) => fetch(input, init), effects: readonly CommandEffect[] = []): Promise<void> {
+  const { set, reset } = steps.length || !effects.length ? commandPlan(steps, values, address.profile) : { set: [], reset: [] }
   const id = `command.${crypto.randomUUID()}`, now = Date.now()
   const change = { schema: 'capsuleer/change-set@1', id, made_by: { kind: 'person', id: address.profile }, intent: `Command: ${text}`,
     base_world_revision: base, check_only: false, put: [], delete: [], text: {}, state: [],
@@ -706,7 +709,47 @@ export async function saveCommand(address: StoreAddress, base: number, text: str
       revision: (replaces_revision ?? 0) + 1, changed_ms: now, changed_by: address.profile } })),
     reset: reset.map(entry => ({ capsule: entry.capsule, setting: entry.setting, scope: 'personal', person: address.profile,
       revision: entry.revision })) }
-  await post(address, 'apply_change_set', [id, JSON.stringify(change)], fetcher)
+  if (effects.length) await post(address, 'apply_command', [id, JSON.stringify(change), address.profile, JSON.stringify(effects)], fetcher)
+  else await post(address, 'apply_change_set', [id, JSON.stringify(change)], fetcher)
+}
+
+// Goal 25c (REQ-0048): an effect a saved command named, waiting for the profile's approval or settled: done (approved and
+// run), failed (approved, but it couldn't run, with why), refused (denied), or expired (left past its request lifetime).
+// revision is the world revision the command's change set made.
+export const REQUEST_STATES = ['awaiting', 'done', 'failed', 'refused', 'expired'] as const
+export interface EffectRequest {
+  id: number; revision: number; effect: string; ports: Record<string, string>; state: typeof REQUEST_STATES[number]
+  made_ms: number; expires_ms: number; ended_ms: number; reason: string
+}
+// EffectRequest in fork/capsule-store/src/lib.rs, positionally: id, profile, revision, effect, ports (JSON text), state,
+// made_ms, expires_ms, ended_ms, reason.
+function effectRequestRow(value: unknown, profile: string): EffectRequest {
+  const message = 'A store effect request is malformed.'
+  if (!Array.isArray(value) || value.length !== 10 || !unsigned(value[0], 1) || value[1] !== profile || !unsigned(value[2], 1) ||
+      typeof value[3] !== 'string' || typeof value[4] !== 'string' || !REQUEST_STATES.includes(value[5]) ||
+      ![6, 7, 8].every(n => unsigned(value[n])) || typeof value[9] !== 'string') throw Error(message)
+  let ports: unknown
+  try { ports = JSON.parse(value[4]) } catch { throw Error(message) }
+  if (!object(ports) || !Object.values(ports).every(port => typeof port === 'string')) throw Error(message)
+  const [id, , revision, effect, , state, made_ms, expires_ms, ended_ms, reason] = value as [number, string, number, string, string,
+    EffectRequest['state'], number, number, number, string]
+  return { id, revision, effect, ports: ports as Record<string, string>, state, made_ms, expires_ms, ended_ms, reason }
+}
+// The profile's effect requests, through the store's effect_requests procedure: every one awaiting, and those that ended
+// at or after sinceMs, oldest first. Anything malformed, or another profile's, is refused.
+export async function loadEffectRequests(address: StoreAddress, sinceMs: number, fetcher: Fetcher = (input, init) => fetch(input, init)):
+  Promise<EffectRequest[]> {
+  if (!unsigned(sinceMs)) throw Error('A time is a whole number of milliseconds from 0.')
+  const reply = await call(address, 'effect_requests', [address.profile, sinceMs], fetcher)
+  if (!Array.isArray(reply)) throw Error('The store\'s effect_requests reply is not a list of requests.')
+  return reply.map(row => effectRequestRow(row, address.profile))
+}
+// Settles one of the profile's awaiting requests through the store's settle_request reducer: done once its effect ran,
+// failed with the reason it couldn't run, or refused. The store refuses one already settled or past its lifetime.
+export async function settleRequest(address: StoreAddress, id: number, state: 'done' | 'failed' | 'refused', reason = '',
+  fetcher: Fetcher = (input, init) => fetch(input, init)): Promise<void> {
+  if (!unsigned(id, 1)) throw Error('An effect request id is a whole number from 1.')
+  await post(address, 'settle_request', [id, address.profile, state, reason], fetcher)
 }
 
 // ---------- value types ----------
