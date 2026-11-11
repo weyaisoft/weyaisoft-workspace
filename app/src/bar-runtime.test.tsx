@@ -33,10 +33,12 @@ const refreshed = (values: Partial<StoredValue>[]) => {
   expect(applied.errors).toEqual([])
   return applied.image
 }
-// The image and compiled image of a refresh that also re-emits the image (a save does), so a new session opens: stored
-// values alone keep the machines on screen (goal 27d).
+// The image and compiled image of a refresh whose save changed the compiled image (here one more text entry), so a new
+// session opens: stored values alone, or the same image re-emitted, keep the machines on screen (goal 27d).
+let saves = 0
 async function reemitted(values: Partial<StoredValue>[]) {
   const from = await readImage(structuredClone(cas))
+  from.text['en-GB'][`goal27d.save.${++saves}`] = { text: 'Saved' }
   const applied = withStoredValues(from, values as StoredValue[], PROFILE)
   expect(applied.errors).toEqual([])
   return { image: applied.image, from }
@@ -70,6 +72,43 @@ test('stored values that change no machine input keep the machines on screen', a
   hook.rerender({ image: refreshed([stored(BOTTOM, 'behaviour.show', 'shared', 'always')]), from: compiled })
   await waitFor(() => expect(fetches).toHaveBeenCalledTimes(2))
   hook.unmount()
+})
+
+// Goal 27d (TST-0020): the store re-emits its image after every save, so a refresh brings a new compiled image with the
+// same source; the machines on screen keep running. A new machine name, or a timed program a hidden capsule now pauses,
+// opens a new session.
+test('the same image re-emitted keeps the machines; a machine name or a paused program opens a session', async () => {
+  const hook = await opened()
+  const again = await readImage(structuredClone(cas))
+  hook.rerender({ image: withStoredValues(again, [], PROFILE).image, from: again })
+  await act(async () => {})
+  expect(fetches).toHaveBeenCalledTimes(1)
+  expect(hook.result.current.isOpen(BOTTOM)).toBe(true)
+  hook.unmount()
+  // A world whose running capsule's program is compiled to pause while hidden, with a second drag machine.
+  const world = await readImage(structuredClone(cas))
+  ;(world.capsules[RUNNING].settings!['lifecycle.runs_hidden'].layers.own as { value: unknown }).value = false
+  world.capsules['machines.drag2'] = structuredClone(world.capsules['machines.drag'])
+  world.machines!['machines.drag2'] = structuredClone(world.machines!['machines.drag'])
+  const values = (...given: Partial<StoredValue>[]) => {
+    const applied = withStoredValues(world, given as StoredValue[], PROFILE)
+    expect(applied.errors).toEqual([])
+    return applied.image
+  }
+  const next = renderHook(({ image }) => useBarRuntime(image, 'en-GB', world), { initialProps: { image: world } })
+  await waitFor(() => expect(next.result.current.ready).toBe(true))
+  expect(fetches).toHaveBeenCalledTimes(2)
+  // The bottom bar's drag machine renamed: it binds nothing, but the session reads the name.
+  let session = next.result.current.raise
+  next.rerender({ image: values(stored(BOTTOM, 'behaviour.drag_machine', 'shared', 'machines.drag2')) })
+  await waitFor(() => expect(next.result.current.raise).not.toBe(session))
+  expect(fetches).toHaveBeenCalledTimes(3)
+  // Hiding the running capsule pauses its program.
+  session = next.result.current.raise
+  next.rerender({ image: values(stored(BOTTOM, 'behaviour.drag_machine', 'shared', 'machines.drag2'), stored(RUNNING, SHOWN, 'personal', false)) })
+  await waitFor(() => expect(next.result.current.raise).not.toBe(session))
+  expect(fetches).toHaveBeenCalledTimes(4)
+  next.unmount()
 })
 
 test('a store refresh leaves an open bar open and a floating capsule afloat', async () => {

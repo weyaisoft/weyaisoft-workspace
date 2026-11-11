@@ -63,8 +63,16 @@ export function moveReason(image: AppImage, capsule: Capsule, locale: string, id
 // session is a target chosen this session, which stands in for the stored one.
 // How the image places capsules, as App.tsx's scene() does: loaded capsules (own entries only), a capsule's host types
 // and where a capsule sits now (capsule-id/host): its target's host while that exists, otherwise its compiled home. A
-// float keeps its home as its parent for this; it holds no place in a host.
+// float keeps its home as its parent for this; it holds no place in a host. Worked out once per image, each capsule's
+// place and each host's count with it: every grip asks on every redraw, and a walk of the world for each was most of a
+// redraw's time on the CAS world under live updates (goal 27d, TST-0020). An image is never changed once drawn.
+const placed = new WeakMap<AppImage, ReturnType<typeof placesOf>>()
 function places(image: AppImage) {
+  let found = placed.get(image)
+  if (!found) placed.set(image, found = placesOf(image))
+  return found
+}
+function placesOf(image: AppImage) {
   const loaded = (at: string) => Object.hasOwn(image.capsules, at) ? image.capsules[at] : undefined
   const hostType = (at: Capsule, host: string): HostType | undefined => {
     const type = core.types.find(t => t.id === at.declaration.type.id) as { hosts?: HostType[] } | undefined
@@ -73,7 +81,7 @@ function places(image: AppImage) {
     return hostsFor(at).includes(host) ? { name: host, accepts: ['*'] } : undefined
   }
   const exists = (key: string) => { const [at, host] = key.split('/'); const c = loaded(at); return !!c && !!hostType(c, host) }
-  const parentOf = (c: Capsule, target = setting(c, 'placement.target')) => {
+  const parentAt = (c: Capsule, target: unknown) => {
     try {
       const where = placement(targeted(c, typeof target === 'string' ? target : undefined))
       const key = where && `${where.parent}/${where.host}`
@@ -81,14 +89,34 @@ function places(image: AppImage) {
     } catch { /* A malformed target draws at home (with its error). */ }
     return c.home && `${c.home.capsule}/${c.home.host}`
   }
-  return { loaded, hostType, exists, parentOf }
+  // Where c sits now, by its stored target; with target given, where that target would put it.
+  const parents = new Map<Capsule, string | undefined>()
+  const parentOf = (c: Capsule, ...target: [unknown?]) => {
+    if (target.length) return parentAt(c, target[0])
+    if (!parents.has(c)) parents.set(c, parentAt(c, setting(c, 'placement.target')))
+    return parents.get(c)
+  }
+  // Whether c holds a place in its host now, and how many capsules each host holds; floats hold no place.
+  const holds = (c: Capsule) => setting(c, 'placement.shown') !== false && setting(c, 'placement.target') !== 'float'
+  let counts: Map<string, number> | undefined
+  const held = () => {
+    if (!counts) {
+      counts = new Map()
+      for (const c of Object.values(image.capsules)) {
+        const key = holds(c) ? parentOf(c) : undefined
+        if (key) counts.set(key, (counts.get(key) ?? 0) + 1)
+      }
+    }
+    return counts
+  }
+  return { loaded, hostType, exists, parentOf, holds, held }
 }
 const wordIn = (image: AppImage, locale: string, key: unknown, fallback: string) => {
   try { return text(image, locale, String(key)) } catch { return fallback }
 }
 
 export function placesFor(image: AppImage, id: string, locale: string, drawn: ReadonlySet<string>, session?: string): Place[] | undefined {
-  const { loaded, hostType, exists, parentOf } = places(image)
+  const { loaded, hostType, exists, parentOf, holds, held: heldAll } = places(image)
   const moving = loaded(id)
   const moves = moving && setting(moving, 'placement.moves')
   if (!moving || moves === 'nowhere' || moveReason(image, moving, locale)) return undefined
@@ -98,12 +126,8 @@ export function placesFor(image: AppImage, id: string, locale: string, drawn: Re
   const parent = target === 'float' ? undefined : parentOf(moving, target)
   const now = target === 'float' ? 'float' : !parent || parent === homeKey ? 'home' : parent
   // How many capsules a host holds now, the moving one aside; floats hold no place.
-  const held = new Map<string, number>()
-  for (const [other, c] of Object.entries(image.capsules)) {
-    if (other === id || setting(c, 'placement.shown') === false || setting(c, 'placement.target') === 'float') continue
-    const key = parentOf(c)
-    if (key) held.set(key, (held.get(key) ?? 0) + 1)
-  }
+  const own = holds(moving) ? parentOf(moving) : undefined
+  const held = (key: string) => (heldAll().get(key) ?? 0) - (key === own ? 1 : 0)
   // Whether capsule at is id or sits inside it, following each capsule's place up to the root.
   const inside = (at: string) => {
     const seen = new Set<string>()
@@ -119,7 +143,7 @@ export function placesFor(image: AppImage, id: string, locale: string, drawn: Re
     const [at, host] = key.split('/'), c = loaded(at), type = c && hostType(c, host)
     if (!c || !type || !drawn.has(at) || inside(at)) return false
     if (!(type.accepts ?? ['*']).some(name => name === '*' || name === moving.declaration.type.id)) return false
-    return type.max_children === undefined || (held.get(key) ?? 0) < type.max_children
+    return type.max_children === undefined || held(key) < type.max_children
   }
   const label = (key: string): string => {
     if (key === 'home') return word('cas.place.home', 'Home')

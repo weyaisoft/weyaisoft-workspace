@@ -6,7 +6,7 @@ import { type AppImage } from './image'
 import { LastingHost } from './lasting'
 import { loadRuntime, type Effect, type Trace } from './runtime'
 import { storedRows, type StoredValueError } from './store'
-import { isFloating, isShown, kinds, machineBindings, machineInputs, startCapsuleMachines, type CapsuleMachines, type CapsuleStates, type MachineKind,
+import { compiledSource, isFloating, isShown, kinds, machineBindings, machineInputs, startCapsuleMachines, type CapsuleMachines, type CapsuleStates, type MachineKind,
   type ProgramClock } from './capsule-machines'
 
 // The page's device storage; none where the browser refuses it, so device values last as long as the page.
@@ -109,15 +109,17 @@ export function useBarRuntime(image: AppImage | undefined, locale: string, compi
   }, [])
   // Machines close once the screen draws their replacement, or none, so nothing drawn reaches a closed session.
   useEffect(() => () => machines?.close(), [machines])
-  // The compiled image, locale and machine inputs (machineInputs) of the machines on screen: a new drawn image that changes
-  // none of them (a live update of other stored values) keeps those machines, as the runtime would open the same session
-  // (goal 27d, TST-0020: on the CAS world a new session took most of each update's time).
+  // The compiled image's source (compiledSource), locale and machine inputs (machineInputs) of the machines on screen: a
+  // new image that changes none of them (a live update of other stored values, or the store's image re-emitted after it)
+  // keeps those machines, as the runtime would open the same session (goal 27d, TST-0020: on the CAS world a new session
+  // took most of each update's time). After a failure the next image tries again.
   const opening = useRef<{ compiled?: AppImage; locale?: string; inputs: string }>(undefined)
   useEffect(() => {
     if (!image) return
     const inputs = machineInputs(image)
     const on = opening.current
-    if (installed.current && on && on.compiled === compiled && on.locale === locale && on.inputs === inputs) return
+    if (installed.current && on && on.locale === locale && on.inputs === inputs
+      && (on.compiled === compiled || (on.compiled && compiled && compiledSource(on.compiled) === compiledSource(compiled)))) return
     const controller = new AbortController()
     let cancelled = false, opened: CapsuleMachines | undefined
     void (async () => {
@@ -127,7 +129,7 @@ export function useBarRuntime(image: AppImage | undefined, locale: string, compi
         opened = startCapsuleMachines(runtime, image, locale, compiled, installed.current?.states(), { clocks: clocks.current, lasting: lasting.current, effects: hand })
         installed.current = opened; opening.current = { compiled, locale, inputs }; setLoaded({ machines: opened }); opened = undefined
       } catch (cause) {
-        opened?.close(); opened = undefined
+        opened?.close(); opened = undefined; opening.current = undefined
         // A failure keeps the machines on screen, if any, and their states for the next image, with its error beside them.
         if (!cancelled) setLoaded({ machines: installed.current, error: `Cannot run capsule logic: ${(cause as Error).message}` })
       }

@@ -9565,7 +9565,7 @@ files:
   - id: REQ-0002
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
-  reviewed_sha256: f5908a1b9177864e6e81cf83e7056e45eaa414a0fc91a1276a538c734c9e120d
+  reviewed_sha256: cc250a54d4476ad05b05a02f7aa8ffb54655ed06190bd2dcbb31127b8aef1937
 - path: README.md
   role: support
   mode: inline
@@ -16772,7 +16772,7 @@ files:
   - id: TST-0020
     reviewed_revision: 4
     review_note: Screen check verifies placed capsules and injected update responsiveness.
-  reviewed_sha256: bbba216fa00df80d279b5a6ebe2491e86342cd023b910d2786ef217445111623
+  reviewed_sha256: 5d69a31c1698ad5815e7513cd3b7b134774e212f21300aa3c0c22183b916e3e7
 - path: app/screen-isolation.test.mjs
   role: test
   mode: inline
@@ -18753,7 +18753,7 @@ files:
   - id: TST-0032
     reviewed_revision: 5
     review_note: Mapped when the file was added; reviewed against revision 5.
-  reviewed_sha256: 3f5ad530c05ce7aeba41358e859ab1b8fdc19be762941383026c6528189b1a06
+  reviewed_sha256: b12b8baa49658bddee4184d61ac410fffd758b10c4e6fda777a4a33a9001a371
 - path: app/src/bar-runtime.ts
   role: implementation
   mode: inline
@@ -18927,7 +18927,7 @@ files:
   - id: IMP-0025
     reviewed_revision: 3
     review_note: Cited by its trace comment when goal 15 added capsule signals; reviewed against revision 3.
-  reviewed_sha256: 490a2f619f4bf63791a442ca36ec7b51f18be6041dee49b49aa33fac0db0d4c5
+  reviewed_sha256: cd3d77fd444ff37040989660f9a879247fad48692fb09101b5067e2080e7f868
 - path: app/command-browser.test.mjs
   role: test
   mode: inline
@@ -19413,7 +19413,7 @@ files:
   - id: IMP-0025
     reviewed_revision: 3
     review_note: Cited by its trace comment when goal 15 added capsule signals; reviewed against revision 3.
-  reviewed_sha256: 7b16a058182915ebaae684d717a66190bcc5b707eefb960a2380863e92f15820
+  reviewed_sha256: fe70736b5b19bc611df6c144ae75117b607be77ad44c3e2f9f06508d35cddaa4
 - path: app/src/capsule-state.test.tsx
   role: test
   mode: inline
@@ -32841,7 +32841,7 @@ files:
   - id: TST-0016
     reviewed_revision: 5
     review_note: Ticket 2141 - Place-in and Swap labels shorten capsule titles while retaining the host words.
-  reviewed_sha256: 1300efe882b4923b1d134fe4f6b6f983fdee4fa3b3f21e8bcf8e8e8d3a6bca6a
+  reviewed_sha256: 2001ace32aac078c103dc56705181e9a3e808240877b338b8886a8a48ee3f7a5
 - path: app/src/placement-home.test.tsx
   role: test
   mode: inline
@@ -118811,7 +118811,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 5d080ab39fe2c6eca9894f6a9c752276f0d8d19ec59905938afbe64c2ada7c4a
+  reviewed_sha256: 77ccf0e1b356247e4a6a417da290c471b5f253e69cbdf193d273dbd91e427806
 - path: docs/dashboard/README.md
   role: support
   mode: inline
@@ -124315,7 +124315,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 144f684a4bf68a7875bc28169155625701cf8e72b9e192e1be03db53c81e471e
+  reviewed_sha256: b7c681bbdce2d133d5d1302562ae298ec019b50124ee14fefdf2a8997dcddcd5
 - path: packages/cas/.gitattributes
   role: support
   mode: inline
