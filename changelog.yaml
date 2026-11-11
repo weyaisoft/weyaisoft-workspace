@@ -3497,3 +3497,14 @@ entries:
       - "Review of 5e60f1b7 (roadshow-progress:review-high) - pass: the wait models a person (goal 25b's rule works as specified; command-line.test.tsx:257 covers it) and every caller's command previews; its notes went to PRD/triage.md (the unexplained revision gap) or were taken here (the cause marked inferred)."
       - "Gates: on 93fafa3c the workflow steps, the scripts tests and the cargo tests passed and vitest related stopped at the keyboard pass (93 files passed, 1 failed, the rest not reached under --bail 1); the same related files had passed in a verbose run on that code at 05:00-05:27 GMT; on 5e60f1b7, scripts/ci.py --event pr --base 93fafa3c (only the change since) passed, 7 steps in 370.8 s, and validate_traceability.py --base origin/main exited 0."
       - "Local gate on 5e60f1b7 - scripts/ci.py --event pr --base origin/main: ci: gate passed (--base 93fafa3c, the change since the last gate; 7 steps in 370.8s)"
+  - date: "2026-11-11"
+    task_id: fix_live_history_timers
+    summary: "Critical fix (main's tests red) - src/live-history.test.tsx waits on real time, so it runs in the app's timers project, where the scheduling check expects it, rather than the unit project."
+    status: verified
+    changes:
+      - "app/vite.config.ts - src/live-history.test.tsx joins the timers project's file list."
+    verification:
+      - "Found by goal 26b's impacted tests; on origin/main ebfe92db the D1 rule of app/test-scheduling.test.mjs failed naming src/live-history.test.tsx."
+      - "app (fix branch) - vitest run test-scheduling.test.mjs src/live-history.test.tsx: 2 files, 68 tests passed (live-history in the timers project)."
+      - "Review (roadshow-progress:review-high) - pass, no blocking findings; vitest list shows the file once, as [timers] src/live-history.test.tsx."
+      - "Local gate on 6e3ab4b2 - scripts/ci.py --event pr --base origin/main: ci: gate passed (impacted tests: 7 steps passed in 312.2s)"
