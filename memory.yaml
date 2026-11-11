@@ -190,6 +190,13 @@ active_tasks:
       - "2026-11-09 18:13 GMT - paused for the move to T3 Code (HANDOVER.md, branch records/handover-2026-11-09). Goal 13 slices a to d merged (PRs 508, 510, 511, 514); slice e in progress on feat/cas-script-tests (task goal13e_cas_script_tests); 'a secret never appears in a trace or log' not started; then goals 14 to 17 and 20 to 27."
       - "Goal 12 done (PR 501, 2026-11-09). Next is goal 13 (REQ-0041); goal 9's run-trace work is already on main (PRs 480 and 481), so goal 13 builds on it - task goal13a_machine_trace."
     blockers: []
+  - id: fix_live_history_timers
+    outcome: "Critical (main's tests red) - src/live-history.test.tsx waits on real time (three 5 ms setTimeout waits, so a later record's time is later) but ran in the parallel unit project, so test-scheduling.test.mjs's D1 rule failed on main for every change that runs it."
+    status: in_progress
+    acceptance_check: "test-scheduling.test.mjs passes with live-history.test.tsx in the timers project, and live-history.test.tsx passes there."
+    evidence:
+      - "Built on branch fix/live-history-timers. Found by goal 26b's impacted tests; on origin/main ebfe92db (worktree Capsuleer-g25c, which doesn't touch the file) the same D1 test failed naming src/live-history.test.tsx."
+    blockers: []
   - id: fix_redraw_in_place
     outcome: "Critical (main red) - CAS redraws in place when its image changes, so a store read after a save or a live update no longer remounts the whole app, losing a key press and the state inside capsules."
     status: done
