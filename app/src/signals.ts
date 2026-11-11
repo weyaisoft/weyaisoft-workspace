@@ -100,8 +100,10 @@ export interface Sense {
   status?(id: string): Status
 }
 // What the signals effects do (src/effect-handlers.tsx): reset makes a capsule's next observation take new baselines,
-// and retokenise works its token out again at the next observation.
-export interface SignalControls { reset(capsule: string): void; retokenise(capsule: string): void; refresh(): void }
+// and retokenise works its token out again at the next observation. values gives a capsule's switched-on signals as the
+// last observation left them (goal 24e records them), none while it has no signal on.
+export interface SignalControls { reset(capsule: string): void; retokenise(capsule: string): void; refresh(): void
+  values(capsule: string): SignalValues | undefined }
 
 // Observes the signals at most once a frame: after each commit of the view that draws image, and, while a renderer
 // signal is on, after a window resize, a scroll or a change of focus, and when the document's size changes. A window
@@ -178,5 +180,6 @@ export function useSignals(image: AppImage, sense: Sense,
     retokenise(capsule) { tokens.current.held.delete(capsule); schedule() },
     // A capsule's state changed outside a commit of the view (a read became overdue): look again.
     refresh() { if (latest.current.raise && latest.current.on.size) schedule() },
+    values(capsule) { const values = tracked.current.get(capsule)?.values; return values ? ordered(values) : undefined },
   }).current
 }
