@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 16,
+  "revision": 17,
   "document": "implementation_plan",
   "status": "accepted",
   "title": "Implementation Plan",
@@ -1010,8 +1010,8 @@
         {
           "id": "IMP-0031",
           "relation": "depends_on",
-          "reviewed_revision": 8,
-          "review_note": "Read r6: Review 8 detail 1 (the last security look's Medium finding): verifiedCandidates passes the session id in uat to verifyRefresh."
+          "reviewed_revision": 9,
+          "review_note": "Read IMP-0031 r9: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
       "history": [
@@ -1829,8 +1829,8 @@
         {
           "id": "IMP-0031",
           "relation": "depends_on",
-          "reviewed_revision": 8,
-          "review_note": "Read r6: Review 8 detail 1 (the last security look's Medium finding): verifiedCandidates passes the session id in uat to verifyRefresh."
+          "reviewed_revision": 9,
+          "review_note": "Read IMP-0031 r9: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
       "history": [
@@ -3048,8 +3048,8 @@
         {
           "id": "IMP-0031",
           "relation": "depends_on",
-          "reviewed_revision": 8,
-          "review_note": "Read r6: Review 8 detail 1 (the last security look's Medium finding): verifiedCandidates passes the session id in uat to verifyRefresh."
+          "reviewed_revision": 9,
+          "review_note": "Read IMP-0031 r9: status moved to implemented with evidence, contract unchanged. No change needed here."
         },
         {
           "id": "IMP-0032",
@@ -3892,8 +3892,8 @@
         {
           "id": "IMP-0031",
           "relation": "depends_on",
-          "reviewed_revision": 8,
-          "review_note": "Read r6: Review 8 detail 1 (the last security look's Medium finding): verifiedCandidates passes the session id in uat to verifyRefresh."
+          "reviewed_revision": 9,
+          "review_note": "Read IMP-0031 r9: status moved to implemented with evidence, contract unchanged. No change needed here."
         },
         {
           "id": "IMP-0032",
@@ -4583,11 +4583,11 @@
     },
     {
       "id": "IMP-0031",
-      "revision": 8,
+      "revision": 9,
       "kind": "task",
       "title": "Cookie writer",
       "description": "Builds: the single module of ARC-0032 that builds every Set-Cookie and reads every auth cookie. Production names from cookies.prefix: __Host-{prefix}_session (the access token; HttpOnly, Secure, SameSite=Lax, Path=/, Max-Age the token's remaining life), __Secure-{prefix}_refresh (HttpOnly, Secure, SameSite=Lax, Path={basePath}, Max-Age the session's remaining life), __Host-{prefix}_uat ({signedInSeconds}.{sessionId} while signed in, with Max-Age the session's remaining life; 0 after sign-out, with Max-Age the configured session lifetime; not HttpOnly, Secure, SameSite=Lax, Path=/) and __Host-{prefix}_oauth (the sealed sign-in attempt of IMP-0034; HttpOnly, Secure, SameSite=Lax, Path=/, Max-Age 600). The development cookie mode uses the same names without the __Host- and __Secure- prefixes and without Secure, keeping every other attribute. The writer's type has no Domain field. Clearing repeats name, Path and prefix rules with Max-Age=0. One function sets session, refresh and uat together; the callback adds the cleared oauth cookie, four Set-Cookie headers in all; another function clears the session cookie, expires the product's own refresh cookie (host-only: Path={basePath}, no Domain) and sets uat to 0, used by sign-out whether or not a value matched. The reader (finding N7) splits the Cookie header into pairs on ;, splits each pair at its first =, trims only ASCII space and tab, compares names byte for byte and ignores a pair with no =. A pair whose raw name differs from a product cookie name in any other way, such as a leading U+00A0, U+FEFF or U+2000, never matches, is ignored and does not make the real name count as absent. The session, uat and oauth names count as absent only when byte-identical duplicates appear; refresh values are all collected and matched (REQ-0081). The lookalike cases come from published cookie-parsing research and are unverified in a browser; a three-browser test plants them and records what each browser sends. The refresh cookie is read by matching: the reader parses uat as {signedInSeconds}.{sessionId} (the session id is exactly 22 base64url characters, REQ-0020) and returns every refresh value whose prefix before the first dot equals that session id, in Cookie-header order, as the candidates, with no storage lookup; values with another prefix are set aside, and with uat 0 or malformed there are none. The handler part of the matcher (REQ-0081, review 7 detail 1) is built here as verifiedCandidates(header, macKey): H1, with uat 0 or malformed there are no candidates; H2, the reader's candidates in header order; H3, each verified in memory with verifyRefresh and the session id in uat (IMP-0006), so a token whose sid differs is junk, since the prefix filter alone is not a security boundary (review 8 detail 1), with no cap, valid ones kept as VerifiedCandidate values with exact duplicates dropped, keeping the first position; H4, an empty result tells route code to make no storage call and count no bucket, the route's nothing-matched outcome (review 7 ruling B); H5, otherwise route code passes the session id and the list, in order, to the storage operation, which classifies them (IMP-0051). Paths it may change: packages/core/src/cookies/**, packages/core/test/cookies/**. Done when: TST-0044 and TST-0064 pass (pnpm test:core test/cookies): attributes of every cookie in both modes, no Domain, four headers on a callback, clearing, the reader's parsing rules with names that start with U+00A0, U+FEFF and U+2000 ignored and the real cookie still read, the byte-identical duplicate rule for session, uat and oauth, and the candidate list with a planted value for another session, a malformed uat, uat 0 and several values carrying the uat session id, all returned in header order; verifiedCandidates returns an empty list for 0, 1 and 50 junk values, keeps the real token behind 0, 5 and 50 junk values, and drops exact duplicates keeping the first. Role: complex-coding. Tests it writes: TST-0044, TST-0064.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0001",
         "BRN-0002",
@@ -4718,9 +4718,24 @@
         {
           "revision": 8,
           "summary": "Kind normalised from delivery_task to task for uniform records."
+        },
+        {
+          "revision": 9,
+          "summary": "Built, reviewed with security included and merged; status accepted to implemented. Contract unchanged by this edit; the shapes the build settled (createCookies(config) returning the jar, verifiedCandidates returning the session id only beside a verified candidate, the strict uat form) are carried into the records in a following pass."
         }
       ],
-      "evidence": []
+      "evidence": [
+        {
+          "path": "packages/core/src/cookies/index.ts",
+          "check": "pnpm test:core test/cookies --bail 1 on the merged tree: 71 tests passed in 2 files; pnpm test --bail 1, pnpm lint and pnpm build passed.",
+          "result": "pass"
+        },
+        {
+          "path": "packages/core/test/cookies/candidates.test.ts",
+          "check": "Review of the whole branch, security included (Opus 5.5 high): round 1 passed on e6c5bbe with no required fix; three notes closed in 8637493 and read by the lead.",
+          "result": "pass"
+        }
+      ]
     },
     {
       "id": "IMP-0032",
@@ -5051,8 +5066,8 @@
         {
           "id": "IMP-0031",
           "relation": "depends_on",
-          "reviewed_revision": 8,
-          "review_note": "Read r6: Review 8 detail 1 (the last security look's Medium finding): verifiedCandidates passes the session id in uat to verifyRefresh."
+          "reviewed_revision": 9,
+          "review_note": "Read IMP-0031 r9: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
       "history": [
@@ -5197,8 +5212,8 @@
         {
           "id": "IMP-0031",
           "relation": "depends_on",
-          "reviewed_revision": 8,
-          "review_note": "Read r6: Review 8 detail 1 (the last security look's Medium finding): verifiedCandidates passes the session id in uat to verifyRefresh."
+          "reviewed_revision": 9,
+          "review_note": "Read IMP-0031 r9: status moved to implemented with evidence, contract unchanged. No change needed here."
         },
         {
           "id": "IMP-0032",
@@ -5383,8 +5398,8 @@
         {
           "id": "IMP-0031",
           "relation": "depends_on",
-          "reviewed_revision": 8,
-          "review_note": "Read r6: Review 8 detail 1 (the last security look's Medium finding): verifiedCandidates passes the session id in uat to verifyRefresh."
+          "reviewed_revision": 9,
+          "review_note": "Read IMP-0031 r9: status moved to implemented with evidence, contract unchanged. No change needed here."
         },
         {
           "id": "IMP-0051",
@@ -5806,8 +5821,8 @@
         {
           "id": "IMP-0031",
           "relation": "depends_on",
-          "reviewed_revision": 8,
-          "review_note": "Read r6: Review 8 detail 1 (the last security look's Medium finding): verifiedCandidates passes the session id in uat to verifyRefresh."
+          "reviewed_revision": 9,
+          "review_note": "Read IMP-0031 r9: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
       "history": [
@@ -6527,8 +6542,8 @@
         {
           "id": "IMP-0031",
           "relation": "depends_on",
-          "reviewed_revision": 8,
-          "review_note": "Read r6: Review 8 detail 1 (the last security look's Medium finding): verifiedCandidates passes the session id in uat to verifyRefresh."
+          "reviewed_revision": 9,
+          "review_note": "Read IMP-0031 r9: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
       "history": [
@@ -12412,11 +12427,11 @@
     },
     {
       "id": "TST-0044",
-      "revision": 8,
+      "revision": 9,
       "kind": "automated_test",
       "title": "Cookie writer",
       "description": "Layer: core unit. Proves: Every cookie has the exact attributes of ARC-0032 in production and development mode, and reading is strict. How: Build each cookie for production and for the development mode; parse the header strings; check Domain never appears; check clearing cookies; set session, refresh and uat together and clear them; read requests that carry a name twice byte for byte, names that start with U+00A0, U+FEFF and U+2000 beside the real cookie, a pair with no =, a value containing =, and names padded with ASCII space and tab; these lookalike cases come from published cookie-parsing research and are unverified in a browser (TST-0072 records what browsers send); build the oauth cookie and the callback's four Set-Cookie headers. Passes when: session is __Host- with HttpOnly, Secure, SameSite=Lax and Path=/; refresh is __Secure- with Path={basePath}; uat is __Host- and not HttpOnly and carries {signedInSeconds}.{sessionId} while signed in; oauth has Max-Age 600; the development mode drops the prefixes and Secure only; no Domain anywhere; a byte-identical duplicated session, uat or oauth name reads as absent; a lookalike name is ignored and the real cookie is still read; a pair with no = is ignored; a value is split at its first =; sign-out's clearing function expires the host-only refresh cookie; a callback sets four Set-Cookie headers. Written by IMP-0031.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0001",
         "BRN-0002",
@@ -12493,8 +12508,8 @@
         {
           "id": "IMP-0031",
           "relation": "depends_on",
-          "reviewed_revision": 8,
-          "review_note": "Read r6: Review 8 detail 1 (the last security look's Medium finding): verifiedCandidates passes the session id in uat to verifyRefresh."
+          "reviewed_revision": 9,
+          "review_note": "Read IMP-0031 r9: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
       "history": [
@@ -12529,9 +12544,19 @@
         {
           "revision": 8,
           "summary": "Kind normalised from unit_test to automated_test for uniform records."
+        },
+        {
+          "revision": 9,
+          "summary": "Written by IMP-0031 and merged; status accepted to implemented. Contract unchanged."
         }
       ],
-      "evidence": []
+      "evidence": [
+        {
+          "path": "packages/core/test/cookies/cookies.test.ts",
+          "check": "pnpm test:core test/cookies --bail 1 on the merged tree: 71 tests passed in 2 files.",
+          "result": "pass"
+        }
+      ]
     },
     {
       "id": "TST-0045",
@@ -15064,11 +15089,11 @@
     },
     {
       "id": "TST-0064",
-      "revision": 7,
+      "revision": 8,
       "kind": "automated_test",
       "title": "The cookie reader returns every refresh candidate for the session in uat",
       "description": "Layer: core unit. Proves: The cookie reader returns every refresh value whose session id equals the one in uat, in header order, sets the rest aside, and needs nothing in storage to do it. How: Parse uat as {signedInSeconds}.{sessionId} and call the reader with: one matching value; a matching value beside values for other sessions (as a sibling subdomain could plant); no matching value; several values that all carry the uat session id; uat 0; a malformed uat (no dot, empty session id, a session id that is not 22 base64url characters, extra dots, non-numeric time); a refresh value with no dot. Then call verifiedCandidates with 0, 1 and 50 junk values carrying the uat session id, with the real token behind 0, 5 and 50 junk values, with the real token sent twice, and with a valid old token of another live session sent with the victim's uat. Count storage calls. Passes when: every value carrying the uat session id is returned in header order and no storage call is made; other values are set aside and never offered for clearing; several candidates come back as a list, never a refusal; uat 0 or a malformed uat returns no value; verifiedCandidates returns an empty list for junk only, the real token as its only entry behind junk, and one entry for an exact duplicate, all with no storage call; a valid old token of another live session sent with the victim's uat returns no candidate from verifiedCandidates, because verifyRefresh checks the sid against the session id in uat (review 8 detail 1). Written by IMP-0031.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0001",
         "BRN-0002",
@@ -15127,8 +15152,8 @@
         {
           "id": "IMP-0031",
           "relation": "depends_on",
-          "reviewed_revision": 8,
-          "review_note": "Read r6: Review 8 detail 1 (the last security look's Medium finding): verifiedCandidates passes the session id in uat to verifyRefresh."
+          "reviewed_revision": 9,
+          "review_note": "Read IMP-0031 r9: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
       "history": [
@@ -15159,9 +15184,19 @@
         {
           "revision": 7,
           "summary": "Kind normalised from check to automated_test for uniform records."
+        },
+        {
+          "revision": 8,
+          "summary": "Written by IMP-0031 and merged; status accepted to implemented. Contract unchanged."
         }
       ],
-      "evidence": []
+      "evidence": [
+        {
+          "path": "packages/core/test/cookies/candidates.test.ts",
+          "check": "pnpm test:core test/cookies --bail 1 on the merged tree: 71 tests passed in 2 files.",
+          "result": "pass"
+        }
+      ]
     },
     {
       "id": "TST-0065",
@@ -16045,8 +16080,8 @@
         {
           "id": "IMP-0031",
           "relation": "depends_on",
-          "reviewed_revision": 8,
-          "review_note": "Read r6: Review 8 detail 1 (the last security look's Medium finding): verifiedCandidates passes the session id in uat to verifyRefresh."
+          "reviewed_revision": 9,
+          "review_note": "Read IMP-0031 r9: status moved to implemented with evidence, contract unchanged. No change needed here."
         },
         {
           "id": "IMP-0051",
@@ -16287,8 +16322,8 @@
         {
           "id": "IMP-0031",
           "relation": "depends_on",
-          "reviewed_revision": 8,
-          "review_note": "Read r6: Review 8 detail 1 (the last security look's Medium finding): verifiedCandidates passes the session id in uat to verifyRefresh."
+          "reviewed_revision": 9,
+          "review_note": "Read IMP-0031 r9: status moved to implemented with evidence, contract unchanged. No change needed here."
         },
         {
           "id": "IMP-0051",
