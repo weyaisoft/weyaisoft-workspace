@@ -118,6 +118,63 @@
         "Lead acceptance of the planning items (IMP-0004), then merge planning/spec-review-1 into master.",
         "Run the launcher's tidy command after the next merge to confirm it now works."
       ]
+    },
+    {
+      "date": "2026-11-11",
+      "task_id": "TASK-0001",
+      "summary": "Ran three more security checks of the records, took each real finding to the spec's author (reviews 4 to 8) and applied reviews 4 to 7; the refresh token now proves its own origin. Review 8 is being applied and nothing is accepted yet.",
+      "status": "partial",
+      "changes": [
+        ".design/evo-auth-spec-review-4.md to -8.md: the spec author's rulings, recorded as given; the spec's revision note lists them and says a later review wins.",
+        "PRD/brainstorm.json revision 8 (BRN-0001 to BRN-0053), PRD/prd.json revision 8, PRD/architecture.json revision 7, PRD/implementation.json revision 7: 307 items, all draft. Reviews 4 to 7 applied by sub-agents and merged into planning/spec-review-1.",
+        "Refresh matching replaced (reviews 6 and 7): the token is {sid}.{gen}.{nonce}.{mac}, checked by HMAC in the route handler; the refresh token table, the token history and the per-session refusal bucket are gone.",
+        "docs/spikes/convex.md, Addendum 2: on a local backend no caller without the admin key could run a component function; three conditions keep that true.",
+        "decisions.json: DEC-0009. memory.json: TASK-0001 check and evidence, TASK-0003 for auth-event retention, a fact about sub-agents in T3 Code.",
+        "PRD/traceability.json: mappings for the five new review files; design and spike file reviews advanced after each merge.",
+        "Housekeeping: each agent's worktree and branch removed at its merge; .claude/worktrees is empty and only master and planning/spec-review-1 exist."
+      ],
+      "verification": [
+        {
+          "check": "item and history checks (validate_history against master, validate_items strict)",
+          "result": "pass",
+          "details": "Printed 'history ok' and 'items ok 307' on planning/spec-review-1 after reviews 6 and 7 were merged."
+        },
+        {
+          "check": "independent check of the review 6 token design (read-only, Opus 5.5 high)",
+          "result": "pass",
+          "details": "Sound once details were settled; two points went to the author and became review 7."
+        },
+        {
+          "check": "last security look at the applied records (read-only, Opus 5.5 high)",
+          "result": "fail",
+          "details": "Fit to accept once fixes are made: one High (the three conditions behind the component trust are not stated or checked), one Medium (verifyRefresh must tie the token to the session named in the signed-in marker), four Low. Two questions went to the author and became review 8. The fixes are being applied."
+        },
+        {
+          "check": "Convex spike: can a client call a component function",
+          "result": "pass",
+          "details": "232 attempts without the admin key refused, no row written; the same addressing with the admin key ran. Local backend only."
+        },
+        {
+          "check": "scripts/validate_traceability.py (strict)",
+          "result": "not_run",
+          "details": "Still expected to stop at the starter mappings that carry no hash (TASK-0002)."
+        }
+      ],
+      "evidence": [
+        ".design/evo-auth-spec-review-4.md",
+        ".design/evo-auth-spec-review-5.md",
+        ".design/evo-auth-spec-review-6.md",
+        ".design/evo-auth-spec-review-7.md",
+        ".design/evo-auth-spec-review-8.md",
+        "docs/spikes/convex.md",
+        "decisions.json"
+      ],
+      "remaining_work": [
+        "Merge the pass that applies review 8 and the last look's findings, after reading its diff against them.",
+        "Lead acceptance of the planning items (IMP-0004), then merge planning/spec-review-1 into master.",
+        "Start the build in the delivery plan's order; run the three-browser production-cookie probe before the session flows are built on the cookie design.",
+        "Convex cloud checks stay unverified until a cloud deployment exists."
+      ]
     }
   ]
 }

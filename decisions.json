@@ -96,6 +96,20 @@
         "AES-GCM and HKDF were verified in an HTTP action on a local Convex backend (docs/spikes/convex.md, addendum); Convex cloud is unverified and the row-based design is the recorded fallback.",
         "What GitHub does when the redirect_uri differs at the code exchange is unverified; integrators are told to turn wildcard redirect matching off."
       ]
+    },
+    {
+      "id": "DEC-0009",
+      "date": "2026-11-11",
+      "status": "accepted",
+      "title": "Refresh tokens prove their own origin; later security rulings",
+      "context": "Three more independent security checks of the records found that each repair of refresh-token matching left a way to hide a stolen token: a refusal for duplicates, a cap on history lookups, a per-session refusal bucket and a per-address refusal bucket. The spec's author ruled on them in reviews 4 to 8.",
+      "decision": "The spec author's rulings in reviews 4 to 8, which add to DEC-0008. The refresh token is {sid}.{gen}.{nonce}.{mac}, with an HMAC keyed from the master secret; the route handler checks the MAC in memory before any storage call, and storage keeps only a hash of the nonce on the session row. A valid MAC on a superseded generation, or with a nonce the row does not hold, is reuse and revokes the session, even beside a live token. A value whose MAC fails makes no storage call and counts toward no limit. The handshake, POST /token, sign-out and reverify start have no per-address refusal bucket. The session id is 128 random bits made by the product. A new session starts with no reverification time. Sign-in start writes no storage and has no bucket. A browser that sends a planted cookie as the real signed-in marker blocks release.",
+      "consequences": [
+        "There is no refresh token table, no token history and no per-session or per-address refusal bucket on the refresh routes.",
+        "Replacing EVO_AUTH_SECRET signs everyone out, and anyone holding it can force the revocation of a session whose id they know.",
+        "Someone holding a real token, even from a revoked session, can make the server read the session and its user on each request with no limit from the product; raw request volume is left to the host.",
+        "The Convex component's storage operations trust the HTTP action. On a local backend no caller without the admin key could run a component function (docs/spikes/convex.md, Addendum 2). That holds while the component defines no HTTP routes, the app-side package exports no public function that forwards caller input to a refresh operation, and admin and deploy keys stay out of the browser; each condition gets a check. Convex cloud is unverified."
+      ]
     }
   ]
 }

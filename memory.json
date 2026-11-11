@@ -23,7 +23,8 @@
       "A git remote, if a backup push or release downloads are wanted.",
       "The go-ahead for each release tag and tarball upload; npm publishing."
     ],
-    "convex_local_backend": "CONVEX_AGENT_MODE=anonymous runs a local Convex backend with no account; Convex cloud behaviour is unverified."
+    "convex_local_backend": "CONVEX_AGENT_MODE=anonymous runs a local Convex backend with no account; Convex cloud behaviour is unverified.",
+    "sub_agents_in_t3_code": "In T3 Code the roadshow-progress mod shows nothing. Agents that change files run through T3 Code's delegate_task with the model and effort agents.json names; cleanup at merge uses plain git."
   },
   "preferences": {},
   "open_questions": [
@@ -142,16 +143,16 @@
       "id": "TASK-0001",
       "outcome": "The Evo_Auth spec is converted into brainstorm, PRD, architecture and implementation records that are accepted on the spec author's rulings.",
       "status": "in_progress",
-      "acceptance_check": "Reviews 1 to 3 and the security and coverage reviews are applied to the four records, a verification review of those fixes passes, the item and history checks pass, and the lead moves the planning items from draft to accepted (IMP-0004).",
+      "acceptance_check": "Reviews 1 to 8 and every finding of the security and coverage reviews are applied to the four records, the item and history checks pass, and the lead moves the planning items from draft to accepted (IMP-0004).",
       "evidence": [
         "PRD/brainstorm.json",
         "PRD/prd.json",
         "PRD/architecture.json",
         "PRD/implementation.json",
-        "changelog.json entry of 2026-11-11 for TASK-0001",
-        ".design/evo-auth-spec-review-1.md, -2.md, -3.md",
-        "docs/spikes/convex.md, docs/spikes/start-and-cookies.md",
-        "decisions.json DEC-0001 to DEC-0008"
+        "changelog.json entries of 2026-11-11 for TASK-0001",
+        ".design/evo-auth-spec-review-1.md to -8.md",
+        "docs/spikes/convex.md (with two addenda), docs/spikes/start-and-cookies.md",
+        "decisions.json DEC-0001 to DEC-0009"
       ],
       "blockers": []
     },
@@ -162,6 +163,16 @@
       "acceptance_check": "scripts/validate_traceability.py passes in strict mode with --base.",
       "evidence": [
         "2026-11-11: strict run stops at .agents/skills/housekeeping/SKILL.md, content changed since its recorded review (starter mappings carry no hash)."
+      ],
+      "blockers": []
+    },
+    {
+      "id": "TASK-0003",
+      "outcome": "The records say how long auth events are kept and what removes them.",
+      "status": "open",
+      "acceptance_check": "A requirement states the retention of auth event rows, a task builds the cleanup and a test checks it; the spec's author settles the period.",
+      "evidence": [
+        "Raised in reviews 4 and 5 (section 4 and item 2f) as a point to track, not to design yet."
       ],
       "blockers": []
     }
