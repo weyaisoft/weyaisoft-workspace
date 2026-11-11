@@ -2,7 +2,7 @@
 # Every substantive entry is an item; use kind to distinguish goals, risks, questions, etc.
 schema_version: 1
 id: DOC-0003
-revision: 31
+revision: 32
 document: architecture
 status: draft
 title: Architecture
@@ -28,13 +28,13 @@ items:
     summary: Adopt App_Shell's traceability infrastructure at the user's request.
   evidence: []
 - id: ARC-0002
-  revision: 2
+  revision: 3
   kind: infrastructure_component
-  title: Role skills in the repository, referenced by each seat's brief
-  description: Each role's workflow is a skill made with skill-creator. Seat skills live in .agents/skills/ (read by
-    path, because InterChat runs seats without host or project skill discovery); the lead's skill lives in
-    .claude/skills/ for this repo's Claude Code session. Each seat's InterChat brief tells it to read its skill first.
-    agents.json carries the role models, efforts and the fallbacks it can express. Test cases sit in each skill's
+  title: Workflow skills in the repository, loaded by the builder's session
+  description: Each workflow is a skill made with skill-creator in .claude/skills/, which this repository's Claude
+    Code session discovers. capsuleer-build holds the builder's loop, and capsuleer-review holds the brief and verdict
+    for the internal reviewer sub-agents the builder starts through its own Agent tool, at most 3 at once (decision
+    solo_build_internal_review). agents.json carries the role models and efforts. Test cases sit in each skill's
     evals/ folder in the layout claude plugin eval reads.
   status: accepted
   origin_ids:
@@ -42,13 +42,17 @@ items:
   links:
   - id: REQ-0002
     relation: implements
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change needed here.
+    reviewed_revision: 3
+    review_note: Reviewed REQ-0002 revision 3 - rewritten for one builder with internal reviewers and back to
+      accepted until capsuleer-build and capsuleer-review have test cases; no change needed here.
   history:
   - revision: 1
     summary: Choose repository skills referenced from seat briefs for the role workflows.
   - revision: 2
     summary: Links and origins updated in the plan audit of 2026-10-27.
+  - revision: 3
+    summary: Rewritten for one builder with internal reviewers; the InterChat seats and their role skills are gone
+      (decision solo_build_internal_review).
   evidence: []
 - id: ARC-0003
   revision: 2
@@ -202,7 +206,7 @@ items:
     summary: Draft the agent runtime for owner to check, with its two spikes.
   evidence: []
 - id: ARC-0009
-  revision: 3
+  revision: 4
   kind: product_component
   title: The capsule compiler - one set of schema rules, in Rust, used everywhere
   description: The schema rules run in the tool reducers, in the app and in the repository's checks. To avoid
@@ -224,7 +228,7 @@ items:
     keeps apps and groups to organisation only (REQ-0012), proves scripts bounded (REQ-0011) and refuses use
     cycles (REQ-0010). validate.mjs runs beside it on every example until they agree on all of them, then is
     retired.
-  status: draft
+  status: accepted
   origin_ids:
   - BRN-0007
   - BRN-0010
@@ -293,6 +297,10 @@ items:
     summary: owner asked for a capsule compiler built alongside CAS; this item becomes it.
   - revision: 3
     summary: Diagnostics within a phase, the whole example corpus for S3, generated types kept in step, and the foundational rules it implements (plan audit).
+  - revision: 4
+    summary: Accepted - spike S3 passed (PRD/research/compiler-audit.md, 53 valid and 344 refused examples with no
+      disagreement), and validate.mjs was retired by ticket 2717, so capc is the one checker (decision
+      capsule_compiler).
   evidence: []
 - id: ARC-0010
   revision: 1
@@ -354,8 +362,9 @@ items:
     review_note: Reviewed REQ-0023 revision 2 - its acceptance changes only its status.
   - id: ARC-0009
     relation: depends_on
-    reviewed_revision: 3
-    review_note: Uses it, as the description says.
+    reviewed_revision: 4
+    review_note: Reviewed ARC-0009 revision 4 - status moved to accepted after spike S3 passed; its design is
+      unchanged, so no change needed here.
   history:
   - revision: 1
     summary: Draft the app image format for owner to approve with the CAS plan.
@@ -596,8 +605,9 @@ items:
     review_note: Reviewed REQ-0036 revision 2 - its acceptance changes only its status.
   - id: ARC-0009
     relation: depends_on
-    reviewed_revision: 3
-    review_note: Uses it, as the description says.
+    reviewed_revision: 4
+    review_note: Reviewed ARC-0009 revision 4 - status moved to accepted after spike S3 passed; its design is
+      unchanged, so no change needed here.
   - id: REQ-0007
     relation: implements
     reviewed_revision: 2
@@ -820,8 +830,9 @@ items:
     review_note: Reviewed REQ-0036 revision 2 - its acceptance changes only its status.
   - id: ARC-0009
     relation: depends_on
-    reviewed_revision: 3
-    review_note: Uses it, as the description says.
+    reviewed_revision: 4
+    review_note: Reviewed ARC-0009 revision 4 - status moved to accepted after spike S3 passed; its design is
+      unchanged, so no change needed here.
   - id: ARC-0012
     relation: depends_on
     reviewed_revision: 3
@@ -1111,8 +1122,9 @@ items:
     review_note: Reviewed REQ-0048 revision 2 in the plan audit; no further change needed here.
   - id: ARC-0009
     relation: depends_on
-    reviewed_revision: 3
-    review_note: Uses it, as the description says.
+    reviewed_revision: 4
+    review_note: Reviewed ARC-0009 revision 4 - status moved to accepted after spike S3 passed; its design is
+      unchanged, so no change needed here.
   - id: ARC-0012
     relation: depends_on
     reviewed_revision: 3
@@ -1178,8 +1190,9 @@ items:
     review_note: Reviewed REQ-0050 revision 2 in the plan audit; no further change needed here.
   - id: ARC-0009
     relation: depends_on
-    reviewed_revision: 3
-    review_note: The compiler takes over generating it.
+    reviewed_revision: 4
+    review_note: Reviewed ARC-0009 revision 4 - status moved to accepted after spike S3 passed; its design is
+      unchanged, so no change needed here.
   - id: ARC-0016
     relation: depends_on
     reviewed_revision: 3

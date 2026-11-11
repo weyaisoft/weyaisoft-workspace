@@ -59,6 +59,13 @@ active_tasks:
       - "Built on branch feat/release-acceptance."
       - "Local gate on bd9d78bd - scripts/ci.py --event pr --base origin/main: PR gate (scripts/ci.py --event pr --base origin/main) at bd9d78bd - ci: gate passed, impacted tests: 12 steps passed in 2172.8s; validate_traceability.py --base origin/main exit 0."
     blockers: []
+  - id: goal27b_plan_statuses
+    outcome: "Goal 27 slice b (REQ-0022) - every planning item's status matches its code: the overclaims corrected, the built IMPs implemented after a clause-by-clause check, the TSTs whose tests pass verified with their exact commands, and the requirements they unlock moved up."
+    status: in_progress
+    acceptance_check: "Each item the goal 27 status audit (2026-11-11) found wrong has its status and evidence corrected, with a clause-by-clause record for each IMP moved to implemented and the exact passing command for each TST moved to verified; scripts/validate_traceability.py --base origin/main exits 0."
+    evidence:
+      - "Built on branch feat/plan-statuses. Part 1 - BRN-0002, REQ-0002 and ARC-0002 rewritten for one builder with internal reviewers (decision solo_build_internal_review); REQ-0002 back to accepted because capsuleer-build and capsuleer-review have no test cases (PRD/triage.md); ARC-0009 accepted after spike S3; TST-0007 reworded for capc's pinned verdicts. validate_traceability.py --base origin/main exit 0 (187 items, 1712 files)."
+    blockers: []
   - id: goal26a_store_audit
     outcome: "Goal 26 slice a (REQ-0024, REQ-0025, ARC-0014) - the store audits itself after commits: the whole materialised world is checked again in batches, one per scheduled run, and the report names what a corrupted store holds that the rules refuse."
     status: done

@@ -2,7 +2,7 @@
 # Every substantive entry is an item; use kind to distinguish goals, risks, questions, etc.
 schema_version: 1
 id: DOC-0002
-revision: 31
+revision: 32
 document: product_requirements
 status: draft
 title: Product requirements
@@ -31,26 +31,30 @@ items:
     check: python -m unittest discover -s scripts/tests -f (45 tests passed under Python 3.14)
     result: pass
 - id: REQ-0002
-  revision: 2
+  revision: 3
   kind: infrastructure_requirement
-  title: Each team role follows a documented workflow that agents can load
-  description: The lead, developer, reviewer and QA roles each have a workflow covering how they take a ticket
-    stage, what they check, how they keep traceability whole, how they work efficiently, and the exact result they
-    return. Seats that run headless can read their workflow from their checkout. Each workflow has realistic test
-    cases that run it with and without the workflow loaded.
-  status: implemented
+  title: The builder and its reviewers follow documented workflows agents can load
+  description: The builder's loop (picking a slice, building, testing by impact, review, landing and recording) and
+    the reviewers' brief, checks and verdict are each a written workflow that this repository's Claude Code session
+    loads, covering what to check, how traceability stays whole, how to work efficiently and the exact result
+    returned. Each workflow has realistic test cases that run it with and without the workflow loaded.
+  status: accepted
   origin_ids:
   - BRN-0002
   links:
   - id: BRN-0002
     relation: derives_from
-    reviewed_revision: 2
-    review_note: Reviewed BRN-0002 revision 2 in the plan audit; no further change needed here.
+    reviewed_revision: 3
+    review_note: Reviewed BRN-0002 revision 3 - the idea now records one builder with internal reviewers
+      (decision solo_build_internal_review); no change needed here.
   history:
   - revision: 1
     summary: Define the role-workflow requirement; implemented by the four role skills.
   - revision: 2
     summary: Links and origins updated in the plan audit of 2026-10-27.
+  - revision: 3
+    summary: Rewritten for one builder with internal reviewers (decision solo_build_internal_review). Back to accepted
+      because capsuleer-build and capsuleer-review have no test cases yet (goal 27 status audit, PRD/triage.md).
   evidence: []
 - id: REQ-0003
   revision: 2

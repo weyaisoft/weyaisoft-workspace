@@ -2,7 +2,7 @@
 # Every substantive entry is an item; use kind to distinguish goals, risks, questions, etc.
 schema_version: 1
 id: DOC-0004
-revision: 41
+revision: 42
 document: implementation_plan
 status: draft
 title: Implementation and verification
@@ -68,12 +68,14 @@ items:
   links:
   - id: REQ-0002
     relation: implements
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change needed here.
+    reviewed_revision: 3
+    review_note: Reviewed REQ-0002 revision 3 - rewritten for one builder with internal reviewers and back to
+      accepted until capsuleer-build and capsuleer-review have test cases; no change needed here.
   - id: ARC-0002
     relation: implements
-    reviewed_revision: 2
-    review_note: Reviewed ARC-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change needed here.
+    reviewed_revision: 3
+    review_note: Reviewed ARC-0002 revision 3 - the workflows are .claude/skills/ skills loaded by the builder,
+      with internal reviewer sub-agents; no change needed here.
   history:
   - revision: 1
     summary: Deliver the four role skills and eight test cases.
@@ -95,8 +97,9 @@ items:
   links:
   - id: REQ-0002
     relation: verifies
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change needed here.
+    reviewed_revision: 3
+    review_note: Reviewed REQ-0002 revision 3 - rewritten for one builder with internal reviewers and back to
+      accepted until capsuleer-build and capsuleer-review have test cases; no change needed here.
   - id: IMP-0002
     relation: depends_on
     reviewed_revision: 3
@@ -331,8 +334,9 @@ items:
     review_note: Reviewed REQ-0024 revision 3 (plan audit, 2026-10-27) - links and origins only; no change needed here.
   - id: ARC-0009
     relation: implements
-    reviewed_revision: 3
-    review_note: Reviewed ARC-0009 revision 3 in the plan audit; no further change needed here.
+    reviewed_revision: 4
+    review_note: Reviewed ARC-0009 revision 4 - status moved to accepted after spike S3 passed; its design is
+      unchanged, so no change needed here.
   - id: IMP-0022
     relation: depends_on
     reviewed_revision: 5
@@ -400,8 +404,9 @@ items:
     review_note: Reviewed REQ-0026 revision 2 - its acceptance changes only its status.
   - id: ARC-0009
     relation: implements
-    reviewed_revision: 3
-    review_note: Reviewed ARC-0009 revision 3 in the plan audit; no further change needed here.
+    reviewed_revision: 4
+    review_note: Reviewed ARC-0009 revision 4 - status moved to accepted after spike S3 passed; its design is
+      unchanged, so no change needed here.
   - id: IMP-0007
     relation: depends_on
     reviewed_revision: 4
@@ -1291,13 +1296,14 @@ items:
     summary: Links and origins updated in the plan audit of 2026-10-27.
   evidence: []
 - id: TST-0007
-  revision: 4
+  revision: 5
   kind: acceptance_test
-  title: The compiler agrees with validate.mjs, explains refusals and builds identical images
-  description: Fail-fast Rust tests show the compiler gives validate.mjs's verdict on every valid and refused
-    example; every refusal code has a refused example that produces it with the capsule id, field path and a
-    fix; an unknown port or type name gets the nearest valid names; compiling the same world twice gives
-    identical image bytes; and regenerating the Rust and TypeScript types from the schemas gives the committed
+  title: The compiler gives every example its pinned verdict, explains refusals and builds identical images
+  description: Fail-fast Rust tests show the compiler gives every valid and refused example the verdict pinned in
+    capsuleer-schemas/examples/expect-capc.json (capc corpus; the pins started from the verdicts validate.mjs agreed
+    on before ticket 2717 retired it); every refusal code has a refused example that produces it with the capsule id,
+    field path and a fix; an unknown port or type name gets the nearest valid names; compiling the same world twice
+    gives identical image bytes; and regenerating the Rust and TypeScript types from the schemas gives the committed
     output.
   status: accepted
   origin_ids:
@@ -1355,6 +1361,9 @@ items:
     summary: Check the generated types are fresh (plan audit).
   - revision: 4
     summary: Links and origins updated in the plan audit of 2026-10-27.
+  - revision: 5
+    summary: Reworded for capc as the one checker - validate.mjs was deleted by ticket 2717, so the verdicts are the
+      ones pinned in capsuleer-schemas/examples/expect-capc.json (goal 27 status audit).
   evidence: []
 - id: TST-0008
   revision: 4
@@ -2232,8 +2241,9 @@ items:
     review_note: Reviewed REQ-0022 revision 9 in the plan audit; no further change needed here.
   - id: TST-0007
     relation: depends_on
-    reviewed_revision: 4
-    review_note: Reviewed TST-0007 revision 4 (plan audit, 2026-10-27) - links and origins only; no change needed here.
+    reviewed_revision: 5
+    review_note: Reviewed TST-0007 revision 5 - reworded for capc corpus and its pinned verdicts now
+      validate.mjs is gone; no change needed here.
   - id: TST-0008
     relation: depends_on
     reviewed_revision: 4
