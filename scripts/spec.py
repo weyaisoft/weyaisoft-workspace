@@ -2,11 +2,11 @@
 # trace: BRN-0001 REQ-0001 ARC-0001 IMP-0001
 """Render planning records as a readable spec, or read back one delivery task before its ticket.
 
-  spec.py render [--out PATH]   the whole spec, from the records (never hand-written)
-  spec.py ticket IMP-0007       what the task serves, the rules it follows, its checks and any gaps
+  spec.py render           the whole spec, from the records (never hand-written)
+  spec.py ticket IMP-0007  what the task serves, the standing rules, its checks and gaps the validator
+                           does not catch (exits 1 when there are gaps)
 
-Read-only apart from --out. `ticket` exits 1 when it finds gaps, so a hook or lead can gate on it.
-Planning-method starter items (kind: method) describe the kit itself and are left out.
+Read-only. Planning-method starter items (kind: method) describe the kit itself and are left out.
 """
 from __future__ import annotations
 
@@ -125,28 +125,19 @@ def ticket(items, identity):
     out, gaps = [f"# Ticket read-back: {heading(task)}", ""] + body(task) + [""], []
     served = [items[link["id"]] for link in task["links"] if link["relation"] == "implements" and link["id"] in items]
     out += ["## Serves", ""] + [line for item in served for line in block(item)] + [""]
-    followed = [rule for rule in rules(items) if rule["id"] in task["origin_ids"]]
-    out += ["## Standing rules", ""] + ([line for rule in followed for line in block(rule)] or ["- none"]) + [""]
+    out += ["## Standing rules", ""] + ([line for rule in rules(items) for line in block(rule)] or ["- none"]) + [""]
     out += ["## Checks", ""]
     for requirement in (item for item in served if item["id"].startswith("REQ-")):
         found = checks(items, requirement["id"])
         out += [line for check in found for line in block(check)]
         if not found:
             gaps.append(f"{requirement['id']} has no test or user check")
-        mockup = requirement.get("mockup")
-        if mockup and mockup["approval"]["state"] != "approved":
-            gaps.append(f"{requirement['id']} mockup is {mockup['approval']['state']}, not approved")
     out.append("")
-    for rule in rules(items):
-        if rule["id"] not in task["origin_ids"]:
-            gaps.append(f"does not derive from standing rule {rule['id']} ({rule['title']})")
     for origin in task["origin_ids"]:
         if origin in items and items[origin]["kind"] == "open_question" and items[origin]["status"] == "draft":
             gaps.append(f"rests on open question {origin} ({items[origin]['title']})")
     for link in task["links"]:
         target = items.get(link["id"])
-        if target and link["reviewed_revision"] != target["revision"]:
-            gaps.append(f"review of {link['id']} is stale (reviewed {link['reviewed_revision']}, current {target['revision']})")
         if target and link["relation"] == "depends_on" and target["status"] not in ("implemented", "verified"):
             gaps.append(f"depends on {link['id']}, which is {target['status']}")
     out += ["## Gaps", ""] + ([f"- {gap}" for gap in gaps] or ["- none"])
@@ -157,7 +148,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parents[1])
     commands = parser.add_subparsers(dest="command", required=True)
-    commands.add_parser("render").add_argument("--out", type=Path)
+    commands.add_parser("render")
     commands.add_parser("ticket").add_argument("task")
     args = parser.parse_args()
     try:
@@ -169,11 +160,7 @@ def main():
     except (TraceError, OSError, ValueError) as exc:
         print(f"Spec failed: {exc}", file=sys.stderr)
         return 2
-    if args.command == "render" and args.out:
-        args.out.write_text(text, encoding="utf-8", newline="\n")
-        print(f"Wrote {args.out}")
-    else:
-        sys.stdout.buffer.write(text.encode("utf-8"))
+    sys.stdout.buffer.write(text.encode("utf-8"))
     return 1 if failed else 0
 
 

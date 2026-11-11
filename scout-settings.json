@@ -1,12 +1,11 @@
 {
   "schema_version": 1,
-  "revision": 2,
+  "revision": 3,
   "features": {
     "retrieval": true,
     "compaction_replay": true,
     "patterns": true,
     "monitoring": true,
-    "guard": "off",
     "scout_emphasis": "balanced",
     "pin_rules": false
   },
@@ -65,25 +64,6 @@
       "path": "rules.json",
       "format": "json",
       "schema": "riker-rules.schema.json"
-    }
-  },
-  "guard_limits": {
-    "classifier_models": {
-      "jev-1.14.0": {
-        "per_question_tokens": 32000,
-        "per_request_tokens": 64000,
-        "long_context_tokens": 262000
-      }
-    },
-    "hosts": {
-      "codex": {
-        "max_action_bytes": 18000,
-        "long_context": false
-      },
-      "claude": {
-        "max_action_bytes": 18000,
-        "long_context": false
-      }
     }
   }
 }

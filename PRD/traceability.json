@@ -64004,7 +64004,7 @@
           "review_note": "Starter mapping; inspect before recording content review."
         }
       ],
-      "reviewed_sha256": "807dd835145622e792f6b4f33524df33c0c509e5a93eccb1ba608a6a9c7b0a16"
+      "reviewed_sha256": null
     },
     {
       "path": "PRD/adoption.json",
@@ -64784,7 +64784,7 @@
           "review_note": "Starter mapping; inspect before recording content review."
         }
       ],
-      "reviewed_sha256": "ae25590a20df603cd3252a835432c9b1ddce23a1c90a2237403d6f38d872756b"
+      "reviewed_sha256": null
     },
     {
       "path": "scripts/update_trace_hashes.py",
@@ -64871,7 +64871,7 @@
           "review_note": "Starter mapping; inspect before recording content review."
         }
       ],
-      "reviewed_sha256": "5f488c01e1e8865f80f4affc4e41f6227bb574671856cab6a1052a0e1f7cc044"
+      "reviewed_sha256": null
     },
     {
       "path": "temp/README.md",
@@ -65449,7 +65449,7 @@
           "review_note": "Fleet setup starter; semantic adoption remains in progress."
         }
       ],
-      "reviewed_sha256": "8d3c6ee45345e96b71c88f02a4c88ef9942f605be0265c44f230737d8d33aa4c",
+      "reviewed_sha256": null,
       "generated_from": [
         ".fleet/source.json"
       ]
@@ -65481,7 +65481,7 @@
           "review_note": "Fleet setup starter; semantic adoption remains in progress."
         }
       ],
-      "reviewed_sha256": "9fb0cbe44e2785e4418acd4634e3a617a4f14ecf9b879eb02d59dd1edb1f47ba",
+      "reviewed_sha256": null,
       "generated_from": [
         ".fleet/source.json"
       ]
@@ -65609,7 +65609,7 @@
           "review_note": "Fleet setup starter; semantic adoption remains in progress."
         }
       ],
-      "reviewed_sha256": "0eb0e293aa71bb0ae5d5af13a12a3c248346334e2193d66e1488fd97c44987f0",
+      "reviewed_sha256": null,
       "generated_from": [
         ".fleet/source.json"
       ]
@@ -65929,7 +65929,7 @@
           "review_note": "Fleet setup starter; semantic adoption remains in progress."
         }
       ],
-      "reviewed_sha256": "eac86459ae2cbec1c5bf7d9dfc0112986b83af66ad33e3e3963be70497a45692",
+      "reviewed_sha256": null,
       "generated_from": [
         ".fleet/source.json"
       ]
@@ -66089,7 +66089,7 @@
           "review_note": "Fleet setup starter; semantic adoption remains in progress."
         }
       ],
-      "reviewed_sha256": "aaf09de982ec68d7171a379fc4c61c4708043903bfa66a7d34a4e9b3a179a369",
+      "reviewed_sha256": null,
       "generated_from": [
         ".fleet/source.json"
       ]
@@ -66121,7 +66121,7 @@
           "review_note": "Fleet setup starter; semantic adoption remains in progress."
         }
       ],
-      "reviewed_sha256": "5f306c26389c3353613f8fc4241995d6eb1196e229461e00b238896f36693e3a"
+      "reviewed_sha256": null
     },
     {
       "path": ".gitattributes",
@@ -66278,7 +66278,7 @@
           "review_note": "Fleet setup starter; semantic adoption remains in progress."
         }
       ],
-      "reviewed_sha256": "e6d1858dd398a2cc8a15989b3f1fb02f221a6d97388d13e774169b41d1f772bc",
+      "reviewed_sha256": null,
       "generated_from": [
         ".fleet/source.json"
       ]
@@ -66310,7 +66310,7 @@
           "review_note": "Fleet setup starter; semantic adoption remains in progress."
         }
       ],
-      "reviewed_sha256": "40a4d76b7fd1054cb83d64bf272c8423ad1df65b3ca5314c0a17e372d337de98",
+      "reviewed_sha256": null,
       "generated_from": [
         ".fleet/source.json"
       ]
@@ -67140,7 +67140,7 @@
           "review_note": "Fleet setup starter; semantic adoption remains in progress."
         }
       ],
-      "reviewed_sha256": "e610fdfb309068ea3d6ca74c46db46ea9ec2e2775b022fbac4ad3535120903de"
+      "reviewed_sha256": null
     },
     {
       "path": "templates/mockup.html",
@@ -67188,7 +67188,7 @@
           "review_note": "Fleet setup starter; semantic adoption remains in progress."
         }
       ],
-      "reviewed_sha256": "17a842f75cf02244d6e609eb025e493fad84b0255468dd07930ed97dcf7204e1"
+      "reviewed_sha256": null
     },
     {
       "path": ".claude/skills/prd-spec/SKILL.md",
@@ -67217,7 +67217,7 @@
           "review_note": "Fleet setup starter; semantic adoption remains in progress."
         }
       ],
-      "reviewed_sha256": "17a842f75cf02244d6e609eb025e493fad84b0255468dd07930ed97dcf7204e1"
+      "reviewed_sha256": null
     },
     {
       "path": ".design/evo-auth-spec-review-9.md",

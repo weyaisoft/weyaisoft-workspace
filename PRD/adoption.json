@@ -2,7 +2,7 @@
   "schema_version": 1,
   "source": "D:\\Projects\\fleet-source\\prd-kit",
   "version": "1.1.0",
-  "status": "verified",
+  "status": "in_progress",
   "baseline": "2b852ff",
   "rule_decisions": [
     {
@@ -63,9 +63,9 @@
   "checks": [
     {
       "name": "fleet_hook_upgrade_review",
-      "command": "fleet.py --adopt then fleet.py --check (fleet-source 52d1dfe, uniform records); project records tests",
-      "result": "pass",
-      "evidence": "Uniform records adopted with fleet-source 52d1dfe on 11 November 2026: adoption validation (schemas and impact) passed; history check against master (3ef58c1) passed; scripts/tests 113 passed. Review hashes of changed files stay unset for content review."
+      "command": "Review changed files; run fleet.py --check and the hook checks on each seat",
+      "result": "not_run",
+      "evidence": "Upgrade applied; current validation and review are pending. Earlier check results are retained as historical evidence, not proof of this upgrade."
     },
     {
       "name": "records",
@@ -112,6 +112,11 @@
       "date": "2026-11-11",
       "version": "1.1.0",
       "summary": "Content review of the uniform records update done and its review hashes recorded; records, traceability and regression checks re-run on the result."
+    },
+    {
+      "date": "2026-11-11",
+      "version": "1.1.0",
+      "summary": "Applied the Fleet hook upgrade: removed the Stop-time tracking review; the completion check now looks only at outcomes (open promises, test claims without a test run, unmentioned uncommitted changes). Preserved existing records and unrelated hook handlers. Added the master env keys missing from .env and listed every key name in .env.example. Uniform records: current planning tools and the prd-spec skill; every item kind already on its stage list. Current validation and content review are required before adoption can be marked verified."
     }
   ]
 }
