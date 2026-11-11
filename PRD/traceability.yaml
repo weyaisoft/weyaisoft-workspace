@@ -10790,7 +10790,7 @@ files:
   - packages/cas/frame/pages.settings.status-line.json
   - packages/cas/frame/pages.settings.text.json
   - packages/cas/frame/text.en-GB.json
-  reviewed_sha256: 17dc185c04d2a5fae810604b0e316c720e5906f795d8b742ea755a4125896591
+  reviewed_sha256: 921b159c5b8acb34615a7a12a14a34f51d44eea58f8cd39aa95dc9fbcf211bd9
 - path: app/collapse-order-browser.test.mjs
   role: test
   mode: inline
