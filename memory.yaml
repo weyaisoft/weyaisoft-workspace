@@ -56,6 +56,7 @@ active_tasks:
     status: in_progress
     acceptance_check: "With a capsule focused before the command field, its actions are suggested first and a first step without a capsule is on it (previewed and saved on it); typing another capsule's whole name moves the mark and the words under the field onto that capsule; without a focus the first step still names its capsule; a focus that isn't in the image is refused by the runtime; in tests and live on a copy of owner's store."
     evidence:
+      - "Built on branch feat/command-focus."
       - "Decision (builder, wwud) - command_follows_focus."
       - "cargo test -p capsule-runtime --test command 16 passed (new a_focused_capsule_stands_in_for_the_first_steps); cargo test -p capsule-runtime-wasm --test command 4 passed (new a_command_may_be_on_the_focused_capsule; replies name on); command-line.test.tsx 6 passed and command.test.ts 18 passed; tsc clean; cas-image.json re-emitted (cas.command.on)."
       - "Review round 1 (roadshow-progress:review-high): fail, one blocking - focus on the bar the line lives in (passed through by keyboard on the way to the field) became the focus. Fixed: a capsule holding the line's section is never its focus. Non-blocking, fixed: a line with a focus opens the runtime session (On {capsule} before typing); a line drawn anew keeps its focus. To PRD/triage.md: On {capsule} has no live role; the mark's lookup scans every capsule."
