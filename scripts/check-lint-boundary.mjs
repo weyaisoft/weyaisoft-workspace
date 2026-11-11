@@ -13,10 +13,10 @@
 // Each rule puts its own tag, [evo-auth/<rule>], in its message; a bad case names the tag it needs and some text from
 // the message (usually the import specifier or property), and fails if a diagnostic of another rule appears too.
 import { spawnSync } from "node:child_process";
-import { cpSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
-import { dirname, join, resolve } from "node:path";
+import { dirname, join, posix, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -69,8 +69,6 @@ const BAD = [
   ["cli-imported-by-core-test", "cli-private", "'../src/cli/bin.js'"],
   ["cli-imported-by-core-test-cli-checks", "cli-private", "'../../src/cli/bin.js'"],
   ["cli-imported-by-core-test-clix", "cli-private", "'../../src/cli/bin.js'"],
-  ["require-in-component", "convex-no-require", "require"],
-  ["require-of-adapter", "convex-no-require", "require"],
   ["core-library-reads-global-this-property", "core-globals", "'globalThis.process'"],
   ["core-library-reads-global-this-string-key", "core-globals", "'globalThis.process'"],
   ["core-library-destructures-global-this", "core-globals", "'globalThis.process'"],
@@ -81,24 +79,68 @@ const BAD = [
   ["component-reach-from-test-folder-in-client", "component-reach", "'signOut'"],
   ["core-library-imports-convex-by-path", "core-library", "imports nothing from convex"],
   ["core-library-imports-react-by-path", "core-library", "imports nothing from react"],
-  ["core-storage-imports-parent-bare", "component-no-signing", "'..'"],
-  ["core-storage-imports-parent-star-export", "component-no-signing", "'../'"],
-  ["core-storage-imports-core-root-dot-segment", "component-no-signing", "'./../index.js'"],
+  ["core-storage-imports-parent-bare", "relative-import-canonical", "'..'"],
+  ["core-storage-imports-parent-star-export", "relative-import-canonical", "'../'"],
+  ["core-storage-imports-core-root-dot-segment", "relative-import-canonical", "'./../index.js'"],
   ["core-storage-imports-core-root-from-subfolder", "component-no-signing", "'../../index.js'"],
-  ["core-storage-imports-core-root-no-extension-from-subfolder", "component-no-signing", "'../../index'"],
   ["core-storage-imports-core-root-declaration", "component-no-signing", "'../index.d.ts'"],
-  ["core-library-imports-convex-by-dot-path", "core-library", "imports nothing from convex"],
-  ["core-library-imports-react-by-dot-path", "core-library", "imports nothing from react"],
-  ["core-library-imports-convex-by-detour", "core-library", "imports nothing from convex"],
-  ["core-library-imports-react-by-detour", "core-library", "imports nothing from react"],
+  ["core-library-imports-convex-by-dot-path", "relative-import-canonical", "'./../../convex/src/x.js'"],
+  ["core-library-imports-react-by-dot-path", "relative-import-canonical", "'./../../react/src/x.js'"],
+  ["core-library-imports-convex-by-detour", "relative-import-canonical", "'./x/../../../convex/src/x.js'"],
+  ["core-library-imports-react-by-detour", "relative-import-canonical", "'../.././../react/src/x.js'"],
   ["component-imports-client-file", "component-no-signing", "'../client.js'"],
-  ["component-imports-core-folder", "component-no-signing", "'../../../core'"],
   ["cli-imported-by-core-library-file", "cli-private", "'./cli.js'"],
   ["component-reach-imports-adapter-folder", "component-reach", "'./storage-adapter/index.js'"],
   ["nitro-deep-subpath-imported-by-package", "no-nitro", "'nitropack/runtime/internal'"],
   ["core-test-imports-convex-deep-subpath", "core-tests", "'convex/dist/esm/values'"],
-  ["convex-uses-module-require", "convex-no-require", "'module'"],
-  ["convex-uses-bare-require", "convex-no-require", "'require'"],
+  ["relative-import-bare-dot", "relative-import-canonical", "'.'"],
+  ["relative-import-bare-parent", "relative-import-canonical", "'..'"],
+  ["relative-import-trailing-slash", "relative-import-canonical", "'./a/b/'"],
+  ["relative-import-trailing-slash-parent", "relative-import-canonical", "'../'"],
+  ["relative-import-double-slash", "relative-import-canonical", "'./a//b.js'"],
+  ["relative-import-dot-after-leading-dot", "relative-import-canonical", "'./././b.js'"],
+  ["relative-import-dot-after-parent", "relative-import-canonical", "'.././b.js'"],
+  ["relative-import-dot-in-middle", "relative-import-canonical", "'./a/./b.js'"],
+  ["relative-import-dot-last", "relative-import-canonical", "'./a/.'"],
+  ["relative-import-parent-after-dot", "relative-import-canonical", "'./../b.js'"],
+  ["relative-import-parent-after-name", "relative-import-canonical", "'./a/../b.js'"],
+  ["relative-import-parent-after-parent-and-name", "relative-import-canonical", "'../a/../b.js'"],
+  ["relative-import-parent-last", "relative-import-canonical", "'../..'"],
+  ["relative-import-no-extension", "relative-import-canonical", "'./a/b'"],
+  ["relative-import-folder-by-name", "relative-import-canonical", "'../../src'"],
+  ["relative-import-export-from", "relative-import-canonical", "'./a//b.js'"],
+  ["relative-import-export-named-from", "relative-import-canonical", "'./a/./b.js'"],
+  ["relative-import-dynamic", "relative-import-canonical", "'./a/../b.js'"],
+  ["relative-import-equals", "relative-import-canonical", "'./a/../b.js'"],
+  ["relative-import-non-canonical-in-example", "relative-import-canonical", "'./a/../b.js'"],
+  ["relative-import-non-canonical-in-script", "relative-import-canonical", "'./a/./b.mjs'"],
+  ["core-storage-climbs-through-src", "component-no-signing", "'../../src/index.js'"],
+  ["core-storage-climbs-through-dist", "component-no-signing", "'../../dist/index.js'"],
+  ["core-storage-climbs-through-core-folder", "component-no-signing", "'../../../core/src/index.js'"],
+  ["core-storage-climbs-to-another-package", "component-no-signing", "'../../../shared/src/index.js'"],
+  ["core-test-imports-convex-by-path", "core-tests", "'../../convex/src/index.js'"],
+  ["core-test-imports-convex-by-repo-path", "core-tests", "'../../../packages/convex/src/index.js'"],
+  ["core-test-in-cli-folder-imports-convex-by-path", "core-tests", "'../../../convex/src/index.js'"],
+  ["core-library-imports-convex-by-repo-path", "core-library", "imports nothing from convex"],
+  ["core-library-imports-react-by-repo-path", "core-library", "imports nothing from react"],
+  ["component-imports-parent-index", "component-no-signing", "'../index.js'"],
+  ["component-imports-server-by-path", "component-no-signing", "'../server.js'"],
+  ["component-imports-convex-package-root", "component-no-signing", "'@evo-auth/convex'"],
+  ["component-imports-convex-package-client", "component-no-signing", "'@evo-auth/convex/client'"],
+  ["component-subfolder-climbs-out", "component-no-signing", "'../../client/http-actions.js'"],
+  ["component-two-folders-down-climbs-out", "component-no-signing", "'../../../lib.js'"],
+  ["component-three-folders-down-climbs-out", "component-no-signing", "'../../../../lib.js'"],
+  ["component-imports-core-folder-file", "component-no-signing", "'../../../core/src/index.js'"],
+  ["react-source-uses-module-require", "no-require", "'module'"],
+  ["react-source-uses-require-call", "no-require", "'require'"],
+  ["example-source-uses-bare-require", "no-require", "'require'"],
+  ["example-convex-uses-module-require", "no-require", "'module'"],
+  ["convex-test-folder-uses-bare-require", "no-require", "'require'"],
+  ["convex-src-test-uses-module-require", "no-require", "'module'"],
+  ["core-test-uses-bare-require", "no-require", "'require'"],
+  ["core-src-test-uses-require-call", "no-require", "'require'"],
+  ["core-cli-uses-bare-require", "no-require", "'require'"],
+  ["component-reach-from-example-convex-test", "component-reach", "'signOut'"],
   ["cli-imported-by-core-library", "cli-private", "'./cli/bin.js'"],
   ["cli-imported-by-convex", "cli-private", "'@evo-auth/core/cli'"],
   ["nitro-imported-by-component", "no-nitro", "'nitropack'"],
@@ -220,6 +262,237 @@ function manifestFaultsFor(kind, name) {
     .flatMap((file) => nitroFaults(join(directory, file), `${kind}/${name}/${file}`));
 }
 
+// ---- the class sweep: every spelling of a path to a forbidden target must be refused ----
+//
+// The fixtures prove named cases. This proves the class: for each boundary and each source location it applies to, it
+// generates many spellings of a path to each target (climbing out and back in through src, dist and the package folder,
+// leading ./, . and .. in the middle, doubled and trailing slashes, with and without extension, index and bare folders),
+// lints them all with the real configuration, and requires that
+//   - every spelling that is not canonical (see isCanonical) is refused,
+//   - every canonical spelling that resolves into a forbidden target is refused, and
+//   - every canonical spelling of an allowed target passes.
+// Where a target lies is decided by walking the specifier with node:path, never by the config's own patterns. A few
+// spellings are refused on purpose beyond the contract (the "conservative" cases below) and are not asserted either way.
+
+const REPO = "/r";
+
+// Canonical: ./a/b.js or ../../a/b.js and nothing else. In a package the last segment also has an extension.
+function isCanonical(spec, inPackages) {
+  const segments = spec.split("/");
+  if (segments.includes("")) return false; // trailing or doubled slash
+  let index = 0;
+  if (segments[0] === ".") index = 1;
+  else while (segments[index] === "..") index += 1;
+  const rest = segments.slice(index);
+  if (index === 0 || rest.length === 0 || rest.includes(".") || rest.includes("..")) return false;
+  return !inPackages || rest.at(-1).includes(".");
+}
+
+// Walks a specifier from the importing directory; returns where it ends, every folder it passes and how far up it goes.
+function walkSpecifier(directory, spec) {
+  let current = posix.join(REPO, directory);
+  const visited = [current];
+  let level = 0;
+  let lowest = 0;
+  for (const segment of spec.split("/")) {
+    if (segment === "" || segment === ".") continue;
+    if (segment === "..") {
+      current = posix.dirname(current);
+      level -= 1;
+    } else {
+      current = posix.join(current, segment);
+      level += 1;
+    }
+    lowest = Math.min(lowest, level);
+    visited.push(current);
+  }
+  const strip = (path) => path.slice(REPO.length + 1);
+  return { raw: strip(current), visited: visited.map(strip), climbs: -lowest };
+}
+
+// The module a resolved path names: extension dropped, and a trailing /index meaning its folder.
+const moduleOf = (raw) => raw.replace(/\.d\.[cm]?ts$|\.[cm]?[jt]sx?$|\.json$/, "").replace(/\/index$/, "");
+const inside = (path, zone) => path === zone || path.startsWith(`${zone}/`);
+
+const BANNED_STORAGE = ["crypto", "keys", "secrets", "tokens", "pipeline", "testing"];
+const CORE_ROOTS = ["packages/core", "packages/core/src", "packages/core/dist"];
+
+// Each boundary: where it applies (source files), targets to spell, and what is forbidden or conservatively refused.
+const SWEEPS = [
+  {
+    name: "component stays inside its folder",
+    sources: ["packages/convex/src/component/a.ts", "packages/convex/src/component/sub/a.ts", "packages/convex/src/component/sub/deep/a.ts", "packages/convex/src/component/s/t/u/a.ts"],
+    targets: ["packages/convex/src/component/lib", "packages/convex/src/component/sub/x", "packages/convex/src/component/_generated/server", "packages/convex/src/component/clients", "packages/convex/src/component", "packages/convex/src/index", "packages/convex/src/server", "packages/convex/src/lib", "packages/convex/src/client/index", "packages/convex/src/client/http-actions", "packages/convex/src/client/storage-adapter", "packages/convex/src", "packages/convex", "packages/core/src/index", "packages/core/src/storage/index", "packages/core/src/crypto/index", "packages/core/dist/index", "packages/core", "packages/react/src/index"],
+    forbidden: ({ visited }) => visited.some((path) => !inside(path, "packages/convex/src/component")),
+    // Three or more folders down, three climbs are refused even when they stay inside the component.
+    conservative: ({ source, walked, canonical }) => canonical && source.split("/").length - 5 >= 3 && walked.climbs >= 3 && inside(walked.raw, "packages/convex/src/component"),
+  },
+  {
+    name: "core's storage entry stays in src and avoids the signing modules, root and testing",
+    sources: ["packages/core/src/storage/a.ts", "packages/core/src/storage/sub/a.ts"],
+    targets: ["packages/core/src/index", "packages/core/src", "packages/core", "packages/core/dist/index", "packages/core/dist", "packages/core/src/testing/index", "packages/core/src/crypto/index", "packages/core/src/keys", "packages/core/src/secrets/read", "packages/core/src/tokens", "packages/core/src/pipeline/index", "packages/core/src/types", "packages/core/src/cryptography", "packages/core/src/keyboard", "packages/core/src/testing-helpers", "packages/core/src/storage/types", "packages/core/src/storage/index", "packages/core/src/storage/sub/y", "packages/react/src/index", "packages/convex/src/index"],
+    forbidden: ({ walked }) => {
+      const segments = walked.raw.split("/").map((segment) => segment.replace(/\.d\.[cm]?ts$|\.[^.]*$/, ""));
+      return walked.climbs >= 2 || CORE_ROOTS.includes(moduleOf(walked.raw)) || segments.some((segment) => BANNED_STORAGE.includes(segment));
+    },
+    // A file one folder down may not import ../index.js (storage's own index) because the ban on core's root cannot tell the two apart.
+    conservative: ({ walked, spec }) => spec.startsWith("../index") && moduleOf(walked.raw) === "packages/core/src/storage",
+  },
+  {
+    name: "core library code does not enter the convex or react package",
+    sources: ["packages/core/src/a.ts", "packages/core/src/sub/a.ts"],
+    targets: ["packages/convex/src/index", "packages/convex/src/client/index", "packages/convex/package", "packages/convex", "packages/react/src/index", "packages/react", "packages/convex-utils/index", "packages/react-helpers/index", "packages/core/src/x", "packages/core/test/y", "packages/core/package", "packages/convex", "packages/other/src/index"],
+    forbidden: ({ walked }) => ["packages/convex", "packages/react"].some((zone) => inside(walked.raw, zone)),
+    // A folder named convex or react elsewhere is refused by name, not by position.
+    conservative: ({ walked, canonical }) => canonical && /(^|\/)(convex|react)(\/|$)/.test(walked.raw) && !["packages/convex", "packages/react"].some((zone) => inside(walked.raw, zone)),
+  },
+  {
+    name: "core tests do not enter the convex package",
+    sources: ["packages/core/test/a.test.ts", "packages/core/test/sub/a.test.ts", "packages/core/test/cli/a.test.ts"],
+    targets: ["packages/convex/src/index", "packages/convex/src/client/index", "packages/convex", "packages/convex-utils/index", "packages/core/src/x", "packages/core/test/y", "packages/react/src/index"],
+    forbidden: ({ walked }) => inside(walked.raw, "packages/convex"),
+    conservative: ({ walked, canonical }) => canonical && /(^|\/)convex(\/|$)/.test(walked.raw) && !inside(walked.raw, "packages/convex"),
+  },
+  {
+    name: "only core's own command-line tests import the command line",
+    sources: ["packages/react/src/a.ts", "packages/convex/src/client/a.ts", "packages/core/src/a.ts", "packages/core/test/a.test.ts"],
+    targets: ["packages/core/src/cli/bin", "packages/core/src/cli", "packages/core/src/cli/sub/x", "packages/core/dist/cli/bin", "packages/core/src/clix", "packages/core/src/cli-utils", "packages/core/src/client", "packages/core/src/x"],
+    forbidden: ({ walked }) => /^packages\/core\/(src|dist)\/cli(\.[^/]*)?(\/|$)/.test(walked.raw),
+    conservative: () => false,
+  },
+  {
+    name: "only two modules touch the convex storage adapter",
+    sources: ["packages/convex/src/client/a.ts", "packages/convex/src/client/sub/a.ts", "packages/react/src/a.ts", "examples/tanstack-convex/src/a.ts"],
+    targets: ["packages/convex/src/client/storage-adapter", "packages/convex/src/client/storage-adapters", "packages/convex/src/client/storage-adapter-utils", "packages/convex/src/client/http-actions", "packages/convex/src/client/x"],
+    forbidden: ({ walked }) => /^packages\/convex\/src\/client\/storage-adapter(\.[^/]*)?(\/|$)/.test(walked.raw),
+    conservative: () => false,
+  },
+  {
+    name: "relative imports are canonical everywhere the lint runs",
+    sources: ["packages/react/src/a.ts", "packages/react/src/sub/a.ts", "examples/tanstack-convex/src/a.ts", "examples/tanstack-convex/src/sub/a.ts", "scripts/a.mjs"],
+    targets: ["packages/react/src/x", "packages/react/src/sub/y", "packages/react/src/index", "packages/react/src", "packages/react", "packages/react/package", "examples/tanstack-convex/src/x", "examples/tanstack-convex/src/sub/y", "examples/tanstack-convex/src", "examples/tanstack-convex/package", "scripts/b"],
+    forbidden: () => false,
+    conservative: () => false,
+  },
+];
+
+const SEGMENT_DETOURS = ["x", "src", "dist"];
+// Every extension spelling is generated as a base; the segment mutations below are applied to these three only.
+const MUTATED = new Set(["", ".js", "/index.js"]);
+const EXTENSIONS = ["", ".js", ".ts", ".d.ts", ".tsx", ".mjs", "/index", "/index.js", "/index.d.ts"];
+
+// Every spelling of one target from one directory, written as an import specifier.
+function spellingsOf(directory, target) {
+  const depth = directory.split("/").length;
+  const bases = new Set();
+  const mutate = new Set();
+  for (const extension of EXTENSIONS) {
+    const form = posix.join(REPO, `${target}${extension}`);
+    for (let up = 0; up <= depth; up += 1) {
+      const ancestor = posix.join(REPO, ...directory.split("/").slice(0, depth - up));
+      const relative = posix.relative(ancestor, form);
+      const spec = up === 0 ? (relative === "" ? "." : relative.startsWith("..") ? relative : `./${relative}`) : relative === "" ? "../".repeat(up).slice(0, -1) : `${"../".repeat(up)}${relative}`;
+      bases.add(spec);
+      if (MUTATED.has(extension)) mutate.add(spec);
+    }
+  }
+  const all = new Set(bases);
+  const own = directory.split("/").slice(-1);
+  for (const base of bases) {
+    all.add(`${base}/`).add(`${base}/.`).add(`${base}/..`).add(`${base}//`);
+    if (base.startsWith("..")) all.add(`./${base}`);
+  }
+  for (const base of mutate) {
+    const segments = base.split("/");
+    for (let at = 0; at <= segments.length; at += 1) {
+      const insert = (piece) => all.add([...segments.slice(0, at), piece, ...segments.slice(at)].join("/"));
+      insert(".");
+      insert("");
+      for (const name of [...SEGMENT_DETOURS, ...own]) insert(`${name}/..`);
+    }
+  }
+  return [...all].filter((spec) => /^\.\.?(\/|$)/.test(spec) && !/["\\\n]/.test(spec));
+}
+
+function lintSweep(workDir) {
+  const config = JSON.parse(readFileSync(join(root, ".oxlintrc.json"), "utf8"));
+  delete config.ignorePatterns;
+  const sweepDir = join(workDir, "sweep");
+  mkdirSync(sweepDir, { recursive: true });
+  writeFileSync(join(sweepDir, ".oxlintrc.json"), JSON.stringify(config));
+  const expectations = [];
+  for (const [number, sweep] of SWEEPS.entries()) {
+    for (const source of sweep.sources) {
+      const directory = posix.dirname(source);
+      const inPackages = source.startsWith("packages/");
+      const specs = new Set(sweep.targets.flatMap((target) => spellingsOf(directory, target)));
+      const lines = [...specs].map((spec) => `import "${spec}";`);
+      const file = join(sweepDir, ...`s${number}/${source}`.split("/"));
+      mkdirSync(dirname(file), { recursive: true });
+      writeFileSync(file, `${lines.join("\n")}\n`);
+      expectations.push({ sweep, source, file: posix.relative(sweepDir.replaceAll("\\", "/"), file.replaceAll("\\", "/")), specs: [...specs], inPackages, directory });
+    }
+  }
+  // Started with node and an argument list, never through a shell, and hidden. The unix format keeps a large report small.
+  const result = spawnSync(process.execPath, [oxlintScript(), "-c", ".oxlintrc.json", "-f", "unix", "."], { cwd: sweepDir, encoding: "utf8", windowsHide: true, maxBuffer: 1024 * 1024 * 1024 });
+  if (result.error) fail(`could not start oxlint for the sweep: ${result.error.message}`);
+  const refused = new Map();
+  for (const line of result.stdout.split("\n")) {
+    const match = /^(.*?):(\d+):\d+: /.exec(line);
+    if (!match) continue;
+    const key = match[1].replaceAll("\\", "/").replace(/^\.\//, "");
+    if (!refused.has(key)) refused.set(key, new Set());
+    refused.get(key).add(Number(match[2]));
+  }
+  return { expectations, refused };
+}
+
+function checkSweep(workDir) {
+  const { expectations, refused } = lintSweep(workDir);
+  const counts = { generated: 0, forbiddenRefused: 0, forbiddenMissed: 0, nonCanonicalRefused: 0, nonCanonicalMissed: 0, allowedPassed: 0, allowedRefused: 0, conservative: 0 };
+  const problems = [];
+  console.log("Class sweep (every spelling of a path to a forbidden target is refused; every canonical spelling of an allowed one passes):");
+  for (const { sweep, source, file, specs, inPackages, directory } of expectations) {
+    const lines = refused.get(file) ?? new Set();
+    const mine = { generated: 0, bad: 0 };
+    specs.forEach((spec, index) => {
+      const isRefused = lines.has(index + 1);
+      const canonical = isCanonical(spec, inPackages);
+      const walked = walkSpecifier(directory, spec);
+      const context = { spec, source, walked, canonical, visited: walked.visited };
+      counts.generated += 1;
+      mine.generated += 1;
+      let message = null;
+      if (!canonical) {
+        if (isRefused) counts.nonCanonicalRefused += 1;
+        else {
+          counts.nonCanonicalMissed += 1;
+          message = "is not canonical but passes";
+        }
+      } else if (sweep.forbidden(context)) {
+        if (isRefused) counts.forbiddenRefused += 1;
+        else {
+          counts.forbiddenMissed += 1;
+          message = `reaches ${walked.raw}, a forbidden target, and passes`;
+        }
+      } else if (sweep.conservative(context)) {
+        counts.conservative += 1;
+      } else if (isRefused) {
+        counts.allowedRefused += 1;
+        message = `reaches ${walked.raw}, an allowed target, and is refused`;
+      } else counts.allowedPassed += 1;
+      if (message) {
+        mine.bad += 1;
+        if (problems.length < 40) problems.push(`${source}: '${spec}' ${message}`);
+      }
+    });
+    console.log(`  ${mine.bad === 0 ? "ok  " : "FAIL"} ${sweep.name}: ${source} (${mine.generated} spellings)`);
+  }
+  console.log(`  generated ${counts.generated}; forbidden target refused ${counts.forbiddenRefused}, forbidden target not refused ${counts.forbiddenMissed}; non-canonical refused ${counts.nonCanonicalRefused}, not refused ${counts.nonCanonicalMissed}; allowed passed ${counts.allowedPassed}, allowed wrongly refused ${counts.allowedRefused}; conservative, not asserted ${counts.conservative}`);
+  for (const problem of problems) console.log(`  FAIL ${problem}`);
+  return problems.length > 0;
+}
+
 // ---- the check ----
 
 function main() {
@@ -291,6 +564,8 @@ function checkEverything(workDir) {
     }
   }
 
+  if (checkSweep(workDir)) failed = true;
+
   console.log("Real package.json files (Nitro is not a dependency):");
   for (const manifest of realManifests()) {
     const label = manifest.slice(root.length + 1).replaceAll("\\", "/");
@@ -302,7 +577,7 @@ function checkEverything(workDir) {
     }
   }
 
-  if (!failed) console.log("check-lint-boundary: every bad fixture failed with its own rule and every good fixture passed");
+  if (!failed) console.log("check-lint-boundary: every bad fixture failed with its own rule, every good fixture passed and the class sweep found no gap");
   return failed;
 }
 

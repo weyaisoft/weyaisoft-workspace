@@ -3,7 +3,7 @@ import { mutationGeneric } from "convex/server";
 import { v } from "convex/values";
 import { runFlow } from "@evo-auth/core/storage";
 import { table } from "./_generated/server.js";
-import { helper } from "../lib.js";
+import { helper } from "./lib.js";
 
 export const ref = (m: any) => m.signOut;
 export { mutationGeneric, v, runFlow, table, helper };
