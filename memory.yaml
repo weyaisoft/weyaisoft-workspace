@@ -53,7 +53,7 @@ open_questions: []
 active_tasks:
   - id: goal25b_live_preview
     outcome: "Goal 25 slice b (REQ-0048) - the command's preview follows each live update while the person types, and an Enter on a world that moved since the preview, where the command now reads to other steps, saves nothing, shows the new preview and asks for Enter again."
-    status: in_progress
+    status: done
     acceptance_check: "With text in the command field, a change saved elsewhere moves the preview with it; an Enter after the world moved, where the text reads to other steps, saves nothing, says so and shows the new preview, and the next Enter saves; one that reads to the same steps saves at once; in tests and live on a copy of owner's store."
     evidence:
       - "Built on branch feat/command-live."
@@ -62,6 +62,7 @@ active_tasks:
       - "Live check on a fresh copy of owner's store (temp/live-25b/live.mjs, result.txt; ports 3481/5351), page A typing while page B saves, at 1440 and 375 px: A's preview of Home at 60 followed B's save of the map's opacity (40, 45) and kept Home at 60; with A's live messages held back B renamed Home (Start, Begin), and A's Enter on text naming it by the new name saved nothing (revision 14, 19), said the app changed and showed the command on Home (0.7, 0.75), text and keyboard focus kept, no sideways scroll; the next Enter saved one change set (14 to 15, 19 to 20) with the value stored; 0 console errors. Screenshots changed-1440.png and changed-375.png looked at: On Start / On Begin, the dashed mark on the renamed tab, the message wraps under the field."
       - "vitest related to app/src/command.tsx: 60 files, 2132 tests passed; tsc clean."
       - "Review round 1 (roadshow-progress:review-high, fc2c2ca8..07de4014): pass; it ran the scoped vitest (27 passed) and tsc, and checked the changed, same-steps, refusal and second-Enter paths. Three non-blocking findings to PRD/triage.md: the moved-world check reads the image row's revision, which trails the world revision; a failed refresh still says the preview moved; no test pins the revision guard."
+      - "Local gate on 50bddb4a - scripts/ci.py --event pr --base origin/main: impacted tests: 13 steps passed in 2077.7s; ci: gate passed"
     blockers: []
   - id: goal25a_command_focus
     outcome: "Goal 25 slice a (REQ-0048) - suggestions follow the focused capsule and typing a capsule's name focuses it: a first step may be on the capsule that had focus without naming it, its actions come first, and the capsule the text is on is marked and named while the field has focus."
