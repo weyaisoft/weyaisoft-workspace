@@ -257,6 +257,45 @@
       "remaining_work": [
         "The kit source has since gained a prd-spec skill and a newer validator; taking them is a kit update through Fleet."
       ]
+    },
+    {
+      "date": "2026-11-11",
+      "task_id": "TASK-0004",
+      "status": "partial",
+      "summary": "Built and merged the workspace scaffold, the release-tarball path and the packed-manifest check (IMP-0005).",
+      "changes": [
+        "The pnpm workspace in strict TypeScript: packages/core, packages/convex, packages/react and the example app's manifest, every dependency of REQ-0048 installed once, shared version 0.1.0, MIT licence.",
+        "scripts/check-packed-manifest.mjs packs each package, reads the tarball and fails on a workspace: string, a missing core peer, an install script or a missing exports or types target; twelve fixtures prove it.",
+        "The open question BRN-0044 is answered by the check: pnpm pack 10.16.0 rewrites workspace: ranges inside peerDependencies. The packages declare the literal 0.1.x, so nothing depends on it.",
+        "Commits 5740534 and 0683cea, merged into master as 53c2d22; the sub-agent's worktree, branch and processes were removed at the merge."
+      ],
+      "verification": [
+        {
+          "check": "pnpm install, pnpm build, pnpm lint, pnpm test (empty run), pnpm check:packed on 0683cea",
+          "result": "pass",
+          "details": "Recorded by the developer in the git note on 0683cea; the three fixtures IMP-0005 names each exit 1 with the fault named."
+        },
+        {
+          "check": "review of the whole branch, security included (Sonnet 5.5)",
+          "result": "pass",
+          "details": "Round 1 failed narrowly with four findings, none a security problem; round 2 read the fix commit and passed."
+        },
+        {
+          "check": "post-merge on master: pnpm install --frozen-lockfile, pnpm lint, pnpm test, pnpm run check:packed, validate_traceability.py",
+          "result": "pass",
+          "details": "Run by the lead on 53c2d22; 309 items and 185 mapped files."
+        }
+      ],
+      "evidence": [
+        "scripts/check-packed-manifest.mjs",
+        "scripts/fixtures/packed/ok/package.json",
+        "package.json"
+      ],
+      "remaining_work": [
+        "Mark IMP-0005 and IMP-0002 implemented and BRN-0044 resolved in the planning records once the kit update another session is applying to those records (worktree temp/fleet-uniform, branch chore/uniform-records) has landed; editing them now would collide with it.",
+        "Reviewer's notes for later tasks: the lint task for REQ-0061 needs a globals rule as well as the node: import rule, because core's one tsconfig lets library code use Node and DOM globals; the packed-manifest check assumes pnpm runs as a script, not as a standalone executable.",
+        "The other delivery tasks, in the plan's order."
+      ]
     }
   ]
 }

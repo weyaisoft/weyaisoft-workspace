@@ -151,10 +151,13 @@
     },
     {
       "id": "TASK-0004",
-      "status": "open",
+      "status": "in_progress",
       "outcome": "Evo_Auth is built to the accepted plan: the core, Convex and React packages, the example app and the docs.",
       "acceptance_check": "Each delivery task in PRD/implementation.json meets its Done-when on a reviewed commit, and the full suite, including the three-browser Playwright suite, passes on the default branch.",
-      "evidence": [],
+      "evidence": [
+        "changelog.json entries for TASK-0004",
+        "git notes on the merged commits"
+      ],
       "blockers": []
     }
   ]
