@@ -440,11 +440,12 @@ export function runStorageContract(
       const outcomes = [a.outcome, b.outcome];
       same(outcomes.filter((outcome) => outcome === "rotated").length, 1, "exchanges that rotated");
       const [session] = await rows(adapter, "sessions");
+      const [user] = await rows(adapter, "users");
       for (const result of [a, b]) {
         if (result.outcome !== "rotated" && result.outcome !== "grace") continue;
         same(
-          [result.sessionId, result.userId, result.expiresAt, result.generation],
-          [sessionId, session?.userId, session?.expiresAt, session?.currentGeneration],
+          [result.sessionId, result.userId, result.expiresAt, result.generation, result.displayName, result.avatarUrl],
+          [sessionId, session?.userId, session?.expiresAt, session?.currentGeneration, user?.displayName, user?.avatarUrl],
           `the ${result.outcome} outcome`,
         );
       }
