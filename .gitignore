@@ -16,3 +16,12 @@ __pycache__/
 /build/codex_agents/
 # sub-agent worktrees (each is its own checkout)
 /.claude/worktrees/
+
+# Workspace: dependencies, build output, local secrets and test output
+node_modules/
+dist/
+*.tsbuildinfo
+.env
+.env.local
+/test-results/
+/playwright-report/

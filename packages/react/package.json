@@ -1,0 +1,43 @@
+{
+  "name": "@evo-auth/react",
+  "version": "0.1.0",
+  "description": "React provider, hooks and components for @evo-auth/core.",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": [
+    "./dist/styles.css"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./convex": {
+      "types": "./dist/convex/index.d.ts",
+      "default": "./dist/convex/index.js"
+    },
+    "./styles.css": "./dist/styles.css"
+  },
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist"
+  ],
+  "peerDependencies": {
+    "@evo-auth/core": "0.1.x",
+    "convex": "^1.49.0",
+    "react": "^19.0.0"
+  },
+  "peerDependenciesMeta": {
+    "convex": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@evo-auth/core": "workspace:*",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "convex": "1.49.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  }
+}
