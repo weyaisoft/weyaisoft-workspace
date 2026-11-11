@@ -272,9 +272,10 @@ test('a valid step chained before a set the store would refuse, or an unheld res
   const parse = await parser()
   expect(parse('cas.floating set setting appearance.opacity value 60 : set setting lifecycle.protected value true')).toEqual({ refused: {
     at: 9, reason: 'lifecycle.protected takes no value of your own (only system values), so a command can\'t set it.',
-    choices: suggestions('cas.floating set setting ', parse).items } })
+    choices: suggestions('cas.floating set setting ', parse).items }, on: { capsule: 'cas.floating', title: 'Floating note' } })
   expect(parse('cas.floating set setting appearance.opacity value 60 : reset setting placement.order')).toEqual({ refused: {
-    at: 9, reason: 'You have no value of your own of placement.order on cas.floating to reset.', choices: [] } })
+    at: 9, reason: 'You have no value of your own of placement.order on cas.floating to reset.', choices: [] },
+    on: { capsule: 'cas.floating', title: 'Floating note' } })
   // Neither is suggested.
   expect(suggestions('cas.floating set setting lifecycle.', parse).items).not.toContain('lifecycle.protected')
   expect(suggestions('cas.floating reset setting ', parse).items).toEqual([])

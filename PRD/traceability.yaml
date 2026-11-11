@@ -9566,7 +9566,7 @@ files:
   - id: REQ-0002
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
-  reviewed_sha256: 647b69ac9fcdc8fbfef7fcc7edc7a20cdc1b186d9243cbbc0fc561f7d2c15513
+  reviewed_sha256: d3607035db921d5361fa647dd3e25d258695e7cac45d9cb01cb1fec8c82aa339
 - path: README.md
   role: support
   mode: inline
@@ -10790,7 +10790,7 @@ files:
   - packages/cas/frame/pages.settings.status-line.json
   - packages/cas/frame/pages.settings.text.json
   - packages/cas/frame/text.en-GB.json
-  reviewed_sha256: af86e3095e28f2e51b02684b5b51b82758cbc49061db3770bb4170672b2803ed
+  reviewed_sha256: 5567b31cdc938ba7cfa5a2defa193cd6b2a179f89a08ef87b27d3a9fdad4bb4a
 - path: app/collapse-order-browser.test.mjs
   role: test
   mode: inline
@@ -19682,7 +19682,7 @@ files:
   - id: BRN-0039
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
-  reviewed_sha256: 1f99dea955b2bd514c6475186c57f7716a57162a64f31263d84f435a2910596c
+  reviewed_sha256: 52f8f3c91fe1708403e0ae5e010b698a83d79245cd6e100d50daf0232f2c53fb
 - path: app/src/command.test.ts
   role: test
   mode: inline
@@ -19781,7 +19781,7 @@ files:
   - id: BRN-0039
     reviewed_revision: 1
     review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
-  reviewed_sha256: a0dd89dac23476635e13aa16d201e26978b5645ad862553e88e6e032f106f2d9
+  reviewed_sha256: a4860301fc80dc12127eea12bf249125bb41b969e98e75713ebee8d7af27168e
 - path: app/src/command.tsx
   role: implementation
   mode: inline
@@ -19886,7 +19886,7 @@ files:
   - id: REQ-0050
     reviewed_revision: 2
     review_note: Ticket 2785 - cited because IMP-0026 implements it; reviewed against revision 2; this slice is the command line, not the preview or the matrix.
-  reviewed_sha256: c2105d272298b5d78f97b21b3bb9254de6751c3161200b59d67f258118f6e4ca
+  reviewed_sha256: a6e90df219f6edb8083ffae02b09be62718bcd9debcdfbd7600a9d3953577d3b
 - path: app/src/contain-fuzz.test.tsx
   role: test
   mode: inline
@@ -33963,7 +33963,7 @@ files:
   - id: IMP-0026
     reviewed_revision: 5
     review_note: Ticket 2785 - the command call the command line reads its text through.
-  reviewed_sha256: a24de4eccfad7233f87ed856f78489b4ba01e10d9f7b9ed3bde2fa6c3aa10d6f
+  reviewed_sha256: 7462efd950fdbdc7d72e72051afa0a9f57185c96f9cd13ca5dfa9860fe148516
 - path: app/src/schema-digest.test.ts
   role: test
   mode: inline
@@ -36157,7 +36157,7 @@ files:
   - id: REQ-0046
     reviewed_revision: 2
     review_note: Ticket 2759 - cited because IMP-0025 implements it; the kept change set text is what the rollback slice will read.
-  reviewed_sha256: d2d7f6522e26a517eb759dc0d67555aee6f50e0def6875fae51f08f64add7276
+  reviewed_sha256: 4a13ae40f5d2f0f7be8fc0c9e7f02035d10d8f31adb242e794e9967e04d0ad90
 - path: app/src/swap.test.tsx
   role: test
   mode: inline
@@ -102514,7 +102514,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 5b4086e435b4196e551ebdc50f9fc14a9840aab67c1c93c090b62da071b4c61c
+  reviewed_sha256: 7ff0c52c87841da60a4a9e1f6fa03ce9f80d30c45622eef15730f898110b76ab
 - path: crates/capsule-compiler-wasm/Cargo.toml
   role: implementation
   mode: inline
@@ -113579,7 +113579,7 @@ files:
   - id: REQ-0050
     reviewed_revision: 2
     review_note: Ticket 2785 - cited because IMP-0026 implements it; reviewed against revision 2; this slice is the command line, not the preview or the matrix.
-  reviewed_sha256: 490e95f7a97be706c23653c58e389a1415dcd8c3a79033b3c25f2cd7b5d99f46
+  reviewed_sha256: 0a9a2e2a2eaccf2f040755d29b0a3fef53f0b6e427020f47bba938687785561b
 - path: crates/capsule-runtime/src/digest.rs
   role: implementation
   mode: inline
@@ -114832,7 +114832,7 @@ files:
   - id: BRN-0039
     reviewed_revision: 1
     review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
-  reviewed_sha256: 7bc3829ccf4b368d4763c2c52c9c6e16292b4eab0619e76166956f64e417594f
+  reviewed_sha256: 5772d1ec114d46cf229332dc40c40d796708569b1a80bba54385388af202fc33
 - path: crates/capsule-runtime/tests/corpus.rs
   role: test
   mode: inline
@@ -116329,7 +116329,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 04fe53066f34aabed50f8740118b22b96485c03b8bf4e1e55dc2e1a084a79016
+  reviewed_sha256: 71de2a975e4a92173046519da4078e3eeab6d515c6c0cc255dcf00c1daa20854
 - path: docs/dashboard/README.md
   role: support
   mode: inline
@@ -121722,7 +121722,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 1e22eadf9490173c291233bf92f3a148660921b1c22f0224939a083f7b9164a4
+  reviewed_sha256: 5e3edc0c1e14427afd76d330511dbb1e313da005a322e429156d4a9c7f948bba
 - path: packages/cas/.gitattributes
   role: support
   mode: inline
@@ -137059,7 +137059,7 @@ files:
   - id: IMP-0015
     reviewed_revision: 5
     review_note: Ticket 2755 - Hide refuses a capsule whose lifecycle.protected resolves true, so the Map and its Restore stay reachable.
-  reviewed_sha256: 03b8e103e2595f890b7e8e83741913f5dfc01012f618a862f225523904b9a1a3
+  reviewed_sha256: 5ccddb0dfcf547561b84dc614ec5859381fad6fc0bccfc1e0ce7f9f069fc13fd
 - path: packages/cas/manual.md
   role: support
   mode: generated
@@ -148027,7 +148027,7 @@ files:
   - id: IMP-0026
     reviewed_revision: 5
     review_note: Ticket 2785 - one ABI call taking the command text and returning the steps or the refusal.
-  reviewed_sha256: 837fe8fd0a79d9116708887e8b0774536548e0f6bebae3284c2d3712634f4522
+  reviewed_sha256: 771aafacf9752518ec423f1d177ddb24429611a4a9eb903caf55cf474c2df37f
 - path: crates/capsule-runtime-wasm/tests/abi.rs
   role: test
   mode: inline
@@ -148483,7 +148483,7 @@ files:
   - id: BRN-0039
     reviewed_revision: 1
     review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
-  reviewed_sha256: 9807299bbabc0c5714b156f91ee0fe15e6a407cec504d7e171f74eb22f372600
+  reviewed_sha256: 5fa8de1fa5596bf49bed806f89b529cfa1782458d1dbcf629197a649932937ca
 - path: crates/capsule-runtime-wasm/tests/edges.rs
   role: test
   mode: inline

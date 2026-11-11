@@ -8790,6 +8790,7 @@
    "cas.bar.right.help": {"source":{"path":"/entries/cas.bar.right.help","text":"en-GB"},"text":"The workspace bar keeps your tools together. Select a tool to show it."},
    "cas.bar.right.title": {"source":{"path":"/entries/cas.bar.right.title","text":"en-GB"},"text":"Workspace"},
    "cas.command.choices": {"source":{"path":"/entries/cas.command.choices","text":"en-GB"},"text":"Choices: {choices}"},
+   "cas.command.on": {"source":{"path":"/entries/cas.command.on","text":"en-GB"},"text":"On {capsule}"},
    "cas.command.preview": {"source":{"path":"/entries/cas.command.preview","text":"en-GB"},"text":"Preview: Enter saves, Escape clears"},
    "cas.command.refused": {"source":{"path":"/entries/cas.command.refused","text":"en-GB"},"text":"Not saved. {reason}"},
    "cas.command.running": {"source":{"path":"/entries/cas.command.running","text":"en-GB"},"text":"Running the command…"},

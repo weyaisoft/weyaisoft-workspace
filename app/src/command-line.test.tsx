@@ -37,6 +37,8 @@ function Frame({ store }: { store: FoldStore }) {
   lines = useCommandLines(compiled, store, 'en-GB')
   const edits = useContext(SettingEditContext)
   return <SettingEditContext.Provider value={{ ...edits, store }}><CommandLineContext.Provider value={lines}>
+    <section data-capsule-id="cas.floating"><button type="button">Floating</button></section>
+    <section data-capsule-id="cas.header.home"><button type="button">Home</button></section>
     <section data-capsule-id={LINE}><CommandLine view={view} locale="en-GB" /></section>
   </CommandLineContext.Provider></SettingEditContext.Provider>
 }
@@ -127,7 +129,7 @@ test('text that reads to steps is previewed and said to be; incomplete text prev
   expect(lines.preview).toEqual([{ capsule: 'cas.floating', action: 'set', setting: 'appearance.opacity', value: 60 },
     { capsule: 'cas.floating', action: 'reset', setting: 'placement.order' }])
   expect(status()).toHaveTextContent(word('cas.command.preview'))
-  expect(input.getAttribute('aria-describedby')).toBe(status()!.id)
+  expect(input.getAttribute('aria-describedby')!.split(' ')).toContain(status()!.id)
   // A keystroke that keeps the same steps keeps the same preview, so the shell isn't drawn anew.
   const shown = lines.preview
   type('cas.floating set setting appearance.opacity value 60 : reset setting placement.order ')
@@ -178,7 +180,7 @@ test('editing the text clears an earlier refusal, so a preview never shows besid
   expect(screen.queryByRole('alert')).toBeNull()
   expect(input).not.toHaveAttribute('aria-invalid')
   expect(screen.getByRole('status')).toHaveTextContent(word('cas.command.preview'))
-  expect(input.getAttribute('aria-describedby')).toBe(screen.getByRole('status').id)
+  expect(input.getAttribute('aria-describedby')!.split(' ')).toContain(screen.getByRole('status').id)
   // Accepting a suggestion is an edit too.
   type('cas.floating ')
   await act(async () => { key('Enter') })
@@ -187,5 +189,96 @@ test('editing the text clears an earlier refusal, so a preview never shows besid
   expect(fireEvent.keyDown(input, { key: 'Tab' })).toBe(false)
   expect(input).toHaveValue('cas.floating reset ')
   expect(screen.queryByRole('alert')).toBeNull()
+  expect(fake.changeSets()).toEqual([])
+})
+
+// Goal 25a (REQ-0048): the field reads its text with the capsule that had focus before it, so a first step may leave it
+// unnamed and its actions are suggested first; the capsule the text is on is marked in the shell and named under the
+// field while the field has focus, and moves to a capsule as soon as its name is typed.
+test('the command follows the focused capsule, and typing a name moves it onto that capsule', async () => {
+  const { fake, input, type, key, options } = await line()
+  const section = (id: string) => document.querySelector(`[data-capsule-id="${id}"]`)!
+  const onText = () => document.querySelector('.command-on')
+  act(() => (within(section('cas.floating') as HTMLElement).getByRole('button')).focus())
+  act(() => input.focus())
+  expect(lines.line(LINE).focus).toBe('cas.floating')
+  // With nothing typed, the field already says what it is on, and marks it; keyboard focus stays in the field.
+  expect(onText()).toHaveTextContent('On Floating note')
+  expect(input.getAttribute('aria-describedby')!.split(' ')).toContain(onText()!.id)
+  expect(section('cas.floating')).toHaveAttribute('data-command-on')
+  expect(document.activeElement).toBe(input)
+  // The focused capsule's actions are suggested where the first capsule goes, before any capsule's id.
+  type('se')
+  expect(options()[0]).toBe('set')
+  // A first step on the focused capsule leaves it unnamed, and previews.
+  type('set setting appearance.opacity value 60')
+  expect(lines.preview).toEqual([{ capsule: 'cas.floating', action: 'set', setting: 'appearance.opacity', value: 60 }])
+  // Typing another capsule's name moves the command onto it as soon as the name is whole.
+  type('cas.header.ho')
+  expect(section('cas.floating')).toHaveAttribute('data-command-on')
+  type('cas.header.home')
+  expect(onText()).toHaveTextContent('On Home')
+  expect(section('cas.header.home')).toHaveAttribute('data-command-on')
+  expect(section('cas.floating')).not.toHaveAttribute('data-command-on')
+  type('cas.header.home ')
+  expect(options()).toEqual(['reset', 'set'])
+  // Leaving the field takes the mark away; coming back puts it back.
+  act(() => input.blur())
+  expect(document.querySelector('[data-command-on]')).toBeNull()
+  act(() => input.focus())
+  expect(section('cas.header.home')).toHaveAttribute('data-command-on')
+  expect(fake.changeSets()).toEqual([])
+  // Enter saves the step on the focused capsule.
+  type('set setting appearance.opacity value 60')
+  await act(async () => { key('Enter') })
+  await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent(word('cas.command.saved')))
+  expect(fake.changeSets()).toHaveLength(1)
+  expect(fake.changeSets()[0].intent).toBe('Command: set setting appearance.opacity value 60')
+})
+
+// The keyboard reaches the field through the bar the line lives in, which draws the line only once open; that bar is not
+// the focus, the capsule before it is.
+test('a capsule the line lives in, focused on the way to the field, is not the focus', async () => {
+  const fake = fakeStore({ image: cas, revision: 3, values: [] })
+  vi.stubGlobal('fetch', vi.fn(async (input: RequestInfo | URL, init?: RequestInit) =>
+    String(input).endsWith('.wasm') ? new Response(module) : fake.fetch(input, init)))
+  const values = await loadStoredValues(address, fake.fetch)
+  const store: FoldStore = { address, revision: 3, rows: [], values, refresh: vi.fn(async () => undefined) }
+  // The bar draws the line only once it is open, after the capsule the person was in had focus.
+  function Bar({ open }: { open: boolean }) {
+    lines = useCommandLines(compiled, store, 'en-GB')
+    const edits = useContext(SettingEditContext)
+    return <SettingEditContext.Provider value={{ ...edits, store }}><CommandLineContext.Provider value={lines}>
+      <section data-capsule-id="cas.floating"><button type="button">Floating</button></section>
+      <section data-capsule-id="cas.bar.bottom" tabIndex={0}>
+        {open && <section data-capsule-id={LINE}><CommandLine view={view} locale="en-GB" /></section>}
+      </section>
+    </CommandLineContext.Provider></SettingEditContext.Provider>
+  }
+  // Focus goes to the closed bar, which opens with focus on itself, then on to the field.
+  const { rerender } = render(<Bar open={false} />)
+  act(() => screen.getByRole('button', { name: 'Floating' }).focus())
+  act(() => (document.querySelector('[data-capsule-id="cas.bar.bottom"]') as HTMLElement).focus())
+  rerender(<Bar open />)
+  const input = screen.getByRole('combobox')
+  act(() => input.focus())
+  expect(lines.line(LINE).focus).toBe('cas.floating')
+  // The session opens for a focus alone, so the field says what it is on before anything is typed.
+  await waitFor(() => expect(document.querySelector('.command-on')).toHaveTextContent('On Floating note'))
+  expect(document.querySelector('[data-capsule-id="cas.floating"]')).toHaveAttribute('data-command-on')
+  expect(fake.changeSets()).toEqual([])
+})
+
+test('without a focused capsule the first step names one, and nothing is marked until a name is typed', async () => {
+  const { fake, input, type } = await line()
+  act(() => input.focus())
+  expect(lines.line(LINE).focus).toBeUndefined()
+  expect(document.querySelector('.command-on')).toBeNull()
+  type('set setting appearance.opacity value 60')
+  expect(lines.preview).toBeUndefined()
+  expect(document.querySelector('[data-command-on]')).toBeNull()
+  type('cas.floating ')
+  expect(document.querySelector('.command-on')).toHaveTextContent('On Floating note')
+  expect(document.querySelector('[data-capsule-id="cas.floating"]')).toHaveAttribute('data-command-on')
   expect(fake.changeSets()).toEqual([])
 })

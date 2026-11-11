@@ -17,11 +17,15 @@
 // (commandPreview), and the status under the field says it is a preview; anything else draws the world as saved.
 // Hide's lifecycle refusals hold for a command too: one that would hide a protected capsule, or one whose
 // lifecycle.removable resolves false, is refused with Hide's reason and draws no preview (src/shown.ts hideRefusal).
+// Goal 25a (REQ-0048): the field reads its text with the capsule that had focus before it (the line's focus), so a
+// first step may leave that capsule unnamed and its actions are suggested first. The capsule the text is on - the last
+// one it names, as soon as its name is whole, else that focused one - is marked in the shell and scrolled into view while
+// the field has focus, and the field says which it is ("On {capsule}"); keyboard focus stays in the field.
 import { createContext, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import type { RendererView } from './renderers'
 import { SettingEditContext } from './setting-field'
 import { commandValues, fittedImage, loadStore, saveCommand, storedRows, withStoredValues, type CommandStep, type StoredValue } from './store'
-import { loadRuntime, type CommandReply, type Runtime, type RuntimeSession, type StoredRow } from './runtime'
+import { loadRuntime, type CommandOn, type CommandReply, type Runtime, type RuntimeSession, type StoredRow } from './runtime'
 import type { FoldStore } from './fold'
 import { givenImage, text as imageText, type AppImage } from './image'
 import { hideRefusal } from './shown'
@@ -37,6 +41,7 @@ const WORDS = {
   running: ['cas.command.running', 'Running the command…'], saved: ['cas.command.saved', 'Saved'],
   refused: ['cas.command.refused', 'Not saved. {reason}'], choices: ['cas.command.choices', 'Choices: {choices}'],
   preview: ['cas.command.preview', 'Preview: Enter saves, Escape clears'], suggestions: ['cas.command.suggestions', 'Suggestions'],
+  on: ['cas.command.on', 'On {capsule}'],
   no_store: ['cas.setting.no_store', 'Read-only without a store'],
 } satisfies Record<string, [string, string]>
 type Word = (key: string) => string
@@ -47,8 +52,9 @@ const fill = (words: string, values: Record<string, string>) =>
 // The stored values a profile's titles resolve with (src/store.ts).
 export { storedRows }
 
-// Reads command text into the runtime's reply, or undefined while no runtime session is open.
-export type CommandParse = (text: string) => CommandReply | undefined
+// Reads command text, with the capsule that has focus, into the runtime's reply, or undefined while no runtime session
+// is open.
+export type CommandParse = (text: string, focus?: string) => CommandReply | undefined
 
 // The suggestions for the text: the parser's choices for the token being typed, keeping those that start with it
 // (case-insensitively), or for the next token when the text ends in a space or ":". from is where that token starts, so
@@ -57,10 +63,10 @@ export type CommandParse = (text: string) => CommandReply | undefined
 const PARTIAL = /[A-Za-z0-9._-]*$/, TOKEN = /"(?:[^"\\]|\\.)*"|[A-Za-z0-9._-]+|:/g
 export interface Suggestions { items: string[]; from: number }
 const noSuggestions: Suggestions = { items: [], from: 0 }
-export function suggestions(text: string, parse: CommandParse | undefined): Suggestions {
+export function suggestions(text: string, parse: CommandParse | undefined, focus?: string): Suggestions {
   const partial = PARTIAL.exec(text)![0], from = text.length - partial.length, before = text.slice(0, from)
   if (!parse || !text.trim() || (from > 0 && before[from - 1] !== ' ' && before[from - 1] !== ':')) return noSuggestions
-  const reply = parse(before)
+  const reply = parse(before, focus)
   if (!reply || !('refused' in reply) || reply.refused.at !== (before.match(TOKEN) ?? []).length) return noSuggestions
   const typed = partial.toLowerCase()
   return { items: reply.refused.choices.filter(choice => choice.toLowerCase().startsWith(typed)), from }
@@ -91,13 +97,15 @@ export function hiddenRefusal(compiled: AppImage, values: readonly StoredValue[]
 
 export type CommandOutcome = { saved: true } | { refused: { reason: string; choices: string[] } }
 // Runs one command against the store's current image and values: read, resolved by the runtime, then saved as one
-// change set, after which the shell reads the store again. A refusal at any step saves nothing.
-export async function runCommand(text: string, store: FoldStore, locale: string, open: () => Promise<Runtime> = runtime):
-  Promise<CommandOutcome> {
+// change set, after which the shell reads the store again. A refusal at any step saves nothing. focus is the capsule
+// that had focus (goal 25a); one the store's image no longer has is left out, so the command names its capsule.
+export async function runCommand(text: string, store: FoldStore, locale: string, open: () => Promise<Runtime> = runtime,
+  focus?: string): Promise<CommandOutcome> {
   const current = await loadStore(store.address)
   const session = (await open()).open(givenImage(current.image), locale)
+  const on = focus !== undefined && Object.hasOwn(current.image.capsules, focus) ? focus : undefined
   let reply: CommandReply
-  try { reply = session.command(text, storedRows(current.values, store.address.profile, locale)) } finally { session.close() }
+  try { reply = session.command(text, storedRows(current.values, store.address.profile, locale), on) } finally { session.close() }
   if ('refused' in reply) return { refused: { reason: reply.refused.reason, choices: reply.refused.choices } }
   // A command can't hide what Hide can't (src/shown.ts hideRefusal), as the image would draw before and after it.
   const hidden = hiddenRefusal(current.image, current.values, reply.steps, store.address.profile,
@@ -111,17 +119,20 @@ export async function runCommand(text: string, store: FoldStore, locale: string,
 type Said = { kind: 'running' } | { kind: 'saved' } | { kind: 'refused'; reason: string; choices: string[] }
 // An edit of the text clears what Enter said about the text before it, Saved or a refusal, but not a command still running.
 const cleared = (shown: Said | undefined): Partial<Line> => shown && shown.kind !== 'running' ? { shown: undefined } : {}
-// A line's text, what it said, its active suggestion (-1 for none), whether Escape closed its suggestions, and where the
-// caret was, so a field drawn anew (one a preview moves, say) keeps its place.
-interface Line { text: string; shown?: Said; active?: number; closed?: boolean; caret?: number }
+// A line's text, what it said, its active suggestion (-1 for none), whether Escape closed its suggestions, where the
+// caret was, so a field drawn anew (one a preview moves, say) keeps its place, and the capsule that had focus before the
+// field (goal 25a).
+interface Line { text: string; shown?: Said; active?: number; closed?: boolean; caret?: number; focus?: string }
 const blank: Line = { text: '' }
 // Each command line's text and what it said, by its capsule, and the lines running a command. The frame keeps them
 // (src/App.tsx), as it keeps setting fields' drafts: a store refresh, such as the one after a save, redraws every
 // capsule, and the line keeps its Saved even where it is drawn anew. Given the compiled image and the store, the frame also reads each line's text
 // (parse), and preview is the steps of every line whose text reads to steps, which the frame draws (commandPreview).
+// focused(section) is the capsule that last had keyboard focus outside the line's section and every capsule holding it
+// (goal 25a), which the line's field takes as its focus when it gets focus.
 export interface CommandLines {
   line(capsule: string): Line; set(capsule: string, line: Partial<Line>): void; running: Set<string>
-  parse?: CommandParse; preview?: CommandStep[]
+  parse?: CommandParse; preview?: CommandStep[]; focused(section: Element): string | undefined
 }
 // A runtime session on the compiled image, kept open while it is the image; a new image's session replaces it once open.
 function useCommandSession(compiled: AppImage | undefined, locale: string): RuntimeSession | undefined {
@@ -143,22 +154,48 @@ function useCommandSession(compiled: AppImage | undefined, locale: string): Runt
 export function useCommandLines(compiled?: AppImage, store?: FoldStore, locale = 'en-GB'): CommandLines {
   const [lines, setLines] = useState<ReadonlyMap<string, Line>>(new Map())
   const running = useRef(new Set<string>()).current
-  // The session opens once a line has text, so a shell nobody types a command in opens none. Nothing can be saved without a
-  // store, so without one nothing is read or previewed.
+  // The frame follows focus from the start, since a line is often drawn only once its bar opens, after the capsule the
+  // person was in had focus: each capsule focus has had in, the latest last, once each. A line's field takes the latest
+  // that is drawn outside its section and outside every capsule holding it (its bar, which the keyboard passes through
+  // on the way to the field, and which held no line yet while it was closed).
+  const visited = useRef<string[]>([]).current
+  useEffect(() => {
+    const follow = (event: FocusEvent) => {
+      const id = event.target instanceof Element ? event.target.closest('[data-capsule-id]')?.getAttribute('data-capsule-id') : undefined
+      if (!id) return
+      const at = visited.indexOf(id)
+      if (at >= 0) visited.splice(at, 1)
+      visited.push(id)
+    }
+    document.addEventListener('focusin', follow)
+    return () => document.removeEventListener('focusin', follow)
+  }, [])
+  const focused = (section: Element) => {
+    const drawn = new Map([...document.querySelectorAll('[data-capsule-id]')].map(e => [e.getAttribute('data-capsule-id'), e]))
+    for (let at = visited.length - 1; at >= 0; at--) {
+      const element = drawn.get(visited[at])
+      if (element && !element.contains(section) && !section.contains(element)) return visited[at]
+    }
+    return undefined
+  }
+  // The session opens once a line has text or a focus (goal 25a), so a shell nobody uses the command line in opens none.
+  // Nothing can be saved without a store, so without one nothing is read or previewed.
   const used = useRef(false)
-  if (!used.current && [...lines.values()].some(line => line.text !== '')) used.current = true
+  if (!used.current && [...lines.values()].some(line => line.text !== '' || line.focus !== undefined)) used.current = true
   const session = useCommandSession(store && used.current ? compiled : undefined, locale)
   const values = store?.values, profile = store?.address.profile
   const rows = useMemo(() => values && profile ? storedRows(values, profile, locale) : [], [values, profile, locale])
-  const parse = useMemo<CommandParse | undefined>(() => session && (text => {
-    try { return session.command(text, rows) } catch { return undefined } // A session closed under it reads nothing.
-  }), [session, rows])
+  // A focus the compiled image hasn't (a capsule since removed) is left out rather than refused, so typing goes on.
+  const parse = useMemo<CommandParse | undefined>(() => session && ((text, focus) => {
+    const on = focus !== undefined && compiled && Object.hasOwn(compiled.capsules, focus) ? focus : undefined
+    try { return session.command(text, rows, on) } catch { return undefined } // A session closed under it reads nothing.
+  }), [session, rows, compiled])
   // Steps saving would refuse before sending anything (store.ts commandPlan, or Hide's lifecycle refusal) preview nothing,
   // as Enter would change nothing.
   const read = useMemo(() => {
     if (!parse || !values || !profile) return []
     const read = [...lines.values()].flatMap(line => {
-      const reply = line.text.trim() ? parse(line.text) : undefined
+      const reply = line.text.trim() ? parse(line.text, line.focus) : undefined
       return reply && 'steps' in reply ? reply.steps : []
     })
     try { commandValues(read, values, profile); return read } catch { return [] }
@@ -169,7 +206,7 @@ export function useCommandLines(compiled?: AppImage, store?: FoldStore, locale =
   const before = useMemo(() => compiled && values && profile ? drawn(compiled, values, profile) : undefined, [compiled, values, profile])
   const preview = useMemo(() => read.length && !(compiled && before && hiddenRefusal(compiled, values!, read, profile!, undefined, before))
     ? read : undefined, [key, before])
-  return useMemo(() => ({ running, parse, preview, line: capsule => lines.get(capsule) ?? blank,
+  return useMemo(() => ({ running, parse, preview, focused, line: capsule => lines.get(capsule) ?? blank,
     set: (capsule, line) => setLines(previous => new Map(previous).set(capsule, { ...previous.get(capsule) ?? blank, ...line })) }),
   [lines, running, parse, preview])
 }
@@ -181,14 +218,17 @@ export function CommandLine({ view, locale = new URLSearchParams(window.location
   const id = useId(), field = useRef<HTMLInputElement>(null)
   // Drawn outside a frame, the line keeps its own.
   const own = useCommandLines(), lines = useContext(CommandLineContext) ?? own
-  const capsule = view.part('value')['data-part-of'], { text, shown, active = -1, closed, caret } = lines.line(capsule)
+  const capsule = view.part('value')['data-part-of'], { text, shown, active = -1, closed, caret, focus } = lines.line(capsule)
   const setShown = (said?: Said) => lines.set(capsule, { shown: said })
-  const offered = useMemo(() => suggestions(text, lines.parse), [text, lines.parse])
+  const offered = useMemo(() => suggestions(text, lines.parse, focus), [text, lines.parse, focus])
   const open = !closed && offered.items.length > 0
-  const reply = useMemo(() => text.trim() ? lines.parse?.(text) : undefined, [text, lines.parse])
+  const reading = useMemo(() => text.trim() || focus !== undefined ? lines.parse?.(text, focus) : undefined, [text, lines.parse, focus])
+  const reply = text.trim() ? reading : undefined
   const previewing = !!lines.preview && !!reply && 'steps' in reply
-  const latest = useRef({ text, shown, store, open, active, offered })
-  latest.current = { text, shown, store, open, active, offered }
+  const on: CommandOn | undefined = reading?.on
+  const [inField, setInField] = useState(false)
+  const latest = useRef({ text, shown, store, open, active, offered, focus })
+  latest.current = { text, shown, store, open, active, offered, focus }
   // A field drawn anew where the person was typing keeps the caret where it was.
   useLayoutEffect(() => { if (caret !== undefined) field.current?.setSelectionRange(caret, caret) }, [])
   // Escape closes the suggestions, then clears the text and what was said; with nothing to close or clear it is left to
@@ -237,6 +277,19 @@ export function CommandLine({ view, locale = new URLSearchParams(window.location
       window.removeEventListener('keydown', choose, true)
     }
   }, [])
+  // While the field has focus, the capsule the text is on is marked in the shell and kept in view; a capsule drawn anew
+  // (a preview redraws the shell) is marked again.
+  const marked = useRef<Element | undefined>(undefined)
+  useEffect(() => {
+    const id = inField ? on?.capsule : undefined
+    const element = id === undefined ? undefined
+      : [...document.querySelectorAll('[data-capsule-id]')].find(found => found.getAttribute('data-capsule-id') === id)
+    if (element === marked.current) return
+    marked.current?.removeAttribute('data-command-on')
+    marked.current = element
+    if (element) { element.setAttribute('data-command-on', ''); element.scrollIntoView?.({ block: 'nearest' }) }
+  })
+  useEffect(() => () => { marked.current?.removeAttribute('data-command-on') }, [])
   // The active option stays in view as the arrows move it through a list that scrolls.
   useLayoutEffect(() => {
     if (open && active >= 0) document.getElementById(`${id}-option-${active}`)?.scrollIntoView?.({ block: 'nearest' })
@@ -247,7 +300,7 @@ export function CommandLine({ view, locale = new URLSearchParams(window.location
     if (!now) { setShown({ kind: 'refused', reason: said(view.word, WORDS.no_store), choices: [] }); return }
     lines.running.add(capsule); setShown({ kind: 'running' })
     try {
-      const outcome = await runCommand(command, now, locale)
+      const outcome = await runCommand(command, now, locale, undefined, latest.current.focus)
       if ('refused' in outcome) setShown({ kind: 'refused', ...outcome.refused })
       else lines.set(capsule, { text: '', shown: { kind: 'saved' }, active: -1, closed: false, caret: 0 })
     } catch (error) { setShown({ kind: 'refused', reason: (error as Error).message, choices: [] }) }
@@ -260,7 +313,7 @@ export function CommandLine({ view, locale = new URLSearchParams(window.location
   const refused = shown?.kind === 'refused' ? shown : undefined
   // What the status under the field says: the command running, the preview while the text draws one, or Saved.
   const status = shown?.kind === 'running' ? WORDS.running : previewing ? WORDS.preview : shown?.kind === 'saved' ? WORDS.saved : undefined
-  const described = [status && `${id}-said`, refused && `${id}-refusal`].filter(Boolean).join(' ')
+  const described = [on && `${id}-on`, status && `${id}-said`, refused && `${id}-refusal`].filter(Boolean).join(' ')
   // A hidden title (appearance.show_title false) still names the field.
   const titled = view.readSetting('appearance.show_title') !== false
   return <div className="command-line">
@@ -273,12 +326,19 @@ export function CommandLine({ view, locale = new URLSearchParams(window.location
       onChange={event => lines.set(capsule, { text: event.target.value, active: -1, closed: false,
         caret: event.target.selectionStart ?? undefined, ...cleared(shown) })}
       onKeyDown={keyDown}
+      onFocus={() => {
+        setInField(true)
+        const section = field.current?.closest('[data-capsule-id]'), before = section ? lines.focused(section) : undefined
+        if (before !== undefined && before !== focus) lines.set(capsule, { focus: before })
+      }}
+      onBlur={() => setInField(false)}
       {...view.part('value')} />
     <ul id={`${id}-suggestions`} className="command-suggestions" role="listbox" aria-label={said(view.word, WORDS.suggestions)} hidden={!open}>
       {open && offered.items.map((item, index) => <li key={item} id={`${id}-option-${index}`} role="option" aria-selected={index === active}
         // A click keeps focus in the field.
         onMouseDown={event => event.preventDefault()} onClick={() => accept(item)}>{item}</li>)}
     </ul>
+    {on && <p id={`${id}-on`} className="command-on">{fill(said(view.word, WORDS.on), { capsule: on.title })}</p>}
     {status && <p id={`${id}-said`} className="command-said" role="status">{said(view.word, status)}</p>}
     {refused && <div id={`${id}-refusal`} className="command-refusal" role="alert" {...view.part('refusal')}>
       <p>{fill(said(view.word, WORDS.refused), { reason: refused.reason })}</p>
