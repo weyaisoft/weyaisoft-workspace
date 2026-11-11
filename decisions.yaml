@@ -1479,4 +1479,5 @@ decisions:
       - "fork/capsule-store: tables store_audit and audit_state, Backend audit, audit_state and commit_audit, audit_store and store_audit; module.rs schedules audit_job after such commits and runs one batch per job; materialize names the row it can't read; order_load moved from native.rs so the module can plan with it."
       - "fork/capsule-store/tests/store_audit.rs; tests/spike.rs measure_audit measures each run on a generated world."
       - "The app doesn't show the report yet; it is read through the procedure."
+      - "The audit's job row takes its id from a sequence: the Fork deletes a scheduled run's row only after the run, so the run that schedules the next batch must not count its own row as outstanding."
       - "A world load still re-tries the example change sets after every batch, so a 50,000-capsule load has slowed since spike S4; on PRD/triage.md."

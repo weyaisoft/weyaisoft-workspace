@@ -48,6 +48,7 @@ import * as ImageAsOfProcedure from "./image_as_of_procedure";
 import * as LastingProcedure from "./lasting_procedure";
 import * as LiveHistoryAsOfProcedure from "./live_history_as_of_procedure";
 import * as PersonStateProcedure from "./person_state_procedure";
+import * as ReadStoreAuditProcedure from "./read_store_audit_procedure";
 import * as ReadWorldRevisionProcedure from "./read_world_revision_procedure";
 import * as RollbackPlanProcedure from "./rollback_plan_procedure";
 import * as SettingValuesProcedure from "./setting_values_procedure";
@@ -92,6 +93,7 @@ const proceduresSchema = __procedures(
   __procedureSchema("lasting", LastingProcedure.params, LastingProcedure.returnType),
   __procedureSchema("live_history_as_of", LiveHistoryAsOfProcedure.params, LiveHistoryAsOfProcedure.returnType),
   __procedureSchema("person_state", PersonStateProcedure.params, PersonStateProcedure.returnType),
+  __procedureSchema("read_store_audit", ReadStoreAuditProcedure.params, ReadStoreAuditProcedure.returnType),
   __procedureSchema("read_world_revision", ReadWorldRevisionProcedure.params, ReadWorldRevisionProcedure.returnType),
   __procedureSchema("rollback_plan", RollbackPlanProcedure.params, RollbackPlanProcedure.returnType),
   __procedureSchema("setting_values", SettingValuesProcedure.params, SettingValuesProcedure.returnType),
