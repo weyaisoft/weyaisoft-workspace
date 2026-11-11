@@ -152,13 +152,30 @@ try {
   server = await preview({ configFile: 'vite.config.ts', configLoader: 'runner', build: { outDir }, preview: { host: '127.0.0.1', port: 0 } })
   const origin = `http://127.0.0.1:${server.httpServer.address().port}`
   browser = await chromium.launch({ headless: true, ...(process.platform === 'win32' || process.env.CAPSULEER_CHROME === '1' ? { channel: 'chrome' } : {}) })
+  // Goal 27c: with --store every page refuses the calls that write (store writes go only through these HTTP calls; the
+  // WebSocket only subscribes), so the check saves nothing to the store, and a refused write's 530 is the check's own
+  // and isn't counted as a console error.
+  const writes = new Set(['apply_change_set', 'apply_command', 'record_live_state', 'rollback_capsules', 'settle_request', 'undo_change_set'])
+  const isWrite = url => Boolean(store) && url.startsWith(`${store.origin}/v1/database/`) && /\/call\/[^/]+$/.test(new URL(url).pathname)
+    && writes.has(new URL(url).pathname.split('/').pop())
+  // Each store-backed page proves it refuses writes: a malformed write call must get the check's own 530 (were the
+  // refusal missing, the store would refuse the malformed call itself, so the probe writes nothing either way).
+  async function refusesWrites(page) {
+    const db = option('--db') ?? 'capsuleer-dev'
+    const status = await page.evaluate(async url => (await fetch(url, { method: 'POST', body: '"screen-check probe"' })).status,
+      `${store.origin}/v1/database/${encodeURIComponent(db)}/call/record_live_state`)
+    if (status !== 530) throw Error(`store-backed shell: a write call wasn't refused by the check (status ${status})`)
+  }
   async function open(width, height) {
     const page = await browser.newPage({ viewport: { width, height } })
     const errors = []
-    page.on('console', message => { if (message.type() === 'error') errors.push(message.text()) })
+    page.on('console', message => { if (message.type() === 'error' && !isWrite(message.location()?.url ?? '')) errors.push(message.text()) })
     page.on('pageerror', error => errors.push(error.message))
-    await page.route('**/*', route => [origin, store?.origin].some(allowed => allowed && route.request().url().startsWith(`${allowed}/`))
-      ? route.continue() : route.abort())
+    await page.route('**/*', route => {
+      const url = route.request().url()
+      if (isWrite(url)) return route.fulfill({ status: 530, contentType: 'text/plain', body: 'The screen check saves nothing.' })
+      return [origin, store?.origin].some(allowed => allowed && url.startsWith(`${allowed}/`)) ? route.continue() : route.abort()
+    })
     return { page, errors }
   }
   // Faults are independent DOM mutations. Undo each one before the next, rather than reloading and rebuilding the
@@ -686,31 +703,28 @@ try {
     return report
   }
   // Goal 27c: the store-backed shell's menus and dialogs are checked live, since without a store the snapshot greys out
-  // the items that open Settings, Rename, Hide and Save layout. The browser refuses every call that writes, so the
-  // check saves nothing to the store; a refused write's 530 is the check's own and isn't counted as a console error.
-  const writes = new Set(['apply_change_set', 'apply_command', 'record_live_state', 'rollback_capsules', 'settle_request', 'undo_change_set'])
+  // the items that open Settings, Rename, Hide and Save layout; open() refuses its writes.
   let storeFile, storePage
   async function live(width, height) {
     const { page, errors } = await open(width, height)
-    await page.route(`${store.origin}/v1/database/*/call/*`, route => writes.has(new URL(route.request().url()).pathname.split('/').pop())
-      ? route.fulfill({ status: 530, contentType: 'text/plain', body: 'The screen check saves nothing.' }) : route.continue())
     await page.goto(storePage)
     await page.waitForFunction(() => typeof window.capsuleBoxes === 'function', null, { timeout: 60000 })
-    const counted = () => errors.filter(error => !error.includes('status of 530'))
-    return { page, errors: { get length() { return counted().length }, get 0() { return counted()[0] } } }
+    await refusesWrites(page)
+    return { page, errors }
   }
   if (store) {
     const { page, errors } = await open(1440, 900)
     const query = new URLSearchParams({ store: store.origin, db: option('--db') ?? 'capsuleer-dev', profile: option('--profile') })
     storePage = `${origin}/?${query}`
     const refused = []
-    page.on('response', async response => { if (response.status() >= 400) refused.push(`${response.status()} ${response.url()}: ${(await response.text().catch(() => '')).slice(0, 200)}`) })
+    page.on('response', async response => { if (response.status() >= 400 && !isWrite(response.url())) refused.push(`${response.status()} ${response.url()}: ${(await response.text().catch(() => '')).slice(0, 200)}`) })
     await page.goto(storePage)
     try { await page.waitForFunction(() => typeof window.capsuleSnapshot === 'function', null, { timeout: 60000 }) }
     catch {
       const shown = (await page.locator('body').innerText().catch(() => '')).trim().replace(/\s+/g, ' ').slice(0, 300)
       throw Error(`store-backed shell: no snapshot from ${store.origin} within 60 s${refused.length ? `; HTTP ${refused[0]}` : errors.length ? `; console error: ${errors[0]}` : ''}${shown ? `; it shows: ${shown}` : ''}`)
     }
+    await refusesWrites(page)
     const file = join(outDir, 'store-snapshot.json')
     await writeFile(file, JSON.stringify(await page.evaluate(() => window.capsuleSnapshot())))
     if (errors.length) throw Error(`store-backed shell: console error: ${errors[0]}`)
