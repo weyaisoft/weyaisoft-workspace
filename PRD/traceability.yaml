@@ -10790,7 +10790,7 @@ files:
   - packages/cas/frame/pages.settings.status-line.json
   - packages/cas/frame/pages.settings.text.json
   - packages/cas/frame/text.en-GB.json
-  reviewed_sha256: 921b159c5b8acb34615a7a12a14a34f51d44eea58f8cd39aa95dc9fbcf211bd9
+  reviewed_sha256: f9df0ef450b3baad7241faa9af2477729989a601a5d12bd69174a1d75893408d
 - path: app/collapse-order-browser.test.mjs
   role: test
   mode: inline
@@ -11171,7 +11171,7 @@ files:
   - capsuleer-schemas/schemas/theme.schema.json
   - capsuleer-schemas/schemas/trace.schema.json
   - capsuleer-schemas/schemas/value-types.schema.json
-  reviewed_sha256: db2735fd9d02fdfe08b8edf3e27e45a265d5d099c2f80301690ece66421408ea
+  reviewed_sha256: f9871b34a2b4734957574b75fa69b57fd4fac075e77b0b68cd74dcb2ef141095
 - path: app/emit-demo.mjs
   role: support
   mode: inline
@@ -104393,7 +104393,7 @@ files:
   - id: BRN-0039
     reviewed_revision: 1
     review_note: Ticket 517 - an origin of ARC-0014; reviewed for incremental labels.
-  reviewed_sha256: 12b78e965048e6bfd2c0870a960bce6dd9cb51c4a82cfb58e0ed365403cfb225
+  reviewed_sha256: ff1740ca56743ab2a1198ffb574edc24d58b17ec4afc3caaf28ad74a42b64808
 - path: crates/capsule-compiler/src/contrast.rs
   role: implementation
   mode: inline
@@ -107279,7 +107279,7 @@ files:
     reviewed_revision: 6
     review_note: Ticket 2717 - reviewed TST-0009 revision 6 - this test is now TST-0009's evidence, with
       nearest_names.rs; no change needed here.
-  reviewed_sha256: f32f3e44311ec41b78cf93ef559f68d6e8bd08116c483b4b691db51a70580f2b
+  reviewed_sha256: ab8b7f8b02d4da5a51c2cbeb8ba4e1e8097848a03526f9231e6b6f82d4eec4e6
 - path: crates/capsule-compiler/tests/lasting_values.rs
   role: test
   mode: inline
@@ -111345,7 +111345,7 @@ files:
   - id: TST-0026
     reviewed_revision: 5
     review_note: Mapped when the file was added; reviewed against revision 5.
-  reviewed_sha256: cf83646ea8ced40250c436cc7623165ea0d366cb8f8148b6bb6dffdc2d55ed1b
+  reviewed_sha256: 1c073c4d9c321ba225697522d0ce123974b38a5a229d5d77ecbb7ffee21a909d
 - path: crates/capsule-compiler/tests/support/mod.rs
   role: test
   mode: inline
@@ -112986,7 +112986,7 @@ files:
   - id: BRN-0036
     reviewed_revision: 1
     review_note: Ticket 1146 - an origin of TST-0023, cited with it for the catch and finally run tests.
-  reviewed_sha256: 56a1fcb60a644a01c2890e27cf67f05e3b683e5be18dd223b1e62c2d0d952597
+  reviewed_sha256: 02e012b25926ba69ae1a2bcd43ede129415f634cd6eb7cc903f42b85a091356d
 - path: crates/capsule-runtime/tests/token.rs
   role: test
   mode: inline
