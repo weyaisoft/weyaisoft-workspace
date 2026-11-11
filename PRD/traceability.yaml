@@ -105735,7 +105735,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 7906da61fb7d7ae0ac528ad0b9dbe3dd64f0238b5afa98fa1c9180ec5c35d194
+  reviewed_sha256: 0a27c87b61a130011cefd95a35e276aca9b3ebe304031e5b1ca6befd24e0e09e
 - path: crates/capsule-compiler-wasm/Cargo.toml
   role: implementation
   mode: inline
