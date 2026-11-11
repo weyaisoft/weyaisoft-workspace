@@ -37,3 +37,18 @@ createGetAuth(
 - The `getAuth` factory is named `createGetAuth`, matching `createAuth` and `createAuthProxy`. The app writes `const getAuth = createGetAuth(config, fromEnv("render"))`, so `getAuth(request)` in the React text stays correct as written.
 
 **Records the author names.** ARC-0004 and ARC-0016 for the signatures; the items that carry the React text and the example app; the generated API reference; and, for point 1, the key-rotation docs and the `keys` activate step (the author expects IMP-0040 and IMP-0025 and has not read them).
+
+## 3. Addendum: how keys activate knows Convex has the new key
+
+**Question.** Section 1's addition says the activate step stays refused until Convex accepts a token signed by the new key. The records give `evo-auth keys activate` no way to observe that: before activation nothing signs with the new key, Convex accepts or refuses a token only inside a Convex function, and the command line cannot rely on any function of the user's app. Options put to the author: (a) a probe route registered on Convex that the command line calls with a short-lived probe token signed by the staged key; (b) no new surface, with the rule reworded around `evo-auth check` and the operator.
+
+**Ruling.** (b), with no probe route. The author withdraws the wording "until Convex accepts a token": it asked for an observation the command line cannot make without new attack surface. A probe token signed with the staged key would be a valid Convex identity for its lifetime, so any app function that only checks that `ctx.auth.getUserIdentity()` is not null would treat its holder as signed in, and a probe claim protects only code that knows to look for it. A rollback is cheap, because the previous key stays in the public set throughout, so an operator step is enough.
+
+The rule depends on the result of the key-pickup check in the local-backend suite (TST-0047). The records carry both rules and the command-line task follows whichever result is recorded:
+
+- **If a pushless change reaches `auth.config`:** `evo-auth keys activate` is refused until `evo-auth check` shows the staged key's thumbprint in the Convex environment's `EVO_AUTH_PUBLIC_KEYS`. Setting the variable is then the whole condition, and the command line enforces it with no flag.
+- **If a redeploy is needed:** `evo-auth keys activate` is refused until `evo-auth check` shows the staged key's thumbprint in the Convex environment's `EVO_AUTH_PUBLIC_KEYS`, and the operator passes `--confirm-redeployed`. The docs put "set the variable, then deploy" before activation. Without the flag, activate refuses and prints that step. The flag exists only in this case.
+- **Either way:** activate prints the rollback command, `evo-auth keys activate <previous kid>`.
+- **A deployment without Convex** needs nothing new: `check` compares the public set that deployment reads with the staged key, as it does now.
+
+**Records the author names.** ARC-0007, ARC-0023, IMP-0042 and IMP-0025 for the reworded rule; IMP-0041 and TST-0047, whose recorded result selects the rule; the key-rotation docs; and the command-line reference for `--confirm-redeployed`.
