@@ -5,5 +5,7 @@ export default defineConfig({
   test: {
     name: "core",
     environment: "node",
+    // The fetch guard (IMP-0022): on for every core test, so none reaches a real provider.
+    setupFiles: ["./test-support/fetch-guard-setup.ts"],
   },
 });
