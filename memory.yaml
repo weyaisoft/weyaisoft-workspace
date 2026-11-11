@@ -51,6 +51,14 @@ open_questions: []
 # Task fields: id, outcome, status, acceptance_check, evidence, blockers, attempts.
 # Statuses: open, in_progress, blocked, verified. Archive completed outcomes in changelog.yaml.
 active_tasks:
+  - id: goal25b_live_preview
+    outcome: "Goal 25 slice b (REQ-0048) - the command's preview follows each live update while the person types, and an Enter on a world that moved since the preview, where the command now reads to other steps, saves nothing, shows the new preview and asks for Enter again."
+    status: in_progress
+    acceptance_check: "With text in the command field, a change saved elsewhere moves the preview with it; an Enter after the world moved, where the text reads to other steps, saves nothing, says so and shows the new preview, and the next Enter saves; one that reads to the same steps saves at once; in tests and live on a copy of owner's store."
+    evidence:
+      - "Decision (builder, wwud) - command_stale_enter."
+      - "command.test.ts 19 passed (new: an Enter on a world that moved saves only when the command reads to the steps previewed) and command-line.test.tsx 8 passed (new: the preview follows the store, and an Enter on a world that moved since asks for Enter again, then saves); tsc clean; cas-image.json re-emitted (cas.command.changed)."
+    blockers: []
   - id: goal25a_command_focus
     outcome: "Goal 25 slice a (REQ-0048) - suggestions follow the focused capsule and typing a capsule's name focuses it: a first step may be on the capsule that had focus without naming it, its actions come first, and the capsule the text is on is marked and named while the field has focus."
     status: in_progress

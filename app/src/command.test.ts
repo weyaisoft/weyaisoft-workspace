@@ -111,6 +111,33 @@ test('runCommand reads the store\'s image through the runtime, saves the steps a
   expect(fake.changeSets()[1].reset).toEqual([{ capsule: 'cas.header.home', setting: 'text.name', scope: 'personal', person: PROFILE, revision: 1 }])
 })
 
+// Goal 25b: the shell last read the store at revision 3, with no values; since then the person named the Home tab Start on
+// another device (revision 4).
+test('Enter on a world that moved since the preview saves only when the command reads to the steps previewed', async () => {
+  const fake = fakeStore({ image: cas, revision: 4, values: [stored('cas.header.home', 'text.name', 'personal', 'Start')] })
+  vi.stubGlobal('fetch', fake.fetch)
+  const refresh = vi.fn(async () => undefined)
+  const store = { address, revision: 3, rows: [], values: [], refresh }
+  const parse = await parser()
+  // On the shell's values Start names no capsule, so nothing was previewed; on the latest it names Home.
+  const text = 'Start set setting appearance.opacity value 60'
+  expect(parse(text)).not.toHaveProperty('steps')
+  expect(await runCommand(text, store, 'en-GB', runtime, undefined, null)).toEqual({ changed: true })
+  expect(fake.changeSets()).toEqual([])
+  expect(refresh).toHaveBeenCalledTimes(1)
+  // A command that reads to the steps previewed saves on the latest world.
+  const same = 'cas.floating set setting appearance.opacity value 60', seen = parse(same)
+  if (!seen || !('steps' in seen)) throw Error(`refused ${JSON.stringify(seen)}`)
+  expect(await runCommand(same, store, 'en-GB', runtime, undefined, seen.steps)).toEqual({ saved: true })
+  expect(fake.changeSets()).toHaveLength(1)
+  // Once the shell has read the latest world, Enter saves what it previews there.
+  const values = await loadStoredValues(address, fake.fetch)
+  const latest = { ...store, revision: fake.world.revision, values }, now = (await parser(values))(text)
+  if (!now || !('steps' in now)) throw Error(`refused ${JSON.stringify(now)}`)
+  expect(await runCommand(text, latest, 'en-GB', runtime, undefined, now.steps)).toEqual({ saved: true })
+  expect(own(await loadStoredValues(address, fake.fetch))).toContainEqual(['cas.header.home', 'appearance.opacity', 60, 1])
+})
+
 test('a refused command saves nothing and gives the reason and the choices', async () => {
   const fake = fakeStore({ image: cas, revision: 3, values: [] })
   vi.stubGlobal('fetch', fake.fetch)

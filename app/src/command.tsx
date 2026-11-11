@@ -21,6 +21,10 @@
 // first step may leave that capsule unnamed and its actions are suggested first. The capsule the text is on - the last
 // one it names, as soon as its name is whole, else that focused one - is marked in the shell and scrolled into view while
 // the field has focus, and the field says which it is ("On {capsule}"); keyboard focus stays in the field.
+// Goal 25b (REQ-0048): the preview is the text read on the store's current values, so it follows each live update. Enter
+// reads the text again on the store's latest image and values; when the world moved since the preview and the steps it
+// reads to there differ from those previewed (or none were), nothing is saved: the shell reads the store again, so the
+// preview shows the command on the latest world, and the field says so and asks for Enter again.
 import { createContext, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import type { RendererView } from './renderers'
 import { SettingEditContext } from './setting-field'
@@ -42,6 +46,7 @@ const WORDS = {
   refused: ['cas.command.refused', 'Not saved. {reason}'], choices: ['cas.command.choices', 'Choices: {choices}'],
   preview: ['cas.command.preview', 'Preview: Enter saves, Escape clears'], suggestions: ['cas.command.suggestions', 'Suggestions'],
   on: ['cas.command.on', 'On {capsule}'],
+  changed: ['cas.command.changed', 'Not saved: the app changed since the preview, which now shows the command on it. Press Enter again to save it.'],
   no_store: ['cas.setting.no_store', 'Read-only without a store'],
 } satisfies Record<string, [string, string]>
 type Word = (key: string) => string
@@ -95,12 +100,15 @@ export function hiddenRefusal(compiled: AppImage, values: readonly StoredValue[]
   return hideRefusal(word, before ?? drawn(compiled, values, profile), drawn(compiled, after, profile))
 }
 
-export type CommandOutcome = { saved: true } | { refused: { reason: string; choices: string[] } }
+export type CommandOutcome = { saved: true } | { refused: { reason: string; choices: string[] } } | { changed: true }
 // Runs one command against the store's current image and values: read, resolved by the runtime, then saved as one
 // change set, after which the shell reads the store again. A refusal at any step saves nothing. focus is the capsule
 // that had focus (goal 25a); one the store's image no longer has is left out, so the command names its capsule.
+// seen is what the person saw at store.revision (goal 25b): the steps previewed, or null when the text previewed none.
+// Given it, a world that moved since and reads the text to other steps saves nothing: the store is read again and the
+// outcome is changed, so the person sees the new preview and presses Enter again.
 export async function runCommand(text: string, store: FoldStore, locale: string, open: () => Promise<Runtime> = runtime,
-  focus?: string): Promise<CommandOutcome> {
+  focus?: string, seen?: readonly CommandStep[] | null): Promise<CommandOutcome> {
   const current = await loadStore(store.address)
   const session = (await open()).open(givenImage(current.image), locale)
   const on = focus !== undefined && Object.hasOwn(current.image.capsules, focus) ? focus : undefined
@@ -111,12 +119,16 @@ export async function runCommand(text: string, store: FoldStore, locale: string,
   const hidden = hiddenRefusal(current.image, current.values, reply.steps, store.address.profile,
     key => imageText(current.image, locale, key))
   if (hidden) return { refused: { reason: hidden, choices: [] } }
+  if (seen !== undefined && current.revision !== store.revision && JSON.stringify(seen) !== JSON.stringify(reply.steps)) {
+    await store.refresh?.().catch(() => undefined)
+    return { changed: true }
+  }
   await saveCommand(store.address, current.revision, text, reply.steps, current.values)
   await store.refresh?.().catch(() => undefined)
   return { saved: true }
 }
 
-type Said = { kind: 'running' } | { kind: 'saved' } | { kind: 'refused'; reason: string; choices: string[] }
+type Said = { kind: 'running' } | { kind: 'saved' } | { kind: 'changed' } | { kind: 'refused'; reason: string; choices: string[] }
 // An edit of the text clears what Enter said about the text before it, Saved or a refusal, but not a command still running.
 const cleared = (shown: Said | undefined): Partial<Line> => shown && shown.kind !== 'running' ? { shown: undefined } : {}
 // A line's text, what it said, its active suggestion (-1 for none), whether Escape closed its suggestions, where the
@@ -227,8 +239,10 @@ export function CommandLine({ view, locale = new URLSearchParams(window.location
   const previewing = !!lines.preview && !!reply && 'steps' in reply
   const on: CommandOn | undefined = reading?.on
   const [inField, setInField] = useState(false)
-  const latest = useRef({ text, shown, store, open, active, offered, focus })
-  latest.current = { text, shown, store, open, active, offered, focus }
+  // What Enter compares the latest world with: the steps the text previews now, or null.
+  const seen = reply && 'steps' in reply ? reply.steps : null
+  const latest = useRef({ text, shown, store, open, active, offered, focus, seen })
+  latest.current = { text, shown, store, open, active, offered, focus, seen }
   // A field drawn anew where the person was typing keeps the caret where it was.
   useLayoutEffect(() => { if (caret !== undefined) field.current?.setSelectionRange(caret, caret) }, [])
   // Escape closes the suggestions, then clears the text and what was said; with nothing to close or clear it is left to
@@ -300,8 +314,9 @@ export function CommandLine({ view, locale = new URLSearchParams(window.location
     if (!now) { setShown({ kind: 'refused', reason: said(view.word, WORDS.no_store), choices: [] }); return }
     lines.running.add(capsule); setShown({ kind: 'running' })
     try {
-      const outcome = await runCommand(command, now, locale, undefined, latest.current.focus)
+      const outcome = await runCommand(command, now, locale, undefined, latest.current.focus, latest.current.seen)
       if ('refused' in outcome) setShown({ kind: 'refused', ...outcome.refused })
+      else if ('changed' in outcome) setShown({ kind: 'changed' })
       else lines.set(capsule, { text: '', shown: { kind: 'saved' }, active: -1, closed: false, caret: 0 })
     } catch (error) { setShown({ kind: 'refused', reason: (error as Error).message, choices: [] }) }
     finally { lines.running.delete(capsule) }
@@ -312,7 +327,8 @@ export function CommandLine({ view, locale = new URLSearchParams(window.location
   }
   const refused = shown?.kind === 'refused' ? shown : undefined
   // What the status under the field says: the command running, the preview while the text draws one, or Saved.
-  const status = shown?.kind === 'running' ? WORDS.running : previewing ? WORDS.preview : shown?.kind === 'saved' ? WORDS.saved : undefined
+  const status = shown?.kind === 'running' ? WORDS.running : shown?.kind === 'changed' ? WORDS.changed : previewing ? WORDS.preview
+    : shown?.kind === 'saved' ? WORDS.saved : undefined
   const described = [on && `${id}-on`, status && `${id}-said`, refused && `${id}-refusal`].filter(Boolean).join(' ')
   // A hidden title (appearance.show_title false) still names the field.
   const titled = view.readSetting('appearance.show_title') !== false

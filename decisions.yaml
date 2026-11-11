@@ -1406,3 +1406,22 @@ decisions:
     consequences:
       - "crates/capsule-runtime/src/command.rs (read, command_on, On, reply_on), crates/capsule-runtime-wasm (focus, on), app/src/runtime.ts, app/src/command.tsx (the line's focus, the mark, On {capsule}), app/src/style.css, packages/cas/frame/text.en-GB.json (cas.command.on)."
       - "A command read without a focus is unchanged except that its reply also names the capsule it is on."
+  - id: command_stale_enter
+    date: "2026-11-11"
+    title: An Enter on a world that moved since the preview saves only when the command reads to the steps previewed, else it shows the new preview and asks for Enter again
+    status: accepted
+    context: >-
+      Goal 25 slice b (REQ-0048) - "the preview follows a live update while typing; a stale Enter is worked out again and
+      asked". The preview is the text read on the values the shell last read, which the live store keeps current; Enter
+      reads the text again on the store's latest image and values, which may have moved since the person looked.
+    decision: >-
+      Decided by the builder (wwud; owner can overturn). Enter sends what the person saw: the steps the text previewed, or
+      none. When the store's revision differs from the one the shell last read and the steps the text reads to on the
+      latest world differ from those (or the text previewed none), nothing is saved: the shell reads the store again, so the
+      preview shows the command on the latest world, and the field says "Not saved: the app changed since the preview,
+      which now shows the command on it. Press Enter again to save it." The next Enter, on the world now shown, saves. When
+      the steps are the same, a moved world is no reason to ask, and Enter saves. A refusal on the latest world is shown as
+      before.
+    consequences:
+      - "app/src/command.tsx (runCommand's seen and the changed outcome, the line's changed status), packages/cas/frame/text.en-GB.json (cas.command.changed)."
+      - "The steps are compared whole (capsule, action and arguments), so a step that resolves to another capsule after a rename counts as changed."
