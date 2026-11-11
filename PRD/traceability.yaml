@@ -38397,7 +38397,7 @@ files:
   - id: BRN-0036
     reviewed_revision: 1
     review_note: Ticket 2003 - complete the origin annotations of the scheduling and keyboard timing checks.
-  reviewed_sha256: bda5e1424d275d21adefa72517d674330b377b295723baea7407c89db27d3311
+  reviewed_sha256: 3f70df6383de5b69b05614816aa4e141bd746c4f89c79d5af72d4c852604ef75
 - path: capsuleer-schemas/README.md
   role: support
   mode: inline
@@ -121722,7 +121722,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 357dfe60d12ca787b91353d544fca6f8f49e6ba8b972506453a28e70a7bfdcc3
+  reviewed_sha256: 348ab2e2fb4ae22dfd189ea9ea36a4a479ee02d83281c13bd5afdcdd767757ef
 - path: packages/cas/.gitattributes
   role: support
   mode: inline
