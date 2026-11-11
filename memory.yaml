@@ -64,24 +64,30 @@ active_tasks:
     blockers: []
   - id: goal25b_live_preview
     outcome: "Goal 25 slice b (REQ-0048) - the command's preview follows each live update while the person types, and an Enter on a world that moved since the preview, where the command now reads to other steps, saves nothing, shows the new preview and asks for Enter again."
-    status: in_progress
+    status: done
     acceptance_check: "With text in the command field, a change saved elsewhere moves the preview with it; an Enter after the world moved, where the text reads to other steps, saves nothing, says so and shows the new preview, and the next Enter saves; one that reads to the same steps saves at once; in tests and live on a copy of owner's store."
     evidence:
+      - "Built on branch feat/command-live."
       - "Decision (builder, wwud) - command_stale_enter."
       - "command.test.ts 19 passed (new: an Enter on a world that moved saves only when the command reads to the steps previewed) and command-line.test.tsx 8 passed (new: the preview follows the store, and an Enter on a world that moved since asks for Enter again, then saves); tsc clean; cas-image.json re-emitted (cas.command.changed)."
       - "Live check on a fresh copy of owner's store (temp/live-25b/live.mjs, result.txt; ports 3481/5351), page A typing while page B saves, at 1440 and 375 px: A's preview of Home at 60 followed B's save of the map's opacity (40, 45) and kept Home at 60; with A's live messages held back B renamed Home (Start, Begin), and A's Enter on text naming it by the new name saved nothing (revision 14, 19), said the app changed and showed the command on Home (0.7, 0.75), text and keyboard focus kept, no sideways scroll; the next Enter saved one change set (14 to 15, 19 to 20) with the value stored; 0 console errors. Screenshots changed-1440.png and changed-375.png looked at: On Start / On Begin, the dashed mark on the renamed tab, the message wraps under the field."
+      - "vitest related to app/src/command.tsx: 60 files, 2132 tests passed; tsc clean."
+      - "Review round 1 (roadshow-progress:review-high, fc2c2ca8..07de4014): pass; it ran the scoped vitest (27 passed) and tsc, and checked the changed, same-steps, refusal and second-Enter paths. Three non-blocking findings to PRD/triage.md: the moved-world check reads the image row's revision, which trails the world revision; a failed refresh still says the preview moved; no test pins the revision guard."
+      - "Local gate on 50bddb4a - scripts/ci.py --event pr --base origin/main: impacted tests: 13 steps passed in 2077.7s; ci: gate passed"
     blockers: []
   - id: goal25a_command_focus
     outcome: "Goal 25 slice a (REQ-0048) - suggestions follow the focused capsule and typing a capsule's name focuses it: a first step may be on the capsule that had focus without naming it, its actions come first, and the capsule the text is on is marked and named while the field has focus."
-    status: in_progress
+    status: done
     acceptance_check: "With a capsule focused before the command field, its actions are suggested first and a first step without a capsule is on it (previewed and saved on it); typing another capsule's whole name moves the mark and the words under the field onto that capsule; without a focus the first step still names its capsule; a focus that isn't in the image is refused by the runtime; in tests and live on a copy of owner's store."
     evidence:
+      - "Built on branch feat/command-focus."
       - "Decision (builder, wwud) - command_follows_focus."
       - "cargo test -p capsule-runtime --test command 16 passed (new a_focused_capsule_stands_in_for_the_first_steps); cargo test -p capsule-runtime-wasm --test command 4 passed (new a_command_may_be_on_the_focused_capsule; replies name on); command-line.test.tsx 6 passed and command.test.ts 18 passed; tsc clean; cas-image.json re-emitted (cas.command.on)."
       - "Review round 1 (roadshow-progress:review-high): fail, one blocking - focus on the bar the line lives in (passed through by keyboard on the way to the field) became the focus. Fixed: a capsule holding the line's section is never its focus. Non-blocking, fixed: a line with a focus opens the runtime session (On {capsule} before typing); a line drawn anew keeps its focus. To PRD/triage.md: On {capsule} has no live role; the mark's lookup scans every capsule."
       - "The first live runs found the line, drawn only once its bar opens, never saw the focus before it. Fixed: the frame follows focus from the start (each capsule focus has been in, latest last) and the field takes the latest drawn outside its section and every capsule holding it; command-line.test.tsx's bar test draws the line only after the bar opens (fails with the earlier code). command-line.test.tsx 7 and command.test.ts 18 passed; tsc clean."
       - "Live check on a fresh copy of owner's store (temp/live-25a/live.mjs, result.txt; ports 3479/5349), by keyboard at 1440 and 375 px: cas.header.map's grip, then the bottom bar's strip and Enter, then Tab to the field - the field says On Map and marks the map (in view), keyboard focus stays in the field, set is suggested first; at 1440 set setting appearance.opacity value 60 previews, Enter saved one change set (revision 11 to 12) with the value on cas.header.map; cas.header.ho leaves the mark, cas.header.home moves it and the words (On Home); leaving the field takes the mark away; 0 console errors. Screenshots focus-1440.png and focus-375.png looked at: dashed outline on Map, On Map under the field, no overflow at 375."
       - "Review round 2 (roadshow-progress:review-high, 8b9ae86b..3de28ff4): pass, round 1's blocking finding fixed; it ran the scoped vitest (25 passed), tsc, both runtime command tests and the wasm build, and checked the keyboard and mouse paths on the live copy (On Map, On History, On Home; never the bar or the line; 0 console errors). Three non-blocking findings to PRD/triage.md: an undrawn visited capsule is skipped, every line adds an unread focus listener, no test for an undrawn one."
+      - "Local gate on ed1f1a76 - scripts/ci.py --event pr --base origin/main: impacted tests: 13 steps passed in 2149.0s; ci: gate passed"
     blockers: []
   - id: goal20_component_type_revisions
     outcome: "Goal 20 (REQ-0007, REQ-0010) - components and types change revision safely: a use pins an exact revision or follows latest; a new component revision offers a change set to each exact consumer; a type default change reaches every capsule with no own value; a running app keeps its type revisions until restart and shows a new one as waiting."
@@ -204,9 +210,21 @@ active_tasks:
       - "Branch fix/redraw-in-place - drawing() keeps its components across images; they read image, scene and locale from DrawnContext. keyboard-reach 14 and rollback 4 passed; the new check failed on main's old App.tsx."
       - "The whole app suite then found the error boundaries cleared an error in the commit that caught it (bar-icon-browser's error fallback); fixed with getDerivedStateFromProps. Whole app suite: 128 files, 3090 passed, 3 skipped. Internal review: four rounds, the last a pass; all must-fix and should-fix items fixed, notes on PRD/triage.md."
     blockers: []
+  - id: goal24f_rollback_screen
+    outcome: "Goal 24 slice f (REQ-0046) - the screen check passes after a rollback: it runs on what the store-backed app draws, before a change, after it and after Roll back to here…"
+    status: done
+    acceptance_check: "After saves and a rollback to the revision before them, the image the app draws equals the one before, capsule for capsule, and screen-check.mjs passes at both widths, every page and keyboard order on a snapshot taken before, after the saves and after the rollback, in tests against the fake store and live on a copy of owner's store."
+    evidence:
+      - "Built on branch feat/rollback-screen."
+      - "Decision (builder, wwud) - screen_check_on_drawn_store_image."
+      - "app/rollback-screen.test.mjs 4 passed (fake store, headless): the screen check passes on snapshots before three saves, after them and after Roll back to here..., and the image after equals the one before."
+      - "Live check on a fresh copy of owner's store (temp/live-24f/live.mjs, result.txt; ports 3469/5339): world revision 11, 582 capsules; screen check passed (14 page and width checks) on the snapshot before, after an agent put and a drop (revisions 12-13) and after the rollback (revision 14); the image after the rollback equals the one before, every capsule; 0 console errors."
+      - "Review round 1 (roadshow-progress:review-high): pass; it ran tsc (clean), rollback-screen.test.mjs (4 passed) and node screen-check.mjs cas-image.json (both widths, 6 pages). Four non-blocking findings to PRD/triage.md: no test that the static ?values= path draws what the store-backed app drew, the snapshot refusals untested and reported as a timeout, state rows not in the snapshot, the stripped image for held entries."
+      - "Local gate on 6b671a75: impacted tests: 7 steps passed in 1952.1s; ci: gate passed"
+    blockers: []
   - id: goal24e_live_history
     outcome: "Goal 24 slice e (REQ-0045) - a capsule that switches on Keep history has its live state (resolved settings, box, signals) recorded on change, kept as its retention says, and the History page answers where it was at a UK time."
-    status: in_progress
+    status: done
     acceptance_check: "With state.history on, each change of a capsule's resolved state, box or signals adds one record (none while a redraw shows, none for a secret capsule, no confidential value), kept in the session, on the device or in the store for the profile, within its count or span; Where was it? answers a capsule and a UK time with the record that held then, or the range its history covers when the time is outside it, or that none is kept; another profile's records are never returned."
     evidence:
       - "Decision (builder, wwud) - live_state_history."
@@ -218,6 +236,7 @@ active_tasks:
       - "Review round 2 (roadshow-progress:review-high): fail, one blocking. A page reopened on the same state stretched the record from before it closed over the closed time. Fixed: record_live_state takes fresh (the first record a page sends for a capsule, or the first after its recording pauses), which is always added and never moves an earlier record's held_ms; a change while the page stays open holds the last record up to the change; each record covers its time to its held_ms, and a time between is a gap that live_history_as_of and Where was it? name. Non-blocking: whole seconds floored, decision wording, a hook keepalive test; the queued keepalive race went to PRD/triage.md."
       - "After the round-2 fix: cargo test --test live_history 5 passed; live-history.test.tsx 9 passed; tsc clean; bindings regenerated (record_live_state fresh); cas-image.json re-emitted (cas.history.where.gap). Live check on a fresh copy (temp/live-24e/live.mjs, result.txt) passed: a reload adds a fresh record; closing the page moved the coverage to the close with no new record; reopening 5 s later on the same state added a fresh record, and the store and Where was it? named the gap from 23:19:11 to 23:19:16 GMT; 0 console errors."
       - "Review round 3 (roadshow-progress:review-high): pass. Eight non-blocking findings: the decision's word count fixed (21); seven to PRD/triage.md (the run key and the retention's place, a redraw's opening tail, signals changing without a commit, the fake record_live_state's checks, a reply whose coverage ended before the time, device history order, the confidential-settings parse)."
+      - "Local gate on bdf1f5d1 - scripts/ci.py --event pr --base origin/main: ci: gate passed (impacted tests: 17 steps passed in 3486.1s)"
     blockers: []
   - id: goal24d_history_redraw
     outcome: "Goal 24 slice d (REQ-0045) - a History entry redraws how the app looked right after its revision, in place and read-only, matching the box map captured then."
