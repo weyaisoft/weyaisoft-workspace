@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0001",
-  "revision": 16,
+  "revision": 17,
   "document": "brainstorm",
   "status": "accepted",
   "title": "Brainstorm",
@@ -3308,6 +3308,63 @@
         {
           "revision": 1,
           "summary": "Recorded from .design/evo-auth-spec-review-10.md section 4; the lead accepted it on the author's ruling in review 10."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "BRN-0060",
+      "revision": 1,
+      "kind": "decision",
+      "title": "Lead rulings the third builds settled: the sealed sign-in cookie, the access-token service, client address resolution and the refresh matcher",
+      "description": "Source: the lead's rulings in the developer briefs of IMP-0034 (the sealed sign-in cookie), IMP-0009 (the access-token service), IMP-0038 (client address resolution) and IMP-0051 (the refresh matcher), given before each was built; the code was reviewed against them and merged. Each ruling was settled by the lead within DEC-0001: a design gap is settled by the spec's author, by spikes and by the accepted records, never by the owner. Where a reason was given it is recorded; a ruling that only names what was built and reviewed says so. (A1) Ruling: the intent values of the sealed attempt are signin for a plain start and reverify for reverification, and sessionId is null for signin. No separate reason was given; these are the names the module was built and reviewed with, and every record that lists intent now names both. (A2) Ruling: for the callback_refusal bucket, refused after the oauth cookie opened means after openFlow returned the attempt. openFlow gives one result for every cause of failure, so a wrong query state never counts, and no task asks for a second result channel; openFlow never throws on request input. (B1) Ruling: the skew boundary accepts on both sides, in whole seconds: exp >= now - skew and nbf <= now + skew. Reason: ARC-0006 and IMP-0009 said later than (strict) while TST-0003 said the edges accept at the boundary; one rule now holds in all three, and the test's reading is the one a clock exactly at the edge expects. (B2) Ruling: the token verifier is bound to the key module's public set, publicSetOf(secrets), not to the publicKeys() entries of the secrets object. Reason: a key whose removeAfter has passed then stops verifying at the same instant the JWKS drops it. (B3) Ruling: any change to the version 1 claim shape bumps v. Reason: the verifier is strict about the claim list, so an older verifier must refuse a new shape by version, not by accident. (B4) Ruling for getAuth (IMP-0021): a configured public key that will not import makes verifyAccessToken throw. Reason: that is a configuration fault, not attacker input, so getAuth treats it as a server error and never as signed out. (B5) Ruling: the key module exports its removeAfter liveness rule and the token verifier imports it; the merged verifier holds a copy, and the code change is a separate task the lead schedules. No separate reason was given beyond keeping one copy of the rule. (C1) Ruling: X-Evo-Proxy-Secret carries base64urlEncode(secret bytes), canonical and unpadded, compared as text in constant time and never decoded; the first-party proxy sends exactly that. (C2) Ruling: a missing or malformed X-Evo-Client-IP in proxy mode is the same proxy_refused as a wrong secret, so a caller cannot tell them apart. (C3) Ruling: the Convex-metadata address source is stated by the caller and refused unless cookies.devMode is on. No separate reasons were given for C1 to C3; they are the rules the module was built and reviewed with. (D1) Ruling: sessionIsLive is built by IMP-0051 in packages/core/src/storage/flows/match.ts and every other flow imports it from there. Reason: the matcher is built first and session.ts imports the matcher, so the function cannot live in session.ts without a circular import. (D2) Ruling: the grace window includes its last instant (now - previousUsedAt <= window), and a negative elapsed time, now earlier than previousUsedAt, is never grace but reuse. Reason: the literal reading would stretch the window by the size of a clock step. (D3) Ruling: a session whose user row is missing is not_live, with a null user; at exactly expiresAt a session is not live; revokedAllAt equal to createdAt is not live. Records changed for these rulings: ARC-0035, IMP-0034, TST-0048, REQ-0075, ARC-0037, IMP-0036, IMP-0035, ARC-0010, ARC-0011, REQ-0019 and IMP-0012 (A); ARC-0006, IMP-0009, TST-0003, TST-0006, IMP-0021, ARC-0007 and IMP-0030 (B); ARC-0012, IMP-0038, ARC-0016, IMP-0044 and IMP-0040 (C); ARC-0008, REQ-0066, REQ-0081, IMP-0051, IMP-0010 and TST-0073 (D).",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0016",
+        "BRN-0020",
+        "BRN-0022",
+        "BRN-0039",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0056",
+        "BRN-0057",
+        "BRN-0059",
+        "BRN-0060"
+      ],
+      "links": [
+        {
+          "id": "BRN-0059",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "The third builds settled their gaps after review 10 section 4 (read BRN-0059 r1); this item follows it in the chain of rulings."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Recorded from the lead's rulings in the developer briefs of IMP-0034, IMP-0009, IMP-0038 and IMP-0051 (records pass 3); the lead accepted it within DEC-0001."
         }
       ],
       "evidence": []
