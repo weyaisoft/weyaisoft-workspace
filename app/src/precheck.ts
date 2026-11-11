@@ -1,4 +1,4 @@
-// trace: BRN-0007 BRN-0025 REQ-0022 REQ-0024 REQ-0025 ARC-0014 IMP-0010
+// trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0022 REQ-0024 REQ-0025 ARC-0014 IMP-0010
 // Goal 26b (ARC-0014): the app checks each change set with the compiler built for WebAssembly before sending it, against
 // the world the store last told it of (its client_world procedure: only what the profile may read), so a change the
 // world's rules refuse is refused at once, even with the store stopped, and never sent. The store stays the judge: with
