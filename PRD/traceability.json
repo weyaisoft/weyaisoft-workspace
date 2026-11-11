@@ -553,6 +553,25 @@
       "reviewed_sha256": null
     },
     {
+      "path": ".design/evo-auth-spec.md",
+      "role": "planning",
+      "mode": "inline",
+      "reason": "The owner's build spec; the source the Evo_Auth planning items were converted from.",
+      "references": [
+        {
+          "id": "BRN-0002",
+          "reviewed_revision": 1,
+          "review_note": "Read in full on 2026-11-11; BRN-0002 states the product concept of its section 1."
+        },
+        {
+          "id": "REQ-0002",
+          "reviewed_revision": 1,
+          "review_note": "Read in full on 2026-11-11; REQ-0002 states the product scope of its section 1."
+        }
+      ],
+      "reviewed_sha256": "79ca4f7159e822aa396f6bde69fdace52cf2ff52da4b8210be2ddfa42dcbe102"
+    },
+    {
       "path": "scripts/record_io.py",
       "role": "support",
       "mode": "inline",
@@ -1587,7 +1606,7 @@
           "review_note": "Starter mapping; inspect before recording content review."
         }
       ],
-      "reviewed_sha256": null
+      "reviewed_sha256": "68b6a1e795f1a3573924fa8fd2048e84c1f7fff957c4880152b308ca06b3a0db"
     },
     {
       "path": "AGENTS.md",
@@ -1733,11 +1752,11 @@
         },
         {
           "id": "DOC-0003",
-          "reviewed_revision": 1,
-          "review_note": "Starter mapping; inspect before recording content review."
+          "reviewed_revision": 2,
+          "review_note": "Reviewed at document revision 2 on 2026-11-11: adds draft items ARC-0002 to ARC-0030 converted from .design/evo-auth-spec.md; links and origins pass the validator's strict item checks."
         }
       ],
-      "reviewed_sha256": null
+      "reviewed_sha256": "91ea59f1c59031e3fbe070e63232b522c9e3bb6186d85fb3c55d27153af74c07"
     },
     {
       "path": "PRD/brainstorm.json",
@@ -1767,11 +1786,11 @@
         },
         {
           "id": "DOC-0001",
-          "reviewed_revision": 1,
-          "review_note": "Starter mapping; inspect before recording content review."
+          "reviewed_revision": 2,
+          "review_note": "Reviewed at document revision 2 on 2026-11-11: adds draft items BRN-0002 to BRN-0033 converted from .design/evo-auth-spec.md; links and origins pass the validator's strict item checks."
         }
       ],
-      "reviewed_sha256": null
+      "reviewed_sha256": "fb07b5a5e352287979e69c6f7bbaee7ca28e7e399925e51c22957620a609568c"
     },
     {
       "path": "PRD/implementation.json",
@@ -1801,11 +1820,11 @@
         },
         {
           "id": "DOC-0004",
-          "reviewed_revision": 1,
-          "review_note": "Starter mapping; inspect before recording content review."
+          "reviewed_revision": 2,
+          "review_note": "Reviewed at document revision 2 on 2026-11-11: adds draft items IMP-0002 to IMP-0027 and TST-0002 to TST-0040 converted from .design/evo-auth-spec.md; links and origins pass the validator's strict item checks."
         }
       ],
-      "reviewed_sha256": null
+      "reviewed_sha256": "984d4e2a4783a033d03b9f001af9b475b3b29c5fa55bbfb8156dce13aabf7206"
     },
     {
       "path": "PRD/prd.json",
@@ -1835,11 +1854,11 @@
         },
         {
           "id": "DOC-0002",
-          "reviewed_revision": 1,
-          "review_note": "Starter mapping; inspect before recording content review."
+          "reviewed_revision": 2,
+          "review_note": "Reviewed at document revision 2 on 2026-11-11: adds draft items REQ-0002 to REQ-0053 converted from .design/evo-auth-spec.md; links and origins pass the validator's strict item checks."
         }
       ],
-      "reviewed_sha256": null
+      "reviewed_sha256": "b6250d99db2ad4d4f813249fc650c3fa324da061ceb4b1a0b71afec0e50ff66f"
     },
     {
       "path": "PRD/traceability.json",
@@ -1897,7 +1916,7 @@
           "review_note": "Starter mapping; inspect before recording content review."
         }
       ],
-      "reviewed_sha256": null
+      "reviewed_sha256": "2be9d482230627c00e49c14ca635e58ae3e9fa21fb4b3e56f7be0da6df7787de"
     },
     {
       "path": "decisions.json",
@@ -1955,7 +1974,7 @@
           "review_note": "Starter mapping; inspect before recording content review."
         }
       ],
-      "reviewed_sha256": null
+      "reviewed_sha256": "ed3069b362a6bdf7cf99cb5e46649762bfdbf3907b82c4a88b23a3b88354c04e"
     },
     {
       "path": "patterns.json",

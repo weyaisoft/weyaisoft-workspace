@@ -1,4 +1,54 @@
 {
   "schema_version": 1,
-  "entries": []
+  "entries": [
+    {
+      "date": "2026-11-11",
+      "task_id": "TASK-0001",
+      "summary": "Converted .design/evo-auth-spec.md into draft planning records and had them reviewed; nothing is accepted or built until the owner answers the open questions.",
+      "status": "partial",
+      "changes": [
+        "PRD/brainstorm.json revision 2: BRN-0002 to BRN-0033 (the spec's ideas, four research findings, eleven open questions).",
+        "PRD/prd.json revision 2: REQ-0002 to REQ-0053 (41 from the spec, 11 proposals for the open questions).",
+        "PRD/architecture.json revision 2: ARC-0002 to ARC-0030.",
+        "PRD/implementation.json revision 2: IMP-0002 to IMP-0027 and TST-0002 to TST-0040.",
+        ".design/evo-auth-spec.md: trace comment changed to BRN-0002 REQ-0002; body unchanged.",
+        ".gitignore: ignores /build/codex_agents/, the agent panel's run-time state.",
+        "Two independent reviews (spec coverage on Sonnet 5.5, security design on Opus 5.5) were triaged and applied before the records were generated."
+      ],
+      "verification": [
+        {
+          "check": "scripts/validate_records.py",
+          "result": "pass",
+          "details": "Tracking and adoption schemas passed (5 records)."
+        },
+        {
+          "check": "scripts/validate_traceability.py (strict)",
+          "result": "fail",
+          "details": "Item and link checks pass; file checks stop at .agents/skills/housekeeping/SKILL.md, a starter mapping with no recorded hash (TASK-0002)."
+        },
+        {
+          "check": "scripts/validate_traceability.py --impact BRN-0002",
+          "result": "pass",
+          "details": "Lists the items and files downstream of the product concept."
+        },
+        {
+          "check": "validate_history against master",
+          "result": "pass",
+          "details": "Document revisions bumped, no ID removed, no history rewritten."
+        }
+      ],
+      "evidence": [
+        "PRD/brainstorm.json",
+        "PRD/prd.json",
+        "PRD/architecture.json",
+        "PRD/implementation.json",
+        "PRD/traceability.json"
+      ],
+      "remaining_work": [
+        "Owner answers OQ-0001 to OQ-0012; IMP-0004 records them as decisions and moves items to accepted.",
+        "Spikes IMP-0002 and IMP-0003 settle the points marked unverified.",
+        "TASK-0002: finish PRD-kit adoption so strict traceability passes."
+      ]
+    }
+  ]
 }

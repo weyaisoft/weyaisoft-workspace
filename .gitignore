@@ -12,3 +12,5 @@ __pycache__/
 
 /.fleet/tracking/
 /.fleet/python
+# roadshow-progress agent panel state (rewritten at run time)
+/build/codex_agents/

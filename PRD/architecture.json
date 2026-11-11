@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0003",
-  "revision": 1,
+  "revision": 2,
   "document": "architecture",
   "status": "draft",
   "title": "Architecture",
@@ -28,6 +28,1651 @@
         {
           "revision": 1,
           "summary": "Planning method starter; no product approval or delivery claim."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "ARC-0002",
+      "revision": 1,
+      "kind": "component",
+      "title": "Workspace and package boundaries",
+      "description": "A pnpm workspace with packages/core, packages/convex, packages/react and examples/tanstack-convex. The proposed package names are @evo-auth/core, @evo-auth/convex and @evo-auth/react (REQ-0048); nothing is published to npm. Every package is ESM, strict TypeScript, built with tsc alone. core has no dependencies. convex and react list core and their framework as peer dependencies and have no dependencies of their own, so acceptance check 6 holds. The react package lists convex as an optional peer, needed only for the Convex bridge. Development dependencies sit at the workspace root. An MIT LICENSE file is at the root. No file, package or identifier uses Clerk's name. packages/server is not created in phase 1.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0007"
+      ],
+      "links": [
+        {
+          "id": "REQ-0006",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Gives the package set, language and licence a concrete layout."
+        },
+        {
+          "id": "REQ-0004",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Keeps core dependency-free and the others peer-only."
+        },
+        {
+          "id": "REQ-0005",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Carries the naming and licence rule into the layout."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Agent design derived from the draft requirements. Draft until the owner accepts the read-back."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "ARC-0003",
+      "revision": 1,
+      "kind": "component",
+      "title": "Core crypto primitives",
+      "description": "One module in core, using only globalThis.crypto. randomToken(): 32 bytes from crypto.getRandomValues, base64url encoded. There is no fallback: if WebCrypto is missing it throws. sha256, hmacSha256, strict base64url encode and decode (bad characters or padding are refused), and constantTimeEqual over byte arrays. ES256 sign and verify with SubtleCrypto ECDSA on P-256 with SHA-256, and JWK import that refuses anything but an EC P-256 key. PKCE: the verifier is a randomToken() and the challenge is base64url(sha256(verifier)). Constant-time comparison is used wherever code compares secret-derived values: the stored hash against the presented token's hash after the row is found, the state cookie against the state in the URL, and the proxy secret.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0015"
+      ],
+      "links": [
+        {
+          "id": "REQ-0008",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Provides the 256-bit random token, its hash and the constant-time comparison."
+        },
+        {
+          "id": "REQ-0004",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Uses WebCrypto only, so core needs no dependency."
+        },
+        {
+          "id": "ARC-0002",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Lives in the core package."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Agent design derived from the draft requirements. Draft until the owner accepts the read-back."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "ARC-0004",
+      "revision": 1,
+      "kind": "interface",
+      "title": "Configuration contract",
+      "description": "core takes one validated configuration object and never reads the environment itself; each adapter reads its environment and passes the values in. Fields: issuer, audience, sessionLifetime (default 30 days), accessTokenLifetime (default 5 minutes, refused outside 1 to 15), allowedOrigins, allowedRedirects (exact strings), providers, the active private key, the public key set, rate limits and clock allowances. ipHashKey and proxySecret are fields only if REQ-0045 is accepted. Configuration is refused if the active private key's public half is not in the public key set. Environment names used by the Convex adapter: EVO_AUTH_ISSUER, EVO_AUTH_AUDIENCE, EVO_AUTH_PRIVATE_JWK, EVO_AUTH_PUBLIC_JWKS, EVO_AUTH_GITHUB_CLIENT_ID, EVO_AUTH_GITHUB_CLIENT_SECRET, EVO_AUTH_ALLOWED_ORIGINS, EVO_AUTH_ALLOWED_REDIRECTS, EVO_AUTH_IP_HASH_KEY, EVO_AUTH_PROXY_SECRET. The issuer must be https, except for localhost. Missing or malformed configuration fails with an error that names the setting and never its value, and every endpoint then answers with the generic refusal.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0015",
+        "BRN-0027"
+      ],
+      "links": [
+        {
+          "id": "REQ-0033",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Keeps secrets in environment variables and out of error text."
+        },
+        {
+          "id": "REQ-0016",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Holds the exact-match redirect allowlist."
+        },
+        {
+          "id": "REQ-0017",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Holds the Origin allowlist."
+        },
+        {
+          "id": "REQ-0046",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Has one issuer value that every use shares."
+        },
+        {
+          "id": "ARC-0002",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Lives in the core package."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Agent design derived from the draft requirements. Draft until the owner accepts the read-back."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "ARC-0005",
+      "revision": 1,
+      "kind": "interface",
+      "title": "Storage interface and records",
+      "description": "core defines the records of REQ-0020 and a storage interface whose operations are whole state changes, each atomic: create and consume an OAuth state, upsert an account with its user, create a session with its first refresh-token hash, rotate a refresh token, revoke one or all sessions, read a session with its user, change a user, count a rate-limit hit, append an event, delete a user's data, and remove expired rows. The interface receives hashes, never raw tokens, and receives the current time as an argument, so an implementation can be deterministic. rotate returns one outcome: rotated, reused, unknown, expired, revoked or not allowed. core ships an in-memory implementation for tests, exported from a testing entry point only. The spec's oauthStates record stores codeVerifier as given; it lives for at most 10 minutes and is deleted when the state is consumed. Used refresh-token rows are kept while their session can still be refreshed, because reuse detection needs them: deleting an old used token would let a thief who refreshed first keep the session. A session refreshed every few minutes for 30 days holds several thousand rows. Rows of expired and revoked sessions are removed by clean-up. Whether one Convex mutation can delete that many rows is unverified and is checked in the Convex spike; if it cannot, deletion continues in batches until none remain.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0011"
+      ],
+      "links": [
+        {
+          "id": "REQ-0020",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Defines the records and keeps every write behind the adapter's functions."
+        },
+        {
+          "id": "ARC-0002",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Lives in the core package."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Agent design derived from the draft requirements. Draft until the owner accepts the read-back."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "ARC-0006",
+      "revision": 1,
+      "kind": "component",
+      "title": "Access-token service",
+      "description": "sign builds the header { alg: ES256, typ: JWT, kid } and the claims iss, aud, sub, sid, iat, nbf (equal to iat), exp, jti (128 random bits), v: 1, name and picture. verifyAccessToken(token, now) returns the claims or one typed failure: malformed, unsupported_alg, unknown_kid, bad_signature, wrong_issuer, wrong_audience, expired or not_yet_valid. Only ES256 is accepted; none and symmetric algorithms are refused before any key is used. Oversized tokens are refused before parsing. A jwk or jku header is ignored, and aud must be a single string equal to the configured audience. nbf is checked with a 30-second allowance by default, so a server whose clock is slightly behind accepts a new token; exp has no allowance by default. Both are configurable up to 60 seconds, and any exp allowance adds to the time a revoked session keeps access. Keys come from the configured public key set; verification never makes a network call and never reads storage, so revocation is bounded by the token's lifetime, not checked per request.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0015",
+        "BRN-0027"
+      ],
+      "links": [
+        {
+          "id": "REQ-0010",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Produces the access token with the listed claims and lifetime."
+        },
+        {
+          "id": "REQ-0012",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Verifies locally and returns typed failures."
+        },
+        {
+          "id": "ARC-0003",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Uses the ES256 and base64url primitives."
+        },
+        {
+          "id": "ARC-0004",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Reads issuer, audience and lifetime from configuration."
+        },
+        {
+          "id": "ARC-0007",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Gets signing and verification keys by kid."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Agent design derived from the draft requirements. Draft until the owner accepts the read-back."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "ARC-0007",
+      "revision": 1,
+      "kind": "component",
+      "title": "Signing keys, JWKS and rotation",
+      "description": "The private key is a P-256 JWK string in the environment. The public key set is a JWKS string in the environment holding the active public key and any retired ones. kid is the RFC 7638 thumbprint of the public JWK. A public key set entry that contains a private member is refused at load. The JWKS endpoint returns only kty, crv, x, y, kid, use and alg, with a short public cache lifetime. The Convex data URI is built from the same set. Rotation has three steps, so verifiers always know a key before it signs: publish a public set holding the old and new keys while still signing with the old one; switch the private key; after the longest token lifetime plus the clock allowance plus the JWKS cache lifetime, remove the old public key. Whether Convex needs a redeploy to pick up a changed auth config is unverified and is checked in the Convex spike.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0015",
+        "BRN-0027"
+      ],
+      "links": [
+        {
+          "id": "REQ-0011",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Implements kid, environment-only private key, JWKS publication, retired-key overlap and rotation."
+        },
+        {
+          "id": "ARC-0003",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Uses JWK import and hashing."
+        },
+        {
+          "id": "ARC-0004",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Reads the keys from configuration."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Agent design derived from the draft requirements. Draft until the owner accepts the read-back."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "ARC-0008",
+      "revision": 1,
+      "kind": "component",
+      "title": "Session and refresh state machine",
+      "description": "Sign-in creates a session with expiresAt = now + sessionLifetime and stores the hash of its first refresh token, which expires with the session. Refresh looks the presented token up by hash, in one transaction: unknown token: refuse and clear the cookie; session expired or revoked, or user banned or deleted: refuse and clear the cookie; token already used: revoke the session, record refresh_reuse, refuse and clear the cookie; token unused: mark it used, store the new token's hash, update lastActiveAt, and return what is needed to sign a new access token. New tokens are generated outside the transaction and only their hashes go in, because a Convex mutation's randomness is seeded. The storage operation returns its outcome and does not throw on a refusal, so a refusal never rolls back the revocation it made. Sign-out revokes the session named by the refresh cookie, even if that token is already used, always clears the cookie and succeeds even when the session is already gone. An access token issued before a revocation stays valid until it expires; the 15-minute ceiling on its lifetime bounds that.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0015",
+        "BRN-0027"
+      ],
+      "links": [
+        {
+          "id": "REQ-0007",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Implements the session row, its absolute lifetime and sign-out."
+        },
+        {
+          "id": "REQ-0008",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Implements rotation and storage of the refresh token as a hash."
+        },
+        {
+          "id": "REQ-0009",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Implements reuse detection."
+        },
+        {
+          "id": "REQ-0034",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Makes revocation and ban stop refresh at once and access within one token lifetime."
+        },
+        {
+          "id": "ARC-0005",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Runs each change as one atomic storage operation."
+        },
+        {
+          "id": "ARC-0003",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Generates and hashes the tokens."
+        },
+        {
+          "id": "ARC-0006",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Signs the access token after a successful change."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Agent design derived from the draft requirements. Draft until the owner accepts the read-back."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "ARC-0009",
+      "revision": 1,
+      "kind": "component",
+      "title": "Provider interface and GitHub OAuth flow",
+      "description": "A provider has an id, builds an authorize URL and exchanges a code for a profile { providerUserId, login, name, avatarUrl }. Its endpoint URLs are configuration, so a fake GitHub can stand in for tests. start: refuse an unknown provider or a redirect off the allowlist; create state and verifier; store sha256(state), the verifier, the redirect and an expiry 10 minutes ahead; redirect to GitHub's authorize URL with client_id, redirect_uri (issuer + /auth/github/callback), state, code_challenge and code_challenge_method=S256, and no scope. If REQ-0052 is accepted it also sets the cookie __Host-evo_oauth holding the state: HttpOnly, Secure, SameSite=Lax, Path=/, 10 minutes. callback: if the provider returned an error, as when the user cancels, consume the state and redirect to the stored redirect with provider_error. Otherwise require code and state; if REQ-0052 is accepted, require the state cookie to equal the state in constant time and clear it; consume the state row by hash, which deletes it; refuse if it is absent or expired; exchange the code with client_id, client_secret, code, code_verifier and redirect_uri, asking for JSON; read the user from GitHub's API; check the types of id, login, name and avatar URL, and that the avatar URL is https. GitHub's access token is used for that one read and is never stored or logged. Find the account by (provider, providerUserId): update the user's name and avatar if found, create user and account if not, refuse if the user is banned. Email is never read or compared. Creating the new session revokes the session of any refresh cookie the request carried, so an old session is not left live. Calls to the provider have a timeout; a failure or an unexpected response is refused with provider_error.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0015",
+        "BRN-0021",
+        "BRN-0027",
+        "BRN-0033"
+      ],
+      "links": [
+        {
+          "id": "REQ-0013",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Implements the GitHub authorization code flow with state and PKCE S256."
+        },
+        {
+          "id": "REQ-0014",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Finds accounts only by provider and provider user id."
+        },
+        {
+          "id": "REQ-0003",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Needs no outside account other than the identity provider."
+        },
+        {
+          "id": "REQ-0052",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Sets and checks the state cookie if the proposal is accepted."
+        },
+        {
+          "id": "ARC-0005",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Stores and consumes the state row and upserts the account."
+        },
+        {
+          "id": "ARC-0003",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Generates state, verifier and challenge."
+        },
+        {
+          "id": "ARC-0004",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Reads client id, client secret and endpoints from configuration."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Agent design derived from the draft requirements. Draft until the owner accepts the read-back."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "ARC-0010",
+      "revision": 1,
+      "kind": "interface",
+      "title": "HTTP surface",
+      "description": "core exposes handleAuthRequest(request, deps) that takes a Fetch Request and returns a Response; adapters only route to it. Routes are the six of REQ-0015, matched exactly; any other path or method is refused. The three self-service routes exist only if REQ-0044 is accepted, and the server-side session read only if REQ-0043 is. The cookie is written as evo_refresh=<token>; HttpOnly; Secure; SameSite=Lax; Path=/auth; Max-Age=<seconds left in the session>, and cleared with Max-Age=0 and the same attributes. Its name and Path change only if REQ-0042 is accepted. Every invalid_session refusal clears it. A refusal is a JSON body { error: refused, reason } with status 400, 401, 403 or 429. Reasons are a fixed list: invalid_request, invalid_state, provider_error, invalid_session, not_allowed, origin_not_allowed, redirect_not_allowed, rate_limited, server_error. Every refresh failure is invalid_session and a banned sign-in is not_allowed, so the reason does not say whether a user exists. On start and callback, once the redirect is known to be on the allowlist, a refusal redirects there with the reason as a query parameter; otherwise it is the JSON refusal. POST requests are refused unless Origin is on the allowlist; a missing Origin fails the check. Parameters named in the contract are validated strictly: missing, repeated or over-long values are refused. Other parameters are ignored and never echoed. GET /auth/session accepts a Bearer access token only, never the refresh cookie, and returns { user: { id, displayName, avatarUrl, publicMetadata }, session: { id, createdAt, lastActiveAt, expiresAt } } or nulls when signed out. Every response is sent with Cache-Control: no-store except the JWKS. No CORS headers are sent; the surface is same-origin through the app.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0015",
+        "BRN-0021",
+        "BRN-0027",
+        "BRN-0033"
+      ],
+      "links": [
+        {
+          "id": "REQ-0015",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Implements the six endpoints."
+        },
+        {
+          "id": "REQ-0016",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Checks the redirect against the allowlist before anything else."
+        },
+        {
+          "id": "REQ-0017",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Checks Origin on every POST."
+        },
+        {
+          "id": "REQ-0018",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Defines the single refusal and its reason codes."
+        },
+        {
+          "id": "ARC-0008",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Calls the session and refresh state machine."
+        },
+        {
+          "id": "ARC-0009",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Calls the provider flow for start and callback."
+        },
+        {
+          "id": "ARC-0004",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Reads the allowlists from configuration."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Agent design derived from the draft requirements. Draft until the owner accepts the read-back."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "ARC-0011",
+      "revision": 1,
+      "kind": "component",
+      "title": "Rate limiter",
+      "description": "A fixed-window counter in storage: the key names the route, the kind (ip or session) and the hashed id; the window start is the current time rounded down to the window length; the count is raised in the same transaction that checks it. Over the limit, the request is refused with rate_limited, status 429 and a Retry-After header, before any other work. Defaults, all configurable: start and callback 10 per minute per client address; token 30 per minute per client address and 10 per minute per session. The per-session limit applies where the request identifies a session, which is the token endpoint. Expired windows are removed by the storage clean-up operation.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0015",
+        "BRN-0026",
+        "BRN-0027"
+      ],
+      "links": [
+        {
+          "id": "REQ-0019",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Implements the fixed-window limits on start, callback and token."
+        },
+        {
+          "id": "ARC-0005",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Counts hits through the storage interface."
+        },
+        {
+          "id": "ARC-0012",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Gets the hashed client address to key on."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Agent design derived from the draft requirements. Draft until the owner accepts the read-back."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "ARC-0012",
+      "revision": 1,
+      "kind": "component",
+      "title": "Client address resolution",
+      "description": "Applies if REQ-0045 is accepted. When a proxy secret is configured, a request without it, compared in constant time, is refused, so the auth target cannot be used directly from the internet. With the secret, the client address is the one the proxy forwarded. The proxy gets it from a function the app supplies, because only the app knows how its host reports the client address. With no proxy secret configured, which is the case when the auth endpoints are on the app's own site, the address is the one the platform reports; in Convex that is expected to be the request metadata's ip, unverified until the Convex spike. IPv6 addresses are cut to their /64 before hashing. If no address is available, those requests share one bucket. The address is turned into HMAC-SHA256(ipHashKey, address) at once and only that value is stored or passed on.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0015",
+        "BRN-0026",
+        "BRN-0027"
+      ],
+      "links": [
+        {
+          "id": "REQ-0045",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Implements the trusted forwarded address and the keyed hash."
+        },
+        {
+          "id": "REQ-0019",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Supplies the per-IP key the limiter needs."
+        },
+        {
+          "id": "ARC-0003",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Uses HMAC and the constant-time comparison."
+        },
+        {
+          "id": "ARC-0004",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Reads the proxy secret and the IP hash key from configuration."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Agent design derived from the draft requirements. Draft until the owner accepts the read-back."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "ARC-0013",
+      "revision": 1,
+      "kind": "component",
+      "title": "Backend API and hooks",
+      "description": "createEvoAuth(config, store, hooks) returns the server API: verifyAccessToken, getUser, listUsers (cursor paged), banUser, unbanUser, revokeSession, revokeAllSessions, deleteUser, setPublicMetadata and setPrivateMetadata. banUser sets bannedAt, revokes every session and records the event, in one transaction. deleteUser deletes the user's accounts, sessions and refresh tokens, clears displayName, avatarUrl and both metadata fields on the user row, sets deletedAt and records the event. The row and its opaque id remain so that references from the app do not dangle. Hooks onUserCreated, onUserUpdated, onUserDeleted and onSignIn are called inside the change that triggers them. A hook that throws aborts that change, and the request is refused with server_error. privateMetadata is never returned by any HTTP endpoint.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0015",
+        "BRN-0027"
+      ],
+      "links": [
+        {
+          "id": "REQ-0022",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Implements the user management functions."
+        },
+        {
+          "id": "REQ-0023",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Implements deleteUser's hard delete and anonymisation."
+        },
+        {
+          "id": "REQ-0024",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Runs hooks inside the triggering change."
+        },
+        {
+          "id": "REQ-0034",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Makes a ban revoke every session."
+        },
+        {
+          "id": "ARC-0005",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Changes records only through the storage interface."
+        },
+        {
+          "id": "ARC-0008",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Reuses session revocation."
+        },
+        {
+          "id": "ARC-0006",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Exposes verifyAccessToken from the token service."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Agent design derived from the draft requirements. Draft until the owner accepts the read-back."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "ARC-0014",
+      "revision": 1,
+      "kind": "component",
+      "title": "Audit event writer",
+      "description": "One function records an event with a type, an optional userId, an optional sessionId and the time. Its type accepts no other field, so a token, a secret or an address cannot be passed to it. Types: sign_in, sign_out, refresh_reuse, session_revoked, user_created, ban, unban, delete. The event is written in the same transaction as the change it describes.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0011",
+        "BRN-0015"
+      ],
+      "links": [
+        {
+          "id": "REQ-0021",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Implements authEvents and keeps tokens, secrets and addresses out of it."
+        },
+        {
+          "id": "ARC-0005",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Appends through the storage interface."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Agent design derived from the draft requirements. Draft until the owner accepts the read-back."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "ARC-0015",
+      "revision": 1,
+      "kind": "component",
+      "title": "Convex adapter",
+      "description": "Library form, pending REQ-0051: the adapter exports its table definitions for the app to spread into its schema, with by_<fields> indexes; a factory that returns the internal functions the app re-exports from one file in its convex folder; addHttpRoutes(http, evoAuth) for convex/http.ts; and evoAuthProvider() for auth.config.ts. Work is split by what Convex allows. The HTTP action is the edge: it parses the request, reads configuration and secrets from the environment, generates and hashes tokens, calls GitHub and signs the access token. A mutation makes one atomic state change through the storage interface and receives only hashes and public data, so no refresh token, client secret or key appears in a function's arguments or return value. The one exception is the PKCE verifier, which the spec's oauthStates record stores. This split follows what Convex's docs state (read first-hand, BRN-0020): fetch is available in actions only, and a mutation's randomness is seeded. Mutations return an outcome and do not throw on a refusal, so a revocation is never rolled back. Hooks run inside that mutation with the app's mutation context, which gives the same-transaction behaviour. evoAuthProvider() returns { type: customJwt, issuer, applicationID, algorithm: ES256, jwks } with jwks as a data URI built from EVO_AUTH_PUBLIC_JWKS. Expired rows are removed by a clean-up mutation the app schedules.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0015",
+        "BRN-0019",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0027",
+        "BRN-0032",
+        "BRN-0033"
+      ],
+      "links": [
+        {
+          "id": "REQ-0026",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Implements the auth.config helper, the one-call HTTP mount and the identity mapping."
+        },
+        {
+          "id": "REQ-0020",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Implements the storage interface as Convex tables."
+        },
+        {
+          "id": "REQ-0024",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Runs hooks in the same Convex transaction."
+        },
+        {
+          "id": "REQ-0051",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Takes the library form the proposal recommends."
+        },
+        {
+          "id": "ARC-0010",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Routes Convex HTTP actions to the portable handler."
+        },
+        {
+          "id": "ARC-0013",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Exposes the backend API as Convex functions."
+        },
+        {
+          "id": "ARC-0005",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Implements the storage interface."
+        },
+        {
+          "id": "ARC-0007",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Builds the data URI from the public key set."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Agent design derived from the draft requirements. Draft until the owner accepts the read-back."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "ARC-0016",
+      "revision": 1,
+      "kind": "component",
+      "title": "First-party proxy helper",
+      "description": "With Convex the proxy is the deployment option that applies, because HTTP actions are served from a convex.site address (read first-hand, BRN-0020). createAuthProxy({ target, proxySecret, getClientAddress }) returns a function from Request to Response that the app mounts on /auth/* and /.well-known/jwks.json; in TanStack Start that is a server route with a splat (read first-hand, BRN-0022). It forwards only the exact routes of the HTTP surface, building the upstream URL from the matched route and never from the raw path, so an encoded path cannot reach another endpoint on the target. The server-side session read is not among them. It forwards the method, query, Origin, Content-Type, Authorization and User-Agent, and from the Cookie header only the auth cookies. It removes any proxy headers the browser sent, then adds the client address from getClientAddress and the proxy secret. It does not follow redirects, so a 302 from the auth endpoints reaches the browser. From the upstream response it relays the status, the body and only Set-Cookie, Location, Content-Type, Cache-Control and Retry-After. It uses only the Fetch API and lives in the react package's server entry point. Relaying Set-Cookie through TanStack Start is unverified and is checked in the Convex spike.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0015",
+        "BRN-0021",
+        "BRN-0026",
+        "BRN-0027",
+        "BRN-0033"
+      ],
+      "links": [
+        {
+          "id": "REQ-0032",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Makes the refresh cookie first-party by serving /auth from the app's own origin."
+        },
+        {
+          "id": "REQ-0045",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Forwards the client address with the shared secret."
+        },
+        {
+          "id": "ARC-0010",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Forwards to the HTTP surface without changing it."
+        },
+        {
+          "id": "ARC-0012",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Sets the headers that address resolution trusts."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Agent design derived from the draft requirements. Draft until the owner accepts the read-back."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "ARC-0017",
+      "revision": 1,
+      "kind": "component",
+      "title": "React provider and token manager",
+      "description": "AuthProvider owns a token manager with the states loading, signed in and signed out. It starts from the initial state the server render passed in, or else asks POST /auth/token once. It schedules a refresh 30 seconds before the token expires. Refresh is single-flight within a tab. Across tabs, the result is broadcast on a BroadcastChannel as the new access token and expiry, and sign-out is broadcast the same way; incoming messages are checked for shape before use. An announcement alone is not a lock: two tabs can announce in the same moment. If REQ-0043 is accepted, the tab that refreshes first takes a Web Locks lock, a browser API and not a dependency; a tab that gets the lock after another has refreshed uses the broadcast result instead. Where Web Locks is missing, tabs fall back to announcing and waiting. An invalid_session refusal from the token endpoint moves to signed out. A rate_limited refusal and a network failure are retried, after Retry-After or with backoff, until the token expires. getToken() resolves to a valid token, waiting for a refresh in flight, or to null. The token is held in a variable only; nothing is written to localStorage, sessionStorage or a readable cookie.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0021",
+        "BRN-0027",
+        "BRN-0033"
+      ],
+      "links": [
+        {
+          "id": "REQ-0027",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Implements in-memory token holding, early refresh and one refresh at a time across tabs."
+        },
+        {
+          "id": "ARC-0010",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Calls the token, session and sign-out endpoints."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Agent design derived from the draft requirements. Draft until the owner accepts the read-back."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "ARC-0018",
+      "revision": 1,
+      "kind": "interface",
+      "title": "Hooks and components",
+      "description": "Hooks read the provider's state: useAuth() gives { isLoaded, isSignedIn, userId, sessionId, getToken }, useUser() gives { isLoaded, user }, useSessions() gives the caller's sessions with a revoke function. SignedIn, SignedOut and AuthLoading render their children by state; RedirectToSignIn navigates to the start endpoint with a configured after-sign-in URL that is on the allowlist, because the allowlist is exact-match and the current location would rarely be on it; the page to return to is kept in sessionStorage, which holds a path and no secret. SignInButton navigates to /auth/<provider>/start; SignOutButton posts to sign-out and clears the state. SignIn lists the configured providers. UserButton is an avatar button with a menu for profile and sign out. UserProfile shows linked accounts and active sessions with revoke, and delete account behind a confirmation step. Avatars are plain img elements with the provider's URL, so the app's CSP must allow that image host.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0021",
+        "BRN-0025",
+        "BRN-0027",
+        "BRN-0033"
+      ],
+      "links": [
+        {
+          "id": "REQ-0027",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Implements the three hooks."
+        },
+        {
+          "id": "REQ-0028",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Implements the control, unstyled and styled components."
+        },
+        {
+          "id": "ARC-0017",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Reads state from the provider."
+        },
+        {
+          "id": "ARC-0022",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "useSessions and UserProfile call the self-service operations."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Agent design derived from the draft requirements. Draft until the owner accepts the read-back."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "ARC-0019",
+      "revision": 1,
+      "kind": "design_constraint",
+      "title": "Styling tokens, accessibility and CSP",
+      "description": "Styled components take every colour, radius and font from CSS variables named --evo-auth-*, with defaults in one stylesheet the app imports. Components carry class names and no style attributes or inline scripts, so they run under a Content-Security-Policy without unsafe-inline for scripts or styles. Menus and dialogs follow the WAI-ARIA patterns: focus moves in and returns, Escape closes, arrow keys move within a menu, and every control has a visible focus ring and an accessible name. Default tokens meet WCAG 2.2 AA contrast in light and dark. Layout holds at 320 pixels wide with no horizontal scroll, and targets are at least 24 by 24 pixels.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0021",
+        "BRN-0025",
+        "BRN-0027",
+        "BRN-0033"
+      ],
+      "links": [
+        {
+          "id": "REQ-0029",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Implements CSS variables, keyboard use, contrast, phone width and no inline scripts."
+        },
+        {
+          "id": "ARC-0018",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Applies to the styled components."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Agent design derived from the draft requirements. Draft until the owner accepts the read-back."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "ARC-0020",
+      "revision": 1,
+      "kind": "component",
+      "title": "Convex bridge",
+      "description": "ConvexProviderWithEvoAuth renders Convex's ConvexProviderWithAuth with a useAuth hook that returns { isLoading, isAuthenticated, fetchAccessToken }. fetchAccessToken({ forceRefreshToken }) returns the current token, or refreshes first when forced, and returns null when signed out. The hook's result and fetchAccessToken are memoised so Convex does not re-authenticate on every render. It lives in its own entry point of the react package, so apps without Convex do not load it.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0019",
+        "BRN-0021",
+        "BRN-0027",
+        "BRN-0033"
+      ],
+      "links": [
+        {
+          "id": "REQ-0030",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Implements the bridge on ConvexProviderWithAuth."
+        },
+        {
+          "id": "ARC-0017",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Takes its state and tokens from the provider."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Agent design derived from the draft requirements. Draft until the owner accepts the read-back."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "ARC-0021",
+      "revision": 1,
+      "kind": "component",
+      "title": "Server-rendering helper",
+      "description": "getAuth(request, options) runs on the app's server. If the request has a valid Bearer access token it verifies it locally. Otherwise, if the request has the refresh cookie and REQ-0043 is accepted, it calls the server-side session read (ARC-0027) on the auth target with that cookie, the proxy secret, the client address and the User-Agent. It gets an access token and the user summary; the cookie is not rotated and the response sets no cookie. If REQ-0043 is rejected it calls POST /auth/token instead, with an allowed Origin, and returns the Set-Cookie headers the app must add to its response; the false alarms of BRN-0024 then remain. It returns the useAuth() shape plus the user summary and the access token for the provider's initial state. With no cookie or a refusal it returns the signed-out shape and never redirects. It depends on the refresh cookie reaching page requests (REQ-0042). The helper is framework-neutral over Request and Response; a thin TanStack Start wrapper is provided first. The wrapper sets Cache-Control: private, no-store on a response that carries a token, and serialises the initial state so that text such as </script> or U+2028 in a name cannot break out of the page.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0021",
+        "BRN-0023",
+        "BRN-0024",
+        "BRN-0026",
+        "BRN-0027",
+        "BRN-0028",
+        "BRN-0033"
+      ],
+      "links": [
+        {
+          "id": "REQ-0031",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Implements getAuth with internal refresh and no handshake."
+        },
+        {
+          "id": "REQ-0042",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Needs the cookie on page requests to see the session."
+        },
+        {
+          "id": "REQ-0043",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Reads the session without rotating if the proposal is accepted."
+        },
+        {
+          "id": "REQ-0047",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Returns the token and user for the provider's initial state."
+        },
+        {
+          "id": "ARC-0006",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Verifies a presented access token locally."
+        },
+        {
+          "id": "ARC-0016",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Reaches the auth target with the same proxy secret and client address."
+        },
+        {
+          "id": "ARC-0027",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Calls the server-side session read."
+        },
+        {
+          "id": "ARC-0017",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Feeds the provider's initial state."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Agent design derived from the draft requirements. Draft until the owner accepts the read-back."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "ARC-0022",
+      "revision": 1,
+      "kind": "interface",
+      "title": "Self-service endpoints",
+      "description": "GET /auth/sessions returns the caller's sessions (id, createdAt, lastActiveAt, userAgent, whether it is the current one) and linked accounts (provider, login, linkedAt). POST /auth/sessions/revoke takes { sessionId } and revokes it if it belongs to the caller; another user's or an unknown id gets the same refusal. POST /auth/account/delete deletes the caller's account through deleteUser and clears the cookie. All three require a valid Bearer access token whose session is still live and whose user is not banned, checked in storage on each call, so a revoked session cannot act for the rest of its access token's life; the POSTs also require an allowed Origin. JSON bodies are size-limited and strictly parsed. They share the refusal and rate-limit rules of the other endpoints.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0021",
+        "BRN-0025",
+        "BRN-0027",
+        "BRN-0033"
+      ],
+      "links": [
+        {
+          "id": "REQ-0044",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Implements the three self-service operations."
+        },
+        {
+          "id": "ARC-0010",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Extends the HTTP surface under the same rules."
+        },
+        {
+          "id": "ARC-0013",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Uses revokeSession and deleteUser."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Agent design derived from the draft requirements. Draft until the owner accepts the read-back."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "ARC-0023",
+      "revision": 1,
+      "kind": "component",
+      "title": "Admin command-line tool",
+      "description": "A Node script with no dependencies, shipped by the convex package. keys generate prints a new private JWK and public key set; keys rotate takes the current public set and prints the new private key and the combined set; keys retire removes one kid from a set. These commands only print; they write no files and contact nothing. Together they are the three steps of ARC-0007: publish the new public key, switch the private key, retire the old public key once its tokens have expired. ban and unban call the app's internal Convex function through Convex's own command-line tool, started hidden. How that tool runs an internal function is unverified and is checked in the Convex spike. The tool never prints an existing secret and warns that the output of keys generate and keys rotate is a secret.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0015",
+        "BRN-0027"
+      ],
+      "links": [
+        {
+          "id": "REQ-0025",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Implements the small CLI for key rotation and banning."
+        },
+        {
+          "id": "REQ-0011",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Makes key rotation a command."
+        },
+        {
+          "id": "ARC-0007",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Produces keys in the format the key component loads."
+        },
+        {
+          "id": "ARC-0013",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Calls banUser and unbanUser."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Agent design derived from the draft requirements. Draft until the owner accepts the read-back."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "ARC-0024",
+      "revision": 1,
+      "kind": "component",
+      "title": "Example app",
+      "description": "examples/tanstack-convex is a TanStack Start app on Convex that mirrors Evo_Bench. It has a public page using SignedIn and SignedOut, an account page with UserProfile, UserButton in the header, the auth proxy route, a server-rendered signed-in state through getAuth, and a Convex mutation that reads the identity. Its provider endpoints can be pointed at the fake GitHub by environment for automated runs; real runs use GitHub. It is the app all six acceptance checks run on.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0019",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0023",
+        "BRN-0024",
+        "BRN-0025",
+        "BRN-0026",
+        "BRN-0027",
+        "BRN-0028",
+        "BRN-0032",
+        "BRN-0033"
+      ],
+      "links": [
+        {
+          "id": "REQ-0036",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Is the app the acceptance checks run on."
+        },
+        {
+          "id": "REQ-0037",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Is the example app phase 1 delivers."
+        },
+        {
+          "id": "ARC-0015",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Uses the Convex adapter."
+        },
+        {
+          "id": "ARC-0016",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Mounts the proxy."
+        },
+        {
+          "id": "ARC-0018",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Uses the hooks and components."
+        },
+        {
+          "id": "ARC-0020",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Uses the Convex bridge."
+        },
+        {
+          "id": "ARC-0021",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Uses the server-rendering helper."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Agent design derived from the draft requirements. Draft until the owner accepts the read-back."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "ARC-0025",
+      "revision": 1,
+      "kind": "component",
+      "title": "Test infrastructure",
+      "description": "Vitest runs three projects: core in Node, the Convex adapter in the edge runtime with convex-test (the set-up Convex's docs give, read first-hand, BRN-0019), and react in a DOM environment. The fake GitHub implements the authorize, token and user endpoints: it checks client_secret, the code, single use and expiry of the code, and the PKCE verifier against the challenge. It exists as an in-process fetch double for unit and integration tests and as a small local HTTP server for the example app. Tests control time through the time argument and fake timers. A guard replaces fetch in tests and fails any call to a host that is not the fake, which enforces no live calls. Browser acceptance drives the example app against a local Convex deployment and the fake GitHub; the real-GitHub sign-in of check 1 is run once by hand with the owner's OAuth app.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0021",
+        "BRN-0027",
+        "BRN-0033"
+      ],
+      "links": [
+        {
+          "id": "REQ-0035",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Provides the fake GitHub and the runners the required tests use."
+        },
+        {
+          "id": "ARC-0005",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Uses the in-memory store for core tests."
+        },
+        {
+          "id": "ARC-0009",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Stands in for the provider's endpoints."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Agent design derived from the draft requirements. Draft until the owner accepts the read-back."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "ARC-0026",
+      "revision": 1,
+      "kind": "design_constraint",
+      "title": "Logging and error policy",
+      "description": "core does not write to the console. It reports through a log function that takes an event name and opaque ids only. Internal failures are typed values. The HTTP layer maps each to a reason code; anything unexpected becomes server_error with no message or stack in the response. No secret, token, cookie value, request argument or raw address is put into an error, a log line, a response or a table. Tests capture log output and responses and search them for the secrets used in the test.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0005",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0015"
+      ],
+      "links": [
+        {
+          "id": "REQ-0033",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Keeps secrets and tokens out of logs, responses and tables."
+        },
+        {
+          "id": "REQ-0018",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Maps every failure to the single refusal."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Agent design derived from the draft requirements. Draft until the owner accepts the read-back."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "ARC-0027",
+      "revision": 1,
+      "kind": "component",
+      "title": "Server-side session read (only if REQ-0043 is accepted)",
+      "description": "A route on the auth target that only the app's server can call: it requires the proxy secret, and the proxy does not forward it, so a browser cannot reach it. Given the refresh cookie it looks the token up by hash. A current token of a live session whose user is not banned gets an access token and the user summary. It changes nothing: the token is not marked used, no successor is issued and no cookie is set. A used, unknown or expired token gets invalid_session. It never revokes, because a used token here is the ordinary case of a page request racing the browser's own refresh; theft is still caught at POST /auth/token. It has its own rate limit, keyed on the client address and User-Agent the app's server forwards, so page requests from different users are not throttled together.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0024",
+        "BRN-0026",
+        "BRN-0027"
+      ],
+      "links": [
+        {
+          "id": "REQ-0043",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Implements the proposed read that does not rotate."
+        },
+        {
+          "id": "ARC-0008",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Reads the refresh state machine's records without changing them."
+        },
+        {
+          "id": "ARC-0012",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Requires the proxy secret and uses the forwarded client address."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Agent design derived from the draft requirements. Draft until the owner accepts the read-back."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "ARC-0028",
+      "revision": 1,
+      "kind": "component",
+      "title": "Distribution by git tag",
+      "description": "A release is a tag vX.Y.Z on this repository. A project installs each package as a pnpm git dependency pinned to the tag with a path to the package's folder. Open points the distribution spike settles: whether built output is committed or built on install, and how the peer reference to core resolves when packages come from subfolders of a git dependency. A remote is needed before another project can install a tag.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0007",
+        "BRN-0016",
+        "BRN-0031"
+      ],
+      "links": [
+        {
+          "id": "REQ-0006",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Implements distribution as a pnpm git dependency pinned to a tag."
+        },
+        {
+          "id": "REQ-0050",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Needs the git remote the owner provides."
+        },
+        {
+          "id": "ARC-0002",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Releases the workspace's packages."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Agent design derived from the draft requirements. Draft until the owner accepts the read-back."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "ARC-0029",
+      "revision": 1,
+      "kind": "design_constraint",
+      "title": "Room for later phases without building them",
+      "description": "Phase 1 builds nothing for phases 2 and 3. The seams they will use already exist for phase 1's own reasons: the storage interface (a SQLite implementation for the standalone server), the portable request handler (Node HTTP), the provider interface (more providers), hooks (a webhook sender), and the v claim (a later token version carrying an o claim). None of the features in REQ-0040 has a seam added for it.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0006",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0015",
+        "BRN-0017",
+        "BRN-0021",
+        "BRN-0027",
+        "BRN-0033"
+      ],
+      "links": [
+        {
+          "id": "REQ-0038",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Shows where phase 2 attaches without phase 1 building it."
+        },
+        {
+          "id": "REQ-0039",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Shows where phase 3 attaches without phase 1 building it."
+        },
+        {
+          "id": "REQ-0040",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Adds nothing for the excluded features."
+        },
+        {
+          "id": "ARC-0005",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "The storage interface is the seam for other databases."
+        },
+        {
+          "id": "ARC-0010",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "The portable handler is the seam for other servers."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Agent design derived from the draft requirements. Draft until the owner accepts the read-back."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "ARC-0030",
+      "revision": 1,
+      "kind": "method",
+      "title": "Build workflow",
+      "description": "Each change is one branch from the default branch. Affected tests and the acceptance checks for the change run once on the finished commit, stopping at the first failure; the result is recorded as a git note. One reviewer reviews the whole branch diff once; fixes go back for at most 3 rounds, or 5 for security or data-loss findings. A branch is merged locally only when its notes show tests and review passed. There are no pull requests, no paid CI and no QA stage. The full suite runs after each merge. Auth logic and its review use Opus 5.5 at high effort; a security finding is fixed, never waived as an edge case. No dependency is installed before the owner has approved it. The git notes, the 3 and 5 round limits, no pull requests, no QA stage and the full suite after each merge were read first-hand from Evo_Bench's AGENTS.md on 2026-11-11; the spec itself names the method and gives only its outline. This is the spec's method; it takes effect in this repository when the owner accepts REQ-0049.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0007",
+        "BRN-0018",
+        "BRN-0029",
+        "BRN-0030"
+      ],
+      "links": [
+        {
+          "id": "REQ-0041",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Implements the build method the spec asks for."
+        },
+        {
+          "id": "REQ-0049",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Depends on the repository's rules being brought in line."
+        },
+        {
+          "id": "REQ-0048",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Holds installs until the dependency list is approved."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Agent design derived from the draft requirements. Draft until the owner accepts the read-back."
         }
       ],
       "evidence": []

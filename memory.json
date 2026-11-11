@@ -18,6 +18,143 @@
   },
   "facts": {},
   "preferences": {},
-  "open_questions": [],
-  "active_tasks": []
+  "open_questions": [
+    {
+      "id": "OQ-0001",
+      "question": "Refresh cookie on Path=/ named __Host-evo_refresh instead of the spec's evo_refresh on Path=/auth? Recommended: yes, or the server cannot see the session on page requests.",
+      "status": "open",
+      "references": [
+        "BRN-0023",
+        "REQ-0042"
+      ]
+    },
+    {
+      "id": "OQ-0002",
+      "question": "Let server rendering read the session without rotating the refresh token, with one refresh at a time across tabs? Recommended: yes, or ordinary reloads trip the theft alarm.",
+      "status": "open",
+      "references": [
+        "BRN-0024",
+        "REQ-0043"
+      ]
+    },
+    {
+      "id": "OQ-0003",
+      "question": "Add three signed-in endpoints: list my sessions and accounts, revoke my session, delete my account? Recommended: yes; UserProfile and useSessions need them.",
+      "status": "open",
+      "references": [
+        "BRN-0025",
+        "REQ-0044"
+      ]
+    },
+    {
+      "id": "OQ-0004",
+      "question": "Have the app's proxy forward the client address with a shared secret, and hash addresses with a keyed HMAC? Recommended: yes; it adds two secrets.",
+      "status": "open",
+      "references": [
+        "BRN-0026",
+        "REQ-0045"
+      ]
+    },
+    {
+      "id": "OQ-0005",
+      "question": "Use one configured public base URL as the issuer, the OAuth callback base and Convex's issuer? Recommended: yes.",
+      "status": "open",
+      "references": [
+        "BRN-0027",
+        "REQ-0046"
+      ]
+    },
+    {
+      "id": "OQ-0006",
+      "question": "Hand the access token and user summary from the server render to the provider as initial state? Recommended: yes.",
+      "status": "open",
+      "references": [
+        "BRN-0028",
+        "REQ-0047"
+      ]
+    },
+    {
+      "id": "OQ-0007",
+      "question": "Approve the dependency list and the package names @evo-auth/core, @evo-auth/convex and @evo-auth/react? Nothing is installed until approved.",
+      "status": "open",
+      "references": [
+        "BRN-0029",
+        "REQ-0048"
+      ]
+    },
+    {
+      "id": "OQ-0008",
+      "question": "Adopt Evo_Bench's development method in AGENTS.md and set the review role to Opus 5.5 high in agents.json? The spec asks for both; the repository currently differs.",
+      "status": "open",
+      "references": [
+        "BRN-0030",
+        "REQ-0049"
+      ]
+    },
+    {
+      "id": "OQ-0009",
+      "question": "Owner to provide: a GitHub OAuth app, a git remote for this repository, and a Convex deployment for the example app if a local one needs an account.",
+      "status": "open",
+      "references": [
+        "BRN-0031",
+        "REQ-0050"
+      ]
+    },
+    {
+      "id": "OQ-0010",
+      "question": "Package the Convex adapter as a library with prefixed tables rather than a Convex component? Recommended: library, unless the Convex spike shows a component keeps same-transaction hooks.",
+      "status": "open",
+      "references": [
+        "BRN-0032",
+        "REQ-0051"
+      ]
+    },
+    {
+      "id": "OQ-0011",
+      "question": "Tie the OAuth state to the browser with a short-lived __Host-evo_oauth cookie? Recommended: yes; without it a callback link can sign someone in to another person's account.",
+      "status": "open",
+      "references": [
+        "BRN-0033",
+        "REQ-0052"
+      ]
+    },
+    {
+      "id": "OQ-0012",
+      "question": "RedirectToSignIn: the spec sends the current location as redirect, but the redirect allowlist is exact-match. Planned: send a configured allowlisted URL and keep the return path in sessionStorage. Accept?",
+      "status": "open",
+      "references": [
+        "ARC-0018",
+        "REQ-0016",
+        "REQ-0028"
+      ]
+    }
+  ],
+  "active_tasks": [
+    {
+      "id": "TASK-0001",
+      "outcome": "The Evo_Auth spec is converted into brainstorm, PRD, architecture and implementation records that the owner has accepted.",
+      "status": "blocked",
+      "acceptance_check": "Every open question OQ-0001 to OQ-0012 has a recorded decision and the affected planning items are moved from draft to accepted (IMP-0004).",
+      "evidence": [
+        "PRD/brainstorm.json",
+        "PRD/prd.json",
+        "PRD/architecture.json",
+        "PRD/implementation.json",
+        "changelog.json entry of 2026-11-11 for TASK-0001"
+      ],
+      "blockers": [
+        "The owner's answers to OQ-0001 to OQ-0012 after the read-back."
+      ]
+    },
+    {
+      "id": "TASK-0002",
+      "outcome": "PRD-kit adoption is finished: the starter file mappings are reviewed and their hashes recorded.",
+      "status": "open",
+      "acceptance_check": "scripts/validate_traceability.py passes in strict mode with --base.",
+      "evidence": [
+        "2026-11-11: strict run stops at .agents/skills/housekeeping/SKILL.md, content changed since its recorded review (starter mappings carry no hash)."
+      ],
+      "blockers": []
+    }
+  ]
 }

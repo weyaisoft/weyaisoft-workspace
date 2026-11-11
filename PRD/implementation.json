@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 1,
+  "revision": 2,
   "document": "implementation_plan",
   "status": "draft",
   "title": "Implementation Plan",
@@ -66,6 +66,4160 @@
         {
           "revision": 1,
           "summary": "Planning method starter; no product approval or delivery claim."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "IMP-0002",
+      "revision": 1,
+      "kind": "spike",
+      "title": "Spike: install a workspace package from a git tag",
+      "description": "Resolves the open points of ARC-0028 with a throwaway two-package workspace and a local bare repository as the remote. Answers: does pnpm install one package from a subfolder at a tag; must built output be committed or can it be built on install; does a peer reference to core resolve. Done when the answers are recorded with the exact commands and output, and ARC-0028 is updated to match. Nothing from the spike ships. Needs the owner's approval of the dependency list first, because it installs typescript.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0007",
+        "BRN-0016",
+        "BRN-0018",
+        "BRN-0029",
+        "BRN-0030",
+        "BRN-0031"
+      ],
+      "links": [
+        {
+          "id": "REQ-0006",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Proves the git-tag distribution the requirement names."
+        },
+        {
+          "id": "ARC-0028",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Settles its open points."
+        },
+        {
+          "id": "ARC-0002",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Tests the package layout it describes."
+        },
+        {
+          "id": "IMP-0004",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Installs nothing until the dependency list is approved."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Agent delivery plan derived from the draft architecture. Draft until the owner accepts the read-back."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "IMP-0003",
+      "revision": 1,
+      "kind": "spike",
+      "title": "Spike: Convex and TanStack Start integration facts",
+      "description": "Resolves what the docs left open, on a throwaway app with a local Convex deployment. Answers: does a customJwt provider with ES256 and a data-URI JWKS accept our token and map sub, name and picture; is a redeploy needed after the key set changes; does crypto.getRandomValues work in an HTTP action; what address does request metadata report directly and through a proxy; does a TanStack Start server route relay Set-Cookie and a 302 from the upstream; do hook writes in the app's mutation roll back with the adapter's writes; can a local deployment run without a Convex account; does a Convex component install from a git tag and keep hooks in the same transaction; how does the app's host report the client address to a TanStack Start server route; how many rows can one mutation delete, which decides whether deleting a session's refresh tokens must be batched; do Secure and __Host- cookies work on localhost; is a SameSite=Lax cookie sent on the redirect back from the provider; how does Convex's command-line tool run an internal function. Done when each answer is recorded with its evidence and ARC-0007, ARC-0012, ARC-0015 and ARC-0016 are updated to match. Nothing from the spike ships.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0015",
+        "BRN-0018",
+        "BRN-0019",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0026",
+        "BRN-0027",
+        "BRN-0029",
+        "BRN-0030",
+        "BRN-0032",
+        "BRN-0033"
+      ],
+      "links": [
+        {
+          "id": "REQ-0026",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Proves the Convex integration works as the requirement states."
+        },
+        {
+          "id": "REQ-0032",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Proves the proxy keeps the cookie first-party."
+        },
+        {
+          "id": "REQ-0051",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Gathers the evidence that decides component or library."
+        },
+        {
+          "id": "ARC-0015",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Settles the adapter's unverified points."
+        },
+        {
+          "id": "ARC-0016",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Settles whether the proxy can relay cookies and redirects."
+        },
+        {
+          "id": "IMP-0004",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Installs nothing until the dependency list is approved."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Agent delivery plan derived from the draft architecture. Draft until the owner accepts the read-back."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "IMP-0004",
+      "revision": 1,
+      "kind": "delivery_task",
+      "title": "Agree the method, the open questions and the dependency list",
+      "description": "Read the interpretation back to the owner and record each answer as a decision: the open questions BRN-0023 to BRN-0033, the dependency list and the build method. Apply what the owner accepts: move the affected items from draft to accepted, add the Development method section to AGENTS.md, and note any change the owner makes to agents.json. Done when every open question has a recorded decision and the planning documents are accepted. No product code is written before this.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0007",
+        "BRN-0018",
+        "BRN-0029",
+        "BRN-0030"
+      ],
+      "links": [
+        {
+          "id": "REQ-0041",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Carries out planning and read-back before code."
+        },
+        {
+          "id": "REQ-0049",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Brings the repository's rules in line once the owner agrees."
+        },
+        {
+          "id": "REQ-0048",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Gets the dependency list approved."
+        },
+        {
+          "id": "ARC-0030",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Puts the build workflow into effect."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Agent delivery plan derived from the draft architecture. Draft until the owner accepts the read-back."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "IMP-0005",
+      "revision": 1,
+      "kind": "delivery_task",
+      "title": "Workspace scaffold",
+      "description": "Create the pnpm workspace, the three package folders with strict TypeScript settings and tsc builds, the Vitest projects, the MIT LICENSE and the README. Done when an empty build and an empty test run pass, and pnpm why shows no dependency in core and only peers in convex and react. Model: Sonnet 5.5.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0007",
+        "BRN-0016",
+        "BRN-0018",
+        "BRN-0029",
+        "BRN-0030",
+        "BRN-0031"
+      ],
+      "links": [
+        {
+          "id": "REQ-0006",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Creates the package set."
+        },
+        {
+          "id": "REQ-0004",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Sets up core with no dependencies and the others with peers only."
+        },
+        {
+          "id": "REQ-0005",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Adds the licence and keeps Clerk's name out."
+        },
+        {
+          "id": "ARC-0002",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Builds the layout it describes."
+        },
+        {
+          "id": "IMP-0002",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Uses the packaging answers from the distribution spike."
+        },
+        {
+          "id": "IMP-0004",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Starts only after the method and dependency list are agreed."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Agent delivery plan derived from the draft architecture. Draft until the owner accepts the read-back."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "IMP-0006",
+      "revision": 1,
+      "kind": "delivery_task",
+      "title": "Core crypto primitives",
+      "description": "Implement ARC-0003 with unit tests against published test vectors for SHA-256, HMAC, base64url, the PKCE challenge and ES256 verification. Done when the tests pass in Node and in the edge runtime. Model: Opus 5.5 high.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0018",
+        "BRN-0029",
+        "BRN-0030",
+        "BRN-0031"
+      ],
+      "links": [
+        {
+          "id": "REQ-0008",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Builds token generation, hashing and constant-time comparison."
+        },
+        {
+          "id": "REQ-0004",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Uses WebCrypto only."
+        },
+        {
+          "id": "ARC-0003",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Implements it."
+        },
+        {
+          "id": "IMP-0005",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Needs the workspace."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Agent delivery plan derived from the draft architecture. Draft until the owner accepts the read-back."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "IMP-0007",
+      "revision": 1,
+      "kind": "delivery_task",
+      "title": "Configuration, logging and error types",
+      "description": "Implement the configuration object and its validation (ARC-0004), the log interface and the typed failures with their reason codes (ARC-0026). Done when invalid configuration of every kind is refused with an error that names the setting and not its value. Model: Opus 5.5 high.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0018",
+        "BRN-0027",
+        "BRN-0029",
+        "BRN-0030",
+        "BRN-0031"
+      ],
+      "links": [
+        {
+          "id": "REQ-0033",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Keeps secrets out of errors and logs."
+        },
+        {
+          "id": "REQ-0046",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Enforces one issuer value."
+        },
+        {
+          "id": "REQ-0018",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Defines the reason codes of the single refusal."
+        },
+        {
+          "id": "ARC-0004",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Implements it."
+        },
+        {
+          "id": "ARC-0026",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Implements it."
+        },
+        {
+          "id": "IMP-0005",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Needs the workspace."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Agent delivery plan derived from the draft architecture. Draft until the owner accepts the read-back."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "IMP-0008",
+      "revision": 1,
+      "kind": "delivery_task",
+      "title": "Storage interface and in-memory store",
+      "description": "Define the records and the storage interface (ARC-0005) and write the in-memory implementation with a shared contract test suite that every implementation must pass. Done when the in-memory store passes the contract suite. Model: Opus 5.5 high.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0011",
+        "BRN-0016",
+        "BRN-0018",
+        "BRN-0029",
+        "BRN-0030",
+        "BRN-0031"
+      ],
+      "links": [
+        {
+          "id": "REQ-0020",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Defines the records and the write boundary."
+        },
+        {
+          "id": "ARC-0005",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Implements it."
+        },
+        {
+          "id": "IMP-0005",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Needs the workspace."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Agent delivery plan derived from the draft architecture. Draft until the owner accepts the read-back."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "IMP-0009",
+      "revision": 1,
+      "kind": "delivery_task",
+      "title": "Signing keys and access-token service",
+      "description": "Implement key loading, kid thumbprints, the JWKS document and the data URI (ARC-0007), and signing and verification of access tokens (ARC-0006). Done when TST-0003, TST-0006 and the token half of TST-0029 pass. Model: Opus 5.5 high.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0018",
+        "BRN-0027",
+        "BRN-0029",
+        "BRN-0030",
+        "BRN-0031"
+      ],
+      "links": [
+        {
+          "id": "REQ-0010",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Builds the access token."
+        },
+        {
+          "id": "REQ-0011",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Builds key handling and JWKS."
+        },
+        {
+          "id": "REQ-0012",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Builds local verification."
+        },
+        {
+          "id": "ARC-0006",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Implements it."
+        },
+        {
+          "id": "ARC-0007",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Implements it."
+        },
+        {
+          "id": "IMP-0006",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Uses the crypto primitives."
+        },
+        {
+          "id": "IMP-0007",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Uses configuration and typed failures."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Agent delivery plan derived from the draft architecture. Draft until the owner accepts the read-back."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "IMP-0010",
+      "revision": 1,
+      "kind": "delivery_task",
+      "title": "Session and refresh flows",
+      "description": "Implement session creation, refresh rotation with reuse detection, and sign-out (ARC-0008) over the storage interface. Done when TST-0004 and the session half of TST-0029 pass. Model: Opus 5.5 high.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0018",
+        "BRN-0027",
+        "BRN-0029",
+        "BRN-0030",
+        "BRN-0031"
+      ],
+      "links": [
+        {
+          "id": "REQ-0007",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Builds the session lifecycle."
+        },
+        {
+          "id": "REQ-0008",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Builds refresh-token rotation."
+        },
+        {
+          "id": "REQ-0009",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Builds reuse detection."
+        },
+        {
+          "id": "REQ-0034",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Makes revocation stop refresh."
+        },
+        {
+          "id": "ARC-0008",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Implements it."
+        },
+        {
+          "id": "IMP-0008",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Uses the storage interface."
+        },
+        {
+          "id": "IMP-0009",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Signs the access token."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Agent delivery plan derived from the draft architecture. Draft until the owner accepts the read-back."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "IMP-0011",
+      "revision": 1,
+      "kind": "delivery_task",
+      "title": "Provider interface and GitHub OAuth flow",
+      "description": "Implement the provider interface, the GitHub provider, and the start and callback logic (ARC-0009). The state cookie is built only if the owner accepts REQ-0052. Done when TST-0002, TST-0013 and, if REQ-0052 is accepted, TST-0040 pass against the fake GitHub. Model: Opus 5.5 high.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0018",
+        "BRN-0021",
+        "BRN-0027",
+        "BRN-0029",
+        "BRN-0030",
+        "BRN-0031",
+        "BRN-0033"
+      ],
+      "links": [
+        {
+          "id": "REQ-0013",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Builds GitHub sign-in."
+        },
+        {
+          "id": "REQ-0014",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Builds account lookup by provider id only."
+        },
+        {
+          "id": "REQ-0003",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Needs no outside account other than the provider."
+        },
+        {
+          "id": "REQ-0052",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Builds the state cookie, if the owner accepts it."
+        },
+        {
+          "id": "ARC-0009",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Implements it."
+        },
+        {
+          "id": "IMP-0008",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Uses the storage interface."
+        },
+        {
+          "id": "IMP-0007",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Uses configuration and typed failures."
+        },
+        {
+          "id": "IMP-0022",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Is tested against the fake GitHub."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Agent delivery plan derived from the draft architecture. Draft until the owner accepts the read-back."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "IMP-0012",
+      "revision": 1,
+      "kind": "delivery_task",
+      "title": "Rate limiter and client address",
+      "description": "Implement the fixed-window limiter (ARC-0011) and client address resolution with the keyed hash (ARC-0012). Done when TST-0007 and TST-0028 pass. Model: Opus 5.5 high.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0018",
+        "BRN-0026",
+        "BRN-0027",
+        "BRN-0029",
+        "BRN-0030",
+        "BRN-0031"
+      ],
+      "links": [
+        {
+          "id": "REQ-0019",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Builds the limits."
+        },
+        {
+          "id": "REQ-0045",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Builds the trusted forwarded address, if the owner accepts it."
+        },
+        {
+          "id": "ARC-0011",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Implements it."
+        },
+        {
+          "id": "ARC-0012",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Implements it."
+        },
+        {
+          "id": "IMP-0008",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Uses the storage interface."
+        },
+        {
+          "id": "IMP-0006",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Uses HMAC and constant-time comparison."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Agent delivery plan derived from the draft architecture. Draft until the owner accepts the read-back."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "IMP-0013",
+      "revision": 1,
+      "kind": "delivery_task",
+      "title": "HTTP handlers",
+      "description": "Implement handleAuthRequest with the six routes, the cookie, the Origin check, the redirect allowlist and the refusal (ARC-0010). Done when TST-0008, TST-0010, TST-0011, TST-0012 and TST-0036 pass. Model: Opus 5.5 high.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0018",
+        "BRN-0021",
+        "BRN-0026",
+        "BRN-0027",
+        "BRN-0029",
+        "BRN-0030",
+        "BRN-0031",
+        "BRN-0033"
+      ],
+      "links": [
+        {
+          "id": "REQ-0015",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Builds the six endpoints."
+        },
+        {
+          "id": "REQ-0016",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Builds the redirect allowlist check."
+        },
+        {
+          "id": "REQ-0017",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Builds the Origin check."
+        },
+        {
+          "id": "REQ-0018",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Builds the single refusal."
+        },
+        {
+          "id": "ARC-0010",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Implements it."
+        },
+        {
+          "id": "IMP-0010",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Calls the session and refresh flows."
+        },
+        {
+          "id": "IMP-0011",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Calls the provider flow."
+        },
+        {
+          "id": "IMP-0012",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Applies the rate limits."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Agent delivery plan derived from the draft architecture. Draft until the owner accepts the read-back."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "IMP-0014",
+      "revision": 1,
+      "kind": "delivery_task",
+      "title": "Backend API, hooks and audit events",
+      "description": "Implement createEvoAuth with the user management functions and hooks (ARC-0013) and the event writer (ARC-0014). Done when TST-0005, TST-0009, TST-0015 and TST-0016 pass. Model: Opus 5.5 high.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0018",
+        "BRN-0027",
+        "BRN-0029",
+        "BRN-0030",
+        "BRN-0031"
+      ],
+      "links": [
+        {
+          "id": "REQ-0022",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Builds the user management functions."
+        },
+        {
+          "id": "REQ-0023",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Builds deleteUser."
+        },
+        {
+          "id": "REQ-0024",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Builds the hooks."
+        },
+        {
+          "id": "REQ-0021",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Builds audit events."
+        },
+        {
+          "id": "REQ-0034",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Makes a ban revoke every session."
+        },
+        {
+          "id": "ARC-0013",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Implements it."
+        },
+        {
+          "id": "ARC-0014",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Implements it."
+        },
+        {
+          "id": "IMP-0010",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Reuses session revocation."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Agent delivery plan derived from the draft architecture. Draft until the owner accepts the read-back."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "IMP-0015",
+      "revision": 1,
+      "kind": "delivery_task",
+      "title": "Self-service endpoints",
+      "description": "Implement list my sessions and accounts, revoke my session and delete my account (ARC-0022). Built only if the owner accepts REQ-0044. Done when TST-0027 passes. Model: Opus 5.5 high.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0018",
+        "BRN-0021",
+        "BRN-0025",
+        "BRN-0026",
+        "BRN-0027",
+        "BRN-0029",
+        "BRN-0030",
+        "BRN-0031",
+        "BRN-0033"
+      ],
+      "links": [
+        {
+          "id": "REQ-0044",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Builds the proposed self-service operations."
+        },
+        {
+          "id": "ARC-0022",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Implements it."
+        },
+        {
+          "id": "IMP-0013",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Extends the HTTP handlers."
+        },
+        {
+          "id": "IMP-0014",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Uses revokeSession and deleteUser."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Agent delivery plan derived from the draft architecture. Draft until the owner accepts the read-back."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "IMP-0016",
+      "revision": 1,
+      "kind": "delivery_task",
+      "title": "Convex adapter",
+      "description": "Implement the tables, the storage implementation, the function factory, addHttpRoutes and evoAuthProvider (ARC-0015), in the form the Convex spike and the owner's answer to REQ-0051 settle. Done when the Convex store passes the storage contract suite and TST-0014 and TST-0034 pass under convex-test. Model: Opus 5.5 high.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0018",
+        "BRN-0019",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0026",
+        "BRN-0027",
+        "BRN-0029",
+        "BRN-0030",
+        "BRN-0031",
+        "BRN-0032",
+        "BRN-0033"
+      ],
+      "links": [
+        {
+          "id": "REQ-0026",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Builds the Convex integration."
+        },
+        {
+          "id": "REQ-0020",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Builds the tables and keeps writes behind the adapter."
+        },
+        {
+          "id": "REQ-0024",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Runs hooks in the same transaction."
+        },
+        {
+          "id": "ARC-0015",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Implements it."
+        },
+        {
+          "id": "IMP-0003",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Uses the Convex spike's answers."
+        },
+        {
+          "id": "IMP-0013",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Mounts the HTTP handlers."
+        },
+        {
+          "id": "IMP-0014",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Exposes the backend API."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Agent delivery plan derived from the draft architecture. Draft until the owner accepts the read-back."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "IMP-0017",
+      "revision": 1,
+      "kind": "delivery_task",
+      "title": "Admin command-line tool",
+      "description": "Implement the key commands and the ban and unban commands (ARC-0023). Any child process is started hidden. Done when TST-0033 passes. Model: Sonnet 5.5 for the tool, reviewed on Opus 5.5 high because it handles keys.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0018",
+        "BRN-0019",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0026",
+        "BRN-0027",
+        "BRN-0029",
+        "BRN-0030",
+        "BRN-0031",
+        "BRN-0032",
+        "BRN-0033"
+      ],
+      "links": [
+        {
+          "id": "REQ-0025",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Builds the CLI."
+        },
+        {
+          "id": "REQ-0011",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Makes rotation a command."
+        },
+        {
+          "id": "ARC-0023",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Implements it."
+        },
+        {
+          "id": "IMP-0009",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Uses the key format."
+        },
+        {
+          "id": "IMP-0016",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Calls the adapter's ban functions."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Agent delivery plan derived from the draft architecture. Draft until the owner accepts the read-back."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "IMP-0018",
+      "revision": 1,
+      "kind": "delivery_task",
+      "title": "React provider and hooks",
+      "description": "Implement AuthProvider with the token manager and cross-tab coordination (ARC-0017) and the three hooks (ARC-0018). Done when TST-0017 passes. Model: Opus 5.5 high.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0018",
+        "BRN-0021",
+        "BRN-0025",
+        "BRN-0026",
+        "BRN-0027",
+        "BRN-0029",
+        "BRN-0030",
+        "BRN-0031",
+        "BRN-0033"
+      ],
+      "links": [
+        {
+          "id": "REQ-0027",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Builds the provider and hooks."
+        },
+        {
+          "id": "ARC-0017",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Implements it."
+        },
+        {
+          "id": "ARC-0018",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Implements its hooks."
+        },
+        {
+          "id": "IMP-0013",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Calls the HTTP endpoints."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Agent delivery plan derived from the draft architecture. Draft until the owner accepts the read-back."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "IMP-0019",
+      "revision": 1,
+      "kind": "delivery_task",
+      "title": "Components and stylesheet",
+      "description": "Implement the control, unstyled and styled components (ARC-0018) and the token stylesheet (ARC-0019). Each styled component is rendered in a real browser and looked at in light and dark, at 320 pixels and desktop width, by keyboard only. Done when TST-0018 passes and the captures are recorded. Model: Opus 5.5 high, the frontend role.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0018",
+        "BRN-0021",
+        "BRN-0025",
+        "BRN-0026",
+        "BRN-0027",
+        "BRN-0029",
+        "BRN-0030",
+        "BRN-0031",
+        "BRN-0033"
+      ],
+      "links": [
+        {
+          "id": "REQ-0028",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Builds the components."
+        },
+        {
+          "id": "REQ-0029",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Builds the styling, accessibility and CSP behaviour."
+        },
+        {
+          "id": "ARC-0018",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Implements its components."
+        },
+        {
+          "id": "ARC-0019",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Implements it."
+        },
+        {
+          "id": "IMP-0018",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Uses the provider and hooks."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Agent delivery plan derived from the draft architecture. Draft until the owner accepts the read-back."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "IMP-0020",
+      "revision": 1,
+      "kind": "delivery_task",
+      "title": "Convex bridge",
+      "description": "Implement ConvexProviderWithEvoAuth in its own entry point (ARC-0020). Done when TST-0019 passes. Model: Sonnet 5.5.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0018",
+        "BRN-0019",
+        "BRN-0021",
+        "BRN-0025",
+        "BRN-0026",
+        "BRN-0027",
+        "BRN-0029",
+        "BRN-0030",
+        "BRN-0031",
+        "BRN-0033"
+      ],
+      "links": [
+        {
+          "id": "REQ-0030",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Builds the bridge."
+        },
+        {
+          "id": "ARC-0020",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Implements it."
+        },
+        {
+          "id": "IMP-0018",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Uses the provider."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Agent delivery plan derived from the draft architecture. Draft until the owner accepts the read-back."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "IMP-0021",
+      "revision": 1,
+      "kind": "delivery_task",
+      "title": "Server-rendering helper and proxy",
+      "description": "Implement createAuthProxy (ARC-0016), getAuth and its TanStack Start wrapper (ARC-0021). The cookie path, the read without rotation and the token hand-off follow the owner's answers to REQ-0042, REQ-0043 and REQ-0047. Done when TST-0020 and TST-0028 pass. Model: Opus 5.5 high.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0018",
+        "BRN-0019",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0023",
+        "BRN-0024",
+        "BRN-0025",
+        "BRN-0026",
+        "BRN-0027",
+        "BRN-0028",
+        "BRN-0029",
+        "BRN-0030",
+        "BRN-0031",
+        "BRN-0032",
+        "BRN-0033"
+      ],
+      "links": [
+        {
+          "id": "REQ-0031",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Builds getAuth."
+        },
+        {
+          "id": "REQ-0032",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Builds the proxy that keeps the cookie first-party."
+        },
+        {
+          "id": "REQ-0042",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Applies the cookie path the owner chooses."
+        },
+        {
+          "id": "REQ-0043",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Reads the session without rotating, if the owner accepts it."
+        },
+        {
+          "id": "REQ-0047",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Applies the hand-off the owner chooses."
+        },
+        {
+          "id": "IMP-0026",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Calls the server-side session read."
+        },
+        {
+          "id": "REQ-0045",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Forwards the client address with the secret."
+        },
+        {
+          "id": "ARC-0021",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Implements it."
+        },
+        {
+          "id": "ARC-0016",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Implements it."
+        },
+        {
+          "id": "IMP-0003",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Uses the Convex spike's answers on cookies and redirects."
+        },
+        {
+          "id": "IMP-0013",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Forwards to the HTTP handlers."
+        },
+        {
+          "id": "IMP-0018",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Feeds the provider's initial state."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Agent delivery plan derived from the draft architecture. Draft until the owner accepts the read-back."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "IMP-0022",
+      "revision": 1,
+      "kind": "delivery_task",
+      "title": "Fake GitHub and test set-up",
+      "description": "Implement the fake GitHub as a fetch double and as a local server, the fetch guard that fails live calls, and the Vitest projects (ARC-0025). Done when TST-0030 passes and the fake refuses a wrong client secret, a reused code and a wrong verifier. Model: Sonnet 5.5.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0018",
+        "BRN-0021",
+        "BRN-0027",
+        "BRN-0029",
+        "BRN-0030",
+        "BRN-0031",
+        "BRN-0033"
+      ],
+      "links": [
+        {
+          "id": "REQ-0035",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Builds the fake GitHub and the no-live-calls guard."
+        },
+        {
+          "id": "ARC-0025",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Implements it."
+        },
+        {
+          "id": "IMP-0005",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Needs the workspace."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Agent delivery plan derived from the draft architecture. Draft until the owner accepts the read-back."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "IMP-0023",
+      "revision": 1,
+      "kind": "delivery_task",
+      "title": "Example app",
+      "description": "Build examples/tanstack-convex as ARC-0024 describes. Done when it runs locally, signs in through the fake GitHub, and renders the signed-in state on the server. Model: Sonnet 5.5, with the auth wiring reviewed on Opus 5.5 high.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0018",
+        "BRN-0019",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0023",
+        "BRN-0024",
+        "BRN-0025",
+        "BRN-0026",
+        "BRN-0027",
+        "BRN-0028",
+        "BRN-0029",
+        "BRN-0030",
+        "BRN-0031",
+        "BRN-0032",
+        "BRN-0033"
+      ],
+      "links": [
+        {
+          "id": "REQ-0036",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Builds the app the acceptance checks run on."
+        },
+        {
+          "id": "REQ-0037",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Delivers the example app of phase 1."
+        },
+        {
+          "id": "ARC-0024",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Implements it."
+        },
+        {
+          "id": "IMP-0016",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Uses the Convex adapter."
+        },
+        {
+          "id": "IMP-0019",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Uses the components."
+        },
+        {
+          "id": "IMP-0020",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Uses the Convex bridge."
+        },
+        {
+          "id": "IMP-0021",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Uses the proxy and getAuth."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Agent delivery plan derived from the draft architecture. Draft until the owner accepts the read-back."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "IMP-0024",
+      "revision": 1,
+      "kind": "delivery_task",
+      "title": "Acceptance harness and run",
+      "description": "Write the browser checks for acceptance 1 to 5 against the example app, a local Convex deployment and the fake GitHub, with a short access-token lifetime so the lifetime checks are quick, and the dependency check for acceptance 6. Run check 1 once more by hand against real GitHub with the owner's OAuth app. Done when TST-0021 to TST-0026 pass on one commit and the results are recorded as evidence. Model: Sonnet 5.5.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0018",
+        "BRN-0019",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0023",
+        "BRN-0024",
+        "BRN-0025",
+        "BRN-0026",
+        "BRN-0027",
+        "BRN-0028",
+        "BRN-0029",
+        "BRN-0030",
+        "BRN-0031",
+        "BRN-0032",
+        "BRN-0033"
+      ],
+      "links": [
+        {
+          "id": "REQ-0036",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Proves the six acceptance checks."
+        },
+        {
+          "id": "ARC-0024",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Drives the example app."
+        },
+        {
+          "id": "ARC-0025",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Uses the fake GitHub and browser set-up."
+        },
+        {
+          "id": "IMP-0023",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Needs the example app."
+        },
+        {
+          "id": "IMP-0022",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Needs the fake GitHub server."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Agent delivery plan derived from the draft architecture. Draft until the owner accepts the read-back."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "IMP-0025",
+      "revision": 1,
+      "kind": "delivery_task",
+      "title": "Documentation",
+      "description": "Write the README, the integration guide for Convex and TanStack Start (proxy route, environment variables, auth.config, schema), the security notes and the key rotation procedure. Done when a reader can wire a new app from the guide alone; the example app is the check. Model: Sonnet 5.5.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0018",
+        "BRN-0019",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0023",
+        "BRN-0024",
+        "BRN-0025",
+        "BRN-0026",
+        "BRN-0027",
+        "BRN-0028",
+        "BRN-0029",
+        "BRN-0030",
+        "BRN-0031",
+        "BRN-0032",
+        "BRN-0033"
+      ],
+      "links": [
+        {
+          "id": "REQ-0011",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Documents the rotation command."
+        },
+        {
+          "id": "REQ-0032",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Documents the proxy deployment."
+        },
+        {
+          "id": "REQ-0006",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Documents installing from a tag."
+        },
+        {
+          "id": "ARC-0007",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Describes its rotation procedure."
+        },
+        {
+          "id": "ARC-0016",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Describes mounting the proxy."
+        },
+        {
+          "id": "ARC-0028",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Describes the install line."
+        },
+        {
+          "id": "IMP-0023",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Is checked against the example app."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Agent delivery plan derived from the draft architecture. Draft until the owner accepts the read-back."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "IMP-0026",
+      "revision": 1,
+      "kind": "delivery_task",
+      "title": "Server-side session read",
+      "description": "Implement ARC-0027: the read-only route behind the proxy secret, its rate limit and its handler. Built only if the owner accepts REQ-0043. Done when TST-0031 passes and TST-0004 still passes. Model: Opus 5.5 high.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0018",
+        "BRN-0021",
+        "BRN-0024",
+        "BRN-0026",
+        "BRN-0027",
+        "BRN-0029",
+        "BRN-0030",
+        "BRN-0031",
+        "BRN-0033"
+      ],
+      "links": [
+        {
+          "id": "REQ-0043",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Builds the proposed read that does not rotate."
+        },
+        {
+          "id": "ARC-0027",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Implements it."
+        },
+        {
+          "id": "IMP-0010",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Reads the refresh flow's records."
+        },
+        {
+          "id": "IMP-0012",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Uses the proxy secret check and the rate limiter."
+        },
+        {
+          "id": "IMP-0013",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Adds a route to the HTTP handlers."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Agent delivery plan derived from the draft architecture. Draft until the owner accepts the read-back."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "IMP-0027",
+      "revision": 1,
+      "kind": "delivery_task",
+      "title": "First release tag for Evo_Bench",
+      "description": "Tag the commit that passed acceptance as v0.1.0 and push the tag to the remote the owner provides. Done when TST-0035 passes: a fresh project installs the three packages from the tag. Blocked until a git remote exists.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0018",
+        "BRN-0019",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0023",
+        "BRN-0024",
+        "BRN-0025",
+        "BRN-0026",
+        "BRN-0027",
+        "BRN-0028",
+        "BRN-0029",
+        "BRN-0030",
+        "BRN-0031",
+        "BRN-0032",
+        "BRN-0033"
+      ],
+      "links": [
+        {
+          "id": "REQ-0006",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Delivers the packages as a tagged git dependency."
+        },
+        {
+          "id": "REQ-0050",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Needs the owner's git remote."
+        },
+        {
+          "id": "ARC-0028",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Implements it."
+        },
+        {
+          "id": "IMP-0024",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Tags only a commit that passed acceptance."
+        },
+        {
+          "id": "IMP-0025",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Ships with the documentation."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Agent delivery plan derived from the draft architecture. Draft until the owner accepts the read-back."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "TST-0002",
+      "revision": 1,
+      "kind": "integration_test",
+      "title": "OAuth state and PKCE failures are refused",
+      "description": "Against the fake GitHub, the callback is refused, and no session or cookie is created, for: a state that matches no row; a state used a second time; a state older than 10 minutes; a missing code_verifier; a wrong code_verifier. The last two are produced by altering the stored row before the callback, so the fake rejects the exchange. A wrong or absent client_secret makes the fake refuse the exchange, and the callback is refused. When the provider returns an error instead of a code, the state is consumed and the browser is sent to the stored redirect with provider_error. An avatar URL that is not https is refused. The authorize request carries code_challenge_method=S256 and no scope, and the stored state is a hash.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0018",
+        "BRN-0021",
+        "BRN-0027",
+        "BRN-0029",
+        "BRN-0030",
+        "BRN-0031",
+        "BRN-0033"
+      ],
+      "links": [
+        {
+          "id": "REQ-0013",
+          "relation": "verifies",
+          "reviewed_revision": 1,
+          "review_note": "Checks state, PKCE S256, single use, expiry and the absence of the email scope."
+        },
+        {
+          "id": "REQ-0035",
+          "relation": "verifies",
+          "reviewed_revision": 1,
+          "review_note": "Is the first group of required tests."
+        },
+        {
+          "id": "IMP-0011",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Tests the provider flow."
+        },
+        {
+          "id": "IMP-0022",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Runs against the fake GitHub."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Agent delivery plan derived from the draft architecture. Draft until the owner accepts the read-back."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "TST-0003",
+      "revision": 1,
+      "kind": "unit_test",
+      "title": "Bad access tokens are refused with the right failure",
+      "description": "verifyAccessToken returns the matching typed failure for a token that is expired, not yet valid, from the wrong aud, from the wrong iss, of unknown kid, or with a tampered signature or payload. It also refuses alg none, a symmetric alg, a malformed token and an oversized token, and makes no network call. A jwk or jku header is ignored and the key is taken from the configured set only; an aud that is an array is refused; a DER-encoded or wrong-length signature is refused; a token whose nbf is more than 30 seconds ahead is refused and one within 30 seconds is accepted.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0018",
+        "BRN-0027",
+        "BRN-0029",
+        "BRN-0030",
+        "BRN-0031"
+      ],
+      "links": [
+        {
+          "id": "REQ-0012",
+          "relation": "verifies",
+          "reviewed_revision": 1,
+          "review_note": "Checks local verification and its typed failures."
+        },
+        {
+          "id": "REQ-0035",
+          "relation": "verifies",
+          "reviewed_revision": 1,
+          "review_note": "Is the second group of required tests."
+        },
+        {
+          "id": "IMP-0009",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Tests the token service."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Agent delivery plan derived from the draft architecture. Draft until the owner accepts the read-back."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "TST-0004",
+      "revision": 1,
+      "kind": "integration_test",
+      "title": "Refresh rotates, reuse revokes, refresh after sign-out fails",
+      "description": "A refresh returns a new refresh token and marks the old one used. Presenting the old token again revokes the session, records refresh_reuse, and the newest token then fails too. The revocation is still in storage after the refused request returns; it is not rolled back with the refusal. After sign-out a refresh fails. Sign-out with an already used token still revokes the session. An unknown token is refused, revokes nothing and clears the cookie. After many rotations in one session, banning or deleting the user still succeeds and leaves no refresh-token row. The stored value is the SHA-256 hash and the raw token appears in no table.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0018",
+        "BRN-0027",
+        "BRN-0029",
+        "BRN-0030",
+        "BRN-0031"
+      ],
+      "links": [
+        {
+          "id": "REQ-0008",
+          "relation": "verifies",
+          "reviewed_revision": 1,
+          "review_note": "Checks rotation and hash-only storage."
+        },
+        {
+          "id": "REQ-0009",
+          "relation": "verifies",
+          "reviewed_revision": 1,
+          "review_note": "Checks reuse detection."
+        },
+        {
+          "id": "REQ-0035",
+          "relation": "verifies",
+          "reviewed_revision": 1,
+          "review_note": "Is the third group of required tests."
+        },
+        {
+          "id": "IMP-0010",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Tests the refresh flow."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Agent delivery plan derived from the draft architecture. Draft until the owner accepts the read-back."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "TST-0005",
+      "revision": 1,
+      "kind": "integration_test",
+      "title": "A banned user cannot sign in or refresh",
+      "description": "After banUser every session of the user is revoked, a refresh with any of their tokens fails, and a new sign-in through the fake GitHub is refused with not_allowed. After unbanUser the user can sign in again.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0018",
+        "BRN-0027",
+        "BRN-0029",
+        "BRN-0030",
+        "BRN-0031"
+      ],
+      "links": [
+        {
+          "id": "REQ-0034",
+          "relation": "verifies",
+          "reviewed_revision": 1,
+          "review_note": "Checks that a ban stops sign-in and refresh."
+        },
+        {
+          "id": "REQ-0035",
+          "relation": "verifies",
+          "reviewed_revision": 1,
+          "review_note": "Is the fourth group of required tests."
+        },
+        {
+          "id": "IMP-0014",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Tests banUser and unbanUser."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Agent delivery plan derived from the draft architecture. Draft until the owner accepts the read-back."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "TST-0006",
+      "revision": 1,
+      "kind": "unit_test",
+      "title": "Key rotation keeps old tokens valid until expiry",
+      "description": "With a public set holding the old and new keys, a token signed by the old key still verifies until its exp, and new tokens carry the new kid. Once the old key is removed from the set, its tokens fail with unknown_kid. The three steps of a rotation are walked in order: publish the new public key, switch the private key, retire the old public key; at each step tokens signed before it still verify. Configuration is refused when the active private key's public half is not in the public set. A public set entry containing a private member is refused, and the JWKS response contains no private member.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0018",
+        "BRN-0027",
+        "BRN-0029",
+        "BRN-0030",
+        "BRN-0031"
+      ],
+      "links": [
+        {
+          "id": "REQ-0011",
+          "relation": "verifies",
+          "reviewed_revision": 1,
+          "review_note": "Checks kid, the retired-key overlap and that no private key is published."
+        },
+        {
+          "id": "REQ-0035",
+          "relation": "verifies",
+          "reviewed_revision": 1,
+          "review_note": "Is the fifth group of required tests."
+        },
+        {
+          "id": "IMP-0009",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Tests key handling."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Agent delivery plan derived from the draft architecture. Draft until the owner accepts the read-back."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "TST-0007",
+      "revision": 1,
+      "kind": "integration_test",
+      "title": "Rate limits trip and reset",
+      "description": "On start, callback and token, the request after the limit is refused with rate_limited and a Retry-After header, and a request in the next window succeeds. The per-session limit on token trips independently of the per-address limit. Stored keys contain no raw address.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0018",
+        "BRN-0026",
+        "BRN-0027",
+        "BRN-0029",
+        "BRN-0030",
+        "BRN-0031"
+      ],
+      "links": [
+        {
+          "id": "REQ-0019",
+          "relation": "verifies",
+          "reviewed_revision": 1,
+          "review_note": "Checks the fixed-window limits per address and per session."
+        },
+        {
+          "id": "REQ-0035",
+          "relation": "verifies",
+          "reviewed_revision": 1,
+          "review_note": "Is the sixth group of required tests."
+        },
+        {
+          "id": "IMP-0012",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Tests the limiter."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Agent delivery plan derived from the draft architecture. Draft until the owner accepts the read-back."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "TST-0008",
+      "revision": 1,
+      "kind": "integration_test",
+      "title": "The redirect allowlist rejects anything off-list",
+      "description": "start is refused for a redirect that is absent, on another host, a prefix or suffix variant of a listed entry, protocol-relative, uses a backslash or encoded characters, or differs only in case or trailing slash. A listed entry succeeds and is the only place the callback redirects to.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0018",
+        "BRN-0021",
+        "BRN-0026",
+        "BRN-0027",
+        "BRN-0029",
+        "BRN-0030",
+        "BRN-0031",
+        "BRN-0033"
+      ],
+      "links": [
+        {
+          "id": "REQ-0016",
+          "relation": "verifies",
+          "reviewed_revision": 1,
+          "review_note": "Checks the exact-match allowlist."
+        },
+        {
+          "id": "REQ-0035",
+          "relation": "verifies",
+          "reviewed_revision": 1,
+          "review_note": "Is the seventh group of required tests."
+        },
+        {
+          "id": "IMP-0013",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Tests the start handler."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Agent delivery plan derived from the draft architecture. Draft until the owner accepts the read-back."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "TST-0009",
+      "revision": 1,
+      "kind": "integration_test",
+      "title": "deleteUser leaves no account or session rows",
+      "description": "After deleteUser there is no account, session or refresh-token row for the user, the user row has no name, avatar or metadata, and onUserDeleted ran. A new sign-in with the same GitHub account creates a new user.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0018",
+        "BRN-0027",
+        "BRN-0029",
+        "BRN-0030",
+        "BRN-0031"
+      ],
+      "links": [
+        {
+          "id": "REQ-0023",
+          "relation": "verifies",
+          "reviewed_revision": 1,
+          "review_note": "Checks the hard delete and anonymisation."
+        },
+        {
+          "id": "REQ-0035",
+          "relation": "verifies",
+          "reviewed_revision": 1,
+          "review_note": "Is the eighth group of required tests."
+        },
+        {
+          "id": "IMP-0014",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Tests deleteUser."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Agent delivery plan derived from the draft architecture. Draft until the owner accepts the read-back."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "TST-0010",
+      "revision": 1,
+      "kind": "integration_test",
+      "title": "POST without an allowed Origin is refused",
+      "description": "POST /auth/token and POST /auth/signout are refused with origin_not_allowed when Origin is missing, null or not on the allowlist, and nothing changes in storage. With an allowed Origin they succeed.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0018",
+        "BRN-0021",
+        "BRN-0026",
+        "BRN-0027",
+        "BRN-0029",
+        "BRN-0030",
+        "BRN-0031",
+        "BRN-0033"
+      ],
+      "links": [
+        {
+          "id": "REQ-0017",
+          "relation": "verifies",
+          "reviewed_revision": 1,
+          "review_note": "Checks the Origin check on every POST."
+        },
+        {
+          "id": "IMP-0013",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Tests the POST handlers."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Agent delivery plan derived from the draft architecture. Draft until the owner accepts the read-back."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "TST-0011",
+      "revision": 1,
+      "kind": "integration_test",
+      "title": "Every failure is the one generic refusal",
+      "description": "For each endpoint and each failure, the response is the refusal shape with a reason from the fixed list. No response contains any part of the request's input, a stack trace or an internal message. Refusals for an unknown user and a known user are identical, and malformed input is refused without being interpreted.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0018",
+        "BRN-0021",
+        "BRN-0026",
+        "BRN-0027",
+        "BRN-0029",
+        "BRN-0030",
+        "BRN-0031",
+        "BRN-0033"
+      ],
+      "links": [
+        {
+          "id": "REQ-0018",
+          "relation": "verifies",
+          "reviewed_revision": 1,
+          "review_note": "Checks the single refusal, no echo and no user-existence leak."
+        },
+        {
+          "id": "IMP-0013",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Tests the HTTP handlers."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Agent delivery plan derived from the draft architecture. Draft until the owner accepts the read-back."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "TST-0012",
+      "revision": 1,
+      "kind": "integration_test",
+      "title": "Cookie attributes and secret hygiene",
+      "description": "Set-Cookie for the refresh cookie has the agreed name, HttpOnly, Secure, SameSite=Lax and the agreed Path, and a Max-Age no longer than the session. Every invalid_session refusal clears the cookie with the same attributes. Across a full sign-in, refresh and sign-out, the captured logs, responses and every table are searched for the refresh token, the client secret, the private key and GitHub's access token; none is found.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0018",
+        "BRN-0021",
+        "BRN-0026",
+        "BRN-0027",
+        "BRN-0029",
+        "BRN-0030",
+        "BRN-0031",
+        "BRN-0033"
+      ],
+      "links": [
+        {
+          "id": "REQ-0008",
+          "relation": "verifies",
+          "reviewed_revision": 1,
+          "review_note": "Checks the cookie's attributes."
+        },
+        {
+          "id": "REQ-0033",
+          "relation": "verifies",
+          "reviewed_revision": 1,
+          "review_note": "Checks that secrets reach no log, response or table."
+        },
+        {
+          "id": "IMP-0013",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Tests the cookie the handlers write."
+        },
+        {
+          "id": "IMP-0007",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Tests the logging policy."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Agent delivery plan derived from the draft architecture. Draft until the owner accepts the read-back."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "TST-0013",
+      "revision": 1,
+      "kind": "integration_test",
+      "title": "Accounts are matched by provider id, never by email",
+      "description": "Two GitHub users with the same name, login history or email become two users. The same GitHub id signing in again reaches the same user even after changing login, name and avatar, and the stored profile is updated. No request to the fake GitHub asks for an email scope or the email endpoint.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0018",
+        "BRN-0021",
+        "BRN-0027",
+        "BRN-0029",
+        "BRN-0030",
+        "BRN-0031",
+        "BRN-0033"
+      ],
+      "links": [
+        {
+          "id": "REQ-0014",
+          "relation": "verifies",
+          "reviewed_revision": 1,
+          "review_note": "Checks lookup by (provider, providerUserId) only."
+        },
+        {
+          "id": "IMP-0011",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Tests the account upsert."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Agent delivery plan derived from the draft architecture. Draft until the owner accepts the read-back."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "TST-0014",
+      "revision": 1,
+      "kind": "integration_test",
+      "title": "Convex adapter end to end under convex-test",
+      "description": "Through t.fetch: start, callback against the fake GitHub, token and sign-out work and write the expected rows. The Convex store passes the storage contract suite. evoAuthProvider() returns a customJwt provider with algorithm ES256, the issuer, the applicationID and a data-URI jwks that decodes to the public set. Each of onUserCreated, onUserUpdated, onUserDeleted and onSignIn fires on its change. A hook that writes to an app table commits with the sign-in, and a hook that throws leaves no user, account or session row. A refused refresh that revoked a session leaves the revocation in the tables: the mutation returned an outcome and did not throw. Every index is named by_<fields>, and the adapter exports no function that writes a table directly. No function argument or return value captured in the run holds a refresh token, the client secret or a private key. With the identity our token maps to, a function reads subject, name and pictureUrl.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0018",
+        "BRN-0019",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0026",
+        "BRN-0027",
+        "BRN-0029",
+        "BRN-0030",
+        "BRN-0031",
+        "BRN-0032",
+        "BRN-0033"
+      ],
+      "links": [
+        {
+          "id": "REQ-0026",
+          "relation": "verifies",
+          "reviewed_revision": 1,
+          "review_note": "Checks the auth.config helper, the HTTP mount and the identity mapping."
+        },
+        {
+          "id": "REQ-0020",
+          "relation": "verifies",
+          "reviewed_revision": 1,
+          "review_note": "Checks the tables behind the storage interface."
+        },
+        {
+          "id": "REQ-0024",
+          "relation": "verifies",
+          "reviewed_revision": 1,
+          "review_note": "Checks hooks run in the same transaction."
+        },
+        {
+          "id": "IMP-0016",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Tests the Convex adapter."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Agent delivery plan derived from the draft architecture. Draft until the owner accepts the read-back."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "TST-0015",
+      "revision": 1,
+      "kind": "integration_test",
+      "title": "Audit events are written and carry no secrets",
+      "description": "sign_in, sign_out, refresh_reuse, ban and delete each write one event with the right ids. No event row contains a token, a secret or an address, and the writer's type rejects extra fields at compile time.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0018",
+        "BRN-0027",
+        "BRN-0029",
+        "BRN-0030",
+        "BRN-0031"
+      ],
+      "links": [
+        {
+          "id": "REQ-0021",
+          "relation": "verifies",
+          "reviewed_revision": 1,
+          "review_note": "Checks authEvents and what they may contain."
+        },
+        {
+          "id": "IMP-0014",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Tests the event writer."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Agent delivery plan derived from the draft architecture. Draft until the owner accepts the read-back."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "TST-0016",
+      "revision": 1,
+      "kind": "integration_test",
+      "title": "User management functions",
+      "description": "getUser returns the user or nothing for an unknown id. listUsers returns every user exactly once across pages. revokeSession stops that session's refresh and leaves the user's other sessions alone; revokeAllSessions stops them all. setPublicMetadata and setPrivateMetadata replace the stored value and fire onUserUpdated. publicMetadata appears in GET /auth/session and privateMetadata appears in no HTTP response.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0018",
+        "BRN-0027",
+        "BRN-0029",
+        "BRN-0030",
+        "BRN-0031"
+      ],
+      "links": [
+        {
+          "id": "REQ-0022",
+          "relation": "verifies",
+          "reviewed_revision": 1,
+          "review_note": "Checks the user management functions."
+        },
+        {
+          "id": "IMP-0014",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Tests the backend API."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Agent delivery plan derived from the draft architecture. Draft until the owner accepts the read-back."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "TST-0017",
+      "revision": 1,
+      "kind": "unit_test",
+      "title": "React provider and hooks",
+      "description": "The provider starts signed in from initial state and otherwise asks the token endpoint once. It refreshes before expiry; two callers of getToken() during a refresh cause one request; two providers sharing a BroadcastChannel cause one request and both receive the token, including when both start in the same tick; sign-out in one signs the other out. A malformed channel message is ignored. An invalid_session refusal moves to signed out; a rate_limited refusal is retried after Retry-After and does not sign the user out; a network failure is retried. Nothing is written to localStorage, sessionStorage or document.cookie. useAuth, useUser and useSessions return the specified shapes in each state.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0018",
+        "BRN-0021",
+        "BRN-0025",
+        "BRN-0026",
+        "BRN-0027",
+        "BRN-0029",
+        "BRN-0030",
+        "BRN-0031",
+        "BRN-0033"
+      ],
+      "links": [
+        {
+          "id": "REQ-0027",
+          "relation": "verifies",
+          "reviewed_revision": 1,
+          "review_note": "Checks in-memory holding, early refresh, one refresh across tabs and the hooks."
+        },
+        {
+          "id": "IMP-0018",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Tests the provider and hooks."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Agent delivery plan derived from the draft architecture. Draft until the owner accepts the read-back."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "TST-0018",
+      "revision": 1,
+      "kind": "integration_test",
+      "title": "Components: behaviour, keyboard, contrast, phone width, CSP",
+      "description": "SignedIn, SignedOut and AuthLoading render by state; RedirectToSignIn and SignInButton go to the start URL; RedirectToSignIn sends the configured allowlisted redirect and the user lands back on the page they came from; SignOutButton signs out. In a real browser: UserButton's menu and UserProfile's confirmation work by keyboard alone with focus managed; default tokens pass WCAG 2.2 AA contrast in light and dark; at 320 pixels wide nothing overflows or scrolls sideways. The page runs under a Content-Security-Policy without unsafe-inline for scripts or styles with no violation reported. The built stylesheet contains no colour outside a variable definition.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0018",
+        "BRN-0021",
+        "BRN-0025",
+        "BRN-0026",
+        "BRN-0027",
+        "BRN-0029",
+        "BRN-0030",
+        "BRN-0031",
+        "BRN-0033"
+      ],
+      "links": [
+        {
+          "id": "REQ-0028",
+          "relation": "verifies",
+          "reviewed_revision": 1,
+          "review_note": "Checks the components."
+        },
+        {
+          "id": "REQ-0029",
+          "relation": "verifies",
+          "reviewed_revision": 1,
+          "review_note": "Checks CSS variables, keyboard use, contrast, phone width and CSP."
+        },
+        {
+          "id": "IMP-0019",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Tests the components and stylesheet."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Agent delivery plan derived from the draft architecture. Draft until the owner accepts the read-back."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "TST-0019",
+      "revision": 1,
+      "kind": "unit_test",
+      "title": "Convex bridge",
+      "description": "The hook given to ConvexProviderWithAuth returns isLoading and isAuthenticated that follow the provider's state. fetchAccessToken returns the current token, refreshes when forceRefreshToken is true and returns null when signed out. Its identity is stable across renders.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0018",
+        "BRN-0019",
+        "BRN-0021",
+        "BRN-0025",
+        "BRN-0026",
+        "BRN-0027",
+        "BRN-0029",
+        "BRN-0030",
+        "BRN-0031",
+        "BRN-0033"
+      ],
+      "links": [
+        {
+          "id": "REQ-0030",
+          "relation": "verifies",
+          "reviewed_revision": 1,
+          "review_note": "Checks the bridge's contract with ConvexProviderWithAuth."
+        },
+        {
+          "id": "IMP-0020",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Tests the bridge."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Agent delivery plan derived from the draft architecture. Draft until the owner accepts the read-back."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "TST-0020",
+      "revision": 1,
+      "kind": "integration_test",
+      "title": "Server-rendering helper",
+      "description": "getAuth returns the signed-in shape for a valid Bearer token without calling the auth target. With only the refresh cookie it calls the auth target once and returns the signed-in shape and the access token. Under REQ-0043 the response to the browser carries no Set-Cookie and the stored token is unchanged. With no cookie, or a refusal, it returns the signed-out shape and no redirect. The wrapper sets Cache-Control: private, no-store on a response that carries a token, and a display name containing </script> or U+2028 is escaped in the page. A request for a page path carries the cookie under the agreed Path.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0018",
+        "BRN-0019",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0023",
+        "BRN-0024",
+        "BRN-0025",
+        "BRN-0026",
+        "BRN-0027",
+        "BRN-0028",
+        "BRN-0029",
+        "BRN-0030",
+        "BRN-0031",
+        "BRN-0032",
+        "BRN-0033"
+      ],
+      "links": [
+        {
+          "id": "REQ-0031",
+          "relation": "verifies",
+          "reviewed_revision": 1,
+          "review_note": "Checks getAuth and the absence of a redirect."
+        },
+        {
+          "id": "REQ-0042",
+          "relation": "verifies",
+          "reviewed_revision": 1,
+          "review_note": "Checks the cookie reaches page requests."
+        },
+        {
+          "id": "REQ-0043",
+          "relation": "verifies",
+          "reviewed_revision": 1,
+          "review_note": "Checks that server rendering does not rotate the token."
+        },
+        {
+          "id": "REQ-0047",
+          "relation": "verifies",
+          "reviewed_revision": 1,
+          "review_note": "Checks the token and user handed to the provider."
+        },
+        {
+          "id": "IMP-0021",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Tests getAuth."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Agent delivery plan derived from the draft architecture. Draft until the owner accepts the read-back."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "TST-0021",
+      "revision": 1,
+      "kind": "check",
+      "title": "Acceptance 6: dependency audit",
+      "description": "pnpm why and the package manifests show no runtime dependency in core, and only peer dependencies in react and convex. core's built output imports nothing outside itself.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0018",
+        "BRN-0019",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0023",
+        "BRN-0024",
+        "BRN-0025",
+        "BRN-0026",
+        "BRN-0027",
+        "BRN-0028",
+        "BRN-0029",
+        "BRN-0030",
+        "BRN-0031",
+        "BRN-0032",
+        "BRN-0033"
+      ],
+      "links": [
+        {
+          "id": "REQ-0036",
+          "relation": "verifies",
+          "reviewed_revision": 1,
+          "review_note": "Is acceptance check 6."
+        },
+        {
+          "id": "REQ-0004",
+          "relation": "verifies",
+          "reviewed_revision": 1,
+          "review_note": "Checks the dependency policy."
+        },
+        {
+          "id": "IMP-0005",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Checks the workspace's manifests."
+        },
+        {
+          "id": "IMP-0024",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Runs with the acceptance checks."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Agent delivery plan derived from the draft architecture. Draft until the owner accepts the read-back."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "TST-0022",
+      "revision": 1,
+      "kind": "acceptance_test",
+      "title": "Acceptance 1: sign in, avatar, Convex identity",
+      "description": "In a browser on the example app: sign in with GitHub, the avatar shows in UserButton, and a Convex mutation reads the identity and returns the user id. Automated against the fake GitHub; run once by hand against real GitHub.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0018",
+        "BRN-0019",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0023",
+        "BRN-0024",
+        "BRN-0025",
+        "BRN-0026",
+        "BRN-0027",
+        "BRN-0028",
+        "BRN-0029",
+        "BRN-0030",
+        "BRN-0031",
+        "BRN-0032",
+        "BRN-0033"
+      ],
+      "links": [
+        {
+          "id": "REQ-0036",
+          "relation": "verifies",
+          "reviewed_revision": 1,
+          "review_note": "Is acceptance check 1."
+        },
+        {
+          "id": "IMP-0024",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Runs in the acceptance harness."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Agent delivery plan derived from the draft architecture. Draft until the owner accepts the read-back."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "TST-0023",
+      "revision": 1,
+      "kind": "acceptance_test",
+      "title": "Acceptance 2: reload renders signed in",
+      "description": "Reload a signed-in page: the HTML the server returns already shows the signed-in state, the first paint shows no signed-out content, and no navigation to another URL happens. Also checked with the access token already expired.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0018",
+        "BRN-0019",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0023",
+        "BRN-0024",
+        "BRN-0025",
+        "BRN-0026",
+        "BRN-0027",
+        "BRN-0028",
+        "BRN-0029",
+        "BRN-0030",
+        "BRN-0031",
+        "BRN-0032",
+        "BRN-0033"
+      ],
+      "links": [
+        {
+          "id": "REQ-0036",
+          "relation": "verifies",
+          "reviewed_revision": 1,
+          "review_note": "Is acceptance check 2."
+        },
+        {
+          "id": "IMP-0024",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Runs in the acceptance harness."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Agent delivery plan derived from the draft architecture. Draft until the owner accepts the read-back."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "TST-0024",
+      "revision": 1,
+      "kind": "acceptance_test",
+      "title": "Acceptance 3: stays signed in past several token lifetimes",
+      "description": "With a 1-minute access token, leave the app open for more than three lifetimes: Convex requests keep succeeding, refreshes are seen in the background and the user is never shown as signed out.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0018",
+        "BRN-0019",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0023",
+        "BRN-0024",
+        "BRN-0025",
+        "BRN-0026",
+        "BRN-0027",
+        "BRN-0028",
+        "BRN-0029",
+        "BRN-0030",
+        "BRN-0031",
+        "BRN-0032",
+        "BRN-0033"
+      ],
+      "links": [
+        {
+          "id": "REQ-0036",
+          "relation": "verifies",
+          "reviewed_revision": 1,
+          "review_note": "Is acceptance check 3."
+        },
+        {
+          "id": "IMP-0024",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Runs in the acceptance harness."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Agent delivery plan derived from the draft architecture. Draft until the owner accepts the read-back."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "TST-0025",
+      "revision": 1,
+      "kind": "acceptance_test",
+      "title": "Acceptance 4: sign-out reaches the other tab",
+      "description": "With two tabs open, sign out in one: the other shows signed out within one token lifetime and its Convex requests are refused.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0018",
+        "BRN-0019",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0023",
+        "BRN-0024",
+        "BRN-0025",
+        "BRN-0026",
+        "BRN-0027",
+        "BRN-0028",
+        "BRN-0029",
+        "BRN-0030",
+        "BRN-0031",
+        "BRN-0032",
+        "BRN-0033"
+      ],
+      "links": [
+        {
+          "id": "REQ-0036",
+          "relation": "verifies",
+          "reviewed_revision": 1,
+          "review_note": "Is acceptance check 4."
+        },
+        {
+          "id": "IMP-0024",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Runs in the acceptance harness."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Agent delivery plan derived from the draft architecture. Draft until the owner accepts the read-back."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "TST-0026",
+      "revision": 1,
+      "kind": "acceptance_test",
+      "title": "Acceptance 5: revoking a session from another browser",
+      "description": "Signed in on two separate browsers, revoke the second's session from UserProfile in the first: the second loses access within one token lifetime.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0018",
+        "BRN-0019",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0023",
+        "BRN-0024",
+        "BRN-0025",
+        "BRN-0026",
+        "BRN-0027",
+        "BRN-0028",
+        "BRN-0029",
+        "BRN-0030",
+        "BRN-0031",
+        "BRN-0032",
+        "BRN-0033"
+      ],
+      "links": [
+        {
+          "id": "REQ-0036",
+          "relation": "verifies",
+          "reviewed_revision": 1,
+          "review_note": "Is acceptance check 5."
+        },
+        {
+          "id": "IMP-0024",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Runs in the acceptance harness."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Agent delivery plan derived from the draft architecture. Draft until the owner accepts the read-back."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "TST-0027",
+      "revision": 1,
+      "kind": "integration_test",
+      "title": "Self-service endpoints act only on the caller",
+      "description": "List returns only the caller's sessions and accounts. Revoke succeeds on the caller's session; another user's session id and an unknown id get the same refusal and nothing changes. Delete removes the caller's account and clears the cookie. Each is refused without a valid Bearer token, and the POSTs without an allowed Origin. A banned user holding an unexpired access token, and an unexpired access token of a revoked session, are refused on all three.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0018",
+        "BRN-0021",
+        "BRN-0025",
+        "BRN-0026",
+        "BRN-0027",
+        "BRN-0029",
+        "BRN-0030",
+        "BRN-0031",
+        "BRN-0033"
+      ],
+      "links": [
+        {
+          "id": "REQ-0044",
+          "relation": "verifies",
+          "reviewed_revision": 1,
+          "review_note": "Checks the proposed self-service operations."
+        },
+        {
+          "id": "IMP-0015",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Tests the self-service endpoints."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Agent delivery plan derived from the draft architecture. Draft until the owner accepts the read-back."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "TST-0028",
+      "revision": 1,
+      "kind": "integration_test",
+      "title": "Client address and proxy",
+      "description": "With a proxy secret configured, a request with a wrong or missing secret is refused; with the right one the forwarded address is used. The proxy strips proxy headers the browser sent, forwards Authorization and User-Agent, forwards only the auth cookies, passes a 302 through unfollowed and relays every Set-Cookie. It forwards only the listed routes to the fixed target: an unknown path, an encoded path traversal and the server-side session read are refused without a request upstream. Two clients behind the proxy get separate rate-limit counters, two addresses in one IPv6 /64 share one, and 50 server-rendered page requests from different clients are not throttled together.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0018",
+        "BRN-0019",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0023",
+        "BRN-0024",
+        "BRN-0025",
+        "BRN-0026",
+        "BRN-0027",
+        "BRN-0028",
+        "BRN-0029",
+        "BRN-0030",
+        "BRN-0031",
+        "BRN-0032",
+        "BRN-0033"
+      ],
+      "links": [
+        {
+          "id": "REQ-0045",
+          "relation": "verifies",
+          "reviewed_revision": 1,
+          "review_note": "Checks the trusted forwarded address."
+        },
+        {
+          "id": "REQ-0032",
+          "relation": "verifies",
+          "reviewed_revision": 1,
+          "review_note": "Checks the proxy keeps the cookie first-party."
+        },
+        {
+          "id": "IMP-0012",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Tests address resolution."
+        },
+        {
+          "id": "IMP-0021",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Tests the proxy."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Agent delivery plan derived from the draft architecture. Draft until the owner accepts the read-back."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "TST-0029",
+      "revision": 1,
+      "kind": "unit_test",
+      "title": "Lifetimes",
+      "description": "A session expires 30 days after creation by default, whatever its activity, and the configured value is honoured. An access token lasts 5 minutes by default; configuration of 1 and 15 minutes is accepted and anything outside is refused. A refresh after the session's expiresAt fails, however recently the token was issued. A token carries exactly iss, aud, sub, sid, iat, nbf, exp, jti, v: 1, name and picture. Between two refreshes only iat, nbf, exp and jti differ.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0018",
+        "BRN-0027",
+        "BRN-0029",
+        "BRN-0030",
+        "BRN-0031"
+      ],
+      "links": [
+        {
+          "id": "REQ-0007",
+          "relation": "verifies",
+          "reviewed_revision": 1,
+          "review_note": "Checks the absolute session lifetime."
+        },
+        {
+          "id": "REQ-0010",
+          "relation": "verifies",
+          "reviewed_revision": 1,
+          "review_note": "Checks the token lifetime, its bounds and stable claims."
+        },
+        {
+          "id": "IMP-0010",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Tests the session flow."
+        },
+        {
+          "id": "IMP-0009",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Tests the token service."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Agent delivery plan derived from the draft architecture. Draft until the owner accepts the read-back."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "TST-0030",
+      "revision": 1,
+      "kind": "check",
+      "title": "Tests make no live calls",
+      "description": "With the fetch guard on, the whole suite passes; a deliberate call to github.com in a canary test fails. A search of the packages finds no host other than the configured provider's.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0018",
+        "BRN-0021",
+        "BRN-0027",
+        "BRN-0029",
+        "BRN-0030",
+        "BRN-0031",
+        "BRN-0033"
+      ],
+      "links": [
+        {
+          "id": "REQ-0035",
+          "relation": "verifies",
+          "reviewed_revision": 1,
+          "review_note": "Checks that tests use the fake GitHub only."
+        },
+        {
+          "id": "REQ-0003",
+          "relation": "verifies",
+          "reviewed_revision": 1,
+          "review_note": "Checks that the code names no outside service other than the identity provider."
+        },
+        {
+          "id": "IMP-0022",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Tests the fetch guard."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Agent delivery plan derived from the draft architecture. Draft until the owner accepts the read-back."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "TST-0031",
+      "revision": 1,
+      "kind": "integration_test",
+      "title": "Server-side session read does not rotate or revoke",
+      "description": "With the proxy secret and a current refresh token it returns an access token and the user summary; the token row is unchanged, no successor exists and the response sets no cookie. Twenty reads in parallel all succeed and the browser's next POST /auth/token still rotates normally. A used, unknown or expired token gets invalid_session and the session is not revoked; the same used token at POST /auth/token still revokes it. Without the proxy secret the route is refused, and a banned user or a revoked session gets invalid_session. Its rate limit trips per client address, not for all page requests together.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0018",
+        "BRN-0021",
+        "BRN-0024",
+        "BRN-0026",
+        "BRN-0027",
+        "BRN-0029",
+        "BRN-0030",
+        "BRN-0031",
+        "BRN-0033"
+      ],
+      "links": [
+        {
+          "id": "REQ-0043",
+          "relation": "verifies",
+          "reviewed_revision": 1,
+          "review_note": "Checks the proposed read that does not rotate."
+        },
+        {
+          "id": "REQ-0009",
+          "relation": "verifies",
+          "reviewed_revision": 1,
+          "review_note": "Checks that reuse detection at the token endpoint is unchanged."
+        },
+        {
+          "id": "IMP-0026",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Tests the server-side session read."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Agent delivery plan derived from the draft architecture. Draft until the owner accepts the read-back."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "TST-0032",
+      "revision": 1,
+      "kind": "check",
+      "title": "No Clerk naming; licence present",
+      "description": "A case-insensitive search of the packages and the example finds no use of Clerk's name in identifiers, file names, class names or UI text. The MIT LICENSE file is present and each package manifest names MIT.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0007",
+        "BRN-0016",
+        "BRN-0018",
+        "BRN-0029",
+        "BRN-0030",
+        "BRN-0031"
+      ],
+      "links": [
+        {
+          "id": "REQ-0005",
+          "relation": "verifies",
+          "reviewed_revision": 1,
+          "review_note": "Checks the naming and licence rule."
+        },
+        {
+          "id": "IMP-0005",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Checks the scaffold and everything built on it."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Agent delivery plan derived from the draft architecture. Draft until the owner accepts the read-back."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "TST-0033",
+      "revision": 1,
+      "kind": "integration_test",
+      "title": "Admin command-line tool",
+      "description": "keys generate prints a key pair the key loader accepts; keys rotate prints a set holding both public keys; keys retire removes one. The commands write no file and start no visible window. ban and unban call the app's functions with the user id.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0018",
+        "BRN-0019",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0026",
+        "BRN-0027",
+        "BRN-0029",
+        "BRN-0030",
+        "BRN-0031",
+        "BRN-0032",
+        "BRN-0033"
+      ],
+      "links": [
+        {
+          "id": "REQ-0025",
+          "relation": "verifies",
+          "reviewed_revision": 1,
+          "review_note": "Checks the CLI."
+        },
+        {
+          "id": "REQ-0011",
+          "relation": "verifies",
+          "reviewed_revision": 1,
+          "review_note": "Checks that rotation is a command."
+        },
+        {
+          "id": "IMP-0017",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Tests the tool."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Agent delivery plan derived from the draft architecture. Draft until the owner accepts the read-back."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "TST-0034",
+      "revision": 1,
+      "kind": "unit_test",
+      "title": "One issuer everywhere",
+      "description": "The iss claim, the callback URL sent to the provider and the issuer in evoAuthProvider() are the same configured value. A non-https issuer other than localhost is refused. Each configuration error names the setting and never contains its value.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0018",
+        "BRN-0019",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0026",
+        "BRN-0027",
+        "BRN-0029",
+        "BRN-0030",
+        "BRN-0031",
+        "BRN-0032",
+        "BRN-0033"
+      ],
+      "links": [
+        {
+          "id": "REQ-0046",
+          "relation": "verifies",
+          "reviewed_revision": 1,
+          "review_note": "Checks the single configured issuer."
+        },
+        {
+          "id": "IMP-0007",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Tests configuration."
+        },
+        {
+          "id": "IMP-0016",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Tests the Convex auth config."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Agent delivery plan derived from the draft architecture. Draft until the owner accepts the read-back."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "TST-0035",
+      "revision": 1,
+      "kind": "check",
+      "title": "Install from the release tag",
+      "description": "A fresh project installs the three packages from the tag as pnpm git dependencies, builds, and its type check passes.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0018",
+        "BRN-0019",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0023",
+        "BRN-0024",
+        "BRN-0025",
+        "BRN-0026",
+        "BRN-0027",
+        "BRN-0028",
+        "BRN-0029",
+        "BRN-0030",
+        "BRN-0031",
+        "BRN-0032",
+        "BRN-0033"
+      ],
+      "links": [
+        {
+          "id": "REQ-0006",
+          "relation": "verifies",
+          "reviewed_revision": 1,
+          "review_note": "Checks distribution by git tag."
+        },
+        {
+          "id": "IMP-0027",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Tests the release."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Agent delivery plan derived from the draft architecture. Draft until the owner accepts the read-back."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "TST-0036",
+      "revision": 1,
+      "kind": "integration_test",
+      "title": "Endpoint contract",
+      "description": "Each of the six endpoints answers on its method and path and refuses other methods and paths. token returns { accessToken, expiresAt } and a rotated cookie; signout revokes and clears the cookie and succeeds twice; session accepts a Bearer token only, ignores the refresh cookie, and returns only the allow-listed fields, or nulls when signed out; jwks returns the public set. Every response except the JWKS carries Cache-Control: no-store. A callback that arrives with a refresh cookie revokes that cookie's session when it creates the new one.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0018",
+        "BRN-0021",
+        "BRN-0026",
+        "BRN-0027",
+        "BRN-0029",
+        "BRN-0030",
+        "BRN-0031",
+        "BRN-0033"
+      ],
+      "links": [
+        {
+          "id": "REQ-0015",
+          "relation": "verifies",
+          "reviewed_revision": 1,
+          "review_note": "Checks the six endpoints."
+        },
+        {
+          "id": "REQ-0007",
+          "relation": "verifies",
+          "reviewed_revision": 1,
+          "review_note": "Checks that sign-out revokes the session."
+        },
+        {
+          "id": "IMP-0013",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Tests the HTTP handlers."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Agent delivery plan derived from the draft architecture. Draft until the owner accepts the read-back."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "TST-0037",
+      "revision": 1,
+      "kind": "check",
+      "title": "Phase 1 gate",
+      "description": "On one commit: the whole automated suite passes, the six acceptance checks pass, and every mandatory security rule of the spec's section 11 has a passing test named against it.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0018",
+        "BRN-0019",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0023",
+        "BRN-0024",
+        "BRN-0025",
+        "BRN-0026",
+        "BRN-0027",
+        "BRN-0028",
+        "BRN-0029",
+        "BRN-0030",
+        "BRN-0031",
+        "BRN-0032",
+        "BRN-0033"
+      ],
+      "links": [
+        {
+          "id": "REQ-0037",
+          "relation": "verifies",
+          "reviewed_revision": 1,
+          "review_note": "Checks that phase 1 is complete as scoped."
+        },
+        {
+          "id": "REQ-0035",
+          "relation": "verifies",
+          "reviewed_revision": 1,
+          "review_note": "Checks that every required test group is present and passing."
+        },
+        {
+          "id": "IMP-0024",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Runs after the acceptance harness."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Agent delivery plan derived from the draft architecture. Draft until the owner accepts the read-back."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "TST-0038",
+      "revision": 1,
+      "kind": "unit_test",
+      "title": "Crypto primitives against published vectors",
+      "description": "SHA-256, HMAC-SHA256, base64url and the PKCE S256 challenge match published test vectors; ES256 verifies a published signature and rejects a changed one. randomToken() returns 32 bytes, differs on every call, and throws when WebCrypto is absent. Malformed base64url and a non-P-256 key are refused.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0018",
+        "BRN-0029",
+        "BRN-0030",
+        "BRN-0031"
+      ],
+      "links": [
+        {
+          "id": "REQ-0008",
+          "relation": "verifies",
+          "reviewed_revision": 1,
+          "review_note": "Checks the 256-bit token, its hash and the comparison."
+        },
+        {
+          "id": "IMP-0006",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Tests the crypto primitives."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Agent delivery plan derived from the draft architecture. Draft until the owner accepts the read-back."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "TST-0039",
+      "revision": 1,
+      "kind": "integration_test",
+      "title": "Storage contract suite",
+      "description": "One suite runs against every storage implementation: each operation is atomic, a consumed OAuth state cannot be consumed again, tokenHash, stateHash and (provider, providerUserId) are unique, and rotate returns each outcome in the right case. It passes for the in-memory store and for the Convex store.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0018",
+        "BRN-0019",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0026",
+        "BRN-0027",
+        "BRN-0029",
+        "BRN-0030",
+        "BRN-0031",
+        "BRN-0032",
+        "BRN-0033"
+      ],
+      "links": [
+        {
+          "id": "REQ-0020",
+          "relation": "verifies",
+          "reviewed_revision": 1,
+          "review_note": "Checks the records and their uniqueness rules."
+        },
+        {
+          "id": "IMP-0008",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Tests the in-memory store."
+        },
+        {
+          "id": "IMP-0016",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Tests the Convex store."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Agent delivery plan derived from the draft architecture. Draft until the owner accepts the read-back."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "TST-0040",
+      "revision": 1,
+      "kind": "integration_test",
+      "title": "A callback from another browser creates no session",
+      "description": "Start sign-in in one browser, approve at the fake GitHub, then deliver the callback URL to a second browser that has no state cookie: it is refused with invalid_state and no session or cookie is created. A state cookie that differs from the state in the URL is refused the same way. The first browser's own callback succeeds and its state cookie is cleared. The state cookie is __Host-evo_oauth with HttpOnly, Secure, SameSite=Lax, Path=/ and a Max-Age of 10 minutes.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0018",
+        "BRN-0021",
+        "BRN-0027",
+        "BRN-0029",
+        "BRN-0030",
+        "BRN-0031",
+        "BRN-0033"
+      ],
+      "links": [
+        {
+          "id": "REQ-0052",
+          "relation": "verifies",
+          "reviewed_revision": 1,
+          "review_note": "Checks the proposed binding of the OAuth state to the browser."
+        },
+        {
+          "id": "IMP-0011",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Tests the provider flow."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Agent delivery plan derived from the draft architecture. Draft until the owner accepts the read-back."
         }
       ],
       "evidence": []
