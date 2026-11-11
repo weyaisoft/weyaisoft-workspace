@@ -152,6 +152,29 @@ pub struct World {
 impl Default for World {
     fn default() -> Self { Self { singleton: 0, revision: 0, next_document: 0, ready: false, catalogues: String::new(), documents: 0, checkpoint_pending: false, image_pending: false, trials: vec![], load_next:0, load_total:0 } }
 }
+/// Live-state history (goal 24e, REQ-0045): one record of a capsule's resolved state, box and signals as one profile saw
+/// it, for a capsule that profile turned state.history on for, kept for the person (state.history_keep person, count or
+/// span; session and device histories stay in the app, as decision variable_lifetimes keeps those lifetimes). seq is the
+/// store's order and time_ms the transaction's time. state, bounds and signals are JSON text. held_ms is the last time the
+/// app recorded this same state again (a record equal to the last moves it on, so the history covers up to then), and
+/// span_ms the span retention it was kept under, 0 for none, so a span lets times go at read time too. A record is a dated
+/// observation, read only to answer what held then (live_history_as_of) and never to draw now; only its profile reads it.
+#[table(accessor = live_history)]
+#[derive(Clone, Debug, PartialEq)]
+pub struct LiveRecord {
+    #[primary_key]
+    #[auto_inc]
+    pub seq: u64,
+    #[index(btree)]
+    pub profile: String,
+    pub capsule: String,
+    pub time_ms: u64,
+    pub state: String,
+    pub bounds: String,
+    pub signals: String,
+    pub held_ms: u64,
+    pub span_ms: u64,
+}
 #[table(accessor = checked_state)]
 #[derive(Clone, Debug, PartialEq)]
 pub struct CheckedState {
@@ -242,6 +265,13 @@ pub trait Backend {
     fn take_cache(&mut self) -> SessionCache;
     fn put_cache(&mut self, cache: SessionCache);
     fn commit(&mut self, patch: Patch) -> Result<(), String>;
+    /// One profile's live-state records, in seq order (goal 24e).
+    fn live_rows(&self, profile: &str) -> Vec<LiveRecord>;
+    /// Adds one live-state record, its seq the store's next, and drops the records `drop` names, in one transaction.
+    /// Returns the new record's seq.
+    fn record_live(&mut self, row: LiveRecord, drop: &[u64]) -> Result<u64, String>;
+    /// Replaces the live-state record with `row`'s seq by `row`, and drops the records `drop` names, in one transaction.
+    fn update_live(&mut self, row: LiveRecord, drop: &[u64]) -> Result<(), String>;
 }
 /// Timers are observational. A refusal never records anything in a database table.
 pub trait Meter { fn start(&mut self, phase: &'static str); fn end(&mut self); }
@@ -888,6 +918,107 @@ pub fn rollback(store: &mut impl Backend, revision: u64, capsules: &[String], ch
         Err(error) => Err(error),
     }
 }
+/// Redraw (goal 24d, REQ-0045): the app image as the world stood right after `revision`, for `person`, built from the
+/// rows now with every later change set walked back - each capsule a later one put or deleted as it was then
+/// (definition_at), each text entry a later one wrote with the value last written at or before it, and the stored
+/// values setting_values_as_of gives that reader - and emitted by the compiler as the store's image is. Nothing is
+/// guessed: a revision outside the log or a gap in it, a later change set that revised types, themes, setting
+/// catalogues or schemas, and any capsule, text entry or value the log can't give as of then refuse the redraw, naming
+/// each. Reading writes nothing.
+pub fn image_as_of(store: &impl Backend, revision: u64, person: Option<&str>) -> Result<AppImage, String> {
+    let mut rows = store.log();
+    rows.sort_by_key(|row| row.revision);
+    let mut log = vec![];
+    for row in &rows { log.push((row.revision, logged(row).ok_or_else(|| format!("logged change set {} is not a JSON object", row.revision))?)); }
+    let world = store.world();
+    let Some(first) = log.first().map(|(r, _)| *r) else {
+        return Err(format!("History holds no saved changes yet, so it can't redraw revision {revision}"));
+    };
+    if revision > world.revision || revision + 1 < first {
+        return Err(format!("Revision {revision} is outside the log; it can redraw revisions {} to {}", first - 1, world.revision));
+    }
+    if let Some(gap) = (first..=world.revision).find(|r| log.binary_search_by_key(r, |(at, _)| *at).is_err()) {
+        return Err(format!("The log has no entry for revision {gap}, so it can't redraw revision {revision}"));
+    }
+    let later: Vec<&(u64, Value)> = log.iter().filter(|(r, _)| *r > revision).collect();
+    for (field, what) in [("types", "types"), ("themes", "themes"), ("catalogues", "setting catalogues"), ("schemas", "schemas")] {
+        if let Some((at, _)) = later.iter().find(|(_, c)| !list(&c[field]).is_empty()) {
+            return Err(format!("Revision {at} revised {what}, and a redraw can't put {what} back yet, so it can't redraw revision {revision}"));
+        }
+    }
+    let mut now = store.rows();
+    let mut unknown: Vec<String> = vec![];
+    let mut next = now.documents.iter().map(|d| d.ordinal).max().map_or(0, |o| o + 1).max(world.next_document);
+    let mut add_document = |documents: &mut Vec<Document>, name: String| { let ordinal = next; next += 1;
+        documents.push(Document { ordinal, name, template: "null".into(), active: true }); ordinal };
+    // Capsules: each one a later change set touched, as it was then.
+    let mut touched: Vec<String> = later.iter()
+        .flat_map(|(_, c)| list(&c["put"]).iter().map(|e| &e["capsule"]["id"]).chain(list(&c["delete"]).iter().map(|e| &e["id"])))
+        .filter_map(|id| id.as_str().map(String::from)).collect();
+    touched.sort();
+    touched.dedup();
+    let mut retired: std::collections::BTreeSet<u64> = Default::default();
+    for id in &touched {
+        let current = now.capsules.iter().position(|c| &c.id == id);
+        let body = current.and_then(|at| serde_json::from_str::<Value>(&now.capsules[at].body).ok());
+        match (definition_at(&log, revision, id, body), current) {
+            (Definition::Body(b), Some(at)) => now.capsules[at].body = b.to_string(),
+            (Definition::Body(b), None) => {
+                let document = add_document(&mut now.documents, format!("redraw@{revision}.capsule.{id}"));
+                now.capsules.push(Capsule { id: id.clone(), document, slot: 0, standalone: true, body: b.to_string() });
+            }
+            (Definition::Absent, Some(at)) => { let row = now.capsules.remove(at); if row.standalone { retired.insert(row.document); } }
+            (Definition::Absent, None) => {}
+            (Definition::Unknown(why), _) => unknown.push(why),
+        }
+    }
+    // Text: each entry a later change set wrote, with the value last written at or before the revision. One the log
+    // never wrote by then is new since when its row is in the text document the first later write added for it.
+    let mut keys: Vec<(String, String)> = later.iter().flat_map(|(_, c)| c["text"].as_object().into_iter().flatten()
+        .flat_map(|(locale, entries)| entries.as_object().into_iter().flatten().map(move |(key, _)| (locale.clone(), key.clone())))).collect();
+    keys.sort();
+    keys.dedup();
+    for (locale, key) in keys {
+        let then = log.iter().rev().filter(|(r, _)| *r <= revision).find_map(|(_, c)| c["text"][&locale][&key].as_str().map(String::from));
+        let at = now.text.iter().position(|t| t.locale == locale && t.key == key);
+        let added = || {
+            let (written, _) = later.iter().find(|(_, c)| c["text"][&locale][&key].is_string())?;
+            let row = &now.text[at?];
+            now.documents.iter().find(|d| d.ordinal == row.document).map(|d| d.name.ends_with(&format!("@{written}.text.{locale}")))
+        };
+        match (then, at) {
+            (Some(value), Some(at)) => now.text[at].value = value,
+            (None, Some(at)) if added() == Some(true) => { now.text.remove(at); }
+            _ => unknown.push(format!("Text {key} ({locale}) was last written before the log began, so its text as of revision {revision} isn't known")),
+        }
+    }
+    // A text document left with no entries (one a key new since added) wasn't there then either.
+    for document in &now.documents {
+        let text = serde_json::from_str::<Value>(&document.template).is_ok_and(|t| t["schema"] == "capsuleer/text@1");
+        if text && !now.text.iter().any(|t| t.document == document.ordinal) { retired.insert(document.ordinal); }
+    }
+    // Stored values: as of the revision, as that reader may see them.
+    let values = setting_values_as_of(store, revision, None, person)?;
+    unknown.extend(values.unknown.iter().map(|u| format!("{} on {} ({}): {}", u.setting, u.capsule, u.scope, u.reason)));
+    if !unknown.is_empty() {
+        return Err(format!("Revision {revision} can't be redrawn: {}", unknown.join("; ")));
+    }
+    retired.extend(now.settings.iter().map(|v| v.document));
+    let mut settings = vec![];
+    for mut value in values.values {
+        if value.document == 0 || !now.documents.iter().any(|d| d.ordinal == value.document) {
+            value.document = add_document(&mut now.documents, format!("redraw@{revision}.value.{}", value.id));
+        }
+        retired.remove(&value.document);
+        settings.push(value);
+    }
+    now.settings = settings;
+    now.documents.retain(|d| !retired.contains(&d.ordinal));
+    let documents = materialize(now)?;
+    let mut session = Session::from_documents(embedded::SCHEMAS, embedded::INDEX, &borrowed(&documents));
+    let bytes = session.emit_documents(&[], revision).map_err(|refused| report(&refused))?;
+    Ok(AppImage { singleton: 0, revision, image: String::from_utf8(bytes).map_err(|e| e.to_string())? })
+}
 /// As of (goal 7, REQ-0045): the stored values that held right after `revision` was saved, worked out from the current
 /// values by walking the change set log back from now and undoing each later change set, newest first, as undo does: a
 /// set that replaced nothing is undone by removing its value, one that replaced a stored revision and a reset by putting
@@ -1015,6 +1146,143 @@ pub fn setting_values_as_of(store: &impl Backend, revision: u64, capsule: Option
     Ok(SettingValuesAsOf { revision, values, unknown, forward })
 }
 
+/// How long the store keeps one capsule's live history for a profile (goal 24e): as state.history_keep, its count and
+/// its span resolve for that capsule. Session and device histories never reach the store.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum Keep { Person, Count(u64), Span(u64) }
+fn keep_of(text: &str) -> Result<Keep, String> {
+    let v: Value = serde_json::from_str(text).map_err(|_| "A retention is JSON".to_string())?;
+    let whole = |key: &str| v[key].as_u64().filter(|n| *n >= 1 && *n <= 9007199254740991)
+        .ok_or_else(|| format!("A {} retention names its {key}, a whole number from 1", v["keep"].as_str().unwrap_or("")));
+    let fields = v.as_object().map_or(0, |o| o.len());
+    match v["keep"].as_str() {
+        Some("person") if fields == 1 => Ok(Keep::Person),
+        Some("count") => whole("count").and_then(|n| if fields == 2 { Ok(Keep::Count(n)) } else { Err("A count retention holds only keep and count".into()) }),
+        Some("span") => whole("span_ms").and_then(|n| if fields == 2 { Ok(Keep::Span(n)) } else { Err("A span retention holds only keep and span_ms".into()) }),
+        Some("session" | "device") => Err("A session or device history is kept in the app, never in the store".into()),
+        _ => Err("A retention is {keep: person}, {keep: count, count} or {keep: span, span_ms}".into()),
+    }
+}
+const SIGNAL_NAMES: [&str; 5] = ["changed", "moved", "visible", "focused", "status"];
+/// A record as the app sends it: {state, box, signals}, every part checked; anything else is refused.
+fn live_parts(text: &str) -> Result<(Value, Value, Value), String> {
+    let v: Value = serde_json::from_str(text).map_err(|_| "A live-state record is JSON".to_string())?;
+    let o = v.as_object().filter(|o| o.len() == 3 && ["state", "box", "signals"].iter().all(|k| o.contains_key(*k)))
+        .ok_or("A live-state record is {state, box, signals}")?;
+    let state = o["state"].clone();
+    if !state.is_object() { return Err("A live-state record's state is an object of setting values".into()); }
+    let bounds = o["box"].clone();
+    let side = |k: &str| bounds[k].as_f64().filter(|n| n.is_finite());
+    let fits = bounds.as_object().is_some_and(|b| b.len() == 4) && ["x", "y"].iter().all(|k| side(k).is_some())
+        && ["width", "height"].iter().all(|k| side(k).is_some_and(|n| n >= 0.0));
+    if !bounds.is_null() && !fits { return Err("A live-state record's box is null or {x, y, width, height}, each a finite number, the sizes from 0".into()); }
+    let signals = o["signals"].clone();
+    let good = signals.as_object().is_some_and(|s| s.iter().all(|(k, v)| SIGNAL_NAMES.contains(&k.as_str()) && (v.is_boolean() || v.is_string())));
+    if !good { return Err(format!("A live-state record's signals map {} to true, false or a word", SIGNAL_NAMES.join(", "))); }
+    Ok((state, bounds, signals))
+}
+/// The settings no record may hold a value of (REQ-0041): those the latest image marks confidential, and any with a value
+/// stored secret.
+fn confidential_settings(store: &impl Backend) -> std::collections::BTreeSet<String> {
+    let mut hidden: std::collections::BTreeSet<String> = store.settings().iter()
+        .filter(|row| serde_json::from_str::<Value>(&row.body).is_ok_and(|b| b["secret"] == true)).map(|row| row.setting.clone()).collect();
+    if let Some(image) = store.image() {
+        // The image is canonical JSON, so its confidential_settings array is read where it stands, not by parsing it all.
+        let key = "\"confidential_settings\":";
+        if let Some(at) = image.image.find(key) {
+            let rest = &image.image[at + key.len()..];
+            if let Some(end) = rest.find(']') {
+                if let Ok(Value::Array(names)) = serde_json::from_str::<Value>(&rest[..=end]) {
+                    hidden.extend(names.iter().filter_map(|n| n.as_str().map(str::to_string)));
+                }
+            }
+        }
+    }
+    hidden
+}
+/// Records one capsule's live state for a profile (goal 24e, REQ-0045): `record` is {state, box, signals} as the app
+/// resolved and measured them, `retention` how long this capsule's history is kept (keep_of), and `fresh` whether it is the
+/// first the app sends for this capsule since it opened (or since a redraw paused its recording). A secret capsule, a value
+/// of a confidential setting, an unknown capsule and anything malformed are refused, naming why. Each record covers from
+/// its time to its held_ms, the last time the app saw that state. A record equal to the last that isn't fresh adds none:
+/// it moves the last one's held_ms on to now. Any other adds a record; one that isn't fresh also moves the last one's
+/// held_ms on to now, the moment its state changed, while a fresh one leaves it, so the time the app wasn't showing the
+/// capsule (closed, crashed or showing a past revision) stays a gap no record covers. The records retention lets go -
+/// beyond the newest count, or whose coverage ended before now less the span - are dropped in the same transaction.
+/// Returns the new record's seq, or None when no record was added.
+pub fn record_live_state(store: &mut impl Backend, profile: &str, capsule: &str, record: &str, retention: &str, fresh: bool) -> Result<Option<u64>, String> {
+    if profile.is_empty() { return Err("A live-state record names its profile".into()); }
+    let row = store.capsule(capsule).ok_or_else(|| format!("{capsule} is not a capsule in this world"))?;
+    if serde_json::from_str::<Value>(&row.body).is_ok_and(|b| b["secret"] == true) {
+        return Err(format!("{capsule} is a secret capsule, so its live state is never recorded"));
+    }
+    let (state, bounds, signals) = live_parts(record)?;
+    let keep = keep_of(retention)?;
+    let hidden = confidential_settings(store);
+    let secret: Vec<&str> = state.as_object().into_iter().flat_map(|o| o.keys()).filter(|k| hidden.contains(*k)).map(String::as_str).collect();
+    if !secret.is_empty() {
+        return Err(format!("A live-state record never holds a secret value; leave out {}", secret.join(", ")));
+    }
+    let mut rows: Vec<LiveRecord> = store.live_rows(profile).into_iter().filter(|r| r.capsule == capsule).collect();
+    let parse = |text: &str| serde_json::from_str::<Value>(text).unwrap_or(Value::Null);
+    let now = store.now_ms();
+    let span_ms = match keep { Keep::Span(span) => span, _ => 0 };
+    let same = !fresh && rows.last().is_some_and(|last| parse(&last.state) == state && parse(&last.bounds) == bounds && parse(&last.signals) == signals);
+    // The last record, held on to now: the record itself when it is the same, else the one before a change.
+    let held = if fresh { None } else { rows.last_mut().map(|last| { last.held_ms = now.max(last.held_ms); last.seq }) };
+    if same {
+        rows.last_mut().expect("an equal record has a last one").span_ms = span_ms;
+    } else {
+        rows.push(LiveRecord { seq: 0, profile: profile.into(), capsule: capsule.into(), time_ms: now,
+            state: state.to_string(), bounds: bounds.to_string(), signals: signals.to_string(), held_ms: now, span_ms });
+    }
+    let gone = match keep {
+        Keep::Person => 0,
+        Keep::Count(count) => rows.len().saturating_sub(usize::try_from(count).unwrap_or(usize::MAX)),
+        Keep::Span(_) => live_cover(&rows, now).0,
+    };
+    let drop: Vec<u64> = rows[..gone].iter().map(|r| r.seq).collect();
+    let last = rows.pop().expect("a record is kept or added");
+    if same { return store.update_live(last, &drop).map(|_| None); }
+    if let Some(before) = held.and_then(|seq| rows.iter().find(|r| r.seq == seq && !drop.contains(&seq))) {
+        store.update_live(before.clone(), &[])?;
+    }
+    store.record_live(last, &drop).map(Some)
+}
+/// Where a profile's capsule history (its records in seq order) still covers at `now`: how many of its oldest records
+/// a span retention has let go, and the first time it covers. Each record covers from its time to its held_ms. Under a
+/// span (the last record's span_ms; 0 keeps every record) the times before now less the span are let go, so a record whose
+/// coverage ended before then goes, and coverage starts at now less the span at the earliest.
+fn live_cover(rows: &[LiveRecord], now: u64) -> (usize, u64) {
+    let (Some(first), Some(last)) = (rows.first(), rows.last()) else { return (0, 0) };
+    if last.span_ms == 0 { return (0, first.time_ms); }
+    let from = now.saturating_sub(last.span_ms);
+    let gone = rows.iter().position(|r| r.held_ms >= from).unwrap_or(rows.len());
+    (gone, rows.get(gone).map_or(from, |r| r.time_ms.max(from)))
+}
+/// The live state that held for a profile's capsule at `time_ms` (goal 24e, REQ-0045): the last record kept by then,
+/// while its coverage (to its held_ms) lasts. Its history covers the times from its first kept record (or now less a span
+/// retention, if later) to its last record's held_ms; a time outside them, a time in a gap between one record's coverage
+/// and the next record (the app wasn't showing the capsule), or a capsule with none, returns no record and names the range
+/// and the gap. Only that profile's records are read, so another profile's history is never returned.
+pub fn live_history_as_of(store: &impl Backend, capsule: &str, time_ms: u64, profile: &str) -> Result<LiveRecord, String> {
+    let rows: Vec<LiveRecord> = store.live_rows(profile).into_iter().filter(|r| r.capsule == capsule).collect();
+    let (gone, start) = live_cover(&rows, store.now_ms());
+    let rows = &rows[gone..];
+    let Some(last) = rows.last() else {
+        return Err(format!("{capsule} has no live history for {profile}, so nothing is known of time {time_ms}"));
+    };
+    let range = format!("its live history covers {start} to {} (milliseconds since 1970)", last.held_ms);
+    if time_ms < start { return Err(format!("Time {time_ms} is before {capsule}'s live history began; {range}")); }
+    if time_ms > last.held_ms { return Err(format!("Time {time_ms} is after {capsule}'s last live-state record; {range}")); }
+    let at = rows.iter().rposition(|r| r.time_ms <= time_ms).expect("a record holds from the first time");
+    let held = &rows[at];
+    if time_ms > held.held_ms {
+        return Err(format!("Time {time_ms} is in a gap in {capsule}'s live history, from {} to {}, when the app wasn't showing it; {range}",
+            held.held_ms, rows[at + 1].time_ms));
+    }
+    Ok(held.clone())
+}
 pub fn app_image(store: &impl Backend) -> Option<AppImage> { store.image() }
 
 /// The same persisted notification read by the module and the native harness.

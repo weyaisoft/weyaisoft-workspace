@@ -106,6 +106,19 @@ export const LastingValue = __t.object("LastingValue", {
 });
 export type LastingValue = __Infer<typeof LastingValue>;
 
+export const LiveRecord = __t.object("LiveRecord", {
+  seq: __t.u64(),
+  profile: __t.string(),
+  capsule: __t.string(),
+  timeMs: __t.u64(),
+  state: __t.string(),
+  bounds: __t.string(),
+  signals: __t.string(),
+  heldMs: __t.u64(),
+  spanMs: __t.u64(),
+});
+export type LiveRecord = __Infer<typeof LiveRecord>;
+
 export const Maker = __t.object("Maker", {
   kind: __t.string(),
   id: __t.string(),
