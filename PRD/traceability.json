@@ -851,7 +851,7 @@
         },
         {
           "id": "BRN-0008",
-          "reviewed_revision": 5,
+          "reviewed_revision": 6,
           "review_note": "The Convex spike report with its AES-GCM addendum, read in full; evidence for the cited items."
         },
         {
@@ -861,12 +861,12 @@
         },
         {
           "id": "BRN-0010",
-          "reviewed_revision": 6,
+          "reviewed_revision": 7,
           "review_note": "The Convex spike report with its AES-GCM addendum, read in full; evidence for the cited items."
         },
         {
           "id": "BRN-0011",
-          "reviewed_revision": 5,
+          "reviewed_revision": 6,
           "review_note": "The Convex spike report with its AES-GCM addendum, read in full; evidence for the cited items."
         },
         {
@@ -920,7 +920,7 @@
           "review_note": "Origin of a cited item, added when that item gained this source. The Convex spike report with its AES-GCM addendum, read in full; evidence for the cited items."
         }
       ],
-      "reviewed_sha256": "6f4da40e7b8736a30a6ca5f0fb75ccfa9f20679b6defc174adea84366e92d6fd"
+      "reviewed_sha256": "665110175dcdeb9d8320c240074f9202d6f933a5946153078f0f60c46f775724"
     },
     {
       "path": "docs/spikes/start-and-cookies.md",
@@ -960,7 +960,7 @@
         },
         {
           "id": "BRN-0008",
-          "reviewed_revision": 5,
+          "reviewed_revision": 6,
           "review_note": "The TanStack Start and browser spike report, read in full; evidence for the cited items."
         },
         {
@@ -980,12 +980,12 @@
         },
         {
           "id": "BRN-0010",
-          "reviewed_revision": 6,
+          "reviewed_revision": 7,
           "review_note": "The TanStack Start and browser spike report, read in full; evidence for the cited items."
         },
         {
           "id": "BRN-0011",
-          "reviewed_revision": 5,
+          "reviewed_revision": 6,
           "review_note": "The TanStack Start and browser spike report, read in full; evidence for the cited items."
         },
         {
@@ -1025,7 +1025,7 @@
         },
         {
           "id": "BRN-0046",
-          "reviewed_revision": 2,
+          "reviewed_revision": 3,
           "review_note": "The TanStack Start and browser spike report, read in full; evidence for the cited items."
         }
       ],
