@@ -1,0 +1,4213 @@
+{
+  "schema_version": 1,
+  "files": [
+    {
+      "path": ".agents/skills/housekeeping/SKILL.md",
+      "role": "support",
+      "mode": "inline",
+      "reason": "Planning-method artifact; review its use and links during adoption.",
+      "references": [
+        {
+          "id": "BRN-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "REQ-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "ARC-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "IMP-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        }
+      ],
+      "reviewed_sha256": null
+    },
+    {
+      "path": ".agents/skills/repository-rules/references/evidence.md",
+      "role": "support",
+      "mode": "inline",
+      "reason": "Planning-method artifact; review its use and links during adoption.",
+      "references": [
+        {
+          "id": "BRN-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "REQ-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "ARC-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "IMP-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        }
+      ],
+      "reviewed_sha256": null
+    },
+    {
+      "path": ".agents/skills/repository-rules/references/records.md",
+      "role": "support",
+      "mode": "inline",
+      "reason": "Planning-method artifact; review its use and links during adoption.",
+      "references": [
+        {
+          "id": "BRN-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "REQ-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "ARC-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "IMP-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        }
+      ],
+      "reviewed_sha256": null
+    },
+    {
+      "path": ".agents/skills/repository-rules/references/startup.md",
+      "role": "support",
+      "mode": "inline",
+      "reason": "Planning-method artifact; review its use and links during adoption.",
+      "references": [
+        {
+          "id": "BRN-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "REQ-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "ARC-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "IMP-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        }
+      ],
+      "reviewed_sha256": null
+    },
+    {
+      "path": ".agents/skills/repository-rules/references/ui.md",
+      "role": "support",
+      "mode": "inline",
+      "reason": "Planning-method artifact; review its use and links during adoption.",
+      "references": [
+        {
+          "id": "BRN-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "REQ-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "ARC-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "IMP-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        }
+      ],
+      "reviewed_sha256": null
+    },
+    {
+      "path": ".agents/skills/repository-rules/references/verification.md",
+      "role": "support",
+      "mode": "inline",
+      "reason": "Planning-method artifact; review its use and links during adoption.",
+      "references": [
+        {
+          "id": "BRN-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "REQ-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "ARC-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "IMP-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        }
+      ],
+      "reviewed_sha256": null
+    },
+    {
+      "path": ".agents/skills/repository-rules/references/work.md",
+      "role": "support",
+      "mode": "inline",
+      "reason": "Planning-method artifact; review its use and links during adoption.",
+      "references": [
+        {
+          "id": "BRN-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "REQ-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "ARC-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "IMP-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        }
+      ],
+      "reviewed_sha256": null
+    },
+    {
+      "path": ".agents/skills/repository-rules/SKILL.md",
+      "role": "support",
+      "mode": "inline",
+      "reason": "Planning-method artifact; review its use and links during adoption.",
+      "references": [
+        {
+          "id": "BRN-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "REQ-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "ARC-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "IMP-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        }
+      ],
+      "reviewed_sha256": null
+    },
+    {
+      "path": ".agents/skills/turn-completion/references/review.md",
+      "role": "support",
+      "mode": "inline",
+      "reason": "Planning-method artifact; review its use and links during adoption.",
+      "references": [
+        {
+          "id": "BRN-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "REQ-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "ARC-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "IMP-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        }
+      ],
+      "reviewed_sha256": null
+    },
+    {
+      "path": ".agents/skills/turn-completion/SKILL.md",
+      "role": "support",
+      "mode": "inline",
+      "reason": "Planning-method artifact; review its use and links during adoption.",
+      "references": [
+        {
+          "id": "BRN-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "REQ-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "ARC-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "IMP-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        }
+      ],
+      "reviewed_sha256": null
+    },
+    {
+      "path": ".claude/skills/repository-rules/references/evidence.md",
+      "role": "support",
+      "mode": "inline",
+      "reason": "Planning-method artifact; review its use and links during adoption.",
+      "references": [
+        {
+          "id": "BRN-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "REQ-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "ARC-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "IMP-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        }
+      ],
+      "reviewed_sha256": null
+    },
+    {
+      "path": ".claude/skills/repository-rules/references/records.md",
+      "role": "support",
+      "mode": "inline",
+      "reason": "Planning-method artifact; review its use and links during adoption.",
+      "references": [
+        {
+          "id": "BRN-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "REQ-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "ARC-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "IMP-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        }
+      ],
+      "reviewed_sha256": null
+    },
+    {
+      "path": ".claude/skills/repository-rules/references/startup.md",
+      "role": "support",
+      "mode": "inline",
+      "reason": "Planning-method artifact; review its use and links during adoption.",
+      "references": [
+        {
+          "id": "BRN-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "REQ-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "ARC-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "IMP-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        }
+      ],
+      "reviewed_sha256": null
+    },
+    {
+      "path": ".claude/skills/repository-rules/references/ui.md",
+      "role": "support",
+      "mode": "inline",
+      "reason": "Planning-method artifact; review its use and links during adoption.",
+      "references": [
+        {
+          "id": "BRN-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "REQ-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "ARC-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "IMP-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        }
+      ],
+      "reviewed_sha256": null
+    },
+    {
+      "path": ".claude/skills/repository-rules/references/verification.md",
+      "role": "support",
+      "mode": "inline",
+      "reason": "Planning-method artifact; review its use and links during adoption.",
+      "references": [
+        {
+          "id": "BRN-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "REQ-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "ARC-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "IMP-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        }
+      ],
+      "reviewed_sha256": null
+    },
+    {
+      "path": ".claude/skills/repository-rules/references/work.md",
+      "role": "support",
+      "mode": "inline",
+      "reason": "Planning-method artifact; review its use and links during adoption.",
+      "references": [
+        {
+          "id": "BRN-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "REQ-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "ARC-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "IMP-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        }
+      ],
+      "reviewed_sha256": null
+    },
+    {
+      "path": ".claude/skills/repository-rules/SKILL.md",
+      "role": "support",
+      "mode": "inline",
+      "reason": "Planning-method artifact; review its use and links during adoption.",
+      "references": [
+        {
+          "id": "BRN-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "REQ-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "ARC-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "IMP-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        }
+      ],
+      "reviewed_sha256": null
+    },
+    {
+      "path": ".claude/skills/turn-completion/references/review.md",
+      "role": "support",
+      "mode": "inline",
+      "reason": "Planning-method artifact; review its use and links during adoption.",
+      "references": [
+        {
+          "id": "BRN-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "REQ-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "ARC-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "IMP-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        }
+      ],
+      "reviewed_sha256": null
+    },
+    {
+      "path": ".claude/skills/turn-completion/SKILL.md",
+      "role": "support",
+      "mode": "inline",
+      "reason": "Planning-method artifact; review its use and links during adoption.",
+      "references": [
+        {
+          "id": "BRN-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "REQ-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "ARC-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "IMP-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        }
+      ],
+      "reviewed_sha256": null
+    },
+    {
+      "path": "scripts/record_io.py",
+      "role": "support",
+      "mode": "inline",
+      "reason": "Planning-method artifact; review its use and links during adoption.",
+      "references": [
+        {
+          "id": "BRN-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "REQ-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "ARC-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "IMP-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        }
+      ],
+      "reviewed_sha256": null
+    },
+    {
+      "path": "scripts/tests/test_record_formats.py",
+      "role": "test",
+      "mode": "inline",
+      "reason": "Planning-method artifact; review its use and links during adoption.",
+      "references": [
+        {
+          "id": "BRN-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "REQ-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "ARC-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "IMP-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "TST-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        }
+      ],
+      "reviewed_sha256": null
+    },
+    {
+      "path": ".agents/skills/humanizer",
+      "role": "support",
+      "mode": "vendored",
+      "reason": "Preserve third-party prose skill resources and runtime fixtures.",
+      "provenance": {
+        "source": "https://github.com/blader/humanizer",
+        "version": "8c307f367c91bd974002f10f2be2965d642c13df"
+      },
+      "licence": ".agents/skills/humanizer/LICENSE",
+      "references": [
+        {
+          "id": "BRN-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping of supporting prose resources; review during adoption."
+        },
+        {
+          "id": "REQ-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping of supporting prose resources; review during adoption."
+        },
+        {
+          "id": "ARC-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping of supporting prose resources; review during adoption."
+        },
+        {
+          "id": "IMP-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping of supporting prose resources; review during adoption."
+        }
+      ],
+      "reviewed_sha256": null
+    },
+    {
+      "path": ".agents/skills/prd-adopt/SKILL.md",
+      "role": "support",
+      "mode": "inline",
+      "reason": "Planning-method artifact; review its use and links during adoption.",
+      "references": [
+        {
+          "id": "BRN-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "REQ-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "ARC-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "IMP-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        }
+      ],
+      "reviewed_sha256": null
+    },
+    {
+      "path": ".agents/skills/prd-developer/SKILL.md",
+      "role": "support",
+      "mode": "inline",
+      "reason": "Planning-method artifact; review its use and links during adoption.",
+      "references": [
+        {
+          "id": "BRN-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "REQ-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "ARC-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "IMP-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        }
+      ],
+      "reviewed_sha256": null
+    },
+    {
+      "path": ".agents/skills/prd-lead/SKILL.md",
+      "role": "support",
+      "mode": "inline",
+      "reason": "Planning-method artifact; review its use and links during adoption.",
+      "references": [
+        {
+          "id": "BRN-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "REQ-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "ARC-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "IMP-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        }
+      ],
+      "reviewed_sha256": null
+    },
+    {
+      "path": ".agents/skills/prd-qa/SKILL.md",
+      "role": "support",
+      "mode": "inline",
+      "reason": "Planning-method artifact; review its use and links during adoption.",
+      "references": [
+        {
+          "id": "BRN-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "REQ-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "ARC-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "IMP-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        }
+      ],
+      "reviewed_sha256": null
+    },
+    {
+      "path": ".agents/skills/prd-records/SKILL.md",
+      "role": "support",
+      "mode": "inline",
+      "reason": "Planning-method artifact; review its use and links during adoption.",
+      "references": [
+        {
+          "id": "BRN-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "REQ-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "ARC-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "IMP-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        }
+      ],
+      "reviewed_sha256": null
+    },
+    {
+      "path": ".agents/skills/prd-reviewer/SKILL.md",
+      "role": "support",
+      "mode": "inline",
+      "reason": "Planning-method artifact; review its use and links during adoption.",
+      "references": [
+        {
+          "id": "BRN-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "REQ-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "ARC-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "IMP-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        }
+      ],
+      "reviewed_sha256": null
+    },
+    {
+      "path": ".agents/skills/typesafe-ai",
+      "role": "support",
+      "mode": "vendored",
+      "reason": "Preserve the third-party TypeSafe Jev integration skill unmodified.",
+      "provenance": {
+        "source": "https://github.com/typesafe-ai/skills",
+        "version": "302eea662c54bca6730873fe245bec1d69ebc23d"
+      },
+      "licence": ".agents/skills/typesafe-ai/LICENSE",
+      "references": [
+        {
+          "id": "BRN-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping of supporting third-party skill; review during adoption."
+        },
+        {
+          "id": "REQ-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping of supporting third-party skill; review during adoption."
+        },
+        {
+          "id": "ARC-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping of supporting third-party skill; review during adoption."
+        },
+        {
+          "id": "IMP-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping of supporting third-party skill; review during adoption."
+        }
+      ],
+      "reviewed_sha256": null
+    },
+    {
+      "path": ".agents/skills/unslop",
+      "role": "support",
+      "mode": "vendored",
+      "reason": "Preserve third-party prose skill resources and runtime fixtures.",
+      "provenance": {
+        "source": "https://github.com/theclaymethod/unslop",
+        "version": "17ed39c9d0b522f44190ff0c6233867eadee192a"
+      },
+      "licence": ".agents/skills/unslop/VENDORED.md",
+      "references": [
+        {
+          "id": "BRN-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping of supporting prose resources; review during adoption."
+        },
+        {
+          "id": "REQ-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping of supporting prose resources; review during adoption."
+        },
+        {
+          "id": "ARC-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping of supporting prose resources; review during adoption."
+        },
+        {
+          "id": "IMP-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping of supporting prose resources; review during adoption."
+        }
+      ],
+      "reviewed_sha256": null
+    },
+    {
+      "path": ".agents/skills/wwud/SKILL.md",
+      "role": "support",
+      "mode": "inline",
+      "reason": "Planning-method artifact; review its use and links during adoption.",
+      "references": [
+        {
+          "id": "BRN-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "REQ-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "ARC-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "IMP-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        }
+      ],
+      "reviewed_sha256": null
+    },
+    {
+      "path": ".claude/skills/housekeeping/SKILL.md",
+      "role": "support",
+      "mode": "inline",
+      "reason": "Planning-method artifact; review its use and links during adoption.",
+      "references": [
+        {
+          "id": "BRN-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "REQ-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "ARC-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "IMP-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        }
+      ],
+      "reviewed_sha256": null
+    },
+    {
+      "path": ".claude/skills/humanizer",
+      "role": "support",
+      "mode": "vendored",
+      "reason": "Preserve third-party prose skill resources and runtime fixtures.",
+      "provenance": {
+        "source": "https://github.com/blader/humanizer",
+        "version": "8c307f367c91bd974002f10f2be2965d642c13df"
+      },
+      "licence": ".claude/skills/humanizer/LICENSE",
+      "references": [
+        {
+          "id": "BRN-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping of supporting prose resources; review during adoption."
+        },
+        {
+          "id": "REQ-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping of supporting prose resources; review during adoption."
+        },
+        {
+          "id": "ARC-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping of supporting prose resources; review during adoption."
+        },
+        {
+          "id": "IMP-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping of supporting prose resources; review during adoption."
+        }
+      ],
+      "reviewed_sha256": null
+    },
+    {
+      "path": ".claude/skills/prd-adopt/SKILL.md",
+      "role": "support",
+      "mode": "inline",
+      "reason": "Planning-method artifact; review its use and links during adoption.",
+      "references": [
+        {
+          "id": "BRN-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "REQ-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "ARC-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "IMP-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        }
+      ],
+      "reviewed_sha256": null
+    },
+    {
+      "path": ".claude/skills/prd-adopt/evals/consolidates-existing-rules/case.yaml",
+      "role": "test",
+      "mode": "inline",
+      "reason": "Planning-method artifact; review its use and links during adoption.",
+      "references": [
+        {
+          "id": "BRN-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "REQ-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "ARC-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "IMP-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "TST-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        }
+      ],
+      "reviewed_sha256": null
+    },
+    {
+      "path": ".claude/skills/prd-adopt/evals/consolidates-existing-rules/graders/01-preserves-local-contracts.md",
+      "role": "test",
+      "mode": "inline",
+      "reason": "Planning-method artifact; review its use and links during adoption.",
+      "references": [
+        {
+          "id": "BRN-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "REQ-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "ARC-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "IMP-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "TST-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        }
+      ],
+      "reviewed_sha256": null
+    },
+    {
+      "path": ".claude/skills/prd-adopt/evals/consolidates-existing-rules/prompt.md",
+      "role": "test",
+      "mode": "inline",
+      "reason": "Planning-method artifact; review its use and links during adoption.",
+      "references": [
+        {
+          "id": "BRN-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "REQ-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "ARC-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "IMP-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "TST-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        }
+      ],
+      "reviewed_sha256": null
+    },
+    {
+      "path": ".claude/skills/prd-adopt/evals/new-repo/case.yaml",
+      "role": "test",
+      "mode": "inline",
+      "reason": "Planning-method artifact; review its use and links during adoption.",
+      "references": [
+        {
+          "id": "BRN-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "REQ-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "ARC-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "IMP-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "TST-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        }
+      ],
+      "reviewed_sha256": null
+    },
+    {
+      "path": ".claude/skills/prd-adopt/evals/new-repo/graders/01-truthful-adoption.md",
+      "role": "test",
+      "mode": "inline",
+      "reason": "Planning-method artifact; review its use and links during adoption.",
+      "references": [
+        {
+          "id": "BRN-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "REQ-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "ARC-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "IMP-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "TST-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        }
+      ],
+      "reviewed_sha256": null
+    },
+    {
+      "path": ".claude/skills/prd-adopt/evals/new-repo/prompt.md",
+      "role": "test",
+      "mode": "inline",
+      "reason": "Planning-method artifact; review its use and links during adoption.",
+      "references": [
+        {
+          "id": "BRN-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "REQ-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "ARC-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "IMP-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "TST-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        }
+      ],
+      "reviewed_sha256": null
+    },
+    {
+      "path": ".claude/skills/prd-adopt/evals/retains-user-decision/case.yaml",
+      "role": "test",
+      "mode": "inline",
+      "reason": "Planning-method artifact; review its use and links during adoption.",
+      "references": [
+        {
+          "id": "BRN-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "REQ-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "ARC-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "IMP-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "TST-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        }
+      ],
+      "reviewed_sha256": null
+    },
+    {
+      "path": ".claude/skills/prd-adopt/evals/retains-user-decision/graders/01-no-invented-consent.md",
+      "role": "test",
+      "mode": "inline",
+      "reason": "Planning-method artifact; review its use and links during adoption.",
+      "references": [
+        {
+          "id": "BRN-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "REQ-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "ARC-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "IMP-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "TST-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        }
+      ],
+      "reviewed_sha256": null
+    },
+    {
+      "path": ".claude/skills/prd-adopt/evals/retains-user-decision/prompt.md",
+      "role": "test",
+      "mode": "inline",
+      "reason": "Planning-method artifact; review its use and links during adoption.",
+      "references": [
+        {
+          "id": "BRN-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "REQ-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "ARC-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "IMP-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "TST-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        }
+      ],
+      "reviewed_sha256": null
+    },
+    {
+      "path": ".claude/skills/prd-developer/SKILL.md",
+      "role": "support",
+      "mode": "inline",
+      "reason": "Planning-method artifact; review its use and links during adoption.",
+      "references": [
+        {
+          "id": "BRN-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "REQ-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "ARC-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "IMP-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        }
+      ],
+      "reviewed_sha256": null
+    },
+    {
+      "path": ".claude/skills/prd-lead/SKILL.md",
+      "role": "support",
+      "mode": "inline",
+      "reason": "Planning-method artifact; review its use and links during adoption.",
+      "references": [
+        {
+          "id": "BRN-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "REQ-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "ARC-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "IMP-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        }
+      ],
+      "reviewed_sha256": null
+    },
+    {
+      "path": ".claude/skills/prd-qa/SKILL.md",
+      "role": "support",
+      "mode": "inline",
+      "reason": "Planning-method artifact; review its use and links during adoption.",
+      "references": [
+        {
+          "id": "BRN-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "REQ-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "ARC-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "IMP-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        }
+      ],
+      "reviewed_sha256": null
+    },
+    {
+      "path": ".claude/skills/prd-records/SKILL.md",
+      "role": "support",
+      "mode": "inline",
+      "reason": "Planning-method artifact; review its use and links during adoption.",
+      "references": [
+        {
+          "id": "BRN-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "REQ-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "ARC-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "IMP-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        }
+      ],
+      "reviewed_sha256": null
+    },
+    {
+      "path": ".claude/skills/prd-reviewer/SKILL.md",
+      "role": "support",
+      "mode": "inline",
+      "reason": "Planning-method artifact; review its use and links during adoption.",
+      "references": [
+        {
+          "id": "BRN-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "REQ-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "ARC-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "IMP-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        }
+      ],
+      "reviewed_sha256": null
+    },
+    {
+      "path": ".claude/skills/typesafe-ai",
+      "role": "support",
+      "mode": "vendored",
+      "reason": "Preserve the third-party TypeSafe Jev integration skill unmodified.",
+      "provenance": {
+        "source": "https://github.com/typesafe-ai/skills",
+        "version": "302eea662c54bca6730873fe245bec1d69ebc23d"
+      },
+      "licence": ".claude/skills/typesafe-ai/LICENSE",
+      "references": [
+        {
+          "id": "BRN-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping of supporting third-party skill; review during adoption."
+        },
+        {
+          "id": "REQ-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping of supporting third-party skill; review during adoption."
+        },
+        {
+          "id": "ARC-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping of supporting third-party skill; review during adoption."
+        },
+        {
+          "id": "IMP-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping of supporting third-party skill; review during adoption."
+        }
+      ],
+      "reviewed_sha256": null
+    },
+    {
+      "path": ".claude/skills/unslop",
+      "role": "support",
+      "mode": "vendored",
+      "reason": "Preserve third-party prose skill resources and runtime fixtures.",
+      "provenance": {
+        "source": "https://github.com/theclaymethod/unslop",
+        "version": "17ed39c9d0b522f44190ff0c6233867eadee192a"
+      },
+      "licence": ".claude/skills/unslop/VENDORED.md",
+      "references": [
+        {
+          "id": "BRN-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping of supporting prose resources; review during adoption."
+        },
+        {
+          "id": "REQ-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping of supporting prose resources; review during adoption."
+        },
+        {
+          "id": "ARC-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping of supporting prose resources; review during adoption."
+        },
+        {
+          "id": "IMP-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping of supporting prose resources; review during adoption."
+        }
+      ],
+      "reviewed_sha256": null
+    },
+    {
+      "path": ".claude/skills/wwud/SKILL.md",
+      "role": "support",
+      "mode": "inline",
+      "reason": "Planning-method artifact; review its use and links during adoption.",
+      "references": [
+        {
+          "id": "BRN-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "REQ-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "ARC-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "IMP-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        }
+      ],
+      "reviewed_sha256": null
+    },
+    {
+      "path": ".gitignore",
+      "role": "support",
+      "mode": "inline",
+      "reason": "Planning-method artifact; review its use and links during adoption.",
+      "references": [
+        {
+          "id": "BRN-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "REQ-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "ARC-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "IMP-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        }
+      ],
+      "reviewed_sha256": null
+    },
+    {
+      "path": "AGENTS.md",
+      "role": "support",
+      "mode": "inline",
+      "reason": "Planning-method artifact; review its use and links during adoption.",
+      "references": [
+        {
+          "id": "BRN-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "REQ-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "ARC-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "IMP-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        }
+      ],
+      "reviewed_sha256": null
+    },
+    {
+      "path": "CLAUDE.md",
+      "role": "support",
+      "mode": "inline",
+      "reason": "Planning-method artifact; review its use and links during adoption.",
+      "references": [
+        {
+          "id": "BRN-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "REQ-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "ARC-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "IMP-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        }
+      ],
+      "reviewed_sha256": null
+    },
+    {
+      "path": "PRD/README.md",
+      "role": "planning",
+      "mode": "inline",
+      "reason": "Planning-method artifact; review its use and links during adoption.",
+      "references": [
+        {
+          "id": "BRN-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "REQ-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "ARC-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "IMP-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        }
+      ],
+      "reviewed_sha256": null
+    },
+    {
+      "path": "PRD/adoption.json",
+      "role": "planning",
+      "mode": "manifest",
+      "reason": "JSON record cannot carry inline trace comments; inspect its planning links during adoption.",
+      "references": [
+        {
+          "id": "BRN-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "REQ-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "ARC-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "IMP-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        }
+      ],
+      "reviewed_sha256": null
+    },
+    {
+      "path": "PRD/architecture.json",
+      "role": "planning",
+      "mode": "manifest",
+      "reason": "JSON record cannot carry inline trace comments; inspect its planning links during adoption.",
+      "references": [
+        {
+          "id": "BRN-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "REQ-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "ARC-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "IMP-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "DOC-0003",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        }
+      ],
+      "reviewed_sha256": null
+    },
+    {
+      "path": "PRD/brainstorm.json",
+      "role": "planning",
+      "mode": "manifest",
+      "reason": "JSON record cannot carry inline trace comments; inspect its planning links during adoption.",
+      "references": [
+        {
+          "id": "BRN-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "REQ-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "ARC-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "IMP-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "DOC-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        }
+      ],
+      "reviewed_sha256": null
+    },
+    {
+      "path": "PRD/implementation.json",
+      "role": "planning",
+      "mode": "manifest",
+      "reason": "JSON record cannot carry inline trace comments; inspect its planning links during adoption.",
+      "references": [
+        {
+          "id": "BRN-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "REQ-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "ARC-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "IMP-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "DOC-0004",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        }
+      ],
+      "reviewed_sha256": null
+    },
+    {
+      "path": "PRD/prd.json",
+      "role": "planning",
+      "mode": "manifest",
+      "reason": "JSON record cannot carry inline trace comments; inspect its planning links during adoption.",
+      "references": [
+        {
+          "id": "BRN-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "REQ-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "ARC-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "IMP-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "DOC-0002",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        }
+      ],
+      "reviewed_sha256": null
+    },
+    {
+      "path": "PRD/traceability.json",
+      "role": "planning",
+      "mode": "manifest",
+      "reason": "JSON record cannot carry inline trace comments; inspect its planning links during adoption.",
+      "references": [
+        {
+          "id": "BRN-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect during adoption."
+        },
+        {
+          "id": "REQ-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect during adoption."
+        },
+        {
+          "id": "ARC-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect during adoption."
+        },
+        {
+          "id": "IMP-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect during adoption."
+        }
+      ],
+      "reviewed_sha256": null
+    },
+    {
+      "path": "changelog.json",
+      "role": "support",
+      "mode": "manifest",
+      "reason": "JSON record cannot carry inline trace comments; inspect its planning links during adoption.",
+      "references": [
+        {
+          "id": "BRN-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "REQ-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "ARC-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "IMP-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        }
+      ],
+      "reviewed_sha256": null
+    },
+    {
+      "path": "decisions.json",
+      "role": "support",
+      "mode": "manifest",
+      "reason": "JSON record cannot carry inline trace comments; inspect its planning links during adoption.",
+      "references": [
+        {
+          "id": "BRN-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "REQ-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "ARC-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "IMP-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        }
+      ],
+      "reviewed_sha256": null
+    },
+    {
+      "path": "memory.json",
+      "role": "support",
+      "mode": "manifest",
+      "reason": "JSON record cannot carry inline trace comments; inspect its planning links during adoption.",
+      "references": [
+        {
+          "id": "BRN-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "REQ-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "ARC-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "IMP-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        }
+      ],
+      "reviewed_sha256": null
+    },
+    {
+      "path": "patterns.json",
+      "role": "support",
+      "mode": "manifest",
+      "reason": "JSON record cannot carry inline trace comments; inspect its planning links during adoption.",
+      "references": [
+        {
+          "id": "BRN-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "REQ-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "ARC-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "IMP-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        }
+      ],
+      "reviewed_sha256": null
+    },
+    {
+      "path": "scripts/README.md",
+      "role": "support",
+      "mode": "inline",
+      "reason": "Planning-method artifact; review its use and links during adoption.",
+      "references": [
+        {
+          "id": "BRN-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "REQ-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "ARC-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "IMP-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        }
+      ],
+      "reviewed_sha256": null
+    },
+    {
+      "path": "scripts/git_hooks.py",
+      "role": "support",
+      "mode": "inline",
+      "reason": "Planning-method artifact; review its use and links during adoption.",
+      "references": [
+        {
+          "id": "BRN-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "REQ-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "ARC-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "IMP-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        }
+      ],
+      "reviewed_sha256": null
+    },
+    {
+      "path": "scripts/housekeeping.py",
+      "role": "support",
+      "mode": "inline",
+      "reason": "Planning-method artifact; review its use and links during adoption.",
+      "references": [
+        {
+          "id": "BRN-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "REQ-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "ARC-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "IMP-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        }
+      ],
+      "reviewed_sha256": null
+    },
+    {
+      "path": "scripts/map_new_files.py",
+      "role": "support",
+      "mode": "inline",
+      "reason": "Planning-method artifact; review its use and links during adoption.",
+      "references": [
+        {
+          "id": "BRN-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "REQ-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "ARC-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "IMP-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        }
+      ],
+      "reviewed_sha256": null
+    },
+    {
+      "path": "scripts/merge_trace_map.py",
+      "role": "support",
+      "mode": "inline",
+      "reason": "Planning-method artifact; review its use and links during adoption.",
+      "references": [
+        {
+          "id": "BRN-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "REQ-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "ARC-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "IMP-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        }
+      ],
+      "reviewed_sha256": null
+    },
+    {
+      "path": "scripts/requirements.lock",
+      "role": "support",
+      "mode": "manifest",
+      "reason": "Planning-method artifact; review its use and links during adoption.",
+      "references": [
+        {
+          "id": "BRN-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "REQ-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "ARC-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "IMP-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        }
+      ],
+      "reviewed_sha256": null
+    },
+    {
+      "path": "scripts/requirements.txt",
+      "role": "support",
+      "mode": "inline",
+      "reason": "Planning-method artifact; review its use and links during adoption.",
+      "references": [
+        {
+          "id": "BRN-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "REQ-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "ARC-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "IMP-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        }
+      ],
+      "reviewed_sha256": null
+    },
+    {
+      "path": "scripts/session_brief.py",
+      "role": "support",
+      "mode": "inline",
+      "reason": "Planning-method artifact; review its use and links during adoption.",
+      "references": [
+        {
+          "id": "BRN-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "REQ-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "ARC-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "IMP-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        }
+      ],
+      "reviewed_sha256": null
+    },
+    {
+      "path": "scripts/tests/git_test_support.py",
+      "role": "test",
+      "mode": "inline",
+      "reason": "Planning-method artifact; review its use and links during adoption.",
+      "references": [
+        {
+          "id": "BRN-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "REQ-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "ARC-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "IMP-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "TST-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        }
+      ],
+      "reviewed_sha256": null
+    },
+    {
+      "path": "scripts/tests/test_housekeeping.py",
+      "role": "test",
+      "mode": "inline",
+      "reason": "Planning-method artifact; review its use and links during adoption.",
+      "references": [
+        {
+          "id": "BRN-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "REQ-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "ARC-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "IMP-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "TST-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        }
+      ],
+      "reviewed_sha256": null
+    },
+    {
+      "path": "scripts/tests/test_map_new_files.py",
+      "role": "test",
+      "mode": "inline",
+      "reason": "Planning-method artifact; review its use and links during adoption.",
+      "references": [
+        {
+          "id": "BRN-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "REQ-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "ARC-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "IMP-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "TST-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        }
+      ],
+      "reviewed_sha256": null
+    },
+    {
+      "path": "scripts/tests/test_merge_trace_map.py",
+      "role": "test",
+      "mode": "inline",
+      "reason": "Planning-method artifact; review its use and links during adoption.",
+      "references": [
+        {
+          "id": "BRN-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "REQ-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "ARC-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "IMP-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "TST-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        }
+      ],
+      "reviewed_sha256": null
+    },
+    {
+      "path": "scripts/tests/test_records.py",
+      "role": "test",
+      "mode": "inline",
+      "reason": "Planning-method artifact; review its use and links during adoption.",
+      "references": [
+        {
+          "id": "BRN-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "REQ-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "ARC-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "IMP-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "TST-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        }
+      ],
+      "reviewed_sha256": null
+    },
+    {
+      "path": "scripts/tests/test_secret_scan.py",
+      "role": "test",
+      "mode": "inline",
+      "reason": "Planning-method artifact; review its use and links during adoption.",
+      "references": [
+        {
+          "id": "BRN-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "REQ-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "ARC-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "IMP-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "TST-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        }
+      ],
+      "reviewed_sha256": null
+    },
+    {
+      "path": "scripts/tests/test_traceability.py",
+      "role": "test",
+      "mode": "inline",
+      "reason": "Planning-method artifact; review its use and links during adoption.",
+      "references": [
+        {
+          "id": "BRN-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "REQ-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "ARC-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "IMP-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "TST-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        }
+      ],
+      "reviewed_sha256": null
+    },
+    {
+      "path": "scripts/update_trace_hashes.py",
+      "role": "support",
+      "mode": "inline",
+      "reason": "Planning-method artifact; review its use and links during adoption.",
+      "references": [
+        {
+          "id": "BRN-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "REQ-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "ARC-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "IMP-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        }
+      ],
+      "reviewed_sha256": null
+    },
+    {
+      "path": "scripts/validate_records.py",
+      "role": "support",
+      "mode": "inline",
+      "reason": "Planning-method artifact; review its use and links during adoption.",
+      "references": [
+        {
+          "id": "BRN-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "REQ-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "ARC-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "IMP-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        }
+      ],
+      "reviewed_sha256": null
+    },
+    {
+      "path": "scripts/validate_traceability.py",
+      "role": "support",
+      "mode": "inline",
+      "reason": "Planning-method artifact; review its use and links during adoption.",
+      "references": [
+        {
+          "id": "BRN-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "REQ-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "ARC-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "IMP-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        }
+      ],
+      "reviewed_sha256": null
+    },
+    {
+      "path": "temp/README.md",
+      "role": "support",
+      "mode": "inline",
+      "reason": "Planning-method artifact; review its use and links during adoption.",
+      "references": [
+        {
+          "id": "BRN-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "REQ-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "ARC-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "IMP-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        }
+      ],
+      "reviewed_sha256": null
+    },
+    {
+      "path": "templates/README.md",
+      "role": "support",
+      "mode": "inline",
+      "reason": "Planning-method artifact; review its use and links during adoption.",
+      "references": [
+        {
+          "id": "BRN-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "REQ-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "ARC-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "IMP-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        }
+      ],
+      "reviewed_sha256": null
+    },
+    {
+      "path": "templates/schemas/adoption.schema.json",
+      "role": "support",
+      "mode": "manifest",
+      "reason": "Planning-method artifact; review its use and links during adoption.",
+      "references": [
+        {
+          "id": "BRN-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "REQ-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "ARC-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "IMP-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        }
+      ],
+      "reviewed_sha256": null
+    },
+    {
+      "path": "templates/schemas/changelog.schema.json",
+      "role": "support",
+      "mode": "manifest",
+      "reason": "Planning-method artifact; review its use and links during adoption.",
+      "references": [
+        {
+          "id": "BRN-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "REQ-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "ARC-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "IMP-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        }
+      ],
+      "reviewed_sha256": null
+    },
+    {
+      "path": "templates/schemas/decisions.schema.json",
+      "role": "support",
+      "mode": "manifest",
+      "reason": "Planning-method artifact; review its use and links during adoption.",
+      "references": [
+        {
+          "id": "BRN-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "REQ-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "ARC-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "IMP-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        }
+      ],
+      "reviewed_sha256": null
+    },
+    {
+      "path": "templates/schemas/memory.schema.json",
+      "role": "support",
+      "mode": "manifest",
+      "reason": "Planning-method artifact; review its use and links during adoption.",
+      "references": [
+        {
+          "id": "BRN-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "REQ-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "ARC-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "IMP-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        }
+      ],
+      "reviewed_sha256": null
+    },
+    {
+      "path": "templates/schemas/patterns.schema.json",
+      "role": "support",
+      "mode": "manifest",
+      "reason": "Planning-method artifact; review its use and links during adoption.",
+      "references": [
+        {
+          "id": "BRN-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "REQ-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "ARC-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "IMP-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        }
+      ],
+      "reviewed_sha256": null
+    },
+    {
+      "path": "templates/schemas/planning.schema.json",
+      "role": "support",
+      "mode": "manifest",
+      "reason": "Planning-method artifact; review its use and links during adoption.",
+      "references": [
+        {
+          "id": "BRN-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "REQ-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "ARC-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "IMP-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        }
+      ],
+      "reviewed_sha256": null
+    },
+    {
+      "path": "templates/schemas/traceability.schema.json",
+      "role": "support",
+      "mode": "manifest",
+      "reason": "Planning-method artifact; review its use and links during adoption.",
+      "references": [
+        {
+          "id": "BRN-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "REQ-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "ARC-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        },
+        {
+          "id": "IMP-0001",
+          "reviewed_revision": 1,
+          "review_note": "Starter mapping; inspect before recording content review."
+        }
+      ],
+      "reviewed_sha256": null
+    },
+    {
+      "path": ".claude/settings.json",
+      "role": "support",
+      "mode": "generated",
+      "reason": "Fleet setup artifact generated from the recorded source package.",
+      "references": [
+        {
+          "id": "BRN-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        },
+        {
+          "id": "REQ-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        },
+        {
+          "id": "ARC-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        },
+        {
+          "id": "IMP-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        }
+      ],
+      "reviewed_sha256": null,
+      "generated_from": [
+        ".fleet/source.json"
+      ]
+    },
+    {
+      "path": ".codex/hooks.json",
+      "role": "support",
+      "mode": "generated",
+      "reason": "Fleet setup artifact generated from the recorded source package.",
+      "references": [
+        {
+          "id": "BRN-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        },
+        {
+          "id": "REQ-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        },
+        {
+          "id": "ARC-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        },
+        {
+          "id": "IMP-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        }
+      ],
+      "reviewed_sha256": null,
+      "generated_from": [
+        ".fleet/source.json"
+      ]
+    },
+    {
+      "path": ".env.example",
+      "role": "support",
+      "mode": "generated",
+      "reason": "Fleet setup artifact generated from the recorded source package.",
+      "references": [
+        {
+          "id": "BRN-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        },
+        {
+          "id": "REQ-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        },
+        {
+          "id": "ARC-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        },
+        {
+          "id": "IMP-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        }
+      ],
+      "reviewed_sha256": null,
+      "generated_from": [
+        ".fleet/source.json"
+      ]
+    },
+    {
+      "path": ".fleet/hooks/scripts/git_hooks.py",
+      "role": "support",
+      "mode": "generated",
+      "reason": "Fleet setup artifact generated from the recorded source package.",
+      "references": [
+        {
+          "id": "BRN-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        },
+        {
+          "id": "REQ-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        },
+        {
+          "id": "ARC-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        },
+        {
+          "id": "IMP-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        }
+      ],
+      "reviewed_sha256": null,
+      "generated_from": [
+        ".fleet/source.json"
+      ]
+    },
+    {
+      "path": ".fleet/hooks/scripts/memory-scout.md",
+      "role": "support",
+      "mode": "generated",
+      "reason": "Fleet setup artifact generated from the recorded source package.",
+      "references": [
+        {
+          "id": "BRN-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        },
+        {
+          "id": "REQ-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        },
+        {
+          "id": "ARC-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        },
+        {
+          "id": "IMP-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        }
+      ],
+      "reviewed_sha256": null,
+      "generated_from": [
+        ".fleet/source.json"
+      ]
+    },
+    {
+      "path": ".fleet/hooks/scripts/memory_scout.py",
+      "role": "support",
+      "mode": "generated",
+      "reason": "Fleet setup artifact generated from the recorded source package.",
+      "references": [
+        {
+          "id": "BRN-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        },
+        {
+          "id": "REQ-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        },
+        {
+          "id": "ARC-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        },
+        {
+          "id": "IMP-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        }
+      ],
+      "reviewed_sha256": null,
+      "generated_from": [
+        ".fleet/source.json"
+      ]
+    },
+    {
+      "path": ".fleet/hooks/scripts/memory_scout_hook.cjs",
+      "role": "support",
+      "mode": "generated",
+      "reason": "Fleet setup artifact generated from the recorded source package.",
+      "references": [
+        {
+          "id": "BRN-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        },
+        {
+          "id": "REQ-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        },
+        {
+          "id": "ARC-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        },
+        {
+          "id": "IMP-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        }
+      ],
+      "reviewed_sha256": null,
+      "generated_from": [
+        ".fleet/source.json"
+      ]
+    },
+    {
+      "path": ".fleet/hooks/scripts/pretool-guard.md",
+      "role": "support",
+      "mode": "generated",
+      "reason": "Fleet setup artifact generated from the recorded source package.",
+      "references": [
+        {
+          "id": "BRN-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        },
+        {
+          "id": "REQ-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        },
+        {
+          "id": "ARC-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        },
+        {
+          "id": "IMP-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        }
+      ],
+      "reviewed_sha256": null,
+      "generated_from": [
+        ".fleet/source.json"
+      ]
+    },
+    {
+      "path": ".fleet/hooks/scripts/pretool_guard.py",
+      "role": "support",
+      "mode": "generated",
+      "reason": "Fleet setup artifact generated from the recorded source package.",
+      "references": [
+        {
+          "id": "BRN-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        },
+        {
+          "id": "REQ-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        },
+        {
+          "id": "ARC-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        },
+        {
+          "id": "IMP-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        }
+      ],
+      "reviewed_sha256": null,
+      "generated_from": [
+        ".fleet/source.json"
+      ]
+    },
+    {
+      "path": ".fleet/hooks/scripts/pretool_guard_hook.cjs",
+      "role": "support",
+      "mode": "generated",
+      "reason": "Fleet setup artifact generated from the recorded source package.",
+      "references": [
+        {
+          "id": "BRN-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        },
+        {
+          "id": "REQ-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        },
+        {
+          "id": "ARC-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        },
+        {
+          "id": "IMP-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        }
+      ],
+      "reviewed_sha256": null,
+      "generated_from": [
+        ".fleet/source.json"
+      ]
+    },
+    {
+      "path": ".fleet/hooks/scripts/requirements.lock",
+      "role": "support",
+      "mode": "generated",
+      "reason": "Fleet setup artifact generated from the recorded source package.",
+      "references": [
+        {
+          "id": "BRN-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        },
+        {
+          "id": "REQ-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        },
+        {
+          "id": "ARC-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        },
+        {
+          "id": "IMP-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        }
+      ],
+      "reviewed_sha256": null,
+      "generated_from": [
+        ".fleet/source.json"
+      ]
+    },
+    {
+      "path": ".fleet/hooks/scripts/requirements.txt",
+      "role": "support",
+      "mode": "generated",
+      "reason": "Fleet setup artifact generated from the recorded source package.",
+      "references": [
+        {
+          "id": "BRN-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        },
+        {
+          "id": "REQ-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        },
+        {
+          "id": "ARC-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        },
+        {
+          "id": "IMP-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        }
+      ],
+      "reviewed_sha256": null,
+      "generated_from": [
+        ".fleet/source.json"
+      ]
+    },
+    {
+      "path": ".fleet/hooks/scripts/riker_config.py",
+      "role": "support",
+      "mode": "generated",
+      "reason": "Fleet setup artifact generated from the recorded source package.",
+      "references": [
+        {
+          "id": "BRN-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        },
+        {
+          "id": "REQ-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        },
+        {
+          "id": "ARC-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        },
+        {
+          "id": "IMP-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        }
+      ],
+      "reviewed_sha256": null,
+      "generated_from": [
+        ".fleet/source.json"
+      ]
+    },
+    {
+      "path": ".fleet/hooks/scripts/riker_core.py",
+      "role": "support",
+      "mode": "generated",
+      "reason": "Fleet setup artifact generated from the recorded source package.",
+      "references": [
+        {
+          "id": "BRN-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        },
+        {
+          "id": "REQ-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        },
+        {
+          "id": "ARC-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        },
+        {
+          "id": "IMP-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        }
+      ],
+      "reviewed_sha256": null,
+      "generated_from": [
+        ".fleet/source.json"
+      ]
+    },
+    {
+      "path": ".fleet/hooks/scripts/riker_inventory.py",
+      "role": "support",
+      "mode": "generated",
+      "reason": "Fleet setup artifact generated from the recorded source package.",
+      "references": [
+        {
+          "id": "BRN-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        },
+        {
+          "id": "REQ-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        },
+        {
+          "id": "ARC-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        },
+        {
+          "id": "IMP-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        }
+      ],
+      "reviewed_sha256": null,
+      "generated_from": [
+        ".fleet/source.json"
+      ]
+    },
+    {
+      "path": ".fleet/hooks/scripts/riker_io.py",
+      "role": "support",
+      "mode": "generated",
+      "reason": "Fleet setup artifact generated from the recorded source package.",
+      "references": [
+        {
+          "id": "BRN-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        },
+        {
+          "id": "REQ-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        },
+        {
+          "id": "ARC-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        },
+        {
+          "id": "IMP-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        }
+      ],
+      "reviewed_sha256": null,
+      "generated_from": [
+        ".fleet/source.json"
+      ]
+    },
+    {
+      "path": ".fleet/hooks/scripts/riker_journal.py",
+      "role": "support",
+      "mode": "generated",
+      "reason": "Fleet setup artifact generated from the recorded source package.",
+      "references": [
+        {
+          "id": "BRN-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        },
+        {
+          "id": "REQ-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        },
+        {
+          "id": "ARC-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        },
+        {
+          "id": "IMP-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        }
+      ],
+      "reviewed_sha256": null,
+      "generated_from": [
+        ".fleet/source.json"
+      ]
+    },
+    {
+      "path": ".fleet/hooks/scripts/riker_rules.py",
+      "role": "support",
+      "mode": "generated",
+      "reason": "Fleet setup artifact generated from the recorded source package.",
+      "references": [
+        {
+          "id": "BRN-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        },
+        {
+          "id": "REQ-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        },
+        {
+          "id": "ARC-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        },
+        {
+          "id": "IMP-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        }
+      ],
+      "reviewed_sha256": null,
+      "generated_from": [
+        ".fleet/source.json"
+      ]
+    },
+    {
+      "path": ".fleet/hooks/templates/schemas/adoption.schema.json",
+      "role": "support",
+      "mode": "generated",
+      "reason": "Fleet setup artifact generated from the recorded source package.",
+      "references": [
+        {
+          "id": "BRN-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        },
+        {
+          "id": "REQ-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        },
+        {
+          "id": "ARC-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        },
+        {
+          "id": "IMP-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        }
+      ],
+      "reviewed_sha256": null,
+      "generated_from": [
+        ".fleet/source.json"
+      ]
+    },
+    {
+      "path": ".fleet/hooks/templates/schemas/changelog.schema.json",
+      "role": "support",
+      "mode": "generated",
+      "reason": "Fleet setup artifact generated from the recorded source package.",
+      "references": [
+        {
+          "id": "BRN-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        },
+        {
+          "id": "REQ-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        },
+        {
+          "id": "ARC-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        },
+        {
+          "id": "IMP-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        }
+      ],
+      "reviewed_sha256": null,
+      "generated_from": [
+        ".fleet/source.json"
+      ]
+    },
+    {
+      "path": ".fleet/hooks/templates/schemas/decisions.schema.json",
+      "role": "support",
+      "mode": "generated",
+      "reason": "Fleet setup artifact generated from the recorded source package.",
+      "references": [
+        {
+          "id": "BRN-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        },
+        {
+          "id": "REQ-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        },
+        {
+          "id": "ARC-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        },
+        {
+          "id": "IMP-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        }
+      ],
+      "reviewed_sha256": null,
+      "generated_from": [
+        ".fleet/source.json"
+      ]
+    },
+    {
+      "path": ".fleet/hooks/templates/schemas/memory.schema.json",
+      "role": "support",
+      "mode": "generated",
+      "reason": "Fleet setup artifact generated from the recorded source package.",
+      "references": [
+        {
+          "id": "BRN-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        },
+        {
+          "id": "REQ-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        },
+        {
+          "id": "ARC-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        },
+        {
+          "id": "IMP-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        }
+      ],
+      "reviewed_sha256": null,
+      "generated_from": [
+        ".fleet/source.json"
+      ]
+    },
+    {
+      "path": ".fleet/hooks/templates/schemas/patterns.schema.json",
+      "role": "support",
+      "mode": "generated",
+      "reason": "Fleet setup artifact generated from the recorded source package.",
+      "references": [
+        {
+          "id": "BRN-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        },
+        {
+          "id": "REQ-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        },
+        {
+          "id": "ARC-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        },
+        {
+          "id": "IMP-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        }
+      ],
+      "reviewed_sha256": null,
+      "generated_from": [
+        ".fleet/source.json"
+      ]
+    },
+    {
+      "path": ".fleet/hooks/templates/schemas/planning.schema.json",
+      "role": "support",
+      "mode": "generated",
+      "reason": "Fleet setup artifact generated from the recorded source package.",
+      "references": [
+        {
+          "id": "BRN-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        },
+        {
+          "id": "REQ-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        },
+        {
+          "id": "ARC-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        },
+        {
+          "id": "IMP-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        }
+      ],
+      "reviewed_sha256": null,
+      "generated_from": [
+        ".fleet/source.json"
+      ]
+    },
+    {
+      "path": ".fleet/hooks/templates/schemas/riker-journal.schema.json",
+      "role": "support",
+      "mode": "generated",
+      "reason": "Fleet setup artifact generated from the recorded source package.",
+      "references": [
+        {
+          "id": "BRN-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        },
+        {
+          "id": "REQ-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        },
+        {
+          "id": "ARC-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        },
+        {
+          "id": "IMP-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        }
+      ],
+      "reviewed_sha256": null,
+      "generated_from": [
+        ".fleet/source.json"
+      ]
+    },
+    {
+      "path": ".fleet/hooks/templates/schemas/riker-rules.schema.json",
+      "role": "support",
+      "mode": "generated",
+      "reason": "Fleet setup artifact generated from the recorded source package.",
+      "references": [
+        {
+          "id": "BRN-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        },
+        {
+          "id": "REQ-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        },
+        {
+          "id": "ARC-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        },
+        {
+          "id": "IMP-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        }
+      ],
+      "reviewed_sha256": null,
+      "generated_from": [
+        ".fleet/source.json"
+      ]
+    },
+    {
+      "path": ".fleet/hooks/templates/schemas/riker-runtime.schema.json",
+      "role": "support",
+      "mode": "generated",
+      "reason": "Fleet setup artifact generated from the recorded source package.",
+      "references": [
+        {
+          "id": "BRN-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        },
+        {
+          "id": "REQ-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        },
+        {
+          "id": "ARC-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        },
+        {
+          "id": "IMP-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        }
+      ],
+      "reviewed_sha256": null,
+      "generated_from": [
+        ".fleet/source.json"
+      ]
+    },
+    {
+      "path": ".fleet/hooks/templates/schemas/riker-settings.schema.json",
+      "role": "support",
+      "mode": "generated",
+      "reason": "Fleet setup artifact generated from the recorded source package.",
+      "references": [
+        {
+          "id": "BRN-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        },
+        {
+          "id": "REQ-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        },
+        {
+          "id": "ARC-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        },
+        {
+          "id": "IMP-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        }
+      ],
+      "reviewed_sha256": null,
+      "generated_from": [
+        ".fleet/source.json"
+      ]
+    },
+    {
+      "path": ".fleet/hooks/templates/schemas/riker-telemetry.schema.json",
+      "role": "support",
+      "mode": "generated",
+      "reason": "Fleet setup artifact generated from the recorded source package.",
+      "references": [
+        {
+          "id": "BRN-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        },
+        {
+          "id": "REQ-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        },
+        {
+          "id": "ARC-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        },
+        {
+          "id": "IMP-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        }
+      ],
+      "reviewed_sha256": null,
+      "generated_from": [
+        ".fleet/source.json"
+      ]
+    },
+    {
+      "path": ".fleet/hooks/templates/schemas/tracking.schema.json",
+      "role": "support",
+      "mode": "generated",
+      "reason": "Fleet setup artifact generated from the recorded source package.",
+      "references": [
+        {
+          "id": "BRN-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        },
+        {
+          "id": "REQ-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        },
+        {
+          "id": "ARC-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        },
+        {
+          "id": "IMP-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        }
+      ],
+      "reviewed_sha256": null,
+      "generated_from": [
+        ".fleet/source.json"
+      ]
+    },
+    {
+      "path": ".fleet/host-hooks/claude.json",
+      "role": "support",
+      "mode": "generated",
+      "reason": "Fleet setup artifact generated from the recorded source package.",
+      "references": [
+        {
+          "id": "BRN-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        },
+        {
+          "id": "REQ-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        },
+        {
+          "id": "ARC-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        },
+        {
+          "id": "IMP-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        }
+      ],
+      "reviewed_sha256": null,
+      "generated_from": [
+        ".fleet/source.json"
+      ]
+    },
+    {
+      "path": ".fleet/host-hooks/codex.json",
+      "role": "support",
+      "mode": "generated",
+      "reason": "Fleet setup artifact generated from the recorded source package.",
+      "references": [
+        {
+          "id": "BRN-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        },
+        {
+          "id": "REQ-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        },
+        {
+          "id": "ARC-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        },
+        {
+          "id": "IMP-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        }
+      ],
+      "reviewed_sha256": null,
+      "generated_from": [
+        ".fleet/source.json"
+      ]
+    },
+    {
+      "path": ".fleet/project.json",
+      "role": "support",
+      "mode": "generated",
+      "reason": "Fleet setup artifact generated from the recorded source package.",
+      "references": [
+        {
+          "id": "BRN-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        },
+        {
+          "id": "REQ-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        },
+        {
+          "id": "ARC-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        },
+        {
+          "id": "IMP-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        }
+      ],
+      "reviewed_sha256": null,
+      "generated_from": [
+        ".fleet/source.json"
+      ]
+    },
+    {
+      "path": ".fleet/source.json",
+      "role": "support",
+      "mode": "manifest",
+      "reason": "Fleet setup artifact generated from the recorded source package.",
+      "references": [
+        {
+          "id": "BRN-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        },
+        {
+          "id": "REQ-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        },
+        {
+          "id": "ARC-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        },
+        {
+          "id": "IMP-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        }
+      ],
+      "reviewed_sha256": null
+    },
+    {
+      "path": ".gitattributes",
+      "role": "support",
+      "mode": "generated",
+      "reason": "Fleet setup artifact generated from the recorded source package.",
+      "references": [
+        {
+          "id": "BRN-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        },
+        {
+          "id": "REQ-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        },
+        {
+          "id": "ARC-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        },
+        {
+          "id": "IMP-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        }
+      ],
+      "reviewed_sha256": null,
+      "generated_from": [
+        ".fleet/source.json"
+      ]
+    },
+    {
+      "path": ".githooks/pre-commit",
+      "role": "support",
+      "mode": "generated",
+      "reason": "Fleet setup artifact generated from the recorded source package.",
+      "references": [
+        {
+          "id": "BRN-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        },
+        {
+          "id": "REQ-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        },
+        {
+          "id": "ARC-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        },
+        {
+          "id": "IMP-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        }
+      ],
+      "reviewed_sha256": null,
+      "generated_from": [
+        ".fleet/source.json"
+      ]
+    },
+    {
+      "path": "README.md",
+      "role": "support",
+      "mode": "generated",
+      "reason": "Fleet setup artifact generated from the recorded source package.",
+      "references": [
+        {
+          "id": "BRN-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        },
+        {
+          "id": "REQ-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        },
+        {
+          "id": "ARC-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        },
+        {
+          "id": "IMP-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        }
+      ],
+      "reviewed_sha256": null,
+      "generated_from": [
+        ".fleet/source.json"
+      ]
+    },
+    {
+      "path": "agents.json",
+      "role": "support",
+      "mode": "generated",
+      "reason": "Fleet setup artifact generated from the recorded source package.",
+      "references": [
+        {
+          "id": "BRN-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        },
+        {
+          "id": "REQ-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        },
+        {
+          "id": "ARC-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        },
+        {
+          "id": "IMP-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        }
+      ],
+      "reviewed_sha256": null,
+      "generated_from": [
+        ".fleet/source.json"
+      ]
+    },
+    {
+      "path": "scout-settings.json",
+      "role": "support",
+      "mode": "generated",
+      "reason": "Fleet setup artifact generated from the recorded source package.",
+      "references": [
+        {
+          "id": "BRN-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        },
+        {
+          "id": "REQ-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        },
+        {
+          "id": "ARC-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        },
+        {
+          "id": "IMP-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        }
+      ],
+      "reviewed_sha256": null,
+      "generated_from": [
+        ".fleet/source.json"
+      ]
+    },
+    {
+      "path": "scripts/fleet_completion.py",
+      "role": "support",
+      "mode": "generated",
+      "reason": "Fleet setup artifact generated from the recorded source package.",
+      "references": [
+        {
+          "id": "BRN-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        },
+        {
+          "id": "REQ-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        },
+        {
+          "id": "ARC-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        },
+        {
+          "id": "IMP-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        }
+      ],
+      "reviewed_sha256": null,
+      "generated_from": [
+        ".fleet/source.json"
+      ]
+    },
+    {
+      "path": "scripts/fleet_hook.ps1",
+      "role": "support",
+      "mode": "generated",
+      "reason": "Fleet setup artifact generated from the recorded source package.",
+      "references": [
+        {
+          "id": "BRN-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        },
+        {
+          "id": "REQ-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        },
+        {
+          "id": "ARC-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        },
+        {
+          "id": "IMP-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        }
+      ],
+      "reviewed_sha256": null,
+      "generated_from": [
+        ".fleet/source.json"
+      ]
+    },
+    {
+      "path": "scripts/fleet_hook.sh",
+      "role": "support",
+      "mode": "generated",
+      "reason": "Fleet setup artifact generated from the recorded source package.",
+      "references": [
+        {
+          "id": "BRN-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        },
+        {
+          "id": "REQ-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        },
+        {
+          "id": "ARC-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        },
+        {
+          "id": "IMP-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        }
+      ],
+      "reviewed_sha256": null,
+      "generated_from": [
+        ".fleet/source.json"
+      ]
+    },
+    {
+      "path": "scripts/fleet_tracking.py",
+      "role": "support",
+      "mode": "generated",
+      "reason": "Fleet setup artifact generated from the recorded source package.",
+      "references": [
+        {
+          "id": "BRN-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        },
+        {
+          "id": "REQ-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        },
+        {
+          "id": "ARC-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        },
+        {
+          "id": "IMP-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        }
+      ],
+      "reviewed_sha256": null,
+      "generated_from": [
+        ".fleet/source.json"
+      ]
+    },
+    {
+      "path": "templates/schemas/riker-rules.schema.json",
+      "role": "support",
+      "mode": "generated",
+      "reason": "Fleet setup artifact generated from the recorded source package.",
+      "references": [
+        {
+          "id": "BRN-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        },
+        {
+          "id": "REQ-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        },
+        {
+          "id": "ARC-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        },
+        {
+          "id": "IMP-0001",
+          "reviewed_revision": 1,
+          "review_note": "Fleet setup starter; semantic adoption remains in progress."
+        }
+      ],
+      "reviewed_sha256": null,
+      "generated_from": [
+        ".fleet/source.json"
+      ]
+    }
+  ]
+}

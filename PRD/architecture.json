@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "id": "DOC-0003",
+  "revision": 1,
+  "document": "architecture",
+  "status": "draft",
+  "title": "Architecture",
+  "items": [
+    {
+      "id": "ARC-0001",
+      "revision": 1,
+      "kind": "method",
+      "title": "Versioned YAML graph and schema checks",
+      "description": "Use the documented YAML stages, file map and tracking schemas with deterministic validation and agent review.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0001"
+      ],
+      "links": [
+        {
+          "id": "REQ-0001",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Initial method contract; inspect before adopting."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Planning method starter; no product approval or delivery claim."
+        }
+      ],
+      "evidence": []
+    }
+  ]
+}

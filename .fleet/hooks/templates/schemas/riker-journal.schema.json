@@ -1,0 +1,98 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "riker-journal.schema.json",
+  "title": "Riker transaction journal manifest",
+  "description": "Mirrors temp/riker/journal/<id>/manifest.json as written and checked by riker_journal._load_manifest. Trace: BRN-0008 BRN-0009 BRN-0010 BRN-0012 REQ-0006 REQ-0007 REQ-0008 REQ-0010 ARC-0006 IMP-0006",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "operation",
+    "status",
+    "entries"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{32}$"
+    },
+    "operation": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "status": {
+      "enum": [
+        "prepared",
+        "committing",
+        "committed",
+        "recovering",
+        "rolled_back"
+      ]
+    },
+    "entries": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/entry"
+      }
+    }
+  },
+  "$defs": {
+    "nhash": {
+      "oneOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "before_hash",
+        "after_hash",
+        "before_file",
+        "after_file"
+      ],
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "before_hash": {
+          "$ref": "#/$defs/nhash"
+        },
+        "after_hash": {
+          "$ref": "#/$defs/nhash"
+        },
+        "before_file": {
+          "oneOf": [
+            {
+              "type": "string",
+              "pattern": "^before/[0-9]+$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "after_file": {
+          "oneOf": [
+            {
+              "type": "string",
+              "pattern": "^after/[0-9]+$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

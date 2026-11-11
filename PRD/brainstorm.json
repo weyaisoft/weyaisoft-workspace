@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "id": "DOC-0001",
+  "revision": 1,
+  "document": "brainstorm",
+  "status": "draft",
+  "title": "Brainstorm",
+  "items": [
+    {
+      "id": "BRN-0001",
+      "revision": 1,
+      "kind": "method",
+      "title": "Traceable planning method",
+      "description": "Keep project intent, dependencies, revisions and evidence connected without copying another product.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0001"
+      ],
+      "links": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Planning method starter; no product approval or delivery claim."
+        }
+      ],
+      "evidence": []
+    }
+  ]
+}

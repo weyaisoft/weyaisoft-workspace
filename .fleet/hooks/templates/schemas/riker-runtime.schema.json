@@ -1,0 +1,69 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "riker-runtime.schema.json",
+  "title": "Riker scout saved state",
+  "description": "Mirrors temp/memory-scout/<session>/state.json. The brief is optional and is cleared when retrieval is disabled. Legacy state without observed or source_fingerprint stays valid; the scout treats it as stale. Trace: BRN-0008 BRN-0009 BRN-0010 BRN-0012 REQ-0006 REQ-0007 REQ-0008 REQ-0010 ARC-0006 IMP-0006",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "recent_requests"
+  ],
+  "properties": {
+    "recent_requests": {
+      "type": "array",
+      "maxItems": 3,
+      "items": {
+        "type": "string"
+      }
+    },
+    "brief": {
+      "type": "string"
+    },
+    "observed": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/observed"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "source_fingerprint": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "$defs": {
+    "observed": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "settings_revision",
+        "settings_hash",
+        "rules_revision",
+        "rules_hash"
+      ],
+      "properties": {
+        "settings_revision": {
+          "type": "integer"
+        },
+        "settings_hash": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "rules_revision": {
+          "type": "integer"
+        },
+        "rules_hash": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "schemas_hash": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    }
+  }
+}

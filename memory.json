@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "project": {
+    "name": "Evo_Auth",
+    "repository": {
+      "url": null,
+      "remote": null,
+      "default_branch": "master"
+    },
+    "validation_python": "D:/Projects/Fleet/temp/fleet-venv/Scripts/python.exe",
+    "locale": null,
+    "timezone": null,
+    "team": {
+      "system": null,
+      "lead": null,
+      "roles": {}
+    }
+  },
+  "facts": {},
+  "preferences": {},
+  "open_questions": [],
+  "active_tasks": []
+}

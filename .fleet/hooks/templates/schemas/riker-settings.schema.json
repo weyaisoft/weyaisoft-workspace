@@ -1,0 +1,99 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "riker-settings.schema.json",
+  "title": "Riker settings",
+  "description": "Feature switches, source bindings and guard limits stored in scout-settings.json. Trace: BRN-0008 BRN-0009 BRN-0010 BRN-0012 REQ-0006 REQ-0007 REQ-0008 REQ-0010 ARC-0006 IMP-0006.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "revision", "features", "bindings"],
+  "properties": {
+    "schema_version": {"type": "integer", "const": 1, "title": "Schema version"},
+    "revision": {"type": "integer", "minimum": 0, "title": "Revision", "description": "0 for built-in defaults; on-disk files must be >= 1."},
+    "features": {
+      "type": "object",
+      "title": "Features",
+      "additionalProperties": false,
+      "required": ["retrieval", "compaction_replay", "patterns", "monitoring", "guard", "scout_emphasis", "pin_rules"],
+      "properties": {
+        "retrieval": {"type": "boolean", "title": "Retrieval", "description": "Retrieve relevant project memory for prompts."},
+        "compaction_replay": {"type": "boolean", "title": "Compaction replay", "description": "Replay key context after conversation compaction."},
+        "patterns": {"type": "boolean", "title": "Patterns", "description": "Use recorded patterns in scout retrieval and in guard classification."},
+        "monitoring": {"type": "boolean", "title": "Monitoring", "description": "Record optional timing observations; the mandatory audit record is always kept regardless of this switch."},
+        "guard": {"type": "string", "enum": ["off", "advisory", "enforce"], "title": "Guard", "description": "Enforce blocks source-linked violations at confidence 0.75 or above. Uncertain judgements advise. Operational failures deny; off skips classification after configuration checks."},
+        "scout_emphasis": {"type": "string", "enum": ["balanced", "rules-first"], "title": "Scout emphasis", "description": "Balance retrieved context or put rules first."},
+        "pin_rules": {"type": "boolean", "title": "Pin rules", "description": "Always include rules in injected context, within the existing brief size limit; rules beyond that limit are truncated."}
+      }
+    },
+    "bindings": {
+      "type": "object",
+      "title": "Source bindings",
+      "additionalProperties": false,
+      "required": ["memory", "tracking", "decisions", "patterns", "changelog", "brainstorm", "prd", "architecture", "implementation", "adoption", "rules"],
+      "properties": {
+        "memory": {"$ref": "#/$defs/binding", "title": "Memory"},
+        "tracking": {"$ref": "#/$defs/binding", "title": "Tracking"},
+        "decisions": {"$ref": "#/$defs/binding", "title": "Decisions"},
+        "patterns": {"$ref": "#/$defs/binding", "title": "Patterns"},
+        "changelog": {"$ref": "#/$defs/binding", "title": "Changelog"},
+        "brainstorm": {"$ref": "#/$defs/binding", "title": "Brainstorm"},
+        "prd": {"$ref": "#/$defs/binding", "title": "PRD"},
+        "architecture": {"$ref": "#/$defs/binding", "title": "Architecture"},
+        "implementation": {"$ref": "#/$defs/binding", "title": "Implementation"},
+        "adoption": {"$ref": "#/$defs/binding", "title": "Adoption"},
+        "rules": {"$ref": "#/$defs/binding", "title": "Rules"}
+      }
+    },
+    "guard_limits": {
+      "type": "object",
+      "title": "Guard limits",
+      "description": "How large a tool call the PreToolUse guard can judge. Optional; absent means the built-in defaults.",
+      "additionalProperties": false,
+      "required": ["classifier_models", "hosts"],
+      "properties": {
+        "classifier_models": {"type": "object", "title": "Classifier models", "description": "Context limits per Jev model, in tokens, from TypeSafe's documentation. The guard denies when its model has no entry.", "minProperties": 1, "propertyNames": {"pattern": "^jev-[0-9]+[.][0-9]+[.][0-9]+$"}, "additionalProperties": {"$ref": "#/$defs/classifier_limits"}},
+        "hosts": {
+          "type": "object",
+          "title": "Agent hosts",
+          "description": "Per agent host: an optional byte cap on the redacted action and whether to retry an oversized call with long context.",
+          "additionalProperties": false,
+          "required": ["codex", "claude"],
+          "properties": {
+            "codex": {"$ref": "#/$defs/host_limits", "title": "Codex"},
+            "claude": {"$ref": "#/$defs/host_limits", "title": "Claude Code"}
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "binding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "format", "schema"],
+      "properties": {
+        "path": {"type": "string", "minLength": 1, "title": "Path", "description": "Relative path in the project root, PRD/ or records/."},
+        "format": {"type": "string", "enum": ["json", "yaml"], "title": "Format"},
+        "schema": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*[.]schema[.]json$", "title": "Schema", "description": "Basename of a *.schema.json file in templates/schemas."}
+      }
+    },
+    "classifier_limits": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["per_question_tokens", "per_request_tokens", "long_context_tokens"],
+      "properties": {
+        "per_question_tokens": {"type": "integer", "minimum": 1000, "title": "Per-question tokens", "description": "Default limit for the state plus any one question."},
+        "per_request_tokens": {"type": "integer", "minimum": 1000, "title": "Per-request tokens", "description": "Default limit for the state plus all questions."},
+        "long_context_tokens": {"type": "integer", "minimum": 1000, "title": "Long-context tokens", "description": "Per-request and per-question limit when the long-context header is sent."}
+      }
+    },
+    "host_limits": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["max_action_bytes", "long_context"],
+      "properties": {
+        "max_action_bytes": {"oneOf": [{"type": "integer", "minimum": 1}, {"type": "null"}], "title": "Maximum action bytes", "description": "Deny redacted tool calls above this size before calling Jev. Null means only the classifier's limits apply."},
+        "long_context": {"type": "boolean", "title": "Long-context fallback", "description": "Retry once with Jev long context when the default context refuses the call (HTTP 400). Long context is slower and less accurate."}
+      }
+    }
+  }
+}

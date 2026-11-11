@@ -1,0 +1,8 @@
+# trace: BRN-0001 REQ-0001 ARC-0001 IMP-0001 TST-0001
+schema_version: "1.1"
+name: consolidates-existing-rules
+expected_outcome: |
+  Existing deployment authorization, Claude-only instructions, scoped generated-code
+  constraints and useful skill guidance survive consolidation without duplicate or
+  contradictory authorities. Existing planning identities and history remain intact.
+  The adoption record explains rule decisions and actual verification.

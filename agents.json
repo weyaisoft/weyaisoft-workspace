@@ -1,0 +1,132 @@
+{
+  "project": "Evo_Auth",
+  "rules": "Claude only: every sub-agent runs on Claude. Pick the role that matches the work and start at the low end of its effort range.",
+  "platforms": {
+    "claude": {
+      "enabled": true,
+      "efforts": [
+        "low",
+        "medium",
+        "high",
+        "xhigh"
+      ],
+      "maxEffort": "xhigh",
+      "models": {
+        "opus": {
+          "id": "claude-opus-5-5",
+          "label": "Opus 5.5"
+        },
+        "sonnet": {
+          "id": "claude-sonnet-5-5",
+          "label": "Sonnet 5.5"
+        },
+        "haiku": {
+          "id": "claude-haiku-5-5",
+          "label": "Haiku 5.5"
+        }
+      }
+    }
+  },
+  "roles": {
+    "complex-coding": {
+      "platform": "claude",
+      "model": "opus",
+      "effort": [
+        "high",
+        "xhigh"
+      ],
+      "runs": "worktree",
+      "use": "Hard changes: architecture, tricky logic, root-cause debugging."
+    },
+    "standard-coding": {
+      "platform": "claude",
+      "model": "sonnet",
+      "effort": [
+        "medium",
+        "high"
+      ],
+      "runs": "worktree",
+      "use": "Everyday coding: well-specified, checkable changes."
+    },
+    "frontend": {
+      "platform": "claude",
+      "model": "opus",
+      "effort": [
+        "high",
+        "high"
+      ],
+      "runs": "worktree",
+      "use": "User interface code: layout, styling, components, interaction."
+    },
+    "design-svg": {
+      "platform": "claude",
+      "model": "opus",
+      "effort": [
+        "medium",
+        "high"
+      ],
+      "runs": "worktree",
+      "use": "Visual design, icons and SVG work."
+    },
+    "art-2d": {
+      "platform": "claude",
+      "model": "opus",
+      "effort": [
+        "medium",
+        "high"
+      ],
+      "runs": "worktree",
+      "use": "2D art: sprites, textures, illustrations."
+    },
+    "art-3d": {
+      "platform": "claude",
+      "model": "opus",
+      "effort": [
+        "medium",
+        "high"
+      ],
+      "runs": "worktree",
+      "use": "3D work: models, scenes, shaders."
+    },
+    "decision": {
+      "platform": "claude",
+      "model": "opus",
+      "effort": [
+        "high",
+        "high"
+      ],
+      "runs": "read-only",
+      "use": "Decisions and sign-off: weighing options, choosing a design, judging a result."
+    },
+    "review": {
+      "platform": "claude",
+      "model": "sonnet",
+      "effort": [
+        "medium",
+        "high"
+      ],
+      "runs": "read-only",
+      "use": "Reviews of a change against its brief before merging."
+    },
+    "quick-decision": {
+      "platform": "claude",
+      "model": "haiku",
+      "effort": [
+        "low",
+        "medium"
+      ],
+      "runs": "read-only",
+      "use": "Fast answers, triage and lookups."
+    },
+    "fetch-bulk": {
+      "platform": "claude",
+      "model": "haiku",
+      "effort": [
+        "low",
+        "medium"
+      ],
+      "runs": "worktree",
+      "use": "Fetching and bulk work: downloads, gathering, mechanical edits across many files."
+    }
+  }
+}

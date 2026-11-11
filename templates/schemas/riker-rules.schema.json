@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "riker-rules.schema.json",
+  "title": "Riker managed rules",
+  "description": "Canonical rule store published into managed regions of root AGENTS.md / CLAUDE.md. Trace: BRN-0008 BRN-0009 BRN-0010 BRN-0012 REQ-0006 REQ-0007 REQ-0008 REQ-0010 ARC-0006 IMP-0006",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "revision", "rules"],
+  "default": {"schema_version": 1, "revision": 0, "rules": []},
+  "properties": {
+    "schema_version": {"title": "Schema version", "type": "integer", "const": 1, "readOnly": true},
+    "revision": {"title": "Store revision", "description": "Incremented on every accepted change; 0 means an empty default store.", "type": "integer", "minimum": 0, "readOnly": true},
+    "rules": {"title": "Rules", "type": "array", "items": {"$ref": "#/$defs/rule"}}
+  },
+  "$defs": {
+    "noMarkers": {
+      "description": "Managed region delimiters are forbidden in rule data.",
+      "not": {"anyOf": [{"pattern": "<!-- riker:rules begin -->"}, {"pattern": "<!-- riker:rules end -->"}]}
+    },
+    "target": {"title": "Target file", "type": "string", "enum": ["AGENTS.md", "CLAUDE.md"]},
+    "rule": {
+      "title": "Rule",
+      "description": "A managed instruction rule rendered as a Markdown bullet in each target file.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "revision", "title", "text", "category", "mode", "enabled", "deleted", "targets", "sources", "history"],
+      "properties": {
+        "id": {"title": "Rule ID", "type": "string", "pattern": "^RUL-[0-9a-f]{32}$", "readOnly": true},
+        "revision": {"title": "Rule revision", "type": "integer", "minimum": 1, "readOnly": true},
+        "title": {"title": "Title", "description": "Single-line summary.", "type": "string", "minLength": 1, "pattern": "^[^\\r\\n]*$", "$ref": "#/$defs/noMarkers"},
+        "text": {"title": "Rule text", "description": "Markdown rule body; first line becomes the bullet, later lines are indented continuations.", "type": "string", "minLength": 1, "$ref": "#/$defs/noMarkers"},
+        "category": {"title": "Category", "description": "Single-line heading grouping rules; empty for none.", "type": "string", "pattern": "^[^\\r\\n]*$", "$ref": "#/$defs/noMarkers"},
+        "mode": {"title": "Mode", "description": "All modes are published to the managed instructions and supplied to scout; advisory and enforce rules are additionally used by guard.", "type": "string", "enum": ["guidance", "advisory", "enforce"]},
+        "enabled": {"title": "Enabled", "type": "boolean"},
+        "deleted": {"title": "Deleted", "description": "Tombstone flag; use delete/restore operations.", "type": "boolean", "readOnly": true},
+        "targets": {"title": "Targets", "type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/target"}},
+        "sources": {"title": "Sources", "description": "Server-derived provenance metadata.", "type": "array", "items": {"type": "object"}, "readOnly": true},
+        "history": {"title": "History", "description": "Previous snapshots {utc, action, prior}.", "type": "array", "items": {"type": "object"}, "readOnly": true}
+      }
+    }
+  }
+}

@@ -1,0 +1,89 @@
+{
+  "schema_version": 1,
+  "revision": 1,
+  "features": {
+    "retrieval": true,
+    "compaction_replay": true,
+    "patterns": true,
+    "monitoring": true,
+    "guard": "advisory",
+    "scout_emphasis": "balanced",
+    "pin_rules": false
+  },
+  "bindings": {
+    "memory": {
+      "path": "memory.json",
+      "format": "json",
+      "schema": "memory.schema.json"
+    },
+    "tracking": {
+      "path": "memory.json",
+      "format": "json",
+      "schema": "memory.schema.json"
+    },
+    "decisions": {
+      "path": "decisions.json",
+      "format": "json",
+      "schema": "decisions.schema.json"
+    },
+    "patterns": {
+      "path": "patterns.json",
+      "format": "json",
+      "schema": "patterns.schema.json"
+    },
+    "changelog": {
+      "path": "changelog.json",
+      "format": "json",
+      "schema": "changelog.schema.json"
+    },
+    "brainstorm": {
+      "path": "PRD/brainstorm.json",
+      "format": "json",
+      "schema": "planning.schema.json"
+    },
+    "prd": {
+      "path": "PRD/prd.json",
+      "format": "json",
+      "schema": "planning.schema.json"
+    },
+    "architecture": {
+      "path": "PRD/architecture.json",
+      "format": "json",
+      "schema": "planning.schema.json"
+    },
+    "implementation": {
+      "path": "PRD/implementation.json",
+      "format": "json",
+      "schema": "planning.schema.json"
+    },
+    "adoption": {
+      "path": "PRD/adoption.json",
+      "format": "json",
+      "schema": "adoption.schema.json"
+    },
+    "rules": {
+      "path": "rules.json",
+      "format": "json",
+      "schema": "riker-rules.schema.json"
+    }
+  },
+  "guard_limits": {
+    "classifier_models": {
+      "jev-1.14.0": {
+        "per_question_tokens": 32000,
+        "per_request_tokens": 64000,
+        "long_context_tokens": 262000
+      }
+    },
+    "hosts": {
+      "codex": {
+        "max_action_bytes": 18000,
+        "long_context": false
+      },
+      "claude": {
+        "max_action_bytes": 18000,
+        "long_context": false
+      }
+    }
+  }
+}
