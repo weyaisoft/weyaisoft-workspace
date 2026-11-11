@@ -51,6 +51,16 @@ open_questions: []
 # Task fields: id, outcome, status, acceptance_check, evidence, blockers, attempts.
 # Statuses: open, in_progress, blocked, verified. Archive completed outcomes in changelog.yaml.
 active_tasks:
+  - id: goal26a_store_audit
+    outcome: "Goal 26 slice a (REQ-0024, REQ-0025, ARC-0014) - the store audits itself after commits: the whole materialised world is checked again in batches, one per scheduled run, and the report names what a corrupted store holds that the rules refuse."
+    status: in_progress
+    acceptance_check: "A sealed load and every new revision are audited batch by batch and pass; a corrupted capsule or an unreadable row is named in the report while nothing else is written; a save during an audit restarts it at the new revision; the audit passes on a 50,000-capsule world with each run measured; live, a corrupted copy of owner's store is named by the audit after the next save."
+    evidence:
+      - "Built on branch feat/store-audit."
+      - "Decision (builder, wwud) - store_audit_in_batches."
+      - "fork/capsule-store: cargo test --test store_audit 8 passed (load audited batch by batch, corrupted capsule named, unreadable row named, corruption found at the next revision, a save restarts the audit, a damaged prefix restarts it, an unloaded world isn't audited, a stored example change set isn't tried against the world but an unreadable one is named); the last fails with the filter removed (status failed, tests/store_audit.rs:137)."
+      - "Profiled on the 50,000-capsule world (CAPC_PROFILE, temporary timers in load_documents, reverted): each batch's load re-tries the baseline's 8 example change sets, 4 of them (types, settings, catalogue) as full trials of the whole world - batch 3 14.1 s of which 12.7 s, batch 13 160.9 s; the audit now leaves the change sets out (decision store_audit_in_batches); the same slowdown in world loads is on PRD/triage.md."
+    blockers: []
   - id: goal20_component_type_revisions
     outcome: "Goal 20 (REQ-0007, REQ-0010) - components and types change revision safely: a use pins an exact revision or follows latest; a new component revision offers a change set to each exact consumer; a type default change reaches every capsule with no own value; a running app keeps its type revisions until restart and shows a new one as waiting."
     status: done
