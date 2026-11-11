@@ -209,3 +209,48 @@ fn field() { issue("J_AFTER_FIELD"); }
     assert_eq!(prod, ["B_RAW", "C_GIVEN \"quoted\"", "G_AFTER", "I_AFTER_VARIANT", "J_AFTER_FIELD"]);
     assert_eq!(test, ["A_HELPER", "a", "b", "F_TESTED", "{\"x\": \"\\\"}", "}", "H_TESTED"]);
 }
+
+/// TST-0007: a refusal names the capsule, the field path and a fix. For every pinned refused example, the refusal it
+/// pins carries a fix, and when its path lies inside a capsule (a capsule document, a package's `.capsules[N]` or a
+/// change set's `.put[N].capsule`, in the example or in a document it touches) it names that capsule's id. A fault in
+/// a text, theme, trace, catalogue or schema
+/// document has no capsule to name.
+#[test]
+fn every_pinned_refusal_names_its_capsule_and_gives_a_fix() {
+    let options = capsule_compiler::Options::default();
+    let root = options.root.clone();
+    let mut session = capsule_compiler::Session::new(&options);
+    let pins: serde_json::Value = serde_json::from_str(&fs::read_to_string(root.join("examples/expect-capc.json")).unwrap()).unwrap();
+    let index = |path: &str, field: &str| path.strip_prefix(&format!(".{field}["))
+        .and_then(|rest| rest.split_once(']')).and_then(|(n, rest)| Some((n.parse::<usize>().ok()?, rest.to_string())));
+    let (mut checked, mut named, mut wrong) = (0, 0, vec![]);
+    for (name, pin) in pins.as_object().unwrap() {
+        let example = root.join("examples/invalid").join(name);
+        if !example.is_file() { continue }
+        let document: serde_json::Value = serde_json::from_str(&fs::read_to_string(&example).unwrap()).unwrap_or_default();
+        let report = session.check(std::slice::from_ref(&example), 0);
+        let found = report.refusals.iter().find(|d| pin["code"] == d.code && pin["message"] == d.message.as_str());
+        let Some(refusal) = found else { wrong.push(format!("{name}: its pinned refusal isn't given")); continue };
+        checked += 1;
+        if refusal.fix.trim().is_empty() { wrong.push(format!("{name}: {} gives no fix", refusal.code)) }
+        // The path lies in the example (from `.`) or in another document it touches (from that file's path), such as
+        // a shared menu: the capsule named is the one holding the path.
+        let pinned = pin["path"].as_str().unwrap();
+        let (document, path) = match pinned.find(".json").filter(|_| !pinned.starts_with('.')) {
+            Some(end) => (serde_json::from_str(&fs::read_to_string(root.join(&pinned[..end + 5])).unwrap()).unwrap_or_default(),
+                &pinned[end + 5..]),
+            None => (document, pinned),
+        };
+        let owner = if document["schema"] == "capsuleer/capsule@1" { Some(&document["id"]) }
+            else if let Some((n, _)) = index(path, "capsules") { Some(&document["capsules"][n]["id"]) }
+            else if let Some((n, rest)) = index(path, "put") { rest.starts_with(".capsule").then(|| &document["put"][n]["capsule"]["id"]) }
+            else { None };
+        if let Some(id) = owner.and_then(|id| id.as_str()) {
+            named += 1;
+            if refusal.capsule != id { wrong.push(format!("{name}: {} names capsule {:?}, not {id}", refusal.code, refusal.capsule)) }
+        }
+    }
+    assert!(wrong.is_empty(), "{wrong:#?}");
+    // Every refused example was checked, and the capsule rule reached the capsule faults among them.
+    assert!(checked >= 200 && named >= 100, "checked {checked}, named {named}");
+}

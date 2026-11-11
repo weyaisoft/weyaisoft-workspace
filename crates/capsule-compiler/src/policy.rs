@@ -15,6 +15,11 @@ fn issue(
     path: &str,
     message: impl Into<String>,
 ) {
+    let message = message.into();
+    // A menu or keymap two capsules share is walked once for each; its faults are said once.
+    if errors.iter().any(|e| e.code == code && e.capsule == cap && e.path == path && e.message == message) {
+        return;
+    }
     let mut d = Diagnostic::new(Phase::Policy, code, cap, path, message);
     d.fix = match code {
         "A_LOGIC_POLICY" => "Enable logic.bypassed or group:logic for a type that supplies logic.",
@@ -81,9 +86,11 @@ fn trigger(t: &Value) -> String {
         _ => "long_press".into(),
     }
 }
+// `holder` is the capsule whose values hold `path`, which a refusal names; `t` is the type of the capsule the menu
+// is for, which decides which settings and parts it may offer.
 fn menu(
     w: &World,
-    owner: &Value,
+    holder: &Value,
     t: &Value,
     menu_id: &str,
     trail: &mut BTreeSet<String>,
@@ -91,7 +98,7 @@ fn menu(
     path: &str,
     errors: &mut Vec<Diagnostic>,
 ) {
-    let id = s(&owner["id"]);
+    let id = s(&holder["id"]);
     let Some(m) = w.get("capsule", menu_id) else {
         return;
     };
@@ -114,9 +121,10 @@ fn menu(
         "{}.values.content.menu.items",
         w.table("capsule")[menu_id].path
     );
+    // The menu's items are its own values, so a fault in them names the menu.
     items(
         w,
-        owner,
+        m,
         t,
         &value(w, m, mt, "content.menu.items")["items"],
         trail,
@@ -128,7 +136,7 @@ fn menu(
 }
 fn items(
     w: &World,
-    owner: &Value,
+    holder: &Value,
     t: &Value,
     rows: &Value,
     trail: &mut BTreeSet<String>,
@@ -136,7 +144,7 @@ fn items(
     path: &str,
     errors: &mut Vec<Diagnostic>,
 ) {
-    let id = s(&owner["id"]);
+    let id = s(&holder["id"]);
     for (i, item) in list(rows).iter().enumerate() {
         let at = format!("{path}.items[{i}]");
         if depth > MENU_DEPTH {
@@ -150,8 +158,8 @@ fn items(
             continue;
         }
         match s(&item["kind"]) {
-            "submenu" => items(w, owner, t, &item["items"], trail, depth + 1, &at, errors),
-            "menu" => menu(w, owner, t, s(&item["menu"]), trail, depth + 1, &at, errors),
+            "submenu" => items(w, holder, t, &item["items"], trail, depth + 1, &at, errors),
+            "menu" => menu(w, holder, t, s(&item["menu"]), trail, depth + 1, &at, errors),
             "setting" => {
                 let key = s(&item["setting"]);
                 if let Some(d) = w.get("setting", key) {
@@ -397,15 +405,16 @@ pub(super) fn capsule_unit(w: &World, id: &str, e: &Entry, errors: &mut Vec<Diag
             && target["kind"] == "setting"
             && policy(t, s(&target["setting"])) == "off"
         {
+            // The binding is the keymap's own value, so the refusal names the keymap.
             issue(
                 errors,
                 "A_KEYMAP_SETTING_OFF",
-                id,
+                km_id,
                 &format!(
                     "{}.values.content.keymap.bindings.bindings[{i}].target.setting",
                     w.table("capsule")[km_id].path
                 ),
-                "keymap changes a setting switched off for this type",
+                format!("keymap changes {}, which is off for type {}", s(&target["setting"]), s(&t["id"])),
             );
         }
     }

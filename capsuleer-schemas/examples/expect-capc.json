@@ -952,7 +952,7 @@
  "keymap-setting-off.json": {
   "code": "A_KEYMAP_SETTING_OFF",
   "path": ".capsules[0].values.content.keymap.bindings.bindings[0].target.setting",
-  "message": "keymap changes a setting switched off for this type"
+  "message": "keymap changes content.table.page_size, which is off for type control"
  },
  "keymap-toggle-not-bool.json": {
   "code": "T_KEYMAP",
