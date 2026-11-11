@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0002",
-  "revision": 12,
+  "revision": 13,
   "document": "product_requirements",
   "status": "accepted",
   "title": "Product Requirements",
@@ -330,8 +330,8 @@
         {
           "id": "BRN-0048",
           "relation": "derives_from",
-          "reviewed_revision": 6,
-          "review_note": "Read r4: Marked the point of review 4 that review 8 ruling Q1 amends (point b's token and handshake refusal bucket per address), so this record does not state it as the current plan."
+          "reviewed_revision": 7,
+          "review_note": "Read r7: Marked the point review 9 ruling 9 amends: auth-event retention is now in the records. No change needed here: review 4's retention point is marked as amended by review 9; nothing here depends on it."
         },
         {
           "id": "BRN-0053",
@@ -428,8 +428,8 @@
         {
           "id": "BRN-0048",
           "relation": "derives_from",
-          "reviewed_revision": 6,
-          "review_note": "Read r4: Marked the point of review 4 that review 8 ruling Q1 amends (point b's token and handshake refusal bucket per address), so this record does not state it as the current plan."
+          "reviewed_revision": 7,
+          "review_note": "Read r7: Marked the point review 9 ruling 9 amends: auth-event retention is now in the records. No change needed here: review 4's retention point is marked as amended by review 9; nothing here depends on it."
         },
         {
           "id": "BRN-0053",
@@ -963,8 +963,8 @@
         {
           "id": "BRN-0048",
           "relation": "derives_from",
-          "reviewed_revision": 6,
-          "review_note": "Read r4: Marked the point of review 4 that review 8 ruling Q1 amends (point b's token and handshake refusal bucket per address), so this record does not state it as the current plan."
+          "reviewed_revision": 7,
+          "review_note": "Read r7: Marked the point review 9 ruling 9 amends: auth-event retention is now in the records. No change needed here: review 4's retention point is marked as amended by review 9; nothing here depends on it."
         },
         {
           "id": "BRN-0053",
@@ -1007,10 +1007,10 @@
     },
     {
       "id": "REQ-0016",
-      "revision": 5,
+      "revision": 6,
       "kind": "requirement",
       "title": "Redirect rule: relative paths or allowed origins",
-      "description": "redirect may be a relative path (starting with exactly one /, not // or /\\) or an absolute URL whose origin is in allowedRedirectOrigins. That list defaults to the origin of publicUrl and takes exact origins only, no RegExps. Anything else falls back to afterSignInUrl (default /) and records a warning event, so the product cannot be used as an open redirect. The redirect is sealed in the sign-in cookie at start (REQ-0075) and never read from the callback's query string. The fallback warning is recorded at most once per client address in each rate-limit window, and at most 100 times in each 600 s across the site; above either limit the fallback still happens and only the event is skipped (REQ-0019, finding N6). <RedirectToSignIn> sends the current path and query. afterSignOutUrl and signInUrl are settings with defaults in the config definition. Check: /a/b?c=d is kept; //evil.example, /\\evil.example, a path containing a tab or newline, a value over 2,048 characters, javascript:, and an absolute URL whose origin is not listed each fall back to afterSignInUrl with one warning event; with the site-wide fallback bucket full, a bad redirect still falls back and records no event.",
+      "description": "redirect may be a relative path (starting with exactly one /, not // or /\\) or an absolute URL whose origin is in allowedRedirectOrigins. That list defaults to the origin of publicUrl and takes exact origins only, no RegExps. Anything else falls back to afterSignInUrl (default /) and records a warning event, so the product cannot be used as an open redirect. The redirect is sealed in the sign-in cookie at start (REQ-0075) and never read from the callback's query string. The fallback warning is recorded at most once per client address in each rate-limit window, and at most 100 times in each 600 s across the site; above either limit the fallback still happens and only the event is skipped (REQ-0019, finding N6). <RedirectToSignIn> sends the current path and query. afterSignOutUrl and signInUrl are settings with defaults in the config definition. Check: /a/b?c=d is kept; //evil.example, /\\evil.example, a path containing a tab or newline, a value over 2,048 characters, javascript:, and an absolute URL whose origin is not listed each fall back to afterSignInUrl with one warning event; with the site-wide bucket redirect_fallback_site full, a bad redirect still falls back and records no event.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -1071,8 +1071,8 @@
         {
           "id": "BRN-0048",
           "relation": "derives_from",
-          "reviewed_revision": 6,
-          "review_note": "Read r4: Marked the point of review 4 that review 8 ruling Q1 amends (point b's token and handshake refusal bucket per address), so this record does not state it as the current plan."
+          "reviewed_revision": 7,
+          "review_note": "Read r7: Marked the point review 9 ruling 9 amends: auth-event retention is now in the records. No change needed here: review 4's retention point is marked as amended by review 9; nothing here depends on it."
         }
       ],
       "history": [
@@ -1095,6 +1095,10 @@
         {
           "revision": 5,
           "summary": "Accepted by the lead (IMP-0004) on the spec author's rulings in reviews 1 to 8; status draft to accepted, contract unchanged."
+        },
+        {
+          "revision": 6,
+          "summary": "Named the rate-limit buckets by the names of review 9 ruling 1 (redirect_fallback_site, redirect_fallback, callback_refusal, sign_in_account, session_refresh, self_read, self_service) where this item described one."
         }
       ],
       "evidence": []
@@ -1227,10 +1231,10 @@
     },
     {
       "id": "REQ-0019",
-      "revision": 8,
+      "revision": 9,
       "kind": "requirement",
       "title": "Rate limiting",
-      "description": "Requests are rate-limited by fixed-window counters kept in storage, written here with no library. A limit that trips refuses the request with Retry-After and resets when its window ends. A plain start has no bucket and writes no storage, except the redirect_fallback buckets when it refuses a redirect: redirect_fallback_site:all, 100 per 600 s across the site, is hit first, and redirect_fallback per client address, 1 per 600 s, only when the site bucket admits, so above 100 per 600 s neither bucket writes a row (REQ-0016, recheck finding 4). A start with intent=reverify touches no bucket either: with a refresh candidate whose MAC verifies it runs its storage read and acts on the outcome, and without one it makes no storage call (review 8 ruling Q1, which replaces review 5 item a; review 7 ruling B). A request that carries nothing to check (no oauth cookie at the callback, no refresh value whose MAC verifies at the handshake, POST {basePath}/token, POST {basePath}/signout, reverify start or the sign-in revocation, no Bearer token at GET {basePath}/me or GET {basePath}/sessions) and a request refused by the Origin check count toward no bucket, so a cross-site page cannot spend a visitor's buckets with cookieless requests (finding N2). callback counts per client address only the exchanges that are refused after the oauth cookie opened, so many users behind one address are not limited by each other's successes; successful refresh exchanges are limited per session, and successful sign-ins per provider account. GET {basePath}/me and GET {basePath}/sessions when they carry a Bearer token count per client address, and the self-service POSTs per session. A request whose refresh values all fail the MAC check is junk: it makes no storage call, counts toward no bucket and gets the route's generic nothing-matched refusal (review 7 ruling B); junk still costs one HTTP action call, which is host-level abuse the product does not try to solve, and the docs say so. The handshake, POST {basePath}/token, POST {basePath}/signout and reverify start have no per-address bucket (review 8 ruling Q1): junk makes no storage call and counts nowhere; a candidate whose MAC verifies is always read and its outcome is acted on in full (a live match rotates under the per-session success limit, reuse revokes, any other refusal gets the generic refusal); nothing shared can be tripped, so a caller on the same public address cannot switch off reuse detection or block another user's refresh. There is no per-session refusal bucket: every refused request with a valid candidate costs the same small fixed set of reads, the session and its user, whatever the number of candidates (review 7 detail 8, review 8 ruling Q1); someone holding a real token, even one from a revoked session, can make the server do the small fixed set of reads (the session and its user) per request with no limit from the product; raw request volume is left to the host's rate limiting (REQ-0082). The defaults, each a setting: callback refusals per address 20 per 600 s; sign-in successes per provider account 10 per 600 s; token and handshake per session 60 per 600 s; GET {basePath}/me and GET {basePath}/sessions carrying a Bearer token, per address 300 per 600 s; self-service POSTs per session 30 per 600 s; redirect_fallback_site:all 100 per 600 s; redirect_fallback per address 1 per 600 s. The client address is hashed (REQ-0045). The order on token and handshake is: the session is live, then the verified candidates are classified (current, grace, reuse or newer, REQ-0081), then the session bucket, so a tripped limit never hides a reuse. Every counter row carries an expiry. A limiter write deletes only its own key's row, and only when that row's window has ended; other expired rows are removed by a batched cleanup of at most 1,000 rows per run behind a singleton guard, so rows from addresses that never return do not pile up and limiter writes do not contend for the same old rows (finding N3). Users who share one client address can still use up each other's per-address buckets, the callback refusal bucket and that of GET {basePath}/me and GET {basePath}/sessions, and the security model says so (REQ-0082). The limits are settings with defaults (REQ-0055). Check: refused callbacks from one address trip its bucket while successful sign-ins from the same address do not; a reused token behind a tripped session bucket is still detected and revokes the session; every 429 carries Retry-After; expired counter rows are removed by the batched cleanup, and a limiter write deletes no row but its own; cookieless requests to start, callback and handshake with valid redirects touch no bucket and write no row; two concurrent cleanup triggers leave one scheduled chain; a plain start, a reverify start without candidates and a reverify start refused after its read touch no bucket and write no limiter row; with redirect_fallback_site:all tripped, a fallback from a new address writes no row; requests with 0, 1 and 50 junk refresh values make no storage call and write no bucket row at handshake, POST {basePath}/token, sign-out, reverify start and sign-in; requests with a valid candidate refused after the read write no limiter row at the handshake, POST {basePath}/token, sign-out and reverify start, and after 1,000 of them from one address a reused token sent from that address is still detected and revokes its session, and a live token sent from it still rotates.",
+      "description": "Requests are rate-limited by fixed-window counters kept in storage, written here with no library. A limit that trips refuses the request with Retry-After and resets when its window ends. A plain start has no bucket and writes no storage, except the two fallback buckets when it refuses a redirect: redirect_fallback_site (key redirect_fallback_site:all), 100 per 600 s across the site, is hit first, and redirect_fallback per client address, 1 per 600 s, only when redirect_fallback_site admits, so above 100 per 600 s neither bucket writes a row (REQ-0016, recheck finding 4). A start with intent=reverify touches no bucket either: with a refresh candidate whose MAC verifies it runs its storage read and acts on the outcome, and without one it makes no storage call (review 8 ruling Q1, which replaces review 5 item a; review 7 ruling B). A request that carries nothing to check (no oauth cookie at the callback, no refresh value whose MAC verifies at the handshake, POST {basePath}/token, POST {basePath}/signout, reverify start or the sign-in revocation, no Bearer token at GET {basePath}/me or GET {basePath}/sessions) and a request refused by the Origin check count toward no bucket, so a cross-site page cannot spend a visitor's buckets with cookieless requests (finding N2). callback_refusal counts per client address only the exchanges that are refused after the oauth cookie opened, so many users behind one address are not limited by each other's successes; successful refresh exchanges are limited per session (session_refresh), and successful sign-ins per provider account (sign_in_account). GET {basePath}/me and GET {basePath}/sessions when they carry a Bearer token count per client address (self_read), and the self-service POSTs per session (self_service). A request whose refresh values all fail the MAC check is junk: it makes no storage call, counts toward no bucket and gets the route's generic nothing-matched refusal (review 7 ruling B); junk still costs one HTTP action call, which is host-level abuse the product does not try to solve, and the docs say so. The handshake, POST {basePath}/token, POST {basePath}/signout and reverify start have no per-address bucket (review 8 ruling Q1): junk makes no storage call and counts nowhere; a candidate whose MAC verifies is always read and its outcome is acted on in full (a live match rotates under the per-session success limit (session_refresh), reuse revokes, any other refusal gets the generic refusal); nothing shared can be tripped, so a caller on the same public address cannot switch off reuse detection or block another user's refresh. There is no per-session refusal bucket: every refused request with a valid candidate costs the same small fixed set of reads, the session and its user, whatever the number of candidates (review 7 detail 8, review 8 ruling Q1); someone holding a real token, even one from a revoked session, can make the server do the small fixed set of reads (the session and its user) per request with no limit from the product; raw request volume is left to the host's rate limiting (REQ-0082). There are seven buckets. Each name is the setting rateLimits.<name>.{limit, windowSeconds} and the prefix of the bucket's storage keys (review 9 ruling 1). Name, subject and default: redirect_fallback_site, the whole site (subject all), 100 per 600 s; redirect_fallback, client address, 1 per 600 s; callback_refusal, client address, 20 per 600 s; sign_in_account, provider account, 10 per 600 s; session_refresh, session (token and handshake), 60 per 600 s; self_read, client address (GET {basePath}/me and GET {basePath}/sessions carrying a Bearer token), 300 per 600 s; self_service, session (the self-service POSTs), 30 per 600 s. The client address is hashed (REQ-0045). The order on token and handshake is: the session is live, then the verified candidates are classified (current, grace, reuse or newer, REQ-0081), then the session_refresh bucket, so a tripped limit never hides a reuse. Every counter row carries an expiry. A limiter write deletes only its own key's row, and only when that row's window has ended; other expired rows are removed by a batched cleanup of at most 1,000 rows per run behind a singleton guard, so rows from addresses that never return do not pile up and limiter writes do not contend for the same old rows (finding N3). Users who share one client address can still use up each other's per-address buckets, callback_refusal and self_read, the bucket of GET {basePath}/me and GET {basePath}/sessions, and the security model says so (REQ-0082). The limits are settings with defaults (REQ-0055). Check: refused callbacks from one address trip callback_refusal for that address while successful sign-ins from the same address do not; a reused token behind a tripped session_refresh bucket is still detected and revokes the session; every 429 carries Retry-After; expired counter rows are removed by the batched cleanup, and a limiter write deletes no row but its own; cookieless requests to start, callback and handshake with valid redirects touch no bucket and write no row; two concurrent cleanup triggers leave one scheduled chain; a plain start, a reverify start without candidates and a reverify start refused after its read touch no bucket and write no limiter row; with redirect_fallback_site:all tripped, a fallback from a new address writes no row; requests with 0, 1 and 50 junk refresh values make no storage call and write no bucket row at handshake, POST {basePath}/token, sign-out, reverify start and sign-in; requests with a valid candidate refused after the read write no limiter row at the handshake, POST {basePath}/token, sign-out and reverify start, and after 1,000 of them from one address a reused token sent from that address is still detected and revokes its session, and a live token sent from it still rotates.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -1284,14 +1288,14 @@
         {
           "id": "BRN-0048",
           "relation": "derives_from",
-          "reviewed_revision": 6,
-          "review_note": "Read r4: Marked the point of review 4 that review 8 ruling Q1 amends (point b's token and handshake refusal bucket per address), so this record does not state it as the current plan."
+          "reviewed_revision": 7,
+          "review_note": "Read r7: Marked the point review 9 ruling 9 amends: auth-event retention is now in the records. No change needed here: review 4's retention point is marked as amended by review 9; nothing here depends on it."
         },
         {
           "id": "BRN-0050",
           "relation": "derives_from",
-          "reviewed_revision": 5,
-          "review_note": "Read r3: Marked item a of review 5, which review 8 ruling Q1 replaces (reverify start refusals counted toward the token and handshake refusal bucket, peeked before the read)."
+          "reviewed_revision": 6,
+          "review_note": "Read r6: Marked item (f), which review 9 ruling 9 settles: auth-event retention is now in the records. No change needed here: review 5 item (f) is marked as settled by review 9; nothing here depends on it."
         },
         {
           "id": "BRN-0053",
@@ -1338,16 +1342,20 @@
         {
           "revision": 8,
           "summary": "Accepted by the lead (IMP-0004) on the spec author's rulings in reviews 1 to 8; status draft to accepted, contract unchanged."
+        },
+        {
+          "revision": 9,
+          "summary": "Named the rate-limit buckets by the names of review 9 ruling 1 (redirect_fallback_site, redirect_fallback, callback_refusal, sign_in_account, session_refresh, self_read, self_service) where this item described one: the seven buckets with their setting keys rateLimits.<name>.{limit, windowSeconds}, subjects and defaults. Named the rate-limit buckets by the names of review 9 ruling 1 (redirect_fallback_site, redirect_fallback, callback_refusal, sign_in_account, session_refresh, self_read, self_service) where this item described one."
         }
       ],
       "evidence": []
     },
     {
       "id": "REQ-0020",
-      "revision": 8,
+      "revision": 9,
       "kind": "requirement",
       "title": "Data model",
-      "description": "Storage is an interface with these records: users (id, displayName, avatarUrl, createdAt, updatedAt, bannedAt?, deletedAt?, revokedAllAt?, publicMetadata, privateMetadata); accounts (userId, provider, providerUserId unique with provider, login, linkedAt); sessions (sessionId, userId, createdAt, lastActiveAt, lastVerifiedAt?, expiresAt, revokedAt?, revokeReason?, currentGeneration, currentNonceHashes, previousNonceHash?, previousUsedAt?, userAgent); rateLimits (key, windowStart, count, expiresAt); cleanupJobs (key, jobId), the singleton guard of the batched cleanup of expired rows (REQ-0019); authEvents. There is no OAuth state record: a sign-in attempt lives only in the sealed cookie (REQ-0075). There is no refresh token table and no token history (review 6 ruling 1): currentNonceHashes holds the nonce hashes of the usable tokens of currentGeneration, the token issued by the last sign-in or rotation plus any grace siblings; previousNonceHash is the hash of the token that started the last normal rotation and previousUsedAt when it was first used (REQ-0008). sessionId is 128 random bits written as exactly 22 base64url characters, made by the product with the nonce before the session is created, not by the database; it is stored as an indexed field, by_sessionId, and every operation looks a session up by it. A session id is 128 random bits, so it is never reused, even after its row is deleted; creating a session whose id already exists is refused as a guard (review 7 detail 6, review 8 detail 4). users.revokedAllAt makes revoke-all and ban one write however many sessions the user has: a session created at or before it grants nothing. publicMetadata is readable by the client; privateMetadata is server only (REQ-0068). Indexes are named by_<fields>. All writes go through the adapter's functions; the app never writes these tables directly. In the Convex component the tables are isolated from the app's own, so their names need no prefix (REQ-0051). sessions.revokedAt and users.deletedAt are the flags that revocation and deletion set in their first mutation (REQ-0076). Check: the component schema has exactly these tables and fields, and no oauthStates or refreshTokens table; creating a session with an existing sessionId is refused; a session id is 22 base64url characters.",
+      "description": "Storage is an interface with these records: users (id, displayName, avatarUrl, createdAt, updatedAt, bannedAt?, deletedAt?, revokedAllAt?, publicMetadata, privateMetadata); accounts (userId, provider, providerUserId unique with provider, login, linkedAt); sessions (sessionId, userId, createdAt, lastActiveAt, lastVerifiedAt?, expiresAt, revokedAt?, revokeReason?, currentGeneration, currentNonceHashes, previousNonceHash?, previousUsedAt?, userAgent); rateLimits (key, windowStart, count, expiresAt); cleanupJobs (key, jobId), the singleton guards of the batched cleanups of expired rows (REQ-0019, REQ-0021); authEvents, each row carrying expiresAt (REQ-0021, review 9 ruling 9). There is no OAuth state record: a sign-in attempt lives only in the sealed cookie (REQ-0075). There is no refresh token table and no token history (review 6 ruling 1): currentNonceHashes holds the nonce hashes of the usable tokens of currentGeneration, the token issued by the last sign-in or rotation plus any grace siblings; previousNonceHash is the hash of the token that started the last normal rotation and previousUsedAt when it was first used (REQ-0008). sessionId is 128 random bits written as exactly 22 base64url characters, made by the product with the nonce before the session is created, not by the database; it is stored as an indexed field, by_sessionId, and every operation looks a session up by it. A session id is 128 random bits, so it is never reused, even after its row is deleted; creating a session whose id already exists is refused as a guard (review 7 detail 6, review 8 detail 4). users.revokedAllAt makes revoke-all and ban one write however many sessions the user has: a session created at or before it grants nothing. publicMetadata is readable by the client; privateMetadata is server only (REQ-0068). Indexes are named by_<fields>. All writes go through the adapter's functions; the app never writes these tables directly. In the Convex component the tables are isolated from the app's own, so their names need no prefix (REQ-0051). sessions.revokedAt and users.deletedAt are the flags that revocation and deletion set in their first mutation (REQ-0076). Check: the component schema has exactly these tables and fields, and no oauthStates or refreshTokens table; creating a session with an existing sessionId is refused; a session id is 22 base64url characters.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -1401,8 +1409,8 @@
         {
           "id": "BRN-0048",
           "relation": "derives_from",
-          "reviewed_revision": 6,
-          "review_note": "Read r4: Marked the point of review 4 that review 8 ruling Q1 amends (point b's token and handshake refusal bucket per address), so this record does not state it as the current plan."
+          "reviewed_revision": 7,
+          "review_note": "Read r7: Marked the point review 9 ruling 9 amends: auth-event retention is now in the records. This item carries the same change."
         },
         {
           "id": "BRN-0053",
@@ -1449,16 +1457,20 @@
         {
           "revision": 8,
           "summary": "Accepted by the lead (IMP-0004) on the spec author's rulings in reviews 1 to 8; status draft to accepted, contract unchanged."
+        },
+        {
+          "revision": 9,
+          "summary": "authEvents rows carry expiresAt and cleanupJobs also guards their sweep (review 9 ruling 9)."
         }
       ],
       "evidence": []
     },
     {
       "id": "REQ-0021",
-      "revision": 4,
+      "revision": 5,
       "kind": "requirement",
       "title": "Audit events",
-      "description": "The product records an authEvents row for sign_in, sign_out, refresh_reuse, session revocation, ban, delete and the redirect fallback warning of REQ-0016, with type, userId?, sessionId? and at. Every refresh reuse and every revocation is recorded. An event never contains a token, a secret or a raw IP address. A revocation records its reason, among them replaced when a new sign-in in the same browser replaces the session (REQ-0007). Check: each listed action writes one event of its type, and a scan of every event field finds no token, secret or address.",
+      "description": "The product records an authEvents row for sign_in, sign_out, refresh_reuse, session revocation, ban, delete and the redirect fallback warning of REQ-0016, with type, userId?, sessionId?, at and expiresAt. Every refresh reuse and every revocation is recorded. An event never contains a token, a secret or a raw IP address. A revocation records its reason, among them replaced when a new sign-in in the same browser replaces the session (REQ-0007). Retention (review 9 ruling 9): expiresAt is set when the row is written, to at plus the setting authEvents.retentionSeconds (REQ-0055), default 7,776,000 (90 days), from 86,400 to 34,560,000 (1 to 400 days). A batched cleanup of at most 1,000 rows per run behind a singleton guard removes rows whose expiresAt has passed, as for expired counter rows (REQ-0019). Changing the setting does not rewrite rows already written, and the docs say so. Deleting an account also removes that user's events through the same batched deletion (REQ-0023). Check: each listed action writes one event of its type, an expired event row is removed by the cleanup while an unexpired one is kept, a row written before the setting changed keeps its expiresAt, and a scan of every event field finds no token, secret or address.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -1517,6 +1529,10 @@
         {
           "revision": 4,
           "summary": "Accepted by the lead (IMP-0004) on the spec author's rulings in reviews 1 to 8; status draft to accepted, contract unchanged."
+        },
+        {
+          "revision": 5,
+          "summary": "Auth event retention (review 9 ruling 9): rows carry expiresAt from authEvents.retentionSeconds, a guarded batched sweep removes expired rows, changing the setting rewrites nothing, and account deletion removes the user's events."
         }
       ],
       "evidence": []
@@ -1581,10 +1597,10 @@
     },
     {
       "id": "REQ-0023",
-      "revision": 4,
+      "revision": 5,
       "kind": "requirement",
       "title": "Account deletion",
-      "description": "deleteUser sets users.deletedAt in its first mutation, which ends access at once, then hard-deletes the user's accounts and sessions in batches (REQ-0076) and anonymises the user row. After the last batch, no account or session row for that user remains. A user deleting their own account goes through POST {basePath}/account/delete (REQ-0044), which needs reverification (REQ-0065) before it deletes. Review 1 applies reverification to that route and does not apply it to deleteUser called from server code.",
+      "description": "deleteUser sets users.deletedAt in its first mutation, which ends access at once, then hard-deletes the user's accounts, sessions and auth events in batches (REQ-0076, review 9 ruling 9) and anonymises the user row. After the last batch, no account, session or auth event row for that user remains; the anonymised user row keeps its id and deletedAt. A user deleting their own account goes through POST {basePath}/account/delete (REQ-0044), which needs reverification (REQ-0065) before it deletes. Review 1 applies reverification to that route and does not apply it to deleteUser called from server code.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -1619,6 +1635,10 @@
         {
           "revision": 4,
           "summary": "Accepted by the lead (IMP-0004) on the spec author's rulings in reviews 1 to 8; status draft to accepted, contract unchanged."
+        },
+        {
+          "revision": 5,
+          "summary": "Account deletion also removes the user's auth events in its batches (review 9 ruling 9)."
         }
       ],
       "evidence": []
@@ -1726,8 +1746,8 @@
         {
           "id": "BRN-0048",
           "relation": "derives_from",
-          "reviewed_revision": 6,
-          "review_note": "Read r4: Marked the point of review 4 that review 8 ruling Q1 amends (point b's token and handshake refusal bucket per address), so this record does not state it as the current plan."
+          "reviewed_revision": 7,
+          "review_note": "Read r7: Marked the point review 9 ruling 9 amends: auth-event retention is now in the records. No change needed here: review 4's retention point is marked as amended by review 9; nothing here depends on it."
         }
       ],
       "history": [
@@ -2781,8 +2801,8 @@
         {
           "id": "BRN-0048",
           "relation": "derives_from",
-          "reviewed_revision": 6,
-          "review_note": "Read r4: Marked the point of review 4 that review 8 ruling Q1 amends (point b's token and handshake refusal bucket per address), so this record does not state it as the current plan."
+          "reviewed_revision": 7,
+          "review_note": "Read r7: Marked the point review 9 ruling 9 amends: auth-event retention is now in the records. No change needed here: review 4's retention point is marked as amended by review 9; nothing here depends on it."
         }
       ],
       "history": [
@@ -2944,10 +2964,10 @@
     },
     {
       "id": "REQ-0044",
-      "revision": 6,
+      "revision": 7,
       "kind": "requirement",
       "title": "Self-service session and account endpoints",
-      "description": "Four endpoints serve the signed-in user: GET {basePath}/me returns the user, linked accounts, the session id and its expiry (allow-listed fields) and replaces the dropped GET {basePath}/session; GET {basePath}/sessions lists the user's live sessions; POST {basePath}/sessions/revoke revokes one of the user's own sessions by id, and revoking the current one signs out; POST {basePath}/account/delete deletes the account. All four need a Bearer access token whose session is live and whose user is not banned, checked in storage so a revoked session or a banned user cannot use a token that has not yet expired. The POSTs also pass the Origin check and follow the refusal and rate-limit rules of the other endpoints. They act only on the caller's own records. Account deletion also needs reverification (REQ-0065). These are what useSessions() and UserProfile need. GET {basePath}/me and GET {basePath}/sessions count per client address only when they carry a Bearer token; a request without one counts toward no bucket (REQ-0019). Check: a revoked session's unexpired token is refused by all four; revoking another user's session id gets the same refusal as an unknown id.",
+      "description": "Four endpoints serve the signed-in user: GET {basePath}/me returns the user, linked accounts, the session id and its expiry (allow-listed fields) and replaces the dropped GET {basePath}/session; GET {basePath}/sessions lists the user's live sessions; POST {basePath}/sessions/revoke revokes one of the user's own sessions by id, and revoking the current one signs out; POST {basePath}/account/delete deletes the account. All four need a Bearer access token whose session is live and whose user is not banned, checked in storage so a revoked session or a banned user cannot use a token that has not yet expired. The POSTs also pass the Origin check and follow the refusal and rate-limit rules of the other endpoints. They act only on the caller's own records. Account deletion also needs reverification (REQ-0065). These are what useSessions() and UserProfile need. GET {basePath}/me and GET {basePath}/sessions count toward self_read per client address only when they carry a Bearer token; a request without one counts toward no bucket (REQ-0019). Check: a revoked session's unexpired token is refused by all four; revoking another user's session id gets the same refusal as an unknown id.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -3002,8 +3022,8 @@
         {
           "id": "BRN-0048",
           "relation": "derives_from",
-          "reviewed_revision": 6,
-          "review_note": "Read r4: Marked the point of review 4 that review 8 ruling Q1 amends (point b's token and handshake refusal bucket per address), so this record does not state it as the current plan."
+          "reviewed_revision": 7,
+          "review_note": "Read r7: Marked the point review 9 ruling 9 amends: auth-event retention is now in the records. No change needed here: review 4's retention point is marked as amended by review 9; nothing here depends on it."
         }
       ],
       "history": [
@@ -3030,6 +3050,10 @@
         {
           "revision": 6,
           "summary": "Accepted by the lead (IMP-0004) on the spec author's rulings in reviews 1 to 8; status draft to accepted, contract unchanged."
+        },
+        {
+          "revision": 7,
+          "summary": "Named the rate-limit buckets by the names of review 9 ruling 1 (redirect_fallback_site, redirect_fallback, callback_refusal, sign_in_account, session_refresh, self_read, self_service) where this item described one."
         }
       ],
       "evidence": []
@@ -3082,8 +3106,8 @@
         {
           "id": "REQ-0019",
           "relation": "derives_from",
-          "reviewed_revision": 8,
-          "review_note": "Read r7: Review 8 ruling Q1: the token and handshake refusal bucket per address, 300 per 600 s, and its setting are removed, so the handshake, POST {basePath}/token, sign-out and reverify start have no per-address bucket; sign-out also leaves the per-address bucket it shared with GET {basePath}/me and GET {basePath}/sessions, which keep it."
+          "reviewed_revision": 9,
+          "review_note": "Read r9: Named the rate-limit buckets by the names of review 9 ruling 1 (redirect_fallback_site, redirect_fallback, callback_refusal, sign_in_account, session_refresh, self_read, self_service) where this item described one: the seven buckets with their setting keys rateLimits.<name>.{limit, windowSeconds}, subjects and defaults. Named the rate-limit buckets by the names of review 9 ruling 1 (redirect_fallback_site, redirect_fallback, callback_refusal, sign_in_account, session_refresh, self_read, self_service) where this item described one. No change needed here: the bucket names label the same buckets, subjects and defaults; nothing here describes a bucket without its name."
         },
         {
           "id": "BRN-0041",
@@ -3555,8 +3579,8 @@
         {
           "id": "REQ-0020",
           "relation": "derives_from",
-          "reviewed_revision": 8,
-          "review_note": "Read r7: Review 8 detail 4 (the last security look's Low finding): non-reuse of session ids is credited to the 128 random bits; refusing an existing id is only a guard."
+          "reviewed_revision": 9,
+          "review_note": "Read r9: authEvents rows carry expiresAt and cleanupJobs also guards their sweep (review 9 ruling 9). No change needed here: the authEvents table gains expiresAt and its own sweep guard; nothing here reads that table."
         },
         {
           "id": "BRN-0041",
@@ -3759,10 +3783,10 @@
     },
     {
       "id": "REQ-0055",
-      "revision": 4,
+      "revision": 5,
       "kind": "requirement",
       "title": "One validated configuration object with defaults",
-      "description": "createAuth(config) takes one object. Every name, path, lifetime, limit, provider and cookie attribute has a safe default. A hand-written validator with no dependency checks the object at start-up and gives exact errors: the setting's name and what is wrong. It refuses a publicUrl that is not absolute, a development cookie mode unless publicUrl is http on a loopback host, a clock skew allowance above 60 seconds, a refresh.reuseGraceSeconds above 60 , an access-token lifetime outside 1 to 15 minutes and a session lifetime outside 1 hour to 400 days. Settings include publicUrl (required), basePath (default /auth), appId (the aud value, default the origin of publicUrl, REQ-0010), cookies.prefix (default evo), allowedOrigins (default the origin of publicUrl, REQ-0017), allowedRedirectOrigins, afterSignInUrl, afterSignOutUrl, signInUrl, refresh.reuseGraceSeconds, reverification.maxAgeSeconds, the session lifetime (default 30 days, from 1 hour to 400 days, the browsers' cookie limit), the access-token lifetime, the clock skew allowance (REQ-0069), the development cookie mode (REQ-0042), the limit and window of each rate-limit bucket (REQ-0019) and which providers are enabled. Secrets are never in the object (REQ-0056). Check: each refusal named above, and an unknown key, gives the setting's name and what is wrong.",
+      "description": "createAuth(config) takes one object. Every name, path, lifetime, limit, provider and cookie attribute has a safe default. A hand-written validator with no dependency checks the object at start-up and gives exact errors: the setting's name and what is wrong. It refuses a publicUrl that is not absolute, a development cookie mode unless publicUrl is http on a loopback host, a clock skew allowance above 60 seconds, a refresh.reuseGraceSeconds above 60 , an access-token lifetime outside 1 to 15 minutes and a session lifetime outside 1 hour to 400 days. Settings include publicUrl (required), basePath (default /auth), appId (the aud value, default the origin of publicUrl, REQ-0010), cookies.prefix (default evo), allowedOrigins (default the origin of publicUrl, REQ-0017), allowedRedirectOrigins, afterSignInUrl, afterSignOutUrl, signInUrl, refresh.reuseGraceSeconds, reverification.maxAgeSeconds, the session lifetime (default 30 days, from 1 hour to 400 days, the browsers' cookie limit), the access-token lifetime, the clock skew allowance (REQ-0069), the development cookie mode (REQ-0042), the limit and window of each of the seven named rate-limit buckets (REQ-0019), how long auth events are kept, authEvents.retentionSeconds (REQ-0021), and which providers are enabled. Secrets are never in the object (REQ-0056). Check: each refusal named above, and an unknown key, gives the setting's name and what is wrong.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -3828,16 +3852,20 @@
         {
           "revision": 4,
           "summary": "Accepted by the lead (IMP-0004) on the spec author's rulings in reviews 1 to 8; status draft to accepted, contract unchanged."
+        },
+        {
+          "revision": 5,
+          "summary": "Listed the seven named buckets (review 9 ruling 1) and the auth event retention setting authEvents.retentionSeconds (review 9 ruling 9) among the settings."
         }
       ],
       "evidence": []
     },
     {
       "id": "REQ-0056",
-      "revision": 5,
+      "revision": 6,
       "kind": "requirement",
       "title": "Secrets come from env through fromEnv()",
-      "description": "Secrets come from the environment through fromEnv(env, role), under documented EVO_AUTH_* names. The roles are render (the public keys only, for getAuth), proxy (EVO_AUTH_PROXY_SECRET only, for createAuthProxy) and auth (everything, for the auth endpoints); each role requires and returns only its own variables, and getAuth and createAuthProxy accept only their role's object. EVO_AUTH_SECRET is the master secret: base64url text that decodes to 32 or more bytes. fromEnv refuses a value that is not base64url or decodes to fewer bytes. The decoded bytes are the input key material for HKDF-SHA-256 with the fixed salt evo-auth, and each internal key has its own versioned label: evo-auth/v1/client-address for the address HMAC key, evo-auth/v1/oauth-flow for the sign-in cookie's AES-256-GCM key (REQ-0075), and evo-auth/v1/refresh-mac for the refresh MAC key, imported as a non-extractable HMAC-SHA-256 key (REQ-0008). No internal key is a separate secret. EVO_AUTH_PROXY_SECRET is shared by the auth deployment and the app's proxy only. The signing keys are EVO_AUTH_SIGNING_KEY and EVO_AUTH_PUBLIC_KEYS (REQ-0011), and the GitHub provider reads EVO_AUTH_GITHUB_CLIENT_ID and EVO_AUTH_GITHUB_CLIENT_SECRET. The configuration the developer writes holds none of them (REQ-0055); fromEnv returns them as a separate object passed to createAuth. Check: fromEnv refuses a master secret that decodes to 31 bytes or is not base64url, naming the variable and never the value; role render and role proxy return no other secret; the keys derived for the three labels differ.",
+      "description": "Secrets come from the environment through fromEnv(env, role), under documented EVO_AUTH_* names. The roles are render (the public keys only, for getAuth), proxy (EVO_AUTH_PROXY_SECRET only, for createAuthProxy) and auth (everything, for the auth endpoints); each role requires and returns only its own variables, and getAuth and createAuthProxy accept only their role's object. EVO_AUTH_SECRET is the master secret: base64url text that decodes to 32 or more bytes. fromEnv refuses a value that is not base64url or decodes to fewer bytes. EVO_AUTH_PROXY_SECRET has the same rule, base64url text that decodes to 32 or more bytes, and fromEnv refuses it otherwise. Start-up is refused when EVO_AUTH_PROXY_SECRET decodes to the same bytes as EVO_AUTH_SECRET: the proxy secret sits on the app server, so a reused value would put the master secret there (REQ-0033). Role auth reads both and refuses the pair; role proxy sees only the proxy secret, so evo-auth check, which reads both names, also reports it (review 9 ruling 6). The decoded bytes are the input key material for HKDF-SHA-256 with the fixed salt evo-auth, and each internal key has its own versioned label: evo-auth/v1/client-address for the address HMAC key, evo-auth/v1/oauth-flow for the sign-in cookie's AES-256-GCM key (REQ-0075), and evo-auth/v1/refresh-mac for the refresh MAC key, imported as a non-extractable HMAC-SHA-256 key (REQ-0008). No internal key is a separate secret. EVO_AUTH_PROXY_SECRET is shared by the auth deployment and the app's proxy only. The signing keys are EVO_AUTH_SIGNING_KEY and EVO_AUTH_PUBLIC_KEYS (REQ-0011), and the GitHub provider reads EVO_AUTH_GITHUB_CLIENT_ID and EVO_AUTH_GITHUB_CLIENT_SECRET. The configuration the developer writes holds none of them (REQ-0055); fromEnv returns them as a separate object passed to createAuth. Check: fromEnv refuses a master secret or a proxy secret that decodes to 31 bytes or is not base64url, naming the variable and never the value; role auth refuses a proxy secret equal to the master secret, naming both variables and neither value; role render and role proxy return no other secret; the keys derived for the three labels differ.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -3894,8 +3922,8 @@
         {
           "id": "REQ-0055",
           "relation": "derives_from",
-          "reviewed_revision": 4,
-          "review_note": "Read REQ-0055 r3: adds appId, the session lifetime range (1 hour to 400 days) and per-bucket rate limits. This item was revised in the same change to match."
+          "reviewed_revision": 5,
+          "review_note": "Read r5: Listed the seven named buckets (review 9 ruling 1) and the auth event retention setting authEvents.retentionSeconds (review 9 ruling 9) among the settings. No change needed here: the settings list gains the bucket names and the retention setting, which the configuration items carry."
         },
         {
           "id": "BRN-0046",
@@ -3948,6 +3976,10 @@
         {
           "revision": 5,
           "summary": "Accepted by the lead (IMP-0004) on the spec author's rulings in reviews 1 to 8; status draft to accepted, contract unchanged."
+        },
+        {
+          "revision": 6,
+          "summary": "EVO_AUTH_PROXY_SECRET has the strength rule of EVO_AUTH_SECRET and start-up is refused when the two are equal (review 9 ruling 6)."
         }
       ],
       "evidence": []
@@ -4096,8 +4128,8 @@
         {
           "id": "REQ-0020",
           "relation": "derives_from",
-          "reviewed_revision": 8,
-          "review_note": "Read r7: Review 8 detail 4 (the last security look's Low finding): non-reuse of session ids is credited to the 128 random bits; refusing an existing id is only a guard."
+          "reviewed_revision": 9,
+          "review_note": "Read r9: authEvents rows carry expiresAt and cleanupJobs also guards their sweep (review 9 ruling 9). No change needed here: the authEvents table gains expiresAt and its own sweep guard; nothing here reads that table."
         },
         {
           "id": "BRN-0045",
@@ -4269,8 +4301,8 @@
         {
           "id": "REQ-0056",
           "relation": "derives_from",
-          "reviewed_revision": 5,
-          "review_note": "Read r4: Last security look (Low finding): the missing comma between the client-address and oauth-flow labels is added."
+          "reviewed_revision": 6,
+          "review_note": "Read r6: EVO_AUTH_PROXY_SECRET has the strength rule of EVO_AUTH_SECRET and start-up is refused when the two are equal (review 9 ruling 6). No change needed here: the proxy secret gains the master secret's strength rule and must differ from it; this item reads or uses neither rule."
         },
         {
           "id": "BRN-0046",
@@ -4315,10 +4347,10 @@
     },
     {
       "id": "REQ-0061",
-      "revision": 3,
+      "revision": 4,
       "kind": "constraint",
       "title": "Framework-neutral core, enforced by a lint rule",
-      "description": "Core imports nothing from convex, react or any framework. An oxlint rule enforces it and fails on such an import. Core's tests run on the in-memory adapter and import nothing from Convex (REQ-0071).",
+      "description": "Core imports nothing from convex, react or any framework. An oxlint rule enforces it and fails on such an import. Core's library code (packages/core/src except src/cli) also uses none of the Node or DOM globals process, Buffer, global, __dirname, __filename, require, module, setImmediate, window, document, localStorage and sessionStorage; an oxlint no-restricted-globals rule refuses them, while crypto, fetch, Request, Response, Headers, URL, TextEncoder and TextDecoder stay allowed (review 9 ruling 8). Core's tests run on the in-memory adapter and import nothing from Convex (REQ-0071).",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -4373,6 +4405,10 @@
         {
           "revision": 3,
           "summary": "Accepted by the lead (IMP-0004) on the spec author's rulings in reviews 1 to 8; status draft to accepted, contract unchanged."
+        },
+        {
+          "revision": 4,
+          "summary": "Core library code may not use the Node or DOM globals of review 9 ruling 8, refused by a no-restricted-globals rule."
         }
       ],
       "evidence": []
@@ -4559,14 +4595,14 @@
         {
           "id": "REQ-0055",
           "relation": "derives_from",
-          "reviewed_revision": 4,
-          "review_note": "Read REQ-0055 r3: adds appId, the session lifetime range (1 hour to 400 days) and per-bucket rate limits. Checked against this item; no change needed here."
+          "reviewed_revision": 5,
+          "review_note": "Read r5: Listed the seven named buckets (review 9 ruling 1) and the auth event retention setting authEvents.retentionSeconds (review 9 ruling 9) among the settings. No change needed here: the settings list gains the bucket names and the retention setting, which the configuration items carry."
         },
         {
           "id": "REQ-0056",
           "relation": "derives_from",
-          "reviewed_revision": 5,
-          "review_note": "Read r4: Last security look (Low finding): the missing comma between the client-address and oauth-flow labels is added."
+          "reviewed_revision": 6,
+          "review_note": "Read r6: EVO_AUTH_PROXY_SECRET has the strength rule of EVO_AUTH_SECRET and start-up is refused when the two are equal (review 9 ruling 6). No change needed here: the proxy secret gains the master secret's strength rule and must differ from it; this item reads or uses neither rule."
         }
       ],
       "history": [
@@ -4640,8 +4676,8 @@
         {
           "id": "REQ-0044",
           "relation": "derives_from",
-          "reviewed_revision": 6,
-          "review_note": "Read REQ-0044 r5: GET /me and GET /sessions count per address only with a Bearer token. In this item: reverification follows ruling 2 and the hash-based matcher."
+          "reviewed_revision": 7,
+          "review_note": "Read r7: Named the rate-limit buckets by the names of review 9 ruling 1 (redirect_fallback_site, redirect_fallback, callback_refusal, sign_in_account, session_refresh, self_read, self_service) where this item described one. No change needed here: the bucket names label the same buckets, subjects and defaults; nothing here describes a bucket without its name."
         },
         {
           "id": "REQ-0007",
@@ -4664,8 +4700,8 @@
         {
           "id": "BRN-0048",
           "relation": "derives_from",
-          "reviewed_revision": 6,
-          "review_note": "Read r4: Marked the point of review 4 that review 8 ruling Q1 amends (point b's token and handshake refusal bucket per address), so this record does not state it as the current plan."
+          "reviewed_revision": 7,
+          "review_note": "Read r7: Marked the point review 9 ruling 9 amends: auth-event retention is now in the records. No change needed here: review 4's retention point is marked as amended by review 9; nothing here depends on it."
         },
         {
           "id": "BRN-0053",
@@ -4921,8 +4957,8 @@
         {
           "id": "REQ-0020",
           "relation": "derives_from",
-          "reviewed_revision": 8,
-          "review_note": "Read r7: Review 8 detail 4 (the last security look's Low finding): non-reuse of session ids is credited to the 128 random bits; refusing an existing id is only a guard."
+          "reviewed_revision": 9,
+          "review_note": "Read r9: authEvents rows carry expiresAt and cleanupJobs also guards their sweep (review 9 ruling 9). No change needed here: the authEvents table gains expiresAt and its own sweep guard; nothing here reads that table."
         },
         {
           "id": "REQ-0022",
@@ -5139,8 +5175,8 @@
         {
           "id": "REQ-0061",
           "relation": "derives_from",
-          "reviewed_revision": 3,
-          "review_note": "Read REQ-0061 r2: Origin_ids recomputed from the links: gained BRN-0005, BRN-0008, BRN-0009, BRN-0010, BRN-0011, BRN-0013, BRN-0014, BRN-0016, BRN-0020, BRN-0022, BRN-0039, BRN-0041, BRN-0042, BRN-0043, BRN-0045; the contract is unchanged. Checked against this item; no change needed here."
+          "reviewed_revision": 4,
+          "review_note": "Read r4: Core library code may not use the Node or DOM globals of review 9 ruling 8, refused by a no-restricted-globals rule. No change needed here: core gains a globals rule; nothing here uses a refused global or states the lint rules."
         }
       ],
       "history": [
@@ -5531,14 +5567,14 @@
         {
           "id": "BRN-0048",
           "relation": "derives_from",
-          "reviewed_revision": 6,
-          "review_note": "Read r4: Marked the point of review 4 that review 8 ruling Q1 amends (point b's token and handshake refusal bucket per address), so this record does not state it as the current plan."
+          "reviewed_revision": 7,
+          "review_note": "Read r7: Marked the point review 9 ruling 9 amends: auth-event retention is now in the records. No change needed here: review 4's retention point is marked as amended by review 9; nothing here depends on it."
         },
         {
           "id": "BRN-0050",
           "relation": "derives_from",
-          "reviewed_revision": 5,
-          "review_note": "Read r3: Marked item a of review 5, which review 8 ruling Q1 replaces (reverify start refusals counted toward the token and handshake refusal bucket, peeked before the read)."
+          "reviewed_revision": 6,
+          "review_note": "Read r6: Marked item (f), which review 9 ruling 9 settles: auth-event retention is now in the records. No change needed here: review 5 item (f) is marked as settled by review 9; nothing here depends on it."
         }
       ],
       "history": [
@@ -5575,10 +5611,10 @@
     },
     {
       "id": "REQ-0076",
-      "revision": 4,
+      "revision": 5,
       "kind": "requirement",
       "title": "Revocation and deletion set a flag first, then clean up in batches",
-      "description": "Revoking a session and deleting an account set sessions.revokedAt or users.deletedAt in their first mutation, and every check that reads storage reads that flag, so access ends at once. The rows are then removed in batches of at most 1,000 deletes, each batch scheduling the next with runAfter(0) until none remain, so the batches only tidy up. The batch size stays well below the limits the spike measured on a local backend: 4,000 deletes in one mutation counted as 4,006 reads, a run of 4,094 deletes was refused against the 4,096-read limit, and a mutation may write at most 16,000 documents (BRN-0041). How a query's row reads are counted was not measured, so a batch's reads are bounded by its deletes plus the index ranges it scans. Check: for a user with one account and 2,500 sessions, deleteUser sets the flag in its first mutation and a token check refuses the user at once; batches of at most 1,000 deletes remove the 2,501 rows in three batches and no account or session row remains (there are no refresh rows, review 6 ruling 1); against a local Convex backend no batch is refused for limits.",
+      "description": "Revoking a session and deleting an account set sessions.revokedAt or users.deletedAt in their first mutation, and every check that reads storage reads that flag, so access ends at once. The rows are then removed in batches of at most 1,000 deletes, each batch scheduling the next with runAfter(0) until none remain, so the batches only tidy up. The batch size stays well below the limits the spike measured on a local backend: 4,000 deletes in one mutation counted as 4,006 reads, a run of 4,094 deletes was refused against the 4,096-read limit, and a mutation may write at most 16,000 documents (BRN-0041). How a query's row reads are counted was not measured, so a batch's reads are bounded by its deletes plus the index ranges it scans. Check: for a user with one account and 2,500 sessions, deleteUser sets the flag in its first mutation and a token check refuses the user at once; batches of at most 1,000 deletes remove the 2,501 rows and the two events deleteUserStart records, 2,503 deletes, in three batches and no account, session or auth event row of the user remains (there are no refresh rows, review 6 ruling 1); against a local Convex backend no batch is refused for limits.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -5632,8 +5668,8 @@
         {
           "id": "REQ-0023",
           "relation": "derives_from",
-          "reviewed_revision": 4,
-          "review_note": "Read REQ-0023 r3: account deletion, which now points to this contract."
+          "reviewed_revision": 5,
+          "review_note": "Read r5: Account deletion also removes the user's auth events in its batches (review 9 ruling 9). This item carries the same change."
         },
         {
           "id": "REQ-0034",
@@ -5670,6 +5706,10 @@
         {
           "revision": 4,
           "summary": "Accepted by the lead (IMP-0004) on the spec author's rulings in reviews 1 to 8; status draft to accepted, contract unchanged."
+        },
+        {
+          "revision": 5,
+          "summary": "The batched deletion now also removes the user's auth events (review 9 ruling 9), so the check counts 2,503 deletes."
         }
       ],
       "evidence": []
@@ -6092,14 +6132,14 @@
         {
           "id": "BRN-0048",
           "relation": "derives_from",
-          "reviewed_revision": 6,
-          "review_note": "Read r4: Marked the point of review 4 that review 8 ruling Q1 amends (point b's token and handshake refusal bucket per address), so this record does not state it as the current plan."
+          "reviewed_revision": 7,
+          "review_note": "Read r7: Marked the point review 9 ruling 9 amends: auth-event retention is now in the records. No change needed here: review 4's retention point is marked as amended by review 9; nothing here depends on it."
         },
         {
           "id": "BRN-0050",
           "relation": "derives_from",
-          "reviewed_revision": 5,
-          "review_note": "Read r3: Marked item a of review 5, which review 8 ruling Q1 replaces (reverify start refusals counted toward the token and handshake refusal bucket, peeked before the read)."
+          "reviewed_revision": 6,
+          "review_note": "Read r6: Marked item (f), which review 9 ruling 9 settles: auth-event retention is now in the records. No change needed here: review 5 item (f) is marked as settled by review 9; nothing here depends on it."
         },
         {
           "id": "BRN-0053",
@@ -6144,10 +6184,10 @@
     },
     {
       "id": "REQ-0082",
-      "revision": 5,
+      "revision": 6,
       "kind": "requirement",
       "title": "The security model document states the limits of the design",
-      "description": "docs/security-model.md (REQ-0062) states, each in plain words: a hostile or compromised sibling subdomain can set cookies the app receives, and REQ-0081 is what stops it fixing a session; reverification is only as strong as the user's GitHub session, because GitHub returns at once for a user who is signed in and has already authorised the app, and a script on the app origin can still navigate to reverification, where the account picker then needs a real click on github.com, so reverification limits script injection but does not defeat it; wildcard redirect matching on the GitHub OAuth app must be off (REQ-0089); all code deployed to the app's Convex deployment can read the signing key and the master secret; a client that retries after the grace window has passed is treated as a thief and its session is revoked, and with the window at 0 any lost response does this; the fresh confirm click before account deletion is a safeguard against a stray link, not a defence against injected script, because any script holding the access token can send the delete; users who share one client address can still use up each other's per-address buckets, the callback refusal bucket and that of GET {basePath}/me and GET {basePath}/sessions (REQ-0019); anyone holding the master secret can forge a refresh token for a known session id, which is not secret, and force that session's revocation, while the nonce is stored hashed so the master secret together with a copy of the database still yields no usable token (review 7 detail 7); changing basePath to a path nested under the old one signs each user out once, because the browser then sends both refresh values and a valid old one is reuse (review 7 ruling A); after a database restore from a backup: a restore signs users out; a user holding a grace sibling issued after the backup is revoked as refresh_reuse instead, because that sibling carries the restored row's current generation with a nonce the row does not hold (review 7 detail 5, review 8 ruling Q2); a request carrying only junk refresh values still costs one HTTP action call, which is host-level abuse the product does not try to solve (review 7 ruling B); someone holding a real token, even one from a revoked session, can make the server do the small fixed set of reads (the session and its user) per request with no limit from the product; raw request volume is left to the host's rate limiting (review 8 ruling Q1). Check: the document states each of these twelve points.",
+      "description": "docs/security-model.md (REQ-0062) states, each in plain words: a hostile or compromised sibling subdomain can set cookies the app receives, and REQ-0081 is what stops it fixing a session; reverification is only as strong as the user's GitHub session, because GitHub returns at once for a user who is signed in and has already authorised the app, and a script on the app origin can still navigate to reverification, where the account picker then needs a real click on github.com, so reverification limits script injection but does not defeat it; wildcard redirect matching on the GitHub OAuth app must be off (REQ-0089); all code deployed to the app's Convex deployment can read the signing key and the master secret; a client that retries after the grace window has passed is treated as a thief and its session is revoked, and with the window at 0 any lost response does this; the fresh confirm click before account deletion is a safeguard against a stray link, not a defence against injected script, because any script holding the access token can send the delete; users who share one client address can still use up each other's per-address buckets, callback_refusal and self_read, the bucket of GET {basePath}/me and GET {basePath}/sessions (REQ-0019); anyone holding the master secret can forge a refresh token for a known session id, which is not secret, and force that session's revocation, while the nonce is stored hashed so the master secret together with a copy of the database still yields no usable token (review 7 detail 7); changing basePath to a path nested under the old one signs each user out once, because the browser then sends both refresh values and a valid old one is reuse (review 7 ruling A); after a database restore from a backup: a restore signs users out; a user holding a grace sibling issued after the backup is revoked as refresh_reuse instead, because that sibling carries the restored row's current generation with a nonce the row does not hold (review 7 detail 5, review 8 ruling Q2); a request carrying only junk refresh values still costs one HTTP action call, which is host-level abuse the product does not try to solve (review 7 ruling B); someone holding a real token, even one from a revoked session, can make the server do the small fixed set of reads (the session and its user) per request with no limit from the product; raw request volume is left to the host's rate limiting (review 8 ruling Q1). Check: the document states each of these twelve points.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -6195,8 +6235,8 @@
         {
           "id": "BRN-0048",
           "relation": "derives_from",
-          "reviewed_revision": 6,
-          "review_note": "Read r4: Marked the point of review 4 that review 8 ruling Q1 amends (point b's token and handshake refusal bucket per address), so this record does not state it as the current plan."
+          "reviewed_revision": 7,
+          "review_note": "Read r7: Marked the point review 9 ruling 9 amends: auth-event retention is now in the records. No change needed here: review 4's retention point is marked as amended by review 9; nothing here depends on it."
         },
         {
           "id": "BRN-0053",
@@ -6231,6 +6271,10 @@
         {
           "revision": 5,
           "summary": "Accepted by the lead (IMP-0004) on the spec author's rulings in reviews 1 to 8; status draft to accepted, contract unchanged."
+        },
+        {
+          "revision": 6,
+          "summary": "Named the rate-limit buckets by the names of review 9 ruling 1 (redirect_fallback_site, redirect_fallback, callback_refusal, sign_in_account, session_refresh, self_read, self_service) where this item described one."
         }
       ],
       "evidence": []
@@ -6772,8 +6816,8 @@
         {
           "id": "BRN-0048",
           "relation": "derives_from",
-          "reviewed_revision": 6,
-          "review_note": "Read r4: Marked the point of review 4 that review 8 ruling Q1 amends (point b's token and handshake refusal bucket per address), so this record does not state it as the current plan."
+          "reviewed_revision": 7,
+          "review_note": "Read r7: Marked the point review 9 ruling 9 amends: auth-event retention is now in the records. No change needed here: review 4's retention point is marked as amended by review 9; nothing here depends on it."
         },
         {
           "id": "BRN-0053",
