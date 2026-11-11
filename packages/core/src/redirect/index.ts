@@ -38,10 +38,17 @@ function hasControl(value: string): boolean {
 
 /**
  * A relative path starts with exactly one / and holds no backslash anywhere: browsers read \ as /, so /\host would
- * become //host. Percent-encoded forms such as /%2F and /%5C stay paths to a browser and are accepted.
+ * become //host. Percent-encoded forms such as /%2F and /%5C stay paths to a browser and are accepted. Every code
+ * unit must be visible ASCII (U+0021 to U+007E), so the value, returned exactly as written, is always a legal
+ * Location header; a path with other characters must arrive percent-encoded, as a browser's location gives it.
  */
 function isRelativePath(value: string): boolean {
-  return value.startsWith("/") && !value.startsWith("//") && !value.includes("\\");
+  if (!value.startsWith("/") || value.startsWith("//") || value.includes("\\")) return false;
+  for (let i = 0; i < value.length; i += 1) {
+    const unit = value.charCodeAt(i);
+    if (unit < 0x21 || unit > 0x7e) return false;
+  }
+  return true;
 }
 
 /**
@@ -68,9 +75,10 @@ function checkAbsolute(value: string, allowedOrigins: readonly string[]): string
 /**
  * Returns a safe redirect target, or afterSignInUrl with fellBack set. Refused: anything that is not a string, a
  * value over 2,048 characters, any whitespace or ASCII control character (checked on the raw text, because URL
- * parsing drops tabs and newlines silently), a path starting with // or /\ or holding a backslash, and an absolute
- * URL that is not http or https, carries user information, is not on an origin in allowedRedirectOrigins, or is not
- * written in its serialised form. With relativeOnly, every absolute URL is refused.
+ * parsing drops tabs and newlines silently), a path starting with // or /\ or holding a backslash or any character
+ * outside visible ASCII, and an absolute URL that is not http or https, carries user information, is not on an
+ * origin in allowedRedirectOrigins, or is not written in its serialised form. With relativeOnly, every absolute URL
+ * is refused.
  */
 export function validateRedirect(value: unknown, options: RedirectOptions): RedirectResult {
   const { config, relativeOnly = false } = options;

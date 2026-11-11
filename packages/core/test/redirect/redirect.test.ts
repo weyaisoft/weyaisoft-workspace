@@ -36,6 +36,12 @@ const ACCEPTED_RELATIVE: readonly string[] = [
   "/%5Cevil.example",
   "/%09/evil.example",
   LONGEST_PATH,
+  // Non-ASCII paths, queries and fragments, percent-encoded as a browser's location gives them.
+  "/%E6%97%A5%E6%9C%AC",
+  "/%D0%BF%D1%80%D0%B8%D0%B2%D0%B5%D1%82",
+  "/a%C2%85b",
+  "/search?q=caf%C3%A9",
+  "/a#%C3%A9",
 ];
 
 /** Absolute values on an exactly listed origin, written in serialised form: kept outside the handshake. */
@@ -139,6 +145,12 @@ const REFUSED: readonly RefusedCase[] = [
   // Length.
   { name: "2,049-character path", value: `${LONGEST_PATH}a` },
   { name: "absolute URL over 2,048 characters", value: `https://app.example.com/${"a".repeat(2_048)}` },
+  // Characters outside visible ASCII in a relative value: not a legal Location header as written.
+  { name: "Japanese path", value: "/日本" },
+  { name: "Cyrillic path", value: "/привет" },
+  { name: "path with U+0085", value: "/a\u0085b" },
+  { name: "non-ASCII character only in the query", value: "/search?q=café" },
+  { name: "non-ASCII character only in the fragment", value: "/a#é" },
   // Not a string.
   { name: "undefined", value: undefined },
   { name: "null", value: null },
@@ -165,6 +177,13 @@ describe("validateRedirect", () => {
 
   it.each(REFUSED)("falls back for $name", ({ value }) => {
     expect(validateRedirect(value, { config })).toStrictEqual(FALLBACK);
+  });
+
+  it("returns only targets that are legal Location header values", () => {
+    const targets = [...ACCEPTED_RELATIVE, ...ACCEPTED_ABSOLUTE].map((value) => validateRedirect(value, { config }).target);
+    for (const target of [...targets, FALLBACK.target]) {
+      expect(() => new Headers({ location: target })).not.toThrow();
+    }
   });
 
   it("never calls a refused value's own methods", () => {
