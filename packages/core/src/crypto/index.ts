@@ -23,6 +23,7 @@ export {
   importSigningKey,
   importVerifyKey,
   jwkThumbprint,
+  jwkThumbprintSync,
   signEs256,
   verifyEs256,
 } from "./ecdsa.js";
