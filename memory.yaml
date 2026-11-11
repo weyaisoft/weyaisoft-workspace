@@ -51,6 +51,16 @@ open_questions: []
 # Task fields: id, outcome, status, acceptance_check, evidence, blockers, attempts.
 # Statuses: open, in_progress, blocked, verified. Archive completed outcomes in changelog.yaml.
 active_tasks:
+  - id: goal25d_preview_apart
+    outcome: "Goal 25 slice d (REQ-0048) - a command's preview stays in its worldline: its signals, layout boxes and live history never reach the live session; its latency while typing is measured and reported at 1440 and 375 px."
+    status: in_progress
+    acceptance_check: "While text previews a moved capsule, the live session is told nothing (no layout.box, no signal), even after a resize; Escape leaves it as it was; a save tells it once; the live history records nothing while a preview shows and leaves no gap; the browser test reports the preview latency per keystroke at both widths."
+    evidence:
+      - "Built on branch feat/command-preview-apart."
+      - "Decision (builder, wwud) - command_preview_apart."
+      - "app/src/preview-apart.test.tsx 1 passed, and fails without the App.tsx change (layout.box and signal.moved raised while previewing). live-history.test.tsx 'while held...' passes, and fails without the held change (the preview's box recorded). tsc clean."
+      - "app/command-browser.test.mjs latency test, built app against the store's fake, 118 keystrokes (106 typed, 12 deleted), run while another worktree's gate was running: 1440 px median 38.9 ms, p95 68.4 ms, max 454.4 ms (key 2); 375 px median 33.5 ms, p95 60.9 ms, max 495.3 ms (key 1). The slow first keys are the runtime session opening as typing starts (goal 25a)."
+    blockers: []
   - id: goal25c_effect_approvals
     outcome: "Goal 25 slice c (REQ-0048) - a command may name outside effects; they wait in the store as pending requests, ask for approval, survive a restart, and a refused one offers rollback."
     status: in_progress

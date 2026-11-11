@@ -152,16 +152,18 @@ export function forgetSession() { session.clear(); failures.clear(); queues.clea
 // this view saw for that capsule; one that equals it is not sent again until confirmLive asks (the page hidden or going
 // away, or Where was it? about to read), which records it again so the history covers up to then. While paused, and when
 // a capsule stops keeping a history, its run breaks, so the next record it keeps is fresh and leaves the time between a gap.
+// While held (goal 25d: a command's preview draws, and the live world hasn't moved) nothing is recorded and no run breaks,
+// so once it ends a record equal to the last one before it is not sent again.
 export function useLiveHistory(image: AppImage, address: StoreAddress | undefined, measure: (id: string) => LiveBox | undefined,
-  signals: (id: string) => SignalValues | undefined, paused: boolean) {
+  signals: (id: string) => SignalValues | undefined, paused: boolean, held = false) {
   const kept = useMemo(() => new Map(historyCapsules(image).map(id => [id, retentionOf(image, id)!])), [image])
-  const latest = useRef({ image, address, measure, signals, kept, paused })
-  latest.current = { image, address, measure, signals, kept, paused }
+  const latest = useRef({ image, address, measure, signals, kept, paused, held })
+  latest.current = { image, address, measure, signals, kept, paused, held }
   const seen = useRef(new Map<string, string>()), pending = useRef<number | undefined>(undefined), running = useRef(new Set<string>())
-  // Records every capsule that keeps a history, unless paused; `again` sends one equal to the last this view sent too.
+  // Records every capsule that keeps a history, unless paused or held; `again` sends one equal to the last this view sent too.
   const send = useRef((again: boolean, keepalive = false): Promise<unknown> => {
-    const { image, address, measure, signals, kept, paused } = latest.current
-    if (paused) return Promise.resolve()
+    const { image, address, measure, signals, kept, paused, held } = latest.current
+    if (paused || held) return Promise.resolve()
     const sent: Promise<void>[] = []
     for (const [id, retention] of kept) {
       const record = { state: liveStateOf(image, id), box: measure(id) ?? null, signals: (signals(id) ?? {}) as LiveRecord['signals'] }
@@ -184,7 +186,7 @@ export function useLiveHistory(image: AppImage, address: StoreAddress | undefine
     const now = new Set(paused ? [] : [...kept.keys()].map(id => keyOf(address, id)))
     for (const key of running.current) if (!now.has(key)) { breakRun(key); seen.current.delete(key); running.current.delete(key) }
     for (const key of now) running.current.add(key)
-    if (kept.size && !paused) schedule()
+    if (kept.size && !paused && !held) schedule()
   })
   const recording = kept.size > 0
   useEffect(() => {

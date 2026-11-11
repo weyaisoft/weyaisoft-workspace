@@ -9566,7 +9566,7 @@ files:
   - id: REQ-0002
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
-  reviewed_sha256: 0b894c89c06f492527f8554e8a23bb796804c57ff9494be10f8d9015919e6b40
+  reviewed_sha256: 47c7d7b6a60180805bad1d2ad4061b0013f4c740c9fcec6967df3d4cef1b5096
 - path: README.md
   role: support
   mode: inline
@@ -18138,7 +18138,7 @@ files:
   - id: TST-0018
     reviewed_revision: 6
     review_note: Ticket 2095 - About opens from the brand and shows loaded app facts with keyed labels and English fallbacks.
-  reviewed_sha256: 9c702fd3fc1d1f61b86bf9e56cacf2b98a7f0afcb0def4c6d4afbc7c7c8e2c38
+  reviewed_sha256: 53b5085d7fbec382ddac9f57d71f2903e4eca4d162c53dd99dbedd13d6721083
 - path: app/src/app-map.test.ts
   role: test
   mode: inline
@@ -18761,6 +18761,9 @@ files:
   - id: REQ-0047
     reviewed_revision: 2
     review_note: Ticket 2785 - a command saves one change set; a refused one saves nothing and shows its reason and choices.
+  - id: REQ-0048
+    reviewed_revision: 2
+    review_note: Goal 25d - the preview's latency while typing and deleting is measured and reported at 1440 and 375 px.
   - id: ARC-0022
     reviewed_revision: 3
     review_note: Ticket 2785 - the runtime reads the command text against the image's capability lists.
@@ -18848,7 +18851,7 @@ files:
   - id: BRN-0039
     reviewed_revision: 1
     review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
-  reviewed_sha256: 82ae93a4977fd91beb750f33f926a7ce6a43a2bddfd2e2bef0e11341602fc456
+  reviewed_sha256: 71a760b2b7b53fc59b7e87eebdca6e5758dbb5221d54215ac14a862fb559b0a5
 - path: app/src/bar-size.test.tsx
   role: test
   mode: inline
@@ -25103,7 +25106,7 @@ files:
   - id: TST-0030
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
-  reviewed_sha256: fb15ae145d3785dff7d0ff216371ca2817bb7b073131928cd27cbcbad6858953
+  reviewed_sha256: 20855dcfa77a4822db97b51169a565a409486e15d8d4479c37f6cbf6ddae1a35
 - path: app/src/live-history.tsx
   role: implementation
   mode: inline
@@ -25195,7 +25198,7 @@ files:
   - id: IMP-0025
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
-  reviewed_sha256: b9f4c06fd2709d1319c16938f38c629d95ff0e429dd268f14b5cc861358342c5
+  reviewed_sha256: 93b648d3c670d958e403f034b5a80c97dfeb1a68e6305e808660c4595acb578d
 - path: app/src/locate.tsx
   role: implementation
   mode: inline
@@ -26165,6 +26168,111 @@ files:
     reviewed_revision: 5
     review_note: Mapped when the file was added; reviewed against revision 5.
   reviewed_sha256: a8b47a56aa02c0f6ef3a07ca47dfe3355304c063e1c8cc15c2d384ddcba88b60
+- path: app/src/preview-apart.test.tsx
+  role: test
+  mode: inline
+  reason: Mapped from its trace comment (BRN-0026 REQ-0047 REQ-0048 ARC-0022 TST-0033 BRN-0007 BRN-0008
+    BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021
+    BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035
+    BRN-0036 BRN-0038 BRN-0039).
+  references:
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0047
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: REQ-0048
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: ARC-0022
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: TST-0033
+    reviewed_revision: 5
+    review_note: Mapped when the file was added; reviewed against revision 5.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: 331e033e915e87c400f0727846e04f0d5ae3af1d94f3bc5e11a87c817eb1762c
 - path: app/src/redraw.test.tsx
   role: test
   mode: inline
@@ -116713,7 +116821,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: dcce1a94381bfbb3d674231a916bc4e6cb6a246e547be9043e27f8978fc08748
+  reviewed_sha256: fcca0d6fc30347609165d6c29949af65adda2ad69f0dc896c60c4ba14a5eed06
 - path: docs/dashboard/README.md
   role: support
   mode: inline
@@ -122106,7 +122214,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: fb4413c04846423e040087e031ce190701ecd6b89d5aab4db6f3cee622265c7e
+  reviewed_sha256: d84825911496aaf722b501df50dcfd2d89d34ca445c106a3228779f364c9b6bc
 - path: packages/cas/.gitattributes
   role: support
   mode: inline

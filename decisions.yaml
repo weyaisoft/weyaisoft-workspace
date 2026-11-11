@@ -1470,6 +1470,27 @@ decisions:
     consequences:
       - "crates/capsule-runtime/src/command.rs (read, command_on, On, reply_on), crates/capsule-runtime-wasm (focus, on), app/src/runtime.ts, app/src/command.tsx (the line's focus, the mark, On {capsule}), app/src/style.css, packages/cas/frame/text.en-GB.json (cas.command.on)."
       - "A command read without a focus is unchanged except that its reply also names the capsule it is on."
+  - id: command_preview_apart
+    date: "2026-11-11"
+    title: While a command previews, the shell raises no signal or layout box into the live session and records no live history; its latency is measured per keystroke to the next paint
+    status: accepted
+    context: >-
+      Goal 25 slice d (REQ-0048) - "preview latency is measured at 1440 and 375 px; preview events and timers stay apart".
+      The preview was already a pure image: the bar runtime, its machines and their timers run on the world as saved, and
+      nothing is saved before Enter. But the frame's signal and layout-box passes (goals 14 and 15) and goal 24e's live
+      history measured whatever the shell drew, so a preview that moved a capsule told the live session's scripts it
+      moved, and recorded the preview as what the capsule showed.
+    decision: >-
+      Decided by the builder (wwud; owner can overturn). While the command line's text previews, the frame hands the
+      signal and layout-box passes no raise, so nothing is told to the live session, and holds the live history: nothing
+      is recorded and its run doesn't break, because the live world hasn't moved. Once the text is cleared or saved, what
+      is drawn then is compared with what the live session was last told, so a cleared preview raises nothing and a saved
+      one raises the change once. Latency is each keystroke's keydown to the frame painted after it (a frame callback,
+      then a task), typed and deleted one key at a time in the built app at 1440 and 375 px; the browser test reports the
+      median, p95 and max. No target is set: REQ-0048 asks for it measured and reported.
+    consequences:
+      - "app/src/App.tsx (raiseLive, the held live history), app/src/live-history.tsx (held), app/src/preview-apart.test.tsx, app/command-browser.test.mjs (the latency test)."
+      - "A named layout previewed from the menu (ticket 2580) still draws through the same passes; it is outside REQ-0048's command preview and is on PRD/triage.md."
   - id: command_effect_requests
     date: "2026-11-11"
     title: A command's effects are kept in the store as requests awaiting the person's approval, tied to the revision the command made; Approve runs one through the app's effect handlers, Deny refuses it, and a refused, expired or failed one offers a rollback
