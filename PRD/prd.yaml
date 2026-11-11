@@ -79,13 +79,13 @@ items:
     summary: Allow the documented, tested local patches recorded in VENDORED.md (plan audit).
   evidence: []
 - id: REQ-0004
-  revision: 1
+  revision: 2
   kind: infrastructure_requirement
   title: Records changes follow one documented, checkable procedure
   description: The lead has a workflow for each kind of records change (planning items, file map, tasks, decisions,
     lessons, changelog) that keeps them valid for the Traceability check. Mapping new files is automated without ever
     advancing an existing review; stale reviews are reported for the lead to inspect.
-  status: implemented
+  status: verified
   origin_ids:
   - BRN-0004
   links:
@@ -96,16 +96,26 @@ items:
   history:
   - revision: 1
     summary: Define the records procedure; implemented by the records skill and the mapping script.
-  evidence: []
+  - revision: 2
+    summary: Verified - IMP-0004 is implemented and TST-0004 verified (goal 27 status audit,
+      PRD/research/goal27-status-audit.md); its tests rerun at HEAD.
+  evidence:
+  - path: scripts/tests/test_map_new_files.py
+    check: python -m unittest discover -s scripts/tests -p test_map_new_files.py -f (25 tests passed under Python
+      3.14)
+    result: pass
+  - path: scripts/tests/test_session_brief.py
+    check: python -m unittest discover -s scripts/tests -p test_session_brief.py -f (3 tests passed under Python 3.14)
+    result: pass
 - id: REQ-0005
-  revision: 1
+  revision: 2
   kind: infrastructure_requirement
   title: Leftovers are found, judged and tidied without losing anything still needed
   description: The lead can list scratch in temp/, merged branches and worktrees, Claude Code session scratch and
     abandoned processes, with each entry's reason to keep or remove it. Nothing changes unless a category is named;
     removals can be undone until a separate purge step deletes them after a grace period; evidence named by a
     record, unmerged work, and other projects' processes are never removed or stopped.
-  status: implemented
+  status: verified
   origin_ids:
   - BRN-0005
   links:
@@ -116,16 +126,23 @@ items:
   history:
   - revision: 1
     summary: Define housekeeping; implemented by scripts/housekeeping.py and the housekeeping skill.
-  evidence: []
+  - revision: 2
+    summary: Verified - IMP-0005 is implemented and TST-0005 verified (goal 27 status audit,
+      PRD/research/goal27-status-audit.md); its tests rerun at HEAD.
+  evidence:
+  - path: scripts/tests/test_housekeeping.py
+    check: python -m unittest discover -s scripts/tests -p test_housekeeping.py -f (39 tests, 35 passed and 4 skipped,
+      under Python 3.14)
+    result: pass
 - id: REQ-0006
-  revision: 1
+  revision: 2
   kind: infrastructure_requirement
   title: Secrets never reach a commit, and a push carries checked records
   description: A commit is refused when a staged line or file name looks like a secret, naming the file and line
     without echoing the value. A push of the checked-out commit from a clean tree runs the same checks as the
     Traceability pull request check and is refused when one fails. The hooks run in every worktree of a clone once
     turned on, and stop with a clear message rather than guess when the validation environment is missing.
-  status: implemented
+  status: verified
   origin_ids:
   - BRN-0006
   links:
@@ -136,7 +153,13 @@ items:
   history:
   - revision: 1
     summary: Define the commit and push hooks; implemented by scripts/git_hooks.py and .githooks.
-  evidence: []
+  - revision: 2
+    summary: Verified - IMP-0006 is implemented and TST-0006 verified (goal 27 status audit,
+      PRD/research/goal27-status-audit.md); its tests rerun at HEAD.
+  evidence:
+  - path: scripts/tests/test_git_hooks.py
+    check: python -m unittest discover -s scripts/tests -p test_git_hooks.py -f (20 tests passed under Python 3.14)
+    result: pass
 - id: REQ-0007
   revision: 3
   kind: product_requirement
@@ -586,9 +609,8 @@ items:
     review_note: Part of the CAS release.
   - id: REQ-0026
     relation: depends_on
-    reviewed_revision: 3
-    review_note: Reviewed REQ-0026 revision 3 - its status moved after the goal 27 status audit; no change
-      needed here.
+    reviewed_revision: 4
+    review_note: Reviewed REQ-0026 revision 4 - evidence rerun; no change needed here.
   - id: REQ-0027
     relation: depends_on
     reviewed_revision: 3
@@ -816,7 +838,7 @@ items:
     summary: The full write vocabulary, diagnostics behind a failed dependency, and saving only in the store (plan audit).
   evidence: []
 - id: REQ-0026
-  revision: 3
+  revision: 4
   kind: product_requirement
   title: Builders can look up every type, op, port and schema instead of guessing
   description: The catalogue lists every logic op with its ports (name, direction, value type, whether required) and
@@ -843,10 +865,15 @@ items:
   - revision: 3
     summary: Verified - every implementing item (IMP-0008, IMP-0022) is implemented and its acceptance test (TST-0009)
       verified after the goal 27 clause-by-clause check (PRD/research/goal27-status-audit.md); evidence from the test.
+  - revision: 4
+    summary: "Evidence rerun at HEAD: the counts copied from TST-0009 were from an older corpus."
   evidence:
   - path: crates/capsule-compiler/tests/corpus.rs
-    check: cargo test --offline -p capsule-compiler --test corpus (3 tests passed; capc corpus passed 74 valid
-      documents together and 441 refused examples, each with its pinned refusal)
+    check: cargo test --offline -p capsule-compiler --test corpus (7 tests passed)
+    result: pass
+  - path: capsuleer-schemas/examples/expect-capc.json
+    check: cargo run --offline -q -p capsule-compiler --bin capc -- corpus (91 valid documents together; 527 refused
+      examples, each with its pinned refusal)
     result: pass
   - path: crates/capsule-compiler/tests/nearest_names.rs
     check: cargo test --offline -p capsule-compiler --test nearest_names (39 tests passed)
@@ -1709,9 +1736,8 @@ items:
     review_note: Reviewed against the command form owner described.
   - id: REQ-0026
     relation: derives_from
-    reviewed_revision: 3
-    review_note: Reviewed REQ-0026 revision 3 - its status moved after the goal 27 status audit; no change
-      needed here.
+    reviewed_revision: 4
+    review_note: Reviewed REQ-0026 revision 4 - evidence rerun; no change needed here.
   - id: REQ-0025
     relation: derives_from
     reviewed_revision: 3
@@ -1855,9 +1881,8 @@ items:
     review_note: Reviewed against the three views and dead-end report owner approved.
   - id: REQ-0026
     relation: derives_from
-    reviewed_revision: 3
-    review_note: Reviewed REQ-0026 revision 3 - its status moved after the goal 27 status audit; no change
-      needed here.
+    reviewed_revision: 4
+    review_note: Reviewed REQ-0026 revision 4 - evidence rerun; no change needed here.
   - id: REQ-0047
     relation: derives_from
     reviewed_revision: 2

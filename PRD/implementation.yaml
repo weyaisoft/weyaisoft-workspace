@@ -149,8 +149,8 @@ items:
   links:
   - id: REQ-0004
     relation: implements
-    reviewed_revision: 1
-    review_note: Reviewed against the records-procedure requirement.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0004 revision 2 - verified after the goal 27 status audit; no change needed here.
   - id: ARC-0004
     relation: implements
     reviewed_revision: 2
@@ -177,8 +177,8 @@ items:
   links:
   - id: REQ-0004
     relation: verifies
-    reviewed_revision: 1
-    review_note: Reviewed against the records-procedure requirement.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0004 revision 2 - verified after the goal 27 status audit; no change needed here.
   - id: IMP-0004
     relation: depends_on
     reviewed_revision: 2
@@ -209,8 +209,8 @@ items:
   links:
   - id: REQ-0005
     relation: implements
-    reviewed_revision: 1
-    review_note: Reviewed against the housekeeping requirement.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0005 revision 2 - verified after the goal 27 status audit; no change needed here.
   - id: ARC-0005
     relation: implements
     reviewed_revision: 1
@@ -236,8 +236,8 @@ items:
   links:
   - id: REQ-0005
     relation: verifies
-    reviewed_revision: 1
-    review_note: Reviewed against the housekeeping requirement.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0005 revision 2 - verified after the goal 27 status audit; no change needed here.
   - id: IMP-0005
     relation: depends_on
     reviewed_revision: 1
@@ -261,8 +261,8 @@ items:
   links:
   - id: REQ-0006
     relation: implements
-    reviewed_revision: 1
-    review_note: Reviewed against the commit and push hook requirement.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0006 revision 2 - verified after the goal 27 status audit; no change needed here.
   - id: ARC-0006
     relation: implements
     reviewed_revision: 1
@@ -287,8 +287,8 @@ items:
   links:
   - id: REQ-0006
     relation: verifies
-    reviewed_revision: 1
-    review_note: Reviewed against the commit and push hook requirement.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0006 revision 2 - verified after the goal 27 status audit; no change needed here.
   - id: IMP-0006
     relation: depends_on
     reviewed_revision: 1
@@ -420,9 +420,8 @@ items:
     review_note: Reviewed REQ-0025 revision 3 in the plan audit; no further change needed here.
   - id: REQ-0026
     relation: implements
-    reviewed_revision: 3
-    review_note: Reviewed REQ-0026 revision 3 - its status moved after the goal 27 status audit; no change
-      needed here.
+    reviewed_revision: 4
+    review_note: Reviewed REQ-0026 revision 4 - evidence rerun; no change needed here.
   - id: ARC-0009
     relation: implements
     reviewed_revision: 4
@@ -1541,9 +1540,8 @@ items:
   links:
   - id: REQ-0026
     relation: verifies
-    reviewed_revision: 3
-    review_note: Reviewed REQ-0026 revision 3 - its status moved after the goal 27 status audit; no change
-      needed here.
+    reviewed_revision: 4
+    review_note: Reviewed REQ-0026 revision 4 - evidence rerun; no change needed here.
   - id: IMP-0008
     relation: depends_on
     reviewed_revision: 7
@@ -2574,9 +2572,8 @@ items:
     review_note: Reviewed REQ-0025 revision 3 in the plan audit; no further change needed here.
   - id: REQ-0026
     relation: implements
-    reviewed_revision: 3
-    review_note: Reviewed REQ-0026 revision 3 - its status moved after the goal 27 status audit; no change
-      needed here.
+    reviewed_revision: 4
+    review_note: Reviewed REQ-0026 revision 4 - evidence rerun; no change needed here.
   - id: REQ-0037
     relation: implements
     reviewed_revision: 3

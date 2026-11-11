@@ -357,6 +357,9 @@ Every status this audit changed, from main to this record. The implementation an
 | IMP-0025 | accepted | implemented |
 | IMP-0026 | accepted | implemented |
 | REQ-0002 | implemented | accepted |
+| REQ-0004 | implemented | verified |
+| REQ-0005 | implemented | verified |
+| REQ-0006 | implemented | verified |
 | REQ-0007 | accepted | implemented |
 | REQ-0011 | accepted | implemented |
 | REQ-0012 | accepted | implemented |
