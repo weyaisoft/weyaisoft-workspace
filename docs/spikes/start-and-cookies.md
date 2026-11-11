@@ -1,4 +1,4 @@
-<!-- trace: BRN-0002 BRN-0003 BRN-0005 BRN-0007 BRN-0008 BRN-0014 BRN-0016 BRN-0022 REQ-0032 -->
+<!-- trace: BRN-0002 BRN-0003 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0013 BRN-0014 BRN-0016 BRN-0020 BRN-0022 BRN-0039 BRN-0041 BRN-0042 BRN-0043 BRN-0045 BRN-0046 REQ-0032 -->
 # Spike: TanStack Start and browser cookie behaviour
 
 Run on 2026-11-11 on Windows 11. Throwaway code lived under `temp/spikes/start/` (git-ignored); nothing from it ships. Each answer is marked **verified** (I ran it and saw the output below), **docs** (from a URL), or **unverified** (with what blocked it).

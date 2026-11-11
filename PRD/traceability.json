@@ -604,8 +604,8 @@
         },
         {
           "id": "BRN-0034",
-          "reviewed_revision": 2,
-          "review_note": "Origin of a cited item, added when that item gained this source. The spec author's first review answers, read in full; a source of the cited items."
+          "reviewed_revision": 3,
+          "review_note": "The spec author's first review answers, read in full; a source of the cited items."
         }
       ],
       "reviewed_sha256": "7d06c7681f74c3344645c7db9d6b587785617a344c26e4093b10b1efb093d975"
@@ -633,8 +633,8 @@
         },
         {
           "id": "BRN-0034",
-          "reviewed_revision": 2,
-          "review_note": "Origin of a cited item, added when that item gained this source. The spec author's second review answers, read in full; a source of the cited items."
+          "reviewed_revision": 3,
+          "review_note": "The spec author's second review answers, read in full; a source of the cited items."
         }
       ],
       "reviewed_sha256": "defeaffcdb1939d203ea07a1a8d101daa9ee466d630d6270cbb4e3d59f5c4aea"
@@ -662,8 +662,8 @@
         },
         {
           "id": "BRN-0034",
-          "reviewed_revision": 2,
-          "review_note": "Origin of a cited item, added when that item gained this source. The spec author's third review answers, read in full; a source of the cited items."
+          "reviewed_revision": 3,
+          "review_note": "The spec author's third review answers, read in full; a source of the cited items."
         }
       ],
       "reviewed_sha256": "7ca4180c39eafd3599d8cf900a08fca8ff84d597313acbf454ba9f0dc8c5924c"
@@ -691,8 +691,8 @@
         },
         {
           "id": "BRN-0034",
-          "reviewed_revision": 2,
-          "review_note": "Origin of a cited item, added when that item gained this source. The owner's build spec, read in full; its revision note points to the three review files."
+          "reviewed_revision": 3,
+          "review_note": "The owner's build spec, read in full; its revision note points to the three review files."
         }
       ],
       "reviewed_sha256": "d9783acc3b10eee5b73969d125a9e622a7093ad1fe3e97bfac7beffbc248affc"
@@ -705,12 +705,12 @@
       "references": [
         {
           "id": "BRN-0020",
-          "reviewed_revision": 2,
+          "reviewed_revision": 3,
           "review_note": "The Convex spike report with its AES-GCM addendum, read in full; evidence for the cited items."
         },
         {
           "id": "REQ-0026",
-          "reviewed_revision": 3,
+          "reviewed_revision": 4,
           "review_note": "The Convex spike report with its AES-GCM addendum, read in full; evidence for the cited items."
         },
         {
@@ -735,28 +735,28 @@
         },
         {
           "id": "BRN-0008",
-          "reviewed_revision": 3,
-          "review_note": "Origin of a cited item, added when that item gained this source. The Convex spike report with its AES-GCM addendum, read in full; evidence for the cited items."
+          "reviewed_revision": 4,
+          "review_note": "The Convex spike report with its AES-GCM addendum, read in full; evidence for the cited items."
         },
         {
           "id": "BRN-0009",
-          "reviewed_revision": 2,
-          "review_note": "Origin of a cited item, added when that item gained this source. The Convex spike report with its AES-GCM addendum, read in full; evidence for the cited items."
+          "reviewed_revision": 3,
+          "review_note": "The Convex spike report with its AES-GCM addendum, read in full; evidence for the cited items."
         },
         {
           "id": "BRN-0010",
-          "reviewed_revision": 3,
-          "review_note": "Origin of a cited item, added when that item gained this source. The Convex spike report with its AES-GCM addendum, read in full; evidence for the cited items."
+          "reviewed_revision": 4,
+          "review_note": "The Convex spike report with its AES-GCM addendum, read in full; evidence for the cited items."
         },
         {
           "id": "BRN-0011",
-          "reviewed_revision": 3,
-          "review_note": "Origin of a cited item, added when that item gained this source. The Convex spike report with its AES-GCM addendum, read in full; evidence for the cited items."
+          "reviewed_revision": 4,
+          "review_note": "The Convex spike report with its AES-GCM addendum, read in full; evidence for the cited items."
         },
         {
           "id": "BRN-0013",
-          "reviewed_revision": 3,
-          "review_note": "Origin of a cited item, added when that item gained this source. The Convex spike report with its AES-GCM addendum, read in full; evidence for the cited items."
+          "reviewed_revision": 4,
+          "review_note": "The Convex spike report with its AES-GCM addendum, read in full; evidence for the cited items."
         },
         {
           "id": "BRN-0019",
@@ -770,11 +770,41 @@
         },
         {
           "id": "BRN-0041",
+          "reviewed_revision": 2,
+          "review_note": "The Convex spike report with its AES-GCM addendum, read in full; evidence for the cited items."
+        },
+        {
+          "id": "BRN-0014",
+          "reviewed_revision": 3,
+          "review_note": "Origin of a cited item, added when that item gained this source. The Convex spike report with its AES-GCM addendum, read in full; evidence for the cited items."
+        },
+        {
+          "id": "BRN-0016",
+          "reviewed_revision": 4,
+          "review_note": "Origin of a cited item, added when that item gained this source. The Convex spike report with its AES-GCM addendum, read in full; evidence for the cited items."
+        },
+        {
+          "id": "BRN-0022",
+          "reviewed_revision": 3,
+          "review_note": "Origin of a cited item, added when that item gained this source. The Convex spike report with its AES-GCM addendum, read in full; evidence for the cited items."
+        },
+        {
+          "id": "BRN-0042",
+          "reviewed_revision": 1,
+          "review_note": "Origin of a cited item, added when that item gained this source. The Convex spike report with its AES-GCM addendum, read in full; evidence for the cited items."
+        },
+        {
+          "id": "BRN-0043",
+          "reviewed_revision": 2,
+          "review_note": "Origin of a cited item, added when that item gained this source. The Convex spike report with its AES-GCM addendum, read in full; evidence for the cited items."
+        },
+        {
+          "id": "BRN-0045",
           "reviewed_revision": 1,
           "review_note": "Origin of a cited item, added when that item gained this source. The Convex spike report with its AES-GCM addendum, read in full; evidence for the cited items."
         }
       ],
-      "reviewed_sha256": "905ccb7150899a8b125ebdffd3b95bf462ec1073a68bef2371ca48b6d0c145a0"
+      "reviewed_sha256": "6f4da40e7b8736a30a6ca5f0fb75ccfa9f20679b6defc174adea84366e92d6fd"
     },
     {
       "path": "docs/spikes/start-and-cookies.md",
@@ -784,13 +814,13 @@
       "references": [
         {
           "id": "BRN-0022",
-          "reviewed_revision": 2,
+          "reviewed_revision": 3,
           "review_note": "The TanStack Start and browser spike report, read in full; evidence for the cited items."
         },
         {
           "id": "REQ-0032",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "The TanStack Start and browser spike report, read in full; evidence for the cited items."
         },
         {
           "id": "BRN-0002",
@@ -814,8 +844,8 @@
         },
         {
           "id": "BRN-0008",
-          "reviewed_revision": 3,
-          "review_note": "Origin of a cited item, added when that item gained this source. The TanStack Start and browser spike report, read in full; evidence for the cited items."
+          "reviewed_revision": 4,
+          "review_note": "The TanStack Start and browser spike report, read in full; evidence for the cited items."
         },
         {
           "id": "BRN-0014",
@@ -824,11 +854,66 @@
         },
         {
           "id": "BRN-0016",
+          "reviewed_revision": 4,
+          "review_note": "The TanStack Start and browser spike report, read in full; evidence for the cited items."
+        },
+        {
+          "id": "BRN-0009",
           "reviewed_revision": 3,
+          "review_note": "Origin of a cited item, added when that item gained this source. The TanStack Start and browser spike report, read in full; evidence for the cited items."
+        },
+        {
+          "id": "BRN-0010",
+          "reviewed_revision": 4,
+          "review_note": "Origin of a cited item, added when that item gained this source. The TanStack Start and browser spike report, read in full; evidence for the cited items."
+        },
+        {
+          "id": "BRN-0011",
+          "reviewed_revision": 4,
+          "review_note": "Origin of a cited item, added when that item gained this source. The TanStack Start and browser spike report, read in full; evidence for the cited items."
+        },
+        {
+          "id": "BRN-0013",
+          "reviewed_revision": 4,
+          "review_note": "Origin of a cited item, added when that item gained this source. The TanStack Start and browser spike report, read in full; evidence for the cited items."
+        },
+        {
+          "id": "BRN-0020",
+          "reviewed_revision": 3,
+          "review_note": "Origin of a cited item, added when that item gained this source. The TanStack Start and browser spike report, read in full; evidence for the cited items."
+        },
+        {
+          "id": "BRN-0039",
+          "reviewed_revision": 2,
+          "review_note": "Origin of a cited item, added when that item gained this source. The TanStack Start and browser spike report, read in full; evidence for the cited items."
+        },
+        {
+          "id": "BRN-0041",
+          "reviewed_revision": 2,
+          "review_note": "Origin of a cited item, added when that item gained this source. The TanStack Start and browser spike report, read in full; evidence for the cited items."
+        },
+        {
+          "id": "BRN-0042",
+          "reviewed_revision": 1,
+          "review_note": "Origin of a cited item, added when that item gained this source. The TanStack Start and browser spike report, read in full; evidence for the cited items."
+        },
+        {
+          "id": "BRN-0043",
+          "reviewed_revision": 2,
+          "review_note": "Origin of a cited item, added when that item gained this source. The TanStack Start and browser spike report, read in full; evidence for the cited items."
+        },
+        {
+          "id": "BRN-0045",
+          "reviewed_revision": 1,
+          "review_note": "Origin of a cited item, added when that item gained this source. The TanStack Start and browser spike report, read in full; evidence for the cited items."
+        },
+        {
+          "id": "BRN-0046",
+          "reviewed_revision": 1,
           "review_note": "Origin of a cited item, added when that item gained this source. The TanStack Start and browser spike report, read in full; evidence for the cited items."
         }
       ],
-      "reviewed_sha256": "c684f5b70bf5744d8ad3a6c833a27b1e16e6925adce5acc1c344ff3d85658ed6"
+      "reviewed_sha256": "9afb592bc4306ffe1a1b8bb03286c4dd2fdd9a6be404bafc0c81674ce555696c"
     },
     {
       "path": "scripts/record_io.py",
