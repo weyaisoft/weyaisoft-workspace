@@ -1,0 +1,109 @@
+// trace: BRN-0026 REQ-0047 REQ-0048 ARC-0022
+//! Goal 25c (REQ-0048): a saved command's effects wait in the store as approval requests, tied to the revision its change
+//! set made and saved in the same transaction; each settles once, by its own profile, as done, failed or refused; one
+//! left past its request lifetime reads as expired and can no longer be settled; and they are read only by their profile.
+use capsule_store::{*, native::MemoryStore};
+use serde_json::{json, Value};
+
+const SAVED_MS: u64 = 1793950000000;
+const HOUR: u64 = 3_600_000;
+
+fn loaded() -> MemoryStore {
+    let sources: Vec<(String, String)> = embedded::BASELINE.iter().map(|(name, text)| (name.to_string(), text.to_string())).collect();
+    let mut store = MemoryStore::default();
+    load_world_batch(&mut store, &json!(sources).to_string(), true).unwrap();
+    store.clock_ms = SAVED_MS;
+    store
+}
+/// mia's command setting her own layout width on rooms.main to `value`, replacing her stored revision `replaces`, as a
+/// change set at the store's current revision.
+fn command(store: &MemoryStore, value: u64, replaces: Option<u64>) -> String {
+    let width = json!({"schema":"capsuleer/setting-value@1","capsule":"rooms.main","setting":"layout.width","scope":"personal",
+        "person":"mia","value":value,"revision":replaces.unwrap_or(0) + 1,"changed_ms":SAVED_MS,"changed_by":"mia"});
+    json!({"schema":"capsuleer/change-set@1","id":"command.mia","made_by":{"kind":"person","id":"mia"},
+        "intent":"Command: rooms.main set setting layout.width","base_world_revision":store.metadata.revision,"check_only":false,
+        "put":[],"delete":[],"text":{},"state":[],"set":[{"value":width,"replaces_revision":replaces}],"reset":[]}).to_string()
+}
+fn notify() -> String { json!([{"effect":"notify","ports":{"to":"mia","message":"cas.command.saved"}}]).to_string() }
+fn save(store: &mut MemoryStore, value: u64, replaces: Option<u64>) {
+    let change = command(store, value, replaces);
+    apply_command(store, "command", &change, "mia", &notify(), &mut NoMeter).unwrap();
+}
+fn states(store: &MemoryStore, since_ms: u64) -> Vec<(u64, String, u64, String)> {
+    effect_requests(store, "mia", since_ms).into_iter().map(|r| (r.id, r.state, r.ended_ms, r.reason)).collect()
+}
+
+#[test]
+fn a_saved_commands_effects_wait_for_approval_tied_to_its_revision() {
+    let mut store = loaded();
+    let before = store.metadata.revision;
+    save(&mut store, 320, None);
+    assert_eq!(store.metadata.revision, before + 1);
+    let rows = effect_requests(&store, "mia", 0);
+    assert_eq!(rows.len(), 1);
+    let row = &rows[0];
+    assert_eq!((row.id, row.revision, row.effect.as_str(), row.state.as_str(), row.made_ms, row.expires_ms, row.ended_ms),
+        (1, before + 1, "notify", "awaiting", SAVED_MS, SAVED_MS + HOUR, 0));
+    assert_eq!(serde_json::from_str::<Value>(&row.ports).unwrap(), json!({"to":"mia","message":"cas.command.saved"}));
+    // The change set is saved and logged as ever; another profile reads none of mia's requests.
+    assert_eq!(store.log.get(&(before + 1)).map(|entry| entry.name.as_str()), Some("command"));
+    assert!(effect_requests(&store, "owner", 0).is_empty());
+    // A command with no effects saves as a change set alone.
+    let change = command(&store, 330, Some(1));
+    apply_command(&mut store, "command", &change, "mia", "[]", &mut NoMeter).unwrap();
+    assert_eq!((store.metadata.revision, effect_requests(&store, "mia", 0).len()), (before + 2, 1));
+}
+
+#[test]
+fn a_refused_request_or_change_set_saves_neither() {
+    let mut store = loaded();
+    let before = store.clone();
+    let change = command(&store, 320, None);
+    for (requests, why) in [
+        (r#"[{"effect":"retokenise","ports":{"capsule":"rooms.main"}}]"#, "is not an effect a command can request"),
+        (r#"[{"effect":"notify","ports":{"to":"mia"}}]"#, "notify takes exactly its ports to, message"),
+        (r#"[{"effect":"notify","ports":{"to":"mia","message":3}}]"#, "notify's message is not text"),
+        (r#"[{"effect":"notify","ports":{"to":"","message":"cas.command.saved"}}]"#, "doesn't fit notify's to"),
+        (r#"[{"effect":"open_capsule","ports":{"capsule":"rooms.nothing"}}]"#, "doesn't fit open_capsule's capsule"),
+        (r#"[{"effect":"notify","ports":{"to":"mia","message":"x"},"extra":1}]"#, "is not {effect, ports}"),
+        (r#"{"effect":"notify"}"#, "are a JSON array"),
+    ] {
+        let error = apply_command(&mut store, "command", &change, "mia", requests, &mut NoMeter).unwrap_err();
+        assert!(error.contains(why), "{requests}: {error}");
+        assert!(store == before, "{requests} wrote something");
+    }
+    assert!(apply_command(&mut store, "command", &change, "", &notify(), &mut NoMeter).unwrap_err().contains("need the profile"));
+    // A change set the store refuses (it replaces a stored revision mia doesn't have) records no request either.
+    let stale = command(&store, 320, Some(7));
+    assert!(apply_command(&mut store, "command", &stale, "mia", &notify(), &mut NoMeter).is_err());
+    assert!(effect_requests(&store, "mia", 0).is_empty());
+    assert_eq!(store.metadata.revision, before.metadata.revision);
+}
+
+#[test]
+fn a_request_settles_once_by_its_profile_and_reads_expired_after_its_lifetime() {
+    let mut store = loaded();
+    save(&mut store, 320, None);
+    save(&mut store, 330, Some(1));
+    save(&mut store, 340, Some(2));
+    store.clock_ms = SAVED_MS + 1000;
+    assert_eq!(settle_request(&mut store, 1, "owner", "done", ""), Err("\"owner\" has no effect request 1.".into()));
+    assert_eq!(settle_request(&mut store, 1, "mia", "approved", ""), Err("An effect request settles as done, failed or refused, not \"approved\".".into()));
+    assert_eq!(settle_request(&mut store, 1, "mia", "failed", ""), Err("A failed effect request names why it failed.".into()));
+    assert_eq!(settle_request(&mut store, 1, "mia", "done", "why"), Err("A done effect request takes no reason.".into()));
+    settle_request(&mut store, 1, "mia", "done", "").unwrap();
+    settle_request(&mut store, 2, "mia", "failed", "The app has no notice area.").unwrap();
+    assert_eq!(settle_request(&mut store, 1, "mia", "refused", ""), Err("Effect request 1 is already done.".into()));
+    let at = SAVED_MS + 1000;
+    assert_eq!(states(&store, 0), vec![(1, "done".into(), at, String::new()), (2, "failed".into(), at, "The app has no notice area.".into()),
+        (3, "awaiting".into(), 0, String::new())]);
+    // Past its lifetime an awaiting request reads as expired, ended at its expiry, and can't be settled.
+    store.clock_ms = SAVED_MS + HOUR + 1;
+    assert_eq!(settle_request(&mut store, 3, "mia", "refused", ""), Err("Effect request 3 expired before it was settled.".into()));
+    assert_eq!(states(&store, 0)[2], (3, "expired".into(), SAVED_MS + HOUR, String::new()));
+    // Those that ended before since_ms are left out; an awaiting one is always read.
+    assert_eq!(states(&store, at + 1), vec![(3, "expired".into(), SAVED_MS + HOUR, String::new())]);
+    assert!(states(&store, SAVED_MS + HOUR + 1).is_empty());
+    store.clock_ms = SAVED_MS + 2000;
+    assert_eq!(states(&store, at + 1), vec![(3, "awaiting".into(), 0, String::new())]);
+}

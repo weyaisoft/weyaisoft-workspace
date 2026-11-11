@@ -23,8 +23,8 @@ fn run(text: &str) -> Result<Vec<Step>, CommandRefusal> {
 fn step(capsule: &str, action: &str, setting: &str, value: Option<Json>) -> Step {
     Step::Setting { capsule: capsule.into(), action: action.into(), setting: setting.into(), value }
 }
-/// The core catalogue's effects, in its order (goal 25c).
-const EFFECTS: [&str; 4] = ["notify", "open_capsule", "retokenise", "reset_signals"];
+/// The core catalogue's effects a command can request, in its order (goal 25c): those with a request lifetime.
+const EFFECTS: [&str; 2] = ["notify", "open_capsule"];
 fn effect(id: &str, ports: Json) -> Step {
     Step::Effect { effect: id.into(), ports: ports.as_object().unwrap().clone() }
 }

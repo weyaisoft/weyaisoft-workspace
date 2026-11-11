@@ -33,7 +33,8 @@
 //! number or text. The capsule the text is on is the last one it reached: the capsule of the step being read, else the
 //! focused one; the host's reply names it with its title, so the command bar can show and focus it as its name is typed.
 //!
-//! Goal 25c (REQ-0048): a step whose first word is an effect in the core catalogue, and neither a capsule's id nor an
+//! Goal 25c (REQ-0048): a step whose first word is an effect in the core catalogue that can be requested (it has a request
+//! lifetime), and neither a capsule's id nor an
 //! action of the previous step's capsule, is that effect: its ports follow in the catalogue's order, each by name, then
 //! its value, read by the port's value type (a capsule ref by id or title, text checked at the value boundary, and a
 //! text key only one the image has text for in the session's locale). An effect leaves the shell: it never runs in a
@@ -182,17 +183,22 @@ fn core() -> &'static Json {
     static PARSED: std::sync::OnceLock<Json> = std::sync::OnceLock::new();
     PARSED.get_or_init(|| serde_json::from_str(CORE).expect("the shipped core catalogue is JSON"))
 }
-/// Every capsule's id, sorted, then the core catalogue's effects (goal 25c): the choices where a step starts.
+/// The core catalogue's effects a command can request (goal 25c): those with a request lifetime, which is how long the
+/// request waits for approval.
+fn requestable() -> impl Iterator<Item = &'static Json> {
+    list(&core()["effects"]).iter().filter(|e| e["request_lifetime_ms"].as_u64().is_some())
+}
+/// Every capsule's id, sorted, then the effects a command can request (goal 25c): the choices where a step starts.
 fn capsule_ids(image: &Image) -> Vec<String> {
     let mut ids: Vec<String> = image.capsules().map(str::to_string).collect();
     ids.sort();
-    ids.extend(list(&core()["effects"]).iter().map(|e| s(&e["id"]).to_string()));
+    ids.extend(requestable().map(|e| s(&e["id"]).to_string()));
     ids
 }
-/// The core catalogue's effect with this id, unless a capsule has it as its id.
+/// The effect a command can request with this id, unless a capsule has it as its id.
 fn effect_named(image: &Image, word: &str) -> Option<Json> {
     if image.json["capsules"].get(word).is_some() { return None; }
-    list(&core()["effects"]).iter().find(|e| e["id"] == word).cloned()
+    requestable().find(|e| e["id"] == word).cloned()
 }
 /// An effect step's ports (goal 25c), from the token after its id: each port by name in the catalogue's order, then its
 /// value by the port's value type.
