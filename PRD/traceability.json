@@ -604,7 +604,7 @@
         },
         {
           "id": "BRN-0034",
-          "reviewed_revision": 3,
+          "reviewed_revision": 4,
           "review_note": "The spec author's first review answers, read in full; a source of the cited items."
         }
       ],
@@ -633,7 +633,7 @@
         },
         {
           "id": "BRN-0034",
-          "reviewed_revision": 3,
+          "reviewed_revision": 4,
           "review_note": "The spec author's second review answers, read in full; a source of the cited items."
         }
       ],
@@ -662,7 +662,7 @@
         },
         {
           "id": "BRN-0034",
-          "reviewed_revision": 3,
+          "reviewed_revision": 4,
           "review_note": "The spec author's third review answers, read in full; a source of the cited items."
         }
       ],
@@ -686,8 +686,8 @@
         },
         {
           "id": "BRN-0034",
-          "reviewed_revision": 3,
-          "review_note": "Mapped when the file was added; reviewed against revision 3."
+          "reviewed_revision": 4,
+          "review_note": "The spec author's fourth review answers, read in full; a source of the cited items."
         },
         {
           "id": "REQ-0002",
@@ -715,8 +715,8 @@
         },
         {
           "id": "BRN-0034",
-          "reviewed_revision": 3,
-          "review_note": "Mapped when the file was added; reviewed against revision 3."
+          "reviewed_revision": 4,
+          "review_note": "The spec author's fifth review answers, read in full; a source of the cited items."
         },
         {
           "id": "REQ-0002",
@@ -749,7 +749,7 @@
         },
         {
           "id": "BRN-0034",
-          "reviewed_revision": 3,
+          "reviewed_revision": 4,
           "review_note": "The owner's build spec, read in full; its revision note points to the three review files."
         }
       ],
@@ -793,7 +793,7 @@
         },
         {
           "id": "BRN-0008",
-          "reviewed_revision": 4,
+          "reviewed_revision": 5,
           "review_note": "The Convex spike report with its AES-GCM addendum, read in full; evidence for the cited items."
         },
         {
@@ -803,12 +803,12 @@
         },
         {
           "id": "BRN-0010",
-          "reviewed_revision": 5,
+          "reviewed_revision": 6,
           "review_note": "The Convex spike report with its AES-GCM addendum, read in full; evidence for the cited items."
         },
         {
           "id": "BRN-0011",
-          "reviewed_revision": 4,
+          "reviewed_revision": 5,
           "review_note": "The Convex spike report with its AES-GCM addendum, read in full; evidence for the cited items."
         },
         {
@@ -902,7 +902,7 @@
         },
         {
           "id": "BRN-0008",
-          "reviewed_revision": 4,
+          "reviewed_revision": 5,
           "review_note": "The TanStack Start and browser spike report, read in full; evidence for the cited items."
         },
         {
@@ -922,13 +922,13 @@
         },
         {
           "id": "BRN-0010",
-          "reviewed_revision": 5,
+          "reviewed_revision": 6,
           "review_note": "The TanStack Start and browser spike report, read in full; evidence for the cited items."
         },
         {
           "id": "BRN-0011",
-          "reviewed_revision": 4,
-          "review_note": "Origin of a cited item, added when that item gained this source. The TanStack Start and browser spike report, read in full; evidence for the cited items."
+          "reviewed_revision": 5,
+          "review_note": "The TanStack Start and browser spike report, read in full; evidence for the cited items."
         },
         {
           "id": "BRN-0013",
