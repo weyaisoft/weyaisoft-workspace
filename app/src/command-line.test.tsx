@@ -346,6 +346,31 @@ test('without effect handlers an approved request settles as failed, saying why'
   expect(fake.requests.map(r => [r.state, r.reason])).toEqual([['failed', word('cas.command.request.cannot_run')]])
 })
 
+// TST-0026 and TST-0033: a request unanswered past its expiry fails closed. Approve pressed after it expired is refused by
+// the store, runs nothing and leaves the saved revision; the request reads expired and offers its rollback.
+test('approving a request after its expiry runs nothing, keeps the saved changes and offers rollback', async () => {
+  const made = Date.now()
+  const fake = fakeStore({ image: cas, revision: 4, values: [], requests: [{ id: 1, profile: PROFILE, revision: 4, effect: 'open_capsule',
+    ports: '{"capsule":"cas.floating"}', state: 'awaiting', made_ms: made, expires_ms: made + 3600000, ended_ms: 0, reason: '' }] })
+  vi.stubGlobal('fetch', vi.fn(async (input: RequestInfo | URL, init?: RequestInit) =>
+    String(input).endsWith('.wasm') ? new Response(module) : fake.fetch(input, init)))
+  const hand = vi.fn(), world = { image: compiled, locale: 'en-GB' }
+  render(<Frame store={{ address, revision: 4, rows: [], values: [], refresh: vi.fn(async () => undefined) }} hand={hand} world={world} />)
+  const list = () => screen.getByRole('list', { name: word('cas.command.requests') })
+  const approve = await within(await screen.findByRole('list', { name: word('cas.command.requests') })).findByRole('button', { name: word('cas.command.request.approve') })
+  // The hour passes with the request still on screen as awaiting, then Approve is pressed.
+  const now = vi.spyOn(Date, 'now').mockReturnValue(made + 3600000 + 1)
+  try {
+    await act(async () => { fireEvent.click(approve) })
+    await waitFor(() => expect(within(list()).getByRole('listitem')).toHaveTextContent(word('cas.command.request.expired')))
+    expect(hand).not.toHaveBeenCalled()
+    expect(fake.requests.map(r => r.state)).toEqual(['awaiting'])
+    expect(fake.changeSets()).toEqual([])
+    expect(within(list()).queryByRole('button', { name: word('cas.command.request.approve') })).toBeNull()
+    expect(within(list()).getByRole('button', { name: word('cas.history.rollback.before').replace('{revision}', '4') })).toBeDefined()
+  } finally { now.mockRestore() }
+})
+
 // The keyboard reaches the field through the bar the line lives in, which draws the line only once open; that bar is not
 // the focus, the capsule before it is.
 test('a capsule the line lives in, focused on the way to the field, is not the focus', async () => {
