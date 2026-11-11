@@ -591,6 +591,44 @@
       "reviewed_sha256": "41912926327365b29ab82bae1a0f48929508dbbd85614c477b4ff549a7cf9edb"
     },
     {
+      "path": "docs/spikes/convex.md",
+      "role": "support",
+      "mode": "inline",
+      "reason": "Mapped from its trace comment (BRN-0020 REQ-0026).",
+      "references": [
+        {
+          "id": "BRN-0020",
+          "reviewed_revision": 1,
+          "review_note": "Mapped when the file was added; reviewed against revision 1."
+        },
+        {
+          "id": "REQ-0026",
+          "reviewed_revision": 2,
+          "review_note": "Mapped when the file was added; reviewed against revision 2."
+        }
+      ],
+      "reviewed_sha256": "b454580449a52145d7d30437452655e2aa3e4e3021a90b6f04ed209cd9c574b2"
+    },
+    {
+      "path": "docs/spikes/start-and-cookies.md",
+      "role": "support",
+      "mode": "inline",
+      "reason": "Mapped from its trace comment (BRN-0022 REQ-0032).",
+      "references": [
+        {
+          "id": "BRN-0022",
+          "reviewed_revision": 1,
+          "review_note": "Mapped when the file was added; reviewed against revision 1."
+        },
+        {
+          "id": "REQ-0032",
+          "reviewed_revision": 2,
+          "review_note": "Mapped when the file was added; reviewed against revision 2."
+        }
+      ],
+      "reviewed_sha256": "6362851f23a285bc61309eb87285f5428c00fe5dc0176d170f2e37a6a562f386"
+    },
+    {
       "path": "scripts/record_io.py",
       "role": "support",
       "mode": "inline",
@@ -1625,7 +1663,7 @@
           "review_note": "Starter mapping; inspect before recording content review."
         }
       ],
-      "reviewed_sha256": "68b6a1e795f1a3573924fa8fd2048e84c1f7fff957c4880152b308ca06b3a0db"
+      "reviewed_sha256": "d795c84e0aec17b493f2d02be5dc0d1eab357c6d2adc434e5da624ef0b51169f"
     },
     {
       "path": "AGENTS.md",

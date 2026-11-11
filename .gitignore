@@ -14,3 +14,5 @@ __pycache__/
 /.fleet/python
 # roadshow-progress agent panel state (rewritten at run time)
 /build/codex_agents/
+# sub-agent worktrees (each is its own checkout)
+/.claude/worktrees/
