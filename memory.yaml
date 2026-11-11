@@ -51,6 +51,15 @@ open_questions: []
 # Task fields: id, outcome, status, acceptance_check, evidence, blockers, attempts.
 # Statuses: open, in_progress, blocked, verified. Archive completed outcomes in changelog.yaml.
 active_tasks:
+  - id: goal27a2_schema_gaps
+    outcome: "Goal 27 slice a-2 (REQ-0022, TST-0010) - the two schema gaps in packages/cas/failures.yaml are closed: FAIL-0014 (a catalogue migration can't add an item to a list a person has edited) and FAIL-0015 (a tried theme blocks a release that adds a theme token)."
+    status: in_progress
+    acceptance_check: "FAIL-0014: a migration's insert_item step adds its item to an edited list once, after the named item, proven in the compiler and the store; FAIL-0015: a person's tried theme takes a token a later release adds to its base theme, and emit accepts it; each has a test that fails without its change; both entries closed; the tests the change reaches pass."
+    evidence:
+      - "Built on branch feat/schema-gaps."
+      - "FAIL-0014 committed (65d8be44): migration.schema.json insert_item, checkpoint.rs and resolve.rs apply it, setting catalogue 10 adds Layouts after Move in a held content menu; the examples and test versions move on by one. Tests run: scripts/tests test_setting_catalogue_versions.py (9) and test_dev_store_refresh.py (39) OK; capsule-compiler catalogue_changes, incremental, menu_layouts, corpus and lib checkpoint pass; capsule-store catalogue_revisions (19) and as_of pass."
+      - "FAIL-0015 in progress: design - an optional theme based_on, the base's tokens filled in at each check and emit, set by the app when a person tries a theme."
+    blockers: []
   - id: goal25d_preview_apart
     outcome: "Goal 25 slice d (REQ-0048) - a command's preview stays in its worldline: its signals, layout boxes and live history never reach the live session; its latency while typing is measured and reported at 1440 and 375 px."
     status: done
