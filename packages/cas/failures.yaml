@@ -110,13 +110,17 @@ failures:
     kind: schema_gap
     what_failed: 'A setting migration can''t insert one item into a capsule''s list; its only value step replaces a whole value, so migration 3 adds Layouts only to an exact copy of the old default menu and misses edited copies.'
     concerns: {schema: capsuleer-schemas/schemas/migration.schema.json}
-    status: open
+    status: closed
+    fix: 65d8be448b750355615683820707e91e1ad63315
+    test: {file: crates/capsule-compiler/src/checkpoint.rs, name: 'an_insert_item_step_adds_its_item_to_an_edited_list_once'}
   - id: FAIL-0015
     date: '2026-11-08'
     kind: schema_gap
     what_failed: 'Once a person holds a tried theme, a release that adds a token to the shipped themes is refused at emit, so themes can''t gain a token while a tried theme is held.'
     concerns: {schema: capsuleer-schemas/schemas/theme.schema.json}
-    status: open
+    status: closed
+    fix: 1f8f0334ce8cdbddb4d75c48f7260d6c9a6a7a0d
+    test: {file: crates/capsule-compiler/tests/themes.rs, name: 'a_based_theme_takes_a_token_a_release_adds_to_its_base'}
   - id: FAIL-0016
     date: '2026-11-08'
     kind: compiler_fault

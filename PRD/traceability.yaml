@@ -27448,7 +27448,7 @@ files:
   - id: TST-0017
     reviewed_revision: 5
     review_note: Mapped when the file was added; reviewed against revision 5.
-  reviewed_sha256: acb91cbb7280d339a3c03a609f7f15f34192d343071becd8d51dbcdd225d5eb3
+  reviewed_sha256: a8c48554daca5b111d8f1764cf4e089690c6daa873ae19c177cb6fa6443f6bf0
 - path: app/text-keys-screen.test.mjs
   role: test
   mode: inline
@@ -34769,7 +34769,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 1877 - setting-field capsules over the six layers and type locks, with per-field
       refusal display; reset and saving are deferred.
-  reviewed_sha256: a3cc2a329a27f6320d34780e5fa9bc92811b9a5e925651a9806c2724d4f1396a
+  reviewed_sha256: e00d2295bc52d2a6d6e125487d331f1e94ea339e619dee0016b204d0c77ac920
 - path: app/src/settings-dialog.tsx
   role: implementation
   mode: inline
@@ -36676,7 +36676,7 @@ files:
   - id: IMP-0017
     reviewed_revision: 7
     review_note: Reviewed IMP-0017 revision 7 - implemented with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
-  reviewed_sha256: 092255b2dae31990ffc55bb1f13f4884e4e18594377d48295587e25d8a5adb68
+  reviewed_sha256: bc44f44848cd9624e9e7b77abfa06c9231a80cfcaf02a5728843d1ad72a65771
 - path: app/setting-field-edit-browser.test.mjs
   role: test
   mode: inline
@@ -102165,7 +102165,7 @@ files:
     reviewed_revision: 2
     review_note: Reviewed REQ-0007 revision 2 (plan audit, 2026-10-27) - it adds later scope or brings
       the record in line with this file; no change needed here.
-  reviewed_sha256: f52d8a1f919ffe728776fd037524f698ede5dbb9dd163b0759d300c637c6b27f
+  reviewed_sha256: 0e0fad035216bf3672deb4bd446f36843ec4d8e7c76bf0079251832d782f096f
 - path: capsuleer-schemas/schemas/trace.schema.json
   role: implementation
   mode: manifest
@@ -104292,7 +104292,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 990 - select changed capsules, type defaults and themes without a whole-world
       style scan.
-  reviewed_sha256: cbbeb6504ac7736b92977822fad4d42bdfa5a48320c847b7ba2606b6e48756af
+  reviewed_sha256: ed592b490760b32e6c1759fad2a08422c02a9c27669897ea7cbc30ac3d0a1856
 - path: crates/capsule-compiler/src/emit.rs
   role: implementation
   mode: inline
@@ -104492,7 +104492,7 @@ files:
   - id: TST-0022
     reviewed_revision: 4
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  reviewed_sha256: cefd908df1784f90f4c0425e8595a0994c6838d84539eb283c03ed4a71061b40
+  reviewed_sha256: 35a7b06cbcfa92977427ffb36a05ac2cbb7e5708148820c3ac98fa6a2b3a7145
 - path: crates/capsule-compiler/src/evolution.rs
   role: implementation
   mode: inline
@@ -105768,7 +105768,7 @@ files:
   - id: REQ-0051
     reviewed_revision: 1
     review_note: Ticket 2507 - a requirement IMP-0022 implements, cited with it.
-  reviewed_sha256: e8aa52e6f326900b19966879cbbe3b6be60f06a6238cc85d4ca7d35ef38f0abe
+  reviewed_sha256: d4adbfb4cb785817164486174486b0fdd479eed15f27a2fcd375bea6299c7b56
 - path: crates/capsule-compiler/src/schema.rs
   role: implementation
   mode: inline
@@ -106328,7 +106328,7 @@ files:
   - id: IMP-0017
     reviewed_revision: 7
     review_note: Reviewed IMP-0017 revision 7 - implemented with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
-  reviewed_sha256: 1fd5c12a91c0c9e901ef333c30f696c7e9ceccb0288a30df413aa9126e21acc8
+  reviewed_sha256: 171090eb8c7e2d8acb33e7d5561fbaecc503c4d5c90a5693feeede7621173ebc
 - path: crates/capsule-compiler/src/tzdata.rs
   role: implementation
   mode: inline
@@ -111152,7 +111152,7 @@ files:
   - id: TST-0017
     reviewed_revision: 5
     review_note: Ticket 2679 - the image carries every shipped theme; emit refuses an unshipped choice or mismatched tokens.
-  reviewed_sha256: 7400d53574d75977fc57ed7fdba3ab249c254acf49987baa74f33da99d1b9115
+  reviewed_sha256: 2874713e7e6b4897e7ea7da5c170ded53000ee800a8ef25626910609f7d8cef3
 - path: crates/capsule-compiler/tests/value_formats.rs
   role: test
   mode: inline
@@ -116502,7 +116502,7 @@ files:
   - id: TST-0013
     reviewed_revision: 5
     review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
-  reviewed_sha256: bc055cb7febb1642072a52a2805d66f8adb277fa9b80839feb4a202c1107a5c0
+  reviewed_sha256: a7a5cc00a26a3752a17cee7e44bfd93436cbc0e9f0563b3a2016c20a13636b46
 - path: crates/capsule-types/src/lib.rs
   role: implementation
   mode: inline
@@ -116887,7 +116887,7 @@ files:
   - id: TST-0013
     reviewed_revision: 5
     review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
-  reviewed_sha256: c4ac55e65a2573c72f6823e0c21db0c6a15c4480661c5a769bb92e641f0e8709
+  reviewed_sha256: d3e6d293e97395c49256ccc9fa235d19536fcc20605eb31154da61e49850f4d8
 - path: decisions.yaml
   role: support
   mode: inline
@@ -122298,7 +122298,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 60e818714bfbd637e60a95849e393c9d20f8bc7eee85f48ddff32f2b08b6bfa9
+  reviewed_sha256: c2b986d9d129d1023ae310ba30479b8d91677a8b85dedf0f68577a76dc1ae7a1
 - path: packages/cas/.gitattributes
   role: support
   mode: inline
@@ -122691,7 +122691,7 @@ files:
     reviewed_revision: 5
     review_note: Mapped when the file was added; reviewed against revision 4. Revision 5 records status
       and evidence; the mapped coverage is unchanged.
-  reviewed_sha256: a911b7c79a145917cad00211c180bc9ed8aeb983415d854e5e15af019d716e03
+  reviewed_sha256: 1c62f9a2184ee654c6ca34bb5505add5b08e2162d1626eb670ef849457099265
 - path: packages/cas/frame/app.json
   role: implementation
   mode: manifest
