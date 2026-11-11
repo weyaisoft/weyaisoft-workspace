@@ -51,6 +51,14 @@ open_questions: []
 # Task fields: id, outcome, status, acceptance_check, evidence, blockers, attempts.
 # Statuses: open, in_progress, blocked, verified. Archive completed outcomes in changelog.yaml.
 active_tasks:
+  - id: goal26b_app_precheck
+    outcome: "Goal 26 slice b (REQ-0024, REQ-0025, ARC-0014) - the app checks each change set with the compiler built for WebAssembly before sending it, against the world it holds; an invalid one is refused at once, even with the store stopped, and nothing is sent."
+    status: in_progress
+    acceptance_check: "With the store stopped, an invalid edit is refused at once with the compiler's codes and nothing is sent, while a valid one still goes to the store; the held world gives the store's own verdicts and follows its saves; with no world held at the edit's base, or no compiler, the edit is sent unchecked."
+    evidence:
+      - "Built on branch feat/app-precheck."
+      - "Decision (builder, wwud) - app_checks_before_sending."
+    blockers: []
   - id: goal26a_store_audit
     outcome: "Goal 26 slice a (REQ-0024, REQ-0025, ARC-0014) - the store audits itself after commits: the whole materialised world is checked again in batches, one per scheduled run, and the report names what a corrupted store holds that the rules refuse."
     status: in_progress

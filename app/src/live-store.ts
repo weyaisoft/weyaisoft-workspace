@@ -17,7 +17,8 @@ import { givenImage, readImage, type AppImage } from './image'
 import { schemaDigests } from './schema-digest'
 import type { FoldStore } from './fold'
 import { DbConnection, tables } from './module_bindings'
-import { loadLasting, loadPersonState, loadStore, loadStoredValues, loadWorldRevision, storeAddress, withStoredValues, type StoreAddress,
+import { prepareChecks } from './precheck'
+import { callStore, loadLasting, loadPersonState, loadStore, loadStoredValues, loadWorldRevision, storeAddress, withStoredValues, type StoreAddress,
   type StoredValueError } from './store'
 
 export interface StoreView { image: AppImage; compiled: AppImage; errors: StoredValueError[]; store: FoldStore }
@@ -260,6 +261,8 @@ class Live {
       this.set({ view: { image: applied.image, compiled, errors: applied.errors, store }, error: undefined, problem: undefined,
         waiting: this.waiting.length ? this.waiting : undefined })
       this.release(store, this.applied)
+      // Hold this revision's world for checking change sets before they are sent (goal 26b); never in the way.
+      void prepareChecks(this.address, world, (name, args) => callStore(this.address, name, args, this.fetcher))
     } catch (error) {
       if (this.disposed) return
       this.failed = target ?? { world: -1n, image: -1n }

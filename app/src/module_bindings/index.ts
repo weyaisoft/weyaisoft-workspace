@@ -43,6 +43,7 @@ import UndoChangeSetReducer from "./undo_change_set_reducer";
 
 // Import all procedure arg schemas
 import * as AppImageProcedure from "./app_image_procedure";
+import * as ClientWorldProcedure from "./client_world_procedure";
 import * as HistoryProcedure from "./history_procedure";
 import * as ImageAsOfProcedure from "./image_as_of_procedure";
 import * as LastingProcedure from "./lasting_procedure";
@@ -88,6 +89,7 @@ const reducersSchema = __reducers(
 /** The schema information for all procedures in this module. This is defined the same way as the procedures would have been defined in the server. */
 const proceduresSchema = __procedures(
   __procedureSchema("app_image", AppImageProcedure.params, AppImageProcedure.returnType),
+  __procedureSchema("client_world", ClientWorldProcedure.params, ClientWorldProcedure.returnType),
   __procedureSchema("history", HistoryProcedure.params, HistoryProcedure.returnType),
   __procedureSchema("image_as_of", ImageAsOfProcedure.params, ImageAsOfProcedure.returnType),
   __procedureSchema("lasting", LastingProcedure.params, LastingProcedure.returnType),

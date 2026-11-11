@@ -234,7 +234,8 @@ test.each(['http://127.0.0.1:3000', 'https://localhost:3299', 'http://[::1]:3299
   expect(connection.database).toBe(DB)
   expect(connection.queries).toHaveLength(1)
   expect(connection.queries[0].replaceAll('"', '').trim()).toMatch(/^select\s+\*\s+from\s+world_revision(?:\s+where\s+singleton\s*=\s*0)?\s*;?$/i)
-  expect(fake.procedures().every(p => ['app_image', 'setting_values', 'person_state', 'lasting'].includes(p!))).toBe(true)
+  // client_world: the world the app checks change sets against before sending them (goal 26b).
+  expect(fake.procedures().every(p => ['app_image', 'setting_values', 'person_state', 'lasting', 'client_world'].includes(p!))).toBe(true)
   expect(fake.valueReads()).toEqual([[undefined, PROFILE]])
   expect(fake.stateReads()).toEqual([[PROFILE, undefined]])
 })
