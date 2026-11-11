@@ -228,7 +228,10 @@ class FailureLogTests(unittest.TestCase):
     def test_release_runner_commands_are_file_scoped_and_offline(self):
         rust, cwd, kind = failure_log.test_command(ROOT, {"file": "crates/capsule-compiler/tests/app_image.rs", "name": "example"})
         self.assertEqual(kind, "rust")
-        self.assertEqual(cwd, ROOT)
+        self.assertEqual(cwd, ROOT / "crates" / "capsule-compiler")
+        # The store crate runs from its own directory, so cargo reads fork/.cargo's vendored sources.
+        self.assertEqual(failure_log.test_command(ROOT, {"file": "fork/capsule-store/tests/rebuilt_session.rs", "name": "x"})[1],
+                         ROOT / "fork" / "capsule-store")
         self.assertEqual(rust[:3], ["cargo", "test", "--offline"])
         self.assertEqual(rust[-5:], ["--test", "app_image", "example", "--", "--exact"])
         name = "the_image_schema_carries_every_capsule_field"

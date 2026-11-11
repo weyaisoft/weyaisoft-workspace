@@ -51,6 +51,18 @@ open_questions: []
 # Task fields: id, outcome, status, acceptance_check, evidence, blockers, attempts.
 # Statuses: open, in_progress, blocked, verified. Archive completed outcomes in changelog.yaml.
 active_tasks:
+  - id: goal27a2_schema_gaps
+    outcome: "Goal 27 slice a-2 (REQ-0022, TST-0010) - the two schema gaps in packages/cas/failures.yaml are closed: FAIL-0014 (a catalogue migration can't add an item to a list a person has edited) and FAIL-0015 (a tried theme blocks a release that adds a theme token)."
+    status: done
+    acceptance_check: "FAIL-0014: a migration's insert_item step adds its item to an edited list once, after the named item, proven in the compiler and the store; FAIL-0015: a person's tried theme takes a token a later release adds to its base theme, and emit accepts it; each has a test that fails without its change; both entries closed; the tests the change reaches pass."
+    evidence:
+      - "Built on branch feat/schema-gaps."
+      - "FAIL-0014 committed (65d8be44): migration.schema.json insert_item, checkpoint.rs and resolve.rs apply it, setting catalogue 10 adds Layouts after Move in a held content menu; the examples and test versions move on by one. Tests run: scripts/tests test_setting_catalogue_versions.py (9) and test_dev_store_refresh.py (62) OK; capsule-compiler catalogue_changes, incremental, menu_layouts, corpus and lib checkpoint pass; capsule-store catalogue_revisions (19) and as_of pass."
+      - "FAIL-0015 committed (1f8f0334): theme.schema.json based_on; World::themes_resolved fills a based theme's missing tokens (not wallpaper, density or shape) from a held base with no base of its own, read by the emit, the contrast check, the token check and themes_revised; an unusable base is refused (R_THEME_BASE, E_EMIT_THEME); the app's Try a theme names the default theme as the base. Tests run: capsule-compiler themes (11) pass, and the new a_based_theme_takes_a_token_a_release_adds_to_its_base fails without the compiler change (T_TOKEN glint differs); app vitest try-theme.test.tsx (14) pass."
+      - "FAIL-0014 and FAIL-0015 closed in packages/cas/failures.yaml; scripts/failure_log.py: 22 entries, 17 closed, each naming an existing test. failure_log.py --release still refuses FAIL-0001, which goal 27a (PR 552) closes with FAIL-0016, 0017, 0018 and 0020."
+      - "After merging main (goal 27a, PR 552): scripts/failure_log.py --release reached FAIL-0006's store test and failed to resolve it from the repository root (fork/.cargo vendors the store's crates); failure_log.py now runs each Rust test from its crate directory. scripts/tests/test_failure_log.py (24) OK, and fails without the change; failure_log.py --release: release passed: 22 entries, each closed entry's test run."
+      - "Local gate on ffcc79e7 - scripts/ci.py --event pr --base origin/main: scripts/ci.py --event pr --base origin/main: ci: gate passed (impacted tests: 17 steps passed in 3730.8s)"
+    blockers: []
   - id: goal26b_app_precheck
     outcome: "Goal 26 slice b (REQ-0024, REQ-0025, ARC-0014) - the app checks each change set with the compiler built for WebAssembly before sending it, against the world it holds; an invalid one is refused at once, even with the store stopped, and nothing is sent."
     status: done

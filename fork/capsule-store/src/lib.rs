@@ -780,9 +780,18 @@ fn last_write(log: &[ChangeSetLog], address: &str, before: u64) -> Option<(u64, 
 /// The one value of `setting` a step's migration turns into `now` (itself when the migration leaves it), or None when
 /// more than one could have, or none.
 fn moved_from(migration: &Value, setting: &str, now: &Value) -> Option<Value> {
-    let froms = list(&migration["steps"]).iter().filter(|s| s["setting"] == setting).flat_map(|s| list(&s["map"]).iter().map(|m| m["from"].clone()));
+    let steps = || list(&migration["steps"]).iter().filter(|s| s["setting"] == setting);
+    let froms = steps().flat_map(|s| list(&s["map"]).iter().map(|m| m["from"].clone()));
+    // An insert_item step's list could have held the item already or gained it: both are candidates.
+    let without = steps().filter(|s| s["op"] == "insert_item").filter_map(|s| {
+        let mut x = now.clone();
+        let items = capsule_compiler::step_list(&mut x, s)?;
+        let before = items.len();
+        items.retain(|v| v != &s["item"]);
+        (items.len() < before).then_some(x)
+    });
     let mut sources: Vec<Value> = vec![];
-    for x in std::iter::once(now.clone()).chain(froms) {
+    for x in std::iter::once(now.clone()).chain(froms).chain(without) {
         let lands = match capsule_compiler::migrated_value(migration, setting, &x) { None => &x == now, Some(Some(to)) => &to == now, Some(None) => false };
         if lands && !sources.contains(&x) { sources.push(x); }
     }

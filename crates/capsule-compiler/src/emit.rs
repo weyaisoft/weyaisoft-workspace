@@ -606,18 +606,26 @@ fn build_inner(
             return Err(error("E_EMIT_THEME", "", "$.themes", format!("appearance.theme offers the theme {}, which isn't shipped", s(id))));
         }
     }
-    let theme = &w.themes[s(&choice["default"])];
+    // FAIL-0015: the image carries each theme as readers see it, a based theme's missing tokens filled from its base.
+    for (id, theme) in &w.themes {
+        if !theme["based_on"].is_null() && w.theme_base(theme).is_none() {
+            return Err(error("E_EMIT_THEME", "", &format!("$.themes.{id}.based_on"), format!(
+                "the theme {id} is based on {}, which isn't a held theme other than itself with no base of its own", s(&theme["based_on"]))));
+        }
+    }
+    let themes = w.themes_resolved();
+    let theme = &themes[s(&choice["default"])];
     // A switch restyles through the same token names, so every theme declares the default theme's tokens and kinds; the
     // wallpaper, density and shape tokens are each theme's own choice (goal 22), and a theme without one draws none.
     let kinds = |t: &Value| entries(&t["tokens"]).filter(|(_, token)| !crate::resolve::OPTIONAL_TOKEN_KINDS.contains(&s(&token["kind"])))
         .map(|(name, token)| (name.clone(), token["kind"].clone())).collect::<BTreeMap<_, _>>();
-    for (id, other) in &w.themes {
+    for (id, other) in &themes {
         if kinds(other) != kinds(theme) {
             return Err(error("E_EMIT_THEME", "", &format!("$.themes.{id}.tokens"), format!(
                 "the theme {id} must declare the same tokens, of the same kinds, as the default theme {}", s(&choice["default"]))));
         }
     }
-    let mut image = json!({"schema":"capsuleer/app-image@1","format_version":1,"built_against":{"core":core,"setting_catalogue":catalogue,"schema_index":""},"theme":theme,"themes":w.themes,"capsules":{},"programs":{},"scripts":{},"machines":{},"text":text});
+    let mut image = json!({"schema":"capsuleer/app-image@1","format_version":1,"built_against":{"core":core,"setting_catalogue":catalogue,"schema_index":""},"theme":theme,"themes":themes,"capsules":{},"programs":{},"scripts":{},"machines":{},"text":text});
     let mut kinds = BTreeSet::new();
     let mut zones = BTreeSet::new();
     let mut package_settings = serde_json::Map::new();

@@ -6,6 +6,8 @@ import { hostsFor, numberSetting, object, resolvedSetting, setting, type AppImag
 export type TokenKind = 'colour' | 'px' | 'font' | 'font_size' | 'shadow' | 'animation' | 'wallpaper' | 'density' | 'shape'
 export interface Theme {
   schema: 'capsuleer/theme@1'; id: string; version: number; label_key: string; colour_scheme: 'dark' | 'light'
+  // FAIL-0015: the held theme that gives this one each token it doesn't declare; the compiler fills them into the image.
+  based_on?: string
   tokens: Record<string, { kind: TokenKind; value: string | number }>
 }
 
@@ -52,6 +54,7 @@ export function readTheme(value: unknown): Theme {
       !whole(value.version, 1, Number.MAX_SAFE_INTEGER) || typeof value.label_key !== 'string')
     throw Error('The image has no valid theme. Recompile the image.')
   if (value.colour_scheme !== 'dark' && value.colour_scheme !== 'light') throw Error('The image theme has no colour scheme.')
+  if (value.based_on !== undefined && typeof value.based_on !== 'string') throw Error("The image theme's base is not a theme id.")
   if (!object(value.tokens) || !Object.keys(value.tokens).length) throw Error('The image theme has no tokens.')
   for (const [name, token] of Object.entries(value.tokens)) {
     if (!/^[a-z][a-z0-9_-]{0,63}$/.test(name) || !object(token)) throw Error(`The image theme's token ${name} is invalid.`)

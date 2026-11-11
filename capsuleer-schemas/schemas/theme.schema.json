@@ -12,6 +12,7 @@
     "version": { "type": "integer", "minimum": 1 },
     "label_key": { "$ref": "urn:capsuleer:value-types:1#/$defs/DottedId" },
     "colour_scheme": { "enum": ["dark", "light"] },
+    "based_on": { "$ref": "urn:capsuleer:value-types:1#/$defs/Token", "description": "A held theme, with no based_on of its own, that gives this theme each token it doesn't declare (all but wallpaper, density and shape), so a theme a person tries keeps working when a release adds a token to the shipped themes (FAIL-0015)." },
     "tokens": {
       "type": "object", "minProperties": 1, "maxProperties": 512,
       "propertyNames": { "$ref": "urn:capsuleer:value-types:1#/$defs/Token" },

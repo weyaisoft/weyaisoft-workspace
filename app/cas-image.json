@@ -2,7 +2,7 @@
  "built_against": {
   "core": 12,
   "schema_index": "e9a7908235110337c25b338948bc91cf5277bd25f3102803eeae14d03de1b267",
-  "setting_catalogue": 9
+  "setting_catalogue": 10
  },
  "capsules": {
   "acme.heatmap.main": {
