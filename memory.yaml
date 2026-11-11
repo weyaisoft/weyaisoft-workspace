@@ -177,6 +177,7 @@ active_tasks:
     status: in_progress
     acceptance_check: "After saves and a rollback to the revision before them, the image the app draws equals the one before, capsule for capsule, and screen-check.mjs passes at both widths, every page and keyboard order on a snapshot taken before, after the saves and after the rollback, in tests against the fake store and live on a copy of owner's store."
     evidence:
+      - "Built on branch feat/rollback-screen."
       - "Decision (builder, wwud) - screen_check_on_drawn_store_image."
       - "app/rollback-screen.test.mjs 4 passed (fake store, headless): the screen check passes on snapshots before three saves, after them and after Roll back to here..., and the image after equals the one before."
       - "Live check on a fresh copy of owner's store (temp/live-24f/live.mjs, result.txt; ports 3469/5339): world revision 11, 582 capsules; screen check passed (14 page and width checks) on the snapshot before, after an agent put and a drop (revisions 12-13) and after the rollback (revision 14); the image after the rollback equals the one before, every capsule; 0 console errors."
