@@ -192,10 +192,14 @@ active_tasks:
     blockers: []
   - id: fix_live_history_timers
     outcome: "Critical (main's tests red) - src/live-history.test.tsx waits on real time (three 5 ms setTimeout waits, so a later record's time is later) but ran in the parallel unit project, so test-scheduling.test.mjs's D1 rule failed on main for every change that runs it."
-    status: in_progress
+    status: done
     acceptance_check: "test-scheduling.test.mjs passes with live-history.test.tsx in the timers project, and live-history.test.tsx passes there."
     evidence:
       - "Built on branch fix/live-history-timers. Found by goal 26b's impacted tests; on origin/main ebfe92db (worktree Capsuleer-g25c, which doesn't touch the file) the same D1 test failed naming src/live-history.test.tsx."
+      - "Found by goal 26b's impacted tests; on origin/main ebfe92db the D1 rule of app/test-scheduling.test.mjs failed naming src/live-history.test.tsx."
+      - "app (fix branch) - vitest run test-scheduling.test.mjs src/live-history.test.tsx: 2 files, 68 tests passed (live-history in the timers project)."
+      - "Review (roadshow-progress:review-high) - pass, no blocking findings; vitest list shows the file once, as [timers] src/live-history.test.tsx."
+      - "Local gate on 6e3ab4b2 - scripts/ci.py --event pr --base origin/main: ci: gate passed (impacted tests: 7 steps passed in 312.2s)"
     blockers: []
   - id: fix_redraw_in_place
     outcome: "Critical (main red) - CAS redraws in place when its image changes, so a store read after a save or a live update no longer remounts the whole app, losing a key press and the state inside capsules."
