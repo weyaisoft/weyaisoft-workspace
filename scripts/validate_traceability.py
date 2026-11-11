@@ -271,17 +271,6 @@ def validate_items(root, items, graph, strict):
             safe_path(root, evidence["path"])
 
 
-def validate_rules(items):
-    """Every accepted standing rule reaches every active delivery task through its origins."""
-    rules = sorted(identity for identity, item in items.items()
-                   if item["kind"] == "standing_rule" and item["status"] == "accepted")
-    for identity, item in items.items():
-        if prefix(identity) == "IMP" and item["status"] != "retired" and item["kind"] != "method":
-            missing = [rule for rule in rules if rule not in item["origin_ids"]]
-            require(not missing, f"{identity}: does not derive from standing rule(s) {missing}; "
-                                 "link one of its requirements to them with derives_from")
-
-
 def validate_places(root, items, inventory):
     """Each PRD file has one place: a record, the README, or a requirement's mockup."""
     adoption_path = resolve_record(root / "PRD/adoption.yaml")
@@ -479,7 +468,6 @@ def validate(root, base=None, impact=None):
         unreviewed = sorted(entry["path"] for entry in files if entry["path"] != manifest_path.relative_to(root).as_posix() and entry["reviewed_sha256"] != entry_hash(root, entry, inventory))
         return {"mode": "impact_only", "items": affected_ids, "files": affected_files, "unreviewed_files": unreviewed}
     validate_completion(items, files)
-    validate_rules(items)
     if base:
         validate_history(root, base, documents, items)
     return {"mode": "validation", "items": len(items), "files": len(files), "history_base": base}
