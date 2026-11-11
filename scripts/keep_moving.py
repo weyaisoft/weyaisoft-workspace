@@ -9,9 +9,12 @@ task is still open or in progress.
 What's in flight comes from the hook input's background_tasks, Claude Code's list of work still running, and its
 session_crons, the wake-ups scheduled for the session. When the input has neither, nothing is taken to be running.
 
-If the turn was already kept going once (stop_hook_active), it lets the turn end, so it can never trap a session and
-a real blocker that needs owner can still be reported. Any failure of its own (unreadable input or memory.yaml) lets
-the turn end.
+It blocks a session's stop at most once in a row, so it can never trap a session and a real blocker that needs owner
+can still be reported. It remembers its own block per session in temp/keep-moving.json and lets the next stop through only
+when it blocked the one before. It doesn't take the input's stop_hook_active for that: the flag is set after any Stop
+hook blocks, and stale_tasks.py blocks most turns, so trusting it let turns end idle with goals left. If it can't keep
+that record, it falls back to stop_hook_active. Any other failure of its own
+(unreadable input or memory.yaml) lets the turn end.
 
     python -B scripts/keep_moving.py < hook.json
 """
@@ -39,14 +42,37 @@ def running(hook):
                for tasks in (hook.get("background_tasks"), hook.get("session_crons")))
 
 
+def blocked_before(state, session):
+    """Whether this hook's own block was the session's last stop, and the record without it. A missing or unreadable
+    record means it wasn't."""
+    try:
+        sessions = json.loads(state.read_text(encoding="utf-8"))
+        sessions = sessions if isinstance(sessions, dict) else {}
+    except (OSError, ValueError):
+        sessions = {}
+    return sessions.pop(session, None) is True, sessions
+
+
+def remember(state, sessions):
+    state.parent.mkdir(parents=True, exist_ok=True)
+    state.write_text(json.dumps(sessions), encoding="utf-8")
+
+
 def main():
     try:
         hook = json.load(sys.stdin)
-        if hook.get("stop_hook_active") or running(hook):
-            return 0
         root = Path(os.environ.get("CLAUDE_PROJECT_DIR") or hook.get("cwd") or ".")
-        if not goals_left((root / "memory.yaml").read_text(encoding="utf-8")):
+        state, session = root / "temp" / "keep-moving.json", str(hook.get("session_id") or "")
+        again, sessions = blocked_before(state, session)
+        if again or running(hook) or not goals_left((root / "memory.yaml").read_text(encoding="utf-8")):
+            if again:
+                remember(state, sessions)
             return 0
+        try:
+            remember(state, {**sessions, session: True})
+        except OSError:
+            if hook.get("stop_hook_active"):  # no record of its own block: the flag is all it has against a loop
+                return 0
     except Exception:  # the hook keeps work moving; it never blocks by breaking
         return 0
     print(json.dumps({"decision": "block", "reason": (

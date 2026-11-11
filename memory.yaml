@@ -51,6 +51,15 @@ open_questions: []
 # Task fields: id, outcome, status, acceptance_check, evidence, blockers, attempts.
 # Statuses: open, in_progress, blocked, verified. Archive completed outcomes in changelog.yaml.
 active_tasks:
+  - id: fix_keep_moving_own_block
+    outcome: "Critical (owner, 2026-11-11, repeated: the session went idle with goals left at least five times) - the keep_moving Stop hook blocks an idle stop at least once even when another hook already kept the turn going: it lets a stop through only after its own block for that session (kept in temp/keep-moving.json), not on stop_hook_active, which any Stop hook's block sets (stale_tasks.py blocks most turns)."
+    status: in_progress
+    acceptance_check: "With goals left and nothing running, a stop is blocked whether or not stop_hook_active is set; the stop right after the hook's own block in that session ends; the next idle stop is blocked again; a block in one session frees no other; work in flight ends the turn and clears the record; an unreadable record counts as no block; with no record possible it falls back to stop_hook_active; scripts/tests/test_keep_moving.py passes and its new tests fail on the old hook."
+    evidence:
+      - "Built on branch fix/keep-moving-own-block."
+      - "The hook's logic blocked when run by hand with an empty task list and stop_hook_active false, so the idle stops got through on stop_hook_active or a task list it counted as running; stop_hook_active is set after any Stop hook's block, and stale_tasks.py blocked most turns this session."
+      - "scripts/tests/test_keep_moving.py: 14 passed; on the old scripts/keep_moving.py five of the six new tests fail (3 failures, 2 errors) and the fallback test passes, as it should."
+    blockers: []
   - id: goal27d_release_gaps
     outcome: "Goal 27 slice d (REQ-0022, TST-0021, TST-0034) - every acceptance test TST-0021 depends on is proved clause by clause, so TST-0021 and TST-0034 can pass on a copy of the app's database before owner's acceptance. The goal 27 status audit (PRD/research/goal27-status-audit.md) left gaps in TST-0007, TST-0008, TST-0015, TST-0020, TST-0026, TST-0028, TST-0029, TST-0030, TST-0033 and TST-0034; they block goal 27, so they are this slice's work, not triage."
     status: done
