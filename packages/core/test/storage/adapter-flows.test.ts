@@ -4,6 +4,7 @@
 // the adapter's clock, and that a throw discards the flow's writes, without waiting for the real audit task.
 
 import { describe, expect, it, vi } from "vitest";
+import { flows } from "../../src/storage/index.js";
 import { createMemoryAdapter } from "../../src/testing/index.js";
 
 vi.mock("../../src/storage/flows/audit.js", async () => {
@@ -26,22 +27,23 @@ describe("adapter running a flow", () => {
   it("runs the registry function with the adapter's clock and settings, and commits its writes", async () => {
     const adapter = createMemoryAdapter({ settings: { authEventsRetentionSeconds: 100 } });
     adapter.clock.set(5_000);
-    expect(await adapter.recordEvent({ type: "sign_in", userId: "users:1" })).toEqual({ outcome: "recorded" });
+    expect(await adapter.recordEvent({ type: "redirect_fallback" })).toEqual({ outcome: "recorded" });
     const [event] = adapter.dump("authEvents");
-    expect([event?.type, event?.userId, event?.at, event?.expiresAt]).toEqual(["sign_in", "users:1", 5_000, 105_000]);
+    expect([event?.type, event?.at, event?.expiresAt]).toEqual(["redirect_fallback", 5_000, 105_000]);
   });
 
   it("discards the writes of a flow that throws, and the next operation still runs", async () => {
     const adapter = createMemoryAdapter();
-    await expect(adapter.recordEvent({ type: "session_revoked", reason: "sign_failed" })).rejects.toThrow(/after its write/);
+    // The storage operation takes only redirect_fallback, so the failing event goes through transact, as a flow runs.
+    await expect(adapter.transact((tx) => flows.recordEvent(tx, { type: "session_revoked", reason: "sign_failed" }))).rejects.toThrow(/after its write/);
     expect(adapter.dump("authEvents")).toEqual([]);
-    await adapter.recordEvent({ type: "sign_out" });
+    await adapter.recordEvent({ type: "redirect_fallback" });
     expect(adapter.dump("authEvents")).toHaveLength(1);
   });
 
   it("runs operations started together one after the other", async () => {
     const adapter = createMemoryAdapter();
-    await Promise.all(Array.from({ length: 10 }, () => adapter.recordEvent({ type: "sign_in" })));
+    await Promise.all(Array.from({ length: 10 }, () => adapter.recordEvent({ type: "redirect_fallback" })));
     expect(adapter.dump("authEvents").map((row) => row._id)).toEqual(Array.from({ length: 10 }, (_, i) => `authEvents:${i + 1}`));
   });
 });

@@ -1,0 +1,170 @@
+// trace: BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0029 BRN-0031 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 REQ-0020 REQ-0051 REQ-0072 ARC-0005 ARC-0013 ARC-0015 ARC-0036 IMP-0016
+// The validators of the component's tables and function arguments (REQ-0020, ARC-0005, ARC-0015). Every object
+// validator is exact: Convex refuses a field it does not name. Arguments carry hashes, ids, generations and request
+// data only, never a token, a key or a raw address. The only v.any() is the value inside a metadata object, which is
+// JSON the app defines; the metadata flows refuse anything that is not plain JSON. Row ids travel as strings, not
+// v.id(), so an id of another table reaches the transaction adapter, which answers it as a missing row (transaction.ts).
+// The type checks at the end fail the build when a field is added to or removed from core's records, settings or
+// hooks without the same change here.
+
+import { v, type Infer, type VLiteral, type VUnion } from "convex/values";
+import {
+  AUTH_EVENT_TYPES,
+  REVOKE_REASONS,
+  type Hooks,
+  type StorageSettings,
+  type TableFields,
+  type TableName,
+} from "@evo-auth/core/storage";
+
+/** A validator accepting exactly the strings of one of core's frozen lists. */
+function oneOf<T extends string>(values: readonly T[]): VUnion<T, VLiteral<T, "required">[], "required"> {
+  const literals = values.map((value) => v.literal(value));
+  const [first, second, ...rest] = literals;
+  if (first === undefined || second === undefined) throw new Error("a union needs at least two values");
+  return v.union(first, second, ...rest) as unknown as VUnion<T, VLiteral<T, "required">[], "required">;
+}
+
+/** One of core's revoke reasons. */
+export const revokeReason = oneOf(REVOKE_REASONS);
+
+/** A metadata object: string keys, app-defined JSON values. */
+export const metadata = v.record(v.string(), v.any());
+
+/** The fields of each table, as REQ-0020 and core's record types name them. */
+export const tableFields = {
+  users: {
+    displayName: v.string(),
+    avatarUrl: v.union(v.string(), v.null()),
+    createdAt: v.number(),
+    updatedAt: v.number(),
+    bannedAt: v.optional(v.number()),
+    deletedAt: v.optional(v.number()),
+    revokedAllAt: v.optional(v.number()),
+    publicMetadata: metadata,
+    privateMetadata: metadata,
+  },
+  accounts: {
+    userId: v.string(),
+    provider: v.string(),
+    providerUserId: v.string(),
+    login: v.string(),
+    linkedAt: v.number(),
+  },
+  sessions: {
+    sessionId: v.string(),
+    userId: v.string(),
+    createdAt: v.number(),
+    lastActiveAt: v.number(),
+    lastVerifiedAt: v.optional(v.number()),
+    expiresAt: v.number(),
+    revokedAt: v.optional(v.number()),
+    revokeReason: v.optional(revokeReason),
+    userAgent: v.string(),
+    currentGeneration: v.number(),
+    currentNonceHashes: v.array(v.string()),
+    previousNonceHash: v.optional(v.string()),
+    previousUsedAt: v.optional(v.number()),
+  },
+  rateLimits: {
+    key: v.string(),
+    windowStart: v.number(),
+    count: v.number(),
+    expiresAt: v.number(),
+  },
+  cleanupJobs: {
+    key: v.string(),
+    jobId: v.string(),
+  },
+  authEvents: {
+    type: oneOf(AUTH_EVENT_TYPES),
+    userId: v.optional(v.string()),
+    sessionId: v.optional(v.string()),
+    reason: v.optional(revokeReason),
+    at: v.number(),
+    expiresAt: v.number(),
+  },
+} as const;
+
+/** A user row as a hook receives it: the stored fields with the document id and creation time. */
+export const userDoc = v.object({ _id: v.string(), _creationTime: v.number(), ...tableFields.users });
+
+const rateLimitSetting = v.object({ limit: v.number(), windowSeconds: v.number() });
+
+/** The storage settings each mutation receives as an argument (ARC-0005). The component reads no environment. */
+export const settings = v.object({
+  sessionLifetimeSeconds: v.number(),
+  refreshReuseGraceSeconds: v.number(),
+  authEventsRetentionSeconds: v.number(),
+  signInAccountLimit: rateLimitSetting,
+  sessionRefreshLimit: rateLimitSetting,
+});
+
+const userEvent = v.function({ fnType: "mutation", args: { user: userDoc } });
+
+/** The hooks as function handles the app made; an absent hook is not called (ARC-0013). */
+export const hooks = v.object({
+  onUserCreated: v.optional(userEvent),
+  onUserUpdated: v.optional(userEvent),
+  onUserDeleted: v.optional(userEvent),
+  onSignIn: v.optional(v.function({ fnType: "mutation", args: { user: userDoc, sessionId: v.string() } })),
+});
+
+/** What every mutation receives besides its own arguments. */
+export const operationContext = { settings, hooks };
+
+/** A refresh candidate the HTTP action verified: its generation and nonce hash, never the token (ARC-0015). */
+export const candidate = v.object({ generation: v.number(), nonceHash: v.string() });
+
+/** The one event the storage operation recordEvent takes: a refused redirect (ARC-0014). Every other event type is
+ * written by the flow that makes the change, inside its own mutation. */
+export const redirectFallbackEvent = v.object({ type: v.literal("redirect_fallback") });
+
+/** The provider account a reverification names. */
+export const providerAccount = v.object({ provider: v.string(), providerUserId: v.string() });
+
+/** What the provider told the callback about the person signing in. */
+export const signInProfile = v.object({
+  provider: v.string(),
+  providerUserId: v.string(),
+  login: v.string(),
+  displayName: v.string(),
+  avatarUrl: v.union(v.string(), v.null()),
+});
+
+/** The session named in uat, with its verified candidates, for sign-in to replace. */
+export const replacedSession = v.object({ sessionId: v.string(), candidates: v.array(candidate) });
+
+// ---- compile-time agreement with core ----
+
+type Equal<A, B> = (<T>() => T extends A ? 1 : 2) extends <T>() => T extends B ? 1 : 2 ? true : false;
+type Assert<T extends true> = T;
+type OptionalKeys<T> = { [K in keyof T]-?: object extends Pick<T, K> ? K : never }[keyof T];
+type Loose<T> = { [K in keyof T]: T[K] extends readonly (infer E)[] ? E[] : T[K] };
+type FieldsOf<T extends TableName> = Infer<ReturnType<typeof v.object<(typeof tableFields)[T]>>>;
+type Agrees<A, B> = [
+  Equal<keyof A, keyof B>,
+  Equal<OptionalKeys<A>, OptionalKeys<B>>,
+  Loose<A> extends Loose<B> ? true : false,
+  Loose<B> extends Loose<A> ? true : false,
+] extends [true, true, true, true]
+  ? true
+  : false;
+
+export type TablesAgreeWithCore = Assert<
+  Agrees<FieldsOf<"users">, TableFields["users"]> extends true
+    ? Agrees<FieldsOf<"accounts">, TableFields["accounts"]> extends true
+      ? Agrees<FieldsOf<"sessions">, TableFields["sessions"]> extends true
+        ? Agrees<FieldsOf<"rateLimits">, TableFields["rateLimits"]> extends true
+          ? Agrees<FieldsOf<"cleanupJobs">, TableFields["cleanupJobs"]> extends true
+            ? Agrees<FieldsOf<"authEvents">, TableFields["authEvents"]> extends true
+              ? Equal<keyof typeof tableFields, TableName>
+              : false
+            : false
+          : false
+        : false
+      : false
+    : false
+>;
+export type SettingsAgreeWithCore = Assert<Agrees<Infer<typeof settings>, StorageSettings>>;
+export type HooksAgreeWithCore = Assert<Equal<keyof Infer<typeof hooks>, keyof Hooks>>;
