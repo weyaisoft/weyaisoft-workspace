@@ -38,6 +38,8 @@ interface History {
   retentionSeconds: number;
   readonly people: Person[];
   readonly browsers: Browser[];
+  /** The step and seed now running, so a failing check names what to replay. */
+  where: string;
 }
 
 /** Runs a flow as one operation under the history's current retention, with a grace window so grace exchanges occur. */
@@ -60,20 +62,20 @@ async function signInAs(h: History, person: Person, replaced: { sessionId: strin
   return { sessionId, userId: result.userId, who: person.who, current: { generation: 0, nonce }, previous: null };
 }
 
-/** purgeAt covers eventsUntil, and eventsUntil covers every event that still names the row. */
-function expectRowsCoverEvents(adapter: MemoryAdapter): void {
+/** purgeAt covers eventsUntil, and eventsUntil covers every event that still names the row. `where` names the step and seed. */
+function expectRowsCoverEvents(adapter: MemoryAdapter, where: string): void {
   const latest = new Map<string, number>();
   for (const event of adapter.dump("authEvents")) {
     if (event.sessionId !== undefined) latest.set(event.sessionId, Math.max(latest.get(event.sessionId) ?? 0, event.expiresAt));
   }
   for (const session of adapter.dump("sessions")) {
-    expect(session.purgeAt).toBeGreaterThanOrEqual(session.eventsUntil);
-    expect(session.eventsUntil).toBeGreaterThanOrEqual(latest.get(session.sessionId) ?? 0);
+    expect(session.purgeAt, `purgeAt of ${session.sessionId} after ${where}`).toBeGreaterThanOrEqual(session.eventsUntil);
+    expect(session.eventsUntil, `eventsUntil of ${session.sessionId} after ${where}`).toBeGreaterThanOrEqual(latest.get(session.sessionId) ?? 0);
   }
 }
 
-/** Runs every due job; around each session sweep run, checks what it deleted. */
-async function runDueJobsChecked(adapter: MemoryAdapter): Promise<void> {
+/** Runs every due job; around each session sweep run, checks what it deleted. `where` names the step and seed. */
+async function runDueJobsChecked(adapter: MemoryAdapter, where: string): Promise<void> {
   for (let next = adapter.jobs.list()[0]; next !== undefined && next.runAt <= adapter.clock.now(); next = adapter.jobs.list()[0]) {
     if (next.job.operation !== "sweepSessions") {
       await adapter.jobs.runNext();
@@ -88,10 +90,11 @@ async function runDueJobsChecked(adapter: MemoryAdapter): Promise<void> {
     for (const session of before) {
       if (left.has(session.sessionId)) continue;
       counts.swept += 1;
-      expect(live.has(session.sessionId)).toBe(false);
-      expect(session.purgeAt).toBeLessThanOrEqual(now);
+      const swept = `${session.sessionId} swept at ${where}`;
+      expect(live.has(session.sessionId), `live: ${swept}`).toBe(false);
+      expect(session.purgeAt, `purgeAt: ${swept}`).toBeLessThanOrEqual(now);
       for (const event of adapter.dump("authEvents")) {
-        if (event.sessionId === session.sessionId) expect(event.expiresAt).toBeLessThanOrEqual(now);
+        if (event.sessionId === session.sessionId) expect(event.expiresAt, `${event.type} outlives it: ${swept}`).toBeLessThanOrEqual(now);
       }
     }
   }
@@ -172,7 +175,7 @@ async function step(h: History): Promise<void> {
     default: {
       const scale = rng.pick([1, SECOND, 60 * SECOND, LIFETIME / 4, LIFETIME, DAY / 2, 2 * DAY]);
       h.adapter.clock.advance(1 + rng.int(scale));
-      await runDueJobsChecked(h.adapter);
+      await runDueJobsChecked(h.adapter, h.where);
     }
   }
 }
@@ -181,7 +184,7 @@ describe("random histories of sign-ins, revocations, clock steps and retention c
   it(`never delete a live session or a row before its purgeAt, and no event outlives its session (${SEEDS} seeds of ${STEPS} steps)`, async () => {
     for (let seed = 1; seed <= SEEDS; seed += 1) {
       const rng = createRng(seed);
-      const h: History = { adapter: makeAdapter(), rng, retentionSeconds: rng.pick(RETENTIONS), people: [], browsers: [] };
+      const h: History = { adapter: makeAdapter(), rng, retentionSeconds: rng.pick(RETENTIONS), people: [], browsers: [], where: "" };
       const adapter = h.adapter;
       /** The retention in force at the last step that wrote an event naming each session. */
       const lastEventRetention = new Map<string, number>();
@@ -194,14 +197,15 @@ describe("random histories of sign-ins, revocations, clock steps and retention c
         const revokedBefore = new Set(rows.filter((row) => row.revokedAt !== undefined).map((row) => row.sessionId));
         const eventIds = new Set(adapter.dump("authEvents").map((event) => event._id));
 
+        h.where = `step ${i} of seed ${seed}`;
         await step(h);
-        expectRowsCoverEvents(adapter);
+        expectRowsCoverEvents(adapter, h.where);
 
         const after = new Map(adapter.dump("sessions").map((row) => [row.sessionId, row]));
         const named = new Set<string>();
         for (const event of adapter.dump("authEvents")) {
           if (eventIds.has(event._id) || event.sessionId === undefined) continue;
-          const where = `${event.type} at step ${i} of seed ${seed}`;
+          const where = `${event.type} at ${h.where}`;
           // Section 20: live when the step began, or created by it.
           expect(liveBefore.has(event.sessionId) || !existedBefore.has(event.sessionId), where).toBe(true);
           // Section 21: the operation that wrote the event wrote the row to cover it.
@@ -220,12 +224,13 @@ describe("random histories of sign-ins, revocations, clock steps and retention c
       }
       // Finally past every purgeAt: the sweep chain empties the table and clears its guard.
       adapter.clock.advance(LIFETIME + RETENTIONS[RETENTIONS.length - 1] * SECOND + 1);
+      h.where = `the final sweep of seed ${seed}`;
       while (adapter.jobs.list().length > 0) {
-        await runDueJobsChecked(adapter);
+        await runDueJobsChecked(adapter, h.where);
         if (adapter.jobs.list().length > 0) adapter.clock.set(Math.max(adapter.clock.now(), adapter.jobs.list()[0]!.runAt));
       }
-      expect(adapter.dump("sessions")).toEqual([]);
-      expect(adapter.dump("cleanupJobs")).toEqual([]);
+      expect(adapter.dump("sessions"), h.where).toEqual([]);
+      expect(adapter.dump("cleanupJobs"), h.where).toEqual([]);
     }
     expect(counts.swept).toBeGreaterThan(SEEDS);
     expect(counts.endedRevocations).toBeGreaterThan(0);

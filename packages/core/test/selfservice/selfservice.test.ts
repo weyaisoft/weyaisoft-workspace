@@ -326,6 +326,27 @@ async function expireSession(world: Awaited<ReturnType<typeof createWorld>>, ses
   });
 }
 
+/**
+ * A storage stand-in that lists each operation called and, inside the second checkSession call (the revoke route's
+ * read of its target, after the caller check), revokes `sessionId` as an admin would before reading it.
+ */
+function endedInTargetRead(world: World, sessionId: string): { storage: World["storage"]; calls: string[] } {
+  const calls: string[] = [];
+  const storage = Object.fromEntries(
+    Object.entries(world.storage).map(([name, operation]) => [
+      name,
+      async (...args: unknown[]) => {
+        calls.push(name);
+        if (name === "checkSession" && calls.filter((called) => called === "checkSession").length === 2) {
+          await world.adapter.revokeSession(sessionId, "admin");
+        }
+        return (operation as (...rest: unknown[]) => Promise<unknown>)(...args);
+      },
+    ]),
+  ) as World["storage"];
+  return { storage, calls };
+}
+
 describe("POST /sessions/revoke", () => {
   it("another user's session id, live or ended, and a missing id give byte-identical not_found and revoke nothing", async () => {
     const world = await createWorld();
@@ -446,6 +467,33 @@ describe("POST /sessions/revoke", () => {
     expect(JSON.parse(captured.body)).toEqual({ revoked: true });
     expect(captured.setCookies).toEqual([...world.jar.signedOut()]);
     expect(sessionRow(world, a.sessionId).revokeReason).toBe("admin");
+  });
+
+  it("the caller's current session ending inside the target read gets the signed-out cookies and no revokeSession", async () => {
+    const world = await createWorld();
+    const a = await signIn(world);
+    // Another tab signs out (here an admin revokes) after the route's caller check and before its read of the target.
+    const { storage, calls } = endedInTargetRead(world, a.sessionId);
+    const captured = await capture(await call(world, "revoke", { token: a.accessToken, body: revokeBody(a.sessionId) }, world.ctx({ storage })));
+    expect(captured.status).toBe(200);
+    expect(JSON.parse(captured.body)).toEqual({ revoked: true });
+    expect(captured.setCookies).toEqual([...world.jar.signedOut()]);
+    expect(calls).toEqual(["checkSession", "hitRateLimit", "checkSession"]);
+    expect(sessionRow(world, a.sessionId).revokeReason).toBe("admin");
+  });
+
+  it("another of the caller's sessions ending inside the target read gets 200 and no cookie, the current session being live", async () => {
+    const world = await createWorld();
+    const a = await signIn(world);
+    const other = await signIn(world, { userId: a.userId });
+    const { storage, calls } = endedInTargetRead(world, other.sessionId);
+    const captured = await capture(await call(world, "revoke", { token: a.accessToken, body: revokeBody(other.sessionId) }, world.ctx({ storage })));
+    expect(captured.status).toBe(200);
+    expect(JSON.parse(captured.body)).toEqual({ revoked: true });
+    expect(captured.setCookies).toEqual([]);
+    expect(calls).toEqual(["checkSession", "hitRateLimit", "checkSession"]);
+    expect(sessionRow(world, other.sessionId).revokeReason).toBe("admin");
+    expect((await call(world, "me", { token: a.accessToken })).status).toBe(200);
   });
 
   it("revoking another of the caller's sessions revokes it as self and returns no cookie", async () => {
