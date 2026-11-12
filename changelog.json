@@ -629,6 +629,72 @@
         "Unverified until a later task proves it: the items of the earlier entries; whether Convex gives auth.config.ts its environment at push; what a real Convex backend does with a HEAD request to the handshake.",
         "Owner's items: the thirteen leftover worktree folders, the LICENSE copyright holder, a GitHub OAuth app, a git remote, and the go-ahead for each release."
       ]
+    },
+    {
+      "date": "2026-11-12",
+      "task_id": "TASK-0004",
+      "status": "partial",
+      "summary": "Built and merged six more delivery tasks (the styled components, the command line, the Convex React bridge, the example app's Convex side and its Start server wiring, and the upgrade policy's repository checks) and three changes that are not delivery tasks, among them the fix that lets the Convex routes deploy. The spec's author added five sections to review 10 and corrected a sixth twice; two records passes applied them. 41 of the 53 delivery tasks are merged.",
+      "changes": [
+        "Merged on 12 November, each a reviewed branch with the lead's checks in the git note on the merge: the styled components and the stylesheet IMP-0019 (5a48fbb), the command line IMP-0017 (6a51df8), the Convex request-time setup with core's read of the environment by name (8e6c7b5, not a delivery task), the Convex React bridge IMP-0020 (17723d9), the example app's Convex side IMP-0023 (f10c814), the command line follow-up (d35a62a, not a delivery task), publicConfig and the provider label (2c315e4, not a delivery task), the upgrade policy's repository checks IMP-0049 (3beba0c) and the example app's Start server wiring IMP-0045 (50658fe).",
+        "The previous entry's statement that Convex analyses http.ts with an empty environment is wrong. On a Convex function process.env answers a property read but has no own keys; core's fromEnv looked variables up with Object.hasOwn and so saw none, at push and on every request. The probe behind the statement counted keys. Section 16 of review 10 was corrected twice (5885d8a, db878d8): fromEnv reads by property; the setup stays on the request and is not cached; each refused request logs the missing names; the hook validator is the component's stored document, not core's API user. The fix is merged as 8e6c7b5 and the Convex package's tests now run against an environment that behaves like Convex's.",
+        "The spec's author ruled on five more sets of gaps; all are in .design/evo-auth-spec-review-10.md. Section 17 (e3334e2): a published mount snippet has been run or type-checks against a real, documented API, and a literal union that gains members is a compatible table change. Section 18 (7689ce6): publicConfig(config) is a root export of core returning exactly six fields, and a provider carries a required label. Section 19 (28caca2): a fifth self-service route, POST /sessions/revoke-all, with a hook method and a button; publicUrl and appId are at most 256 characters and a user id at most 64; the staged signing key's variable is in the definition; one parser decides what a uat cookie names. Section 20 (581206e): revoking a session that is not live is an idempotent success that writes nothing and records no event. Section 21 (f141983): a session row records the latest expiry of any event that names it and is never purged before that time, so no event outlives its session's row when the retention setting changes.",
+        "Records pass 5 (7ad261c) applied sections 8 to 18 and what the builds since pass 4 settled: 101 items moved one revision and five were added, among them IMP-0052 (dead session rows are swept after the retention period) and IMP-0053 (definition and error-table wording, config length limits). Records pass 6 (ced0fe0) applied section 19: 31 items moved one revision and seven were added, among them IMP-0054 (sign out everywhere), IMP-0055 (one uat parser and three small fixes) and IMP-0056 (the Convex adapter's cursor). TST-0075, the test item for the example's Start wiring, was added by the lead (5dfccc0). No item changed status. The delivery plan grew from 48 tasks to 50 and then 53.",
+        "Incident, during round 1 of the IMP-0049 review: the reviewer's scratch layout for a mutant linked the worktree's packages, node_modules and examples, and the mutant that makes the sweep follow links deleted 309 tracked files and part of the installed and built output in worktree t3-149ac143. The lead's brief had said only \"on a planted scratch target only\". The reviewer restored the files; the lead then found no changed and no missing tracked file in the main checkout or any worktree. The mechanism was changed, not only the wording: the sweep's removal cannot traverse links, its test lives in the script under a scratch temporary root, and the common briefs for developers and reviewers say that code which deletes runs only under a scratch root with no link to a real folder, with git status and git ls-files -d before and after.",
+        "Defect found by the local backend checks (IMP-0041, not yet merged): rows written by separate Convex mutations fired together can share a _creationTime, so the Convex adapter's cursor, which assumes it is unique within a table, can skip tied rows. The only caller with a cursor is the admin user listing. The fix is IMP-0056.",
+        "Lessons for briefs. A probe must measure the thing itself (a property read), not a stand-in for it (a key count). A test environment must behave like the runtime it stands for. A brief that asks for a destructive mutant names the sandbox. Components over the provider reset their state when the identity changes, because the provider can switch users in a tab without a reload. A change that adds concurrency is checked with repeated runs: the example's tests failed two of four clean runs in review round 2 of IMP-0045. A test that compares code with its own helper is not a test: two IMP-0041 tests could not fail. When a ruling changes what a route answers, the brief states the route's storage calls for other users' resources as well as its bytes: the IMP-0052 addendum let the revoke route's timing show whether another user's session is live, and review round 1 caught it before merge.",
+        "Each merged change's worktree and branch were removed and its agents' processes stopped in the same step as its merge. A Fleet hook refuses shell deletes outside the repository, so 22 deregistered worktree folders remain under the T3 worktrees directory."
+      ],
+      "verification": [
+        {
+          "check": "per merge, by the lead on the merged result: the task's tests, pnpm test --bail 1, pnpm lint, pnpm check:lint, pnpm build, pnpm check:docs, validate_traceability.py, pnpm run check:packed and the three-browser cookie probe",
+          "result": "pass",
+          "details": "Recorded in the git note on each merge commit named above."
+        },
+        {
+          "check": "full checks on the last merged code change (50658fe)",
+          "result": "pass",
+          "details": "The example's tests three times in a row: 99 passed in 13 files each. Unit suite: 3324 passed in 112 files. validate_traceability.py --base HEAD~1: 321 items, 774 files. Probe: 189 passed, 35 processes started and 35 confirmed gone. pnpm build, the example's build and typecheck, pnpm lint, pnpm check:lint, pnpm check:docs, pnpm check:snippets and pnpm run check:packed exit 0. In the git note on 50658fe. Eleven other processes ended during the probe, started by another agent's backend suite run; none is in the probe's log."
+        },
+        {
+          "check": "review of each whole branch, security included, by a reviewer agent",
+          "result": "pass",
+          "details": "Rounds to a pass: IMP-0019 2, IMP-0017 5 (the last allowed), the Convex request-time setup 1, IMP-0020 3, IMP-0023 1 (its one finding was outside the commit: three throwaway secret files in the developer's ignored scratch folder, since deleted), the command line follow-up 1, publicConfig 1, IMP-0049 3, IMP-0045 3."
+        },
+        {
+          "check": "the records passes: item-by-item diff against the previous records, validate_traceability.py, validate_records.py --ready, pnpm check:docs",
+          "result": "pass",
+          "details": "In the git notes on 7ad261c and ced0fe0. Records only; no source file changed."
+        },
+        {
+          "check": "the design-note commits: update_trace_hashes.py, validate_traceability.py --base master, pnpm check:docs",
+          "result": "pass",
+          "details": "In the git notes on 5885d8a, db878d8, e3334e2, 7689ce6, 28caca2, 581206e and f141983."
+        },
+        {
+          "check": "deploying the Convex routes to a real Convex backend",
+          "result": "pass",
+          "details": "Reported by the fix's developer on a local Convex backend and recorded in the merge message of 8e6c7b5. Not reproduced by the lead. This replaces the fail recorded in the previous entry."
+        }
+      ],
+      "evidence": [
+        "git notes on the merge commits named in the changes",
+        ".design/evo-auth-spec-review-10.md",
+        "packages/core/src/public-config/index.ts",
+        "packages/core/src/cli/bin.ts",
+        "packages/react/src/convex/index.ts",
+        "examples/tanstack-convex/src/middleware/auth.ts",
+        "PRD/implementation.json"
+      ],
+      "remaining_work": [
+        "Merged in code and still accepted, to be marked after their conformance check: IMP-0033, IMP-0047, IMP-0022, IMP-0010, IMP-0036, IMP-0039, IMP-0037, IMP-0021, IMP-0050, IMP-0014, IMP-0035, IMP-0026, IMP-0015, IMP-0013, IMP-0018, IMP-0016, IMP-0043, IMP-0040, IMP-0019, IMP-0017, IMP-0020, IMP-0023, IMP-0049 and IMP-0045, with their tests.",
+        "In progress: the local backend checks IMP-0041 (branch t3/real-convex-backend-tests, review round 3 on 790190e), the session sweep IMP-0052 (branch t3/imp-0052-session-purge-at, fix round 1 together with section 21's eventsUntil) and sign out everywhere IMP-0054 (branch t3/revoke-all-sessions-sign-out-everywhere, built as 006619e, review round 1).",
+        "Not started, nine tasks: IMP-0053, IMP-0055 and IMP-0056, which share files with IMP-0052 and IMP-0054 and so follow them one at a time; the example's pages IMP-0046; the key activation command IMP-0042; and IMP-0024, IMP-0025, IMP-0048 and IMP-0027.",
+        "Records pass 7 is owed; its inputs are in the lead's running notes: sections 20 and 21, and IMP-0052, IMP-0041 and IMP-0054 as built.",
+        "Logged, not fixed: no gate type-checks the test folders; a relative redirect of the form /.//host resolves same-origin (IMP-0055 refuses dot segments); only Windows x64 has a pinned local backend; the rewritten fetch script's real download path is unproven by execution; pnpm test leaves an empty temp/cli-test folder; a generated route file shows as modified after the example's build through line endings alone.",
+        "Unverified until a later task proves it: the items of the earlier entries that no merge here settled.",
+        "Owner's items: the 22 leftover worktree folders, the LICENSE copyright holder, a GitHub OAuth app, a git remote, and the go-ahead for each release."
+      ]
     }
   ]
 }
