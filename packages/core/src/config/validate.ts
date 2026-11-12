@@ -17,6 +17,8 @@ import { checkRedirectTarget } from "../redirect/target.js";
 export interface ConfigProvider {
   readonly id: string;
   readonly kind: "oauth2";
+  /** The text on the provider's sign-in button: non-empty, with no control character. */
+  readonly label: string;
   readonly authorizationUrl: (...args: never[]) => unknown;
   readonly exchangeCode: (...args: never[]) => unknown;
   readonly fetchProfile: (...args: never[]) => unknown;
@@ -294,6 +296,10 @@ function checkProviders(value: unknown, issues: ConfigIssue[]): unknown {
     }
     if (!(PROVIDER_KINDS as readonly unknown[]).includes(record["kind"])) {
       issues.push({ setting: `${at}.kind`, problem: "must be oauth2" });
+    }
+    const label = record["label"];
+    if (typeof label !== "string" || label === "" || hasControl(label)) {
+      issues.push({ setting: `${at}.label`, problem: "must be non-empty text with no control character" });
     }
     for (const member of PROVIDER_FUNCTIONS) {
       if (typeof record[member] !== "function") issues.push({ setting: `${at}.${member}`, problem: "must be a function" });

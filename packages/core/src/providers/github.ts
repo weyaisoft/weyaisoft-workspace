@@ -114,7 +114,7 @@ export function github(): OAuth2Provider {
   return buildGithub(DEFAULT_LOGIN_BASE, DEFAULT_API_BASE);
 }
 
-/** Each call returns a new plain object whose only members are the five of the interface. */
+/** Each call returns a new plain object whose only members are the six of the interface. */
 function buildGithub(loginBase: string, apiBase: string): OAuth2Provider {
 
   const authorizationUrl = (input: AuthorizationUrlInput): string => {
@@ -182,5 +182,5 @@ function buildGithub(loginBase: string, apiBase: string): OAuth2Provider {
     return { ok: true, profile: Object.freeze(profile) };
   };
 
-  return Object.freeze({ id: "github", kind: "oauth2", authorizationUrl, exchangeCode, fetchProfile });
+  return Object.freeze({ id: "github", kind: "oauth2", label: "GitHub", authorizationUrl, exchangeCode, fetchProfile });
 }

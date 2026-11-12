@@ -6,7 +6,7 @@ import { validateConfig, type AuthConfig } from "../../src/config/index.js";
 import { validateRedirect } from "../../src/redirect/index.js";
 
 const fn = (): undefined => undefined;
-const github = () => ({ id: "github", kind: "oauth2", authorizationUrl: fn, exchangeCode: fn, fetchProfile: fn });
+const github = () => ({ id: "github", kind: "oauth2", label: "GitHub", authorizationUrl: fn, exchangeCode: fn, fetchProfile: fn });
 
 /** A validated configuration with two allowed origins, one with a non-default port. */
 const config: AuthConfig = validateConfig({

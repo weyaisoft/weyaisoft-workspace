@@ -34,7 +34,7 @@ const fn = () => undefined;
 function settings(overrides: Partial<Record<RateLimitBucket, { limit?: number; windowSeconds?: number }>> = {}): RateLimitSettings {
   return validateConfig({
     publicUrl: "https://app.example.com/auth",
-    providers: [{ id: "github", kind: "oauth2", authorizationUrl: fn, exchangeCode: fn, fetchProfile: fn }],
+    providers: [{ id: "github", kind: "oauth2", label: "GitHub", authorizationUrl: fn, exchangeCode: fn, fetchProfile: fn }],
     rateLimits: overrides,
   }).rateLimits;
 }
