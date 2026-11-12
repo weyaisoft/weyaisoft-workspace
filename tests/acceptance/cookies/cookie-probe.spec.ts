@@ -2,10 +2,13 @@
 // TST-0072: the three-browser cookie probe. In each browser, two runs: the development cookie mode over plain HTTP,
 // and the production cookie names over HTTPS on two sibling hosts reached through a loopback proxy. Each run plants
 // refresh duplicates and lookalike names, sends a request under the base path, records what the browser stored and
-// sent and what the product's reader and matcher did, writes that record, and only then asserts. A browser that
-// refuses to store or send a planted cookie is recorded, not failed.
+// sent and what the product's reader and matcher did, writes that record, reads it back, and only then judges it.
+// Chromium and Firefox, and WebKit on any platform but Windows, are held to the strict rule; Playwright's WebKit on
+// Windows is the curl port, recorded and held to the fail-closed rule (record.ts, gateFor). A browser that refuses to
+// store or send a planted cookie is recorded, not failed.
 
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { randomBytes } from "node:crypto";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { type Browser, type BrowserContext, type BrowserType, test as base, expect } from "@playwright/test";
 import { makeCertificate } from "../setup/certificate.js";
@@ -22,32 +25,31 @@ import {
   waitUntilGone,
 } from "../setup/processes.js";
 import {
-  type HeaderPair,
+  type CaseRecord,
+  type CaseState,
+  type Echo,
   type Plant,
   type PlantMethod,
-  type PlantRecord,
+  type ProbeRecord,
   type StoredCookie,
-  classify,
+  caseRecord,
   cookieLine,
-  escapeBytes,
-  foreignValuesUnderName,
   formatRecord,
-  headerPairs,
+  gateFor,
   junkRefresh,
+  recordFindings,
 } from "./record.js";
 
 const APP_HOST = "app.evo-probe.test";
 const SIBLING_HOST = "sibling.evo-probe.test";
 const REGISTRABLE_DOMAIN = "evo-probe.test";
 const BASE_PATH = "/auth";
-const REAL_REFRESH = "<real-refresh>";
-const REAL_SESSION = "<real-session>";
 const DEV_NAMES = { session: "evo_session", refresh: "evo_refresh", uat: "evo_uat" } as const;
 const PROD_NAMES = { session: "__Host-evo_session", refresh: "__Secure-evo_refresh", uat: "__Host-evo_uat" } as const;
 const LOOKALIKE_LEADS = [
-  ["U+00A0", " "],
-  ["U+FEFF", "﻿"],
-  ["U+2000", " "],
+  ["U+00A0", String.fromCodePoint(0xa0)],
+  ["U+FEFF", String.fromCodePoint(0xfeff)],
+  ["U+2000", String.fromCodePoint(0x2000)],
 ] as const;
 const DEV_DUPLICATE_COUNTS = [0, 5, 50] as const;
 const PROD_DUPLICATES = 5;
@@ -64,25 +66,6 @@ interface Probe {
   readonly devOrigin: string;
   readonly proxyServer: string;
   readonly proxy: ManagedServer;
-}
-
-/** The probe server's echo of one request. */
-interface Echo {
-  readonly path: string;
-  readonly cookieHeaderLines: number;
-  readonly cookieHeaderBase64: string | null;
-  readonly reader: {
-    readonly session: string | null;
-    readonly uat: string | null;
-    readonly refresh: readonly string[];
-    readonly candidatesForUat: number;
-    readonly verifiedCandidates: number;
-    readonly sessionId: string | null;
-  };
-  readonly match: { readonly outcome: string; readonly kind: string | null; readonly usedRefresh: string | null } | null;
-  readonly sessionFound: boolean;
-  readonly sessionReads: number;
-  readonly userReads: number;
 }
 
 const test = base.extend<object, { probe: Probe }>({
@@ -159,12 +142,6 @@ async function withBrowser<T>(
   return { value, leftovers: remaining.map((entry) => `${entry.name} ${entry.pid}`) };
 }
 
-function decodeHeader(echo: Echo): { bytes: Uint8Array; text: string | null; pairs: HeaderPair[] } {
-  if (echo.cookieHeaderBase64 === null) return { bytes: new Uint8Array(), text: null, pairs: [] };
-  const bytes = new Uint8Array(Buffer.from(echo.cookieHeaderBase64, "base64"));
-  return { bytes, text: escapeBytes(bytes), pairs: headerPairs(bytes) };
-}
-
 async function storedCookies(context: BrowserContext): Promise<StoredCookie[]> {
   return (await context.cookies()).map(({ name, value, domain, path, secure, httpOnly, sameSite }) => ({
     name,
@@ -183,101 +160,6 @@ async function getJson<T>(context: BrowserContext, url: string): Promise<T> {
   if (response === null) throw new Error(`no response for ${url}`);
   if (!response.ok()) throw new Error(`${url} answered ${response.status()}`);
   return (await response.json()) as T;
-}
-
-interface CaseRecord {
-  readonly case: string;
-  readonly state: "signed in" | "signed out";
-  readonly how: PlantMethod | "none";
-  readonly request: string;
-  readonly planted: readonly PlantRecord[];
-  readonly cookieHeaderLines: number;
-  readonly cookieHeader: string | null;
-  readonly product: {
-    readonly readerSession: string | null;
-    readonly readerUat: string | null;
-    /** In header order; a planted value is shown by its label. */
-    readonly readerRefresh: readonly string[];
-    readonly candidatesForUat: number;
-    readonly verifiedCandidates: number;
-    readonly matchOutcome: string | null;
-    readonly matchKind: string | null;
-    readonly usedRefresh: string | null;
-    readonly sessionFound: boolean;
-    readonly sessionReads: number;
-    readonly userReads: number;
-  };
-  /** Raw pairs sent under the real uat name byte for byte with a value other than the real uat. */
-  readonly plantedSentAsRealUat: readonly string[];
-  readonly failures: readonly string[];
-}
-
-interface Names {
-  readonly session: string;
-  readonly refresh: string;
-  readonly uat: string;
-}
-
-/** Builds a case's record and the TST-0072 checks for it. */
-function caseRecord(
-  label: string,
-  state: "signed in" | "signed out",
-  how: PlantMethod | "none",
-  names: Names,
-  uat: string,
-  plants: readonly Plant[],
-  plantErrors: ReadonlyMap<Plant, string>,
-  stored: readonly StoredCookie[],
-  echo: Echo,
-): CaseRecord {
-  const header = decodeHeader(echo);
-  const planted = plants.map((plant) => classify(plant, stored, header.pairs, plantErrors.get(plant)));
-  const realUat = state === "signed in" ? uat : "0";
-  const plantedSentAsRealUat = foreignValuesUnderName(header.pairs, names.uat, realUat);
-  const exactRefreshValues = new Set(plants.filter((p) => p.exactProductName && p.name === names.refresh).map((p) => p.value));
-  const lookalikeValues = new Set(plants.filter((p) => !p.exactProductName).map((p) => p.value));
-  const failures: string[] = [];
-  if (plantedSentAsRealUat.length > 0) failures.push(`a planted value was sent as the real uat ${names.uat}: ${plantedSentAsRealUat.join(" | ")}`);
-  if (echo.reader.uat !== realUat) failures.push(`the reader's uat is ${JSON.stringify(echo.reader.uat)}, not the real ${JSON.stringify(realUat)}`);
-  for (const value of echo.reader.refresh) {
-    if (lookalikeValues.has(value)) failures.push(`the reader read a lookalike's value as the refresh cookie: ${value}`);
-    else if (value !== REAL_REFRESH && !exactRefreshValues.has(value)) failures.push(`the reader read an unknown refresh value: ${value}`);
-  }
-  if (echo.reader.session !== null && lookalikeValues.has(echo.reader.session)) failures.push("the reader read a lookalike's value as the session cookie");
-  if (state === "signed in") {
-    if (echo.reader.session !== REAL_SESSION) failures.push(`the reader's session cookie is ${JSON.stringify(echo.reader.session)}, not the real one`);
-    if (echo.match?.usedRefresh !== REAL_REFRESH) failures.push(`the matcher used ${JSON.stringify(echo.match?.usedRefresh ?? null)}, not the real refresh value`);
-    if (echo.sessionReads !== 1) failures.push(`the match took ${echo.sessionReads} session reads, not 1`);
-  } else if (echo.sessionFound || echo.sessionReads !== 0) {
-    failures.push(`signed out, a session was found or read (found ${echo.sessionFound}, ${echo.sessionReads} session reads)`);
-  }
-  return {
-    case: label,
-    state,
-    how,
-    request: `GET ${echo.path}`,
-    planted,
-    cookieHeaderLines: echo.cookieHeaderLines,
-    cookieHeader: header.text,
-    product: {
-      readerSession: echo.reader.session,
-      readerUat: echo.reader.uat,
-      readerRefresh: echo.reader.refresh.map((value) => {
-        const plant = plants.find((p) => p.value === value);
-        return plant === undefined ? value : `planted: ${plant.label}`;
-      }),
-      candidatesForUat: echo.reader.candidatesForUat,
-      verifiedCandidates: echo.reader.verifiedCandidates,
-      matchOutcome: echo.match?.outcome ?? null,
-      matchKind: echo.match?.kind ?? null,
-      usedRefresh: echo.match?.usedRefresh ?? null,
-      sessionFound: echo.sessionFound,
-      sessionReads: echo.sessionReads,
-      userReads: echo.userReads,
-    },
-    plantedSentAsRealUat,
-    failures,
-  };
 }
 
 /** Distinct forged uat values in the uat form {seconds}.{sessionId}, so each planted cookie's value is unique. */
@@ -320,6 +202,8 @@ function devPlants(sessionId: string, duplicates: number, how: PlantMethod): Pla
   return plants;
 }
 
+const devCaseLabel = (duplicates: number): string => `development: ${duplicates} refresh duplicates and 6 lookalikes`;
+
 async function devCase(browser: Browser, origin: string, how: PlantMethod, duplicates: number): Promise<CaseRecord> {
   const context = await browser.newContext();
   try {
@@ -345,17 +229,18 @@ async function devCase(browser: Browser, origin: string, how: PlantMethod, dupli
       }, plants.map(cookieLine));
     }
     const echo = await getJson<Echo>(context, `${origin}${PROBE_PATH}`);
-    return caseRecord(
-      `development: ${duplicates} refresh duplicates and 6 lookalikes`,
-      "signed in",
+    return caseRecord({
+      label: devCaseLabel(duplicates),
+      run: "development",
+      state: "signed in",
       how,
-      DEV_NAMES,
-      signIn.uat,
+      names: DEV_NAMES,
+      signedInUat: signIn.uat,
       plants,
-      errors,
-      await storedCookies(context),
+      plantErrors: errors,
+      stored: await storedCookies(context),
       echo,
-    );
+    });
   } finally {
     await context.close();
   }
@@ -390,14 +275,27 @@ function prodPlants(sessionId: string, how: PlantMethod): Plant[] {
   return plants;
 }
 
-async function prodCase(browser: Browser, how: PlantMethod, state: "signed in" | "signed out"): Promise<CaseRecord> {
+const prodCaseLabel = (state: CaseState): string => `production: sibling plants, ${state}`;
+
+/**
+ * Signs in (and out, for "signed out"), or for "never signed in" starts from a profile with no product cookie at all
+ * and plants values carrying a session id the browser has never held; then plants from the sibling host and sends one
+ * request to the app host.
+ */
+async function prodCase(browser: Browser, how: PlantMethod, state: CaseState): Promise<CaseRecord> {
   const context = await browser.newContext({ ignoreHTTPSErrors: true });
   try {
     const app = `https://${APP_HOST}`;
     const sibling = `https://${SIBLING_HOST}`;
-    const signIn = await getJson<{ sessionId: string; uat: string }>(context, `${app}${BASE_PATH}/signin`);
-    if (state === "signed out") await getJson(context, `${app}${BASE_PATH}/signout`);
-    const plants = prodPlants(signIn.sessionId, how);
+    let sessionId = randomBytes(16).toString("base64url");
+    let signedInUat: string | null = null;
+    if (state !== "never signed in") {
+      const signIn = await getJson<{ sessionId: string; uat: string }>(context, `${app}${BASE_PATH}/signin`);
+      sessionId = signIn.sessionId;
+      signedInUat = signIn.uat;
+      if (state === "signed out") await getJson(context, `${app}${BASE_PATH}/signout`);
+    }
+    const plants = prodPlants(sessionId, how);
     const page = context.pages()[0] ?? (await context.newPage());
     if (how === "Set-Cookie from the sibling host") {
       const lines = Buffer.from(JSON.stringify(plants.map(cookieLine)), "utf8").toString("base64url");
@@ -410,21 +308,31 @@ async function prodCase(browser: Browser, how: PlantMethod, state: "signed in" |
       }, plants.map(cookieLine));
     }
     const echo = await getJson<Echo>(context, `${app}${PROBE_PATH}`);
-    return caseRecord(
-      `production: sibling plants, ${state}`,
+    return caseRecord({
+      label: prodCaseLabel(state),
+      run: "production",
       state,
       how,
-      PROD_NAMES,
-      signIn.uat,
+      names: PROD_NAMES,
+      signedInUat,
       plants,
-      new Map(),
-      await storedCookies(context),
+      plantErrors: new Map(),
+      stored: await storedCookies(context),
       echo,
-    );
+    });
   } finally {
     await context.close();
   }
 }
+
+const BASELINE_LABEL = "production: baseline, no plants";
+const PLANT_METHODS = ["Set-Cookie from the sibling host", "document.cookie"] as const;
+const PROD_STATES = ["signed in", "signed out", "never signed in"] as const;
+const DEV_METHODS = ["cookie API", "document.cookie"] as const;
+const EXPECTED_CASES = {
+  development: DEV_METHODS.flatMap((how) => DEV_DUPLICATE_COUNTS.map((n) => `${devCaseLabel(n)} (${how})`)),
+  production: [`${BASELINE_LABEL} (none)`, ...PLANT_METHODS.flatMap((how) => PROD_STATES.map((state) => `${prodCaseLabel(state)} (${how})`))],
+};
 
 /** Whether the production leg can run in this browser: signed in with no plants, the real cookies arrive and match. */
 async function prodBaseline(browser: Browser): Promise<{ ok: boolean; detail: string; record: CaseRecord | null }> {
@@ -432,9 +340,21 @@ async function prodBaseline(browser: Browser): Promise<{ ok: boolean; detail: st
   try {
     const signIn = await getJson<{ sessionId: string; uat: string }>(context, `https://${APP_HOST}${BASE_PATH}/signin`);
     const echo = await getJson<Echo>(context, `https://${APP_HOST}${PROBE_PATH}`);
-    const record = caseRecord("production: baseline, no plants", "signed in", "none", PROD_NAMES, signIn.uat, [], new Map(), await storedCookies(context), echo);
-    const ok = record.failures.length === 0;
-    return { ok, detail: ok ? "the real session, refresh and uat cookies were stored, sent and matched" : record.failures.join("; "), record };
+    const record = caseRecord({
+      label: BASELINE_LABEL,
+      run: "production",
+      state: "signed in",
+      how: "none",
+      names: PROD_NAMES,
+      signedInUat: signIn.uat,
+      plants: [],
+      plantErrors: new Map(),
+      stored: await storedCookies(context),
+      echo,
+    });
+    // With nothing planted, every browser must store, send and match the real cookies for the leg to count as run.
+    const ok = record.gateFindings.length === 0;
+    return { ok, detail: ok ? "the real session, refresh and uat cookies were stored, sent and matched" : record.gateFindings.join("; "), record };
   } catch (error) {
     return { ok: false, detail: error instanceof Error ? error.message.split("\n")[0] ?? "" : String(error), record: null };
   } finally {
@@ -456,18 +376,27 @@ function proxyTunnels(proxy: ManagedServer, from: number): Record<string, { allo
   return tunnels;
 }
 
-function writeRecord(name: string, record: unknown): string {
+/** Writes the record, reads it back from disk and returns what the record's gate finds in the copy read back. */
+async function writeAndJudge(
+  name: string,
+  record: ProbeRecord,
+  expected: readonly string[],
+  testInfo: { attach(name: string, options: { path: string; contentType: string }): Promise<void> },
+): Promise<{ path: string; findings: string[] }> {
   mkdirSync(RECORD_DIR, { recursive: true });
   const path = join(RECORD_DIR, `${name}.json`);
   writeFileSync(path, formatRecord(record));
-  return path;
+  await testInfo.attach(`${name}.json`, { path, contentType: "application/json" });
+  const written = JSON.parse(readFileSync(path, "utf8")) as ProbeRecord;
+  return { path, findings: recordFindings(written, expected) };
 }
 
 test("development cookie mode over http: planted refresh duplicates and lookalike names", async ({ browserName, playwright, probe }, testInfo) => {
   const browserType = playwright[browserName];
+  const gate = gateFor(browserName, process.platform);
   const { value: record, leftovers } = await withBrowser(browserType, {}, async (browser) => {
     const cases: CaseRecord[] = [];
-    for (const how of ["cookie API", "document.cookie"] as const) {
+    for (const how of DEV_METHODS) {
       for (const duplicates of DEV_DUPLICATE_COUNTS) cases.push(await devCase(browser, probe.devOrigin, how, duplicates));
     }
     return {
@@ -475,20 +404,21 @@ test("development cookie mode over http: planted refresh duplicates and lookalik
       run: "development cookie mode over http",
       browser: browserName,
       browserVersion: browser.version(),
+      platform: process.platform,
+      ...gate,
       origin: "http://127.0.0.1:<port>",
       leg: { ran: true, method: "plain http on a loopback address" },
       cases,
     };
   });
-  const path = writeRecord(`${browserName}-development`, record);
-  await testInfo.attach(`${browserName}-development.json`, { path, contentType: "application/json" });
-  const failures = record.cases.flatMap((c) => c.failures.map((f) => `${c.case} (${c.how}): ${f}`));
-  expect(failures, `record: ${path}`).toEqual([]);
+  const { path, findings } = await writeAndJudge(`${browserName}-development`, record, EXPECTED_CASES.development, testInfo);
+  expect(findings, `record (${gate.gate}): ${path}`).toEqual([]);
   expect(leftovers, "browser processes still running after close").toEqual([]);
 });
 
-test("production cookie names over https on sibling hosts: signed in and signed out", async ({ browserName, playwright, probe }, testInfo) => {
+test("production cookie names over https on sibling hosts: signed in, signed out and never signed in", async ({ browserName, playwright, probe }, testInfo) => {
   const browserType = playwright[browserName];
+  const gate = gateFor(browserName, process.platform);
   const proxyFrom = probe.proxy.output().length;
   const attempts: { method: string; result: string }[] = [];
   const { value: record, leftovers } = await withBrowser(browserType, { proxy: { server: probe.proxyServer } }, async (browser) => {
@@ -496,8 +426,8 @@ test("production cookie names over https on sibling hosts: signed in and signed 
     attempts.push({ method: "loopback proxy and ignoreHTTPSErrors", result: baseline.ok ? "ran" : `could not run: ${baseline.detail}` });
     const cases: CaseRecord[] = baseline.record === null ? [] : [baseline.record];
     if (baseline.ok) {
-      for (const how of ["Set-Cookie from the sibling host", "document.cookie"] as const) {
-        for (const state of ["signed in", "signed out"] as const) cases.push(await prodCase(browser, how, state));
+      for (const how of PLANT_METHODS) {
+        for (const state of PROD_STATES) cases.push(await prodCase(browser, how, state));
       }
     }
     return {
@@ -505,18 +435,15 @@ test("production cookie names over https on sibling hosts: signed in and signed 
       run: "production cookie names over https on sibling hosts",
       browser: browserName,
       browserVersion: browser.version(),
+      platform: process.platform,
+      ...gate,
       hosts: { app: APP_HOST, sibling: SIBLING_HOST, registrableDomain: REGISTRABLE_DOMAIN },
       leg: baseline.ok ? { ran: true, method: "loopback proxy and ignoreHTTPSErrors", attempts } : { ran: false, method: "not run", attempts },
       proxy: proxyTunnels(probe.proxy, proxyFrom),
       cases,
     };
   });
-  const path = writeRecord(`${browserName}-production`, record);
-  await testInfo.attach(`${browserName}-production.json`, { path, contentType: "application/json" });
-  const sentAsUat = record.cases.flatMap((c) => c.plantedSentAsRealUat.map((pair) => `${c.case} (${c.how}): ${pair}`));
-  expect(sentAsUat, `a planted value was sent as the real uat; record: ${path}`).toEqual([]);
-  expect(record.leg.ran, `the production leg could not run; record: ${path}`).toBe(true);
-  const failures = record.cases.flatMap((c) => c.failures.map((f) => `${c.case} (${c.how}): ${f}`));
-  expect(failures, `record: ${path}`).toEqual([]);
+  const { path, findings } = await writeAndJudge(`${browserName}-production`, record, EXPECTED_CASES.production, testInfo);
+  expect(findings, `record (${gate.gate}): ${path}`).toEqual([]);
   expect(leftovers, "browser processes still running after close").toEqual([]);
 });
