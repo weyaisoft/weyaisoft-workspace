@@ -88,13 +88,14 @@ export function returnPath(pathname: string, search: string, inMenu: boolean, ac
 }
 
 /**
- * The redirect the profile gives the link start: this page's path and query with evo_connect set to the provider and
- * every other marker removed, or null when that is not a relative path the redirect rule accepts. The server adds
+ * The redirect the profile gives the link start: this page's path and query with evo_connect set to the provider,
+ * evo_profile=menu when the profile was open in UserButton's dialog, and every other marker removed, or null when that
+ * is not a relative path the redirect rule accepts. The server adds
  * evo_linked=1 when the link completes.
  */
-export function connectPath(pathname: string, search: string, provider: string): string | null {
+export function connectPath(pathname: string, search: string, provider: string, inMenu = false): string | null {
   const { rest } = readMarkers(search);
-  const value = `${pathname}${rest === "" ? "?" : `${rest}&`}${CONNECT_PARAM}=${encodeURIComponent(provider)}`;
+  const value = `${pathname}${rest === "" ? "?" : `${rest}&`}${CONNECT_PARAM}=${encodeURIComponent(provider)}${inMenu ? `&${PROFILE_PARAM}=menu` : ""}`;
   return isRelativeRedirect(value) ? value : null;
 }
 

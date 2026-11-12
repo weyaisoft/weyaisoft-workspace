@@ -164,18 +164,21 @@ function ProfileBody({ mayReturn }: { readonly mayReturn: boolean }): ReactNode 
     setConfirmOpen(true);
   }, [mayReturn, inMenu, hostReturned]);
 
-  // Back from a connect or disconnect's reverification, or from a completed link, on a page of its own. Only a provider
-  // the public config lists is acted on, and only the first identity this profile knew may act on the markers.
+  // Back from a connect or disconnect's reverification, or from a completed link: on a page of its own the profile acts
+  // on the markers only without evo_profile, and inside UserButton's dialog only with evo_profile=menu, which UserButton
+  // reopened the dialog for. The markers are removed once read. Only a provider the public config lists is acted on,
+  // and only the first identity this profile knew may act on the markers.
   useEffect(() => {
-    if (!mayReturn || inMenu || checkedAccountReturn.current) return;
+    if (!mayReturn || checkedAccountReturn.current) return;
     checkedAccountReturn.current = true;
     const markers = readMarkers(window.location.search);
-    if (markers.profile !== null) return;
+    if (markers.profile !== (inMenu ? "menu" : null)) return;
     const listed = (id: string | null): id is string => id !== null && publicConfig.providers.some((provider) => provider.id === id);
     const back = accountAction(markers.reverified);
+    if (back === null && markers.linked === null && markers.connect === null) return;
+    removeMarkers();
     const linked = markers.linked === "1" && listed(markers.connect) ? markers.connect : null;
     if ((back === null || !listed(back.provider)) && linked === null) return;
-    removeMarkers();
     if (back !== null && listed(back.provider)) {
       setAction(back);
       setActionReturned(true);
@@ -249,7 +252,7 @@ function ProfileBody({ mayReturn }: { readonly mayReturn: boolean }): ReactNode 
   const startAccountReverification = (pending: AccountAction): void => {
     const provider = reverifyProvider(latestAccounts.current, publicConfig);
     const { pathname, search } = window.location;
-    const target = provider === null ? null : returnPath(pathname, search, false, `${pending.kind}.${pending.provider}`);
+    const target = provider === null ? null : returnPath(pathname, search, inMenu, `${pending.kind}.${pending.provider}`);
     const url = provider === null || target === null ? null : reverifyUrl(publicConfig, provider, target);
     if (url === null) {
       setActionProblem("unavailable");
@@ -280,7 +283,7 @@ function ProfileBody({ mayReturn }: { readonly mayReturn: boolean }): ReactNode 
     let path: string;
     let json: string;
     if (pending.kind === "link") {
-      const redirect = connectPath(window.location.pathname, window.location.search, pending.provider);
+      const redirect = connectPath(window.location.pathname, window.location.search, pending.provider, inMenu);
       if (redirect === null) {
         setActionProblem("unavailable");
         return;

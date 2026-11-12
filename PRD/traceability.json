@@ -6024,7 +6024,7 @@
           "review_note": "Marking IMP-0042 and IMP-0025"
         }
       ],
-      "reviewed_sha256": "d19081a287373912d9682c0a9a87ef893be70a74892ecb85118aee3e9ca072c1"
+      "reviewed_sha256": "e7d6381d879190e4c235b2565d7d2159c2d03c1af061c38eb21e89d04e86fa14"
     },
     {
       "path": "docs/rotating-secrets.md",
@@ -42865,7 +42865,7 @@
           "review_note": "Marking after conformance check 4"
         }
       ],
-      "reviewed_sha256": "e84e371764b1299534706d7dadd5f4fea276d6b1008b9feec278af0213b747da"
+      "reviewed_sha256": "c69a64c47395908ea808ce03cc721e0e6b6750ee9ea44ba489a0cb2272500a44"
     },
     {
       "path": "packages/core/test/api/fixtures/api-control.ts",
@@ -71402,7 +71402,7 @@
           "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
-      "reviewed_sha256": "67088256971047c020da6561c676836b4fd19b3138d71adc99a4712ce85b9f71"
+      "reviewed_sha256": "2b358d5afc7f68723e89d2a928e3cdd10ab586674a40d43d8a2e0c59a8ad6b54"
     },
     {
       "path": "packages/react/src/components/signIn.tsx",
@@ -72598,7 +72598,7 @@
           "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
-      "reviewed_sha256": "3f6bbc272e94c4171233012804ddfbb1149b45336034608bc467764b38c47e32"
+      "reviewed_sha256": "ec5dbf511bc495b92bd27f4b2a564125cad3adfd3daa17aa00100194bebe8e36"
     },
     {
       "path": "packages/react/src/components/userProfile.tsx",
@@ -72897,7 +72897,7 @@
           "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
-      "reviewed_sha256": "8de4854bb65ff2dc800a31b5efc975ae4a85c510b80497cb045aa0c45084b185"
+      "reviewed_sha256": "9a101427eada8e52daf3e820d255c21224a99f08f3964d4d497aeb56a971a34f"
     },
     {
       "path": "packages/react/src/controls/buttons.tsx",
@@ -80810,7 +80810,7 @@
           "review_note": "Mapped when the file was added; reviewed against revision 2."
         }
       ],
-      "reviewed_sha256": "b7a4dbd66387abf113c8d6518a0b02807d8dfa8393089d2439e9ed20f9b82183"
+      "reviewed_sha256": "c23cef6df18cb6621dc28624becf63a43f3a3bef694a66a3f58aa9a6a43be303"
     },
     {
       "path": "packages/react/test/components/localization.test.tsx",

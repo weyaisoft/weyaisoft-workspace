@@ -102,8 +102,6 @@ A user can hold one account at each configured provider and sign in with any of 
 - **Connect** opens a confirmation. Its confirm sends `POST {basePath}/{provider}/link` with `{ "redirect": "<this page>" }` and the access token. When the last confirmation with the provider is too old, the answer is `403 reverification_required` and the browser goes to the provider and back, as for deletion; the confirmation then opens again and nothing is sent until the user confirms once more. With a recent confirmation the answer is `200 { "url": "..." }`, and the browser goes to that provider page to choose the account. On the way back the page's address carries `evo_linked=1`, and the profile says "Connected {login} on {provider}", so a wrong account can be disconnected at once. Each completed link uses up the confirmation, so a second link asks for a new one.
 - **Disconnect** opens a confirmation. Its confirm sends `POST {basePath}/account/unlink` with `{ "provider": "...", "providerUserId": "..." }`, behind the same recent confirmation. The last account cannot be disconnected.
 
-The round trips come back to the page the profile is on. Inside `UserButton`'s dialog the profile does not reopen by itself after a Connect or Disconnect round trip; open it again from the menu.
-
 ## Look
 
 ```tsx

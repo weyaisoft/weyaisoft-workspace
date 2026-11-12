@@ -7,7 +7,7 @@
 
 import { describe, expect, it } from "vitest";
 
-import { UserProfile } from "../../src/components/index.js";
+import { UserButton, UserProfile } from "../../src/components/index.js";
 import type { PublicConfig } from "../../src/provider/index.js";
 import {
   CONFIG,
@@ -141,6 +141,52 @@ describe("Connect account", () => {
     expect(status?.querySelector('.evo-avatar[aria-hidden="true"]')).not.toBeNull();
     expect(status?.textContent).toContain("Connected ada-gl on GitLab");
     expect(currentPath()).toBe("/account?tab=linked");
+  });
+});
+
+describe("from UserButton's dialog", () => {
+  async function menuProfile(): Promise<HTMLElement> {
+    const root = (await mount(UserButton, withConfig(TWO).value)).container;
+    await click(root.querySelector("button.evo-trigger"));
+    await click(byText(root, '[role="menuitem"]', "Profile"));
+    return root;
+  }
+
+  it("Connect's link start and its reverification both come back with evo_profile=menu", async () => {
+    locate("/dashboard");
+    oneAccount();
+    const root = await menuProfile();
+    await click(connectButton(root));
+    api.current.on("POST", "/gitlab/link", refused(403, REVERIFY));
+    await confirm(root);
+    expect(bodyOf("/gitlab/link")).toEqual({ redirect: "/dashboard?evo_connect=gitlab&evo_profile=menu" });
+    expect(assign.mock.calls).toEqual([[startUrl("/dashboard?evo_reverified=link.gitlab&evo_profile=menu")]]);
+  });
+
+  it("back from a completed link started in the dialog, the dialog reopens on the profile with the Connected line, and the markers are removed", async () => {
+    locate("/dashboard?tab=1&evo_connect=gitlab&evo_profile=menu&evo_linked=1");
+    twoAccounts();
+    const root = (await mount(UserButton, withConfig(TWO).value)).container;
+    const dialog = root.querySelector("dialog");
+    expect(dialog).not.toBeNull();
+    const status = dialog?.querySelector('[role="status"]');
+    expect(status?.textContent).toContain("Connected ada-gl on GitLab");
+    expect(currentPath()).toBe("/dashboard?tab=1");
+  });
+
+  it("back from a disconnect's reverification started in the dialog, the dialog reopens on that confirmation and sends nothing", async () => {
+    locate("/dashboard?evo_reverified=unlink.gitlab&evo_profile=menu");
+    twoAccounts();
+    const root = (await mount(UserButton, withConfig(TWO).value)).container;
+    expect(root.querySelector('dialog[role="alertdialog"] h2')?.textContent).toBe("Disconnect ada-gl on GitLab?");
+    expect(currentPath()).toBe("/dashboard");
+    expect(unlinks()).toBe(0);
+  });
+
+  it("a link return without evo_profile=menu does not open the dialog", async () => {
+    locate("/dashboard?evo_connect=gitlab&evo_linked=1");
+    const root = (await mount(UserButton, withConfig(TWO).value)).container;
+    expect(root.querySelector("dialog")).toBeNull();
   });
 });
 
