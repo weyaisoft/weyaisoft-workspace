@@ -147,7 +147,7 @@ describe("evo-auth check from a fresh clone", () => {
     expectNoValue(result.stdout + result.stderr);
   });
 
-  it("keys activate reads the confirmation from standard input: nothing changes without it, and yes activates", async () => {
+  it("keys activate reads the confirmation from standard input: nothing changes without it, yes activates, and the printed command rolls back", async () => {
     const { env, active } = await completeEnv();
     const staged = await newKey();
     env[PUBLIC] = serializePublicSet([active.publicJwk, staged.publicJwk]);
@@ -156,18 +156,27 @@ describe("evo-auth check from a fresh clone", () => {
     jwks.serve([active.publicJwk, staged.publicJwk]);
     const before = readFileSync(join(fixture, ".env.local"));
 
-    let result = await evoAuth(["keys", "activate"]);
+    let result = await evoAuth(["keys", "activate", jwkThumbprintSync(staged.publicJwk)]);
     expect(result.status).toBe(1);
     expect(result.stderr).toContain("Not confirmed. Nothing was written.");
     expect(readFileSync(join(fixture, ".env.local")).equals(before)).toBe(true);
 
-    result = await evoAuth(["keys", "activate"], "yes\n");
+    result = await evoAuth(["keys", "activate", jwkThumbprintSync(staged.publicJwk)], "yes\n");
     expect(result.stderr).toBe("");
     expect(result.status).toBe(0);
-    const written = parseEnv(readFileSync(join(fixture, ".env.local"), "utf8")) as Record<string, string>;
+    let written = parseEnv(readFileSync(join(fixture, ".env.local"), "utf8")) as Record<string, string>;
     expect(written[SIGNING]).toBe(staged.text);
-    expect(written[STAGED]).toBeUndefined();
-    expect(result.stdout).toContain(`To roll back: evo-auth keys activate ${jwkThumbprintSync(active.publicJwk)}`);
+    expect(written[STAGED]).toBe(active.text);
+    const printed = /To roll back: evo-auth keys activate (\S+) \(available until \S+\)/.exec(result.stdout);
+    expect(printed?.[1]).toBe(jwkThumbprintSync(active.publicJwk));
+    expectNoValue(result.stdout + result.stderr);
+
+    result = await evoAuth(["keys", "activate", printed![1]!], "yes\n");
+    expect(result.stderr).toBe("");
+    expect(result.status).toBe(0);
+    written = parseEnv(readFileSync(join(fixture, ".env.local"), "utf8")) as Record<string, string>;
+    expect(written[SIGNING]).toBe(active.text);
+    expect(written[STAGED]).toBe(staged.text);
     expectNoValue(result.stdout + result.stderr);
   });
 

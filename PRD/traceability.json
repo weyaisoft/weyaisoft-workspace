@@ -13986,7 +13986,7 @@
           "review_note": "Added when the file was changed for evo-auth check and keys activate; reviewed against revision 15."
         }
       ],
-      "reviewed_sha256": "66a1dfb1e61f18d10971048dd7b1fa6a0e6555e0d6bcb02640a5274e3034585f"
+      "reviewed_sha256": "9d6a3bb3b5064dd1a9cb1fdde4687271c4fb9d6134738c97acc99b7ce616effd"
     },
     {
       "path": "packages/core/src/cli/bin.ts",
@@ -14544,7 +14544,7 @@
           "review_note": "Added when the file was changed for evo-auth check and keys activate; reviewed against revision 15."
         }
       ],
-      "reviewed_sha256": "f5e5a9c201a77598e3bf867e6f7911ce440fddebb5c122a3854af871ee3b47ec"
+      "reviewed_sha256": "73ac452153bd046ab5b325401a62edfd16d42a170b21dddcb2d331bf370230e5"
     },
     {
       "path": "packages/core/src/cli/child.ts",
@@ -15710,13 +15710,13 @@
           "review_note": "Added when the file was changed for evo-auth check and keys activate; reviewed against revision 15."
         }
       ],
-      "reviewed_sha256": "d7d13eed9e0664374faf7fd4e2d9025c20ee7af0e7425c1804412bb800f8a495"
+      "reviewed_sha256": "11665e95a4a81a47f3dc2c783d70a319b10494a8fa91d405d8105d201ba149a7"
     },
     {
       "path": "packages/core/src/cli/keys.ts",
       "role": "implementation",
       "mode": "inline",
-      "reason": "Mapped from its trace comment (BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0026 BRN-0027 BRN-0029 BRN-0031 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 REQ-0011 REQ-0025 REQ-0033 REQ-0060 REQ-0074 ARC-0007 ARC-0023 ARC-0031 IMP-0017).",
+      "reason": "Mapped from its trace comment (BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0029 BRN-0031 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 REQ-0011 REQ-0025 REQ-0033 REQ-0060 REQ-0071 REQ-0074 ARC-0007 ARC-0023 ARC-0031 IMP-0017 IMP-0042).",
       "references": [
         {
           "id": "BRN-0001",
@@ -15794,6 +15794,11 @@
           "review_note": "Mapped when the file was added; reviewed against revision 5."
         },
         {
+          "id": "BRN-0019",
+          "reviewed_revision": 4,
+          "review_note": "Added when the file was changed for evo-auth check and keys activate; reviewed against revision 4."
+        },
+        {
           "id": "BRN-0020",
           "reviewed_revision": 5,
           "review_note": "Mapped when the file was added; reviewed against revision 5."
@@ -15819,6 +15824,11 @@
           "review_note": "Mapped when the file was added; reviewed against revision 6."
         },
         {
+          "id": "BRN-0025",
+          "reviewed_revision": 6,
+          "review_note": "Added when the file was changed for evo-auth check and keys activate; reviewed against revision 6."
+        },
+        {
           "id": "BRN-0026",
           "reviewed_revision": 6,
           "review_note": "Mapped when the file was added; reviewed against revision 6."
@@ -15829,6 +15839,11 @@
           "review_note": "Mapped when the file was added; reviewed against revision 4."
         },
         {
+          "id": "BRN-0028",
+          "reviewed_revision": 6,
+          "review_note": "Added when the file was changed for evo-auth check and keys activate; reviewed against revision 6."
+        },
+        {
           "id": "BRN-0029",
           "reviewed_revision": 5,
           "review_note": "Mapped when the file was added; reviewed against revision 5."
@@ -15837,6 +15852,11 @@
           "id": "BRN-0031",
           "reviewed_revision": 5,
           "review_note": "Mapped when the file was added; reviewed against revision 5."
+        },
+        {
+          "id": "BRN-0032",
+          "reviewed_revision": 6,
+          "review_note": "Added when the file was changed for evo-auth check and keys activate; reviewed against revision 6."
         },
         {
           "id": "BRN-0033",
@@ -15972,6 +15992,11 @@
           "id": "REQ-0060",
           "reviewed_revision": 7,
           "review_note": "Mapped when the file was added; reviewed against revision 7."
+        },
+        {
+          "id": "REQ-0071",
+          "reviewed_revision": 7,
+          "review_note": "Added when the file was changed for evo-auth check and keys activate; reviewed against revision 7."
         },
         {
           "id": "REQ-0074",
@@ -15997,15 +16022,20 @@
           "id": "IMP-0017",
           "reviewed_revision": 12,
           "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+        },
+        {
+          "id": "IMP-0042",
+          "reviewed_revision": 15,
+          "review_note": "Added when the file was changed for evo-auth check and keys activate; reviewed against revision 15."
         }
       ],
-      "reviewed_sha256": "a6053f2a4b812433a3982c139af74a3f58b20ad88923c32acffe70f331a74ba0"
+      "reviewed_sha256": "089f2e77c838bafa4e40817c1d5f211d8ec68e4156c9ff92514bf5dc8a1ed6b9"
     },
     {
       "path": "packages/core/src/cli/main.ts",
       "role": "implementation",
       "mode": "inline",
-      "reason": "Mapped from its trace comment (BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0026 BRN-0027 BRN-0029 BRN-0031 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 REQ-0011 REQ-0025 REQ-0033 REQ-0060 REQ-0074 ARC-0023 IMP-0017).",
+      "reason": "Mapped from its trace comment (BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0029 BRN-0031 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 REQ-0011 REQ-0025 REQ-0033 REQ-0060 REQ-0071 REQ-0074 ARC-0023 IMP-0017 IMP-0042).",
       "references": [
         {
           "id": "BRN-0001",
@@ -16083,6 +16113,11 @@
           "review_note": "Mapped when the file was added; reviewed against revision 5."
         },
         {
+          "id": "BRN-0019",
+          "reviewed_revision": 4,
+          "review_note": "Added when the file was changed for evo-auth check and keys activate; reviewed against revision 4."
+        },
+        {
           "id": "BRN-0020",
           "reviewed_revision": 5,
           "review_note": "Mapped when the file was added; reviewed against revision 5."
@@ -16108,6 +16143,11 @@
           "review_note": "Mapped when the file was added; reviewed against revision 6."
         },
         {
+          "id": "BRN-0025",
+          "reviewed_revision": 6,
+          "review_note": "Added when the file was changed for evo-auth check and keys activate; reviewed against revision 6."
+        },
+        {
           "id": "BRN-0026",
           "reviewed_revision": 6,
           "review_note": "Mapped when the file was added; reviewed against revision 6."
@@ -16118,6 +16158,11 @@
           "review_note": "Mapped when the file was added; reviewed against revision 4."
         },
         {
+          "id": "BRN-0028",
+          "reviewed_revision": 6,
+          "review_note": "Added when the file was changed for evo-auth check and keys activate; reviewed against revision 6."
+        },
+        {
           "id": "BRN-0029",
           "reviewed_revision": 5,
           "review_note": "Mapped when the file was added; reviewed against revision 5."
@@ -16126,6 +16171,11 @@
           "id": "BRN-0031",
           "reviewed_revision": 5,
           "review_note": "Mapped when the file was added; reviewed against revision 5."
+        },
+        {
+          "id": "BRN-0032",
+          "reviewed_revision": 6,
+          "review_note": "Added when the file was changed for evo-auth check and keys activate; reviewed against revision 6."
         },
         {
           "id": "BRN-0033",
@@ -16263,6 +16313,11 @@
           "review_note": "Mapped when the file was added; reviewed against revision 7."
         },
         {
+          "id": "REQ-0071",
+          "reviewed_revision": 7,
+          "review_note": "Added when the file was changed for evo-auth check and keys activate; reviewed against revision 7."
+        },
+        {
           "id": "REQ-0074",
           "reviewed_revision": 5,
           "review_note": "Mapped when the file was added; reviewed against revision 5."
@@ -16276,9 +16331,14 @@
           "id": "IMP-0017",
           "reviewed_revision": 12,
           "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+        },
+        {
+          "id": "IMP-0042",
+          "reviewed_revision": 15,
+          "review_note": "Added when the file was changed for evo-auth check and keys activate; reviewed against revision 15."
         }
       ],
-      "reviewed_sha256": "7a0092631237ee0ac1f3a04b872d5d570fe6a4baf0496c4f74440ec889474a46"
+      "reviewed_sha256": "303de0fea01f41a7b68d69cdddceda8877aefc6cc85b096dbe822305ba7827c5"
     },
     {
       "path": "packages/core/src/cli/templates.ts",
@@ -35612,7 +35672,7 @@
           "review_note": "Mapped when the file was added; reviewed against revision 12."
         }
       ],
-      "reviewed_sha256": "3290c2b6ab19bf433a6f557e7fb77e0b4237524bdc50ea02280b9afc10ecee95"
+      "reviewed_sha256": "229f2a8ed42a8de2aeed78bba9345a2ff9eb74635d6e7373bc90ffe84ff3159e"
     },
     {
       "path": "packages/core/test/cli-check/fixture/evo-auth.config.ts",
@@ -36190,7 +36250,7 @@
           "review_note": "Mapped when the file was added; reviewed against revision 12."
         }
       ],
-      "reviewed_sha256": "3819cf77be64a3665129646c65e1b53e0b09dc64e1a27ef0ffc931a1901d08ea"
+      "reviewed_sha256": "db4b2bf25b537582b2d16b71120141831bb88bb6cb15427947d19effe250082d"
     },
     {
       "path": "packages/core/test/cli-check/support.ts",

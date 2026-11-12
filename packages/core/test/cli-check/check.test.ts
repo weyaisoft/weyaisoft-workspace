@@ -37,11 +37,12 @@ import {
   privateText,
 } from "./support.js";
 import { REPO_ROOT, gitProject, newScratch, removeScratch } from "../cli/support.js";
-import { CONVEX_ORDER } from "../../src/cli/check.js";
+import { CONVEX_ORDER, whenRemoved } from "../../src/cli/check.js";
 import { main } from "../../src/cli/main.js";
 import { jwkThumbprintSync } from "../../src/crypto/ecdsa.js";
 import { base64urlDecode, base64urlEncode } from "../../src/crypto/encoding.js";
-import { type PublicKeyRecord, serializePublicSet } from "../../src/keys/index.js";
+import { type PublicKeyRecord, loadSigningKey, serializePublicSet } from "../../src/keys/index.js";
+import { fromEnv } from "../../src/secrets/index.js";
 
 const injected = vi.hoisted(() => ({ failRename: false }));
 
@@ -448,11 +449,11 @@ async function rotatingProject(options: { readonly config?: string } = {}): Prom
 }
 
 describe("evo-auth keys activate", () => {
-  it("activates the staged key once confirmed: writes it as the signing key, removes the staged line and retires the old key", async () => {
+  it("activates the staged key once confirmed: writes it as the signing key, keeps the previous key as the staged key and retires it", async () => {
     const { app, env, active, staged } = await rotatingProject();
     const before = Math.floor(Date.now() / 1000);
     let question = "";
-    const result = await run(app, ["keys", "activate"], (asked) => {
+    const result = await run(app, ["keys", "activate", kidOf(staged)], (asked) => {
       question = asked;
       return "yes";
     });
@@ -463,7 +464,7 @@ describe("evo-auth keys activate", () => {
     const text = readFileSync(join(app, ".env.local"), "utf8");
     const written = parseEnv(text) as Record<string, string>;
     expect(written[SIGNING]).toBe(staged.text);
-    expect(text).not.toContain(STAGED);
+    expect(written[STAGED]).toBe(active.text);
     expect(written[MASTER]).toBe(env[MASTER]);
     const set = JSON.parse(written[PUBLIC]!) as PublicKeyRecord[];
     expect(set.map((record) => jwkThumbprintSync(record))).toEqual([kidOf(active), kidOf(staged)]);
@@ -472,7 +473,8 @@ describe("evo-auth keys activate", () => {
     expect(set[0]!.removeAfter).toBeLessThanOrEqual(after + 605);
     expect(set[1]!.removeAfter).toBeUndefined();
     expect(result.out).toContain(`the JWKS at http://127.0.0.1:${jwks.port}/auth/.well-known/jwks.json: lists the staged key (kid ${kidOf(staged)}).`);
-    expect(result.out).toContain(`To roll back: evo-auth keys activate ${kidOf(active)}`);
+    expect(result.out).toContain(`To roll back: evo-auth keys activate ${kidOf(active)} (available until ${whenRemoved(set[0]!.removeAfter!)})`);
+    expect(whenRemoved(set[0]!.removeAfter!)).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}[+-]\d{2}:\d{2}$/);
     expectNoValue(result.all, env);
   });
 
@@ -481,9 +483,9 @@ describe("evo-auth keys activate", () => {
     ["an answer other than yes", "y"],
   ] as const) {
     it(`refuses without the confirmation (${what}) and leaves the key file's bytes as they were`, async () => {
-      const { app, env } = await rotatingProject();
+      const { app, env, staged } = await rotatingProject();
       const before = readFileSync(join(app, ".env.local"));
-      const result = await run(app, ["keys", "activate"], answer);
+      const result = await run(app, ["keys", "activate", kidOf(staged)], answer);
       expect(result.code).toBe(1);
       expect(result.asked).toBe(1);
       expect(result.err).toBe("Not confirmed. Nothing was written.");
@@ -498,7 +500,7 @@ describe("evo-auth keys activate", () => {
     const convex = fakeConvex(app);
     convex.set(PUBLIC, serializePublicSet([active.publicJwk]));
     const before = readFileSync(join(app, ".env.local"));
-    let result = await run(app, ["keys", "activate", "--convex"], "yes");
+    let result = await run(app, ["keys", "activate", kidOf(staged), "--convex"], "yes");
     expect(result.code).toBe(1);
     expect(result.asked).toBe(0);
     expect(result.err).toContain(`keys activate is refused: check does not show the staged key (kid ${kidOf(staged)}) in the Convex deployment's ${PUBLIC}.`);
@@ -512,7 +514,7 @@ describe("evo-auth keys activate", () => {
     const checked = await run(app, ["check", "--convex"]);
     expect(checked.out).toContain(`the Convex deployment's ${PUBLIC}: lists the staged key (kid ${kidOf(staged)}).`);
 
-    result = await run(app, ["keys", "activate", "--convex"], "yes");
+    result = await run(app, ["keys", "activate", kidOf(staged), "--convex"], "yes");
     expect(result.code).toBe(0);
     expect(result.asked).toBe(1);
     const written = parseEnv(readFileSync(join(app, ".env.local"), "utf8")) as Record<string, string>;
@@ -524,7 +526,33 @@ describe("evo-auth keys activate", () => {
       ["env", "set", SIGNING],
     ]);
     expect(result.out).toContain(`Set ${PUBLIC} and ${SIGNING} on the Convex deployment.`);
-    expect(result.out).toContain(`To roll back: evo-auth keys activate ${kidOf(active)}`);
+    expect(result.out).toContain(`To roll back: evo-auth keys activate ${kidOf(active)} (available until`);
+    // The previous key, now the staged key in the file, never goes to Convex: neither the name nor the value.
+    expect(written[STAGED]).toBe(active.text);
+    for (const call of convex.calls()) {
+      expect(call.argv).not.toContain(STAGED);
+      expect(call.input).not.toContain(active.privateJwk.d);
+    }
+    expectNoValue(result.all, env);
+
+    // The rollback by the printed command, also with --convex: again only the two runtime variables are set.
+    const callsBefore = convex.calls().length;
+    result = await run(app, ["keys", "activate", kidOf(active), "--convex"], "yes");
+    expect(result.code).toBe(0);
+    const rolledBack = parseEnv(readFileSync(join(app, ".env.local"), "utf8")) as Record<string, string>;
+    expect(rolledBack[SIGNING]).toBe(active.text);
+    expect(rolledBack[STAGED]).toBe(staged.text);
+    const rollbackCalls = convex.calls().slice(callsBefore).filter((call) => call.argv[1] === "set");
+    expect(rollbackCalls.map((call) => call.argv)).toEqual([
+      ["env", "set", PUBLIC],
+      ["env", "set", SIGNING],
+    ]);
+    for (const call of convex.calls().slice(callsBefore)) {
+      expect(call.argv).not.toContain(STAGED);
+      expect(call.input).not.toContain(staged.privateJwk.d);
+    }
+    expect(convex.deployment()[SIGNING]).toBe(active.text);
+    expect(convex.deployment()[STAGED]).toBeUndefined();
     expectNoValue(result.all, env);
   });
 
@@ -557,7 +585,7 @@ describe("evo-auth keys activate", () => {
     const { env, active } = await completeEnv();
     const app = project(env);
     jwks.serve([active.publicJwk]);
-    const result = await run(app, ["keys", "activate"], "yes");
+    const result = await run(app, ["keys", "activate", kidOf(active)], "yes");
     expect(result.code).toBe(1);
     expect(result.err).toBe(`.env.local holds no staged key (${STAGED}). Run evo-auth keys rotate first. Nothing was written.`);
   });
@@ -568,7 +596,7 @@ describe("evo-auth keys activate", () => {
     planted.add(other.privateJwk.d);
     const text = readFileSync(join(app, ".env.local"), "utf8").replace(staged.text, privateText({ ...staged.privateJwk, d: other.privateJwk.d }));
     writeFileSync(join(app, ".env.local"), text);
-    const result = await run(app, ["keys", "activate"], "yes");
+    const result = await run(app, ["keys", "activate", kidOf(staged)], "yes");
     expect(result.code).toBe(1);
     expect(result.err).toMatch(new RegExp(String.raw`^${STAGED} in \.env\.local (is not a valid P-256 private key|its d does not belong to its x and y)\. Nothing was written\.$`));
     expect(readFileSync(join(app, ".env.local"), "utf8")).toBe(text);
@@ -577,11 +605,11 @@ describe("evo-auth keys activate", () => {
   });
 
   it("leaves the old file whole when the write fails part-way", async () => {
-    const { app, env } = await rotatingProject();
+    const { app, env, staged } = await rotatingProject();
     const before = readFileSync(join(app, ".env.local"));
     injected.failRename = true;
     try {
-      const result = await run(app, ["keys", "activate"], "yes");
+      const result = await run(app, ["keys", "activate", kidOf(staged)], "yes");
       expect(result.code).toBe(1);
       expect(result.err).toBe("Could not write .env.local (EIO); it was not changed.");
       expectNoValue(result.all, env);
@@ -593,9 +621,9 @@ describe("evo-auth keys activate", () => {
   });
 
   it("writes nothing when the key file changed while it waited for the answer", async () => {
-    const { app } = await rotatingProject();
+    const { app, staged } = await rotatingProject();
     const changed = `${readFileSync(join(app, ".env.local"), "utf8")}OTHER=1\n`;
-    const result = await run(app, ["keys", "activate"], () => {
+    const result = await run(app, ["keys", "activate", kidOf(staged)], () => {
       writeFileSync(join(app, ".env.local"), changed);
       return "yes";
     });
@@ -605,10 +633,10 @@ describe("evo-auth keys activate", () => {
   });
 
   it("keeps the key file's guards: refuses a key file git does not ignore", async () => {
-    const { app } = await rotatingProject();
+    const { app, staged } = await rotatingProject();
     writeFileSync(join(app, ".gitignore"), "");
     const before = readFileSync(join(app, ".env.local"));
-    const result = await run(app, ["keys", "activate"], "yes");
+    const result = await run(app, ["keys", "activate", kidOf(staged)], "yes");
     expect(result.code).toBe(1);
     expect(result.err).toContain(".env.local is not ignored by git");
     expect(result.asked).toBe(0);
@@ -616,10 +644,163 @@ describe("evo-auth keys activate", () => {
   });
 });
 
+/**
+ * A project just after an activation: `current` signs, and `previous`, the key it replaced, is the staged key and in
+ * the public set with a removeAfter `removeIn` seconds from now (negative: already passed).
+ */
+async function afterActivation(removeIn: number): Promise<{ app: string; env: Env; previous: KeyPair; current: KeyPair; removeAfter: number }> {
+  const { env, active: current } = await completeEnv();
+  const previous = await newKey();
+  const removeAfter = Math.floor(Date.now() / 1000) + removeIn;
+  const set: PublicKeyRecord[] = [{ ...previous.publicJwk, removeAfter }, current.publicJwk];
+  env[PUBLIC] = serializePublicSet(set);
+  env[STAGED] = previous.text;
+  const app = project(env);
+  jwks.serve(set);
+  return { app, env, previous, current, removeAfter };
+}
+
+describe("rollback", () => {
+  it("rotate, activate, then roll back by the printed command: the first key signs again and the second is kept as the staged key", async () => {
+    const { env: start } = await completeEnv();
+    const env: Env = { [MASTER]: start[MASTER], [GITHUB_ID]: start[GITHUB_ID], [GITHUB_SECRET]: start[GITHUB_SECRET] };
+    const app = project(env);
+    const file = join(app, ".env.local");
+    const read = (): Record<string, string> => {
+      const values = parseEnv(readFileSync(file, "utf8")) as Record<string, string>;
+      for (const value of plantedValues(values)) planted.add(value);
+      return values;
+    };
+    const step = async (argv: readonly string[], answer?: string): Promise<Run> => {
+      const result = await run(app, argv, answer);
+      expect(result.err).toBe("");
+      expect(result.code).toBe(0);
+      expectNoValue(result.all, read());
+      jwks.serve(JSON.parse(read()[PUBLIC]!) as PublicKeyRecord[]);
+      return result;
+    };
+
+    await step(["keys", "generate"]);
+    const first = read()[SIGNING]!;
+    const firstKid = jwkThumbprintSync(JSON.parse(first) as object);
+    const rotated = await step(["keys", "rotate"]);
+    const second = read()[STAGED]!;
+    const secondKid = jwkThumbprintSync(JSON.parse(second) as object);
+    expect(rotated.out).toContain(`run evo-auth keys activate ${secondKid}.`);
+
+    const activated = await step(["keys", "activate", secondKid], "yes");
+    expect(read()[SIGNING]).toBe(second);
+    expect(read()[STAGED]).toBe(first);
+    const printed = /To roll back: (evo-auth keys activate (\S+)) \(available until (\S+)\)/.exec(activated.out);
+    expect(printed?.[2]).toBe(firstKid);
+
+    const rolledBack = await step(printed![1]!.split(" ").slice(1), "yes");
+    const after = read();
+    expect(after[SIGNING]).toBe(first);
+    expect(after[STAGED]).toBe(second);
+    const set = JSON.parse(after[PUBLIC]!) as PublicKeyRecord[];
+    expect(set.map((record) => [jwkThumbprintSync(record), record.removeAfter === undefined])).toEqual([
+      [firstKid, true],
+      [secondKid, false],
+    ]);
+    expect(rolledBack.out).toContain(`To roll back: evo-auth keys activate ${secondKid} (available until ${whenRemoved(set[1]!.removeAfter!)})`);
+    const signing = await loadSigningKey(fromEnv(after, "auth"));
+    expect(signing.kid).toBe(firstKid);
+    const checked = await run(app, ["check"]);
+    expect(checked.code).toBe(0);
+    expectNoValue(checked.all, after);
+  });
+
+  it("activate refuses the old kid once its removeAfter has passed, saying why", async () => {
+    const { app, env, previous, removeAfter } = await afterActivation(-60);
+    const before = readFileSync(join(app, ".env.local"));
+    const result = await run(app, ["keys", "activate", kidOf(previous)], "yes");
+    expect(result.code).toBe(1);
+    expect(result.asked).toBe(0);
+    expect(result.err).toBe(
+      `kid ${kidOf(previous)} can no longer be activated: its rollback window closed at ${whenRemoved(removeAfter)}, its removeAfter. evo-auth keys rotate removes it and stages a new key. Nothing was written.`,
+    );
+    expect(readFileSync(join(app, ".env.local")).equals(before)).toBe(true);
+    expectNoValue(result.all, env);
+  });
+
+  it("a bare keys activate is a usage error that names the staged kid to type", async () => {
+    const { app, env, previous } = await afterActivation(600);
+    const before = readFileSync(join(app, ".env.local"));
+    const result = await run(app, ["keys", "activate"], "yes");
+    expect(result.code).toBe(2);
+    expect(result.asked).toBe(0);
+    expect(result.err).toContain(`keys activate needs the kid of the key to activate. The staged key in .env.local is kid ${kidOf(previous)}: run evo-auth keys activate ${kidOf(previous)}`);
+    expect(result.err).toContain("Usage: evo-auth keys activate <kid>");
+    expect(readFileSync(join(app, ".env.local")).equals(before)).toBe(true);
+    expectNoValue(result.all, env);
+  });
+
+  it("a bare keys activate with nothing staged is a usage error that says to rotate first", async () => {
+    const { env, active } = await completeEnv();
+    const app = project(env);
+    jwks.serve([active.publicJwk]);
+    const result = await run(app, ["keys", "activate"], "yes");
+    expect(result.code).toBe(2);
+    expect(result.err).toContain(`keys activate needs the kid of the key to activate, and .env.local holds no staged key (${STAGED}) to activate. Run evo-auth keys rotate first.`);
+  });
+
+  it("the next keys rotate drops an expired rollback key: its staged line and its public entry", async () => {
+    const { app, env, previous, current } = await afterActivation(-60);
+    const result = await run(app, ["keys", "rotate"]);
+    expect(result.code).toBe(0);
+    expect(result.out).toContain(`It dropped the expired rollback key kid ${kidOf(previous)}`);
+    const text = readFileSync(join(app, ".env.local"), "utf8");
+    const written = parseEnv(text) as Record<string, string>;
+    for (const value of plantedValues(written)) planted.add(value);
+    expect(text).not.toContain(previous.privateJwk.d);
+    expect(written[STAGED]).not.toBe(previous.text);
+    const kids = (JSON.parse(written[PUBLIC]!) as PublicKeyRecord[]).map((record) => jwkThumbprintSync(record));
+    expect(kids).toEqual([kidOf(current), jwkThumbprintSync(JSON.parse(written[STAGED]!) as object)]);
+    expectNoValue(result.all, written);
+    expectNoValue(result.all, env);
+  });
+
+  it("keys rotate says when it replaces a kept rollback key, which closes the window early", async () => {
+    const { app, env, previous, current, removeAfter } = await afterActivation(600);
+    const result = await run(app, ["keys", "rotate"]);
+    expect(result.code).toBe(0);
+    expect(result.out).toContain(
+      `It replaces the kept rollback key kid ${kidOf(previous)} in ${STAGED}, which closes the rollback window early: evo-auth keys activate ${kidOf(previous)} no longer rolls back. Kid ${kidOf(previous)} stays in ${PUBLIC} until ${whenRemoved(removeAfter)}.`,
+    );
+    const written = parseEnv(readFileSync(join(app, ".env.local"), "utf8")) as Record<string, string>;
+    for (const value of plantedValues(written)) planted.add(value);
+    const set = JSON.parse(written[PUBLIC]!) as PublicKeyRecord[];
+    expect(set.map((record) => jwkThumbprintSync(record))).toEqual([kidOf(previous), kidOf(current), jwkThumbprintSync(JSON.parse(written[STAGED]!) as object)]);
+    expect(set[0]!.removeAfter).toBe(removeAfter);
+    expectNoValue(result.all, env);
+  });
+
+  it("check names a staged key whose removeAfter has passed and says to remove it", async () => {
+    const { app, env, previous } = await afterActivation(-60);
+    await expectProblem(app, env, ["check"], `problem: ${STAGED}: kid ${kidOf(previous)} is past its removeAfter`, `remove the ${STAGED} line`);
+  });
+
+  it("check names a staged key whose kid is not in the public set and says to remove it", async () => {
+    const { env, active } = await completeEnv();
+    const stray = await newKey();
+    env[STAGED] = stray.text;
+    const app = project(env);
+    jwks.serve([active.publicJwk]);
+    await expectProblem(
+      app,
+      env,
+      ["check"],
+      `problem: ${STAGED}: its kid ${kidOf(stray)} is not in ${PUBLIC}, so it can never be activated; remove the ${STAGED} line`,
+    );
+  });
+});
+
 describe("a repository git refuses for its owner", () => {
-  for (const argv of [["keys", "generate"], ["keys", "activate"]]) {
-    it(`evo-auth ${argv.join(" ")} names the ownership problem, not a missing repository`, async () => {
-      const { app } = await rotatingProject();
+  for (const sub of ["generate", "activate"]) {
+    it(`evo-auth keys ${sub} names the ownership problem, not a missing repository`, async () => {
+      const { app, staged } = await rotatingProject();
+      const argv = sub === "activate" ? ["keys", "activate", kidOf(staged)] : ["keys", "generate"];
       const before = readFileSync(join(app, ".env.local"));
       // git's own switch for its tests: it treats every repository as owned by another account, as it does for a
       // checkout another user owns. It reaches only the git processes this case starts.

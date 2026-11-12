@@ -354,9 +354,15 @@ export async function comparePublicSets(report: Report, options: CompareOptions)
   return { published, convex };
 }
 
-/** When a key's removeAfter falls, as an ISO date and time in UTC. */
+/** When a key's removeAfter falls: an ISO 8601 date and time in this machine's time zone, with its offset. */
 export function whenRemoved(removeAfter: number): string {
-  return new Date(removeAfter * 1000).toISOString().replace(".000Z", "Z");
+  const at = new Date(removeAfter * 1000);
+  const two = (n: number): string => String(n).padStart(2, "0");
+  const offset = -at.getTimezoneOffset();
+  const sign = offset < 0 ? "-" : "+";
+  const zone = `${sign}${two(Math.floor(Math.abs(offset) / 60))}:${two(Math.abs(offset) % 60)}`;
+  const date = `${at.getFullYear()}-${two(at.getMonth() + 1)}-${two(at.getDate())}`;
+  return `${date}T${two(at.getHours())}:${two(at.getMinutes())}:${two(at.getSeconds())}${zone}`;
 }
 
 /** The client-address mode the deployment runs in: proxy with a proxy secret, otherwise by host and cookie mode. */
@@ -462,8 +468,19 @@ export async function check(io: CliIo, args: readonly string[]): Promise<number>
         });
       }
     }
-    if (stagedKid !== null && !localKids.includes(stagedKid)) {
-      report.problem({ subject: STAGED_SIGNING_KEY_VARIABLE, problem: `its kid ${stagedKid} is not in ${PUBLIC_KEYS_VARIABLE}; evo-auth keys rotate puts it there` });
+    if (stagedKid !== null) {
+      const staged = localSet[localKids.indexOf(stagedKid)];
+      if (staged === undefined) {
+        report.problem({
+          subject: STAGED_SIGNING_KEY_VARIABLE,
+          problem: `its kid ${stagedKid} is not in ${PUBLIC_KEYS_VARIABLE}, so it can never be activated; remove the ${STAGED_SIGNING_KEY_VARIABLE} line`,
+        });
+      } else if (!isKeyLive(staged, now)) {
+        report.problem({
+          subject: STAGED_SIGNING_KEY_VARIABLE,
+          problem: `kid ${stagedKid} is past its removeAfter (${whenRemoved(staged.removeAfter!)}), so the rollback to it has closed; remove the ${STAGED_SIGNING_KEY_VARIABLE} line and that key's entry in ${PUBLIC_KEYS_VARIABLE} (the next keys rotate does both)`,
+        });
+      }
     }
   }
 

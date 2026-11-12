@@ -400,19 +400,6 @@ export function withVariables(text: string | null, updates: ReadonlyMap<string, 
 }
 
 /**
- * The env file's text with the lines that assign any of `names` removed, each with its line ending. Every other line,
- * and every line ending, is unchanged.
- */
-export function withoutVariables(text: string | null, names: ReadonlySet<string>): string {
-  const { mark, rest } = splitMark(text ?? "");
-  const kept = splitLines(rest).filter(({ body }) => {
-    const name = ASSIGNMENT.exec(body)?.[1];
-    return name === undefined || !names.has(name);
-  });
-  return mark + kept.map(({ body, end }) => body + end).join("");
-}
-
-/**
  * Writes the key file whole: a new temporary file in the same folder, created with mode 0600 and synced, then renamed
  * over the target, so the target is either the old file or the new one. The temporary file is removed on any failure.
  * On Windows the mode bits do not restrict who can read the file; it gets the folder's permissions.
