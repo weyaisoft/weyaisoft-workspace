@@ -949,6 +949,61 @@
         "Owed in the records before IMP-0063: bounds on the events' provider and providerUserId fields, and that GET /me never returns them.",
         "The owner's items are unchanged: whether to open-source, the release go-ahead and a git remote, the licence holder, a GitHub OAuth app, and one real OpenID Connect sign-in against a provider he has an account with."
       ]
+    },
+    {
+      "date": "2026-11-12",
+      "task_id": "TASK-0006",
+      "status": "partial",
+      "summary": "Seven of the nine review 11 tasks are built, reviewed, merged and marked implemented: the public Provider type, oauth2(), oidc() with the id_token checks, the email fields, the admin reads and routes, the admin search by login and email, and the approved look for the built components. TASK-0006's acceptance check is met on the default branch; explicit linking (IMP-0063) is still being built under it. The admin page (IMP-0062, TASK-0007) is being built. The owner replaced the full-suite-after-each-merge rule with his own testing rule (DEC-0011) and asked for a shared sign-in server, which the spec's author designed (review 12).",
+      "changes": [
+        "Merged on 12 November, each a reviewed branch with the lead's checks in the git note on the merge: IMP-0057 (22a2984), IMP-0058 (7fc55d3), IMP-0064 (c1ede0a), IMP-0061 stage 1 (4c23c2e, with the lead's export-list fix ccc821a), the two load-sensitive test fixes (25c6288), IMP-0059 (d72a6fe), the admin list's login, providers and isAdmin with a required searchBy (b327f3d), IMP-0060 (269f3b9), the browser suite's wait for port 3000 (9ac7729), IMP-0065 (54ae233) and the hardening of ids and keys (ac41679).",
+        "Records passes 11 (220e1be), 12 (2aeefb8) and 13 (802db1f) brought the records in line with the builds; IMP-0057 to IMP-0061, IMP-0064 and IMP-0065 with TST-0081 to TST-0090, TST-0096 and TST-0097 were marked implemented (d1ffb8f). The records hold 399 items.",
+        "Review 11 gained section E (560e28e: the admin list's fields and searchBy, after the owner approved the mockup) and section F (5ddb646: the link start is a same-origin POST). Section F closes a hole the developer of explicit linking found before writing code: inside the reverification window another site could have started a link and attached an account of its choosing.",
+        "Owner, 12 November, on the test rule: \"full repo gate? tell me that wasnt for a small change and that your runnning only the tests that test the change\", then, shown the AGENTS.md sentence, \"thos earent my rules i didnt put those there\". DEC-0011 and AGENTS.md (113c04b) now carry his rule: after a merge, impact picks the tests, and the full suite runs only for wide impact.",
+        "Owner, 12 November, on a shared sign-in server: \"wait why havnt we got a shared server?\" and \"so server plus fallback.\" The lead's reading was read back to him and is not yet confirmed or corrected. The spec author's design is review 12 (ac547af): an Evo Auth deployment in hub mode acting as an OpenID provider, apps using it through an evoHub() preset, fallback by configuration only. It is recorded as BRN-0082 to BRN-0084 and opened as TASK-0008; no requirement, architecture or task item exists for it yet.",
+        "Owner, 12 November, on how he is asked things: a question to him is one plain everyday sentence with the suggested default in it, not a labelled status item. Recorded in his owner rules. The question itself (Google as the provider for the one real OpenID Connect sign-in) has no answer and blocks nothing.",
+        "Full-suite runs that failed and why: on 22a2984 the example's start test lost a port to another run (fixed in 25c6288); on c1ede0a a CLI test timed out at 5 s under load (fixed in 25c6288); on 4c23c2e the export check failed because ten new storage types were not in the list; on 25c6288 and 269f3b9 another run of this project held port 3000 (fixed in 9ac7729); on ac41679 the PC restarted during the browser step. Each was rerun to a pass.",
+        "Lead errors: the IMP-0061 brief left out the export check and the export list, so the failure showed only after the merge (every code brief now includes both); a question to the owner was repeated as a status item; asked whether a full run was for a small change, the lead announced a procedure of its own, and then quoted a sentence of AGENTS.md back to the owner as his rule when the spec's author had written it.",
+        "Each merged change's worktree and branch were removed and its agents' processes stopped at its merge. The PC restart at 22:36 GMT ended two working agents; both were resumed on their saved work."
+      ],
+      "verification": [
+        {
+          "check": "pnpm check:repo on the default branch at 5ddb646, by the lead",
+          "result": "pass",
+          "details": "All 19 steps in 20.4 min. test:core 3219 passed, 1 skipped in 111 files; test:convex 210 in 20 files; test:react 849 in 24 files; the example's tests 103 in 14 files; test:local-backend 35 passed in 3 files; test:browser 82 passed in Chromium, Firefox and WebKit, 21 processes started and 21 confirmed gone. In the git note on ac41679; the run is in docs/tested-versions.json (f8bc2ee)."
+        },
+        {
+          "check": "TASK-0006's acceptance check: a second, configured provider signs a user in against a fake in the three-browser suite, and pnpm check:repo passes on the default branch",
+          "result": "pass",
+          "details": "tests/acceptance/app/second-provider.spec.ts passed in Chromium, Firefox and WebKit inside the run on 5ddb646 above. Not done: a sign-in against a real provider; tests use fakes."
+        },
+        {
+          "check": "review of each whole branch, security included, by a reviewer agent",
+          "result": "pass",
+          "details": "Rounds to a pass: IMP-0061 2, IMP-0059 1, the admin list fields 1, IMP-0060 1, IMP-0065 1, the port wait 2, the hardening 2. IMP-0057, IMP-0058, IMP-0064 and the test fixes passed; their round counts are in the git notes on their branch commits."
+        },
+        {
+          "check": "records passes 11 to 13 and the marking: item-by-item diff against the previous records, validate_traceability.py, validate_records.py --ready, pnpm check:docs",
+          "result": "pass",
+          "details": "In the git notes on the merge commits; 399 items and 1274 mapped files at d1ffb8f. Records only."
+        }
+      ],
+      "evidence": [
+        "git notes on the merge commits named in the changes",
+        "docs/tested-versions.json",
+        "decisions.json",
+        ".design/evo-auth-spec-review-11.md",
+        ".design/evo-auth-spec-review-12.md",
+        "tests/acceptance/app/second-provider.spec.ts",
+        "PRD/implementation.json"
+      ],
+      "remaining_work": [
+        "TASK-0006: IMP-0063, explicit linking, is being built under review 11 section F (branch t3/explicit-account-linking-unlinking); then its security review, merge and tests. ARC-0048, ARC-0042, REQ-0096, IMP-0063 and TST-0093 are brought in line with section F in the next records pass.",
+        "TASK-0007: IMP-0062, the admin page, is on its second stage (branch t3/imp-0062-frontend-stage-1). Before it merges the lead compares its screenshots with the approved mockup and shows the owner.",
+        "TASK-0008: the shared sign-in server waits for the owner to confirm the lead's reading, then a spec pass (requirements, architecture, tasks) and an approved mockup of its sign-in chooser page. Build order: after IMP-0063.",
+        "Logged, not fixed: no test fails if the bound on the admin search's index read is removed; an email stored with spaces at either end cannot be found by the admin search; no boundary test for a 2047-bit RSA key; the Convex adapter's jobPending accepts a second spelling of a job id; no test for the oidc() rule that an email and its flag come from one answer; docs/server-api.md does not name email among what a hook's stored document carries; a check test (test/cli-check/check.test.ts) timed out at 5 s under load once and passed alone; no gate type-checks the test folders.",
+        "The owner's items are unchanged: whether to open-source, the release go-ahead and a git remote, the licence holder, a GitHub OAuth app, and one real OpenID Connect sign-in."
+      ]
     }
   ]
 }

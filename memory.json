@@ -144,7 +144,9 @@
       "status": "in_progress",
       "outcome": "An app adds an OAuth 2 or OpenID Connect sign-in provider by configuration, with no change inside Evo Auth, and can supply a provider of its own.",
       "acceptance_check": "The example app signs a user in through a second, configured provider against a fake, in the three-browser suite, and pnpm check:repo passes on the default branch.",
-      "evidence": [],
+      "evidence": [
+        "The acceptance check is met on the default branch at 5ddb646: tests/acceptance/app/second-provider.spec.ts passed in Chromium, Firefox and WebKit and pnpm check:repo passed all 19 steps (docs/tested-versions.json). The task stays in progress for IMP-0063, explicit linking (changelog, 2026-11-12)."
+      ],
       "blockers": []
     },
     {
@@ -154,6 +156,17 @@
       "acceptance_check": "The owner has approved the mockup; in the three-browser suite an administrator bans a user and revokes a session from the admin page and a non-administrator is refused; pnpm check:repo passes on the default branch.",
       "evidence": [],
       "blockers": []
+    },
+    {
+      "id": "TASK-0008",
+      "status": "open",
+      "outcome": "A sign-in server all the owner's apps share: Google and GitHub are set up on it once, an app points at it with no provider setup of its own, and an app can still run on its own with its own provider credentials.",
+      "acceptance_check": "As review 12 section 8 gives it: start the hub; start a copy of the example whose config lists only the hub, with no GitHub variables, sign in through the hub and land back signed in; start a second app the same way and sign in without being asked for GitHub again; stop the hub and sign in to an app that also lists its own provider. The three-browser suite covers the same path, and the full suite passes on the default branch.",
+      "evidence": [],
+      "blockers": [
+        "The owner has not yet confirmed or corrected the lead's reading of \"so server plus fallback.\" (BRN-0082); requirements, architecture and tasks follow that.",
+        "The hub's sign-in chooser page needs a mockup the owner approves (BRN-0083)."
+      ]
     }
   ]
 }
