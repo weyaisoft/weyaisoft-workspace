@@ -327,14 +327,14 @@ function parseJson(text: string): unknown {
   }
 }
 
-const NOT_A_STRING = Symbol("not a string");
-
-/** The variable's own value; undefined when unset. Inherited properties are never read. */
-function lookup(env: object, name: string): string | undefined | typeof NOT_A_STRING {
-  if (!Object.hasOwn(env, name)) return undefined;
-  const value = (env as Record<string, unknown>)[name];
-  if (value === undefined) return undefined;
-  return typeof value === "string" ? value : NOT_A_STRING;
+/**
+ * The variable's value, read as env[name] and nothing else; anything other than a string counts as unset. The
+ * environment object is never enumerated or asked whether it has a name: Convex's process.env answers a property read
+ * with the value but has no own keys, answers `in` with false and gives no property descriptor.
+ */
+function lookup(env: object, name: string): string | undefined {
+  const value: unknown = (env as Record<string, unknown>)[name];
+  return typeof value === "string" ? value : undefined;
 }
 
 /** Reads variables for one role, collecting every issue; required-ness comes from the definition entry. */
@@ -362,7 +362,6 @@ class Reader {
    */
   text(name: string, required: boolean, removable = !required): string | null | undefined {
     const value = lookup(this.#env, name);
-    if (value === NOT_A_STRING) return this.refuse(name, "is not a string");
     if (value === undefined) return required ? this.refuse(name, "is not set") : undefined;
     if (value === "") {
       const advice = removable ? "remove it or give it a value" : "give it a value";

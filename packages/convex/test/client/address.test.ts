@@ -1,6 +1,8 @@
 // trace: BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0029 BRN-0031 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 REQ-0011 REQ-0026 REQ-0045 REQ-0051 REQ-0072 TST-0049 TST-0067
-// TST-0067 and the address cases of TST-0049: registerRoutes refusing to start without EVO_AUTH_PROXY_SECRET outside
-// the development cookie mode, and on the other start-up faults, registering nothing; in proxy mode a request without
+// TST-0067 and the address cases of TST-0049: without EVO_AUTH_PROXY_SECRET outside the development cookie mode, and
+// with an incomplete environment, registerRoutes still registers and every request gets the unavailable refusal with
+// the variable named in the log; registerRoutes refusing, and registering nothing, on a fault of its own arguments or
+// a route clash; in proxy mode a request without
 // the right secret or with a malformed X-Evo-Client-IP refused before any other work, and the address taken only from
 // that header; in the development mode the address taken from request metadata through convexClientAddress; and an
 // unavailable refusal logged by event name with its code and no address.
@@ -9,14 +11,32 @@
 // redirect is refused counts one hit on redirect_fallback:<address hash>, so requests from one address share a row and
 // requests from another get their own.
 
-import { httpActionGeneric, httpRouter } from "convex/server";
+import { httpActionGeneric, httpRouter, type HttpRouter } from "convex/server";
+import type { AuthConfig } from "@evo-auth/core";
 import { describe, expect, it, vi } from "vitest";
 import { convexClientAddress, registerRoutes } from "../../src/client/index.js";
 import { CONFIG_REFUSED } from "../../src/client/validated.js";
 import { components } from "./app/_generated/api.js";
 import { randomText } from "./encoding.js";
 import { createFakeGithub } from "./fake-github.js";
-import { HOOKS, PROXY_CLIENT_IP, componentRows, createWorld, expectRefusal, makeConfig, makeEnv, send, useEnv, type SendOptions, type World } from "./support.js";
+import {
+  HOOKS,
+  PROXY_CLIENT_IP,
+  captureWarnings,
+  componentRows,
+  createWorld,
+  deployment,
+  expectRefusal,
+  expectUnavailable,
+  makeConfig,
+  makeEnv,
+  recordingRouter,
+  send,
+  useEnv,
+  type SendOptions,
+  type Sent,
+  type World,
+} from "./support.js";
 
 const REFUSED_REDIRECT = "/auth/github/start?redirect=https%3A%2F%2Fevil.example%2F";
 /** The per-address bucket admits ten hits here (one by default), so its count shows how many requests each address made. */
@@ -36,16 +56,32 @@ async function startWithRefusedRedirect(world: World, options: SendOptions): Pro
   expect(response.status).toBe(302);
 }
 
-describe("registerRoutes at start-up", () => {
-  it("refuses to start, naming EVO_AUTH_PROXY_SECRET, with it unset and cookies.devMode off, and registers nothing", async () => {
+/**
+ * A deployment whose convex/http.ts registered the routes on a recording router, with the environment as it is now.
+ * Its requests carry no proxy headers, because no setup is expected to serve them.
+ */
+function deployed(config: AuthConfig): { world: World; router: HttpRouter } {
+  const sent: Sent[] = [];
+  const router = recordingRouter(sent);
+  registerRoutes(router, components.evoauth, { config, hooks: HOOKS });
+  const { t, component } = deployment(router);
+  const world = { t, component, router, mode: "dev", config, origin: new URL(config.publicUrl).origin, sent, responses: [], env: { values: {}, secrets: [] } };
+  return { world: world as unknown as World, router };
+}
+
+describe("registerRoutes and the request-time setup", () => {
+  it("registers with EVO_AUTH_PROXY_SECRET unset and cookies.devMode off, then refuses every request as unavailable and logs the variable's name", async () => {
     const fake = createFakeGithub();
     const env = await makeEnv(fake, false);
     useEnv(env.values);
-    const router = httpRouter();
-    expect(() => registerRoutes(router, components.evoauth, { config: makeConfig(fake, "proxy"), hooks: HOOKS })).toThrow(
-      /^registerRoutes: EVO_AUTH_PROXY_SECRET is not set and cookies\.devMode is off\./,
-    );
-    expect(router.getRoutes()).toEqual([]);
+    const warnings = captureWarnings();
+    const { world, router } = deployed(makeConfig(fake, "proxy"));
+    expect(router.getRoutes()).toHaveLength(6);
+    for (const path of ["/auth/.well-known/jwks.json", "/auth/github/start", "/auth/me"]) {
+      await expectUnavailable(await send(world, path));
+    }
+    expect(warnings).toEqual(Array(3).fill("[evo-auth] register_routes.setup_failed EVO_AUTH_PROXY_SECRET"));
+    expect(world.sent).toEqual([]);
   });
 
   it("starts with it unset in the development cookie mode", async () => {
@@ -56,20 +92,17 @@ describe("registerRoutes at start-up", () => {
     expect((await send(world, "/auth/github/start")).status).toBe(302);
   });
 
-  it("refuses an incomplete environment naming the variable and never a value, and registers nothing", async () => {
+  it("registers with an incomplete environment, then refuses every request as unavailable, naming the variable in the log and never a value", async () => {
     const fake = createFakeGithub();
     const env = await makeEnv(fake, true);
     useEnv({ ...env.values, EVO_AUTH_SIGNING_KEY: undefined });
-    const router = httpRouter();
-    let message = "";
-    try {
-      registerRoutes(router, components.evoauth, { config: makeConfig(fake, "proxy") });
-    } catch (error) {
-      message = (error as Error).message;
-    }
-    expect(message).toContain("EVO_AUTH_SIGNING_KEY");
-    for (const value of Object.values(env.values)) expect(message.includes(value)).toBe(false);
-    expect(router.getRoutes()).toEqual([]);
+    const warnings = captureWarnings();
+    const { world, router } = deployed(makeConfig(fake, "proxy"));
+    expect(router.getRoutes()).toHaveLength(6);
+    await expectUnavailable(await send(world, "/auth/github/start"));
+    expect(warnings).toEqual(["[evo-auth] register_routes.setup_failed EVO_AUTH_SIGNING_KEY"]);
+    for (const value of Object.values(env.values)) expect(warnings.join(" ").includes(value)).toBe(false);
+    expect(world.sent).toEqual([]);
   });
 
   it("refuses a config validateConfig did not return, and registers nothing", async () => {
