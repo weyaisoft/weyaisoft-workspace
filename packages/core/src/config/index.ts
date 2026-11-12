@@ -20,6 +20,7 @@ export {
 export {
   ConfigError,
   checkConfig,
+  isValidatedConfig,
   validateConfig,
   type AuthConfig,
   type AuthConfigInput,
