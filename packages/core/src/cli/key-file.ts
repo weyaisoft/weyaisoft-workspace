@@ -1,4 +1,4 @@
-// trace: BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0026 BRN-0027 BRN-0029 BRN-0031 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 REQ-0011 REQ-0025 REQ-0033 REQ-0060 REQ-0074 ARC-0007 ARC-0023 IMP-0017
+// trace: BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0029 BRN-0031 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 REQ-0011 REQ-0025 REQ-0033 REQ-0060 REQ-0071 REQ-0074 ARC-0007 ARC-0023 IMP-0017 IMP-0042
 // The key file (ARC-0023, REQ-0060): the env file the command line writes the master secret and the signing keys to.
 // It is written only when git confirms it is ignored, never through a symbolic link or over a directory, created with
 // mode 0600 and replaced whole (a temporary file in the same folder, then a rename), so a failure never leaves half a
@@ -154,15 +154,15 @@ interface Located {
  * The repository that holds `dir`, or null when git says there is none. git answers a folder outside every repository
  * with exit 128, the same code it uses for other fatal errors, and its message may be translated, so the message is
  * not read: exit 128 counts as "no repository" only when no folder from `dir` up to the root holds a .git entry, which
- * is where git looked. When one does, `unread` gets that folder (a stray .git, a repository git refuses to read for its
- * owner, or one beyond a ceiling) and its refusal is thrown. Any other failure throws `failed`.
+ * is where git looked. When one does, `unread` gets that folder and git's message (a stray .git, a repository git
+ * refuses to read for its owner, or one beyond a ceiling) and its refusal is thrown. Any other failure throws `failed`.
  */
-function locate(dir: string, failed: Refusal, unread: (folder: string) => Refusal): Located | null {
+function locate(dir: string, failed: Refusal, unread: (folder: string, stderr: string) => Refusal): Located | null {
   const located = runHidden("git", ["-C", dir, "rev-parse", "--show-cdup", "--show-prefix"], dir);
   if (located.errorCode === null && located.status === 128) {
     const holder = gitEntryAbove(dir);
     if (holder === null) return null;
-    throw unread(holder);
+    throw unread(holder, located.stderr);
   }
   const lines = located.status === 0 && located.errorCode === null ? located.stdoutExact?.split("\n") : undefined;
   if (lines?.length !== 3 || lines[2] !== "") throw failed;
@@ -194,6 +194,15 @@ function pathFromTop(top: string, file: string): string | null {
   const path = relative(top, file);
   if (path === "" || path.startsWith("..") || isAbsolute(path)) return null;
   return path.split(sep).join("/");
+}
+
+/**
+ * True when git refused a repository because another account owns its folder ("dubious ownership"). git's message
+ * may be translated, but the advice it gives always names the setting safe.directory, which is never translated, so
+ * that name is what is looked for. Any other failure keeps its own refusal.
+ */
+function refusedForOwner(stderr: string): boolean {
+  return stderr.includes("safe.directory");
 }
 
 /**
@@ -249,6 +258,11 @@ export function guardKeyFile(cwd: string, file: TargetFile): TargetFile {
     `git did not give a complete answer about ${real.shown}, so it cannot be confirmed that git will not commit it. Nothing was written; check that git works in this repository, then run the command again.`,
   );
 
+  const ownerRefusal = (holder: string): Refusal =>
+    new Refusal(
+      `git refuses to read the repository at ${shownFrom(realCwd, holder)} because that folder is owned by another account (git calls this "dubious ownership"), so it cannot be confirmed that git will not commit ${real.shown}. Nothing was written. Run the command as the account that owns the folder, or, if you trust the folder, add it to git's safe.directory list as git's own message describes (git config --global --add safe.directory followed by the folder), then run the command again.`,
+    );
+
   // Ignored, by the nearest repository: 0 is ignored, 1 is not; anything else (128: no repository) refuses.
   const asked = runHidden("git", ["-C", folder, "check-ignore", "-q", "--no-index", "--", real.path], folder);
   if (asked.errorCode === "ENOENT") {
@@ -257,16 +271,19 @@ export function guardKeyFile(cwd: string, file: TargetFile): TargetFile {
     );
   }
   if (asked.errorCode !== null) throw unreadable;
+  if (asked.status !== 0 && asked.status !== 1 && refusedForOwner(asked.stderr)) throw ownerRefusal(gitEntryAbove(folder) ?? folder);
   if (asked.status !== 0 && asked.status !== 1) {
     throw new Refusal(
       `git cannot confirm that ${real.shown} is ignored: its folder is not in a git repository. Run the command inside your project's git repository and name an env file inside it that .gitignore lists.`,
     );
   }
 
-  const unread = (holder: string): Refusal =>
-    new Refusal(
-      `git could not read a repository at ${shownFrom(realCwd, holder)}, which holds a .git entry, so it cannot be confirmed that git will not commit ${real.shown}. Nothing was written; check that git works in that folder, then run the command again.`,
-    );
+  const unread = (holder: string, stderr: string): Refusal =>
+    refusedForOwner(stderr)
+      ? ownerRefusal(holder)
+      : new Refusal(
+          `git could not read a repository at ${shownFrom(realCwd, holder)}, which holds a .git entry, so it cannot be confirmed that git will not commit ${real.shown}. Nothing was written; check that git works in that folder, then run the command again.`,
+        );
 
   // Tracked, by every repository that holds the file: the nearest, then each enclosing one up to the root.
   const nearest = locate(folder, unreadable, unread);
@@ -292,7 +309,7 @@ export function guardKeyFile(cwd: string, file: TargetFile): TargetFile {
     const between = gitEntryBelow(from, top, unreadable);
     if (between !== null) {
       throw new Refusal(
-        `${shownFrom(realCwd, between)} holds a .git entry that git did not treat as a repository (it answered with the one at ${topShown}), so evo-auth cannot tell whether it will commit ${real.shown}. Nothing was written; repair or remove that .git entry, then run the command again.`,
+        `${shownFrom(realCwd, between)} holds a .git entry that git did not treat as a repository (it answered with the one at ${topShown}), so evo-auth cannot tell whether it will commit ${real.shown}. Nothing was written. If it is a repository, fix it so git reads it there; if it is a leftover, remove it. Then run the command again.`,
       );
     }
     const above = dirname(top);

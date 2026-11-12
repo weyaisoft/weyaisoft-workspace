@@ -412,7 +412,7 @@ export const ENV_VARIABLES: readonly EnvVariableDefinition[] = Object.freeze(
         ownedBy: "command-line",
         secret: true,
         purpose:
-          "The private key of a signing key that is staged and not yet active. `evo-auth keys rotate` writes it into the key file and `evo-auth keys activate` moves it to `EVO_AUTH_SIGNING_KEY`. The library never reads it.",
+          "The private key `evo-auth keys rotate` stages, until `evo-auth keys activate <kid>` makes it `EVO_AUTH_SIGNING_KEY`. After activation it holds the previous signing key, so the printed rollback command works until that key's `removeAfter`. No library role reads it, and it is never sent to a deployment.",
         strength: null,
         sources: ["ARC-0004", "ARC-0023", "ARC-0031"],
       },

@@ -1,4 +1,4 @@
-// trace: BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0026 BRN-0027 BRN-0029 BRN-0031 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 REQ-0011 REQ-0025 REQ-0033 REQ-0060 REQ-0074 ARC-0023 IMP-0017
+// trace: BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0029 BRN-0031 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 REQ-0011 REQ-0025 REQ-0033 REQ-0060 REQ-0071 REQ-0074 ARC-0023 IMP-0017 IMP-0042
 // The evo-auth command line (ARC-0023): reads the arguments and runs init, keys generate, keys rotate, keys activate
 // or check. There is no ban command (REQ-0025). Exit codes: 0 done, 1 refused or failed, 2 unknown command or option.
 
@@ -33,8 +33,18 @@ Commands:
     --file <file>       The env file. Default: .env.local
     --convex            Also set the changed variables on the Convex deployment with the project's Convex command
                         line. Each value is passed on standard input, never on a command line.
-  keys activate         Not available in this version.
-  check                 Not available in this version.
+  keys activate <kid>   Make the staged key the signing key once you type yes. <kid> must be the staged key's kid.
+                        EVO_AUTH_SIGNING_KEY becomes the staged key; the previous signing key is kept as
+                        EVO_AUTH_STAGED_SIGNING_KEY and stays in EVO_AUTH_PUBLIC_KEYS until its removeAfter, so
+                        keys activate <previous kid> rolls back until then.
+    --file <file>       The env file. Default: .env.local
+    --convex            Refused until the Convex deployment's EVO_AUTH_PUBLIC_KEYS lists the staged key; then set
+                        EVO_AUTH_SIGNING_KEY and EVO_AUTH_PUBLIC_KEYS there, each value on standard input.
+  check                 Check evo-auth.config.ts and the env file, compare the public key sets with the published
+                        JWKS, and print the callback URLs, the client-address mode and the cookie mode. Names
+                        every missing, weak or differing item, never a value, and exits 1 if there is any.
+    --file <file>       The env file. Default: .env.local
+    --convex            Also compare with the Convex deployment's EVO_AUTH_PUBLIC_KEYS.
 
 Key files: init and the keys commands write only to an env file that git confirms is ignored, never through a
 symbolic link, and never replace an existing key. The file is created with mode 0600 (read and write for its owner

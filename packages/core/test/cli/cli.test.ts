@@ -141,6 +141,20 @@ function expectNoSecret(text: string): void {
   for (const value of secrets) expect(text.includes(value)).toBe(false);
 }
 
+/**
+ * Whether the scratch volume gives files 8.3 short names (Windows only, and a volume setting there). Probed once, in
+ * a scratch folder of its own, so the short-name case runs where it can and is reported as skipped where it cannot.
+ */
+const SHORT_NAMES = ((): boolean => {
+  const dir = newScratch();
+  try {
+    writeFileSync(join(dir, ".env.local"), "");
+    return existsSync(join(dir, "ENV~1.LOC"));
+  } finally {
+    removeScratch(dir);
+  }
+})();
+
 const scratches: string[] = [];
 
 function project(ignored?: readonly string[]): string {
@@ -1012,6 +1026,8 @@ describe("evo-auth keys generate", () => {
       const result = await run(app, "keys", "generate", "--file", join("stray", "conf", ".env.local"));
       expect(result.code).toBe(1);
       expect(result.err).toContain(passedOver("stray", app));
+      // It may be a real repository: the advice is to fix it or, only if it is a leftover, remove it.
+      expect(result.err).toContain("If it is a repository, fix it so git reads it there; if it is a leftover, remove it.");
       expect(result.out).toBe("");
       expect(snapshot(app)).toEqual(before);
       expect(readdirSync(join(app, "stray", "conf"))).toEqual([]);
@@ -1137,15 +1153,10 @@ describe("evo-auth keys generate", () => {
     expect(snapshot(dir)).toEqual(before);
   });
 
-  it("resolves an 8.3 short name to the long name, and so refuses the tracked file it names", async () => {
+  it.skipIf(!SHORT_NAMES)(`resolves an 8.3 short name to the long name, and so refuses the tracked file it names${SHORT_NAMES ? "" : " (skipped: the scratch volume makes no 8.3 short names)"}`, async () => {
     const app = trackingProject("secrets/.env.local");
     const short = join(app, "secrets", "ENV~1.LOC");
-    if (!existsSync(short)) {
-      // This volume makes no 8.3 short names: say so, and test the resolution step on the long name instead.
-      console.warn("8.3 short names are disabled on the scratch volume; the short-name case cannot run here");
-      expect(realpathSync.native(join(app, "secrets", ".env.local"))).toBe(join(app, "secrets", ".env.local"));
-      return;
-    }
+    expect(existsSync(short)).toBe(true);
     const before = snapshot(app);
     const result = await run(app, "keys", "generate", "--file", join("secrets", "ENV~1.LOC"));
     expect(result.code).toBe(1);
@@ -1443,14 +1454,6 @@ describe("the command line", () => {
     expect(result.code).toBe(0);
     expect(result.out).toBe(USAGE);
   });
-
-  for (const argv of [["keys", "activate"], ["check"]]) {
-    it(`answers that evo-auth ${argv.join(" ")} is not available and exits 1`, async () => {
-      const result = await run(project(), ...argv);
-      expect(result.code).toBe(1);
-      expect(result.err).toBe(`evo-auth ${argv.join(" ")} is not available in this version.`);
-    });
-  }
 
   it("reads no environment variable and no deployment credential in its own code", () => {
     const folder = join(REPO_ROOT, "packages/core/src/cli");
