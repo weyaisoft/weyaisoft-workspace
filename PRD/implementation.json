@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 34,
+  "revision": 35,
   "document": "implementation_plan",
   "status": "accepted",
   "title": "Implementation Plan",
@@ -3833,11 +3833,11 @@
     },
     {
       "id": "IMP-0024",
-      "revision": 13,
+      "revision": 14,
       "kind": "task",
       "title": "Acceptance harness and browser suite",
       "description": "Builds: ARC-0025 browser layer and ARC-0024 acceptance in tests/acceptance, on the Playwright configuration and helpers of IMP-0050. The acceptance projects for Chromium, Firefox and WebKit that IMP-0050's playwright.config.ts declares run against the example app in the development cookie mode, after a setup file, tests/acceptance/app/stack.setup.ts, that uses IMP-0050's helpers to start, hidden, the local Convex backend the way IMP-0041's suite does (the binary itself on 127.0.0.1, the command line as a self-hosted deployment, no launcher), the fake GitHub and the example dev server, waits for each to answer, and stops them when the run ends, confirming that no process it started remains (the local backend keeps running after its dev command stops, so the teardown stops it by its own process). Tests: the five acceptance checks (sign in with avatar and a Convex identity; a reload renders signed in with no flash; the session survives several access-token lifetimes through refresh; sign-out in one tab reaches the other; revoking a session from another browser ends it); the dependency audit of acceptance check 6, which also fails when the example pins a framework package (TanStack Start, TanStack Router, Vite, the React plugin) to a range instead of an exact version; the three server-rendering states; the loop guard with a handshake forced to set no cookies, which must end after one handshake, and a transient handshake (no cookie set, marked 307) followed by the provider's single POST /token that signs the user in; the CSP nonce check, which fails when any inline script lacks the nonce and records whether Start's three inline scripts are covered; the 320 px layout; cross-tab sign-out; and the phase 1 export-surface check, which fails when a package exports anything for the features REQ-0038 to REQ-0040 and REQ-0070 leave out. A script runs the full gate of the phase 1 requirement in one command and stops at the first failure. Paths it may change: tests/acceptance/** except tests/acceptance/setup/** and tests/acceptance/cookies/** (IMP-0050), apart from tests/acceptance/setup/processes.ts and its test tests/acceptance/cookies/process-table.spec.ts (lead ruling, records pass 9), scripts/check-dependencies.mjs, scripts/run-gate.mjs, the test:browser and check:repo script lines of the root package.json (lead ruling, records pass 7), and its check:deps line (lead ruling, records pass 9). Done when: pnpm test:browser passes in all three browsers and pnpm check:repo passes: TST-0021 to TST-0026, TST-0037, TST-0062 and TST-0063. Role: standard-coding. Tests it writes: TST-0021, TST-0022, TST-0023, TST-0024, TST-0025, TST-0026, TST-0037, TST-0062, TST-0063. The example under test is a scratch copy of examples/tanstack-convex in which only shared/providers.ts is replaced, by githubForTesting with the fake's origins, and the harness checks that this file is the only difference (review 10 section 16 ruling 2); the example's own tests are not run on the swapped copy, because its source scan would fail there. IMP-0050's global setup builds core only and this suite builds the rest in its own setup; the leftover-process check matches command lines naming tests/acceptance, so the backend is started through the helpers; the acceptance projects run with one worker and no retries. The run records the measured cost of Convex's per-request auth setup (review 10 section 16 ruling C). The gate script also runs the example's typecheck and test scripts and pnpm check:docs, which no gate ran before (lead ruling), and after a passing full-suite run appends the versions it ran on to docs/tested-versions.json (IMP-0049's lead ruling); paths it may change gain docs/tested-versions.json. The example runs on port 3000 and is opened as http://localhost:3000, because publicUrl is http://localhost:3000/auth and on 127.0.0.1 the POST Origin check refuses (lead ruling, records pass 6). Lead rulings (records pass 7): the acceptance copy changes no config, so the tests that need tokens to expire run at the example's 300 s access-token lifetime with the browser's clock advanced by Playwright, an expired session cookie is produced by removing it from the browser, and the handshake cases (a handshake that sets no cookies, a transient handshake) come from request interception in the browser; the gate's last step is check:public, and the gate stops there until IMP-0048 builds it; the browser console lines the product causes on purpose are allowed: the 401 on /auth/token after sign out everywhere or an account delete, the 403 reverification_required, and requests aborted by navigation. As built (merged as bdfb253, described from the source; records pass 9): one stack per browser worker. tests/acceptance/app/stack.setup.ts, the acceptance-setup project, only checks what every browser project needs (nothing listening on port 3000, the pinned backend present as the pinned bytes) and builds the packages; each browser project's worker then starts its own stack through a worker fixture in tests/acceptance/app/fixtures.ts (tests/acceptance/app/stack.ts: the fake GitHub, the local backend through the local-backend suite's helpers, a scratch copy of the example whose Convex functions are deployed as a self-hosted deployment, and the copy's dev server on port 3000), loads each page twice so Vite settles, and stops the stack after the project's last test, so with one worker the three stacks run one after another and the run confirms every process it started is gone. The scratch copy is made under the example's own dist/ folder, which git ignores, so it finds the workspace packages; it copies package.json, vite.config.ts, src, shared and convex, replaces shared/providers.ts with githubForTesting pointed at the fake, and fails unless that is the only file that differs over those entries. Time passes through Playwright's clock: the refresh spec advances the page's clock past three 300 s lifetimes in 10 s steps, sends the page a Ping on its Convex socket after each step (the server's keep-alive, which real time would have delivered), and does not advance the clock while a POST /token is out or before the page has taken the answered token, counted by the provider's \"token\" broadcast. What each spec file covers: signin.spec.ts, TST-0022; reload.spec.ts, TST-0023; refresh.spec.ts, TST-0024, in two cases, the token request answered at once and every answer held for a second of real time; signout.spec.ts, TST-0025 and the cross-tab case of TST-0062; revoke.spec.ts, TST-0026; browser.spec.ts, the rest of TST-0062 (the three server-rendering states, the loop guard, the transient handshake, the CSP nonce, 320 px, and four cases the example's review asked for: the reverification markers removed from the address, the protected page never shown to a signed-out visitor, the profile page after Sign out everywhere, and sign-in with form-action 'self'); setup-cost.spec.ts, the auth-setup cost and the browser versions. pnpm test:browser is 49 tests: the setup and 16 per engine. Where a browser cannot show what a test item names, the developer's choices, which passed review: the provider's start is counted by the BroadcastChannel it opens, because on the development server React starts the provider's effect twice, so the transient handshake is followed by one POST /token per start (two on the development server, one on a built page), never two at once and none after; Playwright's interception cannot answer a WebKit request with a redirect status, so there the forced handshake is a 200 page that moves the browser to the marked address by script; navigations are asserted by path and final status, since interception sees the page's requests and not the hops of a redirect chain. A console line a test causes on purpose is named in that test; the CSP test takes back only the one violation report and the one console line its planted script raises. The dependency audit is scripts/check-dependencies.mjs (pnpm check:deps) with 29 fixtures under scripts/fixtures/dependencies, one passing. The export check is tests/acceptance/exports/check-exports.mjs with its list tests/acceptance/exports/phase-1-exports.json, run by the gate directly (no package script), with 12 fixtures under scripts/fixtures/exports, one passing. The gate, scripts/run-gate.mjs (pnpm check:repo), first proves on its 5 fixtures under scripts/fixtures/gate that it stops at a broken step (--self-test runs only that), then runs nineteen steps in order, each hidden, stopping at the first failure: build, lint, check:lint, check:packed, check:docs, check:deps, check:exports, check:snippets, check:schema, check:versions, test:core, test:convex, test:react, the example's typecheck, the example's test, test:local-backend, test:browser, the example's build (check:public reads its client bundle; it runs after the browser suite, whose scratch copies live under the same dist/), and check:public. After a full pass it appends the commit, the date and the versions of Node, pnpm, convex, react, TanStack Start, Chromium, Firefox and WebKit to docs/tested-versions.json, unless that run is already there. The auth-setup cost, recorded in tests/acceptance/app/recorded-facts.json from 100 samples in Chromium on Windows: a request that does the setup took a median of 5.45 ms against 4.03 ms for one the router answers without an action, 1.42 ms more. The process listing in tests/acceptance/setup/processes.ts now carries each process's name, command line and image path as the Base64 of its UTF-8 bytes, decoded on read, and startServer stops the child it started when the listing fails; tests/acceptance/cookies/process-table.spec.ts holds its three cases, which the cookie-probe projects run in each browser, so the cookie probe of TST-0072 now counts 198 tests, 189 before. Beyond its listed paths the build added the fixtures under scripts/fixtures/dependencies, scripts/fixtures/exports and scripts/fixtures/gate. At the merge the gate had passed all nineteen steps on 5c435db and recorded that run.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0001",
         "BRN-0002",
@@ -3999,9 +3999,24 @@
         {
           "revision": 13,
           "summary": "Records pass 9 (BRN-0066): described as built from the merged source (one stack per browser worker, the scratch copy under the example's dist/, Playwright's clock with a Ping each step, what each spec covers, the developer's choices where a browser cannot show what a test names, the dependency audit, the export check, the gate's nineteen steps and its record, the auth-setup cost, the process-table fix); processes.ts with its test and the check:deps line are in its paths (lead rulings L2 and L3)."
+        },
+        {
+          "revision": 14,
+          "summary": "Marked implemented (merged as bdfb253): reviewed in two rounds, then described from the merged source by records pass 9; pnpm check:repo passed all nineteen steps on the default branch at 6ee6a77, recorded in docs/tested-versions.json."
         }
       ],
-      "evidence": []
+      "evidence": [
+        {
+          "path": "scripts/run-gate.mjs",
+          "check": "pnpm check:repo",
+          "result": "pass"
+        },
+        {
+          "path": "tests/acceptance/app/stack.ts",
+          "check": "pnpm test:browser",
+          "result": "pass"
+        }
+      ]
     },
     {
       "id": "IMP-0025",
@@ -4499,11 +4514,11 @@
     },
     {
       "id": "IMP-0027",
-      "revision": 11,
+      "revision": 12,
       "kind": "task",
       "title": "Release tarballs and release notes",
       "description": "Builds: ARC-0028 release step in scripts/release.mjs (the root release script). It runs the build and pnpm check:packed, refuses a release whose CHANGELOG entry does not list every breaking change with its upgrade steps (REQ-0085), then pnpm pack for each package into an output folder named for the shared version, and writes the release notes with the SHA-256 of every tarball, one line each. By default it stops there. Creating the release tag and uploading the tarballs happen only when the lead passes an explicit flag after the owner has said go for that release; every release needs a fresh go-ahead, nothing goes to npm, and the script refuses when no git remote is configured. Its output includes the install command init prints for the tarballs by URL and by file path. A fixture run proves that a tampered tarball no longer matches its line in the notes. Paths it may change: scripts/release.mjs, scripts/fixtures/release/**, and the release script line of the root package.json (lead ruling, records pass 9). Done when: TST-0035 passes in dry-run (including a release refused for a CHANGELOG entry that lacks a breaking change): pack, notes with three hashes, an empty scratch project installs the three tarballs by file path, evo-auth init prints the matching install command and evo-auth check runs; tag and upload are not run by this task; and the release, tag and upload included, is blocked until TST-0072's production-cookie run has passed its gate, in Chromium and Firefox and in WebKit on every platform but Windows, where Playwright's curl-port WebKit is recorded, not gated, and labelled non-conforming-test-build (review 10 section 6); a shipping browser shown to send a planted value as a real cookie blocks release and the case goes back to the spec's author (review 5 item b, review 10 section 6). Role: standard-coding. Tests it writes: TST-0035. As built (merged as 4528dca, described from the source; records pass 9): pnpm run release is a dry run of five steps in order: (1) the production-cookie gate; (2) pnpm run check:packed, a clean build and the packed-manifest check; (3) the CHANGELOG rule; (4) pnpm pack of the three packages into temp/release/<version>/, which git ignores; (5) release-notes.md in the same folder, with one SHA-256 line per tarball, the install commands by file path and by URL taken from the built init module, and the CHANGELOG entry, each hash then checked against its file. There it stops: no tag, no upload, nothing sent to npm. The three packages must share one plain MAJOR.MINOR.PATCH version. Flags: --install-proof runs the dry run, then installs the three tarballs by file path, offline, into an empty scratch project under temp/ (no install script may run), runs evo-auth init there, whose printed command must name the same three files, runs evo-auth check (an exit of 0 or 1 with output counts as run), and shows that a copy of a tarball with one byte changed no longer matches the notes; --self-test runs the 14 CHANGELOG fixtures and 16 cookie fixtures under scripts/fixtures/release, a run of the real scripts/check-schema.mjs on a scratch copy comparing the built component with a snapshot cut with one break of each kind (so it needs pnpm build first), whose output the rule must read, with the two schema-run fixtures (every break listed, one left out), the tamper check on three generated files, and the refusals of the tag step, with no network; --tag-and-upload, which needs --go-ahead, is the publishing step; --cookie-record <folder> says where the recorded cookie run is read from (by default temp/acceptance/cookie-probe, so a plain run needs that recorded run in the same checkout). The CHANGELOG rule takes the entry headed ## [<version>], or ## [Unreleased] while the release is being prepared, up to the next ## heading. Its breaking changes are the problems pnpm check:schema prints against the released snapshot, in the form the check prints them, <kind>: table <table>[, field <field>] ..., with kind table-removed, field-removed, validator-changed, became-required or new-required-field (a line of any other form refuses the release as unmatched), and every top-level list item under the entry's ### Breaking changes heading. A schema break is listed when an item under that heading names its table and its field; every listed item needs upgrade steps, which it has when its text holds Upgrade: followed by text or an indented numbered list. An entry with no breaking change needs neither. The rule does not read the entry's ### Upgrade notes section. The cookie gate reads <browser>-production.json for Chromium, Firefox and WebKit from the recorded run of TST-0072 and runs no browser; each must be a TST-0072 record of its browser that names a platform, ran its leg and holds cases. Which rule applies follows from the record's browser and platform only: WebKit on win32 must be recorded, not gated, and labelled non-conforming-test-build, and is not judged further; every other browser and platform must be gated by the strict rule, and a case that sent a planted value as the real uat or session cookie, whose reader returned a planted value, or that has a strict finding blocks the release. The record's commit is printed, not compared with HEAD. The tag and upload step refuses without --go-ahead, with no git remote, and with no remote named origin; it then refuses on any of: the cookie gate; the notes check of the tarballs in temp/release/<version>/; the CHANGELOG rule run again, on an entry that must by then be headed with the version, not [Unreleased] (a missing CHANGELOG.md is refused with a message); uncommitted changes in the working tree; an existing tag v<version>. Only then does it create the annotated tag v<version>, push it to origin and create a GitHub release with the three tarballs and the notes (gh release create): upload means that push and that release, and nothing goes to npm. The tag is made before the push, so a failed push leaves the local tag, which the next run refuses as existing until it is deleted. The tag step has not been run: nothing in this task passes --go-ahead, and the repository has no remote. At the merge the self-test passed and the real dry run with the install proof passed in the main checkout against its recorded cookie run, making evo-auth-core-0.1.0.tgz, evo-auth-convex-0.1.0.tgz and evo-auth-react-0.1.0.tgz.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0001",
         "BRN-0002",
@@ -4609,8 +4624,8 @@
         {
           "id": "IMP-0024",
           "relation": "depends_on",
-          "reviewed_revision": 13,
-          "review_note": "Read IMP-0024 r13 (records pass 9): the acceptance suite and the gate as built, with nineteen steps ending in the example's build and check:public, and processes.ts, its test and the check:deps line in its paths; the release's cookie gate reads the recorded runs of TST-0072, which IMP-0024 did not change beyond adding three process-table cases. No change needed here."
+          "reviewed_revision": 14,
+          "review_note": "Read IMP-0024 r14: status moved to implemented with evidence, contract unchanged. No change needed here."
         },
         {
           "id": "IMP-0025",
@@ -4627,8 +4642,8 @@
         {
           "id": "IMP-0048",
           "relation": "depends_on",
-          "reviewed_revision": 11,
-          "review_note": "Read IMP-0048 r11 (records pass 9): the public-files check as built, its rules and what each reads, the fifty fixtures, the ten generated files, three bin-link warnings; the release reads CHANGELOG.md's ### Breaking changes items only, which this does not change. No change needed here."
+          "reviewed_revision": 12,
+          "review_note": "Read IMP-0048 r12: status moved to implemented with evidence, contract unchanged. No change needed here."
         },
         {
           "id": "REQ-0085",
@@ -4681,9 +4696,19 @@
         {
           "revision": 11,
           "summary": "Records pass 9 (BRN-0066): described as built from the merged source (the five dry-run steps, the four flags, how the CHANGELOG rule and the cookie gate decide, what the tag step requires, upload as a tag push and a GitHub release, not run); the root package.json's release line is in its paths (lead ruling L1)."
+        },
+        {
+          "revision": 12,
+          "summary": "Marked implemented (merged as 4528dca): reviewed in two rounds, then described from the merged source by records pass 9; the lead ran the self-test and the install proof on 4528dca. The tag and upload step has not been run: no release has the owner's go-ahead."
         }
       ],
-      "evidence": []
+      "evidence": [
+        {
+          "path": "scripts/release.mjs",
+          "check": "pnpm run release --self-test",
+          "result": "pass"
+        }
+      ]
     },
     {
       "id": "IMP-0028",
@@ -8094,11 +8119,11 @@
     },
     {
       "id": "IMP-0048",
-      "revision": 11,
+      "revision": 12,
       "kind": "task",
       "title": "Public-project files and portability check",
       "description": "Builds: ARC-0038. SECURITY.md (private reporting through GitHub security advisories once the owner's git remote exists, with no URL, address or person's name in the file until a remote exists, lead ruling, records pass 8; the latest release as the only version that gets fixes before 1.0.0; the handling steps of acknowledge, fix in a new release and disclose in an advisory; no response time, REQ-0087), CHANGELOG.md in Keep a Changelog form with one Unreleased section and no dated version heading, since no release has been cut, carrying the upgrade note for purgeAt and eventsUntil that has no other home (REQ-0085), its steps those of ARC-0036 (lead ruling, records pass 8), CONTRIBUTING.md, an SPDX-License-Identifier: MIT header added to any source file that lacks one (the header line is the only change it makes to files other tasks own; generated files, such as Convex's _generated folder, routeTree.gen.ts and any file a tool rewrites, get no header, and the check knows and lists them, lead ruling, records pass 8), and scripts/check-public-files.mjs, which pnpm check:public runs. The check fails when README.md, LICENSE, SECURITY.md, docs/security-model.md, CHANGELOG.md, CONTRIBUTING.md, docs/upgrading.md, docs/supported-versions.md, docs/rotating-secrets.md or docs/github-oauth-app.md is missing, when docs/security-model.md lacks one of the twelve points of REQ-0082, when SECURITY.md names a response time or lacks the reporting route, the fixed versions or the handling steps, when the callback URL in docs/github-oauth-app.md differs from the one evo-auth check prints or its wildcard warning comes after the first setup step, when a source file other than a generated one lacks the header, when the version is below 0.1.0, or when any source, default or example contains a machine path (a drive-letter path or a home-directory path) or names another repository; it also fails on any use of the Clerk name in a package name or export. It also scans the built client bundles of the packages and of the example app and fails when an admin key or deploy key, or the name of an environment variable that holds one, appears in them (condition 3 of ARC-0015, review 8). Fixture files under scripts/fixtures/public prove each failure. Paths it may change: SECURITY.md, CHANGELOG.md, CONTRIBUTING.md, scripts/check-public-files.mjs, scripts/fixtures/public/**, packages/*/src/**, examples/**, and the check:public script line of the root package.json (lead ruling, records pass 8). Done when: TST-0032 and TST-0056 pass (pnpm check:public), the check fails on each fixture with its own message, and pnpm build still passes after the header edits. Role: standard-coding. Tests it writes: TST-0032, TST-0056. Portability items from the builds: this machine cannot make directory or file symbolic links without privilege, so the snippet check's cleanup self-tests cover a junction and a hard link only, and they and its recursive removal over symbolic links are run on Linux or macOS here; a fresh pnpm install prints three warnings that the evo-auth bin cannot be linked before the first build, one each for @evo-auth/convex, @evo-auth/react and the example, which depend on core (records pass 9), which the getting-started page or the install script settles. As built (merged as 828953f, described from the source; records pass 9): scripts/check-public-files.mjs reads files and runs no build. Its rules, and what each reads: missing-file, the ten files above; licence, LICENSE must start with MIT License and hold the grant and the warranty sentence; security-model, each of REQ-0082's twelve points is a set of terms that must all appear somewhere in docs/security-model.md; security-policy, SECURITY.md names no response time and holds the reporting route (private reporting through GitHub security advisories once the repository is published), the latest release as the one fixed before 1.0.0, and the steps acknowledge, fix in a new release and disclose; github-guide, every callback URL in docs/github-oauth-app.md must be {publicUrl}/github/callback with a publicUrl the configuration accepts, the first line that names a wildcard must come before the first \"1.\" list item or \"Step 1\" heading, and the rule fails when packages/core/src/cli/check.ts no longer prints the callback in that form; header, the first line (after a shebang, if any) of each .ts, .tsx, .mts, .cts, .js, .jsx, .mjs or .cjs file under packages/*/src and examples/, build output aside, must be // SPDX-License-Identifier: MIT, and CSS and JSON files carry none; version, the root package.json and each package's at 0.1.0 or above; machine-path and other-repository, every text file under packages/*/src, each packages/*/package.json, examples/** apart from build output, node_modules and local .env files (.env.example is read), and docs/reference/*.md, the generated defaults page, for a drive-letter path, a /Users/ or /home/ path or a \\Users\\ path, and for the names Fleet, InterChat, roadshow-progress, prd-plugin and Tycoon; clerk-name, the name, every exports key and target and every bin key of packages/*/package.json and examples/*/package.json, and the identifiers exported by code under packages/*/src and examples/; bundle, every file under packages/*/dist and examples/*/dist/client, for a deploy key, an admin key, or a variable name ending in ADMIN_KEY or DEPLOY_KEY. README.md, docs/spikes, the planning records and scripts/fixtures are outside the machine-path and other-repository scan; what ships in a public repository is the owner's call at release (IMP-0027). The header rule leaves out anything under a _generated folder and any *.gen.ts or *.gen.tsx file; in this repository those are ten files: the four under packages/convex/src/component/_generated, the five under examples/tanstack-convex/convex/_generated, and examples/tanstack-convex/src/routeTree.gen.ts. The build added the header line to 176 source files and changed nothing else in them. The bundle scan needs the packages built (pnpm build) and the example built (its own build script, which writes examples/tanstack-convex/dist/client); when a folder holds no built files the check fails and names the command to run. Fifty fixtures under scripts/fixtures/public prove the rules: ok.json, a complete small repository, and 49 cases laid over it; five must pass and 45 must each fail with their own message, and a fixture that also fails for another reason does not count. pnpm check:public runs every fixture, then the repository; given a fixture's name it checks that fixture alone. SECURITY.md carries no URL, CHANGELOG.md has one [Unreleased] section whose Upgrade notes carry the purgeAt and eventsUntil steps, and CONTRIBUTING.md covers setup, the checks, the rules the code follows and working on Windows.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0001",
         "BRN-0002",
@@ -8180,8 +8205,8 @@
         {
           "id": "IMP-0024",
           "relation": "depends_on",
-          "reviewed_revision": 13,
-          "review_note": "Read IMP-0024 r13 (records pass 9): the acceptance suite and the gate as built, with nineteen steps ending in the example's build and check:public, and processes.ts, its test and the check:deps line in its paths; the gate builds the example before check:public, so the bundle scan has its input. No change needed here."
+          "reviewed_revision": 14,
+          "review_note": "Read IMP-0024 r14: status moved to implemented with evidence, contract unchanged. No change needed here."
         },
         {
           "id": "IMP-0025",
@@ -8288,9 +8313,19 @@
         {
           "revision": 11,
           "summary": "Records pass 9 (BRN-0066): described as built from the merged source (the rules and what each reads, the fifty fixtures, the ten generated files the header rule leaves out, what the machine-path scan covers, the bundle scan's need for a build); a fresh install prints three bin-link warnings, not two."
+        },
+        {
+          "revision": 12,
+          "summary": "Marked implemented (merged as 828953f): reviewed in one round, then described from the merged source by records pass 9; pnpm check:public passed as step 19 of the gate on 6ee6a77."
         }
       ],
-      "evidence": []
+      "evidence": [
+        {
+          "path": "scripts/check-public-files.mjs",
+          "check": "pnpm check:public",
+          "result": "pass"
+        }
+      ]
     },
     {
       "id": "TST-0002",
@@ -11000,11 +11035,11 @@
     },
     {
       "id": "TST-0021",
-      "revision": 10,
+      "revision": 11,
       "kind": "automated_test",
       "title": "Acceptance 6: dependency audit",
       "description": "Layer: repository script. Proves: Core has no runtime dependency, adapters take core only as a peer, and nothing outside the approved list of REQ-0048 is installed. How: scripts/check-dependencies.mjs reads every package.json and the lockfile: it lists runtime dependencies per package, compares the development dependencies with the approved list, checks the peer range of core, and checks that the example's TanStack Start, TanStack Router, Vite and React plugin versions are exact and that Nitro is absent. Run it also on a fixture with an extra dependency. Passes when: core has zero dependencies, convex and react list core only under peerDependencies, every development dependency is on the approved list, the four framework packages are pinned to exact versions, Nitro is not installed, and the fixture with an extra dependency fails naming it. Written by IMP-0024. As built (IMP-0024, merged as bdfb253; records pass 9): scripts/check-dependencies.mjs (pnpm check:deps, a step of the gate) reads the root package.json, every packages/*/package.json, every examples/*/package.json and pnpm-lock.yaml. Besides the cases above it fails when core lists a peer dependency, when the root lists a runtime dependency, when an adapter's peer range for core does not accept this repository's core version or an adapter lists a peer outside the approved ones (convex: convex; react: react, and convex as an optional peer), when the example lists a runtime dependency outside its approved ones (Vite and the React plugin are approved for the example only), when the lockfile resolves a pinned framework package to another version, and when the lockfile is missing, not in the shape it reads, or its importers do not list exactly what the package.json files list. 29 fixtures under scripts/fixtures/dependencies: compliant passes, and 28 each fail naming the package and the dependency, extra dependencies in core, an adapter, the root and the example among them.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0001",
         "BRN-0002",
@@ -11086,8 +11121,8 @@
         {
           "id": "IMP-0024",
           "relation": "depends_on",
-          "reviewed_revision": 13,
-          "review_note": "Read IMP-0024 r13 (records pass 9): the acceptance suite and the gate as built, with nineteen steps ending in the example's build and check:public, and processes.ts, its test and the check:deps line in its paths; the dependency audit and its 29 fixtures are carried in this item's as-built text in the same pass."
+          "reviewed_revision": 14,
+          "review_note": "Read IMP-0024 r14: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
       "history": [
@@ -11130,17 +11165,27 @@
         {
           "revision": 10,
           "summary": "Records pass 9 (BRN-0066): described as built: the dependency audit, what it reads and its 29 fixtures."
+        },
+        {
+          "revision": 11,
+          "summary": "Marked implemented: written by IMP-0024; pnpm check:deps passed as step 6 of the gate on 6ee6a77."
         }
       ],
-      "evidence": []
+      "evidence": [
+        {
+          "path": "scripts/check-dependencies.mjs",
+          "check": "pnpm check:deps",
+          "result": "pass"
+        }
+      ]
     },
     {
       "id": "TST-0022",
-      "revision": 10,
+      "revision": 11,
       "kind": "automated_test",
       "title": "Acceptance 1: sign in, avatar, Convex identity",
       "description": "Layer: Playwright against the example app (Chromium per ticket, all three in the full suite). Proves: Phase 1 acceptance check as the spec states it, in a real browser. How: Against the example app in the development cookie mode and the fake GitHub: open the sign-in page, click GitHub, complete the fake authorize, land on the app, read the avatar element and call the Convex identity query. Passes when: the user is signed in after the redirect, the avatar shows the fake profile picture, and the Convex query returns the user id, name and picture of the token, with picture as the field name. Written by IMP-0024. As built (IMP-0024, merged as bdfb253; records pass 9): signin.spec.ts signs in through the sign-in page and the fake GitHub and checks that the header and the home page show the user signed in, that the avatar's src is the fake's picture and that it loaded (the test gives the browser the image, with no outside request), that the authorize request named the app's own callback, and that the Convex identity query, called with the token and again through the page's own Convex client, returns exactly userId, sessionId, name and picture, matching the token's sub and sid.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0001",
         "BRN-0002",
@@ -11204,8 +11249,8 @@
         {
           "id": "IMP-0024",
           "relation": "depends_on",
-          "reviewed_revision": 13,
-          "review_note": "Read IMP-0024 r13 (records pass 9): the acceptance suite and the gate as built, with nineteen steps ending in the example's build and check:public, and processes.ts, its test and the check:deps line in its paths; signin.spec.ts is carried in this item's as-built text in the same pass."
+          "reviewed_revision": 14,
+          "review_note": "Read IMP-0024 r14: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
       "history": [
@@ -11248,17 +11293,27 @@
         {
           "revision": 10,
           "summary": "Records pass 9 (BRN-0066): described as built: what signin.spec.ts checks."
+        },
+        {
+          "revision": 11,
+          "summary": "Marked implemented: written by IMP-0024; passed in Chromium, Firefox and WebKit in the gate on 6ee6a77."
         }
       ],
-      "evidence": []
+      "evidence": [
+        {
+          "path": "tests/acceptance/app/signin.spec.ts",
+          "check": "pnpm test:browser",
+          "result": "pass"
+        }
+      ]
     },
     {
       "id": "TST-0023",
-      "revision": 11,
+      "revision": 12,
       "kind": "automated_test",
       "title": "Acceptance 2: reload renders signed in",
       "description": "Layer: Playwright against the example app (Chromium per ticket, all three in the full suite). Proves: Phase 1 acceptance check as the spec states it, in a real browser. How: Sign in, reload the page and read the server-rendered HTML before any script runs (request with scripts disabled, and a recorded first paint). Passes when: the first HTML already shows the signed-in user with no signed-out flash and no redirect while the session cookie is valid, and one handshake keeps it signed in after the access token has expired, the expired session cookie being produced by removing it from the browser (lead ruling, records pass 7). Written by IMP-0024. As built (IMP-0024, merged as bdfb253; records pass 9): reload.spec.ts reads the first HTML three ways: a raw request, in which no script runs; a context with scripts turned off; and the real page reloaded with a recording, from its first mutation, of which account control the header shows and when the browser painted. Each shows the user signed in with nothing signed out, one document with status 200 and no handshake. With the session cookie removed and uat still naming the session, the page goes to the handshake once and comes back signed in (navigations asserted by path and final status: the page, one handshake, the marked page, the last answered 200), and the next load needs no handshake.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0001",
         "BRN-0002",
@@ -11322,8 +11377,8 @@
         {
           "id": "IMP-0024",
           "relation": "depends_on",
-          "reviewed_revision": 13,
-          "review_note": "Read IMP-0024 r13 (records pass 9): the acceptance suite and the gate as built, with nineteen steps ending in the example's build and check:public, and processes.ts, its test and the check:deps line in its paths; reload.spec.ts is carried in this item's as-built text in the same pass."
+          "reviewed_revision": 14,
+          "review_note": "Read IMP-0024 r14: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
       "history": [
@@ -11370,17 +11425,27 @@
         {
           "revision": 11,
           "summary": "Records pass 9 (BRN-0066): described as built: the three readings of the first HTML and the one handshake, asserted by path and final status."
+        },
+        {
+          "revision": 12,
+          "summary": "Marked implemented: written by IMP-0024; passed in Chromium, Firefox and WebKit in the gate on 6ee6a77."
         }
       ],
-      "evidence": []
+      "evidence": [
+        {
+          "path": "tests/acceptance/app/reload.spec.ts",
+          "check": "pnpm test:browser",
+          "result": "pass"
+        }
+      ]
     },
     {
       "id": "TST-0024",
-      "revision": 11,
+      "revision": 12,
       "kind": "automated_test",
       "title": "Acceptance 3: stays signed in past several token lifetimes",
       "description": "Layer: Playwright against the example app (Chromium per ticket, all three in the full suite). Proves: Phase 1 acceptance check as the spec states it, in a real browser. How: Sign in with the example's config unchanged, so accessToken.lifetimeSeconds is 300 s, and advance the browser's clock with Playwright past at least three token lifetimes (lead ruling, records pass 7); keep the page open and navigate, count POST /token calls and Convex authentication events. Passes when: the user stays signed in across at least three lifetimes, refreshes happen about 30 seconds before each expiry with no more than one in flight, and no Convex query re-runs because of a refresh. Written by IMP-0024. As built (IMP-0024, merged as bdfb253; records pass 9): refresh.spec.ts runs the case twice: with the token request answered at once, and with every refresh's request held for a second of real time. The page's clock moves in 10 s steps past three 300 s lifetimes and one more minute; after each step the test sends the page a Ping on its Convex socket, as the server's keep-alive would arrive in real time, and the clock is not advanced while a POST /token is out or before the page has taken the answered token (counted by the provider's \"token\" broadcast), since the provider times each token from when the tab receives it. The test navigates within the app 50 and 150 s after each refresh. Passes when there are exactly three refreshes, 260 to 280 s apart, never more than one in flight, all answered 200; Convex is handed each new token once on its open connection, which is never reopened; no query is subscribed again and the identity query never returns to loading because of a refresh; and a reload afterwards renders signed in.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0001",
         "BRN-0002",
@@ -11444,8 +11509,8 @@
         {
           "id": "IMP-0024",
           "relation": "depends_on",
-          "reviewed_revision": 13,
-          "review_note": "Read IMP-0024 r13 (records pass 9): the acceptance suite and the gate as built, with nineteen steps ending in the example's build and check:public, and processes.ts, its test and the check:deps line in its paths; the two refresh cases and the clock held while a token request is out are carried in this item's as-built text in the same pass."
+          "reviewed_revision": 14,
+          "review_note": "Read IMP-0024 r14: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
       "history": [
@@ -11492,17 +11557,27 @@
         {
           "revision": 11,
           "summary": "Records pass 9 (BRN-0066): described as built: the two cases (answered at once, held a second), the clock held while a token request is out, the Ping each step, and the band."
+        },
+        {
+          "revision": 12,
+          "summary": "Marked implemented: written by IMP-0024; both cases passed in Chromium, Firefox and WebKit in the gate on 6ee6a77."
         }
       ],
-      "evidence": []
+      "evidence": [
+        {
+          "path": "tests/acceptance/app/refresh.spec.ts",
+          "check": "pnpm test:browser",
+          "result": "pass"
+        }
+      ]
     },
     {
       "id": "TST-0025",
-      "revision": 10,
+      "revision": 11,
       "kind": "automated_test",
       "title": "Acceptance 4: sign-out reaches the other tab",
       "description": "Layer: Playwright against the example app (Chromium per ticket, all three in the full suite). Proves: Phase 1 acceptance check as the spec states it, in a real browser. How: Open two tabs of one browser context signed in, sign out in the first, and wait for the second. Passes when: the second tab moves to signed out through the broadcast within the test timeout without a reload, the session and matching refresh cookies are cleared and uat is 0, and a later refresh with the old token fails. Written by IMP-0024. As built (IMP-0024, merged as bdfb253; records pass 9): signout.spec.ts signs one browser context in, opens a second tab, and signs out in the first through the account menu. The second tab shows the signed-out controls in the same document (a marker set in it survives, so it was not reloaded); the session, refresh and OAuth cookies are gone and uat is 0; the stored events are sign_in, sign_out and session_revoked with the reason sign_out; and a refresh with the old cookies gets 401.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0001",
         "BRN-0002",
@@ -11566,8 +11641,8 @@
         {
           "id": "IMP-0024",
           "relation": "depends_on",
-          "reviewed_revision": 13,
-          "review_note": "Read IMP-0024 r13 (records pass 9): the acceptance suite and the gate as built, with nineteen steps ending in the example's build and check:public, and processes.ts, its test and the check:deps line in its paths; signout.spec.ts is carried in this item's as-built text in the same pass."
+          "reviewed_revision": 14,
+          "review_note": "Read IMP-0024 r14: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
       "history": [
@@ -11610,17 +11685,27 @@
         {
           "revision": 10,
           "summary": "Records pass 9 (BRN-0066): described as built: what signout.spec.ts checks."
+        },
+        {
+          "revision": 11,
+          "summary": "Marked implemented: written by IMP-0024; passed in Chromium, Firefox and WebKit in the gate on 6ee6a77."
         }
       ],
-      "evidence": []
+      "evidence": [
+        {
+          "path": "tests/acceptance/app/signout.spec.ts",
+          "check": "pnpm test:browser",
+          "result": "pass"
+        }
+      ]
     },
     {
       "id": "TST-0026",
-      "revision": 10,
+      "revision": 11,
       "kind": "automated_test",
       "title": "Acceptance 5: revoking a session from another browser",
       "description": "Layer: Playwright against the example app (Chromium per ticket, all three in the full suite). Proves: Phase 1 acceptance check as the spec states it, in a real browser. How: Sign in in two browser contexts, list sessions in the first, revoke the second one, then try the second one's next refresh and a protected request. Passes when: the second context is refused at its next check with its unexpired token, ends signed out, and the first context stays signed in; the revoked session shows reason self in the events. Written by IMP-0024. As built (IMP-0024, merged as bdfb253; records pass 9): revoke.spec.ts signs the same user in in two browser contexts, the second with its own Playwright clock. The first lists two sessions on the profile page, its own marked This device, and revokes the other; the stored events show that session revoked with the reason self. The second context's clock is then advanced to its next refresh while its access token is unexpired; the refresh is refused and the page shows signed out; with its session cookie removed, opening the protected page sends it to sign in. The first stays signed in, and its list holds only itself.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0001",
         "BRN-0002",
@@ -11684,8 +11769,8 @@
         {
           "id": "IMP-0024",
           "relation": "depends_on",
-          "reviewed_revision": 13,
-          "review_note": "Read IMP-0024 r13 (records pass 9): the acceptance suite and the gate as built, with nineteen steps ending in the example's build and check:public, and processes.ts, its test and the check:deps line in its paths; revoke.spec.ts is carried in this item's as-built text in the same pass."
+          "reviewed_revision": 14,
+          "review_note": "Read IMP-0024 r14: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
       "history": [
@@ -11728,9 +11813,19 @@
         {
           "revision": 10,
           "summary": "Records pass 9 (BRN-0066): described as built: what revoke.spec.ts checks, with the second context's own clock."
+        },
+        {
+          "revision": 11,
+          "summary": "Marked implemented: written by IMP-0024; passed in Chromium, Firefox and WebKit in the gate on 6ee6a77."
         }
       ],
-      "evidence": []
+      "evidence": [
+        {
+          "path": "tests/acceptance/app/revoke.spec.ts",
+          "check": "pnpm test:browser",
+          "result": "pass"
+        }
+      ]
     },
     {
       "id": "TST-0027",
@@ -12454,11 +12549,11 @@
     },
     {
       "id": "TST-0032",
-      "revision": 10,
+      "revision": 11,
       "kind": "automated_test",
       "title": "No Clerk naming; licence present",
       "description": "Layer: repository script. Proves: No package name, export or public identifier uses the Clerk name, and the MIT licence is present. How: The public-files check scans package names, exports maps, exported identifiers and the licence file; run it on a fixture that uses the Clerk name in an export. Passes when: the repository passes, LICENSE holds the MIT text, and the fixture fails naming the file and the identifier. Written by IMP-0048. As built (IMP-0048, merged as 828953f; records pass 9): the clerk-name rule of scripts/check-public-files.mjs reads the name, every exports key and target and every bin key of packages/*/package.json and examples/*/package.json, and the identifiers exported by code under packages/*/src and examples/; the licence rule needs LICENSE to start with MIT License and to hold the grant and the warranty sentence. The fixtures clerk-name-in-package-name, clerk-name-in-exports-map and clerk-name-in-export each fail naming the file and the name; missing-license and license-is-not-mit fail; clerk-name-in-comment-only passes, since a comment is neither a name nor an export. pnpm check:public runs them with the other fixtures of TST-0056.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0001",
         "BRN-0002",
@@ -12528,8 +12623,8 @@
         {
           "id": "IMP-0048",
           "relation": "depends_on",
-          "reviewed_revision": 11,
-          "review_note": "Read IMP-0048 r11 (records pass 9): the public-files check as built, its rules and what each reads, the fifty fixtures, the ten generated files, three bin-link warnings; the Clerk-name and licence rules are carried in this item's as-built text in the same pass."
+          "reviewed_revision": 12,
+          "review_note": "Read IMP-0048 r12: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
       "history": [
@@ -12572,9 +12667,19 @@
         {
           "revision": 10,
           "summary": "Records pass 9 (BRN-0066): described as built: what the Clerk-name and licence rules read, and the fixtures that prove them."
+        },
+        {
+          "revision": 11,
+          "summary": "Marked implemented: written by IMP-0048; pnpm check:public passed as step 19 of the gate on 6ee6a77."
         }
       ],
-      "evidence": []
+      "evidence": [
+        {
+          "path": "scripts/check-public-files.mjs",
+          "check": "pnpm check:public",
+          "result": "pass"
+        }
+      ]
     },
     {
       "id": "TST-0033",
@@ -12880,11 +12985,11 @@
     },
     {
       "id": "TST-0035",
-      "revision": 10,
+      "revision": 11,
       "kind": "automated_test",
       "title": "Install from the release tarballs",
       "description": "Layer: repository script in a scratch project. Proves: A release made by the release script installs into an empty project from its tarballs, and the release notes match the files. How: Run the release script in dry-run; read the release notes; install the three tarballs by file path into an empty pnpm project; run evo-auth init and check the install command it prints; run evo-auth check; change one byte of a tarball and recompute; run the script with a CHANGELOG entry that lacks a breaking change; run the script's tag and upload step without the go-ahead flag and with no remote. Passes when: the notes hold one SHA-256 line per tarball and each matches its file, the install works with no prepare script, init prints a command with the same file names, the changed tarball no longer matches, the release is refused for the incomplete CHANGELOG entry, and the tag and upload step refuses without the flag and without a remote. Written by IMP-0027. As built (IMP-0027, merged as 4528dca; records pass 9): pnpm run release --install-proof makes the three tarballs and the notes, installs the tarballs by file path, offline and with no install script, into an empty scratch project under temp/, checks that evo-auth init prints a command naming the same three files and that evo-auth check runs, and shows that a copy of one tarball with one byte changed no longer matches its line in the notes. pnpm run release --self-test proves the refusals: 14 CHANGELOG fixtures (six pass; a schema break not listed, listed by its table only or listed without steps, a declared break without steps, a break listed only in an older entry, a schema line of an unknown form, no entry for the version and two entries for it each fail), a run of the real check-schema.mjs that prints one problem of each of its five kinds and the rule reading each, with one CHANGELOG that lists every break and one that leaves one out, 16 cookie-record fixtures, the tamper check on three generated files, and the tag step's refusals (without --go-ahead with and without a remote, with no remote, with no remote named origin, a missing CHANGELOG.md, an entry still headed [Unreleased], and a versioned entry that omits a schema break). At the merge the real command without --go-ahead was also run and refused. Nothing is tagged or uploaded.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0001",
         "BRN-0002",
@@ -12960,8 +13065,8 @@
         {
           "id": "IMP-0027",
           "relation": "depends_on",
-          "reviewed_revision": 11,
-          "review_note": "Read IMP-0027 r11 (records pass 9): the release script as built, its flags, rules and tag step; the install proof and the self-test are carried in this item's as-built text in the same pass."
+          "reviewed_revision": 12,
+          "review_note": "Read IMP-0027 r12: status moved to implemented with evidence, contract unchanged. No change needed here."
         },
         {
           "id": "IMP-0017",
@@ -13016,9 +13121,19 @@
         {
           "revision": 10,
           "summary": "Records pass 9 (BRN-0066): described as built: the install proof and the self-test's fixtures and refusals."
+        },
+        {
+          "revision": 11,
+          "summary": "Marked implemented: written by IMP-0027; the self-test passed on 4528dca."
         }
       ],
-      "evidence": []
+      "evidence": [
+        {
+          "path": "scripts/release.mjs",
+          "check": "pnpm run release --self-test",
+          "result": "pass"
+        }
+      ]
     },
     {
       "id": "TST-0036",
@@ -13204,11 +13319,11 @@
     },
     {
       "id": "TST-0037",
-      "revision": 12,
+      "revision": 13,
       "kind": "automated_test",
       "title": "Phase 1 gate",
       "description": "Layer: repository script. Proves: The full set of phase 1 checks passes on one commit. How: pnpm check:repo (scripts/run-gate.mjs) runs build, lint, check:lint, check:packed, check:docs, check:snippets, check:schema, check:versions, the core, convex and react suites, the example's typecheck and test scripts, test:local-backend, test:browser and, last, check:public, stopping at the first failure; until IMP-0048 builds check:public the gate stops at that last step (lead ruling, records pass 7). Passes when: every step passes and the gate stops at a deliberately broken step in a fixture run. Written by IMP-0024. As built (IMP-0024, merged as bdfb253; records pass 9): the gate's steps are nineteen, in this order: build, lint, check:lint, check:packed, check:docs, check:deps, check:exports (the export check of TST-0063), check:snippets, check:schema, check:versions, test:core, test:convex, test:react, the example's typecheck and test scripts, test:local-backend, test:browser, the example's build, which check:public needs for its bundle scan, and check:public last; check:public is built (IMP-0048), so the gate no longer stops there. Before the real steps it runs its 5 fixtures under scripts/fixtures/gate (every step passing, a broken first step, a broken middle step, a failing last step named check:public, a missing script) and requires each to run exactly the stated steps and stop where stated; node scripts/run-gate.mjs --self-test runs only those. After a full pass it appends the commit, the date and the versions it ran on to docs/tested-versions.json, unless that run is already there; the gate passed all nineteen steps on 5c435db and recorded it.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0001",
         "BRN-0002",
@@ -13279,8 +13394,8 @@
         {
           "id": "IMP-0024",
           "relation": "depends_on",
-          "reviewed_revision": 13,
-          "review_note": "Read IMP-0024 r13 (records pass 9): the acceptance suite and the gate as built, with nineteen steps ending in the example's build and check:public, and processes.ts, its test and the check:deps line in its paths; the nineteen steps, the five fixtures and the record are carried in this item's as-built text in the same pass."
+          "reviewed_revision": 14,
+          "review_note": "Read IMP-0024 r14: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
       "history": [
@@ -13331,9 +13446,19 @@
         {
           "revision": 12,
           "summary": "Records pass 9 (BRN-0066): described as built: the nineteen steps in order, the five fixtures, and the record a full pass appends; the stop at check:public is gone now that it is built."
+        },
+        {
+          "revision": 13,
+          "summary": "Marked implemented: written by IMP-0024; the gate's fixture self-test and all nineteen steps passed on 6ee6a77."
         }
       ],
-      "evidence": []
+      "evidence": [
+        {
+          "path": "scripts/run-gate.mjs",
+          "check": "pnpm check:repo",
+          "result": "pass"
+        }
+      ]
     },
     {
       "id": "TST-0038",
@@ -15837,11 +15962,11 @@
     },
     {
       "id": "TST-0056",
-      "revision": 10,
+      "revision": 11,
       "kind": "automated_test",
       "title": "Public files and portability check",
       "description": "Layer: repository script. Proves: The public-project files exist, every source file other than a generated one carries the licence header (generated files get none, lead ruling, records pass 8), and no machine path or other repository name appears. How: scripts/check-public-files.mjs on the repository and on fixtures: a missing file for each of README.md, LICENSE, SECURITY.md, docs/security-model.md, CHANGELOG.md, CONTRIBUTING.md, docs/upgrading.md, docs/supported-versions.md, docs/rotating-secrets.md and docs/github-oauth-app.md; a security model that lacks one of its twelve points; a client bundle of a package and one of the example app each carrying a planted deploy key, and one carrying the name of an environment variable that holds an admin key; a SECURITY.md that names a response time or lacks the reporting route, the fixed versions or the handling steps; a GitHub guide whose callback URL differs from the one evo-auth check prints or whose wildcard warning follows the first setup step; a source file without the SPDX header; a version below 0.1.0; a drive-letter path, a home-directory path and the name of another repository in source, a default and an example. Passes when: the repository passes, including its built client bundles, which carry no admin or deploy key nor the name of a variable that holds one (condition 3 of ARC-0015, review 8), and each fixture fails with its own message. Written by IMP-0048. As built (IMP-0048, merged as 828953f; records pass 9): pnpm check:public runs the fifty fixtures under scripts/fixtures/public, then the repository. The 45 that must fail, each with its own message: one missing file for each of the ten files; LICENSE without the MIT text; a security model lacking point 8; SECURITY.md naming a response time in figures and in words, and lacking the reporting route, the fixed versions or the handling steps; a GitHub guide whose callback URL differs, has a trailing slash or is absent, whose wildcard warning follows the first step or is absent, and a check.ts that no longer prints the callback in the form the rule reads; a package source file and an example file without the header, and a header that is not the first line; a package at 0.0.9; a drive-letter path, a home-directory path and another repository's name in package source, in the generated defaults page and in the example (the example's home-directory case is in .env.example); the Clerk name in a package name, an exports entry and an export; a package bundle holding a deploy key, a package bundle holding an admin key, an example bundle holding a deploy key and one naming CONVEX_ADMIN_KEY; and a package and the example not built. The five that must pass: the complete small repository, generated files without a header, a header after a shebang, the Clerk name in a comment only, and a URL and a colon that are not paths. The scan for machine paths and other repositories covers packages/*/src, packages/*/package.json, the example apart from build output and docs/reference; README.md, docs/spikes, the planning records and scripts/fixtures are not scanned. The repository passes with its packages and example built (498 files read at the merge).",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0001",
         "BRN-0002",
@@ -15911,8 +16036,8 @@
         {
           "id": "IMP-0048",
           "relation": "depends_on",
-          "reviewed_revision": 11,
-          "review_note": "Read IMP-0048 r11 (records pass 9): the public-files check as built, its rules and what each reads, the fifty fixtures, the ten generated files, three bin-link warnings; the fixtures and the scan's coverage are carried in this item's as-built text in the same pass."
+          "reviewed_revision": 12,
+          "review_note": "Read IMP-0048 r12: status moved to implemented with evidence, contract unchanged. No change needed here."
         },
         {
           "id": "REQ-0082",
@@ -15979,9 +16104,19 @@
         {
           "revision": 10,
           "summary": "Records pass 9 (BRN-0066): described as built: the fifty fixtures and their outcomes, and what the machine-path scan covers."
+        },
+        {
+          "revision": 11,
+          "summary": "Marked implemented: written by IMP-0048; the check's fixtures ran in pnpm check:public, step 19 of the gate on 6ee6a77."
         }
       ],
-      "evidence": []
+      "evidence": [
+        {
+          "path": "scripts/fixtures/public/ok.json",
+          "check": "pnpm check:public",
+          "result": "pass"
+        }
+      ]
     },
     {
       "id": "TST-0057",
@@ -16707,11 +16842,11 @@
     },
     {
       "id": "TST-0062",
-      "revision": 10,
+      "revision": 11,
       "kind": "automated_test",
       "title": "Three-browser suite: states, loop guard, CSP nonce, cross-tab, phone width",
       "description": "Layer: Playwright in Chromium, Firefox and WebKit (full suite after each merge and nightly). Proves: The behaviour that depends on a real browser holds in all three engines. How: Against the example app in the development cookie mode: load a page signed in, signed out and with an expired token and a valid uat (handshake), the expired session cookie produced by removing it from the browser; force the handshake to set no cookies and count navigations; force a transient handshake, both forced cases made by request interception in the browser (lead ruling, records pass 7), and check the provider makes one POST /token that signs the user in; read the Content-Security-Policy header and check every inline script carries the nonce, the nonce differs per response, and record whether Start's three inline scripts are covered; sign out in one tab and watch another; load the sign-in and profile pages at 320 px width. Passes when: the handshake case ends signed out after one handshake with no loop, the transient case signs in through a single POST /token, no inline script lacks the nonce, a script blocked by the policy fails the run, the other tab signs out without a reload, and no page overflows at 320 px; all pass in each engine. Written by IMP-0024. As built (IMP-0024, merged as bdfb253; records pass 9): browser.spec.ts holds the states, the loop guard, the transient handshake, the nonce, 320 px and four cases the example's review asked for; the cross-tab case is in signout.spec.ts. The handshake is forced by answering, in the browser, the page request that the server answers with a 307 to the handshake: the test fetches the real answer without following it and answers with the handshake's cookie-less outcome, a 307 to the page marked evo_hs=1; Playwright cannot answer a WebKit request with a redirect status, so in WebKit the answer is a 200 page that moves the browser to the marked address by script. Navigations are asserted by path and final status (the page, then the marked page, ending 200, and nothing after), not by counting redirect hops, which interception does not see. In the loop-guard case the page's start-up POST /token is answered 503 and is made once, not retried. The provider's start is counted by the BroadcastChannel it opens, because on the development server React starts its effect twice: the transient case passes when there is one POST /token per start (two on the development server, one on a built page), each answered 200, never two at once, none after, and the session cookie set. The CSP test also checks that the policy holds form-action 'self', and proves the guard fails on a blocked script by planting one and taking back only the two reports it raises.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0001",
         "BRN-0002",
@@ -16799,8 +16934,8 @@
         {
           "id": "IMP-0024",
           "relation": "depends_on",
-          "reviewed_revision": 13,
-          "review_note": "Read IMP-0024 r13 (records pass 9): the acceptance suite and the gate as built, with nineteen steps ending in the example's build and check:public, and processes.ts, its test and the check:deps line in its paths; the developer's choices (BroadcastChannel starts, WebKit's scripted redirect page, navigations by path and final status) are carried in this item's as-built text in the same pass."
+          "reviewed_revision": 14,
+          "review_note": "Read IMP-0024 r14: status moved to implemented with evidence, contract unchanged. No change needed here."
         },
         {
           "id": "REQ-0090",
@@ -16849,17 +16984,27 @@
         {
           "revision": 10,
           "summary": "Records pass 9 (BRN-0066): described as built: the forced handshake by interception (a scripted redirect page in WebKit), navigations by path and final status, and one POST /token per provider start counted by its BroadcastChannel."
+        },
+        {
+          "revision": 11,
+          "summary": "Marked implemented: written by IMP-0024; passed in Chromium, Firefox and WebKit in the gate on 6ee6a77."
         }
       ],
-      "evidence": []
+      "evidence": [
+        {
+          "path": "tests/acceptance/app/browser.spec.ts",
+          "check": "pnpm test:browser",
+          "result": "pass"
+        }
+      ]
     },
     {
       "id": "TST-0063",
-      "revision": 12,
+      "revision": 13,
       "kind": "automated_test",
       "title": "Phase 1 export surface",
       "description": "Layer: repository script. Proves: Phase 1 packages export nothing for the features REQ-0038 to REQ-0040 and REQ-0070 leave out. How: Read the exports map and the built type declarations of each package and compare the exported names with the phase 1 list, in which @evo-auth/core's main entry exports ARC-0002's list of names (review 10 sections 12, 14, 15 and 18); run it on a fixture with an exported dashboard, webhook, organisation, passkey and RegExp redirect option. Passes when: the real packages export only the phase 1 names, createGetAuth and createAuthProxy among them, and the fixture fails naming each extra export. Written by IMP-0024. As built (IMP-0024, merged as bdfb253; records pass 9): the check is tests/acceptance/exports/check-exports.mjs, run by the gate as its check:exports step (there is no package script), against the list tests/acceptance/exports/phase-1-exports.json. It reads each package's exports map and the built type declarations of every entry point, and fails, naming the package, the entry point and the name, on an entry point or a name missing from or extra to the list, on a name for a feature phase 1 leaves out even when it is on the list, and on RegExp as the type of a member or parameter in the declarations an entry point reaches. 12 fixtures under scripts/fixtures/exports: compliant passes, and 11 fail, among them the left-out features and a RegExp reached through a re-export.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0001",
         "BRN-0002",
@@ -16943,8 +17088,8 @@
         {
           "id": "IMP-0024",
           "relation": "depends_on",
-          "reviewed_revision": 13,
-          "review_note": "Read IMP-0024 r13 (records pass 9): the acceptance suite and the gate as built, with nineteen steps ending in the example's build and check:public, and processes.ts, its test and the check:deps line in its paths; the export check's place, list and 12 fixtures are carried in this item's as-built text in the same pass."
+          "reviewed_revision": 14,
+          "review_note": "Read IMP-0024 r14: status moved to implemented with evidence, contract unchanged. No change needed here."
         },
         {
           "id": "IMP-0013",
@@ -17001,9 +17146,19 @@
         {
           "revision": 12,
           "summary": "Records pass 9 (BRN-0066): described as built: where the export check lives, what it reads and its 12 fixtures."
+        },
+        {
+          "revision": 13,
+          "summary": "Marked implemented: written by IMP-0024; the export check passed as step 7 of the gate on 6ee6a77."
         }
       ],
-      "evidence": []
+      "evidence": [
+        {
+          "path": "tests/acceptance/exports/check-exports.mjs",
+          "check": "node tests/acceptance/exports/check-exports.mjs",
+          "result": "pass"
+        }
+      ]
     },
     {
       "id": "IMP-0049",
