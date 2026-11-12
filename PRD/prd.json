@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0002",
-  "revision": 21,
+  "revision": 22,
   "document": "product_requirements",
   "status": "accepted",
   "title": "Product Requirements",
@@ -761,8 +761,8 @@
         {
           "id": "BRN-0012",
           "relation": "derives_from",
-          "reviewed_revision": 6,
-          "review_note": "Read BRN-0012 r5: live text only: the CLI line gains keys activate. In this item: nothing in this item depends on the changed wording."
+          "reviewed_revision": 7,
+          "review_note": "Read BRN-0012 r7: review 11 adds an admin UI over admin routes; the server functions, ban among them, stay. No change needed here: local token verification is unchanged; the admin routes verify tokens the same way."
         },
         {
           "id": "BRN-0008",
@@ -827,8 +827,8 @@
         {
           "id": "BRN-0009",
           "relation": "derives_from",
-          "reviewed_revision": 4,
-          "review_note": "Read BRN-0009 r3: state and code_verifier now live in the sealed __Host-evo_oauth cookie; start stores nothing. This item was revised in the same change to match."
+          "reviewed_revision": 5,
+          "review_note": "Read BRN-0009 r5: review 11 builds the generic provider now as oauth2() and oidc() and allows email as display data only. No change needed here: github() still asks for no email scope and returns no email."
         },
         {
           "id": "BRN-0015",
@@ -900,8 +900,8 @@
         {
           "id": "BRN-0009",
           "relation": "derives_from",
-          "reviewed_revision": 4,
-          "review_note": "Read BRN-0009 r3: state and code_verifier now live in the sealed __Host-evo_oauth cookie; start stores nothing. This item was revised in the same change to match."
+          "reviewed_revision": 5,
+          "review_note": "Read BRN-0009 r5: review 11 builds the generic provider now as oauth2() and oidc() and allows email as display data only. No change needed here: accounts stay matched by provider id, never by email (REQ-0095, REQ-0096)."
         },
         {
           "id": "BRN-0045",
@@ -1255,10 +1255,10 @@
     },
     {
       "id": "REQ-0019",
-      "revision": 10,
+      "revision": 11,
       "kind": "requirement",
       "title": "Rate limiting",
-      "description": "Requests are rate-limited by fixed-window counters kept in storage, written here with no library. A limit that trips refuses the request with Retry-After and resets when its window ends. A plain start has no bucket and writes no storage, except the two fallback buckets when it refuses a redirect: redirect_fallback_site (key redirect_fallback_site:all), 100 per 600 s across the site, is hit first, and redirect_fallback per client address, 1 per 600 s, only when redirect_fallback_site admits, so above 100 per 600 s neither bucket writes a row (REQ-0016, recheck finding 4). A start with intent=reverify touches no bucket either: with a refresh candidate whose MAC verifies it runs its storage read and acts on the outcome, and without one it makes no storage call (review 8 ruling Q1, which replaces review 5 item a; review 7 ruling B). A request that carries nothing to check (no oauth cookie at the callback, no refresh value whose MAC verifies at the handshake, POST {basePath}/token, POST {basePath}/signout, reverify start or the sign-in revocation, no Bearer token at GET {basePath}/me or GET {basePath}/sessions) and a request refused by the Origin check count toward no bucket, so a cross-site page cannot spend a visitor's buckets with cookieless requests (finding N2). callback_refusal counts per client address only the exchanges that are refused after the oauth cookie opened (after the cookie's value opened and matched the query's state, so a wrong state never counts), so many users behind one address are not limited by each other's successes; successful refresh exchanges are limited per session (session_refresh), and successful sign-ins per provider account (sign_in_account). GET {basePath}/me and GET {basePath}/sessions when they carry a Bearer token count per client address (self_read), and the self-service POSTs per session (self_service). A request whose refresh values all fail the MAC check is junk: it makes no storage call, counts toward no bucket and gets the route's generic nothing-matched refusal (review 7 ruling B); junk still costs one HTTP action call, which is host-level abuse the product does not try to solve, and the docs say so. The handshake, POST {basePath}/token, POST {basePath}/signout and reverify start have no per-address bucket (review 8 ruling Q1): junk makes no storage call and counts nowhere; a candidate whose MAC verifies is always read and its outcome is acted on in full (a live match rotates under the per-session success limit (session_refresh), reuse revokes, any other refusal gets the generic refusal); nothing shared can be tripped, so a caller on the same public address cannot switch off reuse detection or block another user's refresh. There is no per-session refusal bucket: every refused request with a valid candidate costs the same small fixed set of reads, the session and its user, whatever the number of candidates (review 7 detail 8, review 8 ruling Q1); someone holding a real token, even one from a revoked session, can make the server do the small fixed set of reads (the session and its user) per request with no limit from the product; raw request volume is left to the host's rate limiting (REQ-0082). There are seven buckets. Each name is the setting rateLimits.<name>.{limit, windowSeconds} and the prefix of the bucket's storage keys (review 9 ruling 1). Name, subject and default: redirect_fallback_site, the whole site (subject all), 100 per 600 s; redirect_fallback, client address, 1 per 600 s; callback_refusal, client address, 20 per 600 s; sign_in_account, provider account, 10 per 600 s; session_refresh, session (token and handshake), 60 per 600 s; self_read, client address (GET {basePath}/me and GET {basePath}/sessions carrying a Bearer token), 300 per 600 s; self_service, session (the self-service POSTs), 30 per 600 s. The client address is hashed (REQ-0045). The order on token and handshake is: the session is live, then the verified candidates are classified (current, grace, reuse or newer, REQ-0081), then the session_refresh bucket, so a tripped limit never hides a reuse. Every counter row carries an expiry. A limiter write deletes only its own key's row, and only when that row's window has ended; other expired rows are removed by a batched cleanup of at most 1,000 rows per run behind a singleton guard, so rows from addresses that never return do not pile up and limiter writes do not contend for the same old rows (finding N3). Users who share one client address can still use up each other's per-address buckets, callback_refusal and self_read, the bucket of GET {basePath}/me and GET {basePath}/sessions, and the security model says so (REQ-0082). The limits are settings with defaults (REQ-0055). Check: refused callbacks from one address trip callback_refusal for that address while successful sign-ins from the same address do not; a reused token behind a tripped session_refresh bucket is still detected and revokes the session; every 429 carries Retry-After; expired counter rows are removed by the batched cleanup, and a limiter write deletes no row but its own; cookieless requests to start, callback and handshake with valid redirects touch no bucket and write no row; two concurrent cleanup triggers leave one scheduled chain; a plain start, a reverify start without candidates and a reverify start refused after its read touch no bucket and write no limiter row; with redirect_fallback_site:all tripped, a fallback from a new address writes no row; requests with 0, 1 and 50 junk refresh values make no storage call and write no bucket row at handshake, POST {basePath}/token, sign-out, reverify start and sign-in; requests with a valid candidate refused after the read write no limiter row at the handshake, POST {basePath}/token, sign-out and reverify start, and after 1,000 of them from one address a reused token sent from that address is still detected and revokes its session, and a live token sent from it still rotates.",
+      "description": "Requests are rate-limited by fixed-window counters kept in storage, written here with no library. A limit that trips refuses the request with Retry-After and resets when its window ends. A plain start has no bucket and writes no storage, except the two fallback buckets when it refuses a redirect: redirect_fallback_site (key redirect_fallback_site:all), 100 per 600 s across the site, is hit first, and redirect_fallback per client address, 1 per 600 s, only when redirect_fallback_site admits, so above 100 per 600 s neither bucket writes a row (REQ-0016, recheck finding 4). A start with intent=reverify touches no bucket either: with a refresh candidate whose MAC verifies it runs its storage read and acts on the outcome, and without one it makes no storage call (review 8 ruling Q1, which replaces review 5 item a; review 7 ruling B). A request that carries nothing to check (no oauth cookie at the callback, no refresh value whose MAC verifies at the handshake, POST {basePath}/token, POST {basePath}/signout, reverify start or the sign-in revocation, no Bearer token at GET {basePath}/me or GET {basePath}/sessions) and a request refused by the Origin check count toward no bucket, so a cross-site page cannot spend a visitor's buckets with cookieless requests (finding N2). callback_refusal counts per client address only the exchanges that are refused after the oauth cookie opened (after the cookie's value opened and matched the query's state, so a wrong state never counts), so many users behind one address are not limited by each other's successes; successful refresh exchanges are limited per session (session_refresh), and successful sign-ins per provider account (sign_in_account). GET {basePath}/me and GET {basePath}/sessions when they carry a Bearer token count per client address (self_read), and the self-service POSTs per session (self_service). A request whose refresh values all fail the MAC check is junk: it makes no storage call, counts toward no bucket and gets the route's generic nothing-matched refusal (review 7 ruling B); junk still costs one HTTP action call, which is host-level abuse the product does not try to solve, and the docs say so. The handshake, POST {basePath}/token, POST {basePath}/signout and reverify start have no per-address bucket (review 8 ruling Q1): junk makes no storage call and counts nowhere; a candidate whose MAC verifies is always read and its outcome is acted on in full (a live match rotates under the per-session success limit (session_refresh), reuse revokes, any other refusal gets the generic refusal); nothing shared can be tripped, so a caller on the same public address cannot switch off reuse detection or block another user's refresh. There is no per-session refusal bucket: every refused request with a valid candidate costs the same small fixed set of reads, the session and its user, whatever the number of candidates (review 7 detail 8, review 8 ruling Q1); someone holding a real token, even one from a revoked session, can make the server do the small fixed set of reads (the session and its user) per request with no limit from the product; raw request volume is left to the host's rate limiting (REQ-0082). There are nine buckets: the seven below and, for the admin routes of review 11, admin_read and admin_write (REQ-0099). Each name is the setting rateLimits.<name>.{limit, windowSeconds} and the prefix of the bucket's storage keys (review 9 ruling 1). Name, subject and default: redirect_fallback_site, the whole site (subject all), 100 per 600 s; redirect_fallback, client address, 1 per 600 s; callback_refusal, client address, 20 per 600 s; sign_in_account, provider account, 10 per 600 s; session_refresh, session (token and handshake), 60 per 600 s; self_read, client address (GET {basePath}/me and GET {basePath}/sessions carrying a Bearer token), 300 per 600 s; self_service, session (the self-service POSTs), 30 per 600 s; admin_read, session (the admin GETs), 300 per 600 s; admin_write, session (the admin POSTs), 30 per 600 s. The client address is hashed (REQ-0045). The order on token and handshake is: the session is live, then the verified candidates are classified (current, grace, reuse or newer, REQ-0081), then the session_refresh bucket, so a tripped limit never hides a reuse. Every counter row carries an expiry. A limiter write deletes only its own key's row, and only when that row's window has ended; other expired rows are removed by a batched cleanup of at most 1,000 rows per run behind a singleton guard, so rows from addresses that never return do not pile up and limiter writes do not contend for the same old rows (finding N3). Users who share one client address can still use up each other's per-address buckets, callback_refusal and self_read, the bucket of GET {basePath}/me and GET {basePath}/sessions, and the security model says so (REQ-0082). The limits are settings with defaults (REQ-0055). Check: refused callbacks from one address trip callback_refusal for that address while successful sign-ins from the same address do not; a reused token behind a tripped session_refresh bucket is still detected and revokes the session; every 429 carries Retry-After; expired counter rows are removed by the batched cleanup, and a limiter write deletes no row but its own; cookieless requests to start, callback and handshake with valid redirects touch no bucket and write no row; two concurrent cleanup triggers leave one scheduled chain; a plain start, a reverify start without candidates and a reverify start refused after its read touch no bucket and write no limiter row; with redirect_fallback_site:all tripped, a fallback from a new address writes no row; requests with 0, 1 and 50 junk refresh values make no storage call and write no bucket row at handshake, POST {basePath}/token, sign-out, reverify start and sign-in; requests with a valid candidate refused after the read write no limiter row at the handshake, POST {basePath}/token, sign-out and reverify start, and after 1,000 of them from one address a reused token sent from that address is still detected and revokes its session, and a live token sent from it still rotates.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -1374,16 +1374,20 @@
         {
           "revision": 10,
           "summary": "Lead ruling of the third builds (BRN-0060, records pass 3, point A): refused after the oauth cookie opened means after the value opened and its state matched, so a wrong state never counts."
+        },
+        {
+          "revision": 11,
+          "summary": "Review 11 B3 (BRN-0075): two buckets for the admin routes, admin_read (per session, 300 per 600 s) and admin_write (per session, 30 per 600 s), making nine."
         }
       ],
       "evidence": []
     },
     {
       "id": "REQ-0020",
-      "revision": 12,
+      "revision": 13,
       "kind": "requirement",
       "title": "Data model",
-      "description": "Storage is an interface with these records: users (id, displayName, avatarUrl, createdAt, updatedAt, bannedAt?, deletedAt?, revokedAllAt?, publicMetadata, privateMetadata); accounts (userId, provider, providerUserId unique with provider, login, linkedAt); sessions (sessionId, userId, createdAt, lastActiveAt, lastVerifiedAt?, expiresAt, purgeAt, eventsUntil, revokedAt?, revokeReason?, currentGeneration, currentNonceHashes, previousNonceHash?, previousUsedAt?, userAgent); rateLimits (key, windowStart, count, expiresAt); cleanupJobs (key, jobId), the singleton guards of the batched cleanups of expired rows (REQ-0019, REQ-0021); authEvents, each row carrying expiresAt (REQ-0021, review 9 ruling 9). There is no OAuth state record: a sign-in attempt lives only in the sealed cookie (REQ-0075). There is no refresh token table and no token history (review 6 ruling 1): currentNonceHashes holds the nonce hashes of the usable tokens of currentGeneration, the token issued by the last sign-in or rotation plus any grace siblings; previousNonceHash is the hash of the token that started the last normal rotation and previousUsedAt when it was first used (REQ-0008). sessionId is 128 random bits written as exactly 22 base64url characters, made by the product with the nonce before the session is created, not by the database; it is stored as an indexed field, by_sessionId, and every operation looks a session up by it. A session id is 128 random bits, so it is never reused, even after its row is deleted; creating a session whose id already exists is refused as a guard (review 7 detail 6, review 8 detail 4). users.revokedAllAt makes revoke-all and ban one write however many sessions the user has: a session created at or before it grants nothing. publicMetadata is readable by the client; privateMetadata is server only (REQ-0068). Indexes are named by_<fields>. All writes go through the adapter's functions; the app never writes these tables directly. In the Convex component the tables are isolated from the app's own, so their names need no prefix (REQ-0051). sessions.revokedAt and users.deletedAt are the flags that revocation and deletion set in their first mutation (REQ-0076). users.id is the row's document id. Check: the component schema has exactly these tables and fields, besides the document id (_id) and creation time (_creationTime) that every row has as the adapter's own, and no oauthStates or refreshTokens table; creating a session with an existing sessionId is refused; a session id is 22 base64url characters. A session row is deleted once it has been dead for authEvents.retentionSeconds and no auth event naming it remains (review 10 section 8 ruling A, section 21): eventsUntil is the largest expiresAt of any event that names the session, raised in the same write as each such event, and purgeAt is max(rule, eventsUntil), where rule is expiresAt plus the retention at creation and min(purgeAt, revokedAt plus the retention) on revocation, the retention being the setting in force at the write; a guarded sweep deletes rows whose purgeAt has passed, through the index by_purgeAt, and changing the setting rewrites no row. Every event that names a session is written in the same operation as a change to that session while it is live, and revoking a session that is not live writes nothing and records no event (section 20), so no event outlives the session row it names, whatever changes are made to the setting; a valid refresh token whose row is gone matches nothing and revokes nothing. Check: purgeAt is set at creation and moved by a revocation as above, never earlier than eventsUntil, and a row is deleted at its purgeAt and not before; with the setting raised and lowered between operations, no event naming a session outlives its row (TST-0076).",
+      "description": "Storage is an interface with these records: users (id, displayName, avatarUrl, createdAt, updatedAt, bannedAt?, deletedAt?, revokedAllAt?, publicMetadata, privateMetadata, and from review 11 email?, the primary account's email); accounts (userId, provider, providerUserId unique with provider, login, linkedAt, and from review 11 email? and emailVerified?, absent read as false, REQ-0095, and loginLower? and emailLower?, the lowercase forms the admin search indexes, review 11 section D); sessions (sessionId, userId, createdAt, lastActiveAt, lastVerifiedAt?, expiresAt, purgeAt, eventsUntil, revokedAt?, revokeReason?, currentGeneration, currentNonceHashes, previousNonceHash?, previousUsedAt?, userAgent); rateLimits (key, windowStart, count, expiresAt); cleanupJobs (key, jobId), the singleton guards of the batched cleanups of expired rows (REQ-0019, REQ-0021); authEvents, each row carrying expiresAt (REQ-0021, review 9 ruling 9) and, for an event an admin route writes, actorUserId (REQ-0101, review 11), and for account_linked and account_unlinked provider and providerUserId (REQ-0096, review 11 section D). There is no OAuth state record: a sign-in attempt lives only in the sealed cookie (REQ-0075). There is no refresh token table and no token history (review 6 ruling 1): currentNonceHashes holds the nonce hashes of the usable tokens of currentGeneration, the token issued by the last sign-in or rotation plus any grace siblings; previousNonceHash is the hash of the token that started the last normal rotation and previousUsedAt when it was first used (REQ-0008). sessionId is 128 random bits written as exactly 22 base64url characters, made by the product with the nonce before the session is created, not by the database; it is stored as an indexed field, by_sessionId, and every operation looks a session up by it. A session id is 128 random bits, so it is never reused, even after its row is deleted; creating a session whose id already exists is refused as a guard (review 7 detail 6, review 8 detail 4). users.revokedAllAt makes revoke-all and ban one write however many sessions the user has: a session created at or before it grants nothing. publicMetadata is readable by the client; privateMetadata is server only (REQ-0068). Indexes are named by_<fields>. All writes go through the adapter's functions; the app never writes these tables directly. In the Convex component the tables are isolated from the app's own, so their names need no prefix (REQ-0051). sessions.revokedAt and users.deletedAt are the flags that revocation and deletion set in their first mutation (REQ-0076). users.id is the row's document id. Check: the component schema has exactly these tables and fields, besides the document id (_id) and creation time (_creationTime) that every row has as the adapter's own, and no oauthStates or refreshTokens table; creating a session with an existing sessionId is refused; a session id is 22 base64url characters. A session row is deleted once it has been dead for authEvents.retentionSeconds and no auth event naming it remains (review 10 section 8 ruling A, section 21): eventsUntil is the largest expiresAt of any event that names the session, raised in the same write as each such event, and purgeAt is max(rule, eventsUntil), where rule is expiresAt plus the retention at creation and min(purgeAt, revokedAt plus the retention) on revocation, the retention being the setting in force at the write; a guarded sweep deletes rows whose purgeAt has passed, through the index by_purgeAt, and changing the setting rewrites no row. Every event that names a session is written in the same operation as a change to that session while it is live, and revoking a session that is not live writes nothing and records no event (section 20), so no event outlives the session row it names, whatever changes are made to the setting; a valid refresh token whose row is gone matches nothing and revokes nothing. Check: purgeAt is set at creation and moved by a revocation as above, never earlier than eventsUntil, and a row is deleted at its purgeAt and not before; with the setting raised and lowered between operations, no event naming a session outlives its row (TST-0076).",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -1501,16 +1505,20 @@
         {
           "revision": 12,
           "summary": "Records pass 7 (BRN-0064): review 10 sections 20 and 21: sessions gain eventsUntil, purgeAt = max(rule, eventsUntil), revoking a session that is not live writes nothing, and the check covers changes of the setting."
+        },
+        {
+          "revision": 13,
+          "summary": "Review 11 (BRN-0074, BRN-0076): accounts gain email? and emailVerified?, users gain email?, the primary account's email, and authEvents gain actorUserId? (REQ-0095, REQ-0101). Second commit of records pass 10: carries review 11 section D (BRN-0077). Section D: accounts gain loginLower? and emailLower?, and authEvents provider? and providerUserId? for the link events."
         }
       ],
       "evidence": []
     },
     {
       "id": "REQ-0021",
-      "revision": 6,
+      "revision": 7,
       "kind": "requirement",
       "title": "Audit events",
-      "description": "The product records an authEvents row for sign_in, sign_out, refresh_reuse, session revocation, ban, delete and the redirect fallback warning of REQ-0016, with type, userId?, sessionId?, at and expiresAt. Every refresh reuse and every revocation is recorded. An event never contains a token, a secret or a raw IP address. A revocation records its reason, among them replaced when a new sign-in in the same browser replaces the session (REQ-0007). Retention (review 9 ruling 9): expiresAt is set when the row is written, to at plus the setting authEvents.retentionSeconds (REQ-0055), default 7,776,000 (90 days), from 86,400 to 34,560,000 (1 to 400 days). A batched cleanup of at most 1,000 rows per run behind a singleton guard removes rows whose expiresAt has passed, as for expired counter rows (REQ-0019). Changing the setting does not rewrite rows already written, and the docs say so. Deleting an account also removes that user's events through the same batched deletion (REQ-0023). An event that names a session id is written only in the same operation as a change to that session while it is live (review 10 section 20), and raises that session row's eventsUntil in the same write (section 21), so the row is kept until the event expires; revoking a session that is not live records nothing. Check: each listed action writes one event of its type, revoking a session that is not live writes none, an expired event row is removed by the cleanup while an unexpired one is kept, a row written before the setting changed keeps its expiresAt, and a scan of every event field finds no token, secret or address.",
+      "description": "The product records an authEvents row for sign_in, sign_out, refresh_reuse, session revocation, ban, delete and the redirect fallback warning of REQ-0016, with type, userId?, sessionId?, at and expiresAt, and actorUserId? for an event an admin route writes (REQ-0101, review 11 B5). Every refresh reuse and every revocation is recorded. An event never contains a token, a secret or a raw IP address. A revocation records its reason, among them replaced when a new sign-in in the same browser replaces the session (REQ-0007). Retention (review 9 ruling 9): expiresAt is set when the row is written, to at plus the setting authEvents.retentionSeconds (REQ-0055), default 7,776,000 (90 days), from 86,400 to 34,560,000 (1 to 400 days). A batched cleanup of at most 1,000 rows per run behind a singleton guard removes rows whose expiresAt has passed, as for expired counter rows (REQ-0019). Changing the setting does not rewrite rows already written, and the docs say so. Deleting an account also removes that user's events through the same batched deletion (REQ-0023), except events that carry an actorUserId, which belong to the actor and expire by retention (REQ-0101). An event that names a session id is written only in the same operation as a change to that session while it is live (review 10 section 20), and raises that session row's eventsUntil in the same write (section 21), so the row is kept until the event expires; revoking a session that is not live records nothing. Check: each listed action writes one event of its type, revoking a session that is not live writes none, an expired event row is removed by the cleanup while an unexpired one is kept, a row written before the setting changed keeps its expiresAt, and a scan of every event field finds no token, secret or address. Review 11 section D adds the types account_linked and account_unlinked, written by linking and unlinking with the user, provider and providerUserId and no session id (REQ-0096).",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -1577,6 +1585,10 @@
         {
           "revision": 6,
           "summary": "Records pass 7 (BRN-0064): review 10 sections 20 and 21: an event naming a session is written only with a change to the live session and raises its row's eventsUntil."
+        },
+        {
+          "revision": 7,
+          "summary": "Review 11 B5 and addendum B8 (BRN-0076): events written by the admin routes carry actorUserId, and account deletion keeps the events that carry one. Second commit of records pass 10: carries review 11 section D (BRN-0077). Section D: the event types account_linked and account_unlinked."
         }
       ],
       "evidence": []
@@ -1613,8 +1625,8 @@
         {
           "id": "BRN-0012",
           "relation": "derives_from",
-          "reviewed_revision": 6,
-          "review_note": "Read BRN-0012 r5: live text only: the CLI line gains keys activate. In this item: nothing in this item depends on the changed wording."
+          "reviewed_revision": 7,
+          "review_note": "Read BRN-0012 r7: review 11 adds an admin UI over admin routes; the server functions, ban among them, stay. No change needed here: the server functions stay as they are; the admin routes are REQ-0099."
         },
         {
           "id": "BRN-0045",
@@ -1659,8 +1671,8 @@
         {
           "id": "BRN-0012",
           "relation": "derives_from",
-          "reviewed_revision": 6,
-          "review_note": "Read BRN-0012 r5: live text only: the CLI line gains keys activate. In this item: nothing in this item depends on the changed wording."
+          "reviewed_revision": 7,
+          "review_note": "Read BRN-0012 r7: review 11 adds an admin UI over admin routes; the server functions, ban among them, stay. No change needed here: account deletion stands; the kept actor events are REQ-0101."
         }
       ],
       "history": [
@@ -1713,8 +1725,8 @@
         {
           "id": "BRN-0012",
           "relation": "derives_from",
-          "reviewed_revision": 6,
-          "review_note": "Read BRN-0012 r5: live text only: the CLI line gains keys activate. In this item: nothing in this item depends on the changed wording."
+          "reviewed_revision": 7,
+          "review_note": "Read BRN-0012 r7: review 11 adds an admin UI over admin routes; the server functions, ban among them, stay. No change needed here: the hooks run as before when an admin route calls the same operations."
         },
         {
           "id": "BRN-0041",
@@ -1745,10 +1757,10 @@
     },
     {
       "id": "REQ-0025",
-      "revision": 5,
+      "revision": 6,
       "kind": "requirement",
       "title": "Admin tooling without a dashboard",
-      "description": "v1 has no dashboard. Admin actions are server functions the app exposes as it sees fit (REQ-0022). Ban is an internalMutation, absent from the app's public API and run only by someone with deployment access (for Convex, npx convex run); there is no evo-auth ban command. This supersedes the banning wording of spec section 8 (review 3 ruling G). The command-line tool is evo-auth (REQ-0060). Check: evo-auth has no ban command, and the docs show the convex run call that bans a user; a test asserts the example app's ban function is absent from the generated public api and present in internal.",
+      "description": "Phase 1 had no dashboard. Admin actions are server functions the app exposes as it sees fit (REQ-0022); review 11 adds, beside them, admin routes under {basePath}/admin/ and the AdminPanel page for the users listed in admins.userIds (REQ-0091, REQ-0098 to REQ-0102), and the server functions stay. Ban is an internalMutation, absent from the app's public API and run only by someone with deployment access (for Convex, npx convex run); there is no evo-auth ban command. This supersedes the banning wording of spec section 8 (review 3 ruling G). The command-line tool is evo-auth (REQ-0060). Check: evo-auth has no ban command, and the docs show the convex run call that bans a user; a test asserts the example app's ban function is absent from the generated public api and present in internal.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -1778,8 +1790,8 @@
         {
           "id": "BRN-0012",
           "relation": "derives_from",
-          "reviewed_revision": 6,
-          "review_note": "Read BRN-0012 r5: live text only: the CLI line gains keys activate. In this item: nothing in this item depends on the changed wording."
+          "reviewed_revision": 7,
+          "review_note": "Read BRN-0012 r7: review 11 adds an admin UI over admin routes; the server functions, ban among them, stay. This item was changed in the same pass for review 11; its latest history entry says how."
         },
         {
           "id": "BRN-0046",
@@ -1814,6 +1826,10 @@
         {
           "revision": 5,
           "summary": "Accepted by the lead (IMP-0004) on the spec author's rulings in reviews 1 to 8; status draft to accepted, contract unchanged."
+        },
+        {
+          "revision": 6,
+          "summary": "Review 11 (BRN-0075, BRN-0077): admin routes and AdminPanel are added beside the server functions, which stay; ban stays an internal mutation and there is still no evo-auth ban."
         }
       ],
       "evidence": []
@@ -1928,8 +1944,8 @@
         {
           "id": "BRN-0014",
           "relation": "derives_from",
-          "reviewed_revision": 4,
-          "review_note": "Read BRN-0014 r3: records Web Locks and BroadcastChannel as verified in three browsers and the strict-CSP nonce need. Checked against this item's current text."
+          "reviewed_revision": 5,
+          "review_note": "Read BRN-0014 r5: review 11 adds the user id, Connect account and unlinking to UserProfile and AdminPanel in a separate entry. No change needed here: auth state and hooks are unchanged; AdminPanel reads the token through getToken()."
         },
         {
           "id": "BRN-0046",
@@ -2003,8 +2019,8 @@
         {
           "id": "BRN-0014",
           "relation": "derives_from",
-          "reviewed_revision": 4,
-          "review_note": "Read BRN-0014 r3: records Web Locks and BroadcastChannel as verified in three browsers and the strict-CSP nonce need. Checked against this item's current text."
+          "reviewed_revision": 5,
+          "review_note": "Read BRN-0014 r5: review 11 adds the user id, Connect account and unlinking to UserProfile and AdminPanel in a separate entry. No change needed here: UserProfile's user id and Connect account are carried by REQ-0098 and REQ-0096, and AdminPanel reuses this item's reverification flow (REQ-0091)."
         },
         {
           "id": "BRN-0045",
@@ -2069,8 +2085,8 @@
         {
           "id": "BRN-0014",
           "relation": "derives_from",
-          "reviewed_revision": 4,
-          "review_note": "Read BRN-0014 r3: records Web Locks and BroadcastChannel as verified in three browsers and the strict-CSP nonce need. Checked against this item's current text."
+          "reviewed_revision": 5,
+          "review_note": "Read BRN-0014 r5: review 11 adds the user id, Connect account and unlinking to UserProfile and AdminPanel in a separate entry. No change needed here: AdminPanel follows these styling, accessibility and CSP rules (REQ-0091)."
         },
         {
           "id": "BRN-0015",
@@ -2141,8 +2157,8 @@
         {
           "id": "BRN-0014",
           "relation": "derives_from",
-          "reviewed_revision": 4,
-          "review_note": "Read BRN-0014 r3: records Web Locks and BroadcastChannel as verified in three browsers and the strict-CSP nonce need. Checked against this item's current text."
+          "reviewed_revision": 5,
+          "review_note": "Read BRN-0014 r5: review 11 adds the user id, Connect account and unlinking to UserProfile and AdminPanel in a separate entry. No change needed here: the Convex bridge is unchanged."
         },
         {
           "id": "BRN-0019",
@@ -2205,8 +2221,8 @@
         {
           "id": "BRN-0014",
           "relation": "derives_from",
-          "reviewed_revision": 4,
-          "review_note": "Read BRN-0014 r3: records Web Locks and BroadcastChannel as verified in three browsers and the strict-CSP nonce need. Checked against this item's current text."
+          "reviewed_revision": 5,
+          "review_note": "Read BRN-0014 r5: review 11 adds the user id, Connect account and unlinking to UserProfile and AdminPanel in a separate entry. No change needed here: server rendering is unchanged."
         },
         {
           "id": "BRN-0008",
@@ -2425,8 +2441,8 @@
         {
           "id": "BRN-0012",
           "relation": "derives_from",
-          "reviewed_revision": 6,
-          "review_note": "Read BRN-0012 r5: live text only: the CLI line gains keys activate. In this item: nothing in this item depends on the changed wording."
+          "reviewed_revision": 7,
+          "review_note": "Read BRN-0012 r7: review 11 adds an admin UI over admin routes; the server functions, ban among them, stay. No change needed here: revocation and ban still take effect at once, whether from the server API or an admin route."
         },
         {
           "id": "BRN-0045",
@@ -2593,8 +2609,8 @@
         {
           "id": "BRN-0017",
           "relation": "derives_from",
-          "reviewed_revision": 4,
-          "review_note": "Read BRN-0017 r2: phase 1 is GitHub sign-in on Convex and any Fetch-based framework with review 1's exclusion list; webhooks and the generic OAuth/OIDC provider are phase 2. The phase 1 scope was rewritten to match."
+          "reviewed_revision": 5,
+          "review_note": "Read BRN-0017 r5: review 11 brings the admin component and the generic provider forward; the standalone server and webhooks stay in phase 2. No change needed here: phase 1's scope is what was built; review 11 adds work after it."
         }
       ],
       "history": [
@@ -2619,10 +2635,10 @@
     },
     {
       "id": "REQ-0038",
-      "revision": 4,
+      "revision": 5,
       "kind": "constraint",
       "title": "Phase 2 scope (not built in phase 1)",
-      "description": "A standalone server package on Node HTTP and SQLite that uses the same core, for projects without Convex. It adds signed webhooks for apps whose database is elsewhere: HMAC-SHA256, id and timestamp headers, at-least-once delivery, dedupe by id. It also adds the generic OAuth/OIDC provider. More providers (Google OAuth, passkeys, email one-time codes) are added only as the owner picks them; email needs a mail sender, which is a new account and the owner's call.",
+      "description": "A standalone server package on Node HTTP and SQLite that uses the same core, for projects without Convex. It adds signed webhooks for apps whose database is elsewhere: HMAC-SHA256, id and timestamp headers, at-least-once delivery, dedupe by id. The generic OAuth 2 and OIDC provider is no longer phase 2: review 11 builds it now as oauth2() and oidc() (REQ-0092, DEC-0010). Named presets for more providers (Google OAuth, passkeys, email one-time codes) are added only as the owner picks them; email needs a mail sender, which is a new account and the owner's call. Review 11's other exclusions also stay out: discovery at run time, linking by email, SAML, impersonation, lock, user creation, metadata editing, private metadata display, organisations and an app-supplied admin function.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -2634,14 +2650,14 @@
         {
           "id": "BRN-0017",
           "relation": "derives_from",
-          "reviewed_revision": 4,
-          "review_note": "Read BRN-0017 r2: phase 1 is GitHub sign-in on Convex and any Fetch-based framework with review 1's exclusion list; webhooks and the generic OAuth/OIDC provider are phase 2. Phase 2 gains the generic OAuth/OIDC provider to match."
+          "reviewed_revision": 5,
+          "review_note": "Read BRN-0017 r5: review 11 brings the admin component and the generic provider forward; the standalone server and webhooks stay in phase 2. This item was changed in the same pass for review 11; its latest history entry says how."
         },
         {
           "id": "BRN-0009",
           "relation": "derives_from",
-          "reviewed_revision": 4,
-          "review_note": "Read BRN-0009 r3: state and code_verifier now live in the sealed __Host-evo_oauth cookie; start stores nothing. Checked against this item; no change needed here."
+          "reviewed_revision": 5,
+          "review_note": "Read BRN-0009 r5: review 11 builds the generic provider now as oauth2() and oidc() and allows email as display data only. This item was changed in the same pass for review 11; its latest history entry says how."
         }
       ],
       "history": [
@@ -2660,6 +2676,10 @@
         {
           "revision": 4,
           "summary": "Kind normalised from scope to constraint for uniform records."
+        },
+        {
+          "revision": 5,
+          "summary": "Review 11 (BRN-0077, DEC-0010): the generic OAuth 2 and OIDC provider leaves phase 2 and is built now (REQ-0092); the standalone server, webhooks and named presets stay out."
         }
       ],
       "evidence": []
@@ -2679,8 +2699,8 @@
         {
           "id": "BRN-0017",
           "relation": "derives_from",
-          "reviewed_revision": 4,
-          "review_note": "Read BRN-0017 r2: phase 1 is GitHub sign-in on Convex and any Fetch-based framework with review 1's exclusion list; webhooks and the generic OAuth/OIDC provider are phase 2. No change needed: phase 3 scope is unchanged by the phase 1 and phase 2 edits."
+          "reviewed_revision": 5,
+          "review_note": "Read BRN-0017 r5: review 11 brings the admin component and the generic provider forward; the standalone server and webhooks stay in phase 2. No change needed here: phase 3 is unchanged."
         }
       ],
       "history": [
@@ -2701,10 +2721,10 @@
     },
     {
       "id": "REQ-0040",
-      "revision": 3,
+      "revision": 4,
       "kind": "constraint",
       "title": "Clerk features excluded from v1",
-      "description": "v1 does not build SMS codes, SAML or OIDC enterprise SSO, SCIM directory sync, Web3 wallets, billing, bot checks, a hosted dashboard, satellite domains or impersonation. Adding any of them is a new decision for the owner.",
+      "description": "v1 does not build SMS codes, SAML or OIDC enterprise SSO, SCIM directory sync, Web3 wallets, billing, bot checks, a hosted dashboard, satellite domains or impersonation. Adding any of them is a new decision for the owner. Review 11 does not add any: AdminPanel (REQ-0091) is a component the app mounts on its own page, not a hosted dashboard, and oidc() (REQ-0092) is a sign-in provider, not OIDC enterprise SSO; SAML and impersonation stay out.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -2714,8 +2734,8 @@
         {
           "id": "BRN-0006",
           "relation": "derives_from",
-          "reviewed_revision": 3,
-          "review_note": "Carries the exclusions into the requirements."
+          "reviewed_revision": 4,
+          "review_note": "Read BRN-0006 r4: review 11 keeps the hosted dashboard and enterprise SSO out and builds an admin component and an OIDC sign-in provider. This item was changed in the same pass for review 11; its latest history entry says how."
         }
       ],
       "history": [
@@ -2730,6 +2750,10 @@
         {
           "revision": 3,
           "summary": "Kind normalised from scope to constraint for uniform records."
+        },
+        {
+          "revision": 4,
+          "summary": "Review 11 (BRN-0077): stated that the admin component and the oidc() sign-in provider are neither a hosted dashboard nor enterprise SSO; every listed exclusion stands."
         }
       ],
       "evidence": []
@@ -3036,10 +3060,10 @@
     },
     {
       "id": "REQ-0044",
-      "revision": 9,
+      "revision": 10,
       "kind": "requirement",
       "title": "Self-service session and account endpoints",
-      "description": "Five endpoints serve the signed-in user: GET {basePath}/me returns the user, linked accounts, the session id and its expiry (allow-listed fields) and replaces the dropped GET {basePath}/session; GET {basePath}/sessions lists the user's live sessions as { sessions, truncated }: it reads at most 1,000 of the user's rows, newest first, and returns at most the 100 most recently created live ones, with truncated true when either cap was reached, and the docs and the example UI then say \"Showing your 100 most recent sessions\" and offer sign-out everywhere (review 10 section 8 ruling B); POST {basePath}/sessions/revoke revokes one of the user's own sessions by id, and revoking the current one signs out; POST {basePath}/sessions/revoke-all ends every session of the user at once, the caller's included, by setting the user's revokedAllAt, asks for no reverification and answers with the cookies sign-out sets, and it is how the UI offers sign-out everywhere (review 10 section 19 ruling 1); POST {basePath}/account/delete deletes the account. All five need a Bearer access token whose session is live and whose user is not banned, checked in storage so a revoked session or a banned user cannot use a token that has not yet expired. The POSTs also pass the Origin check and follow the refusal and rate-limit rules of the other endpoints. They act only on the caller's own records. Account deletion also needs reverification (REQ-0065). These are what useSessions() and UserProfile need. GET {basePath}/me and GET {basePath}/sessions count toward self_read per client address only when they carry a Bearer token; a request without one counts toward no bucket (REQ-0019). Check: a revoked session's unexpired token is refused by all five; revoking another user's session id gets the same refusal as an unknown id; after POST {basePath}/sessions/revoke-all every session of the caller is refused and another user's still works.",
+      "description": "Five endpoints serve the signed-in user, and review 11 adds a sixth, POST {basePath}/account/unlink (REQ-0096), with the same rules: GET {basePath}/me returns the user, linked accounts, the session id and its expiry (allow-listed fields) and replaces the dropped GET {basePath}/session; GET {basePath}/sessions lists the user's live sessions as { sessions, truncated }: it reads at most 1,000 of the user's rows, newest first, and returns at most the 100 most recently created live ones, with truncated true when either cap was reached, and the docs and the example UI then say \"Showing your 100 most recent sessions\" and offer sign-out everywhere (review 10 section 8 ruling B); POST {basePath}/sessions/revoke revokes one of the user's own sessions by id, and revoking the current one signs out; POST {basePath}/sessions/revoke-all ends every session of the user at once, the caller's included, by setting the user's revokedAllAt, asks for no reverification and answers with the cookies sign-out sets, and it is how the UI offers sign-out everywhere (review 10 section 19 ruling 1); POST {basePath}/account/delete deletes the account. All six need a Bearer access token whose session is live and whose user is not banned, checked in storage so a revoked session or a banned user cannot use a token that has not yet expired. The POSTs also pass the Origin check and follow the refusal and rate-limit rules of the other endpoints. They act only on the caller's own records. Account deletion also needs reverification (REQ-0065). These are what useSessions() and UserProfile need. GET {basePath}/me and GET {basePath}/sessions count toward self_read per client address only when they carry a Bearer token; a request without one counts toward no bucket (REQ-0019). Check: a revoked session's unexpired token is refused by all six; revoking another user's session id gets the same refusal as an unknown id; after POST {basePath}/sessions/revoke-all every session of the caller is refused and another user's still works.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -3134,6 +3158,10 @@
         {
           "revision": 9,
           "summary": "Records pass 6 (BRN-0063): a fifth endpoint, POST {basePath}/sessions/revoke-all, ends every session of the caller with sign-out's cookies and no reverification (review 10 section 19 ruling 1)."
+        },
+        {
+          "revision": 10,
+          "summary": "Review 11 A6 (BRN-0074): a sixth self-service route, POST {basePath}/account/unlink, follows the same rules as the others and needs reverification."
         }
       ],
       "evidence": []
@@ -3186,8 +3214,8 @@
         {
           "id": "REQ-0019",
           "relation": "derives_from",
-          "reviewed_revision": 10,
-          "review_note": "Read REQ-0019 r10 (records pass 3): when callback_refusal counts; no change needed here."
+          "reviewed_revision": 11,
+          "review_note": "Read REQ-0019 r11: review 11 adds the per-session admin_read and admin_write buckets, making nine. No change needed here: the admin buckets are per session and use no client address."
         },
         {
           "id": "BRN-0041",
@@ -3663,8 +3691,8 @@
         {
           "id": "REQ-0020",
           "relation": "derives_from",
-          "reviewed_revision": 12,
-          "review_note": "Read REQ-0020 r12 (records pass 7): sessions gain eventsUntil and purgeAt = max(rule, eventsUntil), and revoking a session that is not live writes nothing (review 10 sections 20 and 21); no change needed here."
+          "reviewed_revision": 13,
+          "review_note": "Read REQ-0020 r13: review 11 adds the email fields to accounts and users and actorUserId to authEvents. No change needed here: the component packaging is unchanged; the schema gains optional fields and indexes only. Also read in the same revision, from review 11 section D: accounts gain loginLower? and emailLower?, and authEvents provider? and providerUserId? for the link events."
         },
         {
           "id": "BRN-0041",
@@ -3867,10 +3895,10 @@
     },
     {
       "id": "REQ-0055",
-      "revision": 5,
+      "revision": 6,
       "kind": "requirement",
       "title": "One validated configuration object with defaults",
-      "description": "createAuth(config) takes one object. Every name, path, lifetime, limit, provider and cookie attribute has a safe default. A hand-written validator with no dependency checks the object at start-up and gives exact errors: the setting's name and what is wrong. It refuses a publicUrl that is not absolute, a development cookie mode unless publicUrl is http on a loopback host, a clock skew allowance above 60 seconds, a refresh.reuseGraceSeconds above 60 , an access-token lifetime outside 1 to 15 minutes and a session lifetime outside 1 hour to 400 days. Settings include publicUrl (required), basePath (default /auth), appId (the aud value, default the origin of publicUrl, REQ-0010), cookies.prefix (default evo), allowedOrigins (default the origin of publicUrl, REQ-0017), allowedRedirectOrigins, afterSignInUrl, afterSignOutUrl, signInUrl, refresh.reuseGraceSeconds, reverification.maxAgeSeconds, the session lifetime (default 30 days, from 1 hour to 400 days, the browsers' cookie limit), the access-token lifetime, the clock skew allowance (REQ-0069), the development cookie mode (REQ-0042), the limit and window of each of the seven named rate-limit buckets (REQ-0019), how long auth events are kept, authEvents.retentionSeconds (REQ-0021), and which providers are enabled. Secrets are never in the object (REQ-0056). Check: each refusal named above, and an unknown key, gives the setting's name and what is wrong.",
+      "description": "createAuth(config) takes one object. Every name, path, lifetime, limit, provider and cookie attribute has a safe default. A hand-written validator with no dependency checks the object at start-up and gives exact errors: the setting's name and what is wrong. It refuses a publicUrl that is not absolute, a development cookie mode unless publicUrl is http on a loopback host, a clock skew allowance above 60 seconds, a refresh.reuseGraceSeconds above 60 , an access-token lifetime outside 1 to 15 minutes and a session lifetime outside 1 hour to 400 days. Settings include publicUrl (required), basePath (default /auth), appId (the aud value, default the origin of publicUrl, REQ-0010), cookies.prefix (default evo), allowedOrigins (default the origin of publicUrl, REQ-0017), allowedRedirectOrigins, afterSignInUrl, afterSignOutUrl, signInUrl, refresh.reuseGraceSeconds, reverification.maxAgeSeconds, the session lifetime (default 30 days, from 1 hour to 400 days, the browsers' cookie limit), the access-token lifetime, the clock skew allowance (REQ-0069), the development cookie mode (REQ-0042), the limit and window of each of the nine named rate-limit buckets (REQ-0019), the admins list admins.userIds (REQ-0098, default empty), how long auth events are kept, authEvents.retentionSeconds (REQ-0021), and which providers are enabled. Secrets are never in the object (REQ-0056). Check: each refusal named above, and an unknown key, gives the setting's name and what is wrong. Providers are listed as github(), oauth2({...}), oidc({...}) or an app's own Provider object, and the validator refuses what REQ-0092 lists (review 11).",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -3940,6 +3968,10 @@
         {
           "revision": 5,
           "summary": "Listed the seven named buckets (review 9 ruling 1) and the auth event retention setting authEvents.retentionSeconds (review 9 ruling 9) among the settings."
+        },
+        {
+          "revision": 6,
+          "summary": "Review 11 (BRN-0075): the settings gain admins.userIds and the two admin buckets, nine in all; providers are made with github(), oauth2(), oidc() or the app's own object (REQ-0092)."
         }
       ],
       "evidence": []
@@ -4006,8 +4038,8 @@
         {
           "id": "REQ-0055",
           "relation": "derives_from",
-          "reviewed_revision": 5,
-          "review_note": "Read r5: Listed the seven named buckets (review 9 ruling 1) and the auth event retention setting authEvents.retentionSeconds (review 9 ruling 9) among the settings. No change needed here: the settings list gains the bucket names and the retention setting, which the configuration items carry."
+          "reviewed_revision": 6,
+          "review_note": "Read REQ-0055 r6: review 11 adds admins.userIds and two buckets, nine in all, and the provider factories. No change needed here: secrets stay out of the config; the provider credentials' naming rule is REQ-0094."
         },
         {
           "id": "BRN-0046",
@@ -4224,8 +4256,8 @@
         {
           "id": "REQ-0020",
           "relation": "derives_from",
-          "reviewed_revision": 12,
-          "review_note": "Read REQ-0020 r12 (records pass 7): sessions gain eventsUntil and purgeAt = max(rule, eventsUntil), and revoking a session that is not live writes nothing (review 10 sections 20 and 21); no change needed here."
+          "reviewed_revision": 13,
+          "review_note": "Read REQ-0020 r13: review 11 adds the email fields to accounts and users and actorUserId to authEvents. No change needed here: the adapter interface keeps its shape; the new indexes and flows are ARC-0045. Also read in the same revision, from review 11 section D: accounts gain loginLower? and emailLower?, and authEvents provider? and providerUserId? for the link events."
         },
         {
           "id": "BRN-0045",
@@ -4274,10 +4306,10 @@
     },
     {
       "id": "REQ-0059",
-      "revision": 3,
+      "revision": 4,
       "kind": "requirement",
       "title": "Provider interface with GitHub first",
-      "description": "Sign-in providers sit behind an interface. The core assumes no particular provider and nothing in core names GitHub. GitHub is the first implementation (REQ-0013). Which providers are enabled is a setting (REQ-0055). A provider has an id, a kind (oauth2, with oidc reserved for phase 2), authorizationUrl, exchangeCode and fetchProfile; this carries GitHub's authorization code flow with PKCE and the profile fields of REQ-0013, and leaves room for the generic OAuth/OIDC provider of phase 2 (REQ-0038). exchangeCode always sends the redirect_uri of the authorize request. Check: core's sign-in tests pass with a stand-in provider that is not GitHub.",
+      "description": "Sign-in providers sit behind an interface. The core assumes no particular provider and nothing in core names GitHub. GitHub is the first implementation (REQ-0013). Which providers are enabled is a setting (REQ-0055). A provider has an id, a kind, authorizationUrl, exchangeCode and fetchProfile; this carries GitHub's authorization code flow with PKCE and the profile fields of REQ-0013. Review 11 makes the interface public as the type Provider and adds the factories oauth2() and oidc() (REQ-0092), with credentials by the naming rule of REQ-0094. exchangeCode always sends the redirect_uri of the authorize request. Check: core's sign-in tests pass with a stand-in provider that is not GitHub.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -4313,8 +4345,8 @@
         {
           "id": "BRN-0009",
           "relation": "derives_from",
-          "reviewed_revision": 4,
-          "review_note": "Read BRN-0009 r3: state and code_verifier now live in the sealed __Host-evo_oauth cookie; start stores nothing. This item was revised in the same change to match."
+          "reviewed_revision": 5,
+          "review_note": "Read BRN-0009 r5: review 11 builds the generic provider now as oauth2() and oidc() and allows email as display data only. This item was changed in the same pass for review 11; its latest history entry says how."
         },
         {
           "id": "REQ-0013",
@@ -4341,6 +4373,10 @@
         {
           "revision": 3,
           "summary": "Accepted by the lead (IMP-0004) on the spec author's rulings in reviews 1 to 8; status draft to accepted, contract unchanged."
+        },
+        {
+          "revision": 4,
+          "summary": "Review 11 A1 (BRN-0073): the provider interface is public and the generic provider is built now (REQ-0092); oidc is no longer reserved for phase 2."
         }
       ],
       "evidence": []
@@ -4703,8 +4739,8 @@
         {
           "id": "REQ-0055",
           "relation": "derives_from",
-          "reviewed_revision": 5,
-          "review_note": "Read r5: Listed the seven named buckets (review 9 ruling 1) and the auth event retention setting authEvents.retentionSeconds (review 9 ruling 9) among the settings. No change needed here: the settings list gains the bucket names and the retention setting, which the configuration items carry."
+          "reviewed_revision": 6,
+          "review_note": "Read REQ-0055 r6: review 11 adds admins.userIds and two buckets, nine in all, and the provider factories. No change needed here: the generated reference covers the new settings from the definition table."
         },
         {
           "id": "REQ-0056",
@@ -4739,10 +4775,10 @@
     },
     {
       "id": "REQ-0065",
-      "revision": 5,
+      "revision": 6,
       "kind": "requirement",
       "title": "Reverification before account deletion",
-      "description": "POST {basePath}/account/delete succeeds only when the session's lastVerifiedAt is set and within reverification.maxAgeSeconds (default 600); a new session starts with it unset, so a session fresh from sign-in is refused (review 4 ruling 2). Otherwise it returns 403 reverification_required; the UI sends the user through the provider again with intent reverify and then asks for one more confirm click before it retries (REQ-0028). Reverification start verifies the MAC of each refresh value naming the session in uat and passes the valid ones to one named storage operation (REQ-0081); it accepts a current-generation token whose nonce hash the row holds, or the previous one inside the grace window; any valid superseded token is reuse and revokes the session, even beside a live one (REQ-0009, review 7 ruling A); with no valid candidate it refuses and makes no storage call. It rotates and issues nothing. It sends prompt=select_account to GitHub, so the round trip is not completely silent. The callback refuses a GitHub account that is not linked to the session's user and leaves the session untouched. On success it stamps lastVerifiedAt on the existing session and neither replaces nor revokes it (REQ-0007); only this callback sets lastVerifiedAt, and only when its authorize request carried prompt=select_account. Review 3 calls the stamp reverifiedAt; the records keep the name lastVerifiedAt. The check reads the session row, not a token claim: Clerk's fva claim changes every minute, and Convex had to strip it to stop queries re-running. Review 1 applies reverification to account deletion and names no other action. Reverification is only as strong as the user's GitHub session. A script on the app origin can still navigate the browser to reverification; the account picker then needs a real click on github.com, so this limits script injection but does not defeat it (REQ-0082). Check: at reverify start, a superseded token with a valid MAC outside the grace window revokes the session, and junk alone makes no storage call; a callback with an unlinked GitHub account changes nothing; a successful reverification keeps the session id and updates lastVerifiedAt; the authorize URL carries prompt=select_account; a session fresh from sign-in is refused by account deletion with reverification_required.",
+      "description": "POST {basePath}/account/delete succeeds only when the session's lastVerifiedAt is set and within reverification.maxAgeSeconds (default 600); a new session starts with it unset, so a session fresh from sign-in is refused (review 4 ruling 2). Otherwise it returns 403 reverification_required; the UI sends the user through the provider again with intent reverify and then asks for one more confirm click before it retries (REQ-0028). Reverification start verifies the MAC of each refresh value naming the session in uat and passes the valid ones to one named storage operation (REQ-0081); it accepts a current-generation token whose nonce hash the row holds, or the previous one inside the grace window; any valid superseded token is reuse and revokes the session, even beside a live one (REQ-0009, review 7 ruling A); with no valid candidate it refuses and makes no storage call. It rotates and issues nothing. It sends prompt=select_account to GitHub, so the round trip is not completely silent. The callback refuses a GitHub account that is not linked to the session's user and leaves the session untouched. On success it stamps lastVerifiedAt on the existing session and neither replaces nor revokes it (REQ-0007); only this callback sets lastVerifiedAt, and only when its authorize request carried prompt=select_account. Review 3 calls the stamp reverifiedAt; the records keep the name lastVerifiedAt. The check reads the session row, not a token claim: Clerk's fva claim changes every minute, and Convex had to strip it to stop queries re-running. Review 1 applies reverification to account deletion and names no other action; review 11 also puts behind it Connect account and unlinking (REQ-0096) and the admin ban, unban and delete (REQ-0099), each with the same flow (REQ-0028). Reverification is only as strong as the user's GitHub session. A script on the app origin can still navigate the browser to reverification; the account picker then needs a real click on github.com, so this limits script injection but does not defeat it (REQ-0082). Check: at reverify start, a superseded token with a valid MAC outside the grace window revokes the session, and junk alone makes no storage call; a callback with an unlinked GitHub account changes nothing; a successful reverification keeps the session id and updates lastVerifiedAt; the authorize URL carries prompt=select_account; a session fresh from sign-in is refused by account deletion with reverification_required. Review 11 A7: the prompt is the provider's own (prompt=select_account for github(), prompt=login with max_age=0 for oidc(), none for oauth2(), REQ-0097), and the sealed intent reverify, not a particular prompt value, is what allows lastVerifiedAt to be set; the callback refuses a provider account that is not linked to the session's user, whichever provider it is.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -4784,8 +4820,8 @@
         {
           "id": "REQ-0044",
           "relation": "derives_from",
-          "reviewed_revision": 9,
-          "review_note": "Read REQ-0044 r9 (records pass 6): the fifth route, POST /sessions/revoke-all (section 19 ruling 1); built by IMP-0054, so this item's own contract is unchanged."
+          "reviewed_revision": 10,
+          "review_note": "Read REQ-0044 r10: review 11 adds POST {basePath}/account/unlink with the same rules and reverification. This item was changed in the same pass for review 11; its latest history entry says how."
         },
         {
           "id": "REQ-0007",
@@ -4838,6 +4874,10 @@
         {
           "revision": 5,
           "summary": "Accepted by the lead (IMP-0004) on the spec author's rulings in reviews 1 to 8; status draft to accepted, contract unchanged."
+        },
+        {
+          "revision": 6,
+          "summary": "Review 11 A6, A7, B3 and addendum B8 (BRN-0074 to BRN-0076): reverification also guards linking, unlinking and the admin ban, unban and delete, and each provider kind sends its own reauthentication prompt (REQ-0097)."
         }
       ],
       "evidence": []
@@ -5069,8 +5109,8 @@
         {
           "id": "REQ-0020",
           "relation": "derives_from",
-          "reviewed_revision": 12,
-          "review_note": "Read REQ-0020 r12 (records pass 7): sessions gain eventsUntil and purgeAt = max(rule, eventsUntil), and revoking a session that is not live writes nothing (review 10 sections 20 and 21); no change needed here."
+          "reviewed_revision": 13,
+          "review_note": "Read REQ-0020 r13: review 11 adds the email fields to accounts and users and actorUserId to authEvents. No change needed here: privateMetadata stays server only, which REQ-0102 repeats for the admin routes. Also read in the same revision, from review 11 section D: accounts gain loginLower? and emailLower?, and authEvents provider? and providerUserId? for the link events."
         },
         {
           "id": "REQ-0022",
@@ -5179,10 +5219,10 @@
     },
     {
       "id": "REQ-0070",
-      "revision": 3,
+      "revision": 4,
       "kind": "constraint",
       "title": "Left out of phase 1",
-      "description": "Phase 1 does not build: a dashboard; Clerk-style development and production instance keys (one env set per deployment is enough); JWT templates; satellite and multi-domain setups; organisations; webhooks (phase 2, with the standalone server); language packs (English only, overridable); RegExp redirect origins; impersonation; MFA and passkeys; the generic OAuth/OIDC provider (phase 2). REQ-0040 lists the Clerk features left out of v1.",
+      "description": "Phase 1 does not build: a dashboard (review 11 now builds an admin component an app mounts, REQ-0091, not a hosted dashboard); Clerk-style development and production instance keys (one env set per deployment is enough); JWT templates; satellite and multi-domain setups; organisations; webhooks (phase 2, with the standalone server); language packs (English only, overridable); RegExp redirect origins; impersonation; MFA and passkeys; the generic OAuth/OIDC provider (phase 2 until review 11, which builds it now as REQ-0092). REQ-0040 lists the Clerk features left out of v1.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -5192,8 +5232,8 @@
         {
           "id": "BRN-0017",
           "relation": "derives_from",
-          "reviewed_revision": 4,
-          "review_note": "Read BRN-0017 r2: phase 1 is GitHub sign-in on Convex and any Fetch-based framework with review 1's exclusion list; webhooks and the generic OAuth/OIDC provider are phase 2. The exclusions restate the phase 1 scope in those phases."
+          "reviewed_revision": 5,
+          "review_note": "Read BRN-0017 r5: review 11 brings the admin component and the generic provider forward; the standalone server and webhooks stay in phase 2. This item was changed in the same pass for review 11; its latest history entry says how."
         },
         {
           "id": "REQ-0037",
@@ -5214,6 +5254,10 @@
         {
           "revision": 3,
           "summary": "Kind normalised from scope to constraint for uniform records."
+        },
+        {
+          "revision": 4,
+          "summary": "Review 11 (BRN-0077, DEC-0010): the dashboard and the generic OAuth/OIDC provider are no longer left out; they are built after phase 1 as AdminPanel (REQ-0091) and oauth2() and oidc() (REQ-0092). Webhooks and the rest stay out."
         }
       ],
       "evidence": []
@@ -5864,8 +5908,8 @@
         {
           "id": "BRN-0014",
           "relation": "derives_from",
-          "reviewed_revision": 4,
-          "review_note": "Read BRN-0014 r3: the React package item, which now records the nonce need and the verified Web Locks result."
+          "reviewed_revision": 5,
+          "review_note": "Read BRN-0014 r5: review 11 adds the user id, Connect account and unlinking to UserProfile and AdminPanel in a separate entry. No change needed here: AdminPanel ships no inline script, as the other components do."
         },
         {
           "id": "BRN-0028",
@@ -6985,6 +7029,1159 @@
         }
       ],
       "evidence": []
+    },
+    {
+      "id": "REQ-0092",
+      "revision": 1,
+      "kind": "requirement",
+      "title": "Sign-in providers by configuration: oauth2(), oidc() and the public Provider type",
+      "description": "An app adds a sign-in provider by configuration, with no change inside Evo Auth (review 11 A1, A2). @evo-auth/core exports two factories that return the same kind of provider object, oauth2({...}) and oidc({...}), and the type Provider, so an app may also pass a provider object of its own in config.providers. oauth2 takes id, label, authorizationEndpoint, tokenEndpoint, userinfoEndpoint, scopes, tokenAuth (client_secret_basic, the default, or client_secret_post) and profile, which maps claim paths of the user-info response to providerUserId (required), login, name and avatarUrl (and email and emailVerified, REQ-0095). oidc takes id, label, issuer, authorizationEndpoint, tokenEndpoint, jwksUri, an optional userinfoEndpoint, scopes (must include openid; default openid profile email) and optional profile overrides; its providerUserId is always the id_token's sub. Endpoints are explicit: nothing is discovered at run time, and evo-auth check fetches {issuer}/.well-known/openid-configuration for each oidc provider and reports, exiting 1, any endpoint that differs from the config and a token_endpoint_auth_methods_supported list without client_secret_basic, the only method oidc() uses (review 11 section D). The validator refuses, naming the provider and the option: an id outside the grammar of REQ-0094; a duplicate id; an endpoint that is not https:, except http: on a loopback host with cookies.devMode; an endpoint carrying a user name or password, a fragment or a query string; a scope containing whitespace; an oidc provider whose scopes lack openid; a claim path that is not identifiers joined by dots; and emailVerified mapped to the constant true. validateConfig checks every provider in config.providers, whichever way it was made, for the id grammar, the label rules, the six members and their types, and duplicate ids, because an app's own provider object never passes through a factory; the factories still check their own options (review 11 section D). No extra authorization parameters are taken. Whatever a provider object does, state, PKCE (S256), the sealed sign-in cookie and the session stay in core; a provider function that throws or returns a malformed result is the generic oauth_failed. github() is unchanged. Named presets, discovery at run time and SAML stay out (REQ-0038, REQ-0040). Check: one provider conformance suite (authorize URL with state, S256 challenge and redirect_uri; the secret sent only to the token endpoint; redirect_uri always sent; every provider and network failure oauth_failed, never a throw; no redirect followed; the 10-second timeout) passes for github(), oauth2() and oidc() against the fake GitHub and the fake OIDC provider; a sign-in through oauth2() and through oidc() against the fakes creates a session; each validator refusal above names the provider and the option; check reports an oidc endpoint that differs from the discovery document.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0022",
+        "BRN-0034",
+        "BRN-0039",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077"
+      ],
+      "links": [
+        {
+          "id": "BRN-0073",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0073 r1: A1 and A2 are the rulings this requirement states."
+        },
+        {
+          "id": "BRN-0077",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0077 r1: step 2 and 3 of the build order and the scope that keeps presets and discovery out."
+        },
+        {
+          "id": "REQ-0059",
+          "relation": "derives_from",
+          "reviewed_revision": 4,
+          "review_note": "Read REQ-0059 r4: the provider interface REQ-0059 kept internal becomes public and gains the two factories."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added for review 11 (records pass 10); the lead accepted it on the spec author's rulings in review 11 under DEC-0010, as IMP-0004 did for phase 1."
+        }
+      ]
+    },
+    {
+      "id": "REQ-0093",
+      "revision": 1,
+      "kind": "requirement",
+      "title": "id_token checks for oidc() providers",
+      "description": "An oidc() provider checks the id_token from the token endpoint in this order, and any failure is the generic oauth_failed with no session created (review 11 A3): (1) it parses as a compact JWS; (2) alg is RS256 or ES256, and none and every HS* are refused; (3) jwksUri is fetched on each callback, under the provider request rules (no redirect followed, the 10-second timeout); (4) keys are picked by kid when the header has one, otherwise by kty and alg, and the signature verifies against a picked key (the kid is a selection hint only); (5) iss equals the configured issuer exactly, aud contains the client id, and when aud holds more than one value azp equals the client id; (6) exp is later than now minus clockSkewSeconds, iat is no later than now plus clockSkewSeconds, and sub is 1 to 255 characters; (7) nonce equals the nonce sealed in the sign-in cookie, compared in constant time. The nonce is made at start beside state and the code verifier and sent in the authorize request. at_hash is not required, because the token comes straight from the token endpoint over TLS. When a userinfoEndpoint is configured, its sub must equal the id_token's sub (chosen by the records pass, from OpenID Connect Core). Check: against the fake OIDC provider, a good token signs in, and each of a wrong iss, a wrong aud, a second aud without a matching azp, a wrong nonce, an expired token, an iat in the future beyond the skew, alg none, HS256, an unknown kid, a bad signature and a sub of 256 characters is refused with oauth_failed and creates no session.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0022",
+        "BRN-0026",
+        "BRN-0033",
+        "BRN-0034",
+        "BRN-0035",
+        "BRN-0039",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077"
+      ],
+      "links": [
+        {
+          "id": "BRN-0073",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0073 r1: A3 is the ruling this requirement states."
+        },
+        {
+          "id": "REQ-0092",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0092 r1: the checks belong to the oidc() factory."
+        },
+        {
+          "id": "REQ-0075",
+          "relation": "derives_from",
+          "reviewed_revision": 8,
+          "review_note": "Read REQ-0075 r8: the nonce is sealed in the sign-in cookie of REQ-0075."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added for review 11 (records pass 10); the lead accepted it on the spec author's rulings in review 11 under DEC-0010, as IMP-0004 did for phase 1."
+        }
+      ]
+    },
+    {
+      "id": "REQ-0094",
+      "revision": 1,
+      "kind": "requirement",
+      "title": "Provider credentials follow a naming rule",
+      "description": "A provider id matches ^[a-z][a-z0-9]{1,31}$, and its credentials are the variables EVO_AUTH_{ID}_CLIENT_ID and EVO_AUTH_{ID}_CLIENT_SECRET, with the id in upper case (review 11 A4); GitHub's EVO_AUTH_GITHUB_CLIENT_ID and EVO_AUTH_GITHUB_CLIENT_SECRET already fit. The table PROVIDER_CREDENTIALS is removed and the rule replaces it everywhere. The auth role's providerCredentials(id) derives the two names and reads them by property read; no other role gets them. The definition table documents the pattern once and the generated configuration reference shows it. evo-auth init writes both variables for each configured provider into .env.example. evo-auth check and createAuth refuse a configured provider whose two variables are missing, naming both variables and neither value. Check: a provider with id acme reads EVO_AUTH_ACME_CLIENT_ID and EVO_AUTH_ACME_CLIENT_SECRET; createAuth and check refuse it with one or both missing, naming them; init lists both for every configured provider; the render and proxy roles return no provider credential; an id such as Acme, a, or one of 33 characters is refused.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0020",
+        "BRN-0022",
+        "BRN-0026",
+        "BRN-0034",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0073"
+      ],
+      "links": [
+        {
+          "id": "BRN-0073",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0073 r1: A4 is the ruling this requirement states."
+        },
+        {
+          "id": "REQ-0056",
+          "relation": "derives_from",
+          "reviewed_revision": 8,
+          "review_note": "Read REQ-0056 r8: the provider variables are read through fromEnv's auth role."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added for review 11 (records pass 10); the lead accepted it on the spec author's rulings in review 11 under DEC-0010, as IMP-0004 did for phase 1."
+        }
+      ]
+    },
+    {
+      "id": "REQ-0095",
+      "revision": 1,
+      "kind": "requirement",
+      "title": "Email is display data only",
+      "description": "A provider profile may carry email and emailVerified, and the account row stores email (optional) and emailVerified (false unless the provider's claim is the boolean true) (review 11 A5). The user record shows the email of the user's primary account, the earliest linked one. No decision about identity or access reads email (review 11 section D): accounts are matched by provider and providerUserId only (REQ-0014), and no sign-in, link or deduplication uses an email. The admin's exact email search (REQ-0100) is a lookup whose result is shown and never acted on automatically, so it is not an exception. github() still asks for no email scope and returns no email. An email longer than 254 characters or holding a control character is dropped, not stored (chosen by the records pass, with the bounds REQ-0013's profile fields follow). Check: two sign-ins through two providers asserting the same verified email create two users; an account's email appears on the admin page's user detail; an email of 255 characters is not stored; github() sends no email scope.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0022",
+        "BRN-0034",
+        "BRN-0039",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077"
+      ],
+      "links": [
+        {
+          "id": "BRN-0074",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0074 r1: A5 is the ruling this requirement states."
+        },
+        {
+          "id": "REQ-0014",
+          "relation": "derives_from",
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0014 r3: accounts stay matched by provider id, never by email."
+        },
+        {
+          "id": "REQ-0092",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0092 r1: the factories' profile maps carry the two fields."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added for review 11 (records pass 10); the lead accepted it on the spec author's rulings in review 11 under DEC-0010, as IMP-0004 did for phase 1."
+        }
+      ]
+    },
+    {
+      "id": "REQ-0096",
+      "revision": 1,
+      "kind": "requirement",
+      "title": "Two providers, one person: separate users and explicit linking only",
+      "description": "A sign-in through a provider account that is not linked to any user creates a new user, even when another user has the same email (review 11 A6). Linking is explicit only: a signed-in user chooses Connect account in UserProfile and picks a provider; this is behind reverification (REQ-0065) and goes through the provider with the sealed-cookie intent link carrying the session id. The callback links the provider account to the session's user, and is refused, changing nothing, when that provider account already belongs to another user. A signed-in user may unlink an account while at least one other account remains. Linking records the event account_linked and unlinking account_unlinked, each naming the user, the provider and providerUserId, with no session id (review 11 section D). Unlinking the last remaining account is refused. Linking never uses an email. Check: two sign-ins with the same email through two providers make two users; Connect account without fresh verification asks for reverification first; a link to a provider account owned by another user is refused and changes nothing; after a link, signing in through either account reaches the same user; unlinking the last account is refused; each link and unlink records its event with the user, the provider and providerUserId and no session id.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0020",
+        "BRN-0022",
+        "BRN-0025",
+        "BRN-0038",
+        "BRN-0039",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0073",
+        "BRN-0074"
+      ],
+      "links": [
+        {
+          "id": "BRN-0074",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0074 r1: A6 is the ruling this requirement states."
+        },
+        {
+          "id": "REQ-0014",
+          "relation": "derives_from",
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0014 r3: account identity stays provider and providerUserId."
+        },
+        {
+          "id": "REQ-0065",
+          "relation": "derives_from",
+          "reviewed_revision": 6,
+          "review_note": "Read REQ-0065 r6: linking and unlinking sit behind the reverification of REQ-0065."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added for review 11 (records pass 10); the lead accepted it on the spec author's rulings in review 11 under DEC-0010, as IMP-0004 did for phase 1."
+        }
+      ]
+    },
+    {
+      "id": "REQ-0097",
+      "revision": 1,
+      "kind": "requirement",
+      "title": "Reverification with oauth2() and oidc() providers",
+      "description": "Reverification (REQ-0065) works with every provider kind (review 11 A7). oidc() sends prompt=login and max_age=0 on a reverify start; when the id_token carries auth_time it must be no earlier than the reverify start minus clockSkewSeconds, or the callback refuses with oauth_failed and the session is untouched; when it is absent, the round trip proves control of the provider session, not a fresh login. oauth2() sends no prompt, and the same limit applies. github() keeps prompt=select_account. The security model and the provider guide state the limit for each kind. Check: an oidc reverify authorize URL carries prompt=login and max_age=0; with auth_time before the start minus the skew the callback refuses and lastVerifiedAt is unchanged; with auth_time missing or after the start it succeeds; an oauth2 reverify URL carries no prompt; github() still sends select_account.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0022",
+        "BRN-0025",
+        "BRN-0026",
+        "BRN-0033",
+        "BRN-0034",
+        "BRN-0035",
+        "BRN-0038",
+        "BRN-0039",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077"
+      ],
+      "links": [
+        {
+          "id": "BRN-0074",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0074 r1: A7 is the ruling this requirement states."
+        },
+        {
+          "id": "REQ-0065",
+          "relation": "derives_from",
+          "reviewed_revision": 6,
+          "review_note": "Read REQ-0065 r6: extends REQ-0065's reverification to the new provider kinds."
+        },
+        {
+          "id": "REQ-0093",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0093 r1: auth_time is read from the id_token checked by REQ-0093."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added for review 11 (records pass 10); the lead accepted it on the spec author's rulings in review 11 under DEC-0010, as IMP-0004 did for phase 1."
+        }
+      ]
+    },
+    {
+      "id": "REQ-0098",
+      "revision": 1,
+      "kind": "requirement",
+      "title": "Who is an admin",
+      "description": "An admin is a user whose id is listed in the setting admins.userIds, checked on the server on every admin request (review 11 B2). The default is an empty list, and with no admins every admin route answers 404 not_found for every method, as though the routes do not exist. Each entry is a user id of 1 to 64 printable ASCII characters, the rule the storage contract applies to user ids (ARC-0005, review 11 section D). Admin status is never a token claim and never an app-supplied function. Changing the list needs a deploy. UserProfile shows the signed-in user's own id, so an operator can find it. The list itself never reaches the browser (REQ-0102). Check: with the default config every admin path answers 404 to GET and POST alike with no storage call; with a user's id listed, that user's requests pass the admin check and another user's get 404; an empty entry, one of 65 characters and one holding a character that is not printable ASCII are each refused by the validator naming admins.userIds; UserProfile shows the user id; the docs show the steps an operator follows to add their own id to admins.userIds (review 11 section D).",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0020",
+        "BRN-0022",
+        "BRN-0034",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0045",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0072",
+        "BRN-0075"
+      ],
+      "links": [
+        {
+          "id": "BRN-0075",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0075 r1: B2 is the ruling this requirement states."
+        },
+        {
+          "id": "REQ-0055",
+          "relation": "derives_from",
+          "reviewed_revision": 6,
+          "review_note": "Read REQ-0055 r6: admins.userIds is a setting of the one validated config."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added for review 11 (records pass 10); the lead accepted it on the spec author's rulings in review 11 under DEC-0010, as IMP-0004 did for phase 1."
+        }
+      ]
+    },
+    {
+      "id": "REQ-0099",
+      "revision": 1,
+      "kind": "requirement",
+      "title": "Admin routes and their protections",
+      "description": "The admin surface is a set of routes under {basePath}/admin/, served by the auth handler and never by functions the app exposes (review 11 B3): GET {basePath}/admin/users (query search, banned, cursor), GET {basePath}/admin/user (query userId), GET {basePath}/admin/user/sessions (query userId), GET {basePath}/admin/events (query userId, optional, and cursor), and POST {basePath}/admin/user/ban, POST {basePath}/admin/user/unban, POST {basePath}/admin/user/delete, POST {basePath}/admin/sessions/revoke and POST {basePath}/admin/sessions/revoke-all, each taking a JSON body with userId (and sessionId for the single revoke) (paths, methods, query names and bodies chosen by the records pass, after the existing self-service routes). Every admin request needs a Bearer access token that verifies, a session read from storage that is live, and a user who is not banned or deleted and whose id is in admins.userIds; anyone else gets 404 not_found, whatever failed, so a caller who is not an admin learns nothing about the routes (404 for a missing or failing token is chosen by the records pass). The POSTs pass the Origin check first, as every POST does. GETs count toward the bucket admin_read and POSTs toward admin_write, both per session (admin_read 300 per 600 s, admin_write 30 per 600 s), configurable as rateLimits.admin_read and rateLimits.admin_write, making nine buckets (REQ-0019). Ban, unban and delete need the caller's session to have been reverified within reverification.maxAgeSeconds, read from the session row, and answer 403 reverification_required otherwise; revoking sessions is protective and needs no reverification. A malformed query or body is 400 invalid_request; a target user or session that does not exist, or a session that is not the target user's, is 404 not_found. Every admin response carries Cache-Control: no-store. The checks run in this order: route, method, Origin, token, the admins list, the live session, the bucket, input, target, then reverification, so an admin is never sent to the provider for an action that is then refused on themselves or on another admin (review 11 section D). No new error code is added. Check: each failure of the admin check (no token, a bad token, a revoked session, a banned admin, an unlisted user) gets 404 and writes nothing; a POST without an allowed Origin gets 403 origin_refused before any token is read; the 301st GET and the 31st POST within a window from one session get 429 with Retry-After; ban, unban and delete without fresh verification get 403 reverification_required and change nothing; revoke and revoke-all need none.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0020",
+        "BRN-0022",
+        "BRN-0025",
+        "BRN-0034",
+        "BRN-0038",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0072",
+        "BRN-0075"
+      ],
+      "links": [
+        {
+          "id": "BRN-0075",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0075 r1: B3 is the ruling this requirement states."
+        },
+        {
+          "id": "REQ-0098",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0098 r1: the admin check reads the list of REQ-0098."
+        },
+        {
+          "id": "REQ-0019",
+          "relation": "derives_from",
+          "reviewed_revision": 11,
+          "review_note": "Read REQ-0019 r11: the two admin buckets join the rate limits of REQ-0019."
+        },
+        {
+          "id": "REQ-0065",
+          "relation": "derives_from",
+          "reviewed_revision": 6,
+          "review_note": "Read REQ-0065 r6: ban, unban and delete use the reverification of REQ-0065."
+        },
+        {
+          "id": "REQ-0017",
+          "relation": "derives_from",
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0017 r3: the admin POSTs pass the Origin check of REQ-0017."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added for review 11 (records pass 10); the lead accepted it on the spec author's rulings in review 11 under DEC-0010, as IMP-0004 did for phase 1."
+        }
+      ]
+    },
+    {
+      "id": "REQ-0100",
+      "revision": 1,
+      "kind": "requirement",
+      "title": "What an admin can read",
+      "description": "The admin reads (review 11 B4, addendum B8). Users: pages of at most LIST_USERS_PAGE_LIMIT (100), each entry {id, displayName, avatarUrl, email, createdAt, bannedAt}, with nextCursor; an exact search by user id, provider login or email through indexed equality on lowercase forms of login and email, the term lowercased, so letter case does not matter (review 11 section D), with no prefix or partial match; and a filter for banned users, which combines with the search by AND, so it applies to the search's results too. User detail: the server API's view of the user without privateMetadata (id, displayName, avatarUrl, email, createdAt, bannedAt and publicMetadata), the linked accounts {provider, login, email, emailVerified, linkedAt}, and isAdmin. A user's sessions: live only, at most 100, each {sessionId, createdAt, expiresAt, userAgent}, with truncated as GET /sessions gives it. Events, per user (those whose userId is the user) and site-wide, newest first, 100 per page with nextCursor, each {type, at, userId?, sessionId?, reason?, actorUserId?}, and provider and providerUserId on account_linked and account_unlinked (added with linking, REQ-0096); each events response also carries users: { [id]: { displayName, login? } } for every user id and actor id on that page, where login is that user's primary account's login; a deleted user is absent from the map, and the map holds nothing else. Private metadata is never shown. (The entry fields of the user list, userId on events and the cursor form are chosen by the records pass; the userId field is what B8 names.) Check: a page holds at most 100 users and its cursor reaches the rest; an exact login, email or id finds the user, a login or email in other letter case finds it too, and a prefix of it finds nothing; search plus the banned filter returns only banned matches; user detail has no privateMetadata key; sessions lists only live ones; a site-wide events page names its users and actors in users, a deleted user is absent from it, and no entry of users has a field other than displayName and login.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0022",
+        "BRN-0025",
+        "BRN-0034",
+        "BRN-0038",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077"
+      ],
+      "links": [
+        {
+          "id": "BRN-0076",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0076 r1: B4 and the addendum B8 (1, 2) are the rulings this requirement states."
+        },
+        {
+          "id": "REQ-0099",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0099 r1: the reads are served by the admin routes."
+        },
+        {
+          "id": "REQ-0095",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0095 r1: email is shown and searched exactly, never used to link."
+        },
+        {
+          "id": "REQ-0021",
+          "relation": "derives_from",
+          "reviewed_revision": 7,
+          "review_note": "Read REQ-0021 r7: the events read are the audit events of REQ-0021. Also read in the same revision, from review 11 section D: the event types account_linked and account_unlinked."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added for review 11 (records pass 10); the lead accepted it on the spec author's rulings in review 11 under DEC-0010, as IMP-0004 did for phase 1. It carries the author's addendum B8, given after the records brief."
+        }
+      ]
+    },
+    {
+      "id": "REQ-0101",
+      "revision": 1,
+      "kind": "requirement",
+      "title": "What admin actions record and may not do",
+      "description": "Every admin write records the event type the same action records today (user_banned and session_revoked with reason ban; user_unbanned; user_deleted; session_revoked with reason admin for one session; session_revoked with reason revoke_all for all) with userId, the user the event is about, and actorUserId, the admin who acted (review 11 B5, addendum B8). Such an event belongs to the actor: deleting the target user removes that user's own events but keeps every event that carries an actorUserId, which the retention sweep removes when it expires, so deleting a user does not erase the record of who deleted them. The promise of review 10 sections 20 and 21 is restated (review 11 section D): no event written by the user's own flows outlives the session row it names; admin actor events kept after their target's deletion are excluded by design, and nothing reads a session through an event. Admin routes refuse any write whose target is the caller (they use their own self-service flows) or a user in admins.userIds, with 400 invalid_request and nothing written (the code is chosen by the records pass: no new code is added); removing an admin needs a deploy first. Events written by the self-service routes and the server API carry no actorUserId. Check: an admin ban writes user_banned and session_revoked (ban) carrying both ids; after the admin deletes the user and the cleanup finishes, the user_deleted event with actorUserId remains and the user's own events are gone; a write on oneself or on another admin is refused and changes nothing.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0020",
+        "BRN-0022",
+        "BRN-0025",
+        "BRN-0034",
+        "BRN-0038",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0072",
+        "BRN-0075",
+        "BRN-0076"
+      ],
+      "links": [
+        {
+          "id": "BRN-0076",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0076 r1: B5 and the addendum B8 (1) are the rulings this requirement states."
+        },
+        {
+          "id": "REQ-0099",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0099 r1: the writes are the admin POST routes."
+        },
+        {
+          "id": "REQ-0021",
+          "relation": "derives_from",
+          "reviewed_revision": 7,
+          "review_note": "Read REQ-0021 r7: the events are those of REQ-0021, with the actor added. Also read in the same revision, from review 11 section D: the event types account_linked and account_unlinked."
+        },
+        {
+          "id": "REQ-0023",
+          "relation": "derives_from",
+          "reviewed_revision": 5,
+          "review_note": "Read REQ-0023 r5: account deletion keeps the actor's events."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added for review 11 (records pass 10); the lead accepted it on the spec author's rulings in review 11 under DEC-0010, as IMP-0004 did for phase 1. It carries the author's addendum B8, given after the records brief."
+        }
+      ]
+    },
+    {
+      "id": "REQ-0102",
+      "revision": 1,
+      "kind": "requirement",
+      "title": "What is never sent to the browser",
+      "description": "No admin response, and nothing AdminPanel renders, carries (review 11 B6): privateMetadata; address HMACs; nonce hashes, generations or any MAC material; purgeAt or eventsUntil; provider tokens; secrets; or the admins list itself, beyond the per-user isAdmin flag of user detail. Admin responses are built from allow-lists, never by removing fields from a stored row. Check: a scan of every admin response, with a user holding private metadata, a revoked session and events present, finds none of these field names or values.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0020",
+        "BRN-0022",
+        "BRN-0034",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0072",
+        "BRN-0075",
+        "BRN-0076"
+      ],
+      "links": [
+        {
+          "id": "BRN-0076",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0076 r1: B6 is the ruling this requirement states."
+        },
+        {
+          "id": "REQ-0068",
+          "relation": "derives_from",
+          "reviewed_revision": 6,
+          "review_note": "Read REQ-0068 r6: privateMetadata stays server only as REQ-0068 says."
+        },
+        {
+          "id": "REQ-0033",
+          "relation": "derives_from",
+          "reviewed_revision": 4,
+          "review_note": "Read REQ-0033 r4: secrets and MAC material stay out of responses as REQ-0033 says."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added for review 11 (records pass 10); the lead accepted it on the spec author's rulings in review 11 under DEC-0010, as IMP-0004 did for phase 1."
+        }
+      ]
+    },
+    {
+      "id": "REQ-0091",
+      "revision": 1,
+      "kind": "requirement",
+      "title": "The admin page: AdminPanel",
+      "description": "A separate entry, @evo-auth/react/admin, exports one component, AdminPanel, which an app mounts on a page of its own; nothing else in @evo-auth/react imports it, so admin code stays out of ordinary bundles (review 11 B1, B7). It shows: the user list, paged, with the exact search and the banned filter of REQ-0100; a user's detail (id, name, avatar, email, created, banned, accounts, public metadata read-only, an admin mark); the user's live sessions with revoke one and revoke all; ban and unban; delete, after a confirm step; the user's recent events; and the site-wide events. Events show each user and actor by the display name in the response's users map, and by id when the map has no entry. It offers no write on the signed-in admin or on another admin. Ban, unban and delete use REQ-0028's reverification flow, the one UserProfile uses (addendum B8 3): on 403 reverification_required the browser goes to the provider at once and, back on the page, the page asks for a fresh confirm click before it sends the action again. When the routes answer 404 it renders a not-available state and nothing else. It uses the CSS-variable appearance, class-name slots and overridable English strings of REQ-0067, is keyboard operable, meets WCAG 2.2 AA contrast with the default tokens, and is built and tested for desktop width only, by the owner's UI rule. Impersonation, lock, user creation, metadata editing and private metadata stay out. Its look needs the owner's approval of the mockup PRD/mockups/REQ-0091.html before it is built (DEC-0010). Check: under jsdom and in the three-browser suite, the panel lists, searches and filters users, shows detail, sessions and events, revokes, bans, unbans and deletes through the routes, goes through reverification and a confirm click for ban, unban and delete, shows the not-available state on 404, offers no write on itself or another admin, works by keyboard alone, and passes the contrast calculation; @evo-auth/react's main entry does not reach AdminPanel.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0022",
+        "BRN-0025",
+        "BRN-0034",
+        "BRN-0038",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077"
+      ],
+      "links": [
+        {
+          "id": "BRN-0075",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0075 r1: B1 sets what the page shows."
+        },
+        {
+          "id": "BRN-0076",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0076 r1: B7 and the addendum B8 (3) set the entry, the not-available state and the reverification flow."
+        },
+        {
+          "id": "REQ-0100",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0100 r1: the page shows the admin reads."
+        },
+        {
+          "id": "REQ-0101",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0101 r1: the page drives the admin writes."
+        },
+        {
+          "id": "REQ-0028",
+          "relation": "derives_from",
+          "reviewed_revision": 5,
+          "review_note": "Read REQ-0028 r5: ban, unban and delete use REQ-0028's reverification flow."
+        },
+        {
+          "id": "REQ-0067",
+          "relation": "derives_from",
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0067 r3: appearance and strings follow REQ-0067."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added for review 11 (records pass 10); the lead accepted it on the spec author's rulings in review 11 under DEC-0010, as IMP-0004 did for phase 1. It carries the author's addendum B8, given after the records brief."
+        }
+      ]
+    },
+    {
+      "id": "REQ-0103",
+      "revision": 1,
+      "kind": "goal",
+      "title": "Goal 1 of the review 11 build: a second sign-in provider added by configuration",
+      "description": "Build order step 1 to 3 (review 11 C): with the public Provider type and the credential naming rule (REQ-0094), oauth2() (REQ-0092) and oidc() with its id_token checks (REQ-0093), an app adds a second sign-in provider by adding one entry to config.providers and setting its two variables, with no change inside Evo Auth; sign-in, reverification (REQ-0097) and the session work as they do for GitHub. Steps 4 (email, REQ-0095) and 7 (explicit linking, REQ-0096) complete life with several providers. The owner checks it with TST-0094. The author recommends one real OIDC sign-in against a provider the owner already has an account with before oidc() is called done; it is the owner's item on IMP-0059, not a test.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0022",
+        "BRN-0026",
+        "BRN-0033",
+        "BRN-0034",
+        "BRN-0035",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077"
+      ],
+      "links": [
+        {
+          "id": "BRN-0077",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0077 r1: section C sets the build order this goal follows."
+        },
+        {
+          "id": "REQ-0092",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0092 r1: the factories and the public type."
+        },
+        {
+          "id": "REQ-0093",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0093 r1: the id_token checks of oidc()."
+        },
+        {
+          "id": "REQ-0094",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0094 r1: the credential naming rule."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added for review 11 (records pass 10); the lead accepted it on the spec author's rulings in review 11 under DEC-0010, as IMP-0004 did for phase 1."
+        }
+      ]
+    },
+    {
+      "id": "REQ-0104",
+      "revision": 1,
+      "kind": "goal",
+      "title": "Goal 2 of the review 11 build: an administrator manages users from the admin page",
+      "description": "Build order step 5 and 6 (review 11 C): an operator lists their own user id in admins.userIds (REQ-0098), mounts AdminPanel (REQ-0091) on a page of the app, and from it finds a user, reads their accounts, sessions and events (REQ-0100), revokes sessions, bans, unbans and deletes (REQ-0101), with the protections of REQ-0099 and nothing of REQ-0102 reaching the browser. The owner checks it with TST-0095.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0022",
+        "BRN-0025",
+        "BRN-0034",
+        "BRN-0038",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077"
+      ],
+      "links": [
+        {
+          "id": "BRN-0077",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0077 r1: section C sets the build order this goal follows."
+        },
+        {
+          "id": "REQ-0091",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0091 r1: the admin page."
+        },
+        {
+          "id": "REQ-0099",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0099 r1: the admin routes."
+        },
+        {
+          "id": "REQ-0100",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0100 r1: the admin reads."
+        },
+        {
+          "id": "REQ-0101",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0101 r1: the admin writes."
+        },
+        {
+          "id": "REQ-0102",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0102 r1: what never reaches the browser."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added for review 11 (records pass 10); the lead accepted it on the spec author's rulings in review 11 under DEC-0010, as IMP-0004 did for phase 1."
+        }
+      ]
     }
   ]
 }

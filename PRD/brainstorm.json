@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0001",
-  "revision": 23,
+  "revision": 24,
   "document": "brainstorm",
   "status": "accepted",
   "title": "Brainstorm",
@@ -170,10 +170,10 @@
     },
     {
       "id": "BRN-0006",
-      "revision": 3,
+      "revision": 4,
       "kind": "idea",
       "title": "Clerk features left out of v1",
-      "description": "From clerk.com/pricing, per the spec: SMS codes, SAML/OIDC enterprise SSO, SCIM directory sync, Web3 wallets, billing, bot Protect checks, the hosted dashboard, satellite domains and impersonation. None is built in v1. Each is a new decision for the owner.",
+      "description": "From clerk.com/pricing, per the spec: SMS codes, SAML/OIDC enterprise SSO, SCIM directory sync, Web3 wallets, billing, bot Protect checks, the hosted dashboard, satellite domains and impersonation. None is built in v1. Each is a new decision for the owner. Amended by review 11 (BRN-0075): the hosted dashboard stays out; an admin component the app mounts on its own page is built instead. A custom OIDC sign-in provider is built (BRN-0073); OIDC enterprise SSO stays out.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -199,6 +199,10 @@
         {
           "revision": 3,
           "summary": "Kind normalised from scope to idea for uniform records."
+        },
+        {
+          "revision": 4,
+          "summary": "Marked the points review 11 supersedes (records pass 10, BRN-0077)."
         }
       ],
       "evidence": []
@@ -309,10 +313,10 @@
     },
     {
       "id": "BRN-0009",
-      "revision": 4,
+      "revision": 5,
       "kind": "idea",
       "title": "Sign-in providers: GitHub OAuth first",
-      "description": "Phase 1 is GitHub OAuth only, behind a provider interface so the core assumes no particular provider: authorization code flow with state and PKCE S256; the token exchange still needs client_secret; the callback is {publicUrl}/github/callback. state and code_verifier live in the __Host-evo_oauth cookie, sealed with AES-256-GCM, for at most 10 minutes; start stores nothing, and the same cookie ties the attempt to the starting browser (review 3 ruling C, BRN-0046; BRN-0033). On callback, read the GitHub numeric id, login, name and avatar URL and upsert accounts by (provider, providerUserId). Never match accounts by email: email-based auto-linking lets someone take over an account through an unverified address. Do not request the email scope in v1; comments need no email. Enabled providers are configuration. Phase 2 candidates: the generic OAuth/OIDC provider (review 1), Google OAuth, passkeys (WebAuthn), email one-time codes. Email needs a mail sender, which is a new account and so the owner's call.",
+      "description": "Phase 1 is GitHub OAuth only, behind a provider interface so the core assumes no particular provider: authorization code flow with state and PKCE S256; the token exchange still needs client_secret; the callback is {publicUrl}/github/callback. state and code_verifier live in the __Host-evo_oauth cookie, sealed with AES-256-GCM, for at most 10 minutes; start stores nothing, and the same cookie ties the attempt to the starting browser (review 3 ruling C, BRN-0046; BRN-0033). On callback, read the GitHub numeric id, login, name and avatar URL and upsert accounts by (provider, providerUserId). Never match accounts by email: email-based auto-linking lets someone take over an account through an unverified address. Do not request the email scope in v1; comments need no email. Enabled providers are configuration. Phase 2 candidates: the generic OAuth/OIDC provider (review 1), Google OAuth, passkeys (WebAuthn), email one-time codes. Email needs a mail sender, which is a new account and so the owner's call. Amended by review 11 (BRN-0073, BRN-0074): the generic OAuth 2 and OIDC provider is built now as the factories oauth2() and oidc(), an app may pass its own provider object, and email may be read as display data only, never to find or link users; github() still asks for no email scope.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -349,6 +353,10 @@
         {
           "revision": 4,
           "summary": "Accepted by the lead (IMP-0004) on the spec author's rulings in reviews 1 to 8; status draft to accepted, contract unchanged."
+        },
+        {
+          "revision": 5,
+          "summary": "Marked the points review 11 supersedes (records pass 10, BRN-0077)."
         }
       ],
       "evidence": []
@@ -378,8 +386,8 @@
         {
           "id": "BRN-0009",
           "relation": "derives_from",
-          "reviewed_revision": 4,
-          "review_note": "Read BRN-0009 r3: state and code_verifier now live in the sealed __Host-evo_oauth cookie; start stores nothing. This item was revised in the same change to match."
+          "reviewed_revision": 5,
+          "review_note": "Read BRN-0009 r5: review 11 builds the generic provider now as oauth2() and oidc() and allows email as display data only. No change needed here: the routes review 11 adds are stated in REQ-0099 and REQ-0096."
         }
       ],
       "history": [
@@ -447,8 +455,8 @@
         {
           "id": "BRN-0009",
           "relation": "derives_from",
-          "reviewed_revision": 4,
-          "review_note": "Read BRN-0009 r3: state and code_verifier now live in the sealed __Host-evo_oauth cookie; start stores nothing. This item was revised in the same change to match."
+          "reviewed_revision": 5,
+          "review_note": "Read BRN-0009 r5: review 11 builds the generic provider now as oauth2() and oidc() and allows email as display data only. No change needed here: email stays display data, never an identity key (REQ-0095)."
         }
       ],
       "history": [
@@ -485,10 +493,10 @@
     },
     {
       "id": "BRN-0012",
-      "revision": 6,
+      "revision": 7,
       "kind": "idea",
       "title": "Backend API for the app's server code",
-      "description": "verifyAccessToken(token): local verification (signature, iss, aud, exp and nbf with the configured clock skew (default 5 seconds, maximum 60; review 2 point 6a), and kid lookup) returning claims or a typed failure. getUser, listUsers (paged), banUser and unbanUser (ban revokes all sessions), revokeSession, revokeAllSessions, deleteUser (hard delete of accounts and sessions, user row anonymised, for GDPR), setPublicMetadata and setPrivateMetadata, typed with TypeScript generics. In-process hooks: onUserCreated, onUserUpdated, onUserDeleted, onSignIn. In Convex they run in the same transaction so the app keeps its own user data in step without webhooks; the Convex spike verified it for a component: a hook called through a function handle runs in the caller's transaction and a throw rolls everything back (BRN-0041). A hook that throws stops the commit. No dashboard in v1; admin actions are functions the app exposes as it sees fit. The CLI is evo-auth: init, keys generate|rotate|activate and check (BRN-0034; the activate step is from the list review 3 confirmed, BRN-0046). Review 3 ruling G (BRN-0046): ban is an internal function run only with deployment access (for Convex, npx convex run); there is no evo-auth ban, which supersedes the banning wording of spec section 8.",
+      "description": "verifyAccessToken(token): local verification (signature, iss, aud, exp and nbf with the configured clock skew (default 5 seconds, maximum 60; review 2 point 6a), and kid lookup) returning claims or a typed failure. getUser, listUsers (paged), banUser and unbanUser (ban revokes all sessions), revokeSession, revokeAllSessions, deleteUser (hard delete of accounts and sessions, user row anonymised, for GDPR), setPublicMetadata and setPrivateMetadata, typed with TypeScript generics. In-process hooks: onUserCreated, onUserUpdated, onUserDeleted, onSignIn. In Convex they run in the same transaction so the app keeps its own user data in step without webhooks; the Convex spike verified it for a component: a hook called through a function handle runs in the caller's transaction and a throw rolls everything back (BRN-0041). A hook that throws stops the commit. No dashboard in v1; admin actions are functions the app exposes as it sees fit. The CLI is evo-auth: init, keys generate|rotate|activate and check (BRN-0034; the activate step is from the list review 3 confirmed, BRN-0046). Review 3 ruling G (BRN-0046): ban is an internal function run only with deployment access (for Convex, npx convex run); there is no evo-auth ban, which supersedes the banning wording of spec section 8. Amended by review 11 (BRN-0075, BRN-0076): an admin web UI is now built, as AdminPanel over admin routes under {basePath}/admin/ for the user ids in config.admins.userIds; the server functions, ban among them, stay beside it.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -537,6 +545,10 @@
         {
           "revision": 6,
           "summary": "Accepted by the lead (IMP-0004) on the spec author's rulings in reviews 1 to 8; status draft to accepted, contract unchanged."
+        },
+        {
+          "revision": 7,
+          "summary": "Marked the points review 11 supersedes (records pass 10, BRN-0077)."
         }
       ],
       "evidence": []
@@ -605,10 +617,10 @@
     },
     {
       "id": "BRN-0014",
-      "revision": 4,
+      "revision": 5,
       "kind": "idea",
       "title": "React package",
-      "description": "AuthProvider holds the access token in memory, takes initialState from the server (BRN-0028) and refreshes before expiry, straight away if the token expires within 30 seconds. One refresh is in flight at a time across tabs, using the Web Locks API, with BroadcastChannel sharing the result. Hooks: useAuth() gives { isLoaded, isSignedIn, userId, sessionId, getToken() }; useUser() gives { isLoaded, user }; useSessions(). Control components: SignedIn, SignedOut, AuthLoading, RedirectToSignIn (sends the current path and query). Unstyled components: SignInButton provider=github, SignOutButton. Styled components: SignIn (a card listing configured providers), UserButton (avatar menu: profile, sign out), UserProfile (linked accounts, active sessions with revoke, delete account, which sends the user through the provider again when reverification is required). Styling: CSS variables for every colour, radius and font, with no hard-coded colours, an appearance option for CSS variables and class-name slots, and overridable UI strings (English only). Components are small, keyboard accessible, meet WCAG 2.2 AA contrast with default tokens and work at phone width. Convex bridge: ConvexProviderWithEvoAuth, built on Convex's ConvexProviderWithAuth with { isLoading, isAuthenticated, fetchAccessToken }. SSR helper: getAuth(request) returns { state, accessToken?, expiresAt?, user? }; it passes on the access token it already verified from the session cookie and mints nothing. It works with any Fetch-based framework; TanStack Start is the main example. FROM THE SPIKE AND REVIEW 2. Web Locks and BroadcastChannel exist in Chromium, Firefox and WebKit, and a lock held in one tab blocks the same name in another tab of the origin and is released when the holding tab closes (BRN-0042). navigator.locks exists only in secure contexts; it was not tested on a plain http origin that is not localhost. Start's server render adds three inline scripts (scroll restoration, the hydration payload and a stream-boundary script), so a strict CSP needs a nonce generated fresh for each response; the example app shows it and the docs say so, and the package's own components ship no inline scripts (review 2 point 6e). Whether createRouter({ ssr: { nonce } }) covers every inline script is not verified.",
+      "description": "AuthProvider holds the access token in memory, takes initialState from the server (BRN-0028) and refreshes before expiry, straight away if the token expires within 30 seconds. One refresh is in flight at a time across tabs, using the Web Locks API, with BroadcastChannel sharing the result. Hooks: useAuth() gives { isLoaded, isSignedIn, userId, sessionId, getToken() }; useUser() gives { isLoaded, user }; useSessions(). Control components: SignedIn, SignedOut, AuthLoading, RedirectToSignIn (sends the current path and query). Unstyled components: SignInButton provider=github, SignOutButton. Styled components: SignIn (a card listing configured providers), UserButton (avatar menu: profile, sign out), UserProfile (linked accounts, active sessions with revoke, delete account, which sends the user through the provider again when reverification is required). Styling: CSS variables for every colour, radius and font, with no hard-coded colours, an appearance option for CSS variables and class-name slots, and overridable UI strings (English only). Components are small, keyboard accessible, meet WCAG 2.2 AA contrast with default tokens and work at phone width. Convex bridge: ConvexProviderWithEvoAuth, built on Convex's ConvexProviderWithAuth with { isLoading, isAuthenticated, fetchAccessToken }. SSR helper: getAuth(request) returns { state, accessToken?, expiresAt?, user? }; it passes on the access token it already verified from the session cookie and mints nothing. It works with any Fetch-based framework; TanStack Start is the main example. FROM THE SPIKE AND REVIEW 2. Web Locks and BroadcastChannel exist in Chromium, Firefox and WebKit, and a lock held in one tab blocks the same name in another tab of the origin and is released when the holding tab closes (BRN-0042). navigator.locks exists only in secure contexts; it was not tested on a plain http origin that is not localhost. Start's server render adds three inline scripts (scroll restoration, the hydration payload and a stream-boundary script), so a strict CSP needs a nonce generated fresh for each response; the example app shows it and the docs say so, and the package's own components ship no inline scripts (review 2 point 6e). Whether createRouter({ ssr: { nonce } }) covers every inline script is not verified. Amended by review 11 (BRN-0074 to BRN-0076): UserProfile also shows the user's own id, so an operator can find it for config.admins.userIds, and offers Connect account and unlinking behind reverification; AdminPanel comes from the separate entry @evo-auth/react/admin and is desktop only.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -648,6 +660,10 @@
         {
           "revision": 4,
           "summary": "Accepted by the lead (IMP-0004) on the spec author's rulings in reviews 1 to 8; status draft to accepted, contract unchanged."
+        },
+        {
+          "revision": 5,
+          "summary": "Marked the points review 11 supersedes (records pass 10, BRN-0077)."
         }
       ],
       "evidence": []
@@ -741,10 +757,10 @@
     },
     {
       "id": "BRN-0017",
-      "revision": 4,
+      "revision": 5,
       "kind": "idea",
       "title": "Phases and what phase 1 leaves out",
-      "description": "Phase 1: GitHub sign-in on Convex and any Fetch-based framework. It covers core with the Fetch handler, the storage adapter interface and the in-memory adapter; the Convex adapter; the React package; the GitHub provider; the evo-auth CLI; the example app (TanStack Start and Convex); public-project basics and publish-ready packages; with the security requirements and the tests and acceptance passing. Left out of phase 1 (review 1 point 11): a dashboard; Clerk-style development and production instance keys (one env set per deployment is enough); JWT templates; satellite and multi-domain setups; organisations; webhooks (phase 2, with the standalone server); language packs (English only, overridable); RegExp redirect origins; impersonation; MFA and passkeys; the generic OAuth/OIDC provider (phase 2). Phase 2 (any project): the standalone server package (Node HTTP and SQLite, same core); signed webhooks for apps whose database is elsewhere (HMAC-SHA256, id and timestamp headers, at-least-once delivery, dedupe by id); the generic OAuth/OIDC provider. More providers come only as the owner picks them. Phase 3 (if a project needs it): organisations, roles and permissions in an o claim like Clerk's, and invitations.",
+      "description": "Phase 1: GitHub sign-in on Convex and any Fetch-based framework. It covers core with the Fetch handler, the storage adapter interface and the in-memory adapter; the Convex adapter; the React package; the GitHub provider; the evo-auth CLI; the example app (TanStack Start and Convex); public-project basics and publish-ready packages; with the security requirements and the tests and acceptance passing. Left out of phase 1 (review 1 point 11): a dashboard; Clerk-style development and production instance keys (one env set per deployment is enough); JWT templates; satellite and multi-domain setups; organisations; webhooks (phase 2, with the standalone server); language packs (English only, overridable); RegExp redirect origins; impersonation; MFA and passkeys; the generic OAuth/OIDC provider (phase 2). Phase 2 (any project): the standalone server package (Node HTTP and SQLite, same core); signed webhooks for apps whose database is elsewhere (HMAC-SHA256, id and timestamp headers, at-least-once delivery, dedupe by id); the generic OAuth/OIDC provider. More providers come only as the owner picks them. Phase 3 (if a project needs it): organisations, roles and permissions in an o claim like Clerk's, and invitations. Amended by review 11 (BRN-0073 to BRN-0077, DEC-0010): the dashboard, as an admin component an app mounts (not a hosted dashboard), and the generic OAuth 2 and OIDC provider are now built after phase 1; the standalone server and webhooks stay in phase 2.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -774,6 +790,10 @@
         {
           "revision": 4,
           "summary": "Kind normalised from scope to idea for uniform records."
+        },
+        {
+          "revision": 5,
+          "summary": "Marked the points review 11 supersedes (records pass 10, BRN-0077)."
         }
       ],
       "evidence": []
@@ -944,8 +964,8 @@
         {
           "id": "BRN-0009",
           "relation": "derives_from",
-          "reviewed_revision": 4,
-          "review_note": "Read BRN-0009 r3: state and code_verifier now live in the sealed __Host-evo_oauth cookie; start stores nothing. Checked against this item; no change needed here."
+          "reviewed_revision": 5,
+          "review_note": "Read BRN-0009 r5: review 11 builds the generic provider now as oauth2() and oidc() and allows email as display data only. No change needed here: github() is unchanged and these GitHub facts stand."
         }
       ],
       "history": [
@@ -1000,8 +1020,8 @@
         {
           "id": "BRN-0014",
           "relation": "derives_from",
-          "reviewed_revision": 4,
-          "review_note": "Read BRN-0014 r3: records Web Locks and BroadcastChannel as verified in three browsers and the strict-CSP nonce need. Checked against this item's current text."
+          "reviewed_revision": 5,
+          "review_note": "Read BRN-0014 r5: review 11 adds the user id, Connect account and unlinking to UserProfile and AdminPanel in a separate entry. No change needed here: the tooling facts stand; AdminPanel uses the same test tools."
         }
       ],
       "history": [
@@ -1169,8 +1189,8 @@
         {
           "id": "BRN-0014",
           "relation": "derives_from",
-          "reviewed_revision": 4,
-          "review_note": "Read BRN-0014 r3: records Web Locks and BroadcastChannel as verified in three browsers and the strict-CSP nonce need. Checked against this item's current text."
+          "reviewed_revision": 5,
+          "review_note": "Read BRN-0014 r5: review 11 adds the user id, Connect account and unlinking to UserProfile and AdminPanel in a separate entry. No change needed here: the self-service endpoints stand; the unlink route is REQ-0096."
         },
         {
           "id": "BRN-0010",
@@ -1327,8 +1347,8 @@
         {
           "id": "BRN-0014",
           "relation": "derives_from",
-          "reviewed_revision": 4,
-          "review_note": "Read BRN-0014 r3: records Web Locks and BroadcastChannel as verified in three browsers and the strict-CSP nonce need. Checked against this item's current text."
+          "reviewed_revision": 5,
+          "review_note": "Read BRN-0014 r5: review 11 adds the user id, Connect account and unlinking to UserProfile and AdminPanel in a separate entry. No change needed here: how the server render hands over the session is unchanged."
         },
         {
           "id": "BRN-0008",
@@ -1674,8 +1694,8 @@
         {
           "id": "BRN-0009",
           "relation": "derives_from",
-          "reviewed_revision": 4,
-          "review_note": "Read BRN-0009 r3: state and code_verifier now live in the sealed __Host-evo_oauth cookie; start stores nothing. This item was revised in the same change to match."
+          "reviewed_revision": 5,
+          "review_note": "Read BRN-0009 r5: review 11 builds the generic provider now as oauth2() and oidc() and allows email as display data only. No change needed here: the binding of the attempt to the browser is unchanged; the nonce is sealed beside state (REQ-0093)."
         },
         {
           "id": "BRN-0035",
@@ -2138,8 +2158,8 @@
         {
           "id": "BRN-0014",
           "relation": "derives_from",
-          "reviewed_revision": 4,
-          "review_note": "Read BRN-0014 r3: the React package and the server-render hand-off, now with Web Locks verified in three browsers and the nonce need. The spike tests those parts."
+          "reviewed_revision": 5,
+          "review_note": "Read BRN-0014 r5: review 11 adds the user id, Connect account and unlinking to UserProfile and AdminPanel in a separate entry. No change needed here: the spike's browser facts stand."
         }
       ],
       "history": [
@@ -3735,6 +3755,524 @@
         {
           "revision": 1,
           "summary": "Recorded from the lead rulings of the builds merged after records pass 8 and the wording notes of earlier passes (records pass 9); the lead accepted its own rulings within DEC-0001."
+        }
+      ]
+    },
+    {
+      "id": "BRN-0067",
+      "revision": 1,
+      "kind": "idea",
+      "title": "Owner, 12 November 2026: is there already a GitHub OAuth library",
+      "description": "The owner asked on 12 November 2026, with phase 1 built: \"isnt there already a github oauth thing out there?\" The lead answered that Better Auth and others exist. The lead's choice to stay on Evo Auth is BRN-0070 (DEC-0010).",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0017",
+        "BRN-0067"
+      ],
+      "links": [
+        {
+          "id": "BRN-0017",
+          "relation": "derives_from",
+          "reviewed_revision": 5,
+          "review_note": "Read BRN-0017 r5: the question was asked with phase 1, as BRN-0017 scopes it, built."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Recorded in the owner's words from the request of 12 November 2026 (records pass 10); accepted by the lead under DEC-0010 as the pitch the review 11 rulings answer."
+        }
+      ]
+    },
+    {
+      "id": "BRN-0068",
+      "revision": 1,
+      "kind": "idea",
+      "title": "Owner, 12 November 2026: how easy is it to add OAuth providers",
+      "description": "The owner asked on 12 November 2026: \"also how easy is it to add oauth providers?\" The lead answered that a new provider was a small file but a change inside Evo Auth, since the provider interface was internal and the credential names were a table that knew only GitHub. The answer is BRN-0070 and the rulings of BRN-0073 and BRN-0074.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0009",
+        "BRN-0068"
+      ],
+      "links": [
+        {
+          "id": "BRN-0009",
+          "relation": "derives_from",
+          "reviewed_revision": 5,
+          "review_note": "Read BRN-0009 r5: the question is about adding providers beyond the GitHub-first set BRN-0009 describes."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Recorded in the owner's words from the request of 12 November 2026 (records pass 10); accepted by the lead under DEC-0010 as the pitch the review 11 rulings answer."
+        }
+      ]
+    },
+    {
+      "id": "BRN-0069",
+      "revision": 1,
+      "kind": "idea",
+      "title": "Owner, 12 November 2026: is there a web UI like Clerk's",
+      "description": "The owner asked on 12 November 2026: \"also do we have a web ui like clerk does or similar?\" The lead answered that the components exist but an admin dashboard does not. The answer is BRN-0070 and the rulings of BRN-0075 and BRN-0076.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0005",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0069"
+      ],
+      "links": [
+        {
+          "id": "BRN-0012",
+          "relation": "derives_from",
+          "reviewed_revision": 7,
+          "review_note": "Read BRN-0012 r7: the question is about the admin side that BRN-0012 left to server functions with no dashboard."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Recorded in the owner's words from the request of 12 November 2026 (records pass 10); accepted by the lead under DEC-0010 as the pitch the review 11 rulings answer."
+        }
+      ]
+    },
+    {
+      "id": "BRN-0070",
+      "revision": 1,
+      "kind": "decision",
+      "title": "DEC-0010: providers by configuration and an admin UI, on Evo Auth (the lead's choices)",
+      "description": "Source: decisions.json DEC-0010. After the three questions of BRN-0067 to BRN-0069 the owner said \"ok wwud for the stuff i requested\", asking the lead to decide. These are the lead's choices, made at the owner's request, not the owner's own words; the owner can redirect any of them. (1) Stay on Evo Auth: it is built and its gate passes. (2) Build the generic OAuth 2 and OpenID Connect provider that REQ-0038 placed in phase 2, so an app adds a provider by configuration with no change inside Evo Auth, and let an app supply a provider of its own; named presets still wait for the owner's pick. (3) Build an admin web UI as a component an app mounts on its own page, not a hosted dashboard. The design of both is settled with the spec's author (DEC-0001); the admin UI's look needs a mockup the owner approves before it is built. Consequences: REQ-0038 and REQ-0070 change (the generic provider leaves phase 2 and a dashboard is no longer left out; the standalone server and webhooks stay in phase 2); an admin surface reachable from a browser is new attack surface and gets the stricter review.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0005",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0017",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070"
+      ],
+      "links": [
+        {
+          "id": "BRN-0067",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0067 r1: the first of the owner's three questions this decision answers."
+        },
+        {
+          "id": "BRN-0068",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0068 r1: the second question: adding providers."
+        },
+        {
+          "id": "BRN-0069",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0069 r1: the third question: a web UI."
+        },
+        {
+          "id": "BRN-0017",
+          "relation": "derives_from",
+          "reviewed_revision": 5,
+          "review_note": "Read BRN-0017 r5: the decision moves the generic provider out of phase 2 and takes the dashboard out of the phase 1 exclusions BRN-0017 lists."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Recorded from decisions.json DEC-0010 (records pass 10); the lead's own decision, made at the owner's request to decide, accepted within DEC-0001."
+        }
+      ]
+    },
+    {
+      "id": "BRN-0071",
+      "revision": 1,
+      "kind": "research_finding",
+      "title": "Research: Clerk's custom OAuth and OIDC connections and account linking, read by the spec's author",
+      "description": "What the spec's author read in Clerk's docs on 12 November 2026 for rulings A1 and A6 of review 11. Clerk's custom social connection is OIDC-first: a name, a key, a discovery endpoint, the client id and secret, and optional PKCE. Manual endpoint setup is available, a user-info URL takes priority over the id_token, and attribute mapping covers non-standard claims. Clerk allows an email_verified mapping set to a constant true, with a warning. Clerk links accounts automatically on a matching verified email. What this product does instead is BRN-0073 and BRN-0074.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0005",
+        "BRN-0009",
+        "BRN-0068",
+        "BRN-0071"
+      ],
+      "links": [
+        {
+          "id": "BRN-0068",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0068 r1: research done to answer how providers are added."
+        },
+        {
+          "id": "BRN-0005",
+          "relation": "derives_from",
+          "reviewed_revision": 3,
+          "review_note": "Read BRN-0005 r3: extends the account of how Clerk works with its custom connections and linking."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Recorded from .design/evo-auth-spec-review-11.md (records pass 10); the lead accepted it on the spec author's rulings in review 11 under DEC-0010, as IMP-0004 did for phase 1."
+        }
+      ],
+      "sources": [
+        {
+          "ref": "https://clerk.com/docs/guides/configure/auth-strategies/social-connections/custom-provider",
+          "checked": "2026-11-12"
+        },
+        {
+          "ref": "https://clerk.com/docs/guides/configure/auth-strategies/enterprise-connections/oidc/custom-provider",
+          "checked": "2026-11-12"
+        },
+        {
+          "ref": "https://clerk.com/docs/guides/configure/auth-strategies/social-connections/account-linking",
+          "checked": "2026-11-12"
+        }
+      ]
+    },
+    {
+      "id": "BRN-0072",
+      "revision": 1,
+      "kind": "research_finding",
+      "title": "Research: Clerk's dashboard user pages, impersonation and admin logs, read by the spec's author",
+      "description": "What the spec's author read in Clerk's docs on 12 November 2026 for ruling B1 of review 11. Clerk's dashboard has users with search; a user profile showing identifiers, connected accounts and public, private and unsafe metadata, with edit; impersonate, lock, ban and delete; devices, with revoke one and revoke all; and admin logs. What this product builds from it is BRN-0075.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0005",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0069",
+        "BRN-0072"
+      ],
+      "links": [
+        {
+          "id": "BRN-0069",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0069 r1: research done to answer whether there is a web UI like Clerk's."
+        },
+        {
+          "id": "BRN-0005",
+          "relation": "derives_from",
+          "reviewed_revision": 3,
+          "review_note": "Read BRN-0005 r3: extends the account of how Clerk works with its dashboard."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Recorded from .design/evo-auth-spec-review-11.md (records pass 10); the lead accepted it on the spec author's rulings in review 11 under DEC-0010, as IMP-0004 did for phase 1."
+        }
+      ],
+      "sources": [
+        {
+          "ref": "https://clerk.com/docs/guides/dashboard/user-profile",
+          "checked": "2026-11-12"
+        },
+        {
+          "ref": "https://clerk.com/docs/guides/users/impersonation",
+          "checked": "2026-11-12"
+        },
+        {
+          "ref": "https://clerk.com/docs/guides/dashboard/logs/admin-logs",
+          "checked": "2026-11-12"
+        }
+      ]
+    },
+    {
+      "id": "BRN-0073",
+      "revision": 1,
+      "kind": "decision",
+      "title": "Review 11 A1 to A4: provider factories, explicit endpoints, id_token checks and credential naming",
+      "description": "Source: .design/evo-auth-spec-review-11.md section A, the spec author's rulings of 12 November 2026, settled by the author at the owner's direction (DEC-0001), not by the owner. (A1, confidence 88%) Two kinds, as two factories that return the same provider object, oauth2({...}) and oidc({...}); an app may also pass its own provider object, so the Provider type becomes a public export. Reason: many providers (GitHub among them) are plain OAuth 2 with a user-info endpoint, while OIDC providers give a signed identity worth checking, and one factory could not cover both without a mode flag that changes its security properties; a custom provider object is trusted app code, and state, PKCE, sealing and the session stay in core whatever it does. This reverses the earlier ruling that the interface stays internal until phase 2. (A2, 85%) Explicit endpoints in the config and no discovery at run time. oauth2: id, label, authorizationEndpoint, tokenEndpoint, userinfoEndpoint, scopes, tokenAuth client_secret_basic or client_secret_post (default basic) and profile, which maps claim paths to fields (providerUserId required; login, name, avatarUrl, email and emailVerified optional). oidc: id, label, issuer, authorizationEndpoint, tokenEndpoint, jwksUri, optional userinfoEndpoint, scopes (must include openid; default openid profile email) and optional profile overrides; providerUserId is always sub. evo-auth check fetches {issuer}/.well-known/openid-configuration and reports any endpoint that differs. Reason against discovery at run time: Convex keeps no module state, so every sign-in would fetch it, and the endpoints would change without a deploy. The validator refuses an id outside the A4 grammar, a duplicate id, an endpoint that is not https: (except loopback http: with cookies.devMode), an endpoint with userinfo, a fragment or a query string, a scope containing whitespace, an oidc provider without openid, a claim path that is not dot-separated identifiers, and emailVerified set to a constant true (Clerk allows it with a warning; this product does not). No extra authorization parameters until a preset needs one. (A3, 90%) id_token checks in order, any failure being oauth_failed: parse as compact JWS; alg in the allowlist RS256 and ES256 (none and HS* refused); fetch jwksUri on each callback (acceptable because sign-in is rare and the callback bucket limits it); pick keys by kid when the header has one, otherwise by kty and alg, then verify (the kid is only a selection hint); iss equals issuer exactly, aud contains the client id and, with more than one aud value, azp equals the client id; exp later than now minus the clock skew, iat no later than now plus the skew, sub 1 to 255 characters; nonce equals the nonce sealed in the sign-in cookie beside state and codeVerifier, compared in constant time. at_hash is not required, because the token comes straight from the token endpoint over TLS. (A4, 92%) Credentials follow a naming rule: the id grammar is ^[a-z][a-z0-9]{1,31}$ and the variables are EVO_AUTH_{ID_UPPERCASE}_CLIENT_ID and EVO_AUTH_{ID_UPPERCASE}_CLIENT_SECRET, which GitHub's names already fit. PROVIDER_CREDENTIALS is replaced by the rule; secrets.providerCredentials(id) reads the derived names and only the auth role gets them; the definition table documents the pattern once; evo-auth init writes both variables for each configured provider into .env.example; evo-auth check and createAuth refuse a configured provider whose two variables are missing, naming them.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0005",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0017",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0073"
+      ],
+      "links": [
+        {
+          "id": "BRN-0070",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0070 r1: the lead's decision whose provider half these rulings design."
+        },
+        {
+          "id": "BRN-0071",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0071 r1: the Clerk research A1 and A2 weigh."
+        },
+        {
+          "id": "BRN-0009",
+          "relation": "derives_from",
+          "reviewed_revision": 5,
+          "review_note": "Read BRN-0009 r5: supersedes the provider interface staying internal and the generic provider waiting for phase 2."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Recorded from .design/evo-auth-spec-review-11.md (records pass 10); the lead accepted it on the spec author's rulings in review 11 under DEC-0010, as IMP-0004 did for phase 1."
+        }
+      ]
+    },
+    {
+      "id": "BRN-0074",
+      "revision": 1,
+      "kind": "decision",
+      "title": "Review 11 A5 to A8: email as display data, separate users with explicit linking, reverification, and the fake OIDC provider",
+      "description": "Source: .design/evo-auth-spec-review-11.md section A, settled by the spec's author (DEC-0001). (A5, confidence 85%) Email is display data only: ProviderProfile and the account row gain email? and emailVerified (default false), and the user record shows the primary account's email. Nothing reads it to link, find or deduplicate users. github() stays as it is: adding email there needs the user:email scope and a second API call, and nobody has asked for it. (A6, 88%) Two providers, one person: separate users by default, never linked by email. Clerk links automatically on a matching verified email; this product refuses to, because with app-defined providers a misconfigured or hostile provider that asserts someone else's verified email would take over that person's account. Linking is explicit only: a signed-in user chooses Connect account in UserProfile, behind reverification, which is a sealed-cookie intent link carrying the session id; a link is refused when the provider account already belongs to another user; unlinking is allowed while at least one account remains. Reason: separate users are safe, and explicit linking is the only rule that needs no trust in the provider's email. (A7, 82%) Reverification with a provider that ignores the prompt: oidc sends prompt=login and max_age=0; when the id_token carries auth_time it must be no earlier than the reverify start minus the skew; when it is absent, GitHub's documented limit applies (the round trip proves control of the provider session, not a fresh login). oauth2 sends no prompt, and the docs state the same limit for it. github() keeps select_account. (A8, 92%) Tests: extend the existing node:http fake with a fake OIDC provider (a discovery document, a JWKS of WebCrypto-generated RS256 and ES256 keys, token and user-info endpoints, and switches for a wrong iss, aud or nonce, an expired token, alg none, HS256, an unknown kid and a missing auth_time), and one provider conformance suite that every factory passes against the fakes. No new dependency.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0014",
+        "BRN-0017",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0073",
+        "BRN-0074"
+      ],
+      "links": [
+        {
+          "id": "BRN-0073",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0073 r1: continues the provider rulings with email, linking, reverification and tests."
+        },
+        {
+          "id": "BRN-0071",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0071 r1: A6 answers Clerk's automatic linking on a verified email."
+        },
+        {
+          "id": "BRN-0014",
+          "relation": "derives_from",
+          "reviewed_revision": 5,
+          "review_note": "Read BRN-0014 r5: Connect account is added to UserProfile, which BRN-0014 describes."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Recorded from .design/evo-auth-spec-review-11.md (records pass 10); the lead accepted it on the spec author's rulings in review 11 under DEC-0010, as IMP-0004 did for phase 1."
+        }
+      ]
+    },
+    {
+      "id": "BRN-0075",
+      "revision": 1,
+      "kind": "decision",
+      "title": "Review 11 B1 to B3: the admin UI's first set, who is an admin, and the admin routes",
+      "description": "Source: .design/evo-auth-spec-review-11.md section B, settled by the spec's author (DEC-0001). (B1, confidence 85%) Smallest first set: the user list (paged, with exact search), user detail (accounts, created, banned, public metadata read-only), the user's live sessions with revoke one and revoke all, ban and unban, delete, and recent events per user and site-wide. Left out: impersonation (out since review 1), lock (there are no passwords), user creation, metadata editing and private metadata. (B2, 87%) An admin is a user id in config.admins.userIds, checked on the server on every admin request. The default is empty, and with no admins every admin route answers not_found (404), as though the routes do not exist. Reason: explicit, reviewable in the app's code and safe by default; a claim in the token would make admin status as stale as the token, and an app-supplied function is more flexible but nobody needs it yet. Changing admins needs a deploy. Operators find their own id in UserProfile. (B3, 85%) New routes under {basePath}/admin/, never functions the app exposes. Each admin request needs a Bearer access token, a live session read from storage (not the token alone), a user who is not banned and whose id is in the list, the Origin check on POSTs, and the buckets admin_read (per session, 300 per 600 s) and admin_write (per session, 30 per 600 s). A non-admin gets 404. Reverification within reverification.maxAgeSeconds applies to ban, unban and delete; revoking sessions is protective, so it is not behind reverification. Reason: exposing the server API through each app's own functions would make every app re-implement the authorisation check, and an admin key must never reach the browser.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0005",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0017",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0072",
+        "BRN-0075"
+      ],
+      "links": [
+        {
+          "id": "BRN-0070",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0070 r1: the lead's decision whose admin half these rulings design."
+        },
+        {
+          "id": "BRN-0072",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0072 r1: the Clerk research B1 chooses from."
+        },
+        {
+          "id": "BRN-0012",
+          "relation": "derives_from",
+          "reviewed_revision": 7,
+          "review_note": "Read BRN-0012 r7: the admin routes are added beside the server functions BRN-0012 describes, which stay."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Recorded from .design/evo-auth-spec-review-11.md (records pass 10); the lead accepted it on the spec author's rulings in review 11 under DEC-0010, as IMP-0004 did for phase 1."
+        }
+      ]
+    },
+    {
+      "id": "BRN-0076",
+      "revision": 1,
+      "kind": "decision",
+      "title": "Review 11 B4 to B8: admin reads, what admin actions record, what the browser never gets, AdminPanel, and the addendum",
+      "description": "Source: .design/evo-auth-spec-review-11.md section B, settled by the spec's author (DEC-0001), with the addendum B8 the author gave after the records brief was written. (B4, confidence 85%) Users: page size LIST_USERS_PAGE_LIMIT; exact search by user id, provider login or email through indexed equality (no prefix search); a filter for banned users. User detail: the API's view of the user without privateMetadata, plus an isAdmin flag. A user's sessions: live only, at most 100, with sessionId, createdAt, expiresAt and user-agent text. Events per user and site-wide, newest first, 100 per page: type, at, sessionId?, reason?, actorUserId?. Private metadata is never shown, because apps keep server-only data there and private has to mean it stays on the server. (B5, 88%) Every admin write records the existing event type plus actorUserId; such an event belongs to the actor and names the target only by id, so deleting the target does not erase the record of who deleted them. Admin routes refuse any write on the caller themselves (they use their own self-service flows) and on any user in the admins list; removing an admin needs a deploy first. (B6, 95%) Never sent to the browser: privateMetadata; address HMACs; nonce hashes, generations and any MAC material; purgeAt and eventsUntil; provider tokens; secrets; and the admins list itself, beyond the per-user isAdmin flag. (B7, 88%) One AdminPanel from a separate entry, @evo-auth/react/admin, so admin code stays out of ordinary bundles whatever the bundler does; it uses the existing CSS-variable appearance and overridable strings, is desktop only by the owner's UI rule, renders a not-available state when the routes answer 404, and its parts are not exposed until someone needs them. (B8, addendum) (1) Admin event rows also carry userId, the user the event is about. An events response carries users: { [id]: { displayName, login? } } for the ids on that page, user and actor alike; a deleted user is absent from the map, and the map holds only those two fields, no email and no metadata. The extra reads, at most 200 point reads for a page of 100, are fine: the admin_read bucket counts requests, not reads. (2) The exact search and the banned filter combine with AND: the filter applies to the search's results too. (3) Reverification from the admin page is REQ-0028's flow, the same as UserProfile's: the browser goes to the provider at once and the page asks for a fresh confirm click on return; one flow in the product, not two; it applies to ban, unban and delete.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0014",
+        "BRN-0017",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0072",
+        "BRN-0075",
+        "BRN-0076"
+      ],
+      "links": [
+        {
+          "id": "BRN-0075",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0075 r1: continues the admin rulings with the reads, the recording rule, the never-sent list and the page."
+        },
+        {
+          "id": "BRN-0014",
+          "relation": "derives_from",
+          "reviewed_revision": 5,
+          "review_note": "Read BRN-0014 r5: AdminPanel follows the appearance and strings of the React package BRN-0014 describes."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Recorded from .design/evo-auth-spec-review-11.md (records pass 10); the lead accepted it on the spec author's rulings in review 11 under DEC-0010, as IMP-0004 did for phase 1. The addendum B8 was given by the author after the records brief and is taken from the lead's message, as the lead adds it to the review file on master."
+        }
+      ]
+    },
+    {
+      "id": "BRN-0077",
+      "revision": 1,
+      "kind": "decision",
+      "title": "Review 11 C and D: build order, scope, what it supersedes, the lead's rulings for the plan, and the author's corrections to the records pass",
+      "description": "Source: .design/evo-auth-spec-review-11.md section C (the spec's author, DEC-0001) and the lead's rulings in the records brief (records pass 10). Order: 1 export Provider and switch to the A4 credential naming; 2 oauth2() with the conformance suite; 3 oidc() with the fake OIDC provider; 4 the email fields; 5 the admin reads and routes in core and the Convex component's functions; 6 AdminPanel; 7 explicit account linking. Reason: each step stands on the one before; the admin UI is more useful once users can come from several providers, and linking has the most moving parts. Out of scope: named presets (the owner's pick, per REQ-0038), discovery at run time, linking by email, SAML, impersonation, lock, user creation, metadata editing, private metadata display, organisations and an app-supplied admin function. Supersedes: review 1 point 11 left the dashboard and the generic OIDC provider out of phase 1, and both are now in; the provider interface was internal and is now public; ARC-0026's rule that a refusal never says whether a user exists gains a scoped exception for admins; review 3 G's banning stays a server function, and the admin route is added beside it; the command line still holds no deployment credentials. The author's rating: complexity high, confidence 82%; the largest risks are the id_token validation path, which only the fake provider tests, and the admin authorisation path, and both get the stricter security review. The author recommends one real OIDC sign-in against a provider the owner already has an account with before oidc() is called done; which provider is the owner's choice, because it is the owner's account. Lead rulings: the admin page's requirement is REQ-0091, and its mockup, which another agent is building, needs the owner's approval before AdminPanel is built; the review 11 tasks are reviewed as security work (auth logic, tokens, admin authorisation) except the docs, and each review covers only what its branch changes; the real OIDC sign-in is not a test in the plan, because it needs the owner's account, and is listed as the owner's item on the oidc() task. Section D (the author's answers to the records pass, 12 November 2026; the lead is adding them to the review file on master). Stand as the records pass chose them: the admin paths; 404 for a missing or bad token; 400 invalid_request for a write on oneself or another admin; 200 {done: true}; search capped at 100 with truncated and no cursor; up to 400 reads for an events page; the email bounds and emailVerified only for the boolean true; GET /me shows no email; the authorizationUrl, fetchProfile and ProviderTokens changes; the user-info sub rule; the 32-byte nonce; evo-auth check exiting 1 on a discovery mismatch or an unreadable document; the fake OIDC provider in packages/core/test-support; two round trips for linking; POST /account/unlink with reverification and providerUserId in GET /me's accounts; the admin page's cursors, pending action and the example's empty admins.userIds. Corrections: (D1) an admin request is checked in the order route, method, Origin, token, the admins list, the live session, the bucket, input, target, then reverification, so an admin is never sent to the provider for an action that is then refused on themselves or another admin. (D2) admins.userIds entries are at most 64 printable ASCII characters, the storage contract's rule for user ids. (D3) login and email are indexed on lowercase forms written beside the displayed values (loginLower, emailLower), the search lowercases its term, and the indexes are accounts.by_loginLower and accounts.by_emailLower; users.by_bannedAt and authEvents.by_userId_actorUserId stand. (D4) The promise of review 10 sections 20 and 21 is restated: no event written by the user's own flows outlives the session row it names; admin actor events kept after their target's deletion are excluded by design, and nothing reads a session through an event; the property test is scoped to match. (D5) validateConfig checks every provider's generic shape, whichever way it was made (the id grammar, the label rules, the six members and their types, duplicate ids), and keeps the loopback http rule; the factories still check their own options. Reason: an app-supplied provider object never passes through a factory. (D6) oidc() stays client_secret_basic only, and evo-auth check also exits 1 when the discovery document lists token_endpoint_auth_methods_supported without client_secret_basic. (D7) providerCredentials(id)'s first call means within one createAuth instance, which is built per request; nothing is cached across requests. (D8) A5 is worded: no decision about identity or access reads email; the admin's exact email search is a lookup whose result is shown and never acted on automatically, so it is not an exception. (D9) Linking and unlinking record account_linked and account_unlinked, naming the user, the provider and providerUserId, with no session id; unlinking the last remaining account is refused. (D10) The docs show how an operator adds their own id to admins.userIds.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0014",
+        "BRN-0017",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077"
+      ],
+      "links": [
+        {
+          "id": "BRN-0073",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0073 r1: orders the provider rulings."
+        },
+        {
+          "id": "BRN-0074",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0074 r1: orders the email, linking and test rulings."
+        },
+        {
+          "id": "BRN-0075",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0075 r1: orders the admin rulings."
+        },
+        {
+          "id": "BRN-0076",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0076 r1: orders the admin reads and page."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Recorded from .design/evo-auth-spec-review-11.md (records pass 10); the lead accepted it on the spec author's rulings in review 11 under DEC-0010, as IMP-0004 did for phase 1. The lead rulings for the plan are the lead's, within DEC-0001."
         }
       ]
     }
