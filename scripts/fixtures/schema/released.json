@@ -1,0 +1,230 @@
+{
+  "format": 1,
+  "tables": {
+    "users": {
+      "fields": {
+        "displayName": {
+          "validator": "string",
+          "optional": false
+        },
+        "avatarUrl": {
+          "validator": "union(null | string)",
+          "optional": false
+        },
+        "createdAt": {
+          "validator": "number",
+          "optional": false
+        },
+        "updatedAt": {
+          "validator": "number",
+          "optional": false
+        },
+        "bannedAt": {
+          "validator": "number",
+          "optional": true
+        },
+        "deletedAt": {
+          "validator": "number",
+          "optional": true
+        },
+        "revokedAllAt": {
+          "validator": "number",
+          "optional": true
+        },
+        "publicMetadata": {
+          "validator": "record(string, any)",
+          "optional": false
+        },
+        "privateMetadata": {
+          "validator": "record(string, any)",
+          "optional": false
+        }
+      },
+      "indexes": {}
+    },
+    "accounts": {
+      "fields": {
+        "userId": {
+          "validator": "string",
+          "optional": false
+        },
+        "provider": {
+          "validator": "string",
+          "optional": false
+        },
+        "providerUserId": {
+          "validator": "string",
+          "optional": false
+        },
+        "login": {
+          "validator": "string",
+          "optional": false
+        },
+        "linkedAt": {
+          "validator": "number",
+          "optional": false
+        }
+      },
+      "indexes": {
+        "by_provider_providerUserId": [
+          "provider",
+          "providerUserId"
+        ],
+        "by_userId": [
+          "userId"
+        ]
+      }
+    },
+    "sessions": {
+      "fields": {
+        "sessionId": {
+          "validator": "string",
+          "optional": false
+        },
+        "userId": {
+          "validator": "string",
+          "optional": false
+        },
+        "createdAt": {
+          "validator": "number",
+          "optional": false
+        },
+        "lastActiveAt": {
+          "validator": "number",
+          "optional": false
+        },
+        "lastVerifiedAt": {
+          "validator": "number",
+          "optional": true
+        },
+        "expiresAt": {
+          "validator": "number",
+          "optional": false
+        },
+        "revokedAt": {
+          "validator": "number",
+          "optional": true
+        },
+        "revokeReason": {
+          "validator": "union(literal(\"admin\") | literal(\"ban\") | literal(\"delete\") | literal(\"refresh_reuse\") | literal(\"replaced\") | literal(\"revoke_all\") | literal(\"self\") | literal(\"sign_failed\") | literal(\"sign_out\"))",
+          "optional": true
+        },
+        "userAgent": {
+          "validator": "string",
+          "optional": false
+        },
+        "currentGeneration": {
+          "validator": "number",
+          "optional": false
+        },
+        "currentNonceHashes": {
+          "validator": "array(string)",
+          "optional": false
+        },
+        "previousNonceHash": {
+          "validator": "string",
+          "optional": true
+        },
+        "previousUsedAt": {
+          "validator": "number",
+          "optional": true
+        }
+      },
+      "indexes": {
+        "by_sessionId": [
+          "sessionId"
+        ],
+        "by_userId": [
+          "userId"
+        ],
+        "by_expiresAt": [
+          "expiresAt"
+        ]
+      }
+    },
+    "rateLimits": {
+      "fields": {
+        "key": {
+          "validator": "string",
+          "optional": false
+        },
+        "windowStart": {
+          "validator": "number",
+          "optional": false
+        },
+        "count": {
+          "validator": "number",
+          "optional": false
+        },
+        "expiresAt": {
+          "validator": "number",
+          "optional": false
+        }
+      },
+      "indexes": {
+        "by_key": [
+          "key"
+        ],
+        "by_expiresAt": [
+          "expiresAt"
+        ]
+      }
+    },
+    "cleanupJobs": {
+      "fields": {
+        "key": {
+          "validator": "string",
+          "optional": false
+        },
+        "jobId": {
+          "validator": "string",
+          "optional": false
+        }
+      },
+      "indexes": {
+        "by_key": [
+          "key"
+        ]
+      }
+    },
+    "authEvents": {
+      "fields": {
+        "type": {
+          "validator": "union(literal(\"redirect_fallback\") | literal(\"refresh_grace_reuse\") | literal(\"refresh_reuse\") | literal(\"reverified\") | literal(\"session_revoked\") | literal(\"sign_in\") | literal(\"sign_out\") | literal(\"user_banned\") | literal(\"user_deleted\") | literal(\"user_unbanned\"))",
+          "optional": false
+        },
+        "userId": {
+          "validator": "string",
+          "optional": true
+        },
+        "sessionId": {
+          "validator": "string",
+          "optional": true
+        },
+        "reason": {
+          "validator": "union(literal(\"admin\") | literal(\"ban\") | literal(\"delete\") | literal(\"refresh_reuse\") | literal(\"replaced\") | literal(\"revoke_all\") | literal(\"self\") | literal(\"sign_failed\") | literal(\"sign_out\"))",
+          "optional": true
+        },
+        "at": {
+          "validator": "number",
+          "optional": false
+        },
+        "expiresAt": {
+          "validator": "number",
+          "optional": false
+        }
+      },
+      "indexes": {
+        "by_at": [
+          "at"
+        ],
+        "by_userId": [
+          "userId"
+        ],
+        "by_expiresAt": [
+          "expiresAt"
+        ]
+      }
+    }
+  }
+}
