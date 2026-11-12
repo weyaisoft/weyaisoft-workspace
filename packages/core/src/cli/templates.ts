@@ -1,33 +1,43 @@
 // trace: BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0026 BRN-0027 BRN-0029 BRN-0031 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 REQ-0011 REQ-0025 REQ-0033 REQ-0060 REQ-0074 ARC-0004 ARC-0023 ARC-0031 IMP-0017
 // The files init writes (ARC-0023) and the install command it prints (REQ-0074). The config skeleton exports
-// validateConfig({...}) from @evo-auth/core (ARC-0004) and enables no provider. .env.example is generated from the
-// config definition's list of EVO_AUTH_* names, never from a second list: a variable the auth role requires is an empty
-// assignment, and every other one (EVO_AUTH_PROXY_SECRET, and the credentials of providers the skeleton does not
-// enable) is commented out, because fromEnv refuses a variable that is set but empty (ARC-0031).
+// validateConfig({...}) from @evo-auth/core (ARC-0004) and enables GitHub, providers: [github()]. .env.example is
+// generated from the config definition's list of EVO_AUTH_* names, never from a second list: a variable the auth role
+// requires is an empty assignment, the enabled provider's client id and secret included, and every other one
+// (EVO_AUTH_PROXY_SECRET, and the credentials of providers the skeleton does not enable) is commented out, because
+// fromEnv refuses a variable that is set but empty (ARC-0031).
 
 import { readFileSync, statSync } from "node:fs";
 import { isAbsolute, join, normalize, resolve } from "node:path";
 
 import { Refusal } from "./key-file.js";
-import { ENV_VARIABLES, type EnvVariableDefinition } from "../config/definition.js";
+import { ENV_VARIABLES, PROVIDER_CREDENTIALS, type EnvVariableDefinition } from "../config/definition.js";
+import { github } from "../providers/github.js";
 
 export const CONFIG_FILE = "evo-auth.config.ts";
 export const ENV_EXAMPLE_FILE = ".env.example";
 
-/** The config skeleton: valid as written for local development, so the app starts before anything is changed. */
+/** The id of the one provider the skeleton enables, read from the provider itself. */
+const SKELETON_PROVIDER = github().id;
+
+/**
+ * The config skeleton: valid as written for local development. It enables GitHub, so the auth deployment refuses to
+ * start until GitHub's client id and secret are set, rather than starting with no way to sign in.
+ */
 export function configSkeleton(): string {
+  const credentials = PROVIDER_CREDENTIALS[SKELETON_PROVIDER];
+  if (credentials === undefined) throw new Error(`the config definition has no credential variables for provider ${SKELETON_PROVIDER}`);
   return [
     "// evo-auth configuration: one module, shared by the app server and the auth deployment.",
     "// Secrets never go here. They are EVO_AUTH_* environment variables: see .env.example.",
-    'import { validateConfig } from "@evo-auth/core";',
+    'import { github, validateConfig } from "@evo-auth/core";',
     "",
     "export default validateConfig({",
     "  // The absolute URL of the auth endpoints: your site's origin followed by basePath (default /auth).",
     '  publicUrl: "http://localhost:3000/auth",',
     "  // Development cookie mode, for http on localhost only. Remove it, and use an https publicUrl, in production.",
     "  cookies: { devMode: true },",
-    "  // The sign-in providers to enable. Each needs its client id and secret in the environment.",
-    "  providers: [],",
+    `  // GitHub needs its client id and secret in the environment: ${credentials.clientId} and ${credentials.clientSecret}.`,
+    "  providers: [github()],",
     "});",
     "",
   ].join("\n");
@@ -35,7 +45,7 @@ export function configSkeleton(): string {
 
 /** True for a variable the auth deployment cannot start without when the skeleton's config is used. */
 function requiredBySkeleton(variable: EnvVariableDefinition): boolean {
-  return variable.provider === undefined && variable.requiredIn.includes("auth");
+  return variable.requiredIn.includes("auth") && (variable.provider === undefined || variable.provider === SKELETON_PROVIDER);
 }
 
 /** .env.example: every EVO_AUTH_* name of the config definition, the required ones empty, the rest commented out. */

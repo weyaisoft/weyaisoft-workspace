@@ -3,10 +3,15 @@
 // refuse, keep every other line of the env file, start every child hidden with no shell and no secret in its
 // arguments, and print no secret. Each case runs the command line in its own throwaway git repository under temp/.
 // Every child process and every file opened by the command line is recorded through pass-through mocks.
+//
+// No case's outcome depends on how many repositories lie above the scratch folder, or on whether any does, so the
+// suite passes in a checkout inside another repository and in a copy with no repository at all. Every enclosing
+// repository a case needs is one the case builds, and a case that counts git calls counts only those whose -C folder
+// is one it built. A walk that reaches above the scratch folder meets whatever repositories are there and accepts.
 import type * as ChildProcess from "node:child_process";
 import type * as Fs from "node:fs";
 import { existsSync, mkdirSync, readFileSync, readdirSync, realpathSync, renameSync, rmSync, statSync, symlinkSync, writeFileSync } from "node:fs";
-import { dirname, join, sep } from "node:path";
+import { dirname, isAbsolute, join, relative, sep } from "node:path";
 import { parseEnv } from "node:util";
 
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -34,6 +39,11 @@ const recorded = vi.hoisted(() => ({
   intercept: null as
     | null
     | ((file: string, args: string[], options: Record<string, unknown>, actual: typeof ChildProcess.spawnSync) => unknown),
+  /**
+   * When set, a folder: the command line sees no .git entry in it or in any folder above it, as on a machine where no
+   * repository lies there. Paired with an intercept that answers git's "no repository" for the same folders.
+   */
+  noGitFrom: "",
 }));
 
 vi.mock("node:child_process", async (importOriginal) => {
@@ -72,7 +82,18 @@ vi.mock("node:fs", async (importOriginal) => {
     failing("sync");
     actual.fsyncSync(fd);
   };
-  return { ...actual, openSync, renameSync, writeSync, fsyncSync };
+  const { basename, dirname, isAbsolute, relative } = await import("node:path");
+  const lstatSync = ((path: Fs.PathLike, ...rest: unknown[]) => {
+    const text = String(path);
+    if (recorded.noGitFrom !== "" && basename(text) === ".git") {
+      const fromFolder = relative(dirname(text), recorded.noGitFrom);
+      if (!fromFolder.startsWith("..") && !isAbsolute(fromFolder)) {
+        throw Object.assign(new Error(`ENOENT: no such file or directory, lstat '${text}'`), { code: "ENOENT" });
+      }
+    }
+    return (actual.lstatSync as (...args: unknown[]) => unknown)(path, ...rest);
+  }) as typeof actual.lstatSync;
+  return { ...actual, openSync, renameSync, writeSync, fsyncSync, lstatSync };
 });
 
 const realChild = await vi.importActual<typeof ChildProcess>("node:child_process");
@@ -82,6 +103,7 @@ const SIGNING = "EVO_AUTH_SIGNING_KEY";
 const PUBLIC = "EVO_AUTH_PUBLIC_KEYS";
 const STAGED = "EVO_AUTH_STAGED_SIGNING_KEY";
 const PROXY = "EVO_AUTH_PROXY_SECRET";
+const GITHUB = PROVIDER_CREDENTIALS.github!;
 const VERSION = (JSON.parse(readFileSync(join(REPO_ROOT, "packages/core/package.json"), "utf8")) as { version: string }).version;
 const TARBALLS = ["core", "convex", "react"].map((name) => `evo-auth-${name}-${VERSION}.tgz`);
 
@@ -128,6 +150,13 @@ function project(ignored?: readonly string[]): string {
   mkdirSync(app);
   gitProject(realChild.spawnSync, app, ignored);
   return app;
+}
+
+/** A new scratch folder, removed after the case, as its real path: the form the command line passes to git -C. */
+function realScratch(): string {
+  const dir = newScratch();
+  scratches.push(dir);
+  return realpathSync.native(dir);
 }
 
 afterEach(() => {
@@ -199,7 +228,7 @@ describe("evo-auth init", () => {
     const result = await run(app, "init");
     expect(result.code).toBe(0);
     expect(readFileSync(join(app, "evo-auth.config.ts"), "utf8")).toMatch(
-      /import \{ validateConfig \} from "@evo-auth\/core";[\s\S]*export default validateConfig\(\{/,
+      /import \{ github, validateConfig \} from "@evo-auth\/core";[\s\S]*export default validateConfig\(\{[\s\S]*\n {2}providers: \[github\(\)\],\n/,
     );
     expect(readFileSync(join(app, ".env.example"), "utf8")).toContain(`\n${MASTER}=\n`);
     const env = readEnvFile(join(app, ".env.local"));
@@ -329,10 +358,12 @@ describe(".env.example", () => {
     const lines = readFileSync(join(app, ".env.example"), "utf8").split("\n");
     const active = lines.filter((l) => /^EVO_AUTH_\w+=/.test(l));
     const commented = lines.filter((l) => /^# EVO_AUTH_\w+=/.test(l));
-    expect(active).toEqual([`${MASTER}=`, `${SIGNING}=`, `${PUBLIC}=`]);
+    // The skeleton enables GitHub, so its two credentials are required; any other provider's are optional.
+    expect(active).toEqual([`${MASTER}=`, `${SIGNING}=`, `${PUBLIC}=`, `${GITHUB.clientId}=`, `${GITHUB.clientSecret}=`]);
     const commentedNames = commented.map((l) => l.slice(2, -1));
     expect(commentedNames).toContain(PROXY);
-    for (const credentials of Object.values(PROVIDER_CREDENTIALS)) {
+    for (const [id, credentials] of Object.entries(PROVIDER_CREDENTIALS)) {
+      if (id === "github") continue;
       expect(commentedNames).toContain(credentials.clientId);
       expect(commentedNames).toContain(credentials.clientSecret);
     }
@@ -343,13 +374,18 @@ describe(".env.example", () => {
     const app = project();
     await run(app, "init");
     expect((await run(app, "keys", "generate")).code).toBe(0);
-    const filled = readEnvFile(join(app, ".env.local"));
+    const filled: Record<string, string> = {
+      ...readEnvFile(join(app, ".env.local")),
+      [GITHUB.clientId]: `test-client-${base64urlEncode(randomBytes(6))}`,
+      [GITHUB.clientSecret]: base64urlEncode(randomBytes(20)),
+    };
     const template = readFileSync(join(app, ".env.example"), "utf8");
     const copy = template.replace(/^(EVO_AUTH_\w+)=$/gm, (_line, name: string) => `${name}=${filled[name]}`);
     const env = parseEnv(copy) as Record<string, string>;
-    expect(Object.keys(env).sort()).toEqual([MASTER, PUBLIC, SIGNING].sort());
+    expect(Object.keys(env).sort()).toEqual([MASTER, PUBLIC, SIGNING, GITHUB.clientId, GITHUB.clientSecret].sort());
     const secretsObject = fromEnv(env, "auth");
     expect((await secretsObject.signingKey()).kid).toBe(jwkThumbprintSync(JSON.parse(filled[PUBLIC]!)[0]));
+    expect(secretsObject.providerCredentials("github")).not.toBeNull();
   });
 
   it("is refused by fromEnv when copied with the required lines left empty", async () => {
@@ -679,28 +715,35 @@ describe("evo-auth keys generate", () => {
   describe("fails closed when git does not answer in full", () => {
     type Spawn = typeof ChildProcess.spawnSync;
     type Intercept = (file: string, args: string[], options: Record<string, unknown>, actual: Spawn) => unknown;
-    /** Answers in git's place for the nth call of one git command (counted from 1), and lets the others through. */
-    const onCall =
-      (command: string, nth: number, answer: (file: string, args: string[], options: Record<string, unknown>, actual: Spawn) => unknown): (() => Intercept) =>
-      () => {
-        let seen = 0;
-        return (file, args, options, actual) => (args.includes(command) && ++seen === nth ? answer(file, args, options, actual) : undefined);
-      };
+    type Answer = (file: string, args: string[], options: Record<string, unknown>, actual: Spawn) => unknown;
+    /** The two repositories of a case: outer/ is built by the test and encloses app/, the project the command runs in. */
+    interface Folders {
+      readonly outer: string;
+      readonly app: string;
+    }
+    /**
+     * Answers in git's place for one git command run on one folder (matched on its -C argument), and lets every other
+     * call through, so no answer depends on which repositories, if any, lie above the scratch folder.
+     */
+    const on =
+      (command: string, which: keyof Folders, answer: Answer): ((folders: Folders) => Intercept) =>
+      (folders) =>
+      (file, args, options, actual) =>
+        args[0] === "-C" && args[1] === folders[which] && args.includes(command) ? answer(file, args, options, actual) : undefined;
     const fatal = (code: number) => () => ({ status: code, signal: null, stdout: Buffer.from(""), stderr: Buffer.from("fatal: unable to read\n") });
     const cutShort = (file: string, args: string[], options: Record<string, unknown>, actual: Spawn) => {
       const full = actual(file, args, options) as { stdout: Buffer };
       return { ...full, stdout: full.stdout.subarray(0, full.stdout.length - 3) };
     };
     const incomplete = "git did not give a complete answer";
-    // The scratch repository sits inside this checkout's own repository, so the second rev-parse and ls-files of a
-    // command are the walk's first enclosing repository.
-    const failures: [string, () => Intercept, string][] = [
+    const unread = (which: keyof Folders) => (folders: Folders) => `git could not read a repository at ${folders[which]}, which holds a .git entry`;
+    const failures: [string, (folders: Folders) => Intercept, string | ((folders: Folders) => string)][] = [
       ["git is missing", () => (file, args, options, actual) => actual("evo-auth-test-no-such-git", args, options), "git could not be started"],
-      ["ls-files fails", onCall("ls-files", 1, fatal(128)), incomplete],
-      ["the ls-files listing is cut short", onCall("ls-files", 1, cutShort), incomplete],
+      ["ls-files fails", on("ls-files", "app", fatal(128)), incomplete],
+      ["the ls-files listing is cut short", on("ls-files", "app", cutShort), incomplete],
       [
         "the ls-files listing is larger than the limit",
-        onCall("ls-files", 1, () => ({
+        on("ls-files", "app", () => ({
           status: null,
           signal: "SIGTERM",
           stdout: Buffer.from("sub/"),
@@ -711,43 +754,87 @@ describe("evo-auth keys generate", () => {
       ],
       [
         "the index holds a path that is not valid UTF-8",
-        onCall("ls-files", 1, () => ({ status: 0, signal: null, stdout: Buffer.from([0x73, 0x2f, 0xff, 0x00]), stderr: Buffer.from("") })),
+        on("ls-files", "app", () => ({ status: 0, signal: null, stdout: Buffer.from([0x73, 0x2f, 0xff, 0x00]), stderr: Buffer.from("") })),
         "holds a path that is not valid UTF-8",
       ],
-      ["rev-parse fails", onCall("rev-parse", 1, fatal(128)), incomplete],
-      ["the upward rev-parse fails for a reason other than no repository", onCall("rev-parse", 2, fatal(128)), incomplete],
-      ["the upward rev-parse exits with an unexpected code", onCall("rev-parse", 2, fatal(1)), incomplete],
-      ["an enclosing repository's ls-files fails", onCall("ls-files", 2, fatal(128)), incomplete],
-      ["an enclosing repository's ls-files listing is cut short", onCall("ls-files", 2, cutShort), incomplete],
+      ["rev-parse fails, naming the project's folder", on("rev-parse", "app", fatal(128)), unread("app")],
+      ["rev-parse exits with an unexpected code", on("rev-parse", "app", fatal(1)), incomplete],
+      // As git answers when it refuses to read a repository owned by another user (safe.directory).
+      ["the upward rev-parse fails for a reason other than no repository, naming the enclosing folder", on("rev-parse", "outer", fatal(128)), unread("outer")],
+      ["the upward rev-parse exits with an unexpected code", on("rev-parse", "outer", fatal(1)), incomplete],
+      ["an enclosing repository's ls-files fails", on("ls-files", "outer", fatal(128)), incomplete],
+      ["an enclosing repository's ls-files listing is cut short", on("ls-files", "outer", cutShort), incomplete],
     ];
     for (const [what, make, message] of failures) {
       it(`refuses and writes nothing when ${what}`, async () => {
-        const app = trackingProject("sub/.env.local");
-        const before = snapshot(app);
-        recorded.intercept = make();
+        // outer/ tracks a file; app/ inside it is the project, ignores .env.local and tracks sub/.env.local.
+        const outer = join(realScratch(), "outer");
+        mkdirSync(outer);
+        gitProject(realChild.spawnSync, outer, []);
+        writeFileSync(join(outer, "kept.txt"), "kept\n");
+        runQuiet(realChild.spawnSync, "git", ["add", "--", "kept.txt"], outer);
+        const app = join(outer, "app");
+        mkdirSync(join(app, "sub"), { recursive: true });
+        gitProject(realChild.spawnSync, app, [".env.local"]);
+        writeFileSync(join(app, "sub", ".env.local"), "OTHER=1\n");
+        runQuiet(realChild.spawnSync, "git", ["add", "-f", "--", "sub/.env.local"], app);
+        const folders: Folders = { outer, app };
+        const before = snapshot(outer);
+        const first = recorded.spawns.length;
+        recorded.intercept = make(folders);
         try {
           const result = await run(app, "keys", "generate");
           expect(result.code).toBe(1);
-          expect(result.err).toContain(message);
+          expect(result.err).toContain(typeof message === "string" ? message : message(folders));
           expect(result.out).toBe("");
         } finally {
           recorded.intercept = null;
         }
-        expect(snapshot(app)).toEqual(before);
+        expect(snapshot(outer)).toEqual(before);
+        // Each answer given in git's place was for a folder the test built.
+        const answered = recorded.spawns.slice(first).filter((s) => s.args[0] === "-C" && s.file === "git");
+        for (const call of answered) expect([outer, app]).toContain(call.args[1]);
       });
     }
 
     it("ends the walk where git finds no repository and no .git lies above, and then accepts", async () => {
-      const app = project([".env.local"]);
+      // Three repositories nested in one another. Above the scratch folder the test answers as a machine with no
+      // repository there, so where the walk ends does not depend on where the checkout sits.
+      const root = realScratch();
+      const a = join(root, "a");
+      const b = join(a, "b");
+      const c = join(b, "c");
+      mkdirSync(c, { recursive: true });
+      gitProject(realChild.spawnSync, a, []);
+      gitProject(realChild.spawnSync, b, []);
+      gitProject(realChild.spawnSync, c, [".env.local"]);
+      const atOrAbove = (folder: string): boolean => {
+        const down = relative(folder, root);
+        return !down.startsWith("..") && !isAbsolute(down);
+      };
       const first = recorded.spawns.length;
-      const result = await run(app, "keys", "generate");
-      expect(result.code).toBe(0);
-      const located = recorded.spawns.slice(first).filter((s) => s.args.includes("rev-parse"));
-      // The scratch repository, this checkout's repository, then the folder above it, which is in none.
-      expect(located.map((s) => s.status)).toEqual([0, 0, 128]);
-      const last = located.at(-1)!.args[1]!;
-      expect(REPO_ROOT.startsWith(last)).toBe(true);
-      readEnvFile(join(app, ".env.local"));
+      recorded.noGitFrom = root;
+      recorded.intercept = (_file, args) =>
+        args[0] === "-C" && args.includes("rev-parse") && atOrAbove(args[1]!)
+          ? { status: 128, signal: null, stdout: Buffer.from(""), stderr: Buffer.from("fatal: not a git repository (or any of the parent directories): .git\n") }
+          : undefined;
+      try {
+        const result = await run(c, "keys", "generate");
+        expect(result.code).toBe(0);
+      } finally {
+        recorded.intercept = null;
+        recorded.noGitFrom = "";
+      }
+      const calls = recorded.spawns.slice(first);
+      const located = calls.filter((s) => s.args.includes("rev-parse")).map((s) => [s.args[1], s.status]);
+      expect(located).toEqual([
+        [c, 0],
+        [b, 0],
+        [a, 0],
+        [root, 128],
+      ]);
+      expect(calls.filter((s) => s.args.includes("ls-files")).map((s) => s.args[1])).toEqual([c, b, a]);
+      readEnvFile(join(c, ".env.local"));
     });
   });
 
@@ -856,6 +943,124 @@ describe("evo-auth keys generate", () => {
     });
   });
 
+  describe("a .git entry between the asked folder and the top git names", () => {
+    const commit = (dir: string): void => {
+      runQuiet(realChild.spawnSync, "git", ["-c", "user.name=test", "-c", "user.email=test@example.invalid", "commit", "-q", "--allow-empty", "-m", "c"], dir);
+    };
+    const passedOver = (holder: string, top: string): string => `${holder} holds a .git entry that git did not treat as a repository (it answered with the one at ${top})`;
+
+    it("refuses when an enclosing repository's HEAD is corrupt, so git answers with the repository above it", async () => {
+      // top/ is a healthy repository; outer/ inside it tracks app/.env.local and then has its HEAD corrupted, so git
+      // skips outer/ and answers with top/. Repaired, outer/'s git commit -a would commit the key.
+      const top = join(realScratch(), "top");
+      const outer = join(top, "outer");
+      const app = join(outer, "app");
+      mkdirSync(app, { recursive: true });
+      gitProject(realChild.spawnSync, top, []);
+      gitProject(realChild.spawnSync, outer, []);
+      writeFileSync(join(app, ".env.local"), "OTHER=1\n");
+      runQuiet(realChild.spawnSync, "git", ["add", "-f", "--", "app/.env.local"], outer);
+      commit(outer);
+      gitProject(realChild.spawnSync, app, [".env.local"]);
+      writeFileSync(join(outer, ".git", "HEAD"), "not a ref\n");
+      expect(runQuiet(realChild.spawnSync, "git", ["rev-parse", "--show-toplevel"], outer).trim()).toBe(top.split(sep).join("/"));
+      const before = snapshot(top);
+      const result = await run(app, "keys", "generate");
+      expect(result.code).toBe(1);
+      expect(result.err).toContain(passedOver(outer, top));
+      expect(result.out).toBe("");
+      expect(snapshot(top)).toEqual(before);
+    });
+
+    it("refuses when a nested repository's core.worktree points past a repository in between", async () => {
+      // mid/ tracks app/.env.local; app/'s core.worktree names top/, so git answers for app/ with top/ and the walk
+      // would go on from above top/, jumping over mid/.
+      const top = join(realScratch(), "top");
+      const mid = join(top, "mid");
+      const app = join(mid, "app");
+      mkdirSync(app, { recursive: true });
+      gitProject(realChild.spawnSync, top, []);
+      gitProject(realChild.spawnSync, mid, []);
+      writeFileSync(join(app, ".env.local"), "OTHER=1\n");
+      runQuiet(realChild.spawnSync, "git", ["add", "-f", "--", "app/.env.local"], mid);
+      gitProject(realChild.spawnSync, app, [".env.local"]);
+      runQuiet(realChild.spawnSync, "git", ["config", "core.worktree", "../../.."], app);
+      expect(runQuiet(realChild.spawnSync, "git", ["rev-parse", "--show-toplevel"], app).trim()).toBe(top.split(sep).join("/"));
+      const before = snapshot(top);
+      const result = await run(app, "keys", "generate");
+      expect(result.code).toBe(1);
+      expect(result.err).toContain(passedOver(app, top));
+      expect(result.out).toBe("");
+      expect(snapshot(top)).toEqual(before);
+    });
+
+    it("refuses when an empty stray .git folder lies between the file and its repository's top", async () => {
+      const app = realpathSync.native(project([".env.local"]));
+      mkdirSync(join(app, "stray", ".git"), { recursive: true });
+      mkdirSync(join(app, "stray", "conf"));
+      const before = snapshot(app);
+      const result = await run(app, "keys", "generate", "--file", join("stray", "conf", ".env.local"));
+      expect(result.code).toBe(1);
+      expect(result.err).toContain(passedOver("stray", app));
+      expect(result.out).toBe("");
+      expect(snapshot(app)).toEqual(before);
+      expect(readdirSync(join(app, "stray", "conf"))).toEqual([]);
+    });
+
+    it("accepts a file in a healthy nested repository: git names it as the top, so nothing lies between", async () => {
+      const outer = join(realScratch(), "outer");
+      const app = join(outer, "app");
+      mkdirSync(app, { recursive: true });
+      gitProject(realChild.spawnSync, outer, []);
+      gitProject(realChild.spawnSync, app, [".env.local"]);
+      const result = await run(app, "keys", "generate");
+      expect(result.code).toBe(0);
+      readEnvFile(join(app, ".env.local"));
+    });
+
+    it("accepts a file in a submodule whose .git is a gitfile, cloned from a local repository", async () => {
+      const dir = realScratch();
+      const origin = join(dir, "origin");
+      mkdirSync(origin);
+      gitProject(realChild.spawnSync, origin, [".env.local"]);
+      runQuiet(realChild.spawnSync, "git", ["add", ".gitignore"], origin);
+      commit(origin);
+      const superproject = join(dir, "super");
+      mkdirSync(superproject);
+      gitProject(realChild.spawnSync, superproject, []);
+      // A local clone: nothing is fetched over a network, and the setting applies to this one command only.
+      runQuiet(realChild.spawnSync, "git", ["-c", "protocol.file.allow=always", "submodule", "add", "-q", "--", origin.split(sep).join("/"), "sub"], superproject);
+      const sub = join(superproject, "sub");
+      expect(statSync(join(sub, ".git")).isFile()).toBe(true);
+      const result = await run(sub, "keys", "generate");
+      expect(result.code).toBe(0);
+      readEnvFile(join(sub, ".env.local"));
+    });
+
+    it("names the folder that holds the .git entry when git reads no repository there (a ceiling)", async () => {
+      // GIT_CEILING_DIRECTORIES stops git below outer/, so from outer/plain git finds no repository although
+      // outer/.git exists.
+      const outer = join(realScratch(), "outer");
+      const app = join(outer, "plain", "app");
+      mkdirSync(app, { recursive: true });
+      gitProject(realChild.spawnSync, outer, []);
+      gitProject(realChild.spawnSync, app, [".env.local"]);
+      const before = snapshot(outer);
+      const saved = process.env.GIT_CEILING_DIRECTORIES;
+      process.env.GIT_CEILING_DIRECTORIES = outer;
+      try {
+        const result = await run(app, "keys", "generate");
+        expect(result.code).toBe(1);
+        expect(result.err).toContain(`git could not read a repository at ${outer}, which holds a .git entry`);
+        expect(result.err).toContain(`git will not commit .env.local.`);
+      } finally {
+        if (saved === undefined) delete process.env.GIT_CEILING_DIRECTORIES;
+        else process.env.GIT_CEILING_DIRECTORIES = saved;
+      }
+      expect(snapshot(outer)).toEqual(before);
+    });
+  });
+
   for (const onDisk of [true, false]) {
     it(`refuses a name with a trailing dot or space that Windows would open as a tracked file ${onDisk ? "on disk" : "deleted from disk"}`, async () => {
       const app = trackingProject(".env.local");
@@ -864,9 +1069,31 @@ describe("evo-auth keys generate", () => {
       for (const typed of [".env.local.", ".env.local "]) {
         const result = await run(app, "keys", "generate", "--file", typed);
         expect(result.code).toBe(1);
-        expect(result.err).toMatch(/\.env\.local (is tracked by git|, which git tracks)|would collide with \.env\.local, which git tracks/);
+        // On disk, Windows opens the tracked file itself under the typed name; otherwise the names collide.
+        if (!result.err.includes(".env.local is tracked by git")) {
+          expect(result.err).toContain(
+            "would collide with .env.local, which git tracks; the two names differ only in trailing dots or spaces, which Windows drops when it opens a file,",
+          );
+          expect(result.err).not.toContain("letter case");
+        }
         expect(snapshot(app)).toEqual(before);
       }
+    });
+  }
+
+  for (const [typed, tracked, how] of [
+    [".env.local.", ".env.local", "trailing dots or spaces, which Windows drops when it opens a file"],
+    [".env.Local", ".env.local", "letter case or Unicode form"],
+    [".env.Local ", ".env.local", "letter case or Unicode form and trailing dots or spaces, which Windows drops when it opens a file"],
+  ] as const) {
+    it(`says the names differ only in ${how.split(",")[0]} for ${JSON.stringify(typed)} beside a tracked, deleted ${tracked}`, async () => {
+      const app = trackingProject(tracked);
+      rmSync(join(app, tracked));
+      const before = snapshot(app);
+      const result = await run(app, "keys", "generate", "--file", typed);
+      expect(result.code).toBe(1);
+      expect(result.err).toContain(`would collide with ${tracked}, which git tracks; the two names differ only in ${how}, so`);
+      expect(snapshot(app)).toEqual(before);
     });
   }
 
