@@ -1,0 +1,19 @@
+{
+  "format": 1,
+  "runs": [
+    {
+      "commit": "0123456789abcdef0123456789abcdef01234567",
+      "date": "2026-01-15",
+      "versions": {
+        "node": "1.0.0",
+        "pnpm": "2.0.0",
+        "convex": "3.0.0",
+        "react": "4.0.0",
+        "tanstack-start": "5.0.0",
+        "chromium": "6.0.0",
+        "firefox": "7.0.0",
+        "webkit": "8.0.0"
+      }
+    }
+  ]
+}
