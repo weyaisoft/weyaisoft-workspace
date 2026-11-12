@@ -4,6 +4,7 @@
 // reverified one passes.
 
 import { describe, expect, it } from "vitest";
+import { SETTINGS } from "../../src/config/index.js";
 import { AuthError } from "../../src/errors/index.js";
 import { type RecentVerification, requireRecentVerification } from "../../src/oauth/reverify.js";
 import type { SessionDoc } from "../../src/storage/index.js";
@@ -63,6 +64,30 @@ describe("requireRecentVerification", () => {
   it("uses the maximum age it is given", () => {
     expect(requireRecentVerification(row(VERIFIED_AT), VERIFIED_AT + 60 * SECOND, 60)).toEqual({ ok: true });
     expectRequired(requireRecentVerification(row(VERIFIED_AT), VERIFIED_AT + 60 * SECOND + 1, 60));
+  });
+
+  it("refuses a maximum age outside the setting's bounds, 60 to 3600, and accepts both bounds", () => {
+    const setting = SETTINGS.find((candidate) => candidate.name === "reverification.maxAgeSeconds");
+    expect([setting?.min, setting?.max]).toEqual([60, 3600]);
+    for (const accepted of [60, 3600]) {
+      expect(requireRecentVerification(row(VERIFIED_AT), VERIFIED_AT + 60 * SECOND, accepted)).toEqual({ ok: true });
+    }
+    // 600_000 is the default given in milliseconds by mistake: about 7 days instead of 10 minutes.
+    for (const refused of [59, 3601, 1, 600_000]) {
+      const call = (): unknown => requireRecentVerification(row(VERIFIED_AT), VERIFIED_AT, refused);
+      expect(call).toThrow(TypeError);
+      expect(call).toThrow("maxAgeSeconds");
+    }
+  });
+
+  it("gives each refusal its own AuthError", () => {
+    const first = requireRecentVerification(row(), VERIFIED_AT, MAX_AGE);
+    const second = requireRecentVerification(row(), VERIFIED_AT, MAX_AGE);
+    expectRequired(first);
+    expectRequired(second);
+    if (first.ok || second.ok) return;
+    expect(first.error).not.toBe(second.error);
+    expect(first).not.toBe(second);
   });
 
   it("reads the row it is given: a change to the row between two calls is seen", () => {

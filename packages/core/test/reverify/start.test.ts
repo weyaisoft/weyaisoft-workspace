@@ -337,6 +337,22 @@ describe("the start step", () => {
     expect(storage.calls).toBe(2);
   });
 
+  it("refuses when storage answers with an outcome the interface does not name, or with nothing", async () => {
+    const { world, browser } = await signedIn();
+    const header = cookieHeader(world, browser.uat, [browser.refresh]);
+    for (const answer of [{ outcome: "weird" }, undefined, null, {}, { outcome: "ACCEPTED" }]) {
+      let calls = 0;
+      const faulty = {
+        reverifyStart: async (): Promise<ReverifyStartOutcome> => {
+          calls += 1;
+          return answer as unknown as ReverifyStartOutcome;
+        },
+      };
+      expect(await startReverification(header, world.macKey, world.jar, faulty)).toStrictEqual({ outcome: "refused" });
+      expect(calls).toBe(1);
+    }
+  });
+
   it("refuses wrong arguments with a TypeError naming the argument, before any storage call", async () => {
     const { world, browser } = await signedIn();
     const storage = countingStorage(world);

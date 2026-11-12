@@ -120,9 +120,23 @@ describe("reverify: every mismatch is the same refusal with nothing written", ()
       },
     ],
     [
-      "an expired session",
+      "an expired session, at its expiry",
       async (world, ids) => {
         world.adapter.clock.set(sessionRow(world, ids.sessionId).expiresAt);
+        return { sessionId: ids.sessionId, account: account(LINKED) };
+      },
+    ],
+    [
+      "an expired session, one millisecond after its expiry",
+      async (world, ids) => {
+        world.adapter.clock.set(sessionRow(world, ids.sessionId).expiresAt + 1);
+        return { sessionId: ids.sessionId, account: account(LINKED) };
+      },
+    ],
+    [
+      "a session whose user row is missing, with the account row still naming that user",
+      async (world, ids) => {
+        await world.adapter.transact((tx) => tx.delete("users", ids.userId));
         return { sessionId: ids.sessionId, account: account(LINKED) };
       },
     ],
@@ -176,6 +190,13 @@ describe("reverify: every mismatch is the same refusal with nothing written", ()
   it("gives the same outcome for every one of them, so the outcome never says which check failed", () => {
     expect(outcomes).toHaveLength(cases.length);
     expect(new Set(outcomes)).toEqual(new Set(['{"outcome":"refused"}']));
+  });
+
+  it("stamps a session one millisecond before its expiry", async () => {
+    const { world, sessionId } = await linkedWorld();
+    world.adapter.clock.set(sessionRow(world, sessionId).expiresAt - 1);
+    expect(await reverifyStorage(world).reverify(sessionId, account(LINKED))).toStrictEqual({ outcome: "reverified" });
+    expect(sessionRow(world, sessionId).lastVerifiedAt).toBe(world.adapter.clock.now());
   });
 
   it("keeps the session on a refused callback: it stays live and its token still refreshes", async () => {
@@ -249,6 +270,30 @@ describe("reverify: arguments", () => {
       expect(calls).toEqual([]);
     }
     expect(snapshot(world)).toBe(before);
+  });
+});
+
+describe("reverify: the account's fields", () => {
+  it("reads provider and providerUserId once each and queries the values it read", async () => {
+    const { world, sessionId } = await linkedWorld();
+    const readCounts = { provider: 0, providerUserId: 0 };
+    // The first read gives the linked pair; any later read gives a pair linked to no one.
+    const shifty = {
+      get provider(): string {
+        readCounts.provider += 1;
+        return readCounts.provider === 1 ? "github" : "gitlab";
+      },
+      get providerUserId(): string {
+        readCounts.providerUserId += 1;
+        return readCounts.providerUserId === 1 ? LINKED : "9999";
+      },
+    };
+    const calls: string[] = [];
+    const outcome = await world.adapter.transact((tx) => reverify(countingTransaction(tx, calls), sessionId, shifty));
+    expect(readCounts).toEqual({ provider: 1, providerUserId: 1 });
+    expect(outcome).toStrictEqual({ outcome: "reverified" });
+    expect(calls).toContain("query accounts by_provider_providerUserId");
+    expect(sessionRow(world, sessionId).lastVerifiedAt).toBe(world.adapter.clock.now());
   });
 });
 

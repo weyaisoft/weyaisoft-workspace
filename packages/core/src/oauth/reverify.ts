@@ -6,11 +6,22 @@
 // then the reverifyStart operation, and on acceptance exactly what the route seals into the oauth cookie (intent and
 // session id) and adds to the authorize URL (prompt). Nothing here logs, reads a clock or counts a bucket.
 
+import { SETTINGS } from "../config/index.js";
 import type { AuthCookieJar } from "../cookies/index.js";
 import { AuthError } from "../errors/index.js";
 import type { AuthorizationUrlInput } from "../providers/index.js";
 import type { SessionDoc, Storage } from "../storage/index.js";
 import type { FlowIntent } from "./flow-cookie.js";
+
+// The bounds of reverification.maxAgeSeconds, taken from the settings definition so they cannot drift from what the
+// validator allows. A value outside them is a caller fault, such as milliseconds passed for seconds, which would
+// otherwise widen the account-deletion window.
+const MAX_AGE_SETTING = SETTINGS.find((setting) => setting.name === "reverification.maxAgeSeconds");
+if (MAX_AGE_SETTING?.min === undefined || MAX_AGE_SETTING.max === undefined) {
+  throw new Error("the setting reverification.maxAgeSeconds has no bounds in the settings definition");
+}
+const MAX_AGE_MIN_SECONDS: number = MAX_AGE_SETTING.min;
+const MAX_AGE_MAX_SECONDS: number = MAX_AGE_SETTING.max;
 
 /** requireRecentVerification's outcome: recent, or the reverification_required refusal (HTTP 403). */
 export type RecentVerification = { readonly ok: true } | { readonly ok: false; readonly error: AuthError };
@@ -20,15 +31,23 @@ export type RecentVerification = { readonly ok: true } | { readonly ok: false; r
  * is from 0 up to and including `maxAgeSeconds` in milliseconds. Unset, older, or later than `now` (the clock stepped
  * back, the same reason the grace window refuses a negative elapsed time) is reverification_required. `session` is the
  * session row, as checkSession returns it; `now` is the current time in milliseconds since the epoch; `maxAgeSeconds`
- * is the validated reverification.maxAgeSeconds. A wrong argument is a TypeError naming it, never quoting a value.
+ * is the validated reverification.maxAgeSeconds, a whole number within that setting's bounds (60 to 3600). A wrong
+ * argument is a TypeError naming it, never quoting a value.
  */
 export function requireRecentVerification(session: SessionDoc, now: number, maxAgeSeconds: number): RecentVerification {
   if (session === null || typeof session !== "object") throw new TypeError("requireRecentVerification: session must be the session row");
   if (typeof now !== "number" || !Number.isFinite(now) || now < 0 || now > Number.MAX_SAFE_INTEGER) {
     throw new TypeError("requireRecentVerification: now must be the current time in milliseconds since the epoch");
   }
-  if (typeof maxAgeSeconds !== "number" || !Number.isSafeInteger(maxAgeSeconds) || maxAgeSeconds < 1) {
-    throw new TypeError("requireRecentVerification: maxAgeSeconds must be a whole number of seconds, at least 1");
+  if (
+    typeof maxAgeSeconds !== "number" ||
+    !Number.isSafeInteger(maxAgeSeconds) ||
+    maxAgeSeconds < MAX_AGE_MIN_SECONDS ||
+    maxAgeSeconds > MAX_AGE_MAX_SECONDS
+  ) {
+    throw new TypeError(
+      `requireRecentVerification: maxAgeSeconds must be a whole number of seconds from ${MAX_AGE_MIN_SECONDS} to ${MAX_AGE_MAX_SECONDS}`,
+    );
   }
   const lastVerifiedAt: unknown = session.lastVerifiedAt;
   if (typeof lastVerifiedAt === "number" && Number.isFinite(lastVerifiedAt)) {
@@ -94,8 +113,9 @@ export async function startReverification(
   requireArguments(header, macKey, jar, storage);
   const { sessionId, candidates } = await jar.verifiedCandidates(header, macKey);
   if (sessionId === null || candidates.length === 0) return REFUSED;
-  const result = await storage.reverifyStart(sessionId, candidates);
-  if (result.outcome === "accepted") return Object.freeze({ outcome: "accepted", intent: "reverify", sessionId, prompt: "select_account" });
-  if (result.outcome === "reuse") return REUSE;
+  // An outcome the interface does not name, or none at all, is an adapter fault and is refused, never accepted.
+  const result: { readonly outcome?: unknown } | null | undefined = await storage.reverifyStart(sessionId, candidates);
+  if (result?.outcome === "accepted") return Object.freeze({ outcome: "accepted", intent: "reverify", sessionId, prompt: "select_account" });
+  if (result?.outcome === "reuse") return REUSE;
   return REFUSED;
 }
