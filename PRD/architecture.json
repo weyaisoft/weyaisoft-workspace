@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0003",
-  "revision": 20,
+  "revision": 21,
   "document": "architecture",
   "status": "accepted",
   "title": "Architecture",
@@ -5153,10 +5153,10 @@
     },
     {
       "id": "ARC-0038",
-      "revision": 8,
+      "revision": 9,
       "kind": "constraint",
       "title": "Public-project files and portability check",
-      "description": "The repository carries README.md with a quick start an agent can follow alone (install from tarballs, init, keys generate, check, mount, run), LICENSE (MIT), an SPDX-License-Identifier: MIT header in every source file, SECURITY.md with private reporting through GitHub security advisories once the owner's git remote exists, the versions that get fixes and the handling steps, with no promised response times (REQ-0087), docs/security-model.md with the limits of REQ-0082, CHANGELOG.md in Keep a Changelog form, CONTRIBUTING.md and semantic versioning from 0.1.0. docs/ also carries docs/upgrading.md with the upgrade and component schema policy (REQ-0085), which lists four compatible kinds of table change, a widened literal union being the fourth, with the same rollback note as a new optional field (review 10 section 17 ruling 2), docs/supported-versions.md listing only versions a recorded full-suite run passed on (REQ-0086, ARC-0025), docs/rotating-secrets.md for the master and proxy secrets (REQ-0084) and docs/github-oauth-app.md with the wildcard warning before the first step (REQ-0089). A repository check fails when a file is missing, a source file lacks the header, the version is below 0.1.0, or any source, default or example contains a machine path (a drive letter path, a home directory path) or names another repository, or when one of the named docs is missing, the security model lacks one of its twelve points or the GitHub guide's callback URL differs from the one evo-auth check prints.",
+      "description": "The repository carries README.md with a quick start an agent can follow alone (install from tarballs, init, keys generate, register the GitHub OAuth app, share the config, set the variables where each deployment reads them, mount the routes and the proxy, run, and evo-auth check last, because check compares the local keys with the JWKS the running app publishes and exits 1 until the app serves it; the order of IMP-0025, BRN-0065 L2), LICENSE (MIT), an SPDX-License-Identifier: MIT header in every source file except generated ones (Convex's _generated folders, routeTree.gen.ts and any file a tool rewrites, BRN-0065 L4), SECURITY.md with private reporting through GitHub security advisories once the owner's git remote exists, the versions that get fixes and the handling steps, with no promised response times (REQ-0087), docs/security-model.md with the limits of REQ-0082, CHANGELOG.md in Keep a Changelog form, CONTRIBUTING.md and semantic versioning from 0.1.0. docs/ also carries docs/upgrading.md with the upgrade and component schema policy (REQ-0085), which lists four compatible kinds of table change, a widened literal union being the fourth, with the same rollback note as a new optional field (review 10 section 17 ruling 2), docs/supported-versions.md listing only versions a recorded full-suite run passed on (REQ-0086, ARC-0025), docs/rotating-secrets.md for the master and proxy secrets (REQ-0084) and docs/github-oauth-app.md with the wildcard warning before the first step (REQ-0089). A repository check fails when a file is missing, a source file other than a generated one lacks the header, the version is below 0.1.0, or any source, default or example contains a machine path (a drive letter path, a home directory path) or names another repository, or when one of the named docs is missing, the security model lacks one of its twelve points or the GitHub guide's callback URL differs from the one evo-auth check prints.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -5290,6 +5290,10 @@
         {
           "revision": 8,
           "summary": "Records pass 5 (BRN-0062): the fourth compatible kind on the upgrade page (section 17 ruling 2)."
+        },
+        {
+          "revision": 9,
+          "summary": "Records pass 9 (BRN-0066): the quick start's order follows IMP-0025, with evo-auth check last (BRN-0065 L2), and the header sentence and the check except generated files (BRN-0065 L4)."
         }
       ],
       "evidence": []
