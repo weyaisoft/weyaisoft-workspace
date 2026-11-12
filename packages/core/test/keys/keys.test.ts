@@ -10,9 +10,11 @@ import { randomBytes } from "../../src/crypto/random.js";
 import {
   JWKS_CACHE_CONTROL,
   KeysError,
+  type PublicKeyRecord,
   type PublicKeySet,
   activate,
   buildJwks,
+  isKeyLive,
   jwksBody,
   jwksDataUri,
   loadSigningKey,
@@ -131,6 +133,29 @@ describe("the JWKS body and the data URI", () => {
     expect(jwksBody(publicSetOf(render))).toBe(jwksBody(publicSetOf(secrets)));
   });
 
+  it("builds the data URI from a decorated set with exactly kty, crv, x, y and the recomputed kid of each entry", () => {
+    // The first entry's kid field is another key's real thumbprint, so only recomputing it gives the right one.
+    const raw = [
+      { ...a.publicJwk, kid: b.kid, alg: "ES256", use: "sig" },
+      { ...b.publicJwk, alg: "ES256", use: "sig", removeAfter: NOW + 600 },
+    ];
+    const prefix = "data:text/plain;charset=utf-8;base64,";
+    const expectedKeys = [
+      { kty: "EC", crv: "P-256", x: a.publicJwk.x, y: a.publicJwk.y, kid: a.kid },
+      { kty: "EC", crv: "P-256", x: b.publicJwk.x, y: b.publicJwk.y, kid: b.kid },
+    ];
+    const render = fromEnv({ EVO_AUTH_PUBLIC_KEYS: JSON.stringify(raw) }, "render");
+    for (const secrets of [fromEnv(authEnv(a, raw), "auth"), render]) {
+      const uri = jwksDataUri(publicSetOf(secrets));
+      expect(uri.startsWith(prefix)).toBe(true);
+      const decoded = JSON.parse(atob(uri.slice(prefix.length))) as { keys: Record<string, string>[] };
+      expect(Object.keys(decoded)).toEqual(["keys"]);
+      expect(decoded.keys).toEqual(expectedKeys);
+      for (const key of decoded.keys) expect(Object.keys(key).sort()).toEqual(["crv", "kid", "kty", "x", "y"]);
+      expect(atob(uri.slice(prefix.length))).not.toMatch(/removeAfter|"alg"|"use"/);
+    }
+  });
+
   it("builds the data URI as standard base64 of the JWKS body, synchronously", () => {
     const set = publicSetOf(fromEnv({ EVO_AUTH_PUBLIC_KEYS: JSON.stringify([a.publicJwk, b.publicJwk]) }, "render"));
     const uri = jwksDataUri(set);
@@ -233,6 +258,15 @@ describe("the rotation plan", () => {
     ]);
     const unexpired = readPublicSet([{ ...c.publicJwk, removeAfter: NOW }, a.publicJwk, b.publicJwk]);
     expect(activate(unexpired, b.privateJwk, a.kid, NOW, TIMES).publicSet[0]).toEqual({ ...c.publicJwk, removeAfter: NOW });
+  });
+
+  it("isKeyLive drops a key whose removeAfter is earlier than now and keeps one equal to now or without removeAfter", () => {
+    const [plain] = readPublicSet([a.publicJwk]);
+    const withRemoveAfter = (removeAfter: number): PublicKeyRecord => ({ ...plain!, removeAfter });
+    expect(isKeyLive(withRemoveAfter(NOW - 1), NOW)).toBe(false);
+    expect(isKeyLive(withRemoveAfter(NOW), NOW)).toBe(true);
+    expect(isKeyLive(withRemoveAfter(NOW + 1), NOW)).toBe(true);
+    expect(isKeyLive(plain!, NOW)).toBe(true);
   });
 
   it("activate rolls back to a previous key that is still published, clearing its removeAfter", () => {

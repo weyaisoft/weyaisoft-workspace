@@ -70,33 +70,44 @@ export type ClientAddressResult =
   | { readonly ok: true; readonly addressHash: string; readonly mode: ClientAddressMode }
   | { readonly ok: false; readonly error: AuthError };
 
-// A wrong argument is a fault in the calling code, never something a request can cause, so it throws.
-function requireArguments(request: RequestHeaders, options: ResolveClientAddressOptions): void {
+/** The caller's options, each read once and checked; only these copies are used afterwards. */
+interface CheckedOptions {
+  readonly key: CryptoKey;
+  readonly proxySecret: Uint8Array | null;
+  readonly devMode: boolean;
+  readonly connectionAddress: ConnectionAddress | null;
+}
+
+// A wrong argument is a fault in the calling code, never something a request can cause, so it throws. Each option is
+// read once, so a getter cannot pass the check with one value and be used with another.
+function readArguments(request: RequestHeaders, options: ResolveClientAddressOptions): CheckedOptions {
   if (request === null || typeof request !== "object" || request.headers === null || typeof request.headers !== "object" || typeof request.headers.get !== "function") {
     throw new TypeError("resolveClientAddress: request must have a Headers object");
   }
   if (options === null || typeof options !== "object") throw new TypeError("resolveClientAddress: options must be an object");
-  const key = options.key as { type?: unknown; algorithm?: { name?: unknown; hash?: { name?: unknown } }; usages?: unknown } | null | undefined;
+  const { key, proxySecret, devMode, connectionAddress: given } = options;
+  const keyParts = key as { type?: unknown; algorithm?: { name?: unknown; hash?: { name?: unknown } }; usages?: unknown } | null | undefined;
   if (
-    key === null ||
-    typeof key !== "object" ||
-    key.type !== "secret" ||
-    key.algorithm?.name !== "HMAC" ||
-    key.algorithm.hash?.name !== "SHA-256" ||
-    !Array.isArray(key.usages) ||
-    !key.usages.includes("sign")
+    keyParts === null ||
+    typeof keyParts !== "object" ||
+    keyParts.type !== "secret" ||
+    keyParts.algorithm?.name !== "HMAC" ||
+    keyParts.algorithm.hash?.name !== "SHA-256" ||
+    !Array.isArray(keyParts.usages) ||
+    !keyParts.usages.includes("sign")
   ) {
     throw new TypeError("resolveClientAddress: options.key must be the HMAC-SHA-256 key from deriveClientAddressKey");
   }
-  const secret = options.proxySecret;
-  if (secret !== null && (!isUint8Array(secret) || secret.length < MIN_MASTER_SECRET_BYTES)) {
+  if (proxySecret !== null && (!isUint8Array(proxySecret) || proxySecret.length < MIN_MASTER_SECRET_BYTES)) {
     throw new TypeError(`resolveClientAddress: options.proxySecret must be null or the proxySecret() bytes, at least ${MIN_MASTER_SECRET_BYTES} of them`);
   }
-  if (typeof options.devMode !== "boolean") throw new TypeError("resolveClientAddress: options.devMode must be cookies.devMode");
-  const given = options.connectionAddress;
-  if (given !== undefined && given !== null && (typeof given !== "object" || !SOURCES.has(given.source))) {
-    throw new TypeError("resolveClientAddress: options.connectionAddress must be null or {source, address} with source connection or convex_dev_metadata");
-  }
+  if (typeof devMode !== "boolean") throw new TypeError("resolveClientAddress: options.devMode must be cookies.devMode");
+  if (given === undefined || given === null) return { key, proxySecret, devMode, connectionAddress: null };
+  const badAddress = "resolveClientAddress: options.connectionAddress must be null or {source, address} with source connection or convex_dev_metadata";
+  if (typeof given !== "object") throw new TypeError(badAddress);
+  const { source, address } = given as { readonly source: unknown; readonly address: unknown };
+  if (!SOURCES.has(source)) throw new TypeError(badAddress);
+  return { key, proxySecret, devMode, connectionAddress: { source, address } as ConnectionAddress };
 }
 
 async function hashOf(key: CryptoKey, address: Uint8Array): Promise<string> {
@@ -116,10 +127,10 @@ async function proxyAddressHash(headers: Pick<Headers, "get">, key: CryptoKey, s
 // Connection-address mode. Returns the hash and mode, or null for every cause alike.
 async function connectionAddressHash(
   key: CryptoKey,
-  given: ConnectionAddress | null | undefined,
+  given: ConnectionAddress | null,
   devMode: boolean,
 ): Promise<{ addressHash: string; mode: ClientAddressMode } | null> {
-  if (given === undefined || given === null) return null;
+  if (given === null) return null;
   const { source, address } = given;
   if (source === "convex_dev_metadata" && !devMode) return null;
   const parsed = parseIpLiteral(address);
@@ -136,13 +147,13 @@ async function connectionAddressHash(
  * in it tells the causes apart. Nothing a request carries makes this throw; a wrong argument throws a TypeError.
  */
 export async function resolveClientAddress(request: RequestHeaders, options: ResolveClientAddressOptions): Promise<ClientAddressResult> {
-  requireArguments(request, options);
-  if (options.proxySecret !== null) {
-    const addressHash = await proxyAddressHash(request.headers, options.key, options.proxySecret);
+  const { key, proxySecret, devMode, connectionAddress } = readArguments(request, options);
+  if (proxySecret !== null) {
+    const addressHash = await proxyAddressHash(request.headers, key, proxySecret);
     if (addressHash === null) return Object.freeze({ ok: false, error: new AuthError("proxy_refused") });
     return Object.freeze({ ok: true, addressHash, mode: "proxy" });
   }
-  const resolved = await connectionAddressHash(options.key, options.connectionAddress, options.devMode);
+  const resolved = await connectionAddressHash(key, connectionAddress, devMode);
   if (resolved === null) return Object.freeze({ ok: false, error: new AuthError("unavailable") });
   return Object.freeze({ ok: true, ...resolved });
 }

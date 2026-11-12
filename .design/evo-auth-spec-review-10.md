@@ -68,3 +68,52 @@ Every thumbprint, sync or async, goes through the same synchronous function: wit
 Core keeps no runtime dependency. A lint or review rule that bans hand-written crypto names this function as the one allowed exception. The author recommends building the synchronous hash and its oracle tests first, before the data-URI builder, since everything else in the key module takes its kid from it.
 
 **Records the author names.** ARC-0007 for the sentence above; IMP-0030, where the key module builds the synchronous hash and the data-URI builder; TST-0059 for the vectors and the sweep; and whichever item states core's no-runtime-dependency rule, if it says anything about hashing (the author has not checked).
+
+## 5. Addendum: how the proxy gets the client address, and what a recipe is
+
+**Question.** `createAuthProxy(config, { target, clientAddress }, secrets, { logger })` returns a Fetch function, and `clientAddress(request)` is required (section 2). The records also say core exports a client-address recipe for each common host (Node, Bun, Deno, Next, Hono, TanStack Start) and an explicit socket recipe. A Fetch `Request` carries no peer address: Node keeps it on the socket of its own request object, Bun behind `server.requestIP(request)`, Deno in the handler's second argument, Hono behind its connection-info helper, Next exposes only what the platform puts in headers, and TanStack Start has its own server helper. Core has no runtime dependency and may import none of them. So with `clientAddress(request)` alone a socket recipe cannot be exported from core for most hosts, and a Deno, Bun or Hono integrator cannot write one by hand without a side channel. The lead asked the author three things: the signature, what a recipe is as a deliverable, and which API the example app's socket recipe uses on TanStack Start.
+
+**Ruling 1, the signature.** The mounted function takes a second argument and passes it through untouched:
+
+```ts
+createAuthProxy<C = unknown>(
+  config: AuthConfig,
+  options: { target: string; clientAddress: (request: Request, context: C) => string },
+  secrets: ProxySecrets,
+  extras?: { logger?: Logger },
+): (request: Request, context: C) => Promise<Response>
+```
+
+Deno, Bun and Hono keep the peer address in the handler's second argument; passing it through costs nothing and needs no side channel.
+
+**Ruling 2, recipes.** Documentation only. Core exports just the `clientAddress` type. In ARC-0016 and IMP-0044, "Core exports a recipe" becomes "the docs give a recipe", matching REQ-0083. The TanStack Start snippet is proven by the example app's tests; every other snippet is marked unverified until someone runs it. A wrong address silently merges users into one bucket or trusts a client header, so a short snippet someone has checked beats a helper nobody has run.
+
+As a guard against a bad snippet, the proxy refuses any `clientAddress` result that is not a single IPv4 or IPv6 literal, using the existing proxy refusal. That catches a recipe that returns an X-Forwarded-For list, an empty string or a hostname.
+
+**Ruling 3, TanStack Start.** The socket recipe is `getRequestIP()` from `@tanstack/react-start/server`, called with no options. It reads the request from Start's request context, so it does not need the handler's `context`. The socket recipe never passes `{ xForwardedFor: true }`, which reads a header the client controls. The author did not run the Start spike and names a check the repository must make first: on the pinned Start version, `getRequestIP()` with no options returns the TCP peer address (`127.0.0.1` locally), and a forged `X-Forwarded-For` header does not change the result. If it returns `undefined` or the header value, the author re-rules.
+
+**Records the author names.** ARC-0016 and IMP-0044 for the signature, the docs-only recipes and the literal check; REQ-0083, which already says the docs give the recipes; the proxy page of the docs (IMP-0025) for the snippets and their verified or unverified marks; and the example app's proxy route (ARC-0024, IMP-0045) for `getRequestIP()` once the check has run.
+
+## 6. Addendum: the cookie probe's result on Playwright's Windows WebKit
+
+**Question.** The three-browser cookie probe (IMP-0050, TST-0072) ran on Playwright 1.65.0 on Windows. In the production run (https, an app host and a sibling host, production cookie names) Chromium 158 and Firefox 159 refused the nameless cookie whose value is `__Host-evo_uat=1.<victim sid>` and the lower-case `__host-evo_uat` with Domain, and the matcher used the real refresh value after one session read. WebKit 27.2 (Playwright's Windows build) stored the nameless cookie with `Domain` from the sibling host and sent it to the app host as `__Host-evo_uat=1.<sid>`, with no leading `=`; it also stored and sent the lower-case name. With a real uat present the header then holds two `__Host-evo_uat` pairs, the reader counts uat as absent, and there are no candidates, no storage read and no session. In the development run WebKit's `document.cookie` stored a cookie named U+2000 + `evo_uat` under the plain name, replacing the real uat; the matcher still used the real refresh value. ARC-0032 says a browser that sends a planted value as the real uat blocks release. The lead found that Playwright's Windows WebKit is the curl port, whose cookie parser (`Source/WebCore/platform/network/curl/CookieUtil.cpp`) accepts an empty name and holds no `__Host-` or `__Secure-` check, and asked the author what closes the case.
+
+**Ruling A, what the rule gates on.** The release-blocking rule applies to shipping browsers: Chrome, Edge, Firefox and Safari. Playwright's Windows WebKit is not one and is not evidence about Safari. The evidence accepted for Safari is the Cookie Crumbles paper (Squarcina et al., USENIX Security 2023, section 4.2.1), which the author read: "Safari is not affected by this vulnerability because it deviates from the standard since it serializes nameless cookies by prefixing the value with =." That was measured on Safari 16.0; the wire form is `=__Host-evo_uat=…`, which the reader drops as an empty name. The probe rule:
+
+> TST-0072 gates release on Chromium and Firefox in the production run: no planted value may be read as the real uat, session or refresh cookie. The Windows WebKit run is recorded, not gated, and labelled `non-conforming-test-build`. Its assertion is only that the product fails closed (uat counted as absent) whenever a real uat is also present. Safari's behaviour is taken from Cookie Crumbles section 4.2.1 until a Safari run or a Safari web-platform-tests result exists. If any shipping browser is shown to send a planted value as a real cookie, release is blocked and the case comes back to the spec author.
+
+**Ruling B, the product.** No change; these are its limits as they stand.
+
+- Two pairs: failing closed is the intended answer. Counting uat as absent denies the session rather than handing it over, and a denial that needs both a hostile sibling host and a non-conforming browser is acceptable.
+- No real uat in the browser: a known limit for non-conforming browsers, and the security model says so. A browser that lets a sibling forge host-only cookies can be signed in to the planter's session; no cookie-only design prevents that, because the attacker can copy every value from their own session. Always setting `uat=0` does not close it: the victim's first request arrives carrying only the plant.
+- `__Host-evo_session`: the same class and the same treatment. A duplicate session cookie is absent; a planted lone session token is the attacker's own, shows the attacker's identity and grants nothing beyond the case above.
+
+The reader rule:
+
+> For every product cookie name, a pair with an empty name is ignored, names are compared byte for byte, and a name that arrives more than once counts as absent. Refresh duplicates go to the matcher as candidates, and with uat absent there are none.
+
+**Ruling C, development mode.** Recorded only. Development mode drops the prefixes, is locked to http on a loopback host and claims no protection against sibling hosts, so the U+2000 result is a defect of the WebKit curl port, not a product gap.
+
+**Ruling D, the held tasks.** IMP-0010, IMP-0026 and IMP-0035 may start. Nothing in the product changes and the probe needs no re-run for them; TST-0072's expectations change to the rule in A. The author's confidence is 85%: the Safari evidence is a published 2022 measurement that has not been rerun on a current Safari, and a Safari web-platform-tests result would raise it without hardware.
+
+**Records the ruling touches.** ARC-0032, REQ-0042, IMP-0050 and TST-0072 for the gating rule and the `non-conforming-test-build` label; the security model page of the docs for the two limits in ruling B.

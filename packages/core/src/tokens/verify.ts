@@ -29,7 +29,7 @@ import {
 } from "./claims.js";
 import { importVerifyKey, verifyEs256 } from "../crypto/ecdsa.js";
 import { base64urlDecode } from "../crypto/encoding.js";
-import { PUBLIC_KEYS_VARIABLE, type PublicKeyRecord, type PublicKeySet, readSetEntries } from "../keys/set.js";
+import { PUBLIC_KEYS_VARIABLE, type PublicKeyRecord, type PublicKeySet, isKeyLive, readSetEntries } from "../keys/set.js";
 import type { AuthConfig } from "../config/validate.js";
 
 /** The typed failures of verifyAccessToken. */
@@ -91,15 +91,6 @@ function own(record: Record<string, unknown>, name: string): unknown {
   return Object.hasOwn(record, name) ? record[name] : undefined;
 }
 
-/**
- * Whether a key of the public set is still a key at `now` (whole seconds): kept while removeAfter is absent or not
- * earlier than now, dropped once it is. This is the key module's rule in activate (keys/rotation.ts), which does not
- * export it as a function; it is written here once and nowhere else in tokens.
- */
-function isLive(record: PublicKeyRecord, now: number): boolean {
-  return record.removeAfter === undefined || record.removeAfter >= now;
-}
-
 interface KeyEntry {
   readonly record: PublicKeyRecord;
   imported: Promise<CryptoKey> | undefined;
@@ -158,7 +149,7 @@ export function createAccessTokenVerifier(
     // (c) The kid names a key of the set as it stands now.
     const kid = own(header, "kid");
     const entry = typeof kid === "string" ? keys.get(kid) : undefined;
-    if (entry === undefined || !isLive(entry.record, now)) return fail("unknown_kid");
+    if (entry === undefined || !isKeyLive(entry.record, now)) return fail("unknown_kid");
 
     // (d) A raw 64-byte R || S signature over the first two parts as sent.
     if (signature.length !== 64) return fail("bad_signature");

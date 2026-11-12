@@ -6,7 +6,7 @@
 // what is wrong, and a kid where it helps (kids are public), never key material.
 
 import { JWKS_CACHE_SECONDS } from "./jwks.js";
-import { KeysError, PUBLIC_KEYS_VARIABLE, type PublicKeyRecord, type PublicKeySet, readPublicKey, readSetEntries } from "./set.js";
+import { KeysError, PUBLIC_KEYS_VARIABLE, type PublicKeyRecord, type PublicKeySet, isKeyLive, readPublicKey, readSetEntries } from "./set.js";
 import { type Es256PrivateJwk, jwkThumbprintSync } from "../crypto/ecdsa.js";
 import { base64urlDecode } from "../crypto/encoding.js";
 import type { AuthConfig } from "../config/validate.js";
@@ -109,7 +109,7 @@ export function activate(
     const { kty, crv, x, y } = record;
     if (kid === staged.kid) next.push(Object.freeze({ kty, crv, x, y }));
     else if (kid === retiringKid) next.push(Object.freeze({ kty, crv, x, y, removeAfter }));
-    else if (record.removeAfter === undefined || record.removeAfter >= now) next.push(record);
+    else if (isKeyLive(record, now)) next.push(record);
   }
   return Object.freeze({ signingKey: staged.jwk, publicSet: Object.freeze(next) });
 }
