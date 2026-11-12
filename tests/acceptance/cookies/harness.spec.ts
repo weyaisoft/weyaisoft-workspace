@@ -90,8 +90,8 @@ test("a root whose PID now belongs to another process adopts nothing and plans n
 });
 
 test("a foreign node.exe holding the server's PID, with a node.exe child, has neither stopped", () => {
-  // The reviewer's table: the runner from minute 30; PID 5000 held since minute 40 by a node.exe the run did not start,
-  // with a node.exe child 5001 from minute 41. The server had PID 5000 from minute 31.
+  // A PID reused by another process with a child: the runner from minute 30; the server held PID 5000 from minute 31;
+  // since minute 40 PID 5000 belongs to a node.exe the run did not start, with a node.exe child 5001 from minute 41.
   const table = [runner, proc(5000, 1, 40, "node.exe", NODE), proc(5001, 5000, 41, "node.exe", NODE)];
   const server = recorded(proc(5000, 200, 31, "node.exe", NODE), "probe server");
   for (const exited of [false, true]) {
@@ -105,7 +105,7 @@ test("a foreign node.exe holding the server's PID, with a node.exe child, has ne
 test("a server that exits before it is ready, whose PID is then reused, has only its own gone processes planned", () => {
   const spawnedAfter = { created: at(31) };
   const atStart = [runner, proc(5000, 200, 31, "node.exe", NODE), proc(5002, 5000, 31, "conhost.exe", "C:\\Windows\\System32\\conhost.exe")];
-  const own = spawnedRoot(atStart, 5000, spawnedAfter, NODE);
+  const own = spawnedRoot(atStart, 5000, spawnedAfter, NODE, false);
   expect(own?.pid).toBe(5000);
   const root = own === null ? null : recorded(own, "probe server");
   const atStartTree = treeToRecord(atStart, root, false).map((entry) => recorded(entry, "probe server (child)"));
@@ -119,13 +119,28 @@ test("a server that exits before it is ready, whose PID is then reused, has only
   expect(plan.named.map((named) => [named.entry.pid, named.leftover])).toEqual([[5000, false]]);
 });
 
+test("a server that exited before its start-up recording has no root, even when its PID went to a node.exe started after the spawn", () => {
+  // The server exited at once and Windows gave PID 5000 to a node.exe of the harness's own image, started after the
+  // moment just before the spawn, so only the exit tells it apart from the server.
+  const spawnedAfter = { created: at(31) };
+  const foreign = proc(5000, 1, 32, "node.exe", NODE);
+  const table = [runner, foreign, proc(5001, 5000, 33, "node.exe", NODE)];
+  expect(spawnedRoot(table, 5000, spawnedAfter, NODE, false)?.pid, "without the exit it would pass").toBe(5000);
+  const own = spawnedRoot(table, 5000, spawnedAfter, NODE, true);
+  expect(own).toBeNull();
+  const root = own === null ? null : recorded(own, "probe server");
+  const tree = [...(root === null ? [] : [root]), ...treeToRecord(table, root, true).map((entry) => recorded(entry, "probe server (child)"))];
+  expect(tree).toEqual([]);
+  expect(planStops(tree, table, rules).stop).toEqual([]);
+});
+
 test("a spawned process is taken as the root only with a start time after the spawn and the spawned image", () => {
   const spawnedAfter = { created: at(31) };
-  expect(spawnedRoot([proc(5000, 200, 31, "node.exe", NODE)], 5000, spawnedAfter, NODE)?.pid).toBe(5000);
-  expect(spawnedRoot([proc(5000, 200, 29, "node.exe", NODE)], 5000, spawnedAfter, NODE)).toBeNull();
-  expect(spawnedRoot([proc(5000, 200, 31, "PING.EXE", PING)], 5000, spawnedAfter, NODE)).toBeNull();
-  expect(spawnedRoot([proc(5000, 200, 31, "node.exe", "")], 5000, spawnedAfter, NODE)).toBeNull();
-  expect(spawnedRoot([proc(5001, 200, 31, "node.exe", NODE)], 5000, spawnedAfter, NODE)).toBeNull();
+  expect(spawnedRoot([proc(5000, 200, 31, "node.exe", NODE)], 5000, spawnedAfter, NODE, false)?.pid).toBe(5000);
+  expect(spawnedRoot([proc(5000, 200, 29, "node.exe", NODE)], 5000, spawnedAfter, NODE, false)).toBeNull();
+  expect(spawnedRoot([proc(5000, 200, 31, "PING.EXE", PING)], 5000, spawnedAfter, NODE, false)).toBeNull();
+  expect(spawnedRoot([proc(5000, 200, 31, "node.exe", "")], 5000, spawnedAfter, NODE, false)).toBeNull();
+  expect(spawnedRoot([proc(5001, 200, 31, "node.exe", NODE)], 5000, spawnedAfter, NODE, false)).toBeNull();
 });
 
 test("start times compare exactly, and a missing or unreadable one is never no earlier", () => {
@@ -243,7 +258,7 @@ test("an unknown image is never allowed, even when the browser directory or the 
   const unknown = proc(342, 200, 31, "chrome.exe", "");
   const plan = planStops([recorded(unknown, "chromium browser")], [runner, unknown], { ...rules, browserDir: join(process.cwd(), "..") });
   expect(plan.stop).toEqual([]);
-  expect(spawnedRoot([proc(5000, 200, 31, "node.exe", "")], 5000, { created: at(31) }, process.cwd())).toBeNull();
+  expect(spawnedRoot([proc(5000, 200, 31, "node.exe", "")], 5000, { created: at(31) }, process.cwd(), false)).toBeNull();
 });
 
 test("an image only beside the browser directory, or unknown, is not taken for a browser", () => {

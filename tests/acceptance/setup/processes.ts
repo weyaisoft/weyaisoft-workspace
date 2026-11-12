@@ -366,10 +366,19 @@ export async function stopRecorded(recorded: readonly StartedProcess[], rules: S
 }
 
 /**
- * The table's entry for a process just spawned, or null when the entry for that PID cannot be proven to be it: its
- * start time must be no earlier than the moment just before the spawn, and its image the command that was spawned.
+ * The table's entry for a process just spawned, or null when the entry for that PID cannot be proven to be it: the
+ * spawned process must not have exited (its PID may already belong to another process started after the spawn, of the
+ * same image), its start time must be no earlier than the moment just before the spawn, and its image the command that
+ * was spawned.
  */
-export function spawnedRoot(table: readonly ProcessEntry[], pid: number, spawnedAfter: { readonly created: string }, command: string): ProcessEntry | null {
+export function spawnedRoot(
+  table: readonly ProcessEntry[],
+  pid: number,
+  spawnedAfter: { readonly created: string },
+  command: string,
+  exited: boolean,
+): ProcessEntry | null {
+  if (exited) return null;
   const entry = table.find((candidate) => candidate.pid === pid);
   if (entry === undefined || !startedNoEarlier(entry, spawnedAfter)) return null;
   return entry.image !== "" && samePath(entry.image, command) ? entry : null;
@@ -458,7 +467,7 @@ export async function startServer(options: StartOptions): Promise<ManagedServer>
   // The process and what it has already started (on Windows, the hidden console host of a console program), only once
   // the table's entry for its PID is proven to be the process just spawned and while it has not exited.
   const table = await listProcesses();
-  const own = exited ? null : spawnedRoot(table, pid, spawnedAfter, options.command);
+  const own = spawnedRoot(table, pid, spawnedAfter, options.command, exited);
   const [root = null] = own === null ? [] : recordStarted(options.role, [own]);
   const recorded = [...(root === null ? [] : [root]), ...recordStarted(`${options.role} (child)`, treeToRecord(table, root, exited))];
 

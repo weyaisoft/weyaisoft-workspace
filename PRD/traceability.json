@@ -85805,7 +85805,7 @@
           "review_note": "Read TST-0072 r7 (records pass 4): the gating rule, the Windows WebKit label and fail-closed assertion and the no-cookie profile, as built."
         }
       ],
-      "reviewed_sha256": "ba1d92ea20c0a504c004a17e43d19c11a465fff40e6d989586f7e326ec827a89"
+      "reviewed_sha256": "a195cba9693a5431c152d7a266b33a8c95e901d2b2323033eea34ec00f4dbc38"
     },
     {
       "path": "tests/acceptance/cookies/probe-server.ts",
@@ -88172,7 +88172,7 @@
           "review_note": "Read IMP-0050 r8 (records pass 4): the gating rule, the platform-keyed exemption and the no-cookie profile, as built."
         }
       ],
-      "reviewed_sha256": "4b73827683b2bd69fb70f4b6d5fc186035e25d53c4905e6f49bb609e6b2fb59d"
+      "reviewed_sha256": "795327375202d0c9e2ef66962fb511c96ec74c0a1d5c300438230dad0da12c20"
     },
     {
       "path": "tests/acceptance/setup/proxy.ts",
