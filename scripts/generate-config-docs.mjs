@@ -30,32 +30,39 @@ export class DocsError extends Error {}
 
 // ---- reading the built core ----
 
+// The one instruction every build refusal gives. `pnpm build` is not enough: `tsc -b` skips files it believes are
+// current, so after a built file or the whole dist folder is deleted it exits 0 and writes nothing. --force rebuilds
+// every file whatever the build record says, so this clears each refusal below, in any state of the build output.
+export const REBUILD_COMMAND = "pnpm exec tsc -b --force";
+
 /**
- * Imports the definition and the table of reason codes from the built output. Refuses, naming `pnpm build`, when a
- * built file is missing. With `rejectStale` it also refuses when the last build is older than a source file or ended
- * with errors, so a stale build cannot pass. A successful `pnpm build` always clears that refusal.
+ * Imports the definition and the table of reason codes from the built output. Refuses, naming REBUILD_COMMAND, when
+ * a built file is missing. With `rejectStale` it also refuses when the build record is missing or unreadable, is older
+ * than a source file, or lists errors, so a stale build cannot pass.
  */
 export async function loadBuiltCore({ root = repositoryRoot, rejectStale = false } = {}) {
-  for (const { built, source } of BUILT) {
-    if (!existsSync(join(root, built))) {
-      throw new DocsError(`${built} is missing; run \`pnpm build\` first`);
-    }
-    if (rejectStale) {
-      const record = join(root, BUILD_RECORD);
-      if (!existsSync(record)) throw new DocsError(`${BUILD_RECORD} is missing; run \`pnpm build\` first`);
+  for (const { built } of BUILT) {
+    if (!existsSync(join(root, built))) throw new DocsError(`${built} is missing; run \`${REBUILD_COMMAND}\``);
+  }
+  if (rejectStale) {
+    const record = join(root, BUILD_RECORD);
+    if (!existsSync(record)) throw new DocsError(`${BUILD_RECORD} is missing; run \`${REBUILD_COMMAND}\``);
+    for (const { source } of BUILT) {
       if (existsSync(join(root, source)) && statSync(record).mtimeMs < statSync(join(root, source)).mtimeMs) {
-        throw new DocsError(`the last build is older than ${source}; run \`pnpm build\` first`);
+        throw new DocsError(`the last build is older than ${source}; run \`${REBUILD_COMMAND}\``);
       }
-      let recorded;
-      try {
-        recorded = JSON.parse(readFileSync(record, "utf8"));
-      } catch {
-        throw new DocsError(`${BUILD_RECORD} cannot be read; run \`pnpm build\` first`);
-      }
-      // A build that ended with type errors still rewrites the record, and lists them.
-      if (recorded?.semanticDiagnosticsPerFile !== undefined || recorded?.errors !== undefined) {
-        throw new DocsError("the last build ended with errors; fix them and run `pnpm build` first");
-      }
+    }
+    let recorded;
+    try {
+      recorded = JSON.parse(readFileSync(record, "utf8"));
+    } catch {
+      throw new DocsError(`${BUILD_RECORD} cannot be read; run \`${REBUILD_COMMAND}\``);
+    }
+    // These two keys belong to TypeScript's internal build-record format: a build that ended with type errors still
+    // rewrites the record and lists them there. If an update renames the keys this refusal stops firing; the
+    // modified-time test above and the comparison with the committed pages still run.
+    if (recorded?.semanticDiagnosticsPerFile !== undefined || recorded?.errors !== undefined) {
+      throw new DocsError(`the last build ended with errors; fix the errors \`${REBUILD_COMMAND}\` lists, then run it again`);
     }
   }
   const definition = await import(pathToFileURL(join(root, BUILT[0].built)).href);
@@ -65,7 +72,7 @@ export async function loadBuiltCore({ root = repositoryRoot, rejectStale = false
     [definition.ENV_VARIABLES, "ENV_VARIABLES", BUILT[0].built],
     [errors.ERROR_CODES, "ERROR_CODES", BUILT[1].built],
   ]) {
-    if (!Array.isArray(value)) throw new DocsError(`${from} does not export ${name} as a list; run \`pnpm build\` first`);
+    if (!Array.isArray(value)) throw new DocsError(`${from} does not export ${name} as a list; run \`${REBUILD_COMMAND}\``);
   }
   return { settings: definition.SETTINGS, envVariables: definition.ENV_VARIABLES, errorCodes: errors.ERROR_CODES };
 }

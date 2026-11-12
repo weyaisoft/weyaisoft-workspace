@@ -12,10 +12,11 @@
 // a hand edit of a generated page, a default changed in the definition, a setting added, a code added to the table
 // and a code removed. Each case gives `compareDocs` an altered copy of the real definition or table (or of the
 // committed text) and requires the failure and its message.
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, utimesSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { DocsError, generateDocs, loadBuiltCore } from "./generate-config-docs.mjs";
+import { DocsError, REBUILD_COMMAND, generateDocs, loadBuiltCore } from "./generate-config-docs.mjs";
 
 const repositoryRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const REGENERATE = "run `pnpm docs:generate`";
@@ -52,7 +53,45 @@ export function compareDocs(tables, read) {
 
 // ---- --self-test ----
 
-function selfTest(tables, read) {
+// Every refusal about the build output must name the instruction that clears it. Each state is built in a scratch
+// folder laid out like the repository; the real build output is never touched.
+async function buildRefusals() {
+  const files = ["packages/core/dist/config/definition.js", "packages/core/dist/errors/index.js"];
+  const sources = ["packages/core/src/config/definition.ts", "packages/core/src/errors/index.ts"];
+  const record = "packages/core/tsconfig.tsbuildinfo";
+  const states = [
+    { name: "one built file missing", expect: "packages/core/dist/errors/index.js is missing", set: (put) => { put(files[0]); put(record, "{}"); put(sources[0]); put(sources[1]); } },
+    { name: "the whole dist folder missing", expect: "packages/core/dist/config/definition.js is missing", set: (put) => { put(record, "{}"); put(sources[0]); } },
+    { name: "the build record missing", expect: `${record} is missing`, set: (put) => { files.forEach((file) => put(file)); sources.forEach((file) => put(file)); } },
+    { name: "the build record unreadable", expect: `${record} cannot be read`, set: (put) => { files.forEach((file) => put(file)); sources.forEach((file) => put(file, "", 500)); put(record, "not json", 1000); } },
+    { name: "the build record older than a source file", expect: "the last build is older than packages/core/src/errors/index.ts", set: (put) => { files.forEach((file) => put(file)); put(record, "{}", 1000); put(sources[0], "", 500); put(sources[1], "", 2000); } },
+    { name: "the build record listing errors", expect: "the last build ended with errors", set: (put) => { files.forEach((file) => put(file)); sources.forEach((file) => put(file, "", 500)); put(record, JSON.stringify({ semanticDiagnosticsPerFile: [1] }), 1000); } },
+  ];
+  const results = [];
+  for (const { name, expect, set } of states) {
+    const scratch = mkdtempSync(join(tmpdir(), "evo-docs-"));
+    let message = null;
+    try {
+      // `age` is seconds after a fixed time, so the order of the modified times does not depend on the clock.
+      set((path, content = "", age = 1500) => {
+        const file = join(scratch, ...path.split("/"));
+        mkdirSync(dirname(file), { recursive: true });
+        writeFileSync(file, content);
+        utimesSync(file, 1_000_000 + age, 1_000_000 + age);
+      });
+      await loadBuiltCore({ root: scratch, rejectStale: true });
+    } catch (error) {
+      if (!(error instanceof DocsError)) throw error;
+      message = error.message;
+    } finally {
+      rmSync(scratch, { recursive: true, force: true });
+    }
+    results.push({ name, expect, message });
+  }
+  return results;
+}
+
+async function selfTest(tables, read) {
   const copy = () => structuredClone({ settings: tables.settings, envVariables: tables.envVariables, errorCodes: tables.errorCodes });
   const cases = [];
 
@@ -126,6 +165,15 @@ function selfTest(tables, read) {
     failed = true;
   }
 
+  for (const { name, expect, message } of await buildRefusals()) {
+    const wants = REBUILD_COMMAND;
+    if (message !== null && message.startsWith(expect) && message.includes(`\`${wants}\``)) console.log(`  ok   ${name} is refused and names the instruction: ${message}`);
+    else {
+      console.log(`  FAIL ${name}: expected a refusal starting ${JSON.stringify(expect)} that names \`${wants}\`, got ${JSON.stringify(message)}`);
+      failed = true;
+    }
+  }
+
   const real = compareDocs(tables, read);
   if (real.length === 0) console.log("  ok   the committed pages match the real tables");
   else {
@@ -142,7 +190,7 @@ async function main() {
   if (args.length > 1 || (args.length === 1 && args[0] !== "--self-test")) throw new DocsError("takes no argument except --self-test");
   const tables = await loadBuiltCore({ rejectStale: true });
   if (args[0] === "--self-test") {
-    if (selfTest(tables, readCommitted)) process.exitCode = 1;
+    if (await selfTest(tables, readCommitted)) process.exitCode = 1;
     else console.log("check-docs-drift: the check failed for every drift and passed on the real pages");
     return;
   }
