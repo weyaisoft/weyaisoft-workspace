@@ -1,0 +1,73 @@
+<!-- trace: BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0029 BRN-0031 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 REQ-0011 REQ-0032 REQ-0079 REQ-0006 REQ-0074 REQ-0057 REQ-0045 ARC-0007 ARC-0016 ARC-0028 ARC-0010 ARC-0012 REQ-0082 REQ-0083 REQ-0084 REQ-0089 ARC-0038 IMP-0025 -->
+# Configuration notes
+
+This page is for a developer writing the config object. It explains how the config is made and shared, and records the rules that the generated tables cannot show. Every setting, its type, default and limits are on the [generated configuration reference](reference/configuration.md), and every error code is on the [error reference](reference/errors.md). This page does not repeat them.
+
+## One config, made once
+
+```ts
+import { github, validateConfig } from "@evo-auth/core";
+
+export const authConfig = validateConfig({
+  publicUrl: "https://app.example.com/auth",
+  providers: [github()],
+});
+```
+
+`validateConfig` checks the input, fills the defaults and returns the config. Only that returned object is accepted by `createAuth`, `createAuthProxy`, `createGetAuth`, `registerRoutes`, `authConfigProvider`, `createAuthApi`, `getEvoIdentity` and `publicConfig`. Anything else is refused. `isValidatedConfig(value)` tells you whether a value is one.
+
+Put the config in one module that every part of your app imports. The proxy and the auth endpoints then agree on `basePath`, the cookie names and the development cookie mode, because they read them from the same object. The module must read no environment variable and hold no secret. Secrets are `EVO_AUTH_*` variables, read through `fromEnv`: see [the variables](reference/configuration.md#environment-variables) and, for where each one is set, the [Convex guide](convex.md#variables).
+
+A bad config throws a `ConfigError` that names the setting and the rule, never a value. A bad or missing variable throws a `SecretsError` that names the variable.
+
+## `publicUrl` and `basePath`
+
+`publicUrl` is the address the browser uses for the auth endpoints: your site's origin followed by `basePath`. It is used exactly as written as the token issuer, as the base of each provider callback (`{publicUrl}/{id}/callback`) and as the JWKS address (`{publicUrl}/.well-known/jwks.json`). It must equal what a URL parser would write back (lower-case scheme and host, no default port), and its path must equal `basePath`. `appId` defaults to the origin of `publicUrl` and is the token's audience.
+
+Lengths matter. `publicUrl` and `appId` are at most 256 characters each, and a user id is at most 64 ASCII characters. A storage adapter with longer ids fails the shared contract suite. These bounds keep the session cookie within 4,096 bytes.
+
+`cookies.prefix` has no length limit, and the session cookie's 4,096-byte bound holds for the default prefix or a short one. If you choose a long prefix, you take on that check.
+
+Changing `basePath` to a path nested under the old one signs each user out once: the browser then sends both refresh values and a valid old one counts as reuse.
+
+## Where the settings take effect
+
+- `session.lifetimeSeconds`: how long a session lasts from sign-in, and the refresh cookie's lifetime.
+- `accessToken.lifetimeSeconds`: how long a token is valid. A revoked session's tokens keep working in your Convex functions until they expire.
+- `refresh.reuseGraceSeconds`: the grace window. At 0 the window is off, and any lost response ends the session.
+- `authEvents.retentionSeconds`: changing it rewrites neither the auth event rows already written nor the `purgeAt` of session rows already written. They keep the values set when they were written.
+- `rateLimits.*`: per-bucket limits. `callback_refusal` and `self_read` count per client address, `session_refresh` and `self_service` per session, `sign_in_account` per provider account.
+- `allowedOrigins` guards POSTs (the CSRF check); `allowedRedirectOrigins` is a separate list for absolute redirects after sign-in.
+
+## The routes
+
+Everything the auth endpoints answer is under `basePath`, matched exactly: no trailing slash, no doubled slash, no percent-encoded segment and no other letter case. A route that reads no query refuses a path that carries one. A provider route exists only for a provider id the config lists. Anything else is `not_found`.
+
+| Method and path | Purpose |
+| --- | --- |
+| `GET {basePath}/{provider}/start` | Starts the sign-in. Reads `redirect` and `intent`. |
+| `GET {basePath}/{provider}/callback` | The provider's callback. |
+| `GET {basePath}/handshake` | Rotates the refresh token for a page request and redirects back once. Reads `redirect`. |
+| `POST {basePath}/token` | Gives the browser a fresh access token. |
+| `POST {basePath}/signout` | Signs out this session. |
+| `GET {basePath}/me` | The signed-in user, with accounts. |
+| `GET {basePath}/sessions` | The user's live sessions. |
+| `POST {basePath}/sessions/revoke` | Revokes one of the user's sessions. |
+| `POST {basePath}/sessions/revoke-all` | Ends every session of the user, this one included. |
+| `POST {basePath}/account/delete` | Deletes the account after a recent confirmation with the provider. |
+| `GET {basePath}/.well-known/jwks.json` | The public keys. |
+
+`HEAD` and `OPTIONS` are not in any entry: there is no CORS, so they answer 405 with an `Allow` header. The JWKS body is fixed when `createAuth` runs, so a key past its `removeAfter` stays published until a host that builds `createAuth` once restarts.
+
+## `publicConfig`
+
+`publicConfig(config)` gives the browser exactly six fields: `basePath`, `signInUrl`, `afterSignOutUrl`, `uatCookieName`, `loopGuardParam` and `providers` (`id` and `label`). Call it on the server and pass the result to `AuthProvider` as data. It refuses a config `validateConfig` did not return.
+
+## Providers
+
+`providers` lists the enabled sign-in providers. `github()` takes no options. It reads `EVO_AUTH_GITHUB_CLIENT_ID` and `EVO_AUTH_GITHUB_CLIENT_SECRET` through `fromEnv`; both are required once it is enabled. See [Register a GitHub OAuth app](github-oauth-app.md). The label on the sign-in button comes from the provider (`GitHub`); to change the text, use the [React strings](react.md#one-providers-button).
+
+## See also
+
+- [Security model](security-model.md)
+- [The command line](command-line.md): `evo-auth check` validates the config and the environment together.
