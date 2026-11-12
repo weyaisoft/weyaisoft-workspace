@@ -1,0 +1,321 @@
+// trace: BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0029 BRN-0031 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 REQ-0035 REQ-0042 REQ-0081 ARC-0025 ARC-0032 IMP-0050
+// Start, wait for and stop the servers a browser run needs, hidden, and keep a run-wide list of every process the
+// run started (ARC-0025: every layer runs hidden). Each start appends its process to the run's registry with the
+// process's creation time, so the global teardown can confirm by PID and creation time that each one is gone, and
+// can stop a leftover without touching an unrelated process that later reused the PID.
+
+import { type ChildProcess, execFile, spawn } from "node:child_process";
+import { appendFileSync, existsSync, readFileSync } from "node:fs";
+import { join, resolve } from "node:path";
+
+/** The environment variable that names the run's temporary directory, set by the global setup. */
+export const RUN_DIR_VARIABLE = "EVO_ACCEPTANCE_RUN_DIR";
+
+/** The repository root. */
+export const REPO_ROOT = resolve(import.meta.dirname, "..", "..", "..");
+
+/** One process in the operating system's process table. */
+export interface ProcessEntry {
+  readonly pid: number;
+  readonly ppid: number;
+  /** The executable's file name. */
+  readonly name: string;
+  /** When the process started, as the platform reports it; with pid it identifies the process. */
+  readonly created: string;
+  /** The command line, or "" when the platform does not show it. */
+  readonly commandLine: string;
+}
+
+/** A process the run started, as the registry keeps it. */
+export interface StartedProcess {
+  readonly role: string;
+  readonly pid: number;
+  readonly name: string;
+  readonly created: string;
+}
+
+/** The run's temporary directory. Throws when the global setup has not run. */
+export function runDir(): string {
+  const dir = process.env[RUN_DIR_VARIABLE];
+  if (dir === undefined || dir === "" || !existsSync(dir)) {
+    throw new Error(`${RUN_DIR_VARIABLE} is not set to an existing directory: run the browser tests through playwright.config.ts`);
+  }
+  return dir;
+}
+
+function registryPath(dir: string = runDir()): string {
+  return join(dir, "processes.jsonl");
+}
+
+function runHidden(file: string, args: readonly string[]): Promise<{ stdout: string; pid: number | undefined }> {
+  return new Promise((resolve, reject) => {
+    const child = execFile(file, [...args], { windowsHide: true, maxBuffer: 64 * 1024 * 1024, encoding: "utf8" }, (error, stdout, stderr) => {
+      if (error) reject(new Error(`${file} failed: ${error.message}${stderr ? `
+${stderr}` : ""}`));
+      else resolve({ stdout, pid: child.pid });
+    });
+  });
+}
+
+// Windows: one CIM query; CreationDate as a FILETIME number so it compares exactly.
+const WINDOWS_QUERY =
+  "Get-CimInstance Win32_Process | ForEach-Object { [pscustomobject]@{ p = $_.ProcessId; pp = $_.ParentProcessId; " +
+  "n = $_.Name; c = if ($_.CreationDate) { $_.CreationDate.ToFileTimeUtc().ToString() } else { '' }; cl = $_.CommandLine } } " +
+  "| ConvertTo-Json -Compress -Depth 2";
+
+/** The process table, from one hidden query, without the query's own processes. */
+export async function listProcesses(): Promise<ProcessEntry[]> {
+  const { entries, queryPid } = await queryProcesses();
+  return entries.filter((entry) => entry.pid !== queryPid && entry.ppid !== queryPid);
+}
+
+async function queryProcesses(): Promise<{ entries: ProcessEntry[]; queryPid: number | undefined }> {
+  if (process.platform === "win32") {
+    const { stdout: out, pid: queryPid } = await runHidden("powershell.exe", ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", WINDOWS_QUERY]);
+    const parsed: unknown = JSON.parse(out);
+    const rows = (Array.isArray(parsed) ? parsed : [parsed]) as { p: number; pp: number; n: string | null; c: string; cl: string | null }[];
+    return { entries: rows.map((row) => ({ pid: row.p, ppid: row.pp, name: row.n ?? "", created: row.c, commandLine: row.cl ?? "" })), queryPid };
+  }
+  // POSIX: lstart is five fixed fields (weekday, month, day, time, year) before the command line.
+  const { stdout: out, pid: queryPid } = await runHidden("ps", ["-A", "-o", "pid=", "-o", "ppid=", "-o", "lstart=", "-o", "args="]);
+  const entries: ProcessEntry[] = [];
+  for (const line of out.split("\n")) {
+    const fields = line.trim().split(/\s+/);
+    if (fields.length < 8) continue;
+    const commandLine = fields.slice(7).join(" ");
+    entries.push({
+      pid: Number(fields[0]),
+      ppid: Number(fields[1]),
+      name: (fields[7] ?? "").split("/").pop() ?? "",
+      created: fields.slice(2, 7).join(" "),
+      commandLine,
+    });
+  }
+  return { entries, queryPid };
+}
+
+/**
+ * Processes running one of this checkout's acceptance scripts (their command line names tests/acceptance under this
+ * repository), other than the current process.
+ */
+export async function leftoverAcceptanceProcesses(): Promise<ProcessEntry[]> {
+  const base = join(REPO_ROOT, "tests", "acceptance");
+  const markers = [base, base.replaceAll("\\", "/")].map((marker) => marker.toLowerCase());
+  return (await listProcesses()).filter(
+    (entry) => entry.pid !== process.pid && markers.some((marker) => entry.commandLine.toLowerCase().includes(marker)),
+  );
+}
+
+/** Every process descended from rootPid, children before nothing in particular; rootPid itself is not included. */
+export function descendantsIn(table: readonly ProcessEntry[], rootPid: number): ProcessEntry[] {
+  const found: ProcessEntry[] = [];
+  const frontier = [rootPid];
+  const seen = new Set<number>([rootPid]);
+  while (frontier.length > 0) {
+    const parent = frontier.pop() as number;
+    for (const entry of table) {
+      if (entry.ppid === parent && !seen.has(entry.pid)) {
+        seen.add(entry.pid);
+        found.push(entry);
+        frontier.push(entry.pid);
+      }
+    }
+  }
+  return found;
+}
+
+/** The processes the run's registry lists, in the order they were recorded, one entry per process. */
+export function readRegistry(dir: string = runDir()): StartedProcess[] {
+  const path = registryPath(dir);
+  if (!existsSync(path)) return [];
+  const seen = new Set<string>();
+  const entries: StartedProcess[] = [];
+  for (const line of readFileSync(path, "utf8").split("\n")) {
+    if (line.trim() === "") continue;
+    const entry = JSON.parse(line) as StartedProcess;
+    const key = `${entry.pid}@${entry.created}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    entries.push(entry);
+  }
+  return entries;
+}
+
+/** Appends processes to the run's registry. */
+export function recordStarted(role: string, entries: readonly ProcessEntry[]): StartedProcess[] {
+  const started = entries.map((entry) => ({ role, pid: entry.pid, name: entry.name, created: entry.created }));
+  if (started.length > 0) appendFileSync(registryPath(), started.map((entry) => `${JSON.stringify(entry)}\n`).join(""));
+  return started;
+}
+
+/** The recorded processes that are still running: same PID and same creation time. */
+export async function stillRunning(started: readonly StartedProcess[]): Promise<StartedProcess[]> {
+  if (started.length === 0) return [];
+  const live = new Set((await listProcesses()).map((entry) => `${entry.pid}@${entry.created}`));
+  return started.filter((entry) => live.has(`${entry.pid}@${entry.created}`));
+}
+
+function killQuietly(pid: number): void {
+  try {
+    process.kill(pid);
+  } catch {
+    // Already gone.
+  }
+}
+
+/** Polls until none of the recorded processes runs, up to waitMs; returns the ones still running. */
+export async function waitUntilGone(started: readonly StartedProcess[], waitMs: number): Promise<StartedProcess[]> {
+  const deadline = Date.now() + waitMs;
+  let remaining = await stillRunning(started);
+  while (remaining.length > 0 && Date.now() < deadline) {
+    await new Promise((resolve) => setTimeout(resolve, 250));
+    remaining = await stillRunning(remaining);
+  }
+  return remaining;
+}
+
+/**
+ * Stops recorded processes that are still running (checked by PID and creation time, so a reused PID is left
+ * alone) and returns the ones that were still running before the stop.
+ */
+export async function stopLeftovers(started: readonly StartedProcess[]): Promise<StartedProcess[]> {
+  const remaining = await stillRunning(started);
+  for (const entry of remaining) killQuietly(entry.pid);
+  return remaining;
+}
+
+/** How a started server says it is ready. */
+export type Readiness =
+  /** A line of its standard output matches; the line is handed back. */
+  | { readonly line: RegExp }
+  /** An HTTP GET of the URL gets any response. */
+  | { readonly url: string };
+
+export interface StartOptions {
+  /** A short name for messages and the registry. */
+  readonly role: string;
+  readonly command: string;
+  readonly args: readonly string[];
+  readonly cwd?: string;
+  readonly env?: NodeJS.ProcessEnv;
+  readonly ready: Readiness;
+  /** How long to wait for readiness before stopping it and failing. */
+  readonly readyTimeoutMs?: number;
+}
+
+export interface ManagedServer {
+  readonly role: string;
+  readonly pid: number;
+  /** The output line that matched, when readiness was a line. */
+  readonly readyLine: string;
+  /** Everything it has written to standard output and standard error so far. */
+  output(): string;
+  /**
+   * Stops it and every process descended from it: closes its standard input (a server that exits when its input
+   * ends stops cleanly), waits, then ends the remaining tree. Resolves when every process of the tree is gone; rejects
+   * naming any that is not.
+   */
+  stop(): Promise<void>;
+}
+
+async function answers(url: string): Promise<boolean> {
+  try {
+    const response = await fetch(url, { redirect: "manual", signal: AbortSignal.timeout(2_000) });
+    await response.body?.cancel();
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Starts a server hidden (no console window, no shell), records it, and waits until it is ready. */
+export async function startServer(options: StartOptions): Promise<ManagedServer> {
+  const readyTimeoutMs = options.readyTimeoutMs ?? 30_000;
+  const child: ChildProcess = spawn(options.command, [...options.args], {
+    cwd: options.cwd,
+    env: options.env ?? process.env,
+    stdio: ["pipe", "pipe", "pipe"],
+    windowsHide: true,
+    shell: false,
+  });
+  if (child.pid === undefined) {
+    const error = await new Promise<Error>((resolve) => child.once("error", resolve));
+    throw new Error(`${options.role} did not start: ${error.message}`);
+  }
+  const pid = child.pid;
+  let output = "";
+  let exited = false;
+  const exit = new Promise<void>((resolve) => child.once("exit", () => resolve()));
+  void exit.then(() => {
+    exited = true;
+  });
+  child.stdout?.setEncoding("utf8");
+  child.stderr?.setEncoding("utf8");
+  child.stderr?.on("data", (chunk: string) => (output += chunk));
+
+  // The process and what it has already started (on Windows, the hidden console host of a console program).
+  const table = await listProcesses();
+  const own = table.filter((entry) => entry.pid === pid);
+  const recorded = [...recordStarted(options.role, own), ...recordStarted(`${options.role} (child)`, descendantsIn(table, pid))];
+
+  async function stopTree(): Promise<void> {
+    const before = descendantsIn(await listProcesses(), pid);
+    const tree = [...recorded, ...recordStarted(`${options.role} (child)`, before)];
+    child.stdin?.end();
+    const gracefulExit = await Promise.race([exit.then(() => true), new Promise<boolean>((r) => setTimeout(() => r(false), 5_000))]);
+    if (!gracefulExit) killQuietly(pid);
+    await exit;
+    for (const entry of await stillRunning(tree)) killQuietly(entry.pid);
+    const remaining = await waitUntilGone(tree, 10_000);
+    if (remaining.length > 0) {
+      throw new Error(`${options.role}: processes still running after stop: ${remaining.map((e) => `${e.name} ${e.pid}`).join(", ")}`);
+    }
+  }
+
+  const readyLine = await new Promise<string>((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error(`${options.role} was not ready after ${readyTimeoutMs} ms`)), readyTimeoutMs);
+    let buffered = "";
+    child.stdout?.on("data", (chunk: string) => {
+      output += chunk;
+      if (!("line" in options.ready)) return;
+      buffered += chunk;
+      const lines = buffered.split("\n");
+      buffered = lines.pop() ?? "";
+      for (const line of lines) {
+        if (options.ready.line.test(line)) {
+          clearTimeout(timer);
+          resolve(line.trim());
+          return;
+        }
+      }
+    });
+    void exit.then(() => {
+      clearTimeout(timer);
+      reject(new Error(`${options.role} exited before it was ready:\n${output}`));
+    });
+    if ("url" in options.ready) {
+      const url = options.ready.url;
+      void (async () => {
+        while (!exited) {
+          if (await answers(url)) {
+            clearTimeout(timer);
+            resolve("");
+            return;
+          }
+          await new Promise((r) => setTimeout(r, 250));
+        }
+      })();
+    }
+  }).catch(async (error: unknown) => {
+    await stopTree().catch(() => undefined);
+    throw error;
+  });
+
+  return {
+    role: options.role,
+    pid,
+    readyLine,
+    output: () => output,
+    stop: stopTree,
+  };
+}
