@@ -94,7 +94,7 @@ It replaces the kept rollback key kid <previous kid> in EVO_AUTH_STAGED_SIGNING_
 evo-auth keys activate <kid> [--file <file>] [--convex]
 ```
 
-Switches signing to the staged key, once every verifier has the new public set. The `kid` is required and must equal the staged key's. A bare `keys activate` is refused with exit code `2`, and the message names the staged key's `kid`. A `kid` that is not the staged key's is refused with exit code `1` and "Nothing was written." So a rollback never happens by accident: the key in `EVO_AUTH_STAGED_SIGNING_KEY` is the one you name.
+Switches signing to the staged key, once every verifier has the new public set. The `kid` is required and must equal the staged key's. A bare `keys activate` is refused with exit code `2`. When a key is staged, the message names its `kid`; when nothing is staged, it says the file holds no staged key and to run `evo-auth keys rotate` first. A `kid` that is not the staged key's is refused with exit code `1` and "Nothing was written." So a rollback never happens by accident: the key in `EVO_AUTH_STAGED_SIGNING_KEY` is the one you name.
 
 It then:
 

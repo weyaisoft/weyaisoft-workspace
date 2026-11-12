@@ -1918,7 +1918,7 @@
           "review_note": "Mapped when the file was added; reviewed against revision 16."
         }
       ],
-      "reviewed_sha256": "4d04bc5f0146bb222edaa291a0f0f9457fc96a9ebc185edf497ed239ede799ce"
+      "reviewed_sha256": "4d8a35ce145aff384243b2e998531d688862a350eebec9776eae56626326d84e"
     },
     {
       "path": "docs/command-line.md",
@@ -2272,7 +2272,7 @@
           "review_note": "Mapped when the file was added; reviewed against revision 16."
         }
       ],
-      "reviewed_sha256": "ccd7deb27df316a8548f00512c74881244e8a549d716b33e2556b501154cb5ce"
+      "reviewed_sha256": "b952180d87c0313c7114b178901aae2a6c5df0af28a9d04efd641ae6a932c50b"
     },
     {
       "path": "docs/configuration.md",
