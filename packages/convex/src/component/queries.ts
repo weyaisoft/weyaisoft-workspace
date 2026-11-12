@@ -32,7 +32,11 @@ export const listSessions = query({
 });
 
 export const adminListUsers = query({
-  args: { search: v.union(v.string(), v.null()), banned: v.boolean(), cursor: v.union(v.string(), v.null()) },
+  args: {
+    search: v.union(v.object({ by: v.literal("id"), text: v.string() }), v.null()),
+    banned: v.boolean(),
+    cursor: v.union(v.string(), v.null()),
+  },
   handler: (ctx, { search, banned, cursor }) => flows.adminListUsers(queryTransaction(ctx), { search, banned, cursor }),
 });
 
