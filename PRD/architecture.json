@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0003",
-  "revision": 15,
+  "revision": 16,
   "document": "architecture",
   "status": "accepted",
   "title": "Architecture",
@@ -366,8 +366,8 @@
         {
           "id": "REQ-0042",
           "relation": "implements",
-          "reviewed_revision": 8,
-          "review_note": "Read r7: Origins recomputed: BRN-0054, BRN-0055 now reachable through the review 8 links of its upstream items; contract unchanged."
+          "reviewed_revision": 9,
+          "review_note": "Read REQ-0042 r9 (records pass 4): the reader rule and the probe's gating rule of review 10 section 6; no change needed here."
         },
         {
           "id": "REQ-0066",
@@ -432,10 +432,10 @@
     },
     {
       "id": "ARC-0005",
-      "revision": 9,
+      "revision": 10,
       "kind": "interface",
       "title": "Storage interface, flow functions and record shapes",
-      "description": "Storage is an interface of named operations, one per state change the flows make: completeSignIn, exchangeRefresh, signOut, reverifyStart, revokeSession, revokeAllSessions, reverify, banUser, unbanUser, setPublicMetadata, setPrivateMetadata, deleteUserStart, cleanupBatch, sweepRateLimits, sweepAuthEvents, hitRateLimit, recordEvent and the reads getUser, listUsers, getSelf, listSessions and checkSession. Each operation is atomic and serializable: its effect equals some serial order of operations, so two exchanges of one token cannot both see it current. Convex mutations are serializable; the in-memory adapter runs one operation at a time through a queue; a SQL adapter uses SERIALIZABLE isolation or locks the session row. Each flow function and each adapter is written against a Transaction that gives now(), one time for the whole operation in milliseconds since the epoch, settings (session.lifetimeSeconds, refresh.reuseGraceSeconds, authEvents.retentionSeconds and the sign_in_account and session_refresh limits) and hooks; no operation takes a time or settings argument. The operations that act on a refresh value (completeSignIn for the replaced session, exchangeRefresh, signOut and reverifyStart) take the session id named in uat with the verified candidates, the {generation, nonceHash} values of the branded VerifiedCandidate type that only core's verifyRefresh makes (ARC-0003), declared under packages/core/src/storage, because the storage entry may import nothing from crypto, and re-exported by the crypto module, never a bare session id, and run the storage part of the matcher of ARC-0008 inside the operation (REQ-0081, finding N1); none of them revokes without a valid-MAC candidate. The other revoking operations (revokeSession, revokeAllSessions, banUser, deleteUserStart and the sign_failed revocation of ARC-0034) take ids that server code got from a verified Bearer token, an admin call, or the operation it just committed, never from a cookie (review 8 detail 2). Their arguments: exchangeRefresh(sessionId, candidates, newNonceHash) on success returns what ARC-0034 step (2) names: the session id, the generation it issued and the claim inputs (user id, display name, avatar URL, session expiry); signOut(sessionId, candidates); reverifyStart(sessionId, candidates) issues nothing; completeSignIn(..., replaced: {sessionId, candidates} | none, newSessionId, newNonceHash) on success returns the new session id, generation 0 and the same claim inputs. reverify(sessionId, {provider, providerUserId}) takes the provider account as the pair. hitRateLimit(key, limit, windowSeconds, peek?) counts a hit, or with the trailing peek argument reads the bucket without counting. getSelf(sessionId) returns the user, the session and the linked accounts ({provider, login, linkedAt}), and listSessions(sessionId) returns the caller's sessions; both take the caller's session id and apply sessionIsLive (ARC-0008). cleanupBatch schedules its next run itself through the transaction's schedule when rows remain, and its outcome also reports whether rows remain; the adapter starts no second chain (ARC-0036). Hooks: every hook receives {user}, and onSignIn receives {user, sessionId} (ARC-0013). These operations are server-only and never exposed to clients (ARC-0015). The session id is 16 random bytes as exactly 22 base64url characters, made by the HTTP action with the nonce in step 1 of ARC-0034, not by the database; every operation looks a session up by it through by_sessionId. A session id is 128 random bits, so it is never reused, even after its row is deleted; creating a session whose id already exists is refused as a guard: completeSignIn refuses a newSessionId that already exists (review 7 detail 6, review 8 detail 4). The logic of each operation is one flow function in @evo-auth/core/storage written against that small Transaction (now(), settings, hooks, get, query by named index, insert, patch, delete, and for the sweep guard of ARC-0036 and cleanupBatch schedule and jobPending); an adapter runs that function inside its own transaction, so the protocol has one code path. Operations that must commit a refusal, such as a reuse revocation, return an outcome and never throw for it. Records (users.id is the row's document id, and every row also has the adapter's own document id _id and creation time _creationTime): users (id, displayName, avatarUrl, createdAt, updatedAt, bannedAt?, deletedAt?, revokedAllAt?, publicMetadata, privateMetadata); accounts (userId, provider, providerUserId, login, linkedAt; by_provider_providerUserId unique, by_userId); sessions (sessionId, userId, createdAt, lastActiveAt, lastVerifiedAt?, expiresAt, revokedAt?, revokeReason?, userAgent, currentGeneration, currentNonceHashes, previousNonceHash?, previousUsedAt?; by_sessionId, by_userId, by_expiresAt); there is no refresh token table and no token history (review 6 ruling 1); rateLimits (key, windowStart, count, expiresAt; by_key, by_expiresAt); cleanupJobs (key, jobId; by_key), the sweep guards (ARC-0036); there is no OAuth state record (ARC-0035); authEvents (type, userId?, sessionId?, reason?, at, expiresAt; by_at, by_userId, by_expiresAt). revokedAllAt, revokeReason, currentGeneration, currentNonceHashes, previousNonceHash and previousUsedAt are what the grace window and revoke-all need: currentNonceHashes holds the nonce hashes of the usable tokens of currentGeneration, previousNonceHash the hash of the token that started the last normal rotation and previousUsedAt when it was first used. runStorageContract(createAdapter, {describe, it}) is the one contract suite every adapter passes: it takes a factory that makes a fresh adapter for each case and the test functions, because core has no dependency on a test runner; a contract case runs as soon as the operations it calls are built and is pending until then, and no flow task edits the suite. The in-memory adapter in @evo-auth/core/testing implements every operation by running the same flow functions over maps, running one operation at a time and applying its writes all at once or not at all, and core's tests run on it. The app never writes these records except through an adapter.",
+      "description": "Storage is an interface of named operations, one per state change the flows make: completeSignIn, exchangeRefresh, signOut, reverifyStart, revokeSession, revokeAllSessions, reverify, banUser, unbanUser, setPublicMetadata, setPrivateMetadata, deleteUserStart, cleanupBatch, sweepRateLimits, sweepAuthEvents, hitRateLimit, recordEvent and the reads getUser, listUsers, getSelf, listSessions and checkSession. Each operation is atomic and serializable: its effect equals some serial order of operations, so two exchanges of one token cannot both see it current. Convex mutations are serializable; the in-memory adapter runs one operation at a time through a queue; a SQL adapter uses SERIALIZABLE isolation or locks the session row. Each flow function and each adapter is written against a Transaction that gives now(), one time for the whole operation in milliseconds since the epoch, settings (session.lifetimeSeconds, refresh.reuseGraceSeconds, authEvents.retentionSeconds and the sign_in_account and session_refresh limits) and hooks; no operation takes a time or settings argument. The operations that act on a refresh value (completeSignIn for the replaced session, exchangeRefresh, signOut and reverifyStart) take the session id named in uat with the verified candidates, the {generation, nonceHash} values of the branded VerifiedCandidate type that only core's verifyRefresh makes (ARC-0003), declared under packages/core/src/storage, because the storage entry may import nothing from crypto, and re-exported by the crypto module, never a bare session id, and run the storage part of the matcher of ARC-0008 inside the operation (REQ-0081, finding N1); none of them revokes without a valid-MAC candidate. The other revoking operations (revokeSession, revokeAllSessions, banUser, deleteUserStart and the sign_failed revocation of ARC-0034) take ids that server code got from a verified Bearer token, an admin call, or the operation it just committed, never from a cookie (review 8 detail 2). Their arguments: exchangeRefresh(sessionId, candidates, newNonceHash) on success returns what ARC-0034 step (2) names: the session id, the generation it issued and the claim inputs (user id, display name, avatar URL, session expiry); signOut(sessionId, candidates); reverifyStart(sessionId, candidates) issues nothing; completeSignIn(..., replaced: {sessionId, candidates} | none, newSessionId, newNonceHash) on success returns the new session id, generation 0 and the same claim inputs. reverify(sessionId, {provider, providerUserId}) takes the provider account as the pair. hitRateLimit(key, limit, windowSeconds, peek?) counts a hit, or with the trailing peek argument reads the bucket without counting. getSelf(sessionId) returns the user, the session and the linked accounts ({provider, login, linkedAt}), and listSessions(sessionId) returns the caller's sessions; both take the caller's session id and apply sessionIsLive (ARC-0008). cleanupBatch schedules its next run itself through the transaction's schedule when rows remain, and its outcome also reports whether rows remain; the adapter starts no second chain (ARC-0036). Hooks: every hook receives {user}, and onSignIn receives {user, sessionId} (ARC-0013). These operations are server-only and never exposed to clients (ARC-0015). The session id is 16 random bytes as exactly 22 base64url characters, made by the HTTP action with the nonce in step 1 of ARC-0034, not by the database; every operation looks a session up by it through by_sessionId. A session id is 128 random bits, so it is never reused, even after its row is deleted; creating a session whose id already exists is refused as a guard: completeSignIn refuses a newSessionId that already exists (review 7 detail 6, review 8 detail 4). The logic of each operation is one flow function in @evo-auth/core/storage written against that small Transaction (now(), settings, hooks, get, query by named index, insert, patch, delete, and for the sweep guard of ARC-0036 and cleanupBatch schedule and jobPending, which is true until the job has run and which a flow never asks about its own job); an adapter runs that function inside its own transaction, so the protocol has one code path. Operations that must commit a refusal, such as a reuse revocation, return an outcome and never throw for it. Records (users.id is the row's document id, and every row also has the adapter's own document id _id and creation time _creationTime): users (id, displayName, avatarUrl, createdAt, updatedAt, bannedAt?, deletedAt?, revokedAllAt?, publicMetadata, privateMetadata); accounts (userId, provider, providerUserId, login, linkedAt; by_provider_providerUserId unique, by_userId); sessions (sessionId, userId, createdAt, lastActiveAt, lastVerifiedAt?, expiresAt, revokedAt?, revokeReason?, userAgent, currentGeneration, currentNonceHashes, previousNonceHash?, previousUsedAt?; by_sessionId, by_userId, by_expiresAt); there is no refresh token table and no token history (review 6 ruling 1); rateLimits (key, windowStart, count, expiresAt; by_key, which is not unique, since one row per key rests on hitRateLimit being serializable (ARC-0011), and by_expiresAt); cleanupJobs (key, jobId; by_key), the sweep guards (ARC-0036); there is no OAuth state record (ARC-0035); authEvents (type, userId?, sessionId?, reason?, at, expiresAt; by_at, by_userId, by_expiresAt). revokedAllAt, revokeReason, currentGeneration, currentNonceHashes, previousNonceHash and previousUsedAt are what the grace window and revoke-all need: currentNonceHashes holds the nonce hashes of the usable tokens of currentGeneration, previousNonceHash the hash of the token that started the last normal rotation and previousUsedAt when it was first used. runStorageContract(createAdapter, {describe, it}) is the one contract suite every adapter passes: it takes a factory that makes a fresh adapter for each case and the test functions, because core has no dependency on a test runner; a contract case runs as soon as the operations it calls are built and is pending until then, and no flow task edits the suite. The in-memory adapter in @evo-auth/core/testing implements every operation by running the same flow functions over maps, running one operation at a time and applying its writes all at once or not at all, and core's tests run on it. The app never writes these records except through an adapter.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -541,16 +541,20 @@
         {
           "revision": 9,
           "summary": "Storage interface rulings (records pass 2, point E, settled by the review of IMP-0008's build): the Transaction gives now(), settings and hooks, and no operation takes a time or settings argument. The success outcomes of completeSignIn and exchangeRefresh carry the session id, the generation and the claim inputs of ARC-0034 step (2). The success outcomes carry the claim inputs; reverify takes {provider, providerUserId}; hitRateLimit has a trailing peek argument; getSelf and listSessions take the caller's session id and apply sessionIsLive; cleanupBatch schedules itself and reports whether rows remain; hook events are {user} and {user, sessionId} for onSignIn. VerifiedCandidate is declared under packages/core/src/storage and re-exported by the crypto module. The Transaction's members are listed. Users.id is the document id and every row has _id and _creationTime as the adapter's own. RunStorageContract(createAdapter, {describe, it}) takes a factory and the test functions; a case runs once its operations are built."
+        },
+        {
+          "revision": 10,
+          "summary": "Records pass 4 (BRN-0061): jobPending is true until the job has run and a flow never asks it about its own job (Convex scheduled functions); rateLimits.by_key is not unique (lead ruling) (BRN-0061 C, D)."
         }
       ],
       "evidence": []
     },
     {
       "id": "ARC-0006",
-      "revision": 9,
+      "revision": 10,
       "kind": "component",
       "title": "Access-token service",
-      "description": "Issues and verifies ES256 JWTs. Header: alg ES256, typ JWT, kid of the active key. Claims: iss exactly publicUrl, aud the appId, sub the user id, sid the session id, iat and nbf the issue time, exp issue time plus accessToken.lifetimeSeconds (never later than the session's expiresAt), jti 16 random bytes, written like sid as 22 base64url characters, v 1, name and picture from the user record. No other claim is emitted, so privateMetadata and publicMetadata never appear, and between refreshes only iat, nbf, exp and jti change. createAccessTokenVerifier(config, publicSet, {clock?}) binds the verifier to the validated config and to the key module's public set, publicSetOf(secrets) (ARC-0007), never to the publicKeys() entries, and applies the key module's removeAfter rule, so a key whose removeAfter has passed stops verifying at the same instant the JWKS drops it. Its method verifyAccessToken(token) returns {ok: true, claims} or {ok: false, failure}: a token longer than 4,096 characters is malformed before parsing; it parses the compact form, refuses any alg other than ES256 (a missing or non-string alg is unsupported_alg), finds the key by kid in that set (a missing or non-string kid is unknown_kid), ignores typ, crit and every other header member, verifies a raw 64-byte signature, then checks the claims in the order iss (wrong_iss), aud (wrong_aud; an array aud is refused), v (bad_version), the claim types (malformed, which also refuses any claim outside the fixed list), nbf (not_yet_valid) and exp (expired), in whole seconds with both edges accepting: exp >= now minus the skew allowance and nbf <= now plus it. It returns the claims or a typed failure (malformed, unsupported_alg, unknown_kid, bad_signature, wrong_iss, wrong_aud, expired, not_yet_valid, bad_version) and makes no network call. Signing happens only in the pipeline of ARC-0034, through createAccessTokenSigner(config).signAccessToken(signingKey, input), whose input is the claim inputs of ARC-0034 step (2) with the jti and the issue time, and which returns {accessToken, claims}; the signer is not a public export. Any change to the version 1 claim shape bumps v, because the verifier is strict about the claim list, so an older verifier must refuse a new shape by version, not by accident. Before signing, control characters U+0000 to U+001F are dropped from name and each lone surrogate becomes U+FFFD, then name is cut to 128 characters, a character being one UTF-16 unit and a surrogate pair never split; picture is left out unless it is an https URL of at most 512 characters in which every character is visible ASCII other than \" and \\. So the custom claims stay within 1,200 bytes and the session cookie under 4,096 bytes (REQ-0010), and the signer refuses to write a token longer than 4,096 characters.",
+      "description": "Issues and verifies ES256 JWTs. Header: alg ES256, typ JWT, kid of the active key. Claims: iss exactly publicUrl, aud the appId, sub the user id, sid the session id, iat and nbf the issue time, exp issue time plus accessToken.lifetimeSeconds (never later than the session's expiresAt), jti 16 random bytes, written like sid as 22 base64url characters, v 1, name and picture from the user record. No other claim is emitted, so privateMetadata and publicMetadata never appear, and between refreshes only iat, nbf, exp and jti change. createAccessTokenVerifier(config, publicSet, {clock?}) binds the verifier to the validated config and to the key module's public set, publicSetOf(secrets) (ARC-0007), never to the publicKeys() entries, and applies the key module's removeAfter rule, isKeyLive(record, now), exported from packages/core/src/keys/set.ts and imported by the verifier, so a key whose removeAfter has passed stops verifying at the same instant the JWKS drops it. Its method verifyAccessToken(token) returns {ok: true, claims} or {ok: false, failure}: a token longer than 4,096 characters is malformed before parsing; it parses the compact form, refuses any alg other than ES256 (a missing or non-string alg is unsupported_alg), finds the key by kid in that set (a missing or non-string kid is unknown_kid), ignores typ, crit and every other header member, verifies a raw 64-byte signature, then checks the claims in the order iss (wrong_iss), aud (wrong_aud; an array aud is refused), v (bad_version), the claim types (malformed, which also refuses any claim outside the fixed list), nbf (not_yet_valid) and exp (expired), in whole seconds with both edges accepting: exp >= now minus the skew allowance and nbf <= now plus it. It returns the claims or a typed failure (malformed, unsupported_alg, unknown_kid, bad_signature, wrong_iss, wrong_aud, expired, not_yet_valid, bad_version) and makes no network call. Signing happens only in the pipeline of ARC-0034, through createAccessTokenSigner(config).signAccessToken(signingKey, input), whose input is the claim inputs of ARC-0034 step (2) with the jti and the issue time, and which returns {accessToken, claims}; the signer is not a public export. Any change to the version 1 claim shape bumps v, because the verifier is strict about the claim list, so an older verifier must refuse a new shape by version, not by accident. Before signing, control characters U+0000 to U+001F are dropped from name and each lone surrogate becomes U+FFFD, then name is cut to 128 characters, a character being one UTF-16 unit and a surrogate pair never split; picture is left out unless it is an https URL of at most 512 characters in which every character is visible ASCII other than \" and \\. So the custom claims stay within 1,200 bytes and the session cookie under 4,096 bytes (REQ-0010), and the signer refuses to write a token longer than 4,096 characters. That cookie bound holds only while publicUrl, appId and the user id are short: no configuration setting limits their length, no accepted task owns such a limit, and the signer's 4,096-character cap on the token does not cover the cookie's name and attributes.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -601,8 +605,8 @@
         {
           "id": "REQ-0010",
           "relation": "implements",
-          "reviewed_revision": 5,
-          "review_note": "Read REQ-0010 r5 (records pass 3): the size rules as built and the measured worst case; this item was brought in line in the same pass."
+          "reviewed_revision": 6,
+          "review_note": "Read REQ-0010 r6 (records pass 4): the cookie bound holds only for a short publicUrl, appId and user id; this item was also changed in the same pass."
         },
         {
           "id": "REQ-0012",
@@ -677,6 +681,10 @@
         {
           "revision": 9,
           "summary": "Lead rulings of the third builds (BRN-0060, records pass 3, point B): both skew edges accept (exp >= now - skew, nbf <= now + skew); the verifier is bound to publicSetOf(secrets) and the key module's removeAfter rule, not to publicKeys(); a change to the version 1 claim shape bumps v. As built: createAccessTokenVerifier and createAccessTokenSigner, the claim-check order, missing alg and kid, ignored header members, the 4,096-character bound and the name and picture rules."
+        },
+        {
+          "revision": 10,
+          "summary": "Records pass 4 (BRN-0061): the cookie bound depends on short values, with no config length limit; the verifier imports isKeyLive from the key module, as built (BRN-0061 H)."
         }
       ],
       "evidence": []
@@ -910,20 +918,20 @@
         {
           "id": "ARC-0005",
           "relation": "depends_on",
-          "reviewed_revision": 9,
-          "review_note": "Read ARC-0005 r9 (records pass 2): the Transaction gives now(), settings and hooks; success outcomes carry the claim inputs; getSelf, listSessions, reverify, hitRateLimit, cleanupBatch, hook events, document ids and runStorageContract are stated; this item was updated in the same pass to match."
+          "reviewed_revision": 10,
+          "review_note": "Read ARC-0005 r10 (records pass 4): jobPending is true until the job has run and by_key is not unique; no change needed here."
         },
         {
           "id": "ARC-0014",
           "relation": "depends_on",
-          "reviewed_revision": 10,
-          "review_note": "Read ARC-0014 r10 (records pass 2): the retention setting comes from the transaction; this item was updated in the same pass to match."
+          "reviewed_revision": 11,
+          "review_note": "Read ARC-0014 r11 (records pass 4): the route-side redirect_fallback gate, the refusal rules and ids only; no change needed here."
         },
         {
           "id": "REQ-0081",
           "relation": "implements",
-          "reviewed_revision": 7,
-          "review_note": "Read REQ-0081 r7 (records pass 3): the grace window's edges; this item was brought in line in the same pass."
+          "reviewed_revision": 8,
+          "review_note": "Read REQ-0081 r8 (records pass 4): the victim's old token is reuse outside the grace window or after two rotations; no change needed here."
         }
       ],
       "history": [
@@ -976,10 +984,10 @@
     },
     {
       "id": "ARC-0009",
-      "revision": 8,
+      "revision": 9,
       "kind": "component",
       "title": "Provider interface and the GitHub OAuth flow",
-      "description": "A provider is an object with id, kind ('oauth2' now, 'oidc' reserved for phase 2), authorizationUrl({state, codeChallenge, redirectUri}), exchangeCode({code, codeVerifier, redirectUri, credentials}) and fetchProfile(tokens), returning {providerUserId, login?, name?, avatarUrl?}. Core names no provider; config.providers lists the enabled ones and each declares its env names for client id and secret in the config definition. github() is the first: authorize at https://github.com/login/oauth/authorize with no scope (public profile only, no email scope), token exchange with client_id, client_secret, code, redirect_uri and code_verifier, profile from GET https://api.github.com/user with the numeric id as a string, login, name and avatar_url. Its env names are EVO_AUTH_GITHUB_CLIENT_ID and EVO_AUTH_GITHUB_CLIENT_SECRET. The provider token is discarded after the profile read and never stored. Endpoint base URLs can be overridden for the fake GitHub in tests. The callback is {publicUrl}/{id}/callback. Start: validate the redirect (ARC-0033), make the state and code_verifier in the action, seal the attempt into the oauth cookie (ARC-0035, ARC-0032), store nothing, count toward no bucket, for a plain start or a reverify start (ARC-0011; a reverify start with a refresh candidate whose MAC verifies runs reverifyStart's read and acts on its outcome in full, and one with none makes no storage call, review 8 ruling Q1, which replaces review 5 item a, and review 7 ruling B), and redirect to the provider, adding prompt=select_account when intent is reverify. Callback: require the oauth cookie and open it (ARC-0035), which refuses an expired, tampered or malformed value; refuse if its provider differs from the route's or its state differs from the query's in constant time. Then exchange the code, sending the redirect_uri of the authorize request, read the profile and run completeSignIn, which finds or creates the account by (provider, providerUserId) only, never by email, creates or updates the user, refuses a banned or deleted user, runs the hooks, revokes the session named in uat with reason replaced only when one of the request's refresh values passes the MAC check in the handler and is a live token of it, or as refresh_reuse when one is a valid superseded token, receiving the session id and the verified candidates (ARC-0032, ARC-0008), and creates the session with the session id and nonce hash made in step 1 of ARC-0034. exchangeCode always sends redirect_uri. What GitHub does when it differs from the authorize request's is unverified, so the docs and check warn that wildcard redirect matching must be off on the GitHub OAuth app (ARC-0023), and the fake GitHub refuses a mismatch (ARC-0025). A provider error parameter refuses with one code. Every failure clears the oauth cookie and creates no session.",
+      "description": "A provider is an object with id, kind ('oauth2' now, 'oidc' reserved for phase 2), authorizationUrl({clientId, state, codeChallenge, redirectUri, prompt?}), exchangeCode({code, codeVerifier, redirectUri, credentials}) and fetchProfile(tokens), whose profile is {providerUserId, login?, name?, avatarUrl?}; exchangeCode returns {ok: true, tokens} or {ok: false, error} and fetchProfile {ok: true, profile} or {ok: false, error}, and neither throws on anything the provider or the network can do (a non-200 status, a body that is not a JSON object, an error member, a missing field, a redirect, a network error, a timeout): each is the one oauth_failed error, which carries no code, verifier, secret, token or response text (lead ruling). Core names no provider; config.providers lists the enabled ones and each declares its env names for client id and secret in the config definition. github() is the first: authorize at https://github.com/login/oauth/authorize with no scope (public profile only, no email scope), token exchange with client_id, client_secret, code, redirect_uri and code_verifier, profile from GET https://api.github.com/user with the numeric id as a string, login, name and avatar_url. Its env names are EVO_AUTH_GITHUB_CLIENT_ID and EVO_AUTH_GITHUB_CLIENT_SECRET. The provider token is discarded after the profile read and never stored. Endpoint base URLs can be overridden for the fake GitHub in tests. Every provider request uses redirect: \"error\" and one fixed 10-second timeout (AbortSignal.timeout), and the API call sends an explicit User-Agent, which GitHub's API requires (lead ruling): the provider holds the client secret and the access token, so a redirect must not carry them to another address, and a provider that hangs must not hold a callback open. The endpoint overrides github({loginBase?, apiBase?}) must each be an origin, https or http on a loopback host, or github() throws a TypeError naming the option and not the value, so a typing mistake cannot send the client secret over plain HTTP to another machine. exchangeCode returns oauth_failed for a missing, non-text or empty code, which is request input from the callback query, and makes no request for it; any other argument fault is a TypeError naming the argument (lead ruling). Unverified, until the local backend checks (IMP-0041) or a real sign-in show them: that the Convex runtime supports AbortSignal.timeout and fetch redirect: \"error\" in an HTTP action; that GitHub refuses a wrong PKCE verifier; that prompt=select_account shows GitHub's account chooser; and what GitHub does on a redirect_uri mismatch. The callback is {publicUrl}/{id}/callback. Start: validate the redirect (ARC-0033), make the state and code_verifier in the action, seal the attempt into the oauth cookie (ARC-0035, ARC-0032), store nothing, count toward no bucket, for a plain start or a reverify start (ARC-0011; a reverify start with a refresh candidate whose MAC verifies runs reverifyStart's read and acts on its outcome in full, and one with none makes no storage call, review 8 ruling Q1, which replaces review 5 item a, and review 7 ruling B), and redirect to the provider, adding prompt=select_account when intent is reverify. Callback: require the oauth cookie and open it (ARC-0035), which refuses an expired, tampered or malformed value; refuse if its provider differs from the route's or its state differs from the query's in constant time. Then exchange the code, sending the redirect_uri of the authorize request, read the profile and run completeSignIn, which finds or creates the account by (provider, providerUserId) only, never by email, creates or updates the user, refuses a banned or deleted user, runs the hooks, revokes the session named in uat with reason replaced only when one of the request's refresh values passes the MAC check in the handler and is a live token of it, or as refresh_reuse when one is a valid superseded token, receiving the session id and the verified candidates (ARC-0032, ARC-0008), and creates the session with the session id and nonce hash made in step 1 of ARC-0034. exchangeCode always sends redirect_uri. What GitHub does when it differs from the authorize request's is unverified, so the docs and check warn that wildcard redirect matching must be off on the GitHub OAuth app (ARC-0023), and the fake GitHub refuses a mismatch (ARC-0025). A provider error parameter on the callback refuses with one code. login, name and avatarUrl arrive from the provider unbounded and unfiltered; the access-token claims are bounded (ARC-0006), and the callback bounds and filters them by the same rules before completeSignIn writes the user record, so the user record and GET /me are bounded too. Every failure clears the oauth cookie and creates no session.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -1067,14 +1075,14 @@
         {
           "id": "ARC-0005",
           "relation": "depends_on",
-          "reviewed_revision": 9,
-          "review_note": "Read ARC-0005 r9 (records pass 2): the Transaction gives now(), settings and hooks; success outcomes carry the claim inputs; getSelf, listSessions, reverify, hitRateLimit, cleanupBatch, hook events, document ids and runStorageContract are stated; no change needed here."
+          "reviewed_revision": 10,
+          "review_note": "Read ARC-0005 r10 (records pass 4): jobPending is true until the job has run and by_key is not unique; this item was also changed in the same pass."
         },
         {
           "id": "ARC-0032",
           "relation": "depends_on",
-          "reviewed_revision": 8,
-          "review_note": "Read ARC-0032 r8: the cookie module as built: frozen jar from createCookies(config), verifiedCandidates call form and result, strict uat, development mode only for true, Max-Age under 1 refused. In this item: no change; its wording does not depend on what changed."
+          "reviewed_revision": 9,
+          "review_note": "Read ARC-0032 r9 (records pass 4): the reader rule, the probe's measured result and gating rule, and the two known limits; this item was also changed in the same pass."
         },
         {
           "id": "ARC-0033",
@@ -1091,8 +1099,8 @@
         {
           "id": "REQ-0081",
           "relation": "implements",
-          "reviewed_revision": 7,
-          "review_note": "Read REQ-0081 r7 (records pass 3): the grace window's edges; no change needed here."
+          "reviewed_revision": 8,
+          "review_note": "Read REQ-0081 r8 (records pass 4): the victim's old token is reuse outside the grace window or after two rotations; this item was also changed in the same pass."
         }
       ],
       "history": [
@@ -1127,16 +1135,20 @@
         {
           "revision": 8,
           "summary": "Accepted by the lead (IMP-0004) on the spec author's rulings in reviews 1 to 8; status draft to accepted, contract unchanged."
+        },
+        {
+          "revision": 9,
+          "summary": "Records pass 4 (BRN-0061): the provider interface as built under the lead rulings: clientId in authorizationUrl, the result shapes, redirect error, the timeout, User-Agent and the override rule, the empty code; what stays unverified; the profile fields are bounded before the user record is written (BRN-0061 F)."
         }
       ],
       "evidence": []
     },
     {
       "id": "ARC-0010",
-      "revision": 10,
+      "revision": 11,
       "kind": "interface",
       "title": "Fetch handler and route table",
-      "description": "auth.handler(request: Request): Promise<Response> is the one entry. Order for every request: set Cache-Control: private, no-store and Vary: Cookie on the response being built (the JWKS route overrides it); resolve the client address (ARC-0012, which refuses in proxy mode without the secret); match the path under basePath; refuse an unknown path (404 not_found) or a method not in the table (405 method_not_allowed, with an Allow header listing the path's methods); for every POST compare Origin with allowedOrigins and refuse a missing, null or unlisted one (403) before reading the body or any cookie; then run the route, which counts its buckets as ARC-0011 says: a request carrying nothing to check, including one whose refresh values all fail the MAC check, and a request refused by the Origin check count toward no bucket, and the callback_refusal bucket counts only refusals after the oauth cookie opened, that is after openFlow returned the attempt, so a wrong query state never counts (finding N2). The handshake, POST /token, POST /signout and reverify start have no per-address bucket (review 8 ruling Q1): junk makes no storage call and counts nowhere; a candidate whose MAC verifies is always read and its outcome is acted on in full (a live match rotates under the per-session success limit (session_refresh), reuse revokes, any other refusal gets the generic refusal); nothing shared can be tripped, so a caller on the same public address cannot switch off reuse detection or block another user's refresh. There is no CORS: OPTIONS gets 405 method_not_allowed with the Allow header. Routes, as method path: auth, Origin check, buckets, result. GET /:provider/start?redirect=&intent=: none, no, no bucket for a plain start (only redirect_fallback_site, then redirect_fallback, when it refuses a redirect) and, with intent=reverify, no bucket either, and no storage call without a refresh candidate whose MAC verifies, 302 to the provider with the sealed oauth cookie; nothing is stored (ARC-0009). GET /:provider/callback: sealed oauth cookie and state, no, callback_refusal per address once the oauth cookie opened and sign_in_account per account (none without an oauth cookie), 303 to the sealed redirect with the three cookies set and the oauth cookie cleared (ARC-0034). GET /handshake?redirect=: a refresh value whose MAC verifies for the session in uat and which the matcher accepts (ARC-0032, ARC-0008), no, session_refresh only, none for junk only, 307 (ARC-0027); HEAD gets 405 method_not_allowed with Allow: GET and a prefetch gets the prefetch refusal of ARC-0027. POST /token: a refresh value whose MAC verifies for the session in uat and which the matcher accepts, yes, session_refresh only, none for junk only, 200 {accessToken, expiresAt} with the session, refresh and uat cookies (ARC-0034). POST /signout: a refresh value whose MAC verifies for the session in uat if present, yes, no bucket, 200; signOut takes the session id and the verified candidates and revokes only on a live match (sign_out) or reuse (refresh_reuse) (ARC-0008) and otherwise revokes nothing; either way the session cookie is cleared, the product's own refresh cookie (host-only: Path={basePath}, no Domain) is expired and uat becomes 0 (ARC-0032). A valid MAC on a superseded generation is reuse at the handshake, POST {basePath}/token, sign-out, reverification start and sign-in alike, even beside a live token (review 7 ruling A), and the session is revoked as refresh_reuse; a value whose MAC fails is junk, makes no storage call, counts toward no bucket and revokes nothing (review 7 ruling B); junk still costs one HTTP action call, which is host-level abuse the product does not try to solve. GET /me and GET /sessions: Bearer plus storage check, no, self_read per address only with a Bearer token, 200 JSON (ARC-0022). POST /sessions/revoke and POST /account/delete: Bearer plus storage check, yes, self_service per session, 200 JSON (ARC-0022, ARC-0037). GET /.well-known/jwks.json: none, no, none, 200 with Cache-Control: public, max-age=300 (ARC-0007). There is no GET /session. Failures use the one refusal of ARC-0026: JSON {error: code} with 400, 401, 403, 404, 405, 429 or 503 for fetch and POST routes, each code with the status ARC-0026 pins for it, every 401 carrying WWW-Authenticate: Bearer realm=\"evo-auth\" and every 405 an Allow header; GET navigation routes redirect to signInUrl with error=code instead, never echoing input; the handshake's prefetch refusal is the one exception, since a prefetch is not a navigation, and it gets the 400 of ARC-0027. A terminal refresh failure (junk only, nothing matched, a newer generation, reuse, ended session) clears the session and refresh cookies and sets uat to 0; a transient one (rate limited, signing or storage failure) sets no cookie. Every 429, the marked handshake 307 included, carries Retry-After with the seconds until the bucket's window ends. The handler uses only Fetch types. Mounts: Convex HTTP actions through registerRoutes (ARC-0015) and TanStack Start through the proxy route (ARC-0016) are built and tested in phase 1; Next, Hono, Bun, Deno and Node (through a small adapter) are documented one-call mounts.",
+      "description": "auth.handler(request: Request): Promise<Response> is the one entry. Order for every request: set Cache-Control: private, no-store and Vary: Cookie on the response being built (the JWKS route overrides it); resolve the client address (ARC-0012, which refuses in proxy mode without the secret); match the path under basePath; refuse an unknown path (404 not_found) or a method not in the table (405 method_not_allowed, with an Allow header listing the path's methods); for every POST compare Origin with allowedOrigins and refuse a missing, null or unlisted one (403) before reading the body or any cookie; then run the route, which counts its buckets as ARC-0011 says: a request carrying nothing to check, including one whose refresh values all fail the MAC check, and a request refused by the Origin check count toward no bucket, and the callback_refusal bucket counts only refusals after the oauth cookie opened, that is after openFlow returned the attempt, so a wrong query state never counts (finding N2). The handshake, POST /token, POST /signout and reverify start have no per-address bucket (review 8 ruling Q1): junk makes no storage call and counts nowhere; a candidate whose MAC verifies is always read and its outcome is acted on in full (a live match rotates under the per-session success limit (session_refresh), reuse revokes, any other refusal gets the generic refusal); nothing shared can be tripped, so a caller on the same public address cannot switch off reuse detection or block another user's refresh. There is no CORS: OPTIONS gets 405 method_not_allowed with the Allow header. Routes, as method path: auth, Origin check, buckets, result. GET /:provider/start?redirect=&intent=: none, no, no bucket for a plain start (only redirect_fallback_site, then redirect_fallback, when it refuses a redirect) and, with intent=reverify, no bucket either, and no storage call without a refresh candidate whose MAC verifies, 302 to the provider with the sealed oauth cookie; nothing is stored (ARC-0009). GET /:provider/callback: sealed oauth cookie and state, no, callback_refusal per address once the oauth cookie opened and sign_in_account per account (none without an oauth cookie), 303 to the sealed redirect with the three cookies set and the oauth cookie cleared (ARC-0034). GET /handshake?redirect=: a refresh value whose MAC verifies for the session in uat and which the matcher accepts (ARC-0032, ARC-0008), no, session_refresh only, none for junk only, 307 (ARC-0027); HEAD gets 405 method_not_allowed with Allow: GET and a prefetch gets the prefetch refusal of ARC-0027. POST /token: a refresh value whose MAC verifies for the session in uat and which the matcher accepts, yes, session_refresh only, none for junk only, 200 {accessToken, expiresAt} with the session, refresh and uat cookies (ARC-0034). POST /signout: a refresh value whose MAC verifies for the session in uat if present, yes, no bucket, 200; signOut takes the session id and the verified candidates and revokes only on a live match (sign_out) or reuse (refresh_reuse) (ARC-0008) and otherwise revokes nothing; either way the session cookie is cleared, the product's own refresh cookie (host-only: Path={basePath}, no Domain) is expired and uat becomes 0 (ARC-0032). A valid MAC on a superseded generation is reuse at the handshake, POST {basePath}/token, sign-out, reverification start and sign-in alike, even beside a live token (review 7 ruling A), and the session is revoked as refresh_reuse; a value whose MAC fails is junk, makes no storage call, counts toward no bucket and revokes nothing (review 7 ruling B); junk still costs one HTTP action call, which is host-level abuse the product does not try to solve. GET /me and GET /sessions: Bearer plus storage check, no, self_read per address only with a Bearer token, 200 JSON (ARC-0022). POST /sessions/revoke and POST /account/delete: Bearer plus storage check, yes, self_service per session, 200 JSON (ARC-0022, ARC-0037). GET /.well-known/jwks.json: none, no, none, 200 with Cache-Control: public, max-age=300 (ARC-0007). There is no GET /session. Failures use the one refusal of ARC-0026: JSON {error: code} with 400, 401, 403, 404, 405, 429 or 503 for fetch and POST routes, each code with the status ARC-0026 pins for it, every 401 carrying WWW-Authenticate: Bearer realm=\"evo-auth\" and every 405 an Allow header; GET navigation routes redirect to signInUrl with error=code instead, never echoing input; the handshake's prefetch refusal is the one exception, since a prefetch is not a navigation, and it gets the 400 of ARC-0027. A terminal refresh failure (junk only, nothing matched, a newer generation, reuse, ended session) clears the session and refresh cookies and sets uat to 0; a transient one (rate limited, signing or storage failure) sets no cookie. Every 429, the marked handshake 307 included, carries Retry-After with the seconds until the bucket's window ends. Header constraint (review 10 section 7 ruling B, quoted): \"No endpoint decision reads Sec-Fetch-Mode, Accept, Accept-Language or User-Agent. User-Agent, where it is stored for the sessions list, is display text only. Behind the proxy, an absent Sec-Fetch-Dest or Sec-Fetch-Site means the browser sent none.\" No response echoes a request header, because the proxy relays the upstream's response as it is. Behind the first-party proxy (ARC-0016) the prefetch marker arrives as sent, so the handshake's prefetch refusal fires there unchanged. The handler uses only Fetch types. Mounts: Convex HTTP actions through registerRoutes (ARC-0015) and TanStack Start through the proxy route (ARC-0016) are built and tested in phase 1; Next, Hono, Bun, Deno and Node (through a small adapter) are documented one-call mounts.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -1226,20 +1238,20 @@
         {
           "id": "ARC-0009",
           "relation": "depends_on",
-          "reviewed_revision": 8,
-          "review_note": "Read r7: Review 8 ruling Q1: reverify start counts toward no bucket and acts on reverifyStart's outcome in full; review 5 item a's count toward the token and handshake refusal bucket, peeked before the read, is replaced."
+          "reviewed_revision": 9,
+          "review_note": "Read ARC-0009 r9 (records pass 4): the provider interface as built: clientId, the result shapes, the request rules, the empty code, what stays unverified, and bounded profile fields; this item was also changed in the same pass."
         },
         {
           "id": "ARC-0011",
           "relation": "depends_on",
-          "reviewed_revision": 11,
-          "review_note": "Read ARC-0011 r11 (records pass 3): when callback_refusal counts; this item was brought in line in the same pass."
+          "reviewed_revision": 12,
+          "review_note": "Read ARC-0011 r12 (records pass 4): the window edge, the last admitted hit, the peek, by_key not unique and the route helpers; this item was also changed in the same pass."
         },
         {
           "id": "ARC-0012",
           "relation": "depends_on",
-          "reviewed_revision": 10,
-          "review_note": "Read ARC-0012 r10 (records pass 3): the proxy-secret encoding, one proxy_refused, the stated source, the signature, mode names and HMAC input; this item was brought in line in the same pass."
+          "reviewed_revision": 11,
+          "review_note": "Read ARC-0012 r11 (records pass 4): resolveClientAddress reads each caller option once; this item was also changed in the same pass."
         },
         {
           "id": "ARC-0022",
@@ -1256,8 +1268,8 @@
         {
           "id": "ARC-0027",
           "relation": "depends_on",
-          "reviewed_revision": 8,
-          "review_note": "Read r7: Origins recomputed: BRN-0054, BRN-0055 now reachable through the review 8 links of its upstream items; contract unchanged."
+          "reviewed_revision": 9,
+          "review_note": "Read ARC-0027 r9 (records pass 4): the prefetch refusal behind the proxy and its end-to-end test; this item was also changed in the same pass."
         },
         {
           "id": "ARC-0034",
@@ -1268,8 +1280,8 @@
         {
           "id": "REQ-0081",
           "relation": "implements",
-          "reviewed_revision": 7,
-          "review_note": "Read REQ-0081 r7 (records pass 3): the grace window's edges; this item was brought in line in the same pass."
+          "reviewed_revision": 8,
+          "review_note": "Read REQ-0081 r8 (records pass 4): the victim's old token is reuse outside the grace window or after two rotations; this item was also changed in the same pass."
         },
         {
           "id": "REQ-0090",
@@ -1318,16 +1330,20 @@
         {
           "revision": 10,
           "summary": "Lead ruling of the third builds (BRN-0060, records pass 3, point A): refused after the oauth cookie opened means after openFlow returned the attempt."
+        },
+        {
+          "revision": 11,
+          "summary": "Records pass 4 (BRN-0061): the header constraint of review 10 section 7 ruling B, gathered with the endpoint rules, and no response echoes a request header (BRN-0061 A)."
         }
       ],
       "evidence": []
     },
     {
       "id": "ARC-0011",
-      "revision": 11,
+      "revision": 12,
       "kind": "component",
       "title": "Rate limiter",
-      "description": "A fixed-window counter kept in the rateLimits record, written here with no library. hitRateLimit(key, limit, windowSeconds, peek?) is serializable and reads the time from its transaction's now(); with the trailing peek argument set it reads the bucket without counting, and otherwise: if the row's window has ended it restarts with count 1, otherwise it adds 1; above the limit it refuses and stops writing so a flood does not keep rewriting the row. Each row carries expiresAt, the end of its window. A tripped limit returns rate_limited (HTTP 429) with Retry-After, the seconds until the window ends, and resets when its window ends. Keys are name:subject, where subject is the client-address HMAC (ARC-0012), the session id, or a SHA-256 of provider:providerUserId. There are seven buckets; each name is the setting rateLimits.<name>.{limit, windowSeconds} and the prefix of its storage keys (review 9 ruling 1). Buckets and defaults: a plain start has none and writes no storage (finding N2), except the two fallback buckets when it refuses a redirect, redirect_fallback_site (subject all) 100 per 600 s across the site, hit first, and redirect_fallback per address 1 per 600 s, hit only when redirect_fallback_site admits, so above 100 per 600 s neither bucket writes a row (recheck finding 4), and above either the fallback still happens and only the event is skipped (ARC-0014, finding N6); a start with intent=reverify touches no bucket either, and without a refresh candidate whose MAC verifies it makes no storage call (review 8 ruling Q1, which replaces review 5 item a; review 7 ruling B); callback_refusal, refusals per address, 20 per 600 s; sign_in_account, sign-in successes per provider account, 10 per 600 s, counted inside completeSignIn once the account is known; session_refresh, token and handshake per session, 60 per 600 s, counted inside exchangeRefresh after liveness and reuse classification and only for outcomes (a) and (b) of ARC-0008, so a refused request does not rotate and a tripped limit never hides a reuse; self_read, GET /me and GET /sessions carrying a Bearer token, per address, 300 per 600 s; self_service, self-service POSTs per session, 30 per 600 s. A request that carries nothing to check (no oauth cookie at the callback, no refresh value carrying the uat session's prefix whose MAC verifies at the handshake, POST /token, POST /signout, reverify start or the sign-in revocation, no Bearer token at GET /me or GET /sessions) and a request refused by the Origin check touch no bucket. A request whose refresh values all fail the MAC check is junk: it makes no storage call, counts toward no bucket and gets the route's nothing-matched refusal (review 7 ruling B). There is no per-session refusal bucket (review 6 ruling 1), and the handshake, POST /token, POST /signout and reverify start have no per-address bucket (review 8 ruling Q1): junk makes no storage call and counts nowhere; a candidate whose MAC verifies is always read and its outcome is acted on in full (a live match rotates under the per-session success limit (session_refresh), reuse revokes, any other refusal gets the generic refusal); nothing shared can be tripped, so a caller on the same public address cannot switch off reuse detection or block another user's refresh. Every refusal with a valid candidate costs the same fixed reads, the session and its user, whatever the number of candidates, with no limit from the product on how often; raw request volume is left to the host's rate limiting (ARC-0038). The callback_refusal bucket is checked before the work and counted only when the request is refused after the oauth cookie opened, that is after openFlow returned the attempt (openFlow gives one result for every cause of failure, so a wrong query state never counts and no route needs a second result channel), so a tripped bucket stops further attempts from that address while successful sign-ins from it never count, and users sharing one address do not use up each other's limit through successes; their refusals still share the bucket, and the security model says so (ARC-0038). Expired rows (finding N3): a limiter write deletes or restarts only its own key's row, when that row's window has ended, and never touches another key's row, so concurrent limiter writes, refreshes included, do not contend for the same old rows. Every other expired row goes to the guarded sweep of ARC-0036, at most 1,000 per run, found through by_expiresAt; hitRateLimit triggers it through the guard whenever it inserts a new row.",
+      "description": "A fixed-window counter kept in the rateLimits record, written here with no library. hitRateLimit(key, limit, windowSeconds, peek?) is serializable and reads the time from its transaction's now(). A window has ended when now is at or past the row's expiresAt. With no row a hit inserts count 1 and triggers the sweep; when the row's window has ended it restarts that same row at count 1; with the count below the limit it adds 1; with the count at the limit it refuses and writes nothing, so hit number limit is the last one admitted, the count never passes the limit and a flood does not keep rewriting the row. With the trailing peek argument true it reads the bucket and gives the answer a hit would get now, but counts, writes and schedules nothing, and an allowed peek reports the count already in the window, which excludes this request; a peek that is neither a boolean nor left out is a TypeError. rateLimits.by_key is not a unique index: one row per key rests on hitRateLimit being serializable, so two first hits on one key cannot both insert a row (lead ruling); the Convex component's tests prove it there. Each row carries expiresAt, the end of its window. A tripped limit returns rate_limited (HTTP 429) with Retry-After, the seconds until the window ends, and resets when its window ends. Keys are name:subject, where subject is the client-address HMAC (ARC-0012), the session id, or a SHA-256 of provider:providerUserId. There are seven buckets; each name is the setting rateLimits.<name>.{limit, windowSeconds} and the prefix of its storage keys (review 9 ruling 1). Buckets and defaults: a plain start has none and writes no storage (finding N2), except the two fallback buckets when it refuses a redirect, redirect_fallback_site (subject all) 100 per 600 s across the site, hit first, and redirect_fallback per address 1 per 600 s, hit only when redirect_fallback_site admits, so above 100 per 600 s neither bucket writes a row (recheck finding 4), and above either the fallback still happens and only the event is skipped (ARC-0014, finding N6); a start with intent=reverify touches no bucket either, and without a refresh candidate whose MAC verifies it makes no storage call (review 8 ruling Q1, which replaces review 5 item a; review 7 ruling B); callback_refusal, refusals per address, 20 per 600 s; sign_in_account, sign-in successes per provider account, 10 per 600 s, counted inside completeSignIn once the account is known; session_refresh, token and handshake per session, 60 per 600 s, counted inside exchangeRefresh after liveness and reuse classification and only for outcomes (a) and (b) of ARC-0008, so a refused request does not rotate and a tripped limit never hides a reuse; self_read, GET /me and GET /sessions carrying a Bearer token, per address, 300 per 600 s; self_service, self-service POSTs per session, 30 per 600 s. A request that carries nothing to check (no oauth cookie at the callback, no refresh value carrying the uat session's prefix whose MAC verifies at the handshake, POST /token, POST /signout, reverify start or the sign-in revocation, no Bearer token at GET /me or GET /sessions) and a request refused by the Origin check touch no bucket. A request whose refresh values all fail the MAC check is junk: it makes no storage call, counts toward no bucket and gets the route's nothing-matched refusal (review 7 ruling B). There is no per-session refusal bucket (review 6 ruling 1), and the handshake, POST /token, POST /signout and reverify start have no per-address bucket (review 8 ruling Q1): junk makes no storage call and counts nowhere; a candidate whose MAC verifies is always read and its outcome is acted on in full (a live match rotates under the per-session success limit (session_refresh), reuse revokes, any other refusal gets the generic refusal); nothing shared can be tripped, so a caller on the same public address cannot switch off reuse detection or block another user's refresh. Every refusal with a valid candidate costs the same fixed reads, the session and its user, whatever the number of candidates, with no limit from the product on how often; raw request volume is left to the host's rate limiting (ARC-0038). The callback_refusal bucket is checked before the work and counted only when the request is refused after the oauth cookie opened, that is after openFlow returned the attempt (openFlow gives one result for every cause of failure, so a wrong query state never counts and no route needs a second result channel), so a tripped bucket stops further attempts from that address while successful sign-ins from it never count, and users sharing one address do not use up each other's limit through successes; their refusals still share the bucket, and the security model says so (ARC-0038). Expired rows (finding N3): a limiter write deletes or restarts only its own key's row, when that row's window has ended, and never touches another key's row, so concurrent limiter writes, refreshes included, do not contend for the same old rows. Every other expired row goes to the guarded sweep of ARC-0036, at most 1,000 per run, found through by_expiresAt, a row whose expiresAt is at or before now, the same edge as a hit's; hitRateLimit triggers it through the guard whenever it inserts a new row. Route code uses the helpers of packages/core/src/ratelimit, none of them a root export: bucketKey(bucket, subject), accountSubject(provider, providerUserId) for the sign_in_account subject, and checkAddressBuckets and countRefusal, which take the validated config's rateLimits and accept only the per-address buckets redirect_fallback, callback_refusal and self_read; countRefusal is also the call that counts self_read.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -1385,14 +1401,14 @@
         {
           "id": "ARC-0005",
           "relation": "depends_on",
-          "reviewed_revision": 9,
-          "review_note": "Read ARC-0005 r9 (records pass 2): the Transaction gives now(), settings and hooks; success outcomes carry the claim inputs; getSelf, listSessions, reverify, hitRateLimit, cleanupBatch, hook events, document ids and runStorageContract are stated; this item was updated in the same pass to match."
+          "reviewed_revision": 10,
+          "review_note": "Read ARC-0005 r10 (records pass 4): jobPending is true until the job has run and by_key is not unique; this item was also changed in the same pass."
         },
         {
           "id": "ARC-0012",
           "relation": "depends_on",
-          "reviewed_revision": 10,
-          "review_note": "Read ARC-0012 r10 (records pass 3): the proxy-secret encoding, one proxy_refused, the stated source, the signature, mode names and HMAC input; this item was brought in line in the same pass."
+          "reviewed_revision": 11,
+          "review_note": "Read ARC-0012 r11 (records pass 4): resolveClientAddress reads each caller option once; this item was also changed in the same pass."
         }
       ],
       "history": [
@@ -1439,16 +1455,20 @@
         {
           "revision": 11,
           "summary": "Lead ruling of the third builds (BRN-0060, records pass 3, point A): refused after the oauth cookie opened means after openFlow returned the attempt."
+        },
+        {
+          "revision": 12,
+          "summary": "Records pass 4 (BRN-0061): the limiter as built: the window edge, hit number limit as the last admitted, what a peek writes and reports, by_key not unique (lead ruling), the sweep edge and the route helpers (BRN-0061 C)."
         }
       ],
       "evidence": []
     },
     {
       "id": "ARC-0012",
-      "revision": 10,
+      "revision": 11,
       "kind": "component",
       "title": "Client address resolution",
-      "description": "resolveClientAddress(request, {key, proxySecret, connectionAddress?, devMode}) returns {ok: true, addressHash, mode} or {ok: false, error}, with the HMAC key derived by the caller and the request read only through its headers. Two modes, chosen by whether a proxy secret is passed (EVO_AUTH_PROXY_SECRET is set), never by anything in the request. The proxy secret meets the strength rule of EVO_AUTH_SECRET and differs from it, both checked by fromEnv (ARC-0031, review 9 ruling 6). Proxy mode: every request must carry X-Evo-Proxy-Secret holding base64urlEncode(secret bytes), canonical and unpadded, compared as text with that encoding in constant time (as SHA-256 digests) and never decoded, or it is refused with proxy_refused before any other work, so the endpoints cannot be called directly; the address is read only from X-Evo-Client-IP and must be a strict IPv4 or IPv6 literal (zone ids, brackets, ports and prefix lengths are refused), and a missing or malformed one is the same proxy_refused as a wrong secret, so a caller cannot tell them apart. Without a proxy secret, an adapter that has a connection address hands it in as {source: \"connection\", address} and no request header is read; a missing or unparsable address is refused as unavailable (503). On Convex there is no connection address, and registerRoutes refuses to start without the proxy secret unless cookies.devMode is on (ARC-0015). Only in that local development mode does convexClientAddress read the address from request metadata, which locally is the leftmost X-Forwarded-For entry taken without validation; it is the only place that knows how Convex derives it, and it hands the address in as {source: \"convex_dev_metadata\", address}: the caller states the source, and resolveClientAddress refuses that source as unavailable unless cookies.devMode is on. Because Convex never runs without the proxy outside development, how Convex cloud fills the metadata address does not matter. The per-session and per-account buckets (session_refresh, self_service and sign_in_account) apply in every mode. Normalisation: IPv4-mapped IPv6 becomes IPv4, IPv6 is cut to its /64; the HMAC input is the byte 0x04 and the 4 bytes of an IPv4 address (an IPv4-mapped IPv6 address included) or the byte 0x06 and the first 8 bytes of any other IPv6 address, so an IPv4 address never gives the input of an IPv6 prefix. The stored value is HMAC-SHA256 of the normalised address with the key HKDF-derived from the decoded EVO_AUTH_SECRET (label evo-auth/v1/client-address), base64url. A raw address is never stored, logged or returned, and resolveClientAddress logs nothing; a caller that gets unavailable logs an event name, because the error text points the operator at the server log. resolveClientAddress reports the mode as proxy, connection_address or convex_dev_metadata, and evo-auth check prints these names.",
+      "description": "resolveClientAddress(request, {key, proxySecret, connectionAddress?, devMode}) returns {ok: true, addressHash, mode} or {ok: false, error}, with the HMAC key derived by the caller and the request read only through its headers. Each caller option (proxySecret, devMode, key and the source and address of connectionAddress) is read once into a copy, and only the copy is checked and used, so a getter cannot pass the check with one value and act with another. Two modes, chosen by whether a proxy secret is passed (EVO_AUTH_PROXY_SECRET is set), never by anything in the request. The proxy secret meets the strength rule of EVO_AUTH_SECRET and differs from it, both checked by fromEnv (ARC-0031, review 9 ruling 6). Proxy mode: every request must carry X-Evo-Proxy-Secret holding base64urlEncode(secret bytes), canonical and unpadded, compared as text with that encoding in constant time (as SHA-256 digests) and never decoded, or it is refused with proxy_refused before any other work, so the endpoints cannot be called directly; the address is read only from X-Evo-Client-IP and must be a strict IPv4 or IPv6 literal (zone ids, brackets, ports and prefix lengths are refused), and a missing or malformed one is the same proxy_refused as a wrong secret, so a caller cannot tell them apart. Without a proxy secret, an adapter that has a connection address hands it in as {source: \"connection\", address} and no request header is read; a missing or unparsable address is refused as unavailable (503). On Convex there is no connection address, and registerRoutes refuses to start without the proxy secret unless cookies.devMode is on (ARC-0015). Only in that local development mode does convexClientAddress read the address from request metadata, which locally is the leftmost X-Forwarded-For entry taken without validation; it is the only place that knows how Convex derives it, and it hands the address in as {source: \"convex_dev_metadata\", address}: the caller states the source, and resolveClientAddress refuses that source as unavailable unless cookies.devMode is on. Because Convex never runs without the proxy outside development, how Convex cloud fills the metadata address does not matter. The per-session and per-account buckets (session_refresh, self_service and sign_in_account) apply in every mode. Normalisation: IPv4-mapped IPv6 becomes IPv4, IPv6 is cut to its /64; the HMAC input is the byte 0x04 and the 4 bytes of an IPv4 address (an IPv4-mapped IPv6 address included) or the byte 0x06 and the first 8 bytes of any other IPv6 address, so an IPv4 address never gives the input of an IPv6 prefix. The stored value is HMAC-SHA256 of the normalised address with the key HKDF-derived from the decoded EVO_AUTH_SECRET (label evo-auth/v1/client-address), base64url. A raw address is never stored, logged or returned, and resolveClientAddress logs nothing; a caller that gets unavailable logs an event name, because the error text points the operator at the server log. resolveClientAddress reports the mode as proxy, connection_address or convex_dev_metadata, and evo-auth check prints these names.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -1561,6 +1581,10 @@
         {
           "revision": 10,
           "summary": "Lead rulings of the third builds (BRN-0060, records pass 3, point C): X-Evo-Proxy-Secret carries canonical unpadded base64url compared as text and never decoded; a missing or malformed X-Evo-Client-IP is the same proxy_refused; the Convex-metadata source is stated by the caller and refused unless cookies.devMode is on. As built: the signature and result, the mode names, the HMAC input bytes, unavailable outside proxy mode, and no logging in the module."
+        },
+        {
+          "revision": 11,
+          "summary": "Records pass 4 (BRN-0061): resolveClientAddress reads each caller option once and uses the copy, as built (BRN-0061 H)."
         }
       ],
       "evidence": []
@@ -1652,8 +1676,8 @@
         {
           "id": "ARC-0005",
           "relation": "depends_on",
-          "reviewed_revision": 9,
-          "review_note": "Read ARC-0005 r9 (records pass 2): the Transaction gives now(), settings and hooks; success outcomes carry the claim inputs; getSelf, listSessions, reverify, hitRateLimit, cleanupBatch, hook events, document ids and runStorageContract are stated; this item was updated in the same pass to match."
+          "reviewed_revision": 10,
+          "review_note": "Read ARC-0005 r10 (records pass 4): jobPending is true until the job has run and by_key is not unique; no change needed here."
         },
         {
           "id": "ARC-0008",
@@ -1664,14 +1688,14 @@
         {
           "id": "ARC-0014",
           "relation": "depends_on",
-          "reviewed_revision": 10,
-          "review_note": "Read ARC-0014 r10 (records pass 2): the retention setting comes from the transaction; this item was updated in the same pass to match."
+          "reviewed_revision": 11,
+          "review_note": "Read ARC-0014 r11 (records pass 4): the route-side redirect_fallback gate, the refusal rules and ids only; no change needed here."
         },
         {
           "id": "ARC-0036",
           "relation": "depends_on",
-          "reviewed_revision": 9,
-          "review_note": "Read ARC-0036 r9 (records pass 2): cleanupBatch schedules itself through the transaction and reports whether rows remain; the adapter starts no second chain; this item was updated in the same pass to match."
+          "reviewed_revision": 10,
+          "review_note": "Read ARC-0036 r10 (records pass 4): jobPending is true until the job has run, the sweep edge and triggers as built, and the known second chain from a direct call; no change needed here."
         }
       ],
       "history": [
@@ -1716,10 +1740,10 @@
     },
     {
       "id": "ARC-0014",
-      "revision": 10,
+      "revision": 11,
       "kind": "component",
       "title": "Audit event writer",
-      "description": "recordEvent writes an authEvents row inside the same operation as the change it describes, so an event exists exactly when its change committed. Types: sign_in, sign_out, refresh_reuse, refresh_grace_reuse, session_revoked (reason sign_out, self, admin, revoke_all, ban, refresh_reuse, replaced, delete or sign_failed), user_banned, user_unbanned, user_deleted, reverified and redirect_fallback. Fields: type, userId?, sessionId?, reason?, at, expiresAt. Every refresh reuse, grace reuse included, and every revocation is recorded. An event never holds a token, a hash of a token, a secret, a raw or hashed address or the rejected redirect value. Dropping a sibling during a normal rotation is not an event. redirect_fallback is written only when the site-wide bucket redirect_fallback_site:all with a limit of 100 per 600 s, hit first, and then the bucket redirect_fallback:{address} with a limit of 1 per 600 s, hit only when redirect_fallback_site admits, both admit it, so at most one per address and 100 across the site in each window, and above 100 per 600 s neither bucket writes a row (recheck finding 4); above either the fallback still happens and only the event is skipped, so rotated IPv6 addresses cannot grow the event table without limit (finding N6). Retention (review 9 ruling 9, which settles the point reviews 4 and 5 left open): recordEvent sets expiresAt when it writes the row, to at plus authEvents.retentionSeconds (default 7,776,000, which is 90 days; 86,400 to 34,560,000, ARC-0004), which the operation reads from its transaction's settings (ARC-0005); sweepAuthEvents, the guarded sweep of ARC-0036, removes rows whose expiresAt has passed, at most 1,000 per run, and recordEvent triggers it. Changing the setting does not rewrite rows already written, which keep their expiresAt; the setting's doc text, and so the generated configuration reference (ARC-0039), says so. Deleting an account removes the user's events in its batched cleanup (ARC-0036).",
+      "description": "recordEvent writes an authEvents row inside the same operation as the change it describes, so an event exists exactly when its change committed. Types: sign_in, sign_out, refresh_reuse, refresh_grace_reuse, session_revoked (reason sign_out, self, admin, revoke_all, ban, refresh_reuse, replaced, delete or sign_failed), user_banned, user_unbanned, user_deleted, reverified and redirect_fallback. Fields: type, userId?, sessionId?, reason?, at, expiresAt. recordEvent accepts only the properties type, userId, sessionId and reason, reading each once; reason is required for session_revoked and refused on any other type; any other property is refused; a refusal is a TypeError that names the field and never quotes the value, and nothing is written (lead ruling). userId and sessionId accept any non-empty text, so each flow passes ids only. Every refresh reuse, grace reuse included, and every revocation is recorded. An event never holds a token, a hash of a token, a secret, a raw or hashed address or the rejected redirect value. Dropping a sibling during a normal rotation is not an event. The redirect_fallback gate is a route-side helper, recordRedirectFallback(storage, addressHmac, rateLimits) in packages/core/src/audit, which returns whether the event was recorded: it hits redirect_fallback_site (subject all) first, then redirect_fallback for the address, and calls recordEvent only when both admit; it never throws for a tripped limit (lead ruling, because recordEvent takes no address and a flow file may not import the bucket helpers). So redirect_fallback is written only when the site-wide bucket redirect_fallback_site:all with a limit of 100 per 600 s, hit first, and then the bucket redirect_fallback:{address} with a limit of 1 per 600 s, hit only when redirect_fallback_site admits, both admit it, so at most one per address and 100 across the site in each window, and above 100 per 600 s neither bucket writes a row (recheck finding 4); above either the fallback still happens and only the event is skipped, so rotated IPv6 addresses cannot grow the event table without limit (finding N6). Retention (review 9 ruling 9, which settles the point reviews 4 and 5 left open): recordEvent sets expiresAt when it writes the row, to at plus authEvents.retentionSeconds (default 7,776,000, which is 90 days; 86,400 to 34,560,000, ARC-0004), which the operation reads from its transaction's settings (ARC-0005); sweepAuthEvents, the guarded sweep of ARC-0036, removes rows whose expiresAt is at or before now, at most 1,000 per run, and recordEvent triggers it through ensureEventSweep, behind the guard key authevents_sweep. Changing the setting does not rewrite rows already written, which keep their expiresAt; the setting's doc text, and so the generated configuration reference (ARC-0039), says so. Deleting an account removes the user's events in its batched cleanup (ARC-0036).",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -1769,8 +1793,8 @@
         {
           "id": "ARC-0005",
           "relation": "depends_on",
-          "reviewed_revision": 9,
-          "review_note": "Read ARC-0005 r9 (records pass 2): the Transaction gives now(), settings and hooks; success outcomes carry the claim inputs; getSelf, listSessions, reverify, hitRateLimit, cleanupBatch, hook events, document ids and runStorageContract are stated; this item was updated in the same pass to match."
+          "reviewed_revision": 10,
+          "review_note": "Read ARC-0005 r10 (records pass 4): jobPending is true until the job has run and by_key is not unique; this item was also changed in the same pass."
         },
         {
           "id": "REQ-0016",
@@ -1819,6 +1843,10 @@
         {
           "revision": 10,
           "summary": "Storage interface rulings (records pass 2, point E, settled by the review of IMP-0008's build): authEvents.retentionSeconds comes from the transaction's settings, not an argument, so ARC-0014 agrees with ARC-0005."
+        },
+        {
+          "revision": 11,
+          "summary": "Records pass 4 (BRN-0061): the route-side redirect_fallback gate and the refusal rules (lead rulings), ids only, the sweep edge and trigger as built (BRN-0061 E)."
         }
       ],
       "evidence": []
@@ -1914,14 +1942,14 @@
         {
           "id": "ARC-0005",
           "relation": "depends_on",
-          "reviewed_revision": 9,
-          "review_note": "Read ARC-0005 r9 (records pass 2): the Transaction gives now(), settings and hooks; success outcomes carry the claim inputs; getSelf, listSessions, reverify, hitRateLimit, cleanupBatch, hook events, document ids and runStorageContract are stated; this item was updated in the same pass to match."
+          "reviewed_revision": 10,
+          "review_note": "Read ARC-0005 r10 (records pass 4): jobPending is true until the job has run and by_key is not unique; no change needed here."
         },
         {
           "id": "ARC-0010",
           "relation": "depends_on",
-          "reviewed_revision": 10,
-          "review_note": "Read ARC-0010 r10 (records pass 3): when callback_refusal counts; no change needed here."
+          "reviewed_revision": 11,
+          "review_note": "Read ARC-0010 r11 (records pass 4): the header constraint of review 10 section 7 and no echoed request header; no change needed here."
         },
         {
           "id": "ARC-0013",
@@ -1944,8 +1972,8 @@
         {
           "id": "ARC-0036",
           "relation": "depends_on",
-          "reviewed_revision": 9,
-          "review_note": "Read ARC-0036 r9 (records pass 2): cleanupBatch schedules itself through the transaction and reports whether rows remain; the adapter starts no second chain; this item was updated in the same pass to match."
+          "reviewed_revision": 10,
+          "review_note": "Read ARC-0036 r10 (records pass 4): jobPending is true until the job has run, the sweep edge and triggers as built, and the known second chain from a direct call; no change needed here."
         },
         {
           "id": "REQ-0085",
@@ -2006,10 +2034,10 @@
     },
     {
       "id": "ARC-0016",
-      "revision": 11,
+      "revision": 12,
       "kind": "component",
       "title": "First-party proxy helper",
-      "description": "createAuthProxy(config, { target, clientAddress }, secrets, { logger }) in core returns a Fetch function the app mounts on {basePath}/* (review 10 ruling 2). config is the shared config of ARC-0004, first as for createAuth; basePath, cookies.prefix and cookies.devMode come from it, so the path pinning and the evo cookie names cannot drift from the auth endpoints'. target and clientAddress are both required, with no defaults; target is never derived from publicUrl, because the two differ by design. The optional fourth argument carries the logger of ARC-0026 (console by default), as for createAuth (review 9 ruling 5). secrets is fromEnv(env, 'proxy') (ARC-0031); without EVO_AUTH_PROXY_SECRET createAuthProxy throws at start-up naming the variable. clientAddress(request) is required and has no default. Core exports a recipe for each common host and an explicit socket recipe, and the docs say that behind a platform load balancer the socket address is the balancer's, so every user would share one per-address limit. Upstream URL: the origin of target plus the request's pathname and search, never resolved as a relative URL. The pathname must start with {basePath}/ after decoding and contain no .. segment, and the raw pathname must contain no %2f or %5c in either case, or the proxy answers 404 without calling upstream. Request headers are forwarded from an allowlist: Cookie cut down to the evo cookie names, Authorization, Origin, Content-Type, Accept, User-Agent and Sec-Fetch-*. Every other header is dropped, Forwarded, X-Forwarded-*, X-Real-IP and the client's X-Evo-Client-IP and X-Evo-Proxy-Secret included, and the proxy then sets X-Evo-Client-IP from clientAddress and X-Evo-Proxy-Secret as base64urlEncode(secret bytes), canonical and unpadded, the exact text the address module compares (ARC-0012). It forwards the method and body (streamed with duplex half) and fetches with redirect manual so 302 and 307 pass through untouched. The response keeps its status and headers except Set-Cookie, and each getSetCookie() value is relayed separately only when its name is one of the evo cookie names. How to treat Content-Encoding is unverified: the Start spike sent no compressed upstream body, HEAD or OPTIONS through the proxy, so a test with a gzip-encoded upstream response settles whether Content-Encoding and Content-Length must be dropped. It logs no request header and no cookie value; a failure is logged by event name only. TanStack Start mounts it in src/routes/auth/$.ts (ARC-0024). The Start spike verified the multiple Set-Cookie relay, the untouched redirects and a 3 MB streamed POST. The docs carry the same recipe and tell integrators not to log headers on these paths. Origin passes through unchanged, so the Origin check sees the browser's value.",
+      "description": "createAuthProxy<C = unknown>(config, { target, clientAddress }, secrets, extras?) in core returns the function the app mounts on {basePath}/*, (request, context: C) => Promise<Response>; clientAddress(request, context) receives that second argument untouched, because Deno, Bun and Hono keep the peer address in the handler's second argument (review 10 section 5 ruling 1). config is the shared config of ARC-0004, first as for createAuth; basePath, cookies.prefix and cookies.devMode come from it, so the path pinning and the evo cookie names cannot drift from the auth endpoints'. target and clientAddress are both required, with no defaults; target is never derived from publicUrl, because the two differ by design. The optional fourth argument, {logger}, carries the logger of ARC-0026 (console by default), as for createAuth (review 9 ruling 5). secrets is fromEnv(env, 'proxy') (ARC-0031). Start-up checks run at the call, never at the first request, in this order, and each option is read once and only that copy is checked and used: config is an object validateConfig returned (isValidatedConfig, ARC-0004; the one generic error, before any member of it is read); secrets is the proxy-role object fromEnv made, which holds the proxy secret (a SecretsError naming EVO_AUTH_PROXY_SECRET; an auth-role object is refused too); clientAddress is a function (a TypeError); target is an origin: an absolute https URL, or http on a loopback host (localhost, 127.0.0.0/8 or [::1]), with nothing beyond scheme, host and port, and anything else is a TypeError that never quotes the value, because the proxy sends the secret there on every request. Client address: recipes are documentation only (review 10 section 5 ruling 2); core exports the ClientAddress type and nothing host-specific, because a Fetch Request carries no peer address. clientAddress may return a string or a promise of one; a throw, a rejection or a result that is not a single IPv4 or IPv6 literal (parseIpLiteral, the one parser) is the existing proxy_refused with no upstream call, logged by event name, which catches a recipe that returns an X-Forwarded-For list, an empty string or a hostname; an accepted result is sent exactly as returned. Upstream URL: the origin of target plus the request's raw pathname and query, joined as text, never resolved as a relative URL. A raw pathname that does not start with {basePath}/ ({basePath} alone included), one holding %2f or %5c in either case, a raw backslash or a doubled slash, one that does not decode, and one whose decoded form does not start with {basePath}/ or holds a . or .. segment get 404 not_found from the product's error renderer without calling upstream; anything else is forwarded unchanged and never rewritten. The runtime has already parsed the request URL, which resolves dot segments and turns a backslash into a slash for http and https, before the proxy sees the path. Every method the runtime can construct is forwarded and the auth endpoints answer one they do not route with 405 (the Request constructor refuses TRACE, TRACK and CONNECT). Request headers (review 10 section 7): a new header set holds exactly twelve names, compared case-insensitively, each forwarded as sent: cookie, cut down to the evo cookie names by the cookie reader's rules (split on ;, split at the first =, trim only ASCII space and tab, names byte for byte; every evo pair kept in order with its text, duplicates included; no Cookie header when none is left), authorization, origin, content-type, accept, user-agent, sec-fetch-dest, sec-fetch-mode, sec-fetch-site, sec-fetch-user, sec-purpose and purpose. Every other header is dropped, Forwarded, X-Forwarded-*, X-Real-IP, any other Sec-Fetch- name and the client's X-Evo-Client-IP and X-Evo-Proxy-Secret included, and nothing is sent in place of a header the browser did not send. The proxy then sets only its own two headers: X-Evo-Client-IP from clientAddress and X-Evo-Proxy-Secret as base64urlEncode(secret bytes), canonical and unpadded, the exact text the address module compares (ARC-0012). Sec-Purpose and Purpose carry the prefetch marker, so the handshake's own refusal fires behind the proxy (ARC-0027); the proxy never reads the value and never answers that 400 itself. Measured on Node: its fetch replaces Sec-Fetch-Mode on every request with its own request mode (cors by default) and adds Accept, User-Agent and Accept-Language only when absent; Sec-Fetch-Mode stays on the list for runtimes that pass it through, and no endpoint decision reads any of these (the endpoint constraint of ARC-0010). The body is forwarded streamed with duplex half (none with GET or HEAD), with redirect manual, so 302 and 307 pass through untouched, and with the caller's request.signal; the proxy has no timeout of its own. An upstream that cannot be reached or resets, and any unexpected failure, is one unavailable (503), logged by event name. The response keeps the upstream's status, not its statusText, and its headers except Set-Cookie, the hop-by-hop headers and any header the upstream's Connection names; each getSetCookie() value is relayed separately and untouched only when the text before its first = is exactly an evo cookie name. Compressed bodies, measured on Node only: Content-Encoding and Content-Length are both dropped exactly when fetch decoded the body, which is when every coding listed in Content-Encoding is gzip, x-gzip, deflate, br or zstd, and a HEAD is treated like its GET; otherwise both are kept. The body is streamed, not buffered, and a HEAD, 204, 205 or 304 relays none. It logs no request header, cookie value, address, secret, target or body; a failure is logged by event name and code only, the events being proxy.client_address_refused, proxy.upstream_unavailable, proxy.request_aborted and proxy.failed. The docs give a recipe for each common host and an explicit socket recipe, and say that behind a platform load balancer the socket address is the balancer's, so every user would share one per-address limit (REQ-0083); the TanStack Start snippet is proven by the example app's tests and every other snippet is marked unverified until someone runs it. TanStack Start mounts the proxy in src/routes/auth/$.ts (ARC-0024). The Start spike verified the multiple Set-Cookie relay, the untouched redirects and a 3 MB streamed POST. The docs tell integrators not to log headers on these paths. Origin passes through unchanged, so the Origin check sees the browser's value.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -2081,20 +2109,20 @@
         {
           "id": "ARC-0010",
           "relation": "depends_on",
-          "reviewed_revision": 10,
-          "review_note": "Read ARC-0010 r10 (records pass 3): when callback_refusal counts; this item was brought in line in the same pass."
+          "reviewed_revision": 11,
+          "review_note": "Read ARC-0010 r11 (records pass 4): the header constraint of review 10 section 7 and no echoed request header; this item was also changed in the same pass."
         },
         {
           "id": "ARC-0012",
           "relation": "depends_on",
-          "reviewed_revision": 10,
-          "review_note": "Read ARC-0012 r10 (records pass 3): the proxy-secret encoding, one proxy_refused, the stated source, the signature, mode names and HMAC input; this item was brought in line in the same pass."
+          "reviewed_revision": 11,
+          "review_note": "Read ARC-0012 r11 (records pass 4): resolveClientAddress reads each caller option once; this item was also changed in the same pass."
         },
         {
           "id": "REQ-0083",
           "relation": "implements",
-          "reviewed_revision": 6,
-          "review_note": "Read r5: Origins recomputed: BRN-0054, BRN-0055 now reachable through the review 8 links of its upstream items; contract unchanged."
+          "reviewed_revision": 7,
+          "review_note": "Read REQ-0083 r7 (records pass 4): the clientAddress context, docs-only recipes, the literal check, the twelve-name allowlist and the measured Content-Encoding rule; this item was also changed in the same pass."
         },
         {
           "id": "ARC-0031",
@@ -2147,6 +2175,10 @@
         {
           "revision": 11,
           "summary": "Lead ruling of the third builds (BRN-0060, records pass 3, point C): X-Evo-Proxy-Secret carries base64urlEncode(secret bytes), canonical and unpadded."
+        },
+        {
+          "revision": 12,
+          "summary": "Records pass 4 (BRN-0061): the proxy as built and reviewed, with review 10 sections 5 and 7 (BRN-0061 A): the signature with the passed-through context, docs-only recipes and the literal check, the exact twelve-name allowlist, the start-up order, the path, method and response rules, and the measured Content-Encoding rule in place of the unverified sentence."
         }
       ],
       "evidence": []
@@ -2228,8 +2260,8 @@
         {
           "id": "ARC-0010",
           "relation": "depends_on",
-          "reviewed_revision": 10,
-          "review_note": "Read ARC-0010 r10 (records pass 3): when callback_refusal counts; no change needed here."
+          "reviewed_revision": 11,
+          "review_note": "Read ARC-0010 r11 (records pass 4): the header constraint of review 10 section 7 and no echoed request header; no change needed here."
         },
         {
           "id": "ARC-0021",
@@ -2730,20 +2762,20 @@
         {
           "id": "ARC-0006",
           "relation": "depends_on",
-          "reviewed_revision": 9,
-          "review_note": "Read ARC-0006 r9 (records pass 3): the skew rule, the verifier's binding to publicSetOf, the built signatures, the claim-check order and the size rules; no change needed here."
+          "reviewed_revision": 10,
+          "review_note": "Read ARC-0006 r10 (records pass 4): the cookie bound depends on short values, and the verifier imports isKeyLive; no change needed here."
         },
         {
           "id": "ARC-0027",
           "relation": "depends_on",
-          "reviewed_revision": 8,
-          "review_note": "Read r7: Origins recomputed: BRN-0054, BRN-0055 now reachable through the review 8 links of its upstream items; contract unchanged."
+          "reviewed_revision": 9,
+          "review_note": "Read ARC-0027 r9 (records pass 4): the prefetch refusal behind the proxy and its end-to-end test; no change needed here."
         },
         {
           "id": "ARC-0032",
           "relation": "depends_on",
-          "reviewed_revision": 8,
-          "review_note": "Read ARC-0032 r8: the cookie module as built: frozen jar from createCookies(config), verifiedCandidates call form and result, strict uat, development mode only for true, Max-Age under 1 refused. In this item: no change; its wording does not depend on what changed."
+          "reviewed_revision": 9,
+          "review_note": "Read ARC-0032 r9 (records pass 4): the reader rule, the probe's measured result and gating rule, and the two known limits; no change needed here."
         },
         {
           "id": "ARC-0031",
@@ -2868,8 +2900,8 @@
         {
           "id": "ARC-0006",
           "relation": "depends_on",
-          "reviewed_revision": 9,
-          "review_note": "Read ARC-0006 r9 (records pass 3): the skew rule, the verifier's binding to publicSetOf, the built signatures, the claim-check order and the size rules; no change needed here."
+          "reviewed_revision": 10,
+          "review_note": "Read ARC-0006 r10 (records pass 4): the cookie bound depends on short values, and the verifier imports isKeyLive; no change needed here."
         },
         {
           "id": "ARC-0008",
@@ -3034,8 +3066,8 @@
         {
           "id": "ARC-0012",
           "relation": "depends_on",
-          "reviewed_revision": 10,
-          "review_note": "Read ARC-0012 r10 (records pass 3): the proxy-secret encoding, one proxy_refused, the stated source, the signature, mode names and HMAC input; this item was brought in line in the same pass."
+          "reviewed_revision": 11,
+          "review_note": "Read ARC-0012 r11 (records pass 4): resolveClientAddress reads each caller option once; no change needed here."
         },
         {
           "id": "ARC-0031",
@@ -3104,10 +3136,10 @@
     },
     {
       "id": "ARC-0024",
-      "revision": 10,
+      "revision": 11,
       "kind": "component",
       "title": "Example app: TanStack Start and Convex",
-      "description": "examples/tanstack-convex is the main example and the target of the phase 1 acceptance checks. Convex side, on a local deployment that needs no account (anonymous mode, which Convex marks beta): convex/convex.config.ts installs the component with app.use, convex/http.ts calls registerRoutes once with function handles for the hooks, convex/auth.config.ts uses authConfigProvider, and one mutation reads the identity for acceptance check 1. Start side: src/routes/auth/$.ts mounts createAuthProxy(config, { target, clientAddress }, fromEnv(env, 'proxy')) (review 10 ruling 2) with the shared config, target the local Convex deployment's HTTP actions origin (never derived from publicUrl) and the socket recipe as clientAddress, which is right for the local runs the tests use (the docs tell a deployment behind a load balancer to pick its host's recipe, ARC-0016), so the cookies are first-party and publicUrl is the app's own origin plus /auth; the proxy logs no header or cookie. A global request middleware runs getAuth, made once with createGetAuth(config, fromEnv(env, 'render')), sets the cache headers first, sends the handshake 307 and adds the per-response nonce and Content-Security-Policy header (ARC-0019). The root loader passes the getAuth result to AuthProvider and ConvexProviderWithEvoAuth. Pages: home, sign-in with SignIn, a protected page using RedirectToSignIn, and a profile page with UserButton and UserProfile. One shared config module, exporting the object validateConfig returns (ARC-0004), serves both sides. package.json pins exact versions of TanStack Start, TanStack Router, Vite and the React plugin; Nitro is not used. For tests it runs on http://localhost in the development cookie mode with the provider endpoints pointed at the fake GitHub; for real sign-in it needs the owner's GitHub OAuth app. It names no other repository and copies nothing from one.",
+      "description": "examples/tanstack-convex is the main example and the target of the phase 1 acceptance checks. Convex side, on a local deployment that needs no account (anonymous mode, which Convex marks beta): convex/convex.config.ts installs the component with app.use, convex/http.ts calls registerRoutes once with function handles for the hooks, convex/auth.config.ts uses authConfigProvider, and one mutation reads the identity for acceptance check 1. Start side: src/routes/auth/$.ts mounts createAuthProxy(config, { target, clientAddress }, fromEnv(env, 'proxy')) (review 10 ruling 2) with the shared config, target the local Convex deployment's HTTP actions origin (never derived from publicUrl) and the socket recipe as clientAddress, getRequestIP() from @tanstack/react-start/server, called with no options and never with { xForwardedFor: true }, which reads a header the client controls (review 10 section 5 ruling 3); it reads the request from Start's request context, so it does not need the handler's context. Before it is used, a check on the pinned Start version shows that it returns the TCP peer address (127.0.0.1 locally) and that a forged X-Forwarded-For header does not change the result; if it returns undefined or the header value, the case goes back to the spec's author. The socket recipe is right for the local runs the tests use (the docs tell a deployment behind a load balancer to pick its host's recipe, ARC-0016), so the cookies are first-party and publicUrl is the app's own origin plus /auth; the proxy logs no header or cookie. A global request middleware runs getAuth, made once with createGetAuth(config, fromEnv(env, 'render')), sets the cache headers first, sends the handshake 307 and adds the per-response nonce and Content-Security-Policy header (ARC-0019). The root loader passes the getAuth result to AuthProvider and ConvexProviderWithEvoAuth. Pages: home, sign-in with SignIn, a protected page using RedirectToSignIn, and a profile page with UserButton and UserProfile. One shared config module, exporting the object validateConfig returns (ARC-0004), serves both sides. package.json pins exact versions of TanStack Start, TanStack Router, Vite and the React plugin; Nitro is not used. For tests it runs on http://localhost in the development cookie mode with the provider endpoints pointed at the fake GitHub; for real sign-in it needs the owner's GitHub OAuth app. It names no other repository and copies nothing from one.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -3199,8 +3231,8 @@
         {
           "id": "ARC-0016",
           "relation": "depends_on",
-          "reviewed_revision": 11,
-          "review_note": "Read ARC-0016 r11 (records pass 3): the proxy-secret encoding; no change needed here."
+          "reviewed_revision": 12,
+          "review_note": "Read ARC-0016 r12 (records pass 4): the passed-through context, docs-only recipes, the literal check, the twelve-name allowlist and the measured Content-Encoding rule; this item was also changed in the same pass."
         },
         {
           "id": "ARC-0018",
@@ -3235,8 +3267,8 @@
         {
           "id": "REQ-0083",
           "relation": "implements",
-          "reviewed_revision": 6,
-          "review_note": "Read r5: Origins recomputed: BRN-0054, BRN-0055 now reachable through the review 8 links of its upstream items; contract unchanged."
+          "reviewed_revision": 7,
+          "review_note": "Read REQ-0083 r7 (records pass 4): the clientAddress context, docs-only recipes, the literal check, the twelve-name allowlist and the measured Content-Encoding rule; this item was also changed in the same pass."
         }
       ],
       "history": [
@@ -3279,16 +3311,20 @@
         {
           "revision": 10,
           "summary": "Lead point D (records pass after the first builds): the shared config module exports the object validateConfig returns (ARC-0004)."
+        },
+        {
+          "revision": 11,
+          "summary": "Records pass 4 (BRN-0061): the example app's socket recipe is getRequestIP() with no options, after the check of review 10 section 5 ruling 3 (BRN-0061 A)."
         }
       ],
       "evidence": []
     },
     {
       "id": "ARC-0025",
-      "revision": 9,
+      "revision": 10,
       "kind": "component",
       "title": "Test infrastructure",
-      "description": "Layers, each run hidden. Core: Vitest on the in-memory adapter with a fake clock and an injectable signer, with no Convex import; it covers state and PKCE failures, the sealed sign-in cookie (tampering, expiry, a second tab), every token failure and the skew edges, rotation, reuse, the grace window (accepted inside, refused outside, dropped siblings counted as reuse), the race cases of ARC-0008, refresh after sign-out, bans, key rotation, rate limits, the redirect fallback event, reverification, the proxy secret and address header, the address modes, the Origin check, the refresh MAC and its parsing (a known MAC vector; the three HKDF labels giving three different keys; three or five fields, a gen of 01, -1 or 10 digits, a nonce or MAC of 42 or 44 characters, a non-base64url character and one changed character in any field each junk; a nonce spelled differently with the same bytes not matching), refresh values matched to uat by MAC and generation (a planted value ignored; requests with 0, 1 and 50 junk values making zero storage calls and writing no bucket row; the real token behind 0, 5 and 50 junk values carrying the victim's session id costing one session read and rotating; after a thief's rotation the victim's old token in first, fifth and fiftieth place detected by MAC and generation with no history lookup; a live and an old token together, two old tokens, a dropped sibling inside the window, a current-generation token with an unheld nonce and a newer generation, each with the outcome of ARC-0008; a revoked, expired or deleted session writing nothing; an old real token at sign-out and at sign-in counted as reuse; a forged pair of a known session id, generation 0, a random nonce and a random MAC revoking nothing at sign-out and at sign-in; issued tokens carrying the generation and session id the operation returned; replacing the master secret turning every refresh into junk with no storage read and no revocation), the cookie reader's rules including names that start with U+00A0, U+FEFF and U+2000, buckets left untouched by cookieless and Origin-refused requests, the handshake's prefetch refusal, lastVerifiedAt unset at sign-in, getAuth's Origin rule and its HEAD and prefetch handling, the broadcast adoption rule, exchanges racing on the in-memory adapter, config errors, and a signer or refresh MAC made to fail after commit returning signing_failed (503) with no Set-Cookie, with a retry inside the window getting a sibling. Component: convex-test 0.0.69 and Vitest with transactionLimits set; it does not block randomness in a mutation and allows 5,000 deletes in one mutation, so it proves behaviour, not limits; it also checks that two concurrent sweep triggers leave one scheduled chain (ARC-0036). Local backend: a small suite against a local Convex backend checks that ECDSA sign and generateKey are refused in a query and a mutation and work in an HTTP action, that a mutation stops at 16,000 writes and 4,096 reads with each delete counted, that no cleanup batch is refused for limits, that AES-GCM sealing, HKDF and the refresh HMAC work in an HTTP action, whether adding a key to EVO_AUTH_PUBLIC_KEYS with no push is enough for auth.config.ts to accept a token signed by that key or a push is also needed, a result that decides the documented rotation steps and the keys activate step (ARC-0007, review 10 ruling 1), and that registerRoutes refuses to start without the proxy secret outside the development cookie mode; the suite stops the convex-local-backend process when it ends, because that process keeps running after convex dev stops. Fake GitHub: a node:http server with no dependency serving authorize, which redirects back with a code, the token endpoint, which checks the client secret, the PKCE verifier against the challenge and that redirect_uri equals the authorize request's, refusing a mismatch, and /user; a test asserts that exchangeCode sends redirect_uri; no test calls real GitHub. React: Vitest with jsdom and no testing library. Browser: Playwright in Chromium, Firefox and WebKit against the example app in the development cookie mode, covering the acceptance checks, the three server-rendering states, the loop guard with a handshake forced to set no cookies, a transient handshake followed by the provider's single POST, the CSP nonce check, cross-tab sign-out, and a cookie probe that plants junk duplicates and lookalike names through the cookie API and document.cookie and records what each browser stores and sends, in the development cookie mode and again with the production cookie names over HTTPS on two sibling hosts under one registrable domain (ARC-0032, review 5 item b). Repository checks: the oxlint rules, the packed-manifest check (ARC-0028), the generated-docs drift check for settings and error codes (ARC-0039), the type check of every documented mount snippet, the component schema comparison (ARC-0015), the public-files check (ARC-0038), the three checks of the component-reach conditions of ARC-0015 (review 8): a check that packages/convex/src/component has no http.ts; a test over the public exports of @evo-auth/convex showing that none of exchangeRefresh, signOut, reverifyStart or completeSignIn, nor the convex storage adapter, is reachable from a public entry point or from createAuthApi, with an oxlint boundary rule under which only registerRoutes' HTTP action module may reference the component's exchangeRefresh, signOut, reverifyStart and completeSignIn or the convex storage adapter's matching operations; and a scan of the built client bundles of the packages and of the example app showing that no admin key or deploy key, and no name of an environment variable that holds one, appears in them; a test that the example app's ban function is absent from its generated public api (ARC-0013) and evo-auth check on a fresh clone. The full suite with Playwright runs after each merge and nightly, and the versions of Node, pnpm, Convex, React, Start and the browsers it ran on are recorded for the supported-version matrix (REQ-0086). Each test is named in the check of the requirement it proves (REQ-0035).",
+      "description": "Layers, each run hidden. Core: Vitest on the in-memory adapter with a fake clock and an injectable signer, with no Convex import; it covers state and PKCE failures, the sealed sign-in cookie (tampering, expiry, a second tab), every token failure and the skew edges, rotation, reuse, the grace window (accepted inside, refused outside, dropped siblings counted as reuse), the race cases of ARC-0008, refresh after sign-out, bans, key rotation, rate limits, the redirect fallback event, reverification, the proxy secret and address header, the address modes, the Origin check, the refresh MAC and its parsing (a known MAC vector; the three HKDF labels giving three different keys; three or five fields, a gen of 01, -1 or 10 digits, a nonce or MAC of 42 or 44 characters, a non-base64url character and one changed character in any field each junk; a nonce spelled differently with the same bytes not matching), refresh values matched to uat by MAC and generation (a planted value ignored; requests with 0, 1 and 50 junk values making zero storage calls and writing no bucket row; the real token behind 0, 5 and 50 junk values carrying the victim's session id costing one session read and rotating; after a thief's rotation the victim's old token in first, fifth and fiftieth place, presented outside the grace window or after two rotations (inside the window after one rotation it is the previous token and is grace, REQ-0066), detected by MAC and generation with no history lookup; a live and an old token together, two old tokens, a dropped sibling inside the window, a current-generation token with an unheld nonce and a newer generation, each with the outcome of ARC-0008; a revoked, expired or deleted session writing nothing; an old real token at sign-out and at sign-in counted as reuse; a forged pair of a known session id, generation 0, a random nonce and a random MAC revoking nothing at sign-out and at sign-in; issued tokens carrying the generation and session id the operation returned; replacing the master secret turning every refresh into junk with no storage read and no revocation), the cookie reader's rules including names that start with U+00A0, U+FEFF and U+2000, buckets left untouched by cookieless and Origin-refused requests, the handshake's prefetch refusal, lastVerifiedAt unset at sign-in, getAuth's Origin rule and its HEAD and prefetch handling, the broadcast adoption rule, exchanges racing on the in-memory adapter, config errors, and a signer or refresh MAC made to fail after commit returning signing_failed (503) with no Set-Cookie, with a retry inside the window getting a sibling. Component: convex-test 0.0.69 and Vitest with transactionLimits set; it does not block randomness in a mutation and allows 5,000 deletes in one mutation, so it proves behaviour, not limits; it also checks that two concurrent sweep triggers leave one scheduled chain (ARC-0036). Local backend: a small suite against a local Convex backend checks that ECDSA sign and generateKey are refused in a query and a mutation and work in an HTTP action, that a mutation stops at 16,000 writes and 4,096 reads with each delete counted, that no cleanup batch is refused for limits, that AES-GCM sealing, HKDF and the refresh HMAC work in an HTTP action, whether adding a key to EVO_AUTH_PUBLIC_KEYS with no push is enough for auth.config.ts to accept a token signed by that key or a push is also needed, a result that decides the documented rotation steps and the keys activate step (ARC-0007, review 10 ruling 1), and that registerRoutes refuses to start without the proxy secret outside the development cookie mode; the suite stops the convex-local-backend process when it ends, because that process keeps running after convex dev stops. Fake GitHub: a node:http server with no dependency serving authorize, which redirects back with a code, the token endpoint, which checks the client secret, the PKCE verifier against the challenge and that redirect_uri equals the authorize request's, refusing a mismatch, and /user; a test asserts that exchangeCode sends redirect_uri; no test calls real GitHub. The fake is stricter than GitHub in spending a code on any request that names it and laxer in not checking the PKCE verifier's format, and the fetch guard covers fetch only. React: Vitest with jsdom and no testing library. Browser: Playwright in Chromium, Firefox and WebKit against the example app in the development cookie mode, covering the acceptance checks, the three server-rendering states, the loop guard with a handshake forced to set no cookies, a transient handshake followed by the provider's single POST, the CSP nonce check, cross-tab sign-out, and a cookie probe that plants junk duplicates and lookalike names through the cookie API and document.cookie and records what each browser stores and sends, in the development cookie mode and again with the production cookie names over HTTPS on two sibling hosts under one registrable domain (ARC-0032, review 5 item b); release is gated on Chromium and Firefox in the production run and on WebKit on every platform but Windows, while the WebKit project on Windows, Playwright's curl-port build, is recorded, not gated, and labelled non-conforming-test-build, an exemption decided from the platform and never from the outcome (review 10 section 6). Repository checks: the oxlint rules, the packed-manifest check (ARC-0028), the generated-docs drift check for settings and error codes (ARC-0039), the type check of every documented mount snippet, the component schema comparison (ARC-0015), the public-files check (ARC-0038), the three checks of the component-reach conditions of ARC-0015 (review 8): a check that packages/convex/src/component has no http.ts; a test over the public exports of @evo-auth/convex showing that none of exchangeRefresh, signOut, reverifyStart or completeSignIn, nor the convex storage adapter, is reachable from a public entry point or from createAuthApi, with an oxlint boundary rule under which only registerRoutes' HTTP action module may reference the component's exchangeRefresh, signOut, reverifyStart and completeSignIn or the convex storage adapter's matching operations; and a scan of the built client bundles of the packages and of the example app showing that no admin key or deploy key, and no name of an environment variable that holds one, appears in them; a test that the example app's ban function is absent from its generated public api (ARC-0013) and evo-auth check on a fresh clone. The full suite with Playwright runs after each merge and nightly, and the versions of Node, pnpm, Convex, React, Start and the browsers it ran on are recorded for the supported-version matrix (REQ-0086). Each test is named in the check of the requirement it proves (REQ-0035).",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -3362,20 +3398,20 @@
         {
           "id": "ARC-0005",
           "relation": "depends_on",
-          "reviewed_revision": 9,
-          "review_note": "Read ARC-0005 r9 (records pass 2): the Transaction gives now(), settings and hooks; success outcomes carry the claim inputs; getSelf, listSessions, reverify, hitRateLimit, cleanupBatch, hook events, document ids and runStorageContract are stated; no change needed here."
+          "reviewed_revision": 10,
+          "review_note": "Read ARC-0005 r10 (records pass 4): jobPending is true until the job has run and by_key is not unique; this item was also changed in the same pass."
         },
         {
           "id": "ARC-0009",
           "relation": "depends_on",
-          "reviewed_revision": 8,
-          "review_note": "Read r7: Review 8 ruling Q1: reverify start counts toward no bucket and acts on reverifyStart's outcome in full; review 5 item a's count toward the token and handshake refusal bucket, peeked before the read, is replaced."
+          "reviewed_revision": 9,
+          "review_note": "Read ARC-0009 r9 (records pass 4): the provider interface as built: clientId, the result shapes, the request rules, the empty code, what stays unverified, and bounded profile fields; this item was also changed in the same pass."
         },
         {
           "id": "ARC-0010",
           "relation": "depends_on",
-          "reviewed_revision": 10,
-          "review_note": "Read ARC-0010 r10 (records pass 3): when callback_refusal counts; no change needed here."
+          "reviewed_revision": 11,
+          "review_note": "Read ARC-0010 r11 (records pass 4): the header constraint of review 10 section 7 and no echoed request header; this item was also changed in the same pass."
         },
         {
           "id": "ARC-0015",
@@ -3386,8 +3422,8 @@
         {
           "id": "ARC-0024",
           "relation": "depends_on",
-          "reviewed_revision": 10,
-          "review_note": "Read ARC-0024 r10: the shared config module exports the object validateConfig returns. In this item: no change; its wording does not depend on what changed."
+          "reviewed_revision": 11,
+          "review_note": "Read ARC-0024 r11 (records pass 4): the socket recipe is getRequestIP() with no options, after the pinned-version check; this item was also changed in the same pass."
         },
         {
           "id": "REQ-0086",
@@ -3432,6 +3468,10 @@
         {
           "revision": 9,
           "summary": "Review 10 ruling 1: the local-backend suite also checks whether a change of EVO_AUTH_PUBLIC_KEYS reaches auth.config.ts without a push."
+        },
+        {
+          "revision": 10,
+          "summary": "Records pass 4 (BRN-0061): the cookie probe's gating rule and the Windows WebKit exemption keyed to the platform (review 10 section 6, BRN-0061 B); where the fake GitHub differs from GitHub and what the guard covers (BRN-0061 F); the victim's old token is reuse outside the grace window or after two rotations (BRN-0061 H)."
         }
       ],
       "evidence": []
@@ -3532,10 +3572,10 @@
     },
     {
       "id": "ARC-0027",
-      "revision": 8,
+      "revision": 9,
       "kind": "component",
       "title": "Handshake endpoint and loop guard",
-      "description": "GET {basePath}/handshake?redirect= accepts only a relative redirect (ARC-0033), falling back to afterSignInUrl. HEAD is not handshaken (ARC-0021) and the route answers it with 405. The prefetch refusal (review 4): a request carrying a Sec-Purpose or Purpose header whose value contains prefetch is refused before any cookie is read, with status 400, the JSON body {error: invalid_request}, Cache-Control: private, no-store, Vary: Cookie and no Set-Cookie; it rotates nothing, touches no storage and counts toward no bucket. Every other response is a 307 with Cache-Control: private, no-store and Vary: Cookie set before any other step. The Location is built with the URL API from the redirect, with the marker query parameter {prefix}_hs=1 (evo_hs=1 by default) set in its query, so a redirect containing # cannot push the marker into the fragment. That parameter is how an attempt is marked. The handshake reads uat and the refresh values as in ARC-0032: with uat 0 or malformed it ignores every refresh cookie; otherwise it verifies the MAC of every value carrying that prefix in memory (ARC-0032); with no valid candidate it makes no storage call and takes outcome (2) with no bucket counted (review 7 ruling B), and otherwise it passes the session id and the verified candidates to exchangeRefresh, whose matcher classifies them (ARC-0008). Outcomes: (1) the matching refresh token exchanges (ARC-0008), including a grace sibling, goes through ARC-0034 and sets new session, refresh and uat cookies; (2) junk only, nothing matched or a newer generation (invalid_refresh), or another terminal outcome (session_ended, refresh_reuse, including a valid old token beside a live one, review 7 ruling A), clears the session cookie, expires the product's own refresh cookie (host-only: Path={basePath}, no Domain) and sets uat to 0; a refresh cookie someone else set with a Domain attribute is never cleared; (3) a transient outcome (rate limited, storage unavailable or signing failed) sets no cookie, leaving the browser's previous refresh token for a retry inside the grace window, and a rate-limited 307 carries Retry-After. In each case the marked redirect makes getAuth render the page signed out without another handshake, so a navigation gets at most one handshake even when the browser drops every cookie; after outcome (3) the provider's single POST /token (ARC-0017) signs the user in. The browser chain is: page, 307 to the handshake, 307 back with the marker, then a normal page. The next unmarked navigation may try again. The handshake rotates; nothing issues tokens without rotating. Concurrent handshakes from a double reload or restored tabs are the races of ARC-0008, absorbed by the grace window. The token manager strips the marker from the address bar.",
+      "description": "GET {basePath}/handshake?redirect= accepts only a relative redirect (ARC-0033), falling back to afterSignInUrl. HEAD is not handshaken (ARC-0021) and the route answers it with 405. The prefetch refusal (review 4): a request carrying a Sec-Purpose or Purpose header whose value contains prefetch is refused before any cookie is read, with status 400, the JSON body {error: invalid_request}, Cache-Control: private, no-store, Vary: Cookie and no Set-Cookie; it rotates nothing, touches no storage and counts toward no bucket. Behind the first-party proxy the marker arrives as sent, because the proxy forwards Sec-Purpose and Purpose (ARC-0016, review 10 section 7 ruling A), so this refusal fires there unchanged; the proxy never answers it itself. An end-to-end test proves it: a handshake request carrying Sec-Purpose: prefetch through the proxy gets 400 and rotates nothing. Every other response is a 307 with Cache-Control: private, no-store and Vary: Cookie set before any other step. The Location is built with the URL API from the redirect, with the marker query parameter {prefix}_hs=1 (evo_hs=1 by default) set in its query, so a redirect containing # cannot push the marker into the fragment. That parameter is how an attempt is marked. The handshake reads uat and the refresh values as in ARC-0032: with uat 0 or malformed it ignores every refresh cookie; otherwise it verifies the MAC of every value carrying that prefix in memory (ARC-0032); with no valid candidate it makes no storage call and takes outcome (2) with no bucket counted (review 7 ruling B), and otherwise it passes the session id and the verified candidates to exchangeRefresh, whose matcher classifies them (ARC-0008). Outcomes: (1) the matching refresh token exchanges (ARC-0008), including a grace sibling, goes through ARC-0034 and sets new session, refresh and uat cookies; (2) junk only, nothing matched or a newer generation (invalid_refresh), or another terminal outcome (session_ended, refresh_reuse, including a valid old token beside a live one, review 7 ruling A), clears the session cookie, expires the product's own refresh cookie (host-only: Path={basePath}, no Domain) and sets uat to 0; a refresh cookie someone else set with a Domain attribute is never cleared; (3) a transient outcome (rate limited, storage unavailable or signing failed) sets no cookie, leaving the browser's previous refresh token for a retry inside the grace window, and a rate-limited 307 carries Retry-After. In each case the marked redirect makes getAuth render the page signed out without another handshake, so a navigation gets at most one handshake even when the browser drops every cookie; after outcome (3) the provider's single POST /token (ARC-0017) signs the user in. The browser chain is: page, 307 to the handshake, 307 back with the marker, then a normal page. The next unmarked navigation may try again. The handshake rotates; nothing issues tokens without rotating. Concurrent handshakes from a double reload or restored tabs are the races of ARC-0008, absorbed by the grace window. The token manager strips the marker from the address bar.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -3618,8 +3658,8 @@
         {
           "id": "ARC-0032",
           "relation": "depends_on",
-          "reviewed_revision": 8,
-          "review_note": "Read ARC-0032 r8: the cookie module as built: frozen jar from createCookies(config), verifiedCandidates call form and result, strict uat, development mode only for true, Max-Age under 1 refused. In this item: no change; its wording does not depend on what changed."
+          "reviewed_revision": 9,
+          "review_note": "Read ARC-0032 r9 (records pass 4): the reader rule, the probe's measured result and gating rule, and the two known limits; this item was also changed in the same pass."
         },
         {
           "id": "ARC-0033",
@@ -3636,8 +3676,8 @@
         {
           "id": "REQ-0081",
           "relation": "implements",
-          "reviewed_revision": 7,
-          "review_note": "Read REQ-0081 r7 (records pass 3): the grace window's edges; no change needed here."
+          "reviewed_revision": 8,
+          "review_note": "Read REQ-0081 r8 (records pass 4): the victim's old token is reuse outside the grace window or after two rotations; this item was also changed in the same pass."
         },
         {
           "id": "REQ-0090",
@@ -3678,6 +3718,10 @@
         {
           "revision": 8,
           "summary": "Accepted by the lead (IMP-0004) on the spec author's rulings in reviews 1 to 8; status draft to accepted, contract unchanged."
+        },
+        {
+          "revision": 9,
+          "summary": "Records pass 4 (BRN-0061): the prefetch refusal fires behind the proxy, which forwards the marker, with its end-to-end test (review 10 section 7, BRN-0061 A)."
         }
       ],
       "evidence": []
@@ -3883,20 +3927,20 @@
         {
           "id": "ARC-0005",
           "relation": "depends_on",
-          "reviewed_revision": 9,
-          "review_note": "Read ARC-0005 r9 (records pass 2): the Transaction gives now(), settings and hooks; success outcomes carry the claim inputs; getSelf, listSessions, reverify, hitRateLimit, cleanupBatch, hook events, document ids and runStorageContract are stated; no change needed here."
+          "reviewed_revision": 10,
+          "review_note": "Read ARC-0005 r10 (records pass 4): jobPending is true until the job has run and by_key is not unique; no change needed here."
         },
         {
           "id": "ARC-0009",
           "relation": "depends_on",
-          "reviewed_revision": 8,
-          "review_note": "Read r7: Review 8 ruling Q1: reverify start counts toward no bucket and acts on reverifyStart's outcome in full; review 5 item a's count toward the token and handshake refusal bucket, peeked before the read, is replaced."
+          "reviewed_revision": 9,
+          "review_note": "Read ARC-0009 r9 (records pass 4): the provider interface as built: clientId, the result shapes, the request rules, the empty code, what stays unverified, and bounded profile fields; no change needed here."
         },
         {
           "id": "ARC-0010",
           "relation": "depends_on",
-          "reviewed_revision": 10,
-          "review_note": "Read ARC-0010 r10 (records pass 3): when callback_refusal counts; no change needed here."
+          "reviewed_revision": 11,
+          "review_note": "Read ARC-0010 r11 (records pass 4): the header constraint of review 10 section 7 and no echoed request header; no change needed here."
         }
       ],
       "history": [
@@ -4144,10 +4188,10 @@
     },
     {
       "id": "ARC-0032",
-      "revision": 8,
+      "revision": 9,
       "kind": "component",
       "title": "Cookie writer",
-      "description": "One module builds every Set-Cookie and reads every auth cookie. createCookies(config) binds the module to the validated config's cookies.prefix, cookies.devMode and basePath and returns a frozen jar (names, signedIn, callback, signedOut, oauth, clearOAuth, read, refreshCandidates and verifiedCandidates); it is internal to core and not a package export, so it receives only a config a factory has already checked (ARC-0004). Names come from cookies.prefix. Production: __Host-{prefix}_session (the access token; HttpOnly, Secure, SameSite=Lax, Path=/, Max-Age the token's remaining life); __Secure-{prefix}_refresh (the refresh token; HttpOnly, Secure, SameSite=Lax, Path={basePath}, Max-Age the session's remaining life); __Host-{prefix}_uat ({signedInSeconds}.{sessionId} while signed in, with Max-Age the session's remaining life like the refresh cookie; 0 after sign-out, with Max-Age the configured session lifetime; not HttpOnly, Secure, SameSite=Lax, Path=/); __Host-{prefix}_oauth (the sealed sign-in attempt, ARC-0035; HttpOnly, Secure, SameSite=Lax, Path=/, Max-Age 600). The development cookie mode, on only when cookies.devMode is the boolean true, uses the same names without the __Host- and __Secure- prefixes and without Secure, keeping every other attribute; the validator only allows it with an http loopback publicUrl. The writer's type has no Domain field, so no cookie ever carries Domain. Clearing a cookie repeats its name, Path and prefix rules with Max-Age=0. The writer refuses a Max-Age that is not a whole number of at least 1, and a cookie value outside the RFC 6265 cookie-octet characters, so a route that computes a remaining life treats under one second left as expired and does not write the cookie. Sign-in, the handshake and POST /token set session, refresh and uat together in one response; the callback also clears the oauth cookie, four Set-Cookie headers in all; sign-out, matched or not, and terminal failures clear the session cookie, expire the product's own refresh cookie (host-only: Path={basePath}, no Domain) and set uat to 0; a refresh cookie someone else set with a Domain attribute cannot be cleared this way and is left alone. The reader (finding N7) splits the Cookie header into pairs on ;, splits each pair at its first =, trims only ASCII space and tab, compares names byte for byte and ignores a pair with no =. A pair whose raw name differs from a product cookie name in any other way, such as a leading U+00A0, U+FEFF or U+2000, never matches, is ignored and does not make the real name count as absent. The session, uat and oauth names count as absent only when byte-identical duplicates appear; refresh values are all collected and matched (REQ-0081). The lookalike cases come from published cookie-parsing research and are unverified in a browser; a three-browser test plants them and records what each browser sends, in the development cookie mode and with the production cookie names over HTTPS from a sibling host, where it also plants a nameless cookie whose value starts with __Host-{prefix}_uat= and the lowercase name __host-{prefix}_uat with Domain; a browser that sends a planted value as the real uat blocks release until the hole is closed (review 5 item b). The refresh cookie is read by matching: the reader parses uat strictly as {signedInSeconds}.{sessionId}: a whole number with no sign or leading zero, one dot and a session id of exactly 22 base64url characters (REQ-0020); any other form counts as 0, and returns every refresh value whose prefix before the first dot equals that session id, in Cookie-header order, as the candidates; values with another prefix are set aside with no storage lookup, and with uat 0 or malformed there are no candidates. The route handler then runs the handler part of the matcher (REQ-0081, review 7 detail 1), called as createCookies(config).verifiedCandidates(header, macKey), which returns { sessionId, candidates } with sessionId non-null exactly when candidates is non-empty, so route code never holds a session id that came from uat alone; an empty list is the nothing-matched outcome: it verifies each candidate in memory with core's verifyRefresh and the session id in uat (ARC-0003), so a token whose sid differs from that session id is junk even if a caller skips the prefix filter, which alone is not a security boundary (review 8 detail 1), with no cap on their number, keeps each valid one as {generation, nonceHash}, dropping exact duplicates and keeping the first position, and with no valid candidate makes no storage call, counts toward no bucket and treats the request as carrying no refresh value, the route's nothing-matched outcome (review 7 ruling B); otherwise it calls the route's storage operation with the session id and the valid candidates in order, and that operation runs the storage part (ARC-0008). The storage operations accept only the VerifiedCandidate type that verifyRefresh makes, and are server-only. The refresh cookie's Path keeps it off page routes, so getAuth and page handlers never see it; the app's proxy on {basePath}/* does (ARC-0016).",
+      "description": "One module builds every Set-Cookie and reads every auth cookie. createCookies(config) binds the module to the validated config's cookies.prefix, cookies.devMode and basePath and returns a frozen jar (names, signedIn, callback, signedOut, oauth, clearOAuth, read, refreshCandidates and verifiedCandidates); it is internal to core and not a package export, so it receives only a config a factory has already checked (ARC-0004). Names come from cookies.prefix. Production: __Host-{prefix}_session (the access token; HttpOnly, Secure, SameSite=Lax, Path=/, Max-Age the token's remaining life); __Secure-{prefix}_refresh (the refresh token; HttpOnly, Secure, SameSite=Lax, Path={basePath}, Max-Age the session's remaining life); __Host-{prefix}_uat ({signedInSeconds}.{sessionId} while signed in, with Max-Age the session's remaining life like the refresh cookie; 0 after sign-out, with Max-Age the configured session lifetime; not HttpOnly, Secure, SameSite=Lax, Path=/); __Host-{prefix}_oauth (the sealed sign-in attempt, ARC-0035; HttpOnly, Secure, SameSite=Lax, Path=/, Max-Age 600). The development cookie mode, on only when cookies.devMode is the boolean true, uses the same names without the __Host- and __Secure- prefixes and without Secure, keeping every other attribute; the validator only allows it with an http loopback publicUrl. The writer's type has no Domain field, so no cookie ever carries Domain. Clearing a cookie repeats its name, Path and prefix rules with Max-Age=0. The writer refuses a Max-Age that is not a whole number of at least 1, and a cookie value outside the RFC 6265 cookie-octet characters, so a route that computes a remaining life treats under one second left as expired and does not write the cookie. Sign-in, the handshake and POST /token set session, refresh and uat together in one response; the callback also clears the oauth cookie, four Set-Cookie headers in all; sign-out, matched or not, and terminal failures clear the session cookie, expire the product's own refresh cookie (host-only: Path={basePath}, no Domain) and set uat to 0; a refresh cookie someone else set with a Domain attribute cannot be cleared this way and is left alone. The reader (finding N7) splits the Cookie header into pairs on ;, splits each pair at its first =, trims only ASCII space and tab, compares names byte for byte and ignores a pair with no =. A pair whose raw name differs from a product cookie name in any other way, such as a leading U+00A0, U+FEFF or U+2000, never matches, is ignored and does not make the real name count as absent. The reader rule (review 10 section 6 ruling B, quoted): \"For every product cookie name, a pair with an empty name is ignored, names are compared byte for byte, and a name that arrives more than once counts as absent. Refresh duplicates go to the matcher as candidates (REQ-0081), and with uat absent there are none.\" The three-browser probe of review 5 item b plants the lookalike names and junk duplicates in the development cookie mode and, with the production cookie names over HTTPS from a sibling host, also a nameless cookie whose value starts with __Host-{prefix}_uat= and the lowercase name __host-{prefix}_uat with Domain. The three-browser cookie probe ran on Playwright 1.65.0 on Windows (review 10 section 6): in the production run Chromium 158 and Firefox 159 refused the nameless cookie whose value is __Host-{prefix}_uat=... and the lower-case __host-{prefix}_uat with Domain, and the matcher used the real refresh value; WebKit 27.2, Playwright's Windows build on the curl port, stored and sent both, and with a real uat present the reader counted uat as absent, so there were no candidates, no storage read and no session. Release is gated on shipping browsers, Chrome, Edge, Firefox and Safari (ruling A): the probe gates on Chromium and Firefox in the production run, Playwright's Windows WebKit is recorded, not gated, and labelled non-conforming-test-build, Safari is taken from Cookie Crumbles (USENIX Security 2023) section 4.2.1, which found that Safari prefixes a nameless cookie's value with =, a pair the reader drops as an empty name, until a Safari run or a Safari web-platform-tests result exists, and a shipping browser shown to send a planted value as a real cookie blocks release and goes back to the spec's author. The product does not change. Its two known limits are stated in the security model (ARC-0038): two uat pairs fail closed, and a non-conforming browser holding no real uat can be signed in to a planter's session; a planted lone session cookie is the same class and grants nothing more. The development-mode result is recorded only (ruling C): that mode drops the prefixes and claims no protection against sibling hosts. The refresh cookie is read by matching: the reader parses uat strictly as {signedInSeconds}.{sessionId}: a whole number with no sign or leading zero, one dot and a session id of exactly 22 base64url characters (REQ-0020); any other form counts as 0, and returns every refresh value whose prefix before the first dot equals that session id, in Cookie-header order, as the candidates; values with another prefix are set aside with no storage lookup, and with uat 0 or malformed there are no candidates. The route handler then runs the handler part of the matcher (REQ-0081, review 7 detail 1), called as createCookies(config).verifiedCandidates(header, macKey), which returns { sessionId, candidates } with sessionId non-null exactly when candidates is non-empty, so route code never holds a session id that came from uat alone; an empty list is the nothing-matched outcome: it verifies each candidate in memory with core's verifyRefresh and the session id in uat (ARC-0003), so a token whose sid differs from that session id is junk even if a caller skips the prefix filter, which alone is not a security boundary (review 8 detail 1), with no cap on their number, keeps each valid one as {generation, nonceHash}, dropping exact duplicates and keeping the first position, and with no valid candidate makes no storage call, counts toward no bucket and treats the request as carrying no refresh value, the route's nothing-matched outcome (review 7 ruling B); otherwise it calls the route's storage operation with the session id and the valid candidates in order, and that operation runs the storage part (ARC-0008). The storage operations accept only the VerifiedCandidate type that verifyRefresh makes, and are server-only. The refresh cookie's Path keeps it off page routes, so getAuth and page handlers never see it; the app's proxy on {basePath}/* does (ARC-0016).",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -4197,8 +4241,8 @@
         {
           "id": "REQ-0042",
           "relation": "implements",
-          "reviewed_revision": 8,
-          "review_note": "Read r7: Origins recomputed: BRN-0054, BRN-0055 now reachable through the review 8 links of its upstream items; contract unchanged."
+          "reviewed_revision": 9,
+          "review_note": "Read REQ-0042 r9 (records pass 4): the reader rule and the probe's gating rule of review 10 section 6; this item was also changed in the same pass."
         },
         {
           "id": "REQ-0052",
@@ -4215,8 +4259,8 @@
         {
           "id": "REQ-0010",
           "relation": "implements",
-          "reviewed_revision": 5,
-          "review_note": "Read REQ-0010 r5 (records pass 3): the size rules as built and the measured worst case; no change needed here."
+          "reviewed_revision": 6,
+          "review_note": "Read REQ-0010 r6 (records pass 4): the cookie bound holds only for a short publicUrl, appId and user id; this item was also changed in the same pass."
         },
         {
           "id": "ARC-0004",
@@ -4227,8 +4271,8 @@
         {
           "id": "REQ-0081",
           "relation": "implements",
-          "reviewed_revision": 7,
-          "review_note": "Read REQ-0081 r7 (records pass 3): the grace window's edges; no change needed here."
+          "reviewed_revision": 8,
+          "review_note": "Read REQ-0081 r8 (records pass 4): the victim's old token is reuse outside the grace window or after two rotations; this item was also changed in the same pass."
         }
       ],
       "history": [
@@ -4263,6 +4307,10 @@
         {
           "revision": 8,
           "summary": "Lead point D (records pass after the first builds): the module as built: createCookies(config) returns a frozen jar and is internal to core; the handler part is createCookies(config).verifiedCandidates(header, macKey), returning { sessionId, candidates } with sessionId non-null exactly when candidates is non-empty; uat is read strictly and any other form counts as 0; the development mode is on only for the boolean true; the writer refuses a Max-Age under 1, so under one second of remaining life counts as expired."
+        },
+        {
+          "revision": 9,
+          "summary": "Records pass 4 (BRN-0061): the reader rule, what the probe measured and its gating rule (review 10 section 6) in place of the unverified wording and the rule that any browser blocks release; the two known limits (BRN-0061 B)."
         }
       ],
       "evidence": []
@@ -4339,8 +4387,8 @@
         {
           "id": "ARC-0014",
           "relation": "depends_on",
-          "reviewed_revision": 10,
-          "review_note": "Read ARC-0014 r10 (records pass 2): the retention setting comes from the transaction; this item was updated in the same pass to match."
+          "reviewed_revision": 11,
+          "review_note": "Read ARC-0014 r11 (records pass 4): the route-side redirect_fallback gate, the refusal rules and ids only; no change needed here."
         }
       ],
       "history": [
@@ -4448,8 +4496,8 @@
         {
           "id": "ARC-0006",
           "relation": "depends_on",
-          "reviewed_revision": 9,
-          "review_note": "Read ARC-0006 r9 (records pass 3): the skew rule, the verifier's binding to publicSetOf, the built signatures, the claim-check order and the size rules; no change needed here."
+          "reviewed_revision": 10,
+          "review_note": "Read ARC-0006 r10 (records pass 4): the cookie bound depends on short values, and the verifier imports isKeyLive; no change needed here."
         },
         {
           "id": "ARC-0007",
@@ -4466,8 +4514,8 @@
         {
           "id": "ARC-0032",
           "relation": "depends_on",
-          "reviewed_revision": 8,
-          "review_note": "Read ARC-0032 r8: the cookie module as built: frozen jar from createCookies(config), verifiedCandidates call form and result, strict uat, development mode only for true, Max-Age under 1 refused. In this item: no change; its wording does not depend on what changed."
+          "reviewed_revision": 9,
+          "review_note": "Read ARC-0032 r9 (records pass 4): the reader rule, the probe's measured result and gating rule, and the two known limits; no change needed here."
         }
       ],
       "history": [
@@ -4624,10 +4672,10 @@
     },
     {
       "id": "ARC-0036",
-      "revision": 9,
+      "revision": 10,
       "kind": "component",
       "title": "Flag-first revocation, batched cleanup and the expired-row sweeps",
-      "description": "Revocation and deletion end access in their first operation and tidy up afterwards. revokeSession sets revokedAt and revokeReason on the session and records session_revoked. revokeAllSessions and banUser set users.revokedAllAt, which sessionIsLive reads, so every session of the user ends in one write whatever their number. deleteUserStart sets users.deletedAt, records user_deleted and session_revoked (reason delete), calls onUserDeleted in the same transaction and schedules cleanup. Every check that reads storage applies sessionIsLive, so access ends at once there and within one access-token lifetime elsewhere. cleanupBatch deletes at most 1,000 rows per run, in order: the user's sessions, the accounts, the authEvents rows carrying the user's id (found through by_userId, review 9 ruling 9), and finally anonymises the user row (displayName and avatarUrl cleared, metadata emptied, id and deletedAt kept). If rows remain the flow schedules the next run itself through the transaction's schedule (runAfter(0) in Convex), and its outcome also reports whether rows remain; the adapter starts no second chain. One batch makes at most 1,000 deletes. On a local backend 4,000 deletes in one mutation counted as 4,006 reads and 4,094 were refused against the 4,096-read limit, so 1,000 deletes leave a wide margin; how index scans count was not measured, so a batch also reads no more rows than it deletes. There are no refresh rows (review 6 ruling 1), so the session revocation path schedules nothing. The batch count includes account and event rows, so a user with one account, 2,500 sessions and the two events deleteUserStart records takes three batches (2,503 deletes). Expired limiter rows (ARC-0011) are removed by sweepRateLimits behind a singleton guard (review 4 point c, finding N3): the cleanupJobs record with key ratelimit_sweep holds the id of the scheduled sweep job. A trigger schedules a sweep only when no pending job is recorded, and scheduling and writing the id happen in one serializable operation, so two concurrent triggers leave one chain. hitRateLimit is the trigger whenever it inserts a new row. Each run deletes at most 1,000 rows whose expiresAt has passed, found through by_expiresAt, then records its successor in the same operation: runAfter(0) after a full batch, otherwise after 600 s while limiter rows remain; with none left it clears the record. Expired auth event rows (ARC-0014, review 9 ruling 9) are removed the same way by sweepAuthEvents behind its own singleton guard, the cleanupJobs record with key authevents_sweep: recordEvent is the trigger whenever it writes a row, scheduling and writing the id happen in one serializable operation, and each run deletes at most 1,000 rows whose expiresAt has passed, found through authEvents.by_expiresAt, then records its successor in the same operation: runAfter(0) after a full batch, otherwise after 600 s while event rows remain; with none left it clears the record. Whether a Convex component can register its own cron is unverified, so nothing depends on one.",
+      "description": "Revocation and deletion end access in their first operation and tidy up afterwards. revokeSession sets revokedAt and revokeReason on the session and records session_revoked. revokeAllSessions and banUser set users.revokedAllAt, which sessionIsLive reads, so every session of the user ends in one write whatever their number. deleteUserStart sets users.deletedAt, records user_deleted and session_revoked (reason delete), calls onUserDeleted in the same transaction and schedules cleanup. Every check that reads storage applies sessionIsLive, so access ends at once there and within one access-token lifetime elsewhere. cleanupBatch deletes at most 1,000 rows per run, in order: the user's sessions, the accounts, the authEvents rows carrying the user's id (found through by_userId, review 9 ruling 9), and finally anonymises the user row (displayName and avatarUrl cleared, metadata emptied, id and deletedAt kept). If rows remain the flow schedules the next run itself through the transaction's schedule (runAfter(0) in Convex), and its outcome also reports whether rows remain; the adapter starts no second chain. One batch makes at most 1,000 deletes. On a local backend 4,000 deletes in one mutation counted as 4,006 reads and 4,094 were refused against the 4,096-read limit, so 1,000 deletes leave a wide margin; how index scans count was not measured, so a batch also reads no more rows than it deletes. There are no refresh rows (review 6 ruling 1), so the session revocation path schedules nothing. The batch count includes account and event rows, so a user with one account, 2,500 sessions and the two events deleteUserStart records takes three batches (2,503 deletes). Expired limiter rows (ARC-0011) are removed by sweepRateLimits behind a singleton guard (review 4 point c, finding N3): the cleanupJobs record with key ratelimit_sweep holds the id of the scheduled sweep job. A trigger reads the guard and schedules a sweep only when the recorded job is not pending, and scheduling and writing the id happen in one serializable operation, so two concurrent triggers leave one chain. jobPending is true until the job has run: on Convex a scheduled mutation reads as pending until it has completed, runs exactly once and is scheduled atomically with the mutation that scheduled it (Convex documentation, scheduled functions, read 2026-11-12). A flow never asks jobPending about its own job, because on Convex the answer is true, so a sweep run records its successor without asking. hitRateLimit is the trigger whenever it inserts a new row, through ensureSweep(tx), which flows/ratelimit.ts exports for the other flow files. Each run deletes at most 1,000 rows whose expiresAt is at or before now, found through by_expiresAt, then records its successor in the same operation: runAfter(0) after a full batch, otherwise after 600 s while limiter rows remain, a check that reads one row more than the run deleted after a short batch; with none left it clears the record. Expired auth event rows (ARC-0014, review 9 ruling 9) are removed the same way by sweepAuthEvents behind its own singleton guard, the cleanupJobs record with key authevents_sweep: recordEvent is the trigger whenever it writes a row, through ensureEventSweep(tx), scheduling and writing the id happen in one serializable operation, and each run deletes at most 1,000 rows whose expiresAt is at or before now, found through authEvents.by_expiresAt, then records its successor in the same operation: runAfter(0) after a full batch, otherwise after 600 s while event rows remain; with none left it clears the record. Whether a Convex component can register its own cron is unverified, so nothing depends on one. Known and not a contract: calling an internal sweep directly while its job is pending starts a second chain that lasts until the table empties; only an operator or a test can do that.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -4697,14 +4745,14 @@
         {
           "id": "ARC-0005",
           "relation": "depends_on",
-          "reviewed_revision": 9,
-          "review_note": "Read ARC-0005 r9 (records pass 2): the Transaction gives now(), settings and hooks; success outcomes carry the claim inputs; getSelf, listSessions, reverify, hitRateLimit, cleanupBatch, hook events, document ids and runStorageContract are stated; this item was updated in the same pass to match."
+          "reviewed_revision": 10,
+          "review_note": "Read ARC-0005 r10 (records pass 4): jobPending is true until the job has run and by_key is not unique; this item was also changed in the same pass."
         },
         {
           "id": "ARC-0014",
           "relation": "depends_on",
-          "reviewed_revision": 10,
-          "review_note": "Read ARC-0014 r10 (records pass 2): the retention setting comes from the transaction; this item was updated in the same pass to match."
+          "reviewed_revision": 11,
+          "review_note": "Read ARC-0014 r11 (records pass 4): the route-side redirect_fallback gate, the refusal rules and ids only; this item was also changed in the same pass."
         },
         {
           "id": "ARC-0008",
@@ -4761,6 +4809,10 @@
         {
           "revision": 9,
           "summary": "Storage interface rulings (records pass 2, point E, settled by the review of IMP-0008's build): one reading of cleanupBatch scheduling: the flow schedules through the transaction and the adapter starts no second chain."
+        },
+        {
+          "revision": 10,
+          "summary": "Records pass 4 (BRN-0061): jobPending is true until the job has run and a flow never asks it about its own job; the sweep edge, the exported triggers and the extra read after a short batch as built; the known second chain from a direct call (BRN-0061 C, D)."
         }
       ],
       "evidence": []
@@ -4841,14 +4893,14 @@
         {
           "id": "ARC-0009",
           "relation": "depends_on",
-          "reviewed_revision": 8,
-          "review_note": "Read r7: Review 8 ruling Q1: reverify start counts toward no bucket and acts on reverifyStart's outcome in full; review 5 item a's count toward the token and handshake refusal bucket, peeked before the read, is replaced."
+          "reviewed_revision": 9,
+          "review_note": "Read ARC-0009 r9 (records pass 4): the provider interface as built: clientId, the result shapes, the request rules, the empty code, what stays unverified, and bounded profile fields; no change needed here."
         },
         {
           "id": "REQ-0081",
           "relation": "implements",
-          "reviewed_revision": 7,
-          "review_note": "Read REQ-0081 r7 (records pass 3): the grace window's edges; this item was brought in line in the same pass."
+          "reviewed_revision": 8,
+          "review_note": "Read REQ-0081 r8 (records pass 4): the victim's old token is reuse outside the grace window or after two rotations; no change needed here."
         }
       ],
       "history": [
@@ -5028,10 +5080,10 @@
     },
     {
       "id": "ARC-0039",
-      "revision": 8,
+      "revision": 9,
       "kind": "constraint",
       "title": "Reference docs generated from the config definition",
-      "description": "A generator in the repository reads the config definition and the EVO_AUTH_* names from core and writes docs/reference/configuration.md: each setting's name, type, default, limits and description, and each variable's purpose and strength rule. From the table of reason codes (ARC-0026) it writes docs/reference/errors.md: each code, its HTTP status, what it means and what the integrator or user can do. Hand edits are not made to either file. A check runs the generator into memory and fails when a committed file differs, and it runs with the repository checks.",
+      "description": "A generator in the repository reads the config definition and the EVO_AUTH_* names from core and writes docs/reference/configuration.md: each setting's name, type, default, limits and description, and each variable's purpose and strength rule. From the table of reason codes (ARC-0026) it writes docs/reference/errors.md: each code, its HTTP status, what it means and what the integrator or user can do. The generator reads the built core: it refuses a missing, stale or failed build of core by reading packages/core/tsconfig.tsbuildinfo, and every build refusal names one command that clears it; it refuses a setting whose number and limits text disagree, matching a number only as a whole number; and the configuration page groups the settings by the part of each name before the first dot. Hand edits are not made to either file. A check runs the generator into memory and fails when a committed file differs, and it runs with the repository checks.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -5142,6 +5194,10 @@
         {
           "revision": 8,
           "summary": "Kind normalised from design_constraint to constraint for uniform records."
+        },
+        {
+          "revision": 9,
+          "summary": "Records pass 4 (BRN-0061): the generator as built: the stale-build refusal, the number and text agreement and the grouping (BRN-0061 G)."
         }
       ],
       "evidence": []

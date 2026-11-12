@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0001",
-  "revision": 17,
+  "revision": 18,
   "document": "brainstorm",
   "status": "accepted",
   "title": "Brainstorm",
@@ -3365,6 +3365,70 @@
         {
           "revision": 1,
           "summary": "Recorded from the lead's rulings in the developer briefs of IMP-0034, IMP-0009, IMP-0038 and IMP-0051 (records pass 3); the lead accepted it within DEC-0001."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "BRN-0061",
+      "revision": 1,
+      "kind": "decision",
+      "title": "Rulings the fourth builds settled: the proxy's client address and allowlist, the cookie probe's gate, the rate limiter, the sweep chains, the audit writer, the GitHub provider and the reference pages",
+      "description": "Source: .design/evo-auth-spec-review-10.md sections 5, 6 and 7, the spec author's addenda on how the proxy gets the client address and what a recipe is, on the cookie probe's result on Playwright's Windows WebKit, and on the prefetch marker and the proxy's exact request allowlist; and the lead's rulings in the developer briefs of IMP-0012 (the rate limiter), IMP-0033 (the audit event writer), IMP-0011 (the GitHub provider), IMP-0047 (the generated reference pages) and IMP-0050 (the cookie probe), given before each was built; the code was reviewed against them, and all but IMP-0050, which is in review, is merged. As with the earlier reviews, the author's points were settled by the spec's author at the owner's direction, not by the owner (BRN-0018). Each point marked Ruling was settled by the lead within DEC-0001: a design gap is settled by the spec's author, by spikes and by the accepted records, never by the owner. (A1) Author, section 5 ruling 1: createAuthProxy<C = unknown>(config, { target, clientAddress }, secrets, extras?) returns (request, context: C) => Promise<Response>, and clientAddress(request, context) receives the second argument untouched. Reason: Deno, Bun and Hono keep the peer address in the handler's second argument; passing it through costs nothing and needs no side channel. (A2) Author, section 5 ruling 2: client-address recipes are documentation only; core exports the clientAddress type and nothing host-specific; the TanStack Start snippet is proven by the example app's tests and every other snippet is marked unverified until someone runs it; the proxy refuses a clientAddress result that is not a single IPv4 or IPv6 literal with the existing proxy refusal, before any upstream call. Reason: a wrong address silently merges users into one bucket or trusts a client header, so a short snippet someone has checked beats a helper nobody has run, and the literal check catches a recipe that returns an X-Forwarded-For list, an empty string or a hostname. (A3) Author, section 5 ruling 3: the example app's socket recipe is getRequestIP() from @tanstack/react-start/server with no options, never { xForwardedFor: true }, after a check on the pinned Start version that it returns the TCP peer address and that a forged X-Forwarded-For does not change it; otherwise the author re-rules. Reason: that option reads a header the client controls, and the author did not run the Start spike. (A4) Author, section 7 ruling A: the proxy's request allowlist is exactly twelve names, compared case-insensitively: cookie (cut down to the product's cookie names), authorization, origin, content-type, accept, user-agent, sec-fetch-dest, sec-fetch-mode, sec-fetch-site, sec-fetch-user, sec-purpose and purpose; the proxy forwards Sec-Purpose and Purpose as sent and never answers the prefetch 400 itself; the end-to-end test of a prefetch-marked handshake through the proxy belongs to the handshake. Reason: one rule in one place, the proxy stays a relay, the header can only get the sender's own request refused, and explicit names keep a new browser header from slipping through unreviewed. (A5) Author, section 7 ruling B, the constraint, quoted: \"No endpoint decision reads Sec-Fetch-Mode, Accept, Accept-Language or User-Agent. User-Agent, where it is stored for the sessions list, is display text only. Behind the proxy, an absent Sec-Fetch-Dest or Sec-Fetch-Site means the browser sent none.\" Reason: behind the proxy those headers are either the browser's own values or the runtime's defaults. Measured after the ruling (lead note): Node's fetch replaces Sec-Fetch-Mode on every request with its own request mode and adds Accept, User-Agent and Accept-Language only when absent; Sec-Fetch-Mode stays on the list for runtimes that pass it through, and the proxy's test expects cors for it on Node. (B1) Author, section 6 ruling A: TST-0072 gates release on Chromium and Firefox in the production run; Playwright's Windows WebKit is recorded, not gated, labelled non-conforming-test-build, and asserts only that the product fails closed whenever a real uat is also present; Safari is taken from Cookie Crumbles (USENIX Security 2023) section 4.2.1 until a Safari run or a Safari web-platform-tests result exists; a shipping browser shown to send a planted value as a real cookie blocks release and goes back to the author. Reason: Playwright's Windows WebKit is the curl port, not a shipping browser and not evidence about Safari. (B2) Author, section 6 rulings B and C: the product does not change; the reader rule, quoted: \"For every product cookie name, a pair with an empty name is ignored, names are compared byte for byte, and a name that arrives more than once counts as absent. Refresh duplicates go to the matcher as candidates, and with uat absent there are none.\" Its two known limits go to the security model page: two uat pairs fail closed, and a non-conforming browser with no real uat can be signed in to a planter's session, which no cookie-only design prevents. The development-mode result is recorded only. (B3) Ruling: the exemption is keyed to the WebKit project on Windows, decided from the platform and never from the outcome, and WebKit is gated on every other platform; the production run gains a browser profile with no product cookie at all. No separate reason was given; these are the rules the probe was reviewed against. (C1) Ruling: rateLimits.by_key is not a unique index; one row per key rests on serializable operations, and the Convex component's tests prove it. No separate reason was given; the in-memory adapter keeps only the account and session indexes unique. (C2) The limiter as built and reviewed: hit number limit is the last admitted and the count never passes the limit; a window has ended when now is at or past expiresAt, and the sweep uses the same edge; a peek writes and schedules nothing and an allowed peek's count excludes the request; the per-address helpers take the validated config's rateLimits and accept only redirect_fallback, callback_refusal and self_read; the route-level cases of TST-0007 move to the route tasks' tests. (D1) Fact (Convex documentation, scheduled functions, read 2026-11-12): a scheduled function is Pending, InProgress (actions only), Success, Failed or Canceled, so a scheduled mutation reads as pending until it has completed; scheduled mutations run exactly once; scheduling from a mutation is atomic with it. So jobPending is true until the job has run, and a flow never asks jobPending about its own job. Known and logged, not a contract: a direct call of an internal sweep while a job is pending leaves a second chain until the table empties (operator or test only). (E1) Ruling: the redirect_fallback gate is a route-side helper, recordRedirectFallback(storage, addressHmac, rateLimits) in packages/core/src/audit, returning whether the event was recorded; it hits the site bucket first, then the address bucket, and records the event only when both admit. Reason: recordEvent takes no address and a flow file may not import the bucket helpers. (E2) Ruling: reason is required for session_revoked and refused on any other type; any other property is refused; refusals are TypeErrors that name the field and never quote the value. No separate reason was given; these are the rules the writer was built and reviewed with. (F1) Ruling: authorizationUrl takes clientId as well, because the provider object holds no credentials; exchangeCode and fetchProfile return {ok: true, ...} or {ok: false, error} with oauth_failed and never throw on provider or network input; requests use redirect: \"error\", so the secret and the token are never sent on to another address, and a fixed 10-second timeout, so a provider that hangs cannot hold the callback open; the API call sends an explicit User-Agent, which GitHub's API requires; the endpoint overrides github({loginBase?, apiBase?}) must be https, or http on a loopback host, so a typing mistake cannot send the client secret over plain HTTP to another machine. (F2) Ruling: exchangeCode returns oauth_failed for a missing, non-text or empty code, which is request input from the callback query; other argument faults stay TypeErrors; the callback's error query parameter belongs to the callback task. (G1) Ruling: IMP-0047's paths include the two script lines of package.json, because its Done when runs both commands through pnpm; the four drift cases that change core are proven by --self-test, which feeds the comparison altered copies of the definition and the table, because the task may not commit a change to core. Records changed for this pass, by point of the records pass: ARC-0016, REQ-0083, IMP-0044, TST-0051, TST-0066, ARC-0010, IMP-0013, ARC-0027, IMP-0026, TST-0031, ARC-0024, IMP-0045, IMP-0025 (A); REQ-0042, ARC-0032, ARC-0025, IMP-0050, TST-0072, IMP-0027 (B); ARC-0011, IMP-0012, TST-0007, TST-0002, TST-0036, IMP-0015, IMP-0016, TST-0014 (C); ARC-0005, ARC-0036 (D); ARC-0014, IMP-0033, TST-0015, IMP-0010, IMP-0035, IMP-0036, IMP-0037, TST-0004, TST-0045, TST-0046 (E); ARC-0009, IMP-0011, TST-0060, IMP-0022, TST-0030, ARC-0025, IMP-0035, IMP-0041, TST-0013 (F); ARC-0039, IMP-0047, TST-0055 (G); REQ-0081, ARC-0025, IMP-0026, TST-0031, REQ-0010, ARC-0006, IMP-0009, IMP-0030, ARC-0012, IMP-0038 (H).",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0016",
+        "BRN-0020",
+        "BRN-0022",
+        "BRN-0039",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0056",
+        "BRN-0057",
+        "BRN-0059",
+        "BRN-0060",
+        "BRN-0061"
+      ],
+      "links": [
+        {
+          "id": "BRN-0059",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0059 r1: the rulings of review 10 continue here with sections 5 to 7."
+        },
+        {
+          "id": "BRN-0060",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0060 r1: the lead rulings of the third builds; this item records those of the fourth builds in the same form."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Recorded from .design/evo-auth-spec-review-10.md sections 5, 6 and 7 and the lead's rulings in the developer briefs of IMP-0012, IMP-0033, IMP-0011, IMP-0047 and IMP-0050 (records pass 4); the lead accepted the author's points on the author's rulings in review 10 and its own within DEC-0001."
         }
       ],
       "evidence": []
