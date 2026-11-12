@@ -8257,7 +8257,7 @@
           "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
-      "reviewed_sha256": "1d5e681898ea806956c5625e1f68a1abad1e5cc0d256b02b6baa79ff42ef9156"
+      "reviewed_sha256": "2efd4968b3f7addda082c2cd85e695c8cc2f675e857ef89ab0531a18b4902d0f"
     },
     {
       "path": "docs/troubleshooting.md",
