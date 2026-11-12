@@ -2,6 +2,8 @@
 // Page requests on the dev server and the production build: the page headers on every response, the handshake 307,
 // and a fresh nonce per response that names every inline script and is the only inline allowance in script-src.
 
+import { createHash } from "node:crypto";
+
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { type App, COOKIES, MODES, type Upstream, serveCopy, serverValues, startUpstream, stopAll } from "./harness.js";
@@ -94,6 +96,15 @@ describe.each(MODES)("page requests on the %s server", (mode) => {
     expect(body).toContain(`<meta property="csp-nonce" content="${nonce}"/>`);
   });
 
+  it.each(["/authx", "/authors"])("gives %s, a page path that shares the /auth prefix, the page headers and a policy", async (path) => {
+    const { response, body } = await get(path);
+    expect(response.headers.get("cache-control")).toBe("private, no-store");
+    expect(response.headers.get("vary")).toBe("Cookie");
+    expect(scriptNonce(response.headers.get("content-security-policy") ?? "")).toBeDefined();
+    expect(body).toContain("<html");
+    expect(upstream?.requests).toHaveLength(0);
+  });
+
   it("answers a signed-in marker that needs the handshake with a 307 that carries the page headers", async () => {
     const uat = `${Math.floor(Date.now() / 1000)}.${"A".repeat(22)}`;
     const { response } = await get("/?tab=1", { ...DOCUMENT, cookie: `${COOKIES.uat}=${uat}` });
@@ -102,5 +113,39 @@ describe.each(MODES)("page requests on the %s server", (mode) => {
     expect(response.headers.get("cache-control")).toBe("private, no-store");
     expect(response.headers.get("vary")).toBe("Cookie");
     expect(upstream?.requests).toHaveLength(0);
+  });
+});
+
+// A public key that is not on the P-256 curve passes fromEnv's shape check, so the server starts; a session cookie whose
+// token names it by its RFC 7638 thumbprint makes the key import, and so getAuth, throw on that request.
+const offCurve = { kty: "EC", crv: "P-256", x: Buffer.alloc(32, 1).toString("base64url"), y: Buffer.alloc(32, 2).toString("base64url") };
+const thumbprint = createHash("sha256")
+  .update(JSON.stringify({ crv: offCurve.crv, kty: offCurve.kty, x: offCurve.x, y: offCurve.y }))
+  .digest("base64url");
+const part = (value: string | Buffer): string => Buffer.from(value).toString("base64url");
+const namingToken = `${part(JSON.stringify({ alg: "ES256", kid: thumbprint }))}.${part("{}")}.${part(Buffer.alloc(64, 3))}`;
+
+describe.each(MODES)("a page request whose getAuth throws on the %s server", (mode) => {
+  let upstream: Upstream | undefined;
+  let app: (App & { remove(): void }) | undefined;
+
+  beforeAll(async () => {
+    upstream = await startUpstream();
+    app = await serveCopy(mode, { ...(await serverValues(upstream.origin)), EVO_AUTH_PUBLIC_KEYS: JSON.stringify([offCurve]) });
+  }, 180_000);
+
+  afterAll(async () => {
+    await stopAll();
+    await upstream?.close();
+    app?.remove();
+  });
+
+  it("gets a 500 that still carries the page headers", async () => {
+    const response = await fetch(`${app?.origin}/`, { headers: { ...DOCUMENT, cookie: `${COOKIES.session}=${namingToken}` } });
+    await response.arrayBuffer();
+    expect(response.status).toBe(500);
+    expect(response.headers.get("cache-control")).toBe("private, no-store");
+    expect(response.headers.get("vary")).toBe("Cookie");
+    expect(app?.child.output()).toContain("is not a valid P-256 public key");
   });
 });

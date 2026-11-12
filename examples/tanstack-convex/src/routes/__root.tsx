@@ -15,12 +15,12 @@ import { ConvexReactClient } from "convex/react";
 import type { ReactNode } from "react";
 
 import { authConfig } from "../../shared/auth-config.js";
+import { middlewareAuthState } from "../lib/auth-state.js";
 
-const loadAuthState = createServerFn().handler(({ context }) => {
-  // The request middleware sets the context for every request outside /auth, server function calls included.
-  if (context === undefined) throw new Error("the auth middleware did not run for this request");
-  return { initialState: context.auth, publicConfig: publicConfig(authConfig) };
-});
+const loadAuthState = createServerFn().handler(({ context }) => ({
+  initialState: middlewareAuthState(context),
+  publicConfig: publicConfig(authConfig),
+}));
 
 // One client for the page. It opens no connection until it is used, so the server render creates none.
 const convex = new ConvexReactClient(import.meta.env.VITE_CONVEX_URL);

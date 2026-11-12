@@ -16,7 +16,9 @@
 //   frame-ancestors 'none'            no other site can frame the pages, so account actions cannot be clickjacked.
 // The development server allows inline styles as well, and nothing else: Vite's dev client injects <style> elements
 // (for CSS imported from code, and its error overlay) and looks for the nonce in a meta tag's nonce attribute, while
-// the router writes it in the tag's content, so those styles arrive without one.
+// the router writes it in the tag's content, so those styles arrive without one. What decides it is import.meta.hot,
+// which Vite defines only in a module its development server compiles: every build, whatever NODE_ENV or --mode it was
+// made with, compiles this module without it, and vite preview serves that build unchanged.
 
 import { checkedOrigin } from "./env.server.js";
 
@@ -50,5 +52,5 @@ function developmentPolicy(nonce: string): string {
 
 /** The Content-Security-Policy header value for a response whose inline scripts carry nonce. */
 export function contentSecurityPolicy(nonce: string): string {
-  return import.meta.env.DEV ? developmentPolicy(nonce) : productionPolicy(nonce);
+  return import.meta.hot ? developmentPolicy(nonce) : productionPolicy(nonce);
 }

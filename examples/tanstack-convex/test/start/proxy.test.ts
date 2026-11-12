@@ -82,6 +82,29 @@ describe.each(MODES)("the /auth proxy on the %s server", (mode) => {
     expect(response.headers.getSetCookie()).toEqual(SET_COOKIES);
   });
 
+  it.each(["PUT", "PATCH", "DELETE", "HEAD"])("relays %s to the upstream and answers with the upstream's response, never a page", async (method) => {
+    const before = upstream?.requests.length ?? 0;
+    const response = await fetch(`${app?.origin}/auth/me`, { method });
+    const body = await response.text();
+    expect(upstream?.requests.length).toBe(before + 1);
+    expect(upstream?.requests.at(-1)?.method).toBe(method);
+    expect(response.status).toBe(200);
+    expect(response.headers.get("content-type")).toBe("application/json");
+    expect(response.headers.get("content-security-policy")).toBeNull();
+    expect(body).toBe(method === "HEAD" ? "" : '{"ok":true}');
+  });
+
+  it("answers /auth itself from the proxy, never with a page", async () => {
+    const before = upstream?.requests.length ?? 0;
+    const response = await fetch(`${app?.origin}/auth`, { headers: { accept: "text/html", "sec-fetch-dest": "document" } });
+    const body = await response.text();
+    expect(response.status).toBe(404);
+    expect(response.headers.get("content-type")).toContain("application/json");
+    expect(response.headers.get("content-security-policy")).toBeNull();
+    expect(body).not.toContain("<html");
+    expect(upstream?.requests.length).toBe(before);
+  });
+
   it("is not touched by the page middleware", async () => {
     const response = await relay("/auth/handshake?redirect=%2F");
     expect(response.headers.get("content-security-policy")).toBeNull();

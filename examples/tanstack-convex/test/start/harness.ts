@@ -191,9 +191,9 @@ export async function stopAll(): Promise<void> {
   await Promise.all([...live].map((child) => child.stop()));
 }
 
-/** Builds the app in dir for production; throws with the build's output when it fails. */
-export async function buildApp(dir: string, values: Readonly<Record<string, string>>): Promise<void> {
-  const child = run(dir, ["build"], values);
+/** Builds the app in dir for production, with any extra build arguments; throws with the output when it fails. */
+export async function buildApp(dir: string, values: Readonly<Record<string, string>>, args: readonly string[] = []): Promise<void> {
+  const child = run(dir, ["build", ...args], values);
   const code = await child.exited();
   if (code !== 0) throw new Error(`vite build exited with ${code}:\n${child.output()}`);
 }
