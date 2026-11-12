@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0002",
-  "revision": 22,
+  "revision": 23,
   "document": "product_requirements",
   "status": "accepted",
   "title": "Product Requirements",
@@ -7890,7 +7890,7 @@
     },
     {
       "id": "REQ-0091",
-      "revision": 1,
+      "revision": 2,
       "kind": "requirement",
       "title": "The admin page: AdminPanel",
       "description": "A separate entry, @evo-auth/react/admin, exports one component, AdminPanel, which an app mounts on a page of its own; nothing else in @evo-auth/react imports it, so admin code stays out of ordinary bundles (review 11 B1, B7). It shows: the user list, paged, with the exact search and the banned filter of REQ-0100; a user's detail (id, name, avatar, email, created, banned, accounts, public metadata read-only, an admin mark); the user's live sessions with revoke one and revoke all; ban and unban; delete, after a confirm step; the user's recent events; and the site-wide events. Events show each user and actor by the display name in the response's users map, and by id when the map has no entry. It offers no write on the signed-in admin or on another admin. Ban, unban and delete use REQ-0028's reverification flow, the one UserProfile uses (addendum B8 3): on 403 reverification_required the browser goes to the provider at once and, back on the page, the page asks for a fresh confirm click before it sends the action again. When the routes answer 404 it renders a not-available state and nothing else. It uses the CSS-variable appearance, class-name slots and overridable English strings of REQ-0067, is keyboard operable, meets WCAG 2.2 AA contrast with the default tokens, and is built and tested for desktop width only, by the owner's UI rule. Impersonation, lock, user creation, metadata editing and private metadata stay out. Its look needs the owner's approval of the mockup PRD/mockups/REQ-0091.html before it is built (DEC-0010). Check: under jsdom and in the three-browser suite, the panel lists, searches and filters users, shows detail, sessions and events, revokes, bans, unbans and deletes through the routes, goes through reverification and a confirm click for ban, unban and delete, shows the not-available state on 404, offers no write on itself or another admin, works by keyboard alone, and passes the contrast calculation; @evo-auth/react's main entry does not reach AdminPanel.",
@@ -7987,8 +7987,20 @@
         {
           "revision": 1,
           "summary": "Added for review 11 (records pass 10); the lead accepted it on the spec author's rulings in review 11 under DEC-0010, as IMP-0004 did for phase 1. It carries the author's addendum B8, given after the records brief."
+        },
+        {
+          "revision": 2,
+          "summary": "Mockup approved by the owner on 2026-11-12: design B of two, after he rejected the first mockup. The mockup field is added; the contract is unchanged."
         }
-      ]
+      ],
+      "mockup": {
+        "path": "PRD/mockups/REQ-0091.html",
+        "approval": {
+          "state": "approved",
+          "date": "2026-11-12",
+          "note": "The owner chose design B (\"Porcelain\") of two. He had rejected the first mockup as far too basic. The file also shows the built sign-in card, avatar menu and profile in the same look."
+        }
+      }
     },
     {
       "id": "REQ-0103",
@@ -8147,8 +8159,8 @@
         {
           "id": "REQ-0091",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0091 r1: the admin page."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0091 r2: the owner approved its mockup (design B); the contract is unchanged. The look to build is PRD/mockups/REQ-0091.html."
         },
         {
           "id": "REQ-0099",

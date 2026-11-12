@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0003",
-  "revision": 23,
+  "revision": 24,
   "document": "architecture",
   "status": "accepted",
   "title": "Architecture",
@@ -6336,8 +6336,8 @@
         {
           "id": "REQ-0091",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0091 r1: the admin page."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0091 r2: the owner approved its mockup (design B); the contract is unchanged. The look to build is PRD/mockups/REQ-0091.html."
         },
         {
           "id": "REQ-0102",

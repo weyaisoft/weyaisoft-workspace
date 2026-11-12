@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 36,
+  "revision": 37,
   "document": "implementation_plan",
   "status": "accepted",
   "title": "Implementation Plan",
@@ -21236,8 +21236,8 @@
         {
           "id": "REQ-0091",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0091 r1: the admin page."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0091 r2: the owner approved its mockup (design B); the contract is unchanged. The look to build is PRD/mockups/REQ-0091.html."
         },
         {
           "id": "REQ-0102",
@@ -22490,8 +22490,8 @@
         {
           "id": "REQ-0091",
           "relation": "verifies",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0091 r1: the admin page."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0091 r2: the owner approved its mockup (design B); the contract is unchanged. The look to build is PRD/mockups/REQ-0091.html."
         },
         {
           "id": "REQ-0102",
@@ -22602,8 +22602,8 @@
         {
           "id": "REQ-0091",
           "relation": "verifies",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0091 r1: the page in three browsers."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0091 r2: the owner approved its mockup (design B); the contract is unchanged. The look to build is PRD/mockups/REQ-0091.html."
         },
         {
           "id": "IMP-0062",
