@@ -914,6 +914,41 @@
       "remaining_work": [
         "None for this task. If the port is ever moved, section 23 holds the plan."
       ]
+    },
+    {
+      "date": "2026-11-12",
+      "task_id": "TASK-0007",
+      "status": "partial",
+      "summary": "After phase 1 the lead decided, at the owner's request to decide, that the product stays on Evo Auth, gains OAuth 2 and OpenID Connect providers by configuration, and gains an admin page an app mounts (DEC-0010, TASK-0006 and TASK-0007). The design was settled with the spec's author (review 11), the records were extended (records pass 10), and the owner approved the admin page's mockup, design B of two, after rejecting the first one. Nothing of either task is built yet.",
+      "changes": [
+        "DEC-0010 records the three choices as the lead's, not the owner's words. Named provider presets wait for the owner's pick.",
+        "Review 11 (sections A to D, with B8) settles the provider factories oauth2() and oidc(), the id_token checks, provider ids and credential names, email as display only, explicit account linking, the admin routes and their order of checks, the admins list, what an admin response never carries, and the build order IMP-0057 to IMP-0063.",
+        "Records pass 10 added BRN-0067 to BRN-0077, REQ-0091 to REQ-0104, ARC-0040 to ARC-0049, IMP-0057 to IMP-0063 and TST-0081 to TST-0095.",
+        "REQ-0091 is at revision 2 with its mockup, PRD/mockups/REQ-0091.html, approved by the owner on 2026-11-12. The file also shows the built sign-in card, avatar menu and profile in the same look; restyling those to match is the lead's choice and becomes its own task.",
+        "Lead error: the first mockup's brief asked for a plain, undecorated page, and the owner rejected the result as far too basic. A mockup is a finished, designed screen; the second brief set that bar and two designs were shown side by side.",
+        "Lead error: DEC-0010 was committed while the records validation was failing, because the steps were run one after another regardless of result. It was corrected in the next commit, and record steps are now chained so a failing check stops before the commit.",
+        "The owner's rule that UI is designed, built and tested for desktop only applies to the admin page and the restyle."
+      ],
+      "verification": [
+        {
+          "check": "validate_traceability.py, validate_records.py --ready and pnpm check:docs on the mockup merge",
+          "result": "pass",
+          "details": "Exit 0 on the merged result; 388 items and 1234 mapped files. Records and the mockup only."
+        }
+      ],
+      "evidence": [
+        "the owner's answer \"B\" in the lead's thread, 2026-11-12",
+        "decisions.json",
+        ".design/evo-auth-spec-review-11.md",
+        "PRD/mockups/REQ-0091.html"
+      ],
+      "remaining_work": [
+        "TASK-0006: IMP-0057 to IMP-0060 and IMP-0063, in the order review 11 gives.",
+        "TASK-0007: IMP-0061, the restyle of the built components to the approved look, and IMP-0062.",
+        "The mockup's borders on inputs and secondary buttons are below 3:1 contrast; the build darkens that one colour.",
+        "Owed in the records before IMP-0063: bounds on the events' provider and providerUserId fields, and that GET /me never returns them.",
+        "The owner's items are unchanged: whether to open-source, the release go-ahead and a git remote, the licence holder, a GitHub OAuth app, and one real OpenID Connect sign-in against a provider he has an account with."
+      ]
     }
   ]
 }
