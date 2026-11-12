@@ -123,7 +123,7 @@ function issued(session: SessionDoc, user: UserDoc, generation: number): IssuedS
  * Revokes a live session as `reason` and records the revocation; for refresh_reuse also the refresh_reuse event. The
  * matcher hands over only live sessions for reuse or a match, so revokedAt is unset here and is never overwritten.
  */
-async function revoke(tx: Transaction, session: SessionDoc, reason: "refresh_reuse" | "sign_out"): Promise<void> {
+export async function revokeLiveSession(tx: Transaction, session: SessionDoc, reason: "refresh_reuse" | "sign_out"): Promise<void> {
   await tx.patch("sessions", session._id, { revokedAt: tx.now(), revokeReason: reason });
   const ids = { userId: session.userId, sessionId: session.sessionId };
   await recordEvent(tx, { type: reason, ...ids });
@@ -156,7 +156,7 @@ export async function exchangeRefresh(
   if (match.outcome === "none") return { outcome: "invalid_refresh" };
   const { session, user } = match;
   if (match.outcome === "reuse") {
-    await revoke(tx, session, "refresh_reuse");
+    await revokeLiveSession(tx, session, "refresh_reuse");
     return { outcome: "reuse" };
   }
 
@@ -197,11 +197,11 @@ export async function signOut(tx: Transaction, sessionId: string, candidates: re
 
   const match = await matchRefresh(tx, sessionId, candidates);
   if (match.outcome === "reuse") {
-    await revoke(tx, match.session, "refresh_reuse");
+    await revokeLiveSession(tx, match.session, "refresh_reuse");
     return { outcome: "reuse" };
   }
   if (match.outcome === "match") {
-    await revoke(tx, match.session, "sign_out");
+    await revokeLiveSession(tx, match.session, "sign_out");
     return { outcome: "signed_out" };
   }
   return { outcome: "no_match" };
