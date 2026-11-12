@@ -39,6 +39,7 @@ export function AuthProvider({ initialState, publicConfig, appearance, localizat
       userId: snapshot.userId,
       sessionId: snapshot.sessionId,
       user: snapshot.user,
+      identityChanged: snapshot.identityChanged,
       getToken: manager.getToken,
       signOut: manager.signOut,
       publicConfig: manager.config,

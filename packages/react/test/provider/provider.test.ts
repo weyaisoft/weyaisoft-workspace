@@ -45,6 +45,8 @@ import {
 
 const UAT_A = `${SIGNED_IN_SECONDS}.${SID_A}`;
 const UAT_B = `${SIGNED_IN_SECONDS + 60}.${SID_B}`;
+const SID_C = "C".repeat(11) + "c".repeat(11);
+const UAT_C = `${SIGNED_IN_SECONDS + 120}.${SID_C}`;
 const POST_INIT = { method: "POST", credentials: "same-origin" };
 
 let server: FakeServer;
@@ -92,7 +94,7 @@ describe("start-up", () => {
   it("starts signed in from initialState and makes no request while the token has more than 30 seconds left", async () => {
     const token = makeToken({ ttl: 300 });
     const tab = await mount({ initialState: signedIn(token) });
-    expect(tab.renders[0]).toMatchObject({ isLoaded: true, isSignedIn: true, userId: "user_a", sessionId: SID_A });
+    expect(tab.renders[0]).toMatchObject({ isLoaded: true, isSignedIn: true, userId: "user_a", sessionId: SID_A, identityChanged: false });
     expect(tab.value().user).toEqual({ id: "user_a", name: "Ada Lovelace", picture: null });
     await advance(269_000);
     expect(server.calls).toHaveLength(0);
@@ -395,7 +397,7 @@ describe("failures", () => {
     server.reply({ status: 401, body: { error: "invalid_refresh" } });
     await advance(270_000);
     expect(server.calls).toHaveLength(1);
-    expect(tab.value()).toMatchObject({ isLoaded: true, isSignedIn: false, userId: null, sessionId: null, user: null });
+    expect(tab.value()).toMatchObject({ isLoaded: true, isSignedIn: false, userId: null, sessionId: null, user: null, identityChanged: false });
     expect(channelLog).toEqual([{ type: "signed-out", sessionId: SID_A }]);
     await advance(3_600_000);
     setVisibility("hidden");
@@ -631,7 +633,7 @@ describe("broadcast adoption", () => {
     vi.stubGlobal("location", { ...window.location, assign });
     otherTab().postMessage({ type: "signed-out", sessionId: SID_A });
     await settle();
-    expect(tab.value()).toMatchObject({ isLoaded: true, isSignedIn: false });
+    expect(tab.value()).toMatchObject({ isLoaded: true, isSignedIn: false, identityChanged: false });
     expect(await inAct(() => tab.value().getToken())).toBeNull();
     await advance(3_600_000);
     expect(server.calls).toHaveLength(0);
@@ -644,6 +646,140 @@ describe("broadcast adoption", () => {
     otherTab().postMessage({ type: "signed-out", sessionId: SID_B });
     await settle();
     expect(await inAct(() => tab.value().getToken())).toBe(token);
+  });
+});
+
+describe("a refresh answering with another identity", () => {
+  /** A tab signed in as user_a whose own refresh is answered with user_b's token, which it discards. */
+  async function discarded(): Promise<Awaited<ReturnType<typeof mount>>> {
+    setUat(UAT_A);
+    const held = server.hold();
+    const tab = await mount({ initialState: signedIn(makeToken({ ttl: 20 })) });
+    // Another tab signed out and signed in as user_b: uat now names user_b's session.
+    setUat(UAT_B);
+    held.resolve(tokenReply(makeToken({ sub: "user_b", sid: SID_B, ttl: 300 })));
+    await settle();
+    expect(tab.value()).toMatchObject({ isSignedIn: false, identityChanged: true });
+    return tab;
+  }
+
+  it("same user, new session: each tab adopts its own refresh result and its sessionId changes", async () => {
+    const token = makeToken({ ttl: 60 });
+    const first = await mount({ initialState: signedIn(token) });
+    const second = await mount({ initialState: signedIn(token) });
+    // The same user signed in again in another tab: uat names a new session.
+    setUat(UAT_B);
+    const freshFirst = makeToken({ sid: SID_B, ttl: 300 });
+    const freshSecond = makeToken({ sid: SID_B, ttl: 300 });
+    server.reply(tokenReply(freshFirst), tokenReply(freshSecond));
+    await advance(30_000);
+    // The second tab ignores the first one's broadcast (another sid) and refreshes for itself, after it, in the lock.
+    expect(server.calls).toHaveLength(2);
+    expect(server.calls.every((call) => call.lockHeld === true)).toBe(true);
+    expect(server.maxInFlight).toBe(1);
+    for (const tab of [first, second]) {
+      expect(tab.value()).toMatchObject({ isSignedIn: true, userId: "user_a", sessionId: SID_B, identityChanged: false });
+    }
+    expect(await inAct(() => first.value().getToken())).toBe(freshFirst);
+    expect(await inAct(() => second.value().getToken())).toBe(freshSecond);
+    expect(channelLog).toEqual([
+      { type: "token", accessToken: freshFirst },
+      { type: "token", accessToken: freshSecond },
+    ]);
+  });
+
+  it("a different user's token is discarded: signed out, identityChanged, no broadcast, no second POST, cookies untouched, the token kept nowhere", async () => {
+    setUat(UAT_A);
+    const held = server.hold();
+    const tab = await mount({ initialState: signedIn(makeToken({ ttl: 20 })) });
+    expect(server.calls).toHaveLength(1);
+    const waiting = tab.value().getToken();
+    setUat(UAT_B);
+    const cookies = document.cookie;
+    held.resolve(tokenReply(makeToken({ sub: "user_b", sid: SID_B, ttl: 300 })));
+    expect(await inAct(() => waiting)).toBeNull();
+    expect(tab.value()).toMatchObject({ isLoaded: true, isSignedIn: false, userId: null, sessionId: null, user: null, identityChanged: true });
+    expect(channelLog).toEqual([]);
+    expect(document.cookie).toBe(cookies);
+    expect(await inAct(() => tab.value().getToken())).toBeNull();
+    expect(await inAct(() => tab.value().getToken({ force: true }))).toBeNull();
+    setVisibility("hidden");
+    setVisibility("visible");
+    await advance(3_600_000);
+    expect(server.calls).toHaveLength(1);
+    expect(channelLog).toEqual([]);
+    expect(document.cookie).toBe(cookies);
+    expectNoTokenStored();
+  });
+
+  it("two signed-in tabs sharing the lock each discard the other user's token from their own refresh and broadcast nothing", async () => {
+    const token = makeToken({ ttl: 60 });
+    const first = await mount({ initialState: signedIn(token) });
+    const second = await mount({ initialState: signedIn(token) });
+    setUat(UAT_B);
+    server.reply(tokenReply(makeToken({ sub: "user_b", sid: SID_B })), tokenReply(makeToken({ sub: "user_b", sid: SID_B })));
+    await advance(30_000);
+    expect(server.calls).toHaveLength(2);
+    expect(server.calls.every((call) => call.lockHeld === true)).toBe(true);
+    expect(server.maxInFlight).toBe(1);
+    for (const tab of [first, second]) {
+      expect(tab.value()).toMatchObject({ isSignedIn: false, identityChanged: true });
+      expect(await inAct(() => tab.value().getToken())).toBeNull();
+    }
+    expect(channelLog).toEqual([]);
+    await advance(3_600_000);
+    expect(server.calls).toHaveLength(2);
+  });
+
+  it("a signed-out tab adopts a different user's token from its own POST, with identityChanged false", async () => {
+    setUat(UAT_B);
+    const other = makeToken({ sub: "user_b", sid: SID_B });
+    server.reply(tokenReply(other));
+    const tab = await mount({ initialState: { state: "signed-out" } });
+    expect(tab.value()).toMatchObject({ isSignedIn: true, userId: "user_b", sessionId: SID_B, identityChanged: false });
+    expect(await inAct(() => tab.value().getToken())).toBe(other);
+  });
+
+  it("identityChanged stays true across a later refresh, after the tab's original user is adopted again", async () => {
+    const tab = await discarded();
+    // The original user signed back in in another tab, which broadcasts its token.
+    setUat(UAT_C);
+    const back = makeToken({ sid: SID_C, ttl: 60 });
+    otherTab().postMessage({ type: "token", accessToken: back });
+    await settle();
+    expect(tab.value()).toMatchObject({ isSignedIn: true, userId: "user_a", sessionId: SID_C, identityChanged: true });
+    expect(await inAct(() => tab.value().getToken())).toBe(back);
+    const fresh = makeToken({ sid: SID_C, ttl: 300 });
+    server.reply(tokenReply(fresh));
+    await advance(30_000);
+    expect(server.calls).toHaveLength(2);
+    expect(tab.value()).toMatchObject({ isSignedIn: true, userId: "user_a", identityChanged: true });
+    expect(await inAct(() => tab.value().getToken())).toBe(fresh);
+  });
+
+  it("after the discard, a later refresh answered by another user again is discarded and the flag stays true", async () => {
+    const tab = await discarded();
+    setUat(UAT_C);
+    otherTab().postMessage({ type: "token", accessToken: makeToken({ sid: SID_C, ttl: 60 }) });
+    await settle();
+    expect(tab.value().isSignedIn).toBe(true);
+    const posted = channelLog.length;
+    server.reply(tokenReply(makeToken({ sub: "user_c", sid: SID_C })));
+    await advance(30_000);
+    expect(server.calls).toHaveLength(2);
+    expect(tab.value()).toMatchObject({ isSignedIn: false, identityChanged: true });
+    expect(channelLog).toHaveLength(posted);
+  });
+
+  it("after the discard, no other user's token signs the tab in: not a broadcast and not getToken({ force })", async () => {
+    const tab = await discarded();
+    // user_b's session changes again and its tab broadcasts: the uat rule alone would adopt this.
+    setUat(UAT_C);
+    otherTab().postMessage({ type: "token", accessToken: makeToken({ sub: "user_b", sid: SID_C, ttl: 300 }) });
+    await settle();
+    expect(tab.value()).toMatchObject({ isSignedIn: false, identityChanged: true });
+    expect(await inAct(() => tab.value().getToken({ force: true }))).toBeNull();
+    expect(server.calls).toHaveLength(1);
   });
 });
 

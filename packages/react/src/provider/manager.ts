@@ -11,6 +11,10 @@
 //   on the server's grace window for the previous refresh token.
 // - A tab adopts a broadcast token only if its sub and sid equal the tab's own, or the tab is signed out and the
 //   session named in uat has changed (REQ-0027). Any other message is ignored.
+// - A tab holding a token adopts the token from its own POST {basePath}/token only when the sub is the same; the sid
+//   may differ. A different sub is discarded and the tab goes signed out locally, without broadcasting, retrying or
+//   changing cookies, and identityChanged becomes true for the life of the provider. From then on the tab never
+//   adopts a token for any sub but the one it held, so it never changes user without a page load.
 // - A 401 is terminal: signed out, broadcast, never retried. A network error and every other status is transient:
 //   retried with backoff only while the current token is still valid (REQ-0090), never sooner than a Retry-After.
 
@@ -49,6 +53,8 @@ export interface AuthSnapshot {
   readonly userId: string | null;
   readonly sessionId: string | null;
   readonly user: AuthUser | null;
+  /** True once a refresh answered with another user's token and the tab discarded it; stays true until a page load. */
+  readonly identityChanged: boolean;
 }
 
 // Refresh this long before exp, and treat a token this close to exp as due for refresh.
@@ -121,6 +127,10 @@ export class TokenManager {
   // the current uat with.
   #signedOutUat: string | null = null;
   #latestBroadcast: HeldToken | null = null;
+  // Set when a refresh answered with another user's token: the sub the tab held then. Never cleared, so from then on
+  // only a token for that sub can be adopted.
+  #lockedSub: string | null = null;
+  #identityChanged = false;
 
   #running = false;
   // Bumped whenever refresh work is cancelled (unmount, sign-out, 401, expiry), so a late response changes nothing.
@@ -347,6 +357,14 @@ export class TokenManager {
     if (epoch !== this.#epoch) return null;
     const token = decodeAccessToken(isRecord(body) ? body.accessToken : undefined);
     if (token === null) return { retryAfter: 0 };
+    // A tab holding a token keeps its user: the same sub with a new sid is adopted, another sub is discarded. A
+    // signed-out tab adopts whatever comes back, unless it already discarded another user's token.
+    const held = this.#token;
+    const keep = held !== null ? held.sub : this.#lockedSub;
+    if (keep !== null && token.sub !== keep) {
+      this.#discardOtherUser(keep);
+      return null;
+    }
     this.#adopt(token);
     this.#broadcast({ type: "token", accessToken: token.value });
     return null;
@@ -355,6 +373,7 @@ export class TokenManager {
   /** The adoption rule of REQ-0027, applied to a decoded token from another tab. */
   #mayAdopt(candidate: HeldToken): boolean {
     if (candidate.exp * 1000 <= Date.now()) return false;
+    if (this.#lockedSub !== null && candidate.sub !== this.#lockedSub) return false;
     const own = this.#identity;
     if (own !== null && candidate.sub === own.sub && candidate.sid === own.sid) {
       return this.#token === null || candidate.exp > this.#token.exp;
@@ -400,6 +419,20 @@ export class TokenManager {
   #expire(): void {
     this.#cancelWork();
     this.#token = null;
+    this.#signedOutUat = this.#readUat();
+    this.#publish();
+  }
+
+  /**
+   * The tab's own refresh answered with another user's token: the token is dropped, the tab goes signed out locally
+   * and identityChanged becomes true. Nothing is broadcast or retried and no cookie changes. The tab keeps the user
+   * and session it had, so a token for them can still be adopted.
+   */
+  #discardOtherUser(sub: string): void {
+    this.#cancelWork();
+    this.#token = null;
+    this.#lockedSub ??= sub;
+    this.#identityChanged = true;
     this.#signedOutUat = this.#readUat();
     this.#publish();
   }
@@ -531,9 +564,23 @@ export class TokenManager {
     const token = this.#token;
     if (token !== null) {
       const user: AuthUser = Object.freeze({ id: token.sub, name: token.name, picture: token.picture });
-      return Object.freeze({ isLoaded: true, isSignedIn: true, userId: token.sub, sessionId: token.sid, user });
+      return Object.freeze({
+        isLoaded: true,
+        isSignedIn: true,
+        userId: token.sub,
+        sessionId: token.sid,
+        user,
+        identityChanged: this.#identityChanged,
+      });
     }
-    return Object.freeze({ isLoaded: this.#loaded, isSignedIn: false, userId: null, sessionId: null, user: null });
+    return Object.freeze({
+      isLoaded: this.#loaded,
+      isSignedIn: false,
+      userId: null,
+      sessionId: null,
+      user: null,
+      identityChanged: this.#identityChanged,
+    });
   }
 
   #publish(): void {
@@ -544,6 +591,7 @@ export class TokenManager {
       prev.isSignedIn === next.isSignedIn &&
       prev.userId === next.userId &&
       prev.sessionId === next.sessionId &&
+      prev.identityChanged === next.identityChanged &&
       sameUser(prev.user, next.user)
     ) {
       return;

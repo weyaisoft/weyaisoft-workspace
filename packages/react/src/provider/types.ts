@@ -83,6 +83,12 @@ export interface AuthContextValue {
   readonly sessionId: string | null;
   readonly user: AuthUser | null;
   /**
+   * True once this tab's own refresh answered with another user's token, because another tab signed in as someone
+   * else. The token was discarded and the tab is signed out. It stays true until the page loads again; the provider
+   * never navigates or reloads because of it, so the app decides, for example by reloading.
+   */
+  readonly identityChanged: boolean;
+  /**
    * The current access token, or null when signed out. It waits for a refresh in flight when the token is within
    * 30 seconds of expiry, and never rejects for a transient failure while a valid token is held.
    */
