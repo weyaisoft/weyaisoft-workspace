@@ -516,6 +516,60 @@
         "Unverified until a later task proves it: getRequestIP() on TanStack Start; Convex runtime support for AbortSignal.timeout, redirect: \"error\" and crypto.subtle.digest in mutations; GitHub's real PKCE behaviour; current Safari's handling of nameless cookies.",
         "Owner's items: the three leftover worktree folders, the LICENSE copyright holder, a GitHub OAuth app, a git remote, and the go-ahead for each release."
       ]
+    },
+    {
+      "date": "2026-11-12",
+      "task_id": "TASK-0004",
+      "status": "partial",
+      "summary": "Built and merged six more delivery tasks: the server API, sign-in with OAuth start and callback, the handshake, the self-service endpoints, the fetch handler with createAuth, and the React provider. The spec's author added four rulings. 32 of the 48 delivery tasks are merged.",
+      "changes": [
+        "Merged on 12 November, each a reviewed branch with the lead's checks in the git note on the merge: the server API, metadata and hooks IMP-0014 (7e1adb3), sign-in completion with OAuth start and callback IMP-0035 (c4b734b), the handshake endpoint and its loop guard IMP-0026 (c3f9a1c), the self-service endpoints IMP-0015 (7d5dde6), the fetch handler, the route table and createAuth IMP-0013 (929934a) and the React provider and token manager IMP-0018 (d8e2810).",
+        "The spec's author ruled on four gaps the builds found; all are in .design/evo-auth-spec-review-10.md. Section 10 (bb2383e): createAuth returns only the handler, which takes its storage and the connection address with each request. Section 11 (009d1bd): a tab whose own refresh answers with another user's token discards it and goes signed out, and useAuth() gains identityChanged. Section 12 (a9e11df): the server API's user type is AuthApiUser, and publicSetOf, jwksDataUri, LIST_USERS_PAGE_LIMIT, ERROR_CODES and AuthError are root exports of core. Section 13 (e7e3b92): the storage operation recordEvent accepts only the redirect_fallback event, and the Convex component gains one public mutation for it.",
+        "A trial merge caught a break no branch check had: IMP-0014's test called completeSignIn with the old argument list behind a guard that skipped it until IMP-0035 built the operation. The merge was aborted, the IMP-0035 developer fixed the test (5ad5f02) and the merge was repeated. No gate type-checks the test folders; new briefs forbid such skip guards and ask the developer to type-check the test folder once.",
+        "IMP-0018's second review failure came from the lead's own fix brief: it told the developer to time a broadcast token from its receipt, which let a token delivered late to a frozen tab count as fresh. The corrected rule keeps one deadline per token: the server's expiry shifted by the clock difference the tab learns from its own refreshes, never later than its receipt plus its life. A fix brief that prescribes a mechanism must state the property the mechanism has to keep.",
+        "Each merged change's worktree and branch were removed and its agents' processes stopped in the same step as its merge. A Fleet hook refuses shell deletes outside the repository, so nine deregistered worktree folders remain under the T3 worktrees directory."
+      ],
+      "verification": [
+        {
+          "check": "per merge, by the lead on the merged result: the task's tests, pnpm test --bail 1, pnpm lint, pnpm build, pnpm check:docs, validate_traceability.py, pnpm run check:packed and the three-browser cookie probe",
+          "result": "pass",
+          "details": "Recorded in the git note on each merge commit named above."
+        },
+        {
+          "check": "full checks on the last merged result (d8e2810)",
+          "result": "pass",
+          "details": "pnpm test:react test/provider: 151 passed in 3 files. Unit suite: 2476 passed, 0 skipped in 75 files. validate_traceability.py --base HEAD~1: 315 items, 540 files. Probe: 189 passed, 36 processes started and 36 confirmed gone. The other checks exit 0. In the git note on d8e2810."
+        },
+        {
+          "check": "review of each whole branch, security included, by a reviewer agent",
+          "result": "pass",
+          "details": "Rounds to a pass, from the merge commits: IMP-0014 2, IMP-0035 2, IMP-0026 2, IMP-0015 2, IMP-0013 1, IMP-0018 3."
+        },
+        {
+          "check": "the four design-note commits: update_trace_hashes.py, validate_traceability.py --base master, pnpm check:docs",
+          "result": "pass",
+          "details": "In the git notes on bb2383e, 009d1bd, a9e11df and e7e3b92."
+        }
+      ],
+      "evidence": [
+        "git notes on the merge commits named in the changes",
+        ".design/evo-auth-spec-review-10.md",
+        "packages/core/src/api/index.ts",
+        "packages/core/src/oauth/callback.ts",
+        "packages/core/src/handshake/index.ts",
+        "packages/core/src/selfservice/index.ts",
+        "packages/core/src/create-auth.ts",
+        "packages/react/src/provider/manager.ts"
+      ],
+      "remaining_work": [
+        "Merged in code and still accepted, to be marked after records pass 5 and their conformance check: the nine tasks the previous entry lists, and IMP-0014, IMP-0035, IMP-0026, IMP-0015, IMP-0013 and IMP-0018 with their tests.",
+        "In progress: the Convex component IMP-0016 (branch t3/convex-auth-component-storage, review round 1 on 7730b95), the command line IMP-0017 (branch t3/cli-init-and-keys, being built) and the React hooks, control components and localization IMP-0043 (being built).",
+        "Next: the Convex routes and helpers IMP-0040 and the repository gate IMP-0049 once IMP-0016 is merged, the Convex React bridge IMP-0020, then the styled components, the example app, the local backend checks, the docs and the release tasks. 13 delivery tasks are not started.",
+        "Records pass 5 is owed; its inputs are in the lead's running notes. They now include the four rulings above, the provider's token deadline rule, the shapes of createAuth and the handler as built, where publicConfig(config) is built, and the additions to the hooks (signOut and identityChanged on useAuth, truncated on useSessions).",
+        "Logged, not fixed: no gate type-checks the test folders (it has now cost one aborted merge; IMP-0049's gate is the place); pnpm lint does not lint tests/; the provider's deadlines use the wall clock, so a browser clock moved back can hand out an expired token until the next refresh; core has no shared helper that maps the config to the storage settings.",
+        "Unverified until a later task proves it: the items of the previous entry; whether Convex's _creationTime is unique within a table, which the component's listUsers cursor assumes; whether the Convex CLI can set an environment variable without the value in a child's arguments.",
+        "Owner's items: the nine leftover worktree folders, the LICENSE copyright holder, a GitHub OAuth app, a git remote, and the go-ahead for each release."
+      ]
     }
   ]
 }
