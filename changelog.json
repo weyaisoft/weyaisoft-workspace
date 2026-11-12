@@ -752,6 +752,74 @@
         "Unverified until a later task proves it: the items of the earlier entries that no merge here settled.",
         "Owner's items: the 29 leftover worktree folders, whether agents.json allows four agents at once, the look of the styled components, the LICENSE copyright holder, a GitHub OAuth app, a git remote, and the go-ahead for each release."
       ]
+    },
+    {
+      "date": "2026-11-12",
+      "task_id": "TASK-0004",
+      "status": "partial",
+      "summary": "Built and merged five more delivery tasks (the config limits and the staged key, the cursor that survives tied creation times, the check and keys activate commands, the documentation guides, and the public-project files with their check). Two records passes brought the records in line with the builds, and 23 merged tasks were marked implemented. The owner asked that reviews cover only the work implemented; the common review brief now says so. The spec's author ruled on rolling back a key activation. 51 of the 53 delivery tasks are merged and 50 are implemented.",
+      "changes": [
+        "Merged on 12 November, each a reviewed branch with the lead's checks in the git note on the merge: config wording, length limits, the user-id rule and the staged key IMP-0053 (206a059), the Convex adapter's cursor IMP-0056 (7767b82), evo-auth check and keys activate IMP-0042 (5c6683d), the documentation guides IMP-0025 (1c80fdf) and the public-project files and portability check IMP-0048 (828953f). Each passed review in its first round.",
+        "Owner, 12 November: \"reviews should be scoped to the work implemented\". The lead's review briefs had asked reviewers about code the branch did not change. The common review brief gained a section, Scope, that overrides task briefs: a review covers the lines the branch changed against the task's contract; unchanged code is read only to judge a changed line; a problem outside the diff is one line of notes, logged for a task of its own. Review briefs written since carry no question about unchanged code.",
+        "Review 10 section 22 (09d3609), the author's ruling on a gap the IMP-0042 developer found: keys activate printed a rollback command that could not work, because a lead ruling removed the staged key's line and left the previous private key in no file. The ruling: the previous signing key is kept as the staged key until the retiring key's removeAfter; activate always takes the kid, so a rollback cannot happen by accident; the output gives the rollback command and its deadline; keys rotate says when it replaces a kept rollback key; nothing about the staged key is sent to Convex.",
+        "Records pass 7 (c0a652c) applied sections 20 and 21 and described seven merged tasks as built: 48 items moved one revision and BRN-0064 was added. Records pass 8 (97e6082) applied section 22 and described IMP-0042 and IMP-0025 as built: seven items moved one revision and BRN-0065 was added. No item changed status in either pass. The sentences that said tasks sharing files are not built beside each other were removed.",
+        "Marked implemented: 21 tasks and their 33 tests after conformance check 4 on c0a652c found every behaviour claim met (769cd9b); then IMP-0042 with TST-0052 and IMP-0025 on the basis of their reviews and records pass 8's as-built text (ebfff2d).",
+        "Two failures showed only on the merged result. In the IMP-0042 merge a test helper removed a line of a fixture by matching a Unix line ending, and the main checkout has Windows ones; the lead changed that one line in the merge. The same merge's fresh-clone test clones the last commit, so it can pass only after the merge is committed; it and the full suite were run on the commit. Lead error in that merge: the file-map driver's exit code was not checked before the next step, and a file with conflict markers was staged once; nothing was committed in that state, and the step is now one script that stops on failure.",
+        "Fault found in merged code by the acceptance suite's developer: the browser harness's process listing fails when another process on the machine has a control character in its command line, which happened twice and can leave a test server running. The fix is with that developer, in the same branch.",
+        "Lessons for briefs. A test that edits a tracked text file by exact string must not include the line ending. A task whose second half depends on another branch is briefed in two stages, with the second opened by a message when that branch merges: the docs, the public check and the release script each ran that way and none waited idle. A developer who reports that the records cannot work as written gets an author's ruling before review, not a workaround.",
+        "Each merged change's worktree and branch were removed and its agents' processes stopped in the same step as its merge."
+      ],
+      "verification": [
+        {
+          "check": "per code merge, by the lead on the merged result: the task's tests, pnpm test --bail 1, pnpm lint, pnpm check:lint, pnpm build, pnpm check:docs, pnpm check:snippets, validate_traceability.py, pnpm run check:packed and the three-browser cookie probe",
+          "result": "pass",
+          "details": "Recorded in the git note on each merge commit named above. The docs merge (1c80fdf) changed no source file and ran the docs checks only."
+        },
+        {
+          "check": "full checks on the last merged code change (828953f)",
+          "result": "pass",
+          "details": "Unit suite: 3732 passed, 1 skipped (a Windows short-file-name case this volume cannot produce) in 132 files. Convex client and component tests: 171 passed in 14 files. The example's typecheck, and its tests: 100 passed in 13 files. pnpm check:public: 50 fixtures behaved as stated and 498 repository files passed every rule. validate_traceability.py: 330 items, 899 files. Probe: 189 passed, 36 processes started and 36 confirmed gone. pnpm build, the example's build, pnpm lint, pnpm check:lint, pnpm check:docs, pnpm check:snippets, pnpm check:schema and pnpm run check:packed exit 0. In the git note on 828953f."
+        },
+        {
+          "check": "the real-backend suite on the merged cursor change (7767b82)",
+          "result": "pass",
+          "details": "pnpm test:local-backend: 31 passed in 2 files. In the git note on 7767b82."
+        },
+        {
+          "check": "review of each whole branch, security included, by a reviewer agent",
+          "result": "pass",
+          "details": "Rounds to a pass: IMP-0053 1, IMP-0056 1, IMP-0042 1, IMP-0025 1, IMP-0048 1."
+        },
+        {
+          "check": "the records passes and markings: item-by-item diff against the previous records, validate_traceability.py, validate_records.py --ready, pnpm check:docs",
+          "result": "pass",
+          "details": "In the git notes on c0a652c, 769cd9b, 97e6082 and ebfff2d. Records only; no source file changed."
+        },
+        {
+          "check": "conformance check 4: merged code against the records' current text, for 21 tasks",
+          "result": "pass",
+          "details": "By a read-only agent on c0a652c: every behaviour claim met. Not reproduced by the lead."
+        }
+      ],
+      "evidence": [
+        "git notes on the merge commits named in the changes",
+        ".design/evo-auth-spec-review-10.md",
+        "packages/core/src/cli/activate.ts",
+        "packages/core/src/cli/check.ts",
+        "packages/convex/src/component/transaction.ts",
+        "scripts/check-public-files.mjs",
+        "README.md",
+        "docs/security-model.md",
+        "PRD/implementation.json"
+      ],
+      "remaining_work": [
+        "Merged in code and still accepted: IMP-0048 with TST-0032 and TST-0056, to be marked with the last two tasks.",
+        "In progress: the acceptance suite IMP-0024 (branch t3/acceptance-harness-browser-suite, built as 4fe893e, now fixing the process listing and merging master before review) and the release script IMP-0027 (branch t3/imp-0027-implementation, being built, dry-run only).",
+        "After both merge: pnpm check:repo on the default branch, which is the task's acceptance check; a last records pass for the three tasks as built, with the wording notes logged in the lead's running notes (ARC-0038's quick-start order and header sentence among them); then marking them.",
+        "Logged, not fixed: no gate type-checks the test folders; cookies.prefix has no length limit; stale comments in pipeline/issue.ts, storage/flows/admin.ts and storage/records.ts; the provider starts twice on the example's dev server, cause unknown; the example's CSRF test failed once on a taken port; pnpm test leaves an empty temp/cli-test folder; a generated route file shows as modified after the example's build through line endings alone.",
+        "Unverified until a later task proves it: the items of the earlier entries that no merge here settled; every --convex command against a Convex cloud deployment.",
+        "Owner's items: the go-ahead for each release and a git remote to release to; what a public copy of the repository includes (the public check's script, AGENTS.md and the planning records name other projects, and one spike note holds drive-letter paths); the leftover worktree folders; the look of the styled components; the LICENSE copyright holder; a GitHub OAuth app."
+      ]
     }
   ]
 }

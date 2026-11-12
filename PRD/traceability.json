@@ -173883,7 +173883,7 @@
           "review_note": "Starter mapping; inspect before recording content review."
         }
       ],
-      "reviewed_sha256": "e976b6968ba8e60701a590a4b3c5fc9306f824186a10b6770fdc0be7c62f160f"
+      "reviewed_sha256": "7401ba7ccef36d568e121ba15c440878533ba169184fd917247ed99b3f397d33"
     },
     {
       "path": "decisions.json",
