@@ -99,6 +99,7 @@ export function signInDouble(adapter: MemoryAdapter): SignInDouble {
         displayName: profile.displayName,
         avatarUrl: profile.avatarUrl,
         expiresAt: created.session.expiresAt,
+        createdAt: created.session.createdAt,
       };
     });
   const revokeSession: Storage["revokeSession"] = (sessionId, reason) =>

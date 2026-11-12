@@ -61,6 +61,8 @@ export type SelfAccount = Readonly<Pick<AccountFields, "provider" | "login" | "l
  * What the signing pipeline needs after a commit (ARC-0034 step 2): the session id and generation the new token
  * carries, and the claim inputs (user id, name, picture) with the session's expiry for each cookie's Max-Age.
  * Field names and types are those of the session and user records; `expiresAt` is milliseconds since the epoch.
+ * `createdAt` is the session row's createdAt in milliseconds since the epoch: the sign-in time, which uat carries
+ * in whole seconds, unchanged for the life of the session.
  */
 export interface IssuedSession<Generation extends number = number> {
   readonly sessionId: string;
@@ -69,6 +71,7 @@ export interface IssuedSession<Generation extends number = number> {
   readonly displayName: string;
   readonly avatarUrl: string | null;
   readonly expiresAt: number;
+  readonly createdAt: number;
 }
 
 export type CompleteSignInOutcome =

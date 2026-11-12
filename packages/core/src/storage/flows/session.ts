@@ -116,6 +116,7 @@ function issued(session: SessionDoc, user: UserDoc, generation: number): IssuedS
     displayName: user.displayName,
     avatarUrl: user.avatarUrl,
     expiresAt: session.expiresAt,
+    createdAt: session.createdAt,
   };
 }
 

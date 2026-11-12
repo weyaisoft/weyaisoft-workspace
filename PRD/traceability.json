@@ -6823,7 +6823,7 @@
           "review_note": "Mapped when the file was added; reviewed against revision 11."
         }
       ],
-      "reviewed_sha256": "66d177d0e716484b63b7e3739e706d22fbf9498a7084a373a92724575da83600"
+      "reviewed_sha256": "db1188ed73b42c601356d56e95a716817250ad1064074e297bdb3baabbebc344"
     },
     {
       "path": "packages/core/src/providers/github.ts",
@@ -11008,7 +11008,7 @@
           "review_note": "Records pass 4 (BRN-0061): read the changed items; file content unchanged."
         }
       ],
-      "reviewed_sha256": "ec76e61fb37a87f9280e619a8ee46e13712e3b26dcc9374758051a5b67f473e7"
+      "reviewed_sha256": "8bdbd9166dac08ddb92c9d26b98530b19ddd4f69c32f7f460f19f1779e9e3023"
     },
     {
       "path": "packages/core/src/storage/flows/signin.ts",
@@ -11860,7 +11860,7 @@
           "review_note": "Marked implemented with evidence; contract unchanged."
         }
       ],
-      "reviewed_sha256": "38d00689e0984e7dbf6d00bcc43270855b4649672279a95c374c2aaf927ce795"
+      "reviewed_sha256": "82cc163ded07acbe9d7d0971f5afd2798f121087d47906bee42c3bde241eae97"
     },
     {
       "path": "packages/core/src/storage/records.ts",
@@ -19916,7 +19916,7 @@
           "review_note": "Mapped when the file was added; reviewed against revision 9."
         }
       ],
-      "reviewed_sha256": "82afc161873e0c06d96c90580ef3da8c392144ae7bab8568f4f2672ffbe4c0df"
+      "reviewed_sha256": "ebb7d83528fd90322820855ed6f5c0c6dcf27b6c64334dcdd58cddb6f58c97e1"
     },
     {
       "path": "packages/core/test/pipeline/preflight.test.ts",
@@ -20474,7 +20474,7 @@
           "review_note": "Mapped when the file was added; reviewed against revision 9."
         }
       ],
-      "reviewed_sha256": "10946af69ae408863ee1e2d4d21f7656e67c7edb207490bb35d617f5b93a1f84"
+      "reviewed_sha256": "2cadf042524181b1b3afb75ab9c85105a2b25707e24eccbced77e4ae27b945c4"
     },
     {
       "path": "packages/core/test/providers/github-responses.test.ts",
@@ -24988,7 +24988,7 @@
           "review_note": "Marked implemented with evidence; contract unchanged."
         }
       ],
-      "reviewed_sha256": "e37cfb1c289366d5c1f74c90df55013438f24c48014590570b8aea6b1ad2e895"
+      "reviewed_sha256": "103c2ec7facde65bbed53983926ba6aa5bde8994c0e31e629139412a5dc3fb2b"
     },
     {
       "path": "packages/core/test/storage/flows.test.ts",

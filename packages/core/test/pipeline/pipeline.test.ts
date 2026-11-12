@@ -111,8 +111,10 @@ describe("a successful rotation", () => {
     expect(checked.claims.picture).toBe("https://avatars.example.com/pipeline-tester.png");
     expect(checked.claims.jti).toMatch(/^[A-Za-z0-9_-]{22}$/);
     expect(checked.claims.iat).toBe(Math.floor(w.clock.now() / SECOND));
-    expect(checked.claims.exp).toBe(result.expiresAt);
-    expect(checked.claims.exp * SECOND).toBeLessThanOrEqual(sessionRow(w, browser.sessionId).expiresAt);
+    // expiresAt is milliseconds, an integer, the token's exp times 1,000, never after the session's expiry.
+    expect(result.expiresAt).toBe(checked.claims.exp * SECOND);
+    expect(Number.isInteger(result.expiresAt)).toBe(true);
+    expect(result.expiresAt).toBeLessThanOrEqual(sessionRow(w, browser.sessionId).expiresAt);
 
     const next = issued(await rotate(w, browser, refreshValue(w, result)));
     const nextClaims = await w.verifier.verifyAccessToken(next.accessToken);
@@ -124,7 +126,7 @@ describe("a successful rotation", () => {
     const browser = await signedInBrowser(w);
     const result = issued(await rotate(w, browser, browser.first.value));
     const lifeLeft = Math.floor((sessionRow(w, browser.sessionId).expiresAt - w.clock.now()) / SECOND);
-    const tokenLeft = Math.floor((result.expiresAt * SECOND - w.clock.now()) / SECOND);
+    const tokenLeft = Math.floor((result.expiresAt - w.clock.now()) / SECOND);
     expect(result.setCookie).toEqual(
       w.cookies.signedIn({
         accessToken: result.accessToken,
@@ -132,7 +134,7 @@ describe("a successful rotation", () => {
         refreshToken: refreshValue(w, result),
         sessionMaxAge: lifeLeft,
         sessionId: browser.sessionId,
-        signedInSeconds: Math.floor(w.clock.now() / SECOND),
+        signedInSeconds: Math.floor(sessionRow(w, browser.sessionId).createdAt / SECOND),
       }),
     );
     expect(result.setCookie[0]).toMatch(/; Max-Age=300; Path=\/; Secure; HttpOnly; SameSite=Lax$/);
@@ -363,6 +365,38 @@ describe("a failure after the commit (TST-0043)", () => {
     const retry = await rotate(w, browser, browser.first.value);
     expect(retry).toEqual({ kind: "terminal", code: "refresh_reuse", setCookie: w.cookies.signedOut() });
     expect(sessionRow(w, browser.sessionId).revokeReason).toBe("refresh_reuse");
+  });
+});
+
+describe("the number in uat and the unit of expiresAt", () => {
+  it("uat carries the session's sign-in time, the same number after sign-in and after three rotations", async () => {
+    const w = await world();
+    // Sign in part-way through a second, so a value in milliseconds or one taken from the clock would differ.
+    w.clock.advance(1234);
+    const first = issued(await issueSession(w.ctx(), signInOp()));
+    const createdSeconds = Math.floor(sessionRow(w, first.sessionId).createdAt / SECOND);
+    const uats = [cookie(first.setCookie, w.cookies.names.uat)!.value];
+    let refresh = refreshValue(w, first);
+    for (const step of [7 * SECOND, 61 * SECOND, 3600 * SECOND]) {
+      w.clock.advance(step);
+      const next = issued(await issueSession(w.ctx(), await rotation(w, uats.at(-1)!, [refresh])));
+      expect(next.commit).toBe("rotated");
+      uats.push(cookie(next.setCookie, w.cookies.names.uat)!.value);
+      refresh = refreshValue(w, next);
+    }
+    expect(uats).toEqual(Array(4).fill(`${createdSeconds}.${first.sessionId}`));
+  });
+
+  it("a sign-in's expiresAt is milliseconds: the token's exp times 1,000, an integer, never after the session's expiry", async () => {
+    const w = await world();
+    w.clock.advance(1234);
+    const result = issued(await issueSession(w.ctx(), signInOp()));
+    const checked = await w.verifier.verifyAccessToken(result.accessToken);
+    if (!checked.ok) throw new Error(`test: the access token was refused: ${checked.failure}`);
+    expect(result.expiresAt).toBe(checked.claims.exp * SECOND);
+    expect(Number.isInteger(result.expiresAt)).toBe(true);
+    expect(result.expiresAt).toBeLessThanOrEqual(sessionRow(w, result.sessionId).expiresAt);
+    expect(result.expiresAt).toBeGreaterThan(w.clock.now());
   });
 });
 

@@ -71,7 +71,10 @@ export interface IssuedResult {
   /** Exactly three Set-Cookie lines: session, refresh and uat, in that order. */
   readonly setCookie: readonly [string, string, string];
   readonly accessToken: string;
-  /** The access token's exp claim: whole seconds since the epoch. */
+  /**
+   * When the access token expires: an integer count of milliseconds since the epoch, the token's exp claim times
+   * 1,000, like every expiresAt outside a JWT. The JWT's own claims stay in seconds.
+   */
   readonly expiresAt: number;
   readonly sessionId: string;
   readonly userId: string;
@@ -92,8 +95,9 @@ export type TransientResult =
   | { readonly kind: "transient"; readonly code: "signing_failed" | "unavailable"; readonly setCookie: readonly [] };
 
 /**
- * A sign-in that storage refused: a banned or deleted user, or a session id that already exists. The callback clears
- * only its own oauth cookie on any failure and creates no session (ARC-0009), so the pipeline sets no cookie.
+ * A sign-in that storage refused: a banned or deleted user, or a session id that already exists. It answers the
+ * generic oauth_failed and the pipeline sets and clears no session, refresh or uat cookie, because a refused sign-in
+ * must leave whoever is already signed in on that browser untouched; the callback clears only its own oauth cookie.
  */
 export interface RefusedResult {
   readonly kind: "refused";
@@ -357,7 +361,9 @@ export async function issueSession(ctx: PipelineContext, op: IssueOperation): Pr
       refreshToken: token,
       sessionMaxAge,
       sessionId: issued.sessionId,
-      signedInSeconds: Math.floor(now / 1000),
+      // The session's sign-in time, the same number at sign-in and at every rotation; the writer refuses a value
+      // that is not a whole number of seconds.
+      signedInSeconds: Math.floor(issued.createdAt / 1000),
     });
     if (lines.length !== 3) throw new Error("issueSession: the cookie writer must give the three signed-in cookies");
     const [session, refresh, uat] = lines as readonly [string, string, string];
@@ -366,7 +372,7 @@ export async function issueSession(ctx: PipelineContext, op: IssueOperation): Pr
       commit,
       setCookie: Object.freeze([session, refresh, uat]) as readonly [string, string, string],
       accessToken: signed.accessToken,
-      expiresAt: signed.claims.exp,
+      expiresAt: signed.claims.exp * 1000,
       sessionId: issued.sessionId,
       userId: issued.userId,
       generation: issued.generation,
