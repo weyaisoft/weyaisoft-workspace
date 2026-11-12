@@ -77,7 +77,7 @@ describe("GET /me", () => {
         publicMetadata: USER.publicMetadata,
         createdAt: user?.createdAt,
       },
-      accounts: [{ provider: "github", login: account?.login, linkedAt: account?.linkedAt }],
+      accounts: [{ provider: "github", providerUserId: account?.providerUserId, login: account?.login, linkedAt: account?.linkedAt }],
       session: { id: a.sessionId, expiresAt: session.expiresAt },
     });
   });
@@ -94,7 +94,7 @@ describe("GET /me", () => {
         return {
           ...self,
           user: { ...self.user, privateMetadata: { [PRIVATE_MARKER]: PRIVATE_MARKER }, internalNote: extra },
-          accounts: self.accounts.map((account) => ({ ...account, providerUserId: extra })),
+          accounts: self.accounts.map((account) => ({ ...account, email: extra, emailLower: extra, provider: account.provider })),
           session: { ...self.session, userAgent: extra, currentNonceHashes: [extra] },
         };
       },
@@ -106,14 +106,15 @@ describe("GET /me", () => {
     const account = world.adapter.dump("accounts").find((row) => row.userId === a.userId);
     expect(JSON.parse(captured.body)).toEqual({
       user: { id: a.userId, displayName: USER.displayName, avatarUrl: USER.avatarUrl, publicMetadata: USER.publicMetadata, createdAt: user?.createdAt },
-      accounts: [{ provider: "github", login: account?.login, linkedAt: account?.linkedAt }],
+      accounts: [{ provider: "github", providerUserId: account?.providerUserId, login: account?.login, linkedAt: account?.linkedAt }],
       session: { id: a.sessionId, expiresAt: sessionRow(world, a.sessionId).expiresAt },
     });
     const text = flatten(captured);
     expect(text).not.toContain(PRIVATE_MARKER);
     expect(text).not.toContain("privateMetadata");
     expect(text).not.toContain("internalNote");
-    expect(text).not.toContain("providerUserId");
+    expect(text).not.toContain("emailLower");
+    expect(text).not.toContain(extra);
     expect(text).not.toContain("currentNonceHashes");
   });
 

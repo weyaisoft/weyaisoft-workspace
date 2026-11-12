@@ -64,6 +64,7 @@ export {
   type ExchangeRefreshOutcome,
   type GetSelfOutcome,
   type IssuedSession,
+  type LinkAccountOutcome,
   type HitRateLimitOutcome,
   type ListSessionsOutcome,
   type OperationName,
@@ -84,6 +85,7 @@ export {
   type Storage,
   type SweepOutcome,
   type UnbanUserOutcome,
+  type UnlinkAccountOutcome,
   type UserPage,
 } from "./operations.js";
 export type { VerifiedCandidate } from "./verified-candidate.js";

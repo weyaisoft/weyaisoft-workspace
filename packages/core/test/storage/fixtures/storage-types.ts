@@ -21,6 +21,7 @@ import type {
   ExchangeRefreshOutcome,
   GetSelfOutcome,
   HitRateLimitOutcome,
+  LinkAccountOutcome,
   ListSessionsOutcome,
   Metadata,
   ProviderAccount,
@@ -39,6 +40,7 @@ import type {
   Storage,
   SweepOutcome,
   UnbanUserOutcome,
+  UnlinkAccountOutcome,
   UserDoc,
   UserPage,
   VerifiedCandidate,
@@ -66,9 +68,14 @@ export type Outcomes = [
   Expect<Same<Branch<CompleteSignInOutcome, "signed_in">, { readonly outcome: "signed_in" } & Omit<Issued, "generation"> & { readonly generation: 0 }>>,
   Expect<Same<Branch<ExchangeRefreshOutcome, "rotated">, { readonly outcome: "rotated" } & Issued>>,
   Expect<Same<Branch<ExchangeRefreshOutcome, "grace">, { readonly outcome: "grace" } & Issued>>,
-  Expect<Same<Branch<GetSelfOutcome, "found">["accounts"], readonly { readonly provider: string; readonly login: string; readonly linkedAt: number }[]>>,
+  Expect<
+    Same<
+      Branch<GetSelfOutcome, "found">["accounts"],
+      readonly { readonly provider: string; readonly providerUserId: string; readonly login: string; readonly linkedAt: number }[]
+    >
+  >,
   Expect<Same<Branch<GetSelfOutcome, "found">["user"], SelfUser>>,
-  Expect<Same<SelfAccount, { readonly provider: string; readonly login: string; readonly linkedAt: number }>>,
+  Expect<Same<SelfAccount, { readonly provider: string; readonly providerUserId: string; readonly login: string; readonly linkedAt: number }>>,
 ];
 
 // Every operation as built: its arguments, none of them a time, and its outcome.
@@ -100,6 +107,8 @@ export type Signatures = [
   Expect<Equal<Storage["adminGetUser"], (userId: string) => Promise<AdminUserView | null>>>,
   Expect<Equal<Storage["adminListSessions"], (userId: string) => Promise<AdminSessionList | null>>>,
   Expect<Equal<Storage["adminListEvents"], (input: AdminListEventsInput) => Promise<AdminListEventsOutcome>>>,
+  Expect<Equal<Storage["linkAccount"], (sessionId: string, profile: SignInProfile, maxAgeSeconds: number) => Promise<LinkAccountOutcome>>>,
+  Expect<Equal<Storage["unlinkAccount"], (userId: string, account: ProviderAccount) => Promise<UnlinkAccountOutcome>>>,
 ];
 
 // The in-memory adapter is a Storage, with every operation.

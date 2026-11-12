@@ -2,8 +2,9 @@
 // trace: BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0029 BRN-0031 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 REQ-0007 REQ-0013 REQ-0014 REQ-0019 REQ-0052 REQ-0065 REQ-0075 REQ-0081 ARC-0006 ARC-0009 ARC-0011 ARC-0026 ARC-0032 ARC-0034 ARC-0035 ARC-0037 IMP-0035
 // GET {basePath}/{provider}/callback (ARC-0009): requires the oauth cookie and opens it against the query's state,
 // then exchanges the code with the authorize request's redirect_uri, reads the profile, bounds it with the access
-// token's claim rules (ARC-0006), and either signs in through the signing pipeline (ARC-0034) or, for a sealed
-// reverification, runs reverify on the sealed session id (ARC-0037). Nothing the provider or the browser sends is
+// token's claim rules (ARC-0006), and either signs in through the signing pipeline (ARC-0034), or, for a sealed
+// reverification, runs reverify on the sealed session id (ARC-0037), or, for a sealed link, runs linkAccount on the
+// sealed session id (ARC-0048), which writes only the account row, its event and the cleared lastVerifiedAt. Nothing the provider or the browser sends is
 // trusted before it is checked, and every failure leaves no session and no session cookie: it clears the oauth cookie
 // and answers one refusal. A request without the cookie, or whose cookie does not open, touches no bucket; only
 // refusals after the cookie opened count toward callback_refusal (ARC-0011). The redirect is always the sealed one;
@@ -100,7 +101,25 @@ export function keptEmail(email: unknown): string | undefined {
   return email;
 }
 
-const CALLBACK_STORAGE = ["completeSignIn", "revokeSession", "reverify", "hitRateLimit"] as const;
+const CALLBACK_STORAGE = ["completeSignIn", "revokeSession", "reverify", "linkAccount", "hitRateLimit"] as const;
+
+/** The marker a completed link adds to the sealed redirect, so the page can show which account was connected. */
+export const LINKED_PARAM = "evo_linked";
+
+/**
+ * The sealed redirect of a completed link with evo_linked=1 in its query, any earlier evo_linked removed and the
+ * fragment kept. The redirect is the relative path the link start validated, so the result stays on this site.
+ */
+export function linkedRedirect(target: string): string {
+  const hashAt = target.indexOf("#");
+  const beforeHash = hashAt < 0 ? target : target.slice(0, hashAt);
+  const hash = hashAt < 0 ? "" : target.slice(hashAt);
+  const queryAt = beforeHash.indexOf("?");
+  const path = queryAt < 0 ? beforeHash : beforeHash.slice(0, queryAt);
+  const query = queryAt < 0 ? "" : beforeHash.slice(queryAt + 1);
+  const kept = query.split("&").filter((segment) => segment !== "" && segment.split("=")[0] !== LINKED_PARAM);
+  return `${path}?${[...kept, `${LINKED_PARAM}=1`].join("&")}${hash}`;
+}
 
 /** The longest providerUserId core accepts from a provider, in characters (ARC-0040). */
 const MAX_PROVIDER_USER_ID_LENGTH = 255;
@@ -189,7 +208,8 @@ function profileOf(provider: Provider, tokens: ProviderTokens, context: FetchPro
 
 /**
  * What fetchProfile gets beside the tokens (ARC-0040): the client id, the sealed nonce, the time and the skew, and for
- * a reverification the time it started, which is the sealed exp minus the attempt's lifetime (ARC-0042).
+ * a reverification or a link, both of which asked the provider to reauthenticate, the time it started, which is the
+ * sealed exp minus the attempt's lifetime (ARC-0042).
  */
 function profileContext(route: RouteContext, attempt: FlowAttempt): FetchProfileContext {
   return Object.freeze({
@@ -197,7 +217,7 @@ function profileContext(route: RouteContext, attempt: FlowAttempt): FetchProfile
     nonce: attempt.nonce,
     nowSeconds: Math.floor(route.clock() / 1000),
     clockSkewSeconds: route.config.clockSkewSeconds,
-    reauthenticatedAfter: attempt.intent === "reverify" ? attempt.exp - FLOW_LIFETIME_SECONDS : null,
+    reauthenticatedAfter: attempt.intent === "signin" ? null : attempt.exp - FLOW_LIFETIME_SECONDS,
   });
 }
 
@@ -263,6 +283,21 @@ async function afterOpen(route: RouteContext, request: Request, params: URLSearc
     return redirect(303, attempt.redirect, [cookies.clearOAuth()]);
   }
 
+  if (attempt.intent === "link") {
+    // Only the sealed session id is used, never one from the query or from uat. No session is created, switched or
+    // rotated and no session cookie is set; a refusal (the session ended, its user banned or deleted, the
+    // reverification no longer recent, the account another user's, or another account at this provider) is the
+    // counted oauth_failed and changes nothing.
+    const outcome = await route.storage.linkAccount(
+      attempt.sessionId as string,
+      boundedProfile(provider.id, profile),
+      route.config.reverification.maxAgeSeconds,
+    );
+    if (outcome?.outcome !== "linked" && outcome?.outcome !== "unchanged") return refuseCounted(route);
+    route.logger(outcome.outcome === "linked" ? "oauth.linked" : "oauth.link_unchanged");
+    return redirect(303, linkedRedirect(attempt.redirect), [cookies.clearOAuth()]);
+  }
+
   const verified = await cookies.verifiedCandidates(request.headers.get("cookie"), route.macKey);
   const replaced: ReplacedSession | null =
     verified.sessionId === null ? null : { sessionId: verified.sessionId, candidates: verified.candidates };
@@ -295,7 +330,7 @@ async function afterOpen(route: RouteContext, request: Request, params: URLSearc
 /**
  * The callback route. Success is a 303 to the sealed redirect with four Set-Cookie headers: the session, refresh and
  * uat cookies from the signing pipeline and the cleared oauth cookie. A reverification is a 303 to the sealed redirect
- * that clears only the oauth cookie. Every refusal is a 303 to signInUrl with error=oauth_failed (rate_limited with
+ * that clears only the oauth cookie; a link is the same with evo_linked=1 added to the redirect. Every refusal is a 303 to signInUrl with error=oauth_failed (rate_limited with
  * Retry-After when a bucket refused, signing_failed or unavailable for a server-side failure) that clears only the
  * oauth cookie and sets no session cookie. Every response carries Cache-Control: no-store.
  */

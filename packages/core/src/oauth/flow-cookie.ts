@@ -18,8 +18,11 @@ import { AuthError } from "../errors/index.js";
  */
 export const FLOW_LIFETIME_SECONDS = 600;
 
-/** The attempt's intents: a plain sign-in, or reverification of the signed-in session (ARC-0037). */
-export const FLOW_INTENTS = Object.freeze(["signin", "reverify"] as const);
+/**
+ * The attempt's intents: a plain sign-in, reverification of the signed-in session (ARC-0037), or a link of another
+ * provider account to the signed-in session's user (ARC-0042, ARC-0048).
+ */
+export const FLOW_INTENTS = Object.freeze(["signin", "reverify", "link"] as const);
 
 export type FlowIntent = (typeof FLOW_INTENTS)[number];
 
@@ -33,7 +36,7 @@ export interface FlowContext {
   readonly nowMs: number;
 }
 
-/** The attempt start seals. sessionId is the session being reverified, and only for intent reverify. */
+/** The attempt a start seals. sessionId is the signed-in session, and only for intent reverify or link. */
 export interface FlowAttemptInput {
   readonly state: string;
   readonly codeVerifier: string;
@@ -46,7 +49,7 @@ export interface FlowAttemptInput {
   readonly sessionId?: string | null;
 }
 
-/** The opened attempt: the eight sealed members. sessionId is a string exactly when intent is reverify. */
+/** The opened attempt: the eight sealed members. sessionId is a string exactly when intent is reverify or link. */
 export interface FlowAttempt {
   readonly state: string;
   readonly codeVerifier: string;
@@ -82,6 +85,11 @@ function isIntent(value: unknown): value is FlowIntent {
   return (FLOW_INTENTS as readonly unknown[]).includes(value);
 }
 
+/** True for the intents that carry the signed-in session's id. */
+function namesSession(intent: FlowIntent): boolean {
+  return intent === "reverify" || intent === "link";
+}
+
 // A wrong ctx is a fault in the calling code, never something a request can cause, so it throws.
 function requireContext(ctx: FlowContext, what: string): void {
   if (ctx === null || typeof ctx !== "object") throw new TypeError(`${what}: ctx must be an object`);
@@ -111,8 +119,8 @@ function nowSeconds(ctx: FlowContext): number {
 /**
  * Seals the attempt for the oauth cookie. exp is the time in ctx, rounded down to a second, plus 600. Refuses, with
  * a TypeError naming the member, an attempt that openFlow would refuse: a member that is missing, unknown or of the
- * wrong type, an intent that is not signin or reverify, or a sessionId given for a sign-in or missing for a
- * reverification. The result is {exp}.{IV and ciphertext in base64url}.
+ * wrong type, an intent that is not signin, reverify or link, or a sessionId given for a sign-in or missing for a
+ * reverification or a link. The result is {exp}.{IV and ciphertext in base64url}.
  */
 export async function sealFlow(ctx: FlowContext, attempt: FlowAttemptInput): Promise<string> {
   requireContext(ctx, "sealFlow");
@@ -127,12 +135,12 @@ export async function sealFlow(ctx: FlowContext, attempt: FlowAttemptInput): Pro
   }
   if (!isIntent(attempt.intent)) throw new TypeError(`sealFlow: attempt.intent must be one of ${FLOW_INTENTS.join(", ")}`);
   let sessionId: string | null;
-  if (attempt.intent === "reverify") {
-    if (!isText(attempt.sessionId)) throw new TypeError("sealFlow: attempt.sessionId must be non-empty text for reverify");
+  if (namesSession(attempt.intent)) {
+    if (!isText(attempt.sessionId)) throw new TypeError("sealFlow: attempt.sessionId must be non-empty text for reverify and link");
     sessionId = attempt.sessionId;
   } else {
     if (attempt.sessionId !== undefined && attempt.sessionId !== null) {
-      throw new TypeError("sealFlow: attempt.sessionId is only set for reverify");
+      throw new TypeError("sealFlow: attempt.sessionId is only set for reverify and link");
     }
     sessionId = null;
   }
@@ -166,7 +174,7 @@ function readPayload(text: string): FlowAttempt | null {
   const { state, codeVerifier, nonce, provider, redirect, intent, sessionId, exp } = record;
   if (!isText(state) || !isText(codeVerifier) || !isText(nonce) || !isText(provider) || !isText(redirect)) return null;
   if (!isIntent(intent)) return null;
-  if (intent === "reverify" ? !isText(sessionId) : sessionId !== null) return null;
+  if (namesSession(intent) ? !isText(sessionId) : sessionId !== null) return null;
   if (typeof exp !== "number" || !Number.isSafeInteger(exp)) return null;
   return Object.freeze({ state, codeVerifier, nonce, provider, redirect, intent, sessionId: sessionId as string | null, exp });
 }

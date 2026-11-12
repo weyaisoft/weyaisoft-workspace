@@ -93,6 +93,10 @@ export const tableFields = {
     sessionId: v.optional(v.string()),
     reason: v.optional(revokeReason),
     actorUserId: v.optional(v.string()),
+    // The provider account of account_linked and account_unlinked (ARC-0048). Optional, so rows written before them
+    // need no backfill.
+    provider: v.optional(v.string()),
+    providerUserId: v.optional(v.string()),
     at: v.number(),
     expiresAt: v.number(),
   },
@@ -132,7 +136,7 @@ export const candidate = v.object({ generation: v.number(), nonceHash: v.string(
  * written by the flow that makes the change, inside its own mutation. */
 export const redirectFallbackEvent = v.object({ type: v.literal("redirect_fallback") });
 
-/** The provider account a reverification names. */
+/** The provider account a reverification or an unlink names. */
 export const providerAccount = v.object({ provider: v.string(), providerUserId: v.string() });
 
 /** What the provider told the callback about the person signing in. */
