@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 35,
+  "revision": 36,
   "document": "implementation_plan",
   "status": "accepted",
   "title": "Implementation Plan",
@@ -138,8 +138,8 @@
         {
           "id": "ARC-0002",
           "relation": "implements",
-          "reviewed_revision": 9,
-          "review_note": "Read ARC-0002 r9 (records pass 5): the root's list of names as ruled in review 10 sections 12, 14, 15 and 18, and githubForTesting in the testing entry; no change needed here."
+          "reviewed_revision": 10,
+          "review_note": "Read ARC-0002 r10: review 11 makes Provider, oauth2() and oidc() root exports of core and adds the entry @evo-auth/react/admin. This item is implemented and stays as built; the change is built by the review 11 tasks (IMP-0057 to IMP-0063), which name the files they change."
         }
       ],
       "history": [
@@ -259,8 +259,8 @@
         {
           "id": "ARC-0015",
           "relation": "implements",
-          "reviewed_revision": 12,
-          "review_note": "Read ARC-0015 r12 (records pass 6): the cursor takes _id as its last key after _creationTime; built by IMP-0056, so this item's own contract is unchanged."
+          "reviewed_revision": 13,
+          "review_note": "Read ARC-0015 r13: review 11 adds optional fields, indexes and the admin and linking flows to the component. This item is implemented and stays as built; the change is built by the review 11 tasks (IMP-0057 to IMP-0063), which name the files they change."
         },
         {
           "id": "ARC-0016",
@@ -370,8 +370,8 @@
         {
           "id": "ARC-0002",
           "relation": "implements",
-          "reviewed_revision": 9,
-          "review_note": "Read ARC-0002 r9 (records pass 5): the root's list of names as ruled in review 10 sections 12, 14, 15 and 18, and githubForTesting in the testing entry; no change needed here."
+          "reviewed_revision": 10,
+          "review_note": "Read ARC-0002 r10: review 11 makes Provider, oauth2() and oidc() root exports of core and adds the entry @evo-auth/react/admin. This item is implemented and stays as built; the change is built by the review 11 tasks (IMP-0057 to IMP-0063), which name the files they change."
         }
       ],
       "history": [
@@ -497,8 +497,8 @@
         {
           "id": "ARC-0002",
           "relation": "implements",
-          "reviewed_revision": 9,
-          "review_note": "Read ARC-0002 r9 (records pass 5): the root's list of names as ruled in review 10 sections 12, 14, 15 and 18, and githubForTesting in the testing entry; no change needed here."
+          "reviewed_revision": 10,
+          "review_note": "Read ARC-0002 r10: review 11 makes Provider, oauth2() and oidc() root exports of core and adds the entry @evo-auth/react/admin. This item is implemented and stays as built; the change is built by the review 11 tasks (IMP-0057 to IMP-0063), which name the files they change."
         },
         {
           "id": "ARC-0028",
@@ -804,8 +804,8 @@
         {
           "id": "REQ-0055",
           "relation": "implements",
-          "reviewed_revision": 5,
-          "review_note": "Read r5: Listed the seven named buckets (review 9 ruling 1) and the auth event retention setting authEvents.retentionSeconds (review 9 ruling 9) among the settings. This item carries the same change."
+          "reviewed_revision": 6,
+          "review_note": "Read REQ-0055 r6: review 11 adds admins.userIds and two buckets, nine in all, and the provider factories. This item is implemented and stays as built; the change is built by the review 11 tasks (IMP-0057 to IMP-0063), which name the files they change."
         },
         {
           "id": "REQ-0069",
@@ -840,14 +840,14 @@
         {
           "id": "ARC-0004",
           "relation": "implements",
-          "reviewed_revision": 13,
-          "review_note": "Read ARC-0004 r13 (records pass 6): the user-id limit and the staged key listed as owned by the command line; built by IMP-0053, so this item's own contract is unchanged."
+          "reviewed_revision": 14,
+          "review_note": "Read ARC-0004 r14: review 11 adds admins.userIds and two buckets, nine in all, and validateConfig's provider checks; credentials follow ARC-0043's naming rule. This item is implemented and stays as built; the change is built by the review 11 tasks (IMP-0057 to IMP-0063), which name the files they change."
         },
         {
           "id": "ARC-0026",
           "relation": "implements",
-          "reviewed_revision": 9,
-          "review_note": "Read ARC-0026 r9 (records pass 5): ERROR_CODES and AuthError are root exports; no change needed here."
+          "reviewed_revision": 10,
+          "review_note": "Read ARC-0026 r10: review 11 gives the existence rule one exception, for listed admins on the admin routes. This item is implemented and stays as built; the change is built by the review 11 tasks (IMP-0057 to IMP-0063), which name the files they change."
         },
         {
           "id": "IMP-0005",
@@ -858,38 +858,38 @@
         {
           "id": "ARC-0009",
           "relation": "implements",
-          "reviewed_revision": 10,
-          "review_note": "Read ARC-0009 r10 (records pass 5): label as the sixth provider member, github() from the root with no options and githubForTesting, the refused sign-in, and completeSignIn's signature, order and refusal rules; no change needed here."
+          "reviewed_revision": 11,
+          "review_note": "Read ARC-0009 r11: review 11 makes the interface public with oauth2() and oidc(), moves credentials to a naming rule, adds the nonce and the link intent. This item is implemented and stays as built; the change is built by the review 11 tasks (IMP-0057 to IMP-0063), which name the files they change."
         },
         {
           "id": "ARC-0011",
           "relation": "implements",
-          "reviewed_revision": 14,
-          "review_note": "Read ARC-0011 r14 (records pass 6): self_service also counts POST /sessions/revoke-all; built by IMP-0054, so this item's own contract is unchanged."
+          "reviewed_revision": 15,
+          "review_note": "Read ARC-0011 r15: review 11 adds admin_read and admin_write, nine buckets, and counts POST /account/unlink in self_service. This item is implemented and stays as built; the change is built by the review 11 tasks (IMP-0057 to IMP-0063), which name the files they change."
         },
         {
           "id": "ARC-0014",
           "relation": "implements",
-          "reviewed_revision": 13,
-          "review_note": "Read ARC-0014 r13 (records pass 7): recordEvent refuses a session id and recordSessionEvent, called only by writeSessionEvents, writes those events; no change needed here."
+          "reviewed_revision": 14,
+          "review_note": "Read ARC-0014 r14: review 11 adds actorUserId to admin-written events and keeps them through the target's deletion. This item is implemented and stays as built; the change is built by the review 11 tasks (IMP-0057 to IMP-0063), which name the files they change."
         },
         {
           "id": "ARC-0031",
           "relation": "implements",
-          "reviewed_revision": 13,
-          "review_note": "Read ARC-0031 r13 (records pass 5): fromEnv reads each variable as env[name], never enumerating the environment; no change needed here."
+          "reviewed_revision": 14,
+          "review_note": "Read ARC-0031 r14: review 11 has providerCredentials(id) read the names the naming rule derives. This item is implemented and stays as built; the change is built by the review 11 tasks (IMP-0057 to IMP-0063), which name the files they change."
         },
         {
           "id": "REQ-0019",
           "relation": "implements",
-          "reviewed_revision": 10,
-          "review_note": "Read REQ-0019 r10 (records pass 3): when callback_refusal counts; no change needed here."
+          "reviewed_revision": 11,
+          "review_note": "Read REQ-0019 r11: review 11 adds the per-session admin_read and admin_write buckets, making nine. This item is implemented and stays as built; the change is built by the review 11 tasks (IMP-0057 to IMP-0063), which name the files they change."
         },
         {
           "id": "REQ-0021",
           "relation": "implements",
-          "reviewed_revision": 6,
-          "review_note": "Read REQ-0021 r6 (records pass 7): an event naming a session is written only with a change to the live session and raises its row's eventsUntil; revoking an ended session records nothing; no change needed here."
+          "reviewed_revision": 7,
+          "review_note": "Read REQ-0021 r7: review 11 adds actorUserId to admin-written events and keeps them through the target's deletion. This item is implemented and stays as built; the change is built by the review 11 tasks (IMP-0057 to IMP-0063), which name the files they change."
         },
         {
           "id": "REQ-0056",
@@ -1021,8 +1021,8 @@
         {
           "id": "REQ-0020",
           "relation": "implements",
-          "reviewed_revision": 12,
-          "review_note": "Read REQ-0020 r12 (records pass 7): sessions gain eventsUntil and purgeAt = max(rule, eventsUntil), and revoking a session that is not live writes nothing (review 10 sections 20 and 21); no change needed here."
+          "reviewed_revision": 13,
+          "review_note": "Read REQ-0020 r13: review 11 adds the email fields to accounts and users and actorUserId to authEvents. This item is implemented and stays as built; the change is built by the review 11 tasks (IMP-0057 to IMP-0063), which name the files they change."
         },
         {
           "id": "REQ-0058",
@@ -1039,8 +1039,8 @@
         {
           "id": "ARC-0005",
           "relation": "implements",
-          "reviewed_revision": 13,
-          "review_note": "Read ARC-0005 r13 (records pass 7): sessions gain eventsUntil, revokeSession's already_ended, checkSession's owner on not_live, the second event writer and limit bounding rows returned; no change needed here."
+          "reviewed_revision": 14,
+          "review_note": "Read ARC-0005 r14: review 11 adds the email fields, actorUserId, four indexes and the admin and linking flows. This item is implemented and stays as built; the change is built by the review 11 tasks (IMP-0057 to IMP-0063), which name the files they change."
         },
         {
           "id": "IMP-0005",
@@ -1579,8 +1579,8 @@
         {
           "id": "REQ-0059",
           "relation": "implements",
-          "reviewed_revision": 3,
-          "review_note": "Read REQ-0059 r2 again: exchangeCode always sends redirect_uri. In this item: the provider always sends redirect_uri and can pass prompt."
+          "reviewed_revision": 4,
+          "review_note": "Read REQ-0059 r4: review 11 makes the provider interface public and builds oauth2() and oidc() now. This item is implemented and stays as built; the change is built by the review 11 tasks (IMP-0057 to IMP-0063), which name the files they change."
         },
         {
           "id": "REQ-0013",
@@ -1597,8 +1597,8 @@
         {
           "id": "ARC-0009",
           "relation": "implements",
-          "reviewed_revision": 10,
-          "review_note": "Read ARC-0009 r10 (records pass 5): label as the sixth provider member, github() from the root with no options and githubForTesting, the refused sign-in, and completeSignIn's signature, order and refusal rules; no change needed here."
+          "reviewed_revision": 11,
+          "review_note": "Read ARC-0009 r11: review 11 makes the interface public with oauth2() and oidc(), moves credentials to a naming rule, adds the nonce and the link intent. This item is implemented and stays as built; the change is built by the review 11 tasks (IMP-0057 to IMP-0063), which name the files they change."
         },
         {
           "id": "IMP-0006",
@@ -1733,14 +1733,14 @@
         {
           "id": "REQ-0019",
           "relation": "implements",
-          "reviewed_revision": 10,
-          "review_note": "Read REQ-0019 r10 (records pass 3): when callback_refusal counts; this item was brought in line in the same pass."
+          "reviewed_revision": 11,
+          "review_note": "Read REQ-0019 r11: review 11 adds the per-session admin_read and admin_write buckets, making nine. This item is implemented and stays as built; the change is built by the review 11 tasks (IMP-0057 to IMP-0063), which name the files they change."
         },
         {
           "id": "ARC-0011",
           "relation": "implements",
-          "reviewed_revision": 14,
-          "review_note": "Read ARC-0011 r14 (records pass 6): self_service also counts POST /sessions/revoke-all; built by IMP-0054, so this item's own contract is unchanged."
+          "reviewed_revision": 15,
+          "review_note": "Read ARC-0011 r15: review 11 adds admin_read and admin_write, nine buckets, and counts POST /account/unlink in self_service. This item is implemented and stays as built; the change is built by the review 11 tasks (IMP-0057 to IMP-0063), which name the files they change."
         },
         {
           "id": "IMP-0008",
@@ -1757,8 +1757,8 @@
         {
           "id": "ARC-0036",
           "relation": "implements",
-          "reviewed_revision": 12,
-          "review_note": "Read ARC-0036 r12 (records pass 7): revokeSession acts only on a live session, eventsUntil and purgeAt = max(rule, eventsUntil), the upgrade steps, and not_found for revoke-all on a deleted user; no change needed here."
+          "reviewed_revision": 13,
+          "review_note": "Read ARC-0036 r13: review 11 keeps admin-written events through the target's deletion. This item is implemented and stays as built; the change is built by the review 11 tasks (IMP-0057 to IMP-0063), which name the files they change."
         }
       ],
       "history": [
@@ -1924,8 +1924,8 @@
         {
           "id": "REQ-0044",
           "relation": "implements",
-          "reviewed_revision": 9,
-          "review_note": "Read REQ-0044 r9 (records pass 6): the fifth route, POST /sessions/revoke-all (section 19 ruling 1); built by IMP-0054, so this item's own contract is unchanged."
+          "reviewed_revision": 10,
+          "review_note": "Read REQ-0044 r10: review 11 adds POST {basePath}/account/unlink with the same rules and reverification. This item is implemented and stays as built; the change is built by the review 11 tasks (IMP-0057 to IMP-0063), which name the files they change."
         },
         {
           "id": "REQ-0033",
@@ -1936,14 +1936,14 @@
         {
           "id": "ARC-0010",
           "relation": "implements",
-          "reviewed_revision": 13,
-          "review_note": "Read ARC-0010 r13 (records pass 6): the route table gains POST /sessions/revoke-all; built by IMP-0054, so this item's own contract is unchanged."
+          "reviewed_revision": 14,
+          "review_note": "Read ARC-0010 r14: review 11 adds the admin routes, POST /account/unlink and intent=link to the route table. This item is implemented and stays as built; the change is built by the review 11 tasks (IMP-0057 to IMP-0063), which name the files they change."
         },
         {
           "id": "ARC-0026",
           "relation": "implements",
-          "reviewed_revision": 9,
-          "review_note": "Read ARC-0026 r9 (records pass 5): ERROR_CODES and AuthError are root exports; carried here where this item states the matter."
+          "reviewed_revision": 10,
+          "review_note": "Read ARC-0026 r10: review 11 gives the existence rule one exception, for listed admins on the admin routes. This item is implemented and stays as built; the change is built by the review 11 tasks (IMP-0057 to IMP-0063), which name the files they change."
         },
         {
           "id": "IMP-0012",
@@ -2180,8 +2180,8 @@
         {
           "id": "REQ-0025",
           "relation": "implements",
-          "reviewed_revision": 5,
-          "review_note": "Read REQ-0025 r4: ban is an internalMutation, and a test asserts it is absent from the public API. In this item: the server API task documents the ban internalMutation."
+          "reviewed_revision": 6,
+          "review_note": "Read REQ-0025 r6: review 11 adds admin routes and AdminPanel beside the server functions; the internal ban and the absent evo-auth ban stand. This item is implemented and stays as built; the change is built by the review 11 tasks (IMP-0057 to IMP-0063), which name the files they change."
         },
         {
           "id": "REQ-0068",
@@ -2192,8 +2192,8 @@
         {
           "id": "ARC-0013",
           "relation": "implements",
-          "reviewed_revision": 11,
-          "review_note": "Read ARC-0013 r11 (records pass 7): the server API reports a session that is not live as already_ended, writing nothing; this item is updated with it in the same pass."
+          "reviewed_revision": 12,
+          "review_note": "Read ARC-0013 r12: review 11 adds admin routes beside the server API, which stays, and gives AuthApiUser an email. This item is implemented and stays as built; the change is built by the review 11 tasks (IMP-0057 to IMP-0063), which name the files they change."
         },
         {
           "id": "IMP-0007",
@@ -2346,8 +2346,8 @@
         {
           "id": "REQ-0044",
           "relation": "implements",
-          "reviewed_revision": 9,
-          "review_note": "Read REQ-0044 r9 (records pass 6): the fifth route, POST /sessions/revoke-all (section 19 ruling 1); built by IMP-0054, so this item's own contract is unchanged."
+          "reviewed_revision": 10,
+          "review_note": "Read REQ-0044 r10: review 11 adds POST {basePath}/account/unlink with the same rules and reverification. This item is implemented and stays as built; the change is built by the review 11 tasks (IMP-0057 to IMP-0063), which name the files they change."
         },
         {
           "id": "REQ-0023",
@@ -2364,8 +2364,8 @@
         {
           "id": "ARC-0022",
           "relation": "implements",
-          "reviewed_revision": 12,
-          "review_note": "Read ARC-0022 r12 (records pass 7): POST /sessions/revoke reads the target once with the same calls for every target not the caller's own, and answers the caller's own ended session 200; this item is updated with it in the same pass."
+          "reviewed_revision": 13,
+          "review_note": "Read ARC-0022 r13: review 11 adds POST /account/unlink and providerUserId in GET /me's accounts. This item is implemented and stays as built; the change is built by the review 11 tasks (IMP-0057 to IMP-0063), which name the files they change."
         },
         {
           "id": "IMP-0007",
@@ -2538,8 +2538,8 @@
         {
           "id": "REQ-0020",
           "relation": "implements",
-          "reviewed_revision": 12,
-          "review_note": "Read REQ-0020 r12 (records pass 7): sessions gain eventsUntil and purgeAt = max(rule, eventsUntil), and revoking a session that is not live writes nothing (review 10 sections 20 and 21); no change needed here."
+          "reviewed_revision": 13,
+          "review_note": "Read REQ-0020 r13: review 11 adds the email fields to accounts and users and actorUserId to authEvents. This item is implemented and stays as built; the change is built by the review 11 tasks (IMP-0057 to IMP-0063), which name the files they change."
         },
         {
           "id": "REQ-0072",
@@ -2550,8 +2550,8 @@
         {
           "id": "ARC-0015",
           "relation": "implements",
-          "reviewed_revision": 12,
-          "review_note": "Read ARC-0015 r12 (records pass 6): the cursor takes _id as its last key after _creationTime; carried here where this item states the matter."
+          "reviewed_revision": 13,
+          "review_note": "Read ARC-0015 r13: review 11 adds optional fields, indexes and the admin and linking flows to the component. This item is implemented and stays as built; the change is built by the review 11 tasks (IMP-0057 to IMP-0063), which name the files they change."
         },
         {
           "id": "IMP-0003",
@@ -2756,8 +2756,8 @@
         {
           "id": "ARC-0023",
           "relation": "implements",
-          "reviewed_revision": 15,
-          "review_note": "Read ARC-0023 r15: keys rotate's handling of a kept rollback key (section 22) was built by IMP-0042 in keys.ts and is recorded in IMP-0042's as-built text; this implemented task is not reworded."
+          "reviewed_revision": 16,
+          "review_note": "Read ARC-0023 r16: review 11 has init and check use the naming rule and check compare oidc() endpoints with discovery. This item is implemented and stays as built; the change is built by the review 11 tasks (IMP-0057 to IMP-0063), which name the files they change."
         },
         {
           "id": "IMP-0005",
@@ -2786,8 +2786,8 @@
         {
           "id": "REQ-0025",
           "relation": "implements",
-          "reviewed_revision": 5,
-          "review_note": "Read REQ-0025 r4: ban is an internalMutation, and a test asserts it is absent from the public API. In this item: nothing in this item depends on the changed wording; only its origin_ids gained BRN-0047 and BRN-0048."
+          "reviewed_revision": 6,
+          "review_note": "Read REQ-0025 r6: review 11 adds admin routes and AdminPanel beside the server functions; the internal ban and the absent evo-auth ban stand. This item is implemented and stays as built; the change is built by the review 11 tasks (IMP-0057 to IMP-0063), which name the files they change."
         }
       ],
       "history": [
@@ -3094,8 +3094,8 @@
         {
           "id": "ARC-0018",
           "relation": "implements",
-          "reviewed_revision": 11,
-          "review_note": "Read ARC-0018 r11 (records pass 7): the truncation notice's old default is gone and the per-provider key is signInWith.{id}; no change needed here."
+          "reviewed_revision": 12,
+          "review_note": "Read ARC-0018 r12: review 11 adds the user id, Connect account and unlinking to UserProfile, and AdminPanel in its own entry. This item is implemented and stays as built; the change is built by the review 11 tasks (IMP-0057 to IMP-0063), which name the files they change."
         },
         {
           "id": "ARC-0019",
@@ -3759,14 +3759,14 @@
         {
           "id": "REQ-0025",
           "relation": "implements",
-          "reviewed_revision": 5,
-          "review_note": "Read REQ-0025 r4: ban is an internalMutation and a test asserts it is absent from the public api. In this item: the example's ban function and its type test."
+          "reviewed_revision": 6,
+          "review_note": "Read REQ-0025 r6: review 11 adds admin routes and AdminPanel beside the server functions; the internal ban and the absent evo-auth ban stand. This item is implemented and stays as built; the change is built by the review 11 tasks (IMP-0057 to IMP-0063), which name the files they change."
         },
         {
           "id": "ARC-0013",
           "relation": "implements",
-          "reviewed_revision": 11,
-          "review_note": "Read ARC-0013 r11 (records pass 7): the server API reports a session that is not live as already_ended, writing nothing; this item is updated with it in the same pass."
+          "reviewed_revision": 12,
+          "review_note": "Read ARC-0013 r12: review 11 adds admin routes beside the server API, which stays, and gives AuthApiUser an email. This item is implemented and stays as built; the change is built by the review 11 tasks (IMP-0057 to IMP-0063), which name the files they change."
         }
       ],
       "history": [
@@ -4142,8 +4142,8 @@
         {
           "id": "ARC-0010",
           "relation": "implements",
-          "reviewed_revision": 13,
-          "review_note": "Read ARC-0010 r13 (records pass 6): the route table gains POST /sessions/revoke-all; carried here where this item states the matter."
+          "reviewed_revision": 14,
+          "review_note": "Read ARC-0010 r14: review 11 adds the admin routes, POST /account/unlink and intent=link to the route table. This item is implemented and stays as built; the change is built by the review 11 tasks (IMP-0057 to IMP-0063), which name the files they change."
         },
         {
           "id": "ARC-0012",
@@ -4792,8 +4792,8 @@
         {
           "id": "ARC-0002",
           "relation": "implements",
-          "reviewed_revision": 9,
-          "review_note": "Read ARC-0002 r9 (records pass 5): the root's list of names as ruled in review 10 sections 12, 14, 15 and 18, and githubForTesting in the testing entry; no change needed here."
+          "reviewed_revision": 10,
+          "review_note": "Read ARC-0002 r10: review 11 makes Provider, oauth2() and oidc() root exports of core and adds the entry @evo-auth/react/admin. This item is implemented and stays as built; the change is built by the review 11 tasks (IMP-0057 to IMP-0063), which name the files they change."
         },
         {
           "id": "ARC-0003",
@@ -4810,8 +4810,8 @@
         {
           "id": "ARC-0015",
           "relation": "implements",
-          "reviewed_revision": 12,
-          "review_note": "Read ARC-0015 r12 (records pass 6): the cursor takes _id as its last key after _creationTime; built by IMP-0056, so this item's own contract is unchanged."
+          "reviewed_revision": 13,
+          "review_note": "Read ARC-0015 r13: review 11 adds optional fields, indexes and the admin and linking flows to the component. This item is implemented and stays as built; the change is built by the review 11 tasks (IMP-0057 to IMP-0063), which name the files they change."
         },
         {
           "id": "REQ-0048",
@@ -4957,8 +4957,8 @@
         {
           "id": "ARC-0031",
           "relation": "implements",
-          "reviewed_revision": 13,
-          "review_note": "Read ARC-0031 r13 (records pass 5): fromEnv reads each variable as env[name], never enumerating the environment; no change needed here."
+          "reviewed_revision": 14,
+          "review_note": "Read ARC-0031 r14: review 11 has providerCredentials(id) read the names the naming rule derives. This item is implemented and stays as built; the change is built by the review 11 tasks (IMP-0057 to IMP-0063), which name the files they change."
         },
         {
           "id": "IMP-0006",
@@ -5552,14 +5552,14 @@
         {
           "id": "REQ-0021",
           "relation": "implements",
-          "reviewed_revision": 6,
-          "review_note": "Read REQ-0021 r6 (records pass 7): an event naming a session is written only with a change to the live session and raises its row's eventsUntil; revoking an ended session records nothing; this item is updated with it in the same pass."
+          "reviewed_revision": 7,
+          "review_note": "Read REQ-0021 r7: review 11 adds actorUserId to admin-written events and keeps them through the target's deletion. This item is implemented and stays as built; the change is built by the review 11 tasks (IMP-0057 to IMP-0063), which name the files they change."
         },
         {
           "id": "ARC-0014",
           "relation": "implements",
-          "reviewed_revision": 13,
-          "review_note": "Read ARC-0014 r13 (records pass 7): recordEvent refuses a session id and recordSessionEvent, called only by writeSessionEvents, writes those events; this item is updated with it in the same pass."
+          "reviewed_revision": 14,
+          "review_note": "Read ARC-0014 r14: review 11 adds actorUserId to admin-written events and keeps them through the target's deletion. This item is implemented and stays as built; the change is built by the review 11 tasks (IMP-0057 to IMP-0063), which name the files they change."
         },
         {
           "id": "IMP-0008",
@@ -5582,8 +5582,8 @@
         {
           "id": "ARC-0036",
           "relation": "implements",
-          "reviewed_revision": 12,
-          "review_note": "Read ARC-0036 r12 (records pass 7): revokeSession acts only on a live session, eventsUntil and purgeAt = max(rule, eventsUntil), the upgrade steps, and not_found for revoke-all on a deleted user; this item is updated with it in the same pass."
+          "reviewed_revision": 13,
+          "review_note": "Read ARC-0036 r13: review 11 keeps admin-written events through the target's deletion. This item is implemented and stays as built; the change is built by the review 11 tasks (IMP-0057 to IMP-0063), which name the files they change."
         }
       ],
       "history": [
@@ -5718,8 +5718,8 @@
         {
           "id": "ARC-0035",
           "relation": "implements",
-          "reviewed_revision": 8,
-          "review_note": "Read ARC-0035 r8 (records pass 3): the intent values signin and reverify, openFlow's one result and the measured cookie size; this item was brought in line in the same pass."
+          "reviewed_revision": 9,
+          "review_note": "Read ARC-0035 r9: review 11 adds a nonce and the link intent to the sealed attempt. This item is implemented and stays as built; the change is built by the review 11 tasks (IMP-0057 to IMP-0063), which name the files they change."
         },
         {
           "id": "IMP-0006",
@@ -5876,8 +5876,8 @@
         {
           "id": "ARC-0009",
           "relation": "implements",
-          "reviewed_revision": 10,
-          "review_note": "Read ARC-0009 r10 (records pass 5): label as the sixth provider member, github() from the root with no options and githubForTesting, the refused sign-in, and completeSignIn's signature, order and refusal rules; carried here where this item states the matter."
+          "reviewed_revision": 11,
+          "review_note": "Read ARC-0009 r11: review 11 makes the interface public with oauth2() and oidc(), moves credentials to a naming rule, adds the nonce and the link intent. This item is implemented and stays as built; the change is built by the review 11 tasks (IMP-0057 to IMP-0063), which name the files they change."
         },
         {
           "id": "IMP-0010",
@@ -6084,8 +6084,8 @@
         {
           "id": "REQ-0065",
           "relation": "implements",
-          "reviewed_revision": 5,
-          "review_note": "Read REQ-0065 r4: reverification start now verifies MACs before its storage operation, treats any valid superseded token as reuse, and makes no storage call for junk. This item was revised in the same change to match."
+          "reviewed_revision": 6,
+          "review_note": "Read REQ-0065 r6: review 11 puts linking, unlinking and the admin ban, unban and delete behind reverification and gives each provider kind its own prompt. This item is implemented and stays as built; the change is built by the review 11 tasks (IMP-0057 to IMP-0063), which name the files they change."
         },
         {
           "id": "REQ-0007",
@@ -6096,8 +6096,8 @@
         {
           "id": "ARC-0037",
           "relation": "implements",
-          "reviewed_revision": 8,
-          "review_note": "Read ARC-0037 r8 (records pass 3): the intent values signin and reverify; this item was brought in line in the same pass."
+          "reviewed_revision": 9,
+          "review_note": "Read ARC-0037 r9: review 11 extends reverification to linking, unlinking and the admin actions, with each provider's own prompt. This item is implemented and stays as built; the change is built by the review 11 tasks (IMP-0057 to IMP-0063), which name the files they change."
         },
         {
           "id": "IMP-0010",
@@ -6294,8 +6294,8 @@
         {
           "id": "ARC-0036",
           "relation": "implements",
-          "reviewed_revision": 12,
-          "review_note": "Read ARC-0036 r12 (records pass 7): revokeSession acts only on a live session, eventsUntil and purgeAt = max(rule, eventsUntil), the upgrade steps, and not_found for revoke-all on a deleted user; this item is updated with it in the same pass."
+          "reviewed_revision": 13,
+          "review_note": "Read ARC-0036 r13: review 11 keeps admin-written events through the target's deletion. This item is implemented and stays as built; the change is built by the review 11 tasks (IMP-0057 to IMP-0063), which name the files they change."
         },
         {
           "id": "IMP-0010",
@@ -6801,8 +6801,8 @@
         {
           "id": "ARC-0015",
           "relation": "implements",
-          "reviewed_revision": 12,
-          "review_note": "Read ARC-0015 r12 (records pass 6): the cursor takes _id as its last key after _creationTime; built by IMP-0056, so this item's own contract is unchanged."
+          "reviewed_revision": 13,
+          "review_note": "Read ARC-0015 r13: review 11 adds optional fields, indexes and the admin and linking flows to the component. This item is implemented and stays as built; the change is built by the review 11 tasks (IMP-0057 to IMP-0063), which name the files they change."
         },
         {
           "id": "ARC-0012",
@@ -7147,8 +7147,8 @@
         {
           "id": "ARC-0023",
           "relation": "implements",
-          "reviewed_revision": 15,
-          "review_note": "Read ARC-0023 r15: section 22 carried here in the same pass, with the task as built."
+          "reviewed_revision": 16,
+          "review_note": "Read ARC-0023 r16: review 11 has init and check use the naming rule and check compare oidc() endpoints with discovery. This item is implemented and stays as built; the change is built by the review 11 tasks (IMP-0057 to IMP-0063), which name the files they change."
         },
         {
           "id": "IMP-0017",
@@ -7351,8 +7351,8 @@
         {
           "id": "ARC-0018",
           "relation": "implements",
-          "reviewed_revision": 11,
-          "review_note": "Read ARC-0018 r11 (records pass 7): the truncation notice's old default is gone and the per-provider key is signInWith.{id}; no change needed here."
+          "reviewed_revision": 12,
+          "review_note": "Read ARC-0018 r12: review 11 adds the user id, Connect account and unlinking to UserProfile, and AdminPanel in its own entry. This item is implemented and stays as built; the change is built by the review 11 tasks (IMP-0057 to IMP-0063), which name the files they change."
         },
         {
           "id": "IMP-0015",
@@ -7527,14 +7527,14 @@
         {
           "id": "ARC-0004",
           "relation": "implements",
-          "reviewed_revision": 13,
-          "review_note": "Read ARC-0004 r13 (records pass 6): the user-id limit and the staged key listed as owned by the command line; built by IMP-0053, so this item's own contract is unchanged."
+          "reviewed_revision": 14,
+          "review_note": "Read ARC-0004 r14: review 11 adds admins.userIds and two buckets, nine in all, and validateConfig's provider checks; credentials follow ARC-0043's naming rule. This item is implemented and stays as built; the change is built by the review 11 tasks (IMP-0057 to IMP-0063), which name the files they change."
         },
         {
           "id": "REQ-0055",
           "relation": "implements",
-          "reviewed_revision": 5,
-          "review_note": "The one validated configuration object: factories accept only what the validator returned."
+          "reviewed_revision": 6,
+          "review_note": "Read REQ-0055 r6: review 11 adds admins.userIds and two buckets, nine in all, and the provider factories. This item is implemented and stays as built; the change is built by the review 11 tasks (IMP-0057 to IMP-0063), which name the files they change."
         }
       ],
       "history": [
@@ -8265,8 +8265,8 @@
         {
           "id": "ARC-0015",
           "relation": "implements",
-          "reviewed_revision": 12,
-          "review_note": "Read ARC-0015 r12 (records pass 6): the cursor takes _id as its last key after _creationTime; built by IMP-0056, so this item's own contract is unchanged."
+          "reviewed_revision": 13,
+          "review_note": "Read ARC-0015 r13: review 11 adds optional fields, indexes and the admin and linking flows to the component. This item is implemented and stays as built; the change is built by the review 11 tasks (IMP-0057 to IMP-0063), which name the files they change."
         }
       ],
       "history": [
@@ -8421,8 +8421,8 @@
         {
           "id": "REQ-0019",
           "relation": "verifies",
-          "reviewed_revision": 10,
-          "review_note": "Read REQ-0019 r10 (records pass 3): when callback_refusal counts; no change needed here."
+          "reviewed_revision": 11,
+          "review_note": "Read REQ-0019 r11: review 11 adds the per-session admin_read and admin_write buckets, making nine. This item is implemented and stays as built; the change is built by the review 11 tasks (IMP-0057 to IMP-0063), which name the files they change."
         }
       ],
       "history": [
@@ -9119,8 +9119,8 @@
         {
           "id": "REQ-0019",
           "relation": "verifies",
-          "reviewed_revision": 10,
-          "review_note": "Read REQ-0019 r10 (records pass 3): when callback_refusal counts; this item was brought in line in the same pass."
+          "reviewed_revision": 11,
+          "review_note": "Read REQ-0019 r11: review 11 adds the per-session admin_read and admin_write buckets, making nine. This item is implemented and stays as built; the change is built by the review 11 tasks (IMP-0057 to IMP-0063), which name the files they change."
         },
         {
           "id": "REQ-0035",
@@ -10080,8 +10080,8 @@
         {
           "id": "REQ-0020",
           "relation": "verifies",
-          "reviewed_revision": 12,
-          "review_note": "Read REQ-0020 r12 (records pass 7): sessions gain eventsUntil and purgeAt = max(rule, eventsUntil), and revoking a session that is not live writes nothing (review 10 sections 20 and 21); no change needed here."
+          "reviewed_revision": 13,
+          "review_note": "Read REQ-0020 r13: review 11 adds the email fields to accounts and users and actorUserId to authEvents. This item is implemented and stays as built; the change is built by the review 11 tasks (IMP-0057 to IMP-0063), which name the files they change."
         },
         {
           "id": "REQ-0026",
@@ -10098,8 +10098,8 @@
         {
           "id": "REQ-0019",
           "relation": "verifies",
-          "reviewed_revision": 10,
-          "review_note": "Read REQ-0019 r10 (records pass 3): when callback_refusal counts; no change needed here."
+          "reviewed_revision": 11,
+          "review_note": "Read REQ-0019 r11: review 11 adds the per-session admin_read and admin_write buckets, making nine. This item is implemented and stays as built; the change is built by the review 11 tasks (IMP-0057 to IMP-0063), which name the files they change."
         }
       ],
       "history": [
@@ -10228,8 +10228,8 @@
         {
           "id": "REQ-0021",
           "relation": "verifies",
-          "reviewed_revision": 6,
-          "review_note": "Read REQ-0021 r6 (records pass 7): an event naming a session is written only with a change to the live session and raises its row's eventsUntil; revoking an ended session records nothing; this item is updated with it in the same pass."
+          "reviewed_revision": 7,
+          "review_note": "Read REQ-0021 r7: review 11 adds actorUserId to admin-written events and keeps them through the target's deletion. This item is implemented and stays as built; the change is built by the review 11 tasks (IMP-0057 to IMP-0063), which name the files they change."
         },
         {
           "id": "IMP-0033",
@@ -10967,8 +10967,8 @@
         {
           "id": "REQ-0055",
           "relation": "verifies",
-          "reviewed_revision": 5,
-          "review_note": "Checks that createGetAuth takes only the config the validator returned (ARC-0004)."
+          "reviewed_revision": 6,
+          "review_note": "Read REQ-0055 r6: review 11 adds admins.userIds and two buckets, nine in all, and the provider factories. This item is implemented and stays as built; the change is built by the review 11 tasks (IMP-0057 to IMP-0063), which name the files they change."
         }
       ],
       "history": [
@@ -11891,8 +11891,8 @@
         {
           "id": "REQ-0044",
           "relation": "verifies",
-          "reviewed_revision": 9,
-          "review_note": "Read REQ-0044 r9 (records pass 6): the fifth route, POST /sessions/revoke-all (section 19 ruling 1); built by IMP-0054, so this item's own contract is unchanged."
+          "reviewed_revision": 10,
+          "review_note": "Read REQ-0044 r10: review 11 adds POST {basePath}/account/unlink with the same rules and reverification. This item is implemented and stays as built; the change is built by the review 11 tasks (IMP-0057 to IMP-0063), which name the files they change."
         },
         {
           "id": "REQ-0068",
@@ -11915,8 +11915,8 @@
         {
           "id": "REQ-0065",
           "relation": "verifies",
-          "reviewed_revision": 5,
-          "review_note": "Read REQ-0065 r4: reverification start now verifies MACs before its storage operation, treats any valid superseded token as reuse, and makes no storage call for junk. Nothing in this item depends on the changed text."
+          "reviewed_revision": 6,
+          "review_note": "Read REQ-0065 r6: review 11 puts linking, unlinking and the admin ban, unban and delete behind reverification and gives each provider kind its own prompt. This item is implemented and stays as built; the change is built by the review 11 tasks (IMP-0057 to IMP-0063), which name the files they change."
         }
       ],
       "history": [
@@ -12759,8 +12759,8 @@
         {
           "id": "REQ-0025",
           "relation": "verifies",
-          "reviewed_revision": 5,
-          "review_note": "Read REQ-0025 r4: ban is an internalMutation, and a test asserts it is absent from the public API. In this item: nothing in this item depends on the changed wording; only its origin_ids gained BRN-0047 and BRN-0048."
+          "reviewed_revision": 6,
+          "review_note": "Read REQ-0025 r6: review 11 adds admin routes and AdminPanel beside the server functions; the internal ban and the absent evo-auth ban stand. This item is implemented and stays as built; the change is built by the review 11 tasks (IMP-0057 to IMP-0063), which name the files they change."
         },
         {
           "id": "REQ-0074",
@@ -13229,20 +13229,20 @@
         {
           "id": "REQ-0019",
           "relation": "verifies",
-          "reviewed_revision": 10,
-          "review_note": "Read REQ-0019 r10 (records pass 3): when callback_refusal counts; no change needed here."
+          "reviewed_revision": 11,
+          "review_note": "Read REQ-0019 r11: review 11 adds the per-session admin_read and admin_write buckets, making nine. This item is implemented and stays as built; the change is built by the review 11 tasks (IMP-0057 to IMP-0063), which name the files they change."
         },
         {
           "id": "REQ-0065",
           "relation": "verifies",
-          "reviewed_revision": 5,
-          "review_note": "Read REQ-0065 r4: reverification start now verifies MACs before its storage operation, treats any valid superseded token as reuse, and makes no storage call for junk. Nothing in this item depends on the changed text."
+          "reviewed_revision": 6,
+          "review_note": "Read REQ-0065 r6: review 11 puts linking, unlinking and the admin ban, unban and delete behind reverification and gives each provider kind its own prompt. This item is implemented and stays as built; the change is built by the review 11 tasks (IMP-0057 to IMP-0063), which name the files they change."
         },
         {
           "id": "REQ-0055",
           "relation": "verifies",
-          "reviewed_revision": 5,
-          "review_note": "Checks that createAuth takes only the config the validator returned (ARC-0004)."
+          "reviewed_revision": 6,
+          "review_note": "Read REQ-0055 r6: review 11 adds admins.userIds and two buckets, nine in all, and the provider factories. This item is implemented and stays as built; the change is built by the review 11 tasks (IMP-0057 to IMP-0063), which name the files they change."
         },
         {
           "id": "REQ-0056",
@@ -13651,8 +13651,8 @@
         {
           "id": "REQ-0020",
           "relation": "verifies",
-          "reviewed_revision": 12,
-          "review_note": "Read REQ-0020 r12 (records pass 7): sessions gain eventsUntil and purgeAt = max(rule, eventsUntil), and revoking a session that is not live writes nothing (review 10 sections 20 and 21); no change needed here."
+          "reviewed_revision": 13,
+          "review_note": "Read REQ-0020 r13: review 11 adds the email fields to accounts and users and actorUserId to authEvents. This item is implemented and stays as built; the change is built by the review 11 tasks (IMP-0057 to IMP-0063), which name the files they change."
         },
         {
           "id": "REQ-0058",
@@ -14460,8 +14460,8 @@
         {
           "id": "REQ-0065",
           "relation": "verifies",
-          "reviewed_revision": 5,
-          "review_note": "Read REQ-0065 r4: reverification start now verifies MACs before its storage operation, treats any valid superseded token as reuse, and makes no storage call for junk. This item was revised in the same change to match."
+          "reviewed_revision": 6,
+          "review_note": "Read REQ-0065 r6: review 11 puts linking, unlinking and the admin ban, unban and delete behind reverification and gives each provider kind its own prompt. This item is implemented and stays as built; the change is built by the review 11 tasks (IMP-0057 to IMP-0063), which name the files they change."
         },
         {
           "id": "REQ-0007",
@@ -15348,8 +15348,8 @@
         {
           "id": "REQ-0055",
           "relation": "verifies",
-          "reviewed_revision": 5,
-          "review_note": "Checks that a factory takes only the config the validator returned (ARC-0004)."
+          "reviewed_revision": 6,
+          "review_note": "Read REQ-0055 r6: review 11 adds admins.userIds and two buckets, nine in all, and the provider factories. This item is implemented and stays as built; the change is built by the review 11 tasks (IMP-0057 to IMP-0063), which name the files they change."
         }
       ],
       "history": [
@@ -16178,8 +16178,8 @@
         {
           "id": "REQ-0055",
           "relation": "verifies",
-          "reviewed_revision": 5,
-          "review_note": "Read r5: Listed the seven named buckets (review 9 ruling 1) and the auth event retention setting authEvents.retentionSeconds (review 9 ruling 9) among the settings. This item carries the same change."
+          "reviewed_revision": 6,
+          "review_note": "Read REQ-0055 r6: review 11 adds admins.userIds and two buckets, nine in all, and the provider factories. This item is implemented and stays as built; the change is built by the review 11 tasks (IMP-0057 to IMP-0063), which name the files they change."
         },
         {
           "id": "REQ-0042",
@@ -16621,8 +16621,8 @@
         {
           "id": "REQ-0059",
           "relation": "verifies",
-          "reviewed_revision": 3,
-          "review_note": "Read REQ-0059 r2 again: exchangeCode always sends redirect_uri. In this item: the test covers prompt and the redirect_uri check."
+          "reviewed_revision": 4,
+          "review_note": "Read REQ-0059 r4: review 11 makes the provider interface public and builds oauth2() and oidc() now. This item is implemented and stays as built; the change is built by the review 11 tasks (IMP-0057 to IMP-0063), which name the files they change."
         },
         {
           "id": "REQ-0013",
@@ -17064,8 +17064,8 @@
         {
           "id": "REQ-0038",
           "relation": "verifies",
-          "reviewed_revision": 4,
-          "review_note": "No phase 2 feature is built in phase 1."
+          "reviewed_revision": 5,
+          "review_note": "Read REQ-0038 r5: review 11 moves the generic provider out of phase 2 into REQ-0092; the standalone server, webhooks and named presets stay out. This item is implemented and stays as built; the change is built by the review 11 tasks (IMP-0057 to IMP-0063), which name the files they change."
         },
         {
           "id": "REQ-0039",
@@ -17076,14 +17076,14 @@
         {
           "id": "REQ-0040",
           "relation": "verifies",
-          "reviewed_revision": 3,
-          "review_note": "No feature excluded from v1 is exported."
+          "reviewed_revision": 4,
+          "review_note": "Read REQ-0040 r4: review 11 adds no excluded feature: the admin component is not a hosted dashboard and oidc() is not enterprise SSO. This item is implemented and stays as built; the change is built by the review 11 tasks (IMP-0057 to IMP-0063), which name the files they change."
         },
         {
           "id": "REQ-0070",
           "relation": "verifies",
-          "reviewed_revision": 3,
-          "review_note": "Nothing left out of phase 1 appears in the exports."
+          "reviewed_revision": 4,
+          "review_note": "Read REQ-0070 r4: review 11 builds an admin component and the generic provider after phase 1; the other exclusions stand. This item is implemented and stays as built; the change is built by the review 11 tasks (IMP-0057 to IMP-0063), which name the files they change."
         },
         {
           "id": "IMP-0024",
@@ -18938,8 +18938,8 @@
         {
           "id": "REQ-0025",
           "relation": "verifies",
-          "reviewed_revision": 5,
-          "review_note": "Read REQ-0025 r4: the example app's ban function is an internalMutation. In this item: the type test."
+          "reviewed_revision": 6,
+          "review_note": "Read REQ-0025 r6: review 11 adds admin routes and AdminPanel beside the server functions; the internal ban and the absent evo-auth ban stand. This item is implemented and stays as built; the change is built by the review 11 tasks (IMP-0057 to IMP-0063), which name the files they change."
         },
         {
           "id": "IMP-0023",
@@ -19164,20 +19164,20 @@
         {
           "id": "REQ-0020",
           "relation": "implements",
-          "reviewed_revision": 12,
-          "review_note": "Read REQ-0020 r12 (records pass 7): sessions gain eventsUntil and purgeAt = max(rule, eventsUntil), and revoking a session that is not live writes nothing (review 10 sections 20 and 21); this item is updated with it in the same pass."
+          "reviewed_revision": 13,
+          "review_note": "Read REQ-0020 r13: review 11 adds the email fields to accounts and users and actorUserId to authEvents. This item is implemented and stays as built; the change is built by the review 11 tasks (IMP-0057 to IMP-0063), which name the files they change."
         },
         {
           "id": "REQ-0021",
           "relation": "implements",
-          "reviewed_revision": 6,
-          "review_note": "Read REQ-0021 r6 (records pass 7): an event naming a session is written only with a change to the live session and raises its row's eventsUntil; revoking an ended session records nothing; this item is updated with it in the same pass."
+          "reviewed_revision": 7,
+          "review_note": "Read REQ-0021 r7: review 11 adds actorUserId to admin-written events and keeps them through the target's deletion. This item is implemented and stays as built; the change is built by the review 11 tasks (IMP-0057 to IMP-0063), which name the files they change."
         },
         {
           "id": "ARC-0005",
           "relation": "implements",
-          "reviewed_revision": 13,
-          "review_note": "Read ARC-0005 r13 (records pass 7): sessions gain eventsUntil, revokeSession's already_ended, checkSession's owner on not_live, the second event writer and limit bounding rows returned; this item is updated with it in the same pass."
+          "reviewed_revision": 14,
+          "review_note": "Read ARC-0005 r14: review 11 adds the email fields, actorUserId, four indexes and the admin and linking flows. This item is implemented and stays as built; the change is built by the review 11 tasks (IMP-0057 to IMP-0063), which name the files they change."
         },
         {
           "id": "ARC-0008",
@@ -19188,14 +19188,14 @@
         {
           "id": "ARC-0036",
           "relation": "implements",
-          "reviewed_revision": 12,
-          "review_note": "Read ARC-0036 r12 (records pass 7): revokeSession acts only on a live session, eventsUntil and purgeAt = max(rule, eventsUntil), the upgrade steps, and not_found for revoke-all on a deleted user; this item is updated with it in the same pass."
+          "reviewed_revision": 13,
+          "review_note": "Read ARC-0036 r13: review 11 keeps admin-written events through the target's deletion. This item is implemented and stays as built; the change is built by the review 11 tasks (IMP-0057 to IMP-0063), which name the files they change."
         },
         {
           "id": "ARC-0015",
           "relation": "implements",
-          "reviewed_revision": 12,
-          "review_note": "Read ARC-0015 r12 (records pass 6): the cursor takes _id as its last key after _creationTime; built by IMP-0056, so this item's own contract is unchanged."
+          "reviewed_revision": 13,
+          "review_note": "Read ARC-0015 r13: review 11 adds optional fields, indexes and the admin and linking flows to the component. This item is implemented and stays as built; the change is built by the review 11 tasks (IMP-0057 to IMP-0063), which name the files they change."
         },
         {
           "id": "IMP-0010",
@@ -19314,14 +19314,14 @@
         {
           "id": "REQ-0020",
           "relation": "verifies",
-          "reviewed_revision": 12,
-          "review_note": "Read REQ-0020 r12 (records pass 7): sessions gain eventsUntil and purgeAt = max(rule, eventsUntil), and revoking a session that is not live writes nothing (review 10 sections 20 and 21); this item is updated with it in the same pass."
+          "reviewed_revision": 13,
+          "review_note": "Read REQ-0020 r13: review 11 adds the email fields to accounts and users and actorUserId to authEvents. This item is implemented and stays as built; the change is built by the review 11 tasks (IMP-0057 to IMP-0063), which name the files they change."
         },
         {
           "id": "REQ-0021",
           "relation": "verifies",
-          "reviewed_revision": 6,
-          "review_note": "Read REQ-0021 r6 (records pass 7): an event naming a session is written only with a change to the live session and raises its row's eventsUntil; revoking an ended session records nothing; this item is updated with it in the same pass."
+          "reviewed_revision": 7,
+          "review_note": "Read REQ-0021 r7: review 11 adds actorUserId to admin-written events and keeps them through the target's deletion. This item is implemented and stays as built; the change is built by the review 11 tasks (IMP-0057 to IMP-0063), which name the files they change."
         },
         {
           "id": "IMP-0052",
@@ -19412,8 +19412,8 @@
         {
           "id": "REQ-0055",
           "relation": "implements",
-          "reviewed_revision": 5,
-          "review_note": "Read REQ-0055 r5: the one validated configuration; the length limits."
+          "reviewed_revision": 6,
+          "review_note": "Read REQ-0055 r6: review 11 adds admins.userIds and two buckets, nine in all, and the provider factories. This item is implemented and stays as built; the change is built by the review 11 tasks (IMP-0057 to IMP-0063), which name the files they change."
         },
         {
           "id": "REQ-0046",
@@ -19436,14 +19436,14 @@
         {
           "id": "ARC-0004",
           "relation": "implements",
-          "reviewed_revision": 13,
-          "review_note": "Read ARC-0004 r13 (records pass 6): the user-id limit and the staged key listed as owned by the command line; carried here where this item states the matter."
+          "reviewed_revision": 14,
+          "review_note": "Read ARC-0004 r14: review 11 adds admins.userIds and two buckets, nine in all, and validateConfig's provider checks; credentials follow ARC-0043's naming rule. This item is implemented and stays as built; the change is built by the review 11 tasks (IMP-0057 to IMP-0063), which name the files they change."
         },
         {
           "id": "ARC-0026",
           "relation": "implements",
-          "reviewed_revision": 9,
-          "review_note": "Read ARC-0026 r9: the table of codes."
+          "reviewed_revision": 10,
+          "review_note": "Read ARC-0026 r10: review 11 gives the existence rule one exception, for listed admins on the admin routes. This item is implemented and stays as built; the change is built by the review 11 tasks (IMP-0057 to IMP-0063), which name the files they change."
         },
         {
           "id": "ARC-0039",
@@ -19460,14 +19460,14 @@
         {
           "id": "ARC-0005",
           "relation": "implements",
-          "reviewed_revision": 13,
-          "review_note": "Read ARC-0005 r13 (records pass 7): sessions gain eventsUntil, revokeSession's already_ended, checkSession's owner on not_live, the second event writer and limit bounding rows returned; this item is updated with it in the same pass."
+          "reviewed_revision": 14,
+          "review_note": "Read ARC-0005 r14: review 11 adds the email fields, actorUserId, four indexes and the admin and linking flows. This item is implemented and stays as built; the change is built by the review 11 tasks (IMP-0057 to IMP-0063), which name the files they change."
         },
         {
           "id": "ARC-0023",
           "relation": "implements",
-          "reviewed_revision": 15,
-          "review_note": "Read ARC-0023 r15: section 22 changes what EVO_AUTH_STAGED_SIGNING_KEY holds after activation; IMP-0042 rewrote the staged entry's purpose in definition.ts and regenerated the reference page; this implemented task is not reworded."
+          "reviewed_revision": 16,
+          "review_note": "Read ARC-0023 r16: review 11 has init and check use the naming rule and check compare oidc() endpoints with discovery. This item is implemented and stays as built; the change is built by the review 11 tasks (IMP-0057 to IMP-0063), which name the files they change."
         },
         {
           "id": "IMP-0008",
@@ -19574,8 +19574,8 @@
         {
           "id": "REQ-0055",
           "relation": "verifies",
-          "reviewed_revision": 5,
-          "review_note": "Read REQ-0055 r5: the length limits are enforced by name."
+          "reviewed_revision": 6,
+          "review_note": "Read REQ-0055 r6: review 11 adds admins.userIds and two buckets, nine in all, and the provider factories. This item is implemented and stays as built; the change is built by the review 11 tasks (IMP-0057 to IMP-0063), which name the files they change."
         },
         {
           "id": "REQ-0010",
@@ -19698,8 +19698,8 @@
         {
           "id": "REQ-0044",
           "relation": "implements",
-          "reviewed_revision": 9,
-          "review_note": "Builds the fifth self-service endpoint, POST {basePath}/sessions/revoke-all."
+          "reviewed_revision": 10,
+          "review_note": "Read REQ-0044 r10: review 11 adds POST {basePath}/account/unlink with the same rules and reverification. This item is implemented and stays as built; the change is built by the review 11 tasks (IMP-0057 to IMP-0063), which name the files they change."
         },
         {
           "id": "REQ-0027",
@@ -19716,32 +19716,32 @@
         {
           "id": "REQ-0019",
           "relation": "implements",
-          "reviewed_revision": 10,
-          "review_note": "Counts the route against the existing self_service bucket."
+          "reviewed_revision": 11,
+          "review_note": "Read REQ-0019 r11: review 11 adds the per-session admin_read and admin_write buckets, making nine. This item is implemented and stays as built; the change is built by the review 11 tasks (IMP-0057 to IMP-0063), which name the files they change."
         },
         {
           "id": "ARC-0022",
           "relation": "implements",
-          "reviewed_revision": 12,
-          "review_note": "Read ARC-0022 r12 (records pass 7): POST /sessions/revoke reads the target once with the same calls for every target not the caller's own, and answers the caller's own ended session 200; this item is updated with it in the same pass."
+          "reviewed_revision": 13,
+          "review_note": "Read ARC-0022 r13: review 11 adds POST /account/unlink and providerUserId in GET /me's accounts. This item is implemented and stays as built; the change is built by the review 11 tasks (IMP-0057 to IMP-0063), which name the files they change."
         },
         {
           "id": "ARC-0010",
           "relation": "implements",
-          "reviewed_revision": 13,
-          "review_note": "Adds the route to the route table."
+          "reviewed_revision": 14,
+          "review_note": "Read ARC-0010 r14: review 11 adds the admin routes, POST /account/unlink and intent=link to the route table. This item is implemented and stays as built; the change is built by the review 11 tasks (IMP-0057 to IMP-0063), which name the files they change."
         },
         {
           "id": "ARC-0011",
           "relation": "implements",
-          "reviewed_revision": 14,
-          "review_note": "Names the route in the self_service bucket's description."
+          "reviewed_revision": 15,
+          "review_note": "Read ARC-0011 r15: review 11 adds admin_read and admin_write, nine buckets, and counts POST /account/unlink in self_service. This item is implemented and stays as built; the change is built by the review 11 tasks (IMP-0057 to IMP-0063), which name the files they change."
         },
         {
           "id": "ARC-0018",
           "relation": "implements",
-          "reviewed_revision": 11,
-          "review_note": "Read ARC-0018 r11 (records pass 7): the truncation notice's old default is gone and the per-provider key is signInWith.{id}; this item is updated with it in the same pass."
+          "reviewed_revision": 12,
+          "review_note": "Read ARC-0018 r12: review 11 adds the user id, Connect account and unlinking to UserProfile, and AdminPanel in its own entry. This item is implemented and stays as built; the change is built by the review 11 tasks (IMP-0057 to IMP-0063), which name the files they change."
         },
         {
           "id": "IMP-0013",
@@ -19860,8 +19860,8 @@
         {
           "id": "REQ-0044",
           "relation": "verifies",
-          "reviewed_revision": 9,
-          "review_note": "Checks the fifth endpoint."
+          "reviewed_revision": 10,
+          "review_note": "Read REQ-0044 r10: review 11 adds POST {basePath}/account/unlink with the same rules and reverification. This item is implemented and stays as built; the change is built by the review 11 tasks (IMP-0057 to IMP-0063), which name the files they change."
         },
         {
           "id": "REQ-0027",
@@ -19878,8 +19878,8 @@
         {
           "id": "REQ-0019",
           "relation": "verifies",
-          "reviewed_revision": 10,
-          "review_note": "Checks the self_service bucket on the route."
+          "reviewed_revision": 11,
+          "review_note": "Read REQ-0019 r11: review 11 adds the per-session admin_read and admin_write buckets, making nine. This item is implemented and stays as built; the change is built by the review 11 tasks (IMP-0057 to IMP-0063), which name the files they change."
         },
         {
           "id": "IMP-0054",
@@ -20016,14 +20016,14 @@
         {
           "id": "ARC-0036",
           "relation": "implements",
-          "reviewed_revision": 12,
-          "review_note": "Read ARC-0036 r12 (records pass 7): revokeSession acts only on a live session, eventsUntil and purgeAt = max(rule, eventsUntil), the upgrade steps, and not_found for revoke-all on a deleted user; this item is updated with it in the same pass."
+          "reviewed_revision": 13,
+          "review_note": "Read ARC-0036 r13: review 11 keeps admin-written events through the target's deletion. This item is implemented and stays as built; the change is built by the review 11 tasks (IMP-0057 to IMP-0063), which name the files they change."
         },
         {
           "id": "ARC-0005",
           "relation": "implements",
-          "reviewed_revision": 13,
-          "review_note": "Read ARC-0005 r13 (records pass 7): sessions gain eventsUntil, revokeSession's already_ended, checkSession's owner on not_live, the second event writer and limit bounding rows returned; this item is updated with it in the same pass."
+          "reviewed_revision": 14,
+          "review_note": "Read ARC-0005 r14: review 11 adds the email fields, actorUserId, four indexes and the admin and linking flows. This item is implemented and stays as built; the change is built by the review 11 tasks (IMP-0057 to IMP-0063), which name the files they change."
         },
         {
           "id": "IMP-0031",
@@ -20268,14 +20268,14 @@
         {
           "id": "ARC-0015",
           "relation": "implements",
-          "reviewed_revision": 12,
-          "review_note": "Builds the cursor rule ARC-0015 now states."
+          "reviewed_revision": 13,
+          "review_note": "Read ARC-0015 r13: review 11 adds optional fields, indexes and the admin and linking flows to the component. This item is implemented and stays as built; the change is built by the review 11 tasks (IMP-0057 to IMP-0063), which name the files they change."
         },
         {
           "id": "ARC-0005",
           "relation": "implements",
-          "reviewed_revision": 13,
-          "review_note": "Read ARC-0005 r13 (records pass 7): sessions gain eventsUntil, revokeSession's already_ended, checkSession's owner on not_live, the second event writer and limit bounding rows returned; this item is updated with it in the same pass."
+          "reviewed_revision": 14,
+          "review_note": "Read ARC-0005 r14: review 11 adds the email fields, actorUserId, four indexes and the admin and linking flows. This item is implemented and stays as built; the change is built by the review 11 tasks (IMP-0057 to IMP-0063), which name the files they change."
         },
         {
           "id": "IMP-0052",
@@ -20430,6 +20430,2509 @@
           "revision": 3,
           "summary": "Marked implemented: written by IMP-0056; conformance check 4 on c0a652c found its cases present."
         }
+      ]
+    },
+    {
+      "id": "IMP-0057",
+      "revision": 1,
+      "kind": "task",
+      "title": "Review 11 step 1: the public Provider type and the credential naming rule",
+      "description": "Builds: the public half of ARC-0040 and all of ARC-0043 (review 11 A1, A4; build order step 1). Core exports the type Provider and the input and result types it names from its root; authorizationUrl's prompt?: \"select_account\" becomes reauthenticate: boolean, which github() turns into prompt=select_account; the callback and start pass reauthenticate true for intent reverify; core catches a provider function that throws, rejects or returns the wrong shape and makes it oauth_failed, logged by event name only, so an app's own provider object cannot break the flow; validateConfig refuses a provider id outside ^[a-z][a-z0-9]{1,31}$ and a duplicate id, naming the provider. PROVIDER_CREDENTIALS is removed from packages/core/src/config/definition.ts in favour of PROVIDER_ID_PATTERN and providerCredentialNames(id); the definition table documents EVO_AUTH_{ID}_CLIENT_ID and EVO_AUTH_{ID}_CLIENT_SECRET once, and the generated reference is regenerated; the auth role's providerCredentials(id) reads the derived names on its first call for an id; createAuth refuses a configured provider whose credentials are missing, naming both variables; evo-auth init writes both variables for each provider of its skeleton and evo-auth check reports a missing one by name. The export list of the export check gains the new names. A new guide, docs/providers.md, explains a provider object of the app's own and the naming rule; docs/configuration.md and docs/command-line.md say the same. Depends on: IMP-0011, IMP-0029, IMP-0013, IMP-0017, IMP-0042 and IMP-0047, all implemented. Paths it may change: packages/core/src/providers/types.ts, packages/core/src/providers/index.ts, packages/core/src/providers/github.ts, packages/core/src/index.ts, packages/core/src/oauth/**, packages/core/src/config/**, packages/core/src/secrets/**, packages/core/src/create-auth.ts, packages/core/src/cli/init.ts, packages/core/src/cli/templates.ts, packages/core/src/cli/check.ts, packages/core/test/providers/**, packages/core/test/oauth/**, packages/core/test/config/**, packages/core/test/secrets/**, packages/core/test/handler/**, packages/core/test/cli/**, packages/core/test/cli-check/**, tests/acceptance/exports/phase-1-exports.json, docs/providers.md, docs/configuration.md, docs/command-line.md, docs/reference/configuration.md (regenerated with pnpm docs:generate). Done when: pnpm test:core test/providers test/oauth test/config test/secrets test/handler test/cli test/cli-check passes (TST-0081), pnpm check:docs passes, and after pnpm build, node tests/acceptance/exports/check-exports.mjs passes. Role: complex-coding. Review: security review (auth logic, tokens and secrets), covering only what this branch changes; the docs files it changes get an ordinary review. Tests it writes: TST-0081.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0001",
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0019",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0022",
+        "BRN-0023",
+        "BRN-0024",
+        "BRN-0025",
+        "BRN-0026",
+        "BRN-0027",
+        "BRN-0028",
+        "BRN-0029",
+        "BRN-0031",
+        "BRN-0032",
+        "BRN-0033",
+        "BRN-0034",
+        "BRN-0035",
+        "BRN-0036",
+        "BRN-0037",
+        "BRN-0038",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0044",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077"
+      ],
+      "links": [
+        {
+          "id": "REQ-0092",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0092 r1: the public Provider type and core catching a custom provider's faults."
+        },
+        {
+          "id": "REQ-0094",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0094 r1: the credential naming rule everywhere."
+        },
+        {
+          "id": "ARC-0040",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read ARC-0040 r1: the public type and the custom provider rules."
+        },
+        {
+          "id": "ARC-0043",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read ARC-0043 r1: the naming rule in the definition, secrets, createAuth, init and check."
+        },
+        {
+          "id": "IMP-0011",
+          "relation": "depends_on",
+          "reviewed_revision": 11,
+          "review_note": "Read IMP-0011 r11: the provider module it changes."
+        },
+        {
+          "id": "IMP-0029",
+          "relation": "depends_on",
+          "reviewed_revision": 14,
+          "review_note": "Read IMP-0029 r14: the secrets loader it changes."
+        },
+        {
+          "id": "IMP-0013",
+          "relation": "depends_on",
+          "reviewed_revision": 16,
+          "review_note": "Read IMP-0013 r16: createAuth, which refuses missing credentials."
+        },
+        {
+          "id": "IMP-0017",
+          "relation": "depends_on",
+          "reviewed_revision": 14,
+          "review_note": "Read IMP-0017 r14: init, which writes the variables."
+        },
+        {
+          "id": "IMP-0042",
+          "relation": "depends_on",
+          "reviewed_revision": 18,
+          "review_note": "Read IMP-0042 r18: check, which reports missing variables."
+        },
+        {
+          "id": "IMP-0047",
+          "relation": "depends_on",
+          "reviewed_revision": 11,
+          "review_note": "Read IMP-0047 r11: the generated reference it regenerates."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added for review 11 (records pass 10); the lead accepted it on the spec author's rulings in review 11 under DEC-0010, as IMP-0004 did for phase 1. Not built."
+        }
+      ]
+    },
+    {
+      "id": "IMP-0058",
+      "revision": 1,
+      "kind": "task",
+      "title": "Review 11 step 2: oauth2() and the provider conformance suite",
+      "description": "Builds: oauth2() of ARC-0040 and the conformance suite of ARC-0049 (review 11 A1, A2, A8; build order step 2). packages/core/src/providers/oauth2.ts makes the provider from {id, label, authorizationEndpoint, tokenEndpoint, userinfoEndpoint, scopes?, tokenAuth?, profile} with profile mapping providerUserId, login, name and avatarUrl through claim paths (email and emailVerified come in step 4, IMP-0060); the factory refuses its option faults with a TypeError naming the option, and validateConfig refuses a loopback http endpoint without cookies.devMode through the provider's endpoints member. The conformance suite, packages/core/test/providers/conformance.ts, runs for github() and for oauth2() configured against the fake GitHub, whose token endpoint also accepts client_secret_post; oidc() joins it in step 3. Root export oauth2; the export list gains it. docs/providers.md gains an oauth2() example with its two variables, and states that oauth2() sends no reauthentication prompt, so reverification proves control of the provider session only. Depends on: IMP-0057 and IMP-0022. Paths it may change: packages/core/src/providers/**, packages/core/src/config/**, packages/core/src/index.ts, packages/core/test/providers/**, packages/core/test/config/**, packages/core/test-support/fake-github.ts, packages/core/test-support/fake-github.test.ts, tests/acceptance/exports/phase-1-exports.json, docs/providers.md, docs/security-model.md. Done when: pnpm test:core test/providers test/config test-support passes (TST-0082), and after pnpm build, node tests/acceptance/exports/check-exports.mjs passes. Role: complex-coding. Review: security review (auth logic, tokens and secrets), covering only what this branch changes; the docs files it changes get an ordinary review. Tests it writes: TST-0082.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0001",
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0019",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0022",
+        "BRN-0023",
+        "BRN-0024",
+        "BRN-0025",
+        "BRN-0026",
+        "BRN-0027",
+        "BRN-0028",
+        "BRN-0029",
+        "BRN-0031",
+        "BRN-0032",
+        "BRN-0033",
+        "BRN-0034",
+        "BRN-0035",
+        "BRN-0036",
+        "BRN-0037",
+        "BRN-0038",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0044",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077"
+      ],
+      "links": [
+        {
+          "id": "REQ-0092",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0092 r1: oauth2() and the conformance suite."
+        },
+        {
+          "id": "ARC-0040",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read ARC-0040 r1: the oauth2() factory."
+        },
+        {
+          "id": "ARC-0049",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read ARC-0049 r1: the conformance suite."
+        },
+        {
+          "id": "IMP-0057",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Read IMP-0057 r1: the public type and the naming rule come first."
+        },
+        {
+          "id": "IMP-0022",
+          "relation": "depends_on",
+          "reviewed_revision": 14,
+          "review_note": "Read IMP-0022 r14: the fake GitHub the suite runs against."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added for review 11 (records pass 10); the lead accepted it on the spec author's rulings in review 11 under DEC-0010, as IMP-0004 did for phase 1. Not built."
+        }
+      ]
+    },
+    {
+      "id": "IMP-0059",
+      "revision": 1,
+      "kind": "task",
+      "title": "Review 11 step 3: oidc(), id_token checks and the fake OIDC provider",
+      "description": "Builds: oidc() of ARC-0040, ARC-0041, ARC-0042's nonce, the fake OIDC provider of ARC-0049, and check's discovery comparison of ARC-0043 (review 11 A2, A3, A7, A8; build order step 3). The sealed attempt gains the nonce, made at every start and passed to authorizationUrl; ProviderTokens gains idToken; fetchProfile gets the context of ARC-0040, with reauthenticatedAfter set from the attempt's exp for a reverify callback; openFlow refuses an attempt without a nonce. oidc() sends prompt=login and max_age=0 when reauthenticate is true. packages/core/test-support/fake-oidc.ts serves the discovery document, the JWKS, authorize, token and user-info endpoints and the switches of ARC-0049, and oidc() joins the conformance suite. Root export oidc; the export check stops refusing names that match oidc (its pattern for the generic provider goes, since REQ-0038 and REQ-0070 no longer leave it out) and its list gains oidc. The acceptance suite gains the case of goal 1 (TST-0085): the stack's copy of the example swaps shared/providers.ts for [githubForTesting(...), oidc({...})] pointing at the fake OIDC provider on loopback http with cookies.devMode, and nothing else of the example changes. docs/providers.md gains an oidc() example, the reauthentication limit when auth_time is absent and the check comparison; docs/security-model.md states the id_token checks and the limit. Owner's item (not a test, lead ruling): one real OIDC sign-in against a provider the owner already has an account with, the provider being the owner's choice, before oidc() is called done (review 11 C). Depends on: IMP-0058, IMP-0034, IMP-0035, IMP-0036, IMP-0042 and IMP-0024. Paths it may change: packages/core/src/providers/**, packages/core/src/oauth/**, packages/core/src/cli/check.ts, packages/core/src/index.ts, packages/core/test/providers/**, packages/core/test/oauth/**, packages/core/test/oauth-state/**, packages/core/test/reverify/**, packages/core/test/cli-check/**, packages/core/test-support/fake-oidc.ts, packages/core/test-support/fake-oidc.test.ts, packages/core/test-support/index.ts, tests/acceptance/app/**, tests/acceptance/exports/**, docs/providers.md, docs/security-model.md, docs/command-line.md. Done when: pnpm test:core test/providers test/oauth test/oauth-state test/reverify test/cli-check test-support passes (TST-0083, TST-0084), and after pnpm build, node tests/acceptance/exports/check-exports.mjs passes and pnpm test:browser --grep \"second provider\" passes in Chromium, Firefox and WebKit (TST-0085). Role: complex-coding. Review: security review (auth logic, tokens and secrets), covering only what this branch changes; the docs files it changes get an ordinary review. Tests it writes: TST-0083, TST-0084, TST-0085.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0001",
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0019",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0022",
+        "BRN-0023",
+        "BRN-0024",
+        "BRN-0025",
+        "BRN-0026",
+        "BRN-0027",
+        "BRN-0028",
+        "BRN-0029",
+        "BRN-0031",
+        "BRN-0032",
+        "BRN-0033",
+        "BRN-0034",
+        "BRN-0035",
+        "BRN-0036",
+        "BRN-0037",
+        "BRN-0038",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0044",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077"
+      ],
+      "links": [
+        {
+          "id": "REQ-0092",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0092 r1: oidc() and check's discovery comparison."
+        },
+        {
+          "id": "REQ-0093",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0093 r1: the id_token checks and the nonce."
+        },
+        {
+          "id": "REQ-0097",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0097 r1: oidc()'s prompt and the auth_time check."
+        },
+        {
+          "id": "ARC-0040",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read ARC-0040 r1: the oidc() factory."
+        },
+        {
+          "id": "ARC-0041",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read ARC-0041 r1: the id_token verifier."
+        },
+        {
+          "id": "ARC-0042",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read ARC-0042 r1: the nonce in the sealed attempt."
+        },
+        {
+          "id": "ARC-0043",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read ARC-0043 r1: check's comparison with the discovery document."
+        },
+        {
+          "id": "ARC-0049",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read ARC-0049 r1: the fake OIDC provider."
+        },
+        {
+          "id": "IMP-0058",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Read IMP-0058 r1: oauth2() and the conformance suite come first."
+        },
+        {
+          "id": "IMP-0034",
+          "relation": "depends_on",
+          "reviewed_revision": 11,
+          "review_note": "Read IMP-0034 r11: the sealed sign-in cookie gains the nonce."
+        },
+        {
+          "id": "IMP-0035",
+          "relation": "depends_on",
+          "reviewed_revision": 16,
+          "review_note": "Read IMP-0035 r16: start and callback pass the nonce and the context."
+        },
+        {
+          "id": "IMP-0036",
+          "relation": "depends_on",
+          "reviewed_revision": 15,
+          "review_note": "Read IMP-0036 r15: reverification passes the start time."
+        },
+        {
+          "id": "IMP-0042",
+          "relation": "depends_on",
+          "reviewed_revision": 18,
+          "review_note": "Read IMP-0042 r18: check gains the discovery comparison."
+        },
+        {
+          "id": "IMP-0024",
+          "relation": "depends_on",
+          "reviewed_revision": 14,
+          "review_note": "Read IMP-0024 r14: the acceptance stack gains the goal 1 case."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added for review 11 (records pass 10); the lead accepted it on the spec author's rulings in review 11 under DEC-0010, as IMP-0004 did for phase 1. Not built."
+        }
+      ]
+    },
+    {
+      "id": "IMP-0060",
+      "revision": 1,
+      "kind": "task",
+      "title": "Review 11 step 4: the email fields",
+      "description": "Builds: ARC-0044 and the email half of ARC-0040's profile maps (review 11 A5; build order step 4). ProviderProfile gains email? and emailVerified?; oauth2()'s profile map gains email and emailVerified and its factory refuses emailVerified mapped to the constant true; oidc()'s defaults read email and email_verified; the callback bounds and filters email (254 characters, no control character) and sets emailVerified only from the boolean true; the accounts record gains email? and emailVerified? and users gains email?, in records.ts, the in-memory adapter and the Convex component's schema and validators; completeSignIn writes and updates them, users.email following the primary account; AuthApiUser gains email. Nothing reads an email to find or link a user. github() is unchanged. CHANGELOG.md's upgrade note says the component schema gained optional fields only. docs/providers.md and docs/server-api.md say email is display data only. Depends on: IMP-0059, IMP-0008, IMP-0014, IMP-0016 and IMP-0035. Paths it may change: packages/core/src/providers/**, packages/core/src/oauth/**, packages/core/src/storage/**, packages/core/src/testing/**, packages/core/src/api/**, packages/convex/src/component/**, packages/convex/src/client/**, packages/core/test/providers/**, packages/core/test/oauth/**, packages/core/test/storage/**, packages/core/test/session/**, packages/core/test/api/**, packages/convex/test/component/**, packages/convex/test/client/**, CHANGELOG.md, docs/providers.md, docs/server-api.md. Done when: pnpm test:core test/providers test/oauth test/storage test/session test/api and pnpm test:convex test/component test/client pass (TST-0086), and pnpm check:schema passes. Role: complex-coding. Review: security review (auth logic, tokens and secrets), covering only what this branch changes; the docs files it changes get an ordinary review. Tests it writes: TST-0086.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0001",
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0019",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0022",
+        "BRN-0023",
+        "BRN-0024",
+        "BRN-0025",
+        "BRN-0026",
+        "BRN-0027",
+        "BRN-0028",
+        "BRN-0029",
+        "BRN-0031",
+        "BRN-0032",
+        "BRN-0033",
+        "BRN-0034",
+        "BRN-0035",
+        "BRN-0036",
+        "BRN-0037",
+        "BRN-0038",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0044",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077"
+      ],
+      "links": [
+        {
+          "id": "REQ-0095",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0095 r1: email as display data only."
+        },
+        {
+          "id": "ARC-0044",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read ARC-0044 r1: the email fields of the account and user records."
+        },
+        {
+          "id": "ARC-0040",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read ARC-0040 r1: the email entries of the profile maps."
+        },
+        {
+          "id": "IMP-0059",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Read IMP-0059 r1: oidc()'s defaults gain email."
+        },
+        {
+          "id": "IMP-0008",
+          "relation": "depends_on",
+          "reviewed_revision": 12,
+          "review_note": "Read IMP-0008 r12: records and the in-memory adapter."
+        },
+        {
+          "id": "IMP-0014",
+          "relation": "depends_on",
+          "reviewed_revision": 13,
+          "review_note": "Read IMP-0014 r13: AuthApiUser gains email."
+        },
+        {
+          "id": "IMP-0016",
+          "relation": "depends_on",
+          "reviewed_revision": 15,
+          "review_note": "Read IMP-0016 r15: the Convex component's schema."
+        },
+        {
+          "id": "IMP-0035",
+          "relation": "depends_on",
+          "reviewed_revision": 16,
+          "review_note": "Read IMP-0035 r16: completeSignIn writes the fields."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added for review 11 (records pass 10); the lead accepted it on the spec author's rulings in review 11 under DEC-0010, as IMP-0004 did for phase 1. Not built."
+        }
+      ]
+    },
+    {
+      "id": "IMP-0061",
+      "revision": 1,
+      "kind": "task",
+      "title": "Review 11 step 5: admin reads and routes in core, and the Convex component's functions",
+      "description": "Builds: ARC-0045 and ARC-0046 (review 11 B2 to B6, addendum B8 1 and 2; build order step 5). Config: admins.userIds (default empty) and rateLimits.admin_read and rateLimits.admin_write in the definition table, nine buckets, regenerated reference. Storage: actorUserId on authEvents and the optional actorUserId argument of recordEvent and writeSessionEvents; the indexes accounts.by_login, accounts.by_email, users.by_bannedAt and authEvents.by_userId_actorUserId in records.ts, the in-memory adapter and the Convex component's schema; the storage contract suite gains a case that both adapters order an absent field before any value; the flows adminListUsers, adminGetUser, adminListSessions and adminListEvents (with the users map of addendum B8 1) and the admin writes that pass the actor id, registered in the flow registry so the component runs them; cleanupBatch keeps events that carry an actorUserId. Routes: packages/core/src/admin with the nine routes of ARC-0046 in its order of checks, in the route table only when admins.userIds is not empty, the search and banned filter combining by AND (addendum B8 2), responses from allow-lists with Cache-Control: no-store, and the scoped exception to ARC-0026. The Convex package's prefix route and the proxy already forward every path under basePath, so they need no change; the component's storage adapter gains the new operations if its operation list names them. docs/server-api.md describes the admin routes beside the server API and that the internal ban stays; docs/security-model.md describes the admin surface, the 404 for non-admins and the kept actor events; docs/configuration.md describes admins.userIds; CHANGELOG.md's upgrade note lists the new optional field and indexes. Depends on: IMP-0060, IMP-0012, IMP-0013, IMP-0014, IMP-0015, IMP-0016, IMP-0033, IMP-0037 and IMP-0040. Paths it may change: packages/core/src/admin/**, packages/core/src/handler/**, packages/core/src/config/**, packages/core/src/ratelimit/**, packages/core/src/storage/**, packages/core/src/testing/**, packages/core/src/api/**, packages/convex/src/component/**, packages/convex/src/client/**, packages/core/test/admin/**, packages/core/test/handler/**, packages/core/test/config/**, packages/core/test/storage/**, packages/core/test/audit/**, packages/core/test/revoke/**, packages/core/test/ratelimit/**, packages/convex/test/component/**, packages/convex/test/client/**, docs/server-api.md, docs/security-model.md, docs/configuration.md, docs/reference/configuration.md (regenerated with pnpm docs:generate), CHANGELOG.md. Done when: pnpm test:core test/admin test/handler test/config test/storage test/audit test/revoke test/ratelimit passes (TST-0087, TST-0088, TST-0089), pnpm test:convex test/component test/client passes (TST-0090), and pnpm check:docs and pnpm check:schema pass. Role: complex-coding. Review: security review (auth logic, tokens, sessions and admin authorisation), covering only what this branch changes; the docs files it changes get an ordinary review. Tests it writes: TST-0087, TST-0088, TST-0089, TST-0090.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0001",
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0019",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0022",
+        "BRN-0023",
+        "BRN-0024",
+        "BRN-0025",
+        "BRN-0026",
+        "BRN-0027",
+        "BRN-0028",
+        "BRN-0029",
+        "BRN-0031",
+        "BRN-0032",
+        "BRN-0033",
+        "BRN-0034",
+        "BRN-0035",
+        "BRN-0036",
+        "BRN-0037",
+        "BRN-0038",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0044",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077"
+      ],
+      "links": [
+        {
+          "id": "REQ-0098",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0098 r1: the admin check and admins.userIds."
+        },
+        {
+          "id": "REQ-0099",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0099 r1: the routes and their protections."
+        },
+        {
+          "id": "REQ-0100",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0100 r1: the reads and the users map."
+        },
+        {
+          "id": "REQ-0101",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0101 r1: actorUserId, the write refusals and the kept events."
+        },
+        {
+          "id": "REQ-0102",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0102 r1: allow-listed responses."
+        },
+        {
+          "id": "ARC-0045",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read ARC-0045 r1: indexes, flows and actorUserId."
+        },
+        {
+          "id": "ARC-0046",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read ARC-0046 r1: the routes and their order of checks."
+        },
+        {
+          "id": "IMP-0060",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Read IMP-0060 r1: the email fields the search reads come first."
+        },
+        {
+          "id": "IMP-0012",
+          "relation": "depends_on",
+          "reviewed_revision": 15,
+          "review_note": "Read IMP-0012 r15: the rate limiter gains two buckets."
+        },
+        {
+          "id": "IMP-0013",
+          "relation": "depends_on",
+          "reviewed_revision": 16,
+          "review_note": "Read IMP-0013 r16: the handler and route table."
+        },
+        {
+          "id": "IMP-0014",
+          "relation": "depends_on",
+          "reviewed_revision": 13,
+          "review_note": "Read IMP-0014 r13: the server API flows the writes reuse."
+        },
+        {
+          "id": "IMP-0015",
+          "relation": "depends_on",
+          "reviewed_revision": 15,
+          "review_note": "Read IMP-0015 r15: the self-service checks the routes follow."
+        },
+        {
+          "id": "IMP-0016",
+          "relation": "depends_on",
+          "reviewed_revision": 15,
+          "review_note": "Read IMP-0016 r15: the Convex component schema and functions."
+        },
+        {
+          "id": "IMP-0033",
+          "relation": "depends_on",
+          "reviewed_revision": 14,
+          "review_note": "Read IMP-0033 r14: the event writers gain actorUserId."
+        },
+        {
+          "id": "IMP-0037",
+          "relation": "depends_on",
+          "reviewed_revision": 15,
+          "review_note": "Read IMP-0037 r15: the deletion cleanup keeps actor events."
+        },
+        {
+          "id": "IMP-0040",
+          "relation": "depends_on",
+          "reviewed_revision": 13,
+          "review_note": "Read IMP-0040 r13: the component's storage adapter."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added for review 11 (records pass 10); the lead accepted it on the spec author's rulings in review 11 under DEC-0010, as IMP-0004 did for phase 1. Not built. It carries the author's addendum B8, given after the records brief."
+        }
+      ]
+    },
+    {
+      "id": "IMP-0062",
+      "revision": 1,
+      "kind": "task",
+      "title": "Review 11 step 6: AdminPanel",
+      "description": "Builds: ARC-0047 (review 11 B1, B7, addendum B8 3; build order step 6). Starts only after the owner has approved the mockup PRD/mockups/REQ-0091.html (REQ-0091's mockup approval is pending; DEC-0010). The entry @evo-auth/react/admin (packages/react/package.json export \"./admin\", built to dist/admin) exports AdminPanel and its props type; the panel's views, its use of the response's users map, its not-available state on 404, no write control on itself or another admin, and ban, unban and delete through UserProfile's reverification flow and a fresh confirm click, with the pending action and target carried as UserProfile carries its pending delete. Strings join the overridable localization, styles the package stylesheet, with the existing CSS variables and class-name slots; desktop only. UserProfile shows the signed-in user's own id. The example app gains a page, examples/tanstack-convex/src/routes/admin.tsx, mounting AdminPanel, and its shared config sets admins.userIds to an empty list with a comment saying where an operator puts their id. The acceptance suite gains the case of goal 2 (TST-0092), with the stack's copy listing the signed-in test user as an admin. The export check's list gains the admin entry. docs/react.md describes AdminPanel and admins.userIds. Depends on: IMP-0061, IMP-0019, IMP-0043, IMP-0046 and IMP-0024, and on the owner's approval of REQ-0091's mockup. Paths it may change: packages/react/src/admin/**, packages/react/src/components/userProfile.tsx, packages/react/src/components/reverify.ts, packages/react/src/localization/**, packages/react/src/appearance/**, packages/react/src/styles.css, packages/react/package.json, packages/react/tsconfig.json, packages/react/test/admin/**, packages/react/test/components/**, examples/tanstack-convex/src/routes/admin.tsx, examples/tanstack-convex/src/routeTree.gen.ts (generated), examples/tanstack-convex/shared/auth-config.ts, tests/acceptance/app/**, tests/acceptance/exports/**, docs/react.md. Done when: pnpm test:react test/admin test/components passes (TST-0091); pnpm build and pnpm check:packed pass and show the admin entry in the packed manifest; node tests/acceptance/exports/check-exports.mjs passes; pnpm test:browser --grep \"admin\" passes in Chromium, Firefox and WebKit (TST-0092); and screenshots of every view at desktop width, taken in a real browser against the fake GitHub, match the approved mockup with no overflow or clipped text. Role: frontend. Review: security review (auth logic, tokens, sessions and admin authorisation), covering only what this branch changes; the docs files it changes get an ordinary review. Tests it writes: TST-0091, TST-0092.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0001",
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0019",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0022",
+        "BRN-0023",
+        "BRN-0024",
+        "BRN-0025",
+        "BRN-0026",
+        "BRN-0027",
+        "BRN-0028",
+        "BRN-0029",
+        "BRN-0031",
+        "BRN-0032",
+        "BRN-0033",
+        "BRN-0034",
+        "BRN-0035",
+        "BRN-0036",
+        "BRN-0037",
+        "BRN-0038",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0044",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077"
+      ],
+      "links": [
+        {
+          "id": "REQ-0091",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0091 r1: the admin page."
+        },
+        {
+          "id": "REQ-0102",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0102 r1: the page shows only allow-listed fields."
+        },
+        {
+          "id": "REQ-0098",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0098 r1: UserProfile shows the user's own id."
+        },
+        {
+          "id": "ARC-0047",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read ARC-0047 r1: AdminPanel and its entry."
+        },
+        {
+          "id": "IMP-0061",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Read IMP-0061 r1: the admin routes the page calls."
+        },
+        {
+          "id": "IMP-0019",
+          "relation": "depends_on",
+          "reviewed_revision": 11,
+          "review_note": "Read IMP-0019 r11: the styled components and UserProfile."
+        },
+        {
+          "id": "IMP-0043",
+          "relation": "depends_on",
+          "reviewed_revision": 10,
+          "review_note": "Read IMP-0043 r10: hooks and localization."
+        },
+        {
+          "id": "IMP-0046",
+          "relation": "depends_on",
+          "reviewed_revision": 12,
+          "review_note": "Read IMP-0046 r12: the example app's pages."
+        },
+        {
+          "id": "IMP-0024",
+          "relation": "depends_on",
+          "reviewed_revision": 14,
+          "review_note": "Read IMP-0024 r14: the acceptance stack gains the goal 2 case."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added for review 11 (records pass 10); the lead accepted it on the spec author's rulings in review 11 under DEC-0010, as IMP-0004 did for phase 1. Not built. It carries the author's addendum B8, given after the records brief."
+        }
+      ]
+    },
+    {
+      "id": "IMP-0063",
+      "revision": 1,
+      "kind": "task",
+      "title": "Review 11 step 7: explicit account linking and unlinking",
+      "description": "Builds: ARC-0048 and ARC-0042's link intent (review 11 A6; build order step 7). Core: GET {basePath}/{provider}/start?intent=link (the session read as at reverify start, a fresh lastVerifiedAt required, intent link sealed with the session id, reauthenticate true); the callback's link branch with the storage operation linkAccount; POST {basePath}/account/unlink, a self-service route behind reverification, refusing another user's or a missing account with 404 and the last account with 400, recomputing users.email; GET /me's accounts gain providerUserId. Convex: the component runs linkAccount and the unlink operation. React: UserProfile lists each configured provider with Connect account (reverification flow, confirm click, then the link start) and each account with an unlink button when more than one remains, with overridable strings. docs/react.md and docs/providers.md describe linking; docs/security-model.md says linking never uses an email and why. Depends on: IMP-0062, IMP-0059, IMP-0060, IMP-0015 and IMP-0036. Paths it may change: packages/core/src/oauth/**, packages/core/src/storage/**, packages/core/src/selfservice/**, packages/core/src/handler/**, packages/core/src/testing/**, packages/convex/src/component/**, packages/convex/src/client/**, packages/react/src/components/userProfile.tsx, packages/react/src/components/reverify.ts, packages/react/src/hooks/**, packages/react/src/localization/**, packages/core/test/oauth/**, packages/core/test/oauth-state/**, packages/core/test/selfservice/**, packages/core/test/handler/**, packages/core/test/storage/**, packages/convex/test/component/**, packages/react/test/components/**, packages/react/test/hooks/**, docs/react.md, docs/providers.md, docs/security-model.md. Done when: pnpm test:core test/oauth test/oauth-state test/selfservice test/handler test/storage, pnpm test:convex test/component and pnpm test:react test/components test/hooks pass (TST-0093). Role: complex-coding. Review: security review (auth logic, tokens, sessions and admin authorisation), covering only what this branch changes; the docs files it changes get an ordinary review. Tests it writes: TST-0093.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0001",
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0019",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0022",
+        "BRN-0023",
+        "BRN-0024",
+        "BRN-0025",
+        "BRN-0026",
+        "BRN-0027",
+        "BRN-0028",
+        "BRN-0029",
+        "BRN-0031",
+        "BRN-0032",
+        "BRN-0033",
+        "BRN-0034",
+        "BRN-0035",
+        "BRN-0036",
+        "BRN-0037",
+        "BRN-0038",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0044",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077"
+      ],
+      "links": [
+        {
+          "id": "REQ-0096",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0096 r1: explicit linking and unlinking."
+        },
+        {
+          "id": "REQ-0044",
+          "relation": "implements",
+          "reviewed_revision": 10,
+          "review_note": "Read REQ-0044 r10: the unlink self-service route."
+        },
+        {
+          "id": "ARC-0048",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read ARC-0048 r1: the linking flow and the unlink route."
+        },
+        {
+          "id": "ARC-0042",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read ARC-0042 r1: the link intent in the sealed attempt."
+        },
+        {
+          "id": "IMP-0062",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Read IMP-0062 r1: step 6 comes first and also changes UserProfile."
+        },
+        {
+          "id": "IMP-0059",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Read IMP-0059 r1: the nonce and the intent handling of the sealed attempt."
+        },
+        {
+          "id": "IMP-0060",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Read IMP-0060 r1: linked accounts carry the email fields."
+        },
+        {
+          "id": "IMP-0015",
+          "relation": "depends_on",
+          "reviewed_revision": 15,
+          "review_note": "Read IMP-0015 r15: the self-service routes the unlink route joins."
+        },
+        {
+          "id": "IMP-0036",
+          "relation": "depends_on",
+          "reviewed_revision": 15,
+          "review_note": "Read IMP-0036 r15: the reverification the link start reads."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added for review 11 (records pass 10); the lead accepted it on the spec author's rulings in review 11 under DEC-0010, as IMP-0004 did for phase 1. Not built."
+        }
+      ]
+    },
+    {
+      "id": "TST-0081",
+      "revision": 1,
+      "kind": "automated_test",
+      "title": "Public Provider type and the credential naming rule",
+      "description": "Layer: core. Proves: an app's own provider object works and is contained, and provider credentials follow the naming rule (REQ-0092, REQ-0094). How: sign in with a stand-in provider object of type Provider with id acme against a local stub; make each of its functions throw, reject and return the wrong shape; read credentials for acme, github and a provider with one variable missing through each role; call createAuth with acme configured and its variables missing; run init and check on a config naming acme; give validateConfig the ids Acme, a, a 33-character id and a duplicate. Passes when: the stand-in signs in; each fault gives oauth_failed with no session and a log line naming the event only; providerCredentials reads EVO_AUTH_ACME_CLIENT_ID and EVO_AUTH_ACME_CLIENT_SECRET and returns the same frozen object on a second call, null with both unset, and a refusal naming the missing one with only one set; render and proxy roles have no providerCredentials; createAuth and check name both missing variables and neither value; init's .env.example lists both variables for each skeleton provider; each bad id is refused naming the provider; github() still sends prompt=select_account for a reverify start; PROVIDER_CREDENTIALS no longer exists. Written by IMP-0057.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0001",
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0019",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0022",
+        "BRN-0023",
+        "BRN-0024",
+        "BRN-0025",
+        "BRN-0026",
+        "BRN-0027",
+        "BRN-0028",
+        "BRN-0029",
+        "BRN-0031",
+        "BRN-0032",
+        "BRN-0033",
+        "BRN-0034",
+        "BRN-0035",
+        "BRN-0036",
+        "BRN-0037",
+        "BRN-0038",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0044",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077"
+      ],
+      "links": [
+        {
+          "id": "REQ-0092",
+          "relation": "verifies",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0092 r1: a custom provider object is contained."
+        },
+        {
+          "id": "REQ-0094",
+          "relation": "verifies",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0094 r1: the naming rule."
+        },
+        {
+          "id": "IMP-0057",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Read IMP-0057 r1: tests the output of step 1."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added for review 11 (records pass 10); the lead accepted it on the spec author's rulings in review 11 under DEC-0010. Not written yet."
+        }
+      ]
+    },
+    {
+      "id": "TST-0082",
+      "revision": 1,
+      "kind": "automated_test",
+      "title": "oauth2() passes the provider conformance suite",
+      "description": "Layer: core, against the fake GitHub. Proves: oauth2() is a conforming provider and its option checks refuse what review 11 A2 lists (REQ-0092). How: run the conformance suite for github() and for oauth2() configured against the fake GitHub with client_secret_basic and with client_secret_post; sign in through oauth2() end to end; build oauth2() with each bad option (an http non-loopback endpoint, an endpoint with a query, a fragment or a user name, a scope with a space, a claim path a..b, a missing providerUserId path); validate a config with a loopback http endpoint with and without cookies.devMode. Passes when: every conformance case passes for both providers; the sign-in creates a session with the mapped profile, a numeric id written as decimal text; each bad option is a TypeError naming the option and not its value; the loopback endpoint is refused without devMode and accepted with it. Written by IMP-0058.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0001",
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0019",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0022",
+        "BRN-0023",
+        "BRN-0024",
+        "BRN-0025",
+        "BRN-0026",
+        "BRN-0027",
+        "BRN-0028",
+        "BRN-0029",
+        "BRN-0031",
+        "BRN-0032",
+        "BRN-0033",
+        "BRN-0034",
+        "BRN-0035",
+        "BRN-0036",
+        "BRN-0037",
+        "BRN-0038",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0044",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077"
+      ],
+      "links": [
+        {
+          "id": "REQ-0092",
+          "relation": "verifies",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0092 r1: oauth2() and the conformance suite."
+        },
+        {
+          "id": "IMP-0058",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Read IMP-0058 r1: tests the output of step 2."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added for review 11 (records pass 10); the lead accepted it on the spec author's rulings in review 11 under DEC-0010. Not written yet."
+        }
+      ]
+    },
+    {
+      "id": "TST-0083",
+      "revision": 1,
+      "kind": "automated_test",
+      "title": "oidc() id_token checks refuse every fault of the fake OIDC provider",
+      "description": "Layer: core, against the fake OIDC provider. Proves: the id_token checks run in order and refuse each fault (REQ-0093), and oidc() conforms (REQ-0092). How: run the conformance suite for oidc(); sign in with a good RS256 token and a good ES256 token; then with each switch of the fake: wrong iss, wrong aud, a second aud without azp, wrong nonce, expired, iat beyond the skew, alg none, HS256, unknown kid, bad signature, sub of 256 characters, no id_token, a user-info sub that differs; with a header without kid and two candidate keys; run evo-auth check against a discovery document matching the config and one with a different token_endpoint; build oidc() without openid in scopes. Passes when: both good tokens sign in, with the nonce in the authorize URL equal to the sealed one; each fault is oauth_failed with no session and only the oauth cookie cleared; selection without kid verifies against the matching key; check reports the differing endpoint by name and exits 1, and passes on the match; the scopes without openid are refused naming scopes. Written by IMP-0059.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0001",
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0019",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0022",
+        "BRN-0023",
+        "BRN-0024",
+        "BRN-0025",
+        "BRN-0026",
+        "BRN-0027",
+        "BRN-0028",
+        "BRN-0029",
+        "BRN-0031",
+        "BRN-0032",
+        "BRN-0033",
+        "BRN-0034",
+        "BRN-0035",
+        "BRN-0036",
+        "BRN-0037",
+        "BRN-0038",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0044",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077"
+      ],
+      "links": [
+        {
+          "id": "REQ-0093",
+          "relation": "verifies",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0093 r1: each id_token check."
+        },
+        {
+          "id": "REQ-0092",
+          "relation": "verifies",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0092 r1: oidc() conforms and check compares discovery."
+        },
+        {
+          "id": "IMP-0059",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Read IMP-0059 r1: tests the output of step 3."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added for review 11 (records pass 10); the lead accepted it on the spec author's rulings in review 11 under DEC-0010. Not written yet."
+        }
+      ]
+    },
+    {
+      "id": "TST-0084",
+      "revision": 1,
+      "kind": "automated_test",
+      "title": "Reverification prompts and auth_time for each provider kind; the nonce in the sealed attempt",
+      "description": "Layer: core. Proves: each kind sends its own reauthentication prompt and oidc() refuses a stale auth_time (REQ-0097). How: start a reverify through github(), oauth2() and oidc(); complete the oidc reverify with auth_time before the start minus the skew, at the edge, after the start, and absent; open an attempt sealed without a nonce; measure the sealed attempt with the nonce and a 300-character redirect. Passes when: github() sends prompt=select_account, oidc() prompt=login and max_age=0, oauth2() no prompt; the stale auth_time is refused with oauth_failed and lastVerifiedAt unchanged, the others succeed and stamp lastVerifiedAt; the attempt without a nonce gets the generic refusal; the cookie stays under 4,096 bytes and its size is recorded. Written by IMP-0059.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0001",
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0019",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0022",
+        "BRN-0023",
+        "BRN-0024",
+        "BRN-0025",
+        "BRN-0026",
+        "BRN-0027",
+        "BRN-0028",
+        "BRN-0029",
+        "BRN-0031",
+        "BRN-0032",
+        "BRN-0033",
+        "BRN-0034",
+        "BRN-0035",
+        "BRN-0036",
+        "BRN-0037",
+        "BRN-0038",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0044",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077"
+      ],
+      "links": [
+        {
+          "id": "REQ-0097",
+          "relation": "verifies",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0097 r1: each kind's prompt and the auth_time check."
+        },
+        {
+          "id": "IMP-0059",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Read IMP-0059 r1: tests the output of step 3."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added for review 11 (records pass 10); the lead accepted it on the spec author's rulings in review 11 under DEC-0010. Not written yet."
+        }
+      ]
+    },
+    {
+      "id": "TST-0085",
+      "revision": 1,
+      "kind": "automated_test",
+      "title": "Acceptance: a second provider added by configuration, in three browsers",
+      "description": "Layer: browser acceptance (Chromium, Firefox, WebKit) on the example app. Proves: goal 1 (REQ-0103): a second provider is added by configuration alone. How: the stack's copy of the example swaps only shared/providers.ts for [githubForTesting(...), oidc({...})] pointing at the fake OIDC provider, with its two variables set; open the sign-in page, choose the second provider, return signed in; reload; sign out; sign in with GitHub. Passes when: the sign-in page lists both providers by label; the second provider's sign-in shows its avatar and name in UserButton and a Convex query reads the identity; the reload renders signed in; the GitHub sign-in makes a different user; the copy differs from the example in shared/providers.ts only. Written by IMP-0059.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0001",
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0019",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0022",
+        "BRN-0023",
+        "BRN-0024",
+        "BRN-0025",
+        "BRN-0026",
+        "BRN-0027",
+        "BRN-0028",
+        "BRN-0029",
+        "BRN-0031",
+        "BRN-0032",
+        "BRN-0033",
+        "BRN-0034",
+        "BRN-0035",
+        "BRN-0036",
+        "BRN-0037",
+        "BRN-0038",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0044",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077"
+      ],
+      "links": [
+        {
+          "id": "REQ-0103",
+          "relation": "verifies",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0103 r1: goal 1 in the real stack."
+        },
+        {
+          "id": "REQ-0092",
+          "relation": "verifies",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0092 r1: oidc() works end to end."
+        },
+        {
+          "id": "IMP-0059",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Read IMP-0059 r1: tests the output of step 3."
+        },
+        {
+          "id": "IMP-0024",
+          "relation": "depends_on",
+          "reviewed_revision": 14,
+          "review_note": "Read IMP-0024 r14: runs on the acceptance stack."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added for review 11 (records pass 10); the lead accepted it on the spec author's rulings in review 11 under DEC-0010. Not written yet."
+        }
+      ]
+    },
+    {
+      "id": "TST-0086",
+      "revision": 1,
+      "kind": "automated_test",
+      "title": "Email is stored for display and never used to find or link a user",
+      "description": "Layer: core on the in-memory adapter, and the Convex component under convex-test. Proves: REQ-0095. How: sign in through oauth2() and oidc() asserting the same verified email for two different provider accounts; sign in again with a changed email; send an email of 255 characters, one with a control character, and emailVerified as the string \"true\"; build oauth2() with emailVerified mapped to the constant true; read the user through the server API; compare the component schema with the record shapes. Passes when: two users are created; the account rows hold email and emailVerified and the second sign-in updates them; users.email follows the primary account; the long and the control-character emails are not stored and the string \"true\" is stored as false; the constant true is refused naming emailVerified; AuthApiUser has email and GET /me does not; github() sends no email scope; the component schema has the optional fields and an old row without them reads emailVerified false. Written by IMP-0060.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0001",
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0019",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0022",
+        "BRN-0023",
+        "BRN-0024",
+        "BRN-0025",
+        "BRN-0026",
+        "BRN-0027",
+        "BRN-0028",
+        "BRN-0029",
+        "BRN-0031",
+        "BRN-0032",
+        "BRN-0033",
+        "BRN-0034",
+        "BRN-0035",
+        "BRN-0036",
+        "BRN-0037",
+        "BRN-0038",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0044",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077"
+      ],
+      "links": [
+        {
+          "id": "REQ-0095",
+          "relation": "verifies",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0095 r1: email as display data only."
+        },
+        {
+          "id": "IMP-0060",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Read IMP-0060 r1: tests the output of step 4."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added for review 11 (records pass 10); the lead accepted it on the spec author's rulings in review 11 under DEC-0010. Not written yet."
+        }
+      ]
+    },
+    {
+      "id": "TST-0087",
+      "revision": 1,
+      "kind": "automated_test",
+      "title": "Admin routes: who gets in, and the order of checks",
+      "description": "Layer: core on the in-memory adapter. Proves: REQ-0098 and REQ-0099. How: with admins.userIds empty, send GET and POST to every admin path; then list user A as admin and send each route with no token, a malformed token, a token of a revoked session, of a banned A, of a deleted user and of user B; send each POST with no Origin, Origin null and an unlisted origin; send a method the path does not list; send 301 GETs and 31 POSTs from one session in a window; send ban, unban and delete with lastVerifiedAt unset, stale and fresh; send revoke and revoke-all without fresh verification; send a malformed query and body; validate admins.userIds entries of 65 characters and with a control character. Passes when: with the empty list every path answers 404 for every method and makes no storage call; each failed admin check answers 404 not_found, the token failures and B's token with no storage call; the Origin refusals are 403 before any token is read; the unlisted method is 405 with Allow; the 301st GET and the 31st POST are 429 with Retry-After, counted in admin_read and admin_write; ban, unban and delete without fresh verification are 403 reverification_required and change nothing; revoke and revoke-all succeed without it; the malformed input is 400 invalid_request; the bad entries are refused naming admins.userIds; every response carries Cache-Control: no-store. Written by IMP-0061.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0001",
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0019",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0022",
+        "BRN-0023",
+        "BRN-0024",
+        "BRN-0025",
+        "BRN-0026",
+        "BRN-0027",
+        "BRN-0028",
+        "BRN-0029",
+        "BRN-0031",
+        "BRN-0032",
+        "BRN-0033",
+        "BRN-0034",
+        "BRN-0035",
+        "BRN-0036",
+        "BRN-0037",
+        "BRN-0038",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0044",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077"
+      ],
+      "links": [
+        {
+          "id": "REQ-0098",
+          "relation": "verifies",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0098 r1: who is an admin."
+        },
+        {
+          "id": "REQ-0099",
+          "relation": "verifies",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0099 r1: the routes' protections and order."
+        },
+        {
+          "id": "IMP-0061",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Read IMP-0061 r1: tests the output of step 5."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added for review 11 (records pass 10); the lead accepted it on the spec author's rulings in review 11 under DEC-0010. Not written yet."
+        }
+      ]
+    },
+    {
+      "id": "TST-0088",
+      "revision": 1,
+      "kind": "automated_test",
+      "title": "Admin reads return the bounded, allow-listed data, with the users map",
+      "description": "Layer: core on the in-memory adapter. Proves: REQ-0100 and REQ-0102. How: with 250 users, some banned, accounts with logins and emails, a user with private metadata, live, revoked and expired sessions and events written by users and by an admin, call each read as an admin: list pages with the cursor; search by exact id, login and email, by a prefix of each, and by a login and an email shared by several users; search plus the banned filter; user detail; sessions; events per user and site-wide over two pages, after deleting one user named on the page; then scan every response. Passes when: pages hold at most 100 users and the cursor reaches all 250 once; exact search finds the matches and a prefix finds none; search plus banned returns only banned matches (AND); user detail has isAdmin and no privateMetadata key; sessions lists only live ones with the four fields; events are newest first, 100 per page, each with type, at and the optional userId, sessionId, reason and actorUserId; users holds every user and actor id of the page with displayName and login only, and the deleted user is absent; no response holds privateMetadata, an address HMAC, a nonce hash, a generation, MAC material, purgeAt, eventsUntil, a provider token, a secret or the admins list. Written by IMP-0061.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0001",
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0019",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0022",
+        "BRN-0023",
+        "BRN-0024",
+        "BRN-0025",
+        "BRN-0026",
+        "BRN-0027",
+        "BRN-0028",
+        "BRN-0029",
+        "BRN-0031",
+        "BRN-0032",
+        "BRN-0033",
+        "BRN-0034",
+        "BRN-0035",
+        "BRN-0036",
+        "BRN-0037",
+        "BRN-0038",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0044",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077"
+      ],
+      "links": [
+        {
+          "id": "REQ-0100",
+          "relation": "verifies",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0100 r1: the reads and the users map."
+        },
+        {
+          "id": "REQ-0102",
+          "relation": "verifies",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0102 r1: nothing on the never-sent list."
+        },
+        {
+          "id": "IMP-0061",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Read IMP-0061 r1: tests the output of step 5."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added for review 11 (records pass 10); the lead accepted it on the spec author's rulings in review 11 under DEC-0010. Not written yet."
+        }
+      ]
+    },
+    {
+      "id": "TST-0089",
+      "revision": 1,
+      "kind": "automated_test",
+      "title": "Admin writes record the actor and may not touch the caller or another admin",
+      "description": "Layer: core on the in-memory adapter. Proves: REQ-0101. How: as admin A, with fresh verification, ban, unban and delete user C, revoke one of C's sessions and all of them; try each write on A and on admin B; run the deletion cleanup of C to the end with C holding more events than one batch; run the retention sweep past the expiry; revoke one of C's sessions that has already ended. Passes when: each write records its existing event type with userId C and actorUserId A (user_banned and session_revoked with reason ban; user_unbanned; user_deleted; session_revoked with reason admin; session_revoked with reason revoke_all); the writes on A and B are 400 invalid_request and change nothing; after the cleanup C's own events are gone and every event with actorUserId remains, and the cleanup finishes without reading a kept row twice; the sweep removes the kept events once expired; the ended session answers 200 and writes nothing; events written by self-service routes carry no actorUserId. Written by IMP-0061.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0001",
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0019",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0022",
+        "BRN-0023",
+        "BRN-0024",
+        "BRN-0025",
+        "BRN-0026",
+        "BRN-0027",
+        "BRN-0028",
+        "BRN-0029",
+        "BRN-0031",
+        "BRN-0032",
+        "BRN-0033",
+        "BRN-0034",
+        "BRN-0035",
+        "BRN-0036",
+        "BRN-0037",
+        "BRN-0038",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0044",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077"
+      ],
+      "links": [
+        {
+          "id": "REQ-0101",
+          "relation": "verifies",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0101 r1: what admin writes record and refuse."
+        },
+        {
+          "id": "IMP-0061",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Read IMP-0061 r1: tests the output of step 5."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added for review 11 (records pass 10); the lead accepted it on the spec author's rulings in review 11 under DEC-0010. Not written yet."
+        }
+      ]
+    },
+    {
+      "id": "TST-0090",
+      "revision": 1,
+      "kind": "automated_test",
+      "title": "Convex component: admin indexes, reads and the kept actor events under convex-test",
+      "description": "Layer: Convex component under convex-test with transactionLimits set. Proves: the admin reads and writes behave in the component as on the in-memory adapter (REQ-0100, REQ-0101). How: run the storage contract suite, including the new case that an absent field orders before any value, on the component; run the admin flows for search, the banned filter, sessions and events with the users map; delete a user with actor events and run the cleanup chain. Passes when: the contract suite passes; the schema has the new indexes and optional field and nothing else new; the reads match the in-memory results; the actor events survive the cleanup. Written by IMP-0061.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0001",
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0019",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0022",
+        "BRN-0023",
+        "BRN-0024",
+        "BRN-0025",
+        "BRN-0026",
+        "BRN-0027",
+        "BRN-0028",
+        "BRN-0029",
+        "BRN-0031",
+        "BRN-0032",
+        "BRN-0033",
+        "BRN-0034",
+        "BRN-0035",
+        "BRN-0036",
+        "BRN-0037",
+        "BRN-0038",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0044",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077"
+      ],
+      "links": [
+        {
+          "id": "REQ-0100",
+          "relation": "verifies",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0100 r1: the reads in the component."
+        },
+        {
+          "id": "REQ-0101",
+          "relation": "verifies",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0101 r1: the kept events in the component."
+        },
+        {
+          "id": "IMP-0061",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Read IMP-0061 r1: tests the output of step 5."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added for review 11 (records pass 10); the lead accepted it on the spec author's rulings in review 11 under DEC-0010. Not written yet."
+        }
+      ]
+    },
+    {
+      "id": "TST-0091",
+      "revision": 1,
+      "kind": "automated_test",
+      "title": "AdminPanel: views, reverification, not-available state, keyboard and contrast",
+      "description": "Layer: React under jsdom. Proves: REQ-0091, REQ-0102 and UserProfile showing the user id (REQ-0098). How: render AdminPanel against a stubbed fetch answering the admin routes: list, page forward and back, search, filter, open a user, revoke one and all sessions, ban, unban and delete with the server answering 403 reverification_required and then 200, and with 429 and 503; render it with every route answering 404; render it with the signed-in admin and another admin in the list; follow the events views with a users map that lacks one id; drive everything by keyboard; render with a partial localization and an appearance override; render UserProfile; import @evo-auth/react's main entry and check what it reaches. Passes when: each view shows the response's data and nothing else; on 403 the browser is sent to the provider start with intent reverify and a relative redirect, and on return the confirm step for that action and user shows and nothing is sent until it is clicked; 429 and 503 show an error line; 404 shows only the not-available state; no write control shows for itself or another admin; events show names from users and the id where it is missing; focus returns after each dialog; no style attribute and the contrast calculation passes with the default tokens; overrides apply; UserProfile shows the user id; the main entry does not reach packages/react/src/admin. Written by IMP-0062.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0001",
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0019",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0022",
+        "BRN-0023",
+        "BRN-0024",
+        "BRN-0025",
+        "BRN-0026",
+        "BRN-0027",
+        "BRN-0028",
+        "BRN-0029",
+        "BRN-0031",
+        "BRN-0032",
+        "BRN-0033",
+        "BRN-0034",
+        "BRN-0035",
+        "BRN-0036",
+        "BRN-0037",
+        "BRN-0038",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0044",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077"
+      ],
+      "links": [
+        {
+          "id": "REQ-0091",
+          "relation": "verifies",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0091 r1: the admin page."
+        },
+        {
+          "id": "REQ-0102",
+          "relation": "verifies",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0102 r1: the page shows only what the routes send."
+        },
+        {
+          "id": "REQ-0098",
+          "relation": "verifies",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0098 r1: UserProfile shows the user id."
+        },
+        {
+          "id": "IMP-0062",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Read IMP-0062 r1: tests the output of step 6."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added for review 11 (records pass 10); the lead accepted it on the spec author's rulings in review 11 under DEC-0010. Not written yet. It carries the author's addendum B8, given after the records brief."
+        }
+      ]
+    },
+    {
+      "id": "TST-0092",
+      "revision": 1,
+      "kind": "automated_test",
+      "title": "Acceptance: an administrator manages users from the admin page, in three browsers",
+      "description": "Layer: browser acceptance (Chromium, Firefox, WebKit) on the example app at desktop width, against the fake GitHub. Proves: goal 2 (REQ-0104) and the page (REQ-0091). How: the stack's copy lists the test admin in admins.userIds; sign in a second user in another context; as the admin open the admin page, search the second user's login, open them, revoke one session, ban them (through reverification and the confirm click), unban, and delete; view the site-wide events; then open the page as the second user and with the list empty. Passes when: each action takes effect (the revoked context loses access within a token lifetime, the banned user cannot sign in, the deleted user is gone); the events show the admin as actor by name; the second user and the empty-list copy see the not-available state. Written by IMP-0062.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0001",
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0019",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0022",
+        "BRN-0023",
+        "BRN-0024",
+        "BRN-0025",
+        "BRN-0026",
+        "BRN-0027",
+        "BRN-0028",
+        "BRN-0029",
+        "BRN-0031",
+        "BRN-0032",
+        "BRN-0033",
+        "BRN-0034",
+        "BRN-0035",
+        "BRN-0036",
+        "BRN-0037",
+        "BRN-0038",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0044",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077"
+      ],
+      "links": [
+        {
+          "id": "REQ-0104",
+          "relation": "verifies",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0104 r1: goal 2 in the real stack."
+        },
+        {
+          "id": "REQ-0091",
+          "relation": "verifies",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0091 r1: the page in three browsers."
+        },
+        {
+          "id": "IMP-0062",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Read IMP-0062 r1: tests the output of step 6."
+        },
+        {
+          "id": "IMP-0024",
+          "relation": "depends_on",
+          "reviewed_revision": 14,
+          "review_note": "Read IMP-0024 r14: runs on the acceptance stack."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added for review 11 (records pass 10); the lead accepted it on the spec author's rulings in review 11 under DEC-0010. Not written yet."
+        }
+      ]
+    },
+    {
+      "id": "TST-0093",
+      "revision": 1,
+      "kind": "automated_test",
+      "title": "Explicit linking and unlinking; never by email",
+      "description": "Layer: core on the in-memory adapter, the Convex component under convex-test, and React under jsdom. Proves: REQ-0096. How: sign in through two providers with the same verified email; with fresh verification, link a second provider account to user A; try to link an account owned by user B; start a link without fresh verification and with no refresh candidate; sign in through each linked account; unlink one of two accounts and then the last; unlink B's account from A; in React, click Connect account and Unlink with the server answering 403 and then 200. Passes when: the two sign-ins make two users; the link adds the account to A and changes no session or cookie but the oauth cookie; the link to B's account is oauth_failed and changes nothing; the start without fresh verification is refused with reverification_required and the one without a candidate makes no storage call; both accounts reach A; unlinking one works and recomputes the display email, the last is 400 and B's account is 404; GET /me's accounts carry providerUserId; UserProfile runs reverification and the confirm click before the link start and before an unlink. Written by IMP-0063.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0001",
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0019",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0022",
+        "BRN-0023",
+        "BRN-0024",
+        "BRN-0025",
+        "BRN-0026",
+        "BRN-0027",
+        "BRN-0028",
+        "BRN-0029",
+        "BRN-0031",
+        "BRN-0032",
+        "BRN-0033",
+        "BRN-0034",
+        "BRN-0035",
+        "BRN-0036",
+        "BRN-0037",
+        "BRN-0038",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0044",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077"
+      ],
+      "links": [
+        {
+          "id": "REQ-0096",
+          "relation": "verifies",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0096 r1: explicit linking only."
+        },
+        {
+          "id": "IMP-0063",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Read IMP-0063 r1: tests the output of step 7."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added for review 11 (records pass 10); the lead accepted it on the spec author's rulings in review 11 under DEC-0010. Not written yet."
+        }
+      ]
+    },
+    {
+      "id": "TST-0094",
+      "revision": 1,
+      "kind": "user_check",
+      "title": "Owner's check of goal 1: a second sign-in provider by configuration",
+      "description": "The owner's check of REQ-0103, run once IMP-0057 to IMP-0059 are merged. It uses the fakes, so it needs no account. The real OIDC sign-in against a provider the owner has an account with is the owner's item on IMP-0059, not part of this check.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0001",
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0019",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0022",
+        "BRN-0023",
+        "BRN-0024",
+        "BRN-0025",
+        "BRN-0026",
+        "BRN-0027",
+        "BRN-0028",
+        "BRN-0029",
+        "BRN-0031",
+        "BRN-0032",
+        "BRN-0033",
+        "BRN-0034",
+        "BRN-0035",
+        "BRN-0036",
+        "BRN-0037",
+        "BRN-0038",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0044",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077"
+      ],
+      "links": [
+        {
+          "id": "REQ-0103",
+          "relation": "verifies",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0103 r1: the owner follows goal 1."
+        },
+        {
+          "id": "IMP-0059",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Read IMP-0059 r1: oidc() and the acceptance case."
+        },
+        {
+          "id": "TST-0085",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Read TST-0085 r1: the acceptance case the owner runs."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added for review 11 (records pass 10); the lead accepted it on the spec author's rulings in review 11 under DEC-0010. Not written yet."
+        }
+      ],
+      "steps": [
+        "Open docs/providers.md. See an oauth2() example and an oidc() example, each with the two variables EVO_AUTH_{ID}_CLIENT_ID and EVO_AUTH_{ID}_CLIENT_SECRET it needs, and nothing to change inside Evo Auth.",
+        "Run pnpm test:browser --grep \"second provider\". See the case pass in Chromium, Firefox and WebKit.",
+        "Open tests/acceptance/app/stack.ts. See that the second provider is one more entry in the example's shared/providers.ts and that no other file of the example is changed."
+      ]
+    },
+    {
+      "id": "TST-0095",
+      "revision": 1,
+      "kind": "user_check",
+      "title": "Owner's check of goal 2: managing users from the admin page",
+      "description": "The owner's check of REQ-0104, run once IMP-0061 and IMP-0062 are merged, on the example app with the owner's GitHub OAuth app of REQ-0050, which phase 1's first real sign-in already needed.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0001",
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0019",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0022",
+        "BRN-0023",
+        "BRN-0024",
+        "BRN-0025",
+        "BRN-0026",
+        "BRN-0027",
+        "BRN-0028",
+        "BRN-0029",
+        "BRN-0031",
+        "BRN-0032",
+        "BRN-0033",
+        "BRN-0034",
+        "BRN-0035",
+        "BRN-0036",
+        "BRN-0037",
+        "BRN-0038",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0044",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077"
+      ],
+      "links": [
+        {
+          "id": "REQ-0104",
+          "relation": "verifies",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0104 r1: the owner follows goal 2."
+        },
+        {
+          "id": "IMP-0062",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Read IMP-0062 r1: AdminPanel and the example's admin page."
+        },
+        {
+          "id": "IMP-0061",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Read IMP-0061 r1: the admin routes."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added for review 11 (records pass 10); the lead accepted it on the spec author's rulings in review 11 under DEC-0010. Not written yet."
+        }
+      ],
+      "steps": [
+        "Start the example app, sign in with GitHub and open the profile page. See your user id.",
+        "Open /admin. See the not-available message, because no admin is listed yet.",
+        "Put your user id in admins.userIds in examples/tanstack-convex/shared/auth-config.ts and restart the app. Open /admin. See the user list with your user, marked admin.",
+        "Sign in in a second browser, then search for that browser's GitHub login exactly. See that user; search for part of the login and see nothing.",
+        "Open that user, revoke the second browser's session. See the second browser signed out within a few minutes.",
+        "Ban the user. See the browser go to GitHub and back, then a confirm button; click it and see the user marked banned and the second browser unable to sign in. Unban them.",
+        "Open the site-wide events. See the revoke and the ban, each naming you as the actor.",
+        "Look at your own row. See no ban, unban or delete control on yourself."
       ]
     }
   ]
