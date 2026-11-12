@@ -131532,11 +131532,11 @@
         },
         {
           "id": "DOC-0004",
-          "reviewed_revision": 23,
-          "review_note": "Marked implemented with evidence; contract unchanged."
+          "reviewed_revision": 24,
+          "review_note": "Read DOC-0004 r24: TST-0075 added for the example's Start wiring tests; no other item changed."
         }
       ],
-      "reviewed_sha256": "9cb2e48b73096726fcdb31a74a18cede6398d113bda2203454b8fc7d216b1652"
+      "reviewed_sha256": "600d34f303bf7ad65046210039c099843db6884f2b2ff80e6db895b8b3bf477e"
     },
     {
       "path": "PRD/prd.json",

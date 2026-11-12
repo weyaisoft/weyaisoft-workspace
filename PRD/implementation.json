@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 23,
+  "revision": 24,
   "document": "implementation_plan",
   "status": "accepted",
   "title": "Implementation Plan",
@@ -17635,6 +17635,106 @@
         {
           "revision": 6,
           "summary": "Kind normalised from check to automated_test for uniform records."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "TST-0075",
+      "revision": 1,
+      "kind": "automated_test",
+      "title": "Example app: Start server wiring",
+      "description": "Layer: the example app's own tests, against its real server started hidden on the loopback address with throwaway values. Proves: the Start wiring of the example does what a copier relies on. How: tests under examples/tanstack-convex/test/client-address and examples/tanstack-convex/test/start start the development server and the production build; a small HTTP server the test starts stands in for the Convex deployment. Passes when: getRequestIP() gives 127.0.0.1 for a local request and a forged X-Forwarded-For, X-Real-IP or Forwarded header does not change it; a request to the auth base path reaches the upstream with the proxy secret and that address, a forged client-address header is not passed on, and several Set-Cookie headers and a 307 come back untouched; GET / signed out returns 200 with Cache-Control private no-store, Vary Cookie and a Content-Security-Policy whose script-src names a nonce and has no unsafe-inline, two responses carry different nonces and every inline script carries its response's nonce; a request that needs the handshake gets a 307 with the same two headers; a server missing a required secret serves no request and names the variable and no value; the client bundle holds no secret name or value; a request carrying a refresh cookie leaves no cookie value in captured output. Written by IMP-0045.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0001",
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0019",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0022",
+        "BRN-0023",
+        "BRN-0024",
+        "BRN-0025",
+        "BRN-0026",
+        "BRN-0027",
+        "BRN-0028",
+        "BRN-0029",
+        "BRN-0031",
+        "BRN-0032",
+        "BRN-0033",
+        "BRN-0034",
+        "BRN-0035",
+        "BRN-0036",
+        "BRN-0037",
+        "BRN-0038",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0044",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055"
+      ],
+      "links": [
+        {
+          "id": "REQ-0032",
+          "relation": "verifies",
+          "reviewed_revision": 4,
+          "review_note": "Read REQ-0032 r4: with Convex the app proxies and forwards the client address with the proxy secret. In this item: the proxy cases."
+        },
+        {
+          "id": "REQ-0077",
+          "relation": "verifies",
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0077 r3: a fresh nonce for each response and no unsafe-inline. In this item: the nonce cases on the server; the three-browser load stays with TST-0062."
+        },
+        {
+          "id": "REQ-0079",
+          "relation": "verifies",
+          "reviewed_revision": 6,
+          "review_note": "Read REQ-0079 r6: the proxy logs no header and no cookie value. In this item: the captured-output case."
+        },
+        {
+          "id": "REQ-0083",
+          "relation": "verifies",
+          "reviewed_revision": 7,
+          "review_note": "Read REQ-0083 r7: the TanStack Start client-address snippet is proven by the example app's tests. In this item: the getRequestIP() cases."
+        },
+        {
+          "id": "IMP-0045",
+          "relation": "depends_on",
+          "reviewed_revision": 10,
+          "review_note": "Read IMP-0045 r10: its Done-when names the client-address test and the request for /. In this item: those checks and the rest of the lead's brief."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added by the lead during the build of IMP-0045: its tests had no test item to cite, so the traceability check refused them. Accepted with the task it serves; no contract of an upstream item changes."
         }
       ],
       "evidence": []
