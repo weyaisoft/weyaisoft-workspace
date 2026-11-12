@@ -14,6 +14,7 @@ import { codeChallengeS256, newCodeVerifier, newState, randomBytes } from "../..
 import { isAuthError } from "../../src/errors/index.js";
 import { github } from "../../src/providers/github.js";
 import type { OAuth2Provider } from "../../src/providers/types.js";
+import { githubForTesting } from "../../src/testing/index.js";
 import { type FakeGithub, FAKE_GITHUB_CLIENT_ID, createFakeGithub, createTestConfig } from "../../test-support/index.js";
 
 const REDIRECT_URI = "https://app.example.com/auth/github/callback";
@@ -23,7 +24,7 @@ let provider: OAuth2Provider;
 
 beforeEach(async () => {
   fake = createFakeGithub();
-  provider = github(await fake.start());
+  provider = githubForTesting(await fake.start());
 });
 
 afterEach(async () => {
@@ -402,10 +403,14 @@ describe("the endpoints", () => {
       "http://localhost:3000",
       "http://[::1]:9",
       "http://127.0.0.1:1/",
+      "http://127.0.0.1",
+      "http://127.255.255.255",
+      "http://localhost",
+      "http://[::1]",
     ]) {
-      expect(() => github({ loginBase: base, apiBase: base }), base).not.toThrow();
+      expect(() => githubForTesting({ loginBase: base, apiBase: base }), base).not.toThrow();
     }
-    const url = new URL(github({ loginBase: "http://127.0.0.1:8080/", apiBase: "http://127.0.0.1:8081" }).authorizationUrl({ clientId: "c", state: "s", codeChallenge: "x", redirectUri: REDIRECT_URI }));
+    const url = new URL(githubForTesting({ loginBase: "http://127.0.0.1:8080/", apiBase: "http://127.0.0.1:8081" }).authorizationUrl({ clientId: "c", state: "s", codeChallenge: "x", redirectUri: REDIRECT_URI }));
     expect(url.origin).toBe("http://127.0.0.1:8080");
   });
 
@@ -414,6 +419,11 @@ describe("the endpoints", () => {
       "http://leak-marker.example.net",
       "http://192.168.0.1",
       "http://localhost.leak-marker.example.net",
+      "http://example.com",
+      "http://127.leak-marker.example.net",
+      "http://127.0.0.1.leak-marker.example.net",
+      "http://0.0.0.0",
+      "http://128.0.0.1",
       "https://leak-marker.example.net/path",
       "https://leak-marker.example.net//",
       "https://leak-marker.example.net/?q=1",
@@ -433,16 +443,47 @@ describe("the endpoints", () => {
       for (const value of bad) {
         let thrown: unknown;
         try {
-          github({ [option]: value } as never);
+          githubForTesting({ loginBase: "http://127.0.0.1:1", apiBase: "http://127.0.0.1:1", [option]: value } as never);
         } catch (error) {
           thrown = error;
         }
         expect(thrown, `${option} ${JSON.stringify(value)}`).toBeInstanceOf(TypeError);
         expect((thrown as Error).message).toContain(option);
         expect((thrown as Error).message).not.toContain("leak-marker");
+        if (typeof value === "string" && value !== "") expect((thrown as Error).message).not.toContain(value.replace(/^https?:\/\//, ""));
       }
     }
-    expect(() => github(null as never)).toThrow(TypeError);
+    expect(() => githubForTesting(null as never)).toThrow(TypeError);
+  });
+
+  it("refuse a missing option, naming it", () => {
+    for (const [given, option] of [
+      [{ apiBase: "http://127.0.0.1:1" }, "loginBase"],
+      [{ loginBase: "http://127.0.0.1:1" }, "apiBase"],
+      [{}, "loginBase"],
+    ] as const) {
+      let thrown: unknown;
+      try {
+        githubForTesting(given as never);
+      } catch (error) {
+        thrown = error;
+      }
+      expect(thrown, option).toBeInstanceOf(TypeError);
+      expect((thrown as Error).message).toContain(`githubForTesting(): ${option}`);
+    }
+  });
+
+  it("refuse a plain-http origin on a public host from githubForTesting as github() never accepted it", () => {
+    expect(() => githubForTesting({ loginBase: "http://github.com", apiBase: "http://127.0.0.1:1" })).toThrow(TypeError);
+    expect(() => githubForTesting({ loginBase: "http://127.0.0.1:1", apiBase: "http://api.github.com" })).toThrow(TypeError);
+  });
+
+  it("are not read by the public github(): an argument from a JavaScript caller gives the provider for GitHub's own origins", () => {
+    const pointed = (github as unknown as (options: unknown) => OAuth2Provider)({ loginBase: "http://127.0.0.1:1", apiBase: "http://127.0.0.1:1" });
+    const url = new URL(pointed.authorizationUrl({ clientId: "c", state: "s", codeChallenge: "x", redirectUri: REDIRECT_URI }));
+    expect(`${url.origin}${url.pathname}`).toBe("https://github.com/login/oauth/authorize");
+    expect(() => (github as unknown as (options: unknown) => OAuth2Provider)({ loginBase: "not an origin" })).not.toThrow();
+    expect(() => (github as unknown as (options: unknown) => OAuth2Provider)(null)).not.toThrow();
   });
 });
 
@@ -460,7 +501,7 @@ describe("the provider object", () => {
   });
 
   it("passes validateConfig through createTestConfig, and the copy it keeps still works against the fake", async () => {
-    const withFake = await createTestConfig({ config: { providers: [github(fake.urls)] } });
+    const withFake = await createTestConfig({ config: { providers: [githubForTesting(fake.urls)] } });
     expect(withFake.config.providers.map((p) => p.id)).toEqual(["github"]);
     const credentials = withFake.secrets.providerCredentials("github");
     expect(credentials?.clientId).toBe(FAKE_GITHUB_CLIENT_ID);
