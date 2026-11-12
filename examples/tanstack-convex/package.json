@@ -4,6 +4,13 @@
   "private": true,
   "type": "module",
   "license": "MIT",
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run --bail 1",
+    "convex:dev": "convex dev",
+    "convex:run": "convex run",
+    "convex:env": "convex env"
+  },
   "dependencies": {
     "@evo-auth/convex": "workspace:*",
     "@evo-auth/core": "workspace:*",
