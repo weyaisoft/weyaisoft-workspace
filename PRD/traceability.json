@@ -81287,7 +81287,7 @@
           "review_note": "Added at the merge of the records pass after the first builds: a cited item now derives from or serves this item."
         }
       ],
-      "reviewed_sha256": "933fefe84cf4a3a436f1b5dbdd6ecb1bea86e4534951a7481056a28fd4992617"
+      "reviewed_sha256": "f15318571d9a05c1adc404626f00c427dfad3f982177492524fceb1207827557"
     },
     {
       "path": "packages/core/src/crypto/thumbprint-sha256.ts",

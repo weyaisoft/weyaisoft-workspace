@@ -548,28 +548,101 @@ describe("the secrets objects", () => {
     expect(Object.keys(structuredClone(secrets) as object)).toEqual([]);
   });
 
-  it("hold no accessor and no secret or key in any property of the object or its prototypes", async () => {
-    const secretTexts = [complete[MASTER]!, complete[PROXY]!, complete[GITHUB_ID]!, complete[GITHUB_SECRET]!];
-    for (const role of ["render", "proxy", "auth"] as const) {
-      const secrets = fromEnv(complete, role as "auth");
-      if (isAuthSecrets(secrets)) await Promise.all([secrets.signingKey(), secrets.publicKeys()]);
-      let walked = 0;
-      for (let level: object | null = secrets; level !== null && level !== Object.prototype; level = Object.getPrototypeOf(level) as object | null) {
-        walked += 1;
-        for (const name of Reflect.ownKeys(level)) {
-          const descriptor = Object.getOwnPropertyDescriptor(level, name)!;
-          const where = `${role} level ${walked} ${String(name)}`;
-          expect(descriptor.get, `${where} has a getter`).toBeUndefined();
-          expect(descriptor.set, `${where} has a setter`).toBeUndefined();
-          const value: unknown = descriptor.value;
-          expect(ArrayBuffer.isView(value) || value instanceof ArrayBuffer, `${where} holds bytes`).toBe(false);
-          expect(value instanceof CryptoKey, `${where} holds a key`).toBe(false);
-          if (typeof value === "string") for (const text of secretTexts) expect(value).not.toContain(text);
-          if (typeof value === "object" && value !== null) expectNoValues(JSON.stringify(value) ?? "", complete);
+  /**
+   * Everything reachable from a role object without calling a function: the object's own properties, each
+   * prototype's up to Object.prototype, and the static properties of each class reached through `constructor`,
+   * descending into object values (plain objects, arrays, Map keys and values, Set members) with a visited set so
+   * cycles end. At every depth an accessor, a byte view or ArrayBuffer, a CryptoKey, or text containing a secret is a
+   * finding. Functions are never called or entered: the secrets live in private fields and closures, which no walk
+   * can inspect, and that is where they belong.
+   */
+  function findExposed(root: object, secretTexts: readonly string[]): string[] {
+    const found: string[] = [];
+    const seen = new Set<unknown>();
+    const visitValue = (value: unknown, path: string): void => {
+      if (typeof value === "string") {
+        if (secretTexts.some((text) => value.includes(text))) found.push(`${path} holds secret text`);
+        return;
+      }
+      if (typeof value !== "object" || value === null || seen.has(value)) return;
+      seen.add(value);
+      if (value instanceof CryptoKey) {
+        found.push(`${path} holds a CryptoKey`);
+        return;
+      }
+      if (ArrayBuffer.isView(value) || value instanceof ArrayBuffer) {
+        found.push(`${path} holds bytes`);
+        return;
+      }
+      if (value instanceof Map) {
+        for (const [key, entry] of value) {
+          visitValue(key, `${path} (Map key)`);
+          visitValue(entry, `${path} (Map value)`);
         }
       }
-      // The object itself and its class's prototype.
-      expect(walked).toBe(2);
+      if (value instanceof Set) for (const member of value) visitValue(member, `${path} (Set member)`);
+      visitOwn(value, path);
+    };
+    const visitOwn = (target: object, path: string): void => {
+      for (const name of Reflect.ownKeys(target)) {
+        const descriptor = Object.getOwnPropertyDescriptor(target, name)!;
+        const at = `${path}.${String(name)}`;
+        if (descriptor.get !== undefined || descriptor.set !== undefined) found.push(`${at} is an accessor`);
+        else visitValue(descriptor.value, at);
+      }
+    };
+    let depth = 0;
+    for (let level: object | null = root; level !== null && level !== Object.prototype; level = Object.getPrototypeOf(level) as object | null) {
+      seen.add(level);
+      visitOwn(level, depth === 0 ? "object" : `prototype ${depth}`);
+      const owner: unknown = Object.getOwnPropertyDescriptor(level, "constructor")?.value;
+      if (typeof owner === "function" && !seen.has(owner)) {
+        seen.add(owner);
+        visitOwn(owner, `class ${owner.name}`);
+      }
+      depth += 1;
+    }
+    return found;
+  }
+
+  it("finds an accessor, bytes, a key or secret text wherever a container on an object, prototype or class holds it", async () => {
+    const key = (await crypto.subtle.generateKey({ name: "HMAC", hash: "SHA-256" }, false, ["sign"])) as CryptoKey;
+    class Planted {
+      static cache = new Map<string, unknown>([["k", [{ deep: new Set([key]) }]]]);
+    }
+    const prototype = Planted.prototype as unknown as Record<string, unknown>;
+    prototype.store = { bytes: new Uint8Array(4) };
+    const planted = Object.assign(new Planted(), { note: { text: `x${complete[MASTER]}x` } }) as unknown as Record<string, unknown>;
+    Object.defineProperty(planted, "hidden", { get: () => 1 });
+    planted.loop = planted;
+    expect(findExposed(planted, [complete[MASTER]!]).sort()).toEqual([
+      "class Planted.cache (Map value).0.deep (Set member) holds a CryptoKey",
+      "object.hidden is an accessor",
+      "object.note.text holds secret text",
+      "prototype 1.store.bytes holds bytes",
+    ]);
+  });
+
+  it("hold no accessor and no secret or key anywhere reachable from the object, its prototypes or its class, after first use", async () => {
+    const secretTexts = [complete[MASTER]!, complete[PROXY]!, complete[GITHUB_ID]!, complete[GITHUB_SECRET]!, active.privateJwk.d!];
+    for (const role of ["render", "proxy", "auth"] as const) {
+      const secrets: unknown = fromEnv(complete, role as "auth");
+      // Use every method first, so anything a method caches is there to be found.
+      if (isAuthSecrets(secrets)) {
+        await Promise.all([secrets.signingKey(), secrets.publicKeys()]);
+        secrets.masterSecret();
+        secrets.proxySecret();
+        secrets.providerCredentials("github");
+        secrets.publicJwks();
+      } else if (isRenderSecrets(secrets)) {
+        await secrets.publicKeys();
+        secrets.publicJwks();
+      } else if (isProxySecrets(secrets)) {
+        secrets.proxySecret();
+      } else {
+        throw new Error(`fromEnv returned no role object for ${role}`);
+      }
+      expect(findExposed(secrets, secretTexts), role).toEqual([]);
     }
   });
 
