@@ -5,7 +5,7 @@
 import { describe, expect, it } from "vitest";
 
 import { searchWithoutMarker, uatSession } from "../../src/provider/browser.js";
-import { decodeAccessToken, decodeInitialToken } from "../../src/provider/token.js";
+import { decodeAccessToken, readClaims, timeToken } from "../../src/provider/token.js";
 
 const SID = "Ab0_-".repeat(4) + "zz";
 const part = (value: unknown): string => Buffer.from(typeof value === "string" ? value : JSON.stringify(value)).toString("base64url");
@@ -14,22 +14,24 @@ const jwt = (payload: unknown): string => `${part({ alg: "ES256" })}.${part(payl
 const RECEIVED = 1_000_000;
 
 describe("decodeAccessToken", () => {
-  it("reads sub, sid, iat, exp, name and picture, and times the token from receipt", () => {
+  it("reads sub, sid, iat, exp, name and picture, and times the token with the one formula", () => {
     const value = jwt({ sub: "user_a", sid: SID, iat: 1_799_999_700, exp: 1_800_000_000, name: "Zoë", picture: "https://img.example/a.png" });
-    expect(decodeAccessToken(value, RECEIVED)).toEqual({
+    // Received at its iat on a clock 7 seconds ahead of the server's: both terms give receipt plus the life.
+    const received = 1_799_999_700_000 + 7_000;
+    expect(decodeAccessToken(value, received, 7_000)).toEqual({
       value,
       sub: "user_a",
       sid: SID,
       iat: 1_799_999_700,
       exp: 1_800_000_000,
-      deadline: RECEIVED + 300_000,
+      deadline: received + 300_000,
       name: "Zoë",
       picture: "https://img.example/a.png",
     });
   });
 
   it("falls back to an empty name and a null picture when they are not strings", () => {
-    expect(decodeAccessToken(jwt({ sub: "u", sid: SID, iat: 1, exp: 1 }), RECEIVED)).toMatchObject({ name: "", picture: null, deadline: RECEIVED });
+    expect(decodeAccessToken(jwt({ sub: "u", sid: SID, iat: 1, exp: 1 }), 1_000, 0)).toMatchObject({ name: "", picture: null, deadline: 1_000 });
   });
 
   it.each([
@@ -53,20 +55,34 @@ describe("decodeAccessToken", () => {
     ["a string iat", jwt({ sub: "u", sid: SID, iat: "1", exp: 100 })],
     ["an iat later than exp", jwt({ sub: "u", sid: SID, iat: 101, exp: 100 })],
   ])("refuses %s", (_label, value) => {
-    expect(decodeAccessToken(value, RECEIVED)).toBeNull();
-    expect(decodeInitialToken(value, RECEIVED)).toBeNull();
+    expect(decodeAccessToken(value, RECEIVED, 0)).toBeNull();
+    expect(readClaims(value)).toBeNull();
   });
 });
 
-describe("decodeInitialToken", () => {
-  const value = jwt({ sub: "u", sid: SID, iat: 1_000, exp: 1_300 });
+describe("timeToken", () => {
+  // Minted at 1,000 s on the server's clock with a 300-second life.
+  const claims = readClaims(jwt({ sub: "u", sid: SID, iat: 1_000, exp: 1_300 }));
+  if (claims === null) throw new Error("fixture does not decode");
 
-  it("uses exp on the browser's clock when that is sooner than now plus the token's life", () => {
-    expect(decodeInitialToken(value, 1_200_000)?.deadline).toBe(1_300_000);
+  it("for an own POST, whose offset comes from this token, both terms are equal", () => {
+    for (const offset of [-280_000, 0, 280_000]) {
+      const receivedAt = 1_000_000 + offset;
+      expect(timeToken(claims, receivedAt, offset).deadline).toBe(receivedAt + 300_000);
+    }
   });
 
-  it("never gives a deadline later than now plus the token's life", () => {
-    expect(decodeInitialToken(value, 900_000)?.deadline).toBe(1_200_000);
+  it("with no offset, is exp on the browser's clock but never later than receipt plus the life", () => {
+    expect(timeToken(claims, 1_200_000, 0).deadline).toBe(1_300_000);
+    expect(timeToken(claims, 900_000, 0).deadline).toBe(1_200_000);
+  });
+
+  it("for a token delivered late, is the real expiry on the browser's clock, already past", () => {
+    // Delivered 400 seconds after minting on a clock 280 seconds ahead: really expired 100 seconds ago.
+    const receivedAt = 1_400_000 + 280_000;
+    const { deadline } = timeToken(claims, receivedAt, 280_000);
+    expect(deadline).toBe(1_300_000 + 280_000);
+    expect(deadline).toBeLessThan(receivedAt);
   });
 });
 

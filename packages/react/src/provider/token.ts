@@ -3,9 +3,12 @@
 // server verifies every token it receives, and the browser uses these claims only to schedule refreshes, to show who
 // is signed in and to decide whether a token from another tab belongs to this tab's user and session.
 //
-// The browser's clock and the server's need not agree, so a token is timed on the browser's clock from when this tab
-// received it: its deadline is the receipt time plus the token's life, exp - iat. exp and iat are compared only with
-// each other, never with the browser's clock.
+// The browser's clock and the server's need not agree. Every token, whatever its source, gets one deadline on the
+// browser's clock: min(exp * 1000 + offset, receivedAt + (exp - iat) * 1000), where offset is the tab's estimate of
+// the browser clock minus the server clock and receivedAt is when the token reached the tab. The first term is the
+// token's real expiry moved onto the browser's clock, so a token delivered late (a frozen tab's queued message) is not
+// live past it; the second bounds the deadline by one token life from receipt, so an offset that is still unknown
+// cannot stretch it further.
 
 /** An access token held in memory with the claims the provider reads from it. */
 export interface HeldToken {
@@ -16,7 +19,7 @@ export interface HeldToken {
   readonly iat: number;
   /** Seconds since the epoch, on the server's clock. */
   readonly exp: number;
-  /** When this tab treats the token as expired: milliseconds on the browser's clock. */
+  /** When this tab treats the token as expired: milliseconds on the browser's clock. Computed once, on arrival. */
   readonly deadline: number;
   readonly name: string;
   readonly picture: string | null;
@@ -39,30 +42,27 @@ function decodeSegment(segment: string): unknown {
 
 const isSeconds = (value: unknown): value is number => typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
 
-/**
- * The token and its claims when value is a three-part JWT whose payload is a JSON object carrying a non-empty
- * string sub, a non-empty string sid, a whole-number exp and a whole-number iat not later than exp; otherwise null.
- * name falls back to "" and picture to null when they are not strings. receivedAt is the browser's clock when the
- * token arrived; the deadline is receivedAt plus the token's life.
- */
-export function decodeAccessToken(value: unknown, receivedAt: number): HeldToken | null {
+/** A decoded token before it is timed. */
+export type TokenClaims = Omit<HeldToken, "deadline">;
+
+/** The one deadline formula, for a token that reached the tab at receivedAt while its offset was offset. */
+export function timeToken(claims: TokenClaims, receivedAt: number, offset: number): HeldToken {
+  const deadline = Math.min(claims.exp * 1000 + offset, receivedAt + (claims.exp - claims.iat) * 1000);
+  return Object.freeze({ ...claims, deadline });
+}
+
+/** readClaims, then timeToken. */
+export function decodeAccessToken(value: unknown, receivedAt: number, offset: number): HeldToken | null {
   const claims = readClaims(value);
-  return claims === null ? null : Object.freeze({ ...claims, deadline: receivedAt + (claims.exp - claims.iat) * 1000 });
+  return claims === null ? null : timeToken(claims, receivedAt, offset);
 }
 
 /**
- * The initialState token, which the server minted at a time the page cannot know: its deadline is exp on the
- * browser's clock, but never later than now plus the token's life. A browser clock that runs ahead makes it look
- * nearer expiry, which costs one early refresh; one that runs behind can leave it in use past its real expiry by at
- * most its age when the page loaded. Every later token is timed from receipt.
+ * The claims when value is a three-part JWT whose payload is a JSON object carrying a non-empty string sub, a
+ * non-empty string sid, a whole-number exp and a whole-number iat not later than exp; otherwise null. name falls back
+ * to "" and picture to null when they are not strings.
  */
-export function decodeInitialToken(value: unknown, now: number): HeldToken | null {
-  const claims = readClaims(value);
-  if (claims === null) return null;
-  return Object.freeze({ ...claims, deadline: Math.min(claims.exp * 1000, now + (claims.exp - claims.iat) * 1000) });
-}
-
-function readClaims(value: unknown): Omit<HeldToken, "deadline"> | null {
+export function readClaims(value: unknown): TokenClaims | null {
   if (typeof value !== "string") return null;
   const parts = value.split(".");
   if (parts.length !== 3 || !SEGMENT.test(parts[0] as string) || !SEGMENT.test(parts[2] as string)) return null;

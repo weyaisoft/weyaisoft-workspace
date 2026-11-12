@@ -15,14 +15,16 @@
 //   may differ. A different sub is discarded and the tab goes signed out locally, without broadcasting, retrying or
 //   changing cookies, and identityChanged becomes true for the life of the provider. From then on the tab never
 //   adopts a token for any sub but the one it held, so it never changes user without a page load.
-// - Each token is timed on this tab's clock from when the tab received it (its deadline), never by comparing exp with
-//   the browser's clock, so a clock that disagrees with the server's cannot make every token look due.
+// - Each token gets one deadline on this tab's clock, from its exp moved by the tab's learnt clock offset and capped at
+//   one token life from receipt (token.ts). A clock that disagrees with the server's cannot make every token look due,
+//   and a broadcast delivered late is not live past its real expiry. Which of two tokens is fresher is decided by exp
+//   alone, since both are on the server's clock.
 // - A 401 is terminal: signed out, broadcast, never retried. A network error and every other status is transient:
 //   retried with backoff only while the current token is still valid (REQ-0090), never sooner than a Retry-After.
 
 import { searchWithoutMarker, uatSession } from "./browser.js";
 import type { Start } from "./config.js";
-import { type HeldToken, decodeAccessToken } from "./token.js";
+import { type HeldToken, decodeAccessToken, readClaims, timeToken } from "./token.js";
 import type { AuthUser, GetTokenOptions, PublicConfig } from "./types.js";
 
 /** The Web Locks name every tab of the origin refreshes under. */
@@ -84,12 +86,12 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 /**
  * A channel message of exactly one of the two shapes, with a token that decodes; null for anything else. receivedAt is
- * this tab's clock when the message arrived.
+ * this tab's clock when the message arrived and offset its current clock offset.
  */
-function parseMessage(data: unknown, receivedAt: number): Parsed | null {
+function parseMessage(data: unknown, receivedAt: number, offset: number): Parsed | null {
   if (!isRecord(data) || Object.keys(data).length !== 2) return null;
   if (data.type === "token") {
-    const token = decodeAccessToken(data.accessToken, receivedAt);
+    const token = decodeAccessToken(data.accessToken, receivedAt, offset);
     return token === null ? null : { type: "token", token };
   }
   if (data.type === "signed-out" && typeof data.sessionId === "string" && data.sessionId !== "") {
@@ -140,6 +142,10 @@ export class TokenManager {
   // Set when a refresh answered with another user's token: the sub the tab held then. Never cleared, so from then on
   // only a token for that sub can be adopted.
   #lockedSub: string | null = null;
+  // The browser clock minus the server clock, in milliseconds: 0 until the tab's own POST {basePath}/token succeeds,
+  // then receivedAt - iat * 1000 from each successful one. A broadcast or initialState never sets it: their delay
+  // since minting is unknown. A token's deadline is computed once, when it arrives, and never recomputed.
+  #offset = 0;
   #identityChanged = false;
 
   #running = false;
@@ -293,9 +299,9 @@ export class TokenManager {
 
   /** One run: attempts with backoff while the current token is valid, until success, refusal or cancellation. */
   async #loop(force: boolean, epoch: number): Promise<void> {
-    const baseDeadline = this.#token === null ? null : this.#token.deadline;
+    const baseExp = this.#token === null ? null : this.#token.exp;
     for (let step = 0; ; step++) {
-      const outcome = await this.#attemptOnce(force, baseDeadline, epoch);
+      const outcome = await this.#attemptOnce(force, baseExp, epoch);
       if (epoch !== this.#epoch) return;
       this.#startupPending = false;
       if (outcome === null) return;
@@ -320,14 +326,14 @@ export class TokenManager {
   }
 
   /** One attempt, inside the cross-tab lock when Web Locks exist. */
-  async #attemptOnce(force: boolean, baseDeadline: number | null, epoch: number): Promise<Outcome> {
+  async #attemptOnce(force: boolean, baseExp: number | null, epoch: number): Promise<Outcome> {
     const body = async (): Promise<Outcome> => {
       if (epoch !== this.#epoch) return null;
       const latest = this.#latestBroadcast;
       if (latest !== null && this.#mayAdopt(latest)) this.#adopt(latest);
       const token = this.#token;
       // A fresher token arrived while waiting (or the tab signed out): nothing to post.
-      if (baseDeadline === null ? token !== null : token === null || token.deadline > baseDeadline) return null;
+      if (baseExp === null ? token !== null : token === null || token.exp > baseExp) return null;
       if (!force && token !== null && token.deadline - Date.now() > WINDOW_MS) return null;
       return this.#post(epoch);
     };
@@ -372,8 +378,12 @@ export class TokenManager {
       return { retryAfter: 0 };
     }
     if (epoch !== this.#epoch) return null;
-    const token = decodeAccessToken(isRecord(body) ? body.accessToken : undefined, receivedAt);
-    if (token === null) return { retryAfter: 0 };
+    const claims = readClaims(isRecord(body) ? body.accessToken : undefined);
+    if (claims === null) return { retryAfter: 0 };
+    // The server minted this token at iat and the tab received it now: the offset, learnt from every successful own
+    // POST (also one whose token is then discarded). The token's two deadline terms are then equal.
+    this.#offset = receivedAt - claims.iat * 1000;
+    const token = timeToken(claims, receivedAt, this.#offset);
     // A tab holding a token keeps its user: the same sub with a new sid is adopted, another sub is discarded. A
     // signed-out tab adopts whatever comes back, unless it already discarded another user's token.
     const held = this.#token;
@@ -387,13 +397,17 @@ export class TokenManager {
     return null;
   }
 
-  /** The adoption rule of REQ-0027, applied to a decoded token from another tab. */
+  /**
+   * The adoption rule of REQ-0027, applied to a decoded token from another tab. A token whose deadline has passed is
+   * never adopted, so it cannot cancel or delay this tab's own refresh. Fresher means a later exp; on a tie the held
+   * token stays.
+   */
   #mayAdopt(candidate: HeldToken): boolean {
     if (candidate.deadline <= Date.now()) return false;
     if (this.#lockedSub !== null && candidate.sub !== this.#lockedSub) return false;
     const own = this.#identity;
     if (own !== null && candidate.sub === own.sub && candidate.sid === own.sid) {
-      return this.#token === null || candidate.deadline > this.#token.deadline;
+      return this.#token === null || candidate.exp > this.#token.exp;
     }
     if (this.#token !== null) return false;
     // Signed out: adopt only when uat now names a session other than the one it named when the tab became signed
@@ -526,12 +540,13 @@ export class TokenManager {
 
   #onMessage = (event: MessageEvent): void => {
     if (!this.#running) return;
-    // A broadcast token is timed from when it reached this tab, so its deadline is late by the delivery delay only.
-    const message = parseMessage(event.data, Date.now());
+    // A broadcast token is timed as arriving now with the offset learnt so far; its exp term keeps a late delivery
+    // from counting as live past the token's real expiry.
+    const message = parseMessage(event.data, Date.now(), this.#offset);
     if (message === null) return;
     if (message.type === "token") {
       const latest = this.#latestBroadcast;
-      if (latest === null || message.token.deadline > latest.deadline) this.#latestBroadcast = message.token;
+      if (latest === null || message.token.exp > latest.exp) this.#latestBroadcast = message.token;
       if (this.#mayAdopt(message.token)) this.#adopt(message.token);
       return;
     }

@@ -530,7 +530,7 @@ describe("failures", () => {
 });
 
 describe("clock skew", () => {
-  /** Queues replies that each mint a 300-second token on a server clock skew seconds off the browser's. */
+  /** Queues replies that each mint a token, when its request arrives, on a server clock skew seconds off the browser's. */
   function mintOnServer(count: number, skew: number, ttl = 300): string[] {
     const minted: string[] = [];
     for (let i = 0; i < count; i++) {
@@ -547,24 +547,28 @@ describe("clock skew", () => {
   const callTimes = (): number[] => server.calls.map((call) => (call.at - START) / 1000);
 
   it.each([
-    ["280 seconds behind", -280],
-    ["280 seconds ahead of", 280],
-  ])("with the server's clock %s the browser's and 300-second tokens, one POST per token life, each token returned while live", async (_label, skew) => {
+    ["280 seconds behind", -280, 300],
+    ["280 seconds ahead of", 280, 300],
+    ["1,000 seconds (more than a token's life) ahead of", 1_000, 300],
+    ["45 seconds behind", -45, 60],
+    ["45 seconds ahead of", 45, 60],
+  ])("with the server's clock %s the browser's and %i-second tokens, one POST per (life - 30 s), each token returned while live", async (_label, skew, ttl) => {
     setUat(UAT_A);
-    const minted = mintOnServer(5, skew);
+    const minted = mintOnServer(5, skew, ttl);
     const tab = await mount();
     expect(server.calls).toHaveLength(1);
     await advance(1_000);
     expect(server.calls).toHaveLength(1);
-    for (const [life, at] of [270, 540, 810].entries()) {
-      await advance(at * 1000 - elapsed() - 1);
+    const period = ttl - 30;
+    for (const life of [0, 1, 2]) {
+      await advance((life + 1) * period * 1000 - elapsed() - 1);
       expect(server.calls).toHaveLength(life + 1);
       expect(await inAct(() => tab.value().getToken())).toBe(minted[life]);
       await advance(1);
       expect(server.calls).toHaveLength(life + 2);
       expect(await inAct(() => tab.value().getToken())).toBe(minted[life + 1]);
     }
-    expect(callTimes()).toEqual([0, 270, 540, 810]);
+    expect(callTimes()).toEqual([0, period, 2 * period, 3 * period]);
   });
 
   it("with the browser's clock further ahead than a token's life, a refresh still leaves a usable token", async () => {
@@ -589,20 +593,41 @@ describe("clock skew", () => {
     expect(await inAct(() => tab.value().getToken())).not.toBeNull();
   });
 
-  it("a broadcast token whose claims are on a server clock 280 seconds behind is timed from when it reached this tab", async () => {
+  it.each([
+    ["+280", -280],
+    ["-280", 280],
+  ])("a broadcast delivered late to a tab that has learnt an offset of %s seconds is live exactly until its real expiry", async (_label, skew) => {
     setUat(UAT_A);
-    mintOnServer(2, -280);
+    mintOnServer(1, skew);
+    server.reply(...Array.from({ length: 20 }, () => ({ status: 503 })));
     const tab = await mount();
-    await advance(100_000);
-    const shared = makeToken({ ttl: 300, skew: -280 });
-    otherTab().postMessage({ type: "token", accessToken: shared });
+    await advance(250_000);
+    // Another tab's token, minted 100 seconds ago on the server's clock and delivered now: it expires at 450 seconds.
+    const late = makeToken({ ttl: 300, skew: skew - 100 });
+    otherTab().postMessage({ type: "token", accessToken: late });
     await settle();
-    expect(await inAct(() => tab.value().getToken())).toBe(shared);
-    await advance(269_000);
-    expect(await inAct(() => tab.value().getToken())).toBe(shared);
-    expect(server.calls).toHaveLength(1);
+    expect(await inAct(() => tab.value().getToken())).toBe(late);
+    await advance(449_000 - elapsed());
+    expect(await inAct(() => tab.value().getToken())).toBe(late);
     await advance(1_000);
-    expect(callTimes()).toEqual([0, 370]);
+    expect(await inAct(() => tab.value().getToken())).toBeNull();
+    expect(tab.value().isSignedIn).toBe(false);
+    // Its own refresh ran 30 seconds before that expiry, and failed.
+    expect(callTimes()[1]).toBe(420);
+  });
+
+  it("a signed-out tab with no offset and a clock 280 seconds ahead adopts a broadcast, makes one POST, then none until the new token is due", async () => {
+    const tab = await mount({ initialState: { state: "signed-out" } });
+    mintOnServer(3, -280);
+    setUat(UAT_A);
+    otherTab().postMessage({ type: "token", accessToken: makeToken({ ttl: 300, skew: -280 }) });
+    await settle();
+    expect(tab.value().isSignedIn).toBe(true);
+    expect(callTimes()).toEqual([0]);
+    await advance(269_000);
+    expect(callTimes()).toEqual([0]);
+    await advance(1_000);
+    expect(callTimes()).toEqual([0, 270]);
   });
 
   it.each([
@@ -614,6 +639,97 @@ describe("clock skew", () => {
     await mount({ initialState: signedIn(initial) });
     await advance(299_000);
     expect(callTimes()).toEqual(times);
+  });
+});
+
+describe("broadcasts delivered late", () => {
+  it("a broadcast token minted 280 seconds before it arrives is not returned after its real expiry and does not stop the tab's own refresh", async () => {
+    const tab = await mount({ initialState: signedIn(makeToken({ ttl: 300 })) });
+    server.reply(...Array.from({ length: 20 }, () => ({ status: 503 })));
+    // The tab was frozen for 290 seconds; the message queued meanwhile arrives when it resumes.
+    vi.setSystemTime(START + 290_000);
+    const late = makeToken({ ttl: 300, skew: -280 });
+    otherTab().postMessage({ type: "token", accessToken: late });
+    await settle();
+    expect(server.calls[0]?.at).toBe(START + 290_000);
+    expect(await inAct(() => tab.value().getToken())).toBe(late);
+    await advance(19_000);
+    expect(await inAct(() => tab.value().getToken())).toBe(late);
+    await advance(1_000);
+    expect(await inAct(() => tab.value().getToken())).toBeNull();
+    expect(tab.value().isSignedIn).toBe(false);
+  });
+
+  it.each([
+    ["older first", true],
+    ["newer first", false],
+  ])("after a 600-second freeze, an expired older broadcast and a live newer one in the same millisecond leave the newer one held (%s)", async (_label, olderFirst) => {
+    const tab = await mount({ initialState: signedIn(makeToken({ ttl: 300 })) });
+    vi.setSystemTime(START + 600_000);
+    const older = makeToken({ ttl: 300, skew: -350 });
+    const newer = makeToken({ ttl: 300, skew: -10 });
+    const peer = otherTab();
+    for (const token of olderFirst ? [older, newer] : [newer, older]) peer.postMessage({ type: "token", accessToken: token });
+    await settle();
+    expect(await inAct(() => tab.value().getToken())).toBe(newer);
+    expect(server.calls).toHaveLength(0);
+  });
+
+  it("after a 600-second freeze with neither queued broadcast live, the tab's overdue refresh still makes its POST on resume", async () => {
+    const tab = await mount({ initialState: signedIn(makeToken({ ttl: 300 })) });
+    setVisibility("hidden");
+    vi.setSystemTime(START + 600_000);
+    const peer = otherTab();
+    peer.postMessage({ type: "token", accessToken: makeToken({ ttl: 300, skew: -400 }) });
+    peer.postMessage({ type: "token", accessToken: makeToken({ ttl: 300, skew: -350 }) });
+    await settle();
+    expect(server.calls).toHaveLength(0);
+    const fresh = makeToken({ ttl: 300 });
+    server.reply(tokenReply(fresh));
+    setVisibility("visible");
+    await settle();
+    expect(server.calls.map((call) => call.at)).toEqual([START + 600_000]);
+    expect(await inAct(() => tab.value().getToken())).toBe(fresh);
+  });
+
+  it("an expired broadcast for its own session does not sign an expired tab back in", async () => {
+    setUat(UAT_A);
+    const tab = await mount({ initialState: signedIn(makeToken({ ttl: 40 })) });
+    server.reply(...Array.from({ length: 10 }, () => ({ status: 503 })));
+    await advance(40_000);
+    expect(tab.value().isSignedIn).toBe(false);
+    expect(server.calls).toHaveLength(5);
+    otherTab().postMessage({ type: "token", accessToken: makeToken({ ttl: 300, skew: -400 }) });
+    await settle();
+    await advance(60_000);
+    expect(tab.value().isSignedIn).toBe(false);
+    expect(server.calls).toHaveLength(5);
+    expect(await inAct(() => tab.value().getToken())).toBeNull();
+  });
+
+  it("of two tokens with the same exp, the held one is kept", async () => {
+    const token = makeToken({ ttl: 300 });
+    const tab = await mount({ initialState: signedIn(token) });
+    otherTab().postMessage({ type: "token", accessToken: makeToken({ ttl: 300 }) });
+    await settle();
+    expect(await inAct(() => tab.value().getToken())).toBe(token);
+  });
+
+  it("fresher means a later exp, even when the later token's deadline is not later", async () => {
+    setUat(UAT_A);
+    const held = server.hold();
+    const tab = await mount();
+    // The own POST's response takes 2 seconds: the offset learnt is 2 seconds, and its token's deadline is 302 s.
+    const own = makeToken({ ttl: 300 });
+    await advance(2_000);
+    held.resolve(tokenReply(own));
+    await settle();
+    expect(await inAct(() => tab.value().getToken())).toBe(own);
+    // A sibling's token, minted now with a 299-second life: exp 301 s, a second later than own's, deadline 301 s.
+    const sibling = makeToken({ ttl: 299 });
+    otherTab().postMessage({ type: "token", accessToken: sibling });
+    await settle();
+    expect(await inAct(() => tab.value().getToken())).toBe(sibling);
   });
 });
 
@@ -657,7 +773,7 @@ describe("broadcast adoption", () => {
     const tab = await mount({ initialState: signedIn(token) });
     const peer = otherTab();
     peer.postMessage({ type: "token", accessToken: makeToken({ ttl: 100 }) });
-    peer.postMessage({ type: "token", accessToken: makeToken({ ttl: -5 }) });
+    peer.postMessage({ type: "token", accessToken: makeToken({ ttl: 300, skew: -400 }) });
     await settle();
     expect(await inAct(() => tab.value().getToken())).toBe(token);
   });

@@ -36952,7 +36952,7 @@
           "review_note": "Mapped when the file was added; reviewed against revision 9."
         }
       ],
-      "reviewed_sha256": "c3d635e8bc20411d3534cf332379fbe97daf15213fb441708d7ece23ac289d9f"
+      "reviewed_sha256": "e47ba039a989157d7925933556b6fccdc621253e9ece2378f3a73bb273e009cb"
     },
     {
       "path": "packages/react/src/provider/index.ts",
@@ -37520,7 +37520,7 @@
           "review_note": "Mapped when the file was added; reviewed against revision 9."
         }
       ],
-      "reviewed_sha256": "68979aa85d171ed091c28e1035825130fc947cb7a2785dd2db588e3ea13a3957"
+      "reviewed_sha256": "54e59d21c0642371d92051bed28912e79c76e6ed836cf8e212f9a4fd9c4a8342"
     },
     {
       "path": "packages/react/src/provider/provider.tsx",
@@ -38088,7 +38088,7 @@
           "review_note": "Mapped when the file was added; reviewed against revision 9."
         }
       ],
-      "reviewed_sha256": "099d976ad60d29838fdd70e0ebbcaeac6ff8c8fe229a0245c4573588f34520d2"
+      "reviewed_sha256": "44878d113da45352ddaccea541dece25197c9a8bb4588ca938b208921b2afffc"
     },
     {
       "path": "packages/react/src/provider/types.ts",
@@ -39722,7 +39722,7 @@
           "review_note": "Mapped when the file was added; reviewed against revision 9."
         }
       ],
-      "reviewed_sha256": "10d97ce8cdb33fa64ef89b9743fb29440e90e1911c3f3528f9cad93b531570b3"
+      "reviewed_sha256": "b016d3c826212f6bbe04132ee7d107788985198de751fb8391f3abab37f9c357"
     },
     {
       "path": "packages/react/test/provider/provider.test.ts",
@@ -40001,7 +40001,7 @@
           "review_note": "Mapped when the file was added; reviewed against revision 9."
         }
       ],
-      "reviewed_sha256": "ca325c67b3cf8000182cbc392b062b51a5a016e66dff2e66b954f082ffd78d8b"
+      "reviewed_sha256": "877c8982712529cd1880ef0fa7c707b3b4c690e13c2c8a6a1263e896c2a9dea9"
     },
     {
       "path": "packages/react/test/provider/types.test.ts",

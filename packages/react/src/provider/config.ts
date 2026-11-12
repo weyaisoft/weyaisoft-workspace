@@ -4,7 +4,7 @@
 // cookie and marker names as core derives them from cookies.prefix, and provider ids as core's provider factories make
 // them.
 
-import { type HeldToken, decodeInitialToken } from "./token.js";
+import { type HeldToken, decodeAccessToken } from "./token.js";
 import type { PublicConfig, PublicProvider } from "./types.js";
 
 const KEYS: readonly string[] = ["basePath", "signInUrl", "afterSignOutUrl", "uatCookieName", "loopGuardParam", "providers"];
@@ -79,15 +79,19 @@ export function checkPublicConfig(value: unknown): PublicConfig {
 export type Start = { readonly kind: "signed-in"; readonly token: HeldToken } | { readonly kind: "signed-out" } | { readonly kind: "none" };
 
 /**
- * Checks the initialState prop. A signed-in state's accessToken must decode with sub, sid and exp; identity and expiry
- * come from it. A handshake state, which the app should have answered with its redirect, starts as signed out.
+ * Checks the initialState prop. A signed-in state's accessToken must decode with sub, sid, iat and exp; identity and
+ * expiry come from it. The page cannot know when the server minted it, so it is timed as arriving now with no offset
+ * known: its deadline is exp on the browser's clock, but never later than now plus its life. A clock that runs ahead
+ * costs one early refresh, which teaches the tab its offset; one that runs behind can leave the token in use past its
+ * real expiry by at most its age at page load. A handshake state, which the app should have answered with its
+ * redirect, starts as signed out.
  */
 export function checkInitialState(value: unknown): Start {
   if (value === undefined) return { kind: "none" };
   if (!isRecord(value)) throw new TypeError("AuthProvider: initialState must be the object getAuth returns, or left out");
   switch (value.state) {
     case "signed-in": {
-      const token = decodeInitialToken(value.accessToken, Date.now());
+      const token = decodeAccessToken(value.accessToken, Date.now(), 0);
       if (token === null) throw new TypeError("AuthProvider: initialState.accessToken must be an access token whose payload carries sub, sid, iat and exp");
       return { kind: "signed-in", token };
     }
