@@ -12,7 +12,7 @@ import { publicSetOf } from "../../src/keys/index.js";
 import type { ErrorCode } from "../../src/errors/index.js";
 import type { PipelineContext, RotationOperation, SignInOperation } from "../../src/pipeline/index.js";
 import type { AuthSecrets } from "../../src/secrets/index.js";
-import { recordEvent } from "../../src/storage/flows/audit.js";
+import { recordSessionEvent } from "../../src/storage/flows/audit.js";
 import { createSession } from "../../src/storage/flows/session.js";
 import {
   OPERATION_NAMES,
@@ -114,7 +114,7 @@ export function signInDouble(adapter: MemoryAdapter): SignInDouble {
       if (session === undefined) return { outcome: "not_found" };
       if (session.revokedAt !== undefined) return { outcome: "already_ended", userId: session.userId };
       await tx.patch("sessions", session._id, { revokedAt: tx.now(), revokeReason: reason });
-      await recordEvent(tx, { type: "session_revoked", reason, userId: session.userId, sessionId });
+      await recordSessionEvent(tx, { type: "session_revoked", reason, userId: session.userId, sessionId });
       return { outcome: "revoked" };
     });
   const storage: Storage = { ...adapter, completeSignIn, revokeSession };

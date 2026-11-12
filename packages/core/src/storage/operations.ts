@@ -27,11 +27,13 @@ export interface ReplacedSession {
   readonly candidates: readonly VerifiedCandidate[];
 }
 
-/** An auth event as a flow gives it to recordEvent; `at` and `expiresAt` are set by the writer from the time and the retention setting. */
+/**
+ * An auth event as a flow gives it to recordEvent; `at` and `expiresAt` are set by the writer from the time and the
+ * retention setting. It has no sessionId: an event that names a session is written with its session row.
+ */
 export interface AuthEventInput {
   readonly type: AuthEventType;
   readonly userId?: string;
-  readonly sessionId?: string;
   readonly reason?: RevokeReason;
 }
 

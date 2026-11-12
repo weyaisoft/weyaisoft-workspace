@@ -5,12 +5,12 @@
 // case reads the source to pin the one place that writes revokedAt, so a new writer cannot forget purgeAt.
 
 import { readFileSync, readdirSync } from "node:fs";
-import { posix } from "node:path";
 import { describe, expect, it } from "vitest";
 import { newNonce, newSessionId, nonceHash } from "../../src/crypto/index.js";
 import { writeRevocation } from "../../src/storage/flows/purge.js";
 import { createSession } from "../../src/storage/flows/session.js";
-import { REVOKE_REASONS, flows } from "../../src/storage/index.js";
+import { recordSessionEvent } from "../../src/storage/flows/audit.js";
+import { AUTH_EVENT_TYPES, REVOKE_REASONS, flows, type Operations, type Transaction } from "../../src/storage/index.js";
 import {
   type Browser,
   LIFETIME,
@@ -367,136 +367,6 @@ function revokedAtWrites(source: string): number {
   return count;
 }
 
-/** The module the event flow recordEvent is defined in, and the modules that export the flows object carrying it. */
-const AUDIT_MODULE = "storage/flows/audit";
-const FLOWS_MODULES: ReadonlySet<string> = new Set(["storage/index", "storage/flows/index", "@evo-auth/core/storage"]);
-const IMPORT_OR_REEXPORT = /\b(import|export)\s+(?:type\s+)?((?:[\w$]+\s*,\s*)?(?:\{[^}]*\}|\*\s*as\s+[\w$]+)|[\w$]+)\s+from\s*["']([^"']+)["']\s*;?/g;
-
-/** The module an import in `file` names: a path under core's src/ without its extension, or a package specifier as written. */
-function importTarget(file: string, specifier: string): string {
-  if (!specifier.startsWith(".")) return specifier;
-  return posix.normalize(posix.join(posix.dirname(file), specifier)).replace(/\.(js|ts)$/, "");
-}
-
-/** The [imported, local] names of an import or export clause's braces; a namespace or default clause gives none. */
-function clauseNames(clause: string): [string, string][] {
-  const braces = /\{([^}]*)\}/.exec(clause)?.[1] ?? "";
-  return braces
-    .split(",")
-    .map((part) => part.trim().replace(/^type\s+/, ""))
-    .filter((part) => part !== "")
-    .map((part) => {
-      const [imported = "", local = imported] = part.split(/\s+as\s+/);
-      return [imported.trim(), local.trim()];
-    });
-}
-
-/** The index of the bracket closing the one at `open`, counting (), [] and {} together. */
-function closing(text: string, open: number): number {
-  let depth = 0;
-  for (let at = open; at < text.length; at += 1) {
-    if ("([{".includes(text[at] ?? "")) depth += 1;
-    else if (")]}".includes(text[at] ?? "")) {
-      depth -= 1;
-      if (depth === 0) return at;
-    }
-  }
-  return text.length;
-}
-
-/** `text` split at its top-level commas, each part trimmed, with a trailing comma's empty part dropped. */
-function topLevelParts(text: string): string[] {
-  const parts: string[] = [];
-  let depth = 0;
-  let from = 0;
-  for (let at = 0; at < text.length; at += 1) {
-    const ch = text[at] ?? "";
-    if ("([{".includes(ch)) depth += 1;
-    else if (")]}".includes(ch)) depth -= 1;
-    else if (ch === "," && depth === 0) {
-      parts.push(text.slice(from, at).trim());
-      from = at + 1;
-    }
-  }
-  parts.push(text.slice(from).trim());
-  if (parts.length > 0 && parts[parts.length - 1] === "") parts.pop();
-  return parts;
-}
-
-/**
- * Every call of the event flow recordEvent in `source`, whose path under src/ is `file`, and every way it breaks the
- * rule for files other than purge.ts and audit.ts. The flow is found under each local name the file's imports give it:
- * a named import from storage/flows/audit (renamed or not), a namespace import of that module, or the flows object from
- * the modules that export it. Each use must be a call whose second argument is an inline object literal with no spread,
- * no computed key and no sessionId key, written plain or quoted. Anything else is a violation: the flow used other than
- * by a call, another argument shape, recordEvent re-exported, or flows re-exported from a module the rule does not know.
- */
-function recordEventCalls(file: string, source: string): { calls: string[]; violations: string[] } {
-  const code = withoutComments(source);
-  const callees: string[] = [];
-  const violations: string[] = [];
-  const module = file.replace(/\.ts$/, "");
-  for (const [, kind, clause = "", specifier = ""] of code.matchAll(IMPORT_OR_REEXPORT)) {
-    const target = importTarget(file, specifier);
-    const names = clauseNames(clause);
-    const namespace = /\*\s*as\s+([\w$]+)/.exec(clause)?.[1];
-    if (kind === "export") {
-      if (target === AUDIT_MODULE && (namespace !== undefined || names.some(([imported]) => imported === "recordEvent"))) {
-        violations.push(`${file}: re-exports recordEvent`);
-      }
-      if (FLOWS_MODULES.has(target) && names.some(([imported]) => imported === "flows") && !FLOWS_MODULES.has(module)) {
-        violations.push(`${file}: re-exports flows`);
-      }
-      continue;
-    }
-    if (target === AUDIT_MODULE) {
-      for (const [imported, local] of names) if (imported === "recordEvent") callees.push(local);
-      if (namespace !== undefined) callees.push(`${namespace}.recordEvent`);
-    }
-    if (FLOWS_MODULES.has(target)) {
-      for (const [imported, local] of names) if (imported === "flows") callees.push(`${local}.recordEvent`);
-      if (namespace !== undefined) callees.push(`${namespace}.flows.recordEvent`);
-    }
-  }
-  // Imports gone, and a string is text, not code, unless it is exactly the key itself ("sessionId": ...).
-  const text = code
-    .replace(IMPORT_OR_REEXPORT, "")
-    .replace(/(["'`])((?:(?!\1)[^\\\n]|\\.)*)\1/g, (whole: string, quote: string, body: string) => (body === "sessionId" ? whole : `${quote}${quote}`));
-  const calls: string[] = [];
-  for (const callee of callees) {
-    const pattern = callee
-      .split(".")
-      .map((part) => part.replace(/\$/g, "\\$"))
-      .join("\\s*\\??\\.\\s*");
-    for (const match of text.matchAll(new RegExp(`(?<![\\w$.])${pattern}(?![\\w$])`, "g"))) {
-      const at = match.index ?? 0;
-      const end = at + match[0].length;
-      // The flows object's own member, recordEvent: audit.recordEvent, which every flows.recordEvent call goes through.
-      if (module === "storage/flows/index" && /\brecordEvent\s*:\s*$/.test(text.slice(0, at))) continue;
-      const open = /^\s*\(/.exec(text.slice(end));
-      if (open === null) {
-        violations.push(`${file}: ${callee} is used other than by a call`);
-        continue;
-      }
-      const start = end + open[0].length - 1;
-      const args = topLevelParts(text.slice(start + 1, closing(text, start)));
-      calls.push(args.join(", "));
-      const event = args[1] ?? "";
-      const where = `${file}: ${callee}(${args.join(", ")})`;
-      if (args.length !== 2) violations.push(`${where} takes ${args.length} arguments`);
-      else if (!event.startsWith("{") || closing(event, 0) !== event.length - 1) violations.push(`${where} does not pass an inline object literal`);
-      else if (event.includes("...")) violations.push(`${where} spreads into the event`);
-      else {
-        for (const member of topLevelParts(event.slice(1, -1))) {
-          if (member.startsWith("[")) violations.push(`${where} has a computed key`);
-          else if (/^(?:(["'])sessionId\1|sessionId)(?![\w$])/.test(member)) violations.push(`${where} names a session`);
-        }
-      }
-    }
-  }
-  return { calls, violations };
-}
-
 /** Core's source files, as paths under src/ with forward slashes. */
 function coreSources(): { name: string; source: string }[] {
   const root = new URL("../../src/", import.meta.url);
@@ -548,45 +418,96 @@ describe("the writers of revokedAt", () => {
 });
 
 describe("the events that name a session", () => {
-  const AUDIT = 'import { recordEvent } from "./audit.js";\n';
-  const planted: [string, string, boolean][] = [
-    ["an event built in a variable", `${AUDIT}const event = { type: "sign_in" as const, userId, sessionId };\nawait recordEvent(tx, event);`, false],
-    ["Object.assign", `${AUDIT}await recordEvent(tx, Object.assign({ type: "sign_in" as const }, { userId, sessionId }));`, false],
-    ["a spread", `${AUDIT}await recordEvent(tx, { ...ids, type: "sign_in" });`, false],
-    ["a computed key", `${AUDIT}await recordEvent(tx, { type: "sign_in", userId, ["session" + "Id"]: id });`, false],
-    ["a renamed import", 'import { recordEvent as note } from "./audit.js";\nawait note(tx, { type: "sign_in", userId, sessionId });', false],
-    ["an inline literal with sessionId", `${AUDIT}await recordEvent(tx, { type: "sign_in", userId, sessionId: session.sessionId });`, false],
-    ["a quoted sessionId key", `${AUDIT}await recordEvent(tx, { type: "sign_in", userId, "sessionId": id });`, false],
-    ["the flow passed on as a value", `${AUDIT}const write = recordEvent;\nawait write(tx, { type: "sign_in", userId, sessionId });`, false],
-    ["the flows object", 'import { flows } from "../index.js";\nawait flows.recordEvent(tx, { type: "sign_in", userId, sessionId });', false],
-    ["a namespace import", 'import * as audit from "./audit.js";\nawait audit.recordEvent(tx, { type: "sign_in", userId, sessionId });', false],
-    ["a re-export", 'export { recordEvent as note } from "./audit.js";', false],
-    ["an inline literal without sessionId", `${AUDIT}await recordEvent(tx, { type: "user_banned", userId: user._id });`, true],
-    ["a call in a comment, a message and another object's member", `${AUDIT}// recordEvent(tx, { sessionId })\nconst why = "recordEvent(tx, event)";\nawait storage.recordEvent({ type: "redirect_fallback" });`, true],
-  ];
-  for (const [name, snippet, passes] of planted) {
-    it(`${passes ? "passes" : "fails"} ${name}`, () => {
-      const { violations } = recordEventCalls("storage/flows/signin.ts", snippet);
-      if (passes) expect(violations).toEqual([]);
-      else expect(violations).not.toEqual([]);
+  const PLANTED_USER = "user-planted-7c1e";
+  const PLANTED_SESSION = "session-planted-3f9a";
+
+  /** `tx` with every write made through it listed in `writes`, then passed on. */
+  function watched(tx: Transaction, writes: string[]): Transaction {
+    return new Proxy(tx, {
+      get(target, prop) {
+        const value: unknown = Reflect.get(target, prop, target);
+        if (typeof value !== "function") return value;
+        const bound = (value as (...args: unknown[]) => unknown).bind(target);
+        if (!["insert", "patch", "delete", "schedule"].includes(String(prop))) return bound;
+        return (...args: unknown[]) => {
+          writes.push(String(prop));
+          return bound(...args);
+        };
+      },
     });
   }
 
-  it("are recorded only through writeSessionEvents: every other call of recordEvent passes an inline literal without a session id", () => {
-    const checked = new Set<string>();
-    const violations: string[] = [];
-    for (const { name, source } of [...coreSources(), ...convexSources()]) {
-      if (name === "storage/flows/purge.ts" || name === "storage/flows/audit.ts") continue;
-      const found = recordEventCalls(name, source);
-      if (found.calls.length > 0) checked.add(name);
-      violations.push(...found.violations);
-    }
-    expect(violations).toEqual([]);
-    // The calls the rule must reach, directly and through the flows object, in both packages.
-    expect([...checked]).toEqual(
-      expect.arrayContaining(["storage/flows/admin.ts", "storage/flows/revoke.ts", "testing/memory-adapter.ts", "convex:component/mutations.ts"]),
+  /** Runs `write` as one operation and expects the refusal of a sessionId: a TypeError naming it, no value, no write. */
+  async function expectRefused(write: (tx: Transaction) => Promise<unknown>, field: RegExp = /sessionId may not be present/): Promise<void> {
+    const adapter = makeAdapter();
+    const writes: string[] = [];
+    const error = await adapter.transact((tx) => write(watched(tx, writes))).then(
+      () => null,
+      (caught: unknown) => caught,
     );
-    const purge = coreSources().find((file) => file.name === "storage/flows/purge.ts")?.source ?? "";
-    expect(recordEventCalls("storage/flows/purge.ts", purge).calls).toEqual(["tx, { ...event, userId: session.userId, sessionId: session.sessionId }"]);
+    expect(error).toBeInstanceOf(TypeError);
+    expect((error as Error).message).toMatch(field);
+    expect((error as Error).message).not.toContain(PLANTED_USER);
+    expect((error as Error).message).not.toContain(PLANTED_SESSION);
+    expect(writes).toEqual([]);
+    expect(adapter.dump("authEvents")).toEqual([]);
+    expect(adapter.dump("cleanupJobs")).toEqual([]);
+    expect(adapter.jobs.list()).toEqual([]);
+  }
+
+  it.each(AUTH_EVENT_TYPES)("recordEvent refuses %s with a sessionId before anything is written", async (type) => {
+    await expectRefused((tx) => flows.recordEvent(tx, { type, userId: PLANTED_USER, sessionId: PLANTED_SESSION } as never));
+  });
+
+  it("is refused through an alias of the flows object and through a destructured recordEvent", async () => {
+    const flow = flows as Operations;
+    await expectRefused((tx) => flow.recordEvent(tx, { type: "sign_out", userId: PLANTED_USER, sessionId: PLANTED_SESSION } as never));
+    const { recordEvent } = flows;
+    await expectRefused((tx) => recordEvent(tx, { type: "sign_out", userId: PLANTED_USER, sessionId: PLANTED_SESSION } as never));
+  });
+
+  it("is refused from a spread, a getter and a prototype, and when present but undefined", async () => {
+    const ids = { userId: PLANTED_USER, sessionId: PLANTED_SESSION };
+    await expectRefused((tx) => flows.recordEvent(tx, { type: "sign_in", ...ids } as never));
+    const getter = {
+      type: "sign_in",
+      get sessionId() {
+        return PLANTED_SESSION;
+      },
+    };
+    await expectRefused((tx) => flows.recordEvent(tx, getter as never));
+    const inherited = Object.assign(Object.create({ sessionId: PLANTED_SESSION }) as object, { type: "sign_in", userId: PLANTED_USER });
+    await expectRefused((tx) => flows.recordEvent(tx, inherited as never));
+    await expectRefused((tx) => flows.recordEvent(tx, { type: "sign_in", userId: PLANTED_USER, sessionId: undefined } as never));
+  });
+
+  it("recordSessionEvent refuses an event without a session id", async () => {
+    await expectRefused((tx) => recordSessionEvent(tx, { type: "sign_in", userId: PLANTED_USER } as never), /sessionId must be a non-empty string/);
+    await expectRefused((tx) => recordSessionEvent(tx, { type: "sign_in", sessionId: "" }), /sessionId must be a non-empty string/);
+  });
+
+  it("recordSessionEvent is named only in audit.ts and, in purge.ts, only inside writeSessionEvents", () => {
+    // A computed access through a namespace import of the audit module (audit["record" + "SessionEvent"]) is deliberate
+    // evasion that no text check stops. The guard is recordEvent's refusal; this pin keeps the second writer's callers in view.
+    const named: string[] = [];
+    for (const { name, source } of [...coreSources(), ...convexSources()]) {
+      if (/\brecordSessionEvent\b/.test(withoutComments(source))) named.push(name);
+    }
+    expect(named.sort()).toEqual(["storage/flows/audit.ts", "storage/flows/purge.ts"]);
+
+    const purge = withoutComments(coreSources().find((file) => file.name === "storage/flows/purge.ts")?.source ?? "");
+    const start = purge.indexOf("export async function writeSessionEvents(");
+    const open = purge.indexOf("): Promise<void> {", start) + "): Promise<void> ".length;
+    expect(start).toBeGreaterThanOrEqual(0);
+    let depth = 0;
+    let end = open;
+    for (; end < purge.length; end += 1) {
+      if (purge[end] === "{") depth += 1;
+      else if (purge[end] === "}" && --depth === 0) break;
+    }
+    const body = purge.slice(open, end + 1);
+    const outside = (purge.slice(0, start) + purge.slice(end + 1)).replace('import { recordSessionEvent } from "./audit.js";', "");
+    expect(outside).not.toMatch(/\brecordSessionEvent\b/);
+    expect(body).toContain("recordSessionEvent(tx, { ...event, userId: session.userId, sessionId: session.sessionId })");
   });
 });

@@ -9,7 +9,9 @@
 // whatever the setting was when either was written.
 //
 // writeSessionEvents is the one place that records an event naming a session: it records the events and writes the
-// row's eventsUntil and purgeAt in the same operation, with any other fields the caller's change needs. writeRevocation
+// row's eventsUntil and purgeAt in the same operation, with any other fields the caller's change needs. recordEvent
+// refuses an event with a sessionId, so the events go through recordSessionEvent, which only this function calls.
+// writeRevocation
 // is the one place that sets a session's revokedAt, and it goes through writeSessionEvents with the revocation's
 // events. sweepSessions deletes by purgeAt alone, through sessions.by_purgeAt, at most SESSION_SWEEP_BATCH_SIZE rows per
 // run behind the cleanupJobs record `sessions_sweep`; each run asks again for the rows due now and never pages with a
@@ -18,7 +20,7 @@
 import type { SweepOutcome } from "../operations.js";
 import type { AuthEventType, RevokeReason, SessionDoc } from "../records.js";
 import type { Patch, Transaction } from "../transaction.js";
-import { recordEvent } from "./audit.js";
+import { recordSessionEvent } from "./audit.js";
 
 /** The key of the singleton cleanupJobs record that holds the id of the pending session sweep job. */
 export const SESSION_SWEEP_GUARD_KEY = "sessions_sweep";
@@ -29,7 +31,7 @@ export const SESSION_SWEEP_IDLE_DELAY_MS = 600_000;
 
 /**
  * `at` plus the retention setting in force in this operation: when a session dead since `at` may be deleted, and the
- * expiresAt recordEvent gives an event written at `at`.
+ * expiresAt recordEvent and recordSessionEvent give an event written at `at`.
  */
 export function purgeAfter(tx: Transaction, at: number): number {
   return at + tx.settings.authEventsRetentionSeconds * 1000;
@@ -46,7 +48,7 @@ export interface SessionEvent {
  * to the row, possibly none) together with eventsUntil raised to the latest expiresAt of those events and purgeAt
  * never earlier than eventsUntil. Every event that names a session is recorded here, so none can be written without
  * its row's eventsUntil and purgeAt. An event's expiresAt is the operation's time plus the retention in force in the
- * operation, which is what recordEvent writes.
+ * operation, which is what recordSessionEvent writes.
  */
 export async function writeSessionEvents(
   tx: Transaction,
@@ -57,7 +59,7 @@ export async function writeSessionEvents(
   // Every event of one operation is written at tx.now() with the same retention, so they share one expiresAt.
   const eventsUntil = events.length === 0 ? session.eventsUntil : Math.max(session.eventsUntil, purgeAfter(tx, tx.now()));
   await tx.patch("sessions", session._id, { ...fields, eventsUntil, purgeAt: Math.max(fields.purgeAt ?? session.purgeAt, eventsUntil) });
-  for (const event of events) await recordEvent(tx, { ...event, userId: session.userId, sessionId: session.sessionId });
+  for (const event of events) await recordSessionEvent(tx, { ...event, userId: session.userId, sessionId: session.sessionId });
 }
 
 /**
