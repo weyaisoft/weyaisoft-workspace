@@ -93,3 +93,60 @@ As a guard against a bad snippet, the proxy refuses any `clientAddress` result t
 **Ruling 3, TanStack Start.** The socket recipe is `getRequestIP()` from `@tanstack/react-start/server`, called with no options. It reads the request from Start's request context, so it does not need the handler's `context`. The socket recipe never passes `{ xForwardedFor: true }`, which reads a header the client controls. The author did not run the Start spike and names a check the repository must make first: on the pinned Start version, `getRequestIP()` with no options returns the TCP peer address (`127.0.0.1` locally), and a forged `X-Forwarded-For` header does not change the result. If it returns `undefined` or the header value, the author re-rules.
 
 **Records the author names.** ARC-0016 and IMP-0044 for the signature, the docs-only recipes and the literal check; REQ-0083, which already says the docs give the recipes; the proxy page of the docs (IMP-0025) for the snippets and their verified or unverified marks; and the example app's proxy route (ARC-0024, IMP-0045) for `getRequestIP()` once the check has run.
+
+## 6. Addendum: the cookie probe's result on Playwright's Windows WebKit
+
+**Question.** The three-browser cookie probe (IMP-0050, TST-0072) ran on Playwright 1.65.0 on Windows. In the production run (https, an app host and a sibling host, production cookie names) Chromium 158 and Firefox 159 refused the nameless cookie whose value is `__Host-evo_uat=1.<victim sid>` and the lower-case `__host-evo_uat` with Domain, and the matcher used the real refresh value after one session read. WebKit 27.2 (Playwright's Windows build) stored the nameless cookie with `Domain` from the sibling host and sent it to the app host as `__Host-evo_uat=1.<sid>`, with no leading `=`; it also stored and sent the lower-case name. With a real uat present the header then holds two `__Host-evo_uat` pairs, the reader counts uat as absent, and there are no candidates, no storage read and no session. In the development run WebKit's `document.cookie` stored a cookie named U+2000 + `evo_uat` under the plain name, replacing the real uat; the matcher still used the real refresh value. ARC-0032 says a browser that sends a planted value as the real uat blocks release. The lead found that Playwright's Windows WebKit is the curl port, whose cookie parser (`Source/WebCore/platform/network/curl/CookieUtil.cpp`) accepts an empty name and holds no `__Host-` or `__Secure-` check, and asked the author what closes the case.
+
+**Ruling A, what the rule gates on.** The release-blocking rule applies to shipping browsers: Chrome, Edge, Firefox and Safari. Playwright's Windows WebKit is not one and is not evidence about Safari. The evidence accepted for Safari is the Cookie Crumbles paper (Squarcina et al., USENIX Security 2023, section 4.2.1), which the author read: "Safari is not affected by this vulnerability because it deviates from the standard since it serializes nameless cookies by prefixing the value with =." That was measured on Safari 16.0; the wire form is `=__Host-evo_uat=…`, which the reader drops as an empty name. The probe rule:
+
+> TST-0072 gates release on Chromium and Firefox in the production run: no planted value may be read as the real uat, session or refresh cookie. The Windows WebKit run is recorded, not gated, and labelled `non-conforming-test-build`. Its assertion is only that the product fails closed (uat counted as absent) whenever a real uat is also present. Safari's behaviour is taken from Cookie Crumbles section 4.2.1 until a Safari run or a Safari web-platform-tests result exists. If any shipping browser is shown to send a planted value as a real cookie, release is blocked and the case comes back to the spec author.
+
+**Ruling B, the product.** No change; these are its limits as they stand.
+
+- Two pairs: failing closed is the intended answer. Counting uat as absent denies the session rather than handing it over, and a denial that needs both a hostile sibling host and a non-conforming browser is acceptable.
+- No real uat in the browser: a known limit for non-conforming browsers, and the security model says so. A browser that lets a sibling forge host-only cookies can be signed in to the planter's session; no cookie-only design prevents that, because the attacker can copy every value from their own session. Always setting `uat=0` does not close it: the victim's first request arrives carrying only the plant.
+- `__Host-evo_session`: the same class and the same treatment. A duplicate session cookie is absent; a planted lone session token is the attacker's own, shows the attacker's identity and grants nothing beyond the case above.
+
+The reader rule:
+
+> For every product cookie name, a pair with an empty name is ignored, names are compared byte for byte, and a name that arrives more than once counts as absent. Refresh duplicates go to the matcher as candidates, and with uat absent there are none.
+
+**Ruling C, development mode.** Recorded only. Development mode drops the prefixes, is locked to http on a loopback host and claims no protection against sibling hosts, so the U+2000 result is a defect of the WebKit curl port, not a product gap.
+
+**Ruling D, the held tasks.** IMP-0010, IMP-0026 and IMP-0035 may start. Nothing in the product changes and the probe needs no re-run for them; TST-0072's expectations change to the rule in A. The author's confidence is 85%: the Safari evidence is a published 2022 measurement that has not been rerun on a current Safari, and a Safari web-platform-tests result would raise it without hardware.
+
+**Records the ruling touches.** ARC-0032, REQ-0042, IMP-0050 and TST-0072 for the gating rule and the `non-conforming-test-build` label; the security model page of the docs for the two limits in ruling B.
+
+## 7. Addendum: the prefetch marker and the proxy's exact request allowlist
+
+**Question.** REQ-0090, ARC-0027 and IMP-0026 say the handshake endpoint refuses, before any cookie is read, a request carrying a `Sec-Purpose` or `Purpose` header whose value contains `prefetch`, so a prefetch never rotates a refresh token. REQ-0083, ARC-0016 and IMP-0044 say the proxy forwards request headers from an allowlist and drops every other header; `Sec-Purpose` and `Purpose` are not on it, and the proxy as built drops them. The handshake lives under `{basePath}`, so in the first-party setup the endpoint never sees the marker and its refusal cannot fire. The lead also reported that when the browser's request carries no Sec-Fetch headers, Node's fetch adds its own `sec-fetch-mode: cors` to the upstream request, and `accept`, `user-agent` and `accept-language` when those are absent.
+
+**Ruling A, prefetch.** The proxy forwards `Sec-Purpose` and `Purpose` exactly as sent, and the endpoint's existing refusal (400, before any cookie is read) fires unchanged. The proxy does not answer the 400 itself. One rule in one place, the proxy stays a relay, and the header can only get the sender's own request refused. The prefix test for `Sec-Fetch-*` is replaced by explicit names, so the list is exactly what the endpoints read and a new browser header does not slip through unreviewed. The test: end to end, a handshake request carrying `Sec-Purpose: prefetch` goes through the proxy, gets 400, and the refresh token is not rotated.
+
+**Ruling B, Node's own headers.** No endpoint rule depends on them and the proxy sends nothing in their place. The records gain a constraint:
+
+> No endpoint decision reads Sec-Fetch-Mode, Accept, Accept-Language or User-Agent. User-Agent, where it is stored for the sessions list, is display text only. Behind the proxy, an absent Sec-Fetch-Dest or Sec-Fetch-Site means the browser sent none.
+
+Behind the proxy those headers are either the browser's own values or Node's defaults, so a rule that trusted them would be wrong exactly when the browser sent nothing. REQ-0075 reads only Sec-Fetch-Dest, which Node does not add, and REQ-0031 runs in getAuth, outside the proxy.
+
+**The exact request allowlist.** Names are compared case-insensitively; everything else, Forwarded, X-Forwarded-* and X-Real-IP included, is dropped:
+
+```
+cookie            (cut down to the product's cookie names)
+authorization
+origin
+content-type
+accept
+user-agent
+sec-fetch-dest
+sec-fetch-mode
+sec-fetch-site
+sec-fetch-user
+sec-purpose
+purpose
+```
+
+On top of these the proxy adds only its own two headers: the proxy-secret header and the client-address header.
+
+**Records the ruling touches.** REQ-0083, ARC-0016, IMP-0044 and TST-0066 for the exact list; ARC-0027, IMP-0026 and TST-0031 for the end-to-end prefetch test through the proxy; ARC-0010 or wherever the endpoint rules are gathered for the constraint in ruling B.
