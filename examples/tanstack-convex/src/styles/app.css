@@ -1,0 +1,146 @@
+/* trace: BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0029 BRN-0031 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 REQ-0036 ARC-0024 IMP-0046 */
+/*
+ * The example app's own look, linked as a stylesheet from the app's origin like @evo-auth/react/styles.css: the
+ * production Content-Security-Policy has style-src 'self', so no page sets a style attribute or an inline <style>.
+ * The colours are the package stylesheet's tokens, light by default and dark under prefers-color-scheme, so the pages
+ * and the components match. Nothing here sets overflow on an ancestor of UserButton, whose menu opens below it.
+ */
+
+:root {
+  --app-bg: #ffffff;
+  --app-text: #18181b;
+  --app-text-muted: #52525b;
+  --app-border: #8a8a93;
+  --app-accent: #1d4ed8;
+  --app-focus: #1d4ed8;
+  --app-danger: #b42318;
+  color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --app-bg: #18181b;
+    --app-text: #f4f4f5;
+    --app-text-muted: #a1a1aa;
+    --app-border: #7a7a83;
+    --app-accent: #8ab4f8;
+    --app-focus: #8ab4f8;
+    --app-danger: #ff8b80;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--app-bg);
+  color: var(--app-text);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-size: 1rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+a {
+  color: var(--app-accent);
+}
+
+a:focus-visible {
+  outline: 2px solid var(--app-focus);
+  outline-offset: 2px;
+}
+
+/* ---- header: name and account on one row, the links below them; one row from 40rem ---------------------------- */
+
+.site-header {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-areas:
+    "name account"
+    "nav nav";
+  align-items: center;
+  gap: 0.5rem 1rem;
+  padding: 0.75rem 1rem;
+  border-block-end: 1px solid color-mix(in srgb, var(--app-border) 45%, var(--app-bg));
+}
+
+@media (min-width: 40rem) {
+  .site-header {
+    grid-template-columns: auto 1fr auto;
+    grid-template-areas: "name nav account";
+  }
+}
+
+.site-name {
+  grid-area: name;
+  color: inherit;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.site-nav {
+  grid-area: nav;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+}
+
+.site-nav a[aria-current="page"],
+.site-account a[aria-current="page"] {
+  color: inherit;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.site-account {
+  grid-area: account;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  min-height: 2.5rem;
+}
+
+/* ---- page content ----------------------------------------------------------------------------------------------- */
+
+.content {
+  max-width: 40rem;
+  margin-inline: auto;
+  padding: 1.5rem 1rem 3rem;
+}
+
+h1 {
+  margin: 0 0 1rem;
+  font-size: 1.5rem;
+  line-height: 1.25;
+}
+
+p {
+  margin: 0 0 0.75rem;
+}
+
+.muted {
+  color: var(--app-text-muted);
+}
+
+.notice {
+  color: var(--app-danger);
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.25rem 1rem;
+  margin: 0;
+}
+
+.facts dt {
+  color: var(--app-text-muted);
+}
+
+.facts dd {
+  margin: 0;
+}

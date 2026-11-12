@@ -1,7 +1,8 @@
 // trace: BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0029 BRN-0031 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 REQ-0016 REQ-0027 REQ-0067 ARC-0017 ARC-0018 IMP-0043
 // The English text of the components, the merge of an app's override over it, and the {name} placeholder formatter
 // (REQ-0067, ARC-0018). Every string a user can see comes from defaultLocalization. Adding a string is one line in the
-// object below; its key type follows.
+// object below; its key type follows. A provider's sign-in button can also be given its own string, keyed by provider
+// id (signInWithText), with core's label for that provider as the default.
 
 import { useMemo } from "react";
 
@@ -75,6 +76,30 @@ export function mergeLocalization(override: unknown): ResolvedLocalization {
 export function useLocalization(): ResolvedLocalization {
   const { localization } = useAuthContext();
   return useMemo(() => mergeLocalization(localization), [localization]);
+}
+
+/**
+ * The localization key of one provider's sign-in button text: signInWith.{provider id}, such as signInWith.github. An
+ * app sets it to change that provider's button alone; it is not one of the keys mergeLocalization keeps.
+ */
+export function signInWithKey(providerId: string): string {
+  return `signInWith.${providerId}`;
+}
+
+/**
+ * A provider's sign-in button text (ARC-0018): the app's string under signInWith.{id} when it set one, otherwise
+ * signInWith with the provider's label, which core publishes, as {provider}. A key naming a provider the public config
+ * does not list is never read, and a value that is not a string keeps the default.
+ */
+export function signInWithText(override: unknown, text: ResolvedLocalization, provider: { readonly id: string; readonly label: string }): string {
+  if (override !== null && typeof override === "object") {
+    const key = signInWithKey(provider.id);
+    if (Object.hasOwn(override, key)) {
+      const value: unknown = (override as Record<string, unknown>)[key];
+      if (typeof value === "string") return value;
+    }
+  }
+  return formatMessage(text.signInWith, { provider: provider.label });
 }
 
 const PLACEHOLDER = /\{([A-Za-z][A-Za-z0-9]*)\}/g;

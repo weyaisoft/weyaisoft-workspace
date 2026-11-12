@@ -5,7 +5,7 @@
 
 import { type ComponentPropsWithoutRef, type MouseEvent, type ReactNode, useEffect, useRef, useState } from "react";
 
-import { formatMessage, useLocalization } from "../localization/index.js";
+import { signInWithText, useLocalization } from "../localization/index.js";
 import { useAuthContext } from "../provider/index.js";
 import { navigation } from "./navigate.js";
 import { currentRedirect } from "./redirect.js";
@@ -21,7 +21,7 @@ export interface SignInButtonProps extends ButtonAttributes {
 
 /** A button that, on click, navigates the browser to {basePath}/{provider}/start?redirect=…. */
 export function SignInButton({ provider, redirect, children, onClick, ...rest }: SignInButtonProps): ReactNode {
-  const { publicConfig } = useAuthContext();
+  const { publicConfig, localization } = useAuthContext();
   const text = useLocalization();
   const { providers, basePath } = publicConfig;
   let chosen;
@@ -45,7 +45,7 @@ export function SignInButton({ provider, redirect, children, onClick, ...rest }:
 
   return (
     <button {...rest} type="button" onClick={handleClick}>
-      {children ?? formatMessage(text.signInWith, { provider: label })}
+      {children ?? signInWithText(localization, text, { id, label })}
     </button>
   );
 }

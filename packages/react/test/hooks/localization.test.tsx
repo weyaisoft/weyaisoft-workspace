@@ -1,12 +1,22 @@
 // trace: BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0029 BRN-0031 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 REQ-0016 REQ-0027 REQ-0067 ARC-0017 ARC-0018 IMP-0043 TST-0050
-// TST-0050, localization: the English defaults, a partial override changing only its own key, and the placeholder
-// formatter. Strings reach the components through the provider's localization.
+// TST-0050, localization: the English defaults, a partial override changing only its own key, the placeholder
+// formatter, and a provider's sign-in button text keyed by provider id with core's label as its default. Strings reach
+// the components through the provider's localization.
 
+import { createElement } from "react";
 import { describe, expect, it } from "vitest";
 
-import { defaultLocalization, formatMessage, mergeLocalization, useLocalization } from "../../src/localization/index.js";
-import type { Localization } from "../../src/provider/index.js";
-import { installEnvironment, makeContext, mountHook } from "./harness.js";
+import { SignInButton } from "../../src/controls/index.js";
+import {
+  defaultLocalization,
+  formatMessage,
+  mergeLocalization,
+  signInWithKey,
+  signInWithText,
+  useLocalization,
+} from "../../src/localization/index.js";
+import type { Localization, PublicConfig } from "../../src/provider/index.js";
+import { CONFIG, installEnvironment, makeContext, mountHook, mountWith, signedOutContext } from "./harness.js";
 
 installEnvironment();
 
@@ -141,5 +151,57 @@ describe("formatMessage", () => {
   it("returns text with no placeholder unchanged", () => {
     expect(formatMessage("Sign out", { provider: "x" })).toBe("Sign out");
     expect(formatMessage("{ spaced } {1} {}", { spaced: "x" })).toBe("{ spaced } {1} {}");
+  });
+});
+
+describe("a provider's sign-in button text", () => {
+  // Labels that differ from the ids, so a test can tell which one the text came from.
+  const TWO: PublicConfig = { ...CONFIG, providers: [{ id: "github", label: "GitHub Enterprise" }, { id: "gitlab", label: "GitLab" }] };
+
+  async function buttonTexts(localization?: Localization): Promise<string[]> {
+    const tab = await mountWith(signedOutContext({ publicConfig: TWO, localization }).value, () =>
+      createElement(
+        "div",
+        null,
+        TWO.providers.map((provider) => createElement(SignInButton, { key: provider.id, provider: provider.id })),
+      ),
+    );
+    return [...tab.container.querySelectorAll("button")].map((button) => button.textContent ?? "");
+  }
+
+  it("is keyed signInWith.{provider id}", () => {
+    expect(signInWithKey("github")).toBe("signInWith.github");
+    expect(signInWithKey("my-idp")).toBe("signInWith.my-idp");
+  });
+
+  it("defaults to signInWith with the label core publishes for that provider", async () => {
+    expect(await buttonTexts()).toEqual(["Sign in with GitHub Enterprise", "Sign in with GitLab"]);
+  });
+
+  it("an override for one provider id changes that button alone", async () => {
+    expect(await buttonTexts({ "signInWith.gitlab": "Continue with GitLab SSO" })).toEqual(["Sign in with GitHub Enterprise", "Continue with GitLab SSO"]);
+  });
+
+  it("a partial localization leaves the buttons it does not name on their defaults", async () => {
+    expect(await buttonTexts({ signOut: "Abmelden" })).toEqual(["Sign in with GitHub Enterprise", "Sign in with GitLab"]);
+    // A changed template still fills each provider's own label; a per-provider string wins over it for its id.
+    expect(await buttonTexts({ signInWith: "Anmelden mit {provider}", "signInWith.github": "Firmen-Login" })).toEqual(["Firmen-Login", "Anmelden mit GitLab"]);
+  });
+
+  it("an override for an id the public config does not list is ignored", async () => {
+    const localization = { "signInWith.bitbucket": "Sign in with Bitbucket" };
+    expect(await buttonTexts(localization)).toEqual(["Sign in with GitHub Enterprise", "Sign in with GitLab"]);
+    const tab = await mountHook(makeContext({ localization }).value, useLocalization);
+    expect(tab.last()).toEqual(defaultLocalization);
+  });
+
+  it("a value that is not a string, or one inherited rather than own, keeps the default", () => {
+    const text = mergeLocalization(undefined);
+    const provider = { id: "github", label: "GitHub" };
+    expect(signInWithText(asLocalization({ "signInWith.github": 5 }), text, provider)).toBe("Sign in with GitHub");
+    expect(signInWithText(asLocalization({ "signInWith.github": null }), text, provider)).toBe("Sign in with GitHub");
+    expect(signInWithText(Object.create({ "signInWith.github": "inherited" }) as object, text, provider)).toBe("Sign in with GitHub");
+    expect(signInWithText(undefined, text, provider)).toBe("Sign in with GitHub");
+    expect(signInWithText({ "signInWith.github": "" }, text, provider)).toBe("");
   });
 });
