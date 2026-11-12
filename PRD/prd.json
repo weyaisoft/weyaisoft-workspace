@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0002",
-  "revision": 23,
+  "revision": 24,
   "document": "product_requirements",
   "status": "accepted",
   "title": "Product Requirements",
@@ -2055,10 +2055,10 @@
     },
     {
       "id": "REQ-0029",
-      "revision": 5,
+      "revision": 6,
       "kind": "requirement",
       "title": "Styling, accessibility and CSP",
-      "description": "Every colour, radius and font is a CSS variable; no colour is hard-coded. Each styled component also exposes class-name slots so an app can restyle it (REQ-0067). Components are small, work by keyboard, meet WCAG 2.2 AA contrast with the default tokens and work at phone width. Method: a test computes the WCAG contrast ratio of every text colour against its background token (at least 4.5:1) and of every control border and focus indicator against its surroundings (at least 3:1), in light and dark tokens; each styled component renders at 320 CSS pixels wide with no horizontal scroll; every control is reached and operated by keyboard with a visible focus indicator. Components use no inline scripts, so they work under a strict Content-Security-Policy. The package's own pages and components ship no inline scripts. A framework that adds inline scripts, as TanStack Start's server render does, needs a nonce generated fresh for each response (REQ-0077).",
+      "description": "Every colour, radius and font is a CSS variable; no colour is hard-coded. Each styled component also exposes class-name slots so an app can restyle it (REQ-0067). Components are small, work by keyboard, meet WCAG 2.2 AA contrast with the default tokens and do not overflow at phone width. Method: a test computes the WCAG contrast ratio of every text colour against its background token (at least 4.5:1) and of every control border and focus indicator against its surroundings (at least 3:1), in light and dark tokens; each styled component renders at 320 CSS pixels wide with no horizontal scroll; every control is reached and operated by keyboard with a visible focus indicator. The default look: the default tokens and the look of SignIn, UserButton and UserProfile follow the approved mockup PRD/mockups/REQ-0091.html, its state \"Existing components in this look\", in light and dark; a token name the product already has keeps its name where the mockup uses it. What the components do, their parts, their strings, their keyboard operation and the appearance option (REQ-0067) do not change with the look. The contrast rule above holds for the new default tokens, control outlines included, so the one colour the mockup leaves below 3:1, the border of inputs and secondary buttons, is changed in the build until it meets 3:1. The look is designed and compared at desktop width only, by the owner's UI rule; the 320 px check stays, as a check that nothing overflows. Components use no inline scripts, so they work under a strict Content-Security-Policy. The package's own pages and components ship no inline scripts. A framework that adds inline scripts, as TanStack Start's server render does, needs a nonce generated fresh for each response (REQ-0077).",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -2121,6 +2121,10 @@
         {
           "revision": 5,
           "summary": "Accepted by the lead (IMP-0004) on the spec author's rulings in reviews 1 to 8; status draft to accepted, contract unchanged."
+        },
+        {
+          "revision": 6,
+          "summary": "Records pass 11 (BRN-0079): the default tokens and the look of SignIn, UserButton and UserProfile follow the approved mockup PRD/mockups/REQ-0091.html, state \"Existing components in this look\", in light and dark, keeping existing token names; behaviour, parts, strings, keyboard operation and the appearance option are unchanged; contrast stays WCAG 2.2 AA with control outlines, so the mockup's input and secondary-button border is changed to meet 3:1; desktop only by the owner's rule, and \"work at phone width\" now reads \"do not overflow at phone width\", which is what the 320 px check already tests."
         }
       ],
       "evidence": []
@@ -5033,8 +5037,8 @@
         {
           "id": "REQ-0029",
           "relation": "derives_from",
-          "reviewed_revision": 5,
-          "review_note": "Read REQ-0029 r4: names the contrast ratios, the 320 px width and the keyboard check the tests use. This item was revised in the same change to match."
+          "reviewed_revision": 6,
+          "review_note": "Read REQ-0029 r6 (records pass 11): the default tokens and the look of the three styled components follow the approved mockup, with control outlines at 3:1 and desktop-only design; the 320 px check stays as an overflow check. No change needed here: behaviour, parts, strings and the appearance option are unchanged, and the restyle is built and tested by IMP-0064 and TST-0096."
         },
         {
           "id": "BRN-0045",
@@ -5932,8 +5936,8 @@
         {
           "id": "REQ-0029",
           "relation": "derives_from",
-          "reviewed_revision": 5,
-          "review_note": "Read REQ-0029 r4: names the contrast ratios, the 320 px width and the keyboard check the tests use. Checked against this item; no change needed here."
+          "reviewed_revision": 6,
+          "review_note": "Read REQ-0029 r6 (records pass 11): the default tokens and the look of the three styled components follow the approved mockup, with control outlines at 3:1 and desktop-only design; the 320 px check stays as an overflow check. No change needed here: behaviour, parts, strings and the appearance option are unchanged, and the restyle is built and tested by IMP-0064 and TST-0096."
         }
       ],
       "history": [

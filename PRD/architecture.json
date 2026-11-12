@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0003",
-  "revision": 24,
+  "revision": 25,
   "document": "architecture",
   "status": "accepted",
   "title": "Architecture",
@@ -2605,10 +2605,10 @@
     },
     {
       "id": "ARC-0019",
-      "revision": 10,
+      "revision": 11,
       "kind": "constraint",
       "title": "Appearance, accessibility and CSP",
-      "description": "Styles ship as one CSS file, @evo-auth/react/styles.css, that the app imports; nothing injects styles at run time and no component renders a style attribute, so a strict style-src needs no exception. Every colour, radius, spacing and font is a CSS variable (--evo-color-*, --evo-radius-*, --evo-space-*, --evo-font-*), set on the components' root class with a data-evo-theme override; no colour is hard-coded. appearance has two parts: classNames, a slot-to-class map for every styled component's named parts (for example card, header, providerButton, avatar, menu, menuItem, dialog, sessionRow), added beside the defaults; and variables, applied after mount through the CSSOM with element.style.setProperty on the component's root, names starting with --evo- only, which CSP does not block (lead ruling). For a first paint with custom variables under a strict CSP the docs tell the app to set them in its own stylesheet. Both options have defaults, so a component works with neither. Accessibility: keyboard operation for every control, visible focus, the menu-button and modal-dialog patterns with focus return and Escape, labelled controls, WCAG 2.2 AA contrast with the default tokens and layouts that work at 320 px; a test computes the contrast ratios of REQ-0029 from the light and dark token values. CSP: the package's components and pages ship no inline script. A framework that adds inline scripts needs a nonce made fresh for each response: in the TanStack Start example a request middleware makes 16 random bytes per response, puts them in the Content-Security-Policy header (script-src 'nonce-...' with no unsafe-inline) and passes them to createRouter({ ssr: { nonce } }). Whether that option covers all three of Start's inline scripts is unverified; the three-browser check of REQ-0077 in ARC-0025 settles it, and the nonce lives in one example module so a fix stays there.",
+      "description": "Styles ship as one CSS file, @evo-auth/react/styles.css, that the app imports; nothing injects styles at run time and no component renders a style attribute, so a strict style-src needs no exception. Every colour, radius, spacing, shadow and font is a CSS variable (--evo-color-*, --evo-radius-*, --evo-space-*, --evo-shadow-*, --evo-font-*), set on the components' root class with a data-evo-theme override; no colour is hard-coded. The default look follows the approved mockup PRD/mockups/REQ-0091.html, state \"Existing components in this look\": the default token values, light by default and dark under prefers-color-scheme or data-evo-theme as now, are the --evo-* declarations at the top of that file, and SignIn, UserButton and UserProfile are styled as that state shows them. The names the stylesheet already has (--evo-color-bg, -bg-subtle, -text, -text-muted, -border, -accent, -danger, -on-danger and -focus, and the existing font, radius and space names) keep their names, since the mockup uses them all; the mockup's other tokens are added beside them. The tokens that draw only the mockup's host page, --evo-color-host-bg and --evo-color-host-mark, are not part of the product. One value differs from the mockup: --evo-color-border, the outline of inputs and secondary buttons, is 1.66:1 in light and 1.78:1 in dark against --evo-color-bg in the mockup, and the build moves it from the background (darker in light, lighter in dark) until it meets 3:1. The look changes no behaviour, part name, string, keyboard operation or appearance option. appearance has two parts: classNames, a slot-to-class map for every styled component's named parts (for example card, header, providerButton, avatar, menu, menuItem, dialog, sessionRow), added beside the defaults; and variables, applied after mount through the CSSOM with element.style.setProperty on the component's root, names starting with --evo- only, which CSP does not block (lead ruling). For a first paint with custom variables under a strict CSP the docs tell the app to set them in its own stylesheet. Both options have defaults, so a component works with neither. Accessibility: keyboard operation for every control, visible focus, the menu-button and modal-dialog patterns with focus return and Escape, labelled controls, WCAG 2.2 AA contrast with the default tokens and layouts that do not overflow at 320 px, while the look is designed and compared at desktop width only, by the owner's UI rule; a test computes the contrast ratios of REQ-0029 from the light and dark token values, control outlines included. CSP: the package's components and pages ship no inline script. A framework that adds inline scripts needs a nonce made fresh for each response: in the TanStack Start example a request middleware makes 16 random bytes per response, puts them in the Content-Security-Policy header (script-src 'nonce-...' with no unsafe-inline) and passes them to createRouter({ ssr: { nonce } }). Whether that option covers all three of Start's inline scripts is unverified; the three-browser check of REQ-0077 in ARC-0025 settles it, and the nonce lives in one example module so a fix stays there.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -2662,8 +2662,8 @@
         {
           "id": "REQ-0029",
           "relation": "implements",
-          "reviewed_revision": 5,
-          "review_note": "Read REQ-0029 r4: names the contrast ratios, the 320 px width and the keyboard check the tests use. This item was revised in the same change to match."
+          "reviewed_revision": 6,
+          "review_note": "Read REQ-0029 r6 (records pass 11): the default tokens and the look of the three styled components follow the approved mockup, with control outlines at 3:1 and desktop-only design; the 320 px check stays as an overflow check. This item was revised in the same change to match."
         },
         {
           "id": "REQ-0067",
@@ -2724,6 +2724,10 @@
         {
           "revision": 10,
           "summary": "Records pass 5 (BRN-0062): the spacing tokens, the theme override and how variables are applied (lead rulings from the styled components)."
+        },
+        {
+          "revision": 11,
+          "summary": "Records pass 11 (BRN-0079): the default token values and the look of SignIn, UserButton and UserProfile follow the approved mockup PRD/mockups/REQ-0091.html, state \"Existing components in this look\", in light and dark; existing token names stay; --evo-shadow-* joins the token families; the host-page tokens stay out; --evo-color-border is changed to meet 3:1; the contrast test covers control outlines; desktop only, with the 320 px overflow check kept. Behaviour, parts, strings and the appearance option are unchanged."
         }
       ],
       "evidence": []
@@ -3447,8 +3451,8 @@
         {
           "id": "ARC-0019",
           "relation": "depends_on",
-          "reviewed_revision": 10,
-          "review_note": "Read ARC-0019 r10 (records pass 5): the --evo-space-* tokens, data-evo-theme and setProperty for variables; carried here where this item states the matter."
+          "reviewed_revision": 11,
+          "review_note": "Read ARC-0019 r11 (records pass 11): the default token values and the look of SignIn, UserButton and UserProfile follow the approved mockup, --evo-shadow-* joins the token families and --evo-color-border is changed to meet 3:1. No change needed here: this item does not state the token values or the look."
         },
         {
           "id": "ARC-0020",
@@ -6366,8 +6370,8 @@
         {
           "id": "ARC-0019",
           "relation": "depends_on",
-          "reviewed_revision": 10,
-          "review_note": "Read ARC-0019 r10: appearance, accessibility and CSP."
+          "reviewed_revision": 11,
+          "review_note": "Read ARC-0019 r11 (records pass 11): the default token values and the look of SignIn, UserButton and UserProfile follow the approved mockup, --evo-shadow-* joins the token families and --evo-color-border is changed to meet 3:1. No change needed here: AdminPanel already follows that mockup and uses the same tokens."
         },
         {
           "id": "ARC-0002",
