@@ -6,7 +6,7 @@
 // loads the config through its built-in TypeScript type stripping. The env file is written for one run and removed
 // with the clone; the JWKS comes from a local server. The lowest Node version the bin runs on is the one the
 // package's engines field names.
-import { spawnSync } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import { readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { parseEnv } from "node:util";
@@ -26,6 +26,7 @@ import {
   envText,
   jwksServer,
   newKey,
+  newSecret,
   plantedValues,
 } from "./support.js";
 import { REPO_ROOT, newScratch, removeScratch } from "../cli/support.js";
@@ -79,8 +80,21 @@ afterAll(async () => {
   if (scratch !== undefined) removeScratch(scratch);
 });
 
-function evoAuth(args: readonly string[], input = ""): Ran {
-  const result = hidden(process.execPath, [bin, ...args], fixture, input);
+/**
+ * Runs the built bin, hidden, with `input` on standard input. Asynchronous, so the JWKS server in this process keeps
+ * answering while the child runs.
+ */
+async function evoAuth(args: readonly string[], input = ""): Promise<Ran> {
+  const result = await new Promise<Ran>((resolve, reject) => {
+    const child = spawn(process.execPath, [bin, ...args], { cwd: fixture, windowsHide: true, shell: false, stdio: ["pipe", "pipe", "pipe"] });
+    let stdout = "";
+    let stderr = "";
+    child.stdout.setEncoding("utf8").on("data", (chunk: string) => (stdout += chunk));
+    child.stderr.setEncoding("utf8").on("data", (chunk: string) => (stderr += chunk));
+    child.on("error", reject);
+    child.on("close", (status) => resolve({ status, stdout, stderr }));
+    child.stdin.end(input);
+  });
   outputs.push(result.stdout, result.stderr);
   return result;
 }
@@ -95,9 +109,9 @@ function expectNoValue(text: string): void {
 }
 
 describe("evo-auth check from a fresh clone", () => {
-  it("names every missing setting and exits 1 when there is no env file", () => {
+  it("names every missing setting and exits 1 when there is no env file", async () => {
     rmSync(join(fixture, ".env.local"), { force: true });
-    const result = evoAuth(["check"]);
+    const result = await evoAuth(["check"]);
     expect(result.status).toBe(1);
     for (const name of [MASTER, SIGNING, PUBLIC]) expect(result.stdout).toContain(`problem: ${name}: is not set`);
     expect(result.stdout).toContain(`problem: ${GITHUB_ID} and ${GITHUB_SECRET}: are not set, and the config enables github`);
@@ -109,7 +123,7 @@ describe("evo-auth check from a fresh clone", () => {
     const { env, active } = await completeEnv();
     writeEnv(env);
     jwks.serve([active.publicJwk]);
-    const result = evoAuth(["check"]);
+    const result = await evoAuth(["check"]);
     expect(result.stderr).toBe("");
     expect(result.status).toBe(0);
     expect(result.stdout).toContain(`Register this callback URL with GitHub: http://127.0.0.1:${jwks.port}/auth/github/callback`);
@@ -122,11 +136,11 @@ describe("evo-auth check from a fresh clone", () => {
 
   it("names a weak master secret and a differing published set, and exits 1", async () => {
     const { env, active } = await completeEnv();
-    env[MASTER] = env[MASTER]!.slice(0, 42);
+    env[MASTER] = newSecret(31);
     writeEnv(env);
     const other = await newKey();
     jwks.serve([other.publicJwk]);
-    const result = evoAuth(["check"]);
+    const result = await evoAuth(["check"]);
     expect(result.status).toBe(1);
     expect(result.stdout).toContain(`problem: ${MASTER}: decodes to fewer than 32 bytes`);
     expect(result.stdout).toContain(`it lacks kid ${jwkThumbprintSync(active.publicJwk)}`);
@@ -142,12 +156,12 @@ describe("evo-auth check from a fresh clone", () => {
     jwks.serve([active.publicJwk, staged.publicJwk]);
     const before = readFileSync(join(fixture, ".env.local"));
 
-    let result = evoAuth(["keys", "activate"]);
+    let result = await evoAuth(["keys", "activate"]);
     expect(result.status).toBe(1);
     expect(result.stderr).toContain("Not confirmed. Nothing was written.");
     expect(readFileSync(join(fixture, ".env.local")).equals(before)).toBe(true);
 
-    result = evoAuth(["keys", "activate"], "yes\n");
+    result = await evoAuth(["keys", "activate"], "yes\n");
     expect(result.stderr).toBe("");
     expect(result.status).toBe(0);
     const written = parseEnv(readFileSync(join(fixture, ".env.local"), "utf8")) as Record<string, string>;
