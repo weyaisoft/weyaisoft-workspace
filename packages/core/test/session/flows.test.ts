@@ -75,10 +75,41 @@ describe("createSession", () => {
     expect(snapshot(world)).toBe(before);
   });
 
-  it("refuses a missing or empty argument with a TypeError naming it, before reading anything", async () => {
+  it("creates a session with an empty user agent, which lists as empty and exchanges and signs out like any other", async () => {
+    const world = await createWorld({ grace: GRACE });
+    const browser = await signIn(world, { userAgent: "" });
+    expect(sessionRow(world, browser.sessionId).userAgent).toBe("");
+    const listed = await world.storage.listSessions(browser.sessionId);
+    if (listed.outcome !== "found") throw new Error(`expected found, got ${listed.outcome}`);
+    expect(listed.sessions.map((session) => [session.sessionId, session.userAgent])).toEqual([[browser.sessionId, ""]]);
+    expect((await refreshBrowser(world, browser)).outcome).toBe("rotated");
+    expect((await presentSignOut(world, cookieHeader(world, browser.uat, [browser.refresh]))).outcome).toBe("signed_out");
+    expect(sessionRow(world, browser.sessionId).revokeReason).toBe("sign_out");
+  });
+
+  it("refuses a user agent that is not a string with a TypeError naming the field and never the value, before reading anything", async () => {
     const world = await createWorld();
     const good = { sessionId: "s".repeat(22), userId: "users:1", userAgent: "Agent/1", nonceHash: "h0" };
-    for (const field of ["sessionId", "userId", "userAgent", "nonceHash"] as const) {
+    for (const bad of [undefined, null, 4_096]) {
+      const calls: string[] = [];
+      const error = await world.adapter
+        .transact((tx) => createSession(countingTransaction(tx, calls), { ...good, userAgent: bad } as never))
+        .then(
+          () => null,
+          (caught: unknown) => caught,
+        );
+      expect(error).toBeInstanceOf(TypeError);
+      expect((error as Error).message).toBe("createSession: userAgent must be a string");
+      expect((error as Error).message).not.toContain(String(bad));
+      expect(calls).toEqual([]);
+    }
+    expect(world.adapter.dump("sessions")).toEqual([]);
+  });
+
+  it("refuses a missing or empty session id, user id or nonce hash with a TypeError naming it, before reading anything", async () => {
+    const world = await createWorld();
+    const good = { sessionId: "s".repeat(22), userId: "users:1", userAgent: "Agent/1", nonceHash: "h0" };
+    for (const field of ["sessionId", "userId", "nonceHash"] as const) {
       for (const bad of ["", undefined, 7]) {
         const calls: string[] = [];
         const error = await world.adapter

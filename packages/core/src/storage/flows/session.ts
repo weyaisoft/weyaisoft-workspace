@@ -33,7 +33,10 @@ export function sessionRefreshKey(sessionId: string): string {
   return `${SESSION_REFRESH_BUCKET}:${sessionId}`;
 }
 
-/** What sign-in passes to createSession. All four are non-empty strings. */
+/**
+ * What sign-in passes to createSession. sessionId, userId and nonceHash are non-empty strings; userAgent is a string
+ * and may be empty, since a request without a User-Agent header is ordinary input and the value is display text only.
+ */
 export interface NewSession {
   readonly sessionId: string;
   readonly userId: string;
@@ -74,14 +77,16 @@ function requireCandidates(candidates: unknown, caller: string): asserts candida
  * lastVerifiedAt unset, expiresAt createdAt plus session.lifetimeSeconds (never changed afterwards), generation 0 and
  * the first token's nonce hash as the only current one. A session id that already exists is refused with
  * `session_exists` before the insert, so the caller never meets the unique index's error. Records no event and counts
- * no bucket: those belong to sign-in.
+ * no bucket: those belong to sign-in. sessionId, userId and nonceHash must be non-empty strings and userAgent a string,
+ * possibly empty; anything else is a TypeError naming the field. The user agent is stored as given, with no cut: the
+ * 256-character cut is the route's on the way out, and any bound on what is stored belongs to sign-in.
  */
 export async function createSession(tx: Transaction, input: NewSession): Promise<CreateSessionResult> {
   if (input === null || typeof input !== "object") throw new TypeError("createSession: the input must be an object");
   const { sessionId, userId, userAgent, nonceHash } = input;
   requireNonEmptyString(sessionId, "createSession", "sessionId");
   requireNonEmptyString(userId, "createSession", "userId");
-  requireNonEmptyString(userAgent, "createSession", "userAgent");
+  if (typeof userAgent !== "string") throw new TypeError("createSession: userAgent must be a string");
   requireNonEmptyString(nonceHash, "createSession", "nonceHash");
 
   const [existing] = await tx.query("sessions", "by_sessionId", { eq: [sessionId], limit: 1 });
