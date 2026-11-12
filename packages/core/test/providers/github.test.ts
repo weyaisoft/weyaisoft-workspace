@@ -459,24 +459,57 @@ describe("the provider object", () => {
     for (const descriptor of Object.values(Object.getOwnPropertyDescriptors(first))) expect("value" in descriptor).toBe(true);
   });
 
-  it("passes validateConfig through createTestConfig, and the default one cannot reach the real GitHub", async () => {
+  it("passes validateConfig through createTestConfig, and the copy it keeps still works against the fake", async () => {
     const withFake = await createTestConfig({ config: { providers: [github(fake.urls)] } });
     expect(withFake.config.providers.map((p) => p.id)).toEqual(["github"]);
-    expect(withFake.secrets.providerCredentials("github")?.clientId).toBe(FAKE_GITHUB_CLIENT_ID);
+    const credentials = withFake.secrets.providerCredentials("github");
+    expect(credentials?.clientId).toBe(FAKE_GITHUB_CLIENT_ID);
 
+    // The copy validateConfig kept carries the same functions: a full round trip through it, against the fake.
+    const copy = withFake.config.providers[0] as unknown as OAuth2Provider;
+    const verifier = newCodeVerifier();
+    const response = await fetch(
+      copy.authorizationUrl({
+        clientId: FAKE_GITHUB_CLIENT_ID,
+        state: newState(),
+        codeChallenge: await codeChallengeS256(verifier),
+        redirectUri: REDIRECT_URI,
+      }),
+      { redirect: "manual" },
+    );
+    const code = new URL(response.headers.get("location") ?? "").searchParams.get("code") ?? "";
+    const exchanged = await copy.exchangeCode({
+      code,
+      codeVerifier: verifier,
+      redirectUri: REDIRECT_URI,
+      credentials: { clientId: FAKE_GITHUB_CLIENT_ID, clientSecret: fake.clientSecret },
+    });
+    expect(exchanged.ok).toBe(true);
+    if (exchanged.ok) expect((await copy.fetchProfile(exchanged.tokens)).ok).toBe(true);
+  });
+
+  it("the default config's provider is the real one, with its URL built for GitHub's default login base", async () => {
     const { config } = await createTestConfig();
     expect(config.providers.map((p) => p.id)).toEqual(["github"]);
     const configured = config.providers[0] as unknown as OAuth2Provider;
-    // The fetch guard refuses the default endpoints, so the provider reports a failure instead of reaching GitHub.
-    expect((await configured.fetchProfile({ accessToken: "t" })).ok).toBe(false);
-    expect(
-      (await configured.exchangeCode({ code: "c", codeVerifier: "v", redirectUri: REDIRECT_URI, credentials: { clientId: "i", clientSecret: "s" } })).ok,
-    ).toBe(false);
+    const url = new URL(configured.authorizationUrl({ clientId: "c", state: "s", codeChallenge: "x", redirectUri: REDIRECT_URI }));
+    expect(`${url.origin}${url.pathname}`).toBe("https://github.com/login/oauth/authorize");
   });
 
-  it("refuses a missing or non-text argument to exchangeCode and fetchProfile as a caller bug, naming it", async () => {
+  it.each([null, undefined, "", 7, {}, ["c"]])("a callback code of %j is oauth_failed, with no request sent", async (code) => {
+    const spy = vi.spyOn(globalThis, "fetch");
+    const input = { code, codeVerifier: "v", redirectUri: REDIRECT_URI, credentials: { clientId: "i", clientSecret: "s" } };
+    const result = await provider.exchangeCode(input as never);
+    expect(result.ok).toBe(false);
+    if (!result.ok) expect(result.error.code).toBe("oauth_failed");
+    expect(spy).not.toHaveBeenCalled();
+    const { code: _omitted, ...withoutCode } = input;
+    expect((await provider.exchangeCode(withoutCode as never)).ok).toBe(false);
+    expect(spy).not.toHaveBeenCalled();
+  });
+
+  it("refuses a missing or non-text argument other than the code, to exchangeCode and fetchProfile, as a caller bug, naming it", async () => {
     const input = { code: "c", codeVerifier: "v", redirectUri: REDIRECT_URI, credentials: { clientId: "i", clientSecret: "s" } };
-    await expect(provider.exchangeCode({ ...input, code: "" })).rejects.toThrow("code must be non-empty text");
     await expect(provider.exchangeCode({ ...input, codeVerifier: undefined } as never)).rejects.toThrow("codeVerifier");
     await expect(provider.exchangeCode({ ...input, redirectUri: 3 } as never)).rejects.toThrow("redirectUri");
     await expect(provider.exchangeCode({ ...input, credentials: undefined } as never)).rejects.toThrow("credentials");

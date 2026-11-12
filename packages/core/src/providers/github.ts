@@ -123,12 +123,20 @@ export function github(options: GithubOptions = {}): OAuth2Provider {
   const exchangeCode = async (input: ExchangeCodeInput): Promise<ExchangeCodeResult> => {
     const args = requireObject("exchangeCode: input", input);
     const credentials = requireObject("exchangeCode: credentials", args["credentials"]);
+    const clientId = requireText("exchangeCode: credentials.clientId", credentials["clientId"]);
+    const clientSecret = requireText("exchangeCode: credentials.clientSecret", credentials["clientSecret"]);
+    const redirectUri = requireText("exchangeCode: redirectUri", args["redirectUri"]);
+    const codeVerifier = requireText("exchangeCode: codeVerifier", args["codeVerifier"]);
+    // The code comes from the callback's query string, which anyone can send: a missing or empty one is a refused
+    // sign-in, not a caller bug, and no request is made for it.
+    const code = args["code"];
+    if (typeof code !== "string" || code === "") return refuse();
     const form = new URLSearchParams({
-      client_id: requireText("exchangeCode: credentials.clientId", credentials["clientId"]),
-      client_secret: requireText("exchangeCode: credentials.clientSecret", credentials["clientSecret"]),
-      code: requireText("exchangeCode: code", args["code"]),
-      redirect_uri: requireText("exchangeCode: redirectUri", args["redirectUri"]),
-      code_verifier: requireText("exchangeCode: codeVerifier", args["codeVerifier"]),
+      client_id: clientId,
+      client_secret: clientSecret,
+      code,
+      redirect_uri: redirectUri,
+      code_verifier: codeVerifier,
     });
     const body = await requestJsonObject(new URL(TOKEN_PATH, loginBase).href, {
       method: "POST",
