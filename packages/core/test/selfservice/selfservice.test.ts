@@ -318,23 +318,27 @@ describe("refusals before and at the storage check", () => {
   });
 });
 
+/** Moves a session's expiry to one millisecond in the past. */
+async function expireSession(world: Awaited<ReturnType<typeof createWorld>>, sessionId: string): Promise<void> {
+  await world.adapter.transact(async (tx) => {
+    const [row] = await tx.query("sessions", "by_sessionId", { eq: [sessionId], limit: 1 });
+    if (row !== undefined) await tx.patch("sessions", row._id, { expiresAt: tx.now() - 1 });
+  });
+}
+
 describe("POST /sessions/revoke", () => {
-  it("another user's session id, a missing id and an already ended one give byte-identical not_found and revoke nothing", async () => {
+  it("another user's session id, live or ended, and a missing id give byte-identical not_found and revoke nothing", async () => {
     const world = await createWorld();
     const a = await signIn(world);
-    const ended = await signIn(world, { userId: a.userId });
-    await world.adapter.revokeSession(ended.sessionId, "admin");
-    const expired = await signIn(world, { userId: a.userId });
     const b = await signIn(world);
-    // Expire one of A's sessions by moving its expiry into the past.
-    await world.adapter.transact(async (tx) => {
-      const [row] = await tx.query("sessions", "by_sessionId", { eq: [expired.sessionId], limit: 1 });
-      if (row !== undefined) await tx.patch("sessions", row._id, { expiresAt: tx.now() - 1 });
-    });
+    const bEnded = await signIn(world, { userId: b.userId });
+    await world.adapter.revokeSession(bEnded.sessionId, "admin");
+    const bExpired = await signIn(world, { userId: b.userId });
+    await expireSession(world, bExpired.sessionId);
     const missing = "M".repeat(22);
     const before = recordsSnapshot(world);
     const answers = [];
-    for (const target of [b.sessionId, missing, ended.sessionId, expired.sessionId]) {
+    for (const target of [b.sessionId, missing, bEnded.sessionId, bExpired.sessionId]) {
       answers.push(await capture(await callAs(world, "revoke", a, target)));
     }
     expect(answers[0]?.status).toBe(404);
@@ -344,6 +348,48 @@ describe("POST /sessions/revoke", () => {
     expect(recordsSnapshot(world)).toBe(before);
     expect(sessionRow(world, b.sessionId).revokedAt).toBeUndefined();
     expect((await call(world, "me", { token: b.accessToken })).status).toBe(200);
+  });
+
+  it("one of the caller's own sessions that has already ended gets the real revocation's 200 and nothing is written", async () => {
+    const world = await createWorld();
+    const a = await signIn(world);
+    const live = await signIn(world, { userId: a.userId });
+    const revoked = await signIn(world, { userId: a.userId });
+    await world.adapter.revokeSession(revoked.sessionId, "admin");
+    const expired = await signIn(world, { userId: a.userId });
+    await expireSession(world, expired.sessionId);
+    const before = recordsSnapshot(world);
+    const ended = [];
+    for (const target of [revoked.sessionId, expired.sessionId]) ended.push(await capture(await callAs(world, "revoke", a, target)));
+    expect(recordsSnapshot(world)).toBe(before);
+    expect(sessionRow(world, revoked.sessionId).revokeReason).toBe("admin");
+    expect(sessionRow(world, expired.sessionId).revokedAt).toBeUndefined();
+
+    // The same answer, byte for byte, as revoking one of the caller's live sessions now.
+    const real = await capture(await callAs(world, "revoke", a, live.sessionId));
+    expect(real.status).toBe(200);
+    expect(JSON.parse(real.body)).toEqual({ revoked: true });
+    expect(real.setCookies).toEqual([]);
+    for (const answer of ended) expect(answer).toEqual(real);
+    expect(sessionRow(world, live.sessionId).revokeReason).toBe("self");
+  });
+
+  it("the caller's current session ending between the check and the revocation gets the signed-out cookies, as a real revocation", async () => {
+    const world = await createWorld();
+    const a = await signIn(world);
+    // An admin revokes the session just after the route found it live, so the route's revokeSession finds it ended.
+    const racing = {
+      ...world.storage,
+      revokeSession: async (sessionId: string, reason: "self") => {
+        await world.adapter.revokeSession(sessionId, "admin");
+        return world.storage.revokeSession(sessionId, reason);
+      },
+    };
+    const captured = await capture(await call(world, "revoke", { token: a.accessToken, body: revokeBody(a.sessionId) }, world.ctx({ storage: racing })));
+    expect(captured.status).toBe(200);
+    expect(JSON.parse(captured.body)).toEqual({ revoked: true });
+    expect(captured.setCookies).toEqual([...world.jar.signedOut()]);
+    expect(sessionRow(world, a.sessionId).revokeReason).toBe("admin");
   });
 
   it("revoking another of the caller's sessions revokes it as self and returns no cookie", async () => {

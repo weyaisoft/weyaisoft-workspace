@@ -151,19 +151,21 @@ describe("component: purgeAt at creation and on revocation", () => {
     expectBroughtForward(await rowOf(adapter, reused.sessionId), adapter.clock.now(), "refresh_reuse");
   });
 
-  it("is brought forward by revokeSession for self, admin and sign_failed before expiresAt, and unchanged after it", async () => {
+  it("is brought forward by revokeSession for self, admin and sign_failed before expiresAt; after it nothing is written", async () => {
     for (const reason of ["self", "admin", "sign_failed"] as const) {
       const adapter = adapterWithSettings();
       const before = await signIn(adapter);
       const after = await signIn(adapter);
-      const created = (await rowOf(adapter, after.sessionId)).purgeAt;
+      const created = await rowOf(adapter, after.sessionId);
       adapter.clock.advance(10 * MINUTE);
       await adapter.revokeSession(before.sessionId, reason);
       expectBroughtForward(await rowOf(adapter, before.sessionId), adapter.clock.now(), reason);
       adapter.clock.advance(LIFETIME);
-      await adapter.revokeSession(after.sessionId, reason);
-      const late = await rowOf(adapter, after.sessionId);
-      expect([late.revokedAt, late.revokeReason, late.purgeAt]).toEqual([adapter.clock.now(), reason, created]);
+      const events = (await adapter.dump("authEvents")).length;
+      // The session has expired: already_ended, with no flag, no purgeAt change and no event.
+      expect(await adapter.revokeSession(after.sessionId, reason)).toEqual({ outcome: "already_ended", userId: after.userId });
+      expect(await rowOf(adapter, after.sessionId)).toEqual(created);
+      expect((await adapter.dump("authEvents")).length).toBe(events);
     }
   });
 

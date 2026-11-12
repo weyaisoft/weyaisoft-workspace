@@ -171,8 +171,20 @@ describe("TST-0016: the server API on the in-memory adapter", () => {
     expect(eventsSince(world.adapter, from)).toEqual([
       { type: "session_revoked", userId: browser.userId, sessionId: browser.sessionId, reason: "admin" },
     ]);
-    expect(await api.revokeSession(browser.sessionId)).toEqual({ outcome: "already_revoked" });
+    expect(await api.revokeSession(browser.sessionId)).toEqual({ outcome: "already_ended", userId: browser.userId });
     expect(await api.revokeSession("no-such-session")).toEqual({ outcome: "not_found" });
+    expect(eventsSince(world.adapter, from)).toHaveLength(1);
+  });
+
+  it("revokeSession reports a session that has already ended as already_ended, and writes nothing", async () => {
+    const world = await createWorld();
+    const api = createAuthApi(world.adapter);
+    const expired = await signIn(world);
+    const row = world.adapter.dump("sessions").find((session) => session.sessionId === expired.sessionId);
+    world.adapter.clock.set(row!.expiresAt);
+    const before = JSON.stringify([world.adapter.dump("sessions"), world.adapter.dump("authEvents")]);
+    expect(await api.revokeSession(expired.sessionId)).toEqual({ outcome: "already_ended", userId: expired.userId });
+    expect(JSON.stringify([world.adapter.dump("sessions"), world.adapter.dump("authEvents")])).toBe(before);
   });
 
   it("revokeAllSessions ends every session of the user and records session_revoked with reason revoke_all", async () => {

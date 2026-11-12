@@ -2,8 +2,10 @@
 // The server API (ARC-0013): the object server code calls as auth.api to read, list, ban, unban, revoke, edit metadata
 // and delete users. Each method is one storage operation through the adapter, so its effect is atomic and the hooks
 // run inside it; an error a hook throws is not caught and reaches the caller with nothing written. Refusals the
-// operation commits or answers (not_found, already_revoked and the like) are returned as outcomes, never thrown;
-// a wrong argument is a TypeError from the operation. revokeSession revokes as `admin`; revokeSession,
+// operation commits or answers (not_found, already_ended and the like) are returned as outcomes, never thrown;
+// a wrong argument is a TypeError from the operation. revokeSession revokes a live session as `admin` and answers
+// already_ended, writing nothing, for one that had already ended (revoked, expired, or its user banned, deleted or
+// revoked-all); revokeSession,
 // revokeAllSessions, banUser and deleteUser are flag-first (ARC-0036), and deleteUser asks for no reverification,
 // because server code is trusted. No HTTP route calls these methods (REQ-0022).
 //
@@ -74,7 +76,10 @@ export interface AuthApi<PublicMeta extends Metadata = Metadata, PrivateMeta ext
   banUser(userId: string): Promise<BanUserOutcome>;
   /** Lifts a ban; sessions from before the ban stay ended. */
   unbanUser(userId: string): Promise<UnbanUserOutcome>;
-  /** Revokes one session, reason admin. */
+  /**
+   * Revokes one live session, reason admin: `revoked`. A session that had already ended is `already_ended`, with
+   * nothing written; no such session is `not_found`.
+   */
   revokeSession(sessionId: string): Promise<RevokeSessionOutcome>;
   /** Ends every session of the user that exists now. */
   revokeAllSessions(userId: string): Promise<RevokeAllSessionsOutcome>;

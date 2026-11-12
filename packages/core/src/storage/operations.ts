@@ -94,9 +94,14 @@ export type ReverifyStartOutcome = { readonly outcome: "accepted" } | { readonly
 
 export type ReverifyOutcome = { readonly outcome: "reverified" } | { readonly outcome: "refused" };
 
+/**
+ * `revoked`: the session was live and is now revoked. `already_ended`: the session was not live (revoked, expired, or
+ * its user banned, deleted or revoked-all), so nothing was written; `userId` is the session's owner. `not_found`: no
+ * session row has that id.
+ */
 export type RevokeSessionOutcome =
   | { readonly outcome: "revoked" }
-  | { readonly outcome: "already_revoked" }
+  | { readonly outcome: "already_ended"; readonly userId: string }
   | { readonly outcome: "not_found" };
 
 export type RevokeAllSessionsOutcome = { readonly outcome: "revoked" } | { readonly outcome: "not_found" };

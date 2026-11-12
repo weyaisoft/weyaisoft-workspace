@@ -1,12 +1,11 @@
 // trace: BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0029 BRN-0031 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 REQ-0020 REQ-0021 TST-0076
 // TST-0076, a property over random histories: sign-ins (some replacing a session), rotations, reuse at each route,
 // sign-outs, revocations for each reason, revoke-all, bans and clock steps from a millisecond to two days, with every
-// due job run as the clock moves. After each step every row's purgeAt is min(expiresAt, revokedAt) plus the retention;
-// around every run of the session sweep, no row for which sessionIsLive holds is deleted, no row is deleted before its
-// purgeAt, and every event naming a deleted session has already expired, except the session_revoked event of a
-// revokeSession made after the session's expiresAt: that event is written after the session died, and purgeAt never
-// moves later, so it can outlive the row by up to the time between expiresAt and the revocation. The case asserts that
-// this is the only exception. The histories are seeded, so a failure replays exactly.
+// due job run as the clock moves. After each step every row's purgeAt is min(expiresAt, revokedAt) plus the retention,
+// and every event the step wrote that names a session id names a session that was live when the step began or that the
+// step created (the invariant of review 10 section 20). Around every run of the session sweep, no row for which
+// sessionIsLive holds is deleted, no row is deleted before its purgeAt, and every event naming a deleted session has
+// already expired, with no exception. The histories are seeded, so a failure replays exactly.
 
 import { describe, expect, it } from "vitest";
 import { newNonce, newSessionId, nonceHash } from "../../src/crypto/index.js";
@@ -47,8 +46,19 @@ function expectPurgeAtRule(adapter: MemoryAdapter): void {
   }
 }
 
-/** Events found unexpired when their session's row was deleted; each is the revocation of an expired session. */
-let outlived = 0;
+/** revokeSession calls that found the session already ended, so the histories are known to reach that branch. */
+let endedRevocations = 0;
+
+/** The session ids live at the adapter's current time, and every session id that exists. */
+function sessionsNow(adapter: MemoryAdapter): { live: Set<string>; existing: Set<string> } {
+  const now = adapter.clock.now();
+  const users = new Map(adapter.dump("users").map((user) => [user._id, user]));
+  const rows = adapter.dump("sessions");
+  return {
+    live: new Set(rows.filter((row) => sessionIsLive(users.get(row.userId) ?? null, row, now)).map((row) => row.sessionId)),
+    existing: new Set(rows.map((row) => row.sessionId)),
+  };
+}
 
 /** Runs every due job; around each session sweep run, checks what it deleted. Returns the number of rows swept. */
 async function runDueJobsChecked(adapter: MemoryAdapter): Promise<number> {
@@ -70,16 +80,7 @@ async function runDueJobsChecked(adapter: MemoryAdapter): Promise<number> {
       expect(live.has(session.sessionId)).toBe(false);
       expect(session.purgeAt).toBeLessThanOrEqual(now);
       for (const event of adapter.dump("authEvents")) {
-        if (event.sessionId !== session.sessionId || event.expiresAt <= now) continue;
-        // The one event that can outlive its row: revokeSession on a session already past its expiresAt records
-        // session_revoked after the session died, while purgeAt stays at expiresAt plus the retention.
-        expect([event.type, event.reason, event.at > session.expiresAt, event.at === session.revokedAt]).toEqual([
-          "session_revoked",
-          event.reason,
-          true,
-          true,
-        ]);
-        outlived += 1;
+        if (event.sessionId === session.sessionId) expect(event.expiresAt).toBeLessThanOrEqual(now);
       }
     }
   }
@@ -125,7 +126,10 @@ async function step(adapter: MemoryAdapter, rng: Rng, people: Person[], browsers
       if (browser !== null) await adapter.signOut(browser.sessionId, [await candidate(browser.sessionId, browser.current)]);
       return;
     case 6:
-      if (browser !== null) await adapter.revokeSession(browser.sessionId, rng.pick(["self", "admin", "sign_failed"] as const));
+      if (browser !== null) {
+        const result = await adapter.revokeSession(browser.sessionId, rng.pick(["self", "admin", "sign_failed"] as const));
+        if (result.outcome === "already_ended") endedRevocations += 1;
+      }
       return;
     case 7: {
       const person = people.length === 0 ? null : rng.pick(people);
@@ -151,8 +155,15 @@ describe("random histories of sign-ins, revocations and clock steps", () => {
       const people: Person[] = [];
       const browsers: Browser[] = [];
       for (let i = 0; i < STEPS; i += 1) {
+        const before = sessionsNow(adapter);
+        const eventIds = new Set(adapter.dump("authEvents").map((event) => event._id));
         await step(adapter, rng, people, browsers);
         expectPurgeAtRule(adapter);
+        for (const event of adapter.dump("authEvents")) {
+          if (eventIds.has(event._id) || event.sessionId === undefined) continue;
+          // Live when the step began, or created by it.
+          expect(before.live.has(event.sessionId) || !before.existing.has(event.sessionId), `${event.type} at step ${i} of seed ${seed}`).toBe(true);
+        }
       }
       // Finally past every purgeAt: the sweep chain empties the table and clears its guard.
       adapter.clock.advance(LIFETIME + RETENTION + 1);
@@ -164,6 +175,6 @@ describe("random histories of sign-ins, revocations and clock steps", () => {
       expect(adapter.dump("cleanupJobs")).toEqual([]);
     }
     expect(swept).toBeGreaterThan(SEEDS);
-    expect(outlived).toBeGreaterThan(0);
+    expect(endedRevocations).toBeGreaterThan(0);
   }, 120_000);
 });
