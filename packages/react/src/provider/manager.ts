@@ -15,6 +15,8 @@
 //   may differ. A different sub is discarded and the tab goes signed out locally, without broadcasting, retrying or
 //   changing cookies, and identityChanged becomes true for the life of the provider. From then on the tab never
 //   adopts a token for any sub but the one it held, so it never changes user without a page load.
+// - Each token is timed on this tab's clock from when the tab received it (its deadline), never by comparing exp with
+//   the browser's clock, so a clock that disagrees with the server's cannot make every token look due.
 // - A 401 is terminal: signed out, broadcast, never retried. A network error and every other status is transient:
 //   retried with backoff only while the current token is still valid (REQ-0090), never sooner than a Retry-After.
 
@@ -57,8 +59,13 @@ export interface AuthSnapshot {
   readonly identityChanged: boolean;
 }
 
-// Refresh this long before exp, and treat a token this close to exp as due for refresh.
+// Refresh this long before a token's deadline, and treat a token this close to it as due for refresh.
 const WINDOW_MS = 30_000;
+// The least time between two refreshes the timer starts. Every token the server can issue lives at least 60 seconds,
+// so a timer refresh normally comes at least 30 seconds after the last one and this never delays it. It stops any
+// remaining way to a zero-delay loop, such as a token whose life is under 30 seconds: that token is refreshed at most
+// once per floor while it stays usable, rather than as fast as the network answers.
+const TIMER_FLOOR_MS = 5_000;
 // Seconds between transient retries; the last value repeats.
 const BACKOFF_SECONDS: readonly number[] = [1, 2, 4, 8, 16, 30];
 const MAX_RETRY_AFTER = 86_400;
@@ -75,11 +82,14 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === "object" && !Array.isArray(value);
 }
 
-/** A channel message of exactly one of the two shapes, with a token that decodes; null for anything else. */
-function parseMessage(data: unknown): Parsed | null {
+/**
+ * A channel message of exactly one of the two shapes, with a token that decodes; null for anything else. receivedAt is
+ * this tab's clock when the message arrived.
+ */
+function parseMessage(data: unknown, receivedAt: number): Parsed | null {
   if (!isRecord(data) || Object.keys(data).length !== 2) return null;
   if (data.type === "token") {
-    const token = decodeAccessToken(data.accessToken);
+    const token = decodeAccessToken(data.accessToken, receivedAt);
     return token === null ? null : { type: "token", token };
   }
   if (data.type === "signed-out" && typeof data.sessionId === "string" && data.sessionId !== "") {
@@ -140,6 +150,7 @@ export class TokenManager {
   #attempt: Promise<void> | null = null;
   #attemptWaiters: (() => void)[] = [];
   #retryBlockedUntil = 0;
+  #lastTimerRefresh = Number.NEGATIVE_INFINITY;
   #refreshTimer: ReturnType<typeof setTimeout> | undefined;
   #expiryTimer: ReturnType<typeof setTimeout> | undefined;
   readonly #sleeps = new Map<ReturnType<typeof setTimeout>, () => void>();
@@ -235,7 +246,7 @@ export class TokenManager {
     if (force === true) {
       this.#request(true);
       if (this.#run !== null) await this.#nextAttempt();
-    } else if (token.exp * 1000 - Date.now() <= WINDOW_MS) {
+    } else if (token.deadline - Date.now() <= WINDOW_MS) {
       this.#request(false);
       if (this.#attempt !== null) await this.#attempt;
     }
@@ -270,7 +281,11 @@ export class TokenManager {
     const run = {};
     this.#run = run;
     const finish = (): void => {
-      if (this.#run === run) this.#run = null;
+      if (this.#run === run) {
+        this.#run = null;
+        // Re-arm from the token now held, so a refresh that came due while the run was active is not lost.
+        if (this.#token !== null) this.#schedule();
+      }
       this.#flushAttemptWaiters();
     };
     this.#loop(force, this.#epoch).then(finish, finish);
@@ -278,9 +293,9 @@ export class TokenManager {
 
   /** One run: attempts with backoff while the current token is valid, until success, refusal or cancellation. */
   async #loop(force: boolean, epoch: number): Promise<void> {
-    const baseExp = this.#token === null ? null : this.#token.exp;
+    const baseDeadline = this.#token === null ? null : this.#token.deadline;
     for (let step = 0; ; step++) {
-      const outcome = await this.#attemptOnce(force, baseExp, epoch);
+      const outcome = await this.#attemptOnce(force, baseDeadline, epoch);
       if (epoch !== this.#epoch) return;
       this.#startupPending = false;
       if (outcome === null) return;
@@ -291,29 +306,29 @@ export class TokenManager {
         return;
       }
       const now = Date.now();
-      const expiresAt = token.exp * 1000;
+      const expiresAt = token.deadline;
       if (now >= expiresAt) {
         this.#expire();
         return;
       }
       const delay = Math.max(BACKOFF_SECONDS[Math.min(step, BACKOFF_SECONDS.length - 1)] as number, outcome.retryAfter) * 1000;
       this.#retryBlockedUntil = now + delay;
-      // No valid token at the retry time: stop; the expiry timer signs the tab out at exp.
+      // No valid token at the retry time: stop; the expiry timer signs the tab out at the deadline.
       if (now + delay >= expiresAt) return;
       if (!(await this.#sleep(delay)) || epoch !== this.#epoch) return;
     }
   }
 
   /** One attempt, inside the cross-tab lock when Web Locks exist. */
-  async #attemptOnce(force: boolean, baseExp: number | null, epoch: number): Promise<Outcome> {
+  async #attemptOnce(force: boolean, baseDeadline: number | null, epoch: number): Promise<Outcome> {
     const body = async (): Promise<Outcome> => {
       if (epoch !== this.#epoch) return null;
       const latest = this.#latestBroadcast;
       if (latest !== null && this.#mayAdopt(latest)) this.#adopt(latest);
       const token = this.#token;
       // A fresher token arrived while waiting (or the tab signed out): nothing to post.
-      if (baseExp === null ? token !== null : token === null || token.exp > baseExp) return null;
-      if (!force && token !== null && token.exp * 1000 - Date.now() > WINDOW_MS) return null;
+      if (baseDeadline === null ? token !== null : token === null || token.deadline > baseDeadline) return null;
+      if (!force && token !== null && token.deadline - Date.now() > WINDOW_MS) return null;
       return this.#post(epoch);
     };
     const locks = webLocks();
@@ -342,6 +357,8 @@ export class TokenManager {
     } catch {
       return { retryAfter: 0 };
     }
+    // The token is timed from here: when this tab received the response.
+    const receivedAt = Date.now();
     if (epoch !== this.#epoch) return null;
     if (response.status === 401) {
       this.#signOutLocally(sessionId, true);
@@ -355,7 +372,7 @@ export class TokenManager {
       return { retryAfter: 0 };
     }
     if (epoch !== this.#epoch) return null;
-    const token = decodeAccessToken(isRecord(body) ? body.accessToken : undefined);
+    const token = decodeAccessToken(isRecord(body) ? body.accessToken : undefined, receivedAt);
     if (token === null) return { retryAfter: 0 };
     // A tab holding a token keeps its user: the same sub with a new sid is adopted, another sub is discarded. A
     // signed-out tab adopts whatever comes back, unless it already discarded another user's token.
@@ -372,11 +389,11 @@ export class TokenManager {
 
   /** The adoption rule of REQ-0027, applied to a decoded token from another tab. */
   #mayAdopt(candidate: HeldToken): boolean {
-    if (candidate.exp * 1000 <= Date.now()) return false;
+    if (candidate.deadline <= Date.now()) return false;
     if (this.#lockedSub !== null && candidate.sub !== this.#lockedSub) return false;
     const own = this.#identity;
     if (own !== null && candidate.sub === own.sub && candidate.sid === own.sid) {
-      return this.#token === null || candidate.exp > this.#token.exp;
+      return this.#token === null || candidate.deadline > this.#token.deadline;
     }
     if (this.#token !== null) return false;
     // Signed out: adopt only when uat now names a session other than the one it named when the tab became signed
@@ -393,26 +410,40 @@ export class TokenManager {
     this.#markLoaded();
   }
 
-  /** A refresh 30 seconds before exp (at once inside that window) and a check at exp itself. */
+  /**
+   * A refresh 30 seconds before the deadline (at once inside that window), never sooner than the floor after the last
+   * refresh the timer started, and a check at the deadline itself.
+   */
   #schedule(): void {
     this.#clearTimers();
     const token = this.#token;
     if (!this.#running || token === null) return;
-    const untilExpiry = token.exp * 1000 - Date.now();
-    this.#refreshTimer = setTimeout(() => {
-      this.#refreshTimer = undefined;
-      this.#request(false);
-    }, clampDelay(untilExpiry - WINDOW_MS));
+    const now = Date.now();
+    const untilDeadline = token.deadline - now;
+    const refreshIn = Math.max(untilDeadline - WINDOW_MS, this.#lastTimerRefresh + TIMER_FLOOR_MS - now);
     this.#expiryTimer = setTimeout(() => {
       this.#expiryTimer = undefined;
       this.#expireIfStale();
-    }, clampDelay(untilExpiry));
-    if (untilExpiry <= WINDOW_MS) this.#request(false);
+    }, clampDelay(untilDeadline));
+    // While a run is active its end re-arms the schedule, so a due refresh waits for it.
+    if (refreshIn <= 0 && this.#run === null) {
+      this.#timerRefresh();
+      return;
+    }
+    this.#refreshTimer = setTimeout(() => {
+      this.#refreshTimer = undefined;
+      this.#timerRefresh();
+    }, clampDelay(refreshIn));
+  }
+
+  #timerRefresh(): void {
+    this.#lastTimerRefresh = Date.now();
+    this.#request(false);
   }
 
   #expireIfStale(): void {
     const token = this.#token;
-    if (token !== null && Date.now() >= token.exp * 1000 && this.#attempt === null) this.#expire();
+    if (token !== null && Date.now() >= token.deadline && this.#attempt === null) this.#expire();
   }
 
   /** The token expired with no successful refresh: signed out, uat untouched, no broadcast, no further POST. */
@@ -495,11 +526,12 @@ export class TokenManager {
 
   #onMessage = (event: MessageEvent): void => {
     if (!this.#running) return;
-    const message = parseMessage(event.data);
+    // A broadcast token is timed from when it reached this tab, so its deadline is late by the delivery delay only.
+    const message = parseMessage(event.data, Date.now());
     if (message === null) return;
     if (message.type === "token") {
       const latest = this.#latestBroadcast;
-      if (latest === null || message.token.exp > latest.exp) this.#latestBroadcast = message.token;
+      if (latest === null || message.token.deadline > latest.deadline) this.#latestBroadcast = message.token;
       if (this.#mayAdopt(message.token)) this.#adopt(message.token);
       return;
     }
@@ -512,7 +544,7 @@ export class TokenManager {
     const token = this.#token;
     if (!this.#running || token === null || document.visibilityState !== "visible") return;
     // Timers may have been throttled while hidden: refresh now if due, otherwise re-arm them.
-    if (token.exp * 1000 - Date.now() <= WINDOW_MS) this.#request(false);
+    if (token.deadline - Date.now() <= WINDOW_MS) this.#request(false);
     else this.#schedule();
   };
 
@@ -539,7 +571,7 @@ export class TokenManager {
 
   #currentValue(): string | null {
     const token = this.#token;
-    return token !== null && token.exp * 1000 > Date.now() ? token.value : null;
+    return token !== null && token.deadline > Date.now() ? token.value : null;
   }
 
   #resetSettled(): void {

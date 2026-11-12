@@ -36,12 +36,14 @@ export interface TokenClaims {
   readonly sid?: string;
   /** Seconds of life left from now. */
   readonly ttl?: number;
+  /** Seconds the server's clock is ahead of the browser's (negative: behind); iat and exp are on the server's clock. */
+  readonly skew?: number;
   readonly name?: string;
 }
 
 /** An unsigned access token with core's claim shape. Every token made is scanned for after each test. */
-export function makeToken({ sub = "user_a", sid = SID_A, ttl = 300, name = "Ada Lovelace" }: TokenClaims = {}): string {
-  const iat = nowSeconds();
+export function makeToken({ sub = "user_a", sid = SID_A, ttl = 300, name = "Ada Lovelace", skew = 0 }: TokenClaims = {}): string {
+  const iat = nowSeconds() + skew;
   const header = b64url(JSON.stringify({ alg: "ES256", typ: "JWT", kid: "k".repeat(43) }));
   const payload = b64url(
     JSON.stringify({ iss: "http://localhost:3000/api/auth", aud: "app", sub, sid, iat, nbf: iat, exp: iat + ttl, jti: randomPart(16), v: 1, name }),
@@ -176,9 +178,10 @@ export class FakeServer {
   readonly calls: Call[] = [];
   inFlight = 0;
   maxInFlight = 0;
-  readonly #queue: (Reply | Promise<Reply>)[] = [];
+  readonly #queue: (Reply | Promise<Reply> | (() => Reply))[] = [];
 
-  reply(...replies: Reply[]): void {
+  /** Queues replies; a function is called when its request arrives, so it can mint a token at that moment. */
+  reply(...replies: (Reply | (() => Reply))[]): void {
     this.#queue.push(...replies);
   }
 
@@ -206,7 +209,7 @@ export class FakeServer {
     try {
       const next = this.#queue.shift();
       if (next === undefined) throw new Error(`unexpected request ${String(input)}`);
-      const reply = await next;
+      const reply = typeof next === "function" ? next() : await next;
       if (reply === "network-error") throw new TypeError("Failed to fetch");
       return new Response(reply.body === undefined ? null : JSON.stringify(reply.body), { status: reply.status, headers: reply.headers });
     } finally {

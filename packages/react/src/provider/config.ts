@@ -4,7 +4,7 @@
 // cookie and marker names as core derives them from cookies.prefix, and provider ids as core's provider factories make
 // them.
 
-import { type HeldToken, decodeAccessToken } from "./token.js";
+import { type HeldToken, decodeInitialToken } from "./token.js";
 import type { PublicConfig, PublicProvider } from "./types.js";
 
 const KEYS: readonly string[] = ["basePath", "signInUrl", "afterSignOutUrl", "uatCookieName", "loopGuardParam", "providers"];
@@ -87,8 +87,8 @@ export function checkInitialState(value: unknown): Start {
   if (!isRecord(value)) throw new TypeError("AuthProvider: initialState must be the object getAuth returns, or left out");
   switch (value.state) {
     case "signed-in": {
-      const token = decodeAccessToken(value.accessToken);
-      if (token === null) throw new TypeError("AuthProvider: initialState.accessToken must be an access token whose payload carries sub, sid and exp");
+      const token = decodeInitialToken(value.accessToken, Date.now());
+      if (token === null) throw new TypeError("AuthProvider: initialState.accessToken must be an access token whose payload carries sub, sid, iat and exp");
       return { kind: "signed-in", token };
     }
     case "signed-out":

@@ -5,40 +5,68 @@
 import { describe, expect, it } from "vitest";
 
 import { searchWithoutMarker, uatSession } from "../../src/provider/browser.js";
-import { decodeAccessToken } from "../../src/provider/token.js";
+import { decodeAccessToken, decodeInitialToken } from "../../src/provider/token.js";
 
 const SID = "Ab0_-".repeat(4) + "zz";
 const part = (value: unknown): string => Buffer.from(typeof value === "string" ? value : JSON.stringify(value)).toString("base64url");
 const jwt = (payload: unknown): string => `${part({ alg: "ES256" })}.${part(payload)}.c2lnbmF0dXJl`;
 
+const RECEIVED = 1_000_000;
+
 describe("decodeAccessToken", () => {
-  it("reads sub, sid, exp, name and picture from the payload", () => {
-    const value = jwt({ sub: "user_a", sid: SID, exp: 1_800_000_000, name: "Zoë", picture: "https://img.example/a.png" });
-    expect(decodeAccessToken(value)).toEqual({ value, sub: "user_a", sid: SID, exp: 1_800_000_000, name: "Zoë", picture: "https://img.example/a.png" });
+  it("reads sub, sid, iat, exp, name and picture, and times the token from receipt", () => {
+    const value = jwt({ sub: "user_a", sid: SID, iat: 1_799_999_700, exp: 1_800_000_000, name: "Zoë", picture: "https://img.example/a.png" });
+    expect(decodeAccessToken(value, RECEIVED)).toEqual({
+      value,
+      sub: "user_a",
+      sid: SID,
+      iat: 1_799_999_700,
+      exp: 1_800_000_000,
+      deadline: RECEIVED + 300_000,
+      name: "Zoë",
+      picture: "https://img.example/a.png",
+    });
   });
 
   it("falls back to an empty name and a null picture when they are not strings", () => {
-    expect(decodeAccessToken(jwt({ sub: "u", sid: SID, exp: 1 }))).toMatchObject({ name: "", picture: null });
+    expect(decodeAccessToken(jwt({ sub: "u", sid: SID, iat: 1, exp: 1 }), RECEIVED)).toMatchObject({ name: "", picture: null, deadline: RECEIVED });
   });
 
   it.each([
     ["not a string", 42],
-    ["two parts", `${part({})}.${part({ sub: "u", sid: SID, exp: 1 })}`],
-    ["four parts", `${jwt({ sub: "u", sid: SID, exp: 1 })}.x`],
-    ["an empty signature", `${part({})}.${part({ sub: "u", sid: SID, exp: 1 })}.`],
+    ["two parts", `${part({})}.${part({ sub: "u", sid: SID, iat: 1, exp: 1 })}`],
+    ["four parts", `${jwt({ sub: "u", sid: SID, iat: 1, exp: 1 })}.x`],
+    ["an empty signature", `${part({})}.${part({ sub: "u", sid: SID, iat: 1, exp: 1 })}.`],
     ["a payload outside base64url", `${part({})}.e30=.c2ln`],
     ["a payload that is not JSON", `${part({})}.${part("not json")}.c2ln`],
     ["a payload that is not UTF-8", `${part({})}.${Buffer.from([0xff, 0xfe]).toString("base64url")}.c2ln`],
     ["an array payload", jwt([1, 2])],
-    ["a missing sub", jwt({ sid: SID, exp: 1 })],
-    ["an empty sub", jwt({ sub: "", sid: SID, exp: 1 })],
-    ["a numeric sid", jwt({ sub: "u", sid: 5, exp: 1 })],
-    ["a missing exp", jwt({ sub: "u", sid: SID })],
-    ["a fractional exp", jwt({ sub: "u", sid: SID, exp: 1.5 })],
-    ["a string exp", jwt({ sub: "u", sid: SID, exp: "1" })],
-    ["a negative exp", jwt({ sub: "u", sid: SID, exp: -1 })],
+    ["a missing sub", jwt({ sid: SID, iat: 1, exp: 1 })],
+    ["an empty sub", jwt({ sub: "", sid: SID, iat: 1, exp: 1 })],
+    ["a numeric sid", jwt({ sub: "u", sid: 5, iat: 1, exp: 1 })],
+    ["a missing exp", jwt({ sub: "u", sid: SID, iat: 1 })],
+    ["a fractional exp", jwt({ sub: "u", sid: SID, iat: 1, exp: 1.5 })],
+    ["a string exp", jwt({ sub: "u", sid: SID, iat: 1, exp: "1" })],
+    ["a negative exp", jwt({ sub: "u", sid: SID, iat: 0, exp: -1 })],
+    ["a missing iat", jwt({ sub: "u", sid: SID, exp: 100 })],
+    ["a fractional iat", jwt({ sub: "u", sid: SID, iat: 1.5, exp: 100 })],
+    ["a string iat", jwt({ sub: "u", sid: SID, iat: "1", exp: 100 })],
+    ["an iat later than exp", jwt({ sub: "u", sid: SID, iat: 101, exp: 100 })],
   ])("refuses %s", (_label, value) => {
-    expect(decodeAccessToken(value)).toBeNull();
+    expect(decodeAccessToken(value, RECEIVED)).toBeNull();
+    expect(decodeInitialToken(value, RECEIVED)).toBeNull();
+  });
+});
+
+describe("decodeInitialToken", () => {
+  const value = jwt({ sub: "u", sid: SID, iat: 1_000, exp: 1_300 });
+
+  it("uses exp on the browser's clock when that is sooner than now plus the token's life", () => {
+    expect(decodeInitialToken(value, 1_200_000)?.deadline).toBe(1_300_000);
+  });
+
+  it("never gives a deadline later than now plus the token's life", () => {
+    expect(decodeInitialToken(value, 900_000)?.deadline).toBe(1_200_000);
   });
 });
 

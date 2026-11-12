@@ -2,14 +2,22 @@
 // Reads identity and expiry from an access token (ARC-0017). The payload is decoded with no signature check: the
 // server verifies every token it receives, and the browser uses these claims only to schedule refreshes, to show who
 // is signed in and to decide whether a token from another tab belongs to this tab's user and session.
+//
+// The browser's clock and the server's need not agree, so a token is timed on the browser's clock from when this tab
+// received it: its deadline is the receipt time plus the token's life, exp - iat. exp and iat are compared only with
+// each other, never with the browser's clock.
 
 /** An access token held in memory with the claims the provider reads from it. */
 export interface HeldToken {
   readonly value: string;
   readonly sub: string;
   readonly sid: string;
-  /** Seconds since the epoch. */
+  /** Seconds since the epoch, on the server's clock. */
+  readonly iat: number;
+  /** Seconds since the epoch, on the server's clock. */
   readonly exp: number;
+  /** When this tab treats the token as expired: milliseconds on the browser's clock. */
+  readonly deadline: number;
   readonly name: string;
   readonly picture: string | null;
 }
@@ -29,26 +37,47 @@ function decodeSegment(segment: string): unknown {
   }
 }
 
+const isSeconds = (value: unknown): value is number => typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
+
 /**
  * The token and its claims when value is a three-part JWT whose payload is a JSON object carrying a non-empty
- * string sub, a non-empty string sid and a whole-number exp; otherwise null. name falls back to "" and picture to
- * null when they are not strings.
+ * string sub, a non-empty string sid, a whole-number exp and a whole-number iat not later than exp; otherwise null.
+ * name falls back to "" and picture to null when they are not strings. receivedAt is the browser's clock when the
+ * token arrived; the deadline is receivedAt plus the token's life.
  */
-export function decodeAccessToken(value: unknown): HeldToken | null {
+export function decodeAccessToken(value: unknown, receivedAt: number): HeldToken | null {
+  const claims = readClaims(value);
+  return claims === null ? null : Object.freeze({ ...claims, deadline: receivedAt + (claims.exp - claims.iat) * 1000 });
+}
+
+/**
+ * The initialState token, which the server minted at a time the page cannot know: its deadline is exp on the
+ * browser's clock, but never later than now plus the token's life. A browser clock that runs ahead makes it look
+ * nearer expiry, which costs one early refresh; one that runs behind can leave it in use past its real expiry by at
+ * most its age when the page loaded. Every later token is timed from receipt.
+ */
+export function decodeInitialToken(value: unknown, now: number): HeldToken | null {
+  const claims = readClaims(value);
+  if (claims === null) return null;
+  return Object.freeze({ ...claims, deadline: Math.min(claims.exp * 1000, now + (claims.exp - claims.iat) * 1000) });
+}
+
+function readClaims(value: unknown): Omit<HeldToken, "deadline"> | null {
   if (typeof value !== "string") return null;
   const parts = value.split(".");
   if (parts.length !== 3 || !SEGMENT.test(parts[0] as string) || !SEGMENT.test(parts[2] as string)) return null;
   const payload = decodeSegment(parts[1] as string);
   if (payload === null || typeof payload !== "object" || Array.isArray(payload)) return null;
-  const { sub, sid, exp, name, picture } = payload as Record<string, unknown>;
+  const { sub, sid, iat, exp, name, picture } = payload as Record<string, unknown>;
   if (typeof sub !== "string" || sub === "" || typeof sid !== "string" || sid === "") return null;
-  if (typeof exp !== "number" || !Number.isSafeInteger(exp) || exp < 0) return null;
-  return Object.freeze({
+  if (!isSeconds(exp) || !isSeconds(iat) || iat > exp) return null;
+  return {
     value,
     sub,
     sid,
+    iat,
     exp,
     name: typeof name === "string" ? name : "",
     picture: typeof picture === "string" ? picture : null,
-  });
+  };
 }

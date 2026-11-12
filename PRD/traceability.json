@@ -36952,7 +36952,7 @@
           "review_note": "Mapped when the file was added; reviewed against revision 9."
         }
       ],
-      "reviewed_sha256": "18091e31f7d133614f58f354c8910c6cc11d3e79259d845c944814bcd8902ea8"
+      "reviewed_sha256": "c3d635e8bc20411d3534cf332379fbe97daf15213fb441708d7ece23ac289d9f"
     },
     {
       "path": "packages/react/src/provider/index.ts",
@@ -37520,7 +37520,7 @@
           "review_note": "Mapped when the file was added; reviewed against revision 9."
         }
       ],
-      "reviewed_sha256": "4cd9d044cf74607cbf6c056ac1d83d40dfacd4fc39b977c04aa4c85246b72db7"
+      "reviewed_sha256": "68979aa85d171ed091c28e1035825130fc947cb7a2785dd2db588e3ea13a3957"
     },
     {
       "path": "packages/react/src/provider/provider.tsx",
@@ -38088,7 +38088,7 @@
           "review_note": "Mapped when the file was added; reviewed against revision 9."
         }
       ],
-      "reviewed_sha256": "5a512d399c0f88faf62844b37becdc66e5aa32fb2e806d178d7dc48d00e9a0be"
+      "reviewed_sha256": "099d976ad60d29838fdd70e0ebbcaeac6ff8c8fe229a0245c4573588f34520d2"
     },
     {
       "path": "packages/react/src/provider/types.ts",
@@ -38885,7 +38885,7 @@
           "review_note": "Mapped when the file was added; reviewed against revision 9."
         }
       ],
-      "reviewed_sha256": "c46d7887356d041c0a1cf93cd64c0019b24e385415ae494dc0baba35850674f1"
+      "reviewed_sha256": "3b15657f013ed9581830c3f3621d852471808fa45be2ca2f8639f3a81855fd2f"
     },
     {
       "path": "packages/react/test/provider/fixtures/initial-state-accepts.ts",
@@ -39722,7 +39722,7 @@
           "review_note": "Mapped when the file was added; reviewed against revision 9."
         }
       ],
-      "reviewed_sha256": "532056d7dc1cc5474032e128e123766368968ee1bbaa49e4b31059664e2cbf09"
+      "reviewed_sha256": "10d97ce8cdb33fa64ef89b9743fb29440e90e1911c3f3528f9cad93b531570b3"
     },
     {
       "path": "packages/react/test/provider/provider.test.ts",
@@ -40001,7 +40001,7 @@
           "review_note": "Mapped when the file was added; reviewed against revision 9."
         }
       ],
-      "reviewed_sha256": "769bdb57ae602c0bcff7515b24a1ac79fdb82345ca9c3fedcbceedee85642a4c"
+      "reviewed_sha256": "ca325c67b3cf8000182cbc392b062b51a5a016e66dff2e66b954f082ffd78d8b"
     },
     {
       "path": "packages/react/test/provider/types.test.ts",
