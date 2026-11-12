@@ -266,7 +266,11 @@ function wholeSecondsLeft(msLeft: number): number {
 /**
  * Runs the four steps of ARC-0034 for a rotation (the handshake and POST {basePath}/token) or a sign-in (the
  * callback), and returns everything the response must carry. It never retries the signer and never throws for a
- * refusal or a failure: only an argument fault in ctx or op throws, a TypeError, before the preflight.
+ * refusal or a failure, an adapter fault included: a storage operation that throws, or resolves to anything but an
+ * outcome the storage interface names, is the transient unavailable. It throws in two cases only: an argument fault
+ * in ctx or op, a TypeError naming the member, before the preflight; and an error from the key loader that is neither
+ * a KeysError nor a SecretsError, which passes through unchanged before any storage call, for the handler to answer
+ * as unavailable.
  */
 export async function issueSession(ctx: PipelineContext, op: IssueOperation): Promise<IssueResult> {
   const operation = readOperation(op);
@@ -299,6 +303,12 @@ export async function issueSession(ctx: PipelineContext, op: IssueOperation): Pr
     return transient("unavailable");
   }
 
+  // An adapter that resolves to something other than an outcome object is a fault in the adapter: a storage failure,
+  // never a success and never a thrown error.
+  if (committed === null || typeof committed !== "object") {
+    logger("pipeline.commit_failed", "unavailable");
+    return transient("unavailable");
+  }
   switch (committed.outcome) {
     case "rotated":
     case "grace":
@@ -348,15 +358,23 @@ export async function issueSession(ctx: PipelineContext, op: IssueOperation): Pr
       jti,
       issuedAtMs: now,
     });
+    // The signer's result is checked before any cookie is built: a non-empty token, and an exp in whole seconds after
+    // the issue second and no later than the session's expiry. Anything else is a failed sign.
+    const accessToken: unknown = signed.accessToken;
+    const exp: unknown = signed.claims.exp;
+    if (typeof accessToken !== "string" || accessToken.length === 0) throw new TypeError("issueSession: the signer gave no token");
+    if (typeof exp !== "number" || !Number.isSafeInteger(exp) || exp <= Math.floor(now / 1000) || exp > Math.floor(expiresAt / 1000)) {
+      throw new TypeError("issueSession: the signer's exp is outside the session");
+    }
     // The token's exp is the session's expiry rounded down to a second at most, so in the session's last two seconds
     // the token can have under one second left while the session has more: that too counts as expired.
-    const accessTokenMaxAge = wholeSecondsLeft(signed.claims.exp * 1000 - now);
+    const accessTokenMaxAge = wholeSecondsLeft(exp * 1000 - now);
     if (accessTokenMaxAge < 1) {
       logger("pipeline.refused", "session_ended");
       return terminal(cookies, "session_ended");
     }
     const lines = cookies.signedIn({
-      accessToken: signed.accessToken,
+      accessToken,
       accessTokenMaxAge,
       refreshToken: token,
       sessionMaxAge,
@@ -371,8 +389,8 @@ export async function issueSession(ctx: PipelineContext, op: IssueOperation): Pr
       kind: "issued",
       commit,
       setCookie: Object.freeze([session, refresh, uat]) as readonly [string, string, string],
-      accessToken: signed.accessToken,
-      expiresAt: signed.claims.exp * 1000,
+      accessToken,
+      expiresAt: exp * 1000,
       sessionId: issued.sessionId,
       userId: issued.userId,
       generation: issued.generation,

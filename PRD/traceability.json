@@ -6823,7 +6823,7 @@
           "review_note": "Mapped when the file was added; reviewed against revision 11."
         }
       ],
-      "reviewed_sha256": "db1188ed73b42c601356d56e95a716817250ad1064074e297bdb3baabbebc344"
+      "reviewed_sha256": "ef78c7d07fc9306fa5041e6ffc8d927a25a4826aba54fa505652308b66dfeb2e"
     },
     {
       "path": "packages/core/src/providers/github.ts",
@@ -19916,7 +19916,7 @@
           "review_note": "Mapped when the file was added; reviewed against revision 9."
         }
       ],
-      "reviewed_sha256": "ebb7d83528fd90322820855ed6f5c0c6dcf27b6c64334dcdd58cddb6f58c97e1"
+      "reviewed_sha256": "158294bb821f5b0455383a53e4f0211190d1ad6ae3f1da1d9ae9975c402bd58b"
     },
     {
       "path": "packages/core/test/pipeline/preflight.test.ts",
@@ -20474,7 +20474,7 @@
           "review_note": "Mapped when the file was added; reviewed against revision 9."
         }
       ],
-      "reviewed_sha256": "2cadf042524181b1b3afb75ab9c85105a2b25707e24eccbced77e4ae27b945c4"
+      "reviewed_sha256": "451773b24fce59427446904c2c98022dc3c7b57ed35602b1bd16ae96783e3742"
     },
     {
       "path": "packages/core/test/providers/github-responses.test.ts",

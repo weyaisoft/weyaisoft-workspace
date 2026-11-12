@@ -6,16 +6,18 @@
 // supplies completeSignIn and revokeSession (support.ts), and end to end in the sign-in tests.
 
 import { afterAll, describe, expect, it } from "vitest";
-import { refreshToken as realRefreshToken, verifyRefresh } from "../../src/crypto/index.js";
+import { newSessionId, refreshToken as realRefreshToken, verifyRefresh } from "../../src/crypto/index.js";
 import { isErrorCode } from "../../src/errors/index.js";
 import { isLogEventName } from "../../src/log/index.js";
 import { type IssueResult, type IssuedResult, type PipelineContext, issueSession } from "../../src/pipeline/index.js";
+import type { AccessTokenSigner, SignedAccessToken } from "../../src/tokens/sign.js";
 import { createFailingSigner } from "../../test-support/index.js";
 import {
   type Browser,
   type World,
   PROFILE,
   SECOND,
+  STORED_NAME,
   cookie,
   createWorld,
   mint,
@@ -425,14 +427,19 @@ describe("session life left", () => {
     expect(cookie(done.setCookie, w.cookies.names.session)?.maxAge).toBe(1);
   });
 
-  it("a rotation with 400 ms left ends as session_ended, clearing the cookies with no token cookie, though the rotation committed", async () => {
-    const { w, browser, result } = await nearExpiry(400);
-    expect(result).toEqual({ kind: "terminal", code: "session_ended", setCookie: w.cookies.signedOut() });
-    expect(cookie(result.setCookie, w.cookies.names.session)).toEqual({ value: "", maxAge: 0 });
-    expect(cookie(result.setCookie, w.cookies.names.refresh)).toEqual({ value: "", maxAge: 0 });
-    expect(cookie(result.setCookie, w.cookies.names.uat)?.value).toBe("0");
-    expect(sessionRow(w, browser.sessionId).currentGeneration).toBe(1);
-  });
+  // The clock at 0, 300, 500 and 900 ms into the second: the session then expires 400 ms later, at 400, 700, 900 and
+  // 300 ms into a second, so the session's own check is exercised wherever the access token's exp falls.
+  for (const clockMs of [0, 300, 500, 900]) {
+    it(`a rotation with 400 ms left, the clock ${clockMs} ms into the second, ends as session_ended with the cookies cleared, though the rotation committed`, async () => {
+      const { w, browser, result } = await nearExpiry(400, (clockMs + 400) % SECOND);
+      expect(w.clock.now() % SECOND).toBe(clockMs);
+      expect(result).toEqual({ kind: "terminal", code: "session_ended", setCookie: w.cookies.signedOut() });
+      expect(cookie(result.setCookie, w.cookies.names.session)).toEqual({ value: "", maxAge: 0 });
+      expect(cookie(result.setCookie, w.cookies.names.refresh)).toEqual({ value: "", maxAge: 0 });
+      expect(cookie(result.setCookie, w.cookies.names.uat)?.value).toBe("0");
+      expect(sessionRow(w, browser.sessionId).currentGeneration).toBe(1);
+    });
+  }
 
   it("an access token with under one second left, when the session expires mid-second, also ends as session_ended", async () => {
     // The session expires 500 ms into a second; with 1,100 ms of session left, the token's exp (rounded down to a
@@ -504,6 +511,154 @@ describe("each storage outcome maps to its class", () => {
     expect(signInResult).toEqual({ kind: "transient", code: "unavailable", setCookie: [] });
     expect(w.adapter.dump("sessions")).toHaveLength(1);
   });
+});
+
+describe("values the commit returned, not the request's", () => {
+  it("a rotation's refresh token, access token, uat and ids carry the session id and generation the commit returned", async () => {
+    const w = await world();
+    const browser = await signedInBrowser(w);
+    const returnedId = newSessionId();
+    const result = issued(
+      await rotate(w, browser, browser.first.value, {
+        storage: {
+          ...w.storage,
+          exchangeRefresh: async (...args) => {
+            const outcome = await w.storage.exchangeRefresh(...args);
+            if (outcome.outcome !== "rotated") throw new Error("test: expected the real exchange to rotate");
+            // The request named generation 0 of browser.sessionId; the commit answers another session and generation 7.
+            return { ...outcome, sessionId: returnedId, generation: 7 };
+          },
+        },
+      }),
+    );
+    expect(result.sessionId).toBe(returnedId);
+    expect(result.generation).toBe(7);
+    const value = refreshValue(w, result);
+    expect((await verifyRefresh(w.macKey, value, returnedId))?.generation).toBe(7);
+    expect(await verifyRefresh(w.macKey, value, browser.sessionId)).toBeNull();
+    expect(value.split(".").slice(0, 2)).toEqual([returnedId, "7"]);
+    const claims = await w.verifier.verifyAccessToken(result.accessToken);
+    expect(claims.ok && claims.claims.sid).toBe(returnedId);
+    const createdSeconds = Math.floor(sessionRow(w, browser.sessionId).createdAt / SECOND);
+    expect(cookie(result.setCookie, w.cookies.names.uat)?.value).toBe(`${createdSeconds}.${returnedId}`);
+  });
+
+  /** completeSignIn wrapped to answer a session id other than the one the pipeline generated. */
+  function signInReturning(w: World, returnedId: string): Partial<PipelineContext> {
+    return {
+      storage: {
+        ...w.storage,
+        completeSignIn: async (...args) => {
+          const outcome = await w.storage.completeSignIn(...args);
+          if (outcome.outcome !== "signed_in") throw new Error("test: expected the double to sign in");
+          return { ...outcome, sessionId: returnedId };
+        },
+      },
+    };
+  }
+
+  it("a sign-in's refresh token, access token, uat and ids carry the session id the commit returned, not the generated one", async () => {
+    const w = await world();
+    const returnedId = newSessionId();
+    const result = issued(await issueSession(w.ctx(signInReturning(w, returnedId)), signInOp()));
+    const generatedId = w.calls[0]!.args[3] as string;
+    expect(generatedId).not.toBe(returnedId);
+    expect(result.sessionId).toBe(returnedId);
+    expect(result.generation).toBe(0);
+    const value = refreshValue(w, result);
+    expect((await verifyRefresh(w.macKey, value, returnedId))?.generation).toBe(0);
+    expect(await verifyRefresh(w.macKey, value, generatedId)).toBeNull();
+    const claims = await w.verifier.verifyAccessToken(result.accessToken);
+    expect(claims.ok && claims.claims.sid).toBe(returnedId);
+    const createdSeconds = Math.floor(sessionRow(w, generatedId).createdAt / SECOND);
+    expect(cookie(result.setCookie, w.cookies.names.uat)?.value).toBe(`${createdSeconds}.${returnedId}`);
+  });
+
+  it("a failed sign-in revokes the session id the commit returned, not the generated one", async () => {
+    const w = await world();
+    const returnedId = newSessionId();
+    const signer = createFailingSigner(w.config);
+    signer.failNext();
+    const result = await issueSession(w.ctx({ ...signInReturning(w, returnedId), signer }), signInOp());
+    expect(result).toEqual({ kind: "transient", code: "signing_failed", setCookie: [] });
+    expect(w.calls.map((call) => call.operation)).toEqual(["completeSignIn", "revokeSession"]);
+    expect(w.calls[0]!.args[3]).not.toBe(returnedId);
+    expect(w.calls[1]!.args).toEqual([returnedId, "sign_failed"]);
+  });
+
+  it("a sign-in signs with the name and avatar the commit returned, not the profile's", async () => {
+    const w = await world();
+    const result = issued(await issueSession(w.ctx(), signInOp()));
+    const checked = await w.verifier.verifyAccessToken(result.accessToken);
+    if (!checked.ok) throw new Error(`test: the access token was refused: ${checked.failure}`);
+    expect(PROFILE.displayName).not.toBe(STORED_NAME);
+    expect(checked.claims.name).toBe(STORED_NAME);
+    // The commit returned a null avatar, so the token carries no picture, though the profile has one.
+    expect(PROFILE.avatarUrl).not.toBeNull();
+    expect(checked.claims.picture).toBeUndefined();
+  });
+});
+
+describe("the signer's result is checked before any cookie", () => {
+  /** A signer whose real result is changed by `bend` before the pipeline sees it. */
+  function bentSigner(w: World, bend: (signed: SignedAccessToken) => unknown): AccessTokenSigner {
+    const real = createFailingSigner(w.config);
+    return { signAccessToken: async (key, input) => bend(await real.signAccessToken(key, input)) as SignedAccessToken };
+  }
+
+  const withExp = (signed: SignedAccessToken, exp: number): unknown => ({ ...signed, claims: { ...signed.claims, exp } });
+
+  const cases: [string, (signed: SignedAccessToken, sessionExpiresAt: number, now: number) => unknown][] = [
+    ["an exp after the session's expiry", (signed, sessionExpiresAt) => withExp(signed, Math.floor(sessionExpiresAt / SECOND) + 1)],
+    ["an exp in the past", (signed, _expiresAt, now) => withExp(signed, Math.floor(now / SECOND) - 10)],
+    ["a non-integer exp", (signed) => withExp(signed, signed.claims.exp + 0.5)],
+    ["an empty token", (signed) => ({ ...signed, accessToken: "" })],
+    ["a token that is not a string", (signed) => ({ ...signed, accessToken: 12345 })],
+  ];
+
+  for (const [name, bend] of cases) {
+    it(`a signer returning ${name} gives signing_failed with no Set-Cookie`, async () => {
+      const w = await world();
+      const browser = await signedInBrowser(w);
+      const expiresAt = sessionRow(w, browser.sessionId).expiresAt;
+      const signer = bentSigner(w, (signed) => bend(signed, expiresAt, w.clock.now()));
+      const result = await rotate(w, browser, browser.first.value, { signer });
+      expect(result).toEqual({ kind: "transient", code: "signing_failed", setCookie: [] });
+      expect(w.calls.map((call) => call.operation)).toEqual(["exchangeRefresh"]);
+    });
+  }
+
+  it("a signer returning an exp after the session's expiry at sign-in gives signing_failed and revokes the new session", async () => {
+    const w = await world();
+    const signer = bentSigner(w, (signed) => withExp(signed, signed.claims.exp + 40 * 86_400));
+    const result = await issueSession(w.ctx({ signer }), signInOp());
+    expect(result).toEqual({ kind: "transient", code: "signing_failed", setCookie: [] });
+    expect(w.calls.map((call) => call.operation)).toEqual(["completeSignIn", "revokeSession"]);
+    expect(sessionRow(w, w.calls[0]!.args[3] as string).revokeReason).toBe("sign_failed");
+  });
+});
+
+describe("an outcome the storage interface does not name", () => {
+  for (const [name, value] of [
+    ["an unknown outcome", { outcome: "weird" }],
+    ["null", null],
+    ["undefined", undefined],
+  ] as const) {
+    it(`${name} from the storage operation is transient unavailable with no Set-Cookie`, async () => {
+      const w = await world();
+      const browser = await signedInBrowser(w);
+      const answer = async (): Promise<never> => value as never;
+      const rotated = await rotate(w, browser, browser.first.value, { storage: { ...w.storage, exchangeRefresh: answer } });
+      expect(rotated).toEqual({ kind: "transient", code: "unavailable", setCookie: [] });
+      const signedIn = await issueSession(w.ctx({ storage: { ...w.storage, completeSignIn: answer } }), signInOp());
+      expectClassRules(w, signedIn);
+      expect(signedIn).toEqual({ kind: "transient", code: "unavailable", setCookie: [] });
+      expect(w.logLines).toEqual([
+        ["pipeline.commit_failed", "unavailable"],
+        ["pipeline.commit_failed", "unavailable"],
+      ]);
+    });
+  }
 });
 
 describe("argument faults", () => {

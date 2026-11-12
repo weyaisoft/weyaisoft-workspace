@@ -69,23 +69,28 @@ export const USER: UserFields = {
   privateMetadata: {},
 };
 
+/** The display name the sign-in double stores and returns, unlike any profile a test sends. */
+export const STORED_NAME = "Stored Display Name";
+
 /**
  * The in-memory adapter with completeSignIn and revokeSession supplied, typed against the real Storage interface so
- * the double cannot drift from the signatures. completeSignIn inserts a user row from the profile and calls
- * createSession with the new session id and nonce hash, returning generation 0 and the claim inputs; revokeSession
- * revokes a live session with the reason given and records session_revoked. Both run as one adapter operation each.
+ * the double cannot drift from the signatures. completeSignIn inserts a user row and calls createSession with the new
+ * session id and nonce hash, returning generation 0 and the claim inputs from the rows it wrote. The user row carries
+ * STORED_NAME and no avatar, not the profile's name and avatar, so a pipeline that signed with the request's profile
+ * instead of the commit's values would be caught. revokeSession revokes a live session with the reason given and
+ * records session_revoked. Both run as one adapter operation each.
  */
 export function signInDouble(adapter: MemoryAdapter): SignInDouble {
   let refusal: SignInRefusal | null = null;
   let revokeBroken = false;
-  const completeSignIn: Storage["completeSignIn"] = (profile, userAgent, _replaced, newSessionId, newNonceHash) =>
+  const completeSignIn: Storage["completeSignIn"] = (_profile, userAgent, _replaced, newSessionId, newNonceHash) =>
     adapter.transact(async (tx): Promise<CompleteSignInOutcome> => {
       if (refusal !== null) return refusal;
       const now = tx.now();
       const userId = await tx.insert("users", {
         ...USER,
-        displayName: profile.displayName,
-        avatarUrl: profile.avatarUrl,
+        displayName: STORED_NAME,
+        avatarUrl: null,
         createdAt: now,
         updatedAt: now,
       });
@@ -96,8 +101,8 @@ export function signInDouble(adapter: MemoryAdapter): SignInDouble {
         sessionId: created.session.sessionId,
         generation: 0,
         userId,
-        displayName: profile.displayName,
-        avatarUrl: profile.avatarUrl,
+        displayName: STORED_NAME,
+        avatarUrl: null,
         expiresAt: created.session.expiresAt,
         createdAt: created.session.createdAt,
       };
