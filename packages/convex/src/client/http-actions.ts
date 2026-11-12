@@ -6,18 +6,25 @@
 // component's completeSignIn, exchangeRefresh, signOut and reverifyStart, which the handler calls only after its MAC
 // check (ARC-0015 condition 2).
 //
-// When the environment is read: registerRoutes runs while Convex evaluates http.ts, which it does when the code is
-// pushed and again once in each isolate that serves the routes. That one evaluation reads fromEnv(process.env, "auth")
-// and builds createAuth, so both happen once per isolate and every request in it shares them. Every start-up refusal
-// is thrown from that evaluation: a config validateConfig did not return, an incomplete or malformed environment (a
-// SecretsError naming each variable and never a value), EVO_AUTH_PROXY_SECRET unset outside the development cookie
-// mode, and a route the app already holds on basePath for one of the methods. A refusal thrown while Convex evaluates
-// http.ts at push time fails the push, so the operator sees it at deploy. Every refusal comes before the first route is
-// registered, so registerRoutes registers all of its routes or none.
+// When the environment is read: on every auth request, never while http.ts loads. While http.ts loads,
+// registerRoutes does only what needs no environment: it checks its options and that the config is one validateConfig
+// returned, finds any route clash, and mounts the routes; a refusal there is thrown and registers nothing. Each auth
+// request then builds its own setup, fromEnv(process.env, "auth"), the proxy-secret rule and createAuth, serves with
+// it and keeps nothing: no setup, secret or list of names lives in module state between requests, so a changed
+// variable is used by the very next request. The reason is containment: a missing or malformed variable takes down
+// only the auth routes, not the app's other HTTP routes in the same http.ts, and nothing depends on what Convex sees
+// when it analyses http.ts at push time.
+//
+// While the setup fails (a variable missing or refused by fromEnv, EVO_AUTH_PROXY_SECRET unset with cookies.devMode
+// off, or createAuth refusing), every auth route answers every method with the handler's own unavailable refusal and
+// the storage is not touched. Each refused request writes one line to the deployment's log, in core's log format: the
+// event register_routes.setup_failed and the names of the variables at fault (or core's reason code when the refusal
+// names none), never a value. No logger is passed to registerRoutes and core's Logger takes only an event name and a
+// reason code, so the line goes to console.warn, where core's default logger writes the handler's own events too.
 //
 // The address (ARC-0012): with the proxy secret set, core takes it only from the proxy's X-Evo-Client-IP and request
-// metadata is not read. Without it, which registerRoutes allows only with cookies.devMode on, the HTTP action reads
-// request metadata and hands core convexClientAddress(metadata).
+// metadata is not read. Without it, which the setup allows only with cookies.devMode on, the HTTP action reads request
+// metadata and hands core convexClientAddress(metadata).
 //
 // The clock: createAuth gets the action's own Date.now. A Convex mutation reads the time fixed when it starts, so the
 // two differ by the time from the action's read to the mutation's start, normally milliseconds and well inside
@@ -31,7 +38,7 @@
 // rewritten, Cache-Control included.
 
 import { ROUTABLE_HTTP_METHODS, httpActionGeneric, type HttpRouter } from "convex/server";
-import { createAuth, fromEnv } from "@evo-auth/core";
+import { AuthError, createAuth, fromEnv, type Auth, type AuthConfig, type AuthSecrets } from "@evo-auth/core";
 import { convexClientAddress } from "./address.js";
 import { bindComponent, readOptions, requireComponent, storageSettings, type EvoAuthComponent, type EvoAuthOptions } from "./component.js";
 import { deploymentEnv } from "./env.js";
@@ -41,17 +48,81 @@ import { createStorageAdapter } from "./storage-adapter.js";
 export type RegisterRoutesOptions = EvoAuthOptions;
 
 const CALLER = "registerRoutes";
+const SETUP_FAILED = "register_routes.setup_failed";
+const PROXY_SECRET_VARIABLE = "EVO_AUTH_PROXY_SECRET";
+/** A variable name as core's secrets loader writes it; anything else in a refusal is not logged. */
+const VARIABLE_NAME = /^EVO_AUTH_[A-Z0-9_]+$/;
 
-const PROXY_SECRET_REQUIRED =
-  "registerRoutes: EVO_AUTH_PROXY_SECRET is not set and cookies.devMode is off. Convex gives no trustworthy client " +
-  "address, so outside local development the auth routes are served only behind the app's proxy, which sends this " +
-  "secret. Set EVO_AUTH_PROXY_SECRET in the Convex environment.";
+/** What a successful setup holds: the auth endpoints and whether the proxy secret is set. */
+interface Setup {
+  readonly auth: Auth;
+  readonly proxyMode: boolean;
+}
+
+/**
+ * The handler's own unavailable refusal, as it answers when something stops a request: the code and status from
+ * AuthError, the JSON body {"error":"unavailable"}, and the cache headers every response but the JWKS carries. No
+ * Set-Cookie. A fresh Response each time, because a body is read once.
+ */
+function unavailable(): Response {
+  const error = new AuthError("unavailable");
+  return new Response(JSON.stringify({ error: error.code }), {
+    status: error.status,
+    headers: { "Content-Type": "application/json", "Cache-Control": "private, no-store", Vary: "Cookie" },
+  });
+}
+
+/**
+ * The variable names a refusal from fromEnv or createAuth names (a SecretsError's issues), sorted and without repeats;
+ * null when it names none. Only the variable field of each issue is read, never the message.
+ */
+function namesAtFault(error: unknown): string[] | null {
+  if (!(error instanceof Error) || error.name !== "SecretsError") return null;
+  const issues: unknown = (error as { readonly issues?: unknown }).issues;
+  if (!Array.isArray(issues)) return null;
+  const names = new Set<string>();
+  for (const issue of issues as unknown[]) {
+    const variable: unknown = typeof issue === "object" && issue !== null ? (issue as { readonly variable?: unknown }).variable : undefined;
+    if (typeof variable === "string" && VARIABLE_NAME.test(variable)) names.add(variable);
+  }
+  return names.size === 0 ? null : [...names].sort();
+}
+
+/** Writes the line for a failed setup: the event and the names at fault, or core's reason code when none is named. */
+function logSetupFailure(names: readonly string[] | null): null {
+  console.warn(`[evo-auth] ${SETUP_FAILED} ${names === null ? "unavailable" : names.join(" ")}`);
+  return null;
+}
+
+/**
+ * Builds the setup for one request from the environment as it is now, or returns null, after logging, when it cannot
+ * be built. Nothing is kept.
+ */
+function buildSetup(config: AuthConfig): Setup | null {
+  let secrets: AuthSecrets;
+  try {
+    secrets = fromEnv(deploymentEnv(), "auth");
+  } catch (error) {
+    return logSetupFailure(namesAtFault(error));
+  }
+  const proxySecret = secrets.proxySecret();
+  const proxyMode = proxySecret !== null;
+  proxySecret?.fill(0);
+  // Convex gives no trustworthy client address, so outside local development the routes are served only behind the
+  // app's proxy, which sends this secret (ARC-0012).
+  if (!proxyMode && !config.cookies.devMode) return logSetupFailure([PROXY_SECRET_VARIABLE]);
+  try {
+    return { auth: createAuth(config, secrets, { clock: () => Date.now() }), proxyMode };
+  } catch (error) {
+    return logSetupFailure(namesAtFault(error));
+  }
+}
 
 /**
  * Mounts the auth endpoints under config.basePath on the app's router: `registerRoutes(http, components.evoauth,
- * { config, hooks })`. Throws at the call, and registers nothing, when the config is not the object validateConfig
- * returned, the environment is incomplete, EVO_AUTH_PROXY_SECRET is unset with cookies.devMode off, or the router
- * already has a route on `${basePath}/` for one of the methods.
+ * { config, hooks })`. Reads no environment variable. Throws at the call, and registers nothing, when an argument is
+ * not what it must be, the config is not the object validateConfig returned, or the router already has a route on
+ * `${basePath}/` for one of the methods. The environment is read on each auth request, as described above.
  */
 export function registerRoutes(http: HttpRouter, component: EvoAuthComponent, options: RegisterRoutesOptions): void {
   if (http === null || typeof http !== "object" || typeof http.route !== "function" || typeof http.getRoutes !== "function") {
@@ -59,12 +130,6 @@ export function registerRoutes(http: HttpRouter, component: EvoAuthComponent, op
   }
   requireComponent(component, CALLER, "second");
   const { config, hooks } = readOptions(options, CALLER);
-  const secrets = fromEnv(deploymentEnv(), "auth");
-  const auth = createAuth(config, secrets, { clock: () => Date.now() });
-  const proxySecret = secrets.proxySecret();
-  const proxyMode = proxySecret !== null;
-  proxySecret?.fill(0);
-  if (!proxyMode && !config.cookies.devMode) throw new Error(PROXY_SECRET_REQUIRED);
   const settings = storageSettings(config);
   const pathPrefix = `${config.basePath}/`;
   // The router refuses a second route on the same prefix and method, which would leave the methods before it
@@ -76,9 +141,11 @@ export function registerRoutes(http: HttpRouter, component: EvoAuthComponent, op
   }
 
   const handler = httpActionGeneric(async (ctx, request) => {
+    const current = buildSetup(config);
+    if (current === null) return unavailable();
     const storage = createStorageAdapter(component, bindComponent(ctx, settings, hooks, CALLER));
-    if (proxyMode) return auth.handler(request, { storage });
-    return auth.handler(request, { storage, connectionAddress: convexClientAddress(await ctx.meta.getRequestMetadata()) });
+    if (current.proxyMode) return current.auth.handler(request, { storage });
+    return current.auth.handler(request, { storage, connectionAddress: convexClientAddress(await ctx.meta.getRequestMetadata()) });
   });
   for (const method of ROUTABLE_HTTP_METHODS) http.route({ pathPrefix, method, handler });
 }
