@@ -12,6 +12,7 @@ import { parseEnv } from "node:util";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { REPO_ROOT, gitProject, newScratch, removeScratch, runQuiet, snapshot } from "./support.js";
+import { redactValues } from "../../src/cli/convex.js";
 import { USAGE, main } from "../../src/cli/main.js";
 import { ENV_VARIABLES, PROVIDER_CREDENTIALS } from "../../src/config/definition.js";
 import { jwkThumbprintSync } from "../../src/crypto/ecdsa.js";
@@ -23,6 +24,8 @@ import { SecretsError, fromEnv } from "../../src/secrets/index.js";
 const recorded = vi.hoisted(() => ({
   spawns: [] as { file: string; args: string[]; options: Record<string, unknown> }[],
   opens: [] as { path: string; flags: unknown; mode: unknown }[],
+  /** The next file step of this kind fails once, as a full disk or a locked file would make it. */
+  failNext: "" as "" | "rename" | "write" | "sync",
 }));
 
 vi.mock("node:child_process", async (importOriginal) => {
@@ -40,7 +43,24 @@ vi.mock("node:fs", async (importOriginal) => {
     recorded.opens.push({ path: String(path), flags, mode });
     return actual.openSync(path, flags, mode);
   };
-  return { ...actual, openSync };
+  const failing = (step: "rename" | "write" | "sync"): void => {
+    if (recorded.failNext !== step) return;
+    recorded.failNext = "";
+    throw Object.assign(new Error(`injected ${step} failure`), { code: "EIO" });
+  };
+  const renameSync: typeof actual.renameSync = (from, to) => {
+    failing("rename");
+    actual.renameSync(from, to);
+  };
+  const writeSync = ((fd: number, data: Uint8Array) => {
+    failing("write");
+    return actual.writeSync(fd, data);
+  }) as typeof actual.writeSync;
+  const fsyncSync: typeof actual.fsyncSync = (fd) => {
+    failing("sync");
+    actual.fsyncSync(fd);
+  };
+  return { ...actual, openSync, renameSync, writeSync, fsyncSync };
 });
 
 const realChild = await vi.importActual<typeof ChildProcess>("node:child_process");
@@ -102,8 +122,18 @@ afterEach(() => {
   for (const dir of scratches.splice(0)) removeScratch(dir);
 });
 
-/** A stand-in for the Convex command line: records its arguments and standard input, and fails when asked to. */
-function fakeConvex(app: string): { calls: () => { argv: string[]; input: string }[]; fail: () => void } {
+/** What the stand-in prints besides its success line: the value JSON-escaped, one key member alone, or the value on stderr. */
+type EchoMode = "escaped" | "member" | "stderr-line";
+
+/**
+ * A stand-in for the Convex command line: records its arguments and standard input, fails when asked to, and, when
+ * given an echo mode, prints the value back the way a careless command might.
+ */
+function fakeConvex(app: string): {
+  calls: () => { argv: string[]; input: string }[];
+  fail: () => void;
+  echo: (mode: EchoMode) => void;
+} {
   const pkg = join(app, "node_modules", "convex");
   mkdirSync(join(pkg, "bin"), { recursive: true });
   writeFileSync(join(pkg, "package.json"), JSON.stringify({ name: "convex", version: "0.0.0", bin: { convex: "bin/main.cjs" } }));
@@ -124,6 +154,14 @@ function fakeConvex(app: string): { calls: () => { argv: string[]; input: string
       '    process.stderr.write("refused the value " + input + "\\n");',
       "    process.exit(1);",
       "  }",
+      '  const modeFile = path.join(__dirname, "..", "mode");',
+      '  const mode = fs.existsSync(modeFile) ? fs.readFileSync(modeFile, "utf8") : "";',
+      '  if (mode === "escaped") process.stdout.write("stored \\"" + JSON.stringify(input).slice(1, -1) + "\\"\\n");',
+      '  if (mode === "member") {',
+      "    const parsed = JSON.parse(input);",
+      '    process.stdout.write("member " + (Array.isArray(parsed) ? parsed[0].x : parsed.d) + "\\n");',
+      "  }",
+      '  if (mode === "stderr-line") process.stderr.write("warning: could not confirm " + input + " was stored; retrying\\n");',
       '  process.stdout.write("Successfully set " + process.argv[4] + "\\n");',
       "});",
       "",
@@ -139,6 +177,7 @@ function fakeConvex(app: string): { calls: () => { argv: string[]; input: string
       }
     },
     fail: () => writeFileSync(join(pkg, "fail"), ""),
+    echo: (mode) => writeFileSync(join(pkg, "mode"), mode),
   };
 }
 
@@ -378,15 +417,85 @@ describe("evo-auth keys generate", () => {
     expect(snapshot(app)).toEqual(before);
   });
 
-  it("refuses an env file outside the repository, changing nothing", async () => {
+  it("refuses an env file whose folder is in no git repository, changing nothing", async () => {
     const app = project();
-    const outside = dirname(app);
-    const before = snapshot(outside);
-    const result = await run(app, "keys", "generate", "--env-file", "../outside.env.local");
-    expect(result.code).toBe(1);
-    expect(result.err).toContain("outside this folder's git repository");
-    expect(snapshot(outside)).toEqual(before);
+    const scratch = dirname(app);
+    mkdirSync(join(scratch, "outside"));
+    const before = snapshot(scratch);
+    const saved = process.env.GIT_CEILING_DIRECTORIES;
+    process.env.GIT_CEILING_DIRECTORIES = scratch;
+    try {
+      const result = await run(app, "keys", "generate", "--env-file", "../outside/.env.local");
+      expect(result.code).toBe(1);
+      expect(result.err).toContain("its folder is not in a git repository");
+    } finally {
+      if (saved === undefined) delete process.env.GIT_CEILING_DIRECTORIES;
+      else process.env.GIT_CEILING_DIRECTORIES = saved;
+    }
+    expect(snapshot(scratch)).toEqual(before);
   });
+
+  it("refuses an env file under a linked folder that git ignores when the real folder is not ignored", async () => {
+    // .gitignore lists the link "shared"; the key would land in real/.env.local, which git would commit.
+    const app = project(["shared"]);
+    mkdirSync(join(app, "real"));
+    symlinkSync(join(app, "real"), join(app, "shared"), "junction");
+    const before = snapshot(app);
+    const result = await run(app, "keys", "generate", "--env-file", join("shared", ".env.local"));
+    expect(result.code).toBe(1);
+    expect(result.err).toContain(`${join("real", ".env.local")} is not ignored by git`);
+    expect(snapshot(app)).toEqual(before);
+    expect(readdirSync(join(app, "real"))).toEqual([]);
+  });
+
+  it("refuses an env file a nested repository tracks, from the outer folder and from the inner one", async () => {
+    // The outer repository ignores vendor/; vendor/app is its own repository and tracks .env.local.
+    const app = project(["vendor/"]);
+    const inner = join(app, "vendor", "app");
+    mkdirSync(inner, { recursive: true });
+    gitProject(realChild.spawnSync, inner);
+    writeFileSync(join(inner, ".env.local"), "OTHER=1\n");
+    runQuiet(realChild.spawnSync, "git", ["add", "-f", ".env.local"], inner);
+    const before = snapshot(app);
+
+    const fromOuter = await run(app, "keys", "generate", "--env-file", join("vendor", "app", ".env.local"));
+    expect(fromOuter.code).toBe(1);
+    expect(fromOuter.err).toContain(`${join("vendor", "app", ".env.local")} is tracked by git`);
+    expect(snapshot(app)).toEqual(before);
+
+    const fromInner = await run(inner, "keys", "generate");
+    expect(fromInner.code).toBe(1);
+    expect(fromInner.err).toContain(".env.local is tracked by git");
+    expect(snapshot(app)).toEqual(before);
+  });
+
+  it("accepts a project reached through a linked parent folder whose env file is ignored", async () => {
+    const app = project();
+    const viaLink = join(dirname(app), "via-link");
+    symlinkSync(app, viaLink, "junction");
+    const result = await run(viaLink, "keys", "generate");
+    expect(result.code).toBe(0);
+    expect(result.out).toContain(`Wrote ${SIGNING} and ${PUBLIC} to .env.local`);
+    expect(Object.keys(readEnvFile(join(app, ".env.local"))).sort()).toEqual([PUBLIC, SIGNING].sort());
+  });
+
+  for (const step of ["rename", "write", "sync"] as const) {
+    it(`leaves no temporary file and the env file unchanged when the ${step} step fails`, async () => {
+      const app = project();
+      writeFileSync(join(app, ".env.local"), "OTHER=1\n");
+      const before = snapshot(app);
+      recorded.failNext = step;
+      try {
+        const result = await run(app, "keys", "generate");
+        expect(result.code).toBe(1);
+        expect(result.err).toBe("Could not write .env.local (EIO); it was not changed.");
+      } finally {
+        recorded.failNext = "";
+      }
+      expect(readdirSync(app).filter((name) => name.endsWith(".tmp"))).toEqual([]);
+      expect(snapshot(app)).toEqual(before);
+    });
+  }
 
   it("refuses an env file that is a folder or a link, changing nothing", async () => {
     const app = project();
@@ -423,6 +532,44 @@ describe("evo-auth keys generate", () => {
     } else {
       expect(mode).toBe(0o600);
     }
+  });
+});
+
+describe("an env file that starts with a UTF-8 byte-order mark", () => {
+  const MARK = "\xEF\xBB\xBF";
+
+  it("init refuses when the master secret is on line 1, as it does without the mark", async () => {
+    const app = project();
+    const value = base64urlEncode(randomBytes(32));
+    secrets.add(value);
+    writeFileSync(join(app, ".env.local"), Buffer.from(`${MARK}${MASTER}=${value}\nOTHER=1\n`, "latin1"));
+    const before = snapshot(app);
+    const result = await run(app, "init");
+    expect(result.code).toBe(1);
+    expect(result.err).toContain(`.env.local already assigns ${MASTER}`);
+    expect(snapshot(app)).toEqual(before);
+    expectNoSecret(result.out + result.err);
+  });
+
+  it("keys generate refuses when a key is on line 1", async () => {
+    const app = project();
+    writeFileSync(join(app, ".env.local"), Buffer.from(`${MARK}${PUBLIC}=[]\n`, "latin1"));
+    const before = snapshot(app);
+    const result = await run(app, "keys", "generate");
+    expect(result.code).toBe(1);
+    expect(result.err).toContain(`.env.local already holds ${PUBLIC}`);
+    expect(snapshot(app)).toEqual(before);
+  });
+
+  it("keeps the mark and every other byte after a successful write", async () => {
+    const app = project();
+    const original = `${MARK}OTHER=1\r\n# note\r\n`;
+    writeFileSync(join(app, ".env.local"), Buffer.from(original, "latin1"));
+    expect((await run(app, "keys", "generate")).code).toBe(0);
+    const after = readFileSync(join(app, ".env.local"), "latin1");
+    expect(after.startsWith(original)).toBe(true);
+    expect(after.indexOf(MARK, 1)).toBe(-1);
+    expect(Object.keys(readEnvFile(join(app, ".env.local")))).toContain(SIGNING);
   });
 });
 
@@ -541,6 +688,40 @@ describe("--convex", () => {
     const env = readEnvFile(join(app, ".env.local"));
     expect(convex.calls()).toEqual([{ argv: ["env", "set", PUBLIC], input: env[PUBLIC] }]);
     expectNoSecret(result.out + result.err);
+  });
+
+  for (const [mode, what] of [
+    ["escaped", "prints the value JSON-escaped"],
+    ["member", "prints a private key's d (and the public set's x) on its own"],
+    ["stderr-line", "prints the value inside a longer line on standard error"],
+  ] as const) {
+    it(`hides the secret material when the Convex command line ${what}, and passes its own message on`, async () => {
+      const app = project();
+      const convex = fakeConvex(app);
+      convex.echo(mode);
+      const result = await run(app, "keys", "generate", "--convex");
+      expect(result.code).toBe(0);
+      const env = readEnvFile(join(app, ".env.local"));
+      const signing = JSON.parse(env[SIGNING]!) as Record<string, string>;
+      const shown = result.out + result.err;
+      expectNoSecret(shown);
+      for (const value of [env[SIGNING]!, env[PUBLIC]!]) {
+        expect(shown).not.toContain(value);
+        expect(shown).not.toContain(JSON.stringify(value).slice(1, -1));
+      }
+      for (const member of [signing.d!, signing.x!, signing.y!]) expect(shown).not.toContain(member);
+      expect(result.err).toContain("[redacted]");
+      expect(result.err).toContain(`Successfully set ${SIGNING}`);
+      expect(result.err).toContain(`Successfully set ${PUBLIC}`);
+    });
+  }
+
+  it("hides the JSON-escaped form of a value that is not JSON, and passes everything else on unchanged", () => {
+    const value = `quote" backslash\\ tab\t ${base64urlEncode(randomBytes(12))}`;
+    const escaped = JSON.stringify(value).slice(1, -1);
+    expect(escaped).not.toBe(value);
+    const output = redactValues(`first ${escaped} then ${value}\nSuccessfully set NAME (on dev deployment x)`, [value]);
+    expect(output).toBe("first [redacted] then [redacted]\nSuccessfully set NAME (on dev deployment x)");
   });
 
   it("reports a Convex failure by variable name, with the file written and the child's output redacted", async () => {

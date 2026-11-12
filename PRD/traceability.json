@@ -11573,7 +11573,7 @@
           "review_note": "Mapped when the file was added; reviewed against revision 11."
         }
       ],
-      "reviewed_sha256": "6ba09e5522d7181b27e848e37667cbbe671029a4c7138c92ba24f8a891740347"
+      "reviewed_sha256": "a843d52232358ca7875b6c00a65505928841db4ae990946931b0e4108dd474b1"
     },
     {
       "path": "packages/core/src/cli/init.ts",
@@ -11862,7 +11862,7 @@
           "review_note": "Mapped when the file was added; reviewed against revision 11."
         }
       ],
-      "reviewed_sha256": "fe35e2492f642affe289ca4bbac7c010f0aba68620688ccbe3c5fb0e50ff3cea"
+      "reviewed_sha256": "7913ef285b286272f810a95aba850793831935def6065e006d49737296be069a"
     },
     {
       "path": "packages/core/src/cli/key-file.ts",
@@ -12146,7 +12146,7 @@
           "review_note": "Mapped when the file was added; reviewed against revision 11."
         }
       ],
-      "reviewed_sha256": "4f49f734fb411e94040591b32031fcc3fc7c0935792fdb9727036e118744e036"
+      "reviewed_sha256": "fa9f0f5516233e7a85dec28975479740512ea01452f78d330749b87ce891df48"
     },
     {
       "path": "packages/core/src/cli/keys.ts",
@@ -12435,7 +12435,7 @@
           "review_note": "Mapped when the file was added; reviewed against revision 11."
         }
       ],
-      "reviewed_sha256": "602d0c2f30091d70d1267c8323d28b06db3667a08056f2f54ed363267b168ac3"
+      "reviewed_sha256": "a6053f2a4b812433a3982c139af74a3f58b20ad88923c32acffe70f331a74ba0"
     },
     {
       "path": "packages/core/src/cli/main.ts",
@@ -31490,7 +31490,7 @@
           "review_note": "Mapped when the file was added; reviewed against revision 10."
         }
       ],
-      "reviewed_sha256": "cb3d5cdfb3ecadac48e0eb7836ad2202ccf63c8e3c83a8d4194eaf75a4a60da7"
+      "reviewed_sha256": "a1402a44c7f2f08be5ecfc1e67e9852bf4d9f305093a826859c1af3ce16e149c"
     },
     {
       "path": "packages/core/test/cli/skeleton.test.ts",

@@ -6,7 +6,19 @@
 // maps each byte to one character and back. Refusals name the file and say what to do; they never quote a line.
 
 import { randomBytes } from "node:crypto";
-import { type Stats, closeSync, fsyncSync, lstatSync, openSync, readFileSync, renameSync, rmSync, statSync, writeSync } from "node:fs";
+import {
+  type Stats,
+  closeSync,
+  fsyncSync,
+  lstatSync,
+  openSync,
+  readFileSync,
+  realpathSync,
+  renameSync,
+  rmSync,
+  statSync,
+  writeSync,
+} from "node:fs";
 import { basename, dirname, isAbsolute, join, relative, resolve } from "node:path";
 
 import { runHidden } from "./child.js";
@@ -34,12 +46,16 @@ export interface TargetFile {
   readonly shown: string;
 }
 
+/** How a path is shown: relative to `base` when it lies inside it, otherwise absolute. */
+function shownFrom(base: string, path: string): string {
+  const fromBase = relative(base, path);
+  return fromBase === "" || fromBase.startsWith("..") || isAbsolute(fromBase) ? path : fromBase;
+}
+
 /** Resolves a path given on the command line against the working directory. */
 export function targetFile(cwd: string, given: string): TargetFile {
   const path = resolve(cwd, given);
-  const fromCwd = relative(cwd, path);
-  const shown = fromCwd === "" || fromCwd.startsWith("..") || isAbsolute(fromCwd) ? path : fromCwd;
-  return { path, shown };
+  return { path, shown: shownFrom(cwd, path) };
 }
 
 function lstatOrNull(path: string): Stats | null {
@@ -56,15 +72,27 @@ export function exists(path: string): boolean {
   return lstatOrNull(path) !== null;
 }
 
+function realFolderOf(path: string): string | null {
+  try {
+    const real = realpathSync.native(dirname(path));
+    return statSync(real).isDirectory() ? real : null;
+  } catch {
+    return null;
+  }
+}
+
 /**
- * Refuses unless the key file may be written: its folder exists, it is not a folder or a symbolic link, and git, asked
- * from the working directory, confirms the path is ignored. git check-ignore answers 0 for an ignored path, 1 for a
- * path that is not ignored or is tracked (tracked files are never reported as ignored) and 128 for a path outside the
- * working directory's repository or a working directory outside any repository.
+ * Refuses unless the key file may be written, and returns where it really lands. The file's folder is resolved to its
+ * real path (links and junctions followed), and the question "ignored, and not tracked" goes to the repository that
+ * holds that real folder, about the real file path: git runs with the real folder as its working directory. So a
+ * linked folder or a nested repository on the typed path cannot send the key to a file git would commit, while a
+ * project reached through a linked folder keeps working. The file itself may not be a link or a folder.
+ * git check-ignore answers 0 for an ignored path, 1 for a path that is not ignored or is tracked (tracked files are
+ * never reported as ignored) and 128 when the folder is in no repository.
  */
-export function guardKeyFile(cwd: string, file: TargetFile): void {
-  const folder = lstatOrNull(dirname(file.path));
-  if (folder === null || !statSync(dirname(file.path)).isDirectory()) {
+export function guardKeyFile(cwd: string, file: TargetFile): TargetFile {
+  const folder = realFolderOf(file.path);
+  if (folder === null) {
     throw new Refusal(`The folder of ${file.shown} does not exist. Create it, or name an env file in an existing folder.`);
   }
   const entry = lstatOrNull(file.path);
@@ -74,25 +102,33 @@ export function guardKeyFile(cwd: string, file: TargetFile): void {
   if (entry !== null && !entry.isFile()) {
     throw new Refusal(`${file.shown} is not a regular file. Name a file for the keys, not a folder.`);
   }
+  let realCwd = cwd;
+  try {
+    realCwd = realpathSync.native(cwd);
+  } catch {
+    // The working directory as given; it only shapes how paths are shown.
+  }
+  const realPath = join(folder, basename(file.path));
+  const real: TargetFile = { path: realPath, shown: shownFrom(realCwd, realPath) };
 
-  const asked = runHidden("git", ["-C", cwd, "check-ignore", "-q", "--", file.path], cwd);
+  const asked = runHidden("git", ["-C", folder, "check-ignore", "-q", "--", real.path], folder);
   if (asked.errorCode !== null) {
     throw new Refusal(
       "git could not be started. It is needed to confirm that the key file is ignored: install git and run the command again inside your project.",
     );
   }
-  if (asked.status === 0) return;
+  if (asked.status === 0) return real;
   if (asked.status === 1) {
-    const tracked = runHidden("git", ["-C", cwd, "ls-files", "--error-unmatch", "--", file.path], cwd).status === 0;
+    const tracked = runHidden("git", ["-C", folder, "ls-files", "--error-unmatch", "--", real.path], folder).status === 0;
     if (tracked) {
       throw new Refusal(
-        `${file.shown} is tracked by git, so a key written to it could be committed. Remove it from the index with git rm --cached, make sure .gitignore lists it, then run the command again.`,
+        `${real.shown} is tracked by git, so a key written to it could be committed. Remove it from the index with git rm --cached, make sure .gitignore lists it, then run the command again.`,
       );
     }
-    throw new Refusal(`${file.shown} is not ignored by git, so a key written to it could be committed. Add it to .gitignore, then run the command again.`);
+    throw new Refusal(`${real.shown} is not ignored by git, so a key written to it could be committed. Add it to .gitignore, then run the command again.`);
   }
   throw new Refusal(
-    `git cannot confirm that ${file.shown} is ignored: it is outside this folder's git repository, or this folder is not in one. Run the command inside your project's git repository and name an env file inside it that .gitignore lists.`,
+    `git cannot confirm that ${real.shown} is ignored: its folder is not in a git repository. Run the command inside your project's git repository and name an env file inside it that .gitignore lists.`,
   );
 }
 
@@ -107,6 +143,14 @@ const ASSIGNMENT = /^\s*(?:export\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*=/;
 interface Line {
   readonly body: string;
   readonly end: string;
+}
+
+/** A UTF-8 byte-order mark as the three latin1 characters it reads as. */
+const BYTE_ORDER_MARK = "\xEF\xBB\xBF";
+
+/** Splits off a leading byte-order mark, which is not part of the first line's name and is written back unchanged. */
+function splitMark(text: string): { readonly mark: string; readonly rest: string } {
+  return text.startsWith(BYTE_ORDER_MARK) ? { mark: BYTE_ORDER_MARK, rest: text.slice(BYTE_ORDER_MARK.length) } : { mark: "", rest: text };
 }
 
 function splitLines(text: string): Line[] {
@@ -132,7 +176,7 @@ function unquote(raw: string): string {
 export function readAssignments(text: string | null, file: TargetFile): Map<string, string> {
   const values = new Map<string, string>();
   if (text === null) return values;
-  for (const { body } of splitLines(text)) {
+  for (const { body } of splitLines(splitMark(text).rest)) {
     const match = ASSIGNMENT.exec(body);
     if (match === null) continue;
     const name = match[1]!;
@@ -149,7 +193,8 @@ export function readAssignments(text: string | null, file: TargetFile): Map<stri
  * comes before the = sign; a new one is added at the end. Every other line, and every line ending, is unchanged.
  */
 export function withVariables(text: string | null, updates: ReadonlyMap<string, string>): string {
-  const lines = splitLines(text ?? "");
+  const { mark, rest } = splitMark(text ?? "");
+  const lines = splitLines(rest);
   const eol = lines.find((line) => line.end !== "")?.end ?? "\n";
   const pending = new Map(updates);
   const out = lines.map(({ body, end }) => {
@@ -162,7 +207,7 @@ export function withVariables(text: string | null, updates: ReadonlyMap<string, 
   });
   if (pending.size > 0 && out.length > 0 && lines.at(-1)!.end === "") out[out.length - 1] += eol;
   for (const [name, value] of pending) out.push(`${name}=${value}${eol}`);
-  return out.join("");
+  return mark + out.join("");
 }
 
 /**

@@ -59,8 +59,7 @@ function publish(io: CliIo, cli: string | null, variables: ReadonlyMap<string, s
 }
 
 export async function keysGenerate(io: CliIo, options: KeysOptions): Promise<void> {
-  const file = targetFile(io.cwd, options.envFile ?? DEFAULT_ENV_FILE);
-  guardKeyFile(io.cwd, file);
+  const file = guardKeyFile(io.cwd, targetFile(io.cwd, options.envFile ?? DEFAULT_ENV_FILE));
   const text = readText(file);
   const assigned = readAssignments(text, file);
   const present = KEY_VARIABLES.filter((name) => assigned.has(name));
@@ -82,8 +81,7 @@ export async function keysGenerate(io: CliIo, options: KeysOptions): Promise<voi
 }
 
 export async function keysRotate(io: CliIo, options: KeysOptions): Promise<void> {
-  const file = targetFile(io.cwd, options.envFile ?? DEFAULT_ENV_FILE);
-  guardKeyFile(io.cwd, file);
+  const file = guardKeyFile(io.cwd, targetFile(io.cwd, options.envFile ?? DEFAULT_ENV_FILE));
   const text = readText(file);
   const assigned = readAssignments(text, file);
   if (!assigned.has(SIGNING_KEY_VARIABLE)) {

@@ -47,17 +47,13 @@ export function init(io: CliIo, options: InitOptions): void {
   for (const name of [CONFIG_FILE, ENV_EXAMPLE_FILE]) {
     if (exists(join(io.cwd, name))) refusals.push(`${name} already exists. init never overwrites it: move it aside to write a new one.`);
   }
-  const keyFile: TargetFile = targetFile(io.cwd, options.envFile ?? DEFAULT_ENV_FILE);
-  const guarded = attempt(() => {
-    guardKeyFile(io.cwd, keyFile);
-    return true;
-  });
-  const text = guarded ? attempt(() => readText(keyFile)) : undefined;
-  if (guarded && text !== undefined && attempt(() => readAssignments(text, keyFile))?.has(MASTER_SECRET_VARIABLE)) {
+  const keyFile: TargetFile | undefined = attempt(() => guardKeyFile(io.cwd, targetFile(io.cwd, options.envFile ?? DEFAULT_ENV_FILE)));
+  const text = keyFile ? attempt(() => readText(keyFile)) : undefined;
+  if (keyFile && text !== undefined && attempt(() => readAssignments(text, keyFile))?.has(MASTER_SECRET_VARIABLE)) {
     refusals.push(`${keyFile.shown} already assigns ${MASTER_SECRET_VARIABLE}. init never replaces it: remove that line to generate a new one.`);
   }
   const command = attempt(() => installCommand(ownVersion(), options.from, io.cwd));
-  if (refusals.length > 0 || text === undefined || command === undefined) {
+  if (refusals.length > 0 || keyFile === undefined || text === undefined || command === undefined) {
     for (const refusal of refusals) io.err(refusal);
     throw new Refusal("init changed nothing.");
   }

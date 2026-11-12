@@ -2,9 +2,11 @@
 // --convex (ARC-0023): sets variables on the Convex deployment through the project's own Convex command line. The
 // value goes to `convex env set NAME` on standard input, which that command reads when standard input is not a
 // terminal, so it never appears in the child's arguments or the process list. The Convex command line is started
-// with the running Node and its script path, hidden and without a shell; its output is passed on with every value
-// replaced by [redacted]. This module reads no environment variable and no deployment credential: the Convex command
-// line finds its own deployment.
+// with the running Node and its script path, hidden and without a shell. Its standard output and standard error are
+// passed on with these replaced by [redacted]: each value as given; each value JSON-escaped (what JSON.stringify puts
+// between the quotes); and, for a value that parses as JSON, every string inside it of eight characters or more, at
+// any depth (a private key's d, x and y among them). Anything else the child prints is passed on as it is. This
+// module reads no environment variable and no deployment credential: the Convex command line finds its own deployment.
 
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -26,9 +28,39 @@ export function convexCli(cwd: string): string {
   throw new Refusal("--convex needs the convex package installed in this project. Install it (npm install convex), then run the command again.");
 }
 
-function redact(text: string, values: readonly string[]): string {
+/** The shortest string inside a JSON value that is hidden on its own. */
+const MIN_INNER_STRING = 8;
+
+function innerStrings(value: unknown, into: Set<string>): void {
+  if (typeof value === "string") {
+    if (value.length >= MIN_INNER_STRING) into.add(value);
+  } else if (Array.isArray(value)) {
+    for (const item of value) innerStrings(item, into);
+  } else if (typeof value === "object" && value !== null) {
+    for (const item of Object.values(value)) innerStrings(item, into);
+  }
+}
+
+/** Every form of the values that is hidden in the child's output, longest first so a longer form is replaced whole. */
+function hiddenForms(values: readonly string[]): string[] {
+  const forms = new Set<string>();
+  for (const value of values) {
+    forms.add(value);
+    forms.add(JSON.stringify(value).slice(1, -1));
+    try {
+      innerStrings(JSON.parse(value), forms);
+    } catch {
+      // Not JSON: the value and its escaped form are enough.
+    }
+  }
+  forms.delete("");
+  return [...forms].sort((a, b) => b.length - a.length);
+}
+
+/** The child's output with every hidden form of the values replaced by [redacted]; the rest is unchanged. */
+export function redactValues(text: string, values: readonly string[]): string {
   let out = text;
-  for (const value of values) if (value !== "") out = out.split(value).join("[redacted]");
+  for (const form of hiddenForms(values)) out = out.split(form).join("[redacted]");
   return out;
 }
 
@@ -46,7 +78,7 @@ export function setOnConvex(
   const failed: string[] = [];
   for (const [name, value] of variables) {
     const result = runHidden(process.execPath, [cli, "env", "set", name], cwd, value);
-    const output = redact(`${result.stdout}${result.stderr}`, values).trim();
+    const output = redactValues(`${result.stdout}${result.stderr}`, values).trim();
     if (output !== "") print(output);
     if (result.status !== 0) failed.push(name);
   }
