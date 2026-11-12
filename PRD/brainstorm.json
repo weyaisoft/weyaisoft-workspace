@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0001",
-  "revision": 22,
+  "revision": 23,
   "document": "brainstorm",
   "status": "accepted",
   "title": "Brainstorm",
@@ -3672,6 +3672,69 @@
         {
           "revision": 1,
           "summary": "Recorded from .design/evo-auth-spec-review-10.md section 22 and the lead rulings of the builds merged after records pass 7 (records pass 8); the lead accepted the author's points on the author's ruling in review 10 section 22 and its own within DEC-0001."
+        }
+      ]
+    },
+    {
+      "id": "BRN-0066",
+      "revision": 1,
+      "kind": "decision",
+      "title": "What the last three builds settled: the public-project files, the release script and the acceptance suite as built, and the lead's rulings for their paths",
+      "description": "Source: the lead's rulings from the last three builds, merged after records pass 8: the public-project files and their check (IMP-0048, merged as 828953f), the release script in dry run (IMP-0027, merged as 4528dca) and the acceptance suite with the gate (IMP-0024, merged as bdfb253), and the wording notes that earlier passes and checks reported (records pass 9). The spec's author gave no new ruling; each point marked Lead was settled by the lead within DEC-0001. Lead rulings. (L1) The root package.json's release script line is in IMP-0027's paths. Reason: pnpm run release must start scripts/release.mjs, and the task cannot meet its Done when without that line. (L2) tests/acceptance/setup/processes.ts and a test for it under tests/acceptance/cookies/ (tests/acceptance/cookies/process-table.spec.ts) are in IMP-0024's paths, although both folders are IMP-0050's. Reason: the process listing failed with a JSON error whenever another process's command line held a control character, which broke starting and stopping the acceptance stack and could leave a started child running; the fix belongs where the fault was, and the test sits under cookies/ because no Playwright project runs files under setup/. (L3) The root package.json gained a check:deps script line, which is in IMP-0024's paths. Reason: the gate runs the dependency audit as a package script, and the task cannot meet its Done when without that line. Record facts. IMP-0048, IMP-0027 and IMP-0024 and the tests they write describe the merged source as built. The developer's choices where a browser cannot show what a test item names passed review and are recorded in IMP-0024 and TST-0062: the provider's start is counted by the BroadcastChannel it opens, because on the development server it starts twice; WebKit's forced handshake is a page that moves the browser on by script, because Playwright cannot answer a WebKit request with a redirect status; navigations are asserted by path and final status. ARC-0038's quick start now follows IMP-0025's order, with evo-auth check last, and its header sentence excepts generated files (BRN-0065 L2 and L4). Items that are implemented or historical are not reworded: IMP-0053 says the staged key's purpose text has keys activate move it to EVO_AUTH_SIGNING_KEY, without the previous key it then holds (review 10 section 22); IMP-0013's route list leaves out POST /sessions/revoke-all, which IMP-0054 added; IMP-0033 calls recordRedirectFallback the only export of packages/core/src/audit/index.ts, which also exports the type AuditStorage; TST-0004 names a fixture of 1,050 session rows with 120 live that the tests do not hold (the bounds are covered at 101, 999, 1,000 and 1,500 rows); BRN-0058 says a rollback is cheap because the previous key stays in the public set, where section 22 gives the reason; BRN-0062 keeps the earlier purgeAt rule. REQ-0062 and BRN-0034 still say an SPDX header goes in every source file; generated files get none (BRN-0065 L4). No requirement links to this item, as none links to BRN-0061 to BRN-0065: a requirement's origins must match the trace annotations of its mapped files.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0016",
+        "BRN-0020",
+        "BRN-0022",
+        "BRN-0039",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0056",
+        "BRN-0057",
+        "BRN-0059",
+        "BRN-0060",
+        "BRN-0061",
+        "BRN-0062",
+        "BRN-0063",
+        "BRN-0064",
+        "BRN-0065",
+        "BRN-0066"
+      ],
+      "links": [
+        {
+          "id": "BRN-0065",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0065 r1: the lead's rulings continue here with the paths of the last three builds and the wording notes of records pass 9."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Recorded from the lead rulings of the builds merged after records pass 8 and the wording notes of earlier passes (records pass 9); the lead accepted its own rulings within DEC-0001."
         }
       ]
     }
