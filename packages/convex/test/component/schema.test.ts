@@ -42,10 +42,15 @@ const REQ_0020: Record<string, readonly string[]> = {
   authEvents: ["type", "userId?", "sessionId?", "reason?", "actorUserId?", "at", "expiresAt"],
 };
 
-/** ARC-0005's indexes, with ARC-0045's admin indexes; every table also has Convex's own creation-time index. */
+/** ARC-0005's indexes, with ARC-0045's admin indexes, the search's among them; every table also has Convex's own creation-time index. */
 const ARC_0005_INDEXES: Record<string, Record<string, readonly string[]>> = {
   users: { by_bannedAt: ["bannedAt"] },
-  accounts: { by_provider_providerUserId: ["provider", "providerUserId"], by_userId: ["userId"] },
+  accounts: {
+    by_provider_providerUserId: ["provider", "providerUserId"],
+    by_userId: ["userId"],
+    by_loginLower: ["loginLower"],
+    by_emailLower: ["emailLower"],
+  },
   sessions: { by_sessionId: ["sessionId"], by_userId: ["userId"], by_purgeAt: ["purgeAt"] },
   rateLimits: { by_key: ["key"], by_expiresAt: ["expiresAt"] },
   cleanupJobs: { by_key: ["key"] },

@@ -38,7 +38,7 @@ function indexesOf(table: string): string[] {
 }
 
 describe("TST-0086: the email fields in the Convex component (REQ-0095, ARC-0044)", () => {
-  it("has the email fields as optional fields of core's record shapes, and no search index yet", () => {
+  it("has the email fields as optional fields of core's record shapes, with the search's indexes over the lowercase forms", () => {
     const users = fieldsOf("users");
     const accounts = fieldsOf("accounts");
     expect(users["email"]).toEqual({ type: "string", optional: true });
@@ -49,8 +49,8 @@ describe("TST-0086: the email fields in the Convex component (REQ-0095, ARC-0044
     // The fields that were there before stay required.
     expect(accounts["login"]).toEqual({ type: "string", optional: false });
     expect(users["displayName"]).toEqual({ type: "string", optional: false });
-    expect(indexesOf("accounts")).not.toContain("by_loginLower");
-    expect(indexesOf("accounts")).not.toContain("by_emailLower");
+    expect(indexesOf("accounts")).toContain("by_loginLower");
+    expect(indexesOf("accounts")).toContain("by_emailLower");
   });
 
   it("accepts an old account row without the fields, reads its emailVerified as false, and writes loginLower at its next sign-in", async () => {

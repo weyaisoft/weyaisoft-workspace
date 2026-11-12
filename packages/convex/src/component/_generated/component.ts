@@ -1480,7 +1480,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
         {
           banned: boolean;
           cursor: string | null;
-          search: { by: "id"; text: string } | null;
+          search: { by: "id" | "login" | "email"; text: string } | null;
         },
         any,
         Name

@@ -92,7 +92,7 @@ export interface AdminContext {
 
 /** The most bytes an admin POST reads from its body. */
 export const MAX_ADMIN_BODY_BYTES = 4096;
-/** The longest search term, in characters: the longest email address. */
+/** The longest search term, in UTF-16 code units: the longest email address, which fits an id and a login too. */
 export const MAX_SEARCH_LENGTH = 254;
 /** The longest cursor, in characters. */
 export const MAX_CURSOR_LENGTH = 512;
@@ -243,8 +243,12 @@ function isCursor(value: string): boolean {
 type UsersQuery = AdminListUsersInput;
 type SearchField = NonNullable<UsersQuery["search"]>["by"];
 
-/** The values of searchBy: the one field a search matches. */
-const SEARCH_FIELDS: readonly SearchField[] = ["id"];
+/**
+ * The values of searchBy: the one field a search matches. id is the stored user id exactly; login and email are an
+ * account's, in any letter case. The result is shown to the admin and nothing more: every route that acts on a user
+ * names them by the stored id through resolveUser, never by a search.
+ */
+const SEARCH_FIELDS: readonly SearchField[] = ["id", "login", "email"];
 
 function isSearchField(value: string): value is SearchField {
   return (SEARCH_FIELDS as readonly string[]).includes(value);
@@ -356,14 +360,15 @@ function providerId(value: unknown): string {
 }
 
 /**
- * One user of the list: the flow's allow-listed fields copied one by one, providers as ids only, and isAdmin from
- * admins.userIds; the list itself never leaves the server.
+ * One user of the list: the flow's allow-listed fields copied one by one, the email only as text, providers as ids
+ * only, and isAdmin from admins.userIds; the list itself never leaves the server.
  */
 function userEntry(c: Context, entry: AdminUserEntry): AdminUserEntry & { readonly isAdmin: boolean } {
   return {
     id: entry.id,
     displayName: entry.displayName,
     avatarUrl: entry.avatarUrl,
+    ...(typeof entry.email === "string" ? { email: entry.email } : {}),
     createdAt: entry.createdAt,
     bannedAt: entry.bannedAt,
     ...(typeof entry.login === "string" ? { login: entry.login } : {}),
@@ -423,11 +428,18 @@ async function user(c: Context, url: URL): Promise<Response> {
       id: found.id,
       displayName: found.displayName,
       avatarUrl: found.avatarUrl,
+      ...(typeof found.email === "string" ? { email: found.email } : {}),
       createdAt: found.createdAt,
       bannedAt: found.bannedAt,
       publicMetadata: found.publicMetadata,
     },
-    accounts: accounts.map((account) => ({ provider: account.provider, login: account.login, linkedAt: account.linkedAt })),
+    accounts: accounts.map((account) => ({
+      provider: account.provider,
+      login: account.login,
+      ...(typeof account.email === "string" ? { email: account.email } : {}),
+      emailVerified: account.emailVerified === true,
+      linkedAt: account.linkedAt,
+    })),
     isAdmin: c.admins.has(found.id),
   });
 }
