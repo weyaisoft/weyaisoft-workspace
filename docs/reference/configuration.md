@@ -221,6 +221,34 @@ Every setting appears once, in the order the definition lists it.
 - Limits: a whole number from 1 to 86400 (1 day)
 - Description: Length in seconds of the fixed window of the `self_service` bucket; `rateLimits.self_service.limit` says what the bucket counts.
 
+#### `rateLimits.admin_read.limit`
+
+- Type: `integer`
+- Default: `300`
+- Limits: a whole number from 1 to 1000000
+- Description: Requests allowed per window in the `admin_read` bucket. Admin GET routes under `{basePath}/admin/` per session, counted once the caller has passed the admin check.
+
+#### `rateLimits.admin_read.windowSeconds`
+
+- Type: `integer`
+- Default: `600`
+- Limits: a whole number from 1 to 86400 (1 day)
+- Description: Length in seconds of the fixed window of the `admin_read` bucket; `rateLimits.admin_read.limit` says what the bucket counts.
+
+#### `rateLimits.admin_write.limit`
+
+- Type: `integer`
+- Default: `30`
+- Limits: a whole number from 1 to 1000000
+- Description: Requests allowed per window in the `admin_write` bucket. Admin POST routes under `{basePath}/admin/` (ban, unban, delete, session revoke, revoke all) per session, counted once the caller has passed the admin check.
+
+#### `rateLimits.admin_write.windowSeconds`
+
+- Type: `integer`
+- Default: `600`
+- Limits: a whole number from 1 to 86400 (1 day)
+- Description: Length in seconds of the fixed window of the `admin_write` bucket; `rateLimits.admin_write.limit` says what the bucket counts.
+
 ### `authEvents`
 
 #### `authEvents.retentionSeconds`
@@ -229,6 +257,15 @@ Every setting appears once, in the order the definition lists it.
 - Default: 7776000 (90 days)
 - Limits: a whole number from 86400 to 34560000 (1 to 400 days)
 - Description: How long an auth event row is kept: each row's `expiresAt` is set when it is written, to its time plus this value, and a batched sweep removes expired rows. Changing the setting rewrites neither the auth event rows already written nor the `purgeAt` of session rows already written; they keep the values set when they were written.
+
+### `admins`
+
+#### `admins.userIds`
+
+- Type: `string[]`
+- Default: \[\] (no admins: every admin route answers 404)
+- Limits: a list of user ids, each of 1 to 64 printable ASCII characters (U+0021 to U+007E)
+- Description: The user ids of the admins, checked on the server on every request to the admin routes under `{basePath}/admin/`. With the list empty those routes do not exist and answer 404 for every method; a user whose id is not listed gets the same 404. Admin status is never read from a token, and the list never reaches the browser. Changing it needs a deploy. A signed-in user can read their own id as `user.id` in the answer of `GET {basePath}/me`.
 
 ### `providers`
 

@@ -45,6 +45,16 @@ export type {
 } from "./transaction.js";
 export {
   OPERATION_NAMES,
+  type AdminEventEntry,
+  type AdminEventUser,
+  type AdminListEventsInput,
+  type AdminListEventsOutcome,
+  type AdminListUsersInput,
+  type AdminListUsersOutcome,
+  type AdminSessionEntry,
+  type AdminSessionList,
+  type AdminUserEntry,
+  type AdminUserView,
   type AuthEventInput,
   type BanUserOutcome,
   type CheckSessionOutcome,

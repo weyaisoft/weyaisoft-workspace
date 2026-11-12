@@ -7,7 +7,8 @@
 // whatever the number of sessions. cleanupBatch only tidies up after deleteUserStart: it deletes nothing for a user
 // whose row is not marked deleted, makes at most CLEANUP_BATCH_SIZE deletes per run, asks each query for no more rows
 // than the deletes left in the run, and schedules its own next run while rows remain. Events carry ids and the reason
-// only; nothing here logs, and no error quotes a value.
+// only, and, when an admin route made the change, the admin's id as actorUserId (ARC-0045); cleanupBatch keeps those
+// events, which belong to the actor, until the event sweep removes them. Nothing here logs, and no error quotes a value.
 
 import type { CleanupBatchOutcome, DeleteUserStartOutcome, RevokeAllSessionsOutcome, RevokeSessionOutcome } from "../operations.js";
 import { REVOKE_REASONS, type RevokeReason, type UserDoc } from "../records.js";
@@ -27,6 +28,11 @@ function requireNonEmptyString(value: unknown, caller: string, name: string): as
   if (typeof value !== "string" || value.length === 0) throw new TypeError(`${caller}: ${name} must be a non-empty string`);
 }
 
+/** The admin's id an admin route passes, or undefined; checked before any read like the other arguments. */
+export function requireActor(value: unknown, caller: string): asserts value is string | undefined {
+  if (value !== undefined) requireNonEmptyString(value, caller, "actorUserId");
+}
+
 /**
  * Revokes one live session as `reason` (ARC-0036). Reads the session through by_sessionId and then its user, for
  * sessionIsLive. No row is `not_found`. A session that is not live (already revoked, at or past expiresAt, its user
@@ -36,17 +42,19 @@ function requireNonEmptyString(value: unknown, caller: string, name: string): as
  * so `already_ended` stays true. Otherwise it sets revokedAt to now and revokeReason and brings purgeAt forward
  * (writeRevocation), and records session_revoked with the user id, the session id and the reason. Schedules nothing:
  * there are no refresh rows to remove. `sessionId` must be a non-empty string and `reason` one of REVOKE_REASONS;
- * anything else is a TypeError naming the argument, before any read.
+ * anything else is a TypeError naming the argument, before any read. `actorUserId`, which only an admin route passes,
+ * is written on the event as the admin who acted.
  */
-export async function revokeSession(tx: Transaction, sessionId: string, reason: RevokeReason): Promise<RevokeSessionOutcome> {
+export async function revokeSession(tx: Transaction, sessionId: string, reason: RevokeReason, actorUserId?: string): Promise<RevokeSessionOutcome> {
   requireNonEmptyString(sessionId, "revokeSession", "sessionId");
   if (typeof reason !== "string" || !REASONS.has(reason)) throw new TypeError("revokeSession: reason must be one of the revoke reasons");
+  requireActor(actorUserId, "revokeSession");
 
   const [session] = await tx.query("sessions", "by_sessionId", { eq: [sessionId], limit: 1 });
   if (session === undefined) return { outcome: "not_found" };
   const user = await tx.get("users", session.userId);
   if (!sessionIsLive(user, session, tx.now())) return { outcome: "already_ended", userId: session.userId };
-  await writeRevocation(tx, session, reason, [{ type: "session_revoked", reason }]);
+  await writeRevocation(tx, session, reason, [{ type: "session_revoked", reason }], actorUserId);
   return { outcome: "revoked" };
 }
 
@@ -58,16 +66,18 @@ export async function revokeSession(tx: Transaction, sessionId: string, reason: 
  * or a user marked deleted, is `not_found` with nothing written and nothing recorded, as banUser answers: deletion has
  * already ended every session, and an event recorded now would outlive the cleanup that removes the user's events
  * (REQ-0023). A second call moves the flag forward and records again; a banned user's flag is still set. `userId` must
- * be a non-empty string; anything else is a TypeError naming it, before any read.
+ * be a non-empty string; anything else is a TypeError naming it, before any read. `actorUserId`, which only an admin
+ * route passes, is written on the event as the admin who acted.
  */
-export async function revokeAllSessions(tx: Transaction, userId: string): Promise<RevokeAllSessionsOutcome> {
+export async function revokeAllSessions(tx: Transaction, userId: string, actorUserId?: string): Promise<RevokeAllSessionsOutcome> {
   requireNonEmptyString(userId, "revokeAllSessions", "userId");
+  requireActor(actorUserId, "revokeAllSessions");
 
   const user = await tx.get("users", userId);
   if (user === null || user.deletedAt !== undefined) return { outcome: "not_found" };
   const now = tx.now();
   await tx.patch("users", user._id, { revokedAllAt: now, updatedAt: now });
-  await recordEvent(tx, { type: "session_revoked", userId: user._id, reason: "revoke_all" });
+  await recordEvent(tx, { type: "session_revoked", userId: user._id, reason: "revoke_all" }, actorUserId);
   return { outcome: "revoked" };
 }
 
@@ -79,18 +89,20 @@ export async function revokeAllSessions(tx: Transaction, userId: string): Promis
  * set, with the user row as it now is; schedules the first cleanupBatch run at once. No row is deleted here. A hook
  * that throws discards the whole operation, the deleted flag, the events and the job included, because the adapter
  * applies an operation's writes all or none; the error reaches the caller and the user is left as before.
- * `userId` must be a non-empty string; anything else is a TypeError naming it, before any read.
+ * `userId` must be a non-empty string; anything else is a TypeError naming it, before any read. `actorUserId`, which
+ * only an admin route passes, is written on both events as the admin who acted, so cleanupBatch keeps them.
  */
-export async function deleteUserStart(tx: Transaction, userId: string): Promise<DeleteUserStartOutcome> {
+export async function deleteUserStart(tx: Transaction, userId: string, actorUserId?: string): Promise<DeleteUserStartOutcome> {
   requireNonEmptyString(userId, "deleteUserStart", "userId");
+  requireActor(actorUserId, "deleteUserStart");
 
   const user = await tx.get("users", userId);
   if (user === null) return { outcome: "not_found" };
   if (user.deletedAt !== undefined) return { outcome: "already_deleted" };
   const now = tx.now();
   await tx.patch("users", user._id, { deletedAt: now, updatedAt: now });
-  await recordEvent(tx, { type: "user_deleted", userId: user._id });
-  await recordEvent(tx, { type: "session_revoked", userId: user._id, reason: "delete" });
+  await recordEvent(tx, { type: "user_deleted", userId: user._id }, actorUserId);
+  await recordEvent(tx, { type: "session_revoked", userId: user._id, reason: "delete" }, actorUserId);
   const onUserDeleted = tx.hooks.onUserDeleted;
   if (onUserDeleted !== undefined) {
     const deleted = await tx.get("users", user._id);
@@ -118,8 +130,11 @@ function isAnonymised(user: UserDoc): boolean {
  * nothing deleted or changed.
  *
  * Then at most CLEANUP_BATCH_SIZE deletes, in order: the user's sessions through sessions.by_userId, then accounts
- * through accounts.by_userId, then auth events through authEvents.by_userId. Each query asks for no more rows than
- * the deletes left in the run, so a run reads no more of those rows than it deletes. When the run has used all its
+ * through accounts.by_userId, then the auth events that name the user and carry no actorUserId, through
+ * authEvents.by_userId_actorUserId with userId equal and actorUserId absent. An event an admin wrote about the user
+ * belongs to the admin: it stays until the event sweep removes it at its expiresAt, and since the query never returns
+ * it, no run reads a kept row and the chain ends (ARC-0045). Each query asks for no more rows than the deletes left in
+ * the run, so a run reads no more of those rows than it deletes. When the run has used all its
  * deletes it schedules the next run at once and returns `more`; it does not look further to see whether rows remain,
  * so the run after a run that ended exactly on the last row finds nothing and finishes. When every query came back
  * short of what it asked for, no row of the user is left: it anonymises the user row (displayName "", avatarUrl null,
@@ -145,7 +160,9 @@ export async function cleanupBatch(tx: Transaction, userId: string): Promise<Cle
     left -= accounts.length;
   }
   if (left > 0) {
-    const events = await tx.query("authEvents", "by_userId", { eq: [user._id], limit: left });
+    // An absent field is an index value of its own that sorts before every other, so eq undefined reads exactly the
+    // rows with no actorUserId.
+    const events = await tx.query("authEvents", "by_userId_actorUserId", { eq: [user._id, undefined], limit: left });
     for (const row of events) await tx.delete("authEvents", row._id);
     left -= events.length;
   }

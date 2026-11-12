@@ -3,6 +3,8 @@
 // The configuration definition and its validator (ARC-0004).
 export {
   ENV_VARIABLES,
+  MAX_USER_ID_LENGTH,
+  isUserIdText,
   PROVIDER_CLIENT_ID_PATTERN,
   PROVIDER_CLIENT_SECRET_PATTERN,
   PROVIDER_FUNCTIONS,

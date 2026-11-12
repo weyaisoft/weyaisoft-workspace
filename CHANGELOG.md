@@ -23,3 +23,5 @@ A deployment that holds session rows written before the session sweep existed mu
    - `purgeAt` = the larger of `rule` and `eventsUntil`, where `rule` is `expiresAt + R`, or, for a revoked session, the smaller of `expiresAt + R` and `revokedAt + R`;
    - `R` is the value of the `authEvents.retentionSeconds` setting.
 3. Make both fields required.
+
+The component's `authEvents` table gains one optional field, `actorUserId`, and the component gains two indexes, `users.by_bannedAt` and `authEvents.by_userId_actorUserId`, for the admin routes. An optional field and new indexes need no backfill: Convex builds an index from the rows already stored, and rows written before this version have no `actorUserId`, which is what an event written by the user's own flows holds.

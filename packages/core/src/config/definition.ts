@@ -15,7 +15,8 @@ export type SettingFormat =
   | "appId"
   | "cookiePrefix"
   | "redirectTarget"
-  | "origin";
+  | "origin"
+  | "userId";
 
 /**
  * basePath, and therefore the path of publicUrl: one or more segments of unreserved URL characters (RFC 3986), no
@@ -24,8 +25,24 @@ export type SettingFormat =
  */
 export const BASE_PATH_PATTERN = /^(\/[A-Za-z0-9._~-]+)+$/;
 
-/** A default computed from the validated publicUrl. */
-export type DerivedDefault = "publicUrlOrigin" | "publicUrlOriginList";
+/** A default computed from the validated publicUrl, or a fresh empty list. */
+export type DerivedDefault = "publicUrlOrigin" | "publicUrlOriginList" | "emptyList";
+
+/**
+ * The longest user id, in characters: the storage contract's id rule (ARC-0005), so an admins.userIds entry is an id an
+ * adapter can produce.
+ */
+export const MAX_USER_ID_LENGTH = 64;
+
+/** A user id as admins.userIds and the admin routes accept it: 1 to 64 printable ASCII characters, U+0021 to U+007E. */
+export function isUserIdText(value: unknown): value is string {
+  if (typeof value !== "string" || value.length === 0 || value.length > MAX_USER_ID_LENGTH) return false;
+  for (let i = 0; i < value.length; i += 1) {
+    const unit = value.charCodeAt(i);
+    if (unit < 0x21 || unit > 0x7e) return false;
+  }
+  return true;
+}
 
 export interface SettingDefinition {
   /** Dotted path of the setting in the config object. */
@@ -51,7 +68,7 @@ export interface SettingDefinition {
 }
 
 /**
- * The seven rate-limit buckets and their defaults (ARC-0011, REQ-0019). Each name is the setting
+ * The nine rate-limit buckets and their defaults (ARC-0011, REQ-0019). Each name is the setting
  * rateLimits.<name>.{limit, windowSeconds} and the prefix of the bucket's storage keys.
  */
 export interface RateLimitBucketDefinition {
@@ -103,6 +120,18 @@ export const RATE_LIMIT_BUCKETS = Object.freeze([
     limit: 30,
     windowSeconds: 600,
     doc: "Self-service POSTs (session revoke, sign out everywhere, account delete) per session.",
+  }),
+  Object.freeze({
+    bucket: "admin_read",
+    limit: 300,
+    windowSeconds: 600,
+    doc: "Admin GET routes under `{basePath}/admin/` per session, counted once the caller has passed the admin check.",
+  }),
+  Object.freeze({
+    bucket: "admin_write",
+    limit: 30,
+    windowSeconds: 600,
+    doc: "Admin POST routes under `{basePath}/admin/` (ban, unban, delete, session revoke, revoke all) per session, counted once the caller has passed the admin check.",
   }),
 ] as const satisfies readonly RateLimitBucketDefinition[]);
 
@@ -330,6 +359,17 @@ const SETTING_LIST: readonly SettingDefinition[] = [
     limitsText: "a whole number from 86400 to 34560000 (1 to 400 days)",
     doc: "How long an auth event row is kept: each row's `expiresAt` is set when it is written, to its time plus this value, and a batched sweep removes expired rows. Changing the setting rewrites neither the auth event rows already written nor the `purgeAt` of session rows already written; they keep the values set when they were written.",
     sources: ["ARC-0004", "ARC-0014", "REQ-0021", "REQ-0055"],
+  },
+  {
+    name: "admins.userIds",
+    type: "string[]",
+    format: "userId",
+    required: false,
+    derivedDefault: "emptyList",
+    defaultText: "[] (no admins: every admin route answers 404)",
+    limitsText: "a list of user ids, each of 1 to 64 printable ASCII characters (U+0021 to U+007E)",
+    doc: "The user ids of the admins, checked on the server on every request to the admin routes under `{basePath}/admin/`. With the list empty those routes do not exist and answer 404 for every method; a user whose id is not listed gets the same 404. Admin status is never read from a token, and the list never reaches the browser. Changing it needs a deploy. A signed-in user can read their own id as `user.id` in the answer of `GET {basePath}/me`.",
+    sources: ["ARC-0004", "ARC-0046", "REQ-0098"],
   },
   {
     name: "providers",

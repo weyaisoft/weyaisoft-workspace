@@ -40,6 +40,16 @@ On Convex outside the development cookie mode, the proxy is mandatory. In proxy 
 
 Revoking a session, banning a user, signing out everywhere and deleting an account are flag-first: the flag is set in one write, so access ends at once, and the rows are cleaned up in batches. The auth routes check the session on every request. A Convex function checks only the token, so a token issued before a revocation still works there until it expires.
 
+## The admin routes
+
+The nine routes under `{basePath}/admin/` are reachable from a browser, so they are checked on the server, in this order, on every request: the path (with `admins.userIds` empty the paths do not exist at all), the method, the Origin check for a POST, the Bearer access token, whether the token's user is in `admins.userIds`, whether the session is live in storage (not banned, not deleted, not revoked), the `admin_read` or `admin_write` bucket, the input, the target, and last, for ban, unban and delete, the recent confirmation with the provider.
+
+- **A non-admin learns nothing.** A missing or bad token, a user who is not listed, and a listed user whose session has ended all get the same `404 not_found` as a path that does not exist, with the same body and headers. The token and list checks make no storage call; the session check makes one read whatever the reason. Admin status is never read from a token and never comes from app code: the list is in the config, and changing it needs a deploy.
+- **An admin cannot act on themselves or on another admin.** Such a write is `400 invalid_request`, decided before any confirmation with the provider, so an admin is never sent to the provider for an action that will be refused.
+- **One exception to "a refusal never says whether a user exists".** Once a caller has passed the admin check, a route may answer `404 not_found` for a target user or session that does not exist. This applies to listed admins only.
+- **What is never sent.** No admin response carries `privateMetadata`, an address HMAC, a nonce hash, a generation or other MAC material, `purgeAt` or `eventsUntil`, a provider token, a secret, or the admins list beyond the `isAdmin` flag of user detail. Every response is built from a list of allowed fields and carries `Cache-Control: private, no-store`.
+- **The record of who acted is kept.** Every admin write records `actorUserId`, the admin. Deleting a user removes that user's own events but keeps every event an admin wrote about them until the event retention expires, so deleting a user does not erase the record of who deleted them. Such a kept event may name a session whose row was deleted with its user; nothing reads a session through an event.
+
 ## A content security policy
 
 A strict policy limits what injected script can do. The recipe the example app ships:

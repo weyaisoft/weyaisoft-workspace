@@ -3,7 +3,8 @@
 // The component's queries (ARC-0015, ARC-0005). Each one runs the core flow function of the same name over a
 // read-only transaction and returns its answer unchanged. They take no settings and no hooks: no read flow uses
 // either. getUser and listUsers return whole user rows, privateMetadata included, because only the app's server code
-// can call a component function; getSelf never carries privateMetadata (REQ-0068).
+// can call a component function; getSelf never carries privateMetadata (REQ-0068). The four admin reads behind the
+// admin routes (ARC-0045) build their answers from allow-lists and never carry privateMetadata either (REQ-0102).
 
 import { v } from "convex/values";
 import { flows } from "@evo-auth/core/storage";
@@ -28,6 +29,26 @@ export const getSelf = query({
 export const listSessions = query({
   args: { sessionId: v.string() },
   handler: (ctx, { sessionId }) => flows.listSessions(queryTransaction(ctx), sessionId),
+});
+
+export const adminListUsers = query({
+  args: { search: v.union(v.string(), v.null()), banned: v.boolean(), cursor: v.union(v.string(), v.null()) },
+  handler: (ctx, { search, banned, cursor }) => flows.adminListUsers(queryTransaction(ctx), { search, banned, cursor }),
+});
+
+export const adminGetUser = query({
+  args: { userId: v.string() },
+  handler: (ctx, { userId }) => flows.adminGetUser(queryTransaction(ctx), userId),
+});
+
+export const adminListSessions = query({
+  args: { userId: v.string() },
+  handler: (ctx, { userId }) => flows.adminListSessions(queryTransaction(ctx), userId),
+});
+
+export const adminListEvents = query({
+  args: { userId: v.union(v.string(), v.null()), cursor: v.union(v.string(), v.null()) },
+  handler: (ctx, { userId, cursor }) => flows.adminListEvents(queryTransaction(ctx), { userId, cursor }),
 });
 
 export const checkSession = query({

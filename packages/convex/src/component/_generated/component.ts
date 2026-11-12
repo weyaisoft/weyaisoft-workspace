@@ -28,6 +28,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
         "mutation",
         "internal",
         {
+          actorUserId?: string;
           hooks: {
             onSignIn?: import("convex/server").FunctionHandle_future<
               "mutation",
@@ -232,6 +233,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
         "mutation",
         "internal",
         {
+          actorUserId?: string;
           hooks: {
             onSignIn?: import("convex/server").FunctionHandle_future<
               "mutation",
@@ -809,6 +811,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
         "mutation",
         "internal",
         {
+          actorUserId?: string;
           hooks: {
             onSignIn?: import("convex/server").FunctionHandle_future<
               "mutation",
@@ -904,6 +907,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
         "mutation",
         "internal",
         {
+          actorUserId?: string;
           hooks: {
             onSignIn?: import("convex/server").FunctionHandle_future<
               "mutation",
@@ -1297,6 +1301,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
         "mutation",
         "internal",
         {
+          actorUserId?: string;
           hooks: {
             onSignIn?: import("convex/server").FunctionHandle_future<
               "mutation",
@@ -1390,6 +1395,34 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
       >;
     };
     queries: {
+      adminGetUser: FunctionReference<
+        "query",
+        "internal",
+        { userId: string },
+        any,
+        Name
+      >;
+      adminListEvents: FunctionReference<
+        "query",
+        "internal",
+        { cursor: string | null; userId: string | null },
+        any,
+        Name
+      >;
+      adminListSessions: FunctionReference<
+        "query",
+        "internal",
+        { userId: string },
+        any,
+        Name
+      >;
+      adminListUsers: FunctionReference<
+        "query",
+        "internal",
+        { banned: boolean; cursor: string | null; search: string | null },
+        any,
+        Name
+      >;
       checkSession: FunctionReference<
         "query",
         "internal",

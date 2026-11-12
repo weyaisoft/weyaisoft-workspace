@@ -10,6 +10,7 @@ import {
   PROVIDER_KINDS,
   PROVIDER_MEMBERS,
   SETTINGS,
+  isUserIdText,
   type RateLimitBucket,
   type SettingDefinition,
 } from "./definition.js";
@@ -46,6 +47,7 @@ export interface AuthConfigInput {
   readonly reverification?: { readonly maxAgeSeconds?: number };
   readonly rateLimits?: { readonly [B in RateLimitBucket]?: RateLimitInput };
   readonly authEvents?: { readonly retentionSeconds?: number };
+  readonly admins?: { readonly userIds?: readonly string[] };
   readonly providers: readonly ConfigProvider[];
 }
 
@@ -67,6 +69,7 @@ export interface AuthConfig {
   readonly reverification: { readonly maxAgeSeconds: number };
   readonly rateLimits: { readonly [B in RateLimitBucket]: { readonly limit: number; readonly windowSeconds: number } };
   readonly authEvents: { readonly retentionSeconds: number };
+  readonly admins: { readonly userIds: readonly string[] };
   readonly providers: readonly ConfigProvider[];
 }
 
@@ -239,6 +242,8 @@ function checkString(setting: SettingDefinition, value: string): Problem {
       return checkRedirectSetting(value);
     case "origin":
       return checkOrigin(value);
+    case "userId":
+      return isUserIdText(value) ? undefined : "must be a user id of 1 to 64 printable ASCII characters (U+0021 to U+007E)";
     default:
       return undefined;
   }
@@ -464,6 +469,7 @@ export function checkConfig(input: unknown): ConfigCheck {
     if (valid.has(setting.name)) resolved.set(setting.name, valid.get(setting.name));
     else if (given.has(setting.name)) continue;
     else if (setting.default !== undefined) resolved.set(setting.name, setting.default);
+    else if (setting.derivedDefault === "emptyList") resolved.set(setting.name, []);
     else if (setting.derivedDefault !== undefined && publicUrl !== undefined) {
       resolved.set(
         setting.name,

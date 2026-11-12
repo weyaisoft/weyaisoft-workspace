@@ -36,7 +36,7 @@ Changing `basePath` to a path nested under the old one signs each user out once:
 - `accessToken.lifetimeSeconds`: how long a token is valid. A revoked session's tokens keep working in your Convex functions until they expire.
 - `refresh.reuseGraceSeconds`: the grace window. At 0 the window is off, and any lost response ends the session.
 - `authEvents.retentionSeconds`: changing it rewrites neither the auth event rows already written nor the `purgeAt` of session rows already written. They keep the values set when they were written.
-- `rateLimits.*`: per-bucket limits. `callback_refusal` and `self_read` count per client address, `session_refresh` and `self_service` per session, `sign_in_account` per provider account.
+- `rateLimits.*`: per-bucket limits. `callback_refusal` and `self_read` count per client address, `session_refresh`, `self_service`, `admin_read` and `admin_write` per session, `sign_in_account` per provider account.
 - `allowedOrigins` guards POSTs (the CSRF check); `allowedRedirectOrigins` is a separate list for absolute redirects after sign-in.
 
 ## The routes
@@ -58,6 +58,27 @@ Everything the auth endpoints answer is under `basePath`, matched exactly: no tr
 | `GET {basePath}/.well-known/jwks.json` | The public keys. |
 
 `HEAD` and `OPTIONS` are not in any entry: there is no CORS, so they answer 405 with an `Allow` header. The JWKS body is fixed when `createAuth` runs, so a key past its `removeAfter` stays published until a host that builds `createAuth` once restarts.
+
+## Admins
+
+`admins.userIds` lists the user ids of your admins. It is empty by default, and then the admin routes under `{basePath}/admin/` do not exist: every method on them answers 404. Each entry is a user id of 1 to 64 printable ASCII characters. The list is read on the server on every admin request and never reaches the browser.
+
+To make yourself an admin:
+
+1. Sign in to your app and read your user id: it is `user.id` in the answer of `GET {basePath}/me`.
+2. Add that id to the config and deploy:
+
+   ```ts
+   export const authConfig = validateConfig({
+     publicUrl: "https://app.example.com/auth",
+     providers: [github()],
+     admins: { userIds: ["<your user id>"] },
+   });
+   ```
+
+3. Your requests to the admin routes now pass the admin check. Anyone else still gets 404.
+
+Removing an admin also needs a deploy, and an admin cannot ban, unban, delete or revoke the sessions of another listed admin, or their own. The routes are described in [Server API](server-api.md#the-admin-routes) and their protections in the [security model](security-model.md#the-admin-routes).
 
 ## `publicConfig`
 

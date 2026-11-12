@@ -1,0 +1,297 @@
+// trace: BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0029 BRN-0031 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 BRN-0067 BRN-0068 BRN-0069 BRN-0070 BRN-0071 BRN-0072 BRN-0073 BRN-0074 BRN-0075 BRN-0076 BRN-0077 REQ-0100 REQ-0102 TST-0088
+// TST-0088: the admin reads return bounded, allow-listed data. 250 users, every second one banned by an admin, each
+// with an account, a live session and private metadata; one user with a live, a revoked and an expired session and a
+// long user agent; events written by users and by an admin. The list pages and the banned filter reach every user
+// once; the exact search by id finds a user and a prefix finds none, and combines with the banned filter by AND; user
+// detail, sessions and both event lists hold the allow-listed fields only; and no response holds anything on the
+// never-sent list. The search by login and by email joins this file with the email fields.
+
+import { beforeAll, describe, expect, it } from "vitest";
+import { adminGetUser } from "../../src/storage/flows/admin.js";
+import { flows } from "../../src/storage/index.js";
+import {
+  PRIVATE_MARKER,
+  SECOND,
+  type Person,
+  type World,
+  addPerson,
+  addSession,
+  createWorld,
+  expectRefusal,
+  resolveAliases,
+  run,
+} from "./support.js";
+
+const USERS = 250;
+
+interface Fixture {
+  readonly world: World;
+  readonly admin: Person;
+  readonly crowd: Person[];
+  readonly banned: Set<string>;
+  /** A user with a live, a revoked and an expired session and a long user agent. */
+  readonly target: Person;
+  readonly liveExtra: string;
+  readonly revoked: string;
+  readonly expired: string;
+}
+
+let fixture: Fixture;
+
+async function getJson(world: World, admin: Person, path: string): Promise<Record<string, unknown>> {
+  const response = await world.send(path, { as: admin });
+  expect(response.status, path).toBe(200);
+  return (await response.json()) as Record<string, unknown>;
+}
+
+beforeAll(async () => {
+  const world = await createWorld({ people: ["A", "D"], admins: ["A", "D"] });
+  const admin = world.people.A as Person;
+  const crowd: Person[] = [];
+  const banned = new Set<string>();
+  for (let i = 0; i < USERS; i += 1) {
+    world.clock.advance(SECOND);
+    const person = await addPerson(world.adapter, `u${i}`);
+    crowd.push(person);
+    if (i % 2 === 1) {
+      await run(world, (tx) => flows.banUser(tx, person.userId, admin.userId));
+      banned.add(person.userId);
+    }
+  }
+  const target = crowd[0] as Person;
+  world.clock.advance(SECOND);
+  const liveExtra = await addSession(world.adapter, target.userId, `Long Agent ${"x".repeat(400)}\u{1F600}`);
+  const revoked = await addSession(world.adapter, target.userId, "Revoked Browser");
+  const expired = await addSession(world.adapter, target.userId, "Expired Browser");
+  world.clock.advance(SECOND);
+  await run(world, (tx) => flows.revokeSession(tx, revoked, "self"));
+  await run(world, async (tx) => {
+    const [row] = await tx.query("sessions", "by_sessionId", { eq: [expired], limit: 1 });
+    if (row === undefined) throw new Error("test setup: no expired session row");
+    await tx.patch("sessions", row._id, { expiresAt: tx.now() - 1 });
+  });
+  world.clock.advance(SECOND);
+  await run(world, (tx) => flows.revokeAllSessions(tx, (crowd[2] as Person).userId));
+  fixture = { world, admin, crowd, banned, target, liveExtra, revoked, expired };
+}, 120_000);
+
+describe("TST-0088 admin reads: bounded, allow-listed data with the users map", () => {
+  it("pages the user list at most 100 at a time, and the cursor reaches every user once", async () => {
+    const { world, admin } = fixture;
+    const seen: string[] = [];
+    let cursor: string | null = null;
+    let pages = 0;
+    do {
+      const page = await getJson(world, admin, `/admin/users${cursor === null ? "" : `?cursor=${encodeURIComponent(cursor)}`}`);
+      expect(Object.keys(page).sort()).toEqual(["nextCursor", "users"]);
+      const users = page.users as { id: string }[];
+      expect(users.length).toBeLessThanOrEqual(100);
+      seen.push(...users.map((user) => user.id));
+      cursor = page.nextCursor as string | null;
+      pages += 1;
+    } while (cursor !== null && pages < 10);
+    expect(pages).toBe(3);
+    expect(seen).toEqual(world.adapter.dump("users").map((user) => user._id));
+    expect(new Set(seen).size).toBe(USERS + 2);
+  });
+
+  it("gives each listed user exactly {id, displayName, avatarUrl, createdAt, bannedAt}", async () => {
+    const { world, admin, banned } = fixture;
+    const page = await getJson(world, admin, "/admin/users");
+    for (const user of page.users as Record<string, unknown>[]) {
+      expect(Object.keys(user).sort()).toEqual(["avatarUrl", "bannedAt", "createdAt", "displayName", "id"]);
+      expect(user.bannedAt === null).toBe(!banned.has(user.id as string));
+    }
+  });
+
+  it("pages the banned filter through banned users only, and a cursor still works after its user is unbanned", async () => {
+    const { world, admin, banned } = fixture;
+    const first = await getJson(world, admin, "/admin/users?banned=1");
+    const firstIds = (first.users as { id: string }[]).map((user) => user.id);
+    expect(firstIds).toHaveLength(100);
+    expect(typeof first.nextCursor).toBe("string");
+    // The admin unbans the last user on the page, then asks for the next page.
+    const last = firstIds[firstIds.length - 1] as string;
+    await run(world, (tx) => flows.unbanUser(tx, last, admin.userId));
+    const second = await getJson(world, admin, `/admin/users?banned=1&cursor=${encodeURIComponent(first.nextCursor as string)}`);
+    const secondIds = (second.users as { id: string }[]).map((user) => user.id);
+    expect(second.nextCursor).toBeNull();
+    expect([...firstIds, ...secondIds].sort()).toEqual([...banned].sort());
+    await run(world, (tx) => flows.banUser(tx, last, admin.userId));
+  });
+
+  it("finds a user by exact id, and nothing by a prefix of it", async () => {
+    const { world, admin, crowd } = fixture;
+    const user = crowd[10] as Person;
+    const found = await getJson(world, admin, `/admin/users?search=${encodeURIComponent(user.userId)}`);
+    expect(Object.keys(found).sort()).toEqual(["truncated", "users"]);
+    expect((found.users as { id: string }[]).map((entry) => entry.id)).toEqual([user.userId]);
+    expect(found.truncated).toBe(false);
+    const prefix = await getJson(world, admin, `/admin/users?search=${encodeURIComponent(user.userId.slice(0, -1))}`);
+    expect(prefix.users).toEqual([]);
+    const nobody = await getJson(world, admin, "/admin/users?search=nobody-at-all");
+    expect(nobody).toEqual({ users: [], truncated: false });
+  });
+
+  it("refuses a read that names a user by a second spelling of their id, and the search finds nobody by one", async () => {
+    const world = await createWorld();
+    const { A, C, D } = world.people;
+    // Storage resolves each second spelling to the row of the user it stands for, as Convex's normalizeId may.
+    resolveAliases(world, { "second-spelling-C": C.userId, "second-spelling-D": D.userId });
+    expect((await world.storage.adminGetUser("second-spelling-C"))?.user.id).toBe(C.userId);
+    for (const alias of ["second-spelling-C", "second-spelling-D"]) {
+      for (const path of ["/admin/user", "/admin/user/sessions", "/admin/events"]) {
+        await expectRefusal(await world.send(`${path}?userId=${alias}`, { as: A }), 400, "invalid_request");
+      }
+      expect(await getJson(world, A, `/admin/users?search=${alias}`)).toEqual({ users: [], truncated: false });
+    }
+  });
+
+  it("combines the search with the banned filter by AND", async () => {
+    const { world, admin, crowd } = fixture;
+    const bannedUser = crowd[11] as Person;
+    const notBanned = crowd[12] as Person;
+    const both = await getJson(world, admin, `/admin/users?search=${encodeURIComponent(bannedUser.userId)}&banned=1`);
+    expect((both.users as { id: string }[]).map((entry) => entry.id)).toEqual([bannedUser.userId]);
+    const neither = await getJson(world, admin, `/admin/users?search=${encodeURIComponent(notBanned.userId)}&banned=1`);
+    expect(neither.users).toEqual([]);
+  });
+
+  it("shows user detail with isAdmin, the accounts and no privateMetadata key", async () => {
+    const { world, admin, target } = fixture;
+    const detail = await getJson(world, admin, `/admin/user?userId=${encodeURIComponent(target.userId)}`);
+    expect(Object.keys(detail).sort()).toEqual(["accounts", "isAdmin", "user"]);
+    expect(Object.keys(detail.user as object).sort()).toEqual(["avatarUrl", "bannedAt", "createdAt", "displayName", "id", "publicMetadata"]);
+    expect(detail.accounts).toEqual([{ provider: "github", login: target.login, linkedAt: expect.any(Number) }]);
+    expect(detail.isAdmin).toBe(false);
+    const self = await getJson(world, admin, `/admin/user?userId=${encodeURIComponent(admin.userId)}`);
+    expect(self.isAdmin).toBe(true);
+  });
+
+  it("builds user detail from an allow-list even when storage hands back a whole row", async () => {
+    const { world, admin, target } = fixture;
+    const row = world.adapter.dump("users").find((user) => user._id === target.userId);
+    world.replace("adminGetUser", async () => ({
+      user: { ...row, id: target.userId, bannedAt: null },
+      accounts: [{ provider: "github", login: target.login, linkedAt: 1, providerUserId: "leak", userId: target.userId }],
+    }));
+    try {
+      const detail = await getJson(world, admin, `/admin/user?userId=${encodeURIComponent(target.userId)}`);
+      expect(Object.keys(detail.user as object).sort()).toEqual(["avatarUrl", "bannedAt", "createdAt", "displayName", "id", "publicMetadata"]);
+      expect(Object.keys((detail.accounts as object[])[0] as object).sort()).toEqual(["linkedAt", "login", "provider"]);
+      expect(JSON.stringify(detail)).not.toContain(PRIVATE_MARKER);
+    } finally {
+      world.replace("adminGetUser", undefined);
+    }
+  });
+
+  it("returns from adminGetUser the allow-listed fields only, never privateMetadata", async () => {
+    const { world, target } = fixture;
+    const view = await run(world, (tx) => adminGetUser(tx, target.userId));
+    expect(Object.keys(view?.user ?? {}).sort()).toEqual(["avatarUrl", "bannedAt", "createdAt", "displayName", "id", "publicMetadata"]);
+    expect(JSON.stringify(view)).not.toContain(PRIVATE_MARKER);
+  });
+
+  it("lists a user's live sessions only, each with the four fields and the user agent cut to 256 characters", async () => {
+    const { world, admin, target, liveExtra } = fixture;
+    const list = await getJson(world, admin, `/admin/user/sessions?userId=${encodeURIComponent(target.userId)}`);
+    expect(Object.keys(list).sort()).toEqual(["sessions", "truncated"]);
+    const sessions = list.sessions as Record<string, unknown>[];
+    expect(sessions.map((session) => session.sessionId).sort()).toEqual([target.sessionId, liveExtra].sort());
+    for (const session of sessions) {
+      expect(Object.keys(session).sort()).toEqual(["createdAt", "expiresAt", "sessionId", "userAgent"]);
+      expect((session.userAgent as string).length).toBeLessThanOrEqual(256);
+    }
+    expect(list.truncated).toBe(false);
+    // A banned user has no live session.
+    const banned = await getJson(world, admin, `/admin/user/sessions?userId=${encodeURIComponent((fixture.crowd[1] as Person).userId)}`);
+    expect(banned.sessions).toEqual([]);
+  });
+
+  it("pages events newest first, 100 at a time, site-wide and per user, naming every user and actor on the page", async () => {
+    const { world, admin, crowd } = fixture;
+    const allowed = ["actorUserId", "at", "reason", "sessionId", "type", "userId"];
+    const first = await getJson(world, admin, "/admin/events");
+    expect(Object.keys(first).sort()).toEqual(["events", "nextCursor", "users"]);
+    const events = first.events as Record<string, unknown>[];
+    expect(events).toHaveLength(100);
+    const second = await getJson(world, admin, `/admin/events?cursor=${encodeURIComponent(first.nextCursor as string)}`);
+    const all = [...events, ...(second.events as Record<string, unknown>[])];
+    for (let i = 1; i < all.length; i += 1) expect((all[i] as { at: number }).at).toBeLessThanOrEqual((all[i - 1] as { at: number }).at);
+    const stored = world.adapter.dump("authEvents").sort((a, b) => b.at - a.at || b._creationTime - a._creationTime);
+    expect(all.length).toBe(Math.min(200, stored.length));
+    for (const event of all) {
+      for (const key of Object.keys(event)) expect(allowed).toContain(key);
+      expect(typeof event.type).toBe("string");
+      expect(typeof event.at).toBe("number");
+    }
+    for (const page of [first, second]) {
+      const names = page.users as Record<string, Record<string, unknown>>;
+      const ids = new Set<string>();
+      for (const event of page.events as { userId?: string; actorUserId?: string }[]) {
+        if (event.userId !== undefined) ids.add(event.userId);
+        if (event.actorUserId !== undefined) ids.add(event.actorUserId);
+      }
+      expect(Object.keys(names).sort()).toEqual([...ids].sort());
+      for (const entry of Object.values(names)) {
+        for (const key of Object.keys(entry)) expect(["displayName", "login"]).toContain(key);
+        expect(typeof entry.displayName).toBe("string");
+      }
+    }
+    expect((first.users as Record<string, { login?: string }>)[admin.userId]?.login).toBe(admin.login);
+
+    const mine = await getJson(world, admin, `/admin/events?userId=${encodeURIComponent((crowd[1] as Person).userId)}`);
+    expect((mine.events as { userId: string }[]).every((event) => event.userId === (crowd[1] as Person).userId)).toBe(true);
+    expect((mine.events as { type: string }[]).map((event) => event.type)).toEqual(["session_revoked", "user_banned"]);
+    expect(mine.nextCursor).toBeNull();
+  });
+
+  it("leaves a deleted user out of the users map, and answers their own event list with 404", async () => {
+    const { world, admin, crowd } = fixture;
+    const gone = crowd[USERS - 1] as Person;
+    const before = await getJson(world, admin, "/admin/events");
+    expect(Object.keys(before.users as object)).toContain(gone.userId);
+    await run(world, (tx) => flows.deleteUserStart(tx, gone.userId, admin.userId));
+    const after = await getJson(world, admin, "/admin/events");
+    expect((after.events as { userId?: string }[]).some((event) => event.userId === gone.userId)).toBe(true);
+    expect(Object.keys(after.users as object)).not.toContain(gone.userId);
+    await expectRefusal(await world.send(`/admin/events?userId=${encodeURIComponent(gone.userId)}`, { as: admin }), 404, "not_found");
+    await expectRefusal(await world.send(`/admin/user?userId=${encodeURIComponent(gone.userId)}`, { as: admin }), 404, "not_found");
+    const list = await getJson(world, admin, `/admin/users?search=${encodeURIComponent(gone.userId)}`);
+    expect(list.users).toEqual([]);
+  });
+
+  it("puts nothing on the never-sent list in any admin response", async () => {
+    const { world } = fixture;
+    const forbiddenNames = [
+      "privateMetadata",
+      "purgeAt",
+      "eventsUntil",
+      "currentGeneration",
+      "currentNonceHashes",
+      "previousNonceHash",
+      "nonceHash",
+      "providerUserId",
+      "revokeReason",
+      "lastVerifiedAt",
+      "updatedAt",
+      "deletedAt",
+      "revokedAllAt",
+      "addressHash",
+      "admins",
+      "userIds",
+    ];
+    const forbiddenValues = [
+      PRIVATE_MARKER,
+      ...world.adapter.dump("sessions").flatMap((session) => [...session.currentNonceHashes, ...(session.previousNonceHash === undefined ? [] : [session.previousNonceHash])]),
+      ...world.adapter.dump("accounts").map((account) => `"${account.providerUserId}"`),
+      ...Object.values(world.env).filter((value) => value.length >= 16),
+    ];
+    expect(world.responses.length).toBeGreaterThan(10);
+    for (const response of world.responses) {
+      const text = await response.clone().text();
+      for (const name of forbiddenNames) expect(text, name).not.toContain(`"${name}"`);
+      for (const value of forbiddenValues) expect(text.includes(value)).toBe(false);
+    }
+  });
+});

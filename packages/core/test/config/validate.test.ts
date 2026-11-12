@@ -320,7 +320,7 @@ const limits: Limit[] = [
   { setting: "refresh.reuseGraceSeconds", min: 0, max: 60 },
   { setting: "reverification.maxAgeSeconds", min: 60, max: 3_600 },
   { setting: "authEvents.retentionSeconds", min: 86_400, max: 34_560_000 },
-  // Each of the seven buckets by name.
+  // Each of the nine buckets by name.
   ...[
     "redirect_fallback_site",
     "redirect_fallback",
@@ -329,6 +329,8 @@ const limits: Limit[] = [
     "session_refresh",
     "self_read",
     "self_service",
+    "admin_read",
+    "admin_write",
   ].flatMap((bucket): Limit[] => [
     { setting: `rateLimits.${bucket}.limit`, min: 1, max: 1_000_000 },
     { setting: `rateLimits.${bucket}.windowSeconds`, min: 1, max: 86_400 },
@@ -427,8 +429,11 @@ describe("TST-0057 configuration validator", () => {
         session_refresh: { limit: 60, windowSeconds: 600 },
         self_read: { limit: 300, windowSeconds: 600 },
         self_service: { limit: 30, windowSeconds: 600 },
+        admin_read: { limit: 300, windowSeconds: 600 },
+        admin_write: { limit: 30, windowSeconds: 600 },
       },
       authEvents: { retentionSeconds: 7_776_000 },
+      admins: { userIds: [] },
       providers: [expect.objectContaining({ id: "github", kind: "oauth2" })],
     });
   });

@@ -168,11 +168,94 @@ export type CheckSessionOutcome =
   | { readonly outcome: "live"; readonly userId: string; readonly session: SessionDoc }
   | { readonly outcome: "not_live"; readonly userId?: string };
 
+/** One entry of the admin's user list (ARC-0045): allow-listed fields only. */
+export interface AdminUserEntry {
+  readonly id: string;
+  readonly displayName: string;
+  readonly avatarUrl: string | null;
+  readonly createdAt: number;
+  readonly bannedAt: number | null;
+}
+
+/** adminListUsers' input: an exact search term or null, the banned filter, and a page cursor or null. */
+export interface AdminListUsersInput {
+  readonly search: string | null;
+  readonly banned: boolean;
+  readonly cursor: string | null;
+}
+
+/** `page` for the plain or banned list, `search` for a search, `invalid_cursor` for a cursor this code did not write. */
+export type AdminListUsersOutcome =
+  | { readonly outcome: "page"; readonly users: readonly AdminUserEntry[]; readonly nextCursor: string | null }
+  | { readonly outcome: "search"; readonly users: readonly AdminUserEntry[]; readonly truncated: boolean }
+  | { readonly outcome: "invalid_cursor" };
+
+/** The admin's view of one user: the server API's view without privateMetadata, and the linked accounts. */
+export interface AdminUserView {
+  readonly user: {
+    readonly id: string;
+    readonly displayName: string;
+    readonly avatarUrl: string | null;
+    readonly createdAt: number;
+    readonly bannedAt: number | null;
+    readonly publicMetadata: Metadata;
+  };
+  readonly accounts: readonly SelfAccount[];
+}
+
+/** One live session as the admin sees it. */
+export interface AdminSessionEntry {
+  readonly sessionId: string;
+  readonly createdAt: number;
+  readonly expiresAt: number;
+  readonly userAgent: string;
+}
+
+export interface AdminSessionList {
+  readonly sessions: readonly AdminSessionEntry[];
+  readonly truncated: boolean;
+}
+
+/** adminListEvents' input: one user's events, or the site's with userId null, and a page cursor or null. */
+export interface AdminListEventsInput {
+  readonly userId: string | null;
+  readonly cursor: string | null;
+}
+
+/** One event as the admin sees it; each optional member is present only when the row has it. */
+export interface AdminEventEntry {
+  readonly type: AuthEventType;
+  readonly at: number;
+  readonly userId?: string;
+  readonly sessionId?: string;
+  readonly reason?: RevokeReason;
+  readonly actorUserId?: string;
+}
+
+/** A name on an events page: the user's id, displayName and the primary account's login when there is one. */
+export interface AdminEventUser {
+  readonly userId: string;
+  readonly displayName: string;
+  readonly login?: string;
+}
+
+export type AdminListEventsOutcome =
+  | {
+      readonly outcome: "page";
+      readonly events: readonly AdminEventEntry[];
+      readonly users: readonly AdminEventUser[];
+      readonly nextCursor: string | null;
+    }
+  | { readonly outcome: "not_found" }
+  | { readonly outcome: "invalid_cursor" };
+
 /**
  * The flow functions, one per operation. The operations that act on a refresh value (completeSignIn for the replaced
  * session, exchangeRefresh, signOut and reverifyStart) take the session id with VerifiedCandidate values and never a
  * bare session id; the other revoking operations take ids server code got from a verified Bearer token, an admin call
- * or the operation it just committed, never from a cookie (ARC-0005).
+ * or the operation it just committed, never from a cookie (ARC-0005). The optional `actorUserId` of the five admin
+ * writes is passed only by the admin routes: the admin who acted, written on the events beside the user's id
+ * (ARC-0045). The server API and the self-service routes never pass it.
  */
 export interface Operations {
   /**
@@ -197,14 +280,14 @@ export interface Operations {
   ): Promise<ExchangeRefreshOutcome>;
   signOut(tx: Transaction, sessionId: string, candidates: readonly VerifiedCandidate[]): Promise<SignOutOutcome>;
   reverifyStart(tx: Transaction, sessionId: string, candidates: readonly VerifiedCandidate[]): Promise<ReverifyStartOutcome>;
-  revokeSession(tx: Transaction, sessionId: string, reason: RevokeReason): Promise<RevokeSessionOutcome>;
-  revokeAllSessions(tx: Transaction, userId: string): Promise<RevokeAllSessionsOutcome>;
+  revokeSession(tx: Transaction, sessionId: string, reason: RevokeReason, actorUserId?: string): Promise<RevokeSessionOutcome>;
+  revokeAllSessions(tx: Transaction, userId: string, actorUserId?: string): Promise<RevokeAllSessionsOutcome>;
   reverify(tx: Transaction, sessionId: string, account: ProviderAccount): Promise<ReverifyOutcome>;
-  banUser(tx: Transaction, userId: string): Promise<BanUserOutcome>;
-  unbanUser(tx: Transaction, userId: string): Promise<UnbanUserOutcome>;
+  banUser(tx: Transaction, userId: string, actorUserId?: string): Promise<BanUserOutcome>;
+  unbanUser(tx: Transaction, userId: string, actorUserId?: string): Promise<UnbanUserOutcome>;
   setPublicMetadata(tx: Transaction, userId: string, metadata: Metadata): Promise<SetMetadataOutcome>;
   setPrivateMetadata(tx: Transaction, userId: string, metadata: Metadata): Promise<SetMetadataOutcome>;
-  deleteUserStart(tx: Transaction, userId: string): Promise<DeleteUserStartOutcome>;
+  deleteUserStart(tx: Transaction, userId: string, actorUserId?: string): Promise<DeleteUserStartOutcome>;
   cleanupBatch(tx: Transaction, userId: string): Promise<CleanupBatchOutcome>;
   sweepRateLimits(tx: Transaction): Promise<SweepOutcome>;
   sweepAuthEvents(tx: Transaction): Promise<SweepOutcome>;
@@ -220,6 +303,14 @@ export interface Operations {
   /** Applies sessionIsLive to the caller's session, then lists the user's live sessions. */
   listSessions(tx: Transaction, sessionId: string): Promise<ListSessionsOutcome>;
   checkSession(tx: Transaction, sessionId: string): Promise<CheckSessionOutcome>;
+  /** The admin's user list: a page, the banned page or an exact search (ARC-0045). */
+  adminListUsers(tx: Transaction, input: AdminListUsersInput): Promise<AdminListUsersOutcome>;
+  /** The admin's view of one user, or null for a missing or deleted user. */
+  adminGetUser(tx: Transaction, userId: string): Promise<AdminUserView | null>;
+  /** A user's live sessions for the admin, or null for a missing or deleted user. */
+  adminListSessions(tx: Transaction, userId: string): Promise<AdminSessionList | null>;
+  /** One page of a user's events or the site's, newest first, with the names on the page. */
+  adminListEvents(tx: Transaction, input: AdminListEventsInput): Promise<AdminListEventsOutcome>;
 }
 
 export type OperationName = keyof Operations;
@@ -249,6 +340,10 @@ export const OPERATION_NAMES = Object.freeze([
   "getSelf",
   "listSessions",
   "checkSession",
+  "adminListUsers",
+  "adminGetUser",
+  "adminListSessions",
+  "adminListEvents",
 ] as const satisfies readonly OperationName[]);
 
 // Compile-time check that OPERATION_NAMES lists every operation: this fails to compile if one is missing.

@@ -29,6 +29,12 @@ const STORAGE_CALLS: [string, (storage: Any) => Promise<unknown>][] = [
   ["getSelf", (s) => s.getSelf("s1")],
   ["listSessions", (s) => s.listSessions("s1")],
   ["checkSession", (s) => s.checkSession("s1")],
+  ["adminListUsers", (s) => s.adminListUsers({ search: null, banned: false, cursor: null })],
+  ["adminGetUser", (s) => s.adminGetUser("u1")],
+  ["adminListSessions", (s) => s.adminListSessions("u1")],
+  ["adminListEvents", (s) => s.adminListEvents({ userId: null, cursor: null })],
+  ["banUser with an actor", (s) => s.banUser("u1", "u9")],
+  ["revokeSession with an actor", (s) => s.revokeSession("s1", "admin", "u9")],
 ];
 
 /** One call of each of the nine operations the server API is built from. */

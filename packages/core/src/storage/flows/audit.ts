@@ -4,8 +4,9 @@
 // transaction, so the event exists exactly when the change it records committed, and sweepAuthEvents removes expired
 // rows behind the cleanupJobs record `authevents_sweep`. recordEvent refuses an event that names a session;
 // recordSessionEvent writes those, is no flow or operation, and is called only by writeSessionEvents (purge.ts). The
-// row holds only type, userId, sessionId, reason, at and expiresAt: the writer refuses any other field, so a token, a
-// token hash, a secret, an address or a redirect value cannot be passed in. `at` is tx.now() and `expiresAt` is `at`
+// row holds only type, userId, sessionId, reason, actorUserId, at and expiresAt: the writer refuses any other field in
+// the event, so a token, a token hash, a secret, an address or a redirect value cannot be passed in. actorUserId is a
+// separate, optional argument that only the admin flows pass (ARC-0045): the admin who made the change. `at` is tx.now() and `expiresAt` is `at`
 // plus the retention setting in force at that moment; changing the setting rewrites no row already written. A wrong
 // argument is a fault in the calling code, never request input, so it throws a TypeError that names the field and never
 // quotes a value, and nothing is written. Nothing here logs. The redirect_fallback event is gated by its two rate-limit
@@ -72,12 +73,14 @@ function checkedFields(event: unknown): Pick<AuthEventFields, "type" | "userId" 
  * `expiresAt`. Call it inside the transaction of the change the event records; a later failure of that operation
  * discards the event with it. An event that names a session is refused before anything is written: a sessionId
  * property, own or inherited, whatever its value. Such an event is written by recordSessionEvent, with its session row.
+ * `actorUserId`, when given, is the admin who made the change; only the admin flows pass it.
  */
-export async function recordEvent(tx: Transaction, event: AuthEventInput): Promise<RecordEventOutcome> {
+export async function recordEvent(tx: Transaction, event: AuthEventInput, actorUserId?: string): Promise<RecordEventOutcome> {
   if (event !== null && typeof event === "object" && "sessionId" in event) {
     throw new TypeError("recordEvent: sessionId may not be present; an event that names a session is written with its session row");
   }
-  return writeEvent(tx, checkedFields(event));
+  const fields = checkedFields(event);
+  return writeEvent(tx, fields, checkedActor(actorUserId, "recordEvent"));
 }
 
 /**
@@ -85,16 +88,28 @@ export async function recordEvent(tx: Transaction, event: AuthEventInput): Promi
  * non-empty string. It is not a flow or an operation: writeSessionEvents calls it, in the operation that writes the
  * session row's eventsUntil and purgeAt for the event.
  */
-export async function recordSessionEvent(tx: Transaction, event: AuthEventInput & { readonly sessionId: string }): Promise<RecordEventOutcome> {
+export async function recordSessionEvent(
+  tx: Transaction,
+  event: AuthEventInput & { readonly sessionId: string },
+  actorUserId?: string,
+): Promise<RecordEventOutcome> {
   const fields = checkedFields(event);
   if (fields.sessionId === undefined) throw new TypeError("recordSessionEvent: sessionId must be a non-empty string");
-  return writeEvent(tx, fields);
+  return writeEvent(tx, fields, checkedActor(actorUserId, "recordSessionEvent"));
+}
+
+/** The actor argument: undefined, or a non-empty string; anything else is a TypeError naming it. */
+function checkedActor(actorUserId: unknown, caller: string): string | undefined {
+  if (actorUserId === undefined) return undefined;
+  if (typeof actorUserId !== "string" || actorUserId.length === 0) throw new TypeError(`${caller}: actorUserId must be a non-empty string`);
+  return actorUserId;
 }
 
 /** Inserts the checked fields as one row with `at` and `expiresAt`, then makes sure a sweep is pending. */
-async function writeEvent(tx: Transaction, fields: ReturnType<typeof checkedFields>): Promise<RecordEventOutcome> {
+async function writeEvent(tx: Transaction, fields: ReturnType<typeof checkedFields>, actorUserId: string | undefined): Promise<RecordEventOutcome> {
   const at = tx.now();
-  await tx.insert("authEvents", { ...fields, at, expiresAt: at + tx.settings.authEventsRetentionSeconds * 1000 });
+  const actor = actorUserId === undefined ? {} : { actorUserId };
+  await tx.insert("authEvents", { ...fields, ...actor, at, expiresAt: at + tx.settings.authEventsRetentionSeconds * 1000 });
   await ensureEventSweep(tx);
   return { outcome: "recorded" };
 }
