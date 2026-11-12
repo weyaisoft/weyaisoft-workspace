@@ -99,6 +99,21 @@ const checks = optionChecks("oidc");
  */
 const SETTINGS = new WeakMap<object, OidcSettings>();
 
+/**
+ * The mark oidc() puts on each fetchProfile it makes, under a key every copy of this package shares, so evo-auth
+ * check can tell a provider another copy's oidc() made (marked, settings not readable here) from one the app wrote
+ * itself (not marked). It is a hint for check only: it grants nothing, and no sign-in path reads it. It sits on
+ * fetchProfile because validateConfig keeps that function by reference; a provider whose fetchProfile is replaced
+ * loses it.
+ */
+const OIDC_MARK = Symbol.for("evo-auth.oidc");
+
+/** Whether the provider's fetchProfile carries the mark of some copy's oidc(). */
+export function oidcMarked(provider: unknown): boolean {
+  const fetchProfile: unknown = isRecord(provider) ? provider["fetchProfile"] : undefined;
+  return typeof fetchProfile === "function" && Object.hasOwn(fetchProfile, OIDC_MARK);
+}
+
 /** The settings of a provider oidc() made, or null for any other provider. */
 export function oidcSettingsOf(provider: unknown): OidcSettings | null {
   const fetchProfile: unknown = isRecord(provider) ? provider["fetchProfile"] : undefined;
@@ -240,6 +255,7 @@ export function oidc(options: OidcOptions): OidcProvider {
   };
 
   SETTINGS.set(fetchProfile, Object.freeze({ issuer, authorizationEndpoint, tokenEndpoint, jwksUri, userinfoEndpoint }));
+  Object.defineProperty(fetchProfile, OIDC_MARK, { value: true });
 
   return Object.freeze({
     id,

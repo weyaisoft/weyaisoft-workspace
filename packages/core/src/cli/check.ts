@@ -9,9 +9,10 @@
 // (public thumbprints) and URLs from the config, never what a secret holds. For each oidc() provider it also reads the
 // issuer's discovery document and compares it with the config by name (ARC-0043): an endpoint that differs, a
 // token_endpoint_auth_methods_supported list without client_secret_basic (the one method oidc() uses) and a document
-// that cannot be read are each a problem. A provider of kind oidc whose oidc() settings this command cannot find (the
-// config imported another copy of the package) is a problem too, named under the same heading, so no provider is
-// skipped without a word. Nothing the document says is printed.
+// that cannot be read are each a problem. A provider made by another copy's oidc() (it carries oidc()'s mark, but
+// this copy cannot read its settings) is a problem too, named under the same heading, so no oidc() provider is skipped
+// without a word. A provider without the mark, which the app wrote itself whatever its kind, is not compared and not
+// reported. Nothing the document says is printed.
 //
 // The env file is read, never written. Its variables are the only environment check reads; the running process's own
 // environment is not consulted, so the report describes the file the deployments are set from.
@@ -30,7 +31,7 @@ import { type AuthConfig, checkConfig } from "../config/validate.js";
 import { type Es256PrivateJwk, importSigningKey, importVerifyKey, jwkThumbprintSync, signEs256, verifyEs256 } from "../crypto/ecdsa.js";
 import { base64urlDecode } from "../crypto/encoding.js";
 import { KeysError, PUBLIC_KEYS_VARIABLE, type PublicKeySet, buildJwks, isKeyLive, loadSigningKey, publicSetOf } from "../keys/index.js";
-import { type OidcSettings, oidcSettingsOf } from "../providers/oidc.js";
+import { type OidcSettings, oidcMarked, oidcSettingsOf } from "../providers/oidc.js";
 import { USER_AGENT, requestJsonObject } from "../providers/request.js";
 import { type AuthSecrets, SecretsError, fromEnv, providerCredentialIssues } from "../secrets/index.js";
 
@@ -565,7 +566,7 @@ export async function check(io: CliIo, args: readonly string[]): Promise<number>
 
   const oidcProviders = (config?.providers ?? []).flatMap((provider) => {
     const settings = oidcSettingsOf(provider);
-    return settings === null && provider.kind !== "oidc" ? [] : [{ id: provider.id, settings }];
+    return settings === null && !oidcMarked(provider) ? [] : [{ id: provider.id, settings }];
   });
   if (oidcProviders.length > 0) {
     report.heading("OpenID Connect discovery");
@@ -574,7 +575,7 @@ export async function check(io: CliIo, args: readonly string[]): Promise<number>
         report.problem({
           subject: `provider ${id}`,
           problem:
-            "its discovery document was not compared: it is of kind oidc but this command cannot read its oidc() settings, which happens when evo-auth.config.ts imports another copy of @evo-auth/core than the one running evo-auth check",
+            "its discovery document was not compared: oidc() made it but this command cannot read its settings, which happens when evo-auth.config.ts imports another copy of @evo-auth/core than the one running evo-auth check",
         });
         continue;
       }
