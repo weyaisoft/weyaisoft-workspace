@@ -1,0 +1,76 @@
+// trace: BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0029 BRN-0031 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 REQ-0016 REQ-0027 REQ-0067 ARC-0017 ARC-0018 IMP-0043
+// useUser (ARC-0018, REQ-0027): the signed-in user. id, name and picture are the access token's and are there from the
+// first render, on a server too. The rest comes from GET {basePath}/me once it has answered.
+
+import { useMemo } from "react";
+
+import { useAuthContext } from "../provider/index.js";
+import { isRecord } from "./request.js";
+import { useIdentityResource } from "./resource.js";
+
+/** A linked sign-in account, as GET /me lists it. */
+export interface UserAccount {
+  readonly provider: string;
+  readonly login: string;
+  /** Milliseconds since the epoch. */
+  readonly linkedAt: number;
+}
+
+export interface UserResource<TPublicMetadata = Record<string, unknown>> {
+  readonly id: string;
+  readonly name: string;
+  readonly picture: string | null;
+  /** The app's public metadata, typed by the app. Undefined until GET /me has answered. */
+  readonly publicMetadata: TPublicMetadata | undefined;
+  /** Undefined until GET /me has answered. */
+  readonly accounts: readonly UserAccount[] | undefined;
+  /** Milliseconds since the epoch. Undefined until GET /me has answered. */
+  readonly createdAt: number | undefined;
+}
+
+export interface UseUserResult<TPublicMetadata = Record<string, unknown>> {
+  /** Signed out: the provider's isLoaded. Signed in: true once GET /me has answered. */
+  readonly isLoaded: boolean;
+  readonly user: UserResource<TPublicMetadata> | null;
+}
+
+interface Profile {
+  readonly publicMetadata: Record<string, unknown>;
+  readonly accounts: readonly UserAccount[];
+  readonly createdAt: number;
+}
+
+const isNumber = (value: unknown): value is number => typeof value === "number" && Number.isFinite(value);
+
+// The documented body of GET /me for this user, or null. Only the fields the hook uses are read.
+function parseProfile(body: unknown, userId: string): Profile | null {
+  if (!isRecord(body) || !isRecord(body.user) || !Array.isArray(body.accounts)) return null;
+  const { id, publicMetadata, createdAt } = body.user;
+  if (id !== userId || !isRecord(publicMetadata) || !isNumber(createdAt)) return null;
+  const accounts: UserAccount[] = [];
+  for (const entry of body.accounts as unknown[]) {
+    if (!isRecord(entry) || typeof entry.provider !== "string" || typeof entry.login !== "string" || !isNumber(entry.linkedAt)) return null;
+    accounts.push(Object.freeze({ provider: entry.provider, login: entry.login, linkedAt: entry.linkedAt }));
+  }
+  return { publicMetadata, accounts: Object.freeze(accounts), createdAt };
+}
+
+/** The signed-in user: `useUser<{ plan: string }>()` types publicMetadata. */
+export function useUser<TPublicMetadata = Record<string, unknown>>(): UseUserResult<TPublicMetadata> {
+  const { isLoaded, isSignedIn, user } = useAuthContext();
+  const profile = useIdentityResource("/me", parseProfile);
+  return useMemo((): UseUserResult<TPublicMetadata> => {
+    if (!isSignedIn || user === null) return { isLoaded, user: null };
+    return {
+      isLoaded: profile !== undefined,
+      user: {
+        id: user.id,
+        name: user.name,
+        picture: user.picture,
+        publicMetadata: profile?.publicMetadata as TPublicMetadata | undefined,
+        accounts: profile?.accounts,
+        createdAt: profile?.createdAt,
+      },
+    };
+  }, [isLoaded, isSignedIn, user, profile]);
+}

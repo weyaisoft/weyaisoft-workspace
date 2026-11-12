@@ -1,0 +1,106 @@
+// trace: BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0029 BRN-0031 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 REQ-0016 REQ-0027 REQ-0067 ARC-0017 ARC-0018 IMP-0043 TST-0050
+// TST-0050, localization: the English defaults, a partial override changing only its own key, and the placeholder
+// formatter. Strings reach the components through the provider's localization.
+
+import { describe, expect, it } from "vitest";
+
+import { defaultLocalization, formatMessage, mergeLocalization, useLocalization } from "../../src/localization/index.js";
+import type { Localization } from "../../src/provider/index.js";
+import { installEnvironment, makeContext, mountHook } from "./harness.js";
+
+installEnvironment();
+
+const asLocalization = (value: unknown): Localization => value as Localization;
+
+describe("defaultLocalization", () => {
+  it("is one frozen object of English text", () => {
+    expect(Object.isFrozen(defaultLocalization)).toBe(true);
+    expect(defaultLocalization).toEqual({ signInWith: "Sign in with {provider}", signOut: "Sign out" });
+  });
+});
+
+describe("useLocalization", () => {
+  it("with no override returns the defaults", async () => {
+    const tab = await mountHook(makeContext().value, useLocalization);
+    expect(tab.last()).toEqual(defaultLocalization);
+  });
+
+  it("a partial override changes only its own key", async () => {
+    const tab = await mountHook(makeContext({ localization: { signOut: "Abmelden" } }).value, useLocalization);
+    expect(tab.last()).toEqual({ ...defaultLocalization, signOut: "Abmelden" });
+    expect(tab.last().signInWith).toBe(defaultLocalization.signInWith);
+  });
+
+  it("an override does not replace the whole object", async () => {
+    const tab = await mountHook(makeContext({ localization: { signInWith: "Anmelden mit {provider}" } }).value, useLocalization);
+    expect(Object.keys(tab.last()).sort()).toEqual(Object.keys(defaultLocalization).sort());
+    expect(tab.last().signOut).toBe("Sign out");
+  });
+
+  it("an unknown key is ignored", async () => {
+    const tab = await mountHook(makeContext({ localization: { notAKey: "x", signOut: "Out" } }).value, useLocalization);
+    expect(tab.last()).toEqual({ ...defaultLocalization, signOut: "Out" });
+    expect("notAKey" in tab.last()).toBe(false);
+  });
+
+  it("a value that is not a string keeps the default", async () => {
+    const override = asLocalization({ signOut: 5, signInWith: null });
+    const tab = await mountHook(makeContext({ localization: override }).value, useLocalization);
+    expect(tab.last()).toEqual(defaultLocalization);
+  });
+
+  it("follows a changed override", async () => {
+    const tab = await mountHook(makeContext().value, useLocalization);
+    await tab.setContext(makeContext({ localization: { signOut: "Salir" } }).value);
+    expect(tab.last().signOut).toBe("Salir");
+  });
+
+  it("returns the same object while the override is the same", async () => {
+    const override = { signOut: "Salir" };
+    const context = makeContext({ localization: override }).value;
+    const tab = await mountHook(context, useLocalization);
+    await tab.setContext({ ...context });
+    expect(tab.results[tab.results.length - 1]).toBe(tab.results[0]);
+  });
+});
+
+describe("mergeLocalization", () => {
+  it.each([undefined, null, "text", 5, ["signOut"]])("treats %j as no override", (override) => {
+    expect(mergeLocalization(override)).toEqual(defaultLocalization);
+  });
+
+  it("returns a frozen object and never changes the defaults", () => {
+    const merged = mergeLocalization({ signOut: "Out" });
+    expect(Object.isFrozen(merged)).toBe(true);
+    expect(defaultLocalization.signOut).toBe("Sign out");
+  });
+
+  it("reads own keys only", () => {
+    const inherited = Object.create({ signOut: "inherited" }) as object;
+    expect(mergeLocalization(inherited).signOut).toBe("Sign out");
+    expect(mergeLocalization(JSON.parse('{"__proto__":{"signOut":"x"}}')).signOut).toBe("Sign out");
+    expect(({} as { signOut?: string }).signOut).toBeUndefined();
+  });
+});
+
+describe("formatMessage", () => {
+  it("fills each {name} from the values", () => {
+    expect(formatMessage("Sign in with {provider}", { provider: "GitHub" })).toBe("Sign in with GitHub");
+    expect(formatMessage("{a} and {b} and {a}", { a: "1", b: "2" })).toBe("1 and 2 and 1");
+  });
+
+  it("leaves a name with no value as written", () => {
+    expect(formatMessage("Hello {name}", {})).toBe("Hello {name}");
+    expect(formatMessage("Hello {constructor}", {})).toBe("Hello {constructor}");
+  });
+
+  it("inserts a value as it is: no placeholder in it is read again, and $ patterns are plain text", () => {
+    expect(formatMessage("{a}", { a: "{b}", b: "no" })).toBe("{b}");
+    expect(formatMessage("[{a}]", { a: "$& $1 $$" })).toBe("[$& $1 $$]");
+  });
+
+  it("returns text with no placeholder unchanged", () => {
+    expect(formatMessage("Sign out", { provider: "x" })).toBe("Sign out");
+    expect(formatMessage("{ spaced } {1} {}", { spaced: "x" })).toBe("{ spaced } {1} {}");
+  });
+});
