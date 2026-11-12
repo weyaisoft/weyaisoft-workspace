@@ -1,7 +1,7 @@
 // trace: BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0029 BRN-0031 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 BRN-0067 BRN-0068 BRN-0069 BRN-0070 BRN-0071 BRN-0072 BRN-0073 BRN-0074 BRN-0075 BRN-0076 BRN-0077 REQ-0091 REQ-0098 REQ-0102 REQ-0104 IMP-0062 TST-0092
 // Goal 2 (TST-0092, REQ-0104): an administrator manages users from the admin page, in each browser. The admin reads
 // their own id from the profile page and the stack's copy lists it in admins.userIds, as an operator would. A second
-// user is signed in in two other contexts. The admin finds them by id, revokes one session (that context loses access
+// user is signed in in two other contexts. The admin finds them by login, revokes one session (that context loses access
 // at its next refresh, within a token lifetime), bans them through reverification and the confirm click (they cannot
 // sign in), unbans and deletes them (they are gone), and reads the site-wide events, which name the admin as actor. A
 // signed-in user who is not listed, and everyone while the list is empty, sees only the not-available state.
@@ -17,6 +17,7 @@ async function ownId(page: Page): Promise<string> {
   await page.goto("/profile");
   const line = page.locator(".evo-profile-id");
   await expect(line).toBeVisible();
+  await settle(page);
   return (await line.locator("span").nth(1).textContent()) ?? "";
 }
 
@@ -25,6 +26,7 @@ async function expectNotAvailable(page: Page): Promise<void> {
   await expect(page.getByRole("heading", { name: "Not available" })).toBeVisible({ timeout: 30_000 });
   await expect(page.locator(".evo-admin")).toContainText(NOT_AVAILABLE);
   await expect(page.locator(".evo-admin table, .evo-admin input")).toHaveCount(0);
+  await settle(page);
 }
 
 const short = (id: string): string => `${id.slice(0, 6)}…${id.slice(-4)}`;
@@ -34,23 +36,20 @@ function answerAs(stack: { fake: { setProfile(profile: Record<string, unknown>):
   stack.fake.setProfile({ id: user.id, login: user.login, name: user.name });
 }
 
-test("an administrator finds, revokes, bans, unbans and deletes a user from the admin page", async ({ page, newContext, stack }) => {
+test("an administrator finds, revokes, bans, unbans and deletes a user from the admin page", async ({ page, newContext, stack, guards }) => {
   test.setTimeout(420_000);
   const admin = fakeUser(7101);
   const target = fakeUser(7102);
   const other = fakeUser(7103);
-
-  // The second user, signed in twice: one context with its own clock, so its next refresh can be reached without waiting.
-  const firstContext = await newContext();
-  const first = await firstContext.newPage();
-  await first.clock.install();
-  await signIn(first, stack, target, "/protected");
-  const secondContext = await newContext();
-  const second = await secondContext.newPage();
-  await signIn(second, stack, target, "/profile");
-  const targetId = await ownId(second);
-  const firstSession = (await sessionIdOf(firstContext)) as string;
-  expect(firstSession).not.toBeNull();
+  // Pages of the app open in this test. Listing the admins rewrites the copy's config, and the development server then
+  // reloads every open page; each finishes loading and is then parked on about:blank, so no reload cuts a load short.
+  const open: Page[] = [page];
+  const park = async (): Promise<void> => {
+    for (const each of open) {
+      await settle(each);
+      await each.goto("about:blank");
+    }
+  };
 
   // The admin signs in and copies their own id from the profile page. With the list empty the page is not available.
   await signIn(page, stack, admin, "/profile");
@@ -59,17 +58,35 @@ test("an administrator finds, revokes, bans, unbans and deletes a user from the 
   await expectNotAvailable(page);
 
   try {
+    await park();
     await stack.listAdmins([adminId]);
 
-    // Find the second user by id.
+    // The second user signs in twice on this build: one context with its own clock, so its next refresh can be reached
+    // without waiting. The other is open on the profile page when the ban ends its session, and the product refuses
+    // that page's next reads with 401: those lines are expected there only.
+    const firstContext = await newContext();
+    const first = await firstContext.newPage();
+    open.push(first);
+    await first.clock.install();
+    await signIn(first, stack, target, "/protected");
+    const secondContext = await newContext();
+    guards.at(-1)?.allowed.push(/status of 401\b/);
+    const second = await secondContext.newPage();
+    open.push(second);
+    await signIn(second, stack, target, "/profile");
+    const targetId = await ownId(second);
+    const firstSession = (await sessionIdOf(firstContext)) as string;
+    expect(firstSession).not.toBeNull();
+
+    // Find the second user by login: they signed in on this build, so their account's login can be searched.
     await page.goto("/admin");
     await settle(page);
     await expect(page.getByRole("heading", { name: "Admin", exact: true })).toBeVisible({ timeout: 30_000 });
     await clickWhenHydrated(page.getByRole("button", { name: /^by / }));
-    await page.getByRole("menuitemradio", { name: "User ID" }).click();
-    await page.getByLabel("Search users by user id").fill(targetId);
-    await page.getByLabel("Search users by user id").press("Enter");
-    await expect(page.locator(".evo-admin-result-bar")).toContainText(`1 user with user id ${targetId}`);
+    await page.getByRole("menuitemradio", { name: "Login" }).click();
+    await page.getByLabel("Search users by login").fill(target.login.toUpperCase());
+    await page.getByLabel("Search users by login").press("Enter");
+    await expect(page.locator(".evo-admin-result-bar")).toContainText(`1 user with login ${target.login.toUpperCase()}`);
     await page.getByRole("row", { name: `Open ${target.name}` }).click();
     await expect(page.locator(".evo-admin-user-name")).toContainText(target.name);
     await expect(page.locator(".evo-admin-id-chip")).toContainText(targetId);
@@ -100,6 +117,7 @@ test("an administrator finds, revokes, bans, unbans and deletes a user from the 
     // The banned user's other session has ended, and they cannot sign in.
     await second.reload();
     await expect(second.locator(".site-account").getByRole("link", { name: "Sign in" })).toBeVisible({ timeout: 30_000 });
+    await settle(second);
     answerAs(stack, target);
     await second.goto("/sign-in?redirect=%2Fprotected");
     await clickWhenHydrated(second.getByRole("button", { name: "Sign in with GitHub" }));
@@ -116,8 +134,8 @@ test("an administrator finds, revokes, bans, unbans and deletes a user from the 
     await expect(page.locator("[data-evo-toast-region]")).toHaveText(`${target.name} was deleted`);
 
     // The deleted user is gone.
-    await page.getByLabel(/^Search users by /).fill(targetId);
-    await page.getByLabel(/^Search users by /).press("Enter");
+    await page.getByLabel("Search users by login").fill(target.login);
+    await page.getByLabel("Search users by login").press("Enter");
     await expect(page.getByRole("heading", { name: "No user matches" })).toBeVisible();
 
     // The site-wide events name the admin as the actor of the ban, unban and deletion.
@@ -132,9 +150,11 @@ test("an administrator finds, revokes, bans, unbans and deletes a user from the 
     // A signed-in user who is not listed sees only the not-available state.
     const otherContext = await newContext();
     const otherPage = await otherContext.newPage();
+    open.push(otherPage);
     await signIn(otherPage, stack, other, "/");
     await expectNotAvailable(otherPage);
   } finally {
+    await park();
     await stack.listAdmins([]);
   }
 
