@@ -234,7 +234,7 @@ Every setting appears once, in the order the definition lists it.
 
 - Type: `Provider[]`
 - Default: none; the setting is required
-- Limits: a list of plain provider objects with exactly six own data members: a unique id (a lower-case letter, then 1 to 31 lower-case letters or digits), kind oauth2 or oidc, a label (non-empty text with no control character), and the functions authorizationUrl, exchangeCode and fetchProfile
+- Limits: a list of plain provider objects whose own data members are a unique id (a lower-case letter, then 1 to 31 lower-case letters or digits), kind oauth2 or oidc, a label (non-empty text with no control character), the functions authorizationUrl, exchangeCode and fetchProfile, and optionally endpoints, a list of absolute https URLs with no user name, password, query or fragment (http on a loopback host needs cookies.devMode)
 - Description: The enabled sign-in providers, for example `[github()]`, or a provider object the app writes itself. Each provider's client id and secret are the variables `EVO_AUTH_{ID}_CLIENT_ID` and `EVO_AUTH_{ID}_CLIENT_SECRET`, with its id in upper case.
 
 ## Environment variables

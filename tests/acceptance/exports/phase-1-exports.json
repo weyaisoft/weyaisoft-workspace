@@ -71,6 +71,7 @@
         "github",
         "isValidatedConfig",
         "jwksDataUri",
+        "oauth2",
         "publicConfig",
         "publicSetOf",
         "validateConfig"

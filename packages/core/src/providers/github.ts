@@ -4,10 +4,20 @@
 // public profile is read. It holds the client secret and the access token for the length of one call. It keeps no
 // state between calls, logs nothing, and imports no storage, log or cookie module. Every failure the provider or the
 // network can cause, a timeout included, is returned as the one oauth_failed error, which carries no code, verifier,
-// secret, token or response text. Requests refuse redirects, so the secret and the token are never sent on to another
-// address.
+// secret, token or response text. Requests go through the shared rule of request.ts, which refuses redirects, so the
+// secret and the token are never sent on to another address.
 
-import { AuthError } from "../errors/index.js";
+import {
+  USER_AGENT,
+  bearerAccessToken,
+  isLoopbackHost,
+  oauthFailed as refuse,
+  optionalText,
+  readReauthenticate,
+  requestJsonObject,
+  requireObject,
+  requireText,
+} from "./request.js";
 import type {
   AuthorizationUrlInput,
   ExchangeCodeInput,
@@ -23,11 +33,6 @@ const DEFAULT_API_BASE = "https://api.github.com";
 const AUTHORIZE_PATH = "/login/oauth/authorize";
 const TOKEN_PATH = "/login/oauth/access_token";
 const USER_PATH = "/user";
-/** GitHub's API refuses a request without a User-Agent. A fixed product name, with no version. */
-const USER_AGENT = "evo-auth";
-/** The longest a provider request may take, the body read included, so a provider that hangs cannot hold a callback open. */
-const REQUEST_TIMEOUT_MS = 10_000;
-const LOOPBACK_V4 = /^127\.\d{1,3}\.\d{1,3}\.\d{1,3}$/;
 
 /** The two origins a provider talks to. Only the testing entry takes them from a caller; both are required there. */
 export interface GithubOrigins {
@@ -55,50 +60,9 @@ function endpointBase(caller: string, option: keyof GithubOrigins, text: unknown
   } catch {
     return refuse();
   }
-  const loopback = url.hostname === "localhost" || url.hostname === "[::1]" || LOOPBACK_V4.test(url.hostname);
-  if (url.protocol !== "https:" && !(url.protocol === "http:" && loopback)) return refuse();
+  if (url.protocol !== "https:" && !(url.protocol === "http:" && isLoopbackHost(url.hostname))) return refuse();
   if (url.pathname !== "/" || url.username !== "" || url.password !== "") return refuse();
   return url.origin;
-}
-
-/** A caller bug, not a provider failure: the argument is missing or is not non-empty text. */
-function requireText(name: string, value: unknown): string {
-  if (typeof value !== "string" || value === "") throw new TypeError(`${name} must be non-empty text`);
-  return value;
-}
-
-function requireObject(name: string, value: unknown): Record<string, unknown> {
-  if (value === null || typeof value !== "object") throw new TypeError(`${name} must be an object`);
-  return value as Record<string, unknown>;
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return value !== null && typeof value === "object" && !Array.isArray(value);
-}
-
-/** The text of a member when it is non-empty text; anything else (GitHub sends null for a missing name) is absent. */
-function optionalText(value: unknown): string | undefined {
-  return typeof value === "string" && value !== "" ? value : undefined;
-}
-
-const refuse = (): { readonly ok: false; readonly error: AuthError } => ({ ok: false, error: new AuthError("oauth_failed") });
-
-/**
- * One request that must answer HTTP 200 with a JSON object. Returns that object, or undefined for anything else:
- * another status, a body that is not JSON or not an object, a redirect, a network error or the timeout.
- */
-async function requestJsonObject(url: string, init: RequestInit): Promise<Record<string, unknown> | undefined> {
-  try {
-    const response = await fetch(url, { ...init, redirect: "error", signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) });
-    if (response.status !== 200) {
-      await response.body?.cancel();
-      return undefined;
-    }
-    const body: unknown = JSON.parse(await response.text());
-    return isRecord(body) ? body : undefined;
-  } catch {
-    return undefined;
-  }
 }
 
 /**
@@ -126,13 +90,8 @@ function buildGithub(loginBase: string, apiBase: string): OAuth2Provider {
     url.searchParams.set("state", requireText("authorizationUrl: state", args["state"]));
     url.searchParams.set("code_challenge", requireText("authorizationUrl: codeChallenge", args["codeChallenge"]));
     url.searchParams.set("code_challenge_method", "S256");
-    // GitHub's way of asking again is its account chooser (REQ-0013). Core always passes true or false; a caller that
-    // leaves it out asks for a plain sign-in.
-    const reauthenticate = args["reauthenticate"];
-    if (reauthenticate !== undefined && typeof reauthenticate !== "boolean") {
-      throw new TypeError("authorizationUrl: reauthenticate must be true or false");
-    }
-    if (reauthenticate === true) url.searchParams.set("prompt", "select_account");
+    // GitHub's way of asking again is its account chooser (REQ-0013).
+    if (readReauthenticate(args["reauthenticate"])) url.searchParams.set("prompt", "select_account");
     return url.href;
   };
 
@@ -159,10 +118,8 @@ function buildGithub(loginBase: string, apiBase: string): OAuth2Provider {
       headers: { Accept: "application/json", "Content-Type": "application/x-www-form-urlencoded", "User-Agent": USER_AGENT },
       body: form,
     });
-    if (body === undefined || Object.prototype.hasOwnProperty.call(body, "error")) return refuse();
-    const accessToken = optionalText(body["access_token"]);
-    const tokenType = body["token_type"];
-    if (accessToken === undefined || typeof tokenType !== "string" || tokenType.toLowerCase() !== "bearer") return refuse();
+    const accessToken = bearerAccessToken(body);
+    if (accessToken === undefined) return refuse();
     return { ok: true, tokens: Object.freeze({ accessToken }) };
   };
 
