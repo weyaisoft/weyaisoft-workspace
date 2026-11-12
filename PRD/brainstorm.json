@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0001",
-  "revision": 19,
+  "revision": 20,
   "document": "brainstorm",
   "status": "accepted",
   "title": "Brainstorm",
@@ -3489,6 +3489,66 @@
         {
           "revision": 1,
           "summary": "Recorded from .design/evo-auth-spec-review-10.md sections 8 to 18 and the lead's rulings given to the developers of the fifth builds (records pass 5); the lead accepted the author's points on the author's rulings in review 10 and its own within DEC-0001."
+        }
+      ]
+    },
+    {
+      "id": "BRN-0063",
+      "revision": 1,
+      "kind": "decision",
+      "title": "Rulings of review 10 section 19 and what the sixth builds settled: sign-out everywhere, the length limits, the staged key's listing, one uat parser, the cursor's tie-break and the example's Start wiring",
+      "description": "Source: .design/evo-auth-spec-review-10.md section 19, the spec author's addendum written after records pass 5, and the lead's rulings and measured facts from the builds of the example's Start wiring (IMP-0045), the local backend suite (IMP-0041) and their reviews. As with the earlier reviews, the author's points were settled by the spec's author at the owner's direction, not by the owner (BRN-0018); each point marked Lead was settled by the lead within DEC-0001. Author rulings. (S19.1) A fifth self-service route, POST {basePath}/sessions/revoke-all: session-authenticated with the Origin rules of POST /sessions/revoke; it sets the user's revokedAllAt, which ends the caller's own session too, and the response clears the cookies exactly as sign-out does; no reverification; it counts against the existing self_service bucket (per session, 30 per 600 s); on the client useSessions().revokeAll() and a \"Sign out everywhere\" button in UserProfile, always shown; the truncation notice reads \"Showing your 100 most recent sessions\" through the overridable strings. Reason: without the route every app builds the same server function, and ending sessions one by one already needs no reverification. (S19.2) publicUrl and appId are at most 256 characters each; a user id is at most 64 ASCII characters, enforced by the storage contract and checked by the shared adapter test suite; the header test uses the worst case the claim rules allow, name and picture at their limits in the characters that take the most bytes when encoded. Reason: the 4,096-byte cookie bound depends on all three, so an adapter with longer ids must fail the suite rather than rest on an assumption. (S19.3) EVO_AUTH_STAGED_SIGNING_KEY is listed in the config definition as owned by the command line, never required and never read by the library; fromEnv gives it to no role; it is left out of .env.example, because the command line writes it, and the generated reference page shows it with that note. Reason: an operator who finds a private key in their env file must be able to look up what it is. (S19.4) uat has one parser, in the cookies module, exported from that module and not from the package root, and used by the server module too: exactly 0, or {seconds}.{sid} with seconds a positive decimal with no leading zero and sid 22 base64url characters; anything else is malformed and treated as an absent uat, with no candidates and no handshake. Reason: the product never writes 0.{sid}, so accepting it only widens what a forged value can do. Lead rulings. (L1) A server of the example missing a required variable answers every request with Start's generic 500, whose body names no variable, and the server's log names the variable, never its value, on every such request. Reason: the Convex side does the same, and a page body is no place to describe the server's configuration. (L2) The example mounts the proxy for every method, so nothing under the auth base path renders a page, and the root loader refuses to render without the request middleware's auth state. Reason: the first review found PUT, PATCH and DELETE under /auth falling through to a page with no policy and no auth state. (L3) The development allowance in the example's Content-Security-Policy (style-src 'unsafe-inline') is chosen by import.meta.hot, which only Vite's development server defines, so every build ships the production policy whatever NODE_ENV or --mode it was made with. Reason: import.meta.env.DEV follows NODE_ENV, so a build made with NODE_ENV=development shipped the allowance. (L4) The example runs on port 3000 and is opened as localhost, because publicUrl is http://localhost:3000/auth and on 127.0.0.1 the POST Origin check refuses; its pages set no style attribute, because the production policy has style-src 'self'. (L5) The example's source-scanning test skips dist, and the example's tests run their servers from copies under the example's ignored dist/. Reason: the scan walked copies that parallel tests were building and failed with EBUSY. (L6) The local backend suite may import core's internals by relative path from packages/core/dist, in packages/convex/test/local-backend/** only and never from src. Reason: the suite exists to run core's shipped internals in the Convex runtime, and exporting them would widen the public surface. (L7) A key added to EVO_AUTH_PUBLIC_KEYS was accepted by ctx.auth with no push on the local backend, so evo-auth keys activate is built with the rule that has no flag; the Convex cloud result is unverified and the docs say so. Reason: the author's rule selects the flag only where a redeploy is needed, and the measured result says it is not. (L8) Rows written by separate mutations fired together can share a _creationTime (measured: 19 of 20 rounds of 50 concurrent mutations had duplicates; rows inserted in one mutation were always distinct), so the Convex adapter's cursor takes _id as its last key after _creationTime, which is Convex's own index order, and the storage contract states that paging survives ties. Reason: a row tied with a page's last row was skipped, so an admin listing could miss a user. (L9) A relative redirect target holding a dot segment is refused, as the absolute form already refuses one. Reason: /.//host resolves on the same origin, so it is not an open redirect today, but the two forms should follow one rule. Defects in merged code given to new tasks: revokeAllSessions on a user already marked deleted still writes the flag and records an event, against L2 of BRN-0062 as stated in ARC-0036 and IMP-0037; the jobPending comment in packages/core/src/storage/transaction.ts still says \"true while a scheduled job has not started\". Settled by records pass 6 within these rulings, each for the task's review to check: POST /sessions/revoke-all answers 200 {revoked: true} like POST /sessions/revoke, and its event is the existing session_revoked with reason revoke_all, so no new event, reason or error code is added; the uat parser keeps the safe-integer bound every reader already applies, and the cookie writer refuses a sign-in time below 1 second, so it never writes a value its parser refuses; the header test's worst-case name is 128 UTF-16 units each three bytes in UTF-8, the most bytes per unit the claim rules allow (a four-byte character takes two units); revokeAllSessions on a deleted user answers not_found, as banUser does. Implemented items that keep older wording, which the record rules leave as they are: TST-0039, the storage contract suite's item, does not state the user-id rule or that paging survives ties (IMP-0053 and IMP-0056 carry them); IMP-0031 and TST-0064 do not state that 0.{sid} is malformed (IMP-0055 carries it, and the existing case in TST-0064's file that accepts a sign-in time of 0 changes with it).",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0016",
+        "BRN-0020",
+        "BRN-0022",
+        "BRN-0039",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0056",
+        "BRN-0057",
+        "BRN-0059",
+        "BRN-0060",
+        "BRN-0061",
+        "BRN-0062",
+        "BRN-0063"
+      ],
+      "links": [
+        {
+          "id": "BRN-0062",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0062 r1: the rulings of review 10 continue here with section 19 and the lead rulings of the sixth builds."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Recorded from .design/evo-auth-spec-review-10.md section 19 and the lead rulings and measured facts of the IMP-0045 and IMP-0041 builds (records pass 6); the lead accepted the author's points on the author's rulings in review 10 section 19 and its own within DEC-0001."
         }
       ]
     }

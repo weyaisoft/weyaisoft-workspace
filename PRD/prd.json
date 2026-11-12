@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0002",
-  "revision": 18,
+  "revision": 19,
   "document": "product_requirements",
   "status": "accepted",
   "title": "Product Requirements",
@@ -568,10 +568,10 @@
     },
     {
       "id": "REQ-0010",
-      "revision": 7,
+      "revision": 8,
       "kind": "requirement",
       "title": "Access token",
-      "description": "The access token is an ES256 JWT. It travels in the __Host-evo_session cookie to page routes (REQ-0042) and as Authorization: Bearer to backends. The cookie is HttpOnly, so the browser's script gets the token from the server render (REQ-0047) or from POST {basePath}/token and holds it in memory. It lasts 5 minutes by default, configurable from 1 to 15 minutes. Claims: iss (exactly publicUrl, REQ-0046), aud (the appId setting, default the origin of publicUrl, REQ-0055; always checked), sub (our user id), sid, iat, nbf, exp, jti, v: 1, name and picture. Between refreshes only iat, nbf, exp and jti change, so Convex queries do not re-run. Size: control characters U+0000 to U+001F are dropped from name and each lone surrogate becomes U+FFFD, then name is cut to 128 characters, a character being one UTF-16 unit and a surrogate pair never split; picture is left out unless it is an https URL of at most 512 characters in which every character is visible ASCII other than \" and \\; so the custom claims (name, picture, sid and v) stay within the spec's 1.2 KB and the session cookie, name and attributes included, stays under the browsers' 4 KB cookie limit. Measured for the worst name and picture these rules allow: 957 bytes of custom claims and a 1,776-byte Set-Cookie header, with publicUrl https://app.example.com/auth and a 15-character user id. That cookie bound holds only while publicUrl, appId and the user id are short, and the signer's 4,096-character cap on the token does not cover the cookie's name and attributes: IMP-0053 limits publicUrl and appId to 256 characters each and proves the bound with both at that limit and a 64-character user id. Check: a user whose name is 300 four-byte characters and whose avatar URL is 600 characters gets a token whose custom claims serialise to at most 1,200 bytes and whose Set-Cookie header is under 4,096 bytes.",
+      "description": "The access token is an ES256 JWT. It travels in the __Host-evo_session cookie to page routes (REQ-0042) and as Authorization: Bearer to backends. The cookie is HttpOnly, so the browser's script gets the token from the server render (REQ-0047) or from POST {basePath}/token and holds it in memory. It lasts 5 minutes by default, configurable from 1 to 15 minutes. Claims: iss (exactly publicUrl, REQ-0046), aud (the appId setting, default the origin of publicUrl, REQ-0055; always checked), sub (our user id), sid, iat, nbf, exp, jti, v: 1, name and picture. Between refreshes only iat, nbf, exp and jti change, so Convex queries do not re-run. Size: control characters U+0000 to U+001F are dropped from name and each lone surrogate becomes U+FFFD, then name is cut to 128 characters, a character being one UTF-16 unit and a surrogate pair never split; picture is left out unless it is an https URL of at most 512 characters in which every character is visible ASCII other than \" and \\; so the custom claims (name, picture, sid and v) stay within the spec's 1.2 KB and the session cookie, name and attributes included, stays under the browsers' 4 KB cookie limit. Measured for the worst name and picture these rules allow: 957 bytes of custom claims and a 1,776-byte Set-Cookie header, with publicUrl https://app.example.com/auth and a 15-character user id. That cookie bound holds only while publicUrl, appId and the user id are short, and the signer's 4,096-character cap on the token does not cover the cookie's name and attributes: publicUrl and appId are each at most 256 characters, and a user id is at most 64 ASCII characters, enforced by the storage contract and checked by the shared adapter test suite (review 10 section 19 ruling 2); IMP-0053 proves the bound with all three at their limits and name and picture at their limits in the characters that take the most bytes when encoded. Check: a user whose name is 300 four-byte characters and whose avatar URL is 600 characters gets a token whose custom claims serialise to at most 1,200 bytes and whose Set-Cookie header is under 4,096 bytes.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -642,6 +642,10 @@
         {
           "revision": 7,
           "summary": "Records pass 5 (BRN-0062): the config length limit that keeps the cookie bound now has an owner (IMP-0053)."
+        },
+        {
+          "revision": 8,
+          "summary": "Records pass 6 (BRN-0063): the user id is at most 64 ASCII characters, enforced by the storage contract and checked by the shared adapter suite, and the bound is proven with the worst-case characters (review 10 section 19 ruling 2)."
         }
       ],
       "evidence": []
@@ -1886,10 +1890,10 @@
     },
     {
       "id": "REQ-0027",
-      "revision": 5,
+      "revision": 6,
       "kind": "requirement",
       "title": "React auth state and hooks",
-      "description": "AuthProvider holds the access token in memory, takes initialState from getAuth (REQ-0047) and refreshes before the token expires, straight away if it expires within 30 seconds. At most one refresh is in flight at a time across tabs, using the Web Locks API, with BroadcastChannel sharing the result. useAuth() returns { isLoaded, isSignedIn, userId, sessionId, getToken(), signOut, identityChanged }; useUser() returns { isLoaded, user }; useSessions() returns the user's sessions with truncated (REQ-0044). A tab adopts a token shared over BroadcastChannel only if its sub and sid equal the tab's own, or if the tab is signed out and the session named in uat has changed; any other broadcast is ignored. When the provider starts signed out while uat names a session (REQ-0081), it tries POST {basePath}/token once (REQ-0090). Check: a broadcast token for another user or session is ignored by a signed-in tab; a signed-out tab whose uat names a session makes exactly one POST to the token endpoint. A signed-in tab adopts a token from its own POST {basePath}/token only when the token's sub equals the tab's (the sid may differ); a token with a different sub is discarded and the tab becomes signed out locally without broadcasting, retrying or changing cookies, and identityChanged is true from then until the page loads again; a signed-out tab adopts any token it receives; the provider never reloads or navigates by itself, and the example app reloads on identityChanged (review 10 section 11). Check: a refresh answering with another user's token leaves the tab signed out with identityChanged true and nothing broadcast.",
+      "description": "AuthProvider holds the access token in memory, takes initialState from getAuth (REQ-0047) and refreshes before the token expires, straight away if it expires within 30 seconds. At most one refresh is in flight at a time across tabs, using the Web Locks API, with BroadcastChannel sharing the result. useAuth() returns { isLoaded, isSignedIn, userId, sessionId, getToken(), signOut, identityChanged }; useUser() returns { isLoaded, user }; useSessions() returns the user's sessions with truncated, with revoke(id) and revokeAll() over the self-service routes (REQ-0044, review 10 section 19 ruling 1). A tab adopts a token shared over BroadcastChannel only if its sub and sid equal the tab's own, or if the tab is signed out and the session named in uat has changed; any other broadcast is ignored. When the provider starts signed out while uat names a session (REQ-0081), it tries POST {basePath}/token once (REQ-0090). Check: a broadcast token for another user or session is ignored by a signed-in tab; a signed-out tab whose uat names a session makes exactly one POST to the token endpoint. A signed-in tab adopts a token from its own POST {basePath}/token only when the token's sub equals the tab's (the sid may differ); a token with a different sub is discarded and the tab becomes signed out locally without broadcasting, retrying or changing cookies, and identityChanged is true from then until the page loads again; a signed-out tab adopts any token it receives; the provider never reloads or navigates by itself, and the example app reloads on identityChanged (review 10 section 11). Check: a refresh answering with another user's token leaves the tab signed out with identityChanged true and nothing broadcast.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -1952,16 +1956,20 @@
         {
           "revision": 5,
           "summary": "Records pass 5 (BRN-0062): a tab's own refresh answering with another identity, identityChanged, signOut and truncated (review 10 section 11; lead rulings L8)."
+        },
+        {
+          "revision": 6,
+          "summary": "Records pass 6 (BRN-0063): useSessions() also offers revokeAll() (review 10 section 19 ruling 1)."
         }
       ],
       "evidence": []
     },
     {
       "id": "REQ-0028",
-      "revision": 4,
+      "revision": 5,
       "kind": "requirement",
       "title": "React components",
-      "description": "Control components: SignedIn, SignedOut, AuthLoading, RedirectToSignIn, which sends the current path and query. Unstyled components: SignInButton with a provider, SignOutButton. Styled components: SignIn, a card listing the configured providers; UserButton, an avatar menu with profile and sign out; UserProfile, showing linked accounts, active sessions with revoke, and delete account. When deletion answers 403 reverification_required, UserProfile sends the user through the provider again and, back on the page, asks for one more confirm click before it sends the delete, so no link alone can delete an account (REQ-0065). The click is a safeguard against a stray link, not a defence against injected script (REQ-0082). The styled components take the appearance and string overrides of REQ-0067. Check: returning from reverification shows the confirm step and sends no delete until it is clicked.",
+      "description": "Control components: SignedIn, SignedOut, AuthLoading, RedirectToSignIn, which sends the current path and query. Unstyled components: SignInButton with a provider, SignOutButton. Styled components: SignIn, a card listing the configured providers; UserButton, an avatar menu with profile and sign out; UserProfile, showing linked accounts, active sessions with revoke, a Sign out everywhere button that is always shown (review 10 section 19 ruling 1), and delete account. When deletion answers 403 reverification_required, UserProfile sends the user through the provider again and, back on the page, asks for one more confirm click before it sends the delete, so no link alone can delete an account (REQ-0065). The click is a safeguard against a stray link, not a defence against injected script (REQ-0082). The styled components take the appearance and string overrides of REQ-0067. Check: returning from reverification shows the confirm step and sends no delete until it is clicked.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -2013,6 +2021,10 @@
         {
           "revision": 4,
           "summary": "Accepted by the lead (IMP-0004) on the spec author's rulings in reviews 1 to 8; status draft to accepted, contract unchanged."
+        },
+        {
+          "revision": 5,
+          "summary": "Records pass 6 (BRN-0063): UserProfile has an always-shown Sign out everywhere button (review 10 section 19 ruling 1)."
         }
       ],
       "evidence": []
@@ -3016,10 +3028,10 @@
     },
     {
       "id": "REQ-0044",
-      "revision": 8,
+      "revision": 9,
       "kind": "requirement",
       "title": "Self-service session and account endpoints",
-      "description": "Four endpoints serve the signed-in user: GET {basePath}/me returns the user, linked accounts, the session id and its expiry (allow-listed fields) and replaces the dropped GET {basePath}/session; GET {basePath}/sessions lists the user's live sessions as { sessions, truncated }: it reads at most 1,000 of the user's rows, newest first, and returns at most the 100 most recently created live ones, with truncated true when either cap was reached, and the docs and the example UI then say \"Showing your 100 most recent sessions\" and offer sign-out everywhere (review 10 section 8 ruling B); POST {basePath}/sessions/revoke revokes one of the user's own sessions by id, and revoking the current one signs out; POST {basePath}/account/delete deletes the account. All four need a Bearer access token whose session is live and whose user is not banned, checked in storage so a revoked session or a banned user cannot use a token that has not yet expired. The POSTs also pass the Origin check and follow the refusal and rate-limit rules of the other endpoints. They act only on the caller's own records. Account deletion also needs reverification (REQ-0065). These are what useSessions() and UserProfile need. GET {basePath}/me and GET {basePath}/sessions count toward self_read per client address only when they carry a Bearer token; a request without one counts toward no bucket (REQ-0019). Check: a revoked session's unexpired token is refused by all four; revoking another user's session id gets the same refusal as an unknown id.",
+      "description": "Five endpoints serve the signed-in user: GET {basePath}/me returns the user, linked accounts, the session id and its expiry (allow-listed fields) and replaces the dropped GET {basePath}/session; GET {basePath}/sessions lists the user's live sessions as { sessions, truncated }: it reads at most 1,000 of the user's rows, newest first, and returns at most the 100 most recently created live ones, with truncated true when either cap was reached, and the docs and the example UI then say \"Showing your 100 most recent sessions\" and offer sign-out everywhere (review 10 section 8 ruling B); POST {basePath}/sessions/revoke revokes one of the user's own sessions by id, and revoking the current one signs out; POST {basePath}/sessions/revoke-all ends every session of the user at once, the caller's included, by setting the user's revokedAllAt, asks for no reverification and answers with the cookies sign-out sets, and it is how the UI offers sign-out everywhere (review 10 section 19 ruling 1); POST {basePath}/account/delete deletes the account. All five need a Bearer access token whose session is live and whose user is not banned, checked in storage so a revoked session or a banned user cannot use a token that has not yet expired. The POSTs also pass the Origin check and follow the refusal and rate-limit rules of the other endpoints. They act only on the caller's own records. Account deletion also needs reverification (REQ-0065). These are what useSessions() and UserProfile need. GET {basePath}/me and GET {basePath}/sessions count toward self_read per client address only when they carry a Bearer token; a request without one counts toward no bucket (REQ-0019). Check: a revoked session's unexpired token is refused by all five; revoking another user's session id gets the same refusal as an unknown id; after POST {basePath}/sessions/revoke-all every session of the caller is refused and another user's still works.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -3056,14 +3068,14 @@
         {
           "id": "REQ-0028",
           "relation": "derives_from",
-          "reviewed_revision": 4,
-          "review_note": "Read REQ-0028 r3: after reverification UserProfile asks for one more confirm click before deleting; the click is not a defence against injected script. This item was revised in the same change to match."
+          "reviewed_revision": 5,
+          "review_note": "Read REQ-0028 r5 (records pass 6): UserProfile has an always-shown Sign out everywhere button; carried here where this item states the matter."
         },
         {
           "id": "REQ-0027",
           "relation": "derives_from",
-          "reviewed_revision": 5,
-          "review_note": "Read REQ-0027 r5 (records pass 5): the own-refresh identity rule and identityChanged (review 10 section 11), signOut on useAuth and truncated on useSessions; carried here where this item states the matter."
+          "reviewed_revision": 6,
+          "review_note": "Read REQ-0027 r6 (records pass 6): useSessions() also offers revokeAll(); carried here where this item states the matter."
         },
         {
           "id": "BRN-0045",
@@ -3110,6 +3122,10 @@
         {
           "revision": 8,
           "summary": "Records pass 5 (BRN-0062): the bounded sessions list and { sessions, truncated } (review 10 section 8 ruling B)."
+        },
+        {
+          "revision": 9,
+          "summary": "Records pass 6 (BRN-0063): a fifth endpoint, POST {basePath}/sessions/revoke-all, ends every session of the caller with sign-out's cookies and no reverification (review 10 section 19 ruling 1)."
         }
       ],
       "evidence": []
@@ -3273,8 +3289,8 @@
         {
           "id": "REQ-0010",
           "relation": "derives_from",
-          "reviewed_revision": 7,
-          "review_note": "Read REQ-0010 r7 (records pass 5): the config length limit for publicUrl and appId is owned by IMP-0053; no change needed here."
+          "reviewed_revision": 8,
+          "review_note": "Read REQ-0010 r8 (records pass 6): the user-id rule of section 19 ruling 2 and the worst-case header test; built by IMP-0053, so this item's own contract is unchanged."
         }
       ],
       "history": [
@@ -4756,8 +4772,8 @@
         {
           "id": "REQ-0044",
           "relation": "derives_from",
-          "reviewed_revision": 8,
-          "review_note": "Read REQ-0044 r8 (records pass 5): GET /sessions returns { sessions, truncated } over a bounded read (review 10 section 8 ruling B); no change needed here."
+          "reviewed_revision": 9,
+          "review_note": "Read REQ-0044 r9 (records pass 6): the fifth route, POST /sessions/revoke-all (section 19 ruling 1); built by IMP-0054, so this item's own contract is unchanged."
         },
         {
           "id": "REQ-0007",
@@ -4959,8 +4975,8 @@
         {
           "id": "REQ-0028",
           "relation": "derives_from",
-          "reviewed_revision": 4,
-          "review_note": "Read REQ-0028 r3: after reverification UserProfile asks for one more confirm click before deleting; the click is not a defence against injected script. This item was revised in the same change to match."
+          "reviewed_revision": 5,
+          "review_note": "Read REQ-0028 r5 (records pass 6): UserProfile has an always-shown Sign out everywhere button; built by IMP-0054, so this item's own contract is unchanged."
         },
         {
           "id": "REQ-0029",
