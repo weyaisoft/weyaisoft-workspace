@@ -25,8 +25,9 @@ const FORWARDED_REQUEST_HEADERS: ReadonlySet<string> = new Set([
 ]);
 
 /**
- * Headers that describe one connection, not the message, never relayed. The list follows RFC 9110 section 7.6.1,
- * except `proxy-authenticate` and `proxy-authorization`, which come from the hop-by-hop list of RFC 2616 section 13.5.1.
+ * Headers that describe one connection, not the message, never relayed. Most entries are from RFC 9110 section 7.6.1;
+ * `proxy-authenticate`, `proxy-authorization` and `trailer` come from the hop-by-hop list of RFC 2616 section 13.5.1
+ * (which writes the last one "Trailers"; the field is `Trailer`).
  */
 const HOP_BY_HOP: ReadonlySet<string> = new Set([
   "connection",
