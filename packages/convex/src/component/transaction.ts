@@ -237,7 +237,12 @@ class ConvexTransaction implements Transaction {
     }
     const order = range.order ?? "asc";
     const convexIndex = index === CREATION_INDEX ? CONVEX_CREATION_INDEX : index;
-    // Convex orders an index by its fields, then _creationTime, which is unique in a table.
+    // Convex orders an index by its fields, then _creationTime, then _id: the backend's index key is the indexed values
+    // followed by the document id ("For an index on (a, b), this will hold (doc.a, doc.b, doc._id)", IndexKey in
+    // crates/common/src/index.rs of get-convex/convex-backend). _creationTime is not unique: rows written by separate
+    // mutations can share one. A range can bound only the index's fields and _creationTime, never _id (convex 1.49.0,
+    // IndexTiebreakerField and the withIndex range rules), so `keys` holds what a bound can name and _id is handled
+    // below.
     const keys = fields[fields.length - 1] === CREATION_TIME ? [...fields] : [...fields, CREATION_TIME];
 
     const run = async (prefix: readonly unknown[], from: Bound | undefined, to: Bound | undefined, take: number | undefined) => {
@@ -258,9 +263,11 @@ class ConvexTransaction implements Transaction {
 
     if (range.after === undefined) return (await run(eq, lower, upper, range.limit)) as unknown as Doc<T>[];
 
-    // The rows after a cursor row R, nearest first: those equal to R on every key but the last and past it on that
-    // one, then those equal to R on one key fewer and past it on the next, down to the first key after the prefix,
-    // where the query's own bounds apply as well.
+    // The rows after a cursor row R, nearest first. First those equal to R on every key and past it on _id: no bound
+    // can name _id, so the rows tied with R on every key are read in the index's own order and those up to and
+    // including R are dropped, which reads the tied rows before R as well. Then those equal to R on every key but the
+    // last and past it on that one, then on one key fewer and past it on the next, down to the first key after the
+    // prefix, where the query's own bounds apply as well.
     const cursor = await this.read(table, range.after);
     const inRange =
       cursor !== null &&
@@ -268,7 +275,15 @@ class ConvexTransaction implements Transaction {
       passes(cursor[fields[eq.length] as string], lower) &&
       passes(cursor[fields[eq.length] as string], upper);
     if (!inRange) throw new Error("the cursor row is not in the range");
-    const rows: AnyRow[] = [];
+    const tied = await run(
+      keys.map((key) => cursor[key]),
+      undefined,
+      undefined,
+      undefined,
+    );
+    const at = tied.findIndex((row) => row._id === cursor._id);
+    if (at === -1) throw new Error("the cursor row is not in the range");
+    const rows: AnyRow[] = tied.slice(at + 1, range.limit === undefined ? undefined : at + 1 + range.limit);
     for (let level = keys.length - 1; level >= eq.length; level -= 1) {
       const left = range.limit === undefined ? undefined : range.limit - rows.length;
       if (left === 0) break;

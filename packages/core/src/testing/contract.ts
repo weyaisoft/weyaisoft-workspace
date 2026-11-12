@@ -420,6 +420,60 @@ export function runStorageContract(
       await refused(adapter.transact((tx) => tx.query("rateLimits", "by_nothing" as never)), "an unknown index");
     });
 
+    contractCase("pages with a cursor through rows tied on every index field and the creation time, skipping and repeating none", ["listUsers"], async () => {
+      const adapter = createAdapter({});
+      const user = (displayName: string) => ({ displayName, avatarUrl: null, createdAt: 0, updatedAt: 0, publicMetadata: {}, privateMetadata: {} });
+      const limit = (key: string, expiresAt: number) => ({ key, windowStart: 0, count: 1, expiresAt });
+      // Rows written by one operation share its creation time in an adapter that stamps the operation's time; the
+      // rows written by the operations before and after them do not.
+      await adapter.transact(async (tx) => {
+        await tx.insert("users", user("first"));
+        await tx.insert("rateLimits", limit("first", 10));
+      });
+      adapter.clock.advance(1_000);
+      await adapter.transact(async (tx) => {
+        for (let i = 0; i < 5; i += 1) {
+          await tx.insert("users", user(`tied-${i}`));
+          await tx.insert("rateLimits", limit(`tied-${i}`, 20));
+        }
+      });
+      adapter.clock.advance(1_000);
+      await adapter.transact(async (tx) => {
+        await tx.insert("users", user("last"));
+        await tx.insert("rateLimits", limit("last", 30));
+      });
+      const ids = (found: readonly { _id: string }[]): string[] => found.map((row) => row._id);
+      const scans = [
+        { table: "users", index: "by_creationTime" },
+        { table: "rateLimits", index: "by_expiresAt" },
+        { table: "rateLimits", index: "by_creationTime" },
+      ] as const;
+      for (const { table, index } of scans) {
+        for (const order of ["asc", "desc"] as const) {
+          const what = `${table}.${index} ${order}`;
+          const all = ids(await adapter.transact((tx) => tx.query(table, index as never, { order })));
+          same(new Set(all).size, 7, `the distinct rows of ${what}`);
+          const paged: string[] = [];
+          for (let page = 0; page <= all.length; page += 1) {
+            const after = paged[paged.length - 1];
+            const found = ids(await adapter.transact((tx) => tx.query(table, index as never, after === undefined ? { order, limit: 1 } : { order, limit: 1, after })));
+            if (found.length === 0) break;
+            paged.push(...found);
+          }
+          same(paged, all, `the rows paged one at a time through ${what}`);
+        }
+      }
+      const users: string[] = [];
+      let cursor: string | null = null;
+      for (let page = 0; page <= 7; page += 1) {
+        const result: Awaited<ReturnType<StorageContractAdapter["listUsers"]>> = await adapter.listUsers(cursor, 1);
+        users.push(...ids(result.users));
+        cursor = result.nextCursor;
+        if (cursor === null) break;
+      }
+      same(users, ids(await rows(adapter, "users")), "the users listUsers lists one per page");
+    });
+
     always("keeps a job list: pending until it runs, discarded with a failed operation", async () => {
       const adapter = createAdapter({});
       const id = await adapter.transact((tx) => tx.schedule(0, { operation: "sweepAuthEvents" }));

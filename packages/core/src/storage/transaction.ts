@@ -12,7 +12,9 @@ export type IndexValue = string | number | boolean | undefined;
 /**
  * Which rows an index query returns. `eq` gives the values of the first fields of the index, in order; `lt`, `lte`,
  * `gt` and `gte` bound the field after them. `after` is the `_id` of the last row of the previous page: the query
- * returns the rows that follow it in the index order. `limit` bounds how many rows are read and returned.
+ * returns the rows that follow it in the adapter's index order, even when other rows tie with it on every index field
+ * and on the creation time, so paging skips no row and repeats none (ARC-0005). `limit` bounds how many rows are
+ * returned.
  */
 export interface IndexRange {
   readonly eq?: readonly IndexValue[];
