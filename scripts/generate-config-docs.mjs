@@ -235,15 +235,22 @@ export function generateDocs({ settings, envVariables, errorCodes }) {
 
 // ---- running it ----
 
-async function main() {
-  if (process.argv.length > 2) throw new DocsError("takes no arguments");
-  const pages = generateDocs(await loadBuiltCore());
+/**
+ * Writes both pages under `root` from the built core there. Refuses a stale or failed build before anything is written.
+ */
+export async function writeDocs({ root = repositoryRoot } = {}) {
+  const pages = generateDocs(await loadBuiltCore({ root, rejectStale: true }));
   for (const { path, content } of pages) {
-    const file = join(repositoryRoot, path);
+    const file = join(root, path);
     mkdirSync(dirname(file), { recursive: true });
     writeFileSync(file, content, "utf8");
     console.log(`generate-config-docs: wrote ${path}`);
   }
+}
+
+async function main() {
+  if (process.argv.length > 2) throw new DocsError("takes no arguments");
+  await writeDocs();
 }
 
 if (process.argv[1] !== undefined && pathToFileURL(resolve(process.argv[1])).href === import.meta.url) {

@@ -35,7 +35,7 @@ describe("parseIpLiteral accepts", () => {
 
 describe("parseIpLiteral refuses", () => {
   it.each([
-    // The look-alikes the brief names.
+    // Look-alikes of a dotted-quad address that are not one.
     "1.2.3",
     "01.2.3.4",
     "0x1.2.3.4",

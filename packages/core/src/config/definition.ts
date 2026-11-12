@@ -48,7 +48,7 @@ export interface SettingDefinition {
 }
 
 /**
- * The seven rate-limit buckets and their defaults (ARC-0011, REQ-0019, review 9 ruling 1). Each name is the setting
+ * The seven rate-limit buckets and their defaults (ARC-0011, REQ-0019). Each name is the setting
  * rateLimits.<name>.{limit, windowSeconds} and the prefix of the bucket's storage keys.
  */
 export interface RateLimitBucketDefinition {

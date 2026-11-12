@@ -538,7 +538,14 @@ describe("the provider object", () => {
     expect(`${url.origin}${url.pathname}`).toBe("https://github.com/login/oauth/authorize");
   });
 
-  it.each([null, undefined, "", 7, {}, ["c"]])("a callback code of %j is oauth_failed, with no request sent", async (code) => {
+  it.each<[string, unknown]>([
+    ["null", null],
+    ["undefined", undefined],
+    ["an empty string", ""],
+    ["a number", 7],
+    ["an object", {}],
+    ["an array holding a string", ["c"]],
+  ])("a callback code of %s is oauth_failed, with no request sent", async (_label, code) => {
     const spy = vi.spyOn(globalThis, "fetch");
     const input = { code, codeVerifier: "v", redirectUri: REDIRECT_URI, credentials: { clientId: "i", clientSecret: "s" } };
     const result = await provider.exchangeCode(input as never);
@@ -558,5 +565,13 @@ describe("the provider object", () => {
     await expect(provider.exchangeCode({ ...input, credentials: { clientId: "i" } } as never)).rejects.toThrow("credentials.clientSecret");
     await expect(provider.fetchProfile({} as never)).rejects.toThrow("tokens.accessToken");
     await expect(provider.fetchProfile(undefined as never)).rejects.toThrow("tokens");
+  });
+
+  it("checks the caller's arguments before the code: a bad redirectUri with no code is a TypeError, not oauth_failed", async () => {
+    const spy = vi.spyOn(globalThis, "fetch");
+    const input = { codeVerifier: "v", redirectUri: 3, credentials: { clientId: "i", clientSecret: "s" } };
+    await expect(provider.exchangeCode(input as never)).rejects.toThrow(TypeError);
+    await expect(provider.exchangeCode({ ...input, code: undefined } as never)).rejects.toThrow("redirectUri");
+    expect(spy).not.toHaveBeenCalled();
   });
 });

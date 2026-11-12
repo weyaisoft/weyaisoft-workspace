@@ -105,7 +105,7 @@ export function isErrorCode(value: unknown): value is ErrorCode {
   return typeof value === "string" && STATUS_BY_CODE.has(value);
 }
 
-/** The challenge every 401 carries, as HTTP requires (review 9 ruling 3). */
+/** The challenge every 401 carries, as HTTP requires. */
 export const WWW_AUTHENTICATE = 'Bearer realm="evo-auth"';
 
 const HTTP_METHOD = /^[A-Z]+$/;

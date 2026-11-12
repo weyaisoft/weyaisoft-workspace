@@ -378,6 +378,20 @@ describe("an expired session cookie with uat naming a session", () => {
       expect(result).toEqual({ state: "signed-out", headers: PAGE_HEADERS, reason: null });
     }
   });
+
+  it("handshakes a path and query of exactly 2,048 characters and renders 2,049 signed out, with no redirect built from it", async () => {
+    const targetOf = (length: number): string => `/p?q=${"a".repeat(length - "/p?q=".length)}`;
+    const atLimit = targetOf(2_048);
+    expect(atLimit).toHaveLength(2_048);
+    const accepted = await run(request(atLimit, { headers: NAVIGATION, cookies: await expiredCookies() }));
+    expect(accepted.state === "handshake" && accepted.location).toBe(handshakeTo(atLimit));
+
+    const tooLong = targetOf(2_049);
+    expect(tooLong).toHaveLength(2_049);
+    const refused = await run(request(tooLong, { headers: NAVIGATION, cookies: await expiredCookies() }));
+    expect(refused).toEqual({ state: "signed-out", headers: PAGE_HEADERS, reason: null });
+    expect(JSON.stringify(refused)).not.toContain("redirect");
+  });
 });
 
 describe("uat", () => {

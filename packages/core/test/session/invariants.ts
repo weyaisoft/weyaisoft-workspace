@@ -108,6 +108,8 @@ export interface SequenceOptions {
 export interface SequenceReport {
   readonly steps: number;
   readonly outcomes: Readonly<Record<string, number>>;
+  /** How many times each kind of presented token was really produced; a kind with no token to draw on is not counted. */
+  readonly presented: Readonly<Record<string, number>>;
 }
 
 const EVENT_FIELDS = new Set(["_id", "_creationTime", "type", "userId", "sessionId", "reason", "at", "expiresAt"]);
@@ -150,6 +152,11 @@ export async function runSequence(options: SequenceOptions): Promise<SequenceRep
   const world: World = { ...options.base, adapter, storage: countedStorage(adapter, options.ops ?? realOps), ids };
   const stepCount = 40 + rng.int(11);
   const outcomes: Record<string, number> = {};
+  const presentedKinds: Record<string, number> = {};
+  const produced = <T>(kind: TokenKind, tokens: T): T => {
+    presentedKinds[kind] = (presentedKinds[kind] ?? 0) + 1;
+    return tokens;
+  };
   let step = 0;
   const fail = (invariant: string, detail: string): never => {
     throw new InvariantViolation(seed, grace, step, invariant, detail);
@@ -316,7 +323,7 @@ export async function runSequence(options: SequenceOptions): Promise<SequenceRep
       }
     }
   }
-  return { steps: stepCount, outcomes };
+  return { steps: stepCount, outcomes, presented: presentedKinds };
 
   function chooseStep(r: typeof rng): Step {
     const roll = r.next();
@@ -363,30 +370,38 @@ export async function runSequence(options: SequenceOptions): Promise<SequenceRep
     const siblings = state.issued.filter((token) => token.generation === c - 1 && token.nonceHash !== pre.previousNonceHash);
     const older = state.issued.filter((token) => token.generation <= c - 2);
     switch (kind) {
-      case "current":
-        return [fallback()];
-      case "previous":
-        return [previous.length > 0 ? rng.pick(previous) : fallback()];
-      case "sibling":
-        return [siblings.length > 0 ? rng.pick(siblings) : fallback()];
-      case "older":
-        return [older.length > 0 ? rng.pick(older) : fallback()];
+      case "current": {
+        const token = fallback();
+        return current.length > 0 ? produced(kind, [token]) : [token];
+      }
+      case "previous": {
+        const token = previous.length > 0 ? rng.pick(previous) : fallback();
+        return previous.length > 0 ? produced(kind, [token]) : [token];
+      }
+      case "sibling": {
+        const token = siblings.length > 0 ? rng.pick(siblings) : fallback();
+        return siblings.length > 0 ? produced(kind, [token]) : [token];
+      }
+      case "older": {
+        const token = older.length > 0 ? rng.pick(older) : fallback();
+        return older.length > 0 ? produced(kind, [token]) : [token];
+      }
       case "unheld":
-        return [await mintToken(world, sid, c)];
+        return produced(kind, [await mintToken(world, sid, c)]);
       case "newer":
-        return [await mintToken(world, sid, c + 1 + rng.int(3))];
+        return produced(kind, [await mintToken(world, sid, c + 1 + rng.int(3))]);
       case "mixed": {
         const a = rng.pick(state.issued);
         const b = rng.next() < 0.5 ? fallback() : await mintToken(world, sid, c + 1);
-        return rng.next() < 0.5 ? [a, b] : [b, a];
+        return produced(kind, rng.next() < 0.5 ? [a, b] : [b, a]);
       }
       case "junk_changed": {
         const base = fallback();
         const field = rng.pick(["sid", "gen", "nonce", "mac"] as const);
-        return [{ ...base, value: tamper(base.value, field, rng.int(43)) }];
+        return produced(kind, [{ ...base, value: tamper(base.value, field, rng.int(43)) }]);
       }
       case "junk_other_session":
-        return [await mintToken(world, ids.sessionId(), rng.int(Math.max(1, c + 1)))];
+        return produced(kind, [await mintToken(world, ids.sessionId(), rng.int(Math.max(1, c + 1)))]);
     }
   }
 }

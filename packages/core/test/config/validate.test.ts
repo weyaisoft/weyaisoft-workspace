@@ -85,7 +85,7 @@ const badCases: BadCase[] = [
     config: withSetting("rateLimits.sign_in", { limit: 10, windowSeconds: 600 }),
     setting: "rateLimits.sign_in",
   },
-  // The logger is createAuth's third argument (review 9), never a setting.
+  // The logger is createAuth's third argument, never a setting.
   { name: "logger placed in config", config: { ...base(), logger: fn }, setting: "logger" },
   { name: "logger placed in config as an object", config: { ...base(), logger: { warn: fn } }, setting: "logger" },
   {
@@ -139,7 +139,7 @@ const badCases: BadCase[] = [
   { name: "publicUrl with credentials", config: withSetting("publicUrl", `https://zq:pw@${SECRET_HOST}/auth`), setting: "publicUrl", value: SECRET_HOST },
   { name: "publicUrl ftp", config: withSetting("publicUrl", `ftp://${SECRET_HOST}/auth`), setting: "publicUrl", value: SECRET_HOST },
   { name: "publicUrl with spaces", config: withSetting("publicUrl", ` https://${SECRET_HOST}/auth`), setting: "publicUrl", value: SECRET_HOST },
-  // publicUrl must be written in its normal form, since it is used exactly as typed (review round 1, item 2).
+  // publicUrl must be written in its normal form, since it is used exactly as typed.
   { name: "publicUrl without slashes", config: withSetting("publicUrl", `https:${SECRET_HOST}/auth`), setting: "publicUrl", value: SECRET_HOST },
   { name: "publicUrl with backslashes", config: withSetting("publicUrl", `https:\\\\${SECRET_HOST}\\auth`), setting: "publicUrl", value: SECRET_HOST },
   { name: "publicUrl with a dot segment", config: withSetting("publicUrl", `https://${SECRET_HOST}/x/../auth`), setting: "publicUrl", value: SECRET_HOST },
@@ -179,7 +179,7 @@ const badCases: BadCase[] = [
   { name: "basePath without a slash", config: withSetting("basePath", "auth"), setting: "basePath" },
   { name: "basePath with a trailing slash", config: withSetting("basePath", "/auth/"), setting: "basePath" },
   { name: "basePath root", config: withSetting("basePath", "/"), setting: "basePath" },
-  // basePath is the refresh cookie's Path: an allow-list of unreserved characters (review round 1, item 1).
+  // basePath is the refresh cookie's Path: an allow-list of unreserved characters.
   {
     name: "basePath adding a Domain attribute",
     config: withSetting("basePath", "/a;Domain=zqsentinel.example", withSetting("publicUrl", "https://app.example.com/a;Domain=zqsentinel.example")),
@@ -232,7 +232,7 @@ const badCases: BadCase[] = [
   { name: "provider with a control character in the label", config: withSetting("providers", [{ ...github(), label: "Git\u0007zq-sentinel" }]), setting: "providers[0].label", value: "zq-sentinel" },
   { name: "provider with a newline in the label", config: withSetting("providers", [{ ...github(), label: "Git\nHub" }]), setting: "providers[0].label" },
   { name: "second provider with a bad label", config: withSetting("providers", [github(), { ...github(), id: "git-lab", label: "" }]), setting: "providers[1].label" },
-  // Providers are plain objects read once (review round 1, item 3).
+  // Providers are plain objects read once.
   { name: "provider as a class instance", config: withSetting("providers", [new ClassProvider()]), setting: "providers[0]", value: "zq-class" },
   {
     name: "provider with a getter",
@@ -320,7 +320,7 @@ const limits: Limit[] = [
   { setting: "refresh.reuseGraceSeconds", min: 0, max: 60 },
   { setting: "reverification.maxAgeSeconds", min: 60, max: 3_600 },
   { setting: "authEvents.retentionSeconds", min: 86_400, max: 34_560_000 },
-  // Each of the seven buckets by name (review 9).
+  // Each of the seven buckets by name.
   ...[
     "redirect_fallback_site",
     "redirect_fallback",
@@ -581,7 +581,7 @@ describe("redirect-target settings follow the redirect module's rule", () => {
     { name: "a path with a space", value: "/zq sentinel", problem: "must not contain spaces or other whitespace" },
     { name: "an absolute URL with an explicit default port", value: "https://app.example.com:443/zq-sentinel", problem: FORM_PROBLEM },
     { name: "an absolute URL with an upper-case host", value: "https://APP.EXAMPLE.COM/zq-sentinel", problem: FORM_PROBLEM },
-    // Review round 1: values an owner writes naturally, refused with a message that says what to change.
+    // Values an owner writes naturally, refused with a message that says what to change.
     {
       name: "an absolute URL with a non-ASCII path",
       value: "https://app.example.com/zq-sentinel-главная",
