@@ -22,6 +22,14 @@ export interface PublicKeyRecord extends Readonly<Es256PublicJwk> {
 /** The public set: the active key plus any retiring ones. */
 export type PublicKeySet = readonly PublicKeyRecord[];
 
+/**
+ * Whether a key of the public set is still a key at `now`, in whole seconds since 1970: kept while removeAfter is
+ * absent or not earlier than now, dropped once it is. activate and the access-token verifier both apply this rule.
+ */
+export function isKeyLive(record: PublicKeyRecord, now: number): boolean {
+  return record.removeAfter === undefined || record.removeAfter >= now;
+}
+
 /** A refusal from the key module: what it concerns (a variable or an argument) and what is wrong. */
 export class KeysError extends Error {
   override readonly name = "KeysError";

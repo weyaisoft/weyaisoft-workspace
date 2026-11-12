@@ -12298,7 +12298,7 @@
           "review_note": "Records pass 2 (33d82af) changed descriptions only; link reviews advanced by the lead at its merge. Conformance of each built item to its new text is checked before the item is marked implemented."
         }
       ],
-      "reviewed_sha256": "453e68726118e824e74777cc3b29e823e4b435da05af825e5a3a6266227a8cf3"
+      "reviewed_sha256": "80da79b5997647e91e908776d6352ec151795e40937ccf0de534b5fe432c0e01"
     },
     {
       "path": "packages/core/src/testing/index.ts",
@@ -13977,7 +13977,7 @@
           "review_note": "Records pass 3: origins recomputed after the third builds' rulings (BRN-0060)"
         }
       ],
-      "reviewed_sha256": "d50aa0a9d962d248f2964e4a3b03537bdb4a163229c8fd9fec7f41153862d787"
+      "reviewed_sha256": "b5b8885eece9c800caf6c852edb082367a154a97329e112fb09f010e25973934"
     },
     {
       "path": "packages/core/test-support/clock.ts",
@@ -18745,7 +18745,7 @@
           "review_note": "Records pass 3: origins recomputed after the third builds' rulings (BRN-0060)"
         }
       ],
-      "reviewed_sha256": "e8036758ac920b469e1e95a0225a50e7af54ffa1ea7f26cd9afbe5b9c06d3b62"
+      "reviewed_sha256": "f3c7810c343ef6e1ba9d38129c5b48189883b13afe4d033bdfed9cb87b541e38"
     },
     {
       "path": "packages/core/test/oauth-state/flow-cookie.test.ts",
@@ -85253,7 +85253,7 @@
           "review_note": "Mapped when the file was added; reviewed against revision 4."
         }
       ],
-      "reviewed_sha256": "aa3743ea93ffc25b198877a68cbe48f73d2983393ac3e3775569e1cd62adf607"
+      "reviewed_sha256": "a70c76ed08ec03c21092d1037d2ebecd3440cc433809e7a0d09b9b2ae5ce9ea9"
     },
     {
       "path": "packages/core/src/secrets/bind.ts",
@@ -86050,7 +86050,7 @@
           "review_note": "Added at the merge of the records pass after the first builds: a cited item now derives from or serves this item."
         }
       ],
-      "reviewed_sha256": "a5a1f16ef9c160d47fb2c3412e17958a70e6ebab98d3fabb9e2fd5c2e3aa81f6"
+      "reviewed_sha256": "725b08ca6d27370e818dbad8e289ab029cd491ed8a453bc961c6b337cbcbbf1e"
     },
     {
       "path": "packages/core/src/crypto/thumbprint-sha256.ts",
@@ -86573,7 +86573,7 @@
           "review_note": "Records pass 3: origins recomputed after the third builds' rulings (BRN-0060)"
         }
       ],
-      "reviewed_sha256": "bc48e5226201dbf43be6656e14f5782df092ae22c0c238f980098eed2ea20061"
+      "reviewed_sha256": "9297d26d5e8030badb8bffd530d87812c0a5854c6c5995a26afeaf674fe7f436"
     },
     {
       "path": "packages/core/src/keys/jwks.ts",
@@ -87350,7 +87350,7 @@
           "review_note": "Records pass 3: origins recomputed after the third builds' rulings (BRN-0060)"
         }
       ],
-      "reviewed_sha256": "8e03c8c8669749b9884efd074f4fecb1992752f6565a9525a2f86c89705983f3"
+      "reviewed_sha256": "1a95ec4cb8de2973873f65092d7da0b8b929d7c88fd8d83f367006542100750d"
     },
     {
       "path": "packages/core/src/keys/set.ts",
@@ -87609,7 +87609,7 @@
           "review_note": "Records pass 3: origins recomputed after the third builds' rulings (BRN-0060)"
         }
       ],
-      "reviewed_sha256": "da59adfa85105202c5fc31cdc2f2e51a6f50b4bcbd76891203471386d57db46c"
+      "reviewed_sha256": "3737ac36751bf605186b42b2e836cedaca659e5f784333f407a73a12744c658e"
     },
     {
       "path": "packages/core/test/crypto/thumbprint-sha256.test.ts",
@@ -88127,7 +88127,7 @@
           "review_note": "Records pass 2 (33d82af) changed descriptions only; link reviews advanced by the lead at its merge. Conformance of each built item to its new text is checked before the item is marked implemented."
         }
       ],
-      "reviewed_sha256": "dd37902a0a6c1208f1a046242b8431496ca72aaaf413e493114d179ca39a88bc"
+      "reviewed_sha256": "6fd4f8bb71aca42d11018b0d5be9f8466381f11dc6b18edc01552d70f06e1a72"
     },
     {
       "path": "packages/core/test/secrets/public-jwks.test.ts",
@@ -88386,7 +88386,7 @@
           "review_note": "Records pass 2 (33d82af) changed descriptions only; link reviews advanced by the lead at its merge. Conformance of each built item to its new text is checked before the item is marked implemented."
         }
       ],
-      "reviewed_sha256": "bb851af8502adcb5dc474861ad08be4db6eb9fdd7b1e4ad68837bc4caaded0e5"
+      "reviewed_sha256": "ef56b41e66c428749572d6f1efd0cd9ab08bb9369385128a45957cc57320136f"
     },
     {
       "path": "packages/core/src/address/index.ts",
@@ -88645,7 +88645,7 @@
           "review_note": "Records pass 3: origins recomputed after the third builds' rulings (BRN-0060)"
         }
       ],
-      "reviewed_sha256": "ef8cac9428cee50662bc1123f308705a7cc0b52929fea410e9762c99c6bdc9a4"
+      "reviewed_sha256": "c3de31fa32bf5d49f8eda9426ba964b7e7ef5acfada4ddc7fac2732dec84f1f6"
     },
     {
       "path": "packages/core/src/address/literal.ts",
@@ -89158,7 +89158,7 @@
           "review_note": "Records pass 3: origins recomputed after the third builds' rulings (BRN-0060)"
         }
       ],
-      "reviewed_sha256": "4dd368f5bb5350c596a8bef51f65c193d35e853ad4f64251076cf5c49d84f685"
+      "reviewed_sha256": "64444502a0c35bfa3b4f3f9f9b34e31791162a72411745290c1f21e3fb695c83"
     },
     {
       "path": "packages/core/test/address/literal.test.ts",

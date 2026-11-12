@@ -51,13 +51,14 @@ describe("publicJwks()", () => {
     expect(fromEnv(odd, "render").publicJwks()[0]!.removeAfter).toBe("soon");
   });
 
-  it("is synchronous and returns the same frozen array of frozen entries on every call", () => {
-    const secrets = fromEnv(env, "render");
-    const set = secrets.publicJwks();
-    expect(Array.isArray(set)).toBe(true);
-    expect(secrets.publicJwks()).toBe(set);
-    expect(Object.isFrozen(set)).toBe(true);
-    for (const entry of set) expect(Object.isFrozen(entry)).toBe(true);
+  it("is synchronous and returns the same frozen array of frozen entries on every call, for the render and auth roles", () => {
+    for (const secrets of [fromEnv(env, "render"), fromEnv(env, "auth")]) {
+      const set = secrets.publicJwks();
+      expect(Array.isArray(set)).toBe(true);
+      expect(secrets.publicJwks()).toBe(set);
+      expect(Object.isFrozen(set)).toBe(true);
+      for (const entry of set) expect(Object.isFrozen(entry)).toBe(true);
+    }
   });
 
   it("agrees with publicKeys() on the key members of each entry", async () => {

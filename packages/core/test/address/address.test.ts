@@ -227,6 +227,14 @@ describe("proxy mode: the address comes only from X-Evo-Client-IP", () => {
     expect(calls).toEqual(["get(x-evo-proxy-secret)", "get(x-evo-client-ip)"]);
   });
 
+  it("computes the HMAC exactly once for an accepted request, so the no-HMAC checks above can fail", async () => {
+    const want = await expected([0x04, 203, 0, 113, 7]);
+    sign.mockClear();
+    const { request } = recorded({ "X-Evo-Proxy-Secret": secretText, "X-Evo-Client-IP": "203.0.113.7" });
+    expect(await hashOf(request, proxyOptions())).toBe(want);
+    expect(sign).toHaveBeenCalledTimes(1);
+  });
+
   it("hashes an IPv6 client address as HMAC of 0x06 and its first eight bytes", async () => {
     expect(await viaProxy("2001:db8:aaaa:bbbb:1:2:3:4")).toBe(await expected([0x06, 0x20, 0x01, 0x0d, 0xb8, 0xaa, 0xaa, 0xbb, 0xbb]));
   });
@@ -325,6 +333,20 @@ describe("connection-address mode", () => {
     }
     expect(calls).toEqual([]);
     expect(sign).not.toHaveBeenCalled();
+  });
+
+  it("reads the connection address's source once, so a getter cannot pass the check as one source and act as another", async () => {
+    let reads = 0;
+    const shifting = {
+      get source() {
+        reads += 1;
+        return reads === 1 ? "connection" : "convex_dev_metadata";
+      },
+      address: "203.0.113.7",
+    } as unknown as ConnectionAddress;
+    const hash = await hashOf(raw({}), connectionOptions(shifting, false), "connection_address");
+    expect(hash).toBe(await expected([0x04, 203, 0, 113, 7]));
+    expect(reads).toBe(1);
   });
 
   it("refuses a non-text connection address without throwing", async () => {

@@ -68,3 +68,28 @@ Every thumbprint, sync or async, goes through the same synchronous function: wit
 Core keeps no runtime dependency. A lint or review rule that bans hand-written crypto names this function as the one allowed exception. The author recommends building the synchronous hash and its oracle tests first, before the data-URI builder, since everything else in the key module takes its kid from it.
 
 **Records the author names.** ARC-0007 for the sentence above; IMP-0030, where the key module builds the synchronous hash and the data-URI builder; TST-0059 for the vectors and the sweep; and whichever item states core's no-runtime-dependency rule, if it says anything about hashing (the author has not checked).
+
+## 5. Addendum: how the proxy gets the client address, and what a recipe is
+
+**Question.** `createAuthProxy(config, { target, clientAddress }, secrets, { logger })` returns a Fetch function, and `clientAddress(request)` is required (section 2). The records also say core exports a client-address recipe for each common host (Node, Bun, Deno, Next, Hono, TanStack Start) and an explicit socket recipe. A Fetch `Request` carries no peer address: Node keeps it on the socket of its own request object, Bun behind `server.requestIP(request)`, Deno in the handler's second argument, Hono behind its connection-info helper, Next exposes only what the platform puts in headers, and TanStack Start has its own server helper. Core has no runtime dependency and may import none of them. So with `clientAddress(request)` alone a socket recipe cannot be exported from core for most hosts, and a Deno, Bun or Hono integrator cannot write one by hand without a side channel. The lead asked the author three things: the signature, what a recipe is as a deliverable, and which API the example app's socket recipe uses on TanStack Start.
+
+**Ruling 1, the signature.** The mounted function takes a second argument and passes it through untouched:
+
+```ts
+createAuthProxy<C = unknown>(
+  config: AuthConfig,
+  options: { target: string; clientAddress: (request: Request, context: C) => string },
+  secrets: ProxySecrets,
+  extras?: { logger?: Logger },
+): (request: Request, context: C) => Promise<Response>
+```
+
+Deno, Bun and Hono keep the peer address in the handler's second argument; passing it through costs nothing and needs no side channel.
+
+**Ruling 2, recipes.** Documentation only. Core exports just the `clientAddress` type. In ARC-0016 and IMP-0044, "Core exports a recipe" becomes "the docs give a recipe", matching REQ-0083. The TanStack Start snippet is proven by the example app's tests; every other snippet is marked unverified until someone runs it. A wrong address silently merges users into one bucket or trusts a client header, so a short snippet someone has checked beats a helper nobody has run.
+
+As a guard against a bad snippet, the proxy refuses any `clientAddress` result that is not a single IPv4 or IPv6 literal, using the existing proxy refusal. That catches a recipe that returns an X-Forwarded-For list, an empty string or a hostname.
+
+**Ruling 3, TanStack Start.** The socket recipe is `getRequestIP()` from `@tanstack/react-start/server`, called with no options. It reads the request from Start's request context, so it does not need the handler's `context`. The socket recipe never passes `{ xForwardedFor: true }`, which reads a header the client controls. The author did not run the Start spike and names a check the repository must make first: on the pinned Start version, `getRequestIP()` with no options returns the TCP peer address (`127.0.0.1` locally), and a forged `X-Forwarded-For` header does not change the result. If it returns `undefined` or the header value, the author re-rules.
+
+**Records the author names.** ARC-0016 and IMP-0044 for the signature, the docs-only recipes and the literal check; REQ-0083, which already says the docs give the recipes; the proxy page of the docs (IMP-0025) for the snippets and their verified or unverified marks; and the example app's proxy route (ARC-0024, IMP-0045) for `getRequestIP()` once the check has run.
