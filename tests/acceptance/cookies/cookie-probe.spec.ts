@@ -12,6 +12,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "nod
 import { join } from "node:path";
 import { type Browser, type BrowserContext, type BrowserType, test as base, expect } from "@playwright/test";
 import { makeCertificate } from "../setup/certificate.js";
+import { COOKIE_PROBE_RECORD_DIR, runStamp } from "../setup/global-setup.js";
 import {
   type ManagedServer,
   REPO_ROOT,
@@ -32,8 +33,11 @@ import {
   type PlantMethod,
   type ProbeRecord,
   type StoredCookie,
+  DEV_NAMES,
+  PROD_NAMES,
   caseRecord,
   cookieLine,
+  forgedAccessToken,
   formatRecord,
   gateFor,
   junkRefresh,
@@ -44,8 +48,6 @@ const APP_HOST = "app.evo-probe.test";
 const SIBLING_HOST = "sibling.evo-probe.test";
 const REGISTRABLE_DOMAIN = "evo-probe.test";
 const BASE_PATH = "/auth";
-const DEV_NAMES = { session: "evo_session", refresh: "evo_refresh", uat: "evo_uat" } as const;
-const PROD_NAMES = { session: "__Host-evo_session", refresh: "__Secure-evo_refresh", uat: "__Host-evo_uat" } as const;
 const LOOKALIKE_LEADS = [
   ["U+00A0", String.fromCodePoint(0xa0)],
   ["U+FEFF", String.fromCodePoint(0xfeff)],
@@ -57,7 +59,7 @@ const PROD_DUPLICATES = 5;
 // deepest, so every planted path covers it and the browser sends the longer-path values ahead of the real one.
 const nestedPath = (depth: number): string => `${BASE_PATH}${"/p".repeat(depth)}`;
 const PROBE_PATH = `${nestedPath(Math.max(...DEV_DUPLICATE_COUNTS, PROD_DUPLICATES))}/probe`;
-const RECORD_DIR = join(REPO_ROOT, "temp", "acceptance", "cookie-probe");
+const RECORD_DIR = COOKIE_PROBE_RECORD_DIR;
 const SERVER_SCRIPT = join(REPO_ROOT, "tests", "acceptance", "cookies", "probe-server.ts");
 const PROXY_SCRIPT = join(REPO_ROOT, "tests", "acceptance", "setup", "proxy.ts");
 
@@ -77,6 +79,8 @@ const test = base.extend<object, { probe: Probe }>({
       let failure: unknown;
       try {
         const certificate = makeCertificate(dir, [APP_HOST, SIBLING_HOST]);
+        // Node runs probe-server.ts and proxy.ts as they are, through its built-in type stripping (erasable TypeScript
+        // only), which is on by default from Node 22.18 and 23.6; this repository runs Node 26.
         const server = await startServer({
           role: "probe server",
           command: process.execPath,
@@ -264,6 +268,10 @@ function prodPlants(sessionId: string, how: PlantMethod): Plant[] {
   const plants: Plant[] = [
     plant("nameless cookie whose value starts with the uat name", "", `${PROD_NAMES.uat}=${forged()}`, "/", false),
     plant("lower-case __host- uat name with Domain", PROD_NAMES.uat.toLowerCase(), forged(), "/", false),
+    // A store keys a nameless cookie by its domain and path alone, so the second nameless plant takes another path
+    // that still covers the probe request, or it would replace the first.
+    plant("nameless cookie whose value starts with the session name", "", `${PROD_NAMES.session}=${forgedAccessToken()}`, BASE_PATH, false),
+    plant("lower-case __host- session name with Domain", PROD_NAMES.session.toLowerCase(), forgedAccessToken(), "/", false),
   ];
   for (const [code, lead] of LOOKALIKE_LEADS) {
     plants.push(plant(`${code} + uat name`, `${lead}${PROD_NAMES.uat}`, forged(), "/", false));
@@ -405,6 +413,7 @@ test("development cookie mode over http: planted refresh duplicates and lookalik
       browser: browserName,
       browserVersion: browser.version(),
       platform: process.platform,
+      ...runStamp(),
       ...gate,
       origin: "http://127.0.0.1:<port>",
       leg: { ran: true, method: "plain http on a loopback address" },
@@ -436,6 +445,7 @@ test("production cookie names over https on sibling hosts: signed in, signed out
       browser: browserName,
       browserVersion: browser.version(),
       platform: process.platform,
+      ...runStamp(),
       ...gate,
       hosts: { app: APP_HOST, sibling: SIBLING_HOST, registrableDomain: REGISTRABLE_DOMAIN },
       leg: baseline.ok ? { ran: true, method: "loopback proxy and ignoreHTTPSErrors", attempts } : { ran: false, method: "not run", attempts },

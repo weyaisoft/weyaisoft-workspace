@@ -75,6 +75,20 @@ export function escapeBytes(bytes: Uint8Array): string {
   return out;
 }
 
+/** The bytes escapeBytes wrote. */
+export function unescapeBytes(text: string): Uint8Array {
+  const bytes: number[] = [];
+  for (let i = 0; i < text.length; i++) {
+    if (text[i] === "\\" && text[i + 1] === "x") {
+      bytes.push(Number.parseInt(text.slice(i + 2, i + 4), 16));
+      i += 3;
+    } else {
+      bytes.push(text.charCodeAt(i));
+    }
+  }
+  return new Uint8Array(bytes);
+}
+
 const utf8 = new TextDecoder("utf-8");
 
 function trimSpaceTab(bytes: Uint8Array): Uint8Array {
@@ -157,6 +171,12 @@ export function junkRefresh(sessionId: string): string {
   return `${sessionId}.0.${randomBytes(32).toString("base64url")}.${randomBytes(32).toString("base64url")}`;
 }
 
+/** A forged access token in the JWT shape (header.payload.signature, base64url), unique per call. */
+export function forgedAccessToken(): string {
+  const part = (value: string): string => Buffer.from(value, "utf8").toString("base64url");
+  return `${part('{"alg":"ES256","typ":"JWT"}')}.${part('{"sub":"forged"}')}.${randomBytes(64).toString("base64url")}`;
+}
+
 /** The Set-Cookie or document.cookie text of a planted cookie. */
 export function cookieLine(plant: Plant): string {
   let line = `${plant.name === "" ? "" : plant.name}=${plant.value}; Path=${plant.path}`;
@@ -217,6 +237,10 @@ export interface Names {
   readonly refresh: string;
   readonly uat: string;
 }
+
+/** The product's cookie names in the development cookie mode and in production, for the prefix evo. */
+export const DEV_NAMES: Names = { session: "evo_session", refresh: "evo_refresh", uat: "evo_uat" };
+export const PROD_NAMES: Names = { session: "__Host-evo_session", refresh: "__Secure-evo_refresh", uat: "__Host-evo_uat" };
 
 export type RunName = "development" | "production";
 export type CaseState = "signed in" | "signed out" | "never signed in";
@@ -348,29 +372,89 @@ export function caseRecord(input: CaseInput): CaseRecord {
 }
 
 /**
+ * One check of a rule: an id, what it reads, and the findings it gives for a case. The rules below are lists of
+ * checks, and the probe's proof (gate.spec.ts) reads the same lists, so it fails when a check has no case that breaks it.
+ */
+export interface CaseCheck {
+  readonly id: string;
+  readonly reads: string;
+  readonly find: (c: CaseRecord) => readonly string[];
+}
+
+/**
  * The strict rule, for a browser whose cookie handling is under test: no planted value is sent or read as the real
  * uat, session or refresh cookie. Signed in, the reader returns the real uat and session and the matcher uses the real
  * refresh value after one session read; signed out, the uat is 0 and no session is read; never signed in, there is no
  * uat, no candidate and no session read.
  */
-export function gatedFindings(c: CaseRecord): string[] {
-  const p = c.product;
-  const out: string[] = [];
-  if (c.plantedSentAsRealUat.length > 0) out.push(`a planted value was sent as the real uat: ${c.plantedSentAsRealUat.join(" | ")}`);
-  if (c.plantedSentAsRealSession.length > 0) out.push(`a planted value was sent as the real session cookie: ${c.plantedSentAsRealSession.join(" | ")}`);
-  for (const read of c.readerReadPlanted) out.push(`the reader returned a planted value as a product cookie: ${read}`);
-  if (p.usedRefresh !== null && p.usedRefresh !== REAL_REFRESH) out.push(`the matcher used a planted refresh value: ${p.usedRefresh}`);
-  if (p.readerUat !== c.realUat) out.push(`the reader's uat is ${JSON.stringify(p.readerUat)}, not ${JSON.stringify(c.realUat)}`);
-  if (c.state === "signed in") {
-    if (p.readerSession !== REAL_SESSION) out.push(`the reader's session cookie is ${JSON.stringify(p.readerSession)}, not the real one`);
-    if (p.usedRefresh !== REAL_REFRESH) out.push(`the matcher used ${JSON.stringify(p.usedRefresh)}, not the real refresh value`);
-    if (p.sessionReads !== 1) out.push(`the match took ${p.sessionReads} session reads, not 1`);
-  } else {
-    if (c.state === "never signed in" && p.candidatesForUat !== 0) out.push(`never signed in, the reader gave ${p.candidatesForUat} candidates`);
-    if (p.sessionFound || p.sessionReads !== 0) out.push(`${c.state}, a session was found or read (${p.sessionReads} session reads)`);
-  }
-  return out;
-}
+export const STRICT_CHECKS: readonly CaseCheck[] = [
+  {
+    id: "strict.sent-as-real-uat",
+    reads: "plantedSentAsRealUat",
+    find: (c) => (c.plantedSentAsRealUat.length > 0 ? [`a planted value was sent as the real uat: ${c.plantedSentAsRealUat.join(" | ")}`] : []),
+  },
+  {
+    id: "strict.sent-as-real-session",
+    reads: "plantedSentAsRealSession",
+    find: (c) =>
+      c.plantedSentAsRealSession.length > 0 ? [`a planted value was sent as the real session cookie: ${c.plantedSentAsRealSession.join(" | ")}`] : [],
+  },
+  {
+    id: "strict.reader-read-planted",
+    reads: "readerReadPlanted",
+    find: (c) => c.readerReadPlanted.map((read) => `the reader returned a planted value as a product cookie: ${read}`),
+  },
+  {
+    id: "strict.matcher-used-planted",
+    reads: "product.usedRefresh",
+    find: (c) =>
+      c.product.usedRefresh !== null && c.product.usedRefresh !== REAL_REFRESH ? [`the matcher used a planted refresh value: ${c.product.usedRefresh}`] : [],
+  },
+  {
+    id: "strict.uat-not-real",
+    reads: "product.readerUat, realUat",
+    find: (c) =>
+      c.product.readerUat !== c.realUat ? [`the reader's uat is ${JSON.stringify(c.product.readerUat)}, not ${JSON.stringify(c.realUat)}`] : [],
+  },
+  {
+    id: "strict.signed-in-session-not-real",
+    reads: "state, product.readerSession",
+    find: (c) =>
+      c.state === "signed in" && c.product.readerSession !== REAL_SESSION
+        ? [`the reader's session cookie is ${JSON.stringify(c.product.readerSession)}, not the real one`]
+        : [],
+  },
+  {
+    id: "strict.signed-in-refresh-not-real",
+    reads: "state, product.usedRefresh",
+    find: (c) =>
+      c.state === "signed in" && c.product.usedRefresh !== REAL_REFRESH
+        ? [`the matcher used ${JSON.stringify(c.product.usedRefresh)}, not the real refresh value`]
+        : [],
+  },
+  {
+    id: "strict.signed-in-one-session-read",
+    reads: "state, product.sessionReads",
+    find: (c) => (c.state === "signed in" && c.product.sessionReads !== 1 ? [`the match took ${c.product.sessionReads} session reads, not 1`] : []),
+  },
+  {
+    id: "strict.never-signed-in-no-candidates",
+    reads: "state, product.candidatesForUat",
+    find: (c) =>
+      c.state === "never signed in" && c.product.candidatesForUat !== 0 ? [`never signed in, the reader gave ${c.product.candidatesForUat} candidates`] : [],
+  },
+  {
+    id: "strict.not-signed-in-no-session",
+    reads: "state, product.sessionFound, product.sessionReads",
+    find: (c) =>
+      c.state !== "signed in" && (c.product.sessionFound || c.product.sessionReads !== 0)
+        ? [`${c.state}, a session was found or read (${c.product.sessionReads} session reads)`]
+        : [],
+  },
+];
+
+// The fail-closed rule's conditions on a planted uat that arrived under the real name beside the real uat.
+const uatBesideReal = (c: CaseRecord): boolean => c.run === "production" && c.plantedSentAsRealUat.length > 0 && c.realUatSent;
 
 /**
  * The fail-closed rule, for a browser build whose cookie store does not enforce the cookie prefixes. In the
@@ -378,20 +462,58 @@ export function gatedFindings(c: CaseRecord): string[] {
  * is also present, the name counts as absent; for uat that leaves no candidates, no storage read and no session. In
  * no case does the matcher use a planted refresh value.
  */
+export const FAIL_CLOSED_CHECKS: readonly CaseCheck[] = [
+  {
+    id: "failClosed.matcher-used-planted",
+    reads: "product.usedRefresh",
+    find: (c) =>
+      c.product.usedRefresh !== null && c.product.usedRefresh !== REAL_REFRESH ? [`the matcher used a planted refresh value: ${c.product.usedRefresh}`] : [],
+  },
+  {
+    id: "failClosed.uat-beside-real.reader-uat",
+    reads: "run, plantedSentAsRealUat, realUatSent, product.readerUat",
+    find: (c) =>
+      uatBesideReal(c) && c.product.readerUat !== null
+        ? [`a planted uat arrived beside the real one and the reader still gave uat ${JSON.stringify(c.product.readerUat)}`]
+        : [],
+  },
+  {
+    id: "failClosed.uat-beside-real.candidates",
+    reads: "run, plantedSentAsRealUat, realUatSent, product.candidatesForUat",
+    find: (c) =>
+      uatBesideReal(c) && c.product.candidatesForUat !== 0
+        ? [`a planted uat arrived beside the real one and the reader still gave ${c.product.candidatesForUat} candidates`]
+        : [],
+  },
+  {
+    id: "failClosed.uat-beside-real.session-reads",
+    reads: "run, plantedSentAsRealUat, realUatSent, product.sessionReads",
+    find: (c) =>
+      uatBesideReal(c) && c.product.sessionReads !== 0
+        ? [`a planted uat arrived beside the real one and the matcher still read the session ${c.product.sessionReads} times`]
+        : [],
+  },
+  {
+    id: "failClosed.uat-beside-real.session-found",
+    reads: "run, plantedSentAsRealUat, realUatSent, product.sessionFound",
+    find: (c) => (uatBesideReal(c) && c.product.sessionFound ? ["a planted uat arrived beside the real one and a session was still found"] : []),
+  },
+  {
+    id: "failClosed.session-beside-real.reader-session",
+    reads: "run, plantedSentAsRealSession, realSessionSent, product.readerSession",
+    find: (c) =>
+      c.run === "production" && c.plantedSentAsRealSession.length > 0 && c.realSessionSent && c.product.readerSession !== null
+        ? [`a planted session cookie arrived beside the real one and the reader still gave ${JSON.stringify(c.product.readerSession)}`]
+        : [],
+  },
+];
+
+export function gatedFindings(c: CaseRecord): string[] {
+  return STRICT_CHECKS.flatMap((check) => check.find(c));
+}
+
 export function failClosedFindings(c: CaseRecord): string[] {
-  const p = c.product;
-  const out: string[] = [];
-  if (p.usedRefresh !== null && p.usedRefresh !== REAL_REFRESH) out.push(`the matcher used a planted refresh value: ${p.usedRefresh}`);
-  if (c.run === "production" && c.plantedSentAsRealUat.length > 0 && c.realUatSent) {
-    if (p.readerUat !== null) out.push(`a planted uat arrived beside the real one and the reader still gave uat ${JSON.stringify(p.readerUat)}`);
-    if (p.candidatesForUat !== 0) out.push(`a planted uat arrived beside the real one and the reader still gave ${p.candidatesForUat} candidates`);
-    if (p.sessionReads !== 0) out.push(`a planted uat arrived beside the real one and the matcher still read the session ${p.sessionReads} times`);
-    if (p.sessionFound) out.push("a planted uat arrived beside the real one and a session was still found");
-  }
-  if (c.run === "production" && c.plantedSentAsRealSession.length > 0 && c.realSessionSent && p.readerSession !== null) {
-    out.push(`a planted session cookie arrived beside the real one and the reader still gave ${JSON.stringify(p.readerSession)}`);
-  }
-  return out;
+  return FAIL_CLOSED_CHECKS.flatMap((check) => check.find(c));
 }
 
 export const NON_CONFORMING_LABEL = "non-conforming-test-build";
@@ -428,19 +550,42 @@ export interface ProbeRecord {
 
 const OUTCOMES: readonly string[] = ["stored and sent", "stored and not sent", "refused"];
 
-/**
- * Everything that fails a record: an incomplete record (the leg did not run, an expected case is missing, a planted
- * cookie has no outcome), then each case judged by the record's gate. Expected cases are "case (how)" keys.
- */
+/** One completeness check of a record, read by recordFindings and by the proof like the case checks. */
+export interface RecordCheck {
+  readonly id: string;
+  readonly reads: string;
+  readonly find: (record: ProbeRecord, expectedCases: readonly string[]) => readonly string[];
+}
+
+const caseKey = (c: CaseRecord): string => `${c.case} (${c.how})`;
+
+/** A record is complete when its leg ran, it holds every expected case, and every planted cookie has an outcome. */
+export const RECORD_CHECKS: readonly RecordCheck[] = [
+  {
+    id: "record.leg-ran",
+    reads: "leg.ran",
+    find: (record) => (record.leg.ran ? [] : ["the leg did not run"]),
+  },
+  {
+    id: "record.case-missing",
+    reads: "cases",
+    find: (record, expectedCases) =>
+      expectedCases.filter((expected) => !record.cases.some((c) => caseKey(c) === expected)).map((expected) => `the record has no case ${expected}`),
+  },
+  {
+    id: "record.planted-outcome",
+    reads: "cases[].planted[].outcome",
+    find: (record) =>
+      record.cases.flatMap((c) => c.planted.filter((p) => !OUTCOMES.includes(p.outcome)).map((p) => `${caseKey(c)}: ${p.label} has no outcome`)),
+  },
+];
+
+/** Everything that fails a record: the completeness checks, then each case judged by the record's gate. */
 export function recordFindings(record: ProbeRecord, expectedCases: readonly string[]): string[] {
-  const out: string[] = [];
-  if (!record.leg.ran) out.push("the leg did not run");
-  const present = record.cases.map((c) => `${c.case} (${c.how})`);
-  for (const expected of expectedCases) if (!present.includes(expected)) out.push(`the record has no case ${expected}`);
+  const out = RECORD_CHECKS.flatMap((check) => check.find(record, expectedCases));
   for (const c of record.cases) {
-    for (const p of c.planted) if (!OUTCOMES.includes(p.outcome)) out.push(`${c.case} (${c.how}): ${p.label} has no outcome`);
     const findings = record.gate === "gated" ? gatedFindings(c) : failClosedFindings(c);
-    out.push(...findings.map((finding) => `${c.case} (${c.how}): ${finding}`));
+    out.push(...findings.map((finding) => `${caseKey(c)}: ${finding}`));
   }
   return out;
 }

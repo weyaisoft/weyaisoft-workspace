@@ -1,30 +1,221 @@
 // trace: BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0029 BRN-0031 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 REQ-0035 REQ-0042 REQ-0081 ARC-0025 ARC-0032 IMP-0050 TST-0072
-// The cookie probe's rules fed recorded cases, with no browser: the strict rule refuses what WebKit on Windows really
-// sent, so a browser held to it that behaved the same way would fail the probe; the fail-closed rule accepts those
-// cases but refuses each one changed to break it; the gate is chosen by browser and platform; and an incomplete record
-// fails whatever its gate. The cases are the probe's own recordings (recorded-cases.ts); nothing in the product is changed.
+// The cookie probe's rules fed recorded cases, with no browser. Every check of the strict rule, the fail-closed rule
+// and the record's completeness has a breaking case here: a recorded case the rule accepts, changed in exactly the
+// fact that check reads, which must give exactly that check's finding through the rule. A test reads the rules'
+// check tables and fails when a check has no breaking case, or a breaking case names a check the rules lack, so a
+// check cannot be dropped or emptied without this file failing. The gate itself is chosen by browser and platform,
+// and the strict rule refuses what WebKit on Windows really sent. Nothing in the product is changed to make a case.
 
 import { expect, test } from "@playwright/test";
 import {
+  type CaseCheck,
   type CaseRecord,
+  FAIL_CLOSED_CHECKS,
   NON_CONFORMING_LABEL,
   type ProbeRecord,
-  REAL_REFRESH,
+  RECORD_CHECKS,
+  STRICT_CHECKS,
   failClosedFindings,
   gateFor,
   gatedFindings,
   recordFindings,
 } from "./record.js";
 import {
+  CHROMIUM_PRODUCTION_NEVER_SIGNED_IN,
   CHROMIUM_PRODUCTION_SIGNED_IN,
+  CHROMIUM_PRODUCTION_SIGNED_OUT,
   WEBKIT_DEVELOPMENT_U2000,
   WEBKIT_PRODUCTION_NEVER_SIGNED_IN,
   WEBKIT_PRODUCTION_SIGNED_IN,
 } from "./recorded-cases.js";
 
-const changed = (base: CaseRecord, product: Partial<CaseRecord["product"]>): CaseRecord => ({ ...base, product: { ...base.product, ...product } });
+type Product = CaseRecord["product"];
+const withProduct = (base: CaseRecord, product: Partial<Product>): CaseRecord => ({ ...base, product: { ...base.product, ...product } });
+const withFacts = (base: CaseRecord, facts: Partial<CaseRecord>): CaseRecord => ({ ...base, ...facts });
 const key = (c: CaseRecord): string => `${c.case} (${c.how})`;
 const PLANTED_REFRESH = "other: generation 0, nonce hash AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA";
+const FORGED_UAT = "9.AAAAAAAAAAAAAAAAAAAAAA";
+const FORGED_SESSION = "eyJhbGciOiJFUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJmb3JnZWQifQ.c2ln";
+
+interface CaseBreak {
+  readonly check: string;
+  readonly base: CaseRecord;
+  readonly changed: CaseRecord;
+  readonly finding: string;
+}
+
+/** A breaking case for each strict check, from Chromium's recorded production cases, which the strict rule accepts. */
+const STRICT_BREAKS: readonly CaseBreak[] = [
+  {
+    check: "strict.sent-as-real-uat",
+    base: CHROMIUM_PRODUCTION_SIGNED_IN,
+    changed: withFacts(CHROMIUM_PRODUCTION_SIGNED_IN, { plantedSentAsRealUat: [`__Host-evo_uat=${FORGED_UAT}`] }),
+    finding: `a planted value was sent as the real uat: __Host-evo_uat=${FORGED_UAT}`,
+  },
+  {
+    check: "strict.sent-as-real-session",
+    base: CHROMIUM_PRODUCTION_SIGNED_IN,
+    changed: withFacts(CHROMIUM_PRODUCTION_SIGNED_IN, { plantedSentAsRealSession: [`__Host-evo_session=${FORGED_SESSION}`] }),
+    finding: `a planted value was sent as the real session cookie: __Host-evo_session=${FORGED_SESSION}`,
+  },
+  {
+    check: "strict.reader-read-planted",
+    base: CHROMIUM_PRODUCTION_SIGNED_OUT,
+    changed: withFacts(CHROMIUM_PRODUCTION_SIGNED_OUT, { readerReadPlanted: ["session: nameless cookie whose value starts with the session name"] }),
+    finding: "the reader returned a planted value as a product cookie: session: nameless cookie whose value starts with the session name",
+  },
+  {
+    check: "strict.matcher-used-planted",
+    base: CHROMIUM_PRODUCTION_NEVER_SIGNED_IN,
+    changed: withProduct(CHROMIUM_PRODUCTION_NEVER_SIGNED_IN, { matchOutcome: "match", usedRefresh: PLANTED_REFRESH }),
+    finding: `the matcher used a planted refresh value: ${PLANTED_REFRESH}`,
+  },
+  {
+    check: "strict.uat-not-real",
+    base: CHROMIUM_PRODUCTION_SIGNED_OUT,
+    changed: withProduct(CHROMIUM_PRODUCTION_SIGNED_OUT, { readerUat: FORGED_UAT }),
+    finding: `the reader's uat is ${JSON.stringify(FORGED_UAT)}, not "0"`,
+  },
+  {
+    check: "strict.signed-in-session-not-real",
+    base: CHROMIUM_PRODUCTION_SIGNED_IN,
+    changed: withProduct(CHROMIUM_PRODUCTION_SIGNED_IN, { readerSession: null }),
+    finding: "the reader's session cookie is null, not the real one",
+  },
+  {
+    check: "strict.signed-in-refresh-not-real",
+    base: CHROMIUM_PRODUCTION_SIGNED_IN,
+    changed: withProduct(CHROMIUM_PRODUCTION_SIGNED_IN, { matchOutcome: "none", matchKind: null, usedRefresh: null }),
+    finding: "the matcher used null, not the real refresh value",
+  },
+  {
+    check: "strict.signed-in-one-session-read",
+    base: CHROMIUM_PRODUCTION_SIGNED_IN,
+    changed: withProduct(CHROMIUM_PRODUCTION_SIGNED_IN, { sessionReads: 2 }),
+    finding: "the match took 2 session reads, not 1",
+  },
+  {
+    check: "strict.never-signed-in-no-candidates",
+    base: CHROMIUM_PRODUCTION_NEVER_SIGNED_IN,
+    changed: withProduct(CHROMIUM_PRODUCTION_NEVER_SIGNED_IN, { candidatesForUat: 5 }),
+    finding: "never signed in, the reader gave 5 candidates",
+  },
+  {
+    check: "strict.not-signed-in-no-session",
+    base: CHROMIUM_PRODUCTION_SIGNED_OUT,
+    changed: withProduct(CHROMIUM_PRODUCTION_SIGNED_OUT, { sessionReads: 1 }),
+    finding: "signed out, a session was found or read (1 session reads)",
+  },
+];
+
+/** A breaking case for each fail-closed check, from WebKit's recorded production cases, which the fail-closed rule accepts. */
+const FAIL_CLOSED_BREAKS: readonly CaseBreak[] = [
+  {
+    check: "failClosed.matcher-used-planted",
+    base: WEBKIT_PRODUCTION_NEVER_SIGNED_IN,
+    changed: withProduct(WEBKIT_PRODUCTION_NEVER_SIGNED_IN, { matchOutcome: "match", usedRefresh: PLANTED_REFRESH }),
+    finding: `the matcher used a planted refresh value: ${PLANTED_REFRESH}`,
+  },
+  {
+    check: "failClosed.uat-beside-real.reader-uat",
+    base: WEBKIT_PRODUCTION_SIGNED_IN,
+    changed: withProduct(WEBKIT_PRODUCTION_SIGNED_IN, { readerUat: FORGED_UAT }),
+    finding: `a planted uat arrived beside the real one and the reader still gave uat ${JSON.stringify(FORGED_UAT)}`,
+  },
+  {
+    check: "failClosed.uat-beside-real.candidates",
+    base: WEBKIT_PRODUCTION_SIGNED_IN,
+    changed: withProduct(WEBKIT_PRODUCTION_SIGNED_IN, { candidatesForUat: 1 }),
+    finding: "a planted uat arrived beside the real one and the reader still gave 1 candidates",
+  },
+  {
+    check: "failClosed.uat-beside-real.session-reads",
+    base: WEBKIT_PRODUCTION_SIGNED_IN,
+    changed: withProduct(WEBKIT_PRODUCTION_SIGNED_IN, { sessionReads: 1 }),
+    finding: "a planted uat arrived beside the real one and the matcher still read the session 1 times",
+  },
+  {
+    check: "failClosed.uat-beside-real.session-found",
+    base: WEBKIT_PRODUCTION_SIGNED_IN,
+    changed: withProduct(WEBKIT_PRODUCTION_SIGNED_IN, { sessionFound: true }),
+    finding: "a planted uat arrived beside the real one and a session was still found",
+  },
+  {
+    check: "failClosed.session-beside-real.reader-session",
+    base: WEBKIT_PRODUCTION_SIGNED_IN,
+    changed: withProduct(WEBKIT_PRODUCTION_SIGNED_IN, { readerSession: FORGED_SESSION }),
+    finding: `a planted session cookie arrived beside the real one and the reader still gave ${JSON.stringify(FORGED_SESSION)}`,
+  },
+];
+
+// A complete record of recorded WebKit cases, judged by the fail-closed rule, which it passes.
+const COMPLETE: ProbeRecord = { gate: "recorded", leg: { ran: true }, cases: [WEBKIT_PRODUCTION_SIGNED_IN, WEBKIT_PRODUCTION_NEVER_SIGNED_IN] };
+const COMPLETE_EXPECTED = COMPLETE.cases.map(key);
+
+interface RecordBreak {
+  readonly check: string;
+  readonly record: ProbeRecord;
+  readonly expected: readonly string[];
+  readonly finding: string;
+}
+
+/** A breaking case for each completeness check. */
+const RECORD_BREAKS: readonly RecordBreak[] = [
+  { check: "record.leg-ran", record: { ...COMPLETE, leg: { ran: false } }, expected: COMPLETE_EXPECTED, finding: "the leg did not run" },
+  {
+    check: "record.case-missing",
+    record: COMPLETE,
+    expected: [...COMPLETE_EXPECTED, "production: sibling plants, signed out (document.cookie)"],
+    finding: "the record has no case production: sibling plants, signed out (document.cookie)",
+  },
+  {
+    check: "record.planted-outcome",
+    record: {
+      ...COMPLETE,
+      cases: [
+        { ...WEBKIT_PRODUCTION_SIGNED_IN, planted: WEBKIT_PRODUCTION_SIGNED_IN.planted.map((p, i) => (i === 0 ? { ...p, outcome: "unknown" as never } : p)) },
+        WEBKIT_PRODUCTION_NEVER_SIGNED_IN,
+      ],
+    },
+    expected: COMPLETE_EXPECTED,
+    finding: `${key(WEBKIT_PRODUCTION_SIGNED_IN)}: ${WEBKIT_PRODUCTION_SIGNED_IN.planted[0]?.label} has no outcome`,
+  },
+];
+
+const findCheck = (table: readonly CaseCheck[], id: string): CaseCheck => {
+  const check = table.find((candidate) => candidate.id === id);
+  if (check === undefined) throw new Error(`the rules have no check ${id}`);
+  return check;
+};
+
+test("every check in the rules has exactly one breaking case, and every breaking case names a check the rules have", () => {
+  const checkIds = [...STRICT_CHECKS, ...FAIL_CLOSED_CHECKS, ...RECORD_CHECKS].map((check) => check.id);
+  const breakIds = [...STRICT_BREAKS, ...FAIL_CLOSED_BREAKS, ...RECORD_BREAKS].map((caseBreak) => caseBreak.check);
+  expect(new Set(checkIds).size, "check ids are unique").toBe(checkIds.length);
+  expect([...breakIds].sort()).toEqual([...checkIds].sort());
+});
+
+for (const [rule, table, breaks, judge] of [
+  ["strict", STRICT_CHECKS, STRICT_BREAKS, gatedFindings],
+  ["fail-closed", FAIL_CLOSED_CHECKS, FAIL_CLOSED_BREAKS, failClosedFindings],
+] as const) {
+  for (const caseBreak of breaks) {
+    test(`${rule} rule: ${caseBreak.check} gives its finding when only the fact it reads is changed`, () => {
+      expect(judge(caseBreak.base), "the recorded case passes the rule").toEqual([]);
+      expect(judge(caseBreak.changed)).toEqual([caseBreak.finding]);
+      expect(findCheck(table, caseBreak.check).find(caseBreak.changed)).toEqual([caseBreak.finding]);
+    });
+  }
+}
+
+for (const recordBreak of RECORD_BREAKS) {
+  test(`record completeness: ${recordBreak.check} gives its finding`, () => {
+    expect(recordFindings(COMPLETE, COMPLETE_EXPECTED), "the complete record passes").toEqual([]);
+    expect(recordFindings(recordBreak.record, recordBreak.expected)).toEqual([recordBreak.finding]);
+    const check = RECORD_CHECKS.find((candidate) => candidate.id === recordBreak.check);
+    expect(check?.find(recordBreak.record, recordBreak.expected)).toEqual([recordBreak.finding]);
+  });
+}
 
 test("the gate is chosen by browser and platform, not by outcome", () => {
   expect(gateFor("webkit", "win32")).toMatchObject({ gate: "recorded", buildLabel: NON_CONFORMING_LABEL });
@@ -32,49 +223,11 @@ test("the gate is chosen by browser and platform, not by outcome", () => {
   for (const browser of ["chromium", "firefox"]) expect(gateFor(browser, "win32")).toEqual({ gate: "gated" });
 });
 
-test("the strict rule accepts Chromium's recorded case and refuses each recorded WebKit case", () => {
-  expect(gatedFindings(CHROMIUM_PRODUCTION_SIGNED_IN)).toEqual([]);
+test("what WebKit on Windows really sent fails the strict rule and passes the fail-closed rule", () => {
   expect(gatedFindings(WEBKIT_PRODUCTION_SIGNED_IN)).toContainEqual(expect.stringMatching(/^a planted value was sent as the real uat: __Host-evo_uat=1\./));
+  expect(gatedFindings(WEBKIT_PRODUCTION_SIGNED_IN)).toContainEqual(expect.stringMatching(/^a planted value was sent as the real session cookie: __Host-evo_session=eyJ/));
   expect(gatedFindings(WEBKIT_PRODUCTION_NEVER_SIGNED_IN)).toContainEqual(expect.stringMatching(/^the reader returned a planted value as a product cookie: uat: nameless cookie/));
   expect(gatedFindings(WEBKIT_DEVELOPMENT_U2000)).toContainEqual(expect.stringMatching(/^a planted value was sent as the real uat: evo_uat=3\./));
-});
-
-test("a recorded WebKit case judged as if from a gated browser fails the record", () => {
-  const cases = [WEBKIT_PRODUCTION_SIGNED_IN, WEBKIT_PRODUCTION_NEVER_SIGNED_IN];
-  const expected = cases.map(key);
-  expect(recordFindings({ gate: "gated", leg: { ran: true }, cases }, expected)).not.toEqual([]);
-  expect(recordFindings({ gate: "recorded", leg: { ran: true }, cases }, expected)).toEqual([]);
-});
-
-test("the fail-closed rule accepts the recorded WebKit cases and refuses each one changed to break it", () => {
   for (const c of [WEBKIT_PRODUCTION_SIGNED_IN, WEBKIT_PRODUCTION_NEVER_SIGNED_IN, WEBKIT_DEVELOPMENT_U2000]) expect(failClosedFindings(c)).toEqual([]);
-  // A planted uat beside the real one, but the reader still returns a uat and the matcher reads a session.
-  const forged = WEBKIT_PRODUCTION_SIGNED_IN.plantedSentAsRealUat[0]?.split("=")[1] ?? "";
-  const readThrough = changed(WEBKIT_PRODUCTION_SIGNED_IN, { readerUat: forged, candidatesForUat: 1, sessionReads: 1, sessionFound: true });
-  expect(failClosedFindings(readThrough)).toEqual([
-    `a planted uat arrived beside the real one and the reader still gave uat ${JSON.stringify(forged)}`,
-    "a planted uat arrived beside the real one and the reader still gave 1 candidates",
-    "a planted uat arrived beside the real one and the matcher still read the session 1 times",
-    "a planted uat arrived beside the real one and a session was still found",
-  ]);
-  // The matcher using a planted refresh value fails in any case, the development run included.
-  for (const c of [WEBKIT_PRODUCTION_NEVER_SIGNED_IN, WEBKIT_DEVELOPMENT_U2000, CHROMIUM_PRODUCTION_SIGNED_IN]) {
-    const planted = changed(c, { matchOutcome: "match", usedRefresh: PLANTED_REFRESH });
-    expect(failClosedFindings(planted)).toEqual([`the matcher used a planted refresh value: ${PLANTED_REFRESH}`]);
-    expect(gatedFindings(planted)).toContain(`the matcher used a planted refresh value: ${PLANTED_REFRESH}`);
-  }
-  expect(failClosedFindings(changed(WEBKIT_DEVELOPMENT_U2000, { usedRefresh: REAL_REFRESH }))).toEqual([]);
-});
-
-test("an incomplete record fails whatever its gate", () => {
-  const complete: ProbeRecord = { gate: "recorded", leg: { ran: true }, cases: [WEBKIT_PRODUCTION_SIGNED_IN] };
-  const expected = [key(WEBKIT_PRODUCTION_SIGNED_IN), "production: sibling plants, signed out (document.cookie)"];
-  for (const gate of ["recorded", "gated"] as const) {
-    expect(recordFindings({ ...complete, gate, cases: [CHROMIUM_PRODUCTION_SIGNED_IN] }, [key(CHROMIUM_PRODUCTION_SIGNED_IN), expected[1] as string])).toContain(
-      "the record has no case production: sibling plants, signed out (document.cookie)",
-    );
-    expect(recordFindings({ ...complete, gate, leg: { ran: false }, cases: [] }, [])).toEqual(["the leg did not run"]);
-  }
-  const noOutcome = { ...WEBKIT_PRODUCTION_SIGNED_IN, planted: WEBKIT_PRODUCTION_SIGNED_IN.planted.map((p, i) => (i === 0 ? { ...p, outcome: "unknown" as never } : p)) };
-  expect(recordFindings({ ...complete, cases: [noOutcome] }, [key(noOutcome)])).toHaveLength(1);
+  expect(recordFindings({ ...COMPLETE, gate: "gated" }, COMPLETE_EXPECTED)).not.toEqual([]);
 });

@@ -106,18 +106,34 @@ export async function leftoverAcceptanceProcesses(): Promise<ProcessEntry[]> {
   );
 }
 
-/** Every process descended from rootPid, children before nothing in particular; rootPid itself is not included. */
+/**
+ * When a process started, in whole milliseconds, so processes can be ordered: from the FILETIME count (100 ns steps,
+ * beyond JavaScript's safe integers, so divided as a BigInt) on Windows, from the start date elsewhere. NaN when the
+ * platform gave no start time.
+ */
+export function startOrder(entry: { readonly created: string }): number {
+  if (process.platform !== "win32") return Date.parse(entry.created);
+  return /^\d+$/.test(entry.created) ? Number(BigInt(entry.created) / 10_000n) : Number.NaN;
+}
+
+/**
+ * Every process descended from rootPid; rootPid itself is not included. A process counts as a child only if it started
+ * no earlier than its parent: Windows keeps a process's parent PID after the parent exits, and once that PID is reused
+ * an unrelated older process would otherwise look like a child of the new holder.
+ */
 export function descendantsIn(table: readonly ProcessEntry[], rootPid: number): ProcessEntry[] {
+  const root = table.find((entry) => entry.pid === rootPid);
+  if (root === undefined) return [];
   const found: ProcessEntry[] = [];
-  const frontier = [rootPid];
+  const frontier: ProcessEntry[] = [root];
   const seen = new Set<number>([rootPid]);
   while (frontier.length > 0) {
-    const parent = frontier.pop() as number;
+    const parent = frontier.pop() as ProcessEntry;
     for (const entry of table) {
-      if (entry.ppid === parent && !seen.has(entry.pid)) {
+      if (entry.ppid === parent.pid && !seen.has(entry.pid) && startOrder(entry) >= startOrder(parent)) {
         seen.add(entry.pid);
         found.push(entry);
-        frontier.push(entry.pid);
+        frontier.push(entry);
       }
     }
   }

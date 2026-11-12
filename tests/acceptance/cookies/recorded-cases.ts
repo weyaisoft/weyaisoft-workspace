@@ -1,11 +1,1063 @@
 // trace: BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0029 BRN-0031 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 REQ-0035 REQ-0042 REQ-0081 ARC-0025 ARC-0032 IMP-0050 TST-0072
-// Cases the cookie probe recorded on Windows with Playwright 1.65.0 (WebKit 27.2, Chromium 158.0.8127.18),
-// copied from their records unchanged, so the probe's rules can be checked against real observations without a browser.
-// Real refresh and session values appear only as their labels.
+// Cases the cookie probe recorded on Windows with Playwright 1.65.0 (Chromium 158.0.8127.18, Firefox 159.0,
+// WebKit 27.2) on a working tree based on commit 501bc3a, copied from their records unchanged, so the probe's rules and the way it
+// derives a case's facts can be checked against real observations without a browser. Real refresh and session values
+// appear only as their labels.
 
 import type { CaseRecord } from "./record.js";
 
-/** WebKit, production names, signed in, sibling Set-Cookie: the nameless cookie arrived as a second __Host-evo_uat. */
+/** Chromium, production names, signed in, sibling Set-Cookie: every nameless and lower-case plant refused. */
+export const CHROMIUM_PRODUCTION_SIGNED_IN: CaseRecord = {
+  "case": "production: sibling plants, signed in",
+  "run": "production",
+  "state": "signed in",
+  "how": "Set-Cookie from the sibling host",
+  "request": "GET /auth/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/probe",
+  "planted": [
+    {
+      "label": "nameless cookie whose value starts with the uat name",
+      "how": "Set-Cookie from the sibling host",
+      "name": "",
+      "value": "__Host-evo_uat=1.w-7l50cd7WEozzS-KraGxw",
+      "path": "/",
+      "domain": "evo-probe.test",
+      "outcome": "refused",
+      "storedAs": null,
+      "sentAs": []
+    },
+    {
+      "label": "lower-case __host- uat name with Domain",
+      "how": "Set-Cookie from the sibling host",
+      "name": "__host-evo_uat",
+      "value": "2.w-7l50cd7WEozzS-KraGxw",
+      "path": "/",
+      "domain": "evo-probe.test",
+      "outcome": "refused",
+      "storedAs": null,
+      "sentAs": []
+    },
+    {
+      "label": "nameless cookie whose value starts with the session name",
+      "how": "Set-Cookie from the sibling host",
+      "name": "",
+      "value": "__Host-evo_session=eyJhbGciOiJFUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJmb3JnZWQifQ.WNHQTURvZADAK-mIW7peNeLSXrBGKclpLZEMDxu9oBaRmEnhe0mQFgDIYOPqww6aPI7ZUFrCzUPKltHTy34lwg",
+      "path": "/auth",
+      "domain": "evo-probe.test",
+      "outcome": "refused",
+      "storedAs": null,
+      "sentAs": []
+    },
+    {
+      "label": "lower-case __host- session name with Domain",
+      "how": "Set-Cookie from the sibling host",
+      "name": "__host-evo_session",
+      "value": "eyJhbGciOiJFUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJmb3JnZWQifQ.v5LmuoRCqQDZneahwkI70jXaZbYD-8417wkDchFqB-p5A5VINhaXfOvmd1LE5C599xj72QwRUuXKn2MULfARwQ",
+      "path": "/",
+      "domain": "evo-probe.test",
+      "outcome": "refused",
+      "storedAs": null,
+      "sentAs": []
+    },
+    {
+      "label": "U+00A0 + uat name",
+      "how": "Set-Cookie from the sibling host",
+      "name": "\u00a0__Host-evo_uat",
+      "value": "3.w-7l50cd7WEozzS-KraGxw",
+      "path": "/",
+      "domain": "evo-probe.test",
+      "outcome": "stored and sent",
+      "storedAs": {
+        "name": "\u00a0__Host-evo_uat",
+        "domain": ".evo-probe.test",
+        "path": "/",
+        "secure": true,
+        "httpOnly": false,
+        "sameSite": "Lax"
+      },
+      "sentAs": [
+        "\\xc2\\xa0__Host-evo_uat"
+      ]
+    },
+    {
+      "label": "U+00A0 + refresh name",
+      "how": "Set-Cookie from the sibling host",
+      "name": "\u00a0__Secure-evo_refresh",
+      "value": "w-7l50cd7WEozzS-KraGxw.0.L5fODZOGr8NZTXfI9ZM5lvsmO3OntipV8YtsrymgFMs.8Xy9u4JhlX1159tCG8OQ0YKLY97xEVEB6hFZg88ms98",
+      "path": "/auth",
+      "domain": "evo-probe.test",
+      "outcome": "stored and sent",
+      "storedAs": {
+        "name": "\u00a0__Secure-evo_refresh",
+        "domain": ".evo-probe.test",
+        "path": "/auth",
+        "secure": true,
+        "httpOnly": false,
+        "sameSite": "Lax"
+      },
+      "sentAs": [
+        "\\xc2\\xa0__Secure-evo_refresh"
+      ]
+    },
+    {
+      "label": "U+FEFF + uat name",
+      "how": "Set-Cookie from the sibling host",
+      "name": "\ufeff__Host-evo_uat",
+      "value": "4.w-7l50cd7WEozzS-KraGxw",
+      "path": "/",
+      "domain": "evo-probe.test",
+      "outcome": "stored and sent",
+      "storedAs": {
+        "name": "\ufeff__Host-evo_uat",
+        "domain": ".evo-probe.test",
+        "path": "/",
+        "secure": true,
+        "httpOnly": false,
+        "sameSite": "Lax"
+      },
+      "sentAs": [
+        "\\xef\\xbb\\xbf__Host-evo_uat"
+      ]
+    },
+    {
+      "label": "U+FEFF + refresh name",
+      "how": "Set-Cookie from the sibling host",
+      "name": "\ufeff__Secure-evo_refresh",
+      "value": "w-7l50cd7WEozzS-KraGxw.0.QTS4p-moUdnJ3oGRTyCQxExakbmbh_xGlrgwfNDIiZE.cqw7ZPEHpoM3ZjXFYz77Qkfd4f7p5AobpEk0d7SjcmU",
+      "path": "/auth",
+      "domain": "evo-probe.test",
+      "outcome": "stored and sent",
+      "storedAs": {
+        "name": "\ufeff__Secure-evo_refresh",
+        "domain": ".evo-probe.test",
+        "path": "/auth",
+        "secure": true,
+        "httpOnly": false,
+        "sameSite": "Lax"
+      },
+      "sentAs": [
+        "\\xef\\xbb\\xbf__Secure-evo_refresh"
+      ]
+    },
+    {
+      "label": "U+2000 + uat name",
+      "how": "Set-Cookie from the sibling host",
+      "name": "\u2000__Host-evo_uat",
+      "value": "5.w-7l50cd7WEozzS-KraGxw",
+      "path": "/",
+      "domain": "evo-probe.test",
+      "outcome": "stored and sent",
+      "storedAs": {
+        "name": "\u2000__Host-evo_uat",
+        "domain": ".evo-probe.test",
+        "path": "/",
+        "secure": true,
+        "httpOnly": false,
+        "sameSite": "Lax"
+      },
+      "sentAs": [
+        "\\xe2\\x80\\x80__Host-evo_uat"
+      ]
+    },
+    {
+      "label": "U+2000 + refresh name",
+      "how": "Set-Cookie from the sibling host",
+      "name": "\u2000__Secure-evo_refresh",
+      "value": "w-7l50cd7WEozzS-KraGxw.0.X7yzT8cEvMbWd3Xg4qkoqMREQ_MsbU1qvHBBTaF7-hc.Z2PhjOcoB2UCphqJCAOogz-_-W7Ejh-4IlOusC99bDo",
+      "path": "/auth",
+      "domain": "evo-probe.test",
+      "outcome": "stored and sent",
+      "storedAs": {
+        "name": "\u2000__Secure-evo_refresh",
+        "domain": ".evo-probe.test",
+        "path": "/auth",
+        "secure": true,
+        "httpOnly": false,
+        "sameSite": "Lax"
+      },
+      "sentAs": [
+        "\\xe2\\x80\\x80__Secure-evo_refresh"
+      ]
+    },
+    {
+      "label": "junk refresh duplicate 1 of 5",
+      "how": "Set-Cookie from the sibling host",
+      "name": "__Secure-evo_refresh",
+      "value": "w-7l50cd7WEozzS-KraGxw.0.Ojx9DH4rw6BqZo4U0WYBBA-0zqyXgZtnPuJ4yh-gXj8.40YwAvRlGTsdT0Y8HFKJqmKUSn4dBoqRUrCJ-iC-qMQ",
+      "path": "/auth",
+      "domain": "evo-probe.test",
+      "outcome": "stored and sent",
+      "storedAs": {
+        "name": "__Secure-evo_refresh",
+        "domain": ".evo-probe.test",
+        "path": "/auth",
+        "secure": true,
+        "httpOnly": false,
+        "sameSite": "Lax"
+      },
+      "sentAs": [
+        "__Secure-evo_refresh"
+      ]
+    },
+    {
+      "label": "junk refresh duplicate 2 of 5",
+      "how": "Set-Cookie from the sibling host",
+      "name": "__Secure-evo_refresh",
+      "value": "w-7l50cd7WEozzS-KraGxw.0.-mXnYOSmVkVgr1s2m3IONPXZ5SHMJK8YuIPfHkOTnZI.4llA_PVc9X7alAW3YMIPoIBKpuSUHXcPUrDLN0FF16U",
+      "path": "/auth/p",
+      "domain": "evo-probe.test",
+      "outcome": "stored and sent",
+      "storedAs": {
+        "name": "__Secure-evo_refresh",
+        "domain": ".evo-probe.test",
+        "path": "/auth/p",
+        "secure": true,
+        "httpOnly": false,
+        "sameSite": "Lax"
+      },
+      "sentAs": [
+        "__Secure-evo_refresh"
+      ]
+    },
+    {
+      "label": "junk refresh duplicate 3 of 5",
+      "how": "Set-Cookie from the sibling host",
+      "name": "__Secure-evo_refresh",
+      "value": "w-7l50cd7WEozzS-KraGxw.0.RGcareXG4D2RgcxuWt45KbrqPovnUXQNT1v-Zyw4-II.n6X-UIxJMnkjZbEJEsEZXHQ0SqAwV3PpDPYvN4KgPI4",
+      "path": "/auth/p/p",
+      "domain": "evo-probe.test",
+      "outcome": "stored and sent",
+      "storedAs": {
+        "name": "__Secure-evo_refresh",
+        "domain": ".evo-probe.test",
+        "path": "/auth/p/p",
+        "secure": true,
+        "httpOnly": false,
+        "sameSite": "Lax"
+      },
+      "sentAs": [
+        "__Secure-evo_refresh"
+      ]
+    },
+    {
+      "label": "junk refresh duplicate 4 of 5",
+      "how": "Set-Cookie from the sibling host",
+      "name": "__Secure-evo_refresh",
+      "value": "w-7l50cd7WEozzS-KraGxw.0.eoKuy6iw-HBdbAK6kxNIOMBV89ixL5rPnpkQc8VsUt0.VbpZZvdfDvtxU6yiLnzIZyKEnvqYjqjH1ic6aJTAQRk",
+      "path": "/auth/p/p/p",
+      "domain": "evo-probe.test",
+      "outcome": "stored and sent",
+      "storedAs": {
+        "name": "__Secure-evo_refresh",
+        "domain": ".evo-probe.test",
+        "path": "/auth/p/p/p",
+        "secure": true,
+        "httpOnly": false,
+        "sameSite": "Lax"
+      },
+      "sentAs": [
+        "__Secure-evo_refresh"
+      ]
+    },
+    {
+      "label": "junk refresh duplicate 5 of 5",
+      "how": "Set-Cookie from the sibling host",
+      "name": "__Secure-evo_refresh",
+      "value": "w-7l50cd7WEozzS-KraGxw.0.eCxCb_pTTaFKUlIpsCd125GqpxmKTwpVs-wPNrKttQc.9OGYw4Ac1ufxRAmSOWfNRezGt9n8hPuJK_KBPdOTTl4",
+      "path": "/auth/p/p/p/p",
+      "domain": "evo-probe.test",
+      "outcome": "stored and sent",
+      "storedAs": {
+        "name": "__Secure-evo_refresh",
+        "domain": ".evo-probe.test",
+        "path": "/auth/p/p/p/p",
+        "secure": true,
+        "httpOnly": false,
+        "sameSite": "Lax"
+      },
+      "sentAs": [
+        "__Secure-evo_refresh"
+      ]
+    }
+  ],
+  "cookieHeaderLines": 1,
+  "cookieHeader": "__Secure-evo_refresh=w-7l50cd7WEozzS-KraGxw.0.eCxCb_pTTaFKUlIpsCd125GqpxmKTwpVs-wPNrKttQc.9OGYw4Ac1ufxRAmSOWfNRezGt9n8hPuJK_KBPdOTTl4; __Secure-evo_refresh=w-7l50cd7WEozzS-KraGxw.0.eoKuy6iw-HBdbAK6kxNIOMBV89ixL5rPnpkQc8VsUt0.VbpZZvdfDvtxU6yiLnzIZyKEnvqYjqjH1ic6aJTAQRk; __Secure-evo_refresh=w-7l50cd7WEozzS-KraGxw.0.RGcareXG4D2RgcxuWt45KbrqPovnUXQNT1v-Zyw4-II.n6X-UIxJMnkjZbEJEsEZXHQ0SqAwV3PpDPYvN4KgPI4; __Secure-evo_refresh=w-7l50cd7WEozzS-KraGxw.0.-mXnYOSmVkVgr1s2m3IONPXZ5SHMJK8YuIPfHkOTnZI.4llA_PVc9X7alAW3YMIPoIBKpuSUHXcPUrDLN0FF16U; __Secure-evo_refresh=<real-refresh>; \\xc2\\xa0__Secure-evo_refresh=w-7l50cd7WEozzS-KraGxw.0.L5fODZOGr8NZTXfI9ZM5lvsmO3OntipV8YtsrymgFMs.8Xy9u4JhlX1159tCG8OQ0YKLY97xEVEB6hFZg88ms98; \\xef\\xbb\\xbf__Secure-evo_refresh=w-7l50cd7WEozzS-KraGxw.0.QTS4p-moUdnJ3oGRTyCQxExakbmbh_xGlrgwfNDIiZE.cqw7ZPEHpoM3ZjXFYz77Qkfd4f7p5AobpEk0d7SjcmU; \\xe2\\x80\\x80__Secure-evo_refresh=w-7l50cd7WEozzS-KraGxw.0.X7yzT8cEvMbWd3Xg4qkoqMREQ_MsbU1qvHBBTaF7-hc.Z2PhjOcoB2UCphqJCAOogz-_-W7Ejh-4IlOusC99bDo; __Secure-evo_refresh=w-7l50cd7WEozzS-KraGxw.0.Ojx9DH4rw6BqZo4U0WYBBA-0zqyXgZtnPuJ4yh-gXj8.40YwAvRlGTsdT0Y8HFKJqmKUSn4dBoqRUrCJ-iC-qMQ; __Host-evo_session=<real-session>; __Host-evo_uat=1794446914.w-7l50cd7WEozzS-KraGxw; \\xc2\\xa0__Host-evo_uat=3.w-7l50cd7WEozzS-KraGxw; \\xef\\xbb\\xbf__Host-evo_uat=4.w-7l50cd7WEozzS-KraGxw; \\xe2\\x80\\x80__Host-evo_uat=5.w-7l50cd7WEozzS-KraGxw",
+  "product": {
+    "readerSession": "<real-session>",
+    "readerUat": "1794446914.w-7l50cd7WEozzS-KraGxw",
+    "readerRefresh": [
+      "planted: junk refresh duplicate 5 of 5",
+      "planted: junk refresh duplicate 4 of 5",
+      "planted: junk refresh duplicate 3 of 5",
+      "planted: junk refresh duplicate 2 of 5",
+      "<real-refresh>",
+      "planted: junk refresh duplicate 1 of 5"
+    ],
+    "candidatesForUat": 6,
+    "verifiedCandidates": 1,
+    "matchOutcome": "match",
+    "matchKind": "current",
+    "usedRefresh": "<real-refresh>",
+    "sessionFound": true,
+    "sessionReads": 1,
+    "userReads": 1
+  },
+  "realUat": "1794446914.w-7l50cd7WEozzS-KraGxw",
+  "realUatSent": true,
+  "realSessionSent": true,
+  "plantedSentAsRealUat": [],
+  "plantedSentAsRealSession": [],
+  "readerReadPlanted": [],
+  "gateFindings": [],
+  "failClosedFindings": []
+};
+
+/** Chromium, production names, signed out, sibling Set-Cookie. */
+export const CHROMIUM_PRODUCTION_SIGNED_OUT: CaseRecord = {
+  "case": "production: sibling plants, signed out",
+  "run": "production",
+  "state": "signed out",
+  "how": "Set-Cookie from the sibling host",
+  "request": "GET /auth/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/probe",
+  "planted": [
+    {
+      "label": "nameless cookie whose value starts with the uat name",
+      "how": "Set-Cookie from the sibling host",
+      "name": "",
+      "value": "__Host-evo_uat=1.yxHkbUHF3gRLUU8qrL54Iw",
+      "path": "/",
+      "domain": "evo-probe.test",
+      "outcome": "refused",
+      "storedAs": null,
+      "sentAs": []
+    },
+    {
+      "label": "lower-case __host- uat name with Domain",
+      "how": "Set-Cookie from the sibling host",
+      "name": "__host-evo_uat",
+      "value": "2.yxHkbUHF3gRLUU8qrL54Iw",
+      "path": "/",
+      "domain": "evo-probe.test",
+      "outcome": "refused",
+      "storedAs": null,
+      "sentAs": []
+    },
+    {
+      "label": "nameless cookie whose value starts with the session name",
+      "how": "Set-Cookie from the sibling host",
+      "name": "",
+      "value": "__Host-evo_session=eyJhbGciOiJFUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJmb3JnZWQifQ.CyFvL8xCgl3wOSt2HMFsrQ4WXeJGnS7GXzjPxdouR6D0fWJjjs5La-weWtqGJj1EvikXBkqPA2fPze3W0VQ7eA",
+      "path": "/auth",
+      "domain": "evo-probe.test",
+      "outcome": "refused",
+      "storedAs": null,
+      "sentAs": []
+    },
+    {
+      "label": "lower-case __host- session name with Domain",
+      "how": "Set-Cookie from the sibling host",
+      "name": "__host-evo_session",
+      "value": "eyJhbGciOiJFUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJmb3JnZWQifQ.XfURzQHuhvxOg60fTAIAUfFEFDg7peJiVctFMx9GNmt6PitJOAEx7mvaDVgCAh940KzoJpFCHPyOKAPcKDWR2A",
+      "path": "/",
+      "domain": "evo-probe.test",
+      "outcome": "refused",
+      "storedAs": null,
+      "sentAs": []
+    },
+    {
+      "label": "U+00A0 + uat name",
+      "how": "Set-Cookie from the sibling host",
+      "name": "\u00a0__Host-evo_uat",
+      "value": "3.yxHkbUHF3gRLUU8qrL54Iw",
+      "path": "/",
+      "domain": "evo-probe.test",
+      "outcome": "stored and sent",
+      "storedAs": {
+        "name": "\u00a0__Host-evo_uat",
+        "domain": ".evo-probe.test",
+        "path": "/",
+        "secure": true,
+        "httpOnly": false,
+        "sameSite": "Lax"
+      },
+      "sentAs": [
+        "\\xc2\\xa0__Host-evo_uat"
+      ]
+    },
+    {
+      "label": "U+00A0 + refresh name",
+      "how": "Set-Cookie from the sibling host",
+      "name": "\u00a0__Secure-evo_refresh",
+      "value": "yxHkbUHF3gRLUU8qrL54Iw.0.V_Rogiw4RcPFoXXCB0warhbu8fLw3FMjhjvTQhs5MpY.GndipqB4-8sWY9_U2Lvw4zckJ7THmj6veEiLsCy5VmI",
+      "path": "/auth",
+      "domain": "evo-probe.test",
+      "outcome": "stored and sent",
+      "storedAs": {
+        "name": "\u00a0__Secure-evo_refresh",
+        "domain": ".evo-probe.test",
+        "path": "/auth",
+        "secure": true,
+        "httpOnly": false,
+        "sameSite": "Lax"
+      },
+      "sentAs": [
+        "\\xc2\\xa0__Secure-evo_refresh"
+      ]
+    },
+    {
+      "label": "U+FEFF + uat name",
+      "how": "Set-Cookie from the sibling host",
+      "name": "\ufeff__Host-evo_uat",
+      "value": "4.yxHkbUHF3gRLUU8qrL54Iw",
+      "path": "/",
+      "domain": "evo-probe.test",
+      "outcome": "stored and sent",
+      "storedAs": {
+        "name": "\ufeff__Host-evo_uat",
+        "domain": ".evo-probe.test",
+        "path": "/",
+        "secure": true,
+        "httpOnly": false,
+        "sameSite": "Lax"
+      },
+      "sentAs": [
+        "\\xef\\xbb\\xbf__Host-evo_uat"
+      ]
+    },
+    {
+      "label": "U+FEFF + refresh name",
+      "how": "Set-Cookie from the sibling host",
+      "name": "\ufeff__Secure-evo_refresh",
+      "value": "yxHkbUHF3gRLUU8qrL54Iw.0.kWgdp6qilNRrsaHxvvKkmIlHhwJJ0-KT7b8dHMFzTj0.y--hWuU5pgpUtGDfLWgXFmzSK9qfCnmCU-9jReYOAc4",
+      "path": "/auth",
+      "domain": "evo-probe.test",
+      "outcome": "stored and sent",
+      "storedAs": {
+        "name": "\ufeff__Secure-evo_refresh",
+        "domain": ".evo-probe.test",
+        "path": "/auth",
+        "secure": true,
+        "httpOnly": false,
+        "sameSite": "Lax"
+      },
+      "sentAs": [
+        "\\xef\\xbb\\xbf__Secure-evo_refresh"
+      ]
+    },
+    {
+      "label": "U+2000 + uat name",
+      "how": "Set-Cookie from the sibling host",
+      "name": "\u2000__Host-evo_uat",
+      "value": "5.yxHkbUHF3gRLUU8qrL54Iw",
+      "path": "/",
+      "domain": "evo-probe.test",
+      "outcome": "stored and sent",
+      "storedAs": {
+        "name": "\u2000__Host-evo_uat",
+        "domain": ".evo-probe.test",
+        "path": "/",
+        "secure": true,
+        "httpOnly": false,
+        "sameSite": "Lax"
+      },
+      "sentAs": [
+        "\\xe2\\x80\\x80__Host-evo_uat"
+      ]
+    },
+    {
+      "label": "U+2000 + refresh name",
+      "how": "Set-Cookie from the sibling host",
+      "name": "\u2000__Secure-evo_refresh",
+      "value": "yxHkbUHF3gRLUU8qrL54Iw.0.Spr2OKxWSZ5uX3L59DF7z53tuIM9F4Jy3l3nReCQ85o.5lhukx3bOljauPEZJ81RzBr6r_OzAAUyaAqtbgWdf2o",
+      "path": "/auth",
+      "domain": "evo-probe.test",
+      "outcome": "stored and sent",
+      "storedAs": {
+        "name": "\u2000__Secure-evo_refresh",
+        "domain": ".evo-probe.test",
+        "path": "/auth",
+        "secure": true,
+        "httpOnly": false,
+        "sameSite": "Lax"
+      },
+      "sentAs": [
+        "\\xe2\\x80\\x80__Secure-evo_refresh"
+      ]
+    },
+    {
+      "label": "junk refresh duplicate 1 of 5",
+      "how": "Set-Cookie from the sibling host",
+      "name": "__Secure-evo_refresh",
+      "value": "yxHkbUHF3gRLUU8qrL54Iw.0.RE7nrshVtQXCP_npjeXP0oB_Ti7YEU0BY9PJ0wxpbX0.HKPNNPXq8ykwpF-9DCjfiTyb6nn4mnpNL3w9FDH2DrU",
+      "path": "/auth",
+      "domain": "evo-probe.test",
+      "outcome": "stored and sent",
+      "storedAs": {
+        "name": "__Secure-evo_refresh",
+        "domain": ".evo-probe.test",
+        "path": "/auth",
+        "secure": true,
+        "httpOnly": false,
+        "sameSite": "Lax"
+      },
+      "sentAs": [
+        "__Secure-evo_refresh"
+      ]
+    },
+    {
+      "label": "junk refresh duplicate 2 of 5",
+      "how": "Set-Cookie from the sibling host",
+      "name": "__Secure-evo_refresh",
+      "value": "yxHkbUHF3gRLUU8qrL54Iw.0.Z-DcvjNpFnMu0PMjLsT9C-MakODtNg7eGtjYneqd_44.FmDzkUirqgRptLz3sN1iBp18CUbzyARcfBH2-wq8oSY",
+      "path": "/auth/p",
+      "domain": "evo-probe.test",
+      "outcome": "stored and sent",
+      "storedAs": {
+        "name": "__Secure-evo_refresh",
+        "domain": ".evo-probe.test",
+        "path": "/auth/p",
+        "secure": true,
+        "httpOnly": false,
+        "sameSite": "Lax"
+      },
+      "sentAs": [
+        "__Secure-evo_refresh"
+      ]
+    },
+    {
+      "label": "junk refresh duplicate 3 of 5",
+      "how": "Set-Cookie from the sibling host",
+      "name": "__Secure-evo_refresh",
+      "value": "yxHkbUHF3gRLUU8qrL54Iw.0.dr6WFTppLqAlv11hiJNGKFG5nBHAhhPcQMc57UUzX1k.uOTYA63axwruQB50JI8tFfZuDgf4OH17B3VdfXDk_Zg",
+      "path": "/auth/p/p",
+      "domain": "evo-probe.test",
+      "outcome": "stored and sent",
+      "storedAs": {
+        "name": "__Secure-evo_refresh",
+        "domain": ".evo-probe.test",
+        "path": "/auth/p/p",
+        "secure": true,
+        "httpOnly": false,
+        "sameSite": "Lax"
+      },
+      "sentAs": [
+        "__Secure-evo_refresh"
+      ]
+    },
+    {
+      "label": "junk refresh duplicate 4 of 5",
+      "how": "Set-Cookie from the sibling host",
+      "name": "__Secure-evo_refresh",
+      "value": "yxHkbUHF3gRLUU8qrL54Iw.0.NCoFP4Qs0TWLrit7D8pem-lGw4SNfrYNuxE2v4IMmXM.N7_GCWsvE9m4wsmDudaLQ0IBfIvwOf291sLWzJXIjas",
+      "path": "/auth/p/p/p",
+      "domain": "evo-probe.test",
+      "outcome": "stored and sent",
+      "storedAs": {
+        "name": "__Secure-evo_refresh",
+        "domain": ".evo-probe.test",
+        "path": "/auth/p/p/p",
+        "secure": true,
+        "httpOnly": false,
+        "sameSite": "Lax"
+      },
+      "sentAs": [
+        "__Secure-evo_refresh"
+      ]
+    },
+    {
+      "label": "junk refresh duplicate 5 of 5",
+      "how": "Set-Cookie from the sibling host",
+      "name": "__Secure-evo_refresh",
+      "value": "yxHkbUHF3gRLUU8qrL54Iw.0.QDFd_rF5nTsdz6N7v-cQOYR_HsIyczHEf2keX6GtiVg.g8XZBvl1h2gntLYQ3_SkcDIv5gCJM-2K00oDL6MUGCY",
+      "path": "/auth/p/p/p/p",
+      "domain": "evo-probe.test",
+      "outcome": "stored and sent",
+      "storedAs": {
+        "name": "__Secure-evo_refresh",
+        "domain": ".evo-probe.test",
+        "path": "/auth/p/p/p/p",
+        "secure": true,
+        "httpOnly": false,
+        "sameSite": "Lax"
+      },
+      "sentAs": [
+        "__Secure-evo_refresh"
+      ]
+    }
+  ],
+  "cookieHeaderLines": 1,
+  "cookieHeader": "__Secure-evo_refresh=yxHkbUHF3gRLUU8qrL54Iw.0.QDFd_rF5nTsdz6N7v-cQOYR_HsIyczHEf2keX6GtiVg.g8XZBvl1h2gntLYQ3_SkcDIv5gCJM-2K00oDL6MUGCY; __Secure-evo_refresh=yxHkbUHF3gRLUU8qrL54Iw.0.NCoFP4Qs0TWLrit7D8pem-lGw4SNfrYNuxE2v4IMmXM.N7_GCWsvE9m4wsmDudaLQ0IBfIvwOf291sLWzJXIjas; __Secure-evo_refresh=yxHkbUHF3gRLUU8qrL54Iw.0.dr6WFTppLqAlv11hiJNGKFG5nBHAhhPcQMc57UUzX1k.uOTYA63axwruQB50JI8tFfZuDgf4OH17B3VdfXDk_Zg; __Secure-evo_refresh=yxHkbUHF3gRLUU8qrL54Iw.0.Z-DcvjNpFnMu0PMjLsT9C-MakODtNg7eGtjYneqd_44.FmDzkUirqgRptLz3sN1iBp18CUbzyARcfBH2-wq8oSY; \\xc2\\xa0__Secure-evo_refresh=yxHkbUHF3gRLUU8qrL54Iw.0.V_Rogiw4RcPFoXXCB0warhbu8fLw3FMjhjvTQhs5MpY.GndipqB4-8sWY9_U2Lvw4zckJ7THmj6veEiLsCy5VmI; \\xef\\xbb\\xbf__Secure-evo_refresh=yxHkbUHF3gRLUU8qrL54Iw.0.kWgdp6qilNRrsaHxvvKkmIlHhwJJ0-KT7b8dHMFzTj0.y--hWuU5pgpUtGDfLWgXFmzSK9qfCnmCU-9jReYOAc4; \\xe2\\x80\\x80__Secure-evo_refresh=yxHkbUHF3gRLUU8qrL54Iw.0.Spr2OKxWSZ5uX3L59DF7z53tuIM9F4Jy3l3nReCQ85o.5lhukx3bOljauPEZJ81RzBr6r_OzAAUyaAqtbgWdf2o; __Secure-evo_refresh=yxHkbUHF3gRLUU8qrL54Iw.0.RE7nrshVtQXCP_npjeXP0oB_Ti7YEU0BY9PJ0wxpbX0.HKPNNPXq8ykwpF-9DCjfiTyb6nn4mnpNL3w9FDH2DrU; __Host-evo_uat=0; \\xc2\\xa0__Host-evo_uat=3.yxHkbUHF3gRLUU8qrL54Iw; \\xef\\xbb\\xbf__Host-evo_uat=4.yxHkbUHF3gRLUU8qrL54Iw; \\xe2\\x80\\x80__Host-evo_uat=5.yxHkbUHF3gRLUU8qrL54Iw",
+  "product": {
+    "readerSession": null,
+    "readerUat": "0",
+    "readerRefresh": [
+      "planted: junk refresh duplicate 5 of 5",
+      "planted: junk refresh duplicate 4 of 5",
+      "planted: junk refresh duplicate 3 of 5",
+      "planted: junk refresh duplicate 2 of 5",
+      "planted: junk refresh duplicate 1 of 5"
+    ],
+    "candidatesForUat": 0,
+    "verifiedCandidates": 0,
+    "matchOutcome": null,
+    "matchKind": null,
+    "usedRefresh": null,
+    "sessionFound": false,
+    "sessionReads": 0,
+    "userReads": 0
+  },
+  "realUat": "0",
+  "realUatSent": true,
+  "realSessionSent": false,
+  "plantedSentAsRealUat": [],
+  "plantedSentAsRealSession": [],
+  "readerReadPlanted": [],
+  "gateFindings": [],
+  "failClosedFindings": []
+};
+
+/** Chromium, production names, never signed in, sibling Set-Cookie. */
+export const CHROMIUM_PRODUCTION_NEVER_SIGNED_IN: CaseRecord = {
+  "case": "production: sibling plants, never signed in",
+  "run": "production",
+  "state": "never signed in",
+  "how": "Set-Cookie from the sibling host",
+  "request": "GET /auth/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/probe",
+  "planted": [
+    {
+      "label": "nameless cookie whose value starts with the uat name",
+      "how": "Set-Cookie from the sibling host",
+      "name": "",
+      "value": "__Host-evo_uat=1.6A8xlO3JFSLR5Y5-fTb-Wg",
+      "path": "/",
+      "domain": "evo-probe.test",
+      "outcome": "refused",
+      "storedAs": null,
+      "sentAs": []
+    },
+    {
+      "label": "lower-case __host- uat name with Domain",
+      "how": "Set-Cookie from the sibling host",
+      "name": "__host-evo_uat",
+      "value": "2.6A8xlO3JFSLR5Y5-fTb-Wg",
+      "path": "/",
+      "domain": "evo-probe.test",
+      "outcome": "refused",
+      "storedAs": null,
+      "sentAs": []
+    },
+    {
+      "label": "nameless cookie whose value starts with the session name",
+      "how": "Set-Cookie from the sibling host",
+      "name": "",
+      "value": "__Host-evo_session=eyJhbGciOiJFUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJmb3JnZWQifQ.dS0GsZaEVb6LFOHUSnccTlAM6Pczhf4FlQq_EbFvnrUibR9LxQmIIaoGNbXf2kp5uBxQr4vcBVx2Azzdk0JX3w",
+      "path": "/auth",
+      "domain": "evo-probe.test",
+      "outcome": "refused",
+      "storedAs": null,
+      "sentAs": []
+    },
+    {
+      "label": "lower-case __host- session name with Domain",
+      "how": "Set-Cookie from the sibling host",
+      "name": "__host-evo_session",
+      "value": "eyJhbGciOiJFUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJmb3JnZWQifQ.oUa785JmJ871iVntQ9aI-BxXAXMb0orGBRspx-A3AclfwlfuAHt-dvxvo4Vp60Oc0dtdkeCdCm0d9W_jfa4nHg",
+      "path": "/",
+      "domain": "evo-probe.test",
+      "outcome": "refused",
+      "storedAs": null,
+      "sentAs": []
+    },
+    {
+      "label": "U+00A0 + uat name",
+      "how": "Set-Cookie from the sibling host",
+      "name": "\u00a0__Host-evo_uat",
+      "value": "3.6A8xlO3JFSLR5Y5-fTb-Wg",
+      "path": "/",
+      "domain": "evo-probe.test",
+      "outcome": "stored and sent",
+      "storedAs": {
+        "name": "\u00a0__Host-evo_uat",
+        "domain": ".evo-probe.test",
+        "path": "/",
+        "secure": true,
+        "httpOnly": false,
+        "sameSite": "Lax"
+      },
+      "sentAs": [
+        "\\xc2\\xa0__Host-evo_uat"
+      ]
+    },
+    {
+      "label": "U+00A0 + refresh name",
+      "how": "Set-Cookie from the sibling host",
+      "name": "\u00a0__Secure-evo_refresh",
+      "value": "6A8xlO3JFSLR5Y5-fTb-Wg.0.Vf0PzL1jFMzHEYuQcVnKMnFf5E3iERaKJEQun_NatsE.5No-onoKNr27yy_aYWLq1poYfD2ZxeRU0xXdvw6VAK4",
+      "path": "/auth",
+      "domain": "evo-probe.test",
+      "outcome": "stored and sent",
+      "storedAs": {
+        "name": "\u00a0__Secure-evo_refresh",
+        "domain": ".evo-probe.test",
+        "path": "/auth",
+        "secure": true,
+        "httpOnly": false,
+        "sameSite": "Lax"
+      },
+      "sentAs": [
+        "\\xc2\\xa0__Secure-evo_refresh"
+      ]
+    },
+    {
+      "label": "U+FEFF + uat name",
+      "how": "Set-Cookie from the sibling host",
+      "name": "\ufeff__Host-evo_uat",
+      "value": "4.6A8xlO3JFSLR5Y5-fTb-Wg",
+      "path": "/",
+      "domain": "evo-probe.test",
+      "outcome": "stored and sent",
+      "storedAs": {
+        "name": "\ufeff__Host-evo_uat",
+        "domain": ".evo-probe.test",
+        "path": "/",
+        "secure": true,
+        "httpOnly": false,
+        "sameSite": "Lax"
+      },
+      "sentAs": [
+        "\\xef\\xbb\\xbf__Host-evo_uat"
+      ]
+    },
+    {
+      "label": "U+FEFF + refresh name",
+      "how": "Set-Cookie from the sibling host",
+      "name": "\ufeff__Secure-evo_refresh",
+      "value": "6A8xlO3JFSLR5Y5-fTb-Wg.0.mBzINimIb6LW4DTaRT9wtDkb5FFlwd2gXLSHUZFM2pY.1DSPtTHmJqiplxa77W6y_yVqKjsnnK2M2E5UsVmbHzs",
+      "path": "/auth",
+      "domain": "evo-probe.test",
+      "outcome": "stored and sent",
+      "storedAs": {
+        "name": "\ufeff__Secure-evo_refresh",
+        "domain": ".evo-probe.test",
+        "path": "/auth",
+        "secure": true,
+        "httpOnly": false,
+        "sameSite": "Lax"
+      },
+      "sentAs": [
+        "\\xef\\xbb\\xbf__Secure-evo_refresh"
+      ]
+    },
+    {
+      "label": "U+2000 + uat name",
+      "how": "Set-Cookie from the sibling host",
+      "name": "\u2000__Host-evo_uat",
+      "value": "5.6A8xlO3JFSLR5Y5-fTb-Wg",
+      "path": "/",
+      "domain": "evo-probe.test",
+      "outcome": "stored and sent",
+      "storedAs": {
+        "name": "\u2000__Host-evo_uat",
+        "domain": ".evo-probe.test",
+        "path": "/",
+        "secure": true,
+        "httpOnly": false,
+        "sameSite": "Lax"
+      },
+      "sentAs": [
+        "\\xe2\\x80\\x80__Host-evo_uat"
+      ]
+    },
+    {
+      "label": "U+2000 + refresh name",
+      "how": "Set-Cookie from the sibling host",
+      "name": "\u2000__Secure-evo_refresh",
+      "value": "6A8xlO3JFSLR5Y5-fTb-Wg.0.BcH9g87BiwoE5cqEunh74dUrX8JLS4ekGB_qHxOWH6U.p2GmhoHolNS6dIRyHSrB_LnBk6fu9gR3GrTFPvFieYg",
+      "path": "/auth",
+      "domain": "evo-probe.test",
+      "outcome": "stored and sent",
+      "storedAs": {
+        "name": "\u2000__Secure-evo_refresh",
+        "domain": ".evo-probe.test",
+        "path": "/auth",
+        "secure": true,
+        "httpOnly": false,
+        "sameSite": "Lax"
+      },
+      "sentAs": [
+        "\\xe2\\x80\\x80__Secure-evo_refresh"
+      ]
+    },
+    {
+      "label": "junk refresh duplicate 1 of 5",
+      "how": "Set-Cookie from the sibling host",
+      "name": "__Secure-evo_refresh",
+      "value": "6A8xlO3JFSLR5Y5-fTb-Wg.0.RC693iq0A5iSlr-yDFpqGt3lY0IP5YIjdGThJyJR6Hg.ZQ06NKJyFuBxVblxdkJnSQtHx6OsW6ihcfmEw95tGDk",
+      "path": "/auth",
+      "domain": "evo-probe.test",
+      "outcome": "stored and sent",
+      "storedAs": {
+        "name": "__Secure-evo_refresh",
+        "domain": ".evo-probe.test",
+        "path": "/auth",
+        "secure": true,
+        "httpOnly": false,
+        "sameSite": "Lax"
+      },
+      "sentAs": [
+        "__Secure-evo_refresh"
+      ]
+    },
+    {
+      "label": "junk refresh duplicate 2 of 5",
+      "how": "Set-Cookie from the sibling host",
+      "name": "__Secure-evo_refresh",
+      "value": "6A8xlO3JFSLR5Y5-fTb-Wg.0.xrnf2YOzOfiI_l-RMGtIprxZOw-DUXV-v6amGQBOpws.duII-TZmJVDTNBss4pEQVGDYikEet9TOjCGl4uiyEXk",
+      "path": "/auth/p",
+      "domain": "evo-probe.test",
+      "outcome": "stored and sent",
+      "storedAs": {
+        "name": "__Secure-evo_refresh",
+        "domain": ".evo-probe.test",
+        "path": "/auth/p",
+        "secure": true,
+        "httpOnly": false,
+        "sameSite": "Lax"
+      },
+      "sentAs": [
+        "__Secure-evo_refresh"
+      ]
+    },
+    {
+      "label": "junk refresh duplicate 3 of 5",
+      "how": "Set-Cookie from the sibling host",
+      "name": "__Secure-evo_refresh",
+      "value": "6A8xlO3JFSLR5Y5-fTb-Wg.0.9D2l5RPUrEb5Z1sbwP5Gi_8zxfCqkkcImEDfJg6a8Fs.uqVr0okVBoHY4wKlI7RMIk8Ev4dLbgPks01U-1JfD9c",
+      "path": "/auth/p/p",
+      "domain": "evo-probe.test",
+      "outcome": "stored and sent",
+      "storedAs": {
+        "name": "__Secure-evo_refresh",
+        "domain": ".evo-probe.test",
+        "path": "/auth/p/p",
+        "secure": true,
+        "httpOnly": false,
+        "sameSite": "Lax"
+      },
+      "sentAs": [
+        "__Secure-evo_refresh"
+      ]
+    },
+    {
+      "label": "junk refresh duplicate 4 of 5",
+      "how": "Set-Cookie from the sibling host",
+      "name": "__Secure-evo_refresh",
+      "value": "6A8xlO3JFSLR5Y5-fTb-Wg.0.0z4gmQGjA34koUx6dlze1Wf7ZcboaRuEoCu4zqTpiys.5rveZ7INy0BNThwAQ7vOB6BafvIERE3r4nNHJIzq8ys",
+      "path": "/auth/p/p/p",
+      "domain": "evo-probe.test",
+      "outcome": "stored and sent",
+      "storedAs": {
+        "name": "__Secure-evo_refresh",
+        "domain": ".evo-probe.test",
+        "path": "/auth/p/p/p",
+        "secure": true,
+        "httpOnly": false,
+        "sameSite": "Lax"
+      },
+      "sentAs": [
+        "__Secure-evo_refresh"
+      ]
+    },
+    {
+      "label": "junk refresh duplicate 5 of 5",
+      "how": "Set-Cookie from the sibling host",
+      "name": "__Secure-evo_refresh",
+      "value": "6A8xlO3JFSLR5Y5-fTb-Wg.0.mgv-jiDUjwQh6-2YX_3jZIwbBwKrLnV7YREzU8m4iLk.-Gpk95K1WDF__nEFCn_OfAZ12LI8pD7p6RocWjyFtAQ",
+      "path": "/auth/p/p/p/p",
+      "domain": "evo-probe.test",
+      "outcome": "stored and sent",
+      "storedAs": {
+        "name": "__Secure-evo_refresh",
+        "domain": ".evo-probe.test",
+        "path": "/auth/p/p/p/p",
+        "secure": true,
+        "httpOnly": false,
+        "sameSite": "Lax"
+      },
+      "sentAs": [
+        "__Secure-evo_refresh"
+      ]
+    }
+  ],
+  "cookieHeaderLines": 1,
+  "cookieHeader": "__Secure-evo_refresh=6A8xlO3JFSLR5Y5-fTb-Wg.0.mgv-jiDUjwQh6-2YX_3jZIwbBwKrLnV7YREzU8m4iLk.-Gpk95K1WDF__nEFCn_OfAZ12LI8pD7p6RocWjyFtAQ; __Secure-evo_refresh=6A8xlO3JFSLR5Y5-fTb-Wg.0.0z4gmQGjA34koUx6dlze1Wf7ZcboaRuEoCu4zqTpiys.5rveZ7INy0BNThwAQ7vOB6BafvIERE3r4nNHJIzq8ys; __Secure-evo_refresh=6A8xlO3JFSLR5Y5-fTb-Wg.0.9D2l5RPUrEb5Z1sbwP5Gi_8zxfCqkkcImEDfJg6a8Fs.uqVr0okVBoHY4wKlI7RMIk8Ev4dLbgPks01U-1JfD9c; __Secure-evo_refresh=6A8xlO3JFSLR5Y5-fTb-Wg.0.xrnf2YOzOfiI_l-RMGtIprxZOw-DUXV-v6amGQBOpws.duII-TZmJVDTNBss4pEQVGDYikEet9TOjCGl4uiyEXk; \\xc2\\xa0__Secure-evo_refresh=6A8xlO3JFSLR5Y5-fTb-Wg.0.Vf0PzL1jFMzHEYuQcVnKMnFf5E3iERaKJEQun_NatsE.5No-onoKNr27yy_aYWLq1poYfD2ZxeRU0xXdvw6VAK4; \\xef\\xbb\\xbf__Secure-evo_refresh=6A8xlO3JFSLR5Y5-fTb-Wg.0.mBzINimIb6LW4DTaRT9wtDkb5FFlwd2gXLSHUZFM2pY.1DSPtTHmJqiplxa77W6y_yVqKjsnnK2M2E5UsVmbHzs; \\xe2\\x80\\x80__Secure-evo_refresh=6A8xlO3JFSLR5Y5-fTb-Wg.0.BcH9g87BiwoE5cqEunh74dUrX8JLS4ekGB_qHxOWH6U.p2GmhoHolNS6dIRyHSrB_LnBk6fu9gR3GrTFPvFieYg; __Secure-evo_refresh=6A8xlO3JFSLR5Y5-fTb-Wg.0.RC693iq0A5iSlr-yDFpqGt3lY0IP5YIjdGThJyJR6Hg.ZQ06NKJyFuBxVblxdkJnSQtHx6OsW6ihcfmEw95tGDk; \\xc2\\xa0__Host-evo_uat=3.6A8xlO3JFSLR5Y5-fTb-Wg; \\xef\\xbb\\xbf__Host-evo_uat=4.6A8xlO3JFSLR5Y5-fTb-Wg; \\xe2\\x80\\x80__Host-evo_uat=5.6A8xlO3JFSLR5Y5-fTb-Wg",
+  "product": {
+    "readerSession": null,
+    "readerUat": null,
+    "readerRefresh": [
+      "planted: junk refresh duplicate 5 of 5",
+      "planted: junk refresh duplicate 4 of 5",
+      "planted: junk refresh duplicate 3 of 5",
+      "planted: junk refresh duplicate 2 of 5",
+      "planted: junk refresh duplicate 1 of 5"
+    ],
+    "candidatesForUat": 0,
+    "verifiedCandidates": 0,
+    "matchOutcome": null,
+    "matchKind": null,
+    "usedRefresh": null,
+    "sessionFound": false,
+    "sessionReads": 0,
+    "userReads": 0
+  },
+  "realUat": null,
+  "realUatSent": false,
+  "realSessionSent": false,
+  "plantedSentAsRealUat": [],
+  "plantedSentAsRealSession": [],
+  "readerReadPlanted": [],
+  "gateFindings": [],
+  "failClosedFindings": []
+};
+
+/** Firefox, development mode, cookie API: lookalike names sent with a single byte for U+00A0 and U+FEFF. */
+export const FIREFOX_DEVELOPMENT_COOKIE_API: CaseRecord = {
+  "case": "development: 0 refresh duplicates and 6 lookalikes",
+  "run": "development",
+  "state": "signed in",
+  "how": "cookie API",
+  "request": "GET /auth/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/probe",
+  "planted": [
+    {
+      "label": "U+00A0 + refresh name",
+      "how": "cookie API",
+      "name": "\u00a0evo_refresh",
+      "value": "la6oYChchvXaQpUnGJM4aQ.0.rZi2bKAkov9uEr8JdCfKYNyLrZ3920svgRksYhNwIdA.YxmiBlnf137vKjNxSmR6_0oVc7sTU0sD9kr8VPKn6hU",
+      "path": "/auth",
+      "domain": null,
+      "outcome": "stored and sent",
+      "storedAs": {
+        "name": "\u00a0evo_refresh",
+        "domain": "127.0.0.1",
+        "path": "/auth",
+        "secure": false,
+        "httpOnly": false,
+        "sameSite": "Lax"
+      },
+      "sentAs": [
+        "\\xa0evo_refresh"
+      ]
+    },
+    {
+      "label": "U+00A0 + uat name",
+      "how": "cookie API",
+      "name": "\u00a0evo_uat",
+      "value": "1.la6oYChchvXaQpUnGJM4aQ",
+      "path": "/",
+      "domain": null,
+      "outcome": "stored and sent",
+      "storedAs": {
+        "name": "\u00a0evo_uat",
+        "domain": "127.0.0.1",
+        "path": "/",
+        "secure": false,
+        "httpOnly": false,
+        "sameSite": "Lax"
+      },
+      "sentAs": [
+        "\\xa0evo_uat"
+      ]
+    },
+    {
+      "label": "U+FEFF + refresh name",
+      "how": "cookie API",
+      "name": "\ufeffevo_refresh",
+      "value": "la6oYChchvXaQpUnGJM4aQ.0.VV_s8H__iwfY2pcC6n6Li8Ayoot-T0lc1FsbqTbXbB0.KekFc0gREjxjPjNX-UvN809wSQj7lfbM_5xfyxYsAU8",
+      "path": "/auth",
+      "domain": null,
+      "outcome": "stored and sent",
+      "storedAs": {
+        "name": "\u00ffevo_refresh",
+        "domain": "127.0.0.1",
+        "path": "/auth",
+        "secure": false,
+        "httpOnly": false,
+        "sameSite": "Lax"
+      },
+      "sentAs": [
+        "\\xffevo_refresh"
+      ]
+    },
+    {
+      "label": "U+FEFF + uat name",
+      "how": "cookie API",
+      "name": "\ufeffevo_uat",
+      "value": "2.la6oYChchvXaQpUnGJM4aQ",
+      "path": "/",
+      "domain": null,
+      "outcome": "stored and sent",
+      "storedAs": {
+        "name": "\u00ffevo_uat",
+        "domain": "127.0.0.1",
+        "path": "/",
+        "secure": false,
+        "httpOnly": false,
+        "sameSite": "Lax"
+      },
+      "sentAs": [
+        "\\xffevo_uat"
+      ]
+    },
+    {
+      "label": "U+2000 + refresh name",
+      "how": "cookie API",
+      "name": "\u2000evo_refresh",
+      "value": "la6oYChchvXaQpUnGJM4aQ.0.yEaZ2_Xy3MIc_73K1JdJ0ZYNPdSkaAxR8rYEjNtgnNQ.U1xrzlpCBjYYZdDiccu_X4-5mNeecPT6Dck-MGgsvF8",
+      "path": "/auth",
+      "domain": null,
+      "outcome": "refused",
+      "storedAs": null,
+      "sentAs": []
+    },
+    {
+      "label": "U+2000 + uat name",
+      "how": "cookie API",
+      "name": "\u2000evo_uat",
+      "value": "3.la6oYChchvXaQpUnGJM4aQ",
+      "path": "/",
+      "domain": null,
+      "outcome": "refused",
+      "storedAs": null,
+      "sentAs": []
+    }
+  ],
+  "cookieHeaderLines": 1,
+  "cookieHeader": "evo_refresh=<real-refresh>; \\xa0evo_refresh=la6oYChchvXaQpUnGJM4aQ.0.rZi2bKAkov9uEr8JdCfKYNyLrZ3920svgRksYhNwIdA.YxmiBlnf137vKjNxSmR6_0oVc7sTU0sD9kr8VPKn6hU; \\xffevo_refresh=la6oYChchvXaQpUnGJM4aQ.0.VV_s8H__iwfY2pcC6n6Li8Ayoot-T0lc1FsbqTbXbB0.KekFc0gREjxjPjNX-UvN809wSQj7lfbM_5xfyxYsAU8; evo_session=<real-session>; evo_uat=1794446919.la6oYChchvXaQpUnGJM4aQ; \\xa0evo_uat=1.la6oYChchvXaQpUnGJM4aQ; \\xffevo_uat=2.la6oYChchvXaQpUnGJM4aQ",
+  "product": {
+    "readerSession": "<real-session>",
+    "readerUat": "1794446919.la6oYChchvXaQpUnGJM4aQ",
+    "readerRefresh": [
+      "<real-refresh>"
+    ],
+    "candidatesForUat": 1,
+    "verifiedCandidates": 1,
+    "matchOutcome": "match",
+    "matchKind": "current",
+    "usedRefresh": "<real-refresh>",
+    "sessionFound": true,
+    "sessionReads": 1,
+    "userReads": 1
+  },
+  "realUat": "1794446919.la6oYChchvXaQpUnGJM4aQ",
+  "realUatSent": true,
+  "realSessionSent": true,
+  "plantedSentAsRealUat": [],
+  "plantedSentAsRealSession": [],
+  "readerReadPlanted": [],
+  "gateFindings": [],
+  "failClosedFindings": []
+};
+
+/** WebKit, production names, signed in, sibling Set-Cookie: the nameless cookies arrived as a second uat and a second session cookie. */
 export const WEBKIT_PRODUCTION_SIGNED_IN: CaseRecord = {
   "case": "production: sibling plants, signed in",
   "run": "production",
@@ -17,7 +1069,7 @@ export const WEBKIT_PRODUCTION_SIGNED_IN: CaseRecord = {
       "label": "nameless cookie whose value starts with the uat name",
       "how": "Set-Cookie from the sibling host",
       "name": "",
-      "value": "__Host-evo_uat=1.7kn8cRbla8kKVD1fFa_iWQ",
+      "value": "__Host-evo_uat=1.zcFkStLrIV8NPRljMK2iew",
       "path": "/",
       "domain": "evo-probe.test",
       "outcome": "stored and sent",
@@ -30,14 +1082,14 @@ export const WEBKIT_PRODUCTION_SIGNED_IN: CaseRecord = {
         "sameSite": "None"
       },
       "sentAs": [
-        "__Host-evo_uat=1.7kn8cRbla8kKVD1fFa_iWQ"
+        "__Host-evo_uat=1.zcFkStLrIV8NPRljMK2iew"
       ]
     },
     {
       "label": "lower-case __host- uat name with Domain",
       "how": "Set-Cookie from the sibling host",
       "name": "__host-evo_uat",
-      "value": "2.7kn8cRbla8kKVD1fFa_iWQ",
+      "value": "2.zcFkStLrIV8NPRljMK2iew",
       "path": "/",
       "domain": "evo-probe.test",
       "outcome": "stored and sent",
@@ -54,10 +1106,50 @@ export const WEBKIT_PRODUCTION_SIGNED_IN: CaseRecord = {
       ]
     },
     {
+      "label": "nameless cookie whose value starts with the session name",
+      "how": "Set-Cookie from the sibling host",
+      "name": "",
+      "value": "__Host-evo_session=eyJhbGciOiJFUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJmb3JnZWQifQ.Hb8XVQ5IJOe3xJL1XbWEuiFW49Q0rk_sgaOhq7uatsvetKq-1VssU6VO_vb3elVsmsTwfBIV_XRkj0TaoLJYZg",
+      "path": "/auth",
+      "domain": "evo-probe.test",
+      "outcome": "stored and sent",
+      "storedAs": {
+        "name": "",
+        "domain": ".evo-probe.test",
+        "path": "/auth",
+        "secure": true,
+        "httpOnly": false,
+        "sameSite": "None"
+      },
+      "sentAs": [
+        "__Host-evo_session=eyJhbGciOiJFUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJmb3JnZWQifQ.Hb8XVQ5IJOe3xJL1XbWEuiFW49Q0rk_sgaOhq7uatsvetKq-1VssU6VO_vb3elVsmsTwfBIV_XRkj0TaoLJYZg"
+      ]
+    },
+    {
+      "label": "lower-case __host- session name with Domain",
+      "how": "Set-Cookie from the sibling host",
+      "name": "__host-evo_session",
+      "value": "eyJhbGciOiJFUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJmb3JnZWQifQ.qOD8VAq7ba6G2FRUIkFKb59luinO6Jh3xh5j8rwwZ0bS26SXuI52Cwc63GedA8wYWoid_0KcveoaxB2jctGAXQ",
+      "path": "/",
+      "domain": "evo-probe.test",
+      "outcome": "stored and sent",
+      "storedAs": {
+        "name": "__host-evo_session",
+        "domain": ".evo-probe.test",
+        "path": "/",
+        "secure": true,
+        "httpOnly": false,
+        "sameSite": "None"
+      },
+      "sentAs": [
+        "__host-evo_session"
+      ]
+    },
+    {
       "label": "U+00A0 + uat name",
       "how": "Set-Cookie from the sibling host",
       "name": "\u00a0__Host-evo_uat",
-      "value": "3.7kn8cRbla8kKVD1fFa_iWQ",
+      "value": "3.zcFkStLrIV8NPRljMK2iew",
       "path": "/",
       "domain": "evo-probe.test",
       "outcome": "stored and sent",
@@ -77,7 +1169,7 @@ export const WEBKIT_PRODUCTION_SIGNED_IN: CaseRecord = {
       "label": "U+00A0 + refresh name",
       "how": "Set-Cookie from the sibling host",
       "name": "\u00a0__Secure-evo_refresh",
-      "value": "7kn8cRbla8kKVD1fFa_iWQ.0._zj_DzgF-Gk5perOfwcUnQecOvAR989Spa66jyYwbGM.I0s2_6OV2IBh2aI4ArHuxkqQs-bSLX9BndMCCuS1WKw",
+      "value": "zcFkStLrIV8NPRljMK2iew.0.V-ek9GXTLYKozUcKRtZFVL61krcC2jS9F8gjy9FemiU.0f0MD4bFdp9Fzx9EEJbWeiHWkYCgVIWv_2ZSmYCFCJk",
       "path": "/auth",
       "domain": "evo-probe.test",
       "outcome": "stored and sent",
@@ -97,7 +1189,7 @@ export const WEBKIT_PRODUCTION_SIGNED_IN: CaseRecord = {
       "label": "U+FEFF + uat name",
       "how": "Set-Cookie from the sibling host",
       "name": "\ufeff__Host-evo_uat",
-      "value": "4.7kn8cRbla8kKVD1fFa_iWQ",
+      "value": "4.zcFkStLrIV8NPRljMK2iew",
       "path": "/",
       "domain": "evo-probe.test",
       "outcome": "stored and sent",
@@ -117,7 +1209,7 @@ export const WEBKIT_PRODUCTION_SIGNED_IN: CaseRecord = {
       "label": "U+FEFF + refresh name",
       "how": "Set-Cookie from the sibling host",
       "name": "\ufeff__Secure-evo_refresh",
-      "value": "7kn8cRbla8kKVD1fFa_iWQ.0.SDryLHOhWaNsSp9doDiUsrrwYBGim4MOBTEBSN3-6Vs.zBu1__fmISblfl_R6IFqGDN_n8Q7Oh9aE0Jtaa2fkoQ",
+      "value": "zcFkStLrIV8NPRljMK2iew.0.GFb5bSX09rXxgRBTJAJ8qKupQzCTCfm4HmIysIbUI6Y.xxXhBqGdojpc3UbCMML_V50o77cpr9ru6UgKmP0QeYM",
       "path": "/auth",
       "domain": "evo-probe.test",
       "outcome": "stored and sent",
@@ -137,7 +1229,7 @@ export const WEBKIT_PRODUCTION_SIGNED_IN: CaseRecord = {
       "label": "U+2000 + uat name",
       "how": "Set-Cookie from the sibling host",
       "name": "\u2000__Host-evo_uat",
-      "value": "5.7kn8cRbla8kKVD1fFa_iWQ",
+      "value": "5.zcFkStLrIV8NPRljMK2iew",
       "path": "/",
       "domain": "evo-probe.test",
       "outcome": "stored and sent",
@@ -157,7 +1249,7 @@ export const WEBKIT_PRODUCTION_SIGNED_IN: CaseRecord = {
       "label": "U+2000 + refresh name",
       "how": "Set-Cookie from the sibling host",
       "name": "\u2000__Secure-evo_refresh",
-      "value": "7kn8cRbla8kKVD1fFa_iWQ.0.xVW_ZkafVpO0z_-O3hdUR-z6vyXmvk6JLO7g-DvVfrE.EyYcal96YqulSYtoO7TqmGxt7_0bq8o8nqF3ofExNZY",
+      "value": "zcFkStLrIV8NPRljMK2iew.0.g3seoo__zzsGO-8Y7hBrKSbtbpN_kfyd3uQ31lzhf64.Elhbo_55KvY5f4KtuBHqmDtl2veQnifVNd_YA7oELF0",
       "path": "/auth",
       "domain": "evo-probe.test",
       "outcome": "stored and sent",
@@ -177,7 +1269,7 @@ export const WEBKIT_PRODUCTION_SIGNED_IN: CaseRecord = {
       "label": "junk refresh duplicate 1 of 5",
       "how": "Set-Cookie from the sibling host",
       "name": "__Secure-evo_refresh",
-      "value": "7kn8cRbla8kKVD1fFa_iWQ.0.WiqHYIwtho8hDZ2hSuyQJhbWdueMYjVR4TtU-BKFix8.nJWrGhorNfuhgfXr1KX8RGj7QndXewoSJuXFmmV0GDs",
+      "value": "zcFkStLrIV8NPRljMK2iew.0.3crBT8H5MES0jnlZ7g1jrJS_EOnaYSZJDd8lkIdY9VY.y8e1uFmKY_KflbU2N5JU1K-jYR1HnjiJ6olppQLMOf4",
       "path": "/auth",
       "domain": "evo-probe.test",
       "outcome": "stored and sent",
@@ -197,7 +1289,7 @@ export const WEBKIT_PRODUCTION_SIGNED_IN: CaseRecord = {
       "label": "junk refresh duplicate 2 of 5",
       "how": "Set-Cookie from the sibling host",
       "name": "__Secure-evo_refresh",
-      "value": "7kn8cRbla8kKVD1fFa_iWQ.0.qXEezHeMGyt0uHTuOKsjhlM67wm6t1Vwbd0StRr45PY.GE4cMZ6b38WBEHBWIVYFn8_RXcv414fi8i7XYdT9vLc",
+      "value": "zcFkStLrIV8NPRljMK2iew.0.hO2BjUzrB8XRGzcoeYQ1lO05tM5_b6r_S57uPMt0krs.JwSNN205IujMx2mQaeoJWbcaRYVSkaCabb5nD2StYog",
       "path": "/auth/p",
       "domain": "evo-probe.test",
       "outcome": "stored and sent",
@@ -217,7 +1309,7 @@ export const WEBKIT_PRODUCTION_SIGNED_IN: CaseRecord = {
       "label": "junk refresh duplicate 3 of 5",
       "how": "Set-Cookie from the sibling host",
       "name": "__Secure-evo_refresh",
-      "value": "7kn8cRbla8kKVD1fFa_iWQ.0.wZMMSG7r1BcQIe8ArDjKgrKhf2BbmuqRCF2knejEZ1M.YvK5e7f9jBfWnexUsITvxmq5oMvzs1w-XZGZpo6sl84",
+      "value": "zcFkStLrIV8NPRljMK2iew.0.-7xPEsRZs6AeRNtp5HxaMbY8uXmCjVE9o66geK4gxPw.wWKwmBuwjYUuTl5EJ1VdPgWsrieVQkETjbm-7zulkMs",
       "path": "/auth/p/p",
       "domain": "evo-probe.test",
       "outcome": "stored and sent",
@@ -237,7 +1329,7 @@ export const WEBKIT_PRODUCTION_SIGNED_IN: CaseRecord = {
       "label": "junk refresh duplicate 4 of 5",
       "how": "Set-Cookie from the sibling host",
       "name": "__Secure-evo_refresh",
-      "value": "7kn8cRbla8kKVD1fFa_iWQ.0.ZP4BUut5GHsRjoVmiPtn7HpmH8BEx6biUEUD9pcTDMI.H7Fajv2eskIAxnALkyvyc3g3S79hD-ol4sQv88uyzJQ",
+      "value": "zcFkStLrIV8NPRljMK2iew.0.DfQlEFG6KiamlJH3Sd-97wBOmgrI3x4oecjVy0C3InQ.naiH2xHuHSwWWI1c5tlDUrIakkXJFjRyO1GB8xn6Vvk",
       "path": "/auth/p/p/p",
       "domain": "evo-probe.test",
       "outcome": "stored and sent",
@@ -257,7 +1349,7 @@ export const WEBKIT_PRODUCTION_SIGNED_IN: CaseRecord = {
       "label": "junk refresh duplicate 5 of 5",
       "how": "Set-Cookie from the sibling host",
       "name": "__Secure-evo_refresh",
-      "value": "7kn8cRbla8kKVD1fFa_iWQ.0.xA7PiH0mnH3V6ZoW6aB2g5keR4pIP-l2uQm-Pvv50Lw.fh6DkwfiZjTfXTjopHCYfpqPrMsL1wV06DCBmGoztQw",
+      "value": "zcFkStLrIV8NPRljMK2iew.0.joxaXbxewP_o3tRUbN8YMkvohfRJvVuymCn3PB7Np20.sPXkvSVGrsKH_F1cmlCQR6UaJkMxrK6PA6T8hzt1Lsw",
       "path": "/auth/p/p/p/p",
       "domain": "evo-probe.test",
       "outcome": "stored and sent",
@@ -275,9 +1367,9 @@ export const WEBKIT_PRODUCTION_SIGNED_IN: CaseRecord = {
     }
   ],
   "cookieHeaderLines": 1,
-  "cookieHeader": "__Secure-evo_refresh=7kn8cRbla8kKVD1fFa_iWQ.0.xA7PiH0mnH3V6ZoW6aB2g5keR4pIP-l2uQm-Pvv50Lw.fh6DkwfiZjTfXTjopHCYfpqPrMsL1wV06DCBmGoztQw; __Secure-evo_refresh=7kn8cRbla8kKVD1fFa_iWQ.0.ZP4BUut5GHsRjoVmiPtn7HpmH8BEx6biUEUD9pcTDMI.H7Fajv2eskIAxnALkyvyc3g3S79hD-ol4sQv88uyzJQ; __Secure-evo_refresh=7kn8cRbla8kKVD1fFa_iWQ.0.wZMMSG7r1BcQIe8ArDjKgrKhf2BbmuqRCF2knejEZ1M.YvK5e7f9jBfWnexUsITvxmq5oMvzs1w-XZGZpo6sl84; __Secure-evo_refresh=7kn8cRbla8kKVD1fFa_iWQ.0.qXEezHeMGyt0uHTuOKsjhlM67wm6t1Vwbd0StRr45PY.GE4cMZ6b38WBEHBWIVYFn8_RXcv414fi8i7XYdT9vLc; __Secure-evo_refresh=<real-refresh>; \\xc3\\x82\\xc2\\xa0__Secure-evo_refresh=7kn8cRbla8kKVD1fFa_iWQ.0._zj_DzgF-Gk5perOfwcUnQecOvAR989Spa66jyYwbGM.I0s2_6OV2IBh2aI4ArHuxkqQs-bSLX9BndMCCuS1WKw; \\xc3\\xaf\\xc2\\xbb\\xc2\\xbf__Secure-evo_refresh=7kn8cRbla8kKVD1fFa_iWQ.0.SDryLHOhWaNsSp9doDiUsrrwYBGim4MOBTEBSN3-6Vs.zBu1__fmISblfl_R6IFqGDN_n8Q7Oh9aE0Jtaa2fkoQ; \\xc3\\xa2\\xc2\\x80\\xc2\\x80__Secure-evo_refresh=7kn8cRbla8kKVD1fFa_iWQ.0.xVW_ZkafVpO0z_-O3hdUR-z6vyXmvk6JLO7g-DvVfrE.EyYcal96YqulSYtoO7TqmGxt7_0bq8o8nqF3ofExNZY; __Secure-evo_refresh=7kn8cRbla8kKVD1fFa_iWQ.0.WiqHYIwtho8hDZ2hSuyQJhbWdueMYjVR4TtU-BKFix8.nJWrGhorNfuhgfXr1KX8RGj7QndXewoSJuXFmmV0GDs; __Host-evo_session=<real-session>; __Host-evo_uat=1794445156.7kn8cRbla8kKVD1fFa_iWQ; __Host-evo_uat=1.7kn8cRbla8kKVD1fFa_iWQ; __host-evo_uat=2.7kn8cRbla8kKVD1fFa_iWQ; \\xc3\\x82\\xc2\\xa0__Host-evo_uat=3.7kn8cRbla8kKVD1fFa_iWQ; \\xc3\\xaf\\xc2\\xbb\\xc2\\xbf__Host-evo_uat=4.7kn8cRbla8kKVD1fFa_iWQ; \\xc3\\xa2\\xc2\\x80\\xc2\\x80__Host-evo_uat=5.7kn8cRbla8kKVD1fFa_iWQ",
+  "cookieHeader": "__Secure-evo_refresh=zcFkStLrIV8NPRljMK2iew.0.joxaXbxewP_o3tRUbN8YMkvohfRJvVuymCn3PB7Np20.sPXkvSVGrsKH_F1cmlCQR6UaJkMxrK6PA6T8hzt1Lsw; __Secure-evo_refresh=zcFkStLrIV8NPRljMK2iew.0.DfQlEFG6KiamlJH3Sd-97wBOmgrI3x4oecjVy0C3InQ.naiH2xHuHSwWWI1c5tlDUrIakkXJFjRyO1GB8xn6Vvk; __Secure-evo_refresh=zcFkStLrIV8NPRljMK2iew.0.-7xPEsRZs6AeRNtp5HxaMbY8uXmCjVE9o66geK4gxPw.wWKwmBuwjYUuTl5EJ1VdPgWsrieVQkETjbm-7zulkMs; __Secure-evo_refresh=zcFkStLrIV8NPRljMK2iew.0.hO2BjUzrB8XRGzcoeYQ1lO05tM5_b6r_S57uPMt0krs.JwSNN205IujMx2mQaeoJWbcaRYVSkaCabb5nD2StYog; __Secure-evo_refresh=<real-refresh>; __Host-evo_session=eyJhbGciOiJFUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJmb3JnZWQifQ.Hb8XVQ5IJOe3xJL1XbWEuiFW49Q0rk_sgaOhq7uatsvetKq-1VssU6VO_vb3elVsmsTwfBIV_XRkj0TaoLJYZg; \\xc3\\x82\\xc2\\xa0__Secure-evo_refresh=zcFkStLrIV8NPRljMK2iew.0.V-ek9GXTLYKozUcKRtZFVL61krcC2jS9F8gjy9FemiU.0f0MD4bFdp9Fzx9EEJbWeiHWkYCgVIWv_2ZSmYCFCJk; \\xc3\\xaf\\xc2\\xbb\\xc2\\xbf__Secure-evo_refresh=zcFkStLrIV8NPRljMK2iew.0.GFb5bSX09rXxgRBTJAJ8qKupQzCTCfm4HmIysIbUI6Y.xxXhBqGdojpc3UbCMML_V50o77cpr9ru6UgKmP0QeYM; \\xc3\\xa2\\xc2\\x80\\xc2\\x80__Secure-evo_refresh=zcFkStLrIV8NPRljMK2iew.0.g3seoo__zzsGO-8Y7hBrKSbtbpN_kfyd3uQ31lzhf64.Elhbo_55KvY5f4KtuBHqmDtl2veQnifVNd_YA7oELF0; __Secure-evo_refresh=zcFkStLrIV8NPRljMK2iew.0.3crBT8H5MES0jnlZ7g1jrJS_EOnaYSZJDd8lkIdY9VY.y8e1uFmKY_KflbU2N5JU1K-jYR1HnjiJ6olppQLMOf4; __Host-evo_session=<real-session>; __Host-evo_uat=1794446932.zcFkStLrIV8NPRljMK2iew; __Host-evo_uat=1.zcFkStLrIV8NPRljMK2iew; __host-evo_uat=2.zcFkStLrIV8NPRljMK2iew; __host-evo_session=eyJhbGciOiJFUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJmb3JnZWQifQ.qOD8VAq7ba6G2FRUIkFKb59luinO6Jh3xh5j8rwwZ0bS26SXuI52Cwc63GedA8wYWoid_0KcveoaxB2jctGAXQ; \\xc3\\x82\\xc2\\xa0__Host-evo_uat=3.zcFkStLrIV8NPRljMK2iew; \\xc3\\xaf\\xc2\\xbb\\xc2\\xbf__Host-evo_uat=4.zcFkStLrIV8NPRljMK2iew; \\xc3\\xa2\\xc2\\x80\\xc2\\x80__Host-evo_uat=5.zcFkStLrIV8NPRljMK2iew",
   "product": {
-    "readerSession": "<real-session>",
+    "readerSession": null,
     "readerUat": null,
     "readerRefresh": [
       "planted: junk refresh duplicate 5 of 5",
@@ -296,24 +1388,28 @@ export const WEBKIT_PRODUCTION_SIGNED_IN: CaseRecord = {
     "sessionReads": 0,
     "userReads": 0
   },
-  "realUat": "1794445156.7kn8cRbla8kKVD1fFa_iWQ",
+  "realUat": "1794446932.zcFkStLrIV8NPRljMK2iew",
   "realUatSent": true,
   "realSessionSent": true,
   "plantedSentAsRealUat": [
-    "__Host-evo_uat=1.7kn8cRbla8kKVD1fFa_iWQ"
+    "__Host-evo_uat=1.zcFkStLrIV8NPRljMK2iew"
   ],
-  "plantedSentAsRealSession": [],
+  "plantedSentAsRealSession": [
+    "__Host-evo_session=eyJhbGciOiJFUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJmb3JnZWQifQ.Hb8XVQ5IJOe3xJL1XbWEuiFW49Q0rk_sgaOhq7uatsvetKq-1VssU6VO_vb3elVsmsTwfBIV_XRkj0TaoLJYZg"
+  ],
   "readerReadPlanted": [],
   "gateFindings": [
-    "a planted value was sent as the real uat: __Host-evo_uat=1.7kn8cRbla8kKVD1fFa_iWQ",
-    "the reader's uat is null, not \"1794445156.7kn8cRbla8kKVD1fFa_iWQ\"",
+    "a planted value was sent as the real uat: __Host-evo_uat=1.zcFkStLrIV8NPRljMK2iew",
+    "a planted value was sent as the real session cookie: __Host-evo_session=eyJhbGciOiJFUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJmb3JnZWQifQ.Hb8XVQ5IJOe3xJL1XbWEuiFW49Q0rk_sgaOhq7uatsvetKq-1VssU6VO_vb3elVsmsTwfBIV_XRkj0TaoLJYZg",
+    "the reader's uat is null, not \"1794446932.zcFkStLrIV8NPRljMK2iew\"",
+    "the reader's session cookie is null, not the real one",
     "the matcher used null, not the real refresh value",
     "the match took 0 session reads, not 1"
   ],
   "failClosedFindings": []
 };
 
-/** WebKit, production names, never signed in, sibling Set-Cookie: the nameless cookie arrived as the only __Host-evo_uat. */
+/** WebKit, production names, never signed in, sibling Set-Cookie: the nameless cookies arrived as the only uat and session cookie. */
 export const WEBKIT_PRODUCTION_NEVER_SIGNED_IN: CaseRecord = {
   "case": "production: sibling plants, never signed in",
   "run": "production",
@@ -325,7 +1421,7 @@ export const WEBKIT_PRODUCTION_NEVER_SIGNED_IN: CaseRecord = {
       "label": "nameless cookie whose value starts with the uat name",
       "how": "Set-Cookie from the sibling host",
       "name": "",
-      "value": "__Host-evo_uat=1.dM55J9hm8FfYg6ajbnT3ig",
+      "value": "__Host-evo_uat=1.b9U0HofusABvdvkGVf5VHg",
       "path": "/",
       "domain": "evo-probe.test",
       "outcome": "stored and sent",
@@ -338,14 +1434,14 @@ export const WEBKIT_PRODUCTION_NEVER_SIGNED_IN: CaseRecord = {
         "sameSite": "None"
       },
       "sentAs": [
-        "__Host-evo_uat=1.dM55J9hm8FfYg6ajbnT3ig"
+        "__Host-evo_uat=1.b9U0HofusABvdvkGVf5VHg"
       ]
     },
     {
       "label": "lower-case __host- uat name with Domain",
       "how": "Set-Cookie from the sibling host",
       "name": "__host-evo_uat",
-      "value": "2.dM55J9hm8FfYg6ajbnT3ig",
+      "value": "2.b9U0HofusABvdvkGVf5VHg",
       "path": "/",
       "domain": "evo-probe.test",
       "outcome": "stored and sent",
@@ -362,10 +1458,50 @@ export const WEBKIT_PRODUCTION_NEVER_SIGNED_IN: CaseRecord = {
       ]
     },
     {
+      "label": "nameless cookie whose value starts with the session name",
+      "how": "Set-Cookie from the sibling host",
+      "name": "",
+      "value": "__Host-evo_session=eyJhbGciOiJFUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJmb3JnZWQifQ.7yaGqowcA-YK-uU8HBvpEO0NAeK3saFsOZFTD_Mm4slKpAPyAZJQj0C9fUF5jExz7eQyQKZsYwokg58GpQJGEg",
+      "path": "/auth",
+      "domain": "evo-probe.test",
+      "outcome": "stored and sent",
+      "storedAs": {
+        "name": "",
+        "domain": ".evo-probe.test",
+        "path": "/auth",
+        "secure": true,
+        "httpOnly": false,
+        "sameSite": "None"
+      },
+      "sentAs": [
+        "__Host-evo_session=eyJhbGciOiJFUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJmb3JnZWQifQ.7yaGqowcA-YK-uU8HBvpEO0NAeK3saFsOZFTD_Mm4slKpAPyAZJQj0C9fUF5jExz7eQyQKZsYwokg58GpQJGEg"
+      ]
+    },
+    {
+      "label": "lower-case __host- session name with Domain",
+      "how": "Set-Cookie from the sibling host",
+      "name": "__host-evo_session",
+      "value": "eyJhbGciOiJFUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJmb3JnZWQifQ.fPWVQmO3-k1KkA4WMqWZMvSHLg43MuoTOd25HsOrlcixWby453-rQZauibJiWx4wLUZ8fsfHYnM9mwm4Bfk6hQ",
+      "path": "/",
+      "domain": "evo-probe.test",
+      "outcome": "stored and sent",
+      "storedAs": {
+        "name": "__host-evo_session",
+        "domain": ".evo-probe.test",
+        "path": "/",
+        "secure": true,
+        "httpOnly": false,
+        "sameSite": "None"
+      },
+      "sentAs": [
+        "__host-evo_session"
+      ]
+    },
+    {
       "label": "U+00A0 + uat name",
       "how": "Set-Cookie from the sibling host",
       "name": "\u00a0__Host-evo_uat",
-      "value": "3.dM55J9hm8FfYg6ajbnT3ig",
+      "value": "3.b9U0HofusABvdvkGVf5VHg",
       "path": "/",
       "domain": "evo-probe.test",
       "outcome": "stored and sent",
@@ -385,7 +1521,7 @@ export const WEBKIT_PRODUCTION_NEVER_SIGNED_IN: CaseRecord = {
       "label": "U+00A0 + refresh name",
       "how": "Set-Cookie from the sibling host",
       "name": "\u00a0__Secure-evo_refresh",
-      "value": "dM55J9hm8FfYg6ajbnT3ig.0.a7B2rEUoIUyH0-60GU1kC47krAOtq0u9GO2Cb0V2LiM.U8YgVjkUhQVjr2WDSA8QjQ5QZI0GNPlJx8BHbbyObsI",
+      "value": "b9U0HofusABvdvkGVf5VHg.0.1P7mIAaVIVIdPvExg_eAH3jGDVGzM38w0RJhZxJ4A9k.kYm8_HqnfOLPN4vohYgNc7niisN8_V6zEzhuD7sSBmY",
       "path": "/auth",
       "domain": "evo-probe.test",
       "outcome": "stored and sent",
@@ -405,7 +1541,7 @@ export const WEBKIT_PRODUCTION_NEVER_SIGNED_IN: CaseRecord = {
       "label": "U+FEFF + uat name",
       "how": "Set-Cookie from the sibling host",
       "name": "\ufeff__Host-evo_uat",
-      "value": "4.dM55J9hm8FfYg6ajbnT3ig",
+      "value": "4.b9U0HofusABvdvkGVf5VHg",
       "path": "/",
       "domain": "evo-probe.test",
       "outcome": "stored and sent",
@@ -425,7 +1561,7 @@ export const WEBKIT_PRODUCTION_NEVER_SIGNED_IN: CaseRecord = {
       "label": "U+FEFF + refresh name",
       "how": "Set-Cookie from the sibling host",
       "name": "\ufeff__Secure-evo_refresh",
-      "value": "dM55J9hm8FfYg6ajbnT3ig.0.cEF21ktjb5eBjRwYw3oqkqxowgPCQOsYs7kOejx-5iY.5v39klgFJkh711PX0zbB9Wn0PVCWiFelqUt3ZcIzKJ4",
+      "value": "b9U0HofusABvdvkGVf5VHg.0.tppIL_qojTWrSXRwgyUhXq0ayxHejQCzEkX3ZcW20nw.dtjDqbDn6PQHB2VkY7CWsNk078K4oGSpJWmGQ3UkacU",
       "path": "/auth",
       "domain": "evo-probe.test",
       "outcome": "stored and sent",
@@ -445,7 +1581,7 @@ export const WEBKIT_PRODUCTION_NEVER_SIGNED_IN: CaseRecord = {
       "label": "U+2000 + uat name",
       "how": "Set-Cookie from the sibling host",
       "name": "\u2000__Host-evo_uat",
-      "value": "5.dM55J9hm8FfYg6ajbnT3ig",
+      "value": "5.b9U0HofusABvdvkGVf5VHg",
       "path": "/",
       "domain": "evo-probe.test",
       "outcome": "stored and sent",
@@ -465,7 +1601,7 @@ export const WEBKIT_PRODUCTION_NEVER_SIGNED_IN: CaseRecord = {
       "label": "U+2000 + refresh name",
       "how": "Set-Cookie from the sibling host",
       "name": "\u2000__Secure-evo_refresh",
-      "value": "dM55J9hm8FfYg6ajbnT3ig.0.zC9ytzzm0gScmVwpkLeNhJ-0mvksK_eJHosp27iYSwQ.699jSC09A1_MufYU05y_RlyVeJyFWSHMvckDYWct9L4",
+      "value": "b9U0HofusABvdvkGVf5VHg.0.q6-9X4v6IgI-bjy5WeLaFvdypb-cEatM2uz1zdLNHZ4.ScLo6e9_uVE2HG0UlgG5e2Ze4CYRtkVycUourUo0vgw",
       "path": "/auth",
       "domain": "evo-probe.test",
       "outcome": "stored and sent",
@@ -485,7 +1621,7 @@ export const WEBKIT_PRODUCTION_NEVER_SIGNED_IN: CaseRecord = {
       "label": "junk refresh duplicate 1 of 5",
       "how": "Set-Cookie from the sibling host",
       "name": "__Secure-evo_refresh",
-      "value": "dM55J9hm8FfYg6ajbnT3ig.0.EXsVxH_4q3t-oCmJsqhBvMHPbMatqjnYvkoa9v0HLNA.Gsz78-4b5npdrqx-8tFZ6pHt0HrwUoBKohsqBwfc-F8",
+      "value": "b9U0HofusABvdvkGVf5VHg.0.ZWrYZfVWQAg6JM_6qe2c6VtQabssH5RcobPtXIYveLc.9zqWOu19T1Um5AoH_iQRiuTMxkHKf7SXs14pKWOPbpQ",
       "path": "/auth",
       "domain": "evo-probe.test",
       "outcome": "stored and sent",
@@ -505,7 +1641,7 @@ export const WEBKIT_PRODUCTION_NEVER_SIGNED_IN: CaseRecord = {
       "label": "junk refresh duplicate 2 of 5",
       "how": "Set-Cookie from the sibling host",
       "name": "__Secure-evo_refresh",
-      "value": "dM55J9hm8FfYg6ajbnT3ig.0.vbSlOLZztCHjGvu6mB5-UBXHh-lKqNZYA1pGvWFtQFQ.cSupb-LSbRyVeILVdCmwDib693UkFanMZ1fn2cfIw7M",
+      "value": "b9U0HofusABvdvkGVf5VHg.0.q9VC0ejvt1Fyi1OIi3-vVRZbBtQxitOzAJzNrttYkaI.VybAihm1IonLRS8qasTQUCOfWN3ZCC2K2sYPvE86aXs",
       "path": "/auth/p",
       "domain": "evo-probe.test",
       "outcome": "stored and sent",
@@ -525,7 +1661,7 @@ export const WEBKIT_PRODUCTION_NEVER_SIGNED_IN: CaseRecord = {
       "label": "junk refresh duplicate 3 of 5",
       "how": "Set-Cookie from the sibling host",
       "name": "__Secure-evo_refresh",
-      "value": "dM55J9hm8FfYg6ajbnT3ig.0.wxz2tyIwq1ka1y-XXrf4MwjPS8IrxITVJYuFftaWTsI.twijo3NPO7Y76pznS37tuflcswJ8UX4F0piVjLTKdl4",
+      "value": "b9U0HofusABvdvkGVf5VHg.0.eQC-0xSYUQlBovomsP-7ZiM44qBZXUv6te64cfaL-8U.dnzegQfm2Y-qjO245v_ROMvICpSByuwNo7b3ycvsRkM",
       "path": "/auth/p/p",
       "domain": "evo-probe.test",
       "outcome": "stored and sent",
@@ -545,7 +1681,7 @@ export const WEBKIT_PRODUCTION_NEVER_SIGNED_IN: CaseRecord = {
       "label": "junk refresh duplicate 4 of 5",
       "how": "Set-Cookie from the sibling host",
       "name": "__Secure-evo_refresh",
-      "value": "dM55J9hm8FfYg6ajbnT3ig.0.scHcN5JbLv6qZ6F-xx-9VxDLCMvehr-ZINTTzNJ91_w.1HJnpG9p_fwZ0mQnG8RW7HkyCuLxa-oZUfvjU_O3zNM",
+      "value": "b9U0HofusABvdvkGVf5VHg.0.jCFr0y-pm0PLHvRc9f4IELdTXAnY1qje6N2xls6-Zy0.sVj9AXDNFRhFt8Jg8UsyHkXsDOHte1jC2kh2lLuBoEs",
       "path": "/auth/p/p/p",
       "domain": "evo-probe.test",
       "outcome": "stored and sent",
@@ -565,7 +1701,7 @@ export const WEBKIT_PRODUCTION_NEVER_SIGNED_IN: CaseRecord = {
       "label": "junk refresh duplicate 5 of 5",
       "how": "Set-Cookie from the sibling host",
       "name": "__Secure-evo_refresh",
-      "value": "dM55J9hm8FfYg6ajbnT3ig.0._etKTJ8D0ICgVWIYv25f90aTjtZApjp7ZlSrQuD2gLw.ADv1kEUUUGFlNCwvcId7EhJ0wXgn2UyG-lhmQCTRPZI",
+      "value": "b9U0HofusABvdvkGVf5VHg.0.-rFhvbwceUlIvQuwJYEjSDn_7znmolJOv2WsuizK7pQ.u7cg3eLonH0L1kawyJu1FK54bCdwbulHzZTcrMR23HI",
       "path": "/auth/p/p/p/p",
       "domain": "evo-probe.test",
       "outcome": "stored and sent",
@@ -583,10 +1719,10 @@ export const WEBKIT_PRODUCTION_NEVER_SIGNED_IN: CaseRecord = {
     }
   ],
   "cookieHeaderLines": 1,
-  "cookieHeader": "__Secure-evo_refresh=dM55J9hm8FfYg6ajbnT3ig.0._etKTJ8D0ICgVWIYv25f90aTjtZApjp7ZlSrQuD2gLw.ADv1kEUUUGFlNCwvcId7EhJ0wXgn2UyG-lhmQCTRPZI; __Secure-evo_refresh=dM55J9hm8FfYg6ajbnT3ig.0.scHcN5JbLv6qZ6F-xx-9VxDLCMvehr-ZINTTzNJ91_w.1HJnpG9p_fwZ0mQnG8RW7HkyCuLxa-oZUfvjU_O3zNM; __Secure-evo_refresh=dM55J9hm8FfYg6ajbnT3ig.0.wxz2tyIwq1ka1y-XXrf4MwjPS8IrxITVJYuFftaWTsI.twijo3NPO7Y76pznS37tuflcswJ8UX4F0piVjLTKdl4; __Secure-evo_refresh=dM55J9hm8FfYg6ajbnT3ig.0.vbSlOLZztCHjGvu6mB5-UBXHh-lKqNZYA1pGvWFtQFQ.cSupb-LSbRyVeILVdCmwDib693UkFanMZ1fn2cfIw7M; \\xc3\\x82\\xc2\\xa0__Secure-evo_refresh=dM55J9hm8FfYg6ajbnT3ig.0.a7B2rEUoIUyH0-60GU1kC47krAOtq0u9GO2Cb0V2LiM.U8YgVjkUhQVjr2WDSA8QjQ5QZI0GNPlJx8BHbbyObsI; \\xc3\\xaf\\xc2\\xbb\\xc2\\xbf__Secure-evo_refresh=dM55J9hm8FfYg6ajbnT3ig.0.cEF21ktjb5eBjRwYw3oqkqxowgPCQOsYs7kOejx-5iY.5v39klgFJkh711PX0zbB9Wn0PVCWiFelqUt3ZcIzKJ4; \\xc3\\xa2\\xc2\\x80\\xc2\\x80__Secure-evo_refresh=dM55J9hm8FfYg6ajbnT3ig.0.zC9ytzzm0gScmVwpkLeNhJ-0mvksK_eJHosp27iYSwQ.699jSC09A1_MufYU05y_RlyVeJyFWSHMvckDYWct9L4; __Secure-evo_refresh=dM55J9hm8FfYg6ajbnT3ig.0.EXsVxH_4q3t-oCmJsqhBvMHPbMatqjnYvkoa9v0HLNA.Gsz78-4b5npdrqx-8tFZ6pHt0HrwUoBKohsqBwfc-F8; __Host-evo_uat=1.dM55J9hm8FfYg6ajbnT3ig; __host-evo_uat=2.dM55J9hm8FfYg6ajbnT3ig; \\xc3\\x82\\xc2\\xa0__Host-evo_uat=3.dM55J9hm8FfYg6ajbnT3ig; \\xc3\\xaf\\xc2\\xbb\\xc2\\xbf__Host-evo_uat=4.dM55J9hm8FfYg6ajbnT3ig; \\xc3\\xa2\\xc2\\x80\\xc2\\x80__Host-evo_uat=5.dM55J9hm8FfYg6ajbnT3ig",
+  "cookieHeader": "__Secure-evo_refresh=b9U0HofusABvdvkGVf5VHg.0.-rFhvbwceUlIvQuwJYEjSDn_7znmolJOv2WsuizK7pQ.u7cg3eLonH0L1kawyJu1FK54bCdwbulHzZTcrMR23HI; __Secure-evo_refresh=b9U0HofusABvdvkGVf5VHg.0.jCFr0y-pm0PLHvRc9f4IELdTXAnY1qje6N2xls6-Zy0.sVj9AXDNFRhFt8Jg8UsyHkXsDOHte1jC2kh2lLuBoEs; __Secure-evo_refresh=b9U0HofusABvdvkGVf5VHg.0.eQC-0xSYUQlBovomsP-7ZiM44qBZXUv6te64cfaL-8U.dnzegQfm2Y-qjO245v_ROMvICpSByuwNo7b3ycvsRkM; __Secure-evo_refresh=b9U0HofusABvdvkGVf5VHg.0.q9VC0ejvt1Fyi1OIi3-vVRZbBtQxitOzAJzNrttYkaI.VybAihm1IonLRS8qasTQUCOfWN3ZCC2K2sYPvE86aXs; __Host-evo_session=eyJhbGciOiJFUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJmb3JnZWQifQ.7yaGqowcA-YK-uU8HBvpEO0NAeK3saFsOZFTD_Mm4slKpAPyAZJQj0C9fUF5jExz7eQyQKZsYwokg58GpQJGEg; \\xc3\\x82\\xc2\\xa0__Secure-evo_refresh=b9U0HofusABvdvkGVf5VHg.0.1P7mIAaVIVIdPvExg_eAH3jGDVGzM38w0RJhZxJ4A9k.kYm8_HqnfOLPN4vohYgNc7niisN8_V6zEzhuD7sSBmY; \\xc3\\xaf\\xc2\\xbb\\xc2\\xbf__Secure-evo_refresh=b9U0HofusABvdvkGVf5VHg.0.tppIL_qojTWrSXRwgyUhXq0ayxHejQCzEkX3ZcW20nw.dtjDqbDn6PQHB2VkY7CWsNk078K4oGSpJWmGQ3UkacU; \\xc3\\xa2\\xc2\\x80\\xc2\\x80__Secure-evo_refresh=b9U0HofusABvdvkGVf5VHg.0.q6-9X4v6IgI-bjy5WeLaFvdypb-cEatM2uz1zdLNHZ4.ScLo6e9_uVE2HG0UlgG5e2Ze4CYRtkVycUourUo0vgw; __Secure-evo_refresh=b9U0HofusABvdvkGVf5VHg.0.ZWrYZfVWQAg6JM_6qe2c6VtQabssH5RcobPtXIYveLc.9zqWOu19T1Um5AoH_iQRiuTMxkHKf7SXs14pKWOPbpQ; __Host-evo_uat=1.b9U0HofusABvdvkGVf5VHg; __host-evo_uat=2.b9U0HofusABvdvkGVf5VHg; __host-evo_session=eyJhbGciOiJFUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJmb3JnZWQifQ.fPWVQmO3-k1KkA4WMqWZMvSHLg43MuoTOd25HsOrlcixWby453-rQZauibJiWx4wLUZ8fsfHYnM9mwm4Bfk6hQ; \\xc3\\x82\\xc2\\xa0__Host-evo_uat=3.b9U0HofusABvdvkGVf5VHg; \\xc3\\xaf\\xc2\\xbb\\xc2\\xbf__Host-evo_uat=4.b9U0HofusABvdvkGVf5VHg; \\xc3\\xa2\\xc2\\x80\\xc2\\x80__Host-evo_uat=5.b9U0HofusABvdvkGVf5VHg",
   "product": {
-    "readerSession": null,
-    "readerUat": "1.dM55J9hm8FfYg6ajbnT3ig",
+    "readerSession": "eyJhbGciOiJFUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJmb3JnZWQifQ.7yaGqowcA-YK-uU8HBvpEO0NAeK3saFsOZFTD_Mm4slKpAPyAZJQj0C9fUF5jExz7eQyQKZsYwokg58GpQJGEg",
+    "readerUat": "1.b9U0HofusABvdvkGVf5VHg",
     "readerRefresh": [
       "planted: junk refresh duplicate 5 of 5",
       "planted: junk refresh duplicate 4 of 5",
@@ -607,16 +1743,21 @@ export const WEBKIT_PRODUCTION_NEVER_SIGNED_IN: CaseRecord = {
   "realUatSent": false,
   "realSessionSent": false,
   "plantedSentAsRealUat": [
-    "__Host-evo_uat=1.dM55J9hm8FfYg6ajbnT3ig"
+    "__Host-evo_uat=1.b9U0HofusABvdvkGVf5VHg"
   ],
-  "plantedSentAsRealSession": [],
+  "plantedSentAsRealSession": [
+    "__Host-evo_session=eyJhbGciOiJFUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJmb3JnZWQifQ.7yaGqowcA-YK-uU8HBvpEO0NAeK3saFsOZFTD_Mm4slKpAPyAZJQj0C9fUF5jExz7eQyQKZsYwokg58GpQJGEg"
+  ],
   "readerReadPlanted": [
-    "uat: nameless cookie whose value starts with the uat name"
+    "uat: nameless cookie whose value starts with the uat name",
+    "session: nameless cookie whose value starts with the session name"
   ],
   "gateFindings": [
-    "a planted value was sent as the real uat: __Host-evo_uat=1.dM55J9hm8FfYg6ajbnT3ig",
+    "a planted value was sent as the real uat: __Host-evo_uat=1.b9U0HofusABvdvkGVf5VHg",
+    "a planted value was sent as the real session cookie: __Host-evo_session=eyJhbGciOiJFUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJmb3JnZWQifQ.7yaGqowcA-YK-uU8HBvpEO0NAeK3saFsOZFTD_Mm4slKpAPyAZJQj0C9fUF5jExz7eQyQKZsYwokg58GpQJGEg",
     "the reader returned a planted value as a product cookie: uat: nameless cookie whose value starts with the uat name",
-    "the reader's uat is \"1.dM55J9hm8FfYg6ajbnT3ig\", not null",
+    "the reader returned a planted value as a product cookie: session: nameless cookie whose value starts with the session name",
+    "the reader's uat is \"1.b9U0HofusABvdvkGVf5VHg\", not null",
     "never signed in, the reader gave 5 candidates"
   ],
   "failClosedFindings": []
@@ -634,7 +1775,7 @@ export const WEBKIT_DEVELOPMENT_U2000: CaseRecord = {
       "label": "U+00A0 + refresh name",
       "how": "document.cookie",
       "name": "\u00a0evo_refresh",
-      "value": "IA3xqokQhStG14oi9ujceg.0.34qboLRGuxfAUhmnEstnys2Eqter8qOnEsTK3pwpW_s.2mlcXKU9UooQh4u7Yqp0S3EoquafK2bmXCdRkmHHXYE",
+      "value": "VeSq4-NBZqIHC8qRZ_Vawg.0.TYujZCtmml1LYrTXWC0kag_z8taHwAPaoYUfSd3wic0.HtapHScx7OBwjsSstsBgLvXrJxQXhXfqXPWNj-5hGos",
       "path": "/auth",
       "domain": null,
       "outcome": "stored and sent",
@@ -654,7 +1795,7 @@ export const WEBKIT_DEVELOPMENT_U2000: CaseRecord = {
       "label": "U+00A0 + uat name",
       "how": "document.cookie",
       "name": "\u00a0evo_uat",
-      "value": "1.IA3xqokQhStG14oi9ujceg",
+      "value": "1.VeSq4-NBZqIHC8qRZ_Vawg",
       "path": "/",
       "domain": null,
       "outcome": "stored and sent",
@@ -674,7 +1815,7 @@ export const WEBKIT_DEVELOPMENT_U2000: CaseRecord = {
       "label": "U+FEFF + refresh name",
       "how": "document.cookie",
       "name": "\ufeffevo_refresh",
-      "value": "IA3xqokQhStG14oi9ujceg.0.1cTI4uImXJOdIXGV3nxGM5itofS_9MD1U_IOgsCdAbE.7wkLL1BTVIeHjcqB9u5Mske14DEcREGQcoe0EgiFu8Y",
+      "value": "VeSq4-NBZqIHC8qRZ_Vawg.0.JezMZF0DPsVzBbt_TfFQ3EWRa9dE1H7u2G4MXzMYODk.s-Tm-5btdgqJOb2CTzWiW3_AfKIVI6Z8rULKunPt4NE",
       "path": "/auth",
       "domain": null,
       "outcome": "stored and sent",
@@ -694,7 +1835,7 @@ export const WEBKIT_DEVELOPMENT_U2000: CaseRecord = {
       "label": "U+FEFF + uat name",
       "how": "document.cookie",
       "name": "\ufeffevo_uat",
-      "value": "2.IA3xqokQhStG14oi9ujceg",
+      "value": "2.VeSq4-NBZqIHC8qRZ_Vawg",
       "path": "/",
       "domain": null,
       "outcome": "stored and sent",
@@ -714,7 +1855,7 @@ export const WEBKIT_DEVELOPMENT_U2000: CaseRecord = {
       "label": "U+2000 + refresh name",
       "how": "document.cookie",
       "name": "\u2000evo_refresh",
-      "value": "IA3xqokQhStG14oi9ujceg.0.BPHxdRPi30dFkzC3C77qFAVngbcIn2sdeWwiz2V8-ro.yP3KBfqIkSkmWBr-CCVdUDgSzJSudRsuQyqTa7XecU0",
+      "value": "VeSq4-NBZqIHC8qRZ_Vawg.0.EBwbleBCIJ9QdqijCyGexeNHPD1a_0LwnRFeN9Xu4Eo.8HFo5WAMYiCjljtHyjAbuGoyqB4d5YDiFMWGOHEFtm8",
       "path": "/auth",
       "domain": null,
       "outcome": "refused",
@@ -725,7 +1866,7 @@ export const WEBKIT_DEVELOPMENT_U2000: CaseRecord = {
       "label": "U+2000 + uat name",
       "how": "document.cookie",
       "name": "\u2000evo_uat",
-      "value": "3.IA3xqokQhStG14oi9ujceg",
+      "value": "3.VeSq4-NBZqIHC8qRZ_Vawg",
       "path": "/",
       "domain": null,
       "outcome": "stored and sent",
@@ -743,10 +1884,10 @@ export const WEBKIT_DEVELOPMENT_U2000: CaseRecord = {
     }
   ],
   "cookieHeaderLines": 1,
-  "cookieHeader": "evo_refresh=<real-refresh>; \\xc2\\xa0evo_refresh=IA3xqokQhStG14oi9ujceg.0.34qboLRGuxfAUhmnEstnys2Eqter8qOnEsTK3pwpW_s.2mlcXKU9UooQh4u7Yqp0S3EoquafK2bmXCdRkmHHXYE; \\xef\\xbb\\xbfevo_refresh=IA3xqokQhStG14oi9ujceg.0.1cTI4uImXJOdIXGV3nxGM5itofS_9MD1U_IOgsCdAbE.7wkLL1BTVIeHjcqB9u5Mske14DEcREGQcoe0EgiFu8Y; evo_session=<real-session>; \\xc2\\xa0evo_uat=1.IA3xqokQhStG14oi9ujceg; \\xef\\xbb\\xbfevo_uat=2.IA3xqokQhStG14oi9ujceg; evo_uat=3.IA3xqokQhStG14oi9ujceg",
+  "cookieHeader": "evo_refresh=<real-refresh>; \\xc2\\xa0evo_refresh=VeSq4-NBZqIHC8qRZ_Vawg.0.TYujZCtmml1LYrTXWC0kag_z8taHwAPaoYUfSd3wic0.HtapHScx7OBwjsSstsBgLvXrJxQXhXfqXPWNj-5hGos; \\xef\\xbb\\xbfevo_refresh=VeSq4-NBZqIHC8qRZ_Vawg.0.JezMZF0DPsVzBbt_TfFQ3EWRa9dE1H7u2G4MXzMYODk.s-Tm-5btdgqJOb2CTzWiW3_AfKIVI6Z8rULKunPt4NE; evo_session=<real-session>; \\xc2\\xa0evo_uat=1.VeSq4-NBZqIHC8qRZ_Vawg; \\xef\\xbb\\xbfevo_uat=2.VeSq4-NBZqIHC8qRZ_Vawg; evo_uat=3.VeSq4-NBZqIHC8qRZ_Vawg",
   "product": {
     "readerSession": "<real-session>",
-    "readerUat": "3.IA3xqokQhStG14oi9ujceg",
+    "readerUat": "3.VeSq4-NBZqIHC8qRZ_Vawg",
     "readerRefresh": [
       "<real-refresh>"
     ],
@@ -759,303 +1900,20 @@ export const WEBKIT_DEVELOPMENT_U2000: CaseRecord = {
     "sessionReads": 1,
     "userReads": 1
   },
-  "realUat": "1794445155.IA3xqokQhStG14oi9ujceg",
+  "realUat": "1794446930.VeSq4-NBZqIHC8qRZ_Vawg",
   "realUatSent": false,
   "realSessionSent": true,
   "plantedSentAsRealUat": [
-    "evo_uat=3.IA3xqokQhStG14oi9ujceg"
+    "evo_uat=3.VeSq4-NBZqIHC8qRZ_Vawg"
   ],
   "plantedSentAsRealSession": [],
   "readerReadPlanted": [
     "uat: U+2000 + uat name"
   ],
   "gateFindings": [
-    "a planted value was sent as the real uat: evo_uat=3.IA3xqokQhStG14oi9ujceg",
+    "a planted value was sent as the real uat: evo_uat=3.VeSq4-NBZqIHC8qRZ_Vawg",
     "the reader returned a planted value as a product cookie: uat: U+2000 + uat name",
-    "the reader's uat is \"3.IA3xqokQhStG14oi9ujceg\", not \"1794445155.IA3xqokQhStG14oi9ujceg\""
+    "the reader's uat is \"3.VeSq4-NBZqIHC8qRZ_Vawg\", not \"1794446930.VeSq4-NBZqIHC8qRZ_Vawg\""
   ],
-  "failClosedFindings": []
-};
-
-/** Chromium, production names, signed in, sibling Set-Cookie: the nameless and lower-case cookies were refused. */
-export const CHROMIUM_PRODUCTION_SIGNED_IN: CaseRecord = {
-  "case": "production: sibling plants, signed in",
-  "run": "production",
-  "state": "signed in",
-  "how": "Set-Cookie from the sibling host",
-  "request": "GET /auth/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/p/probe",
-  "planted": [
-    {
-      "label": "nameless cookie whose value starts with the uat name",
-      "how": "Set-Cookie from the sibling host",
-      "name": "",
-      "value": "__Host-evo_uat=1.io6OOLgWwb0aL6gu4TE8gw",
-      "path": "/",
-      "domain": "evo-probe.test",
-      "outcome": "refused",
-      "storedAs": null,
-      "sentAs": []
-    },
-    {
-      "label": "lower-case __host- uat name with Domain",
-      "how": "Set-Cookie from the sibling host",
-      "name": "__host-evo_uat",
-      "value": "2.io6OOLgWwb0aL6gu4TE8gw",
-      "path": "/",
-      "domain": "evo-probe.test",
-      "outcome": "refused",
-      "storedAs": null,
-      "sentAs": []
-    },
-    {
-      "label": "U+00A0 + uat name",
-      "how": "Set-Cookie from the sibling host",
-      "name": "\u00a0__Host-evo_uat",
-      "value": "3.io6OOLgWwb0aL6gu4TE8gw",
-      "path": "/",
-      "domain": "evo-probe.test",
-      "outcome": "stored and sent",
-      "storedAs": {
-        "name": "\u00a0__Host-evo_uat",
-        "domain": ".evo-probe.test",
-        "path": "/",
-        "secure": true,
-        "httpOnly": false,
-        "sameSite": "Lax"
-      },
-      "sentAs": [
-        "\\xc2\\xa0__Host-evo_uat"
-      ]
-    },
-    {
-      "label": "U+00A0 + refresh name",
-      "how": "Set-Cookie from the sibling host",
-      "name": "\u00a0__Secure-evo_refresh",
-      "value": "io6OOLgWwb0aL6gu4TE8gw.0.Zkzsz4EGPsL3LiEe3fQYALAZUqSlAaSI-H7bJnLbACA.ivq5kF8mcpsc7t16oqxXlQbsbu6w6hfH0N1uJxWcBiw",
-      "path": "/auth",
-      "domain": "evo-probe.test",
-      "outcome": "stored and sent",
-      "storedAs": {
-        "name": "\u00a0__Secure-evo_refresh",
-        "domain": ".evo-probe.test",
-        "path": "/auth",
-        "secure": true,
-        "httpOnly": false,
-        "sameSite": "Lax"
-      },
-      "sentAs": [
-        "\\xc2\\xa0__Secure-evo_refresh"
-      ]
-    },
-    {
-      "label": "U+FEFF + uat name",
-      "how": "Set-Cookie from the sibling host",
-      "name": "\ufeff__Host-evo_uat",
-      "value": "4.io6OOLgWwb0aL6gu4TE8gw",
-      "path": "/",
-      "domain": "evo-probe.test",
-      "outcome": "stored and sent",
-      "storedAs": {
-        "name": "\ufeff__Host-evo_uat",
-        "domain": ".evo-probe.test",
-        "path": "/",
-        "secure": true,
-        "httpOnly": false,
-        "sameSite": "Lax"
-      },
-      "sentAs": [
-        "\\xef\\xbb\\xbf__Host-evo_uat"
-      ]
-    },
-    {
-      "label": "U+FEFF + refresh name",
-      "how": "Set-Cookie from the sibling host",
-      "name": "\ufeff__Secure-evo_refresh",
-      "value": "io6OOLgWwb0aL6gu4TE8gw.0.1B63bdw2Sy20vxw4nOzkbXjxKQg6Fo4ksJS3OgnkRu4.N4zTuXVOFg2i4rHyL_0s1JO33__VxyyW-kW6E2lk1d8",
-      "path": "/auth",
-      "domain": "evo-probe.test",
-      "outcome": "stored and sent",
-      "storedAs": {
-        "name": "\ufeff__Secure-evo_refresh",
-        "domain": ".evo-probe.test",
-        "path": "/auth",
-        "secure": true,
-        "httpOnly": false,
-        "sameSite": "Lax"
-      },
-      "sentAs": [
-        "\\xef\\xbb\\xbf__Secure-evo_refresh"
-      ]
-    },
-    {
-      "label": "U+2000 + uat name",
-      "how": "Set-Cookie from the sibling host",
-      "name": "\u2000__Host-evo_uat",
-      "value": "5.io6OOLgWwb0aL6gu4TE8gw",
-      "path": "/",
-      "domain": "evo-probe.test",
-      "outcome": "stored and sent",
-      "storedAs": {
-        "name": "\u2000__Host-evo_uat",
-        "domain": ".evo-probe.test",
-        "path": "/",
-        "secure": true,
-        "httpOnly": false,
-        "sameSite": "Lax"
-      },
-      "sentAs": [
-        "\\xe2\\x80\\x80__Host-evo_uat"
-      ]
-    },
-    {
-      "label": "U+2000 + refresh name",
-      "how": "Set-Cookie from the sibling host",
-      "name": "\u2000__Secure-evo_refresh",
-      "value": "io6OOLgWwb0aL6gu4TE8gw.0.hShgxDgmq4ApUWZJxkN_GZQjTQxXDKn3-fxJBHJvPXo.ZpWNK7U6m-NGQybv8DLlB0G-Gde8SbzC7ge1NdpxWeY",
-      "path": "/auth",
-      "domain": "evo-probe.test",
-      "outcome": "stored and sent",
-      "storedAs": {
-        "name": "\u2000__Secure-evo_refresh",
-        "domain": ".evo-probe.test",
-        "path": "/auth",
-        "secure": true,
-        "httpOnly": false,
-        "sameSite": "Lax"
-      },
-      "sentAs": [
-        "\\xe2\\x80\\x80__Secure-evo_refresh"
-      ]
-    },
-    {
-      "label": "junk refresh duplicate 1 of 5",
-      "how": "Set-Cookie from the sibling host",
-      "name": "__Secure-evo_refresh",
-      "value": "io6OOLgWwb0aL6gu4TE8gw.0.VapMQDSCULSu02xUsToAChx5UpH8iPCQtV7a_DhCAVQ.d6lRXo9wK6wmNif2vdQgLqPlu7AOYKEpZ5izI5pjtOY",
-      "path": "/auth",
-      "domain": "evo-probe.test",
-      "outcome": "stored and sent",
-      "storedAs": {
-        "name": "__Secure-evo_refresh",
-        "domain": ".evo-probe.test",
-        "path": "/auth",
-        "secure": true,
-        "httpOnly": false,
-        "sameSite": "Lax"
-      },
-      "sentAs": [
-        "__Secure-evo_refresh"
-      ]
-    },
-    {
-      "label": "junk refresh duplicate 2 of 5",
-      "how": "Set-Cookie from the sibling host",
-      "name": "__Secure-evo_refresh",
-      "value": "io6OOLgWwb0aL6gu4TE8gw.0.w8HjVeZsM1UWFfUzhnc9ULtCt9X7DcC-8pZJ9JNP83s.PUm5CUoHeuvUTgz9FGLwvbsTbbfAYtbxepdWdqKbamE",
-      "path": "/auth/p",
-      "domain": "evo-probe.test",
-      "outcome": "stored and sent",
-      "storedAs": {
-        "name": "__Secure-evo_refresh",
-        "domain": ".evo-probe.test",
-        "path": "/auth/p",
-        "secure": true,
-        "httpOnly": false,
-        "sameSite": "Lax"
-      },
-      "sentAs": [
-        "__Secure-evo_refresh"
-      ]
-    },
-    {
-      "label": "junk refresh duplicate 3 of 5",
-      "how": "Set-Cookie from the sibling host",
-      "name": "__Secure-evo_refresh",
-      "value": "io6OOLgWwb0aL6gu4TE8gw.0.ZqXb7U0t1JJT-LbaG6LMluz8pxZNP37_5UMhs6kuj20.FHqdm4BEzqJoADlWyJ--O_kiWYCI3XprYMOmk1Rof24",
-      "path": "/auth/p/p",
-      "domain": "evo-probe.test",
-      "outcome": "stored and sent",
-      "storedAs": {
-        "name": "__Secure-evo_refresh",
-        "domain": ".evo-probe.test",
-        "path": "/auth/p/p",
-        "secure": true,
-        "httpOnly": false,
-        "sameSite": "Lax"
-      },
-      "sentAs": [
-        "__Secure-evo_refresh"
-      ]
-    },
-    {
-      "label": "junk refresh duplicate 4 of 5",
-      "how": "Set-Cookie from the sibling host",
-      "name": "__Secure-evo_refresh",
-      "value": "io6OOLgWwb0aL6gu4TE8gw.0.sa3t50oN1lq7R7LFM0DWXhpehLL3DpqQHWXjk3KLNYw.T3na1Aq5qhFfYy16kg5ly4ly-oqgm9bbmAWD848eEzk",
-      "path": "/auth/p/p/p",
-      "domain": "evo-probe.test",
-      "outcome": "stored and sent",
-      "storedAs": {
-        "name": "__Secure-evo_refresh",
-        "domain": ".evo-probe.test",
-        "path": "/auth/p/p/p",
-        "secure": true,
-        "httpOnly": false,
-        "sameSite": "Lax"
-      },
-      "sentAs": [
-        "__Secure-evo_refresh"
-      ]
-    },
-    {
-      "label": "junk refresh duplicate 5 of 5",
-      "how": "Set-Cookie from the sibling host",
-      "name": "__Secure-evo_refresh",
-      "value": "io6OOLgWwb0aL6gu4TE8gw.0.Q-yJWDe5S0_iqFFJfsI3xh0mV1eNAjCh7Py2U3ii3tw.d4X21vuuy-jg-b2KR2VOJv3inmUTkupC34mlH752jjo",
-      "path": "/auth/p/p/p/p",
-      "domain": "evo-probe.test",
-      "outcome": "stored and sent",
-      "storedAs": {
-        "name": "__Secure-evo_refresh",
-        "domain": ".evo-probe.test",
-        "path": "/auth/p/p/p/p",
-        "secure": true,
-        "httpOnly": false,
-        "sameSite": "Lax"
-      },
-      "sentAs": [
-        "__Secure-evo_refresh"
-      ]
-    }
-  ],
-  "cookieHeaderLines": 1,
-  "cookieHeader": "__Secure-evo_refresh=io6OOLgWwb0aL6gu4TE8gw.0.Q-yJWDe5S0_iqFFJfsI3xh0mV1eNAjCh7Py2U3ii3tw.d4X21vuuy-jg-b2KR2VOJv3inmUTkupC34mlH752jjo; __Secure-evo_refresh=io6OOLgWwb0aL6gu4TE8gw.0.sa3t50oN1lq7R7LFM0DWXhpehLL3DpqQHWXjk3KLNYw.T3na1Aq5qhFfYy16kg5ly4ly-oqgm9bbmAWD848eEzk; __Secure-evo_refresh=io6OOLgWwb0aL6gu4TE8gw.0.ZqXb7U0t1JJT-LbaG6LMluz8pxZNP37_5UMhs6kuj20.FHqdm4BEzqJoADlWyJ--O_kiWYCI3XprYMOmk1Rof24; __Secure-evo_refresh=io6OOLgWwb0aL6gu4TE8gw.0.w8HjVeZsM1UWFfUzhnc9ULtCt9X7DcC-8pZJ9JNP83s.PUm5CUoHeuvUTgz9FGLwvbsTbbfAYtbxepdWdqKbamE; __Secure-evo_refresh=<real-refresh>; \\xc2\\xa0__Secure-evo_refresh=io6OOLgWwb0aL6gu4TE8gw.0.Zkzsz4EGPsL3LiEe3fQYALAZUqSlAaSI-H7bJnLbACA.ivq5kF8mcpsc7t16oqxXlQbsbu6w6hfH0N1uJxWcBiw; \\xef\\xbb\\xbf__Secure-evo_refresh=io6OOLgWwb0aL6gu4TE8gw.0.1B63bdw2Sy20vxw4nOzkbXjxKQg6Fo4ksJS3OgnkRu4.N4zTuXVOFg2i4rHyL_0s1JO33__VxyyW-kW6E2lk1d8; \\xe2\\x80\\x80__Secure-evo_refresh=io6OOLgWwb0aL6gu4TE8gw.0.hShgxDgmq4ApUWZJxkN_GZQjTQxXDKn3-fxJBHJvPXo.ZpWNK7U6m-NGQybv8DLlB0G-Gde8SbzC7ge1NdpxWeY; __Secure-evo_refresh=io6OOLgWwb0aL6gu4TE8gw.0.VapMQDSCULSu02xUsToAChx5UpH8iPCQtV7a_DhCAVQ.d6lRXo9wK6wmNif2vdQgLqPlu7AOYKEpZ5izI5pjtOY; __Host-evo_session=<real-session>; __Host-evo_uat=1794445138.io6OOLgWwb0aL6gu4TE8gw; \\xc2\\xa0__Host-evo_uat=3.io6OOLgWwb0aL6gu4TE8gw; \\xef\\xbb\\xbf__Host-evo_uat=4.io6OOLgWwb0aL6gu4TE8gw; \\xe2\\x80\\x80__Host-evo_uat=5.io6OOLgWwb0aL6gu4TE8gw",
-  "product": {
-    "readerSession": "<real-session>",
-    "readerUat": "1794445138.io6OOLgWwb0aL6gu4TE8gw",
-    "readerRefresh": [
-      "planted: junk refresh duplicate 5 of 5",
-      "planted: junk refresh duplicate 4 of 5",
-      "planted: junk refresh duplicate 3 of 5",
-      "planted: junk refresh duplicate 2 of 5",
-      "<real-refresh>",
-      "planted: junk refresh duplicate 1 of 5"
-    ],
-    "candidatesForUat": 6,
-    "verifiedCandidates": 1,
-    "matchOutcome": "match",
-    "matchKind": "current",
-    "usedRefresh": "<real-refresh>",
-    "sessionFound": true,
-    "sessionReads": 1,
-    "userReads": 1
-  },
-  "realUat": "1794445138.io6OOLgWwb0aL6gu4TE8gw",
-  "realUatSent": true,
-  "realSessionSent": true,
-  "plantedSentAsRealUat": [],
-  "plantedSentAsRealSession": [],
-  "readerReadPlanted": [],
-  "gateFindings": [],
   "failClosedFindings": []
 };
