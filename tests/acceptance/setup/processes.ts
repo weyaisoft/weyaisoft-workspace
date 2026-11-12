@@ -66,14 +66,33 @@ ${stderr}` : ""}`));
   });
 }
 
-// Windows: one CIM query; CreationDate as a FILETIME number so it compares exactly.
+// Windows: one CIM query; CreationDate as a FILETIME number so it compares exactly. The name, command line and image
+// path of each process are any text at all (another program's command line can hold a control character that
+// Windows PowerShell leaves raw in its JSON, or a character its output code page cannot carry), so each leaves the
+// query as the Base64 of its UTF-8 bytes: the output is then plain ASCII whatever the machine is running.
 const WINDOWS_QUERY =
+  "$b = { param($s) if ($null -eq $s) { '' } else { [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes([string]$s)) } }; " +
   "Get-CimInstance Win32_Process | ForEach-Object { [pscustomobject]@{ p = $_.ProcessId; pp = $_.ParentProcessId; " +
-  "n = $_.Name; c = if ($_.CreationDate) { $_.CreationDate.ToFileTimeUtc().ToString() } else { '' }; cl = $_.CommandLine; i = $_.ExecutablePath } } " +
-  "| ConvertTo-Json -Compress -Depth 2";
+  "n = (& $b $_.Name); c = if ($_.CreationDate) { $_.CreationDate.ToFileTimeUtc().ToString() } else { '' }; " +
+  "cl = (& $b $_.CommandLine); i = (& $b $_.ExecutablePath) } } | ConvertTo-Json -Compress -Depth 2";
+
+const decoded = (value: unknown): string => (typeof value === "string" ? Buffer.from(value, "base64").toString("utf8") : "");
+
+let listingOverride: (() => Promise<ProcessEntry[]>) | undefined;
+
+/** For tests only: replaces the process listing (for example with one that fails); undefined restores it. */
+export function overrideProcessListing(replacement: (() => Promise<ProcessEntry[]>) | undefined): void {
+  listingOverride = replacement;
+}
 
 /** The process table, from one hidden query, without the query's own processes. */
 export async function listProcesses(): Promise<ProcessEntry[]> {
+  if (listingOverride !== undefined) return listingOverride();
+  return systemProcessTable();
+}
+
+/** The operating system's process table, read by the real query (what listProcesses returns unless a test replaces it). */
+export async function systemProcessTable(): Promise<ProcessEntry[]> {
   const { entries, queryPid } = await queryProcesses();
   return entries.filter((entry) => entry.pid !== queryPid && entry.ppid !== queryPid);
 }
@@ -82,9 +101,9 @@ async function queryProcesses(): Promise<{ entries: ProcessEntry[]; queryPid: nu
   if (process.platform === "win32") {
     const { stdout: out, pid: queryPid } = await runHidden("powershell.exe", ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", WINDOWS_QUERY]);
     const parsed: unknown = JSON.parse(out);
-    const rows = (Array.isArray(parsed) ? parsed : [parsed]) as { p: number; pp: number; n: string | null; c: string; cl: string | null; i: string | null }[];
+    const rows = (Array.isArray(parsed) ? parsed : [parsed]) as { p: number; pp: number; n: unknown; c: string; cl: unknown; i: unknown }[];
     return {
-      entries: rows.map((row) => ({ pid: row.p, ppid: row.pp, name: row.n ?? "", created: row.c, commandLine: row.cl ?? "", image: row.i ?? "" })),
+      entries: rows.map((row) => ({ pid: row.p, ppid: row.pp, name: decoded(row.n), created: row.c, commandLine: decoded(row.cl), image: decoded(row.i) })),
       queryPid,
     };
   }
@@ -466,13 +485,33 @@ export async function startServer(options: StartOptions): Promise<ManagedServer>
 
   // The process and what it has already started (on Windows, the hidden console host of a console program), only once
   // the table's entry for its PID is proven to be the process just spawned and while it has not exited.
-  const table = await listProcesses();
+  // The child is already running. If the table cannot be read, it is stopped through its own handle (nothing else of it
+  // can be proven without the table) before the error is thrown, so a failed listing never leaves a server behind.
+  const stopOwnChild = async (): Promise<void> => {
+    child.stdin?.end();
+    if (!exited) child.kill();
+    await Promise.race([exit, new Promise<void>((r) => setTimeout(r, 10_000))]);
+  };
+  let table: ProcessEntry[];
+  try {
+    table = await listProcesses();
+  } catch (error) {
+    await stopOwnChild();
+    throw error;
+  }
   const own = spawnedRoot(table, pid, spawnedAfter, options.command, exited);
   const [root = null] = own === null ? [] : recordStarted(options.role, [own]);
   const recorded = [...(root === null ? [] : [root]), ...recordStarted(`${options.role} (child)`, treeToRecord(table, root, exited))];
 
   async function stopTree(): Promise<void> {
-    const tree = [...recorded, ...recordStarted(`${options.role} (child)`, treeToRecord(await listProcesses(), root, exited))];
+    let later: ProcessEntry[];
+    try {
+      later = await listProcesses();
+    } catch (error) {
+      await stopOwnChild();
+      throw error;
+    }
+    const tree = [...recorded, ...recordStarted(`${options.role} (child)`, treeToRecord(later, root, exited))];
     child.stdin?.end();
     const gracefulExit = await Promise.race([exit.then(() => true), new Promise<boolean>((r) => setTimeout(() => r(false), 5_000))]);
     // The process this call spawned is stopped through its own handle; the rest of the tree only as planStops allows.
