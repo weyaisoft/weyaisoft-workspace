@@ -7,7 +7,7 @@
 // table of reason codes, both as the built core holds them. Every fact on the pages comes from those two tables; the
 // text written here is only the notices, the headings and the labels. `generateDocs` is pure: the same tables give the
 // same bytes on every run and machine, so the drift check can compare them with the committed files.
-import { existsSync, mkdirSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
@@ -16,7 +16,10 @@ const repositoryRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 export const CONFIGURATION_PAGE = "docs/reference/configuration.md";
 export const ERRORS_PAGE = "docs/reference/errors.md";
 
-// The built files the pages are read from, and the source file each one is built from.
+// The built files the pages are read from, the source file each one is built from, and the build record of the package
+// that holds them. `tsc -b` rewrites the build record on every run that does work, including one that finds nothing to
+// emit after a source file was only touched, so the record, not the built file, shows whether the build is current.
+const BUILD_RECORD = "packages/core/tsconfig.tsbuildinfo";
 const BUILT = [
   { built: "packages/core/dist/config/definition.js", source: "packages/core/src/config/definition.ts" },
   { built: "packages/core/dist/errors/index.js", source: "packages/core/src/errors/index.ts" },
@@ -29,15 +32,30 @@ export class DocsError extends Error {}
 
 /**
  * Imports the definition and the table of reason codes from the built output. Refuses, naming `pnpm build`, when a
- * built file is missing, or (with `rejectStale`) when it is older than its source file, so a stale build cannot pass.
+ * built file is missing. With `rejectStale` it also refuses when the last build is older than a source file or ended
+ * with errors, so a stale build cannot pass. A successful `pnpm build` always clears that refusal.
  */
 export async function loadBuiltCore({ root = repositoryRoot, rejectStale = false } = {}) {
   for (const { built, source } of BUILT) {
     if (!existsSync(join(root, built))) {
       throw new DocsError(`${built} is missing; run \`pnpm build\` first`);
     }
-    if (rejectStale && existsSync(join(root, source)) && statSync(join(root, built)).mtimeMs < statSync(join(root, source)).mtimeMs) {
-      throw new DocsError(`${built} is older than ${source}; run \`pnpm build\` first`);
+    if (rejectStale) {
+      const record = join(root, BUILD_RECORD);
+      if (!existsSync(record)) throw new DocsError(`${BUILD_RECORD} is missing; run \`pnpm build\` first`);
+      if (existsSync(join(root, source)) && statSync(record).mtimeMs < statSync(join(root, source)).mtimeMs) {
+        throw new DocsError(`the last build is older than ${source}; run \`pnpm build\` first`);
+      }
+      let recorded;
+      try {
+        recorded = JSON.parse(readFileSync(record, "utf8"));
+      } catch {
+        throw new DocsError(`${BUILD_RECORD} cannot be read; run \`pnpm build\` first`);
+      }
+      // A build that ended with type errors still rewrites the record, and lists them.
+      if (recorded?.semanticDiagnosticsPerFile !== undefined || recorded?.errors !== undefined) {
+        throw new DocsError("the last build ended with errors; fix them and run `pnpm build` first");
+      }
     }
   }
   const definition = await import(pathToFileURL(join(root, BUILT[0].built)).href);
@@ -88,14 +106,26 @@ function checkSetting(setting) {
   } else if (setting.default === undefined && setting.derivedDefault === undefined) {
     fail("is optional but has no default");
   }
-  if (setting.default !== undefined && !setting.defaultText.startsWith(String(setting.default))) {
+  if (setting.default !== undefined && !defaultMatchesText(setting.default, setting.defaultText)) {
     fail(`its default ${JSON.stringify(setting.default)} does not match its default text ${JSON.stringify(setting.defaultText)}`);
   }
   for (const bound of ["min", "max"]) {
-    if (setting[bound] !== undefined && !setting.limitsText.includes(String(setting[bound]))) {
+    if (setting[bound] !== undefined && !containsWholeNumber(setting.limitsText, setting[bound])) {
       fail(`its ${bound} ${setting[bound]} is not in its limits text ${JSON.stringify(setting.limitsText)}`);
     }
   }
+}
+
+// The number as a whole number: not part of a longer one (30 is not in 300 or 1,30 or 3.30) and not the start of a
+// decimal or a thousands group (30 is not in 30.5 or 30,000). The definition writes its numbers with no separator.
+function containsWholeNumber(words, number) {
+  return new RegExp(`(?<!\\d[.,]?)${number}(?!\\d|[.,]\\d)`).test(words);
+}
+
+// A number default leads its text as a whole number ("2592000 (30 days)"); any other default is its text exactly.
+function defaultMatchesText(value, words) {
+  if (typeof value === "number") return new RegExp(`^${value}(?!\\d|[.,]\\d)`).test(words);
+  return words === String(value);
 }
 
 function renderDefault(setting) {

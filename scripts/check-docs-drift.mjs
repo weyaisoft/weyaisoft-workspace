@@ -91,6 +91,41 @@ function selfTest(tables, read) {
       failed = true;
     }
   }
+  // The generator refuses a setting whose number and text disagree, so a changed number cannot print a wrong value.
+  const refusals = [];
+  const refuse = (name, setting, change, expect) => {
+    const altered = copy();
+    change(altered.settings.find((entry) => entry.name === setting));
+    refusals.push({ name, tables: altered, expect: `setting ${setting}: ${expect}` });
+  };
+  refuse("a default of 30 against the text 300", "refresh.reuseGraceSeconds", (s) => { s.defaultText = "300"; }, "its default 30 does not match its default text");
+  refuse("a max of 60 against the text 600", "clockSkewSeconds", (s) => { s.limitsText = "a whole number from 0 to 600"; }, "its max 60 is not in its limits text");
+  refuse("a min of 60 against the text 1,060", "accessToken.lifetimeSeconds", (s) => { s.limitsText = "a whole number from 1,060 to 900"; }, "its min 60 is not in its limits text");
+  refuse("a number default changed, its text not", "session.lifetimeSeconds", (s) => { s.default = 3600; }, "its default 3600 does not match its default text");
+  refuse("a text default changed, its text not", "basePath", (s) => { s.default = "/changed"; }, "its default \"/changed\" does not match its default text");
+  for (const { name, tables: altered, expect } of refusals) {
+    let message = null;
+    try {
+      generateDocs(altered);
+    } catch (error) {
+      if (!(error instanceof DocsError)) throw error;
+      message = error.message;
+    }
+    if (message !== null && message.startsWith(expect)) console.log(`  ok   ${name} is refused: ${message}`);
+    else {
+      console.log(`  FAIL ${name}: expected a refusal starting ${JSON.stringify(expect)}, got ${JSON.stringify(message)}`);
+      failed = true;
+    }
+  }
+  try {
+    generateDocs(tables);
+    console.log("  ok   the real definition passes the consistency rule");
+  } catch (error) {
+    if (!(error instanceof DocsError)) throw error;
+    console.log(`  FAIL the real definition is refused: ${error.message}`);
+    failed = true;
+  }
+
   const real = compareDocs(tables, read);
   if (real.length === 0) console.log("  ok   the committed pages match the real tables");
   else {

@@ -25596,7 +25596,7 @@
           "review_note": "Mapped when the file was added; reviewed against revision 9."
         }
       ],
-      "reviewed_sha256": "25dd7690e40b5afb8c618964d38746f724cdec6df61adc952140520ca521bcf2"
+      "reviewed_sha256": "be074782806b11baa4fd745f1bd10b1941660e1c1b1bf382544375baa7e9ddda"
     },
     {
       "path": "scripts/check-lint-boundary.mjs",
@@ -77422,7 +77422,7 @@
           "review_note": "Mapped when the file was added; reviewed against revision 9."
         }
       ],
-      "reviewed_sha256": "b43993036723bdf0a6817c2a4b4a2870d6d511e2e6fcc192755d76fd814de8ec"
+      "reviewed_sha256": "934749701c9a652368ae89fca26da50faee3c1f52f1ec6cad328dfbdd07dcc19"
     },
     {
       "path": "scripts/record_io.py",
