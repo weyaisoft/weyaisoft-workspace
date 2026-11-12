@@ -1,0 +1,68 @@
+// trace: BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0029 BRN-0031 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 REQ-0028 REQ-0029 REQ-0067 REQ-0077 ARC-0018 ARC-0019 IMP-0019
+// The round trip of reverification before account deletion (ARC-0018, ARC-0037, REQ-0028). The page sends the browser to
+// {basePath}/{provider}/start?intent=reverify with a redirect back to itself carrying two markers: evo_reverified=delete,
+// and evo_profile=menu when the profile was open in UserButton's dialog. Back on the page the markers only reopen the
+// confirmation; the delete itself always waits for another click, so no address alone deletes an account. That click
+// guards against a stray link, not against a script running on the page, which can send the delete itself.
+
+import { isRelativeRedirect } from "../controls/redirect.js";
+
+export const REVERIFIED_PARAM = "evo_reverified";
+export const PROFILE_PARAM = "evo_profile";
+
+export interface Markers {
+  /** The first evo_reverified value, or null when there is none. */
+  readonly reverified: string | null;
+  /** The first evo_profile value, or null when there is none. */
+  readonly profile: string | null;
+  /** The query without either marker, other parameters kept as written: "" or text starting with "?". */
+  readonly rest: string;
+}
+
+function decode(text: string): string {
+  try {
+    return decodeURIComponent(text.replaceAll("+", " "));
+  } catch {
+    return text;
+  }
+}
+
+/** The two markers in a query string, read as URLSearchParams would, and the query with every copy of both removed. */
+export function readMarkers(search: string): Markers {
+  const query = search.startsWith("?") ? search.slice(1) : search;
+  let reverified: string | null = null;
+  let profile: string | null = null;
+  const kept: string[] = [];
+  for (const segment of query === "" ? [] : query.split("&")) {
+    const equals = segment.indexOf("=");
+    const name = decode(equals < 0 ? segment : segment.slice(0, equals));
+    const value = equals < 0 ? "" : decode(segment.slice(equals + 1));
+    if (name === REVERIFIED_PARAM) reverified ??= value;
+    else if (name === PROFILE_PARAM) profile ??= value;
+    else kept.push(segment);
+  }
+  return { reverified, profile, rest: kept.length === 0 ? "" : `?${kept.join("&")}` };
+}
+
+/**
+ * The redirect back to this page: its path and query with the markers set, or null when that is not a relative path
+ * the redirect rule accepts.
+ */
+export function returnPath(pathname: string, search: string, inMenu: boolean): string | null {
+  const { rest } = readMarkers(search);
+  const markers = `${REVERIFIED_PARAM}=delete${inMenu ? `&${PROFILE_PARAM}=menu` : ""}`;
+  const value = `${pathname}${rest === "" ? "?" : `${rest}&`}${markers}`;
+  return isRelativeRedirect(value) ? value : null;
+}
+
+/** The reverification start for a provider, coming back to redirect. */
+export function reverifyUrl(basePath: string, provider: string, redirect: string): string {
+  return `${basePath}/${encodeURIComponent(provider)}/start?intent=reverify&redirect=${encodeURIComponent(redirect)}`;
+}
+
+/** Removes both markers from the address bar, keeping the path, the other parameters, the fragment and the history state. */
+export function removeMarkers(): void {
+  const { pathname, search, hash } = window.location;
+  const { rest } = readMarkers(search);
+  window.history.replaceState(window.history.state, "", `${pathname}${rest}${hash}`);
+}
