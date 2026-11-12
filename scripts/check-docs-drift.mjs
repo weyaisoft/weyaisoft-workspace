@@ -1,0 +1,128 @@
+// trace: BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0026 BRN-0027 BRN-0029 BRN-0031 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 REQ-0064 REQ-0088 ARC-0039 IMP-0047 TST-0055
+// Docs drift check (REQ-0064, REQ-0088, ARC-0039, TST-0055). Node built-ins only; it starts no process and reads no variable.
+//
+//   node scripts/check-docs-drift.mjs             (pnpm run check:docs)
+//   node scripts/check-docs-drift.mjs --self-test
+//
+// Runs the generator into memory and compares each page with the committed file, byte for byte after line endings are
+// normalised to LF. It fails, naming each file that is missing or differs and the first differing line, and exits 0
+// only when both pages match. It needs the built core and refuses to run on a missing or stale build.
+//
+// --self-test proves the check fails in the five ways the drift can happen, without touching the tracked sources:
+// a hand edit of a generated page, a default changed in the definition, a setting added, a code added to the table
+// and a code removed. Each case gives `compareDocs` an altered copy of the real definition or table (or of the
+// committed text) and requires the failure and its message.
+import { existsSync, readFileSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { DocsError, generateDocs, loadBuiltCore } from "./generate-config-docs.mjs";
+
+const repositoryRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const REGENERATE = "run `pnpm docs:generate`";
+
+const toLf = (value) => value.replace(/\r\n?/g, "\n");
+
+/** The committed text of a page, or null when the file does not exist. */
+function readCommitted(path) {
+  const file = join(repositoryRoot, path);
+  return existsSync(file) ? readFileSync(file, "utf8") : null;
+}
+
+/**
+ * Compares the pages generated from `tables` with the committed ones. `read(path)` returns a page's committed text, or
+ * null when it is missing. Returns one problem string for each page that is missing or differs.
+ */
+export function compareDocs(tables, read) {
+  const problems = [];
+  for (const { path, content } of generateDocs(tables)) {
+    const committed = read(path);
+    if (committed === null) {
+      problems.push(`${path} is missing; ${REGENERATE}`);
+      continue;
+    }
+    const have = toLf(committed).split("\n");
+    const want = content.split("\n");
+    if (have.length === want.length && have.every((line, index) => line === want[index])) continue;
+    let line = 0;
+    while (line < have.length && line < want.length && have[line] === want[line]) line += 1;
+    problems.push(`${path} differs from the generated output at line ${line + 1}; ${REGENERATE}`);
+  }
+  return problems;
+}
+
+// ---- --self-test ----
+
+function selfTest(tables, read) {
+  const copy = () => structuredClone({ settings: tables.settings, envVariables: tables.envVariables, errorCodes: tables.errorCodes });
+  const cases = [];
+
+  const handEdit = (path) => (name) => name === path ? `${read(name)}\nA line added by hand.` : read(name);
+  cases.push({ name: "a hand edit of a generated page", tables: copy(), read: handEdit("docs/reference/errors.md"), expect: ["docs/reference/errors.md differs from the generated output at line"] });
+
+  const changedDefault = copy();
+  const basePath = changedDefault.settings.find((setting) => setting.name === "basePath");
+  basePath.default = "/changed";
+  basePath.defaultText = "/changed";
+  cases.push({ name: "a default changed in the definition", tables: changedDefault, read, expect: ["docs/reference/configuration.md differs from the generated output at line"] });
+
+  const addedSetting = copy();
+  addedSetting.settings.push({ name: "selfTest.addedSetting", type: "boolean", required: false, default: false, defaultText: "false", limitsText: "true or false", doc: "A setting added by the self-test.", sources: [] });
+  cases.push({ name: "a setting added", tables: addedSetting, read, expect: ["docs/reference/configuration.md differs from the generated output at line"] });
+
+  const addedCode = copy();
+  addedCode.errorCodes.push({ code: "self_test_added", status: 400, meaning: "A code added by the self-test.", action: "None." });
+  cases.push({ name: "a code added to the table", tables: addedCode, read, expect: ["docs/reference/errors.md differs from the generated output at line"] });
+
+  const removedCode = copy();
+  removedCode.errorCodes.pop();
+  cases.push({ name: "a code removed from the table", tables: removedCode, read, expect: ["docs/reference/errors.md differs from the generated output at line"] });
+
+  cases.push({ name: "a page that is missing", tables: copy(), read: (name) => name === "docs/reference/errors.md" ? null : read(name), expect: ["docs/reference/errors.md is missing"] });
+  cases.push({ name: "CRLF line endings in the committed page", tables: copy(), read: (name) => toLf(read(name) ?? "").replaceAll("\n", "\r\n"), expect: [] });
+
+  let failed = false;
+  console.log("Self-test (the check passes on the real tables and fails for each drift):");
+  for (const { name, tables: altered, read: reader, expect } of cases) {
+    const problems = compareDocs(altered, reader);
+    const ok = expect.length === 0 ? problems.length === 0 : problems.length === expect.length && expect.every((text, index) => problems[index].startsWith(text));
+    if (ok) console.log(`  ok   ${name}${problems.length === 0 ? " passes" : ` fails: ${problems.join("; ")}`}`);
+    else {
+      console.log(`  FAIL ${name}: expected ${expect.length === 0 ? "no problem" : JSON.stringify(expect)}, got ${JSON.stringify(problems)}`);
+      failed = true;
+    }
+  }
+  const real = compareDocs(tables, read);
+  if (real.length === 0) console.log("  ok   the committed pages match the real tables");
+  else {
+    for (const problem of real) console.log(`  FAIL ${problem}`);
+    failed = true;
+  }
+  return failed;
+}
+
+// ---- running it ----
+
+async function main() {
+  const args = process.argv.slice(2);
+  if (args.length > 1 || (args.length === 1 && args[0] !== "--self-test")) throw new DocsError("takes no argument except --self-test");
+  const tables = await loadBuiltCore({ rejectStale: true });
+  if (args[0] === "--self-test") {
+    if (selfTest(tables, readCommitted)) process.exitCode = 1;
+    else console.log("check-docs-drift: the check failed for every drift and passed on the real pages");
+    return;
+  }
+  const problems = compareDocs(tables, readCommitted);
+  if (problems.length === 0) {
+    console.log("check-docs-drift: docs/reference/configuration.md and docs/reference/errors.md match the generated output");
+    return;
+  }
+  for (const problem of problems) console.error(`check-docs-drift: ${problem}`);
+  process.exitCode = 1;
+}
+
+if (process.argv[1] !== undefined && pathToFileURL(resolve(process.argv[1])).href === import.meta.url) {
+  main().catch((error) => {
+    console.error(error instanceof DocsError ? `check-docs-drift: ${error.message}` : (error?.stack ?? String(error)));
+    process.exitCode = 1;
+  });
+}
