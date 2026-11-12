@@ -211,17 +211,26 @@ test("every inline script carries the response's nonce, the nonce differs per re
   });
   expect(homeScripts.length).toBeGreaterThan(0);
 
-  // A script the policy blocks fails the run: the guard that every test runs under reports it. This test takes the
-  // report back so it can pass.
+  // A script the policy blocks fails the run: the guard that every test runs under reports it. The browser reports one
+  // blocked script twice, as a securitypolicyviolation event ("csp:") and as a console error that names the policy; this
+  // test takes back those two reports of the script it planted (the first of each after the planting), so anything else
+  // the guard holds, before or after, still fails the test.
   await page.goto("/");
+  const guard = guards[0] as (typeof guards)[number];
+  expect(guards, "the page's context has one guard").toHaveLength(1);
+  const heldBefore = guard.problems.length;
+  const after = (matches: (problem: string) => boolean): number => guard.problems.findIndex((problem, index) => index >= heldBefore && matches(problem));
+  const isReport = (problem: string): boolean => problem.startsWith("csp:");
+  const isConsoleLine = (problem: string): boolean => problem.startsWith("console error:") && /Content[- ]Security[- ]Policy/i.test(problem);
   await page.evaluate(() => {
     const script = document.createElement("script");
     script.textContent = "window.__blocked = true";
     document.head.append(script);
   });
-  await expect.poll(() => guards.flatMap((guard) => guard.problems).filter((problem) => problem.startsWith("csp:")).length).toBeGreaterThan(0);
+  await expect.poll(() => [after(isReport) >= 0, after(isConsoleLine) >= 0]).toEqual([true, true]);
   expect(await page.evaluate(() => (window as unknown as { __blocked?: boolean }).__blocked), "the browser did not run it").toBeUndefined();
-  for (const guard of guards) guard.problems.length = 0;
+  guard.problems.splice(after(isReport), 1);
+  guard.problems.splice(after(isConsoleLine), 1);
 });
 
 // ---- phone width ----

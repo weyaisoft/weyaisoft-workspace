@@ -278009,7 +278009,7 @@
           "review_note": "Read TST-0062 r9: the expired session cookie is removed from the browser and both forced handshake cases come from request interception; browser.spec.ts does this."
         }
       ],
-      "reviewed_sha256": "69b79ecd5c46ed9a8248a7ad074658890823385d59b97f31c9f50611959dfeb5"
+      "reviewed_sha256": "8587d4d9dea881a2dcffdf78fe7bfc164148a26aed59f4ea9510bb27a1066d9d"
     },
     {
       "path": "tests/acceptance/app/fixtures.ts",
@@ -278373,7 +278373,7 @@
           "review_note": "Read TST-0062 r9: the expired session cookie is removed from the browser and both forced handshake cases come from request interception; browser.spec.ts does this."
         }
       ],
-      "reviewed_sha256": "98b21b7e741cfff03bc42b3500ddb91ea51433840a83287e2a5e5f973a4e2de3"
+      "reviewed_sha256": "8ab138b18fa2f929fcdbc44cd0e86d4bb6e29e4827d17e97c7b8c81e188295e8"
     },
     {
       "path": "tests/acceptance/app/recorded-facts.json",
@@ -279036,7 +279036,7 @@
           "review_note": "Read TST-0024 r10: the example config is unchanged (300 s lifetime) and the clock advances with Playwright; refresh.spec.ts does this."
         }
       ],
-      "reviewed_sha256": "745165ec24b0f77aa38c6dda0c691a983091edad9a3a2fb6693e124cb20fe607"
+      "reviewed_sha256": "96852fa6b374f2c6482c9f8e0a23a43bbdbab448b103df6fef62564e56697861"
     },
     {
       "path": "tests/acceptance/app/reload.spec.ts",

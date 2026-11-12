@@ -7,7 +7,8 @@
 // Convex must be handed each new token without re-running its query.
 
 import type { Page } from "@playwright/test";
-import { expect, fakeUser, signIn, test, watchConvex, watchTraffic } from "./fixtures.js";
+import { TOKEN_ADOPTION_COUNTER, expect, fakeUser, signIn, test, tokensTaken, watchConvex, watchTraffic } from "./fixtures.js";
+import type { Stack } from "./stack.js";
 
 const LIFETIME_S = 300;
 const REFRESH_LEAD_S = 30;
@@ -26,10 +27,21 @@ function readLoading(page: Page): Promise<number> {
   return page.evaluate(() => (window as unknown as { __evoLoading: number }).__evoLoading);
 }
 
-test("the session stays signed in across three token lifetimes by refreshing in the background", async ({ page, stack }) => {
+// The same case twice: with the token request answered at once, and with every refresh's request held for a second of real
+// time by the test (a busy machine, a slow network). The page's clock must not run on while a token request is out, or
+// the provider, which times each token from when the tab receives the response, would look late by the page time the
+// test let pass meanwhile.
+for (const answerAfterMs of [0, 1_000]) {
+  test(`the session stays signed in across three token lifetimes by refreshing in the background${answerAfterMs > 0 ? `, each token request answered after ${answerAfterMs / 1000} s` : ""}`, async ({ page, stack }) => {
+    await checkRefresh(page, stack, answerAfterMs);
+  });
+}
+
+async function checkRefresh(page: Page, stack: Stack, answerAfterMs: number): Promise<void> {
   test.setTimeout(240_000);
-  const user = fakeUser(5001);
+  const user = fakeUser(answerAfterMs > 0 ? 5002 : 5001);
   await page.clock.install();
+  await page.addInitScript(TOKEN_ADOPTION_COUNTER);
   const traffic = watchTraffic(page);
   const convex = await watchConvex(page, stack);
   await signIn(page, stack, user, "/protected");
@@ -55,6 +67,33 @@ test("the session stays signed in across three token lifetimes by refreshing in 
     authenticate: convex.count("Authenticate"),
     subscribe: convex.count("ModifyQuerySet"),
     connect: convex.count("Connect"),
+    taken: await tokensTaken(page),
+  };
+
+  // From here on every token request is held for answerAfterMs of real time before it goes on to the server.
+  if (answerAfterMs > 0) {
+    await page.route("**/auth/token", async (route) => {
+      await new Promise((resolve) => setTimeout(resolve, answerAfterMs));
+      await route.continue();
+    });
+  }
+
+  // The page's clock never runs on while a token request is out. The provider times each token from when the tab
+  // receives the response, so a step taken before then would count the wait as page time and the next refresh would look
+  // late by as much. A request is over for the page when it has been answered and the page has handed the new token to
+  // the provider's timer (counted in the page: TOKEN_ADOPTION_COUNTER). Convex's own handover waits on the page's timers,
+  // which do not run while the clock stands still, so it cannot be the signal.
+  const quiet = async (): Promise<void> => {
+    await expect
+      .poll(
+        async () => {
+          const answered = traffic.tokenPosts.filter((post) => post.status !== null).length - start.posts;
+          const taken = (await tokensTaken(page)) - start.taken;
+          return traffic.inFlight() === 0 && taken >= answered ? "quiet" : `${traffic.inFlight()} in flight, ${answered} answered, ${taken} taken by the page`;
+        },
+        { message: "a token request is still out, or the page has not yet taken the token it was answered with", timeout: 30_000 },
+      )
+      .toBe("quiet");
   };
 
   // Three lifetimes and a little more, 10 s of the page's time at a time.
@@ -68,7 +107,10 @@ test("the session stays signed in across three token lifetimes by refreshing in 
   for (let elapsed = STEP_S; elapsed <= total; elapsed += STEP_S) {
     await page.clock.runFor(STEP_S * 1000);
     convex.heartbeat();
+    // A round trip to the page, so a request the step's timers sent has been reported before the next look.
+    await page.evaluate(() => undefined);
     await page.waitForTimeout(120);
+    await quiet();
     if (traffic.tokenPosts.length > seen) {
       refreshedAt.push(elapsed);
       seen = traffic.tokenPosts.length;
@@ -117,4 +159,4 @@ test("the session stays signed in across three token lifetimes by refreshing in 
   // A reload after all that time still renders signed in from the cookies the refreshes set.
   await page.reload();
   await expect(header).toBeVisible();
-});
+}

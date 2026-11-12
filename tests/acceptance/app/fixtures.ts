@@ -206,6 +206,8 @@ export interface Traffic {
   readonly tokenPosts: { readonly status: number | null }[];
   /** The most POSTs to /auth/token that were in flight at once. */
   maxInFlight: number;
+  /** How many POSTs to /auth/token have been sent and not yet answered (or failed) right now. */
+  inFlight(): number;
   /** The paths of the document responses that were the handshake. */
   handshakes(): string[];
 }
@@ -219,6 +221,7 @@ export function watchTraffic(page: Page): Traffic {
     documents,
     tokenPosts,
     maxInFlight: 0,
+    inFlight: () => inFlight,
     paths: () => documents.map(({ url }) => `${new URL(url).pathname}${new URL(url).search}`),
     handshakes: () => documents.filter(({ url }) => new URL(url).pathname === "/auth/handshake").map(({ url }) => url),
   };
@@ -324,6 +327,29 @@ export const PROVIDER_START_COUNTER = `
     };
   })();
 `;
+
+/**
+ * Counts, in the page, the tokens its provider has taken and timed. The provider takes a token from a POST /token answer,
+ * sets the timer of its next refresh from it, and then tells the other tabs on the BroadcastChannel "evo-auth" with a
+ * "token" message: that message is the point at which the page has done with the answer. Install it before the first
+ * navigation.
+ */
+export const TOKEN_ADOPTION_COUNTER = `
+  (() => {
+    const original = window.BroadcastChannel && window.BroadcastChannel.prototype.postMessage;
+    if (typeof original !== "function") return;
+    window.__evoTokensTaken = 0;
+    window.BroadcastChannel.prototype.postMessage = function (message) {
+      if (this.name === "evo-auth" && message && message.type === "token") window.__evoTokensTaken += 1;
+      return original.call(this, message);
+    };
+  })();
+`;
+
+/** How many tokens the page's provider has taken since TOKEN_ADOPTION_COUNTER was installed. */
+export function tokensTaken(page: Page): Promise<number> {
+  return page.evaluate(() => (window as unknown as { __evoTokensTaken?: number }).__evoTokensTaken ?? 0);
+}
 
 /** How many times the page's provider has started since PROVIDER_START_COUNTER was installed. */
 export function providerStarts(page: Page): Promise<number> {
