@@ -132,7 +132,7 @@ evo-auth check [--file <file>] [--convex]
 
 Checks `evo-auth.config.ts` in the current folder and the env file (`.env.local`, or `--file`). It reads the env file only, not the running process's environment, so its report describes the file your deployments are set from. It prints no value.
 
-The report has five sections. A passing run:
+The report has five sections, and a sixth when the config has an `oidc()` provider. A passing run:
 
 ```
 evo-auth check: evo-auth.config.ts and .env.local. No value is printed.
@@ -164,6 +164,7 @@ check found no problems.
 | Environment | Every variable the auth deployment reads is set and well formed. A master secret or proxy secret that is not base64url or decodes to under 32 bytes, a proxy secret equal to the master secret, a malformed key, and a configured provider whose client id and secret are not set are each named. A provider's two variables are named by the rule `EVO_AUTH_{ID}_CLIENT_ID` and `EVO_AUTH_{ID}_CLIENT_SECRET` from its id: both missing are named together, and one missing or empty is named alone. With `--convex`, a missing `EVO_AUTH_PROXY_SECRET` outside the development cookie mode is a problem. |
 | Keys | The keys import, the active key's thumbprint is in the public set, and each key in `EVO_AUTH_PUBLIC_KEYS` is listed by `kid` with its role: `active`, `staged`, or `retiring, removeAfter <time>`. A key past its `removeAfter`, and a staged key that is not in the public set or whose rollback window has closed, are problems. |
 | Public key sets | The local set is compared with the JWKS published at `{publicUrl}/.well-known/jwks.json` (10-second timeout). With `--convex` it is also compared with the Convex deployment's `EVO_AUTH_PUBLIC_KEYS`. A difference, or a set that cannot be read, is a problem. With a staged key, it says whether each set lists it. |
+| OpenID Connect discovery | Only with an `oidc()` provider. Each one's discovery document, `{issuer}/.well-known/openid-configuration`, read with no redirect followed and a 10-second timeout, is compared with the config: an `issuer`, `authorization_endpoint`, `token_endpoint`, `jwks_uri` or (when the config sets one) `userinfo_endpoint` that differs or is missing is a problem naming the member and the config's option, as is a `token_endpoint_auth_methods_supported` list without `client_secret_basic`, the one method `oidc()` uses. A document without that list passes. A document that cannot be read is a problem. Nothing the document says is printed. |
 | Deployment | The callback URL to register with each provider, `{publicUrl}/{id}/callback`, and for GitHub the wildcard warning; the client-address mode (`proxy`, `connection_address`, or `convex_dev_metadata`); and whether the development cookie mode is on. |
 
 Every problem is one line starting `problem:` and is counted. Any problem makes the exit code `1`; the last line is `check found <n> problem(s).` A usage error exits `2`.

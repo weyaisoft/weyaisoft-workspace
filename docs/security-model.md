@@ -12,7 +12,7 @@ Sign-in uses three long-lived cookies, all first-party to your app, and one shor
 | Session | `__Host-evo_session` | The access token: a short-lived ES256 JWT (`accessToken.lifetimeSeconds`, 300 seconds by default). | No (`HttpOnly`) | `/` |
 | Refresh | `__Secure-evo_refresh` | The refresh token `{sid}.{gen}.{nonce}.{mac}`. | No (`HttpOnly`) | `{basePath}` only |
 | uat | `__Host-evo_uat` | `{signedInSeconds}.{sessionId}`, or `0` when signed out. Says whether a session exists, so a page knows to try the handshake. | Yes | `/` |
-| Sign-in (sealed) | `__Host-evo_oauth` | The sign-in attempt in progress, sealed with a key derived from `EVO_AUTH_SECRET`. Lives 600 seconds and is cleared when the sign-in finishes. | No | `/` |
+| Sign-in (sealed) | `__Host-evo_oauth` | The sign-in attempt in progress (its state, PKCE verifier and OpenID Connect nonce among it), sealed with a key derived from `EVO_AUTH_SECRET`. Lives 600 seconds and is cleared when the sign-in finishes. | No | `/` |
 
 The refresh cookie's path keeps it off page routes, so only the auth endpoints ever see it. The server never returns a refresh value to a page.
 
@@ -23,6 +23,21 @@ A page request with an expired access token and a `uat` that names a session get
 Each refresh issues a new refresh token and retires the old one. The immediately previous token may be exchanged again for `refresh.reuseGraceSeconds` (30 by default, at most 60). That window exists for concurrent reloads and for a response that never arrived.
 
 A token older than that, used again, is treated as stolen: the session is revoked as `refresh_reuse`. **At 0, the window is off**, and every lost response, double reload or restored tab group ends the session and costs the user a sign-in.
+
+## OpenID Connect id_tokens
+
+A provider made with `oidc()` gets a signed id_token from the service's token endpoint. EVO_AUTH treats it as hostile until every check below has passed, in this order, and the first failure ends the sign-in with `oauth_failed`, no session, and only the sign-in cookie cleared. Nothing the token or the service said reaches a log line, an error or an event.
+
+1. It is a compact JWS: three base64url parts, the header and the payload JSON objects.
+2. Its `alg` is `RS256` or `ES256`, read from the header and held to that list, never taken from a key. `none`, every `HS*` and anything else are refused before a key is looked at, so a token signed with HMAC under the service's public key goes nowhere. A `crit` header is refused.
+3. The JWKS at `jwksUri` is fetched at every sign-in, with no redirect followed, a 10-second timeout and a 1 MiB cap, and nothing of it is kept.
+4. The candidate keys are those of the algorithm's type, narrowed by `kid` when the header has one; the `kid` only picks keys. The signature must verify against one of them.
+5. `iss` equals the configured issuer exactly. `aud` contains the client id, and when `aud` holds more than one value, or `azp` is present, `azp` equals the client id.
+6. `exp` is later than now minus `clockSkewSeconds`, `iat` no later than now plus it, and `sub` is 1 to 255 characters.
+7. `nonce` equals the nonce sealed in the sign-in cookie at the start, compared in constant time.
+8. For a reverification, a present `auth_time` must be no earlier than the reverification's start minus `clockSkewSeconds`.
+
+`at_hash` is not checked: the token comes straight from the token endpoint over TLS. With a `userinfoEndpoint`, the user-info answer's `sub` must equal the id_token's. Every answer a provider request reads, of any kind, is cut off past 1 MiB.
 
 ## The client address and the three modes
 
@@ -65,7 +80,7 @@ Each directive is explained on the [TanStack Start guide](tanstack-start.md#the-
 ## The twelve limits
 
 1. **A hostile sibling subdomain can set cookies, but cannot fix a session.** A compromised or hostile subdomain of your site can set cookies your app receives. The cookie reader stops a planted value from being accepted as real: a cookie name that arrives more than once counts as absent, a pair with an empty name is ignored, names are compared byte for byte, and a refresh value is used only when its session id matches the one in `uat`.
-2. **Reverification is only as strong as the user's GitHub session.** GitHub returns at once for a user who is signed in and has already authorised the app. A script on the app origin can still navigate to reverification, where the account picker needs a real click on github.com. So reverification limits script injection but does not defeat it. A provider made with `oauth2()` sends no prompt at all, because plain OAuth 2 has none: a service that remembers the user sends them straight back, so reverification through it proves only that the user still controls their session at that service, not that they signed in again.
+2. **Reverification is only as strong as the user's GitHub session.** GitHub returns at once for a user who is signed in and has already authorised the app. A script on the app origin can still navigate to reverification, where the account picker needs a real click on github.com. So reverification limits script injection but does not defeat it. A provider made with `oauth2()` sends no prompt at all, because plain OAuth 2 has none: a service that remembers the user sends them straight back, so reverification through it proves only that the user still controls their session at that service, not that they signed in again. A provider made with `oidc()` sends `prompt=login` and `max_age=0`, and refuses an id_token whose `auth_time` is older than the reverification's start minus `clockSkewSeconds`; a service that leaves `auth_time` out gives the same weaker proof as `oauth2()`.
 3. **Wildcard redirect matching on the GitHub OAuth app must be off.** See the [GitHub OAuth app guide](github-oauth-app.md).
 4. **All code deployed to your Convex deployment can read the signing key and the master secret.** Treat every dependency and every function there as trusted.
 5. **A client that retries after the grace window has passed is treated as a thief.** Its session is revoked. With the window at 0, any lost response does this.

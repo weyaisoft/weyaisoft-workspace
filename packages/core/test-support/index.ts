@@ -13,6 +13,21 @@ export {
   type FakeGithubStep,
   type FakeGithubUrls,
 } from "./fake-github.js";
+export {
+  FAKE_OIDC_CLIENT_ID,
+  FAKE_OIDC_REDIRECT_TARGET_PATH,
+  FAKE_OIDC_TOKEN_PATH,
+  createFakeOidc,
+  type FakeOidc,
+  type FakeOidcAlg,
+  type FakeOidcAuthorizeRequest,
+  type FakeOidcFailureKinds,
+  type FakeOidcOptions,
+  type FakeOidcStep,
+  type FakeOidcUrls,
+  type FakeOidcUser,
+  type IdTokenFault,
+} from "./fake-oidc.js";
 export { FetchGuardError, guardFetch, installFetchGuard, isLoopbackHost } from "./fetch-guard.js";
 export { DEFAULT_CLOCK_START, clockFunction, createMemoryClock, type MemoryClock } from "./clock.js";
 export { type FailingSigner, createFailingSigner } from "./failing-signer.js";

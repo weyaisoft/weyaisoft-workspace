@@ -4,7 +4,7 @@
 // provider is a plain object with the six members the configuration validator requires: an id, a kind, a label, and
 // the three functions of the authorization code flow, and optionally a seventh, endpoints, the list of URLs it talks
 // to, which the validator checks. Core names no provider; what a provider needs beyond these members lives in its own
-// closure. An app may write its own provider object: core keeps the state, the PKCE verifier,
+// closure. An app may write its own provider object: core keeps the state, the PKCE verifier, the nonce,
 // the sealed sign-in cookie and the session whatever the provider does, and treats a function that throws, rejects or
 // returns anything other than the result shapes below as the one oauth_failed refusal.
 
@@ -19,8 +19,13 @@ export interface AuthorizationUrlInput {
   readonly codeChallenge: string;
   readonly redirectUri: string;
   /**
-   * True for a reverification (REQ-0013): the provider asks the user to confirm the account again, in its own way.
-   * github() sends prompt=select_account; a provider with no such parameter ignores it.
+   * The attempt's nonce: 32 random bytes in base64url, made by core at every start and sealed in the sign-in cookie
+   * (ARC-0042). oidc() sends it as the nonce parameter; a provider that is not OIDC ignores it.
+   */
+  readonly nonce: string;
+  /**
+   * True for a reverification (REQ-0013, REQ-0097): the provider asks the user to confirm the account again, in its own
+   * way. github() sends prompt=select_account, oidc() prompt=login and max_age=0; oauth2() sends nothing.
    */
   readonly reauthenticate: boolean;
 }
@@ -34,9 +39,33 @@ export interface ExchangeCodeInput {
   readonly credentials: ProviderCredentials;
 }
 
-/** The provider's access token, held only for the profile read and never stored. Non-empty text. */
+/**
+ * What the token endpoint gave: the access token, and the id_token when the provider is OIDC. Both are held only for
+ * the profile read and never stored; each is non-empty text.
+ */
 export interface ProviderTokens {
   readonly accessToken: string;
+  readonly idToken?: string;
+}
+
+/**
+ * What core passes fetchProfile beside the tokens (ARC-0040): what an OIDC provider needs to check the id_token. A
+ * provider that is not OIDC ignores it.
+ */
+export interface FetchProfileContext {
+  /** The provider's client id, the audience the id_token must name. */
+  readonly clientId: string;
+  /** The nonce sealed in the sign-in cookie at start, which the id_token must carry. */
+  readonly nonce: string;
+  /** The current time in whole seconds since the epoch. */
+  readonly nowSeconds: number;
+  /** The clock skew allowed, in whole seconds: the config's clockSkewSeconds. */
+  readonly clockSkewSeconds: number;
+  /**
+   * For a reverification, when it started, in whole seconds since the epoch; null for any other sign-in. An id_token
+   * whose auth_time is earlier than this minus the skew is refused.
+   */
+  readonly reauthenticatedAfter: number | null;
 }
 
 /** The refusal every provider failure becomes: one oauth_failed AuthError, carrying nothing from the exchange. */
@@ -74,7 +103,7 @@ export interface Provider {
   /** The provider's authorize URL for this attempt, as absolute URL text. Synchronous. */
   readonly authorizationUrl: (input: AuthorizationUrlInput) => string;
   readonly exchangeCode: (input: ExchangeCodeInput) => Promise<ExchangeCodeResult>;
-  readonly fetchProfile: (tokens: ProviderTokens) => Promise<FetchProfileResult>;
+  readonly fetchProfile: (tokens: ProviderTokens, context: FetchProfileContext) => Promise<FetchProfileResult>;
   /**
    * The URLs the provider sends requests or the browser to, when it says. oauth2() sets it. validateConfig holds each
    * one to the endpoint rule (absolute https, or http on a loopback host only with cookies.devMode; no user name,
@@ -85,3 +114,6 @@ export interface Provider {
 
 /** A provider of kind oauth2, such as the one github() returns. */
 export type OAuth2Provider = Provider & { readonly kind: "oauth2" };
+
+/** A provider of kind oidc, such as the one oidc() returns. */
+export type OidcProvider = Provider & { readonly kind: "oidc" };

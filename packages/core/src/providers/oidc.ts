@@ -1,0 +1,235 @@
+// SPDX-License-Identifier: MIT
+// trace: BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0029 BRN-0031 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 BRN-0067 BRN-0068 BRN-0069 BRN-0070 BRN-0071 BRN-0072 BRN-0073 BRN-0074 BRN-0075 BRN-0076 BRN-0077 REQ-0092 REQ-0093 REQ-0097 ARC-0040 ARC-0041 ARC-0042 ARC-0043 IMP-0059
+// oidc() (ARC-0040, REQ-0092): a provider for any OpenID Connect service, made from configuration. Its issuer and
+// endpoints are explicit and nothing is discovered when it is made or when it runs; evo-auth check compares them with
+// the issuer's discovery document. The authorize request is the oauth2() one plus the nonce core sealed in the sign-in
+// cookie, and a reverification adds prompt=login and max_age=0 (REQ-0097). The client authenticates at the token
+// endpoint by HTTP Basic only (client_secret_basic), and the token response must carry an id_token, which fetchProfile
+// checks with verifyIdToken (ARC-0041) before anything of it is read. The account id is always the id_token's sub;
+// with a user-info endpoint configured, its sub must equal the id_token's and its fields take priority. Every request
+// follows the shared rule of request.ts, every failure is the one oauth_failed carrying nothing an endpoint said, and
+// nothing is logged or kept between calls.
+
+import { verifyIdToken } from "./id-token.js";
+import { basicAuthorization, optionChecks, readClaim } from "./options.js";
+import {
+  USER_AGENT,
+  bearerAccessToken,
+  isRecord,
+  oauthFailed,
+  optionalText,
+  readReauthenticate,
+  requestJsonObject,
+  requireObject,
+  requireText,
+} from "./request.js";
+import type {
+  AuthorizationUrlInput,
+  ExchangeCodeInput,
+  ExchangeCodeResult,
+  FetchProfileContext,
+  FetchProfileResult,
+  OidcProvider,
+  ProviderProfile,
+  ProviderTokens,
+} from "./types.js";
+
+/**
+ * Where a profile field is read from, a claim path (identifiers joined by dots), in the user-info answer first when a
+ * user-info endpoint is configured and then in the id_token. The account id is always the id_token's sub.
+ */
+export interface OidcProfileMapping {
+  /** preferred_username by default. */
+  readonly login?: string;
+  /** name by default. */
+  readonly name?: string;
+  /** picture by default. */
+  readonly avatarUrl?: string;
+}
+
+export interface OidcOptions {
+  /** A lower-case letter, then 1 to 31 lower-case letters or digits. Names the callback path and the credential variables. */
+  readonly id: string;
+  /** The text on the sign-in button. */
+  readonly label: string;
+  /** The issuer the id_token's iss must equal exactly; evo-auth check reads {issuer}/.well-known/openid-configuration. */
+  readonly issuer: string;
+  readonly authorizationEndpoint: string;
+  readonly tokenEndpoint: string;
+  readonly jwksUri: string;
+  readonly userinfoEndpoint?: string;
+  /** Sent space-joined as scope; must include openid. openid, profile and email by default. */
+  readonly scopes?: readonly string[];
+  readonly profile?: OidcProfileMapping;
+}
+
+/** The issuer and endpoints an oidc() provider was made with, by option name, as evo-auth check compares them. */
+export interface OidcSettings {
+  readonly issuer: string;
+  readonly authorizationEndpoint: string;
+  readonly tokenEndpoint: string;
+  readonly jwksUri: string;
+  readonly userinfoEndpoint: string | null;
+}
+
+const OPTIONS = ["id", "label", "issuer", "authorizationEndpoint", "tokenEndpoint", "jwksUri", "userinfoEndpoint", "scopes", "profile"] as const;
+const PROFILE_FIELDS = ["login", "name", "avatarUrl"] as const;
+const DEFAULT_SCOPES: readonly string[] = Object.freeze(["openid", "profile", "email"]);
+const DEFAULT_CLAIMS: Readonly<Record<(typeof PROFILE_FIELDS)[number], readonly string[]>> = {
+  login: ["preferred_username"],
+  name: ["name"],
+  avatarUrl: ["picture"],
+};
+
+const checks = optionChecks("oidc");
+
+/**
+ * Each oidc() provider's settings, keyed by its fetchProfile function: validateConfig copies a provider into a new
+ * object but keeps its functions by reference, so evo-auth check finds the settings of a validated provider here.
+ */
+const SETTINGS = new WeakMap<object, OidcSettings>();
+
+/** The settings of a provider oidc() made, or null for any other provider. */
+export function oidcSettingsOf(provider: unknown): OidcSettings | null {
+  const fetchProfile: unknown = isRecord(provider) ? provider["fetchProfile"] : undefined;
+  return typeof fetchProfile === "function" ? (SETTINGS.get(fetchProfile) ?? null) : null;
+}
+
+const isWholeSeconds = (value: unknown): value is number => typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
+
+/** The context as core passes it; anything else is a caller bug and throws a TypeError naming the member. */
+function readContext(context: unknown): FetchProfileContext {
+  const given = requireObject("fetchProfile: context", context);
+  const clientId = requireText("fetchProfile: context.clientId", given["clientId"]);
+  const nonce = requireText("fetchProfile: context.nonce", given["nonce"]);
+  const nowSeconds = given["nowSeconds"];
+  const clockSkewSeconds = given["clockSkewSeconds"];
+  const reauthenticatedAfter = given["reauthenticatedAfter"];
+  if (!isWholeSeconds(nowSeconds)) throw new TypeError("fetchProfile: context.nowSeconds must be whole seconds since the epoch");
+  if (!isWholeSeconds(clockSkewSeconds)) throw new TypeError("fetchProfile: context.clockSkewSeconds must be a whole number of seconds");
+  if (reauthenticatedAfter !== null && !isWholeSeconds(reauthenticatedAfter)) {
+    throw new TypeError("fetchProfile: context.reauthenticatedAfter must be whole seconds since the epoch, or null");
+  }
+  return { clientId, nonce, nowSeconds, clockSkewSeconds, reauthenticatedAfter };
+}
+
+/** Builds an OpenID Connect provider from configuration. Throws a TypeError naming the first bad option, never its value. */
+export function oidc(options: OidcOptions): OidcProvider {
+  const given = checks.readPlain("options", options, OPTIONS);
+  const id = checks.id(given["id"]);
+  const label = checks.label(given["label"]);
+  const issuer = checks.endpoint("issuer", given["issuer"]);
+  const authorizationEndpoint = checks.endpoint("authorizationEndpoint", given["authorizationEndpoint"]);
+  const tokenEndpoint = checks.endpoint("tokenEndpoint", given["tokenEndpoint"]);
+  const jwksUri = checks.endpoint("jwksUri", given["jwksUri"]);
+  const userinfoEndpoint = given["userinfoEndpoint"] === undefined ? null : checks.endpoint("userinfoEndpoint", given["userinfoEndpoint"]);
+  const scopes = checks.scopes(given["scopes"], DEFAULT_SCOPES);
+  if (!scopes.includes("openid")) throw checks.fault("scopes", "must include openid");
+  const mapping = given["profile"] === undefined ? Object.create(null) : checks.readPlain("profile", given["profile"], PROFILE_FIELDS);
+  const paths: Record<(typeof PROFILE_FIELDS)[number], readonly string[]> = { ...DEFAULT_CLAIMS };
+  for (const field of PROFILE_FIELDS) {
+    if (mapping[field] !== undefined) paths[field] = checks.claimPath(`profile.${field}`, mapping[field]);
+  }
+  const scope = scopes.join(" ");
+
+  const authorizationUrl = (input: AuthorizationUrlInput): string => {
+    const args = requireObject("authorizationUrl: input", input);
+    const url = new URL(authorizationEndpoint);
+    url.searchParams.set("response_type", "code");
+    url.searchParams.set("client_id", requireText("authorizationUrl: clientId", args["clientId"]));
+    url.searchParams.set("redirect_uri", requireText("authorizationUrl: redirectUri", args["redirectUri"]));
+    url.searchParams.set("scope", scope);
+    url.searchParams.set("state", requireText("authorizationUrl: state", args["state"]));
+    url.searchParams.set("code_challenge", requireText("authorizationUrl: codeChallenge", args["codeChallenge"]));
+    url.searchParams.set("code_challenge_method", "S256");
+    url.searchParams.set("nonce", requireText("authorizationUrl: nonce", args["nonce"]));
+    // OpenID Connect's way of asking for a fresh login: prompt=login, and max_age=0 so auth_time can show it (REQ-0097).
+    if (readReauthenticate(args["reauthenticate"])) {
+      url.searchParams.set("prompt", "login");
+      url.searchParams.set("max_age", "0");
+    }
+    return url.href;
+  };
+
+  const exchangeCode = async (input: ExchangeCodeInput): Promise<ExchangeCodeResult> => {
+    const args = requireObject("exchangeCode: input", input);
+    const credentials = requireObject("exchangeCode: credentials", args["credentials"]);
+    const clientId = requireText("exchangeCode: credentials.clientId", credentials["clientId"]);
+    const clientSecret = requireText("exchangeCode: credentials.clientSecret", credentials["clientSecret"]);
+    const redirectUri = requireText("exchangeCode: redirectUri", args["redirectUri"]);
+    const codeVerifier = requireText("exchangeCode: codeVerifier", args["codeVerifier"]);
+    // The code comes from the callback's query string, which anyone can send: a missing or empty one is a refused
+    // sign-in, not a caller bug, and no request is made for it.
+    const code = args["code"];
+    if (typeof code !== "string" || code === "") return oauthFailed();
+    const body = await requestJsonObject(tokenEndpoint, {
+      method: "POST",
+      headers: {
+        Accept: "application/json",
+        "Content-Type": "application/x-www-form-urlencoded",
+        "User-Agent": USER_AGENT,
+        // client_secret_basic, the one method oidc() uses: the secret goes in this header and nowhere else.
+        Authorization: basicAuthorization(clientId, clientSecret),
+      },
+      body: new URLSearchParams({ grant_type: "authorization_code", code, redirect_uri: redirectUri, code_verifier: codeVerifier }),
+    });
+    const accessToken = bearerAccessToken(body);
+    const idToken = body === undefined ? undefined : optionalText(body["id_token"]);
+    if (accessToken === undefined || idToken === undefined) return oauthFailed();
+    return { ok: true, tokens: Object.freeze({ accessToken, idToken }) };
+  };
+
+  const fetchProfile = async (tokens: ProviderTokens, context: FetchProfileContext): Promise<FetchProfileResult> => {
+    const given = requireObject("fetchProfile: tokens", tokens);
+    const accessToken = requireText("fetchProfile: tokens.accessToken", given["accessToken"]);
+    const { clientId, nonce, nowSeconds, clockSkewSeconds, reauthenticatedAfter } = readContext(context);
+    const idToken = given["idToken"];
+    if (typeof idToken !== "string" || idToken === "") return oauthFailed();
+    const verified = await verifyIdToken(idToken, {
+      issuer,
+      clientId,
+      jwksUri,
+      nonce,
+      nowSeconds,
+      skewSeconds: clockSkewSeconds,
+      reauthenticatedAfter,
+    });
+    if (!verified.ok) return oauthFailed();
+    const claims = verified.claims;
+    const providerUserId = claims["sub"] as string;
+
+    let userinfo: Record<string, unknown> | undefined;
+    if (userinfoEndpoint !== null) {
+      userinfo = await requestJsonObject(userinfoEndpoint, {
+        method: "GET",
+        headers: { Authorization: `Bearer ${accessToken}`, Accept: "application/json", "User-Agent": USER_AGENT },
+      });
+      // OpenID Connect Core section 5.3.2: the user-info sub must be the id_token's, or the answer is not used.
+      if (userinfo === undefined || !Object.hasOwn(userinfo, "sub") || userinfo["sub"] !== providerUserId) return oauthFailed();
+    }
+
+    const profile: { providerUserId: string; login?: string; name?: string; avatarUrl?: string } = { providerUserId };
+    for (const field of PROFILE_FIELDS) {
+      const path = paths[field];
+      const value = (userinfo === undefined ? undefined : optionalText(readClaim(userinfo, path))) ?? optionalText(readClaim(claims, path));
+      if (value !== undefined) profile[field] = value;
+    }
+    return { ok: true, profile: Object.freeze(profile as ProviderProfile) };
+  };
+
+  SETTINGS.set(fetchProfile, Object.freeze({ issuer, authorizationEndpoint, tokenEndpoint, jwksUri, userinfoEndpoint }));
+
+  return Object.freeze({
+    id,
+    kind: "oidc",
+    label,
+    authorizationUrl,
+    exchangeCode,
+    fetchProfile,
+    endpoints: Object.freeze(
+      userinfoEndpoint === null
+        ? [issuer, authorizationEndpoint, tokenEndpoint, jwksUri]
+        : [issuer, authorizationEndpoint, tokenEndpoint, jwksUri, userinfoEndpoint],
+    ),
+  });
+}

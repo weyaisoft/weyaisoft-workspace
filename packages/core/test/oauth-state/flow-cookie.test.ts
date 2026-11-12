@@ -37,7 +37,7 @@ const ctxAt = (nowMs: number, overrides: Partial<FlowContext> = {}): FlowContext
 const ctx = ctxAt(START_MS);
 
 function signIn(extra: Partial<FlowAttemptInput> = {}): FlowAttemptInput {
-  return { state: newState(), codeVerifier: newCodeVerifier(), provider: "github", redirect: "/dashboard", intent: "signin", ...extra };
+  return { state: newState(), codeVerifier: newCodeVerifier(), nonce: newState(), provider: "github", redirect: "/dashboard", intent: "signin", ...extra };
 }
 
 function reverify(): FlowAttemptInput {
@@ -232,6 +232,8 @@ describe("TST-0048 sealed sign-in cookie", () => {
       { ...good, state: "" },
       { ...good, state: 1 },
       { ...good, codeVerifier: null },
+      { ...good, nonce: "" },
+      { ...good, nonce: 7 },
       { ...good, provider: "" },
       { ...good, redirect: 7 },
       { ...good, intent: "signup" },
@@ -298,6 +300,8 @@ describe("TST-0048 sealed sign-in cookie", () => {
       { ...signIn(), extra: true },
       { ...signIn(), state: "" },
       { ...signIn(), codeVerifier: 5 },
+      { ...signIn(), nonce: "" },
+      { ...signIn(), nonce: undefined },
       { ...signIn(), provider: undefined },
       { ...signIn(), redirect: "/a\uDC00" },
       { ...signIn(), intent: "signup" },
