@@ -38,7 +38,7 @@ const EXPECTED_SETTINGS = [
   "providers",
 ];
 
-/** The seven buckets of review 9 with their defaults: [name, limit, windowSeconds]. */
+/** The seven rate-limit buckets with their defaults: [name, limit, windowSeconds]. */
 const EXPECTED_BUCKETS: readonly (readonly [string, number, number])[] = [
   ["redirect_fallback_site", 100, 600],
   ["redirect_fallback", 1, 600],

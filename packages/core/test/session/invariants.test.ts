@@ -20,13 +20,19 @@ beforeAll(async () => {
 });
 
 /** Runs the seeds in order, printing the seed of the first failing sequence before failing with it. */
-async function runSeeds(grace: number, seeds: readonly number[], ops: SessionOps = realOps): Promise<Record<string, number>> {
+async function runSeeds(
+  grace: number,
+  seeds: readonly number[],
+  ops: SessionOps = realOps,
+  presentedTotals: Record<string, number> = {},
+): Promise<Record<string, number>> {
   const totals: Record<string, number> = {};
   for (const seed of seeds) {
     try {
       const report = await runSequence({ base, seed, grace, ops });
       expect(report.steps).toBeGreaterThanOrEqual(40);
       for (const [outcome, count] of Object.entries(report.outcomes)) totals[outcome] = (totals[outcome] ?? 0) + count;
+      for (const [kind, count] of Object.entries(report.presented)) presentedTotals[kind] = (presentedTotals[kind] ?? 0) + count;
     } catch (error) {
       if (error instanceof InvariantViolation) console.error(`TST-0041 failing seed: ${error.seed} (grace ${error.grace}): ${error.message}`);
       throw error;
@@ -89,13 +95,15 @@ async function firstFailure(grace: number, ops: SessionOps): Promise<InvariantVi
 
 describe("TST-0041 session state machine invariants I1 to I8", () => {
   const seen: Record<number, Record<string, number>> = { 0: {}, 30: {} };
+  const seenKinds: Record<number, Record<string, number>> = { 0: {}, 30: {} };
+  const PRESENTED_KINDS = ["current", "previous", "sibling", "older", "unheld", "newer", "mixed", "junk_changed", "junk_other_session"];
 
   for (const grace of [0, 30]) {
     for (let from = 1; from <= SEQUENCES; from += CHUNK) {
       it(
         `holds I1 to I8 after every step, window ${grace} s, seeds ${from} to ${from + CHUNK - 1}`,
         async () => {
-          const totals = await runSeeds(grace, seedRange(grace * 1_000_000 + from, CHUNK));
+          const totals = await runSeeds(grace, seedRange(grace * 1_000_000 + from, CHUNK), realOps, seenKinds[grace]);
           for (const [outcome, count] of Object.entries(totals)) seen[grace]![outcome] = (seen[grace]![outcome] ?? 0) + count;
         },
         CHUNK_TIMEOUT_MS,
@@ -108,6 +116,9 @@ describe("TST-0041 session state machine invariants I1 to I8", () => {
       if (grace > 0) wanted.push("grace");
       for (const outcome of wanted) expect(outcomes).toContain(outcome);
       if (grace === 0) expect(outcomes).not.toContain("grace");
+      // Every kind of presented token was really produced, a dropped sibling of the generation before the current one
+      // included (a kind with nothing to draw on is not counted), so a generator change that stops one fails here.
+      if (grace > 0) for (const kind of PRESENTED_KINDS) expect(seenKinds[grace]![kind] ?? 0, `${kind} tokens presented`).toBeGreaterThan(0);
     });
   }
 

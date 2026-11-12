@@ -16,7 +16,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, utimesSync, w
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { DocsError, REBUILD_COMMAND, generateDocs, loadBuiltCore } from "./generate-config-docs.mjs";
+import { DocsError, REBUILD_COMMAND, generateDocs, loadBuiltCore, writeDocs } from "./generate-config-docs.mjs";
 
 const repositoryRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const REGENERATE = "run `pnpm docs:generate`";
@@ -67,10 +67,16 @@ async function buildRefusals() {
     { name: "the build record older than a source file", expect: "the last build is older than packages/core/src/errors/index.ts", set: (put) => { files.forEach((file) => put(file)); put(record, "{}", 1000); put(sources[0], "", 500); put(sources[1], "", 2000); } },
     { name: "the build record listing errors", expect: "the last build ended with errors", set: (put) => { files.forEach((file) => put(file)); sources.forEach((file) => put(file, "", 500)); put(record, JSON.stringify({ semanticDiagnosticsPerFile: [1] }), 1000); } },
   ];
+  // A build that is current but whose built files do not export the tables as lists.
+  const notList = (put) => { sources.forEach((file) => put(file, "", 500)); put(record, "{}", 1000); put(files[0], "export const SETTINGS = 1;\nexport const ENV_VARIABLES = [];\n"); put(files[1], "export const ERROR_CODES = [];\n"); };
+  states.push({ name: "a built file that does not export a table as a list", expect: "packages/core/dist/config/definition.js does not export SETTINGS as a list", set: notList });
+  // The generator's own entry path: a build older than a source file is refused and no page is written.
+  states.push({ name: "the generator on a build older than a source file", expect: "the last build is older than packages/core/src/errors/index.ts", set: (put) => { files.forEach((file) => put(file)); put(record, "{}", 1000); put(sources[0], "", 500); put(sources[1], "", 2000); }, write: true });
   const results = [];
-  for (const { name, expect, set } of states) {
+  for (const { name, expect, set, write } of states) {
     const scratch = mkdtempSync(join(tmpdir(), "evo-docs-"));
     let message = null;
+    let wrote = false;
     try {
       // `age` is seconds after a fixed time, so the order of the modified times does not depend on the clock.
       set((path, content = "", age = 1500) => {
@@ -79,13 +85,16 @@ async function buildRefusals() {
         writeFileSync(file, content);
         utimesSync(file, 1_000_000 + age, 1_000_000 + age);
       });
-      await loadBuiltCore({ root: scratch, rejectStale: true });
+      if (write) await writeDocs({ root: scratch });
+      else await loadBuiltCore({ root: scratch, rejectStale: true });
     } catch (error) {
       if (!(error instanceof DocsError)) throw error;
       message = error.message;
     } finally {
+      wrote = existsSync(join(scratch, "docs"));
       rmSync(scratch, { recursive: true, force: true });
     }
+    if (write && wrote) message = `${message ?? "no refusal"}; a page folder was written`;
     results.push({ name, expect, message });
   }
   return results;

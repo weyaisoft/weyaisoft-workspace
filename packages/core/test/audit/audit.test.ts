@@ -188,17 +188,24 @@ describe("what is refused", () => {
     );
     expect(error).toBeInstanceOf(TypeError);
     const message = (error as Error).message;
+    expect(message).toContain(`"${field}"`);
     for (const secret of [token, tokenHash, address, redirect, value]) expect(message).not.toContain(secret);
     expect(snapshot(adapter)).toEqual(before);
     expect(adapter.jobs.list()).toEqual([]);
   });
 
-  it("refuses an extra symbol or non-enumerable property too", async () => {
+  it("refuses an extra symbol or non-enumerable property too, naming it without its value", async () => {
     const adapter = makeAdapter();
     const hidden: Record<string | symbol, unknown> = { type: "sign_in" };
     Object.defineProperty(hidden, "secret", { value: token, enumerable: false });
-    await expect(write(adapter, hidden as never)).rejects.toThrow(TypeError);
-    await expect(write(adapter, { type: "sign_in", [Symbol("s")]: token } as never)).rejects.toThrow(TypeError);
+    const hiddenError = await write(adapter, hidden as never).then(() => null, (caught: unknown) => caught);
+    expect(hiddenError).toBeInstanceOf(TypeError);
+    expect((hiddenError as Error).message).toContain('"secret"');
+    expect((hiddenError as Error).message).not.toContain(token);
+    const symbolError = await write(adapter, { type: "sign_in", [Symbol("s")]: token } as never).then(() => null, (caught: unknown) => caught);
+    expect(symbolError).toBeInstanceOf(TypeError);
+    expect((symbolError as Error).message).toContain("symbol property");
+    expect((symbolError as Error).message).not.toContain(token);
     expect(adapter.dump("authEvents")).toEqual([]);
   });
 

@@ -15271,7 +15271,7 @@
           "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
         }
       ],
-      "reviewed_sha256": "b973d61a83b4771d586f8c4663ceb954a169ee8a4281afc5fbed3e3671dee9cc"
+      "reviewed_sha256": "8f43696cd42b572e67fcc77c14bab769d141a48210733d804ced598786c10e1d"
     },
     {
       "path": "packages/core/src/config/index.ts",
@@ -16826,7 +16826,7 @@
           "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
         }
       ],
-      "reviewed_sha256": "bbc245b42e51825716863c6413f64027c737b6777f3cb70c00f233bba7c518a8"
+      "reviewed_sha256": "b21b2a035941773fe76b26b04228171ee98d6ea0ace2402d2aa76a51c7d60079"
     },
     {
       "path": "packages/core/src/handler/index.ts",
@@ -23175,7 +23175,7 @@
           "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
         }
       ],
-      "reviewed_sha256": "80bd9f9cde273c4d422fb81bd3efbe397a4f5db19648bc886cec9173d6a9e872"
+      "reviewed_sha256": "0774c3815ccab88540eeb9e4f71ce1dfe55a89b901cd4cbd7f1f6b93c3ae2034"
     },
     {
       "path": "packages/core/src/storage/flows/index.ts",
@@ -28666,7 +28666,7 @@
           "review_note": "Marked implemented with evidence; contract unchanged."
         }
       ],
-      "reviewed_sha256": "1a782ac9e004e4f9a653a4b4e36a45443d71363547197f0142896719a8bdce35"
+      "reviewed_sha256": "907c1780b9bc61e6046e3710e76dac608d4cefe2d53233c4b3b5bec17d6c8c1d"
     },
     {
       "path": "packages/core/src/tokens/sign.ts",
@@ -28940,7 +28940,7 @@
           "review_note": "Marked implemented with evidence; contract unchanged."
         }
       ],
-      "reviewed_sha256": "48c914b8f731762c038c93c91acf647b8a18683def15f11947e769473a0d1423"
+      "reviewed_sha256": "37656a67b335a6940db94056cf9b97da04e817d437b0318987ac8b50fbd50270"
     },
     {
       "path": "packages/core/src/tokens/verify.ts",
@@ -35108,7 +35108,7 @@
           "review_note": "Added at the merge of the records pass after the first builds: a cited item now derives from or serves this item."
         }
       ],
-      "reviewed_sha256": "506e85d47ece74f7e640f5f9fee621c27d681ff04ed6afca32145af4941048e8"
+      "reviewed_sha256": "9ff1ab6ff92c4a13f1cb6bbe45534dbe624d1f36ac6330cc7d24a7164060d309"
     },
     {
       "path": "packages/core/test/config/validate.test.ts",
@@ -35407,7 +35407,7 @@
           "review_note": "Added at the merge of the records pass after the first builds: a cited item now derives from or serves this item."
         }
       ],
-      "reviewed_sha256": "9b07f1cec9de52e9dc2b3818e757aa8186b2066a207ad2a73b561e17568512de"
+      "reviewed_sha256": "76f49fb5bc1549a2eda451fc94e3b1d7192027a8e971927278141393bf9c3905"
     },
     {
       "path": "packages/core/test/cookies/candidates.test.ts",
@@ -44217,7 +44217,7 @@
           "review_note": "Marked implemented with evidence; contract unchanged."
         }
       ],
-      "reviewed_sha256": "9a7635f2f983f9018ad89cedf37c99da493194d04b6c3d88620d5f86c02ab3fa"
+      "reviewed_sha256": "ad893a07f7b04edb634c77d9161beb7cce01774242c08f7a85f6d2a39def9f1c"
     },
     {
       "path": "packages/core/test/public-config/public-config.test.ts",
@@ -44790,7 +44790,7 @@
           "review_note": "Read REQ-0035 r5 when IMP-0012 added this file."
         }
       ],
-      "reviewed_sha256": "beb89d90403e3b7ad0de890a9a6ef86b8a1bb8b13256741cdcdf3b5b971e848a"
+      "reviewed_sha256": "916ce42c47316e7578de9dfd843670c6ea43b681db5c0ffa7073744c6362de3c"
     },
     {
       "path": "packages/core/test/ratelimit/ratelimit.test.ts",
@@ -48811,7 +48811,7 @@
           "review_note": "Mapped when the file was added; reviewed against revision 8."
         }
       ],
-      "reviewed_sha256": "3a43a85c4ea3e9bbcd1c7c02a36e4610393ab6fee6263a1064fd979212ae48b6"
+      "reviewed_sha256": "218fdbd10a018e6bb4457e13413abaa3a285e984a7986eeb6af2dd2d748cad43"
     },
     {
       "path": "packages/core/test/session/invariants.ts",
@@ -49105,7 +49105,7 @@
           "review_note": "Mapped when the file was added; reviewed against revision 8."
         }
       ],
-      "reviewed_sha256": "cdeb4eb44039ac76e37e224a63eeafeb5a63dd66c31383ba133dcabb083cbe49"
+      "reviewed_sha256": "1cdd242b1de21c5708535a3bc37a887608a5768b5041fafbfeaba794ec55e1be"
     },
     {
       "path": "packages/core/test/session/lifetimes.test.ts",
@@ -74195,7 +74195,7 @@
           "review_note": "Records pass 4 (BRN-0061): read the changed items; file content unchanged."
         }
       ],
-      "reviewed_sha256": "f960d3bb191f827f88141e2bb77bc67d7e9cf5a6711452ffec7ad026a27f47ed"
+      "reviewed_sha256": "017b624a85f21d872b66cf73194f97b508e09c89c00c76800e6bbaff9d1d4d04"
     },
     {
       "path": "scripts/check-lint-boundary.mjs",
@@ -146117,7 +146117,7 @@
           "review_note": "Records pass 4 (BRN-0061): read the changed items; file content unchanged."
         }
       ],
-      "reviewed_sha256": "52bd84b6cf538cf6545f425ca9a78d9b20e850952679acdd3cf310225180cd35"
+      "reviewed_sha256": "13c56f349c4ffaab4bf955035f2fef9295d7f29602840e2e4c5d554d6e971896"
     },
     {
       "path": "scripts/record_io.py",
@@ -154929,7 +154929,7 @@
       "path": "packages/core/src/crypto/ecdsa.ts",
       "role": "implementation",
       "mode": "inline",
-      "reason": "Mapped from its trace comment (BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0020 BRN-0021 BRN-0022 BRN-0026 BRN-0029 BRN-0031 BRN-0033 BRN-0034 BRN-0035 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 REQ-0004 REQ-0008 REQ-0011 REQ-0013 REQ-0052 REQ-0056 REQ-0075 ARC-0003 IMP-0006).",
+      "reason": "Mapped from its trace comment (BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0026 BRN-0027 BRN-0029 BRN-0031 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 REQ-0004 REQ-0008 REQ-0011 REQ-0013 REQ-0052 REQ-0056 REQ-0075 ARC-0003 IMP-0006 IMP-0030).",
       "references": [
         {
           "id": "BRN-0001",
@@ -155175,9 +155175,49 @@
           "id": "IMP-0006",
           "reviewed_revision": 10,
           "review_note": "Mapped when the file was added; reviewed against revision 9."
+        },
+        {
+          "id": "IMP-0030",
+          "reviewed_revision": 13,
+          "review_note": "Added to the trace line; reviewed against revision 13."
+        },
+        {
+          "id": "BRN-0012",
+          "reviewed_revision": 6,
+          "review_note": "Added to the trace line; reviewed against revision 6."
+        },
+        {
+          "id": "BRN-0023",
+          "reviewed_revision": 5,
+          "review_note": "Added to the trace line; reviewed against revision 5."
+        },
+        {
+          "id": "BRN-0024",
+          "reviewed_revision": 6,
+          "review_note": "Added to the trace line; reviewed against revision 6."
+        },
+        {
+          "id": "BRN-0027",
+          "reviewed_revision": 4,
+          "review_note": "Added to the trace line; reviewed against revision 4."
+        },
+        {
+          "id": "BRN-0036",
+          "reviewed_revision": 3,
+          "review_note": "Added to the trace line; reviewed against revision 3."
+        },
+        {
+          "id": "BRN-0037",
+          "reviewed_revision": 3,
+          "review_note": "Added to the trace line; reviewed against revision 3."
+        },
+        {
+          "id": "BRN-0038",
+          "reviewed_revision": 3,
+          "review_note": "Added to the trace line; reviewed against revision 3."
         }
       ],
-      "reviewed_sha256": "90fe05977e23f8e540459701b7d25bd6c4439eb3663814ae2d7e1503ccbfe211"
+      "reviewed_sha256": "2590c19292a71e686c30c059131be51c39d38431b0f711ab898a73d7c6d78c8c"
     },
     {
       "path": "packages/core/src/crypto/encoding.ts",
@@ -155437,7 +155477,7 @@
       "path": "packages/core/src/crypto/index.ts",
       "role": "implementation",
       "mode": "inline",
-      "reason": "Mapped from its trace comment (BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0020 BRN-0021 BRN-0022 BRN-0026 BRN-0029 BRN-0031 BRN-0033 BRN-0034 BRN-0035 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 REQ-0004 REQ-0008 REQ-0011 REQ-0013 REQ-0052 REQ-0056 REQ-0075 ARC-0003 IMP-0006).",
+      "reason": "Mapped from its trace comment (BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0026 BRN-0027 BRN-0029 BRN-0031 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 REQ-0004 REQ-0008 REQ-0011 REQ-0013 REQ-0052 REQ-0056 REQ-0075 ARC-0003 IMP-0006 IMP-0030).",
       "references": [
         {
           "id": "BRN-0001",
@@ -155683,9 +155723,49 @@
           "id": "IMP-0006",
           "reviewed_revision": 10,
           "review_note": "Mapped when the file was added; reviewed against revision 9."
+        },
+        {
+          "id": "IMP-0030",
+          "reviewed_revision": 13,
+          "review_note": "Added to the trace line; reviewed against revision 13."
+        },
+        {
+          "id": "BRN-0012",
+          "reviewed_revision": 6,
+          "review_note": "Added to the trace line; reviewed against revision 6."
+        },
+        {
+          "id": "BRN-0023",
+          "reviewed_revision": 5,
+          "review_note": "Added to the trace line; reviewed against revision 5."
+        },
+        {
+          "id": "BRN-0024",
+          "reviewed_revision": 6,
+          "review_note": "Added to the trace line; reviewed against revision 6."
+        },
+        {
+          "id": "BRN-0027",
+          "reviewed_revision": 4,
+          "review_note": "Added to the trace line; reviewed against revision 4."
+        },
+        {
+          "id": "BRN-0036",
+          "reviewed_revision": 3,
+          "review_note": "Added to the trace line; reviewed against revision 3."
+        },
+        {
+          "id": "BRN-0037",
+          "reviewed_revision": 3,
+          "review_note": "Added to the trace line; reviewed against revision 3."
+        },
+        {
+          "id": "BRN-0038",
+          "reviewed_revision": 3,
+          "review_note": "Added to the trace line; reviewed against revision 3."
         }
       ],
-      "reviewed_sha256": "bc23dc2220b15fc92c5e7ba83a5f6ebfde33c10bf6b5ecabaea89647798971cf"
+      "reviewed_sha256": "3fd7cc5a886fa4b663b36f2bb2e6d7f9770a0e0ffe9bf2da6ee0758632005738"
     },
     {
       "path": "packages/core/src/crypto/keys.ts",
@@ -156447,7 +156527,7 @@
           "review_note": "Mapped when the file was added; reviewed against revision 9."
         }
       ],
-      "reviewed_sha256": "f578a98c19df65a93d3311bb725e81e8c8aae9b0f029b05174e30060290160c7"
+      "reviewed_sha256": "95fc8ac4ddc720c833e280ece05f4a1ffcd066c99d45986370645e02afa1ae11"
     },
     {
       "path": "packages/core/src/crypto/seal.ts",
@@ -158931,7 +159011,7 @@
           "review_note": "Added at the merge of the records pass after the first builds: a cited item now derives from or serves this item."
         }
       ],
-      "reviewed_sha256": "04c1baa742babcd35d209db9332290dec14b5ae9738ffb6dc2560da84eaff01c"
+      "reviewed_sha256": "3e1bd8c4cb4093ff631cbc997d1a7fd424f47888f599010a004aeded57b57a6a"
     },
     {
       "path": "packages/core/src/crypto/thumbprint-sha256.ts",
@@ -159195,7 +159275,7 @@
           "review_note": "Marked implemented with evidence; contract unchanged."
         }
       ],
-      "reviewed_sha256": "a69e76798238b637bab68835254ab402a668d3fc560cb79ef5e8ba5c627b0aad"
+      "reviewed_sha256": "1d07c10c62eae33754c58c8724b9f42904f19b0204b5d0615e7c683f1214c114"
     },
     {
       "path": "packages/core/src/keys/index.ts",
@@ -159713,7 +159793,7 @@
           "review_note": "Marked implemented with evidence; contract unchanged."
         }
       ],
-      "reviewed_sha256": "f20676866a1343bbb6ec09bfc5583c010328ab82ccb6bf3f2250564e69d1ad5c"
+      "reviewed_sha256": "170a3f2eb946a3935525cd881694c2c957fc5668b9acdc588f181cf4de2dcf31"
     },
     {
       "path": "packages/core/src/keys/load.ts",
@@ -160749,7 +160829,7 @@
           "review_note": "Marked implemented with evidence; contract unchanged."
         }
       ],
-      "reviewed_sha256": "11c70872ed03a1d9678de21877ff87be9bc4210a0a4857dc37b41a7bfa99dc07"
+      "reviewed_sha256": "30a43167cb0ffa3ff67199f8c73265e4398e40b65f1f8635052c7bd514353ef0"
     },
     {
       "path": "packages/core/test/keys/keys.test.ts",
@@ -161014,7 +161094,7 @@
       "path": "packages/core/test/secrets/public-jwks.test.ts",
       "role": "test",
       "mode": "inline",
-      "reason": "Mapped from its trace comment (BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0026 BRN-0027 BRN-0029 BRN-0031 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 REQ-0011 ARC-0007 TST-0059).",
+      "reason": "Mapped from its trace comment (BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0026 BRN-0027 BRN-0029 BRN-0031 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 REQ-0011 ARC-0007 TST-0058 TST-0059 REQ-0056 REQ-0033).",
       "references": [
         {
           "id": "BRN-0001",
@@ -161265,9 +161345,24 @@
           "id": "TST-0059",
           "reviewed_revision": 11,
           "review_note": "Marked implemented with evidence; contract unchanged."
+        },
+        {
+          "id": "TST-0058",
+          "reviewed_revision": 13,
+          "review_note": "Added to the trace line; reviewed against revision 13."
+        },
+        {
+          "id": "REQ-0056",
+          "reviewed_revision": 8,
+          "review_note": "Added to the trace line; reviewed against revision 8."
+        },
+        {
+          "id": "REQ-0033",
+          "reviewed_revision": 4,
+          "review_note": "Added to the trace line; reviewed against revision 4."
         }
       ],
-      "reviewed_sha256": "ef56b41e66c428749572d6f1efd0cd9ab08bb9369385128a45957cc57320136f"
+      "reviewed_sha256": "0f8d66f5727aff781d274a7b9a24cf7aa0bf9d1671f1fe046cbbd2e9f50a828c"
     },
     {
       "path": "packages/core/src/address/index.ts",
@@ -162293,7 +162388,7 @@
           "review_note": "Marked implemented with evidence; contract unchanged."
         }
       ],
-      "reviewed_sha256": "3160b26ffc0ff7dedf15b6e858a0e2b4efafa55c04edd54aa61ec199f9c21888"
+      "reviewed_sha256": "011270f4214d6666f04ad157fcc95b3d83fa4cbf6fdb0f4007f9b8585a85190b"
     },
     {
       "path": "packages/core/src/audit/index.ts",
@@ -162836,7 +162931,7 @@
           "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
         }
       ],
-      "reviewed_sha256": "8e034ff40babb89a50d10b5f62ed6d748f9ecfa3e59e60e53a255362fb01efb7"
+      "reviewed_sha256": "b19bf9e4fba751c3524e84b3301ac705339c6d53a45e1008cfdf95a9bb21a3b8"
     },
     {
       "path": "docs/reference/configuration.md",
@@ -163696,7 +163791,7 @@
           "review_note": "Marked implemented with evidence; contract unchanged."
         }
       ],
-      "reviewed_sha256": "0656f652ee01561e10725ef265d9d2aa1bbca0c1dcf7c06e0a5629507417b482"
+      "reviewed_sha256": "f638e97ad6df94752c9fac0f5cbd7cad938476f1317fd18af6a0396ecd102389"
     },
     {
       "path": "packages/core/src/proxy/index.ts",
@@ -167368,7 +167463,7 @@
           "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
         }
       ],
-      "reviewed_sha256": "175b403adb71a932cfd4e5e2b8e7329d6982873672f752992c268083e820d013"
+      "reviewed_sha256": "d9d59edce34b00b794c32c778d3891bba3b19c77bc66bc000a9387728c264800"
     },
     {
       "path": "packages/convex/src/client/address.ts",

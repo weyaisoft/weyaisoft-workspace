@@ -611,7 +611,10 @@ describe("the secrets objects", () => {
    * or null), arrays, Maps (keys and values), Sets (members) and functions, with a visited set so cycles end. A
    * function is never called; its own properties are walked like an object's, since anyone holding it can read them
    * (a memoised method's cache, say). Nothing on a function is skipped by name: length and name are primitives and are
-   * checked like any other, and prototype is walked unless it is already being walked, as a class's own prototype is.
+   * checked like any other, and prototype is walked like any other property unless it is already being walked, as a
+   * class's own prototype is. A stored class's prototype is a plain object and is walked with its methods. A
+   * generator function's prototype inherits from the generator prototype, not Object.prototype, so it is reported as
+   * an opaque value: a false alarm, since that object is empty, and it hides nothing.
    * Primitives are passed over, with strings checked for secret text. Every other value is reported as opaque with its
    * kind, whatever it is (a Promise, a WeakMap or WeakRef, bytes, a CryptoKey, a class instance), because the walk
    * cannot show what it holds. Accessors are reported at every depth. What no walk can see is a closure's captured

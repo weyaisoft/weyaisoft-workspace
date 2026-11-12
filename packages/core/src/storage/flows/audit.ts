@@ -36,7 +36,10 @@ function requireNonEmptyString(value: unknown, name: string): asserts value is s
 function checkedFields(event: unknown): Pick<AuthEventFields, "type" | "userId" | "sessionId" | "reason"> {
   if (event === null || typeof event !== "object") throw new TypeError("recordEvent: event must be an object");
   for (const key of Reflect.ownKeys(event)) {
-    if (!ALLOWED_FIELDS.has(key)) throw new TypeError("recordEvent: event may hold only type, userId, sessionId and reason");
+    if (!ALLOWED_FIELDS.has(key)) {
+      const named = typeof key === "symbol" ? "a symbol property" : `the property "${key}"`;
+      throw new TypeError(`recordEvent: event may hold only type, userId, sessionId and reason, not ${named}`);
+    }
   }
   const source = event as Record<string, unknown>;
   const type = source.type;

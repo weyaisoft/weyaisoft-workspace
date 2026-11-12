@@ -61,7 +61,7 @@ export async function verifyRefresh(key: CryptoKey, value: string, sessionId: st
   if (fields.length !== 4) return null;
   const [sid, gen, nonce, mac] = fields as [string, string, string, string];
   if (!SID.test(sid) || !GEN.test(gen) || !B64_43.test(nonce) || !B64_43.test(mac)) return null;
-  // The reader's prefix filter alone is not a security boundary (review 8 detail 1).
+  // The reader's prefix filter alone is not a security boundary.
   if (sid !== sessionId) return null;
   // Strict decoding gives each 32-byte MAC one spelling, so a changed last character cannot still match.
   const given = base64urlDecode(mac);
