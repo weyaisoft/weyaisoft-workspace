@@ -5,7 +5,7 @@
 // Every child process and every file opened by the command line is recorded through pass-through mocks.
 import type * as ChildProcess from "node:child_process";
 import type * as Fs from "node:fs";
-import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, statSync, symlinkSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, readdirSync, realpathSync, renameSync, rmSync, statSync, symlinkSync, writeFileSync } from "node:fs";
 import { dirname, join, sep } from "node:path";
 import { parseEnv } from "node:util";
 
@@ -23,7 +23,7 @@ import { publicSetOf } from "../../src/keys/index.js";
 import { SecretsError, fromEnv } from "../../src/secrets/index.js";
 
 const recorded = vi.hoisted(() => ({
-  spawns: [] as { file: string; args: string[]; options: Record<string, unknown> }[],
+  spawns: [] as { file: string; args: string[]; options: Record<string, unknown>; status?: number | null }[],
   opens: [] as { path: string; flags: unknown; mode: unknown }[],
   /** The next file step of this kind fails once, as a full disk or a locked file would make it. */
   failNext: "" as "" | "rename" | "write" | "sync",
@@ -39,10 +39,12 @@ const recorded = vi.hoisted(() => ({
 vi.mock("node:child_process", async (importOriginal) => {
   const actual = await importOriginal<typeof ChildProcess>();
   const spawnSync = (file: string, args: readonly string[], options: Record<string, unknown>) => {
-    recorded.spawns.push({ file, args: [...args], options });
+    const call: (typeof recorded.spawns)[number] = { file, args: [...args], options };
+    recorded.spawns.push(call);
     const answer = recorded.intercept?.(file, [...args], options, actual.spawnSync);
-    if (answer !== undefined) return answer;
-    return actual.spawnSync(file, args, options);
+    const result = answer !== undefined ? answer : actual.spawnSync(file, args, options);
+    call.status = (result as { status: number | null }).status;
+    return result;
   };
   return { ...actual, spawnSync };
 });
@@ -629,6 +631,7 @@ describe("evo-auth keys generate", () => {
     expect(samePath("straße.env", "STRASSE.env")).toBe(true);
     expect(samePath("sub/.env.local", ".env.local")).toBe(false);
     expect(samePath(".envl", ".env[l]")).toBe(false);
+    expect(samePath("Cfg. /.env.local. ", "cfg/.env.local")).toBe(true);
   });
 
   it("accepts a root .env.local when only sub/.env.local is tracked", async () => {
@@ -675,41 +678,53 @@ describe("evo-auth keys generate", () => {
 
   describe("fails closed when git does not answer in full", () => {
     type Spawn = typeof ChildProcess.spawnSync;
-    const failures: [string, (file: string, args: string[], options: Record<string, unknown>, actual: Spawn) => unknown, string][] = [
-      ["git is missing", (file, args, options, actual) => actual("evo-auth-test-no-such-git", args, options), "git could not be started"],
-      [
-        "ls-files fails",
-        (_file, args) => (args.includes("ls-files") ? { status: 128, signal: null, stdout: Buffer.from(""), stderr: Buffer.from("fatal: index file corrupt\n") } : undefined),
-        "git did not give a complete answer",
-      ],
-      [
-        "the ls-files listing is cut short",
-        (file, args, options, actual) => {
-          if (!args.includes("ls-files")) return undefined;
-          const full = actual(file, args, options) as { stdout: Buffer };
-          return { ...full, stdout: full.stdout.subarray(0, full.stdout.length - 3) };
-        },
-        "git did not give a complete answer",
-      ],
+    type Intercept = (file: string, args: string[], options: Record<string, unknown>, actual: Spawn) => unknown;
+    /** Answers in git's place for the nth call of one git command (counted from 1), and lets the others through. */
+    const onCall =
+      (command: string, nth: number, answer: (file: string, args: string[], options: Record<string, unknown>, actual: Spawn) => unknown): (() => Intercept) =>
+      () => {
+        let seen = 0;
+        return (file, args, options, actual) => (args.includes(command) && ++seen === nth ? answer(file, args, options, actual) : undefined);
+      };
+    const fatal = (code: number) => () => ({ status: code, signal: null, stdout: Buffer.from(""), stderr: Buffer.from("fatal: unable to read\n") });
+    const cutShort = (file: string, args: string[], options: Record<string, unknown>, actual: Spawn) => {
+      const full = actual(file, args, options) as { stdout: Buffer };
+      return { ...full, stdout: full.stdout.subarray(0, full.stdout.length - 3) };
+    };
+    const incomplete = "git did not give a complete answer";
+    // The scratch repository sits inside this checkout's own repository, so the second rev-parse and ls-files of a
+    // command are the walk's first enclosing repository.
+    const failures: [string, () => Intercept, string][] = [
+      ["git is missing", () => (file, args, options, actual) => actual("evo-auth-test-no-such-git", args, options), "git could not be started"],
+      ["ls-files fails", onCall("ls-files", 1, fatal(128)), incomplete],
+      ["the ls-files listing is cut short", onCall("ls-files", 1, cutShort), incomplete],
       [
         "the ls-files listing is larger than the limit",
-        (_file, args) =>
-          args.includes("ls-files")
-            ? { status: null, signal: "SIGTERM", stdout: Buffer.from("sub/"), stderr: Buffer.from(""), error: Object.assign(new Error("spawnSync git ENOBUFS"), { code: "ENOBUFS" }) }
-            : undefined,
-        "git did not give a complete answer",
+        onCall("ls-files", 1, () => ({
+          status: null,
+          signal: "SIGTERM",
+          stdout: Buffer.from("sub/"),
+          stderr: Buffer.from(""),
+          error: Object.assign(new Error("spawnSync git ENOBUFS"), { code: "ENOBUFS" }),
+        })),
+        "is too large for evo-auth to read (over 256 MiB)",
       ],
       [
-        "rev-parse fails",
-        (_file, args) => (args.includes("rev-parse") ? { status: 128, signal: null, stdout: Buffer.from(""), stderr: Buffer.from("fatal\n") } : undefined),
-        "git did not give a complete answer",
+        "the index holds a path that is not valid UTF-8",
+        onCall("ls-files", 1, () => ({ status: 0, signal: null, stdout: Buffer.from([0x73, 0x2f, 0xff, 0x00]), stderr: Buffer.from("") })),
+        "holds a path that is not valid UTF-8",
       ],
+      ["rev-parse fails", onCall("rev-parse", 1, fatal(128)), incomplete],
+      ["the upward rev-parse fails for a reason other than no repository", onCall("rev-parse", 2, fatal(128)), incomplete],
+      ["the upward rev-parse exits with an unexpected code", onCall("rev-parse", 2, fatal(1)), incomplete],
+      ["an enclosing repository's ls-files fails", onCall("ls-files", 2, fatal(128)), incomplete],
+      ["an enclosing repository's ls-files listing is cut short", onCall("ls-files", 2, cutShort), incomplete],
     ];
-    for (const [what, intercept, message] of failures) {
+    for (const [what, make, message] of failures) {
       it(`refuses and writes nothing when ${what}`, async () => {
         const app = trackingProject("sub/.env.local");
         const before = snapshot(app);
-        recorded.intercept = intercept;
+        recorded.intercept = make();
         try {
           const result = await run(app, "keys", "generate");
           expect(result.code).toBe(1);
@@ -721,6 +736,184 @@ describe("evo-auth keys generate", () => {
         expect(snapshot(app)).toEqual(before);
       });
     }
+
+    it("ends the walk where git finds no repository and no .git lies above, and then accepts", async () => {
+      const app = project([".env.local"]);
+      const first = recorded.spawns.length;
+      const result = await run(app, "keys", "generate");
+      expect(result.code).toBe(0);
+      const located = recorded.spawns.slice(first).filter((s) => s.args.includes("rev-parse"));
+      // The scratch repository, this checkout's repository, then the folder above it, which is in none.
+      expect(located.map((s) => s.status)).toEqual([0, 0, 128]);
+      const last = located.at(-1)!.args[1]!;
+      expect(REPO_ROOT.startsWith(last)).toBe(true);
+      readEnvFile(join(app, ".env.local"));
+    });
+  });
+
+  describe("an enclosing repository", () => {
+    const commit = (dir: string): void => {
+      runQuiet(realChild.spawnSync, "git", ["-c", "user.name=test", "-c", "user.email=test@example.invalid", "commit", "-q", "--allow-empty", "-m", "c"], dir);
+    };
+
+    /** outer/ is a repository that tracks `tracked` (relative to outer/); then app/ inside it gets its own git init. */
+    function enclosed(tracked: string, options: { deleted?: boolean } = {}): { outer: string; app: string } {
+      const dir = newScratch();
+      scratches.push(dir);
+      const outer = join(dir, "outer");
+      mkdirSync(outer);
+      gitProject(realChild.spawnSync, outer, []);
+      mkdirSync(dirname(join(outer, tracked)), { recursive: true });
+      writeFileSync(join(outer, tracked), "OTHER=1\n");
+      runQuiet(realChild.spawnSync, "git", ["add", "-f", "--", tracked], outer);
+      commit(outer);
+      if (options.deleted) rmSync(join(outer, tracked));
+      const app = join(outer, "app");
+      mkdirSync(app, { recursive: true });
+      gitProject(realChild.spawnSync, app, [".env.local"]);
+      return { outer, app };
+    }
+
+    for (const argv of [["keys", "generate"], ["init"]]) {
+      it(`refuses ${argv.join(" ")} for a file an enclosing repository tracks, naming that repository and its entry`, async () => {
+        const { outer, app } = enclosed("app/.env.local");
+        const before = snapshot(outer);
+        const result = await run(outer, ...argv, "--file", join("app", ".env.local"));
+        expect(result.code).toBe(1);
+        expect(result.err).toContain(`${join("app", ".env.local")} is tracked by the enclosing git repository at ${outer}`);
+        expect(snapshot(outer)).toEqual(before);
+        expect(existsSync(join(app, "evo-auth.config.ts"))).toBe(false);
+      });
+    }
+
+    it("refuses when the enclosing repository's tracked file is deleted from disk", async () => {
+      const { outer, app } = enclosed("app/.env.local", { deleted: true });
+      const before = snapshot(outer);
+      const result = await run(app, "keys", "generate");
+      expect(result.code).toBe(1);
+      expect(result.err).toContain(`is tracked by the enclosing git repository at ${outer}`);
+      expect(snapshot(outer)).toEqual(before);
+    });
+
+    it("refuses when the enclosing repository's entry differs only in letter case", async () => {
+      const { outer, app } = enclosed("app/.env.Local", { deleted: true });
+      const before = snapshot(outer);
+      const result = await run(app, "keys", "generate");
+      expect(result.code).toBe(1);
+      expect(result.err).toContain(`would collide with .env.Local, which the enclosing git repository at ${outer} tracks`);
+      expect(snapshot(outer)).toEqual(before);
+    });
+
+    it("refuses a file tracked two repositories up", async () => {
+      // top/ tracks mid/app/.env.local; then mid/ and mid/app/ each get their own git init.
+      const dir = newScratch();
+      scratches.push(dir);
+      const top = join(dir, "top");
+      mkdirSync(join(top, "mid", "app"), { recursive: true });
+      gitProject(realChild.spawnSync, top, []);
+      writeFileSync(join(top, "mid", "app", ".env.local"), "OTHER=1\n");
+      runQuiet(realChild.spawnSync, "git", ["add", "-f", "--", "mid/app/.env.local"], top);
+      commit(top);
+      gitProject(realChild.spawnSync, join(top, "mid"), []);
+      gitProject(realChild.spawnSync, join(top, "mid", "app"), [".env.local"]);
+      const before = snapshot(top);
+      const result = await run(join(top, "mid", "app"), "keys", "generate");
+      expect(result.code).toBe(1);
+      expect(result.err).toContain(`is tracked by the enclosing git repository at ${top}`);
+      expect(snapshot(top)).toEqual(before);
+    });
+
+    it("accepts when the enclosing repository tracks a different file in the same folder", async () => {
+      const { app } = enclosed("app/config.txt");
+      const result = await run(app, "keys", "generate");
+      expect(result.code).toBe(0);
+      readEnvFile(join(app, ".env.local"));
+    });
+
+    it("accepts when the enclosing repository tracks a file of the same name in a sibling folder", async () => {
+      const { app } = enclosed("other/.env.local");
+      const result = await run(app, "keys", "generate");
+      expect(result.code).toBe(0);
+      readEnvFile(join(app, ".env.local"));
+    });
+
+    it("accepts a file inside a submodule folder that the superproject records as one entry", async () => {
+      // super/ records sub/ as a gitlink (mode 160000), the way a real submodule is recorded, without fetching anything.
+      const dir = newScratch();
+      scratches.push(dir);
+      const superproject = join(dir, "super");
+      const sub = join(superproject, "sub");
+      mkdirSync(sub, { recursive: true });
+      gitProject(realChild.spawnSync, superproject, []);
+      gitProject(realChild.spawnSync, sub, [".env.local"]);
+      commit(sub);
+      const head = runQuiet(realChild.spawnSync, "git", ["rev-parse", "HEAD"], sub).trim();
+      runQuiet(realChild.spawnSync, "git", ["update-index", "--add", "--cacheinfo", `160000,${head},sub`], superproject);
+      expect(runQuiet(realChild.spawnSync, "git", ["ls-files", "-s"], superproject)).toContain(`160000 ${head} 0\tsub`);
+      const result = await run(sub, "keys", "generate");
+      expect(result.code).toBe(0);
+      readEnvFile(join(sub, ".env.local"));
+    });
+  });
+
+  for (const onDisk of [true, false]) {
+    it(`refuses a name with a trailing dot or space that Windows would open as a tracked file ${onDisk ? "on disk" : "deleted from disk"}`, async () => {
+      const app = trackingProject(".env.local");
+      if (!onDisk) rmSync(join(app, ".env.local"));
+      const before = snapshot(app);
+      for (const typed of [".env.local.", ".env.local "]) {
+        const result = await run(app, "keys", "generate", "--file", typed);
+        expect(result.code).toBe(1);
+        expect(result.err).toMatch(/\.env\.local (is tracked by git|, which git tracks)|would collide with \.env\.local, which git tracks/);
+        expect(snapshot(app)).toEqual(before);
+      }
+    });
+  }
+
+  it("refuses a file tracked by the repository that GIT_DIR and GIT_WORK_TREE name in the environment", async () => {
+    // The tool passes its environment to git unchanged, so git sees the repository the user's own git would see.
+    const dir = newScratch();
+    scratches.push(dir);
+    const work = join(dir, "work");
+    const app = join(work, "app");
+    mkdirSync(app, { recursive: true });
+    const gitDir = join(dir, "elsewhere.git");
+    runQuiet(realChild.spawnSync, "git", ["init", "-q", "--bare", gitDir], dir);
+    runQuiet(realChild.spawnSync, "git", ["--git-dir", gitDir, "config", "core.bare", "false"], dir);
+    writeFileSync(join(app, ".env.local"), "OTHER=1\n");
+    runQuiet(realChild.spawnSync, "git", ["--git-dir", gitDir, "--work-tree", work, "add", "-f", "--", "app/.env.local"], dir);
+    gitProject(realChild.spawnSync, app, [".env.local"]);
+    const before = snapshot(dir);
+    const saved = { dir: process.env.GIT_DIR, tree: process.env.GIT_WORK_TREE };
+    process.env.GIT_DIR = gitDir;
+    process.env.GIT_WORK_TREE = work;
+    try {
+      const result = await run(app, "keys", "generate");
+      expect(result.code).toBe(1);
+      expect(result.err).toContain(".env.local is tracked by git");
+    } finally {
+      if (saved.dir === undefined) delete process.env.GIT_DIR;
+      else process.env.GIT_DIR = saved.dir;
+      if (saved.tree === undefined) delete process.env.GIT_WORK_TREE;
+      else process.env.GIT_WORK_TREE = saved.tree;
+    }
+    expect(snapshot(dir)).toEqual(before);
+  });
+
+  it("resolves an 8.3 short name to the long name, and so refuses the tracked file it names", async () => {
+    const app = trackingProject("secrets/.env.local");
+    const short = join(app, "secrets", "ENV~1.LOC");
+    if (!existsSync(short)) {
+      // This volume makes no 8.3 short names: say so, and test the resolution step on the long name instead.
+      console.warn("8.3 short names are disabled on the scratch volume; the short-name case cannot run here");
+      expect(realpathSync.native(join(app, "secrets", ".env.local"))).toBe(join(app, "secrets", ".env.local"));
+      return;
+    }
+    const before = snapshot(app);
+    const result = await run(app, "keys", "generate", "--file", join("secrets", "ENV~1.LOC"));
+    expect(result.code).toBe(1);
+    expect(result.err).toContain(`${join("secrets", ".env.local")} is tracked by git`);
+    expect(snapshot(app)).toEqual(before);
   });
 
   for (const step of ["rename", "write", "sync"] as const) {

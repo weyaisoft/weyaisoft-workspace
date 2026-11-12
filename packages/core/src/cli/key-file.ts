@@ -20,9 +20,9 @@ import {
   statSync,
   writeSync,
 } from "node:fs";
-import { basename, dirname, isAbsolute, join, relative, resolve } from "node:path";
+import { basename, dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 
-import { runHidden } from "./child.js";
+import { MAX_CHILD_OUTPUT_BYTES, runHidden } from "./child.js";
 
 /** The default env file of the keys commands and of init's master secret. */
 export const DEFAULT_ENV_FILE = ".env.local";
@@ -99,31 +99,92 @@ function nameOnDisk(folder: string, typed: string): string {
  * Whether two repository paths name the same file on any file system git may meet: both are Unicode-normalised (NFC),
  * then counted the same when their lower-cased or their upper-cased forms are equal. Comparing both cases errs
  * towards matching, which is the safe side for a file that must not be tracked: lower-casing alone misses pairs such
- * as the German sharp s and SS, and upper-casing alone misses pairs that only lower-casing joins.
+ * as the German sharp s and SS, and upper-casing alone misses pairs that only lower-casing joins. Trailing dots and
+ * spaces of each part are dropped first, because Windows drops them when it opens or creates a file, so .env.local.
+ * written there lands in .env.local.
  */
 export function samePath(a: string, b: string): boolean {
-  const x = a.normalize("NFC");
-  const y = b.normalize("NFC");
+  const trimmed = (path: string): string => path.split("/").map((part) => part.replace(/[. ]+$/, "")).join("/");
+  const x = trimmed(a.normalize("NFC"));
+  const y = trimmed(b.normalize("NFC"));
   return x.toLowerCase() === y.toLowerCase() || x.toUpperCase() === y.toUpperCase();
 }
 
+/** Whether any folder from `dir` up to the file system root holds a .git entry (a folder or a gitfile). */
+function gitEntryAbove(dir: string): boolean {
+  for (let at = dir; ; at = dirname(at)) {
+    if (exists(join(at, ".git"))) return true;
+    if (dirname(at) === at) return false;
+  }
+}
+
+/** Where a folder sits in its repository: the repository's top folder and the folder's path from it. */
+interface Located {
+  readonly top: string;
+  readonly prefix: string;
+}
+
 /**
- * Refuses unless the key file may be written, and returns where it really lands. The file's folder is resolved to its
- * real path (links and junctions followed) and an existing file to its name on disk, and the question "ignored, and
- * not tracked" goes to the repository that holds that real folder, about that real path: git runs with the real folder
- * as its working directory. So a linked folder, a nested repository or a name typed in another letter case cannot send
- * the key to a file git would commit, while a project reached through a linked folder keeps working. The file itself
- * may not be a link or a folder.
+ * The repository that holds `dir`, or null when git says there is none. git answers a folder outside every repository
+ * with exit 128, the same code it uses for other fatal errors, and its message may be translated, so the message is
+ * not read: exit 128 counts as "no repository" only when no folder from `dir` up to the root holds a .git entry, which
+ * is where git looked. Any other failure throws `failed`.
+ */
+function locate(dir: string, failed: Refusal): Located | null {
+  const located = runHidden("git", ["-C", dir, "rev-parse", "--show-cdup", "--show-prefix"], dir);
+  if (located.errorCode === null && located.status === 128 && !gitEntryAbove(dir)) return null;
+  const lines = located.status === 0 && located.errorCode === null ? located.stdoutExact?.split("\n") : undefined;
+  if (lines?.length !== 3 || lines[2] !== "") throw failed;
+  return { top: resolve(dir, lines[0]!), prefix: lines[1]! };
+}
+
+/** The entry of the repository at `top` that names `target` (a path from that top) under samePath, if any. */
+function trackedEntry(top: string, target: string, failed: Refusal, shown: string): string | undefined {
+  const listed = runHidden("git", ["-C", top, "ls-files", "-z"], top);
+  if (listed.errorCode === "ENOBUFS") {
+    throw new Refusal(
+      `The index of the git repository at ${shown} is too large for evo-auth to read (over ${MAX_CHILD_OUTPUT_BYTES / 1024 / 1024} MiB), so it cannot be confirmed that git will not commit the key file. Nothing was written.`,
+    );
+  }
+  if (listed.status !== 0 || listed.errorCode !== null) throw failed;
+  const listing = listed.stdoutExact;
+  if (listing === null) {
+    throw new Refusal(
+      `The index of the git repository at ${shown} holds a path that is not valid UTF-8, so evo-auth cannot compare it with the key file. Nothing was written.`,
+    );
+  }
+  if (listing !== "" && !listing.endsWith("\0")) throw failed;
+  // Whole path against whole path: a submodule's single entry for its folder is a prefix of paths under it, not a match.
+  return listing.split("\0").find((path) => path !== "" && samePath(path, target));
+}
+
+/** The path of `file` from `top` with / between folders, or null when the file is not under that top. */
+function pathFromTop(top: string, file: string): string | null {
+  const path = relative(top, file);
+  if (path === "" || path.startsWith("..") || isAbsolute(path)) return null;
+  return path.split(sep).join("/");
+}
+
+/**
+ * Refuses unless the key file may be written, and returns where it really lands: only where no repository whose work
+ * tree holds the file's real location will commit it. The file's folder is resolved to its real path (links and
+ * junctions followed) and an existing file to its real name (the file system's real-path call, which also turns a
+ * Windows 8.3 short name into the long one), and every git question is about that real path. The file itself may not be
+ * a link or a folder.
  *
- * Tracked is answered from the whole index of that repository, so a tracked file deleted from disk and not yet
- * committed is still found. The target's path from the repository's top (the folder's prefix as git reports it, plus
- * the name) is compared in this tool with every index path, whole path against whole path, under samePath: no
- * pathspec and no repository setting decides whether letter case matters. Being wrongly strict is the safe side, so on
- * a case-sensitive repository a name that differs from a tracked one only in case or Unicode form is refused too.
+ * Ignored is asked of the nearest repository only, with check-ignore --no-index (it reads its argument as a pathspec,
+ * so without --no-index a name such as .env[l] would match a tracked .envl and be reported as not ignored). That is
+ * enough: an enclosing repository's git add records a nested repository as one entry and never adds the files inside
+ * it, so the only way an enclosing repository commits the file is by already tracking it, which the walk below finds.
+ *
+ * Tracked is asked of every repository that holds the file: the nearest one, then each enclosing one, found by asking
+ * git from the folder above the previous repository's top until git says there is none. Each index is listed whole
+ * (ls-files -z from its top, no pathspec) and compared in this tool with the file's path from that top, whole path
+ * against whole path, under samePath, so no repository setting decides whether letter case matters. A name that
+ * differs from a tracked one only in case or Unicode form is refused too; being wrongly strict is the safe side.
  *
  * Every git answer must be complete and expected, or nothing is written: only check-ignore's "ignored" (0) allows a
  * write, and a failed, stopped, oversized, unterminated or undecodable answer from rev-parse or ls-files refuses.
- * The ignore rules are asked with check-ignore --no-index, so they are judged apart from the index.
  */
 export function guardKeyFile(cwd: string, file: TargetFile): TargetFile {
   const folder = realFolderOf(file.path);
@@ -143,7 +204,7 @@ export function guardKeyFile(cwd: string, file: TargetFile): TargetFile {
   } catch {
     // The working directory as given; it only shapes how paths are shown.
   }
-  const name = entry === null ? basename(file.path) : nameOnDisk(folder, basename(file.path));
+  const name = entry === null ? basename(file.path) : nameOnDisk(folder, basename(realpathSync.native(file.path)));
   const realPath = join(folder, name);
   const real: TargetFile = { path: realPath, shown: shownFrom(realCwd, realPath) };
 
@@ -151,9 +212,7 @@ export function guardKeyFile(cwd: string, file: TargetFile): TargetFile {
     `git did not give a complete answer about ${real.shown}, so it cannot be confirmed that git will not commit it. Nothing was written; check that git works in this repository, then run the command again.`,
   );
 
-  // Ignored: 0 is ignored, 1 is not ignored; anything else (128: the folder is in no repository) refuses. --no-index
-  // keeps the index out of this answer: check-ignore reads its argument as a pathspec, so without it a name such as
-  // .env[l] would match a tracked .envl and be reported as not ignored. Tracked is answered from the index below.
+  // Ignored, by the nearest repository: 0 is ignored, 1 is not; anything else (128: no repository) refuses.
   const asked = runHidden("git", ["-C", folder, "check-ignore", "-q", "--no-index", "--", real.path], folder);
   if (asked.errorCode === "ENOENT") {
     throw new Refusal(
@@ -167,28 +226,30 @@ export function guardKeyFile(cwd: string, file: TargetFile): TargetFile {
     );
   }
 
-  // The folder's place in its repository: two lines, the way up to the top and the way down to the folder.
-  const located = runHidden("git", ["-C", folder, "rev-parse", "--show-cdup", "--show-prefix"], folder);
-  const lines = located.status === 0 && located.errorCode === null ? located.stdoutExact?.split("\n") : undefined;
-  if (lines?.length !== 3 || lines[2] !== "") throw unreadable;
-  const top = resolve(folder, lines[0]!);
-  const target = `${lines[1]!}${name}`;
-
-  // The whole index, as paths from the top: run from the top with no pathspec, each path ended by a NUL.
-  const listed = runHidden("git", ["-C", top, "ls-files", "-z"], top);
-  const listing = listed.status === 0 && listed.errorCode === null ? listed.stdoutExact : null;
-  if (listing === null || (listing !== "" && !listing.endsWith("\0"))) throw unreadable;
-  const tracked = listing.split("\0").find((path) => path !== "" && samePath(path, target));
-  if (tracked !== undefined) {
-    const trackedShown = shownFrom(realCwd, join(top, tracked));
-    if (tracked === target) {
+  // Tracked, by every repository that holds the file: the nearest, then each enclosing one up to the root.
+  const nearest = locate(folder, unreadable);
+  if (nearest === null) throw unreadable;
+  for (let repository: Located | null = nearest, depth = 0; repository !== null; depth++) {
+    const { top }: Located = repository;
+    const target = pathFromTop(top, realPath);
+    if (target === null) throw unreadable;
+    const topShown = shownFrom(realCwd, top);
+    const tracked = trackedEntry(top, target, unreadable, topShown);
+    if (tracked !== undefined) {
+      const trackedShown = shownFrom(realCwd, join(top, tracked));
+      const by = depth === 0 ? "git" : `the enclosing git repository at ${topShown}`;
+      if (tracked === target) {
+        throw new Refusal(
+          `${trackedShown} is tracked by ${by}, so a key written to it could be committed. Remove it from that repository's index with git rm --cached, make sure its .gitignore lists it, then run the command again.`,
+        );
+      }
       throw new Refusal(
-        `${trackedShown} is tracked by git, so a key written to it could be committed. Remove it from the index with git rm --cached, make sure .gitignore lists it, then run the command again.`,
+        `${real.shown} would collide with ${trackedShown}, which ${by} tracks; the two names differ only in letter case or Unicode form, so a key written to one can be committed as the other. Name an env file that differs by more than letter case, or remove the tracked file from that repository's index with git rm --cached.`,
       );
     }
-    throw new Refusal(
-      `${real.shown} would collide with ${trackedShown}, which git tracks; the two names differ only in letter case or Unicode form, so a key written to one can be committed as the other. Name an env file that differs by more than letter case, or remove the tracked file from the index with git rm --cached.`,
-    );
+    const above = dirname(top);
+    repository = above === top ? null : locate(above, unreadable);
+    if (repository !== null && pathFromTop(repository.top, top) === null) throw unreadable;
   }
   if (asked.status === 0) return real;
   throw new Refusal(`${real.shown} is not ignored by git, so a key written to it could be committed. Add it to .gitignore, then run the command again.`);

@@ -12146,7 +12146,7 @@
           "review_note": "Mapped when the file was added; reviewed against revision 11."
         }
       ],
-      "reviewed_sha256": "efb2fd2d07f46cd21871eece9f4b7847eff33250dd3fb8a375ea80be785f15a3"
+      "reviewed_sha256": "107e647854093e68d0df050d9e5c3b9e2ee99b80a98fa8debbee7fe4a1b73a0d"
     },
     {
       "path": "packages/core/src/cli/keys.ts",
@@ -31764,7 +31764,7 @@
           "review_note": "Mapped when the file was added; reviewed against revision 10."
         }
       ],
-      "reviewed_sha256": "b330de8153fab90d73b8a03463f527e35a2524bfb7904233eed8f2153d1a2ae4"
+      "reviewed_sha256": "decfe45cba0290b24ecb1733f82a98ae5fa31a36263151f00f832abf94373e8f"
     },
     {
       "path": "packages/core/test/cli/skeleton.test.ts",
