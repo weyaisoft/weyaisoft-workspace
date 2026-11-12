@@ -460,6 +460,62 @@
         "Note: two bundled copies of core would make isValidatedConfig refuse every config; it fails loudly.",
         "Ready and waiting for a free agent slot: IMP-0034, IMP-0038, IMP-0044, IMP-0047. The notes carried in the previous entry still stand."
       ]
+    },
+    {
+      "date": "2026-11-12",
+      "task_id": "TASK-0004",
+      "status": "partial",
+      "summary": "Built and merged eighteen more delivery tasks, from the signing keys to the three-browser cookie probe; three records passes applied what the builds settled; the spec's author added five more rulings. 26 of the 48 delivery tasks are merged.",
+      "changes": [
+        "Merged on 11 November, each a reviewed branch with the lead's checks in the git note on the merge: the secrets loader conformance fix for IMP-0029 and TST-0058 (8f1fa05), signing keys, JWKS and the rotation plan IMP-0030 (8c40359), the sealed sign-in cookie IMP-0034 (62704a6), the storage interface, flow registry and in-memory adapter IMP-0008 (a12d608), the access-token service IMP-0009 (e57a158), the refresh value matcher IMP-0051 (60fc159), client address resolution and the proxy-secret check IMP-0038 (5984770), the rate limiter IMP-0012 (8bfa1c6) and the fake GitHub with the core test support IMP-0022 (cd34b6f).",
+        "Merged on 12 November: the audit event writer IMP-0033 (2eb8d16), the provider interface and GitHub provider IMP-0011 (488f7ee), the missing test cases with three tidy-ups (9b09eb0), the generated configuration and error-code references IMP-0047 (458aa1d), the first-party proxy helper IMP-0044 (ac5d52e), the session and refresh flows IMP-0010 (0af5e3e), reverification IMP-0036 (48a74fb), the signing pipeline IMP-0039 (8fd0d0c), flag-first revocation, deletion and batched cleanup IMP-0037 (55f5c8d), the server-rendering helper getAuth IMP-0021 (bf6af9f) and the browser harness with the three-browser cookie probe IMP-0050 (cae5908).",
+        "Records passes 2, 3 and 4 (5035327, be27f91, d496627) changed 43, 44 and 56 planning items by one revision each and added BRN-0059, BRN-0060 and BRN-0061. Ten merged tasks and their tests were marked implemented after conformance check 2 (82fd118): 22 items.",
+        "The spec's author ruled on the proxy's client address (9700439), the cookie probe's WebKit result (5289508), prefetch through the proxy (143e218), deleting session rows (e6e637d) and three signing-pipeline shapes (0ee004a); all are in .design/evo-auth-spec-review-10.md. A note records that Node's fetch replaces Sec-Fetch-Mode on every request (508b78e).",
+        "The Fleet kit update was merged and its content review recorded (981318f, e992e7d).",
+        "Incident, 12 November: during a fix round on the cookie probe branch the harness teardown stopped three processes it had not started (pythonw.exe 25820, ssh.exe 6620, conhost.exe 23136). Windows keeps a dead parent's PID on its children; the PID was reused by a WebKit worker, so the parent-PID walk took an older pythonw and its children for browser processes. Their command lines were not recorded, so their owner is not confirmed. The lead restarted nothing and reported it to the owner. The harness now stops only what it registered at spawn, matched by PID, exact start time and image, and walks a tree only from a recorded root that has not exited; this passed review round 4 and is merged in cae5908. The lesson is PAT-0001.",
+        "T3 Code restarted every agent session at 02:44 GMT on 12 November; the runs resumed a second later. After it, a Fleet hook refuses shell deletes outside the repository, so three deregistered worktree folders remain under the T3 worktrees directory for the owner to remove or allow."
+      ],
+      "verification": [
+        {
+          "check": "per merge, by the lead on the merged result: the task's tests, pnpm test --bail 1, pnpm lint, pnpm build, validate_traceability.py and, where the note names them, pnpm run check:packed and pnpm check:docs",
+          "result": "pass",
+          "details": "Recorded in the git note on each merge commit named above."
+        },
+        {
+          "check": "full checks on the last merged result (cae5908): the three-browser cookie probe, pnpm test --bail 1, pnpm lint, pnpm build, pnpm check:docs, validate_traceability.py --base HEAD~1, pnpm run check:packed",
+          "result": "pass",
+          "details": "Probe: 189 passed, 36 processes started and 36 confirmed gone, and a before and after list of 95 Python, SSH, Node and agent processes showed none gone. Unit suite: 1777 passed, 14 skipped in 50 files. The other checks exit 0. In the git note on cae5908."
+        },
+        {
+          "check": "review of each whole branch, security included, by a reviewer agent",
+          "result": "pass",
+          "details": "Rounds to a pass: IMP-0030 1, IMP-0029 fix 1, IMP-0008 3, IMP-0022 3, IMP-0011 2, IMP-0036 2, IMP-0039 2, IMP-0037 1, IMP-0021 1, IMP-0050 4, from the notes on the merge commits. IMP-0034, IMP-0009, IMP-0051, IMP-0038, IMP-0012 and IMP-0033 are recorded as PASS in the notes on their branch commits. The merge notes of IMP-0047, IMP-0044, IMP-0010 and the missing test cases do not name the round."
+        },
+        {
+          "check": "records passes 2 to 4 and the marking of ten tasks: records_diff.py, sync_file_map.py, validate_traceability.py, validate_records.py --ready, python -m unittest discover -s scripts/tests -f",
+          "result": "pass",
+          "details": "In the git notes on 5035327, be27f91, d496627 and 82fd118; 315 items and 460 files at 82fd118."
+        }
+      ],
+      "evidence": [
+        "git notes on the merge commits named in the changes",
+        ".design/evo-auth-spec-review-10.md",
+        "playwright.config.ts",
+        "tests/acceptance/setup/processes.ts",
+        "packages/core/src/pipeline/issue.ts",
+        "packages/core/src/storage/flows/revoke.ts",
+        "packages/core/src/server/index.ts",
+        "PRD/implementation.json"
+      ],
+      "remaining_work": [
+        "Merged in code and still accepted, to be marked after their conformance check: IMP-0033 with TST-0015 and IMP-0047 with TST-0055 (after a small clean-up change), IMP-0022 with TST-0030, IMP-0010 with TST-0004, TST-0029, TST-0041 and TST-0042, IMP-0036 with TST-0045, IMP-0039 with TST-0043, IMP-0037 with TST-0009 and TST-0046, IMP-0021 with TST-0020, and IMP-0050 with TST-0072 (after records pass 5).",
+        "In progress: the server API IMP-0014 (branch t3/imp-0014-admin-storage-api, review round 2 on e7d9081), sign-in completion with OAuth start and callback IMP-0035 (branch t3/signin-completion-oauth-routes, fixing review round 1) and the handshake IMP-0026 (being built).",
+        "Next on the main chain: the self-service endpoints IMP-0015, then the fetch handler IMP-0013 and the Convex component IMP-0016, then the React provider, the CLI, the example app, the docs and the release tasks. 19 delivery tasks are not started.",
+        "Records pass 5 is owed; its inputs are in the lead's running notes: the lead rulings made during these builds (revoke-all as one write, the seven-argument completeSignIn, the 256-character user agent, a reverify start counting no bucket and accepting a relative redirect only, an access token with under one second left treated as ended, cleanup deleting only when deletedAt is set), and a new task for sweeping ended session rows.",
+        "Logged, not fixed: pnpm lint does not lint tests/; no gate type-checks packages/core/test; metadata types must be type aliases, which the docs must say; the Convex adapter must refuse a cursor id from another table; map_new_files.py's default role; MemoryJobs.runNext loses a job that throws.",
+        "Unverified until a later task proves it: getRequestIP() on TanStack Start; Convex runtime support for AbortSignal.timeout, redirect: \"error\" and crypto.subtle.digest in mutations; GitHub's real PKCE behaviour; current Safari's handling of nameless cookies.",
+        "Owner's items: the three leftover worktree folders, the LICENSE copyright holder, a GitHub OAuth app, a git remote, and the go-ahead for each release."
+      ]
     }
   ]
 }

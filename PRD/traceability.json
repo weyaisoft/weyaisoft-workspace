@@ -83653,7 +83653,7 @@
           "review_note": "Starter mapping; inspect before recording content review."
         }
       ],
-      "reviewed_sha256": "9ae365922391c12120722728a0c76a4ea0d25b78ad88b05d36e78f4d5383b92e"
+      "reviewed_sha256": "38f885ab614744ea2bb6aa3f0303e422d120e576ec8b34d717ed442adba4c9c2"
     },
     {
       "path": "decisions.json",
@@ -83740,7 +83740,7 @@
           "review_note": "Starter mapping; inspect before recording content review."
         }
       ],
-      "reviewed_sha256": "ad0d0e3843e1f297d12901df8f0e01f1f687eb69cf9ecce9bf2eb2a3854795ce"
+      "reviewed_sha256": "d64b44a00c6cbb71b617793713d039b2dd20c2d62ac3967bc88721360298bcfd"
     },
     {
       "path": "scripts/README.md",
