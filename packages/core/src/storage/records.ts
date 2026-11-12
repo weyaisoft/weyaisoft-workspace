@@ -176,6 +176,10 @@ export const INDEXES = Object.freeze({
   accounts: Object.freeze({
     by_provider_providerUserId: ["provider", "providerUserId"],
     by_userId: ["userId"],
+    // The admin's exact search by login and by email (ARC-0045). A row without the lowercase form is in neither
+    // range an equality reads, so it is found from its next sign-in on.
+    by_loginLower: ["loginLower"],
+    by_emailLower: ["emailLower"],
     by_creationTime: ["_creationTime"],
   }),
   sessions: Object.freeze({

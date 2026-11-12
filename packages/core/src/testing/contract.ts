@@ -505,7 +505,33 @@ export function runStorageContract(
       same(await ids({ eq: ["users:absent-order"], gt: "" }), [inserted.a, inserted.b], "a range above the empty string leaves out the missing field");
     });
 
-    contractCase("cleanupBatch deletes the user's own events and keeps those an admin wrote, reading no kept row", ["deleteUserStart", "cleanupBatch", "recordEvent"], async () => {
+    always("finds accounts by exact equality on loginLower and emailLower, ties in insertion order, and no row without the field", async () => {
+      const adapter = createAdapter({});
+      const now = adapter.clock.now();
+      const account = (n: number, lower: { loginLower?: string; emailLower?: string }) => ({
+        userId: `users:search-${n}`,
+        provider: "github",
+        providerUserId: `search-${n}`,
+        login: `Login-${n}`,
+        linkedAt: now,
+        ...lower,
+      });
+      const inserted = await adapter.transact(async (tx) => ({
+        both: await tx.insert("accounts", account(1, { loginLower: "same", emailLower: "same@example.com" })),
+        none: await tx.insert("accounts", account(2, {})),
+        login: await tx.insert("accounts", account(3, { loginLower: "same" })),
+        longer: await tx.insert("accounts", account(4, { loginLower: "same-but-longer", emailLower: "same@example.com.uk" })),
+      }));
+      const ids = (index: "by_loginLower" | "by_emailLower", range: Parameters<Transaction["query"]>[2]) =>
+        adapter.transact(async (tx) => (await tx.query("accounts", index, range)).map((row) => row._id));
+      same(await ids("by_loginLower", { eq: ["same"] }), [inserted.both, inserted.login], "loginLower equality, in insertion order");
+      same(await ids("by_loginLower", { eq: ["same"], limit: 1 }), [inserted.both], "loginLower equality with a limit");
+      same(await ids("by_emailLower", { eq: ["same@example.com"] }), [inserted.both], "emailLower equality, no longer value");
+      same(await ids("by_loginLower", { eq: ["Same"] }), [], "equality is exact: another letter case is another value");
+      same(await ids("by_emailLower", { eq: ["same@example"] }), [], "equality is exact: a prefix is no match");
+    });
+
+    contractCase("cleanupBatch deletes the user's own events and keeps those an admin wrote, reading no kept row",["deleteUserStart", "cleanupBatch", "recordEvent"], async () => {
       const adapter = createAdapter({});
       const now = adapter.clock.now();
       const userId = await adapter.transact((tx) =>
