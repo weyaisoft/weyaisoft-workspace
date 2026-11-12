@@ -13,6 +13,7 @@ import { useAuthContext } from "../provider/index.js";
 import { Avatar } from "./avatar.js";
 import { Dialog } from "./dialog.js";
 import { ProfileHostContext } from "./host.js";
+import { Icon, type IconName } from "./icons.js";
 import { useIdentity } from "./identity.js";
 import { readMarkers, removeMarkers } from "./reverify.js";
 import { UserProfile } from "./userProfile.js";
@@ -201,7 +202,12 @@ function UserButtonBody({ mayReturn }: { readonly mayReturn: boolean }): ReactNo
       </button>
       {menuOpen ? (
         <ul id={menuId} role="menu" aria-labelledby={triggerId} className={part("menu")} onKeyDown={handleMenuKeyDown} onKeyUp={swallowSpaceUp}>
-          {[text.profileTitle, text.signOut].map((label, index) => (
+          {(
+            [
+              [text.profileTitle, "user"],
+              [text.signOut, "logOut"],
+            ] as const satisfies readonly (readonly [string, IconName])[]
+          ).map(([label, icon], index) => (
             <li key={index} role="none">
               <button
                 ref={(element) => {
@@ -213,6 +219,7 @@ function UserButtonBody({ mayReturn }: { readonly mayReturn: boolean }): ReactNo
                 className={part("menuItem")}
                 onClick={actions[index]}
               >
+                <Icon name={icon} />
                 {label}
               </button>
             </li>
