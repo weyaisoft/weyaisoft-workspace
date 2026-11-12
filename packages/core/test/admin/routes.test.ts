@@ -24,6 +24,15 @@ import {
   validRequest,
 } from "./support.js";
 
+/**
+ * A token whose signature no longer verifies: one character in the middle of the signature is changed. The last
+ * characters are left alone, since the final base64url character carries bits a decoder may ignore.
+ */
+function tamper(token: string): string {
+  const at = token.length - 20;
+  return `${token.slice(0, at)}${token[at] === "A" ? "B" : "A"}${token.slice(at + 1)}`;
+}
+
 const OTHER_METHODS = ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS", "HEAD"] as const;
 
 describe("TST-0087 admin routes: who gets in, and the order of checks", () => {
@@ -64,7 +73,7 @@ describe("TST-0087 admin routes: who gets in, and the order of checks", () => {
           await send({ authorization: "Bearer" }),
           await send({ authorization: "Basic dXNlcjpwYXNz" }),
           await send({ authorization: "Bearer not.a.token" }),
-          await send({ authorization: `Bearer ${(await world.token(A.userId, A.sessionId)).slice(0, -2)}AA` }),
+          await send({ authorization: `Bearer ${tamper(await world.token(A.userId, A.sessionId))}` }),
           await send({ as: B }),
         ];
         expect(world.calls.length - before).toBe(0);
@@ -80,6 +89,21 @@ describe("TST-0087 admin routes: who gets in, and the order of checks", () => {
         for (const response of [...noStorage, ...dead]) expect(await capture(response)).toBe(unknown);
         expect(world.logLines.filter(([event]) => event.startsWith("admin."))).toEqual([]);
       });
+    }
+  });
+
+  it("never takes a token from a cookie: a listed admin's browser cookies with no Authorization header get the unknown path's 404", async () => {
+    const world = await createWorld();
+    const { A, C } = world.people;
+    for (const [path, method] of [["/admin/users", "GET"], ["/admin/sessions/revoke-all", "POST"]] as const) {
+      const request = validRequest(path, C);
+      const unknown = await capture(await world.send(method === "POST" ? "/admin/no-such" : "/no-such-route", { method, body: request.body }));
+      const before = world.calls.length;
+      // The session cookie, the refresh cookie and uat a signed-in browser holds; a POST also carries an allowed Origin.
+      const cookie = await world.browserCookies(A);
+      const response = await world.send(request.path, { method, origin: method === "POST" ? ORIGIN : null, cookie, ...(request.body === undefined ? {} : { body: request.body }) });
+      expect(await capture(response), path).toBe(unknown);
+      expect(world.calls.length - before, path).toBe(0);
     }
   });
 

@@ -20556,7 +20556,7 @@
           "review_note": "Mapped when the file was added; reviewed against revision 1."
         }
       ],
-      "reviewed_sha256": "a607604b4bd7d3f5b941e75a3051607d1a995e5c428257e34ff6e5f46ed2d6d0"
+      "reviewed_sha256": "ac62e00b91e732539f6a8a87d94546c2ee1de8719841a36977264d59ad4ca947"
     },
     {
       "path": "packages/core/src/api/index.ts",
@@ -31784,7 +31784,7 @@
           "review_note": "Marking after conformance check 4"
         }
       ],
-      "reviewed_sha256": "d23463edca51dce43a1418365e4146f9139b634858eea512bd75926606c6acdd"
+      "reviewed_sha256": "6f7f32e00f08aa66c59a583b35cea7be30898fdf20b856dd70e2e97ae7f9f85e"
     },
     {
       "path": "packages/core/src/storage/flows/audit.ts",
@@ -41221,7 +41221,7 @@
           "review_note": "Mapped when the file was added; reviewed against revision 1."
         }
       ],
-      "reviewed_sha256": "afbfa93936b785756c786e1ead167fc310c7b7122f3c042cf80edcf9617706b4"
+      "reviewed_sha256": "dc3e49312ae6c54c99b1f38c028d2e89357656961596e6abd861663c743a9933"
     },
     {
       "path": "packages/core/test/admin/routes.test.ts",
@@ -41560,7 +41560,7 @@
           "review_note": "Mapped when the file was added; reviewed against revision 1."
         }
       ],
-      "reviewed_sha256": "c1dfabe2505d18f395fe7300a612837a15f80aea91c87b7ccf5b0dbb7c5cc71a"
+      "reviewed_sha256": "2ac6647cc3d13e41fe9cd7763a40a19b9d107b9ca3f19a70135c58b44705a8ae"
     },
     {
       "path": "packages/core/test/admin/support.ts",
@@ -41924,7 +41924,7 @@
           "review_note": "Mapped when the file was added; reviewed against revision 1."
         }
       ],
-      "reviewed_sha256": "662f936491a78e051e5ad76116da3f003a535d29049f36e6080ccba49af06d9b"
+      "reviewed_sha256": "fe33b49a6af2b169d569710b06c4d48075dbe9ef35377c800fbdd2d1fcc7716a"
     },
     {
       "path": "packages/core/test/admin/writes.test.ts",
@@ -42258,7 +42258,7 @@
           "review_note": "Mapped when the file was added; reviewed against revision 1."
         }
       ],
-      "reviewed_sha256": "8732342acbfbce382d7694c1dffcf8fb99c8e2c4c73575539ace5de06a22659e"
+      "reviewed_sha256": "cf11db29d6ce2bd7a7caec4f56bcadc53939f9f527aa9914de1344e662a82a62"
     },
     {
       "path": "packages/core/test/api/admin.test.ts",

@@ -18,6 +18,7 @@ import {
   addSession,
   createWorld,
   expectRefusal,
+  resolveAliases,
   run,
 } from "./support.js";
 
@@ -130,6 +131,20 @@ describe("TST-0088 admin reads: bounded, allow-listed data with the users map", 
     expect(prefix.users).toEqual([]);
     const nobody = await getJson(world, admin, "/admin/users?search=nobody-at-all");
     expect(nobody).toEqual({ users: [], truncated: false });
+  });
+
+  it("refuses a read that names a user by a second spelling of their id, and the search finds nobody by one", async () => {
+    const world = await createWorld();
+    const { A, C, D } = world.people;
+    // Storage resolves each second spelling to the row of the user it stands for, as Convex's normalizeId may.
+    resolveAliases(world, { "second-spelling-C": C.userId, "second-spelling-D": D.userId });
+    expect((await world.storage.adminGetUser("second-spelling-C"))?.user.id).toBe(C.userId);
+    for (const alias of ["second-spelling-C", "second-spelling-D"]) {
+      for (const path of ["/admin/user", "/admin/user/sessions", "/admin/events"]) {
+        await expectRefusal(await world.send(`${path}?userId=${alias}`, { as: A }), 400, "invalid_request");
+      }
+      expect(await getJson(world, A, `/admin/users?search=${alias}`)).toEqual({ users: [], truncated: false });
+    }
   });
 
   it("combines the search with the banned filter by AND", async () => {

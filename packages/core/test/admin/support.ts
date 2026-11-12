@@ -7,8 +7,9 @@
 
 import { expect } from "vitest";
 import type { AuthConfig, AuthConfigInput } from "../../src/config/index.js";
+import { createCookies } from "../../src/cookies/index.js";
 import { createAuth } from "../../src/create-auth.js";
-import { newJti, newNonce, newSessionId, nonceHash } from "../../src/crypto/index.js";
+import { deriveRefreshMacKey, newJti, newNonce, newSessionId, nonceHash, refreshToken } from "../../src/crypto/index.js";
 import type { ErrorCode } from "../../src/errors/index.js";
 import type { AuthHandler } from "../../src/handler/index.js";
 import { loadSigningKey } from "../../src/keys/index.js";
@@ -50,11 +51,12 @@ export interface StorageCall {
   readonly tx: string[];
 }
 
-/** A user made for a test: their id, and a live session with its id. */
+/** A user made for a test: their id, and a live session with its id and its generation-0 refresh nonce. */
 export interface Person {
   readonly userId: string;
   readonly sessionId: string;
   readonly login: string;
+  readonly nonce: string;
 }
 
 export interface WorldOptions {
@@ -82,6 +84,8 @@ export interface World {
   readonly responses: Response[];
   /** A fresh access token for a user's session, signed now. */
   token(userId: string, sessionId: string): Promise<string>;
+  /** The Cookie header a signed-in browser of `person` sends: the session cookie, the refresh cookie and uat. */
+  browserCookies(person: Person): Promise<string>;
   /** Sends a request through auth.handler and checks the rules every response follows. */
   send(path: string, options?: SendOptions): Promise<Response>;
   /** Replaces one operation of the recorded storage from now on, or restores it with undefined. */
@@ -94,6 +98,8 @@ export interface SendOptions {
   readonly as?: Person;
   /** A raw Authorization header value, sent instead. */
   readonly authorization?: string;
+  /** A Cookie header. */
+  readonly cookie?: string;
   readonly origin?: string | null;
   readonly body?: string;
 }
@@ -105,7 +111,8 @@ export async function addPerson(adapter: MemoryAdapter, label: string, fields: P
   counter += 1;
   const login = `${label}-login-${counter}`;
   const sessionId = newSessionId();
-  const hash = await nonceHash(newNonce());
+  const nonce = newNonce();
+  const hash = await nonceHash(nonce);
   const userId = await adapter.transact(async (tx) => {
     const now = tx.now();
     const id = await tx.insert("users", {
@@ -122,7 +129,7 @@ export async function addPerson(adapter: MemoryAdapter, label: string, fields: P
     if (created.outcome !== "created") throw new Error("test setup: createSession refused a new session id");
     return id;
   });
-  return { userId, sessionId, login };
+  return { userId, sessionId, login, nonce };
 }
 
 /** Another live session for an existing user; returns its id. */
@@ -193,6 +200,8 @@ export async function createWorld(options: WorldOptions = {}): Promise<World> {
   const signer: AccessTokenSigner = createAccessTokenSigner(config);
   const signingKey: SigningKeyEntry = await loadSigningKey(secrets);
   const responses: Response[] = [];
+  const jar = createCookies(config);
+  const macKey = await deriveRefreshMacKey(secrets.masterSecret());
 
   const world: World = {
     config,
@@ -218,11 +227,18 @@ export async function createWorld(options: WorldOptions = {}): Promise<World> {
       });
       return signed.accessToken;
     },
+    async browserCookies(person) {
+      const refresh = await refreshToken(macKey, person.sessionId, 0, person.nonce);
+      const uat = `${Math.floor(clock.now() / SECOND)}.${person.sessionId}`;
+      const session = await world.token(person.userId, person.sessionId);
+      return `${jar.names.session}=${session}; ${jar.names.refresh}=${refresh}; ${jar.names.uat}=${uat}`;
+    },
     async send(path, sendOptions = {}) {
       const method = sendOptions.method ?? "GET";
       const headers = new Headers();
       const origin = sendOptions.origin === undefined ? (method === "POST" ? ORIGIN : null) : sendOptions.origin;
       if (origin !== null) headers.set("origin", origin);
+      if (sendOptions.cookie !== undefined) headers.set("cookie", sendOptions.cookie);
       if (sendOptions.authorization !== undefined) headers.set("authorization", sendOptions.authorization);
       else if (sendOptions.as !== undefined) headers.set("authorization", `Bearer ${await world.token(sendOptions.as.userId, sendOptions.as.sessionId)}`);
       const init: RequestInit = { method, headers };
@@ -242,6 +258,26 @@ export async function createWorld(options: WorldOptions = {}): Promise<World> {
     },
   };
   return world;
+}
+
+/**
+ * Makes the recorded storage resolve each alias to the row of the id it stands for, as an adapter that accepts more
+ * than one spelling of an id does (Convex's normalizeId): every operation runs its real flow on a transaction whose
+ * get reads the aliased id. Nothing else changes; the stored row keeps its own id.
+ */
+export function resolveAliases(world: World, aliases: Readonly<Record<string, string>>): void {
+  const aliased = (tx: Transaction): Transaction =>
+    new Proxy(tx, {
+      get(target, key) {
+        if (key === "get") return (table: Parameters<Transaction["get"]>[0], id: string) => target.get(table, aliases[id] ?? id);
+        const value: unknown = Reflect.get(target, key, target);
+        return typeof value === "function" ? (value as (...args: unknown[]) => unknown).bind(target) : value;
+      },
+    });
+  for (const operation of OPERATION_NAMES) {
+    const flow = flows[operation] as unknown as (tx: Transaction, ...rest: unknown[]) => Promise<unknown>;
+    world.replace(operation, (...args) => world.adapter.transact((tx) => flow(aliased(tx), ...args)));
+  }
 }
 
 /** The operations the routes called, by name. */

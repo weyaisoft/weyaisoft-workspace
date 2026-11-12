@@ -10,7 +10,7 @@ import { describe, expect, it } from "vitest";
 import { createAuthApi } from "../../src/api/index.js";
 import { CLEANUP_BATCH_SIZE } from "../../src/storage/flows/revoke.js";
 import { flows, type AuthEventDoc, type Transaction } from "../../src/storage/index.js";
-import { SECOND, addSession, body, createWorld, eventsAbout, expectRefusal, records, reverified, run } from "./support.js";
+import { SECOND, addSession, body, createWorld, eventsAbout, expectRefusal, records, resolveAliases, reverified, run } from "./support.js";
 
 describe("TST-0089 admin writes record the actor and may not touch the caller or another admin", () => {
   it("records each write's existing event type with userId the target and actorUserId the admin", async () => {
@@ -66,6 +66,31 @@ describe("TST-0089 admin writes record the actor and may not touch the caller or
         await expectRefusal(await world.send(path, { method: "POST", as: A, body: text }), 400, "invalid_request");
         expect(records(world), path).toBe(before);
       }
+    }
+  });
+
+  it("refuses every write that names a user by a second spelling of their id with 400, writing nothing: another admin, the caller or anyone", async () => {
+    const world = await createWorld();
+    const { A, C, D } = world.people;
+    await reverified(world, A);
+    // Storage resolves each second spelling to the row of the user it stands for, as Convex's normalizeId may.
+    const spelling = { "second-spelling-A": A.userId, "second-spelling-C": C.userId, "second-spelling-D": D.userId };
+    resolveAliases(world, spelling);
+    for (const [alias, userId] of Object.entries(spelling)) expect((await world.storage.adminGetUser(alias))?.user.id).toBe(userId);
+
+    for (const alias of ["second-spelling-D", "second-spelling-A", "second-spelling-C"]) {
+      for (const path of ["/admin/user/ban", "/admin/user/unban", "/admin/user/delete", "/admin/sessions/revoke-all"]) {
+        const before = records(world);
+        await expectRefusal(await world.send(path, { method: "POST", as: A, body: body(alias) }), 400, "invalid_request");
+        expect(records(world), `${path} ${alias}`).toBe(before);
+      }
+    }
+    // The single revoke: a session whose stored owner is another admin or the caller, named by a second spelling of
+    // the owner's id or of another user's, is never reached.
+    for (const text of [body("second-spelling-D", D.sessionId), body("second-spelling-A", A.sessionId), body("second-spelling-C", D.sessionId)]) {
+      const before = records(world);
+      await expectRefusal(await world.send("/admin/sessions/revoke", { method: "POST", as: A, body: text }), 400, "invalid_request");
+      expect(records(world), text).toBe(before);
     }
   });
 

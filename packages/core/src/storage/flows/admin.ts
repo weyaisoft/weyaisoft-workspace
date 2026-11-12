@@ -370,13 +370,14 @@ function requireListUsersInput(input: unknown): asserts input is AdminListUsersI
 
 /**
  * The exact search (ARC-0045): the users the text names, deduplicated, in the order found. Today that is the user
- * whose id equals the text (get answers null for text that is not an id). The login and email lookups through
+ * whose id equals the text: get answers null for text that is not an id, and a row an adapter resolves from another
+ * spelling of the id is no match, since its stored id is not the text. The login and email lookups through
  * accounts.by_loginLower and accounts.by_emailLower, with the text lowercased, add their users to the same map.
  */
 async function searchUsers(tx: Transaction, text: string): Promise<Map<string, UserDoc>> {
   const found = new Map<string, UserDoc>();
   const byId = await tx.get("users", text);
-  if (byId !== null) found.set(byId._id, byId);
+  if (byId !== null && byId._id === text) found.set(byId._id, byId);
   return found;
 }
 

@@ -13,8 +13,10 @@
 //   live session checkSession reads the token's session: it must be live, and the token's sub must own it;
 //   bucket       one hit on admin_read (GET) or admin_write (POST) for the session, 429 with Retry-After;
 //   input        the query or the JSON body, anything malformed 400 invalid_request;
-//   target       a write on the caller or on a listed admin is 400 invalid_request, with no storage call; a target user
-//                that does not exist or is deleted, or a session that is not the target user's, is 404 not_found;
+//   target       a write on the caller or on a listed admin is 400 invalid_request, by the request's text with no
+//                storage call, then by the stored id; a user id that storage holds under another spelling is 400
+//                invalid_request; a target user that does not exist or is deleted, or a session that is not the target
+//                user's, is 404 not_found;
 //   reverification  ban, unban and delete only: the session row's lastVerifiedAt within
 //                reverification.maxAgeSeconds (ARC-0037), otherwise 403 reverification_required.
 //
@@ -24,6 +26,11 @@
 // it fail (no row, a revoked or expired session, a banned or deleted user, a sub that does not own it). So a caller who
 // is not an admin learns nothing about these routes. Past that check a refusal may say that a target user or session
 // does not exist: the one exception to ARC-0026, for listed admins only.
+//
+// A user id from the request is checked against the id storage returns for it: an adapter may resolve more than one
+// spelling of an id to the same row (Convex's normalizeId does), so a second spelling is 400 invalid_request, one user
+// has one address, and every later read or write is given the stored id, never the request's text. That keeps "not
+// yourself, not another admin" from being passed by naming an admin another way.
 //
 // Every write passes the caller's user id to the flow as actorUserId, so its events record the admin beside the user
 // they are about (REQ-0101). Every body is built here field by field from what the flow returned (REQ-0102), never by
@@ -35,7 +42,7 @@ import { AuthError, type ErrorCode, renderAuthError } from "../errors/index.js";
 import type { Logger } from "../log/index.js";
 import { requireRecentVerification } from "../oauth/reverify.js";
 import { bucketKey } from "../ratelimit/index.js";
-import type { AdminEventEntry, AdminUserEntry, SessionDoc, Storage } from "../storage/index.js";
+import type { AdminEventEntry, AdminUserEntry, AdminUserView, SessionDoc, Storage } from "../storage/index.js";
 import { isId22 } from "../tokens/claims.js";
 import type { AccessTokenClaims, AccessTokenVerifier } from "../tokens/index.js";
 
@@ -361,11 +368,22 @@ async function users(c: Context, url: URL): Promise<Response> {
   }
 }
 
+/**
+ * The user a request names by `text`, as storage holds them: 404 not_found when there is none (or they are deleted),
+ * 400 invalid_request when storage resolved the text to a user whose stored id is spelled otherwise.
+ */
+async function resolveUser(c: Context, text: string): Promise<AdminUserView | Response> {
+  const view = await c.storage.adminGetUser(text);
+  if (view === null) return refuse(c, "not_found");
+  if (view.user?.id !== text) return refuse(c, "invalid_request");
+  return view;
+}
+
 async function user(c: Context, url: URL): Promise<Response> {
   const userId = parseUserQuery(url);
   if (userId === null) return refuse(c, "invalid_request");
-  const view = await c.storage.adminGetUser(userId);
-  if (view === null) return refuse(c, "not_found");
+  const view = await resolveUser(c, userId);
+  if (view instanceof Response) return view;
   const { user: found, accounts } = view;
   return success({
     user: {
@@ -384,7 +402,9 @@ async function user(c: Context, url: URL): Promise<Response> {
 async function userSessions(c: Context, url: URL): Promise<Response> {
   const userId = parseUserQuery(url);
   if (userId === null) return refuse(c, "invalid_request");
-  const list = await c.storage.adminListSessions(userId);
+  const view = await resolveUser(c, userId);
+  if (view instanceof Response) return view;
+  const list = await c.storage.adminListSessions(view.user.id);
   if (list === null) return refuse(c, "not_found");
   return success({
     sessions: list.sessions.map((session) => ({
@@ -400,7 +420,13 @@ async function userSessions(c: Context, url: URL): Promise<Response> {
 async function events(c: Context, url: URL): Promise<Response> {
   const query = parseEventsQuery(url);
   if (query === null) return refuse(c, "invalid_request");
-  const result = await c.storage.adminListEvents(query);
+  let userId: string | null = null;
+  if (query.userId !== null) {
+    const view = await resolveUser(c, query.userId);
+    if (view instanceof Response) return view;
+    userId = view.user.id;
+  }
+  const result = await c.storage.adminListEvents({ userId, cursor: query.cursor });
   switch (result?.outcome) {
     case "page": {
       const names = Object.fromEntries(
@@ -431,16 +457,21 @@ function recentlyVerified(c: Context, caller: Caller): boolean {
 async function write(c: Context, route: AdminRouteName, request: Request, caller: Caller): Promise<Response> {
   const body = await readBody(request, route === "adminRevoke");
   if (body === null) return refuse(c, "invalid_request");
-  const target = body.userId;
   // The target, before any reverification: never the caller (they use their own self-service routes) and never a
-  // listed admin, decided from the config with no storage call, nothing written and no event.
+  // listed admin. The request's text is compared first, with no storage call; then the id storage resolved it to, so a
+  // second spelling of an admin's id is refused too. Nothing is written and no event recorded on a refusal.
+  if (body.userId === caller.userId || c.admins.has(body.userId)) return refuse(c, "invalid_request");
+  const view = await resolveUser(c, body.userId);
+  if (view instanceof Response) return view;
+  const target = view.user.id;
   if (target === caller.userId || c.admins.has(target)) return refuse(c, "invalid_request");
-  if ((await c.storage.adminGetUser(target)) === null) return refuse(c, "not_found");
   const actor = caller.userId;
 
   if (route === "adminRevoke") {
     const sessionId = body.sessionId as string;
     const check = await c.storage.checkSession(sessionId);
+    // The session's stored owner must be the stored target, so a session of the caller or of another admin is never
+    // reached, whatever spelling named the user.
     const owner = check?.outcome === "live" || check?.outcome === "not_live" ? check.userId : undefined;
     if (owner === undefined || owner !== target) return refuse(c, "not_found");
     // A session of the target that has already ended: nothing to write, and the same answer.
