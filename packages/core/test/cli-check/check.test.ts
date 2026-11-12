@@ -736,6 +736,22 @@ describe("rollback", () => {
     expectNoValue(result.all, env);
   });
 
+  it("takes a kid that begins with a hyphen as the kid, not as an option", async () => {
+    // About one thumbprint in 64 begins with "-"; make keys until the staged one does.
+    let staged = await newKey();
+    while (!kidOf(staged).startsWith("-")) staged = await newKey();
+    const { env, active } = await completeEnv();
+    env[PUBLIC] = serializePublicSet([active.publicJwk, staged.publicJwk]);
+    env[STAGED] = staged.text;
+    const app = project(env);
+    jwks.serve([active.publicJwk, staged.publicJwk]);
+    const result = await run(app, ["keys", "activate", kidOf(staged)], "yes");
+    expect(result.err).toBe("");
+    expect(result.code).toBe(0);
+    expect((parseEnv(readFileSync(join(app, ".env.local"), "utf8")) as Record<string, string>)[SIGNING]).toBe(staged.text);
+    expectNoValue(result.all, env);
+  });
+
   it("a bare keys activate with nothing staged is a usage error that says to rotate first", async () => {
     const { env, active } = await completeEnv();
     const app = project(env);

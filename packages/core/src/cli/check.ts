@@ -53,9 +53,13 @@ export interface ParsedArgs {
   readonly positional: readonly string[];
 }
 
+/** A kid as the command line prints it: an RFC 7638 thumbprint, 43 base64url characters, which may begin with "-". */
+const KID_SHAPE = /^[A-Za-z0-9_-]{43}$/;
+
 /**
- * Reads --file <file>, --convex and up to `positionals` plain arguments. Returns a message for anything else, or an
- * option given twice; the caller prints it with its usage line and exits 2.
+ * Reads --file <file>, --convex and up to `positionals` plain arguments. An argument shaped like a kid is a plain
+ * argument even when it begins with "-", since a thumbprint can. Returns a message for anything else, or an option
+ * given twice; the caller prints it with its usage line and exits 2.
  */
 export function parseArgs(args: readonly string[], positionals: number): ParsedArgs | string {
   let envFile: string | undefined;
@@ -72,7 +76,7 @@ export function parseArgs(args: readonly string[], positionals: number): ParsedA
     } else if (arg === "--convex") {
       if (convex) return "--convex is given more than once.";
       convex = true;
-    } else if (arg.startsWith("-")) {
+    } else if (arg.startsWith("-") && !KID_SHAPE.test(arg)) {
       return `${arg} is not an option of this command.`;
     } else if (positional.length < positionals) {
       positional.push(arg);

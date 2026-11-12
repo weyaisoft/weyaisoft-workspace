@@ -207,8 +207,10 @@ describe("EVO_AUTH_STAGED_SIGNING_KEY", () => {
     expect(staged.roles).toEqual([]);
     expect(staged.requiredIn).toEqual([]);
     expect(staged.secret).toBe(true);
-    expect(staged.purpose).toContain("`evo-auth keys rotate` writes it");
-    expect(staged.purpose).toContain("`evo-auth keys activate` moves it to `EVO_AUTH_SIGNING_KEY`");
+    expect(staged.purpose).toContain("`evo-auth keys rotate` stages");
+    expect(staged.purpose).toContain("`evo-auth keys activate <kid>` makes it `EVO_AUTH_SIGNING_KEY`");
+    expect(staged.purpose).toContain("After activation it holds the previous signing key");
+    expect(staged.purpose).toContain("never sent to a deployment");
     expect(ENV_VARIABLES.filter((candidate) => candidate.ownedBy !== undefined).map((candidate) => candidate.name)).toEqual([NAME]);
   });
 
