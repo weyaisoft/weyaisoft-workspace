@@ -238,17 +238,29 @@ function summary(session: SessionDoc): SessionSummary {
   };
 }
 
+/** The most session rows listSessions reads for one user. */
+export const LIST_SESSIONS_READ_LIMIT = 1_000;
+/** The most live sessions listSessions returns. */
+export const LIST_SESSIONS_RESULT_LIMIT = 100;
+
 /**
- * The caller's live sessions (ARC-0022): applies sessionIsLive to the caller's session, answering `not_live` for a
- * missing session and a non-live one alike, then reads the user's sessions through by_userId in index order (creation
- * order) and keeps the ones sessionIsLive admits with the same user row. Writes nothing.
+ * The caller's live sessions (ARC-0022), bounded in what it reads and returns. Finds the caller's session by its id and
+ * applies sessionIsLive, answering `not_live` for a missing session and a non-live one alike before reading the list.
+ * Then reads at most LIST_SESSIONS_READ_LIMIT of the user's rows through by_userId, newest first, keeps the ones
+ * sessionIsLive admits with the same user row and returns at most the LIST_SESSIONS_RESULT_LIMIT newest of them, newest
+ * first. The read cap is on rows, not on live sessions, so live sessions older than the rows read are not listed.
+ * `truncated` means the list may be incomplete: true when the read returned LIST_SESSIONS_READ_LIMIT rows (more may
+ * exist) or when more than LIST_SESSIONS_RESULT_LIMIT live sessions were found among them; false otherwise.
+ * `currentSessionId` is the caller's own session whether or not it is among those listed. Writes nothing.
  */
 export async function listSessions(tx: Transaction, sessionId: string): Promise<ListSessionsOutcome> {
   requireNonEmptyString(sessionId, "listSessions", "sessionId");
   const live = await liveSession(tx, sessionId);
   if (live === null) return { outcome: "not_live" };
   const now = tx.now();
-  const rows = await tx.query("sessions", "by_userId", { eq: [live.user._id] });
-  const sessions = rows.filter((row) => sessionIsLive(live.user, row, now)).map(summary);
-  return { outcome: "found", currentSessionId: live.session.sessionId, sessions };
+  const rows = await tx.query("sessions", "by_userId", { eq: [live.user._id], order: "desc", limit: LIST_SESSIONS_READ_LIMIT });
+  const liveRows = rows.filter((row) => sessionIsLive(live.user, row, now));
+  const truncated = rows.length === LIST_SESSIONS_READ_LIMIT || liveRows.length > LIST_SESSIONS_RESULT_LIMIT;
+  const sessions = liveRows.slice(0, LIST_SESSIONS_RESULT_LIMIT).map(summary);
+  return { outcome: "found", currentSessionId: live.session.sessionId, sessions, truncated };
 }

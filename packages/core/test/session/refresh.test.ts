@@ -107,7 +107,8 @@ describe("TST-0004 refresh rotates, reuse revokes, refresh after sign-out fails"
     const before = await world.storage.listSessions(browser.sessionId);
     if (before.outcome !== "found") throw new Error(`expected found, got ${before.outcome}`);
     expect(before.currentSessionId).toBe(browser.sessionId);
-    expect(before.sessions.map((session) => session.sessionId)).toEqual([browser.sessionId, second.sessionId]);
+    expect(before.sessions.map((session) => session.sessionId)).toEqual([second.sessionId, browser.sessionId]);
+    expect(before.truncated).toBe(false);
 
     expect((await presentSignOut(world, cookieHeader(world, browser.uat, [browser.refresh]))).outcome).toBe("signed_out");
     expect(await world.storage.listSessions(browser.sessionId)).toEqual({ outcome: "not_live" });

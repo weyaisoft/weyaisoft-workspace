@@ -10440,7 +10440,7 @@
           "review_note": "Mapped when the session flows were built; reviewed against revision 12."
         }
       ],
-      "reviewed_sha256": "cb7281f5aeb52472ca78a64df3281e3b38b058bfd7dec4ecd71fff9a1aa3d509"
+      "reviewed_sha256": "ec76e61fb37a87f9280e619a8ee46e13712e3b26dcc9374758051a5b67f473e7"
     },
     {
       "path": "packages/core/src/storage/flows/signin.ts",
@@ -11292,7 +11292,7 @@
           "review_note": "Records pass 2 (33d82af) changed descriptions only; link reviews advanced by the lead at its merge. Conformance of each built item to its new text is checked before the item is marked implemented."
         }
       ],
-      "reviewed_sha256": "9d5bcb509080333f7ca45869196c729ec6a2fa49493091db0aae34ea03d66a21"
+      "reviewed_sha256": "38d00689e0984e7dbf6d00bcc43270855b4649672279a95c374c2aaf927ce795"
     },
     {
       "path": "packages/core/src/storage/records.ts",
@@ -20763,7 +20763,7 @@
           "review_note": "Mapped when the file was added; reviewed against revision 8."
         }
       ],
-      "reviewed_sha256": "622455a73a8767905da10b0d4858c97b9db32dca0c54b4bf96da54691b62b766"
+      "reviewed_sha256": "35661f4a9232d17523cf2f0b78c6c933c14befd9bbbb25c84ceabe5f53ed4203"
     },
     {
       "path": "packages/core/test/session/invariants.test.ts",
@@ -22228,7 +22228,7 @@
           "review_note": "Mapped when the file was added; reviewed against revision 10."
         }
       ],
-      "reviewed_sha256": "06a3ce31bf12310e40fb7a470bfcf134b14c638a92d44554fa862da9871355d9"
+      "reviewed_sha256": "1c168d7ba240ffa75fdec0e31052eac417308d5f7ca1f2c86bab953d2871ac0c"
     },
     {
       "path": "packages/core/test/session/support.ts",

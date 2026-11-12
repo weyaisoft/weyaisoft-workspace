@@ -6,8 +6,16 @@
 
 import { describe, expect, it } from "vitest";
 import { bucketKey } from "../../src/ratelimit/index.js";
-import { createSession, exchangeRefresh, sessionRefreshKey, signOut } from "../../src/storage/flows/session.js";
-import { flows, type VerifiedCandidate } from "../../src/storage/index.js";
+import {
+  LIST_SESSIONS_READ_LIMIT,
+  LIST_SESSIONS_RESULT_LIMIT,
+  createSession,
+  exchangeRefresh,
+  listSessions,
+  sessionRefreshKey,
+  signOut,
+} from "../../src/storage/flows/session.js";
+import { flows, type IndexRange, type ListSessionsOutcome, type Transaction, type VerifiedCandidate } from "../../src/storage/index.js";
 import {
   type Browser,
   SECOND,
@@ -422,7 +430,7 @@ describe("checkSession and listSessions", () => {
     });
   });
 
-  it("listSessions returns only the user's live sessions, oldest first, with no nonce hash or revocation detail", async () => {
+  it("listSessions returns only the user's live sessions, newest first, with no nonce hash or revocation detail", async () => {
     const world = await createWorld({ grace: GRACE, lifetimeSeconds: 3_600 });
     const caller = await signIn(world, { userAgent: "A".repeat(300) });
     world.adapter.clock.advance(SECOND);
@@ -437,13 +445,14 @@ describe("checkSession and listSessions", () => {
     const listed = await world.storage.listSessions(second.sessionId);
     if (listed.outcome !== "found") throw new Error(`expected found, got ${listed.outcome}`);
     expect(listed.currentSessionId).toBe(second.sessionId);
-    expect(listed.sessions.map((session) => session.sessionId)).toEqual([caller.sessionId, second.sessionId]);
+    expect(listed.sessions.map((session) => session.sessionId)).toEqual([second.sessionId, caller.sessionId]);
+    expect(listed.truncated).toBe(false);
     expect(listed.sessions.map((session) => session.sessionId)).not.toContain(stranger.sessionId);
     for (const session of listed.sessions) {
       expect(Object.keys(session).sort()).toEqual(["createdAt", "expiresAt", "lastActiveAt", "sessionId", "userAgent"]);
     }
     const callerRow = sessionRow(world, caller.sessionId);
-    expect(listed.sessions[0]).toEqual({
+    expect(listed.sessions[1]).toEqual({
       sessionId: caller.sessionId,
       createdAt: callerRow.createdAt,
       lastActiveAt: callerRow.lastActiveAt,
@@ -456,6 +465,196 @@ describe("checkSession and listSessions", () => {
     const later = await world.storage.listSessions(second.sessionId);
     if (later.outcome !== "found") throw new Error(`expected found, got ${later.outcome}`);
     expect(later.sessions.map((session) => session.sessionId)).toEqual([second.sessionId]);
+  });
+});
+
+describe("listSessions bounds", () => {
+  type Kind = "live" | "revoked" | "expired";
+
+  /**
+   * Inserts a user and one session row per kind, oldest first: row i has createdAt t0 + i. Returns the user id and the
+   * session ids in insertion order. Rows are written directly, so thousands cost no crypto.
+   */
+  async function seed(world: World, kinds: readonly Kind[]): Promise<{ userId: string; ids: string[] }> {
+    return world.adapter.transact(async (tx) => {
+      const now = tx.now();
+      const userId = await tx.insert("users", { ...USER, createdAt: now - 10 * SECOND, updatedAt: now - 10 * SECOND });
+      const ids: string[] = [];
+      for (const [i, kind] of kinds.entries()) {
+        const sessionId = `${userId}-session-${String(i).padStart(5, "0")}`;
+        ids.push(sessionId);
+        await tx.insert("sessions", {
+          sessionId,
+          userId,
+          createdAt: now - 5 * SECOND + i,
+          lastActiveAt: now,
+          expiresAt: kind === "expired" ? now : now + 3_600 * SECOND,
+          ...(kind === "revoked" ? { revokedAt: now, revokeReason: "sign_out" as const } : {}),
+          userAgent: `Agent/${i}`,
+          currentGeneration: 0,
+          currentNonceHashes: [`hash-${i}`],
+        });
+      }
+      return { userId, ids };
+    });
+  }
+
+  const kinds = (spec: ReadonlyArray<[Kind, number]>): Kind[] => spec.flatMap(([kind, count]) => Array<Kind>(count).fill(kind));
+
+  interface QueryRecord {
+    readonly index: string;
+    readonly range: IndexRange | undefined;
+    readonly rows: number;
+  }
+
+  /** Runs listSessions as one adapter operation, recording the range of every index query it makes and the rows each returned. */
+  async function listWithReads(world: World, sessionId: string): Promise<{ result: ListSessionsOutcome; queries: QueryRecord[] }> {
+    const queries: QueryRecord[] = [];
+    const result = await world.adapter.transact((tx) => {
+      const spy = {
+        settings: tx.settings,
+        hooks: tx.hooks,
+        now: () => tx.now(),
+        get: tx.get.bind(tx),
+        insert: tx.insert.bind(tx),
+        patch: tx.patch.bind(tx),
+        delete: tx.delete.bind(tx),
+        schedule: tx.schedule.bind(tx),
+        jobPending: tx.jobPending.bind(tx),
+        query: async (table: never, index: never, range?: IndexRange) => {
+          const rows = await tx.query(table, index, range);
+          queries.push({ index: `${String(table)} ${String(index)}`, range, rows: rows.length });
+          return rows;
+        },
+      } as unknown as Transaction;
+      return listSessions(spy, sessionId);
+    });
+    return { result, queries };
+  }
+
+  function found(result: ListSessionsOutcome): Extract<ListSessionsOutcome, { outcome: "found" }> {
+    if (result.outcome !== "found") throw new Error(`expected found, got ${result.outcome}`);
+    return result;
+  }
+
+  it("exports the read cap of 1,000 rows and the result cap of 100 sessions", () => {
+    expect([LIST_SESSIONS_READ_LIMIT, LIST_SESSIONS_RESULT_LIMIT]).toEqual([1_000, 100]);
+  });
+
+  it("lists newest first", async () => {
+    const world = await createWorld();
+    const { ids } = await seed(world, kinds([["live", 5]]));
+    const listed = found(await world.storage.listSessions(ids[0]!));
+    expect(listed.sessions.map((session) => session.sessionId)).toEqual([...ids].reverse());
+    expect(listed.truncated).toBe(false);
+  });
+
+  it("exactly 100 live sessions gives all 100 and truncated false", async () => {
+    const world = await createWorld();
+    const { ids } = await seed(world, kinds([["live", 100]]));
+    const listed = found(await world.storage.listSessions(ids[50]!));
+    expect(listed.sessions).toHaveLength(100);
+    expect(listed.truncated).toBe(false);
+  });
+
+  it("101 live sessions gives the 100 newest and truncated true", async () => {
+    const world = await createWorld();
+    const { ids } = await seed(world, kinds([["live", 101]]));
+    const listed = found(await world.storage.listSessions(ids[100]!));
+    expect(listed.sessions.map((session) => session.sessionId)).toEqual(ids.slice(1).reverse());
+    expect(listed.truncated).toBe(true);
+  });
+
+  it("a caller on the oldest of 101 live sessions gets found, 100 sessions without its own, truncated true and its own id", async () => {
+    const world = await createWorld();
+    const { ids } = await seed(world, kinds([["live", 101]]));
+    const listed = found(await world.storage.listSessions(ids[0]!));
+    expect(listed.sessions).toHaveLength(100);
+    expect(listed.sessions.map((session) => session.sessionId)).not.toContain(ids[0]);
+    expect(listed.truncated).toBe(true);
+    expect(listed.currentSessionId).toBe(ids[0]);
+  });
+
+  it("1,000 rows of which few are live gives those few and truncated true", async () => {
+    const world = await createWorld();
+    const spec = kinds([
+      ["revoked", 400],
+      ["live", 3],
+      ["expired", 594],
+      ["live", 3],
+    ]);
+    const { ids } = await seed(world, spec);
+    const liveIds = ids.filter((_, i) => spec[i] === "live");
+    const listed = found(await world.storage.listSessions(liveIds[0]!));
+    expect(listed.sessions.map((session) => session.sessionId)).toEqual([...liveIds].reverse());
+    expect(listed.truncated).toBe(true);
+  });
+
+  it("999 rows gives truncated false", async () => {
+    const world = await createWorld();
+    const spec = kinds([
+      ["revoked", 500],
+      ["live", 3],
+      ["expired", 496],
+    ]);
+    const { ids } = await seed(world, spec);
+    const listed = found(await world.storage.listSessions(ids[500]!));
+    expect(listed.sessions).toHaveLength(3);
+    expect(listed.truncated).toBe(false);
+  });
+
+  it("1,500 rows with every live session among the oldest 500 lists none of them and truncated true: the read cap is on rows", async () => {
+    const world = await createWorld();
+    const spec = kinds([
+      ["live", 20],
+      ["revoked", 480],
+      ["expired", 500],
+      ["revoked", 500],
+    ]);
+    const { ids } = await seed(world, spec);
+    const listed = found(await world.storage.listSessions(ids[0]!));
+    expect(listed.sessions).toEqual([]);
+    expect(listed.truncated).toBe(true);
+    expect(listed.currentSessionId).toBe(ids[0]);
+  });
+
+  it("never lists revoked, expired or another user's sessions", async () => {
+    const world = await createWorld();
+    const mine = await seed(world, kinds([
+      ["live", 2],
+      ["revoked", 2],
+      ["expired", 2],
+      ["live", 1],
+    ]));
+    const theirs = await seed(world, kinds([["live", 3]]));
+    const listed = found(await world.storage.listSessions(mine.ids[0]!));
+    expect(listed.sessions.map((session) => session.sessionId)).toEqual([mine.ids[6], mine.ids[1], mine.ids[0]]);
+    for (const id of theirs.ids) expect(listed.sessions.map((session) => session.sessionId)).not.toContain(id);
+  });
+
+  it("answers not_live before reading the list", async () => {
+    const world = await createWorld();
+    const { ids } = await seed(world, kinds([
+      ["revoked", 1],
+      ["live", 5],
+    ]));
+    const { result, queries } = await listWithReads(world, ids[0]!);
+    expect(result).toEqual({ outcome: "not_live" });
+    expect(queries.map((query) => query.index)).toEqual(["sessions by_sessionId"]);
+  });
+
+  it("never asks for or reads more than 1,000 rows", async () => {
+    const world = await createWorld();
+    const { ids } = await seed(world, kinds([
+      ["live", 1],
+      ["revoked", 1_499],
+    ]));
+    const { result, queries } = await listWithReads(world, ids[0]!);
+    expect(found(result).truncated).toBe(true);
+    const list = queries.filter((query) => query.index === "sessions by_userId");
+    expect(list).toHaveLength(1);
+    expect(list[0]!.range).toEqual({ eq: [expect.any(String)], order: "desc", limit: 1_000 });
+    expect(list[0]!.rows).toBe(1_000);
   });
 });
 
