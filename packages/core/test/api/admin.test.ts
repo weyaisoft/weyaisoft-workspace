@@ -65,6 +65,38 @@ describe("banUser", () => {
     expect(userRow(adapter, userId).bannedAt).toBe(first.bannedAt);
   });
 
+  it("bans again after an unban: one user-row write, a new bannedAt, both events, and the session made after the unban ends", async () => {
+    const world = await createWorld();
+    const first = await signIn(world);
+    world.adapter.clock.advance(SECOND);
+    await world.adapter.banUser(first.userId);
+    const firstBan = userRow(world.adapter, first.userId);
+    world.adapter.clock.advance(SECOND);
+    expect(await world.adapter.unbanUser(first.userId)).toEqual({ outcome: "unbanned" });
+    world.adapter.clock.advance(SECOND);
+    const after = await signIn(world, { userId: first.userId });
+    expect((await world.adapter.checkSession(after.sessionId)).outcome).toBe("live");
+    world.adapter.clock.advance(SECOND);
+    const eventsBefore = world.adapter.dump("authEvents").length;
+
+    const { result, calls } = await counted(world.adapter, (tx) => flows.banUser(tx, first.userId));
+
+    expect(result).toEqual({ outcome: "banned" });
+    expect(writesTo(calls, "users")).toEqual([{ kind: "patch", table: "users" }]);
+    const user = userRow(world.adapter, first.userId);
+    const now = world.adapter.clock.now();
+    expect(user.bannedAt).toBe(now);
+    expect(user.bannedAt).not.toBe(firstBan.bannedAt);
+    expect(user.revokedAllAt).toBe(now);
+    expect(eventsSince(world.adapter, eventsBefore)).toEqual([
+      { type: "user_banned", userId: first.userId },
+      { type: "session_revoked", userId: first.userId, reason: "ban" },
+    ]);
+    expect(await world.adapter.checkSession(after.sessionId)).toEqual({ outcome: "not_live" });
+    expect(await world.adapter.getSelf(after.sessionId)).toEqual({ outcome: "not_live" });
+    expect((await refreshBrowser(world, after)).outcome).toBe("session_ended");
+  });
+
   it("answers not_found for no user row and for a user marked deleted, writing nothing", async () => {
     const adapter = createFixture();
     const deleted = await addUser(adapter, { deletedAt: 1 });
