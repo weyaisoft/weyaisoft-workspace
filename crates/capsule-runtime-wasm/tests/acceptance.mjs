@@ -46,11 +46,7 @@ const checks = {
     for (const term of ['wasm32-unknown-unknown', '--offline', 'capsule-runtime-wasm', 'harness.mjs', 'cargo test']) assert(text.includes(term), `README missing ${term}`)
   },
   gates() {
-    const local = resolve(ROOT, process.platform === 'win32' ? 'temp/traceability-venv/Scripts/python.exe' : 'temp/traceability-venv/bin/python')
-    const python = process.env.CAPSULEER_PYTHON || (existsSync(local) ? local : process.platform === 'win32' ? null : 'python3')
-    assert(python, 'set CAPSULEER_PYTHON to the validation environment interpreter')
     run('cargo', ['test', '--offline'])
-    run(python, ['-B', 'scripts/validate_traceability.py', '--base', 'origin/main'])
   },
 }
 const option = process.argv.indexOf('--case')

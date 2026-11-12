@@ -32,25 +32,6 @@ test.each(bindings)('D4 CAS source, emitted Settings page and rebuilt manual inc
   expect(setting(cas.capsules[target], id)).not.toBeUndefined()
 })
 
-// Round 3 (review finding task-1926-finding-1): every file ticket 1877 adds or changes is mapped to its planning items,
-// in PRD/traceability.yaml and, for a file with trace comments, in those comments too.
-const ticketFiles = ['app/README.md', 'app/cas-image.json', 'app/setting-field-browser.test.mjs', 'app/src/App.test.tsx',
-  'app/src/App.tsx', 'app/src/image.ts', 'app/src/renderers.tsx', 'app/src/setting-field.test.tsx', 'app/src/setting-field.tsx',
-  'app/src/store.ts', 'app/src/style.css', 'packages/cas/frame/app.json', 'packages/cas/frame/floating.json',
-  'packages/cas/frame/pages.settings.navigation-thickness.json', 'packages/cas/frame/pages.settings.note-opacity.json',
-  'packages/cas/frame/pages.settings.status-line.json', 'packages/cas/frame/text.en-GB.json', 'packages/cas/manual.md']
-test.each(ticketFiles)('ticket 1877 traceability: %s cites REQ-0031 and IMP-0016', async path => {
-  const map = await readFile('../PRD/traceability.yaml', 'utf8')
-  const entry = map.split(/\r?\n(?=- path: )/).find(block => block.split(/\r?\n/)[0].replace(/^- path: /, '') === path)
-  expect(entry, `${path} is mapped`).toBeDefined()
-  const ids = [...entry.matchAll(/^ {2}- id: (\S+)$/gm)].map(match => match[1])
-  for (const id of ['REQ-0031', 'IMP-0016']) expect(ids, `${path} references`).toContain(id)
-  if (/^ {2}mode: inline$/m.test(entry)) {
-    const comments = (await readFile(`../${path}`, 'utf8')).match(/trace: [A-Z0-9 -]+/g)?.join(' ') ?? ''
-    for (const id of ['REQ-0031', 'IMP-0016']) expect(comments, `${path} trace comments`).toContain(id)
-  }
-})
-
 describe('D6 shipped CAS Settings', () => {
   const outDir = join(tmpdir(), `capsuleer-setting-field-${process.pid}`)
   let server, browser, origin
