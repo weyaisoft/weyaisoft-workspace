@@ -6,7 +6,8 @@
 //
 // The steps, in order: build, lint, check:lint, check:packed, check:docs, check:deps, the export surface check,
 // check:snippets, check:schema, check:versions, the core, convex and react suites, the example's typecheck and test
-// scripts, test:local-backend, test:browser, and check:public last. The gate stops at the first failing step, names it and
+// scripts, test:local-backend, test:browser, the example's build (check:public reads its client bundle), and check:public
+// last. The gate stops at the first failing step, names it and
 // exits 1; the steps after it do not start. When every step passes it appends the versions it ran on to
 // docs/tested-versions.json, the record docs/supported-versions.md is checked against.
 //
@@ -61,7 +62,10 @@ function realSteps(pnpm) {
     filtered("test"),
     script("test:local-backend"),
     script("test:browser"),
-    // Built by a later task: until then it is a placeholder that exits 1, and the gate stops there.
+    // check:public scans the built client bundles (the packages' dist folders from the first step, and the example's own
+    // build), so the example is built right before it. The build runs after the browser suite, whose scratch copies of
+    // the example live under the example's dist folder.
+    filtered("build"),
     script("check:public"),
   ];
 }

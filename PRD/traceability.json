@@ -251903,7 +251903,7 @@
           "review_note": "Read TST-0037 r11: check:public is the gate last step and the gate stops there until IMP-0048 builds it; run-gate.mjs and its fixtures do this."
         }
       ],
-      "reviewed_sha256": "08e0e94af68aad0aa1ab051d0ffe64b83f536f5d22b374b060b6bc1a53771510"
+      "reviewed_sha256": "b46af1924dc3066f56d0b01f459c6052d0c69ea2a3b8950d31bd192b5e93b1ab"
     },
     {
       "path": "scripts/tests/test_record_formats.py",
