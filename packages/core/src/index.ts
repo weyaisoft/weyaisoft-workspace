@@ -13,7 +13,7 @@ export { github } from "./providers/github.js";
 export { fromEnv } from "./secrets/index.js";
 export type { AuthSecrets, ProxySecrets, RenderSecrets, SecretsEnv, SecretsError, SecretsIssue } from "./secrets/index.js";
 
-export { validateConfig } from "./config/index.js";
+export { isValidatedConfig, validateConfig } from "./config/index.js";
 export type { AuthConfig, AuthConfigInput, ConfigError, ConfigIssue, ConfigProvider, RateLimitInput } from "./config/index.js";
 
 export { createAccessTokenVerifier } from "./tokens/index.js";
