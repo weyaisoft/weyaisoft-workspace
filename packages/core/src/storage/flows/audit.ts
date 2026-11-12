@@ -1,6 +1,116 @@
-// trace: BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0026 BRN-0027 BRN-0029 BRN-0031 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 REQ-0020 REQ-0058 REQ-0068 ARC-0005 IMP-0008
-// Stub: the flow family 'audit'. The task that builds this family replaces this file and owns it; until then each operation throws not_built.
-import { notBuilt } from "./not-built.js";
+// trace: BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0026 BRN-0027 BRN-0029 BRN-0031 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 REQ-0016 REQ-0021 ARC-0014 ARC-0036 IMP-0033
+// The flow family 'audit' (ARC-0014, ARC-0036): recordEvent writes one authEvents row inside the calling flow's own
+// transaction, so the event exists exactly when the change it records committed, and sweepAuthEvents removes expired
+// rows behind the cleanupJobs record `authevents_sweep`. The row holds only type, userId, sessionId, reason, at and
+// expiresAt: the writer refuses any other field, so a token, a token hash, a secret, an address or a redirect value
+// cannot be passed in. `at` is tx.now() and `expiresAt` is `at` plus the retention setting in force at that moment;
+// changing the setting rewrites no row already written. A wrong argument is a fault in the calling code, never
+// request input, so it throws a TypeError that names the field and never quotes a value, and nothing is written.
+// Nothing here logs. The redirect_fallback event is gated by its two rate-limit buckets in route code
+// (src/audit), because this file may not import the bucket helpers.
 
-export const recordEvent = notBuilt("recordEvent");
-export const sweepAuthEvents = notBuilt("sweepAuthEvents");
+import type { AuthEventInput, RecordEventOutcome, SweepOutcome } from "../operations.js";
+import { AUTH_EVENT_TYPES, REVOKE_REASONS, type AuthEventFields, type AuthEventType, type RevokeReason } from "../records.js";
+import type { Transaction } from "../transaction.js";
+
+/** The key of the singleton cleanupJobs record that holds the id of the pending event sweep job. */
+export const EVENT_SWEEP_GUARD_KEY = "authevents_sweep";
+/** The most expired rows one sweep run deletes. */
+export const EVENT_SWEEP_BATCH_SIZE = 1000;
+/** The wait before the next sweep run while event rows remain and the last batch was not full. */
+export const EVENT_SWEEP_IDLE_DELAY_MS = 600_000;
+
+const EVENT_TYPES: ReadonlySet<string> = new Set(AUTH_EVENT_TYPES);
+const REASONS: ReadonlySet<string> = new Set(REVOKE_REASONS);
+const ALLOWED_FIELDS: ReadonlySet<string | symbol> = new Set(["type", "userId", "sessionId", "reason"]);
+
+function requireNonEmptyString(value: unknown, name: string): asserts value is string {
+  if (typeof value !== "string" || value.length === 0) throw new TypeError(`recordEvent: ${name} must be a non-empty string`);
+}
+
+/**
+ * Checks the event and returns the row's own fields. The four allowed properties are read from the object once, into
+ * locals, and the checks and the write use those copies, so a getter cannot answer differently the second time. A
+ * property that is present but undefined counts as not given.
+ */
+function checkedFields(event: unknown): Pick<AuthEventFields, "type" | "userId" | "sessionId" | "reason"> {
+  if (event === null || typeof event !== "object") throw new TypeError("recordEvent: event must be an object");
+  for (const key of Reflect.ownKeys(event)) {
+    if (!ALLOWED_FIELDS.has(key)) throw new TypeError("recordEvent: event may hold only type, userId, sessionId and reason");
+  }
+  const source = event as Record<string, unknown>;
+  const type = source.type;
+  const userId = source.userId;
+  const sessionId = source.sessionId;
+  const reason = source.reason;
+
+  if (typeof type !== "string" || !EVENT_TYPES.has(type)) throw new TypeError("recordEvent: type must be one of the auth event types");
+  if (userId !== undefined) requireNonEmptyString(userId, "userId");
+  if (sessionId !== undefined) requireNonEmptyString(sessionId, "sessionId");
+  if (reason !== undefined && (typeof reason !== "string" || !REASONS.has(reason))) {
+    throw new TypeError("recordEvent: reason must be one of the revoke reasons");
+  }
+  if (reason !== undefined && type !== "session_revoked") throw new TypeError("recordEvent: reason is allowed only on a session_revoked event");
+  if (reason === undefined && type === "session_revoked") throw new TypeError("recordEvent: a session_revoked event needs a reason");
+
+  return {
+    type: type as AuthEventType,
+    ...(userId === undefined ? {} : { userId: userId as string }),
+    ...(sessionId === undefined ? {} : { sessionId: sessionId as string }),
+    ...(reason === undefined ? {} : { reason: reason as RevokeReason }),
+  };
+}
+
+/**
+ * Writes one authEvents row: the checked fields, `at` from the transaction's clock and `expiresAt` as `at` plus
+ * authEventsRetentionSeconds in milliseconds, then makes sure a sweep is pending. The caller never supplies `at` or
+ * `expiresAt`. Call it inside the transaction of the change the event records; a later failure of that operation
+ * discards the event with it.
+ */
+export async function recordEvent(tx: Transaction, event: AuthEventInput): Promise<RecordEventOutcome> {
+  const fields = checkedFields(event);
+  const at = tx.now();
+  await tx.insert("authEvents", { ...fields, at, expiresAt: at + tx.settings.authEventsRetentionSeconds * 1000 });
+  await ensureEventSweep(tx);
+  return { outcome: "recorded" };
+}
+
+/**
+ * Makes sure one event sweep job is pending (ARC-0036). Reads the guard record: when it names a job that has not
+ * started nothing is written; otherwise it schedules a sweep to run at once and records the job's id in the same
+ * operation, so two triggers, in one operation or in two, leave one chain.
+ */
+export async function ensureEventSweep(tx: Transaction): Promise<void> {
+  const [guard] = await tx.query("cleanupJobs", "by_key", { eq: [EVENT_SWEEP_GUARD_KEY], limit: 1 });
+  if (guard !== undefined && (await tx.jobPending(guard.jobId))) return;
+  const jobId = await tx.schedule(0, { operation: "sweepAuthEvents" });
+  if (guard === undefined) await tx.insert("cleanupJobs", { key: EVENT_SWEEP_GUARD_KEY, jobId });
+  else await tx.patch("cleanupJobs", guard._id, { jobId });
+}
+
+/**
+ * One run of the sweep: deletes at most EVENT_SWEEP_BATCH_SIZE rows whose expiresAt is at or before now, found
+ * through by_expiresAt, then records its successor in the same operation. After a full batch it schedules the next
+ * run at once and reports `more`; otherwise it schedules the next run after 600 s while any event row remains, and
+ * clears the guard record when none remain.
+ */
+export async function sweepAuthEvents(tx: Transaction): Promise<SweepOutcome> {
+  const now = tx.now();
+  const expired = await tx.query("authEvents", "by_expiresAt", { lte: now, limit: EVENT_SWEEP_BATCH_SIZE });
+  for (const row of expired) await tx.delete("authEvents", row._id);
+  const full = expired.length === EVENT_SWEEP_BATCH_SIZE;
+  const [guard] = await tx.query("cleanupJobs", "by_key", { eq: [EVENT_SWEEP_GUARD_KEY], limit: 1 });
+
+  let delayMs: number | null = null;
+  if (full) delayMs = 0;
+  else if ((await tx.query("authEvents", "by_expiresAt", { limit: 1 })).length > 0) delayMs = EVENT_SWEEP_IDLE_DELAY_MS;
+
+  if (delayMs === null) {
+    if (guard !== undefined) await tx.delete("cleanupJobs", guard._id);
+  } else {
+    const jobId = await tx.schedule(delayMs, { operation: "sweepAuthEvents" });
+    if (guard === undefined) await tx.insert("cleanupJobs", { key: EVENT_SWEEP_GUARD_KEY, jobId });
+    else await tx.patch("cleanupJobs", guard._id, { jobId });
+  }
+  return { outcome: "swept", deleted: expired.length, more: full };
+}

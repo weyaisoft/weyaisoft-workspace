@@ -5,5 +5,7 @@ export default defineConfig({
   test: {
     name: "core",
     environment: "node",
+    // The fetch guard: on for every core test; it refuses any request to a non-loopback host, so no test reaches a real provider.
+    setupFiles: ["./test-support/fetch-guard-setup.ts"],
   },
 });
