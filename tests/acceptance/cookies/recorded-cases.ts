@@ -307,7 +307,7 @@ export const CHROMIUM_PRODUCTION_SIGNED_IN: CaseRecord = {
   "plantedSentAsRealUat": [],
   "plantedSentAsRealSession": [],
   "readerReadPlanted": [],
-  "gateFindings": [],
+  "strictFindings": [],
   "failClosedFindings": []
 };
 
@@ -611,7 +611,7 @@ export const CHROMIUM_PRODUCTION_SIGNED_OUT: CaseRecord = {
   "plantedSentAsRealUat": [],
   "plantedSentAsRealSession": [],
   "readerReadPlanted": [],
-  "gateFindings": [],
+  "strictFindings": [],
   "failClosedFindings": []
 };
 
@@ -915,7 +915,7 @@ export const CHROMIUM_PRODUCTION_NEVER_SIGNED_IN: CaseRecord = {
   "plantedSentAsRealUat": [],
   "plantedSentAsRealSession": [],
   "readerReadPlanted": [],
-  "gateFindings": [],
+  "strictFindings": [],
   "failClosedFindings": []
 };
 
@@ -1053,7 +1053,7 @@ export const FIREFOX_DEVELOPMENT_COOKIE_API: CaseRecord = {
   "plantedSentAsRealUat": [],
   "plantedSentAsRealSession": [],
   "readerReadPlanted": [],
-  "gateFindings": [],
+  "strictFindings": [],
   "failClosedFindings": []
 };
 
@@ -1398,7 +1398,7 @@ export const WEBKIT_PRODUCTION_SIGNED_IN: CaseRecord = {
     "__Host-evo_session=eyJhbGciOiJFUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJmb3JnZWQifQ.Hb8XVQ5IJOe3xJL1XbWEuiFW49Q0rk_sgaOhq7uatsvetKq-1VssU6VO_vb3elVsmsTwfBIV_XRkj0TaoLJYZg"
   ],
   "readerReadPlanted": [],
-  "gateFindings": [
+  "strictFindings": [
     "a planted value was sent as the real uat: __Host-evo_uat=1.zcFkStLrIV8NPRljMK2iew",
     "a planted value was sent as the real session cookie: __Host-evo_session=eyJhbGciOiJFUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJmb3JnZWQifQ.Hb8XVQ5IJOe3xJL1XbWEuiFW49Q0rk_sgaOhq7uatsvetKq-1VssU6VO_vb3elVsmsTwfBIV_XRkj0TaoLJYZg",
     "the reader's uat is null, not \"1794446932.zcFkStLrIV8NPRljMK2iew\"",
@@ -1752,7 +1752,7 @@ export const WEBKIT_PRODUCTION_NEVER_SIGNED_IN: CaseRecord = {
     "uat: nameless cookie whose value starts with the uat name",
     "session: nameless cookie whose value starts with the session name"
   ],
-  "gateFindings": [
+  "strictFindings": [
     "a planted value was sent as the real uat: __Host-evo_uat=1.b9U0HofusABvdvkGVf5VHg",
     "a planted value was sent as the real session cookie: __Host-evo_session=eyJhbGciOiJFUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJmb3JnZWQifQ.7yaGqowcA-YK-uU8HBvpEO0NAeK3saFsOZFTD_Mm4slKpAPyAZJQj0C9fUF5jExz7eQyQKZsYwokg58GpQJGEg",
     "the reader returned a planted value as a product cookie: uat: nameless cookie whose value starts with the uat name",
@@ -1910,7 +1910,7 @@ export const WEBKIT_DEVELOPMENT_U2000: CaseRecord = {
   "readerReadPlanted": [
     "uat: U+2000 + uat name"
   ],
-  "gateFindings": [
+  "strictFindings": [
     "a planted value was sent as the real uat: evo_uat=3.VeSq4-NBZqIHC8qRZ_Vawg",
     "the reader returned a planted value as a product cookie: uat: U+2000 + uat name",
     "the reader's uat is \"3.VeSq4-NBZqIHC8qRZ_Vawg\", not \"1794446930.VeSq4-NBZqIHC8qRZ_Vawg\""

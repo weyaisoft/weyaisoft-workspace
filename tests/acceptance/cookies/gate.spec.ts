@@ -3,8 +3,10 @@
 // and the record's completeness has a breaking case here: a recorded case the rule accepts, changed in exactly the
 // fact that check reads, which must give exactly that check's finding through the rule. A test reads the rules'
 // check tables and fails when a check has no breaking case, or a breaking case names a check the rules lack, so a
-// check cannot be dropped or emptied without this file failing. The gate itself is chosen by browser and platform,
-// and the strict rule refuses what WebKit on Windows really sent. Nothing in the product is changed to make a case.
+// check cannot be dropped or emptied without this file failing. The gate itself is chosen by run, browser and platform:
+// release is gated on the production run only, and a development record is judged only for completeness, so what
+// the strict rule finds in it stays a recorded fact. The strict rule refuses what WebKit on Windows really sent.
+// Nothing in the product is changed to make a case.
 
 import { expect, test } from "@playwright/test";
 import {
@@ -14,16 +16,18 @@ import {
   NON_CONFORMING_LABEL,
   type ProbeRecord,
   RECORD_CHECKS,
+  type Rule,
   STRICT_CHECKS,
   failClosedFindings,
   gateFor,
-  gatedFindings,
+  strictFindings,
   recordFindings,
 } from "./record.js";
 import {
   CHROMIUM_PRODUCTION_NEVER_SIGNED_IN,
   CHROMIUM_PRODUCTION_SIGNED_IN,
   CHROMIUM_PRODUCTION_SIGNED_OUT,
+  FIREFOX_DEVELOPMENT_COOKIE_API,
   WEBKIT_DEVELOPMENT_U2000,
   WEBKIT_PRODUCTION_NEVER_SIGNED_IN,
   WEBKIT_PRODUCTION_SIGNED_IN,
@@ -149,7 +153,12 @@ const FAIL_CLOSED_BREAKS: readonly CaseBreak[] = [
 ];
 
 // A complete record of recorded WebKit cases, judged by the fail-closed rule, which it passes.
-const COMPLETE: ProbeRecord = { gate: "recorded", leg: { ran: true }, cases: [WEBKIT_PRODUCTION_SIGNED_IN, WEBKIT_PRODUCTION_NEVER_SIGNED_IN] };
+const COMPLETE: ProbeRecord = {
+  gate: "recorded",
+  rule: "fail-closed",
+  leg: { ran: true },
+  cases: [WEBKIT_PRODUCTION_SIGNED_IN, WEBKIT_PRODUCTION_NEVER_SIGNED_IN],
+};
 const COMPLETE_EXPECTED = COMPLETE.cases.map(key);
 
 interface RecordBreak {
@@ -196,7 +205,7 @@ test("every check in the rules has exactly one breaking case, and every breaking
 });
 
 for (const [rule, table, breaks, judge] of [
-  ["strict", STRICT_CHECKS, STRICT_BREAKS, gatedFindings],
+  ["strict", STRICT_CHECKS, STRICT_BREAKS, strictFindings],
   ["fail-closed", FAIL_CLOSED_CHECKS, FAIL_CLOSED_BREAKS, failClosedFindings],
 ] as const) {
   for (const caseBreak of breaks) {
@@ -217,17 +226,58 @@ for (const recordBreak of RECORD_BREAKS) {
   });
 }
 
-test("the gate is chosen by browser and platform, not by outcome", () => {
-  expect(gateFor("webkit", "win32")).toMatchObject({ gate: "recorded", buildLabel: NON_CONFORMING_LABEL });
-  for (const platform of ["linux", "darwin"]) expect(gateFor("webkit", platform)).toEqual({ gate: "gated" });
-  for (const browser of ["chromium", "firefox"]) expect(gateFor(browser, "win32")).toEqual({ gate: "gated" });
+test("the gate is chosen by run, browser and platform, not by outcome", () => {
+  const table: [string, string, "development" | "production", ProbeRecord["gate"], Rule, boolean][] = [];
+  for (const platform of ["win32", "linux", "darwin"]) {
+    for (const browser of ["chromium", "firefox", "webkit"]) {
+      const curlPort = browser === "webkit" && platform === "win32";
+      table.push([browser, platform, "development", "recorded", "completeness", curlPort]);
+      table.push([browser, platform, "production", curlPort ? "recorded" : "gated", curlPort ? "fail-closed" : "strict", curlPort]);
+    }
+  }
+  for (const [browser, platform, run, gate, rule, labelled] of table) {
+    const chosen = gateFor(browser, platform, run);
+    expect({ gate: chosen.gate, rule: chosen.rule, label: chosen.buildLabel }, `${browser} on ${platform}, ${run}`).toEqual({
+      gate,
+      rule,
+      label: labelled ? NON_CONFORMING_LABEL : undefined,
+    });
+  }
+});
+
+test("a development record fails only on completeness; the strict rule's findings stay in its cases as facts", () => {
+  const cases = [WEBKIT_DEVELOPMENT_U2000, FIREFOX_DEVELOPMENT_COOKIE_API];
+  const development: ProbeRecord = { gate: "recorded", rule: gateFor("webkit", "linux", "development").rule, leg: { ran: true }, cases };
+  const expected = cases.map(key);
+  expect(strictFindings(WEBKIT_DEVELOPMENT_U2000), "the case breaks the strict rule").not.toEqual([]);
+  expect(WEBKIT_DEVELOPMENT_U2000.strictFindings, "and its record keeps those findings").toEqual(strictFindings(WEBKIT_DEVELOPMENT_U2000));
+  expect(recordFindings(development, expected)).toEqual([]);
+  expect(recordFindings({ ...development, leg: { ran: false } }, expected)).toEqual(["the leg did not run"]);
+  expect(recordFindings({ ...development, rule: "strict" }, expected)).not.toEqual([]);
+});
+
+test("a record fails through its own rule: each judging rule passes its base case and fails its breaking case", () => {
+  for (const [rule, caseBreak] of [
+    ["strict", STRICT_BREAKS[0]],
+    ["fail-closed", FAIL_CLOSED_BREAKS[0]],
+  ] as const) {
+    if (caseBreak === undefined) throw new Error(`no breaking case for the ${rule} rule`);
+    const record = (c: CaseRecord): ProbeRecord => ({ gate: rule === "strict" ? "gated" : "recorded", rule, leg: { ran: true }, cases: [c] });
+    expect(recordFindings(record(caseBreak.base), [key(caseBreak.base)]), `${rule}: the base case passes`).toEqual([]);
+    expect(recordFindings(record(caseBreak.changed), [key(caseBreak.changed)])).toEqual([`${key(caseBreak.changed)}: ${caseBreak.finding}`]);
+  }
+});
+
+test("a record naming no known rule fails", () => {
+  expect(recordFindings({ ...COMPLETE, rule: "none" as never }, COMPLETE_EXPECTED)).toEqual(['the record names no known rule: "none"']);
+  expect(recordFindings({ ...COMPLETE, rule: "toString" as never }, COMPLETE_EXPECTED)).toEqual(['the record names no known rule: "toString"']);
 });
 
 test("what WebKit on Windows really sent fails the strict rule and passes the fail-closed rule", () => {
-  expect(gatedFindings(WEBKIT_PRODUCTION_SIGNED_IN)).toContainEqual(expect.stringMatching(/^a planted value was sent as the real uat: __Host-evo_uat=1\./));
-  expect(gatedFindings(WEBKIT_PRODUCTION_SIGNED_IN)).toContainEqual(expect.stringMatching(/^a planted value was sent as the real session cookie: __Host-evo_session=eyJ/));
-  expect(gatedFindings(WEBKIT_PRODUCTION_NEVER_SIGNED_IN)).toContainEqual(expect.stringMatching(/^the reader returned a planted value as a product cookie: uat: nameless cookie/));
-  expect(gatedFindings(WEBKIT_DEVELOPMENT_U2000)).toContainEqual(expect.stringMatching(/^a planted value was sent as the real uat: evo_uat=3\./));
+  expect(strictFindings(WEBKIT_PRODUCTION_SIGNED_IN)).toContainEqual(expect.stringMatching(/^a planted value was sent as the real uat: __Host-evo_uat=1\./));
+  expect(strictFindings(WEBKIT_PRODUCTION_SIGNED_IN)).toContainEqual(expect.stringMatching(/^a planted value was sent as the real session cookie: __Host-evo_session=eyJ/));
+  expect(strictFindings(WEBKIT_PRODUCTION_NEVER_SIGNED_IN)).toContainEqual(expect.stringMatching(/^the reader returned a planted value as a product cookie: uat: nameless cookie/));
+  expect(strictFindings(WEBKIT_DEVELOPMENT_U2000)).toContainEqual(expect.stringMatching(/^a planted value was sent as the real uat: evo_uat=3\./));
   for (const c of [WEBKIT_PRODUCTION_SIGNED_IN, WEBKIT_PRODUCTION_NEVER_SIGNED_IN, WEBKIT_DEVELOPMENT_U2000]) expect(failClosedFindings(c)).toEqual([]);
-  expect(recordFindings({ ...COMPLETE, gate: "gated" }, COMPLETE_EXPECTED)).not.toEqual([]);
+  expect(recordFindings({ ...COMPLETE, gate: "gated", rule: "strict" }, COMPLETE_EXPECTED)).not.toEqual([]);
 });

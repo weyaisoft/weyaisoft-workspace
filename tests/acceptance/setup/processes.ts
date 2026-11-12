@@ -1,12 +1,15 @@
 // trace: BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0029 BRN-0031 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 REQ-0035 REQ-0042 REQ-0081 ARC-0025 ARC-0032 IMP-0050
 // Start, wait for and stop the servers a browser run needs, hidden, and keep a run-wide list of every process the
-// run started (ARC-0025: every layer runs hidden). Each start appends its process to the run's registry with the
-// process's creation time, so the global teardown can confirm by PID and creation time that each one is gone, and
-// can stop a leftover without touching an unrelated process that later reused the PID.
+// run started (ARC-0025: every layer runs hidden). Each start appends its process to the run's registry with its
+// creation time, image path and command line, so the global teardown can confirm by PID and creation time that each
+// one is gone. Nothing is stopped on one inference: planStops stops a process only when it is in the registry with a
+// matching PID and start time, started no earlier than the run's runner, and its image is the Node binary running the
+// harness or lies under Playwright's browser directory. Anything else is named and left running.
 
 import { type ChildProcess, execFile, spawn } from "node:child_process";
 import { appendFileSync, existsSync, readFileSync } from "node:fs";
-import { join, resolve } from "node:path";
+import { homedir } from "node:os";
+import { isAbsolute, join, relative, resolve } from "node:path";
 
 /** The environment variable that names the run's temporary directory, set by the global setup. */
 export const RUN_DIR_VARIABLE = "EVO_ACCEPTANCE_RUN_DIR";
@@ -24,14 +27,18 @@ export interface ProcessEntry {
   readonly created: string;
   /** The command line, or "" when the platform does not show it. */
   readonly commandLine: string;
+  /** The executable's full path, or "" when the platform does not show it. */
+  readonly image: string;
 }
 
-/** A process the run started, as the registry keeps it. */
+/** A process the run started, as the registry keeps it. The command line is kept for diagnosis only. */
 export interface StartedProcess {
   readonly role: string;
   readonly pid: number;
   readonly name: string;
   readonly created: string;
+  readonly image: string;
+  readonly commandLine: string;
 }
 
 /** The run's temporary directory. Throws when the global setup has not run. */
@@ -60,7 +67,7 @@ ${stderr}` : ""}`));
 // Windows: one CIM query; CreationDate as a FILETIME number so it compares exactly.
 const WINDOWS_QUERY =
   "Get-CimInstance Win32_Process | ForEach-Object { [pscustomobject]@{ p = $_.ProcessId; pp = $_.ParentProcessId; " +
-  "n = $_.Name; c = if ($_.CreationDate) { $_.CreationDate.ToFileTimeUtc().ToString() } else { '' }; cl = $_.CommandLine } } " +
+  "n = $_.Name; c = if ($_.CreationDate) { $_.CreationDate.ToFileTimeUtc().ToString() } else { '' }; cl = $_.CommandLine; i = $_.ExecutablePath } } " +
   "| ConvertTo-Json -Compress -Depth 2";
 
 /** The process table, from one hidden query, without the query's own processes. */
@@ -73,8 +80,11 @@ async function queryProcesses(): Promise<{ entries: ProcessEntry[]; queryPid: nu
   if (process.platform === "win32") {
     const { stdout: out, pid: queryPid } = await runHidden("powershell.exe", ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", WINDOWS_QUERY]);
     const parsed: unknown = JSON.parse(out);
-    const rows = (Array.isArray(parsed) ? parsed : [parsed]) as { p: number; pp: number; n: string | null; c: string; cl: string | null }[];
-    return { entries: rows.map((row) => ({ pid: row.p, ppid: row.pp, name: row.n ?? "", created: row.c, commandLine: row.cl ?? "" })), queryPid };
+    const rows = (Array.isArray(parsed) ? parsed : [parsed]) as { p: number; pp: number; n: string | null; c: string; cl: string | null; i: string | null }[];
+    return {
+      entries: rows.map((row) => ({ pid: row.p, ppid: row.pp, name: row.n ?? "", created: row.c, commandLine: row.cl ?? "", image: row.i ?? "" })),
+      queryPid,
+    };
   }
   // POSIX: lstart is five fixed fields (weekday, month, day, time, year) before the command line.
   const { stdout: out, pid: queryPid } = await runHidden("ps", ["-A", "-o", "pid=", "-o", "ppid=", "-o", "lstart=", "-o", "args="]);
@@ -89,6 +99,8 @@ async function queryProcesses(): Promise<{ entries: ProcessEntry[]; queryPid: nu
       name: (fields[7] ?? "").split("/").pop() ?? "",
       created: fields.slice(2, 7).join(" "),
       commandLine,
+      // argv[0] counts as the image only when it is a full path; otherwise the image is unknown and never stopped.
+      image: (fields[7] ?? "").startsWith("/") ? (fields[7] ?? "") : "",
     });
   }
   return { entries, queryPid };
@@ -159,7 +171,14 @@ export function readRegistry(dir: string = runDir()): StartedProcess[] {
 
 /** Appends processes to the run's registry. */
 export function recordStarted(role: string, entries: readonly ProcessEntry[]): StartedProcess[] {
-  const started = entries.map((entry) => ({ role, pid: entry.pid, name: entry.name, created: entry.created }));
+  const started = entries.map((entry) => ({
+    role,
+    pid: entry.pid,
+    name: entry.name,
+    created: entry.created,
+    image: entry.image,
+    commandLine: entry.commandLine,
+  }));
   if (started.length > 0) appendFileSync(registryPath(), started.map((entry) => `${JSON.stringify(entry)}\n`).join(""));
   return started;
 }
@@ -169,14 +188,6 @@ export async function stillRunning(started: readonly StartedProcess[]): Promise<
   if (started.length === 0) return [];
   const live = new Set((await listProcesses()).map((entry) => `${entry.pid}@${entry.created}`));
   return started.filter((entry) => live.has(`${entry.pid}@${entry.created}`));
-}
-
-function killQuietly(pid: number): void {
-  try {
-    process.kill(pid);
-  } catch {
-    // Already gone.
-  }
 }
 
 /** Polls until none of the recorded processes runs, up to waitMs; returns the ones still running. */
@@ -190,14 +201,117 @@ export async function waitUntilGone(started: readonly StartedProcess[], waitMs: 
   return remaining;
 }
 
+/** The run's runner as runner.json in the run directory records it, or null when it is missing or unreadable. */
+export function readRunner(dir: string): StartedProcess | null {
+  const path = join(dir, "runner.json");
+  if (!existsSync(path)) return null;
+  try {
+    return JSON.parse(readFileSync(path, "utf8")) as StartedProcess;
+  } catch {
+    return null;
+  }
+}
+
+/** Where Playwright keeps its browsers: PLAYWRIGHT_BROWSERS_PATH, else the platform's default cache directory. */
+export function playwrightBrowsersDir(): string {
+  const configured = process.env["PLAYWRIGHT_BROWSERS_PATH"];
+  if (configured !== undefined && configured !== "" && configured !== "0") return resolve(configured);
+  if (process.platform === "win32") return join(process.env["LOCALAPPDATA"] ?? join(homedir(), "AppData", "Local"), "ms-playwright");
+  if (process.platform === "darwin") return join(homedir(), "Library", "Caches", "ms-playwright");
+  return join(homedir(), ".cache", "ms-playwright");
+}
+
+/** What may be stopped: processes started no earlier than the runner, running the given Node binary or a browser. */
+export interface StopRules {
+  readonly runner: StartedProcess | null;
+  readonly nodeImage: string;
+  readonly browserDir: string;
+}
+
+/** The rules for this harness: the Node binary running it and Playwright's browser directory. */
+export function harnessStopRules(runner: StartedProcess | null): StopRules {
+  return { runner, nodeImage: process.execPath, browserDir: playwrightBrowsersDir() };
+}
+
+/** A recorded process that will not be stopped, and why. leftover: it is still the recorded process, still running. */
+export interface NamedProcess {
+  readonly entry: StartedProcess;
+  readonly reason: string;
+  readonly leftover: boolean;
+}
+
+export interface StopPlan {
+  readonly stop: readonly StartedProcess[];
+  readonly named: readonly NamedProcess[];
+}
+
+const samePath = (a: string, b: string): boolean =>
+  process.platform === "win32" ? resolve(a).toLowerCase() === resolve(b).toLowerCase() : resolve(a) === resolve(b);
+
+function under(dir: string, path: string): boolean {
+  const rel = relative(process.platform === "win32" ? dir.toLowerCase() : dir, process.platform === "win32" ? path.toLowerCase() : path);
+  return rel !== "" && !rel.startsWith("..") && !isAbsolute(rel);
+}
+
+/** When a process started, as an ISO time, for messages. */
+export function startedAt(entry: { readonly created: string }): string {
+  const ms = startOrder(entry);
+  if (Number.isNaN(ms)) return "an unknown time";
+  // A Windows start time counts from 1601-01-01, 11,644,473,600,000 ms before the Unix epoch.
+  return new Date(process.platform === "win32" ? ms - 11_644_473_600_000 : ms).toISOString();
+}
+
+const describe = (entry: ProcessEntry | StartedProcess): string =>
+  `${entry.name} pid ${entry.pid}, image ${entry.image === "" ? "unknown" : entry.image}, started ${startedAt(entry)}`;
+
 /**
- * Stops recorded processes that are still running (checked by PID and creation time, so a reused PID is left
- * alone) and returns the ones that were still running before the stop.
+ * Decides, for each recorded process, whether it may be stopped. A process that is gone needs nothing. One whose PID
+ * now belongs to a process with another start time is named and is not a leftover. A process still running with its
+ * recorded PID and start time is stopped only when it started no earlier than the runner and its image, as the
+ * process table shows it now, is the harness's Node binary or lies under Playwright's browser directory; otherwise it
+ * is named as a leftover that must not be stopped.
  */
-export async function stopLeftovers(started: readonly StartedProcess[]): Promise<StartedProcess[]> {
-  const remaining = await stillRunning(started);
-  for (const entry of remaining) killQuietly(entry.pid);
-  return remaining;
+export function planStops(recorded: readonly StartedProcess[], table: readonly ProcessEntry[], rules: StopRules): StopPlan {
+  const stop: StartedProcess[] = [];
+  const named: NamedProcess[] = [];
+  for (const entry of recorded) {
+    const live = table.find((candidate) => candidate.pid === entry.pid);
+    if (live === undefined) continue;
+    if (live.created !== entry.created) {
+      named.push({ entry, leftover: false, reason: `its PID now belongs to another process (${describe(live)}); not stopped` });
+      continue;
+    }
+    if (rules.runner === null || !(startOrder(live) >= startOrder(rules.runner))) {
+      named.push({ entry, leftover: true, reason: `${describe(live)}: started before the run's runner, or the runner is unknown; not stopped` });
+      continue;
+    }
+    const allowed = live.image !== "" && (samePath(live.image, rules.nodeImage) || under(rules.browserDir, live.image));
+    if (!allowed) {
+      named.push({ entry, leftover: true, reason: `${describe(live)}: its image is neither the harness's Node binary nor a Playwright browser; not stopped` });
+      continue;
+    }
+    stop.push(entry);
+  }
+  return { stop, named };
+}
+
+/** A still-running recorded process, named with the reason it was not stopped, if the plan gave one. */
+export function whyRunning(entry: StartedProcess, plan: StopPlan): string {
+  const named = plan.named.find((n) => n.entry.pid === entry.pid && n.entry.created === entry.created);
+  return `${entry.role}: ${named === undefined ? `${entry.name} pid ${entry.pid}, stopped but still running` : named.reason}`;
+}
+
+/** Plans the stops against the live process table and stops what the plan allows. */
+export async function stopRecorded(recorded: readonly StartedProcess[], rules: StopRules): Promise<StopPlan> {
+  const plan = planStops(recorded, await listProcesses(), rules);
+  for (const entry of plan.stop) {
+    try {
+      process.kill(entry.pid);
+    } catch {
+      // Already gone.
+    }
+  }
+  return plan;
 }
 
 /** How a started server says it is ready. */
@@ -279,12 +393,13 @@ export async function startServer(options: StartOptions): Promise<ManagedServer>
     const tree = [...recorded, ...recordStarted(`${options.role} (child)`, before)];
     child.stdin?.end();
     const gracefulExit = await Promise.race([exit.then(() => true), new Promise<boolean>((r) => setTimeout(() => r(false), 5_000))]);
-    if (!gracefulExit) killQuietly(pid);
+    // The process this call spawned is stopped through its own handle; the rest of the tree only as planStops allows.
+    if (!gracefulExit) child.kill();
     await exit;
-    for (const entry of await stillRunning(tree)) killQuietly(entry.pid);
+    const plan = await stopRecorded(tree, harnessStopRules(readRunner(runDir())));
     const remaining = await waitUntilGone(tree, 10_000);
     if (remaining.length > 0) {
-      throw new Error(`${options.role}: processes still running after stop: ${remaining.map((e) => `${e.name} ${e.pid}`).join(", ")}`);
+      throw new Error(`${options.role}: processes still running after stop: ${remaining.map((e) => whyRunning(e, plan)).join("; ")}`);
     }
   }
 

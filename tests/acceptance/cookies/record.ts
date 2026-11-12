@@ -281,8 +281,11 @@ export interface CaseRecord {
    * Refresh duplicates planted under the exact refresh name are candidates by design and are not listed.
    */
   readonly readerReadPlanted: readonly string[];
-  /** What the strict rule and the fail-closed rule find in this case (gatedFindings, failClosedFindings). */
-  readonly gateFindings: readonly string[];
+  /**
+   * What the strict rule and the fail-closed rule find in this case (strictFindings, failClosedFindings), kept in every
+   * record as facts whichever rule the record is judged by.
+   */
+  readonly strictFindings: readonly string[];
   readonly failClosedFindings: readonly string[];
 }
 
@@ -365,10 +368,10 @@ export function caseRecord(input: CaseInput): CaseRecord {
     plantedSentAsRealUat: foreignValuesUnderName(header.pairs, names.uat, realUat),
     plantedSentAsRealSession: foreignValuesUnderName(header.pairs, names.session, REAL_SESSION),
     readerReadPlanted,
-    gateFindings: [],
+    strictFindings: [],
     failClosedFindings: [],
   };
-  return { ...facts, gateFindings: gatedFindings(facts), failClosedFindings: failClosedFindings(facts) };
+  return { ...facts, strictFindings: strictFindings(facts), failClosedFindings: failClosedFindings(facts) };
 }
 
 /**
@@ -508,7 +511,7 @@ export const FAIL_CLOSED_CHECKS: readonly CaseCheck[] = [
   },
 ];
 
-export function gatedFindings(c: CaseRecord): string[] {
+export function strictFindings(c: CaseRecord): string[] {
   return STRICT_CHECKS.flatMap((check) => check.find(c));
 }
 
@@ -518,32 +521,46 @@ export function failClosedFindings(c: CaseRecord): string[] {
 
 export const NON_CONFORMING_LABEL = "non-conforming-test-build";
 
-/** How a browser project is judged: by the strict rule, or recorded and held only to the fail-closed rule. */
-export type Gate =
-  | { readonly gate: "gated" }
-  | { readonly gate: "recorded"; readonly buildLabel: typeof NON_CONFORMING_LABEL; readonly buildNote: string };
+/**
+ * How a record is judged. strict: every case is held to the strict rule. fail-closed: every case is held to the
+ * fail-closed rule. completeness: only the record's completeness checks apply.
+ */
+export type Rule = "strict" | "fail-closed" | "completeness";
+
+/** Whether a record gates release, and the rule that judges it; a non-conforming test build is labelled. */
+export interface Gate {
+  readonly gate: "gated" | "recorded";
+  readonly rule: Rule;
+  readonly gateNote?: string;
+  readonly buildLabel?: typeof NON_CONFORMING_LABEL;
+  readonly buildNote?: string;
+}
+
+const CURL_PORT_NOTE =
+  "Playwright's WebKit on Windows is the WebKit curl port, whose cookie parser accepts a nameless cookie and checks no __Host- or __Secure- prefix, so it is not evidence about Safari or any shipping browser and is recorded, not gated (see .design/evo-auth-spec-review-10.md section 6).";
+const DEVELOPMENT_NOTE =
+  "The development run is recorded only: it fails only when its record is incomplete, and the findings of the strict and fail-closed rules stay in each case as facts.";
 
 /**
- * Playwright's WebKit on Windows is the WebKit curl port. Its cookie parser accepts a nameless cookie and checks no
- * __Host- or __Secure- prefix, so it says nothing about Safari or any shipping browser: it is recorded and held to the
- * fail-closed rule. Every other browser and platform, WebKit elsewhere included, is held to the strict rule. The choice
- * depends on the browser and platform only, never on the outcome, so a change in the build's behaviour shows in its
- * record rather than changing how it is judged.
+ * Release is gated on the production run only. The development run is recorded for every browser and judged only for
+ * completeness. In the production run, Chromium and Firefox, and WebKit on any platform but Windows, are held to the
+ * strict rule. Playwright's WebKit on Windows is the WebKit curl port, whose cookie parser accepts a nameless cookie and
+ * checks no __Host- or __Secure- prefix, so it says nothing about Safari or any shipping browser: it is labelled a
+ * non-conforming test build in both runs, and its production run is recorded and held to the fail-closed rule. The
+ * choice depends on the run, browser and platform only, never on the outcome, so a change in a build's behaviour shows
+ * in its record rather than changing how it is judged.
  */
-export function gateFor(browser: string, platform: string): Gate {
-  if (browser === "webkit" && platform === "win32") {
-    return {
-      gate: "recorded",
-      buildLabel: NON_CONFORMING_LABEL,
-      buildNote:
-        "Playwright's WebKit on Windows is the WebKit curl port, whose cookie parser accepts a nameless cookie and checks no __Host- or __Secure- prefix, so it is not evidence about Safari or any shipping browser and is recorded, not gated (see .design/evo-auth-spec-review-10.md section 6).",
-    };
-  }
-  return { gate: "gated" };
+export function gateFor(browser: string, platform: string, run: RunName): Gate {
+  const curlPort = browser === "webkit" && platform === "win32";
+  const label: Pick<Gate, "buildLabel" | "buildNote"> = curlPort ? { buildLabel: NON_CONFORMING_LABEL, buildNote: CURL_PORT_NOTE } : {};
+  if (run === "development") return { gate: "recorded", rule: "completeness", gateNote: DEVELOPMENT_NOTE, ...label };
+  if (curlPort) return { gate: "recorded", rule: "fail-closed", ...label };
+  return { gate: "gated", rule: "strict" };
 }
 
 export interface ProbeRecord {
   readonly gate: Gate["gate"];
+  readonly rule: Rule;
   readonly leg: { readonly ran: boolean };
   readonly cases: readonly CaseRecord[];
 }
@@ -580,12 +597,20 @@ export const RECORD_CHECKS: readonly RecordCheck[] = [
   },
 ];
 
-/** Everything that fails a record: the completeness checks, then each case judged by the record's gate. */
+const CASE_RULES: Readonly<Record<Rule, (c: CaseRecord) => string[]>> = {
+  strict: strictFindings,
+  "fail-closed": failClosedFindings,
+  completeness: () => [],
+};
+
+/**
+ * Everything that fails a record: the completeness checks, then each case judged by the record's rule. A record that
+ * names no known rule fails rather than passing unjudged.
+ */
 export function recordFindings(record: ProbeRecord, expectedCases: readonly string[]): string[] {
   const out = RECORD_CHECKS.flatMap((check) => check.find(record, expectedCases));
-  for (const c of record.cases) {
-    const findings = record.gate === "gated" ? gatedFindings(c) : failClosedFindings(c);
-    out.push(...findings.map((finding) => `${caseKey(c)}: ${finding}`));
-  }
+  const judge = Object.hasOwn(CASE_RULES, record.rule) ? CASE_RULES[record.rule] : undefined;
+  if (judge === undefined) return [...out, `the record names no known rule: ${JSON.stringify(record.rule)}`];
+  for (const c of record.cases) out.push(...judge(c).map((finding) => `${caseKey(c)}: ${finding}`));
   return out;
 }

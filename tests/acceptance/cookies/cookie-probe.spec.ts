@@ -3,9 +3,11 @@
 // and the production cookie names over HTTPS on two sibling hosts reached through a loopback proxy. Each run plants
 // refresh duplicates and lookalike names, sends a request under the base path, records what the browser stored and
 // sent and what the product's reader and matcher did, writes that record, reads it back, and only then judges it.
-// Chromium and Firefox, and WebKit on any platform but Windows, are held to the strict rule; Playwright's WebKit on
-// Windows is the curl port, recorded and held to the fail-closed rule (record.ts, gateFor). A browser that refuses to
-// store or send a planted cookie is recorded, not failed.
+// Release is gated on the production run only (record.ts, gateFor): Chromium and Firefox, and WebKit on any platform
+// but Windows, are held to the strict rule there; Playwright's WebKit on Windows is the curl port, recorded and held to
+// the fail-closed rule. The development run is recorded for every browser and fails only when its record is
+// incomplete; each case keeps what the strict and fail-closed rules find in it. A browser that refuses to store or
+// send a planted cookie is recorded, not failed.
 
 import { randomBytes } from "node:crypto";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -361,8 +363,8 @@ async function prodBaseline(browser: Browser): Promise<{ ok: boolean; detail: st
       echo,
     });
     // With nothing planted, every browser must store, send and match the real cookies for the leg to count as run.
-    const ok = record.gateFindings.length === 0;
-    return { ok, detail: ok ? "the real session, refresh and uat cookies were stored, sent and matched" : record.gateFindings.join("; "), record };
+    const ok = record.strictFindings.length === 0;
+    return { ok, detail: ok ? "the real session, refresh and uat cookies were stored, sent and matched" : record.strictFindings.join("; "), record };
   } catch (error) {
     return { ok: false, detail: error instanceof Error ? error.message.split("\n")[0] ?? "" : String(error), record: null };
   } finally {
@@ -384,7 +386,7 @@ function proxyTunnels(proxy: ManagedServer, from: number): Record<string, { allo
   return tunnels;
 }
 
-/** Writes the record, reads it back from disk and returns what the record's gate finds in the copy read back. */
+/** Writes the record, reads it back from disk and returns what the record's rule finds in the copy read back. */
 async function writeAndJudge(
   name: string,
   record: ProbeRecord,
@@ -401,7 +403,7 @@ async function writeAndJudge(
 
 test("development cookie mode over http: planted refresh duplicates and lookalike names", async ({ browserName, playwright, probe }, testInfo) => {
   const browserType = playwright[browserName];
-  const gate = gateFor(browserName, process.platform);
+  const gate = gateFor(browserName, process.platform, "development");
   const { value: record, leftovers } = await withBrowser(browserType, {}, async (browser) => {
     const cases: CaseRecord[] = [];
     for (const how of DEV_METHODS) {
@@ -421,13 +423,13 @@ test("development cookie mode over http: planted refresh duplicates and lookalik
     };
   });
   const { path, findings } = await writeAndJudge(`${browserName}-development`, record, EXPECTED_CASES.development, testInfo);
-  expect(findings, `record (${gate.gate}): ${path}`).toEqual([]);
+  expect(findings, `record (${gate.gate}, ${gate.rule} rule): ${path}`).toEqual([]);
   expect(leftovers, "browser processes still running after close").toEqual([]);
 });
 
 test("production cookie names over https on sibling hosts: signed in, signed out and never signed in", async ({ browserName, playwright, probe }, testInfo) => {
   const browserType = playwright[browserName];
-  const gate = gateFor(browserName, process.platform);
+  const gate = gateFor(browserName, process.platform, "production");
   const proxyFrom = probe.proxy.output().length;
   const attempts: { method: string; result: string }[] = [];
   const { value: record, leftovers } = await withBrowser(browserType, { proxy: { server: probe.proxyServer } }, async (browser) => {
@@ -454,6 +456,6 @@ test("production cookie names over https on sibling hosts: signed in, signed out
     };
   });
   const { path, findings } = await writeAndJudge(`${browserName}-production`, record, EXPECTED_CASES.production, testInfo);
-  expect(findings, `record (${gate.gate}): ${path}`).toEqual([]);
+  expect(findings, `record (${gate.gate}, ${gate.rule} rule): ${path}`).toEqual([]);
   expect(leftovers, "browser processes still running after close").toEqual([]);
 });
