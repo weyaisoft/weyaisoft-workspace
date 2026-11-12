@@ -132,8 +132,20 @@ export type GetSelfOutcome =
     }
   | { readonly outcome: "not_live" };
 
+/**
+ * listSessions' answer. `found` lists at most the 100 most recently created live sessions of the caller's user, newest
+ * first, from at most the 1,000 most recently created rows. `truncated` means the list may be incomplete: true when the
+ * read returned 1,000 rows (more may exist) or when more than 100 live sessions were found among the rows read; false
+ * otherwise, including for exactly 100 live sessions among fewer than 1,000 rows. `currentSessionId` is the caller's own
+ * session whether or not it is among the sessions listed.
+ */
 export type ListSessionsOutcome =
-  | { readonly outcome: "found"; readonly currentSessionId: string; readonly sessions: readonly SessionSummary[] }
+  | {
+      readonly outcome: "found";
+      readonly currentSessionId: string;
+      readonly sessions: readonly SessionSummary[];
+      readonly truncated: boolean;
+    }
   | { readonly outcome: "not_live" };
 
 export type CheckSessionOutcome =
