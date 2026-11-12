@@ -42,6 +42,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   createdAt: number;
                   deletedAt?: number;
                   displayName: string;
+                  email?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -61,6 +62,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   createdAt: number;
                   deletedAt?: number;
                   displayName: string;
+                  email?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -80,6 +82,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   createdAt: number;
                   deletedAt?: number;
                   displayName: string;
+                  email?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -99,6 +102,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   createdAt: number;
                   deletedAt?: number;
                   displayName: string;
+                  email?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -138,6 +142,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   createdAt: number;
                   deletedAt?: number;
                   displayName: string;
+                  email?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -157,6 +162,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   createdAt: number;
                   deletedAt?: number;
                   displayName: string;
+                  email?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -176,6 +182,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   createdAt: number;
                   deletedAt?: number;
                   displayName: string;
+                  email?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -195,6 +202,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   createdAt: number;
                   deletedAt?: number;
                   displayName: string;
+                  email?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -209,6 +217,8 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
           profile: {
             avatarUrl: string | null;
             displayName: string;
+            email?: string;
+            emailVerified?: boolean;
             login: string;
             provider: string;
             providerUserId: string;
@@ -247,6 +257,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   createdAt: number;
                   deletedAt?: number;
                   displayName: string;
+                  email?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -266,6 +277,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   createdAt: number;
                   deletedAt?: number;
                   displayName: string;
+                  email?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -285,6 +297,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   createdAt: number;
                   deletedAt?: number;
                   displayName: string;
+                  email?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -304,6 +317,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   createdAt: number;
                   deletedAt?: number;
                   displayName: string;
+                  email?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -343,6 +357,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   createdAt: number;
                   deletedAt?: number;
                   displayName: string;
+                  email?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -362,6 +377,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   createdAt: number;
                   deletedAt?: number;
                   displayName: string;
+                  email?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -381,6 +397,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   createdAt: number;
                   deletedAt?: number;
                   displayName: string;
+                  email?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -400,6 +417,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   createdAt: number;
                   deletedAt?: number;
                   displayName: string;
+                  email?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -439,6 +457,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   createdAt: number;
                   deletedAt?: number;
                   displayName: string;
+                  email?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -458,6 +477,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   createdAt: number;
                   deletedAt?: number;
                   displayName: string;
+                  email?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -477,6 +497,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   createdAt: number;
                   deletedAt?: number;
                   displayName: string;
+                  email?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -496,6 +517,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   createdAt: number;
                   deletedAt?: number;
                   displayName: string;
+                  email?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -538,6 +560,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   createdAt: number;
                   deletedAt?: number;
                   displayName: string;
+                  email?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -557,6 +580,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   createdAt: number;
                   deletedAt?: number;
                   displayName: string;
+                  email?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -576,6 +600,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   createdAt: number;
                   deletedAt?: number;
                   displayName: string;
+                  email?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -595,6 +620,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   createdAt: number;
                   deletedAt?: number;
                   displayName: string;
+                  email?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -633,6 +659,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   createdAt: number;
                   deletedAt?: number;
                   displayName: string;
+                  email?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -652,6 +679,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   createdAt: number;
                   deletedAt?: number;
                   displayName: string;
+                  email?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -671,6 +699,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   createdAt: number;
                   deletedAt?: number;
                   displayName: string;
+                  email?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -690,6 +719,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   createdAt: number;
                   deletedAt?: number;
                   displayName: string;
+                  email?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -729,6 +759,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   createdAt: number;
                   deletedAt?: number;
                   displayName: string;
+                  email?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -748,6 +779,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   createdAt: number;
                   deletedAt?: number;
                   displayName: string;
+                  email?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -767,6 +799,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   createdAt: number;
                   deletedAt?: number;
                   displayName: string;
+                  email?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -786,6 +819,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   createdAt: number;
                   deletedAt?: number;
                   displayName: string;
+                  email?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -825,6 +859,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   createdAt: number;
                   deletedAt?: number;
                   displayName: string;
+                  email?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -844,6 +879,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   createdAt: number;
                   deletedAt?: number;
                   displayName: string;
+                  email?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -863,6 +899,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   createdAt: number;
                   deletedAt?: number;
                   displayName: string;
+                  email?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -882,6 +919,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   createdAt: number;
                   deletedAt?: number;
                   displayName: string;
+                  email?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -921,6 +959,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   createdAt: number;
                   deletedAt?: number;
                   displayName: string;
+                  email?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -940,6 +979,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   createdAt: number;
                   deletedAt?: number;
                   displayName: string;
+                  email?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -959,6 +999,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   createdAt: number;
                   deletedAt?: number;
                   displayName: string;
+                  email?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -978,6 +1019,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   createdAt: number;
                   deletedAt?: number;
                   displayName: string;
+                  email?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -1026,6 +1068,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   createdAt: number;
                   deletedAt?: number;
                   displayName: string;
+                  email?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -1045,6 +1088,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   createdAt: number;
                   deletedAt?: number;
                   displayName: string;
+                  email?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -1064,6 +1108,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   createdAt: number;
                   deletedAt?: number;
                   displayName: string;
+                  email?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -1083,6 +1128,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   createdAt: number;
                   deletedAt?: number;
                   displayName: string;
+                  email?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -1122,6 +1168,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   createdAt: number;
                   deletedAt?: number;
                   displayName: string;
+                  email?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -1141,6 +1188,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   createdAt: number;
                   deletedAt?: number;
                   displayName: string;
+                  email?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -1160,6 +1208,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   createdAt: number;
                   deletedAt?: number;
                   displayName: string;
+                  email?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -1179,6 +1228,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   createdAt: number;
                   deletedAt?: number;
                   displayName: string;
+                  email?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -1219,6 +1269,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   createdAt: number;
                   deletedAt?: number;
                   displayName: string;
+                  email?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -1238,6 +1289,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   createdAt: number;
                   deletedAt?: number;
                   displayName: string;
+                  email?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -1257,6 +1309,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   createdAt: number;
                   deletedAt?: number;
                   displayName: string;
+                  email?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -1276,6 +1329,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   createdAt: number;
                   deletedAt?: number;
                   displayName: string;
+                  email?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -1315,6 +1369,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   createdAt: number;
                   deletedAt?: number;
                   displayName: string;
+                  email?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -1334,6 +1389,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   createdAt: number;
                   deletedAt?: number;
                   displayName: string;
+                  email?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -1353,6 +1409,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   createdAt: number;
                   deletedAt?: number;
                   displayName: string;
+                  email?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -1372,6 +1429,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   createdAt: number;
                   deletedAt?: number;
                   displayName: string;
+                  email?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;

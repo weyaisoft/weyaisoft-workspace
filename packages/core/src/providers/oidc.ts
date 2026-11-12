@@ -45,6 +45,13 @@ export interface OidcProfileMapping {
   readonly name?: string;
   /** picture by default. */
   readonly avatarUrl?: string;
+  /** email by default. Display data only (REQ-0095): never used to find, link or deduplicate a user. */
+  readonly email?: string;
+  /**
+   * email_verified by default; it counts only when its value is the boolean true. A claim path only: the constant true
+   * is refused.
+   */
+  readonly emailVerified?: string;
 }
 
 export interface OidcOptions {
@@ -73,12 +80,15 @@ export interface OidcSettings {
 }
 
 const OPTIONS = ["id", "label", "issuer", "authorizationEndpoint", "tokenEndpoint", "jwksUri", "userinfoEndpoint", "scopes", "profile"] as const;
-const PROFILE_FIELDS = ["login", "name", "avatarUrl"] as const;
+const PROFILE_FIELDS = ["login", "name", "avatarUrl", "email", "emailVerified"] as const;
+const TEXT_FIELDS = ["login", "name", "avatarUrl"] as const;
 const DEFAULT_SCOPES: readonly string[] = Object.freeze(["openid", "profile", "email"]);
 const DEFAULT_CLAIMS: Readonly<Record<(typeof PROFILE_FIELDS)[number], readonly string[]>> = {
   login: ["preferred_username"],
   name: ["name"],
   avatarUrl: ["picture"],
+  email: ["email"],
+  emailVerified: ["email_verified"],
 };
 
 const checks = optionChecks("oidc");
@@ -128,7 +138,9 @@ export function oidc(options: OidcOptions): OidcProvider {
   const mapping = given["profile"] === undefined ? Object.create(null) : checks.readPlain("profile", given["profile"], PROFILE_FIELDS);
   const paths: Record<(typeof PROFILE_FIELDS)[number], readonly string[]> = { ...DEFAULT_CLAIMS };
   for (const field of PROFILE_FIELDS) {
-    if (mapping[field] !== undefined) paths[field] = checks.claimPath(`profile.${field}`, mapping[field]);
+    if (mapping[field] === undefined) continue;
+    paths[field] =
+      field === "emailVerified" ? checks.emailVerifiedPath(`profile.${field}`, mapping[field]) : checks.claimPath(`profile.${field}`, mapping[field]);
   }
   const scope = scopes.join(" ");
 
@@ -208,11 +220,21 @@ export function oidc(options: OidcOptions): OidcProvider {
       if (userinfo === undefined || !Object.hasOwn(userinfo, "sub") || userinfo["sub"] !== providerUserId) return oauthFailed();
     }
 
-    const profile: { providerUserId: string; login?: string; name?: string; avatarUrl?: string } = { providerUserId };
-    for (const field of PROFILE_FIELDS) {
+    const profile: { providerUserId: string; login?: string; name?: string; avatarUrl?: string; email?: string; emailVerified?: boolean } = {
+      providerUserId,
+    };
+    for (const field of TEXT_FIELDS) {
       const path = paths[field];
       const value = (userinfo === undefined ? undefined : optionalText(readClaim(userinfo, path))) ?? optionalText(readClaim(claims, path));
       if (value !== undefined) profile[field] = value;
+    }
+    // The email and its verified flag come from the same answer, so a flag never vouches for another answer's email:
+    // the user-info answer when it has an email, else the id_token. Only the boolean true counts (ARC-0044).
+    const emailSource = userinfo !== undefined && optionalText(readClaim(userinfo, paths.email)) !== undefined ? userinfo : claims;
+    const email = optionalText(readClaim(emailSource, paths.email));
+    if (email !== undefined) {
+      profile.email = email;
+      profile.emailVerified = readClaim(emailSource, paths.emailVerified) === true;
     }
     return { ok: true, profile: Object.freeze(profile as ProviderProfile) };
   };

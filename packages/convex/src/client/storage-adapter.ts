@@ -49,6 +49,8 @@ export function createStorageAdapter(component: EvoAuthComponent, binding: Bindi
           login: profile.login,
           displayName: profile.displayName,
           avatarUrl: profile.avatarUrl,
+          ...(profile.email === undefined ? {} : { email: profile.email }),
+          ...(profile.emailVerified === undefined ? {} : { emailVerified: profile.emailVerified }),
         },
         accountSubject,
         userAgent,

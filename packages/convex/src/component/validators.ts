@@ -44,6 +44,8 @@ export const tableFields = {
     revokedAllAt: v.optional(v.number()),
     publicMetadata: metadata,
     privateMetadata: metadata,
+    // The primary account's email, display data only (ARC-0044). Optional, so rows written before it need no backfill.
+    email: v.optional(v.string()),
   },
   accounts: {
     userId: v.string(),
@@ -51,6 +53,12 @@ export const tableFields = {
     providerUserId: v.string(),
     login: v.string(),
     linkedAt: v.number(),
+    // Display data and its lowercase search forms (ARC-0044), all optional: an old row reads emailVerified false and
+    // gets loginLower at its next sign-in.
+    email: v.optional(v.string()),
+    emailVerified: v.optional(v.boolean()),
+    loginLower: v.optional(v.string()),
+    emailLower: v.optional(v.string()),
   },
   sessions: {
     sessionId: v.string(),
@@ -134,6 +142,8 @@ export const signInProfile = v.object({
   login: v.string(),
   displayName: v.string(),
   avatarUrl: v.union(v.string(), v.null()),
+  email: v.optional(v.string()),
+  emailVerified: v.optional(v.boolean()),
 });
 
 /** The session named in uat, with its verified candidates, for sign-in to replace. */

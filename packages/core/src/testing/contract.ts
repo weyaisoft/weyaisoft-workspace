@@ -569,6 +569,67 @@ export function runStorageContract(
       same((await rows(adapter, "sessions")).length, 2, "sessions after two sign-ins");
     });
 
+    // The email fields (ARC-0044, REQ-0095): display data written beside login, never read to find a user.
+    contractCase("sign-in writes email and emailVerified with loginLower and emailLower beside login and email, and a later sign-in updates all four", SIGN_IN_FLOWS, async () => {
+      const adapter = createAdapter({});
+      const who = { ...profile(), login: "Contract-User", email: "Contract.User@Example.COM", emailVerified: true };
+      const first = await signIn(adapter, who);
+      const display = async () => {
+        const [account] = await rows(adapter, "accounts");
+        const [user] = await rows(adapter, "users");
+        return [account?.login, account?.loginLower, account?.email, account?.emailLower, account?.emailVerified, user?.email];
+      };
+      same(await display(), ["Contract-User", "contract-user", "Contract.User@Example.COM", "contract.user@example.com", true, "Contract.User@Example.COM"], "the fields after the first sign-in");
+      const second = await signIn(adapter, { ...who, login: "CONTRACT-user", email: "Other@Example.ORG", emailVerified: false });
+      same(second.userId, first.userId, "the user of the second sign-in");
+      same(await display(), ["CONTRACT-user", "contract-user", "Other@Example.ORG", "other@example.org", false, "Other@Example.ORG"], "the fields after the second sign-in");
+      await signIn(adapter, { ...who, login: "CONTRACT-user", email: undefined, emailVerified: undefined });
+      const [account] = await rows(adapter, "accounts");
+      const [user] = await rows(adapter, "users");
+      same([account?.email, account?.emailLower, account?.emailVerified, user?.email], [undefined, undefined, false, undefined], "the fields after a sign-in with no email");
+    });
+
+    contractCase("two provider accounts asserting the same verified email are two users", SIGN_IN_FLOWS, async () => {
+      const adapter = createAdapter({});
+      const email = "same.person@example.com";
+      const a = await signIn(adapter, { ...profile(), email, emailVerified: true });
+      const b = await signIn(adapter, { ...profile(), provider: "other", email, emailVerified: true });
+      check(a.userId !== b.userId, "two provider accounts with one verified email were given one user");
+      same((await rows(adapter, "users")).length, 2, "users after two provider accounts with one email");
+      same((await rows(adapter, "accounts")).map((row) => row.emailLower), [email, email], "the email of each account");
+    });
+
+    contractCase("an account row written without the email fields is stored, has no emailVerified, and gets loginLower at its next sign-in", SIGN_IN_FLOWS, async () => {
+      const adapter = createAdapter({});
+      const now = adapter.clock.now();
+      const who = { ...profile(), login: "Old-Login" };
+      await adapter.transact(async (tx) => {
+        const userId = await tx.insert("users", { displayName: who.displayName, avatarUrl: who.avatarUrl, createdAt: now, updatedAt: now, publicMetadata: {}, privateMetadata: {} });
+        await tx.insert("accounts", { userId, provider: who.provider, providerUserId: who.providerUserId, login: who.login, linkedAt: now });
+      });
+      const [old] = await rows(adapter, "accounts");
+      same([old?.email, old?.emailVerified, old?.loginLower, old?.emailLower], [undefined, undefined, undefined, undefined], "the old row as stored");
+      await signIn(adapter, who);
+      const [after] = await rows(adapter, "accounts");
+      same([after?._id, after?.login, after?.loginLower, after?.emailVerified], [old?._id, "Old-Login", "old-login", false], "the old row after its next sign-in");
+    });
+
+    contractCase("users.email follows the primary account, the earliest linked, and not a later one", SIGN_IN_FLOWS, async () => {
+      const adapter = createAdapter({});
+      const primary = { ...profile(), email: "first@example.com" };
+      const { userId } = await signIn(adapter, primary);
+      const later = { ...profile(), provider: "other", email: "second@example.com" };
+      adapter.clock.advance(1_000);
+      const linkedAt = adapter.clock.now();
+      await adapter.transact((tx) => tx.insert("accounts", { userId, provider: later.provider, providerUserId: later.providerUserId, login: later.login, linkedAt }));
+      const throughLater = await signIn(adapter, later);
+      same(throughLater.userId, userId, "the user a sign-in through the later account reaches");
+      const email = async () => (await adapter.getUser(userId))?.email;
+      same(await email(), "first@example.com", "users.email after a sign-in through the later account");
+      await signIn(adapter, { ...primary, email: "changed@example.com" });
+      same(await email(), "changed@example.com", "users.email after a sign-in through the primary account");
+    });
+
     contractCase("sign-in refuses a session id that already exists", SIGN_IN_FLOWS, async () => {
       const adapter = createAdapter({});
       const first = await signIn(adapter);

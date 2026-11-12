@@ -40,7 +40,9 @@ Each method is one storage operation, so its effect is atomic and the hooks run 
 
 Answers that are not failures come back as outcomes, never thrown: `not_found` for an unknown id, and `already_ended` from `revokeSession` for a session that had already ended (revoked, expired, or its user banned, deleted or signed out everywhere). That call writes nothing. A wrong argument is a `TypeError`.
 
-`AuthApiUser` has `id`, `displayName`, `avatarUrl`, `createdAt`, `updatedAt`, `publicMetadata`, `privateMetadata`, and `bannedAt`, `deletedAt` and `revokedAllAt` when set. Times are milliseconds since the epoch. `PublicUser` is the browser's view: the same without `privateMetadata`.
+`AuthApiUser` has `id`, `displayName`, `avatarUrl`, `createdAt`, `updatedAt`, `publicMetadata`, `privateMetadata`, `email`, and `bannedAt`, `deletedAt` and `revokedAllAt` when set. Times are milliseconds since the epoch. `PublicUser` is the browser's view: the same without `privateMetadata` and `email`.
+
+`email` is the email of the user's primary account, the earliest linked one, as its provider gave it, or `null`. It is display data only. EVO_AUTH never finds, links or merges users by email, so two users may show the same address, and a provider's word that it verified an address is stored but grants nothing. Do not use `email` to decide who a user is or what they may do; use `id`. `GET {basePath}/me` does not return it.
 
 ## Metadata
 

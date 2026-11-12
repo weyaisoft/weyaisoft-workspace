@@ -228,13 +228,20 @@ function readOperation(op: IssueOperation): Operation {
   if (given === null || typeof given !== "object") throw fault("op.profile", "the provider's profile");
   const source = given as Record<string, unknown>;
   const avatarUrl: unknown = source.avatarUrl;
+  const email: unknown = source.email;
+  const emailVerified: unknown = source.emailVerified;
   if (avatarUrl !== null && typeof avatarUrl !== "string") throw fault("op.profile.avatarUrl", "a string or null");
+  if (email !== undefined && typeof email !== "string") throw fault("op.profile.email", "a string or absent");
+  if (emailVerified !== undefined && typeof emailVerified !== "boolean") throw fault("op.profile.emailVerified", "true, false or absent");
   const profile: SignInProfile = Object.freeze({
     provider: requireString(source.provider, "op.profile.provider"),
     providerUserId: requireString(source.providerUserId, "op.profile.providerUserId"),
     login: requireString(source.login, "op.profile.login"),
     displayName: requireString(source.displayName, "op.profile.displayName"),
     avatarUrl,
+    // Display data only (REQ-0095), carried to the storage operation as the callback bounded it.
+    ...(email === undefined ? {} : { email }),
+    ...(emailVerified === undefined ? {} : { emailVerified }),
   });
   const userAgent = requireString(signIn.userAgent, "op.userAgent");
   const replacedGiven: unknown = signIn.replaced;

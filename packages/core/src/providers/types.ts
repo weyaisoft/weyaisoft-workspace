@@ -86,6 +86,14 @@ export interface ProviderProfile {
   readonly login?: string;
   readonly name?: string;
   readonly avatarUrl?: string;
+  /**
+   * The account's email address, for display only (REQ-0095): no decision about identity or access reads it, and an
+   * account is found by providerUserId alone. The callback keeps it only when it is text of at most 254 characters with
+   * no control character.
+   */
+  readonly email?: string;
+  /** Whether the provider says it verified email. Stored as true only for the boolean true; anything else is false. */
+  readonly emailVerified?: boolean;
 }
 
 export type FetchProfileResult = { readonly ok: true; readonly profile: ProviderProfile } | ProviderFailure;
