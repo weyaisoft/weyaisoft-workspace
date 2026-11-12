@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 37,
+  "revision": 38,
   "document": "implementation_plan",
   "status": "accepted",
   "title": "Implementation Plan",
@@ -3076,8 +3076,8 @@
         {
           "id": "REQ-0029",
           "relation": "implements",
-          "reviewed_revision": 5,
-          "review_note": "Read REQ-0029 r4 again: method of the contrast and 320 px checks is spelled out. In this item: components keep the extra confirm click and describe its limit."
+          "reviewed_revision": 6,
+          "review_note": "Read REQ-0029 r6 (records pass 11): the default tokens and the look of the three styled components follow the approved mockup, with control outlines at 3:1 and desktop-only design; the 320 px check stays as an overflow check. No change needed here: behaviour, parts, strings and the appearance option are unchanged, and the restyle is built and tested by IMP-0064 and TST-0096."
         },
         {
           "id": "REQ-0067",
@@ -3100,8 +3100,8 @@
         {
           "id": "ARC-0019",
           "relation": "implements",
-          "reviewed_revision": 10,
-          "review_note": "Read ARC-0019 r10 (records pass 5): the --evo-space-* tokens, data-evo-theme and setProperty for variables; carried here where this item states the matter."
+          "reviewed_revision": 11,
+          "review_note": "Read ARC-0019 r11 (records pass 11): the default token values and the look of SignIn, UserButton and UserProfile follow the approved mockup, --evo-shadow-* joins the token families and --evo-color-border is changed to meet 3:1. This item is implemented and stays as built; the restyle is IMP-0064."
         },
         {
           "id": "IMP-0036",
@@ -7707,8 +7707,8 @@
         {
           "id": "ARC-0019",
           "relation": "implements",
-          "reviewed_revision": 10,
-          "review_note": "Read ARC-0019 r10 (records pass 5): the --evo-space-* tokens, data-evo-theme and setProperty for variables; carried here where this item states the matter."
+          "reviewed_revision": 11,
+          "review_note": "Read ARC-0019 r11 (records pass 11): the default token values and the look of SignIn, UserButton and UserProfile follow the approved mockup, --evo-shadow-* joins the token families and --evo-color-border is changed to meet 3:1. This item is implemented and stays as built; the restyle is IMP-0064."
         },
         {
           "id": "IMP-0018",
@@ -10672,8 +10672,8 @@
         {
           "id": "REQ-0029",
           "relation": "verifies",
-          "reviewed_revision": 5,
-          "review_note": "Read REQ-0029 r4 again: method of the contrast and 320 px checks is spelled out. In this item: the component checks are unchanged."
+          "reviewed_revision": 6,
+          "review_note": "Read REQ-0029 r6 (records pass 11): the default tokens and the look of the three styled components follow the approved mockup, with control outlines at 3:1 and desktop-only design; the 320 px check stays as an overflow check. No change needed here: behaviour, parts, strings and the appearance option are unchanged, and the restyle is built and tested by IMP-0064 and TST-0096."
         },
         {
           "id": "REQ-0067",
@@ -16928,8 +16928,8 @@
         {
           "id": "REQ-0029",
           "relation": "verifies",
-          "reviewed_revision": 5,
-          "review_note": "Read REQ-0029 r4 again: method of the contrast and 320 px checks is spelled out. In this item: the browser suite adds the transient handshake case."
+          "reviewed_revision": 6,
+          "review_note": "Read REQ-0029 r6 (records pass 11): the default tokens and the look of the three styled components follow the approved mockup, with control outlines at 3:1 and desktop-only design; the 320 px check stays as an overflow check. No change needed here: behaviour, parts, strings and the appearance option are unchanged, and the restyle is built and tested by IMP-0064 and TST-0096."
         },
         {
           "id": "IMP-0024",
@@ -21162,10 +21162,10 @@
     },
     {
       "id": "IMP-0062",
-      "revision": 1,
+      "revision": 2,
       "kind": "task",
       "title": "Review 11 step 6: AdminPanel",
-      "description": "Builds: ARC-0047 (review 11 B1, B7, addendum B8 3; build order step 6). Starts only after the owner has approved the mockup PRD/mockups/REQ-0091.html (REQ-0091's mockup approval is pending; DEC-0010). The entry @evo-auth/react/admin (packages/react/package.json export \"./admin\", built to dist/admin) exports AdminPanel and its props type; the panel's views, its use of the response's users map, its not-available state on 404, no write control on itself or another admin, and ban, unban and delete through UserProfile's reverification flow and a fresh confirm click, with the pending action and target carried as UserProfile carries its pending delete. Strings join the overridable localization, styles the package stylesheet, with the existing CSS variables and class-name slots; desktop only. UserProfile shows the signed-in user's own id. The example app gains a page, examples/tanstack-convex/src/routes/admin.tsx, mounting AdminPanel, and its shared config sets admins.userIds to an empty list with a comment saying where an operator puts their id. The acceptance suite gains the case of goal 2 (TST-0092), with the stack's copy listing the signed-in test user as an admin. The export check's list gains the admin entry. docs/react.md describes AdminPanel, and docs/react.md and docs/configuration.md show how an operator adds their own id to admins.userIds: sign in, copy the id UserProfile shows, add it to admins.userIds in the shared config module, and deploy (review 11 section D). Depends on: IMP-0061, IMP-0019, IMP-0043, IMP-0046 and IMP-0024, and on the owner's approval of REQ-0091's mockup. Paths it may change: packages/react/src/admin/**, packages/react/src/components/userProfile.tsx, packages/react/src/components/reverify.ts, packages/react/src/localization/**, packages/react/src/appearance/**, packages/react/src/styles.css, packages/react/package.json, packages/react/tsconfig.json, packages/react/test/admin/**, packages/react/test/components/**, examples/tanstack-convex/src/routes/admin.tsx, examples/tanstack-convex/src/routeTree.gen.ts (generated), examples/tanstack-convex/shared/auth-config.ts, tests/acceptance/app/**, tests/acceptance/exports/**, docs/react.md, docs/configuration.md. Done when: pnpm test:react test/admin test/components passes (TST-0091); pnpm build and pnpm check:packed pass and show the admin entry in the packed manifest; node tests/acceptance/exports/check-exports.mjs passes; pnpm test:browser --grep \"admin\" passes in Chromium, Firefox and WebKit (TST-0092); and screenshots of every view at desktop width, taken in a real browser against the fake GitHub, match the approved mockup with no overflow or clipped text. Role: frontend. Review: security review (auth logic, tokens, sessions and admin authorisation), covering only what this branch changes; the docs files it changes get an ordinary review. Tests it writes: TST-0091, TST-0092.",
+      "description": "Builds: ARC-0047 (review 11 B1, B7, addendum B8 3; build order step 6). The owner approved the mockup PRD/mockups/REQ-0091.html on 12 November 2026 (design B; REQ-0091 r2, DEC-0010); the page is built to it, on the token set IMP-0064 puts in the package stylesheet. The entry @evo-auth/react/admin (packages/react/package.json export \"./admin\", built to dist/admin) exports AdminPanel and its props type; the panel's views, its use of the response's users map, its not-available state on 404, no write control on itself or another admin, and ban, unban and delete through UserProfile's reverification flow and a fresh confirm click, with the pending action and target carried as UserProfile carries its pending delete. Strings join the overridable localization, styles the package stylesheet, with the existing CSS variables and class-name slots; desktop only. UserProfile shows the signed-in user's own id. The example app gains a page, examples/tanstack-convex/src/routes/admin.tsx, mounting AdminPanel, and its shared config sets admins.userIds to an empty list with a comment saying where an operator puts their id. The acceptance suite gains the case of goal 2 (TST-0092), with the stack's copy listing the signed-in test user as an admin. The export check's list gains the admin entry. docs/react.md describes AdminPanel, and docs/react.md and docs/configuration.md show how an operator adds their own id to admins.userIds: sign in, copy the id UserProfile shows, add it to admins.userIds in the shared config module, and deploy (review 11 section D). Depends on: IMP-0061, IMP-0019, IMP-0043, IMP-0046, IMP-0024 and IMP-0064 (the approved look's tokens); the owner's approval of REQ-0091's mockup is given. Paths it may change: packages/react/src/admin/**, packages/react/src/components/userProfile.tsx, packages/react/src/components/reverify.ts, packages/react/src/localization/**, packages/react/src/appearance/**, packages/react/src/styles.css, packages/react/package.json, packages/react/tsconfig.json, packages/react/test/admin/**, packages/react/test/components/**, examples/tanstack-convex/src/routes/admin.tsx, examples/tanstack-convex/src/routeTree.gen.ts (generated), examples/tanstack-convex/shared/auth-config.ts, tests/acceptance/app/**, tests/acceptance/exports/**, docs/react.md, docs/configuration.md. Done when: pnpm test:react test/admin test/components passes (TST-0091); pnpm build and pnpm check:packed pass and show the admin entry in the packed manifest; node tests/acceptance/exports/check-exports.mjs passes; pnpm test:browser --grep \"admin\" passes in Chromium, Firefox and WebKit (TST-0092); and screenshots of every view at desktop width, taken in a real browser against the fake GitHub, match the approved mockup with no overflow or clipped text. Role: frontend. Review: security review (auth logic, tokens, sessions and admin authorisation), covering only what this branch changes; the docs files it changes get an ordinary review. Tests it writes: TST-0091, TST-0092.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0001",
@@ -21286,6 +21286,12 @@
           "relation": "depends_on",
           "reviewed_revision": 14,
           "review_note": "Read IMP-0024 r14: the acceptance stack gains the goal 2 case."
+        },
+        {
+          "id": "IMP-0064",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Read IMP-0064 r1: the token set of the approved look, which the admin page is built on."
         }
       ],
       "evidence": [],
@@ -21293,6 +21299,10 @@
         {
           "revision": 1,
           "summary": "Added for review 11 (records pass 10); the lead accepted it on the spec author's rulings in review 11 under DEC-0010, as IMP-0004 did for phase 1. Not built. It carries the author's addendum B8, given after the records brief."
+        },
+        {
+          "revision": 2,
+          "summary": "Records pass 11 (BRN-0079): depends on IMP-0064, because the admin page is built on the same tokens; the text no longer says the mockup approval is pending, since the owner approved design B on 2026-11-12 (REQ-0091 r2)."
         }
       ]
     },
@@ -21396,8 +21406,8 @@
         {
           "id": "IMP-0062",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read IMP-0062 r1: step 6 comes first and also changes UserProfile."
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0062 r2: gains the dependency on IMP-0064 and states the approved mockup; no change needed here."
         },
         {
           "id": "IMP-0059",
@@ -21429,6 +21439,106 @@
         {
           "revision": 1,
           "summary": "Added for review 11 (records pass 10); the lead accepted it on the spec author's rulings in review 11 under DEC-0010, as IMP-0004 did for phase 1. Not built."
+        }
+      ]
+    },
+    {
+      "id": "IMP-0064",
+      "revision": 1,
+      "kind": "task",
+      "title": "Restyle SignIn, UserButton and UserProfile to the approved look",
+      "description": "Builds: the default look of ARC-0019 r11 and REQ-0029 r6 for the styled components of ARC-0018. Source: the approved mockup PRD/mockups/REQ-0091.html, state \"Existing components in this look\", in light and dark. packages/react/src/styles.css takes the token set of that look: the --evo-* declarations at the top of the mockup, light by default and dark under prefers-color-scheme or data-evo-theme as now, keeping every token name the stylesheet already has and adding the others (among them --evo-shadow-*), without --evo-color-host-bg and --evo-color-host-mark, which draw only the mockup's host page. --evo-color-border, the outline of inputs and secondary buttons, is changed from the mockup's value until it meets 3:1 against the backgrounds it sits on, in light and dark. SignIn, UserButton (its trigger and avatar menu) and UserProfile are restyled to match that state. What they do, their part names and class-name slots, their strings, their keyboard operation and focus handling, and the appearance option stay as they are; no style attribute, no inline script and no colour outside the token declarations, as today. docs/react.md lists the variables appearance.variables accepts and gains the new names; the example app's own stylesheet, examples/tanstack-convex/src/styles/app.css, which repeats the old colours in its --app-* variables, takes the new values so the example's pages match the components. Desktop only, by the owner's UI rule; the existing 320 px overflow check of the browser suite (TST-0062) stays and must still pass. Depends on: IMP-0019 and IMP-0043. IMP-0062 (AdminPanel) depends on this task, because the admin page is built on the same tokens. Paths it may change: packages/react/src/styles.css, packages/react/src/components/** (markup and classes the look needs; no change of behaviour, part names or strings), packages/react/test/components/**, docs/react.md, examples/tanstack-convex/src/styles/app.css. Done when: TST-0096 passes (pnpm test:react test/components); pnpm test:browser passes in Chromium, Firefox and WebKit; and the lead has compared screenshots of SignIn, UserButton's open menu and UserProfile, built and taken in a real browser at 1440 CSS pixels wide in light and in dark, with the mockup's state \"Existing components in this look\" in the same theme. Role: frontend. Review: ordinary. Tests it writes: TST-0096.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0001",
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0019",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0022",
+        "BRN-0023",
+        "BRN-0024",
+        "BRN-0025",
+        "BRN-0026",
+        "BRN-0027",
+        "BRN-0028",
+        "BRN-0029",
+        "BRN-0031",
+        "BRN-0032",
+        "BRN-0033",
+        "BRN-0034",
+        "BRN-0035",
+        "BRN-0036",
+        "BRN-0037",
+        "BRN-0038",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0044",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055"
+      ],
+      "links": [
+        {
+          "id": "REQ-0029",
+          "relation": "implements",
+          "reviewed_revision": 6,
+          "review_note": "Read REQ-0029 r6: the default tokens and the look of the three styled components follow the approved mockup, control outlines at 3:1."
+        },
+        {
+          "id": "ARC-0019",
+          "relation": "implements",
+          "reviewed_revision": 11,
+          "review_note": "Read ARC-0019 r11: the token set, the kept names, the shadow family, the host-page tokens left out and the border change."
+        },
+        {
+          "id": "ARC-0018",
+          "relation": "implements",
+          "reviewed_revision": 12,
+          "review_note": "Read ARC-0018 r12: SignIn, UserButton and UserProfile and their parts, which keep their behaviour and take the new look."
+        },
+        {
+          "id": "IMP-0019",
+          "relation": "depends_on",
+          "reviewed_revision": 11,
+          "review_note": "Read IMP-0019 r11: the styled components and stylesheet as built, which this task restyles."
+        },
+        {
+          "id": "IMP-0043",
+          "relation": "depends_on",
+          "reviewed_revision": 10,
+          "review_note": "Read IMP-0043 r10: the hooks, controls and localization the components use; unchanged here."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added in records pass 11 for the approved look (BRN-0079); the lead accepted it under DEC-0010. The restyle as its own task is the lead's choice; the look is the owner's approval of design B."
         }
       ]
     },
@@ -22508,8 +22618,8 @@
         {
           "id": "IMP-0062",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read IMP-0062 r1: tests the output of step 6."
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0062 r2: gains the dependency on IMP-0064 and states the approved mockup; no change needed here."
         }
       ],
       "evidence": [],
@@ -22608,8 +22718,8 @@
         {
           "id": "IMP-0062",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read IMP-0062 r1: tests the output of step 6."
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0062 r2: gains the dependency on IMP-0064 and states the approved mockup; no change needed here."
         },
         {
           "id": "IMP-0024",
@@ -22907,8 +23017,8 @@
         {
           "id": "IMP-0062",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read IMP-0062 r1: AdminPanel and the example's admin page."
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0062 r2: gains the dependency on IMP-0064 and states the approved mockup; no change needed here."
         },
         {
           "id": "IMP-0061",
@@ -22933,6 +23043,88 @@
         "Ban the user. See the browser go to GitHub and back, then a confirm button; click it and see the user marked banned and the second browser unable to sign in. Unban them.",
         "Open the site-wide events. See the revoke and the ban, each naming you as the actor.",
         "Look at your own row. See no ban, unban or delete control on yourself."
+      ]
+    },
+    {
+      "id": "TST-0096",
+      "revision": 1,
+      "kind": "automated_test",
+      "title": "Restyled components: existing behaviour, contrast of the new tokens, no inline style",
+      "description": "Layer: React with jsdom (pnpm test:react test/components). Proves: the restyle of IMP-0064 changes the look only, and the new default tokens meet WCAG 2.2 AA. How: run the existing component tests unchanged in what they assert (behaviour, keyboard operation, focus return, class-name slots, the reverification retry, per-user state, busy states, the truncated notice); extend the contrast calculation over the token values in styles.css to every new text colour against its background token (at least 4.5:1) and every control outline, --evo-color-border included, and focus indicator against its surroundings (at least 3:1), in light and dark; scan the output and the stylesheet as today for style attributes, inline scripts and colours outside the token declarations. Passes when: every existing component test passes; every pair meets its ratio in both themes; no style attribute, inline script or hard-coded colour exists. Written by IMP-0064.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0001",
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0019",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0022",
+        "BRN-0023",
+        "BRN-0024",
+        "BRN-0025",
+        "BRN-0026",
+        "BRN-0027",
+        "BRN-0028",
+        "BRN-0029",
+        "BRN-0031",
+        "BRN-0032",
+        "BRN-0033",
+        "BRN-0034",
+        "BRN-0035",
+        "BRN-0036",
+        "BRN-0037",
+        "BRN-0038",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0044",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055"
+      ],
+      "links": [
+        {
+          "id": "REQ-0029",
+          "relation": "verifies",
+          "reviewed_revision": 6,
+          "review_note": "Read REQ-0029 r6: contrast with the new default tokens, control outlines included; no hard-coded colour."
+        },
+        {
+          "id": "IMP-0064",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Read IMP-0064 r1: the restyle this test checks."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added in records pass 11 for the approved look (BRN-0079); the lead accepted it under DEC-0010. The restyle as its own task is the lead's choice; the look is the owner's approval of design B."
+        }
       ]
     }
   ]

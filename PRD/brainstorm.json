@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0001",
-  "revision": 24,
+  "revision": 25,
   "document": "brainstorm",
   "status": "accepted",
   "title": "Brainstorm",
@@ -4273,6 +4273,99 @@
         {
           "revision": 1,
           "summary": "Recorded from .design/evo-auth-spec-review-11.md (records pass 10); the lead accepted it on the spec author's rulings in review 11 under DEC-0010, as IMP-0004 did for phase 1. The lead rulings for the plan are the lead's, within DEC-0001."
+        }
+      ]
+    },
+    {
+      "id": "BRN-0078",
+      "revision": 1,
+      "kind": "idea",
+      "title": "The owner's rejection of the first admin page mockup",
+      "description": "On 12 November 2026 the owner rejected the first mockup of the admin page (REQ-0091) in these words: \"you couldnt make those mocks anymore basic as shit could you. fucking hell a 2 year old could do better\", and then \"utter garbage\". The cause was the lead's brief to the designer, which asked for a plain, undecorated page. What the owner wants from a mockup is the opposite: a finished screen at the standard of a good commercial product.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0014",
+        "BRN-0017",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0072",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0078"
+      ],
+      "links": [
+        {
+          "id": "BRN-0076",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0076 r1: B7 sets the admin page whose first mockup this rejects."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Recorded in records pass 11 from the events of 12 November 2026; the lead accepted it under DEC-0010."
+        }
+      ]
+    },
+    {
+      "id": "BRN-0079",
+      "revision": 1,
+      "kind": "decision",
+      "title": "The admin page takes design B, and the built components take the same look",
+      "description": "After the rejection (BRN-0078), two designs of the admin page were made to a finished standard and shown side by side: A, a dark-first console with a side rail, and B, a light-first account console with a Users and Events switch and tabs on the user page. The lead recommended B and said the built sign-in card and profile should be restyled to match, as their own task. The owner's decision, in full: \"B\". The approved file is PRD/mockups/REQ-0091.html (REQ-0091's mockup approval, 12 November 2026); its state \"Existing components in this look\" shows SignIn, UserButton's avatar menu and UserProfile in the same look, and every colour, radius, space, shadow and font in it is an --evo-* variable declared at the top of the file. The lead's choice, not the owner's words: the built SignIn, UserButton and UserProfile take that look, in light and dark, as a task of its own, and the admin page is built on the same tokens. The designer reported one gap: the border colour of inputs and secondary buttons (--evo-color-border) is below WCAG's 3:1 for control outlines, so the build changes that one colour. Lesson: a mockup is a finished, designed screen at the standard of a good commercial product, with layout, hierarchy, colour, icons and real states; a brief never asks for a plain or wireframe-level page.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0014",
+        "BRN-0017",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0072",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0078",
+        "BRN-0079"
+      ],
+      "links": [
+        {
+          "id": "BRN-0078",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0078 r1: the rejection that led to the two designs."
+        },
+        {
+          "id": "BRN-0014",
+          "relation": "derives_from",
+          "reviewed_revision": 5,
+          "review_note": "Read BRN-0014 r5: the React package's styled components, which take the approved look."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Recorded in records pass 11 from the events of 12 November 2026; the lead accepted it under DEC-0010. The choice of design B is the owner's; the restyle of the built components as its own task is the lead's."
         }
       ]
     }
