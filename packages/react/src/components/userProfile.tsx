@@ -25,6 +25,7 @@ import { useAuthContext } from "../provider/index.js";
 import { Avatar } from "./avatar.js";
 import { Dialog } from "./dialog.js";
 import { ProfileHostContext } from "./host.js";
+import { Icon, ProviderTile } from "./icons.js";
 import { useIdentity } from "./identity.js";
 import { readMarkers, removeMarkers, returnPath, reverifyProvider, reverifyUrl } from "./reverify.js";
 import { Moment } from "./time.js";
@@ -43,6 +44,12 @@ export function deviceText(userAgent: string, text: ResolvedLocalization): strin
   if (browser !== null || system !== null) return (browser ?? system) as string;
   const raw = userAgent.trim();
   return raw === "" ? text.sessionUnknown : raw;
+}
+
+/** The tile beside a session: a phone for the phone systems, a laptop for everything else. */
+function deviceIcon(userAgent: string): "phone" | "laptop" {
+  const { system } = describeUserAgent(userAgent);
+  return system === "iOS" || system === "Android" ? "phone" : "laptop";
 }
 
 function LoadFailed({ part, text, onRetry }: { part: PartClass; text: ResolvedLocalization; onRetry: () => void }): ReactNode {
@@ -128,6 +135,7 @@ function ProfileBody({ mayReturn }: { readonly mayReturn: boolean }): ReactNode 
 
   const { basePath, providers } = publicConfig;
   const labelOf = (id: string): string => providers.find((provider) => provider.id === id)?.label ?? id;
+  const placeOf = (id: string): number => providers.findIndex((provider) => provider.id === id);
   const reverifyLabel = labelOf(reverifyProvider(accounts, publicConfig) ?? providers[0]?.id ?? "");
 
   const revoke = (id: string): void => {
@@ -224,6 +232,9 @@ function ProfileBody({ mayReturn }: { readonly mayReturn: boolean }): ReactNode 
     const device = deviceText(session.userAgent, text);
     return (
       <li key={session.id} className={part("sessionRow")}>
+        <span data-evo-device="" aria-hidden="true">
+          <Icon name={deviceIcon(session.userAgent)} />
+        </span>
         <div>
           <span className={part("rowLabel")}>{device}</span>
           {session.current ? <span className={part("currentBadge")}>{text.sessionThisDevice}</span> : null}
@@ -262,8 +273,11 @@ function ProfileBody({ mayReturn }: { readonly mayReturn: boolean }): ReactNode 
           <ul className={part("list")} aria-labelledby={accountsId}>
             {accounts.map((account) => (
               <li key={`${account.provider}\n${account.login}`} className={part("accountRow")}>
-                <span className={part("rowLabel")}>{labelOf(account.provider)}</span>
-                <span className={part("rowText")}>{account.login}</span>
+                <ProviderTile index={placeOf(account.provider)} label={labelOf(account.provider)} />
+                <div>
+                  <span className={part("rowLabel")}>{labelOf(account.provider)}</span>
+                  <span className={part("rowText")}>{account.login}</span>
+                </div>
                 <Moment className={part("meta")} at={account.linkedAt} text={text.accountLinked} />
               </li>
             ))}
@@ -295,6 +309,7 @@ function ProfileBody({ mayReturn }: { readonly mayReturn: boolean }): ReactNode 
           aria-busy={revokingAll ? true : undefined}
           onClick={revokeAll}
         >
+          <Icon name="logOut" size={14} />
           {revokingAll ? text.signingOutEverywhere : text.signOutEverywhere}
         </button>
         {revokeAllFailed ? (
@@ -307,8 +322,12 @@ function ProfileBody({ mayReturn }: { readonly mayReturn: boolean }): ReactNode 
       </div>
 
       <div className={part("dangerZone")}>
-        <p className={part("notice")}>{text.deleteDescription}</p>
+        <p className={part("notice")}>
+          <b>{text.deleteAccount}</b>
+          {text.deleteDescription}
+        </p>
         <button ref={deleteRef} type="button" className={part("deleteButton")} onClick={openConfirm}>
+          <Icon name="trash" size={14} />
           {text.deleteAccount}
         </button>
       </div>
@@ -316,6 +335,7 @@ function ProfileBody({ mayReturn }: { readonly mayReturn: boolean }): ReactNode 
       {confirmOpen ? (
         <Dialog
           role="alertdialog"
+          icon={<Icon name="trash" size={18} />}
           title={text.deleteConfirmTitle}
           onClose={closeConfirm}
           returnFocus={deleteRef}
@@ -326,6 +346,7 @@ function ProfileBody({ mayReturn }: { readonly mayReturn: boolean }): ReactNode 
                 {text.cancel}
               </button>
               <button type="button" className={part("confirmButton")} aria-disabled={deleting ? true : undefined} aria-busy={deleting ? true : undefined} onClick={() => void confirmDelete()}>
+                <Icon name="trash" />
                 {deleting ? text.deleting : text.deleteConfirm}
               </button>
             </>

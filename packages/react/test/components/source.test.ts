@@ -1,9 +1,11 @@
 // trace: BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0029 BRN-0031 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 REQ-0028 REQ-0029 REQ-0067 REQ-0077 ARC-0018 ARC-0019 IMP-0019 TST-0018
-// TST-0018 over the files themselves. styles.css: every --evo-* token on the root class, light and dark values, the
-// page's data-evo-theme blocks equal to them, the WCAG contrast of REQ-0029 from the token values in the file (text at
-// least 4.5:1 on its background; control borders and the focus indicator at least 3:1 against their surroundings), every
-// colour token in a tested pair, no colour literal outside a colour token's declaration, and every rule at zero
-// specificity with no !important. The source: no dangerouslySetInnerHTML, no style prop, no run-time style injection.
+// TST-0018 over the files themselves, extended by TST-0096 for the approved look. styles.css: every --evo-* token on the
+// root class, light and dark values, the page's data-evo-theme blocks equal to them, the WCAG contrast of REQ-0029 from
+// the token values in the file, a role token naming a step of the neutral scale resolved to it (text at least 4.5:1 on
+// its background; control borders and the focus indicator at least 3:1 against their surroundings), every colour token
+// in a tested pair or named as decorative with its reason, no colour literal outside a token's declaration, and every
+// rule at zero specificity with no !important. The source: no dangerouslySetInnerHTML, no style prop, no run-time style
+// injection.
 // @vitest-environment node
 
 import { readFileSync, readdirSync } from "node:fs";
@@ -83,6 +85,27 @@ const LIGHT = tokensOf(":where(.evo-root)", null);
 const DARK = tokensOf(":where(.evo-root)", "@media (prefers-color-scheme: dark)");
 const colours = (tokens: Map<string, string>): Map<string, string> => new Map([...tokens].filter(([name]) => name.startsWith("--evo-color-")));
 
+/** A theme's colour tokens with each var(--evo-color-…) reference replaced by the value it names. */
+function resolved(tokens: Map<string, string>): Map<string, string> {
+  const out = new Map<string, string>();
+  for (const [name, value] of colours(tokens)) {
+    let current = value;
+    for (let depth = 0; depth < 4; depth++) {
+      const reference = /^var\((--evo-color-[a-z0-9-]+)\)$/.exec(current);
+      if (reference === null) break;
+      const target = tokens.get(reference[1] as string);
+      expect(target, `${name} names ${reference[1]}`).toBeDefined();
+      current = target as string;
+    }
+    out.set(name, current);
+  }
+  return out;
+}
+
+// The dark theme redefines some tokens; the others, such as the roles that name a step of the neutral scale, follow.
+const LIGHT_COLOURS = resolved(LIGHT);
+const DARK_COLOURS = resolved(new Map([...LIGHT, ...DARK]));
+
 // ---- WCAG 2.2 relative luminance and contrast ratio ----------------------------------------------------------------
 
 function luminance(hex: string): number {
@@ -100,41 +123,124 @@ export function contrast(a: string, b: string): number {
   return (high + 0.05) / (low + 0.05);
 }
 
-/** Each pair the stylesheet uses: [foreground, background, minimum, where]. */
+/** Each pair the stylesheet uses: [foreground, background, minimum, where]. Text 4.5:1; outlines and focus 3:1. */
 const PAIRS: readonly (readonly [string, string, number, string])[] = [
   ["text", "bg", 4.5, "body text on cards, menus and dialogs"],
-  ["text", "bg-subtle", 4.5, "text on a hovered control, the avatar initials and the this-device badge"],
-  ["text-muted", "bg", 4.5, "logins, dates and notices"],
-  ["text-muted", "bg-subtle", 4.5, "the close control when hovered"],
-  ["accent", "bg", 4.5, "the text-link controls: revoke, retry, continue"],
-  ["accent", "bg-subtle", 4.5, "a text-link control when hovered"],
-  ["danger", "bg", 4.5, "error lines and the Delete account label"],
-  ["danger", "bg-subtle", 4.5, "Delete account when hovered"],
-  ["on-danger", "danger", 4.5, "the label of the confirm button"],
-  ["border", "bg", 3, "control borders: provider buttons, menu, dialog, compact buttons, badge"],
-  ["border", "bg-subtle", 3, "a control border on a hovered background"],
-  ["danger", "bg", 3, "the Delete account border"],
-  ["focus", "bg", 3, "the focus indicator around a control"],
-  ["focus", "bg-subtle", 3, "the focus indicator on a hovered menu item"],
+  ["text", "bg-subtle", 4.5, "text on a subtle surface"],
+  ["text", "bg-hover", 4.5, "a provider button or secondary button when hovered"],
+  ["text", "bg-pressed", 4.5, "a menu item when hovered or focused"],
+  ["text", "canvas", 4.5, "a page drawn on the canvas colour"],
+  ["text", "accent-subtle", 4.5, "text on an accent banner"],
+  ["text", "danger-subtle", 4.5, "the delete heading in the danger zone"],
+  ["text", "code-bg", 4.5, "code text"],
+  ["text-muted", "bg", 4.5, "section titles, notices and the close control"],
+  ["text-muted", "bg-subtle", 4.5, "the device tile's icon"],
+  ["text-muted", "bg-hover", 4.5, "a quiet control's text on a hovered row"],
+  ["text-muted", "bg-pressed", 4.5, "the menu item icon on a hovered item"],
+  ["text-muted", "canvas", 4.5, "secondary text on the canvas"],
+  ["text-muted", "danger-subtle", 4.5, "the danger zone's description"],
+  ["text-subtle", "bg", 4.5, "logins, dates and the provider button's chevron"],
+  ["text-subtle", "bg-subtle", 4.5, "dates on a subtle surface"],
+  ["text-subtle", "bg-hover", 4.5, "dates on a hovered row"],
+  ["text-subtle", "bg-pressed", 4.5, "counts on a pressed control"],
+  ["text-subtle", "canvas", 4.5, "labels on the canvas"],
+  ["accent-text", "bg", 4.5, "the text-link controls: retry and continue"],
+  ["accent-text", "accent-subtle", 4.5, "the this-device badge"],
+  ["accent-hover", "bg", 4.5, "a text-link control when hovered"],
+  ["on-accent", "accent", 4.5, "the label of a primary button"],
+  ["on-accent", "accent-hover", 4.5, "a primary button when hovered"],
+  ["accent", "bg", 3, "the fill of a primary button and the selected-tab mark"],
+  ["danger", "bg", 4.5, "error lines"],
+  ["danger", "bg-subtle", 4.5, "an error line on a subtle surface"],
+  ["danger", "danger-subtle", 4.5, "the confirmation dialog's icon and a danger badge"],
+  ["on-danger", "danger-solid", 4.5, "the labels of Delete account and the confirm button"],
+  ["on-danger", "danger-hover", 4.5, "those buttons when hovered"],
+  ["danger-solid", "bg", 3, "the fill of a danger button against its surface"],
+  ["success", "bg", 4.5, "success text"],
+  ["success", "success-subtle", 4.5, "a success badge"],
+  ["warning", "bg", 4.5, "warning text"],
+  ["warning", "warning-subtle", 4.5, "a warning badge"],
+  ["info", "bg", 4.5, "information text"],
+  ["info", "info-subtle", 4.5, "an information badge"],
+  ["violet", "bg", 4.5, "the admin tag"],
+  ["violet", "violet-subtle", 4.5, "an admin badge"],
+  ...[1, 2, 3, 4, 5, 6, 7, 8].map((hue) => [`avatar-${hue}-fg`, `avatar-${hue}-bg`, 4.5, "an avatar's initials"] as const),
+  ["on-tile", "tile-ink", 4.5, "a provider tile's letter"],
+  ["on-tile", "tile-amber", 4.5, "a provider tile's letter"],
+  ["on-tile", "tile-teal", 4.5, "a provider tile's letter"],
+  ["code-key", "code-bg", 4.5, "a JSON key"],
+  ["code-string", "code-bg", 4.5, "a JSON string"],
+  ["code-number", "code-bg", 4.5, "a JSON number"],
+  ["code-literal", "code-bg", 4.5, "a JSON literal"],
+  ["code-punct", "code-bg", 4.5, "JSON punctuation"],
+  ["code-gutter", "code-bg", 4.5, "line numbers beside code"],
+  ["toast-text", "toast-bg", 4.5, "a toast"],
+  ["border", "bg", 3, "control outlines: provider buttons, Sign out everywhere, Cancel, inputs"],
+  ["border", "bg-subtle", 3, "a control outline on a subtle surface"],
+  ["border", "bg-hover", 3, "a control outline on a hovered row"],
+  ["border-strong", "bg", 3, "a control outline when hovered"],
+  ["border-strong", "bg-hover", 3, "a hovered control's outline on its hover background"],
+  ["focus", "bg", 3, "the focus ring drawn inside a menu item, and the forced-colours outline"],
+  ["focus", "bg-pressed", 3, "the focus ring inside a focused menu item"],
+  ["focus-ring", "bg", 3, "the focus ring around a control"],
+  ["focus-ring", "bg-subtle", 3, "the focus ring on a subtle surface"],
+  ["focus-ring", "bg-hover", 3, "the focus ring on a hovered row"],
 ];
 
+/**
+ * Colour tokens no contrast rule applies to, each with the reason. Everything else is in a pair above. Outlines named
+ * here belong to surfaces, badges and banners whose text names them, never to a control whose edge only they draw.
+ */
+const DECORATIVE: Readonly<Record<string, string>> = {
+  "border-subtle": "dividers and the outlines of cards, menus, lists and dialogs",
+  "accent-border": "the outline of an accent badge or banner, and the open account button's ring beside the open menu",
+  "danger-border": "the outline of the danger zone, a danger badge and the confirmation icon",
+  "success-border": "the outline of a success badge",
+  "warning-border": "the outline of a warning badge",
+  "info-border": "the outline of an information badge",
+  "violet-border": "the outline of an admin badge",
+  "code-border": "the rule beside the line numbers",
+  scrim: "the backdrop behind a modal dialog",
+  skeleton: "a loading placeholder, which has no text",
+  "skeleton-shine": "a loading placeholder's moving highlight",
+};
+
+/** The neutral scale the role tokens draw from: checked through the roles that name its steps. */
+const isScaleStep = (name: string): boolean => /^--evo-color-neutral-\d+$/.test(name);
+
 describe("styles.css tokens", () => {
-  it("declares every token on the root class: colour, radius, spacing and font", () => {
-    for (const prefix of ["--evo-color-", "--evo-radius-", "--evo-space-", "--evo-font-"]) {
+  it("declares every token on the root class: colour, radius, spacing, shadow, font, focus ring and motion", () => {
+    for (const prefix of ["--evo-color-", "--evo-radius-", "--evo-space-", "--evo-shadow-", "--evo-font-"]) {
       expect([...LIGHT.keys()].some((name) => name.startsWith(prefix)), prefix).toBe(true);
     }
-    expect([...LIGHT.keys()].every((name) => /^--evo-(color|radius|space|font)-[a-z0-9-]+$/.test(name))).toBe(true);
+    expect([...LIGHT.keys()].filter((name) => !/^--evo-((color|radius|space|shadow|font)-[a-z0-9-]+|focus-ring|duration|ease)$/.test(name))).toEqual([]);
   });
 
-  it("the dark block sets exactly the colour tokens, each a #rrggbb value", () => {
-    expect([...DARK.keys()].sort()).toEqual([...colours(LIGHT).keys()].sort());
-    for (const value of [...colours(LIGHT).values(), ...DARK.values()]) expect(value).toMatch(/^#[0-9a-f]{6}$/i);
+  it("keeps every token name the stylesheet had before the approved look", () => {
+    const kept = ["bg", "bg-subtle", "text", "text-muted", "border", "accent", "danger", "on-danger", "focus"].map((name) => `--evo-color-${name}`);
+    kept.push("--evo-radius-sm", "--evo-radius-md", "--evo-radius-full", "--evo-space-1", "--evo-space-2", "--evo-space-3", "--evo-space-4", "--evo-space-5");
+    kept.push("--evo-font-family", "--evo-font-size-sm", "--evo-font-size-md", "--evo-font-size-lg", "--evo-font-size-xl", "--evo-font-weight-normal", "--evo-font-weight-medium", "--evo-font-weight-bold", "--evo-font-line-height");
+    expect(kept.filter((name) => !LIGHT.has(name))).toEqual([]);
+  });
+
+  it("each colour token is #rrggbb, a reference to another colour token, or the backdrop's translucent colour", () => {
+    for (const [name, value] of [...colours(LIGHT), ...colours(DARK)]) {
+      if (name === "--evo-color-scrim") expect(value, name).toMatch(/^rgba\(\d+, \d+, \d+, 0?\.\d+\)$/);
+      else expect(value, name).toMatch(/^(#[0-9a-f]{6}|var\(--evo-color-[a-z0-9-]+\))$/i);
+    }
+    for (const [name, value] of [...LIGHT_COLOURS, ...DARK_COLOURS]) if (name !== "--evo-color-scrim") expect(value, name).toMatch(/^#[0-9a-f]{6}$/i);
+  });
+
+  it("the dark block redefines colour and shadow tokens only, each declared in light, and every shadow", () => {
+    expect([...DARK.keys()].filter((name) => !LIGHT.has(name) || !/^--evo-(color|shadow)-/.test(name))).toEqual([]);
+    const shadows = [...LIGHT.keys()].filter((name) => name.startsWith("--evo-shadow-"));
+    expect(shadows.filter((name) => !DARK.has(name))).toEqual([]);
   });
 
   it("data-evo-theme on the page wins over the media query and repeats the light and dark values exactly", () => {
     const forcedLight = tokensOf(':where([data-evo-theme="light"] .evo-root)', null);
     const forcedDark = tokensOf(':where([data-evo-theme="dark"] .evo-root)', null);
-    expect(forcedLight).toEqual(colours(LIGHT));
+    expect(forcedLight).toEqual(new Map([...DARK.keys()].map((name) => [name, LIGHT.get(name)])));
     expect(forcedDark).toEqual(DARK);
     const order = (selector: string, media: string | null): number => RULES.findIndex((rule) => rule.selector === selector && rule.media === media);
     const media = order(":where(.evo-root)", "@media (prefers-color-scheme: dark)");
@@ -152,8 +258,8 @@ describe("styles.css tokens", () => {
 
 describe("contrast of the default tokens (REQ-0029)", () => {
   for (const [theme, tokens] of [
-    ["light", colours(LIGHT)],
-    ["dark", DARK],
+    ["light", LIGHT_COLOURS],
+    ["dark", DARK_COLOURS],
   ] as const) {
     it.each(PAIRS)(`${theme}: %s on %s at least %d:1 (%s)`, (foreground, background, minimum) => {
       const a = tokens.get(`--evo-color-${foreground}`);
@@ -164,13 +270,33 @@ describe("contrast of the default tokens (REQ-0029)", () => {
     });
   }
 
-  it("every --evo-color-* token is part of at least one tested pair", () => {
+  it("the input and secondary-button outline is moved from the mockup's value to meet 3:1, darker in light and lighter in dark", () => {
+    expect(contrast("#cbc9c2", "#ffffff")).toBeLessThan(3);
+    expect(contrast("#45433f", "#1a1917")).toBeLessThan(3);
+    expect(luminance(LIGHT_COLOURS.get("--evo-color-border") as string)).toBeLessThan(luminance("#cbc9c2"));
+    expect(luminance(DARK_COLOURS.get("--evo-color-border") as string)).toBeGreaterThan(luminance("#45433f"));
+  });
+
+  it("the hover outline is stronger than the outline at rest in both themes", () => {
+    for (const [tokens, background] of [
+      [LIGHT_COLOURS, "--evo-color-bg"],
+      [DARK_COLOURS, "--evo-color-bg"],
+    ] as const) {
+      const bg = tokens.get(background) as string;
+      expect(contrast(tokens.get("--evo-color-border-strong") as string, bg)).toBeGreaterThan(contrast(tokens.get("--evo-color-border") as string, bg));
+    }
+  });
+
+  it("every --evo-color-* token is part of at least one tested pair, a step of the neutral scale, or named as decorative", () => {
     const tested = new Set(PAIRS.flatMap(([foreground, background]) => [`--evo-color-${foreground}`, `--evo-color-${background}`]));
-    expect([...colours(LIGHT).keys()].filter((name) => !tested.has(name))).toEqual([]);
+    const untested = [...colours(LIGHT).keys()].filter((name) => !tested.has(name) && !isScaleStep(name) && !Object.hasOwn(DECORATIVE, name.slice("--evo-color-".length)));
+    expect(untested).toEqual([]);
+    expect(Object.keys(DECORATIVE).filter((name) => !LIGHT.has(`--evo-color-${name}`) || tested.has(`--evo-color-${name}`))).toEqual([]);
   });
 
   it("every colour token the rules use is declared", () => {
-    const used = new Set([...CSS.matchAll(/var\((--evo-color-[a-z-]+)\)/g)].map((match) => match[1] as string));
+    const used = new Set([...CSS.matchAll(/var\((--evo-color-[a-z0-9-]+)\)/g)].map((match) => match[1] as string));
+    expect(used.has("--evo-color-avatar-1-bg")).toBe(true);
     expect([...used].filter((name) => !LIGHT.has(name))).toEqual([]);
   });
 
@@ -199,11 +325,11 @@ export function colourLiterals(value: string): string[] {
 }
 
 describe("colour literals", () => {
-  it("none outside a colour token's declaration", () => {
+  it("none outside the declaration of a colour or shadow token", () => {
     const offenders: string[] = [];
     for (const rule of RULES) {
       for (const [name, value] of rule.declarations) {
-        if (name.startsWith("--evo-color-")) continue;
+        if (name.startsWith("--evo-color-") || name.startsWith("--evo-shadow-")) continue;
         for (const literal of colourLiterals(value)) offenders.push(`${rule.selector} { ${name}: ${value} } has ${literal}`);
       }
     }
@@ -223,13 +349,16 @@ describe("colour literals", () => {
 
 describe("specificity", () => {
   it("every rule is one :where() so a single class of the app's wins, and nothing is !important", () => {
+    // A pseudo-element cannot sit inside :where(), so the provider tile's letter and the dialog's backdrop follow it; a
+    // single class of the app's with the same pseudo-element still wins.
     const loose = RULES.filter((rule) => {
-      if (!rule.selector.startsWith(":where(") || !rule.selector.endsWith(")")) return true;
+      const selector = rule.selector.replace(/::(before|backdrop)$/, "");
+      if (!selector.startsWith(":where(") || !selector.endsWith(")")) return true;
       let depth = 0;
-      for (let i = ":where".length; i < rule.selector.length; i++) {
-        if (rule.selector[i] === "(") depth++;
-        if (rule.selector[i] === ")") depth--;
-        if (depth === 0 && i < rule.selector.length - 1) return true;
+      for (let i = ":where".length; i < selector.length; i++) {
+        if (selector[i] === "(") depth++;
+        if (selector[i] === ")") depth--;
+        if (depth === 0 && i < selector.length - 1) return true;
       }
       return false;
     });

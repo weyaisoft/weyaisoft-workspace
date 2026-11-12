@@ -17,6 +17,13 @@ export function initials(name: string): string {
   return `${head}${tail}`.toLocaleUpperCase();
 }
 
+/** One of eight colour pairs for the initials, from a hash of the name, so a person keeps the same colour. */
+export function avatarHue(name: string): number {
+  let hash = 0;
+  for (const character of name) hash = (hash * 31 + (character.codePointAt(0) as number)) >>> 0;
+  return (hash % 8) + 1;
+}
+
 export interface AvatarProps {
   readonly name: string;
   readonly picture: string | null;
@@ -29,7 +36,7 @@ export function Avatar({ name, picture }: AvatarProps): ReactNode {
   const shown = picture !== null && picture.startsWith("https://") && picture !== failed ? picture : null;
   const letters = initials(name);
   return (
-    <span className={part("avatar")} aria-hidden="true">
+    <span className={part("avatar")} data-evo-hue={avatarHue(name)} aria-hidden="true">
       {shown !== null ? (
         <img className={part("avatarImage")} src={shown} alt="" referrerPolicy="no-referrer" onError={() => setFailed(shown)} />
       ) : letters !== "" ? (

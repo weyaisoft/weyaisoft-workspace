@@ -9,6 +9,7 @@ import { type KeyboardEvent, type ReactNode, type RefObject, type SyntheticEvent
 
 import { usePartClass } from "../appearance/index.js";
 import { useLocalization } from "../localization/index.js";
+import { Icon } from "./icons.js";
 
 const TABBABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
@@ -26,12 +27,14 @@ export interface DialogProps {
   readonly initialFocus?: RefObject<HTMLElement | null>;
   /** alertdialog for a confirmation of a destructive action. */
   readonly role?: "dialog" | "alertdialog";
+  /** A decorative icon shown beside the title, hidden from assistive technology. */
+  readonly icon?: ReactNode;
   readonly children?: ReactNode;
   /** The actions, kept visible below the content, which scrolls. */
   readonly footer?: ReactNode;
 }
 
-export function Dialog({ title, onClose, returnFocus, initialFocus, role = "dialog", children, footer }: DialogProps): ReactNode {
+export function Dialog({ title, onClose, returnFocus, initialFocus, role = "dialog", icon, children, footer }: DialogProps): ReactNode {
   const part = usePartClass();
   const text = useLocalization();
   const ref = useRef<HTMLDialogElement>(null);
@@ -81,13 +84,16 @@ export function Dialog({ title, onClose, returnFocus, initialFocus, role = "dial
   return (
     <dialog ref={ref} className={part("dialog")} role={role === "alertdialog" ? "alertdialog" : undefined} aria-modal="true" aria-labelledby={titleId} onKeyDown={handleKeyDown} onCancel={handleCancel}>
       <div className={part("dialogHeader")}>
+        {icon === undefined ? null : (
+          <span data-evo-dialog-icon="" aria-hidden="true">
+            {icon}
+          </span>
+        )}
         <h2 id={titleId} className={part("dialogTitle")}>
           {title}
         </h2>
         <button type="button" className={part("dialogClose")} aria-label={text.close} onClick={onClose}>
-          <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false">
-            <path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-          </svg>
+          <Icon name="close" />
         </button>
       </div>
       <div className={part("dialogBody")}>{children}</div>

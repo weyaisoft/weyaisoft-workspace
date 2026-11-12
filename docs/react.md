@@ -109,7 +109,16 @@ Account deletion asks for a recent confirmation with the provider (`reverificati
 
 `classNames` maps a component's named part to a class added beside the default. The parts are `card`, `header`, `title`, `providerList`, `providerButton`, `userButton`, `trigger`, `avatar`, `avatarImage`, `avatarInitials`, `menu`, `menuItem`, `message`, `dialog`, `dialogHeader`, `dialogTitle`, `dialogClose`, `dialogBody`, `dialogFooter`, `profile`, `profileHeader`, `profileName`, `section`, `sectionTitle`, `list`, `accountRow`, `sessionRow`, `rowLabel`, `rowText`, `meta`, `currentBadge`, `notice`, `retryButton`, `revokeButton`, `dangerZone`, `deleteButton`, `cancelButton`, `confirmButton` and `reverifyButton`.
 
-`variables` sets CSS custom properties, applied after mount through the CSSOM, which a strict `style-src` does not block. The components render no `style` attribute. The variables are `--evo-color-accent`, `-bg`, `-bg-subtle`, `-border`, `-danger`, `-focus`, `-on-danger`, `-text` and `-text-muted` (all after `--evo-color`); `--evo-font-family`, `--evo-font-line-height`, `--evo-font-size-sm`, `-md`, `-lg` and `-xl`, and `--evo-font-weight-normal`, `-medium` and `-bold`; `--evo-radius-sm`, `-md` and `-full`; and `--evo-space-1` to `--evo-space-5`.
+`variables` sets CSS custom properties, applied after mount through the CSSOM, which a strict `style-src` does not block. The components render no `style` attribute. The variables, light by default and dark under `prefers-color-scheme` or `data-evo-theme="dark"`, are:
+
+- Colours, each after `--evo-color`: the neutral scale `-neutral-0`, `-25`, `-50`, `-75`, `-100` and `-200` to `-900` in steps of 100; `-bg`, `-bg-subtle`, `-bg-hover`, `-bg-pressed` and `-canvas`; `-text`, `-text-muted` and `-text-subtle`; `-border`, `-border-subtle` and `-border-strong`; `-accent`, `-accent-hover`, `-accent-subtle`, `-accent-border`, `-accent-text` and `-on-accent`; `-focus` and `-focus-ring`; `-danger`, `-danger-solid`, `-danger-hover`, `-danger-subtle`, `-danger-border` and `-on-danger`; `-success`, `-warning`, `-info` and `-violet`, each with `-subtle` and `-border`; `-avatar-1-bg` and `-avatar-1-fg` to `-avatar-8-bg` and `-avatar-8-fg`; `-tile-ink`, `-tile-amber`, `-tile-teal` and `-on-tile`; `-code-bg`, `-code-border`, `-code-gutter`, `-code-key`, `-code-string`, `-code-number`, `-code-literal` and `-code-punct`; `-scrim`, `-toast-bg`, `-toast-text`, `-skeleton` and `-skeleton-shine`.
+- Shadows: `--evo-shadow-xs`, `-sm`, `-md`, `-lg` and `-inset`, and `--evo-focus-ring`.
+- Radii: `--evo-radius-xs`, `-sm`, `-control`, `-md`, `-lg`, `-xl` and `-full`.
+- Spacing: `--evo-space-1` to `--evo-space-8`.
+- Type: `--evo-font-family`, `-family-display` and `-family-mono`; `--evo-font-size-xs`, `-sm`, `-md`, `-lg`, `-xl` and `-2xl`; `--evo-font-weight-normal`, `-medium` and `-bold`; and `--evo-font-line-height`.
+- Motion: `--evo-duration` and `--evo-ease`.
+
+The role colours of the light theme name a step of the neutral scale, so setting `--evo-color-neutral-0` also changes `--evo-color-bg` unless you set that too.
 
 Avatars come from the provider over https, so `img-src` must allow `https:` or the avatar host.
 
