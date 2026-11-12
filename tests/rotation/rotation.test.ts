@@ -18,6 +18,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { createCookies } from "../../packages/core/src/cookies/index.js";
 import { createAuth } from "../../packages/core/src/create-auth.js";
 import { base64urlEncode, randomBytes } from "../../packages/core/src/crypto/index.js";
+import { HANDLER_STORAGE_OPERATIONS } from "../../packages/core/src/handler/index.js";
 import { fromEnv } from "../../packages/core/src/secrets/index.js";
 import { OPERATION_NAMES, type Storage } from "../../packages/core/src/storage/index.js";
 import { createMemoryAdapter, createMemoryClock, githubForTesting } from "../../packages/core/src/testing/index.js";
@@ -157,6 +158,20 @@ async function scenario(change: "replaced" | "unchanged") {
 
 type Scenario = Awaited<ReturnType<typeof scenario>>;
 
+/**
+ * The storage operations each flow calls, by name and in order, as the controls (master secret unchanged) show them. A
+ * wrapper that stops counting any of these makes a control fail, so a refusal case that expects no call cannot pass on
+ * a wrapper that sees nothing.
+ */
+const SIGN_IN_CALLS = ["hitRateLimit", "completeSignIn"];
+const REFRESH_CALLS = ["exchangeRefresh"];
+const READ_CALLS = ["hitRateLimit", "checkSession", "getSelf"];
+
+/** The storage operations called since `mark` (a length of s.calls), in order. */
+function usedSince(s: Scenario, mark: number): string[] {
+  return s.calls.slice(mark);
+}
+
 function sessionsJson(s: Scenario): string {
   return JSON.stringify(s.adapter.dump("sessions"));
 }
@@ -238,47 +253,54 @@ describe("replacing EVO_AUTH_SECRET (TST-0070, REQ-0084)", () => {
 describe("control: EVO_AUTH_SECRET unchanged, the same steps succeed", () => {
   it("opens the earlier sealed sign-in cookie and signs the user in", async () => {
     const s = await scenario("unchanged");
+    const mark = s.calls.length;
 
     const response = await s.client.send(s.after, s.callbackUrl);
 
     expect(response.status).toBe(303);
     expect(response.headers.get("location")).toBe("/");
     expect(response.headers.getSetCookie()).toHaveLength(4);
-    expect(s.calls).toContain("completeSignIn");
+    expect(usedSince(s, mark)).toEqual(SIGN_IN_CALLS);
     expect(s.adapter.dump("sessions")).toHaveLength(2);
   });
 
   it("refreshes the existing session", async () => {
     const s = await scenario("unchanged");
-    const callsBefore = s.calls.length;
+    const mark = s.calls.length;
     const [before] = s.adapter.dump("sessions");
 
     const response = await s.client.send(s.after, "/token", { method: "POST" });
 
     expect(response.status).toBe(200);
     expect(response.headers.getSetCookie()).toHaveLength(3);
-    expect(s.calls.length).toBeGreaterThan(callsBefore);
+    expect(usedSince(s, mark)).toEqual(REFRESH_CALLS);
     const [row] = s.adapter.dump("sessions");
     expect(row?.currentGeneration).toBe((before?.currentGeneration ?? 0) + 1);
   });
 
   it("keeps an access token valid until it expires, and refuses it after", async () => {
     const s = await scenario("unchanged");
+    const mark = s.calls.length;
 
     const soon = await s.client.send(s.after, "/me", { bearer: s.accessToken });
     expect(soon.status).toBe(200);
 
     s.clock.set(s.expiresAt - SECOND);
     expect((await s.client.send(s.after, "/me", { bearer: s.accessToken })).status).toBe(200);
+    expect(usedSince(s, mark)).toEqual([...READ_CALLS, ...READ_CALLS]);
 
+    // An expired token is refused before the storage is asked anything.
+    const markExpired = s.calls.length;
     s.clock.set(s.expiresAt + (s.config.clockSkewSeconds + 1) * SECOND);
     const expired = await s.client.send(s.after, "/me", { bearer: s.accessToken });
     expect(expired.status).toBe(401);
     expect(await expired.json()).toEqual({ error: "unauthenticated" });
+    expect(usedSince(s, markExpired)).toEqual([]);
   });
 
   it("counts requests from one address in the same limiter row", async () => {
     const s = await scenario("unchanged");
+    const mark = s.calls.length;
     for (let hit = 0; hit < 3; hit += 1) expect((await s.client.send(s.before, "/me", { bearer: s.accessToken })).status).toBe(200);
     const [old] = selfReadRows(s);
     expect(old?.count).toBe(3);
@@ -289,5 +311,15 @@ describe("control: EVO_AUTH_SECRET unchanged, the same steps succeed", () => {
     expect(rows).toHaveLength(1);
     expect(rows[0]?.key).toBe(old?.key);
     expect(rows[0]?.count).toBe(4);
+    expect(usedSince(s, mark)).toEqual([...READ_CALLS, ...READ_CALLS, ...READ_CALLS, ...READ_CALLS]);
+  });
+});
+
+describe("the storage wrapper", () => {
+  it("is built from every operation name core lists, and from no other", async () => {
+    const world = await deployment();
+    expect(Object.keys(world.storage)).toEqual([...OPERATION_NAMES]);
+    for (const name of HANDLER_STORAGE_OPERATIONS) expect(Object.keys(world.storage)).toContain(name);
+    for (const name of [...SIGN_IN_CALLS, ...REFRESH_CALLS, ...READ_CALLS]) expect(OPERATION_NAMES).toContain(name);
   });
 });

@@ -11,10 +11,13 @@
 // null, int64, bytes, any, literal("x"), id(table), array(<v>), record(<keys>, <v>), object({a: <v>, b?: <v>}) and
 // union(<v> | <v>), with union members and object fields in sorted order, so a reordering is not a change.
 //
-// What fails: a table that is gone, a field that is gone, a field whose validator changed (a union that gained or lost
-// a value included), a field that was optional and is now required, and a new field that is required. What passes: a new
-// optional field, a new table, a new index, a required field made optional. Indexes are recorded but never compared:
-// Convex rebuilds an index from the rows, so no row is lost when one changes.
+// What fails: a table that is gone, a field that is gone, a field whose validator changed, a field that was optional
+// and is now required, and a new field that is required. What passes: a new optional field, a new table, a new index,
+// a required field made optional, and a union that gains members and loses none. A union is compared member by member,
+// as the text of each member, whatever the members are (literals or types): every old member must still be there, so a
+// union that loses a member, replaces one, or changes a member inside (array(string) to array(number)) fails. A field
+// that was not a union and becomes one, and a union nested inside another validator that changes, also fail. Indexes
+// are recorded but never compared: Convex rebuilds an index from the rows, so no row is lost when one changes.
 //
 // Each fixture directory holds released.json (the previous release) and current.json (the schema to compare, in the
 // same format). Each prints one line; the first failure exits non-zero and names the table and the field.
@@ -35,12 +38,15 @@ const FIXTURES = [
   ["added-table", null],
   ["added-index", null],
   ["required-made-optional", null],
+  ["widened-union", null],
+  ["widened-union-of-types", null],
   ["removed-field", "table users, field displayName is gone"],
   ["retyped-field", "table sessions, field expiresAt changed its validator"],
   ["removed-table", "table accounts is gone"],
   ["optional-made-required", "table users, field bannedAt was optional and is now required"],
   ["added-required-field", "table users, field nickname is new and required"],
-  ["widened-union", "table authEvents, field type changed its validator"],
+  ["narrowed-union", "table authEvents, field type changed its validator"],
+  ["replaced-union-member", "table authEvents, field type changed its validator"],
   ["malformed-snapshot", "is not a valid snapshot"],
 ];
 
@@ -154,6 +160,39 @@ function readSnapshotFile(path, label) {
 
 // ---- the comparison ----
 
+// The members of a union validator written as text, split at the top level only, or null when the text is not a union.
+function unionMembers(text) {
+  if (!text.startsWith("union(") || !text.endsWith(")")) return null;
+  const inner = text.slice("union(".length, -1);
+  const members = [];
+  let depth = 0;
+  let start = 0;
+  let inText = false;
+  for (let at = 0; at < inner.length; at += 1) {
+    const char = inner[at];
+    if (inText) {
+      if (char === "\\") at += 1;
+      else if (char === '"') inText = false;
+    } else if (char === '"') inText = true;
+    else if (char === "(" || char === "{") depth += 1;
+    else if (char === ")" || char === "}") depth -= 1;
+    else if (depth === 0 && inner.startsWith(" | ", at)) {
+      members.push(inner.slice(start, at));
+      start = at + " | ".length;
+      at += " | ".length - 1;
+    }
+  }
+  members.push(inner.slice(start));
+  return members;
+}
+
+// True when `after` is a union that holds every member of the union `before` and possibly more.
+function widensUnion(before, after) {
+  const was = unionMembers(before);
+  const now = unionMembers(after);
+  return was !== null && now !== null && was.every((member) => now.includes(member));
+}
+
 // The ways the current schema loses or changes what the released one had, one line each; empty when it is compatible.
 function compare(released, current) {
   const problems = [];
@@ -166,7 +205,7 @@ function compare(released, current) {
     for (const [field, was] of Object.entries(before.fields)) {
       const now = after.fields[field];
       if (now === undefined) problems.push(`field-removed: table ${table}, field ${field} is gone`);
-      else if (now.validator !== was.validator) {
+      else if (now.validator !== was.validator && !widensUnion(was.validator, now.validator)) {
         problems.push(`validator-changed: table ${table}, field ${field} changed its validator from ${was.validator} to ${now.validator}`);
       } else if (was.optional && !now.optional) problems.push(`became-required: table ${table}, field ${field} was optional and is now required`);
     }

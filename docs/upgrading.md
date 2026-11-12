@@ -13,8 +13,10 @@ Before 1.0.0 a minor version may contain breaking changes. Every breaking change
 
 The Convex component keeps users, accounts, sessions, rate-limit counters, cleanup jobs and auth events in its own tables. A change to those tables is one of two things:
 
-- **Backward compatible.** New optional fields, new tables and new indexes. Existing rows stay valid and need no migration.
+- **Backward compatible.** New optional fields, new tables, new indexes, and a field whose union of allowed values gains members and loses none. Existing rows stay valid and need no migration.
 - **Accompanied by a migration.** Anything else ships with a migration, and the upgrade notes for that version describe it.
+
+Backward compatible does not mean reversible. Once rows hold a new optional field or a new union value, Convex refuses an older schema that does not allow them, so rolling back to an earlier version needs those rows changed first.
 
 A field is never removed or retyped in the same release that stops writing it. The release that stops writing a field keeps the field as it was, so rows written by the earlier release stay valid.
 
@@ -26,10 +28,10 @@ It fails, naming the table and the field, when:
 
 - a table is gone;
 - a field is gone;
-- a field's validator changed, including a union that gained or lost a value;
+- a field's validator changed, other than a union that gained members and lost none; a union that loses a member, or has one replaced, fails;
 - a field that was optional is now required;
 - a new field is required.
 
-It passes when a table gains an optional field, a new table, or a new index, and when a required field becomes optional. It compares tables only: it does not read `CHANGELOG.md` or the upgrade notes, and it does not run a migration.
+It passes when a table gains an optional field, a new table, or a new index, when a required field becomes optional, and when a union gains members and loses none. A union is compared member by member whatever its members are, so adding a type to a union of types passes in the same way as adding a literal. It compares tables only: it does not read `CHANGELOG.md` or the upgrade notes, and it does not run a migration.
 
-The release step refreshes the snapshot with `pnpm check:schema --write-snapshot`, so the next release is compared with this one. Until the first release the snapshot holds the tables as they stand. A change that is meant to break compatibility needs its migration and upgrade notes before the release that refreshes the snapshot.
+The snapshot is refreshed with `pnpm check:schema --write-snapshot` when a release is cut, so the next release is compared with this one. Until the first release the snapshot holds the tables as they stand. A change that is meant to break compatibility needs its migration and upgrade notes before that release.

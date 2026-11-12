@@ -44,7 +44,9 @@ const MEMBERS = PRODUCTS.map(([member]) => member).sort();
 const FIXTURES = [
   ["all-recorded", null],
   ["empty-table", null],
+  ["rows-outside-markers", null],
   ["unrecorded-version", "Convex 1.49.1 is not in any run"],
+  ["rows-outside-and-inside", "WebKit 9.9.9 is not in any run"],
   ["malformed-record", "is not a valid record"],
   ["unknown-product", "is not a valid table"],
   ["missing-markers", "is not a valid table"],

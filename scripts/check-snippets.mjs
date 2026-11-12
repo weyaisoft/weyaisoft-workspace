@@ -10,7 +10,8 @@
 // node. The first word stays `ts`, so editors still highlight the block. Any other fenced block whose info string
 // contains the word "mount" in any case or spacing (`ts  mount=hono`, `ts mount = hono`, `typescript mount=hono`,
 // `ts mount=Hono`, `ts mount=express`) is a near miss and fails the check, naming the file and the line, so a mistyped
-// marker never skips a snippet silently. A block without that word is not a mount snippet and is not read.
+// marker never skips a snippet silently. A block without that word is not a mount snippet and is not read. A fenced
+// block inside a blockquote (every line starting with >) is read like any other.
 //
 // The type check. Each snippet is compiled on its own, in a program of its own, by the installed TypeScript compiler,
 // under the repository's strict settings (tsconfig.base.json) against the built package types: @evo-auth/core,
@@ -21,8 +22,16 @@
 // imports a module that is neither installed nor stubbed fails, naming the module.
 //
 // Output. One line per file checked; the first failure exits non-zero and names the file, the snippet and the line.
-// Every child process starts hidden; the temporary folder is removed at the end.
-import { spawnSync } from "node:child_process";
+// Every child process starts hidden.
+//
+// The temporary folder. Each run works in a folder named evo-snippets-<process id>-<six characters> directly under the
+// OS temporary folder. It is removed at the end, and on SIGINT and SIGTERM (exit status 130 and 143). A hard kill cannot
+// be caught, so each run starts by removing the leftovers of earlier runs: a directory directly under the OS temporary
+// folder whose name has exactly that form, is not a link, and whose process id belongs to no running process. A folder
+// whose process is alive is never touched, so a second run in parallel is safe. If the id was reused by an unrelated
+// process, the folder is kept, which only leaves it behind. Inside a leftover, each link is unlinked as a link and
+// never followed, then the folder is removed.
+import { spawn } from "node:child_process";
 import {
   cpSync,
   existsSync,
@@ -32,12 +41,12 @@ import {
   readdirSync,
   readFileSync,
   realpathSync,
-  rmSync,
+  rmdirSync,
   symlinkSync,
   unlinkSync,
   writeFileSync,
 } from "node:fs";
-import { tmpdir } from "node:os";
+import { constants as osConstants, tmpdir } from "node:os";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -46,12 +55,16 @@ const fixtureRoot = join(root, "scripts", "fixtures", "snippets");
 const stubRoot = join(fixtureRoot, "stubs");
 const TSC = join(root, "node_modules", "typescript", "lib", "tsc.js");
 const WORKSPACE_PACKAGES = ["core", "convex", "react"];
+const FOLDER_PREFIX = "evo-snippets-";
+const FOLDER_NAME = /^evo-snippets-(\d+)-[A-Za-z0-9]{6}$/;
 
-// The mounts, and the compiler's `types` list for each: only the Node mount sees the Node globals.
+// The mounts, and the compiler's `types` list for each. `tanstack-start` has no fixture and no stub: the example app's
+// own route becomes that page's snippet when the example is built, and the docs task adds it. Until then no snippet
+// carries that marker.
 const MOUNTS = new Map([
   ["convex", []],
   ["tanstack-start", []],
-  ["next", []],
+  ["next", ["node"]],
   ["hono", []],
   ["bun", []],
   ["deno", []],
@@ -59,11 +72,10 @@ const MOUNTS = new Map([
 ]);
 const MARKER = /^ts mount=(\S+)$/;
 
-// Each fixture: file under scripts/fixtures/snippets, and the text a failure must contain (null: it must compile).
+// Each fixture: file under scripts/fixtures/snippets, and the text every failure must contain (null: it must compile).
 // A good fixture is named for the mount its one snippet marks.
 const FIXTURES = [
   ["good/convex.md", null],
-  ["good/tanstack-start.md", null],
   ["good/next.md", null],
   ["good/hono.md", null],
   ["good/bun.md", null],
@@ -74,6 +86,7 @@ const FIXTURES = [
   ["bad/unknown-module.md", 'the module "left-pad" is neither installed nor stubbed'],
   ["bad/marker-spacing.md", "looks like a mount marker"],
   ["bad/marker-unknown-name.md", "looks like a mount marker"],
+  ["bad/blockquote-broken.md", "TS2554 Expected 2 arguments, but got 1"],
 ];
 
 // A failure the check expects and explains; main() prints its message, without a stack, and exits 1.
@@ -83,20 +96,29 @@ function fail(message) {
   throw new CheckError(message);
 }
 
+// What an interrupt has to clean up: the workspace folder and the compiler process that is running.
+const live = { workspace: null, child: null };
+
 // ---- finding the snippets ----
 
-// The fenced blocks of a Markdown text: { info, line (of the opening fence, from 1), body }.
+const QUOTE = /^(?:\s*>[ \t]?)+/;
+
+// The fenced blocks of a Markdown text: { info, line (of the opening fence, from 1), body }. A fence opened inside a
+// blockquote is read with the quote marks taken off every line, so it is checked like any other.
 function fencedBlocks(text) {
   const blocks = [];
   let open = null;
-  text.split(/\r?\n/).forEach((line, index) => {
+  text.split(/\r?\n/).forEach((raw, index) => {
     if (open === null) {
+      const quote = QUOTE.exec(raw);
+      const line = quote === null ? raw : raw.slice(quote[0].length);
       const fence = /^(\s*)(`{3,}|~{3,})(.*)$/.exec(line);
       if (fence !== null && !(fence[2].startsWith("`") && fence[3].includes("`"))) {
-        open = { marker: fence[2], indent: fence[1].length, info: fence[3].trim(), line: index + 1, body: [] };
+        open = { marker: fence[2], indent: fence[1].length, info: fence[3].trim(), line: index + 1, body: [], quoted: quote !== null };
       }
       return;
     }
+    const line = open.quoted ? raw.replace(QUOTE, "") : raw;
     const closing = new RegExp(`^\\s*${open.marker[0]}{${open.marker.length},}\\s*$`);
     if (closing.test(line)) {
       blocks.push(open);
@@ -128,21 +150,62 @@ function readSnippets(path, label) {
   return { snippets, problems };
 }
 
-// ---- the compiler ----
+// ---- the temporary folder ----
+
+// Removes a folder tree without ever following a link: each link is unlinked as a link, each directory is emptied and
+// then removed. It uses lstat only, so a junction or symbolic link is never entered.
+function removeTree(path) {
+  const stat = lstatSync(path);
+  if (stat.isSymbolicLink() || !stat.isDirectory()) {
+    unlinkSync(path);
+    return;
+  }
+  for (const entry of readdirSync(path)) removeTree(join(path, entry));
+  rmdirSync(path);
+}
+
+function processIsRunning(id) {
+  try {
+    process.kill(id, 0);
+    return true;
+  } catch (error) {
+    // EPERM means the process exists and belongs to someone else.
+    return error.code === "EPERM";
+  }
+}
+
+// Removes the leftovers of earlier runs; returns how many folders it removed. See the header for what counts as one.
+function sweepLeftovers() {
+  let removed = 0;
+  for (const name of readdirSync(tmpdir())) {
+    const named = FOLDER_NAME.exec(name);
+    if (named === null) continue;
+    const id = Number(named[1]);
+    if (!Number.isSafeInteger(id) || id <= 0 || (id !== process.pid && processIsRunning(id))) continue;
+    const path = join(tmpdir(), name);
+    if (!lstatSync(path).isDirectory() || lstatSync(path).isSymbolicLink()) continue;
+    try {
+      removeTree(path);
+      removed += 1;
+    } catch (error) {
+      console.error(`check-snippets: could not remove the leftover folder ${path}: ${error.message}`);
+    }
+  }
+  return removed;
+}
 
 // A temporary folder whose node_modules links to what the repository has installed and to the workspace packages, so a
 // snippet resolves modules the way an app that installed them would.
 function makeWorkspace() {
-  const dir = mkdtempSync(join(tmpdir(), "evo-snippets-"));
+  const dir = mkdtempSync(join(tmpdir(), `${FOLDER_PREFIX}${process.pid}-`));
+  live.workspace = dir;
   // An app that mounts the handler is an ES module package, as this repository is.
   writeFileSync(join(dir, "package.json"), '{ "type": "module" }\n');
-  const links = [];
   const link = (name, target) => {
     const at = join(dir, "node_modules", name);
     if (existsSync(at)) return;
     mkdirSync(dirname(at), { recursive: true });
     symlinkSync(realpathSync(target), at, "junction");
-    links.push(at);
   };
   for (const modules of [join(root, "node_modules"), join(root, "examples", "tanstack-convex", "node_modules"), join(root, "packages", "react", "node_modules")]) {
     if (!existsSync(modules)) continue;
@@ -153,17 +216,27 @@ function makeWorkspace() {
     }
   }
   for (const name of WORKSPACE_PACKAGES) link(`@evo-auth/${name}`, join(root, "packages", name));
-  return { dir, links };
+  return dir;
 }
 
-// Removes each link itself, never what it points to, and then the folder.
-function removeWorkspace({ dir, links }) {
-  for (const at of links) {
-    if (lstatSync(at).isSymbolicLink()) unlinkSync(at);
-    else throw new Error(`${at} is not a link; refusing to remove it`);
-  }
-  rmSync(dir, { recursive: true, force: true });
+function removeWorkspace() {
+  const dir = live.workspace;
+  live.workspace = null;
+  if (dir !== null && existsSync(dir)) removeTree(dir);
 }
+
+// SIGINT and SIGTERM: stop the compiler that is running, remove the folder and leave with the conventional status.
+function interrupt(signal) {
+  live.child?.kill();
+  try {
+    removeWorkspace();
+  } catch (error) {
+    console.error(`check-snippets: could not remove the temporary folder: ${error.message}`);
+  }
+  process.exit(128 + osConstants.signals[signal]);
+}
+
+// ---- the compiler ----
 
 function requireBuilt() {
   for (const name of WORKSPACE_PACKAGES) {
@@ -182,42 +255,55 @@ function listFiles(directory, prefix = "") {
   return found;
 }
 
+// Runs the compiler hidden; resolves with its exit status and its output. The working folder is the repository, never the
+// temporary folder, so no compiler process holds the temporary folder open.
+function runCompiler(configPath) {
+  return new Promise((done, reject) => {
+    const child = spawn(process.execPath, [TSC, "-p", configPath, "--pretty", "false"], { cwd: root, windowsHide: true, stdio: ["ignore", "pipe", "pipe"] });
+    live.child = child;
+    let output = "";
+    child.stdout.on("data", (chunk) => (output += chunk));
+    child.stderr.on("data", (chunk) => (output += chunk));
+    child.on("error", reject);
+    child.on("close", (status) => {
+      live.child = null;
+      done({ status, output });
+    });
+  });
+}
+
 // Compiles one snippet in its own folder under the workspace; returns the problems, one line each, empty on success.
-function compile(workspace, snippet, label, index) {
-  const directory = join(workspace.dir, `snippet-${index}`);
+async function compile(snippet, label, index) {
+  const directory = join(live.workspace, `snippet-${index}`);
   mkdirSync(directory);
   // The source keeps its own line numbers; the empty export makes it a module even when it imports nothing.
   writeFileSync(join(directory, "snippet.ts"), `${snippet.source}export {};\n`);
   const stubs = join(stubRoot, snippet.mount);
   const stubFiles = existsSync(stubs) ? listFiles(stubs) : [];
   if (stubFiles.length > 0) cpSync(stubs, directory, { recursive: true });
+  const configPath = join(directory, "tsconfig.json");
   writeFileSync(
-    join(directory, "tsconfig.json"),
+    configPath,
     JSON.stringify({
       extends: join(root, "tsconfig.base.json").replaceAll("\\", "/"),
       compilerOptions: { composite: false, declaration: false, incremental: false, noEmit: true, types: MOUNTS.get(snippet.mount) },
       files: ["snippet.ts", ...stubFiles],
     }),
   );
-  const run = spawnSync(process.execPath, [TSC, "-p", join(directory, "tsconfig.json"), "--pretty", "false"], {
-    cwd: directory,
-    encoding: "utf8",
-    windowsHide: true,
-  });
-  if (run.error) fail(`could not start the TypeScript compiler: ${run.error.message}`);
-  if (run.status === 0) return [];
-  const where = `${label}:${snippet.line}: snippet ${snippet.number} (mount=${snippet.mount})`;
+  const { status, output } = await runCompiler(configPath);
+  if (status === 0) return [];
   const problems = [];
-  for (const line of `${run.stdout}${run.stderr}`.split(/\r?\n/)) {
-    const diagnostic = /^(\S+?)\((\d+),\d+\): error (TS\d+): (.*)$/.exec(line);
+  for (const line of output.split(/\r?\n/)) {
+    const diagnostic = /^(.+?)\((\d+),\d+\): error (TS\d+): (.*)$/.exec(line);
     if (diagnostic === null) continue;
     const [, file, row, code, message] = diagnostic;
+    const absolute = resolve(root, file);
     const missing = /^Cannot find module '([^']+)'/.exec(message);
-    const at = file === "snippet.ts" ? `${label}:${snippet.line + Number(row)}` : `${file}:${row}`;
+    const at = absolute === join(directory, "snippet.ts") ? `${label}:${snippet.line + Number(row)}` : `${relative(directory, absolute).replaceAll("\\", "/")}:${row}`;
     const text = missing === null ? message : `${message} (the module "${missing[1]}" is neither installed nor stubbed for mount=${snippet.mount})`;
     problems.push(`${at}: snippet ${snippet.number} (mount=${snippet.mount}): ${code} ${text}`);
   }
-  if (problems.length === 0) problems.push(`${where}: the compiler failed: ${(run.stdout + run.stderr).trim().split(/\r?\n/)[0]}`);
+  if (problems.length === 0) problems.push(`${label}:${snippet.line}: snippet ${snippet.number} (mount=${snippet.mount}): the compiler failed: ${output.trim().split(/\r?\n/)[0]}`);
   return problems;
 }
 
@@ -229,11 +315,11 @@ function report(problems) {
 }
 
 // Checks every snippet of one file; returns { problems, snippets }.
-function checkFile(workspace, path, label, counter) {
+async function checkFile(path, label, counter) {
   const { snippets, problems } = readSnippets(path, label);
   for (const snippet of snippets) {
     counter.next += 1;
-    problems.push(...compile(workspace, snippet, label, counter.next));
+    problems.push(...(await compile(snippet, label, counter.next)));
   }
   return { problems, snippets };
 }
@@ -244,12 +330,12 @@ function markdownFiles(directory) {
     .map((name) => join(directory, name));
 }
 
-function checkRepository(workspace, counter) {
+async function checkRepository(counter) {
   const files = [join(root, "README.md"), ...(existsSync(join(root, "docs")) ? markdownFiles(join(root, "docs")) : [])].filter((path) => existsSync(path));
   let found = 0;
   for (const path of files) {
     const label = relative(root, path).replaceAll("\\", "/");
-    const { problems, snippets } = checkFile(workspace, path, label, counter);
+    const { problems, snippets } = await checkFile(path, label, counter);
     if (!report(problems)) return false;
     found += snippets.length;
     console.log(snippets.length === 0 ? `  ok   ${label}: no mount snippet` : `  ok   ${label}: ${snippets.length} mount snippet${snippets.length === 1 ? "" : "s"} compile`);
@@ -258,7 +344,7 @@ function checkRepository(workspace, counter) {
   return true;
 }
 
-function checkFixtures(workspace, counter) {
+async function checkFixtures(counter) {
   const known = new Set(FIXTURES.map(([name]) => name));
   for (const folder of ["good", "bad"]) {
     for (const entry of readdirSync(join(fixtureRoot, folder))) {
@@ -266,7 +352,7 @@ function checkFixtures(workspace, counter) {
     }
   }
   for (const [name, expected] of FIXTURES) {
-    const { problems, snippets } = checkFile(workspace, join(fixtureRoot, name), name, counter);
+    const { problems, snippets } = await checkFile(join(fixtureRoot, name), name, counter);
     if (expected === null) {
       const mount = name.replace(/^good\/|\.md$/g, "");
       if (snippets.length !== 1 || snippets[0].mount !== mount) {
@@ -277,7 +363,7 @@ function checkFixtures(workspace, counter) {
     } else {
       // Every problem must be the stated one: a fixture that also fails for another reason is not proving its own.
       if (problems.length === 0 || !problems.every((problem) => problem.includes(expected))) {
-        return report([`fixture ${name} did not fail only with "${expected}"; it ${problems.length === 0 ? "compiled" : `failed with ${problems.join("; ")}`}`]);
+        return report([`fixture ${name} did not fail only with "${expected}"; it ${problems.length === 0 ? "passed" : `failed with ${problems.join("; ")}`}`]);
       }
       console.log(`  ok   fixture ${name} fails: ${problems[0]}`);
     }
@@ -285,26 +371,29 @@ function checkFixtures(workspace, counter) {
   return true;
 }
 
-function main() {
+async function main() {
   const args = process.argv.slice(2).filter((value) => value !== "--");
-  let workspace = null;
   try {
     if (args.length > 0) fail(`unknown argument ${args.join(" ")}; this check takes none`);
     requireBuilt();
-    workspace = makeWorkspace();
+    const swept = sweepLeftovers();
+    if (swept > 0) console.log(`check-snippets: removed ${swept} leftover temporary folder${swept === 1 ? "" : "s"} from earlier runs`);
+    process.once("SIGINT", () => interrupt("SIGINT"));
+    process.once("SIGTERM", () => interrupt("SIGTERM"));
+    makeWorkspace();
     const counter = { next: 0 };
     console.log("Mount snippets in README.md and docs/:");
-    if (!checkRepository(workspace, counter)) return 1;
+    if (!(await checkRepository(counter))) return 1;
     console.log("Fixtures (each must behave as stated):");
-    if (!checkFixtures(workspace, counter)) return 1;
+    if (!(await checkFixtures(counter))) return 1;
     console.log("check-snippets: the documented snippets and every fixture behaved as required");
     return 0;
   } catch (error) {
     console.error(error instanceof CheckError ? `check-snippets: ${error.message}` : (error?.stack ?? String(error)));
     return 1;
   } finally {
-    if (workspace !== null) removeWorkspace(workspace);
+    removeWorkspace();
   }
 }
 
-process.exitCode = main();
+process.exitCode = await main();
