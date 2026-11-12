@@ -13,6 +13,12 @@
 //                                     deployment the browser client talks to, over http(s) and its WebSocket;
 //   object-src 'none'                 no plugin content;
 //   base-uri 'none'                   no <base> element can move where relative script URLs load from;
+//   form-action 'self'                a form on these pages can submit only to the app's own origin, so injected
+//                                     markup cannot post a form elsewhere. No page posts a form: sign-in and
+//                                     reverification are top-level navigations and the account actions use fetch.
+//                                     Chrome also applies it to a redirect that follows a form submission, so a form
+//                                     whose answer redirects to a provider's sign-in page would be blocked: start
+//                                     sign-in with SignInButton, never with a form;
 //   frame-ancestors 'none'            no other site can frame the pages, so account actions cannot be clickjacked.
 // The development server allows inline styles as well, and nothing else: Vite's dev client injects <style> elements
 // (for CSS imported from code, and its error overlay) and looks for the nonce in a meta tag's nonce attribute, while
@@ -41,6 +47,7 @@ function productionPolicy(nonce: string): string {
     `connect-src 'self' ${convex.origin} ${convexSocket}`,
     "object-src 'none'",
     "base-uri 'none'",
+    "form-action 'self'",
     "frame-ancestors 'none'",
   ].join("; ");
 }

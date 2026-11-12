@@ -74,6 +74,7 @@ describe.each(MODES)("page requests on the %s server", (mode) => {
         `connect-src 'self' ${convex.origin} ws://${convex.host}`,
         "object-src 'none'",
         "base-uri 'none'",
+        "form-action 'self'",
         "frame-ancestors 'none'",
       ].join("; "),
     );

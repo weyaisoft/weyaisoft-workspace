@@ -8,6 +8,8 @@ import { hydrateRoot } from "react-dom/client";
 import { renderToString } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { PROFILE_PARAM, REVERIFIED_PARAM } from "../../src/components/reverify.js";
+import { REVERIFY_MARKERS } from "../../src/provider/browser.js";
 import { AuthProvider, type AuthProviderProps, useAuthContext } from "../../src/provider/index.js";
 import {
   CONFIG,
@@ -1113,6 +1115,102 @@ describe("the loop-guard marker", () => {
     history.pushState(null, "", "/app?evo_hs=1");
     await mount({ initialState: { state: "signed-out" } });
     expect(location.href).toBe("http://localhost:3000/app");
+  });
+});
+
+describe("the reverification markers", () => {
+  it("are the names the components read back", () => {
+    expect(REVERIFY_MARKERS).toEqual([REVERIFIED_PARAM, PROFILE_PARAM]);
+  });
+
+  it.each([
+    ["evo_reverified alone", "/account?evo_reverified=delete", "/account"],
+    ["evo_profile alone", "/account?evo_profile=menu", "/account"],
+    ["both", "/account?evo_reverified=delete&evo_profile=menu", "/account"],
+  ])("signed out with %s: removed on mount with replaceState and no navigation", async (_name, address, expected) => {
+    const state = { scroll: 40 };
+    history.pushState(state, "", address);
+    const length = history.length;
+    const replace = vi.spyOn(history, "replaceState");
+    const push = vi.spyOn(history, "pushState");
+    await mount({ initialState: { state: "signed-out" } });
+    expect(replace).toHaveBeenCalledExactlyOnceWith(state, "", expected);
+    expect(location.pathname + location.search).toBe(expected);
+    expect(history.state).toEqual(state);
+    expect(history.length).toBe(length);
+    expect(push).not.toHaveBeenCalled();
+  });
+
+  it("signed out: every other parameter, as written and in order, and the fragment survive", async () => {
+    history.pushState(null, "", "/app/page?a=1&evo_reverified=delete&b=x%20y+z&evo_profile=menu&evo_reverified=again&c#frag?evo_profile=menu");
+    await mount({ initialState: { state: "signed-out" } });
+    expect(location.href).toBe("http://localhost:3000/app/page?a=1&b=x%20y+z&c#frag?evo_profile=menu");
+  });
+
+  it("signed out with the loop-guard marker too: all three go, the other parameters stay", async () => {
+    history.pushState(null, "", "/app?evo_hs=1&a=1&evo_reverified=delete&evo_profile=menu");
+    await mount({ initialState: { state: "signed-out" } });
+    expect(location.href).toBe("http://localhost:3000/app?a=1");
+  });
+
+  it("signed out with neither marker: nothing is written", async () => {
+    history.pushState(null, "", "/app/page?evo_reverifiedx=1&a=evo_profile#evo_reverified=delete");
+    const replace = vi.spyOn(history, "replaceState");
+    await mount({ initialState: { state: "signed-out" } });
+    expect(replace).not.toHaveBeenCalled();
+    expect(location.href).toBe("http://localhost:3000/app/page?evo_reverifiedx=1&a=evo_profile#evo_reverified=delete");
+  });
+
+  it("with no initialState and no session: removed once the provider settles signed out", async () => {
+    history.pushState(null, "", "/account?evo_reverified=delete&evo_profile=menu&a=1");
+    const tab = await mount();
+    expect(tab.value()).toMatchObject({ isLoaded: true, isSignedIn: false });
+    expect(location.href).toBe("http://localhost:3000/account?a=1");
+  });
+
+  it("signed in: both stay for the component that consumes them", async () => {
+    history.pushState(null, "", "/account?evo_reverified=delete&evo_profile=menu&a=1");
+    const replace = vi.spyOn(history, "replaceState");
+    const tab = await mount({ initialState: signedIn(makeToken({ ttl: 300 })) });
+    expect(tab.value().isSignedIn).toBe(true);
+    expect(replace).not.toHaveBeenCalled();
+    expect(location.href).toBe("http://localhost:3000/account?evo_reverified=delete&evo_profile=menu&a=1");
+  });
+
+  it("signed out with uat naming a session: they stay while the start-up refresh runs and after it signs the tab in", async () => {
+    setUat(UAT_A);
+    history.pushState(null, "", "/account?evo_reverified=delete");
+    const held = server.hold();
+    const tab = await mount({ initialState: { state: "signed-out" } });
+    expect(location.search).toBe("?evo_reverified=delete");
+    held.resolve(tokenReply(makeToken()));
+    await settle();
+    expect(tab.value().isSignedIn).toBe(true);
+    expect(location.search).toBe("?evo_reverified=delete");
+  });
+
+  it("signed out with uat naming a session: removed when the start-up refresh is refused", async () => {
+    setUat(UAT_A);
+    history.pushState(null, "", "/account?evo_reverified=delete&a=1");
+    server.reply({ status: 401, body: { error: "invalid_refresh" } });
+    const tab = await mount({ initialState: { state: "signed-out" } });
+    await settle();
+    expect(tab.value()).toMatchObject({ isLoaded: true, isSignedIn: false });
+    expect(location.href).toBe("http://localhost:3000/account?a=1");
+  });
+
+  it("removed when a signed-in tab later settles signed out in place, without navigating", async () => {
+    setUat(UAT_A);
+    const tab = await mount({ initialState: signedIn(makeToken({ ttl: 300 })) });
+    history.pushState(null, "", "/account?evo_profile=menu#top");
+    const length = history.length;
+    const push = vi.spyOn(history, "pushState");
+    server.reply({ status: 401, body: { error: "invalid_refresh" } });
+    await advance(270_000);
+    expect(tab.value().isSignedIn).toBe(false);
+    expect(location.href).toBe("http://localhost:3000/account#top");
+    expect(history.length).toBe(length);
+    expect(push).not.toHaveBeenCalled();
   });
 });
 

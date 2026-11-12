@@ -65,7 +65,8 @@ export interface Appearance {
 
 /**
  * Text overrides for the components, by key, merged over the English defaults so a partial override works
- * (REQ-0067). Carried in context untouched; the components define the keys.
+ * (REQ-0067). Carried in context untouched; the components define the keys. signInWith.{provider id}, such as
+ * signInWith.github, sets one provider's sign-in button text and leaves the others on signInWith with their own label.
  */
 export type Localization = Readonly<Record<string, string>>;
 

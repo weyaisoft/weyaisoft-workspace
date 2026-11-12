@@ -122,4 +122,10 @@ describe("searchWithoutMarker", () => {
   it.each(["", "?", "?a=1", "?evo_hsx=1", "?a=evo_hs", "?%E0%A4%A=1"])("returns null when %s carries no marker", (search) => {
     expect(searchWithoutMarker(search, "evo_hs")).toBeNull();
   });
+
+  it("given several names, removes every parameter named any of them in one pass", () => {
+    expect(searchWithoutMarker("?a=1&evo_reverified=delete&b&evo_profile=menu&evo%5Fprofile", "evo_reverified", "evo_profile")).toBe("?a=1&b");
+    expect(searchWithoutMarker("?evo_profile=menu", "evo_reverified", "evo_profile")).toBe("");
+    expect(searchWithoutMarker("?a=evo_profile&evo_reverifiedx=1", "evo_reverified", "evo_profile")).toBeNull();
+  });
 });

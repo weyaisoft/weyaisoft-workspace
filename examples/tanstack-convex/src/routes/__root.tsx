@@ -3,19 +3,23 @@
 // through a server function, the state the request middleware got from getAuth and the browser's part of the config,
 // built on the server by publicConfig; during the server render both are written into the page as data, so the
 // browser starts from them without asking again. It runs once per page load: the provider reads them only when it
-// mounts. ConvexProviderWithEvoAuth sits inside AuthProvider, whose context it reads for the token.
+// mounts. ConvexProviderWithEvoAuth sits inside AuthProvider, whose context it reads for the token. Every page shares
+// the header and the two stylesheets, both served from the app's own origin. ReloadOnIdentityChange reloads the page
+// when another tab signs in as someone else, so this one never keeps showing the previous user's content.
 
 import { publicConfig } from "@evo-auth/core";
-import { AuthProvider } from "@evo-auth/react";
+import { AuthProvider, useAuth } from "@evo-auth/react";
 import { ConvexProviderWithEvoAuth } from "@evo-auth/react/convex";
 import stylesheet from "@evo-auth/react/styles.css?url";
 import { HeadContent, Outlet, Scripts, createRootRoute } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
 import { ConvexReactClient } from "convex/react";
-import type { ReactNode } from "react";
+import { type ReactNode, useEffect } from "react";
 
 import { authConfig } from "../../shared/auth-config.js";
+import { Header } from "../components/header.js";
 import { middlewareAuthState } from "../lib/auth-state.js";
+import appStylesheet from "../styles/app.css?url";
 
 const loadAuthState = createServerFn().handler(({ context }) => ({
   initialState: middlewareAuthState(context),
@@ -30,7 +34,10 @@ export const Route = createRootRoute({
   shouldReload: false,
   head: () => ({
     meta: [{ charSet: "utf-8" }, { name: "viewport", content: "width=device-width, initial-scale=1" }, { title: "Example app" }],
-    links: [{ rel: "stylesheet", href: stylesheet }],
+    links: [
+      { rel: "stylesheet", href: stylesheet },
+      { rel: "stylesheet", href: appStylesheet },
+    ],
   }),
   component: RootComponent,
 });
@@ -45,11 +52,28 @@ function RootComponent(): ReactNode {
       <body>
         <AuthProvider initialState={auth.initialState} publicConfig={auth.publicConfig}>
           <ConvexProviderWithEvoAuth client={convex}>
-            <Outlet />
+            <ReloadOnIdentityChange />
+            <Header />
+            <main className="content">
+              <Outlet />
+            </main>
           </ConvexProviderWithEvoAuth>
         </AuthProvider>
         <Scripts />
       </body>
     </html>
   );
+}
+
+/**
+ * identityChanged turns true when this tab's refresh answered for a different user, because someone signed in as
+ * another account in another tab. The provider has already signed this tab out and never reloads by itself; the page
+ * still shows the first user's content, so it reloads and renders for whoever is signed in now.
+ */
+function ReloadOnIdentityChange(): null {
+  const { identityChanged } = useAuth();
+  useEffect(() => {
+    if (identityChanged) window.location.reload();
+  }, [identityChanged]);
+  return null;
 }

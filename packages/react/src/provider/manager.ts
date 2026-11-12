@@ -21,8 +21,11 @@
 //   alone, since both are on the server's clock.
 // - A 401 is terminal: signed out, broadcast, never retried. A network error and every other status is transient:
 //   retried with backoff only while the current token is still valid (REQ-0090), never sooner than a Retry-After.
+// - Whenever the tab settles signed out it removes the reverification markers from the address, as it removes the
+//   loop-guard marker. A signed-in page's UserProfile or UserButton consumes them; left on a signed-out page they would
+//   open the delete confirmation for whoever signs in next in that tab.
 
-import { searchWithoutMarker, uatSession } from "./browser.js";
+import { REVERIFY_MARKERS, searchWithoutMarker, uatSession } from "./browser.js";
 import type { Start } from "./config.js";
 import { type HeldToken, decodeAccessToken, readClaims, timeToken } from "./token.js";
 import type { AuthUser, GetTokenOptions, PublicConfig } from "./types.js";
@@ -210,12 +213,16 @@ export class TokenManager {
       this.#schedule();
       return;
     }
-    if (!this.#startupPending) return;
+    if (!this.#startupPending) {
+      this.#removeReverifyMarkers();
+      return;
+    }
     const session = this.#readUat();
     this.#signedOutUat = session;
     if (session === null) {
       this.#startupPending = false;
       this.#markLoaded();
+      this.#removeReverifyMarkers();
       return;
     }
     this.#request(true);
@@ -309,6 +316,7 @@ export class TokenManager {
       // The start-up POST with no token held: one try, then signed out with uat left alone.
       if (token === null) {
         this.#markLoaded();
+        this.#removeReverifyMarkers();
         return;
       }
       const now = Date.now();
@@ -466,6 +474,7 @@ export class TokenManager {
     this.#token = null;
     this.#signedOutUat = this.#readUat();
     this.#publish();
+    this.#removeReverifyMarkers();
   }
 
   /**
@@ -480,6 +489,7 @@ export class TokenManager {
     this.#identityChanged = true;
     this.#signedOutUat = this.#readUat();
     this.#publish();
+    this.#removeReverifyMarkers();
   }
 
   /** A 401, a sign-out, or a sign-out broadcast for this tab's session. */
@@ -490,6 +500,7 @@ export class TokenManager {
     this.#startupPending = false;
     this.#signedOutUat = this.#readUat();
     this.#markLoaded();
+    this.#removeReverifyMarkers();
     if (broadcast && sessionId !== null) this.#broadcast({ type: "signed-out", sessionId });
   }
 
@@ -579,8 +590,18 @@ export class TokenManager {
 
   /** Removes the loop-guard marker from the address bar, keeping the path, other parameters, fragment and state. */
   #removeMarker(): void {
+    this.#removeFromAddress([this.config.loopGuardParam]);
+  }
+
+  /** The tab has settled signed out: the reverification markers go from the address bar the same way. */
+  #removeReverifyMarkers(): void {
+    if (this.#running) this.#removeFromAddress(REVERIFY_MARKERS);
+  }
+
+  /** One replaceState with no navigation, and none at all when the address carries none of params. */
+  #removeFromAddress(params: readonly string[]): void {
     const { pathname, search, hash } = window.location;
-    const kept = searchWithoutMarker(search, this.config.loopGuardParam);
+    const kept = searchWithoutMarker(search, ...params);
     if (kept !== null) window.history.replaceState(window.history.state, "", `${pathname}${kept}${hash}`);
   }
 
