@@ -4,9 +4,9 @@
 // classNames slots added beside those defaults, and the --evo-* variables applied after mount through the CSSOM, which a
 // strict style-src does not block. Nothing here renders a style attribute: with no variables, no element gets one.
 
-import { useCallback, useEffect, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useState } from "react";
 
-import { useAuthContext } from "../provider/index.js";
+import { type Appearance, useAuthContext } from "../provider/index.js";
 
 /** Every named part of the styled components and its default class. appearance.classNames is keyed by these names. */
 export const parts = Object.freeze({
@@ -37,6 +37,9 @@ export const parts = Object.freeze({
   profile: "evo-profile",
   profileHeader: "evo-profile-header",
   profileName: "evo-profile-name",
+  /** The signed-in user's own id under the name, with its copy control. */
+  profileId: "evo-profile-id",
+  copyButton: "evo-copy-button",
   section: "evo-section",
   sectionTitle: "evo-section-title",
   list: "evo-list",
@@ -69,21 +72,36 @@ export const ROOT_CLASS = "evo-root";
 /** A function giving a part's class attribute: its default class, then the app's class for that part if it gave one. */
 export type PartClass = (part: AppearancePart) => string;
 
+/**
+ * An appearance that replaces the provider's for the components below it: a component that takes its own appearance
+ * option (AdminPanel) puts the provider's with its own merged over it here, so the dialog and avatar it renders follow it.
+ */
+export const AppearanceScopeContext = createContext<Appearance | undefined>(undefined);
+AppearanceScopeContext.displayName = "EvoAppearanceScope";
+
+/** The appearance in force: the nearest scope's, otherwise the provider's. */
+export function useAppearance(): Appearance | undefined {
+  const scoped = useContext(AppearanceScopeContext);
+  const { appearance } = useAuthContext();
+  return scoped ?? appearance;
+}
+
+/**
+ * The class attribute of one part: `own`, then the app's class for `part` in classNames when it gave a non-blank string.
+ * Unknown names and non-strings are ignored.
+ */
+export function partClassOf(classNames: unknown, part: string, own: string): string {
+  if (classNames === null || typeof classNames !== "object" || !Object.hasOwn(classNames, part)) return own;
+  const extra: unknown = (classNames as Record<string, unknown>)[part];
+  if (typeof extra !== "string") return own;
+  const trimmed = extra.trim();
+  return trimmed === "" ? own : `${own} ${trimmed}`;
+}
+
 /** The class of each part with the app's classNames added beside the defaults. Unknown names and non-strings are ignored. */
 export function usePartClass(): PartClass {
-  const { appearance } = useAuthContext();
-  const classNames = appearance?.classNames;
-  return useCallback(
-    (part: AppearancePart): string => {
-      const own = parts[part];
-      if (classNames === null || typeof classNames !== "object" || !Object.hasOwn(classNames, part)) return own;
-      const extra: unknown = (classNames as Record<string, unknown>)[part];
-      if (typeof extra !== "string") return own;
-      const trimmed = extra.trim();
-      return trimmed === "" ? own : `${own} ${trimmed}`;
-    },
-    [classNames],
-  );
+  const classNames = useAppearance()?.classNames;
+  return useCallback((part: AppearancePart): string => partClassOf(classNames, part, parts[part]), [classNames]);
 }
 
 /**
@@ -92,8 +110,7 @@ export function usePartClass(): PartClass {
  * variables change or the element goes, the ones it set are removed, and an emptied style attribute is removed too.
  */
 export function useVariablesRef(): (element: HTMLElement | null) => void {
-  const { appearance } = useAuthContext();
-  const variables = appearance?.variables;
+  const variables = useAppearance()?.variables;
   const [element, setElement] = useState<HTMLElement | null>(null);
 
   useEffect(() => {

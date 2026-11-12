@@ -5,9 +5,9 @@
 // object below; its key type follows. A provider's sign-in button can also be given its own string, keyed by provider
 // id (signInWithText), with core's label for that provider as the default.
 
-import { useMemo } from "react";
+import { createContext, useContext, useMemo } from "react";
 
-import { useAuthContext } from "../provider/index.js";
+import { type Localization, useAuthContext } from "../provider/index.js";
 
 /** The English defaults, one entry per string the components show. A {name} marks a value the component fills in. */
 export const defaultLocalization = Object.freeze({
@@ -49,6 +49,9 @@ export const defaultLocalization = Object.freeze({
   deleteReverifyAgain: "{provider} needs to confirm it's you again.",
   reverifyStart: "Continue with {provider}",
   deleteUnavailable: "Your account can't be deleted from this page.",
+  userIdLabel: "ID",
+  copyUserId: "Copy user id",
+  copiedUserId: "Copied",
 });
 
 /** A key of the localization object. */
@@ -62,20 +65,43 @@ export type ResolvedLocalization = Readonly<Record<LocalizationKey, string>>;
  * not a string, so a partial or sloppy override can never remove or break a string.
  */
 export function mergeLocalization(override: unknown): ResolvedLocalization {
-  const merged: Record<string, string> = { ...defaultLocalization };
+  return mergeStrings(defaultLocalization, override);
+}
+
+/**
+ * Any set of default strings with an override merged over it, by the rule of mergeLocalization: only the defaults' keys,
+ * and only string values.
+ */
+export function mergeStrings<K extends string>(defaults: Readonly<Record<K, string>>, override: unknown): Readonly<Record<K, string>> {
+  const merged: Record<string, string> = { ...defaults };
   if (override !== null && typeof override === "object") {
-    for (const key of Object.keys(defaultLocalization)) {
+    for (const key of Object.keys(defaults)) {
       if (!Object.hasOwn(override, key)) continue;
       const value: unknown = (override as Record<string, unknown>)[key];
       if (typeof value === "string") merged[key] = value;
     }
   }
-  return Object.freeze(merged) as ResolvedLocalization;
+  return Object.freeze(merged) as Readonly<Record<K, string>>;
+}
+
+/**
+ * A localization that replaces the provider's for the components below it: a component that takes its own
+ * localization option (AdminPanel) puts the provider's with its own merged over it here, so the dialog it renders
+ * follows it.
+ */
+export const LocalizationScopeContext = createContext<Localization | undefined>(undefined);
+LocalizationScopeContext.displayName = "EvoLocalizationScope";
+
+/** The overrides in force: the nearest scope's, otherwise the provider's. */
+export function useLocalizationOverride(): Localization | undefined {
+  const scoped = useContext(LocalizationScopeContext);
+  const { localization } = useAuthContext();
+  return scoped ?? localization;
 }
 
 /** The text to show: the provider's localization merged over the English defaults. */
 export function useLocalization(): ResolvedLocalization {
-  const { localization } = useAuthContext();
+  const localization = useLocalizationOverride();
   return useMemo(() => mergeLocalization(localization), [localization]);
 }
 

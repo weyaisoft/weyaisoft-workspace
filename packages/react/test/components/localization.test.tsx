@@ -22,6 +22,7 @@ const DATA: StateData = {
   picture: "https://avatars.example.com/u/1",
   config: { ...CONFIG, providers: [{ id: "github", label: "Гитхаб" }, { id: "gitlab", label: "Гитлаб" }] },
   localization: MARKED,
+  userId: "2026-1112-0042",
 };
 
 const ACCESSIBLE_ATTRIBUTES = ["aria-label", "aria-description", "aria-valuetext", "alt", "title", "placeholder"];

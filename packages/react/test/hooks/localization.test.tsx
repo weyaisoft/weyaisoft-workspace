@@ -64,6 +64,9 @@ describe("defaultLocalization", () => {
       deleteReverifyAgain: "{provider} needs to confirm it's you again.",
       reverifyStart: "Continue with {provider}",
       deleteUnavailable: "Your account can't be deleted from this page.",
+      userIdLabel: "ID",
+      copyUserId: "Copy user id",
+      copiedUserId: "Copied",
     });
   });
 });

@@ -218,6 +218,12 @@ a:focus-visible {
   padding: 1.5rem 1rem 3rem;
 }
 
+/* The admin page: AdminPanel is laid out for desktop widths and takes up to 1184 px, so its column is wider. */
+.content:has(> .evo-admin) {
+  max-width: calc(1184px + 2rem);
+  padding-block-start: 2rem;
+}
+
 /* The sign-in page: the card, and the line above it when a sign-in did not finish, centred in the column. */
 .content > .evo-card {
   margin: 2.5rem auto 0;

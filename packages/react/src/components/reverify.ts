@@ -4,7 +4,9 @@
 // {basePath}/{provider}/start?intent=reverify with a redirect back to itself carrying two markers: evo_reverified=delete,
 // and evo_profile=menu when the profile was open in UserButton's dialog. Back on the page the markers only reopen the
 // confirmation; the delete itself always waits for another click, so no address alone deletes an account. That click
-// guards against a stray link, not against a script running on the page, which can send the delete itself.
+// guards against a stray link, not against a script running on the page, which can send the delete itself. AdminPanel
+// uses the same round trip for ban, unban and delete, with its own evo_reverified values, which name the action and the
+// user it targets; they open only its confirmation, never UserProfile's.
 
 import { isRelativeRedirect } from "../controls/redirect.js";
 import type { PublicConfig } from "../provider/index.js";
@@ -51,8 +53,16 @@ export function readMarkers(search: string): Markers {
  * the redirect rule accepts.
  */
 export function returnPath(pathname: string, search: string, inMenu: boolean): string | null {
+  return returnPathWith(pathname, search, "delete", inMenu);
+}
+
+/**
+ * The redirect back to this page with evo_reverified set to `pending` (encoded), and evo_profile=menu when inMenu: its
+ * path and query with any earlier markers removed, or null when that is not a relative path the redirect rule accepts.
+ */
+export function returnPathWith(pathname: string, search: string, pending: string, inMenu: boolean): string | null {
   const { rest } = readMarkers(search);
-  const markers = `${REVERIFIED_PARAM}=delete${inMenu ? `&${PROFILE_PARAM}=menu` : ""}`;
+  const markers = `${REVERIFIED_PARAM}=${encodeURIComponent(pending)}${inMenu ? `&${PROFILE_PARAM}=menu` : ""}`;
   const value = `${pathname}${rest === "" ? "?" : `${rest}&`}${markers}`;
   return isRelativeRedirect(value) ? value : null;
 }

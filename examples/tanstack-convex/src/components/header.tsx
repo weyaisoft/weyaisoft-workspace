@@ -18,6 +18,7 @@ export function Header(): ReactNode {
         <Link to="/">Home</Link>
         <Link to="/protected">Protected</Link>
         <Link to="/profile">Profile</Link>
+        <Link to="/admin">Admin</Link>
       </nav>
       <div className="site-account">
         <SignedIn>

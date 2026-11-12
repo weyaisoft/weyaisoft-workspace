@@ -1,7 +1,8 @@
 // trace: BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0006 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0029 BRN-0031 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 REQ-0027 REQ-0029 REQ-0035 REQ-0036 REQ-0043 REQ-0071 REQ-0077 REQ-0080 REQ-0090 ARC-0024 ARC-0025 IMP-0024 TST-0022 TST-0023 TST-0024 TST-0025 TST-0026 TST-0062
 // The real stack one browser project runs against, hidden and on the loopback address only: a fake GitHub, the pinned
 // local Convex backend (started through the local-backend suite's own helpers), a scratch copy of the example app in
-// which only shared/providers.ts differs, that copy's Convex functions deployed as a self-hosted deployment, and the
+// which only shared/providers.ts differs (and the admins list of shared/auth-config.ts while a test sets it with
+// listAdmins), that copy's Convex functions deployed as a self-hosted deployment, and the
 // copy's dev server on port 3000. Throwaway values are made in memory and reach a child only through its environment or
 // its standard input; nothing here prints or writes one.
 //
@@ -33,6 +34,9 @@ export const AVATAR_URL = "https://avatars.evo-auth.invalid/u/4242.png";
 const APP_ENTRIES = ["package.json", "vite.config.ts", "src", "shared", "convex"] as const;
 /** The one file the copy changes (ARC-0024). */
 export const SWAPPED_FILE = "shared/providers.ts";
+/** The shared config module, which listAdmins rewrites in the copy, and the example's empty admins list in it. */
+const CONFIG_FILE = "shared/auth-config.ts";
+const EMPTY_ADMINS = "admins: { userIds: [] },";
 
 /** What the example's shared/providers.ts becomes in the copy. */
 function swappedProviders(loginBase: string, apiBase: string): string {
@@ -213,6 +217,11 @@ export interface Stack {
   appOutput(): string;
   /** The auth events the component has stored, read with the Convex command line as a developer would. */
   events(): Promise<StoredEvent[]>;
+  /**
+   * Lists these user ids in admins.userIds of the copy's shared config module and deploys the copy's Convex functions
+   * again, as an operator does (REQ-0098); an empty list puts the example's config back.
+   */
+  listAdmins(userIds: readonly string[]): Promise<void>;
   /** Stops everything this stack started, confirms each process is gone and its ports are closed, and removes its folders. */
   stop(): Promise<void>;
 }
@@ -380,6 +389,13 @@ export async function startStack(): Promise<Stack> {
           .split("\n")
           .filter((line) => line.trim().startsWith("{"))
           .map((line) => JSON.parse(line) as StoredEvent);
+      },
+      async listAdmins(userIds) {
+        const file = join(activeCopy.path, CONFIG_FILE);
+        const example = readFileSync(join(EXAMPLE_DIR, CONFIG_FILE), "utf8");
+        if (!example.includes(EMPTY_ADMINS)) throw new Error(`the example's ${CONFIG_FILE} no longer holds ${EMPTY_ADMINS}`);
+        writeFileSync(file, userIds.length === 0 ? example : example.replace(EMPTY_ADMINS, `admins: { userIds: ${JSON.stringify(userIds)} },`));
+        await deployCopy(activeRun, activeCopy.path);
       },
       async stop() {
         try {

@@ -1,0 +1,792 @@
+// SPDX-License-Identifier: MIT
+// trace: BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0029 BRN-0031 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 BRN-0067 BRN-0068 BRN-0069 BRN-0070 BRN-0071 BRN-0072 BRN-0073 BRN-0074 BRN-0075 BRN-0076 BRN-0077 REQ-0028 REQ-0091 REQ-0098 REQ-0102 ARC-0037 ARC-0047 IMP-0062
+// One user's page (ARC-0047): the header with the id, the providers and the write controls, and three tabs: the
+// overview (details, public metadata read-only, linked accounts, a summary of the sessions), the live sessions with
+// revoke one and revoke all, and the user's events.
+//
+// The page offers no write control on the signed-in admin or on a user the detail marks isAdmin; the server refuses
+// those writes anyway. Ban, unban and delete open a confirmation. Its confirm click sends the action; on 403
+// reverification_required the browser goes at once to the provider's reverification start (REQ-0028, ARC-0037) with a
+// redirect back to this page whose evo_reverified marker names the action and the user. Back on the page, the panel
+// opens this user's page and the same confirmation, which says the admin has confirmed, and sends nothing until it is
+// clicked again: no address alone performs an action. Revoking sessions needs no reverification.
+
+import { type KeyboardEvent, type ReactNode, type RefObject, useCallback, useEffect, useId, useRef, useState } from "react";
+
+import { Avatar, avatarHue } from "../components/avatar.js";
+import { Dialog } from "../components/dialog.js";
+import { ProviderTile } from "../components/icons.js";
+import { reverifyProvider, reverifyUrl, returnPathWith } from "../components/reverify.js";
+import { describeUserAgent } from "../components/userAgent.js";
+import { navigation } from "../controls/navigate.js";
+import type { UserAccount } from "../hooks/index.js";
+import { formatMessage } from "../localization/index.js";
+import type { AdminSession, Outcome, SessionList, UserDetail, WriteAction } from "./api.js";
+import { Badge, Button, EmptyState, IdChip, JsonView, ProviderChip, StatusBadge } from "./bits.js";
+import { labelOf, placeOf, usePanel } from "./context.js";
+import { EventList } from "./events.js";
+import { day, dayTime, isoOf, shortId } from "./format.js";
+import { AdminIcon } from "./icons.js";
+import { PanelHeader } from "./users.js";
+
+export type UserTab = "overview" | "sessions" | "events";
+
+/** A confirmation the page should open once the user is loaded: one the admin came back to from reverification. */
+export interface PendingAction {
+  readonly action: WriteAction;
+  readonly userId: string;
+}
+
+/** The evo_reverified value that carries an action and its target through reverification. */
+export function pendingMarker(action: WriteAction, userId: string): string {
+  return `admin-${action}:${userId}`;
+}
+
+/** The action and target of an evo_reverified value, or null when it is not one of the panel's. */
+export function readPending(value: string | null): PendingAction | null {
+  if (value === null) return null;
+  const match = /^admin-(ban|unban|delete):([\x21-\x7e]{1,64})$/.exec(value);
+  return match === null ? null : { action: match[1] as WriteAction, userId: match[2] as string };
+}
+
+type Problem = "failed" | "rate-limited" | "unavailable" | "again" | "no-reverify";
+type FailReason = "rate-limited" | "unavailable" | "failed";
+const reasonOf = (kind: Outcome<unknown>["kind"]): FailReason => (kind === "rate-limited" || kind === "unavailable" ? kind : "failed");
+
+function deviceOf(userAgent: string, sessionDevice: string, unknown: string): string {
+  const { browser, system } = describeUserAgent(userAgent);
+  if (browser !== null && system !== null) return formatMessage(sessionDevice, { browser, system });
+  if (browser !== null || system !== null) return (browser ?? system) as string;
+  const raw = userAgent.trim();
+  return raw === "" ? unknown : raw;
+}
+
+function deviceIcon(userAgent: string): "phone" | "laptop" {
+  const { system } = describeUserAgent(userAgent);
+  return system === "iOS" || system === "Android" ? "phone" : "laptop";
+}
+
+/** Whether a response carried the email fields for any account; when it did not, nothing is shown in their place. */
+const carriesEmail = (detail: UserDetail): boolean => detail.accounts.some((account) => account.email !== undefined);
+
+function ErrorLine({ reason }: { readonly reason: FailReason }): ReactNode {
+  const { part, text } = usePanel();
+  return (
+    <p role="alert" className={part("adminMessage")}>
+      {reason === "rate-limited" ? text.rateLimited : reason === "unavailable" ? text.serverUnavailable : text.actionFailed}
+    </p>
+  );
+}
+
+// ---- the confirmation ------------------------------------------------------------------------------------------------
+
+interface ConfirmProps {
+  readonly action: WriteAction;
+  readonly detail: UserDetail;
+  readonly liveSessions: number;
+  readonly returned: boolean;
+  readonly myAccounts: readonly UserAccount[] | undefined;
+  readonly returnFocus: RefObject<HTMLElement | null>;
+  readonly onClose: () => void;
+  readonly onDone: (action: WriteAction) => void;
+}
+
+function Confirm({ action, detail, liveSessions, returned, myAccounts, returnFocus, onClose, onDone }: ConfirmProps): ReactNode {
+  const { api, part, basePart, text, base, config, lost, backToUsers } = usePanel();
+  const [sending, setSending] = useState(false);
+  const [problem, setProblem] = useState<Problem | null>(null);
+  const sendingRef = useRef(false);
+  const mounted = useRef(true);
+  const cancelRef = useRef<HTMLButtonElement>(null);
+  const name = detail.displayName;
+  const provider = labelOf(config, reverifyProvider(myAccounts, config) ?? config.providers[0]?.id ?? "");
+
+  useEffect(
+    () => () => {
+      mounted.current = false;
+    },
+    [],
+  );
+
+  // Only ever called from a click: the confirm button of a first attempt, or the control shown after a second 403.
+  const startReverification = (): void => {
+    const id = reverifyProvider(myAccounts, config);
+    const { pathname, search } = window.location;
+    const back = id === null ? null : returnPathWith(pathname, search, pendingMarker(action, detail.id), false);
+    const url = id === null || back === null ? null : reverifyUrl(config, id, back);
+    if (url === null) {
+      setProblem("no-reverify");
+      return;
+    }
+    navigation.assign(url);
+  };
+
+  const confirm = async (): Promise<void> => {
+    if (sendingRef.current) return;
+    sendingRef.current = true;
+    setSending(true);
+    setProblem(null);
+    const outcome = await api.write(action, detail.id);
+    if (!mounted.current) return;
+    sendingRef.current = false;
+    setSending(false);
+    if (outcome.kind === "ok") onDone(action);
+    else if (outcome.kind === "reverify") {
+      if (returned) setProblem("again");
+      else startReverification();
+    } else if (outcome.kind === "signed-out") lost();
+    else if (outcome.kind === "not-found") backToUsers();
+    else setProblem(reasonOf(outcome.kind));
+  };
+
+  const copy = {
+    ban: { icon: "ban", tone: "danger", title: text.banTitle, body: text.banBody, ok: text.banConfirm, busy: text.banning, returnedText: text.banReturned },
+    unban: { icon: "checkCircle", tone: "success", title: text.unbanTitle, body: text.unbanBody, ok: text.unbanConfirm, busy: text.unbanning, returnedText: text.unbanReturned },
+    delete: {
+      icon: "trash",
+      tone: "danger",
+      title: text.deleteUserTitle,
+      body: detail.accounts.length === 1 ? text.deleteUserBodyOne : text.deleteUserBodyMany,
+      ok: text.deleteUserConfirm,
+      busy: text.deletingUser,
+      returnedText: text.deleteUserReturned,
+    },
+  } as const;
+  const c = copy[action];
+
+  return (
+    <Dialog
+      role="alertdialog"
+      icon={
+        <span data-evo-tone={c.tone}>
+          <AdminIcon name={c.icon} size={18} />
+        </span>
+      }
+      title={formatMessage(c.title, { name })}
+      onClose={onClose}
+      returnFocus={returnFocus}
+      initialFocus={cancelRef}
+      footer={
+        <>
+          <button ref={cancelRef} type="button" className={basePart("cancelButton")} onClick={onClose}>
+            {base.cancel}
+          </button>
+          <button
+            type="button"
+            className={basePart("confirmButton")}
+            data-evo-variant={action === "unban" ? "primary" : undefined}
+            aria-disabled={sending ? true : undefined}
+            aria-busy={sending ? true : undefined}
+            onClick={() => void confirm()}
+          >
+            <AdminIcon name={c.icon} />
+            {sending ? c.busy : c.ok}
+          </button>
+        </>
+      }
+    >
+      <p>{formatMessage(c.body, { name, count: String(detail.accounts.length) })}</p>
+      <div className={part("dialogUser")}>
+        <Avatar name={name} picture={detail.avatarUrl} />
+        <div>
+          <span data-evo-name="">{name}</span>
+          <span data-evo-mono="">{detail.id}</span>
+        </div>
+      </div>
+      {action === "ban" ? (
+        <p className={part("consequence")} data-evo-tone="warning">
+          <AdminIcon name="logOut" size={14} />
+          {liveSessions === 1 ? text.banEndsOne : formatMessage(text.banEndsMany, { count: String(liveSessions) })}
+        </p>
+      ) : null}
+      {action === "delete" ? (
+        <p className={part("consequence")} data-evo-tone="danger">
+          <AdminIcon name="alert" size={14} />
+          {text.deleteUserFinal}
+        </p>
+      ) : null}
+      {returned && problem === null ? (
+        <div className={part("banner")} data-evo-tone="info" role="status">
+          <AdminIcon name="shieldCheck" />
+          <div>{formatMessage(c.returnedText, { provider, name })}</div>
+        </div>
+      ) : null}
+      {problem === "failed" || problem === "rate-limited" || problem === "unavailable" ? <ErrorLine reason={problem} /> : null}
+      {problem === "no-reverify" ? (
+        <p role="alert" className={part("adminMessage")}>
+          {text.reverifyUnavailable}
+        </p>
+      ) : null}
+      {problem === "again" ? (
+        <p role="alert" className={part("adminMessage")}>
+          {formatMessage(base.deleteReverifyAgain, { provider })}{" "}
+          <button type="button" className={basePart("reverifyButton")} onClick={startReverification}>
+            {formatMessage(base.reverifyStart, { provider })}
+          </button>
+        </p>
+      ) : null}
+    </Dialog>
+  );
+}
+
+// ---- sessions ----------------------------------------------------------------------------------------------------------
+
+function SessionsCard({ detail, sessions, locked, onChanged }: { readonly detail: UserDetail; readonly sessions: SessionList; readonly locked: boolean; readonly onChanged: () => void }): ReactNode {
+  const { api, part, text, base, notify, lost, backToUsers } = usePanel();
+  const [revoking, setRevoking] = useState<readonly string[]>([]);
+  const [revokingAll, setRevokingAll] = useState(false);
+  const [failed, setFailed] = useState<FailReason | null>(null);
+  const titleId = useId();
+  const mounted = useRef(true);
+  useEffect(
+    () => () => {
+      mounted.current = false;
+    },
+    [],
+  );
+
+  const settle = (outcome: Outcome<true>, done: () => void): void => {
+    if (!mounted.current) return;
+    if (outcome.kind === "ok") {
+      done();
+      onChanged();
+    } else if (outcome.kind === "signed-out") lost();
+    else if (outcome.kind === "not-found") backToUsers();
+    else setFailed(reasonOf(outcome.kind));
+  };
+
+  const revoke = (session: AdminSession): void => {
+    if (revoking.includes(session.sessionId) || revokingAll) return;
+    setRevoking((current) => [...current, session.sessionId]);
+    setFailed(null);
+    void api.revoke(detail.id, session.sessionId).then((outcome) => {
+      if (mounted.current) setRevoking((current) => current.filter((id) => id !== session.sessionId));
+      settle(outcome, () => notify(text.toastSessionRevoked));
+    });
+  };
+
+  const revokeAll = (): void => {
+    if (revokingAll || revoking.length > 0) return;
+    const count = sessions.sessions.length;
+    setRevokingAll(true);
+    setFailed(null);
+    void api.revokeAll(detail.id).then((outcome) => {
+      if (mounted.current) setRevokingAll(false);
+      settle(outcome, () => notify(count === 1 ? text.toastRevokedOne : formatMessage(text.toastRevokedMany, { count: String(count) })));
+    });
+  };
+
+  const list = sessions.sessions;
+  return (
+    <section className={part("adminCard")} data-evo-clip="" aria-labelledby={titleId}>
+      <div className={part("cardHeader")}>
+        <h3 id={titleId} className={part("cardTitle")}>
+          <AdminIcon name="laptop" />
+          {text.liveSessionsTitle}
+        </h3>
+        <span data-evo-sub="">{text.liveSessionsSource}</span>
+        <div data-evo-end="">
+          {!locked && list.length > 0 ? (
+            <Button variant="danger-soft" small icon="logOut" aria-disabled={revokingAll || revoking.length > 0 ? true : undefined} aria-busy={revokingAll ? true : undefined} onClick={revokeAll}>
+              {revokingAll ? text.revokingAll : text.revokeAll}
+            </Button>
+          ) : null}
+        </div>
+      </div>
+      {failed !== null ? <ErrorLine reason={failed} /> : null}
+      {list.length > 0 ? (
+        <>
+          <div className={part("adminSessionRow")} data-evo-head="">
+            <span />
+            <span>{text.columnDevice}</span>
+            <span>{text.created}</span>
+            <span>{text.columnExpires}</span>
+            <span />
+          </div>
+          <ul data-evo-sessions="">
+            {list.map((session) => {
+              const device = deviceOf(session.userAgent, base.sessionDevice, base.sessionUnknown);
+              const busy = revoking.includes(session.sessionId);
+              return (
+                <li key={session.sessionId} className={part("adminSessionRow")}>
+                  <span data-evo-device="" aria-hidden="true">
+                    <AdminIcon name={deviceIcon(session.userAgent)} />
+                  </span>
+                  <div>
+                    <div data-evo-device-name="">{device}</div>
+                    <div data-evo-mono="">{shortId(session.sessionId)}</div>
+                  </div>
+                  <time dateTime={isoOf(session.createdAt)}>{dayTime(session.createdAt)}</time>
+                  <time dateTime={isoOf(session.expiresAt)}>{dayTime(session.expiresAt)}</time>
+                  <div data-evo-action="">
+                    {locked ? null : (
+                      <button
+                        type="button"
+                        className={part("adminRevokeButton")}
+                        aria-label={formatMessage(busy ? base.revokingSessionLabel : base.revokeSessionLabel, { device })}
+                        aria-disabled={busy || revokingAll ? true : undefined}
+                        aria-busy={busy ? true : undefined}
+                        onClick={() => revoke(session)}
+                      >
+                        {busy ? base.revoking : base.revokeSession}
+                      </button>
+                    )}
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+          {sessions.truncated ? <p data-evo-notice="">{text.sessionsTruncatedAdmin}</p> : null}
+        </>
+      ) : (
+        <EmptyState icon="laptop" title={text.sessionsEmptyTitle}>
+          <p>{detail.bannedAt !== null ? text.sessionsEmptyBanned : text.sessionsEmptyBody}</p>
+        </EmptyState>
+      )}
+    </section>
+  );
+}
+
+// ---- the overview ------------------------------------------------------------------------------------------------------
+
+function Overview({ detail, sessions, onTab }: { readonly detail: UserDetail; readonly sessions: SessionList; readonly onTab: (tab: UserTab) => void }): ReactNode {
+  const { part, text, base, config } = usePanel();
+  const ids = { details: useId(), metadata: useId(), accounts: useId(), sessions: useId() };
+  const primary = detail.accounts[0];
+  const withEmail = carriesEmail(detail);
+  const metadataEmpty = Object.keys(detail.publicMetadata).length === 0;
+  const verifiedBadge = (verified: boolean | undefined): ReactNode =>
+    verified === true ? (
+      <Badge tone="success" small icon="check">
+        {text.verified}
+      </Badge>
+    ) : (
+      <Badge small>{text.notVerified}</Badge>
+    );
+  const live = sessions.sessions;
+
+  return (
+    <div data-evo-grid="">
+      <div data-evo-stack="">
+        <section className={part("adminCard")} aria-labelledby={ids.details}>
+          <div className={part("cardHeader")}>
+            <h3 id={ids.details} className={part("cardTitle")}>
+              <AdminIcon name="user" />
+              {text.detailsTitle}
+            </h3>
+          </div>
+          <dl className={part("details")}>
+            <dt>{text.displayName}</dt>
+            <dd>{detail.displayName}</dd>
+            <dt>{text.login}</dt>
+            <dd>
+              {primary !== undefined && primary.login !== "" ? `@${primary.login}` : <span data-evo-none="">{text.noLogin}</span>}
+              {primary !== undefined ? <span data-evo-sub="">{formatMessage(text.loginFrom, { provider: labelOf(config, primary.provider) })}</span> : null}
+            </dd>
+            {withEmail && primary !== undefined ? (
+              <>
+                <dt>{text.primaryEmail}</dt>
+                <dd>
+                  {typeof primary.email === "string" ? (
+                    <>
+                      {primary.email}
+                      {verifiedBadge(primary.emailVerified)}
+                    </>
+                  ) : (
+                    <span data-evo-none="">{formatMessage(text.primaryEmailNone, { provider: labelOf(config, primary.provider) })}</span>
+                  )}
+                </dd>
+              </>
+            ) : null}
+            <dt>{text.created}</dt>
+            <dd data-evo-numeric="">
+              <time dateTime={isoOf(detail.createdAt)}>{dayTime(detail.createdAt)}</time>
+            </dd>
+            <dt>{text.status}</dt>
+            <dd>
+              <StatusBadge banned={detail.bannedAt !== null} />
+            </dd>
+            <dt>{text.role}</dt>
+            <dd>
+              {detail.isAdmin ? (
+                <Badge tone="violet" icon="shield">
+                  {text.badgeAdmin}
+                </Badge>
+              ) : (
+                <span data-evo-cell="muted">{text.roleUser}</span>
+              )}
+            </dd>
+          </dl>
+        </section>
+        <section className={part("adminCard")} aria-labelledby={ids.metadata}>
+          <div className={part("cardHeader")}>
+            <h3 id={ids.metadata} className={part("cardTitle")}>
+              <AdminIcon name="braces" />
+              {text.metadataTitle}
+            </h3>
+            <span data-evo-sub="">{text.metadataSource}</span>
+            <div data-evo-end="">
+              <Badge icon="lock">{text.readOnly}</Badge>
+            </div>
+          </div>
+          {metadataEmpty ? (
+            <div className={part("metadata")} data-evo-empty="">
+              <AdminIcon name="braces" />
+              <span>{text.metadataEmpty}</span>
+            </div>
+          ) : (
+            <JsonView value={detail.publicMetadata} label={text.metadataLabel} />
+          )}
+        </section>
+      </div>
+      <div data-evo-stack="">
+        <section className={part("adminCard")} aria-labelledby={ids.accounts}>
+          <div className={part("cardHeader")}>
+            <h3 id={ids.accounts} className={part("cardTitle")}>
+              <AdminIcon name="link" />
+              {base.accountsTitle}
+            </h3>
+            <div data-evo-end="">
+              <span data-evo-sub="" data-evo-numeric="">
+                {detail.accounts.length}
+              </span>
+            </div>
+          </div>
+          <ul data-evo-accounts="">
+            {detail.accounts.map((account, index) => (
+              <li key={`${account.provider}\n${account.login}\n${index}`} className={part("account")}>
+                <ProviderTile index={placeOf(config, account.provider)} label={labelOf(config, account.provider)} />
+                <div>
+                  <div data-evo-account-top="">
+                    <b>{labelOf(config, account.provider)}</b>
+                    {index === 0 ? <Badge small>{text.primaryAccount}</Badge> : null}
+                  </div>
+                  <div data-evo-account-line="">{account.login !== "" ? `@${account.login}` : <span data-evo-none="">{text.noLogin}</span>}</div>
+                  {account.email === undefined ? null : (
+                    <div data-evo-account-line="">
+                      {typeof account.email === "string" ? (
+                        <>
+                          {account.email}
+                          {verifiedBadge(account.emailVerified)}
+                        </>
+                      ) : (
+                        <span data-evo-none="">{text.accountNoEmail}</span>
+                      )}
+                    </div>
+                  )}
+                  <div data-evo-account-line="" data-evo-numeric="">
+                    <AdminIcon name="calendar" size={13} />
+                    <time dateTime={isoOf(account.linkedAt)}>{formatMessage(base.accountLinked, { date: day(account.linkedAt) })}</time>
+                  </div>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+        <section className={part("adminCard")} aria-labelledby={ids.sessions}>
+          <div className={part("cardHeader")}>
+            <h3 id={ids.sessions} className={part("cardTitle")}>
+              <AdminIcon name="laptop" />
+              {base.sessionsTitle}
+            </h3>
+          </div>
+          <div data-evo-card-pad="">
+            <div data-evo-stat="">
+              <b>{live.length}</b>
+              <span>{live.length === 1 ? text.liveSessionOne : text.liveSessionMany}</span>
+            </div>
+            {live.length > 0 ? (
+              <ul data-evo-devices="">
+                {live.map((session) => (
+                  <li key={session.sessionId}>
+                    <span data-evo-device="" aria-hidden="true">
+                      <AdminIcon name={deviceIcon(session.userAgent)} size={14} />
+                    </span>
+                    {deviceOf(session.userAgent, base.sessionDevice, base.sessionUnknown)}
+                    <time dateTime={isoOf(session.createdAt)}>{day(session.createdAt)}</time>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p data-evo-notice="">{text.noLiveSessionsShort}</p>
+            )}
+          </div>
+          <div data-evo-card-footer="">
+            <button type="button" data-evo-text-link="" onClick={() => onTab("sessions")}>
+              {text.viewSessions}
+              <AdminIcon name="arrowRight" size={14} />
+            </button>
+          </div>
+        </section>
+      </div>
+    </div>
+  );
+}
+
+// ---- the page ----------------------------------------------------------------------------------------------------------
+
+type Load = { readonly state: "loading" } | { readonly state: "done"; readonly detail: UserDetail; readonly sessions: SessionList } | { readonly state: "failed"; readonly reason: FailReason };
+
+interface UserViewProps {
+  readonly userId: string;
+  readonly tab: UserTab;
+  readonly onTab: (tab: UserTab) => void;
+  readonly onSection: (section: "users" | "events") => void;
+  /** A confirmation to open once the user is loaded: the admin came back from reverification for it. */
+  readonly pending: PendingAction | null;
+  readonly onPendingSeen: () => void;
+  readonly myAccounts: readonly UserAccount[] | undefined;
+}
+
+const TABS: readonly { readonly tab: UserTab; readonly icon: "grid" | "laptop" | "activity" }[] = [
+  { tab: "overview", icon: "grid" },
+  { tab: "sessions", icon: "laptop" },
+  { tab: "events", icon: "activity" },
+];
+
+export function UserView({ userId, tab, onTab, onSection, pending, onPendingSeen, myAccounts }: UserViewProps): ReactNode {
+  const { api, part, text, base, me, notify, lost, backToUsers } = usePanel();
+  const [load, setLoad] = useState<Load>({ state: "loading" });
+  const [attempt, setAttempt] = useState(0);
+  const [dialog, setDialog] = useState<{ readonly action: WriteAction; readonly returned: boolean } | null>(null);
+  const banRef = useRef<HTMLButtonElement>(null);
+  const deleteRef = useRef<HTMLButtonElement>(null);
+  const tabIds = { overview: useId(), sessions: useId(), events: useId() };
+  const panelId = useId();
+
+  const reload = useCallback(() => setAttempt((n) => n + 1), []);
+
+  useEffect(() => {
+    let live = true;
+    void Promise.all([api.user(userId), api.sessions(userId)]).then(([detail, sessions]) => {
+      if (!live) return;
+      if (detail.kind === "ok" && sessions.kind === "ok") {
+        setLoad({ state: "done", detail: detail.value, sessions: sessions.value });
+        return;
+      }
+      const failed = detail.kind === "ok" ? sessions : detail;
+      if (failed.kind === "signed-out") lost();
+      else if (failed.kind === "not-found") backToUsers();
+      else setLoad({ state: "failed", reason: reasonOf(failed.kind) });
+    });
+    return () => {
+      live = false;
+    };
+  }, [api, userId, attempt, lost, backToUsers]);
+
+  const detail = load.state === "done" ? load.detail : null;
+  const locked = detail === null || detail.id === me || detail.isAdmin;
+
+  // Back from reverification: once the user is loaded, the confirmation for that action opens, if the page would offer
+  // it; nothing is sent until the admin clicks confirm in it.
+  useEffect(() => {
+    if (pending === null || detail === null) return;
+    onPendingSeen();
+    if (pending.userId !== detail.id || locked) return;
+    const banned = detail.bannedAt !== null;
+    if ((pending.action === "ban" && banned) || (pending.action === "unban" && !banned)) return;
+    setDialog({ action: pending.action, returned: true });
+  }, [pending, detail, locked, onPendingSeen]);
+
+  const done = (action: WriteAction): void => {
+    if (detail === null) return;
+    setDialog(null);
+    const name = detail.displayName;
+    if (action === "delete") {
+      notify(formatMessage(text.toastDeleted, { name }));
+      backToUsers();
+      return;
+    }
+    notify(formatMessage(action === "ban" ? text.toastBanned : text.toastUnbanned, { name }));
+    reload();
+  };
+
+  const onTabKey = (event: KeyboardEvent<HTMLDivElement>): void => {
+    const at = TABS.findIndex((entry) => entry.tab === tab);
+    let next = at;
+    if (event.key === "ArrowRight") next = (at + 1) % TABS.length;
+    else if (event.key === "ArrowLeft") next = (at - 1 + TABS.length) % TABS.length;
+    else if (event.key === "Home") next = 0;
+    else if (event.key === "End") next = TABS.length - 1;
+    else return;
+    event.preventDefault();
+    const target = TABS[next] as (typeof TABS)[number];
+    onTab(target.tab);
+    document.getElementById(tabIds[target.tab])?.focus();
+  };
+
+  const crumbs = (name: string | null): ReactNode => (
+    <nav className={part("breadcrumb")} aria-label={text.breadcrumb}>
+      <button type="button" onClick={backToUsers}>
+        <AdminIcon name="chevronLeft" size={14} />
+        {text.backToUsers}
+      </button>
+      {name === null ? null : (
+        <>
+          <span aria-hidden="true">/</span>
+          <span aria-current="page">{name}</span>
+        </>
+      )}
+    </nav>
+  );
+
+  if (load.state !== "done") {
+    return (
+      <>
+        <PanelHeader section="users" onSection={onSection} />
+        {crumbs(null)}
+        <section className={part("surface")}>
+          {load.state === "loading" ? (
+            <div className={part("emptyState")} role="status">
+              <p>{base.loading}</p>
+            </div>
+          ) : (
+            <EmptyState icon="alertCircle" danger title={text.failedTitle} role="alert">
+              <p>{load.reason === "rate-limited" ? text.rateLimited : load.reason === "unavailable" ? text.serverUnavailable : text.failedBodyPlain}</p>
+              <Button variant="secondary" icon="retry" onClick={reload}>
+                {base.retry}
+              </Button>
+            </EmptyState>
+          )}
+        </section>
+      </>
+    );
+  }
+
+  const { sessions } = load;
+  const user = load.detail;
+  const banned = user.bannedAt !== null;
+  const primary = user.accounts[0];
+  const withEmail = carriesEmail(user);
+  const isMe = user.id === me;
+
+  return (
+    <>
+      <PanelHeader section="users" onSection={onSection} />
+      {crumbs(user.displayName)}
+      <section className={part("userHeader")} data-evo-hue={avatarHue(user.displayName)} aria-label={user.displayName}>
+        <span data-evo-band="" aria-hidden="true" />
+        <div data-evo-top="">
+          <Avatar name={user.displayName} picture={user.avatarUrl} />
+          <div data-evo-identity="">
+            <div className={part("userName")}>
+              <h2>{user.displayName}</h2>
+              {banned ? (
+                <Badge tone="danger" dot>
+                  {text.statusBanned}
+                </Badge>
+              ) : null}
+              {user.isAdmin ? (
+                <Badge tone="violet" icon="shield">
+                  {text.badgeAdmin}
+                </Badge>
+              ) : null}
+              {isMe ? <Badge tone="accent">{text.badgeYou}</Badge> : null}
+            </div>
+            <div className={part("userMeta")}>
+              {primary !== undefined && primary.login !== "" ? (
+                <span>
+                  <AdminIcon name="user" size={14} />@{primary.login}
+                </span>
+              ) : null}
+              {withEmail ? (
+                typeof primary?.email === "string" ? (
+                  <span>
+                    <AdminIcon name="mail" size={14} />
+                    {primary.email}
+                  </span>
+                ) : (
+                  <span data-evo-none="">
+                    <AdminIcon name="mail" size={14} />
+                    {text.noEmail}
+                  </span>
+                )
+              ) : null}
+              <span data-evo-numeric="">
+                <AdminIcon name="calendar" size={14} />
+                <time dateTime={isoOf(user.createdAt)}>{formatMessage(text.joined, { date: day(user.createdAt) })}</time>
+              </span>
+            </div>
+            <div data-evo-chips="">
+              <IdChip id={user.id} />
+              {user.accounts.map((account, index) => (
+                <ProviderChip key={`${account.provider}\n${index}`} provider={account.provider} />
+              ))}
+            </div>
+          </div>
+          <div className={part("userActions")}>
+            {isMe ? (
+              <span className={part("lockLine")}>
+                <AdminIcon name="lock" size={14} />
+                {text.lockSelf}
+              </span>
+            ) : user.isAdmin ? (
+              <span className={part("lockLine")}>
+                <AdminIcon name="lock" size={14} />
+                {text.lockAdmin}
+              </span>
+            ) : (
+              <>
+                <Button variant="secondary" icon={banned ? "checkCircle" : "ban"} buttonRef={banRef} onClick={() => setDialog({ action: banned ? "unban" : "ban", returned: false })}>
+                  {banned ? text.actionUnban : text.actionBan}
+                </Button>
+                <Button variant="danger-soft" icon="trash" buttonRef={deleteRef} onClick={() => setDialog({ action: "delete", returned: false })}>
+                  {text.actionDelete}
+                </Button>
+              </>
+            )}
+          </div>
+        </div>
+        <div className={part("tabs")} role="tablist" onKeyDown={onTabKey}>
+          {TABS.map((entry) => (
+            <button
+              key={entry.tab}
+              id={tabIds[entry.tab]}
+              type="button"
+              role="tab"
+              className={part("tab")}
+              aria-selected={tab === entry.tab}
+              aria-controls={panelId}
+              tabIndex={tab === entry.tab ? 0 : -1}
+              onClick={() => onTab(entry.tab)}
+            >
+              <AdminIcon name={entry.icon} />
+              {entry.tab === "overview" ? text.tabOverview : entry.tab === "sessions" ? text.tabSessions : text.tabEvents}
+              {entry.tab === "sessions" ? <span data-evo-count="">{sessions.sessions.length}</span> : null}
+            </button>
+          ))}
+        </div>
+      </section>
+      {banned ? (
+        <div className={part("banner")} data-evo-tone="danger" role="status">
+          <AdminIcon name="ban" />
+          <div>
+            <b>{formatMessage(text.bannedTitle, { name: user.displayName })}</b>
+            {text.bannedBody}
+          </div>
+        </div>
+      ) : null}
+      <div id={panelId} role="tabpanel" aria-labelledby={tabIds[tab]} data-evo-tab-panel="">
+        {tab === "overview" ? <Overview detail={user} sessions={sessions} onTab={onTab} /> : null}
+        {tab === "sessions" ? <SessionsCard detail={user} sessions={sessions} locked={locked} onChanged={reload} /> : null}
+        {tab === "events" ? (
+          <section className={part("surface")} data-evo-clip="" aria-label={text.tabEvents}>
+            <EventList userId={user.id} />
+          </section>
+        ) : null}
+      </div>
+      {dialog !== null && !locked ? (
+        <Confirm
+          action={dialog.action}
+          detail={user}
+          liveSessions={sessions.sessions.length}
+          returned={dialog.returned}
+          myAccounts={myAccounts}
+          returnFocus={dialog.action === "delete" ? deleteRef : banRef}
+          onClose={() => setDialog(null)}
+          onDone={done}
+        />
+      ) : null}
+    </>
+  );
+}
