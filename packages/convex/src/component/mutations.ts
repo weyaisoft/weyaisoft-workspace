@@ -1,0 +1,115 @@
+// trace: BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0029 BRN-0031 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 REQ-0020 REQ-0051 REQ-0072 ARC-0005 ARC-0013 ARC-0015 ARC-0036 IMP-0016
+// The component's mutations (ARC-0015, ARC-0005). Each one runs the core flow function of the same name over this
+// mutation's transaction and returns the flow's outcome unchanged; an error a flow throws is not caught. They are
+// Convex public functions of the component, which only the installing app's server code can call: a component's
+// functions are not reachable from a client (docs/spikes/convex.md, Addendum 2), and the app passes caller input to
+// exchangeRefresh, signOut, reverifyStart and completeSignIn only from its HTTP actions (ARC-0015 condition 2).
+// A refresh candidate's brand does not survive the function boundary: the HTTP action verified it, and the validator
+// sees the plain {generation, nonceHash} value.
+
+import { v } from "convex/values";
+import { flows, type VerifiedCandidate } from "@evo-auth/core/storage";
+import { mutation } from "./_generated/server.js";
+import { mutationTransaction } from "./transaction.js";
+import {
+  candidate,
+  metadata,
+  operationContext,
+  providerAccount,
+  replacedSession,
+  revokeReason,
+  signInProfile,
+} from "./validators.js";
+
+type Candidate = { readonly generation: number; readonly nonceHash: string };
+const verified = (candidates: readonly Candidate[]) => candidates as unknown as readonly VerifiedCandidate[];
+
+export const completeSignIn = mutation({
+  args: {
+    ...operationContext,
+    profile: signInProfile,
+    accountSubject: v.string(),
+    userAgent: v.string(),
+    replaced: v.union(replacedSession, v.null()),
+    newSessionId: v.string(),
+    newNonceHash: v.string(),
+  },
+  handler: (ctx, { settings, hooks, profile, accountSubject, userAgent, replaced, newSessionId, newNonceHash }) =>
+    flows.completeSignIn(
+      mutationTransaction(ctx, settings, hooks),
+      profile,
+      accountSubject,
+      userAgent,
+      replaced === null ? null : { sessionId: replaced.sessionId, candidates: verified(replaced.candidates) },
+      newSessionId,
+      newNonceHash,
+    ),
+});
+
+export const exchangeRefresh = mutation({
+  args: { ...operationContext, sessionId: v.string(), candidates: v.array(candidate), newNonceHash: v.string() },
+  handler: (ctx, { settings, hooks, sessionId, candidates, newNonceHash }) =>
+    flows.exchangeRefresh(mutationTransaction(ctx, settings, hooks), sessionId, verified(candidates), newNonceHash),
+});
+
+export const signOut = mutation({
+  args: { ...operationContext, sessionId: v.string(), candidates: v.array(candidate) },
+  handler: (ctx, { settings, hooks, sessionId, candidates }) =>
+    flows.signOut(mutationTransaction(ctx, settings, hooks), sessionId, verified(candidates)),
+});
+
+export const reverifyStart = mutation({
+  args: { ...operationContext, sessionId: v.string(), candidates: v.array(candidate) },
+  handler: (ctx, { settings, hooks, sessionId, candidates }) =>
+    flows.reverifyStart(mutationTransaction(ctx, settings, hooks), sessionId, verified(candidates)),
+});
+
+export const revokeSession = mutation({
+  args: { ...operationContext, sessionId: v.string(), reason: revokeReason },
+  handler: (ctx, { settings, hooks, sessionId, reason }) =>
+    flows.revokeSession(mutationTransaction(ctx, settings, hooks), sessionId, reason),
+});
+
+export const revokeAllSessions = mutation({
+  args: { ...operationContext, userId: v.string() },
+  handler: (ctx, { settings, hooks, userId }) => flows.revokeAllSessions(mutationTransaction(ctx, settings, hooks), userId),
+});
+
+export const reverify = mutation({
+  args: { ...operationContext, sessionId: v.string(), account: providerAccount },
+  handler: (ctx, { settings, hooks, sessionId, account }) =>
+    flows.reverify(mutationTransaction(ctx, settings, hooks), sessionId, account),
+});
+
+export const banUser = mutation({
+  args: { ...operationContext, userId: v.string() },
+  handler: (ctx, { settings, hooks, userId }) => flows.banUser(mutationTransaction(ctx, settings, hooks), userId),
+});
+
+export const unbanUser = mutation({
+  args: { ...operationContext, userId: v.string() },
+  handler: (ctx, { settings, hooks, userId }) => flows.unbanUser(mutationTransaction(ctx, settings, hooks), userId),
+});
+
+export const setPublicMetadata = mutation({
+  args: { ...operationContext, userId: v.string(), metadata },
+  handler: (ctx, { settings, hooks, userId, metadata: value }) =>
+    flows.setPublicMetadata(mutationTransaction(ctx, settings, hooks), userId, value),
+});
+
+export const setPrivateMetadata = mutation({
+  args: { ...operationContext, userId: v.string(), metadata },
+  handler: (ctx, { settings, hooks, userId, metadata: value }) =>
+    flows.setPrivateMetadata(mutationTransaction(ctx, settings, hooks), userId, value),
+});
+
+export const deleteUserStart = mutation({
+  args: { ...operationContext, userId: v.string() },
+  handler: (ctx, { settings, hooks, userId }) => flows.deleteUserStart(mutationTransaction(ctx, settings, hooks), userId),
+});
+
+export const hitRateLimit = mutation({
+  args: { ...operationContext, key: v.string(), limit: v.number(), windowSeconds: v.number(), peek: v.optional(v.boolean()) },
+  handler: (ctx, { settings, hooks, key, limit, windowSeconds, peek }) =>
+    flows.hitRateLimit(mutationTransaction(ctx, settings, hooks), key, limit, windowSeconds, peek),
+});
