@@ -10,9 +10,10 @@
 // or its standard input. Every child starts hidden, with no shell and its arguments as a list. Everything the CLI
 // writes (home, profile, cache, temporary files) goes under the run's own scratch folder, which the teardown deletes.
 
-import { execFile, spawn } from "node:child_process";
+import { execFile, spawn, type ChildProcess } from "node:child_process";
+import { createHash } from "node:crypto";
 import { createRequire } from "node:module";
-import { existsSync, lstatSync, mkdirSync, readFileSync, realpathSync, rmSync } from "node:fs";
+import { closeSync, existsSync, lstatSync, mkdirSync, openSync, readFileSync, readSync, realpathSync, rmdirSync, rmSync } from "node:fs";
 import net from "node:net";
 import { dirname, join, resolve } from "node:path";
 import { randomBytes } from "../../../../core/dist/crypto/index.js";
@@ -26,7 +27,9 @@ const RUNS_ROOT = join(REPO_ROOT, "temp", "local-backend", "runs");
 
 interface Release {
   readonly version: string;
-  readonly platforms: Readonly<Record<string, { readonly asset: string; readonly sha256: string; readonly executable: string }>>;
+  readonly platforms: Readonly<
+    Record<string, { readonly asset: string; readonly sha256: string; readonly executable: string; readonly executableSha256: string }>
+  >;
 }
 
 const release = JSON.parse(readFileSync(join(HERE, "backend-release.json"), "utf8")) as Release;
@@ -42,14 +45,42 @@ export const CLI_VERSION = convexPackage.version;
 
 const CLI_MAIN = join(dirname(CONVEX_PACKAGE_JSON), convexPackage.bin["convex"] ?? "bin/main.js");
 
-/** The backend binary for this platform, refusing to go on when it is missing. */
+/** The one refusal for a backend binary that is missing or is not the pinned bytes. It names no path. */
+export const BINARY_REFUSED = `the Convex backend ${release.version} is missing or does not match its pinned SHA-256: run pnpm local-backend:fetch`;
+
+/** The SHA-256 of a file, read in pieces; null when it cannot be read. */
+function fileSha256(path: string): string | null {
+  let fd: number;
+  try {
+    fd = openSync(path, "r");
+  } catch {
+    return null;
+  }
+  try {
+    const hash = createHash("sha256");
+    const piece = Buffer.alloc(1024 * 1024);
+    for (let read = readSync(fd, piece); read > 0; read = readSync(fd, piece)) hash.update(piece.subarray(0, read));
+    return hash.digest("hex");
+  } finally {
+    closeSync(fd);
+  }
+}
+
+/** Returns `path` when the file there hashes to `sha256`; otherwise throws BINARY_REFUSED. */
+export function verifyExecutable(path: string, sha256: string): string {
+  if (fileSha256(path) !== sha256) throw new Error(BINARY_REFUSED);
+  return path;
+}
+
+/**
+ * The backend binary for this platform, hashed now and refused unless it is the pinned executable. Every spawn of the
+ * binary calls this immediately before it, so what is started is what was just checked (see startBackend).
+ */
 export function backendBinary(): string {
   const platform = `${process.platform}-${process.arch}`;
   const row = release.platforms[platform];
   if (row === undefined) throw new Error(`no pinned Convex backend for ${platform}: add its row to backend-release.json`);
-  const path = join(REPO_ROOT, "temp", "local-backend", "bin", release.version, platform, row.executable);
-  if (!existsSync(path)) throw new Error(`the Convex backend ${release.version} is not installed: run pnpm local-backend:fetch first`);
-  return path;
+  return verifyExecutable(join(REPO_ROOT, "temp", "local-backend", "bin", release.version, platform, row.executable), row.executableSha256);
 }
 
 /** Hex text of `bytes` random bytes from core's generator. */
@@ -75,6 +106,15 @@ export interface ChildResult {
   readonly code: number;
   readonly stdout: string;
   readonly stderr: string;
+}
+
+/** A long-lived child just started and registered. */
+export interface LongLived {
+  readonly child: ChildProcess;
+  readonly exited: Promise<void>;
+  readonly registered: Registered;
+  /** The end of what it has written so far, scrubbed. */
+  output(): string;
 }
 
 /** A run as handed from the global setup to the cases, in memory. */
@@ -130,6 +170,15 @@ export class Run {
     let clean = text;
     for (const secret of this.#secrets) clean = clean.split(secret).join("[redacted]");
     return clean;
+  }
+
+  /**
+   * `error` as a new Error whose message has every remembered throwaway value replaced. Nothing of the original is kept
+   * (no cause, no stack), so nothing printed from it can carry a value. Every error that leaves the harness passes
+   * through this.
+   */
+  scrubbed(error: unknown): Error {
+    return new Error(this.scrub(error instanceof Error ? error.message : String(error)));
   }
 
   /** Whether `text` holds any remembered throwaway value; the value itself is never returned. */
@@ -191,7 +240,7 @@ export class Run {
     const result = await this.cli(args, input);
     if (result.code !== 0) {
       const tail = `${result.stdout}\n${result.stderr}`.split("\n").filter((line) => line.trim() !== "").slice(-12).join("\n");
-      throw new Error(`convex ${args[0] ?? ""} failed with exit code ${result.code}:\n${tail}`);
+      throw this.scrubbed(`convex ${args[0] ?? ""} failed with exit code ${result.code}:\n${tail}`);
     }
     return result;
   }
@@ -207,100 +256,122 @@ export class Run {
   }
 
   /**
+   * Starts a long-lived child hidden, with no shell and standard input closed, from the runs folder, and registers it
+   * at spawn. A child that does not start, or cannot be proven to be the entry for its PID, is refused with a scrubbed
+   * message naming the role, the image and the error's name, never the arguments.
+   */
+  async spawnLongLived(role: string, file: string, args: readonly string[], env: NodeJS.ProcessEnv): Promise<LongLived> {
+    try {
+      mkdirSync(RUNS_ROOT, { recursive: true });
+      const after = startTimeNow();
+      const child = spawn(file, [...args], { cwd: RUNS_ROOT, env, stdio: ["ignore", "pipe", "pipe"], windowsHide: true, shell: false });
+      this.registry.noteSpawn(child.pid, after);
+      let output = "";
+      child.stdout?.setEncoding("utf8").on("data", (chunk: string) => (output = (output + chunk).slice(-20_000)));
+      child.stderr?.setEncoding("utf8").on("data", (chunk: string) => (output = (output + chunk).slice(-20_000)));
+      const spawnError = new Promise<Error>((done) => child.once("error", done));
+      const exited = new Promise<void>((done) => child.once("exit", () => done()));
+      if (child.pid === undefined) {
+        const error = await spawnError;
+        throw new Error(`${role} (${file}) did not start (${error.name}${"code" in error ? ` ${String(error.code)}` : ""})`);
+      }
+      const registered = await this.registry.register(role, child, file, after, exited);
+      return { child, exited, registered, output: () => this.scrub(output) };
+    } catch (error) {
+      throw this.scrubbed(error);
+    }
+  }
+
+  /**
    * Starts the backend: hidden, standard input closed, bound to 127.0.0.1 on two free ports, its data in this run's
    * folder, with an instance name and a random instance secret made here. Then makes the admin key with the binary's
    * own key generation, read from its standard output into memory.
+   *
+   * The binary is hashed immediately before each of its two spawns (the backend and the key generation), so no spawn
+   * runs bytes that were not just checked; hashing once per run would leave the file open to change between the two.
    */
   async startBackend(): Promise<Registered> {
-    const binary = backendBinary();
-    const name = `evo-lb-${this.id}`;
-    const instanceSecret = randomHex(32);
-    this.keepSecret(instanceSecret);
-    const port = await freePort();
-    let site = await freePort();
-    while (site === port) site = await freePort();
-    this.cloudUrl = `http://127.0.0.1:${port}`;
-    this.siteUrl = `http://127.0.0.1:${site}`;
-    const args = [
-      "--interface", "127.0.0.1",
-      "--port", String(port),
-      "--site-proxy-port", String(site),
-      "--convex-origin", this.cloudUrl,
-      "--convex-site", this.siteUrl,
-      "--instance-name", name,
-      "--instance-secret", instanceSecret,
-      "--local-storage", join(this.dir, "storage"),
-      "--local-log-sink", this.logSink,
-      "--disable-beacon",
-      join(this.dir, "convex_local_backend.sqlite3"),
-    ];
-    const env: NodeJS.ProcessEnv = { PATH: process.env["PATH"], TEMP: this.home, TMP: this.home, TMPDIR: this.home, DISABLE_BEACON: "1" };
-    for (const variable of ["SystemRoot", "windir"]) if (process.env[variable] !== undefined) env[variable] = process.env[variable];
-    const after = startTimeNow();
-    const child = spawn(binary, args, { cwd: RUNS_ROOT, env, stdio: ["ignore", "pipe", "pipe"], windowsHide: true, shell: false });
-    this.registry.noteSpawn(child.pid, after);
-    let output = "";
-    child.stdout?.setEncoding("utf8").on("data", (chunk: string) => (output = (output + chunk).slice(-20_000)));
-    child.stderr?.setEncoding("utf8").on("data", (chunk: string) => (output = (output + chunk).slice(-20_000)));
-    const spawnError = new Promise<Error>((done) => child.once("error", done));
-    const exited = new Promise<void>((done) => child.once("exit", () => done()));
-    if (child.pid === undefined) {
-      const error = await spawnError;
-      throw new Error(`the backend ${binary} did not start (${error.name})`);
-    }
-    const registered = await this.registry.register("backend", child, binary, after, exited);
+    try {
+      const name = `evo-lb-${this.id}`;
+      const instanceSecret = randomHex(32);
+      this.keepSecret(instanceSecret);
+      const port = await freePort();
+      let site = await freePort();
+      while (site === port) site = await freePort();
+      this.cloudUrl = `http://127.0.0.1:${port}`;
+      this.siteUrl = `http://127.0.0.1:${site}`;
+      const args = [
+        "--interface", "127.0.0.1",
+        "--port", String(port),
+        "--site-proxy-port", String(site),
+        "--convex-origin", this.cloudUrl,
+        "--convex-site", this.siteUrl,
+        "--instance-name", name,
+        "--instance-secret", instanceSecret,
+        "--local-storage", join(this.dir, "storage"),
+        "--local-log-sink", this.logSink,
+        "--disable-beacon",
+        join(this.dir, "convex_local_backend.sqlite3"),
+      ];
+      const env: NodeJS.ProcessEnv = { PATH: process.env["PATH"], TEMP: this.home, TMP: this.home, TMPDIR: this.home, DISABLE_BEACON: "1" };
+      for (const variable of ["SystemRoot", "windir"]) if (process.env[variable] !== undefined) env[variable] = process.env[variable];
+      const backend = await this.spawnLongLived("backend", backendBinary(), args, env);
 
-    const deadline = Date.now() + 90_000;
-    let ended = false;
-    void exited.then(() => {
-      ended = true;
-    });
-    for (;;) {
-      if (ended) throw new Error(`the backend ${binary} exited with code ${String(child.exitCode)} before it was ready:\n${this.scrub(output).slice(-2_000)}`);
-      try {
-        const response = await fetch(`${this.cloudUrl}/instance_name`, { signal: AbortSignal.timeout(2_000) });
-        if ((await response.text()) === name) break;
-      } catch {
-        // Not listening yet.
+      const deadline = Date.now() + 90_000;
+      let ended = false;
+      void backend.exited.then(() => {
+        ended = true;
+      });
+      for (;;) {
+        if (ended) throw new Error(`the backend exited with code ${String(backend.child.exitCode)} before it was ready:\n${backend.output().slice(-2_000)}`);
+        try {
+          const response = await fetch(`${this.cloudUrl}/instance_name`, { signal: AbortSignal.timeout(2_000) });
+          if ((await response.text()) === name) break;
+        } catch {
+          // Not listening yet.
+        }
+        if (Date.now() > deadline) throw new Error(`the backend was not ready after 90 s:\n${backend.output().slice(-2_000)}`);
+        await new Promise((done) => setTimeout(done, 250));
       }
-      if (Date.now() > deadline) throw new Error(`the backend was not ready after 90 s:\n${this.scrub(output).slice(-2_000)}`);
-      await new Promise((done) => setTimeout(done, 250));
-    }
 
-    const keygen = await this.runChild(binary, ["keygen", "admin-key", "--instance-name", name, "--instance-secret", instanceSecret], { cwd: RUNS_ROOT, env });
-    if (keygen.code !== 0) throw new Error(`the backend's key generation (${binary}) failed with exit code ${keygen.code}`);
-    this.#adminKey = this.keepSecret(keygen.stdout.trim());
-    if (this.#adminKey === "") throw new Error(`the backend's key generation (${binary}) printed no admin key`);
-    return registered;
+      const binary = backendBinary();
+      const keygen = await this.runChild(binary, ["keygen", "admin-key", "--instance-name", name, "--instance-secret", instanceSecret], { cwd: RUNS_ROOT, env });
+      if (keygen.code !== 0) throw new Error(`the backend's key generation (${binary}) failed with exit code ${keygen.code}`);
+      this.#adminKey = this.keepSecret(keygen.stdout.trim());
+      if (this.#adminKey === "") throw new Error(`the backend's key generation (${binary}) printed no admin key`);
+      return backend.registered;
+    } catch (error) {
+      throw this.scrubbed(error);
+    }
   }
 
   /** Starts the fetch case's HTTP server on 127.0.0.1, hidden and registered; returns its origin. */
   async startFetchServer(): Promise<string> {
-    const after = startTimeNow();
-    const env: NodeJS.ProcessEnv = { PATH: process.env["PATH"] };
-    for (const variable of ["SystemRoot", "windir"]) if (process.env[variable] !== undefined) env[variable] = process.env[variable];
-    const child = spawn(process.execPath, [join(HERE, "harness", "fetch-server.mjs")], { cwd: RUNS_ROOT, env, stdio: ["ignore", "pipe", "pipe"], windowsHide: true, shell: false });
-    this.registry.noteSpawn(child.pid, after);
-    const exited = new Promise<void>((done) => child.once("exit", () => done()));
-    if (child.pid === undefined) throw new Error(`the fetch server (${process.execPath}) did not start`);
-    const ready = new Promise<number>((done, fail) => {
-      let text = "";
-      const timer = setTimeout(() => fail(new Error("the fetch server did not report its port within 15 s")), 15_000);
-      child.stdout?.setEncoding("utf8").on("data", (chunk: string) => {
-        text += chunk;
-        const match = /listening (\d+)/.exec(text);
-        if (match !== null) {
+    try {
+      const env: NodeJS.ProcessEnv = { PATH: process.env["PATH"] };
+      for (const variable of ["SystemRoot", "windir"]) if (process.env[variable] !== undefined) env[variable] = process.env[variable];
+      const server = await this.spawnLongLived("fetch server", process.execPath, [join(HERE, "harness", "fetch-server.mjs")], env);
+      const port = await new Promise<number>((done, fail) => {
+        const timer = setTimeout(() => fail(new Error("the fetch server did not report its port within 15 s")), 15_000);
+        // The line may have arrived before this listener, so everything the child has written so far is read each time.
+        const look = (): void => {
+          const match = /listening (\d+)/.exec(server.output());
+          if (match !== null) {
+            clearTimeout(timer);
+            done(Number(match[1]));
+          }
+        };
+        server.child.stdout?.on("data", look);
+        look();
+        void server.exited.then(() => {
           clearTimeout(timer);
-          done(Number(match[1]));
-        }
+          fail(new Error(`the fetch server (${process.execPath}) exited before it was ready`));
+        });
       });
-      void exited.then(() => {
-        clearTimeout(timer);
-        fail(new Error(`the fetch server (${process.execPath}) exited before it was ready`));
-      });
-    });
-    await this.registry.register("fetch server", child, process.execPath, after, exited);
-    return `http://127.0.0.1:${await ready}`;
+      return `http://127.0.0.1:${port}`;
+    } catch (error) {
+      throw this.scrubbed(error);
+    }
   }
 
   /** The admin key, for an in-process client of this run's deployment; never for a message. */
@@ -318,23 +389,34 @@ export class Run {
    * the run can be reached.
    */
   removeFolder(): void {
-    if (!existsSync(this.dir)) return;
-    const stat = lstatSync(this.dir);
-    if (!stat.isDirectory() || stat.isSymbolicLink()) throw new Error(`the run folder ${this.dir} is not a plain folder; not deleted`);
-    const real = realpathSync(this.dir);
-    if (!isUnder(realpathSync(RUNS_ROOT), real)) throw new Error(`the run folder ${this.dir} is not under ${RUNS_ROOT}; not deleted`);
-    // A backend that has just been ended can hold its files for a moment, so a refused delete is tried again for up
-    // to 15 s; blocking, so this also works while the process exits.
-    const pause = new Int32Array(new SharedArrayBuffer(4));
-    const deadline = Date.now() + 15_000;
-    for (;;) {
-      try {
-        rmSync(real, { recursive: true, force: true });
-        return;
-      } catch (error) {
-        if (Date.now() > deadline) throw error;
-        Atomics.wait(pause, 0, 0, 250);
+    try {
+      if (existsSync(this.dir)) {
+        const stat = lstatSync(this.dir);
+        if (!stat.isDirectory() || stat.isSymbolicLink()) throw new Error(`the run folder ${this.dir} is not a plain folder; not deleted`);
+        const real = realpathSync(this.dir);
+        if (!isUnder(realpathSync(RUNS_ROOT), real)) throw new Error(`the run folder ${this.dir} is not under ${RUNS_ROOT}; not deleted`);
+        // A backend that has just been ended can hold its files for a moment, so a refused delete is tried again for
+        // up to 15 s; blocking, so this also works while the process exits.
+        const pause = new Int32Array(new SharedArrayBuffer(4));
+        const deadline = Date.now() + 15_000;
+        for (let done = false; !done; ) {
+          try {
+            rmSync(real, { recursive: true, force: true });
+            done = true;
+          } catch (error) {
+            if (Date.now() > deadline) throw error;
+            Atomics.wait(pause, 0, 0, 250);
+          }
+        }
       }
+    } catch (error) {
+      throw this.scrubbed(error);
+    }
+    // The runs folder goes too once no run's folder is left in it; another run's folder keeps it.
+    try {
+      rmdirSync(RUNS_ROOT);
+    } catch {
+      // Not empty, or already gone.
     }
   }
 }

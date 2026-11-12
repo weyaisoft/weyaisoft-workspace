@@ -12,6 +12,10 @@
 // recorded-facts.json: a fact that differs fails the run, naming it, until the file is rewritten on purpose with
 // `pnpm test:local-backend --record`. No throwaway value is ever put in an assertion: values derived from secrets are
 // compared as booleans.
+//
+// This folder imports core's crypto, token signer and cleanup batch size from packages/core/dist by relative path:
+// the suite runs core's shipped internals inside the Convex runtime, and exporting them from a published entry would
+// widen core's public surface.
 
 import { afterAll, describe, expect, inject, it } from "vitest";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -33,6 +37,7 @@ import {
 import { createAccessTokenSigner } from "../../../core/dist/tokens/sign.js";
 import { devConfig } from "./app/shared/configs.js";
 import { BACKEND_VERSION, CLI_VERSION, HERE, Run } from "./harness/backend.js";
+import { nonLoopbackAddresses } from "./harness/bind-check.js";
 import type { KeyPair } from "./harness/environment.js";
 
 // oxlint-disable-next-line typescript/no-explicit-any
@@ -153,6 +158,15 @@ afterAll(async () => {
 });
 
 describe("the real package on a local Convex backend", () => {
+  it("listens on the loopback address only: the setup's bind check ran on all three ports and every non-loopback address refused", () => {
+    const { bindCheck } = context;
+    expect(bindCheck, "the setup's bind check report").toBeDefined();
+    expect(bindCheck.addresses, "every non-loopback address of this machine was tried").toEqual(nonLoopbackAddresses());
+    const ports = [run.cloudUrl, run.siteUrl, context.fetchBase].map((origin) => new URL(origin).port);
+    const expected = bindCheck.addresses.flatMap((host) => ports.map((port) => `${host} port ${port}: refused`));
+    expect([...bindCheck.lines].sort()).toEqual(expected.sort());
+  });
+
   it("deploys and serves: JWKS and sign-in start answer, a removed EVO_AUTH_SECRET gives the exact 503 and a log naming it, and setting it again needs no push", async () => {
     const jwks = await fetch(site("/auth/.well-known/jwks.json"));
     expect(jwks.status).toBe(200);
@@ -287,9 +301,16 @@ describe("the real package on a local Convex backend", () => {
   it("stops a mutation at 16,000 writes and at 4,096 reads with each delete counted as a read, and runs the cleanup batch of its real size (TST-0047)", async () => {
     const tooManyWrites = await outcome(() => client().mutation(api.probes.insertRows, { tag: "over", count: 16_001 }));
     expect(tooManyWrites.ok ? "accepted" : tooManyWrites.message).toMatch(/Too many writes in a single function execution \(limit: 16000\)/);
-    // The refused attempt still counts against the deployment's write rate, which this case does not measure.
-    await pause(3_000);
-    expect(await client().mutation(api.probes.insertRows, { tag: "rows", count: 16_000 })).toBe(16_000);
+    // The refused attempt still counts against the deployment's per-second write rate (4 MiB per second on this
+    // backend), so the 16,000 writes are tried until that limit lets them through. 30 s is many times the limit's
+    // one-second window: past it something else is wrong, and any other refusal fails at once.
+    const rateLimited = /Too many writes per second/;
+    let written = await outcome(() => client().mutation(api.probes.insertRows, { tag: "rows", count: 16_000 }));
+    for (const deadline = Date.now() + 30_000; !written.ok && rateLimited.test(written.message) && Date.now() < deadline; ) {
+      await pause(1_000);
+      written = await outcome(() => client().mutation(api.probes.insertRows, { tag: "rows", count: 16_000 }));
+    }
+    expect(written.ok ? written.value : written.message, "16,000 writes in one mutation").toBe(16_000);
 
     const readWarnings = (path: string): LogEntry[] =>
       logEntries().filter((entry) => entry.function?.path === path && entry.system_code === "warning:TooManyReads");

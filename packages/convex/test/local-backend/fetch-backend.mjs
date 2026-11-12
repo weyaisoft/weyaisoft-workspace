@@ -2,27 +2,33 @@
 // Downloads the pinned Convex local backend for this platform, checks it and unpacks it into the repository's
 // ignored scratch, where the local-backend suite looks for it. The suite itself never downloads.
 //
-// The pinned release, each platform's asset name and the asset's SHA-256 are in backend-release.json beside this
-// script; another platform is one more row there. A platform with no row, a download whose SHA-256 differs from the
-// pinned one, and an archive without the expected executable are each refused, and nothing is installed. The request
-// carries no header beyond what fetch sends by default, so nothing about this repository leaves the machine. The
-// archive is a plain zip; it is read with node:zlib, so no unpacking dependency is needed.
+// The pinned release and, for each platform, the asset's name and SHA-256 and the unpacked executable's name and
+// SHA-256 are in backend-release.json beside this script; another platform is one more row there. A platform with no
+// row, a download whose SHA-256 differs from the pinned one, an archive without an entry of exactly the executable's
+// name, and an executable whose SHA-256 differs from the pinned one are each refused, and nothing is left installed:
+// the executable is checked in memory, written beside its place, checked again on disk and only then renamed into it.
+// The request carries no header beyond what fetch sends by default, so nothing about this repository leaves the
+// machine. The archive is a plain zip read with node:zlib, so no unpacking dependency is needed. installBackend takes
+// the fetch function as an argument, so its checks can be tested on local archives with no network.
 
 import { createHash } from "node:crypto";
-import { chmodSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { inflateRawSync } from "node:zlib";
 
 const HERE = import.meta.dirname;
 const REPO_ROOT = resolve(HERE, "..", "..", "..", "..");
-const release = JSON.parse(readFileSync(join(HERE, "backend-release.json"), "utf8"));
 
-/** Where the unpacked backend of the pinned version lives for this platform. */
-export function backendPath(platform = `${process.platform}-${process.arch}`) {
-  const row = release.platforms[platform];
-  if (row === undefined) return null;
-  return join(REPO_ROOT, "temp", "local-backend", "bin", release.version, platform, row.executable);
-}
+/** The pinned release table. */
+export const release = JSON.parse(readFileSync(join(HERE, "backend-release.json"), "utf8"));
+
+/** This machine's platform key in the release table. */
+export const currentPlatform = `${process.platform}-${process.arch}`;
+
+/** The folder the unpacked backends live under. */
+export const BIN_ROOT = join(REPO_ROOT, "temp", "local-backend", "bin");
+
+const sha256 = (bytes) => createHash("sha256").update(bytes).digest("hex");
 
 /** The file named `name` from a zip archive held in memory, or null when the archive has no such entry. */
 function unzipEntry(archive, name) {
@@ -61,32 +67,48 @@ function unzipEntry(archive, name) {
   return null;
 }
 
-async function main() {
-  const platform = `${process.platform}-${process.arch}`;
-  const row = release.platforms[platform];
+/**
+ * Downloads, checks and installs one platform's backend; returns the installed executable's path. `fetchFn` is
+ * called with the asset's URL and nothing else. Throws, naming what failed and never a value, when the platform has
+ * no row, the download fails, the archive's SHA-256 or the executable's differs from the row, or the archive has no
+ * entry named exactly as the row's executable.
+ */
+export async function installBackend({ table = release, platform = currentPlatform, fetchFn = fetch, binRoot = BIN_ROOT } = {}) {
+  const row = table.platforms[platform];
   if (row === undefined) {
-    throw new Error(`no pinned Convex backend for ${platform}: add its asset name and SHA-256 to backend-release.json`);
+    throw new Error(`no pinned Convex backend for ${platform}: add its asset name and both SHA-256 values to backend-release.json`);
   }
-  const target = backendPath(platform);
-  const url = `${release.downloadBase}/${release.version}/${row.asset}`;
-  console.log(`fetching ${row.asset} of ${release.version}`);
-  const response = await fetch(url);
+  const target = join(binRoot, table.version, platform, row.executable);
+  const response = await fetchFn(`${table.downloadBase}/${table.version}/${row.asset}`);
   if (!response.ok) throw new Error(`the download answered ${response.status}`);
   const archive = Buffer.from(await response.arrayBuffer());
-  const digest = createHash("sha256").update(archive).digest("hex");
-  if (digest !== row.sha256) {
-    throw new Error(`the downloaded ${row.asset} has SHA-256 ${digest}, not the pinned ${row.sha256}; nothing was installed`);
-  }
+  const digest = sha256(archive);
+  if (digest !== row.sha256) throw new Error(`the downloaded ${row.asset} has SHA-256 ${digest}, not the pinned ${row.sha256}; nothing was installed`);
   const executable = unzipEntry(archive, row.executable);
-  if (executable === null) throw new Error(`${row.asset} holds no ${row.executable}; nothing was installed`);
+  if (executable === null) throw new Error(`${row.asset} holds no entry named ${row.executable}; nothing was installed`);
+  const unpacked = sha256(executable);
+  if (unpacked !== row.executableSha256) {
+    throw new Error(`${row.executable} in ${row.asset} has SHA-256 ${unpacked}, not the pinned ${row.executableSha256}; nothing was installed`);
+  }
   mkdirSync(dirname(target), { recursive: true });
   const partial = `${target}.partial`;
   rmSync(partial, { force: true });
   writeFileSync(partial, executable);
+  if (sha256(readFileSync(partial)) !== row.executableSha256) {
+    rmSync(partial, { force: true });
+    throw new Error(`${row.executable} did not write intact; nothing was installed`);
+  }
   if (process.platform !== "win32") chmodSync(partial, 0o755);
   rmSync(target, { force: true });
   renameSync(partial, target);
-  console.log(`SHA-256 matched the pinned value; installed ${target}`);
+  return target;
+}
+
+async function main() {
+  const row = release.platforms[currentPlatform];
+  if (row !== undefined) console.log(`fetching ${row.asset} of ${release.version}`);
+  const target = await installBackend();
+  console.log(`the archive and the executable matched their pinned SHA-256; installed ${target}`);
 }
 
 if (process.argv[1] !== undefined && resolve(process.argv[1]) === resolve(import.meta.filename)) {
@@ -96,8 +118,3 @@ if (process.argv[1] !== undefined && resolve(process.argv[1]) === resolve(import
   });
 }
 
-export const pinnedVersion = release.version;
-export const backendInstalled = () => {
-  const path = backendPath();
-  return path !== null && existsSync(path);
-};
