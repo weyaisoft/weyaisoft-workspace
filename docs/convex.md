@@ -187,23 +187,23 @@ Keep them out of `VITE_*` variables, out of any file your build bundles for the 
 
 ## Rotating the signing keys
 
-Rotation has two steps so that no token is signed with a key a verifier does not have yet. `evo-auth keys rotate` adds a new key to the published set and stages it. `evo-auth keys activate` moves signing to it, once every verifier has the new set. The full commands are on the [command line page](command-line.md).
+Rotation has two steps so that no token is signed with a key a verifier does not have yet. `evo-auth keys rotate` adds a new key to the published set and stages it. `evo-auth keys activate <kid>` moves signing to it, once every verifier has the new set. The full commands and their output are on the [command line page](command-line.md).
 
-1. **Stage the key.** Run `npx evo-auth keys rotate --convex`. It writes the new public key into `EVO_AUTH_PUBLIC_KEYS` and keeps the new private key as `EVO_AUTH_STAGED_SIGNING_KEY` in `.env.local`. `EVO_AUTH_SIGNING_KEY` is unchanged, so nothing signs with the new key yet. With `--convex` it also sets `EVO_AUTH_PUBLIC_KEYS` on the Convex deployment. Without `--convex`, set it yourself.
-2. **Give the new set to every verifier.** Set the new `EVO_AUTH_PUBLIC_KEYS` on the app server and restart it.
+1. **Stage the key.** Run `npx evo-auth keys rotate --convex`. It writes the new public key into `EVO_AUTH_PUBLIC_KEYS` and keeps the new private key as `EVO_AUTH_STAGED_SIGNING_KEY` in `.env.local`. `EVO_AUTH_SIGNING_KEY` is unchanged, so nothing signs with the new key yet. With `--convex` it also sets `EVO_AUTH_PUBLIC_KEYS` on the Convex deployment. Without `--convex`, set it yourself. Its last line gives the new key's id: `Next: … run evo-auth keys activate <staged kid>.`
+2. **Give the new set to every verifier.** Set the new `EVO_AUTH_PUBLIC_KEYS` on the app server and restart it. Your running app then publishes the new key at `{publicUrl}/.well-known/jwks.json`.
 3. **Set the variable, then deploy.** On Convex cloud, push after setting the variable and before `keys activate`. Whether a changed `EVO_AUTH_PUBLIC_KEYS` reaches `auth.config.ts` without a push is unverified on a cloud deployment. The local backend recorded a pushless pickup: a key added to the variable was accepted by `ctx.auth` with no push. No flag enforces this step, so do it.
-4. **Check.** Run `npx evo-auth check`. `keys activate` is refused until `check` shows the staged key's thumbprint in the Convex environment's `EVO_AUTH_PUBLIC_KEYS`.
-5. **Activate.** Run `npx evo-auth keys activate <kid>`, giving the staged key's id. There is no flag for a redeploy. It moves signing to the staged key and sets `removeAfter` on the retiring key to now plus the access-token lifetime, the clock-skew allowance and 300 seconds, so tokens that key signed keep verifying until they expire. It prints the rollback command.
+4. **Check.** Run `npx evo-auth check --convex`. In its Public key sets section, the line for the Convex deployment must say it lists the staged key: `the Convex deployment's EVO_AUTH_PUBLIC_KEYS: lists the staged key (kid <staged kid>).` `keys activate --convex` is refused until it does.
+5. **Activate.** Run `npx evo-auth keys activate <staged kid> --convex`. It shows the comparison of the key sets, asks you to type `yes`, writes the staged key as `EVO_AUTH_SIGNING_KEY`, and sets `EVO_AUTH_SIGNING_KEY` and `EVO_AUTH_PUBLIC_KEYS` on the deployment. There is no flag for a redeploy. It sets `removeAfter` on the retiring key to now plus the access-token lifetime, the clock-skew allowance and 300 seconds, so tokens that key signed keep verifying until they expire. It ends by printing the rollback command.
 
 ### Rolling back
 
-`keys activate` keeps the previous private key as the staged key, so activating the previous key's id works:
+`keys activate` keeps the previous private key as the staged key. Its last line is the command to undo the activation:
 
 ```
-evo-auth keys activate <previous kid>
+To roll back: evo-auth keys activate <previous kid> (available until <time>)
 ```
 
-The window ends at the retiring key's `removeAfter`. After that, `activate` refuses that id, and the next `keys` command that writes the file drops the staged line and the old key's public entry. `activate` always takes an id, and it must equal the staged key's id, so a bare `keys activate` can never roll back by accident. Nothing about the staged key is sent to Convex: activation and rollback set only `EVO_AUTH_SIGNING_KEY` and `EVO_AUTH_PUBLIC_KEYS`, each on standard input. Running `keys rotate` while a rollback key is kept replaces it, says so, and closes the rollback window early.
+`<time>` is an ISO 8601 date and time with its offset, in the time zone of the machine that ran the command. The window ends at the retiring key's `removeAfter`. After that, `activate` refuses that `kid`, and the next `keys rotate` removes the key and stages a new one. `activate` always takes a `kid`, and it must equal the staged key's, so a bare `keys activate` can never roll back by accident. Nothing about the staged key is sent to Convex: activation and rollback set only `EVO_AUTH_SIGNING_KEY` and `EVO_AUTH_PUBLIC_KEYS`, each on standard input. Running `keys rotate` while a rollback key is kept replaces it, says so, and closes the rollback window early.
 
 A server whose key set lacks the active key's id sees new tokens as `unknown_kid`. `getAuth` then treats the page as the handshake state, and the loop guard ends it signed out, so the failure is visible and never a loop.
 

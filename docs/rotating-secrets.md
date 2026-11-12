@@ -33,7 +33,7 @@ Steps:
 3. If your auth endpoints run on a host that builds `createAuth` once, restart it. On Convex the next request uses the new value, with no push, because the environment is read on each auth request.
 4. Run `npx evo-auth check`.
 
-Do not set it to the value of `EVO_AUTH_PROXY_SECRET`.
+Do not set it to the value of `EVO_AUTH_PROXY_SECRET`. `evo-auth check` reads the env file, not the running process, so keep the file in step with the deployments, or its report describes the old value.
 
 ## Replacing `EVO_AUTH_PROXY_SECRET`
 

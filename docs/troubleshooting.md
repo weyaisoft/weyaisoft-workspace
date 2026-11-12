@@ -11,6 +11,7 @@ This page is for whoever is looking at a failed sign-in, a log line or a browser
 | `npx convex dev` fails on the first push, naming `EVO_AUTH_PUBLIC_KEYS`. | `auth.config.ts` reads it when it loads, and the deployment did not exist yet when you could set it. | Set `EVO_AUTH_PUBLIC_KEYS` on the deployment, then push again. |
 | The app server answers every request with Start's generic 500, with no `Cache-Control` or `Vary`. | A required variable is missing on the app server. The module that builds the proxy fails before the middleware runs. | Read the server log: it names the variable and never its value. Set it and restart. |
 | `evo-auth init` or `keys generate` refuses. | Git does not confirm the env file is ignored, the file is a link, a key is already there, or `evo-auth.config.ts` already exists. | Read the message: it names the file and the rule. Add the file to `.gitignore`. Use `keys rotate` instead of `keys generate` to change keys. |
+| `evo-auth check` exits 1 with `the JWKS at … could not be reached`. | `check` compares your keys with the JWKS your app publishes at `{publicUrl}/.well-known/jwks.json`, and nothing answers there: the app is not running, or `publicUrl` points at the wrong address. | Start the app and run `check` again. The other sections of the report are still valid. |
 | `fromEnv` refuses a variable that is set but empty. | An empty value counts as an error. | Remove the line, or give it a value. In `.env.example` the optional variables are commented out for this reason. |
 
 ## Answers from the auth endpoints

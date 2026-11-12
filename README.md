@@ -5,7 +5,7 @@ EVO_AUTH is a self-hosted sign-in system for web apps. It signs users in with Gi
 
 ## Quick start
 
-For an app that uses Convex and a React server such as TanStack Start. You need Node, a git repository for your project, and a GitHub account. Each command runs in your project's folder. Each step links to the page that explains it.
+For an app that uses Convex and a React server such as TanStack Start. You need Node `^22.18.0 || >=23.6.0` (the `engines` range of `@evo-auth/core`), a git repository for your project, and a GitHub account. Each command runs in your project's folder. Each step links to the page that explains it.
 
 1. **Install the three tarballs.** Nothing is on npm. Release tarballs are `evo-auth-core-0.1.0.tgz`, `evo-auth-convex-0.1.0.tgz` and `evo-auth-react-0.1.0.tgz`, made by `pnpm pack` in each package. Put them in a folder and install them by path. To install by URL, the owner of the project must have published the tarballs at that address, for example under their git remote; `evo-auth init --from <URL prefix>` then prints the command with those URLs.
 
@@ -29,17 +29,19 @@ For an app that uses Convex and a React server such as TanStack Start. You need 
 
 4. **Register a GitHub OAuth app** and put its client id and secret in `.env.local` as `EVO_AUTH_GITHUB_CLIENT_ID` and `EVO_AUTH_GITHUB_CLIENT_SECRET`: [Register a GitHub OAuth app](docs/github-oauth-app.md).
 
-5. **Check.** It reports anything missing or weak, by name, without printing a value, and prints the callback URL to register with GitHub.
+5. **Share the config.** `evo-auth.config.ts` default-exports the object `validateConfig` returned. Import that one object in your Convex code and in your app server, so both read the same `basePath`, cookie names and providers. See [Configuration](docs/configuration.md).
+
+6. **Mount the auth routes and the proxy.** On Convex, mount the routes in `convex/http.ts` and install the component, then proxy `/auth/*` from your app server: [Convex guide](docs/convex.md) and [TanStack Start guide](docs/tanstack-start.md). Other hosts: [The proxy and the client address](docs/proxy-and-client-address.md) and [Handler mounts](docs/handler-mounts.md).
+
+7. **Run.** Start your Convex deployment and your app. Open the app and sign in. The working reference for every step is `examples/tanstack-convex/`.
+
+8. **Check.** With the app running, `check` reports anything missing or weak by name without printing a value, compares your keys with the key set your app publishes at `{publicUrl}/.well-known/jwks.json`, and prints the callback URL to register with GitHub. It exits 0 when it finds no problem. Add `--convex` to compare with the Convex deployment too.
 
    ```
    npx evo-auth check
    ```
 
-6. **Share the config.** `evo-auth.config.ts` default-exports the object `validateConfig` returned. Import that one object in your Convex code and in your app server, so both read the same `basePath`, cookie names and providers. See [Configuration](docs/configuration.md).
-
-7. **Mount the auth routes and the proxy.** On Convex, mount the routes in `convex/http.ts` and install the component, then proxy `/auth/*` from your app server: [Convex guide](docs/convex.md) and [TanStack Start guide](docs/tanstack-start.md). Other hosts: [The proxy and the client address](docs/proxy-and-client-address.md) and [Handler mounts](docs/handler-mounts.md).
-
-8. **Run.** Start your Convex deployment and your app. Open the app and sign in. The working reference for every step is `examples/tanstack-convex/`.
+   You can run it earlier. Its Config, Environment and Keys sections are complete without the app, and the one problem it then reports is that the JWKS could not be reached. [The command line](docs/command-line.md#evo-auth-check) shows the whole report.
 
 ## The guides
 

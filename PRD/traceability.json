@@ -1918,7 +1918,7 @@
           "review_note": "Mapped when the file was added; reviewed against revision 16."
         }
       ],
-      "reviewed_sha256": "e0e2e394113750a311a7de84a1906d41226ee0c23d6284ce9fd58820d882569e"
+      "reviewed_sha256": "4d04bc5f0146bb222edaa291a0f0f9457fc96a9ebc185edf497ed239ede799ce"
     },
     {
       "path": "docs/command-line.md",
@@ -2272,7 +2272,7 @@
           "review_note": "Mapped when the file was added; reviewed against revision 16."
         }
       ],
-      "reviewed_sha256": "c7f46f144d2db577dfa9209e88e532e031adb68f4f0efb52a638e9d7f97f9617"
+      "reviewed_sha256": "ccd7deb27df316a8548f00512c74881244e8a549d716b33e2556b501154cb5ce"
     },
     {
       "path": "docs/configuration.md",
@@ -2980,7 +2980,7 @@
           "review_note": "Mapped when the file was added; reviewed against revision 16."
         }
       ],
-      "reviewed_sha256": "ba74e9ecf9d4b6fbdbadd0b61b6505ac45b45e32d4f00b7a6dbdfccac9404f72"
+      "reviewed_sha256": "47e6e2a107518b3acd55017efb86f30d3dda22fbf8532b1657c6b10fdb79cdef"
     },
     {
       "path": "docs/github-oauth-app.md",
@@ -3334,7 +3334,7 @@
           "review_note": "Mapped when the file was added; reviewed against revision 16."
         }
       ],
-      "reviewed_sha256": "f7ddf28dc3f63bc52ff806d31f06e6db489c2bb72cda4c600a55e2d73cb37c88"
+      "reviewed_sha256": "17d05c41bee0de21f16ab5dc86a6809c00cb69a7f0a3b5b308bcc59ce57ca733"
     },
     {
       "path": "docs/handler-mounts.md",
@@ -4750,7 +4750,7 @@
           "review_note": "Mapped when the file was added; reviewed against revision 16."
         }
       ],
-      "reviewed_sha256": "7b32bfc1b251480bb69467bb3038cee4ead45ca4b6f643717936e8b4ede93371"
+      "reviewed_sha256": "7bc6e296f9a7f13d17cc543b91df1a867e140b9fc21782468ef544a4eacf7772"
     },
     {
       "path": "docs/security-model.md",
@@ -7012,7 +7012,7 @@
           "review_note": "Mapped when the file was added; reviewed against revision 16."
         }
       ],
-      "reviewed_sha256": "02c8d7915e029d55865bf5caeb5f8df36023b4dccd1943e7704f560e7ce291cf"
+      "reviewed_sha256": "0cf70ea16a9c8ff0890ef523e30e78a130ff6f6fc07a90cb45343742faa21a40"
     },
     {
       "path": "docs/upgrading.md",

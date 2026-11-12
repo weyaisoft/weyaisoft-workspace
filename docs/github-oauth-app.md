@@ -11,7 +11,7 @@ How many callback URLs one GitHub OAuth app accepts is unverified here. Make a s
 
 ## Steps
 
-1. **Work out the callback URL.** It is `{publicUrl}/github/callback`: your `publicUrl` (your site's origin plus `basePath`) followed by `/github/callback`. For the example app on your own machine it is `http://localhost:3000/auth/github/callback`. For production it is something like `https://app.example.com/auth/github/callback`. `evo-auth check` prints the exact callback URL to register for each provider, built from your config; use that one when it runs. Copy it as printed.
+1. **Work out the callback URL.** It is `{publicUrl}/github/callback`: your `publicUrl` (your site's origin plus `basePath`) followed by `/github/callback`. For the example app on your own machine it is `http://localhost:3000/auth/github/callback`. For production it is something like `https://app.example.com/auth/github/callback`. `npx evo-auth check` prints it in its Deployment section, built from your config: `Register this callback URL with GitHub: <callback URL>`. Copy it as printed.
 2. **Create the app on GitHub.** Open your GitHub settings, go to Developer settings, then OAuth Apps, then New OAuth App. Give it a name your users will recognise.
 3. **Fill in the form.** Put your site's address in Homepage URL, for example `https://app.example.com`. Put the exact callback URL from step 1 in Authorization callback URL. Leave any option that allows more than one callback, a wildcard or a pattern turned off.
 4. **Copy the client id.** GitHub shows it on the app's page.
@@ -24,7 +24,7 @@ How many callback URLs one GitHub OAuth app accepts is unverified here. Make a s
    | `EVO_AUTH_GITHUB_CLIENT_SECRET` | the client secret |
 
    Set them where the auth endpoints run. On Convex that is the deployment: `npx convex env set NAME`, with the value on standard input and not as an argument. See the [Convex guide](convex.md#variables). For a local env file, add them to `.env.local`, which must stay out of git. Both are required once the `github()` provider is enabled, and a variable that is set but empty is refused.
-7. **Check.** Run `npx evo-auth check`. It reports a missing or empty provider variable by name and never prints a value.
+7. **Check.** Run `npx evo-auth check`. Its Environment section names the two variables as a problem when neither is set (`are not set, and the config enables github`), and never prints a value. A variable that is set but empty is refused.
 
 ## What the sign-in asks GitHub for
 
