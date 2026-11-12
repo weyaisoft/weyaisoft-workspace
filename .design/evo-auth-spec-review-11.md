@@ -110,6 +110,12 @@ The author read Clerk's docs for A1, A6 and B1 (sources at the end).
 
 **B7. One `AdminPanel`** from a separate entry, `@evo-auth/react/admin`, so admin code stays out of ordinary bundles whatever the app's bundler does. It uses the existing CSS-variable appearance and overridable strings. It is desktop only, by the owner's UI rule. It renders a "not available" state when the routes answer 404. Exposing its parts can wait until someone needs them. Confidence: 88%.
 
+**B8. Addendum (the same day, after the admin page's mockup exposed three gaps).**
+
+- **Names in event rows.** Each event row also carries `userId`, the user the event is about. An events response carries `users: { [id]: { displayName, login? } }` for the ids on that page, user and actor alike; a deleted user is absent from the map, and the page shows a short id marked as deleted, formatted on the client. The map holds only those two fields: no email and no metadata. The extra reads are acceptable: the `admin_read` bucket counts requests, not reads, so a page is one hit however many ids it resolves, and at most 200 point reads is well inside Convex's limits. Confidence: 93%.
+- **Search and filter combine, with AND.** The banned filter applies to the exact-search results as well. Reason: ignoring a visible control would surprise the admin, and on a handful of rows it costs nothing. Confidence: 96%.
+- **Reverification from the admin page is REQ-0028's flow, the same as `UserProfile`:** the browser goes to the provider at once, and the page asks for a fresh confirm click on return. Reason: procedures and UI stay uniform, and two reverification flows in one product is the drift that rule exists to stop. The mockup's first version explained before leaving; if that is wanted it changes in both places as one change, and is logged as a suggestion, not applied. Confidence: 88%.
+
 ## C. Order, scope and what this supersedes
 
 **Order.**
