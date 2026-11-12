@@ -16,6 +16,10 @@
     }
   },
   "types": "./dist/client/index.d.ts",
+  "scripts": {
+    "test:local-backend": "node test/local-backend/run.mjs",
+    "local-backend:fetch": "node test/local-backend/fetch-backend.mjs"
+  },
   "files": [
     "dist"
   ],

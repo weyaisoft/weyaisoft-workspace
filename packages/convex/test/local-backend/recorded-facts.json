@@ -1,0 +1,18 @@
+{
+  "backendVersion": "precompiled-2026-10-22-1447815",
+  "cliVersion": "1.49.0",
+  "keyPickup": {
+    "acceptedWithoutPush": true,
+    "acceptedAfterPush": null
+  },
+  "fetch": {
+    "abortSignalTimeout": "refused: AbortError",
+    "redirectError": "refused: TypeError"
+  },
+  "runtime": {
+    "moduleStateSurvivesRequests": false,
+    "processEnvKeysInHttpAction": [],
+    "distinctCreationTimesOf50InOneMutation": 50,
+    "separateMutationsCanShareCreationTime": true
+  }
+}

@@ -1,0 +1,103 @@
+// trace: BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0029 BRN-0031 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 REQ-0011 REQ-0035 REQ-0072 REQ-0075 REQ-0076 TST-0047 TST-0068
+// Downloads the pinned Convex local backend for this platform, checks it and unpacks it into the repository's
+// ignored scratch, where the local-backend suite looks for it. The suite itself never downloads.
+//
+// The pinned release, each platform's asset name and the asset's SHA-256 are in backend-release.json beside this
+// script; another platform is one more row there. A platform with no row, a download whose SHA-256 differs from the
+// pinned one, and an archive without the expected executable are each refused, and nothing is installed. The request
+// carries no header beyond what fetch sends by default, so nothing about this repository leaves the machine. The
+// archive is a plain zip; it is read with node:zlib, so no unpacking dependency is needed.
+
+import { createHash } from "node:crypto";
+import { chmodSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
+import { inflateRawSync } from "node:zlib";
+
+const HERE = import.meta.dirname;
+const REPO_ROOT = resolve(HERE, "..", "..", "..", "..");
+const release = JSON.parse(readFileSync(join(HERE, "backend-release.json"), "utf8"));
+
+/** Where the unpacked backend of the pinned version lives for this platform. */
+export function backendPath(platform = `${process.platform}-${process.arch}`) {
+  const row = release.platforms[platform];
+  if (row === undefined) return null;
+  return join(REPO_ROOT, "temp", "local-backend", "bin", release.version, platform, row.executable);
+}
+
+/** The file named `name` from a zip archive held in memory, or null when the archive has no such entry. */
+function unzipEntry(archive, name) {
+  // The end-of-central-directory record is in the last 64 KiB + 22 bytes; find its signature from the end.
+  let end = -1;
+  for (let at = archive.length - 22; at >= Math.max(0, archive.length - 65_557); at -= 1) {
+    if (archive.readUInt32LE(at) === 0x06054b50) {
+      end = at;
+      break;
+    }
+  }
+  if (end < 0) throw new Error("the downloaded archive is not a zip file");
+  const entries = archive.readUInt16LE(end + 10);
+  let at = archive.readUInt32LE(end + 16);
+  for (let i = 0; i < entries; i += 1) {
+    if (archive.readUInt32LE(at) !== 0x02014b50) throw new Error("the downloaded archive has a damaged central directory");
+    const method = archive.readUInt16LE(at + 10);
+    const compressedSize = archive.readUInt32LE(at + 20);
+    const size = archive.readUInt32LE(at + 24);
+    const nameLength = archive.readUInt16LE(at + 28);
+    const extraLength = archive.readUInt16LE(at + 30);
+    const commentLength = archive.readUInt16LE(at + 32);
+    const localHeader = archive.readUInt32LE(at + 42);
+    const entryName = archive.toString("utf8", at + 46, at + 46 + nameLength);
+    at += 46 + nameLength + extraLength + commentLength;
+    if (entryName !== name) continue;
+    if (compressedSize === 0xffffffff || size === 0xffffffff) throw new Error(`${name} is stored as a zip64 entry, which this script does not read`);
+    if (archive.readUInt32LE(localHeader) !== 0x04034b50) throw new Error("the downloaded archive has a damaged local header");
+    const dataStart = localHeader + 30 + archive.readUInt16LE(localHeader + 26) + archive.readUInt16LE(localHeader + 28);
+    const data = archive.subarray(dataStart, dataStart + compressedSize);
+    const content = method === 0 ? Buffer.from(data) : method === 8 ? inflateRawSync(data) : null;
+    if (content === null) throw new Error(`${name} uses zip compression method ${method}, which this script does not read`);
+    if (content.length !== size) throw new Error(`${name} unpacked to the wrong size`);
+    return content;
+  }
+  return null;
+}
+
+async function main() {
+  const platform = `${process.platform}-${process.arch}`;
+  const row = release.platforms[platform];
+  if (row === undefined) {
+    throw new Error(`no pinned Convex backend for ${platform}: add its asset name and SHA-256 to backend-release.json`);
+  }
+  const target = backendPath(platform);
+  const url = `${release.downloadBase}/${release.version}/${row.asset}`;
+  console.log(`fetching ${row.asset} of ${release.version}`);
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(`the download answered ${response.status}`);
+  const archive = Buffer.from(await response.arrayBuffer());
+  const digest = createHash("sha256").update(archive).digest("hex");
+  if (digest !== row.sha256) {
+    throw new Error(`the downloaded ${row.asset} has SHA-256 ${digest}, not the pinned ${row.sha256}; nothing was installed`);
+  }
+  const executable = unzipEntry(archive, row.executable);
+  if (executable === null) throw new Error(`${row.asset} holds no ${row.executable}; nothing was installed`);
+  mkdirSync(dirname(target), { recursive: true });
+  const partial = `${target}.partial`;
+  rmSync(partial, { force: true });
+  writeFileSync(partial, executable);
+  if (process.platform !== "win32") chmodSync(partial, 0o755);
+  rmSync(target, { force: true });
+  renameSync(partial, target);
+  console.log(`SHA-256 matched the pinned value; installed ${target}`);
+}
+
+if (process.argv[1] !== undefined && resolve(process.argv[1]) === resolve(import.meta.filename)) {
+  main().catch((error) => {
+    console.error(`local-backend:fetch: ${error instanceof Error ? error.message : String(error)}`);
+    process.exitCode = 1;
+  });
+}
+
+export const pinnedVersion = release.version;
+export const backendInstalled = () => {
+  const path = backendPath();
+  return path !== null && existsSync(path);
+};
