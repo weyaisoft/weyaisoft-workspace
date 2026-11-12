@@ -43,6 +43,9 @@ describe.each(MODES)("page requests on the %s server", (mode) => {
     expect(response.headers.get("cache-control")).toBe("private, no-store");
     expect(response.headers.get("vary")).toBe("Cookie");
     expect(body).toContain('"signed-out"');
+    // The browser's part of the config, from publicConfig on the server.
+    expect(body).toContain('uatCookieName:"evo_uat"');
+    expect(body).toContain('loopGuardParam:"evo_hs"');
   });
 
   it("names a nonce in script-src with no unsafe-inline or unsafe-eval", async () => {

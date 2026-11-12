@@ -1,19 +1,29 @@
 // trace: BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0029 BRN-0031 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 REQ-0032 REQ-0036 REQ-0077 REQ-0079 ARC-0019 ARC-0021 ARC-0024 IMP-0045
-// The root route: the document shell every page renders into, and the hand-off of the auth state. The loader reads
-// the state the request middleware got from getAuth through a server function, so during the server render it is
-// written into the page as data and the browser starts from it without asking again. It runs once per page load:
-// the provider reads its initial state only when it mounts.
+// The root route: the document shell every page renders into, and the hand-off of the auth state. The loader reads,
+// through a server function, the state the request middleware got from getAuth and the browser's part of the config,
+// built on the server by publicConfig; during the server render both are written into the page as data, so the
+// browser starts from them without asking again. It runs once per page load: the provider reads them only when it
+// mounts. ConvexProviderWithEvoAuth sits inside AuthProvider, whose context it reads for the token.
 
+import { publicConfig } from "@evo-auth/core";
+import { AuthProvider } from "@evo-auth/react";
+import { ConvexProviderWithEvoAuth } from "@evo-auth/react/convex";
 import stylesheet from "@evo-auth/react/styles.css?url";
 import { HeadContent, Outlet, Scripts, createRootRoute } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
+import { ConvexReactClient } from "convex/react";
 import type { ReactNode } from "react";
+
+import { authConfig } from "../../shared/auth-config.js";
 
 const loadAuthState = createServerFn().handler(({ context }) => {
   // The request middleware sets the context for every request outside /auth, server function calls included.
   if (context === undefined) throw new Error("the auth middleware did not run for this request");
-  return context.auth;
+  return { initialState: context.auth, publicConfig: publicConfig(authConfig) };
 });
+
+// One client for the page. It opens no connection until it is used, so the server render creates none.
+const convex = new ConvexReactClient(import.meta.env.VITE_CONVEX_URL);
 
 export const Route = createRootRoute({
   loader: () => loadAuthState(),
@@ -26,13 +36,18 @@ export const Route = createRootRoute({
 });
 
 function RootComponent(): ReactNode {
+  const auth = Route.useLoaderData();
   return (
     <html lang="en">
       <head>
         <HeadContent />
       </head>
       <body>
-        <Outlet />
+        <AuthProvider initialState={auth.initialState} publicConfig={auth.publicConfig}>
+          <ConvexProviderWithEvoAuth client={convex}>
+            <Outlet />
+          </ConvexProviderWithEvoAuth>
+        </AuthProvider>
         <Scripts />
       </body>
     </html>

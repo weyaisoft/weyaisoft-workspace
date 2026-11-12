@@ -8546,7 +8546,7 @@
           "review_note": "Mapped when the file was added; reviewed against revision 10."
         }
       ],
-      "reviewed_sha256": "50aa35439f25e6ea08cefc551a52cc980c9406994d09a2d2a01a767940e4f483"
+      "reviewed_sha256": "515b2c4f5aebb4508c27f3e6bfbc0fb866fd085bf976533d3f2d8284d1b7d01c"
     },
     {
       "path": "examples/tanstack-convex/src/routes/auth/$.ts",
@@ -11152,7 +11152,7 @@
           "review_note": "Mapped when the file was added; reviewed against revision 1."
         }
       ],
-      "reviewed_sha256": "6a50395c52f193ca1faa916bd2944c765b2c061dc42cde9a960f76e8bfa542c5"
+      "reviewed_sha256": "c6ec8a6721aa468c88479c28741cd4f160b595c1f1be88525e36ea48080a955b"
     },
     {
       "path": "examples/tanstack-convex/test/start/bundle.test.ts",
@@ -12961,7 +12961,7 @@
           "review_note": "Mapped when the file was added; reviewed against revision 1."
         }
       ],
-      "reviewed_sha256": "f98cfcfa3ca6fe11945fd669e04f281cca11cf6ce7ba24da6e9f970d2718836d"
+      "reviewed_sha256": "651ae7fbbc17a0ea3301aa40474a4c831bdad0ab9337015122275d920be0ed35"
     },
     {
       "path": "examples/tanstack-convex/test/start/proxy.test.ts",
