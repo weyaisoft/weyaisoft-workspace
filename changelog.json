@@ -820,6 +820,70 @@
         "Unverified until a later task proves it: the items of the earlier entries that no merge here settled; every --convex command against a Convex cloud deployment.",
         "Owner's items: the go-ahead for each release and a git remote to release to; what a public copy of the repository includes (the public check's script, AGENTS.md and the planning records name other projects, and one spike note holds drive-letter paths); the leftover worktree folders; the look of the styled components; the LICENSE copyright holder; a GitHub OAuth app."
       ]
+    },
+    {
+      "date": "2026-11-12",
+      "task_id": "TASK-0004",
+      "status": "verified",
+      "summary": "The build is complete to the accepted plan. The last two delivery tasks (the release script, in dry-run, and the acceptance suite with the repository gate) were merged, the gate's first run on the default branch found a fault in an earlier harness, the fault was fixed and merged, and pnpm check:repo then passed all nineteen steps on the default branch at 6ee6a77, the three-browser suite among them. All 53 delivery tasks and their 79 tests are implemented. Nothing is tagged, pushed or uploaded: no release has the owner's go-ahead and the repository has no remote.",
+      "changes": [
+        "Merged on 12 November, each a reviewed branch: the release script IMP-0027 (4528dca, review passed in its second round) and the acceptance harness, three-browser suite, dependency audit, export check and gate IMP-0024 (bdfb253, review passed in its second round).",
+        "IMP-0027 review round 1 found that a release with a real schema break was always refused: the script and its hand-typed fixtures assumed a form the schema check does not print. The fix (c3467e1) reads the form the check really prints, and one self-test case runs the real check.",
+        "IMP-0024 review round 1 found that the refresh test stepped the page's fake clock while a token request was still out, so its timing band failed once in Chromium on a busy machine; the product was right. The fix (5c435db) holds the clock until no token request is out and the page has taken the answered token. The band is unchanged and a case that holds every answer for a second is kept. The same branch fixed the browser harness's process listing, which failed on a control character in another process's command line.",
+        "The gate's first run on the default branch (bdfb253) failed at step 17 after all 49 browser tests had passed: the real-backend harness's final check reported another program's process as left by the suite. It matched a row's parent PID against every child the suite had ever spawned, and a short-lived child's PID had been reused by that program. Nothing was stopped. The fix (624fee5, merged as 6ee6a77, review passed in its first round) notes when each spawned child exits and counts a process as its child only if it started between the spawn and the exit.",
+        "Records pass 9 (453d652, merged as f872bc8) described the last three tasks and their tests from the merged source: sixteen items moved one revision and BRN-0066 was added, with three lead rulings on paths and the list of stale sentences in implemented or historical items. REQ-0062 then moved to r4 (c288981): generated files are excepted from the licence-header sentence, as ruling L4 of BRN-0065 and the check as built already had it.",
+        "Marked implemented (2b5ef5a): IMP-0048 with TST-0032 and TST-0056, IMP-0027 with TST-0035, and IMP-0024 with TST-0021 to TST-0026, TST-0037, TST-0062 and TST-0063.",
+        "Owner, 12 November: \"we design for desktop not phone unless i say otherwise\". The lead had listed the sign-in button's width on a 320 px screen as a taste question; it is not one. The 320 px test stays as an overflow check and does not drive the design.",
+        "Lessons for briefs. Fixtures that stand for another script's output are generated from that script, not typed by hand. A browser test's fake clock must not run ahead of a request that is still out. A parent-PID match needs the parent's lifetime, not only its start time: the same family as PAT-0001, this time in a check that only reports.",
+        "Each merged change's worktree and branch were removed and its agents' processes stopped in the same step as its merge. A Fleet hook refuses shell deletes outside the repository, so 38 deregistered worktree folders remain under the T3 worktrees directory."
+      ],
+      "verification": [
+        {
+          "check": "pnpm check:repo on the default branch at 6ee6a77, by the lead",
+          "result": "pass",
+          "details": "All 19 steps in 7.7 min. test:core 2813 passed, 1 skipped in 93 files; test:convex 171 in 14 files; test:react 739 in 24 files; the example's typecheck, and its tests 100 in 13 files; test:local-backend 35 passed; test:browser 49 passed in Chromium, Firefox and WebKit, 9 processes started and 9 confirmed gone; build, lint, check:lint, check:packed, check:docs, check:deps, check:exports, check:snippets, check:schema, check:versions, the example's build and check:public exit 0. In the git note on 6ee6a77; the run is the last entry of docs/tested-versions.json (af50c36)."
+        },
+        {
+          "check": "pnpm check:repo on the default branch at bdfb253, by the lead",
+          "result": "fail",
+          "details": "Steps 1 to 16 passed. Step 17: 49 browser tests passed, then the WebKit worker's teardown reported node.exe pid 38640 as left by a child of the suite and the step exited 1. The process was an MCP bridge started by another program. Fixed in 6ee6a77."
+        },
+        {
+          "check": "the three-browser cookie probe on the default branch at bdfb253, by the lead",
+          "result": "pass",
+          "details": "198 passed; 43 processes started and 43 confirmed gone. Five other processes ended during the run; none is in the probe's log."
+        },
+        {
+          "check": "the release script on 4528dca, by the lead",
+          "result": "pass",
+          "details": "pnpm run release --self-test and --install-proof exit 0; node scripts/release.mjs --tag-and-upload exits 1 with the go-ahead refusal. git tag -l and git remote are empty. In the git note on 4528dca."
+        },
+        {
+          "check": "review of each whole branch, security included, by a reviewer agent",
+          "result": "pass",
+          "details": "Rounds to a pass: IMP-0027 2, IMP-0024 2, the leftover-check fix 1."
+        },
+        {
+          "check": "records pass 9, REQ-0062 r4 and the marking: item-by-item diff against the previous records, validate_traceability.py, validate_records.py --ready, pnpm check:docs",
+          "result": "pass",
+          "details": "331 items, 1232 files. In the git notes on f872bc8 and 2b5ef5a. Records only; no source file changed. pnpm check:versions exit 0 on 2b5ef5a."
+        }
+      ],
+      "evidence": [
+        "git notes on the merge commits named in the changes",
+        "docs/tested-versions.json",
+        "scripts/run-gate.mjs",
+        "scripts/release.mjs",
+        "tests/acceptance/app/refresh.spec.ts",
+        "packages/convex/test/local-backend/harness/processes.ts",
+        "PRD/implementation.json"
+      ],
+      "remaining_work": [
+        "TASK-0005: the example's dev server and the browser suite use port 3000, and the owner's machine rules now keep dev servers off ports 3000 to 3100.",
+        "Not run: the release script's tag and upload step, and every --convex command against a Convex cloud deployment. A real GitHub sign-in has not been tried; tests use a fake GitHub.",
+        "Logged, not fixed: no gate type-checks the test folders; cookies.prefix has no length limit; stale comments in pipeline/issue.ts, storage/flows/admin.ts and storage/records.ts; the provider starts twice on the example's dev server (the source's comments say React runs the effect twice there; not checked); pnpm test leaves an empty temp/cli-test folder; a generated route file shows as modified after the example's build through line endings alone; the release script creates the local tag before the push, and its cookie gate prints the record's commit without comparing it with HEAD; the last step of revoke.spec.ts cannot fail on its own; no test fails if the spawn-time bound of the leftover check is dropped; refresh.spec.ts relies on a page round trip and a 120 ms pause for the traffic watcher to see a request; IMP-0024's three fixture folders under scripts/fixtures are outside its listed paths; the stale sentences in implemented or historical items that BRN-0066 lists.",
+        "Owner's items: the go-ahead for each release and a git remote named origin to release to; what a public copy of the repository includes (the public check's script, AGENTS.md and the planning records name other projects, and one spike note holds drive-letter paths); the leftover worktree folders; the LICENSE copyright holder; a GitHub OAuth app."
+      ]
     }
   ]
 }
