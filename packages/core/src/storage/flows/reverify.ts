@@ -1,6 +1,95 @@
-// trace: BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0026 BRN-0027 BRN-0029 BRN-0031 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 REQ-0020 REQ-0058 REQ-0068 ARC-0005 IMP-0008
-// Stub: the flow family 'reverify'. The task that builds this family replaces this file and owns it; until then each operation throws not_built.
-import { notBuilt } from "./not-built.js";
+// trace: BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0029 BRN-0031 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 REQ-0007 REQ-0020 REQ-0058 REQ-0065 REQ-0068 REQ-0081 ARC-0005 ARC-0008 ARC-0014 ARC-0037 IMP-0008 IMP-0036
+// The flow family 'reverify' (ARC-0037): the two storage operations of reverification before account deletion.
+// reverifyStart is reverify start's revoking read: it classifies the verified candidates with matchRefresh, once,
+// accepts a current or grace match with nothing written, and revokes the session on reuse through the session
+// family's one revocation writer. reverify is the callback's change: it stamps lastVerifiedAt and lastActiveAt on the
+// existing session only when the session is live and the provider account is already linked to the session's user,
+// and records reverified in the same operation. Neither rotates, issues, creates or replaces anything, and neither
+// consults a limiter. Every time is tx.now(). Nothing logs, and no error or event carries a nonce hash, a token, a
+// candidate or a provider value.
 
-export const reverify = notBuilt("reverify");
-export const reverifyStart = notBuilt("reverifyStart");
+import type { ProviderAccount, ReverifyOutcome, ReverifyStartOutcome } from "../operations.js";
+import type { Transaction } from "../transaction.js";
+import type { VerifiedCandidate } from "../verified-candidate.js";
+import { recordEvent } from "./audit.js";
+import { matchRefresh, sessionIsLive } from "./match.js";
+import { revokeLiveSession } from "./session.js";
+
+// A wrong argument is a fault in the calling code, never request input, so it throws before anything is read and the
+// operation is discarded. The message names the argument and never quotes a value.
+function requireNonEmptyString(value: unknown, caller: string, name: string): asserts value is string {
+  if (typeof value !== "string" || value.length === 0) throw new TypeError(`${caller}: ${name} must be a non-empty string`);
+}
+
+function requireCandidates(candidates: unknown, caller: string): asserts candidates is readonly VerifiedCandidate[] {
+  if (!Array.isArray(candidates)) throw new TypeError(`${caller}: candidates must be a list of verified candidates`);
+  for (const candidate of candidates as unknown[]) {
+    const generation = (candidate as { generation?: unknown } | null)?.generation;
+    const nonceHash = (candidate as { nonceHash?: unknown } | null)?.nonceHash;
+    if (
+      typeof generation !== "number" ||
+      !Number.isSafeInteger(generation) ||
+      generation < 0 ||
+      typeof nonceHash !== "string" ||
+      nonceHash.length === 0
+    ) {
+      throw new TypeError(`${caller}: candidates must be a list of verified candidates`);
+    }
+  }
+}
+
+/**
+ * Reverify start's read (ARC-0037, ARC-0008): one serializable operation over the session named in uat and the
+ * candidates the route handler verified. One matchRefresh call; a current or grace match is `accepted` and writes
+ * nothing; reuse, even beside a live token, revokes the session as refresh_reuse, records refresh_reuse and
+ * session_revoked and returns `reuse` without throwing so the revocation commits; no session, a session that is not
+ * live, no candidate, or only newer generations is `refused` with nothing written. Rotates nothing, issues nothing and
+ * counts no bucket.
+ */
+export async function reverifyStart(
+  tx: Transaction,
+  sessionId: string,
+  candidates: readonly VerifiedCandidate[],
+): Promise<ReverifyStartOutcome> {
+  requireNonEmptyString(sessionId, "reverifyStart", "sessionId");
+  requireCandidates(candidates, "reverifyStart");
+
+  const match = await matchRefresh(tx, sessionId, candidates);
+  if (match.outcome === "reuse") {
+    await revokeLiveSession(tx, match.session, "refresh_reuse");
+    return { outcome: "reuse" };
+  }
+  if (match.outcome === "match") return { outcome: "accepted" };
+  return { outcome: "refused" };
+}
+
+/**
+ * The reverification callback's change (ARC-0037, REQ-0065): reads the session by its id and its user and applies
+ * sessionIsLive, then reads the provider account {provider, providerUserId} through by_provider_providerUserId, which
+ * must exist and belong to the session's user. Only then lastVerifiedAt and lastActiveAt become tx.now() and
+ * reverified is recorded with the user id and session id. Every other case is `refused` with nothing written, and the
+ * outcome never says which check failed. No other field of the session changes; no session is created, replaced or
+ * revoked; nothing is issued. This is the only code that sets lastVerifiedAt.
+ */
+export async function reverify(tx: Transaction, sessionId: string, account: ProviderAccount): Promise<ReverifyOutcome> {
+  requireNonEmptyString(sessionId, "reverify", "sessionId");
+  if (account === null || typeof account !== "object") throw new TypeError("reverify: account must be an object");
+  // Each field is read once, so the checked value is the one queried.
+  const provider: unknown = account.provider;
+  const providerUserId: unknown = account.providerUserId;
+  requireNonEmptyString(provider, "reverify", "account.provider");
+  requireNonEmptyString(providerUserId, "reverify", "account.providerUserId");
+
+  const [session] = await tx.query("sessions", "by_sessionId", { eq: [sessionId], limit: 1 });
+  if (session === undefined) return { outcome: "refused" };
+  const user = await tx.get("users", session.userId);
+  const now = tx.now();
+  if (!sessionIsLive(user, session, now)) return { outcome: "refused" };
+
+  const [linked] = await tx.query("accounts", "by_provider_providerUserId", { eq: [provider, providerUserId], limit: 1 });
+  if (linked === undefined || linked.userId !== session.userId) return { outcome: "refused" };
+
+  await tx.patch("sessions", session._id, { lastVerifiedAt: now, lastActiveAt: now });
+  await recordEvent(tx, { type: "reverified", userId: session.userId, sessionId: session.sessionId });
+  return { outcome: "reverified" };
+}
