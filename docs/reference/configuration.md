@@ -10,22 +10,22 @@ Every setting appears once, in the order the definition lists it.
 
 - Type: `string`
 - Default: none; the setting is required
-- Limits: an absolute http or https URL in its normal form (lower-case scheme and host, no default port, no dot segments) with no query, fragment or user name, whose path equals basePath; http needs cookies.devMode
-- Description: The absolute URL the browser uses for the auth endpoints: the origin plus basePath, for example https://app.example.com/auth. Used exactly as the token issuer (iss), the base of each provider callback ({publicUrl}/{id}/callback) and the JWKS location ({publicUrl}/.well-known/jwks.json), so it must be written exactly as a URL parser would write it back: the origin followed by the path and nothing else.
+- Limits: an absolute http or https URL in its normal form (lower-case scheme and host, no default port, no dot segments) with no query, fragment or user name, whose path equals basePath; http needs cookies.devMode; at most 256 characters
+- Description: The absolute URL the browser uses for the auth endpoints: the origin plus `basePath`, for example `https://app.example.com/auth`. Used exactly as the token issuer (`iss`), the base of each provider callback (`{publicUrl}/{id}/callback`) and the JWKS location (`{publicUrl}/.well-known/jwks.json`), so it must be written exactly as a URL parser would write it back: the origin followed by the path and nothing else.
 
 ### `basePath`
 
 - Type: `string`
 - Default: `/auth`
 - Limits: one or more /segments of letters, digits and . \_ \~ - (the pattern ^(/\[A-Za-z0-9.\_\~-\]+)+$), with no trailing /, no percent-encoding and no . or .. segment
-- Description: The path under which the auth endpoints are served; the refresh cookie's Path. Only unreserved URL characters are allowed, so the value can be written into the cookie's Path attribute unchanged and cannot add another attribute such as Domain or SameSite.
+- Description: The path under which the auth endpoints are served; the refresh cookie's `Path`. Only unreserved URL characters are allowed, so the value can be written into the cookie's `Path` attribute unchanged and cannot add another attribute such as `Domain` or `SameSite`.
 
 ### `appId`
 
 - Type: `string`
 - Default: the origin of publicUrl
-- Limits: a non-empty string with no control characters
-- Description: The audience (aud) written into and checked on every access token.
+- Limits: a non-empty string of at most 256 characters with no control characters
+- Description: The audience (`aud`) written into and checked on every access token.
 
 ### `cookies`
 
@@ -34,49 +34,49 @@ Every setting appears once, in the order the definition lists it.
 - Type: `string`
 - Default: `evo`
 - Limits: lower-case letters and digits, at least one
-- Description: The prefix of every cookie name, for example \_\_Host-evo_session.
+- Description: The prefix of every cookie name, for example `__Host-evo_session`.
 
 #### `cookies.devMode`
 
 - Type: `boolean`
 - Default: `false`
 - Limits: true only when publicUrl is http on a loopback host (localhost, 127.0.0.0/8 or \[::1\])
-- Description: Development cookie mode: drops the \_\_Host- and \_\_Secure- prefixes and the Secure flag so cookies work on http://localhost. Never for production.
+- Description: Development cookie mode: drops the `__Host-` and `__Secure-` prefixes and the `Secure` flag so cookies work on `http://localhost`. Never for production.
 
 ### `allowedOrigins`
 
 - Type: `string[]`
 - Default: \[the origin of publicUrl\]
 - Limits: exact http or https origins (scheme, host and port only), no wildcards
-- Description: Origins whose POST requests are accepted; the CSRF check. Separate from allowedRedirectOrigins.
+- Description: Origins whose POST requests are accepted; the CSRF check. Separate from `allowedRedirectOrigins`.
 
 ### `allowedRedirectOrigins`
 
 - Type: `string[]`
 - Default: \[the origin of publicUrl\]
 - Limits: exact http or https origins (scheme, host and port only), no wildcards or patterns
-- Description: Origins an absolute redirect may point to after sign-in. Any other redirect falls back to afterSignInUrl.
+- Description: Origins an absolute redirect may point to after sign-in. Any other redirect falls back to `afterSignInUrl`.
 
 ### `afterSignInUrl`
 
 - Type: `string`
 - Default: `/`
-- Limits: a relative path starting with exactly one / (not // or /\\), with no backslash and only visible ASCII characters (U+0021 to U+007E; percent-encode any other character), or an absolute http or https URL with no user name or password, written exactly as a URL parser writes it back (lower-case scheme and host, the host in its ASCII (xn--) form, no default port, no dot segments, a / before any ? or #, and non-ASCII characters in the path, query and fragment percent-encoded; a bare origin may leave out the final /), whose origin is in allowedRedirectOrigins; no spaces, other whitespace or control characters; at most 2,048 characters
+- Limits: a relative path starting with exactly one / (not // or /\\), with no backslash, only visible ASCII characters (U+0021 to U+007E; percent-encode any other character) and no . or .. segment before any ? or #, plain or written with %2e or %2E, or an absolute http or https URL with no user name or password, written exactly as a URL parser writes it back (lower-case scheme and host, the host in its ASCII (xn--) form, no default port, no dot segments, a / before any ? or #, and non-ASCII characters in the path, query and fragment percent-encoded; a bare origin may leave out the final /), whose origin is in allowedRedirectOrigins; no spaces, other whitespace or control characters; at most 2,048 characters
 - Description: Where the browser goes after sign-in when no valid redirect was given.
 
 ### `afterSignOutUrl`
 
 - Type: `string`
 - Default: `/`
-- Limits: a relative path starting with exactly one / (not // or /\\), with no backslash and only visible ASCII characters (U+0021 to U+007E; percent-encode any other character), or an absolute http or https URL with no user name or password, written exactly as a URL parser writes it back (lower-case scheme and host, the host in its ASCII (xn--) form, no default port, no dot segments, a / before any ? or #, and non-ASCII characters in the path, query and fragment percent-encoded; a bare origin may leave out the final /), whose origin is in allowedRedirectOrigins; no spaces, other whitespace or control characters; at most 2,048 characters
+- Limits: a relative path starting with exactly one / (not // or /\\), with no backslash, only visible ASCII characters (U+0021 to U+007E; percent-encode any other character) and no . or .. segment before any ? or #, plain or written with %2e or %2E, or an absolute http or https URL with no user name or password, written exactly as a URL parser writes it back (lower-case scheme and host, the host in its ASCII (xn--) form, no default port, no dot segments, a / before any ? or #, and non-ASCII characters in the path, query and fragment percent-encoded; a bare origin may leave out the final /), whose origin is in allowedRedirectOrigins; no spaces, other whitespace or control characters; at most 2,048 characters
 - Description: Where the browser goes after sign-out.
 
 ### `signInUrl`
 
 - Type: `string`
 - Default: `/sign-in`
-- Limits: a relative path starting with exactly one / (not // or /\\), with no backslash and only visible ASCII characters (U+0021 to U+007E; percent-encode any other character), or an absolute http or https URL with no user name or password, written exactly as a URL parser writes it back (lower-case scheme and host, the host in its ASCII (xn--) form, no default port, no dot segments, a / before any ? or #, and non-ASCII characters in the path, query and fragment percent-encoded; a bare origin may leave out the final /), whose origin is in allowedRedirectOrigins; no spaces, other whitespace or control characters; at most 2,048 characters
-- Description: The app's sign-in page. Failed navigation requests redirect here with error=\<code\>.
+- Limits: a relative path starting with exactly one / (not // or /\\), with no backslash, only visible ASCII characters (U+0021 to U+007E; percent-encode any other character) and no . or .. segment before any ? or #, plain or written with %2e or %2E, or an absolute http or https URL with no user name or password, written exactly as a URL parser writes it back (lower-case scheme and host, the host in its ASCII (xn--) form, no default port, no dot segments, a / before any ? or #, and non-ASCII characters in the path, query and fragment percent-encoded; a bare origin may leave out the final /), whose origin is in allowedRedirectOrigins; no spaces, other whitespace or control characters; at most 2,048 characters
+- Description: The app's sign-in page. Failed navigation requests redirect here with `error=<code>`.
 
 ### `session`
 
@@ -101,7 +101,7 @@ Every setting appears once, in the order the definition lists it.
 - Type: `integer`
 - Default: `5`
 - Limits: a whole number from 0 to 60
-- Description: Clock skew allowed when checking a token's exp and nbf.
+- Description: Clock skew allowed when checking a token's `exp` and `nbf`.
 
 ### `refresh`
 
@@ -110,7 +110,7 @@ Every setting appears once, in the order the definition lists it.
 - Type: `integer`
 - Default: `30`
 - Limits: a whole number from 0 to 60
-- Description: How long the immediately previous refresh token may be exchanged again, for concurrent reloads and lost responses. 0 turns the window off: then a failed sign, a lost response, a double reload or restored tabs each end the session and cost a sign-in.
+- Description: How long the immediately previous refresh token may be exchanged again, for concurrent reloads and lost responses. 0 turns the window off: then a lost response, a double reload or restored tabs each end the session and cost a sign-in.
 
 ### `reverification`
 
@@ -128,98 +128,98 @@ Every setting appears once, in the order the definition lists it.
 - Type: `integer`
 - Default: `100`
 - Limits: a whole number from 1 to 1000000
-- Description: Requests allowed per window. Redirect-fallback warning events across the whole site (key redirect_fallback_site:all). Hit before the per-address bucket; above it the fallback still happens and only the event is skipped.
+- Description: Requests allowed per window in the `redirect_fallback_site` bucket. Redirect-fallback warning events across the whole site (key `redirect_fallback_site:all`). Hit before the per-address bucket; above it the fallback still happens and only the event is skipped.
 
 #### `rateLimits.redirect_fallback_site.windowSeconds`
 
 - Type: `integer`
 - Default: `600`
 - Limits: a whole number from 1 to 86400 (1 day)
-- Description: Length of the fixed window in seconds. Redirect-fallback warning events across the whole site (key redirect_fallback_site:all). Hit before the per-address bucket; above it the fallback still happens and only the event is skipped.
+- Description: Length in seconds of the fixed window of the `redirect_fallback_site` bucket; `rateLimits.redirect_fallback_site.limit` says what the bucket counts.
 
 #### `rateLimits.redirect_fallback.limit`
 
 - Type: `integer`
 - Default: `1`
 - Limits: a whole number from 1 to 1000000
-- Description: Requests allowed per window. Redirect-fallback warning events per client address, counted only when the site-wide bucket admits.
+- Description: Requests allowed per window in the `redirect_fallback` bucket. Redirect-fallback warning events per client address, counted only when the site-wide bucket admits.
 
 #### `rateLimits.redirect_fallback.windowSeconds`
 
 - Type: `integer`
 - Default: `600`
 - Limits: a whole number from 1 to 86400 (1 day)
-- Description: Length of the fixed window in seconds. Redirect-fallback warning events per client address, counted only when the site-wide bucket admits.
+- Description: Length in seconds of the fixed window of the `redirect_fallback` bucket; `rateLimits.redirect_fallback.limit` says what the bucket counts.
 
 #### `rateLimits.callback_refusal.limit`
 
 - Type: `integer`
 - Default: `20`
 - Limits: a whole number from 1 to 1000000
-- Description: Requests allowed per window. Refused sign-in callbacks per client address, counted only when the request is refused after the sign-in cookie opened, so successful sign-ins never count.
+- Description: Requests allowed per window in the `callback_refusal` bucket. Refused sign-in callbacks per client address, counted only when the request is refused after the sign-in cookie opened, so successful sign-ins never count.
 
 #### `rateLimits.callback_refusal.windowSeconds`
 
 - Type: `integer`
 - Default: `600`
 - Limits: a whole number from 1 to 86400 (1 day)
-- Description: Length of the fixed window in seconds. Refused sign-in callbacks per client address, counted only when the request is refused after the sign-in cookie opened, so successful sign-ins never count.
+- Description: Length in seconds of the fixed window of the `callback_refusal` bucket; `rateLimits.callback_refusal.limit` says what the bucket counts.
 
 #### `rateLimits.sign_in_account.limit`
 
 - Type: `integer`
 - Default: `10`
 - Limits: a whole number from 1 to 1000000
-- Description: Requests allowed per window. Successful sign-ins per provider account, counted once the account is known.
+- Description: Requests allowed per window in the `sign_in_account` bucket. Successful sign-ins per provider account, counted once the account is known.
 
 #### `rateLimits.sign_in_account.windowSeconds`
 
 - Type: `integer`
 - Default: `600`
 - Limits: a whole number from 1 to 86400 (1 day)
-- Description: Length of the fixed window in seconds. Successful sign-ins per provider account, counted once the account is known.
+- Description: Length in seconds of the fixed window of the `sign_in_account` bucket; `rateLimits.sign_in_account.limit` says what the bucket counts.
 
 #### `rateLimits.session_refresh.limit`
 
 - Type: `integer`
 - Default: `60`
 - Limits: a whole number from 1 to 1000000
-- Description: Requests allowed per window. Refresh-token exchanges per session at the handshake and POST {basePath}/token, counted after reuse is checked, so a tripped limit never hides a reuse.
+- Description: Requests allowed per window in the `session_refresh` bucket. Refresh-token exchanges per session at the handshake and `POST {basePath}/token`, counted after reuse is checked, so a tripped limit never hides a reuse.
 
 #### `rateLimits.session_refresh.windowSeconds`
 
 - Type: `integer`
 - Default: `600`
 - Limits: a whole number from 1 to 86400 (1 day)
-- Description: Length of the fixed window in seconds. Refresh-token exchanges per session at the handshake and POST {basePath}/token, counted after reuse is checked, so a tripped limit never hides a reuse.
+- Description: Length in seconds of the fixed window of the `session_refresh` bucket; `rateLimits.session_refresh.limit` says what the bucket counts.
 
 #### `rateLimits.self_read.limit`
 
 - Type: `integer`
 - Default: `300`
 - Limits: a whole number from 1 to 1000000
-- Description: Requests allowed per window. GET {basePath}/me and GET {basePath}/sessions carrying a Bearer token, per client address.
+- Description: Requests allowed per window in the `self_read` bucket. `GET {basePath}/me` and `GET {basePath}/sessions` carrying a Bearer token, per client address.
 
 #### `rateLimits.self_read.windowSeconds`
 
 - Type: `integer`
 - Default: `600`
 - Limits: a whole number from 1 to 86400 (1 day)
-- Description: Length of the fixed window in seconds. GET {basePath}/me and GET {basePath}/sessions carrying a Bearer token, per client address.
+- Description: Length in seconds of the fixed window of the `self_read` bucket; `rateLimits.self_read.limit` says what the bucket counts.
 
 #### `rateLimits.self_service.limit`
 
 - Type: `integer`
 - Default: `30`
 - Limits: a whole number from 1 to 1000000
-- Description: Requests allowed per window. Self-service POSTs (session revoke, sign out everywhere, account delete) per session.
+- Description: Requests allowed per window in the `self_service` bucket. Self-service POSTs (session revoke, sign out everywhere, account delete) per session.
 
 #### `rateLimits.self_service.windowSeconds`
 
 - Type: `integer`
 - Default: `600`
 - Limits: a whole number from 1 to 86400 (1 day)
-- Description: Length of the fixed window in seconds. Self-service POSTs (session revoke, sign out everywhere, account delete) per session.
+- Description: Length in seconds of the fixed window of the `self_service` bucket; `rateLimits.self_service.limit` says what the bucket counts.
 
 ### `authEvents`
 
@@ -228,14 +228,14 @@ Every setting appears once, in the order the definition lists it.
 - Type: `integer`
 - Default: 7776000 (90 days)
 - Limits: a whole number from 86400 to 34560000 (1 to 400 days)
-- Description: How long an auth event row is kept: each row's expiresAt is set when it is written, to its time plus this value, and a batched sweep removes expired rows. Changing the setting does not rewrite rows already written; they keep the expiresAt set when they were written.
+- Description: How long an auth event row is kept: each row's `expiresAt` is set when it is written, to its time plus this value, and a batched sweep removes expired rows. Changing the setting rewrites neither the auth event rows already written nor the `purgeAt` of session rows already written; they keep the values set when they were written.
 
 ### `providers`
 
 - Type: `Provider[]`
 - Default: none; the setting is required
-- Limits: a list of provider objects, each with a unique id of lower-case letters, digits and hyphens, kind oauth2, and the functions authorizationUrl, exchangeCode and fetchProfile
-- Description: The enabled sign-in providers, for example \[github()\].
+- Limits: a list of provider objects, each with a unique id of lower-case letters, digits and hyphens, kind oauth2, a label (non-empty text with no control character), and the functions authorizationUrl, exchangeCode and fetchProfile
+- Description: The enabled sign-in providers, for example `[github()]`.
 
 ## Environment variables
 
@@ -252,33 +252,41 @@ Every variable appears once, in the order the definition lists it.
 
 - Read by: `proxy` (required), `auth` (not required)
 - Holds a secret: yes
-- Purpose: Shared by the auth deployment and the app's proxy only. When set on the auth side, every request must carry it in X-Evo-Proxy-Secret and the client address is read only from X-Evo-Client-IP. Required on Convex outside the development cookie mode.
+- Purpose: Shared by the auth deployment and the app's proxy only. When set on the auth side, every request must carry it in `X-Evo-Proxy-Secret` and the client address is read only from `X-Evo-Client-IP`. The proxy role requires it. The auth role reads it when it is set and does not refuse to start without it, but on Convex, outside the development cookie mode, every auth route answers unavailable until it is set.
 - Strength rule: base64url text without padding that decodes to at least 32 bytes, the rule of EVO_AUTH_SECRET, and it must differ from EVO_AUTH_SECRET; fromEnv refuses it otherwise
 
 ### `EVO_AUTH_SIGNING_KEY`
 
 - Read by: `auth` (required)
 - Holds a secret: yes
-- Purpose: The active private signing key for access tokens. Its kid is recomputed as the RFC 7638 thumbprint.
+- Purpose: The active private signing key for access tokens. Its `kid` is recomputed as the RFC 7638 thumbprint.
 - Strength rule: an ES256 (P-256) private key as a JWK whose public part is in EVO_AUTH_PUBLIC_KEYS
+
+### `EVO_AUTH_STAGED_SIGNING_KEY`
+
+- Read by: no role
+- Holds a secret: yes
+- Purpose: The private key `evo-auth keys rotate` stages, until `evo-auth keys activate <kid>` makes it `EVO_AUTH_SIGNING_KEY`. After activation it holds the previous signing key, so the printed rollback command works until that key's `removeAfter`. No library role reads it, and it is never sent to a deployment.
+- Strength rule: none stated
+- Note: the command line writes this variable; it does not go in `.env.example`.
 
 ### `EVO_AUTH_PUBLIC_KEYS`
 
 - Read by: `render` (required), `auth` (required)
 - Holds a secret: no
-- Purpose: The public key set: the active key plus any retiring ones, each retiring key with a removeAfter time. Published at {publicUrl}/.well-known/jwks.json.
+- Purpose: The public key set: the active key plus any retiring ones, each retiring key with a removeAfter time. Published at `{publicUrl}/.well-known/jwks.json`.
 - Strength rule: a JSON list of ES256 (P-256) public JWKs that contains the active key
 
 ### `EVO_AUTH_GITHUB_CLIENT_ID`
 
 - Read by: `auth` (required); read only when the `github` provider is enabled
 - Holds a secret: no
-- Purpose: The client id of the GitHub OAuth app. Read only when the github provider is enabled.
+- Purpose: The client id of the GitHub OAuth app. Read only when the `github` provider is enabled.
 - Strength rule: none stated
 
 ### `EVO_AUTH_GITHUB_CLIENT_SECRET`
 
 - Read by: `auth` (required); read only when the `github` provider is enabled
 - Holds a secret: yes
-- Purpose: The client secret of the GitHub OAuth app. Read only when the github provider is enabled.
+- Purpose: The client secret of the GitHub OAuth app. Read only when the `github` provider is enabled.
 - Strength rule: none stated

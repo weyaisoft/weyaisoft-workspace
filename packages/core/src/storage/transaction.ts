@@ -12,7 +12,9 @@ export type IndexValue = string | number | boolean | undefined;
 /**
  * Which rows an index query returns. `eq` gives the values of the first fields of the index, in order; `lt`, `lte`,
  * `gt` and `gte` bound the field after them. `after` is the `_id` of the last row of the previous page: the query
- * returns the rows that follow it in the index order. `limit` bounds how many rows are read and returned.
+ * returns the rows that follow it in the adapter's index order, even when other rows tie with it on every index field
+ * and on the creation time, so paging skips no row and repeats none (ARC-0005). `limit` bounds how many rows are
+ * returned.
  */
 export interface IndexRange {
   readonly eq?: readonly IndexValue[];
@@ -40,13 +42,17 @@ export interface Transaction extends OperationContext {
   now(): number;
   get<T extends TableName>(table: T, id: string): Promise<Doc<T> | null>;
   query<T extends TableName>(table: T, index: IndexName<T>, range?: IndexRange): Promise<Doc<T>[]>;
-  /** Inserts a row and returns its id. Repeating the values of a unique index is refused. */
+  /**
+   * Inserts a row and returns its id. Repeating the values of a unique index is refused. Every id an adapter returns
+   * is at most 64 ASCII characters: a user's id is the id of its users row, and it is written into the access
+   * token, so the size bound of the session cookie (REQ-0010) depends on it. The shared contract suite checks this.
+   */
   insert<T extends TableName>(table: T, fields: TableFields[T]): Promise<string>;
   patch<T extends TableName>(table: T, id: string, fields: Patch<T>): Promise<void>;
   delete(table: TableName, id: string): Promise<void>;
   /** Schedules a job to run in a transaction of its own after `delayMs` and returns its id. */
   schedule(delayMs: number, job: ScheduledJob): Promise<string>;
-  /** True while a scheduled job has not started. */
+  /** True until the job has run. A flow never asks it about its own job. */
   jobPending(jobId: string): Promise<boolean>;
 }
 

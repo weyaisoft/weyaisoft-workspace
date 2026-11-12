@@ -85,9 +85,9 @@ describe("refreshCandidates", () => {
     expect(jar.refreshCandidates(`${U}=${uat}; ${R}=${value}; ${U}=${uat}`).candidates).toEqual([]);
   });
 
-  it("accepts a sign-in time of 0", () => {
+  it("refuses a sign-in time of 0: 0.{sid} is malformed", () => {
     const value = junk(sid);
-    expect(jar.refreshCandidates(header(`0.${sid}`, [value])).candidates).toEqual([value]);
+    expect(jar.refreshCandidates(header(`0.${sid}`, [value]))).toEqual({ sessionId: null, candidates: [] });
   });
 });
 

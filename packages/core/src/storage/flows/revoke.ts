@@ -53,15 +53,17 @@ export async function revokeSession(tx: Transaction, sessionId: string, reason: 
  * Ends every session of a user in one write (ARC-0036): sets users.revokedAllAt (and updatedAt) to now, which
  * sessionIsLive reads, so every session created at or before that instant is refused, and one created later is not
  * affected. Records one session_revoked event with the user id, no session id and reason revoke_all. It reads and
- * writes no session row and never lists the sessions, so the cost is the same for 3 sessions or 2,500. No user row is
- * `not_found`. A second call moves the flag forward and records again; a banned or deleted user's flag is still set.
- * `userId` must be a non-empty string; anything else is a TypeError naming it, before any read.
+ * writes no session row and never lists the sessions, so the cost is the same for 3 sessions or 2,500. No user row,
+ * or a user marked deleted, is `not_found` with nothing written and nothing recorded, as banUser answers: deletion has
+ * already ended every session, and an event recorded now would outlive the cleanup that removes the user's events
+ * (REQ-0023). A second call moves the flag forward and records again; a banned user's flag is still set. `userId` must
+ * be a non-empty string; anything else is a TypeError naming it, before any read.
  */
 export async function revokeAllSessions(tx: Transaction, userId: string): Promise<RevokeAllSessionsOutcome> {
   requireNonEmptyString(userId, "revokeAllSessions", "userId");
 
   const user = await tx.get("users", userId);
-  if (user === null) return { outcome: "not_found" };
+  if (user === null || user.deletedAt !== undefined) return { outcome: "not_found" };
   const now = tx.now();
   await tx.patch("users", user._id, { revokedAllAt: now, updatedAt: now });
   await recordEvent(tx, { type: "session_revoked", userId: user._id, reason: "revoke_all" });

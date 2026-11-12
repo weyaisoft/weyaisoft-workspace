@@ -27,7 +27,6 @@ const ACCEPTED_RELATIVE: readonly string[] = [
   "/a@evil.example",
   "/:evil.example",
   "/?next=https://evil.example",
-  "/a/../b",
   // Percent-encoded slashes, backslashes and tabs stay one path to a browser: accepted as ordinary relative values.
   "/%2F",
   "/%2Fevil.example",
@@ -142,6 +141,7 @@ const REFUSED: readonly RefusedCase[] = [
   { name: "fragment only", value: "#top" },
   { name: "dot path", value: "./a" },
   { name: "dot-dot path", value: "../a" },
+  { name: "dot-dot segment in a relative path", value: "/a/../b" },
   // Length.
   { name: "2,049-character path", value: `${LONGEST_PATH}a` },
   { name: "absolute URL over 2,048 characters", value: `https://app.example.com/${"a".repeat(2_048)}` },

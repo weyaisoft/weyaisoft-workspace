@@ -1,0 +1,89 @@
+<!-- trace: BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0029 BRN-0031 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 REQ-0011 REQ-0032 REQ-0079 REQ-0006 REQ-0074 REQ-0057 REQ-0045 ARC-0007 ARC-0016 ARC-0028 ARC-0010 ARC-0012 REQ-0082 REQ-0083 REQ-0084 REQ-0089 ARC-0038 IMP-0025 -->
+# Security model
+
+This page is for a developer or security reviewer deciding whether EVO_AUTH fits their app. It says how the sign-in works, what protects it, and what it does not protect against. The limits are listed in plain words: read them before you ship.
+
+## The cookies
+
+Sign-in uses three long-lived cookies, all first-party to your app, and one short-lived cookie for the sign-in in progress. Names are shown with the default prefix `evo`. With `cookies.devMode` on (http on localhost only) the `__Host-` and `__Secure-` prefixes and the `Secure` flag are dropped.
+
+| Cookie | Name | Holds | Script can read it | Path |
+| --- | --- | --- | --- | --- |
+| Session | `__Host-evo_session` | The access token: a short-lived ES256 JWT (`accessToken.lifetimeSeconds`, 300 seconds by default). | No (`HttpOnly`) | `/` |
+| Refresh | `__Secure-evo_refresh` | The refresh token `{sid}.{gen}.{nonce}.{mac}`. | No (`HttpOnly`) | `{basePath}` only |
+| uat | `__Host-evo_uat` | `{signedInSeconds}.{sessionId}`, or `0` when signed out. Says whether a session exists, so a page knows to try the handshake. | Yes | `/` |
+| Sign-in (sealed) | `__Host-evo_oauth` | The sign-in attempt in progress, sealed with a key derived from `EVO_AUTH_SECRET`. Lives 600 seconds and is cleared when the sign-in finishes. | No | `/` |
+
+The refresh cookie's path keeps it off page routes, so only the auth endpoints ever see it. The server never returns a refresh value to a page.
+
+A page request with an expired access token and a `uat` that names a session gets a 307 to `{basePath}/handshake`. The handshake rotates the refresh token, sets the cookies and sends the browser back once. A browser that is prefetching is refused, so a prefetch never rotates a token. A loop guard ends a repeated handshake signed out.
+
+## Rotation and the grace window
+
+Each refresh issues a new refresh token and retires the old one. The immediately previous token may be exchanged again for `refresh.reuseGraceSeconds` (30 by default, at most 60). That window exists for concurrent reloads and for a response that never arrived.
+
+A token older than that, used again, is treated as stolen: the session is revoked as `refresh_reuse`. **At 0, the window is off**, and every lost response, double reload or restored tab group ends the session and costs the user a sign-in.
+
+## The client address and the three modes
+
+Rate limits count per client address. The auth side learns the address in one of three ways, chosen by whether `EVO_AUTH_PROXY_SECRET` is set, never by anything in the request.
+
+| Mode | When | Where the address comes from |
+| --- | --- | --- |
+| `proxy` | The proxy secret is set. | Only `X-Evo-Client-IP`, and only on a request carrying the right `X-Evo-Proxy-Secret`. Anything else is `proxy_refused`. |
+| `connection_address` | No proxy secret; the adapter passes `{ source: "connection", address }`. | The connection's own address. No header is read. |
+| `convex_dev_metadata` | No proxy secret and `cookies.devMode` on. | Convex's request metadata. On a local deployment it is the leftmost `X-Forwarded-For`, which a client sets freely. |
+
+On Convex outside the development cookie mode, the proxy is mandatory. In proxy mode, a caller who skips the proxy and calls the Convex site directly costs one setup per request and is refused. See [The proxy and the client address](proxy-and-client-address.md).
+
+## Revocation
+
+Revoking a session, banning a user, signing out everywhere and deleting an account are flag-first: the flag is set in one write, so access ends at once, and the rows are cleaned up in batches. The auth routes check the session on every request. A Convex function checks only the token, so a token issued before a revocation still works there until it expires.
+
+## A content security policy
+
+A strict policy limits what injected script can do. The recipe the example app ships:
+
+```
+default-src 'self'; script-src 'self' 'nonce-<per-response nonce>'; style-src 'self'; img-src 'self' https:;
+connect-src 'self' <your Convex origin> <its WebSocket origin>; object-src 'none'; base-uri 'none';
+form-action 'self'; frame-ancestors 'none'
+```
+
+Each directive is explained on the [TanStack Start guide](tanstack-start.md#the-content-security-policy). Send it with `Cache-Control: private, no-store` and `Vary: Cookie` on every page response.
+
+## The twelve limits
+
+1. **A hostile sibling subdomain can set cookies, but cannot fix a session.** A compromised or hostile subdomain of your site can set cookies your app receives. The cookie reader stops a planted value from being accepted as real: a cookie name that arrives more than once counts as absent, a pair with an empty name is ignored, names are compared byte for byte, and a refresh value is used only when its session id matches the one in `uat`.
+2. **Reverification is only as strong as the user's GitHub session.** GitHub returns at once for a user who is signed in and has already authorised the app. A script on the app origin can still navigate to reverification, where the account picker needs a real click on github.com. So reverification limits script injection but does not defeat it.
+3. **Wildcard redirect matching on the GitHub OAuth app must be off.** See the [GitHub OAuth app guide](github-oauth-app.md).
+4. **All code deployed to your Convex deployment can read the signing key and the master secret.** Treat every dependency and every function there as trusted.
+5. **A client that retries after the grace window has passed is treated as a thief.** Its session is revoked. With the window at 0, any lost response does this.
+6. **The confirm click before account deletion guards against a stray link, not against injected script.** Any script holding the access token can send the delete.
+7. **Users who share one client address can use up each other's buckets.** The per-address buckets are `callback_refusal` and `self_read`, the bucket of `GET {basePath}/me` and `GET {basePath}/sessions`.
+8. **Anyone holding the master secret can forge a refresh token for a known session id and force that session's revocation.** A session id is not secret. The nonce is stored hashed, so the master secret together with a copy of the database still yields no usable token.
+9. **Changing `basePath` to a path nested under the old one signs each user out once.** The browser then sends both refresh values, and a valid old one is reuse.
+10. **A database restore from a backup signs users out.** A user holding a grace sibling issued after the backup is revoked as `refresh_reuse` instead, because that token carries the restored row's current generation with a nonce the row does not hold.
+11. **A request carrying only junk refresh values still costs one HTTP action call.** That is host-level abuse the product does not try to solve.
+12. **Someone holding a real token, even one from a revoked session, can make the server do a small fixed set of reads per request.** The reads are the session and its user, and the product puts no limit on them. Raw request volume is left to your host's rate limiting.
+
+## Two known limits of the cookie design
+
+- **A second `uat`.** When a non-conforming browser lets a sibling host plant a second `uat` beside the real one, the product counts `uat` as absent and denies the session. It fails closed. This needs both a hostile sibling host and a browser that does not follow the cookie rules.
+- **No real `uat` at all.** In a non-conforming browser that lets a sibling host forge host-only cookies, a browser with no real `uat` can be signed in to the planter's session. No cookie-only design prevents this, because the attacker can copy every value from their own session. A planted lone session cookie is the attacker's own and grants nothing beyond that.
+
+The cookie rules were tested on Chromium and Firefox, where no planted value is read as a real cookie. For Safari the evidence is a published measurement (Squarcina et al., "Cookie Crumbles", USENIX Security 2023, section 4.2.1), not a run of this product. On Playwright's Windows WebKit build, which is not a shipping browser, signed out, a planted session token is read as the session cookie and its signature check rejects it.
+
+## Where secrets live
+
+- `.env.local` holds the master secret, the signing key and the staged key together. Keeping those roles apart therefore depends on the deployment's own environment, not on this file.
+- A key write goes through a temporary file in the same folder, then a rename. An interrupted write (Ctrl+C, or a failed delete on Windows) can leave that temporary file holding a key. If your ignore rules do not cover it, it is unignored. Delete it.
+- If a file named by Node's own `--env-file` exists, Node loads it before `evo-auth` refuses that option. Use `--file` for the key file.
+- No command prints a secret or key value, and no log or error message carries one.
+- A Convex admin key or deploy key must never reach a browser or a client bundle: [Convex guide](convex.md#never-let-a-convex-admin-or-deploy-key-reach-the-browser).
+
+## See also
+
+- [Rotating secrets](rotating-secrets.md)
+- [Configuration](configuration.md)
+- [Troubleshooting](troubleshooting.md)

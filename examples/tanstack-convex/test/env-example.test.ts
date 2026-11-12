@@ -17,9 +17,14 @@ const REQUIRED_BY_EXAMPLE: ReadonlySet<string> = new Set(["EVO_AUTH_PROXY_SECRET
 interface ProductVariable {
   readonly name: string;
   readonly requiredByAuth: boolean;
+  /** True when the section carries the note that the command line writes the variable and .env.example leaves it out. */
+  readonly commandLineOwned: boolean;
 }
 
-/** Every `### \`EVO_AUTH_...\`` section of the reference, with whether its "Read by" line makes it required for role auth. */
+/**
+ * Every `### \`EVO_AUTH_...\`` section of the reference, with whether its "Read by" line makes it required for role
+ * auth and whether it carries the command line's note.
+ */
 function productVariables(): ProductVariable[] {
   const variables: ProductVariable[] = [];
   const reference = read("../../../docs/reference/configuration.md");
@@ -28,7 +33,11 @@ function productVariables(): ProductVariable[] {
     const name = /^`(EVO_AUTH_[A-Z0-9_]+)`/.exec(part)?.[1];
     const readBy = /^- Read by: (.*)$/m.exec(part)?.[1];
     if (name === undefined || readBy === undefined) throw new Error("the configuration reference has an environment variable section this test cannot read");
-    variables.push({ name, requiredByAuth: readBy.includes("`auth` (required)") });
+    variables.push({
+      name,
+      requiredByAuth: readBy.includes("`auth` (required)"),
+      commandLineOwned: /^- Note: the command line writes this variable/m.test(part),
+    });
   }
   return variables;
 }
@@ -36,6 +45,7 @@ function productVariables(): ProductVariable[] {
 describe("the example's .env.example", () => {
   const lines = read("../.env.example").split("\n");
   const variables = productVariables();
+  const listed = variables.filter((variable) => !variable.commandLineOwned);
 
   it("reads the product's list of variables", () => {
     expect(variables.length).toBeGreaterThan(0);
@@ -43,7 +53,13 @@ describe("the example's .env.example", () => {
     expect(variables.some((variable) => !variable.requiredByAuth)).toBe(true);
   });
 
-  it.each(variables)("lists $name in the form the example needs", ({ name, requiredByAuth }) => {
+  it.each(listed)("lists $name in the form the example needs", ({ name, requiredByAuth }) => {
     expect(lines).toContain(requiredByAuth || REQUIRED_BY_EXAMPLE.has(name) ? `${name}=` : `# ${name}=`);
+  });
+
+  it("leaves out a variable the command line writes", () => {
+    const owned = variables.filter((variable) => variable.commandLineOwned).map((variable) => variable.name);
+    expect(owned).toContain("EVO_AUTH_STAGED_SIGNING_KEY");
+    for (const name of owned) expect(lines.some((line) => line.includes(name))).toBe(false);
   });
 });

@@ -27,13 +27,13 @@ export const ERROR_CODES = Object.freeze([
     code: "proxy_refused",
     status: 403,
     meaning: "Proxy mode is on and the request did not carry the right proxy secret or a valid client address.",
-    action: "Integrator: send auth requests through the app's proxy with the same EVO_AUTH_PROXY_SECRET on both sides.",
+    action: "Integrator: send auth requests through the app's proxy with the same EVO_AUTH_PROXY_SECRET on both sides. User: reload the page; if it keeps failing, tell the site's owner.",
   }),
   Object.freeze({
     code: "rate_limited",
     status: 429,
     meaning: "A rate-limit bucket is full for this window.",
-    action: "Wait for the number of seconds in Retry-After, then try again.",
+    action: "Wait for the number of seconds in Retry-After, then try again. Integrator: if real users reach the limit, raise that bucket's limit or windowSeconds in rateLimits, or find the client that retries too often.",
   }),
   Object.freeze({
     code: "oauth_failed",

@@ -371,3 +371,20 @@ The author's rulings, which replace the matching parts of ruling 1 and of the fi
 **What stands.** Section 8's "changing the setting doesn't rewrite existing rows": nothing rewrites old rows, and `eventsUntil` moves only when an event is written.
 
 **Records the ruling touches.** REQ-0020, REQ-0021, ARC-0005, ARC-0008, ARC-0014, ARC-0036, IMP-0052 and TST-0076. The author's confidence is 90%, resting on the section 20 invariant holding on every path, which the extended property test checks.
+
+## 22. Addendum: rolling back a key activation
+
+**Question.** Section 3 says `keys activate` prints the rollback command, `evo-auth keys activate <previous kid>`, and the key module's `activate` supports it: the staged private key must be in the public set, its `removeAfter` is cleared, and the key being retired gets one. The command line, as first built, wrote the staged key as `EVO_AUTH_SIGNING_KEY` and removed the `EVO_AUTH_STAGED_SIGNING_KEY` line (a lead ruling). After that the previous private key was in no file, so the printed command could not work unless the operator had kept a copy by hand.
+
+**Ruling.** On activation the previous `EVO_AUTH_SIGNING_KEY` value moves into `EVO_AUTH_STAGED_SIGNING_KEY`; the line is not removed. It is the only option where the printed command works, and the private key stays in the file it was already in. Four conditions:
+
+- **The rollback window ends at the retiring key's `removeAfter`.** After that `activate` refuses that kid. The next `keys` command that writes the file drops both the staged line and that key's public entry. `check` reports a staged key whose `removeAfter` has passed, or whose kid is not in the public set, and says to remove it. Once the old key can no longer be rolled back to, its private half has no use, and it must not sit in the file with no deadline.
+- **`activate` always takes a kid, and it must equal the staged key's kid.** After activation "the staged key" is the previous key, so a bare `keys activate` would roll back by accident. A rollback happens only when someone types the old key's kid and confirms.
+- **The printed output** gives the rollback command and its deadline: `evo-auth keys activate <previous kid>`, available until the retiring key's `removeAfter`, as an ISO 8601 timestamp with its offset.
+- **`keys rotate`** says when it replaces a kept rollback key, because that closes the rollback window early.
+
+**With `--convex`: no change.** The staged private key is never sent to Convex, in either direction. Activation and rollback alike set only `EVO_AUTH_SIGNING_KEY` and `EVO_AUTH_PUBLIC_KEYS`, each on standard input. The deployment never signs with a staged key, so it never needs one.
+
+**Test.** One case runs rotate, activate, then the rollback by the printed command; another shows `activate` refusing the old kid once its `removeAfter` has passed.
+
+**Records the ruling touches.** ARC-0007, ARC-0023, IMP-0042 and TST-0052; IMP-0017 and TST-0033 where they describe what `keys rotate` prints. The author's confidence is 94%.

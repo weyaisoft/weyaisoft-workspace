@@ -226,11 +226,12 @@ describe("revokeAllSessions", () => {
     expect(adapter.dump("authEvents").filter((event) => event.reason === "revoke_all")).toHaveLength(2);
   });
 
-  it("still sets the flag for a deleted user", async () => {
+  it("answers not_found for a deleted user and writes nothing", async () => {
     const adapter = createFixture();
     const userId = await addUser(adapter, { deletedAt: 1 });
-    expect(await adapter.revokeAllSessions(userId)).toEqual({ outcome: "revoked" });
-    expect(userRow(adapter, userId).revokedAllAt).toBe(adapter.clock.now());
+    const before = snapshot(adapter);
+    expect(await adapter.revokeAllSessions(userId)).toEqual({ outcome: "not_found" });
+    expect(snapshot(adapter)).toBe(before);
   });
 
   it("answers not_found for an unknown user and writes nothing", async () => {

@@ -1,4 +1,4 @@
-// trace: BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0026 BRN-0027 BRN-0029 BRN-0031 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 REQ-0011 REQ-0025 REQ-0033 REQ-0060 REQ-0074 ARC-0007 ARC-0023 ARC-0031 IMP-0017
+// trace: BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0029 BRN-0031 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 REQ-0011 REQ-0025 REQ-0033 REQ-0060 REQ-0071 REQ-0074 ARC-0007 ARC-0023 ARC-0031 IMP-0017 IMP-0042
 // evo-auth keys generate and keys rotate (ARC-0023, ARC-0007). generate makes a P-256 key and writes
 // EVO_AUTH_SIGNING_KEY and EVO_AUTH_PUBLIC_KEYS to the key file, refusing when it already holds keys. rotate stages a
 // new key: it reads the current public set through fromEnv and publicSetOf, writes serializePublicSet(rotate(set,
@@ -18,9 +18,20 @@ import {
   withVariables,
   writeKeyFile,
 } from "./key-file.js";
+import { whenRemoved } from "./check.js";
 import type { CliIo } from "./main.js";
-import { type Es256PrivateJwk, type Es256PublicJwk, exportPrivateJwk, exportPublicJwk } from "../crypto/ecdsa.js";
-import { KeysError, PUBLIC_KEYS_VARIABLE, SIGNING_KEY_VARIABLE, publicSetOf, rotate, serializePublicSet } from "../keys/index.js";
+import { type Es256PrivateJwk, type Es256PublicJwk, exportPrivateJwk, exportPublicJwk, jwkThumbprintSync } from "../crypto/ecdsa.js";
+import {
+  KeysError,
+  PUBLIC_KEYS_VARIABLE,
+  type PublicKeyRecord,
+  type PublicKeySet,
+  SIGNING_KEY_VARIABLE,
+  isKeyLive,
+  publicSetOf,
+  rotate,
+  serializePublicSet,
+} from "../keys/index.js";
 import { SecretsError, fromEnv } from "../secrets/index.js";
 
 export interface KeysOptions {
@@ -80,6 +91,36 @@ export async function keysGenerate(io: CliIo, options: KeysOptions): Promise<voi
   publish(io, cli, variables, file.shown);
 }
 
+/**
+ * The staged key when it is a kept rollback key: the previous signing key, which keys activate keeps in
+ * EVO_AUTH_STAGED_SIGNING_KEY and which is in the public set with a removeAfter. keys rotate replaces such a key, and
+ * drops it with its public entry once its removeAfter has passed. Null when nothing is staged. A staged key still
+ * waiting to be activated, or one that is malformed or not in the set, is refused: rotating would lose it.
+ */
+function keptRollbackKey(
+  shown: string,
+  stagedText: string | undefined,
+  publicSet: PublicKeySet,
+): { readonly kid: string; readonly record: PublicKeyRecord } | null {
+  if (stagedText === undefined) return null;
+  let kid: string;
+  try {
+    const j = JSON.parse(stagedText) as Record<string, unknown>;
+    kid = jwkThumbprintSync({ kty: j.kty, crv: j.crv, x: j.x, y: j.y });
+  } catch {
+    throw new Refusal(
+      `${shown} already holds a staged key (${STAGED_SIGNING_KEY_VARIABLE}) that is not an ES256 private JWK. Remove that line, then run the command again.`,
+    );
+  }
+  const record = publicSet.find((entry) => jwkThumbprintSync(entry) === kid);
+  if (record?.removeAfter === undefined) {
+    throw new Refusal(
+      `${shown} already holds a staged key (${STAGED_SIGNING_KEY_VARIABLE}), kid ${kid}, that is not a kept rollback key. Activate it with evo-auth keys activate ${kid}, or remove that line, before staging another.`,
+    );
+  }
+  return { kid, record };
+}
+
 export async function keysRotate(io: CliIo, options: KeysOptions): Promise<void> {
   const file = guardKeyFile(io.cwd, targetFile(io.cwd, options.envFile ?? DEFAULT_ENV_FILE));
   const text = readText(file);
@@ -87,12 +128,7 @@ export async function keysRotate(io: CliIo, options: KeysOptions): Promise<void>
   if (!assigned.has(SIGNING_KEY_VARIABLE)) {
     throw new Refusal(`${file.shown} holds no ${SIGNING_KEY_VARIABLE}. Run evo-auth keys generate first.`);
   }
-  if (assigned.has(STAGED_SIGNING_KEY_VARIABLE)) {
-    throw new Refusal(
-      `${file.shown} already holds a staged key (${STAGED_SIGNING_KEY_VARIABLE}). Activate it with evo-auth keys activate, or remove that line, before staging another.`,
-    );
-  }
-  let publicSet;
+  let publicSet: PublicKeySet;
   try {
     publicSet = publicSetOf(fromEnv(Object.fromEntries(assigned), "render"));
   } catch (error) {
@@ -101,10 +137,14 @@ export async function keysRotate(io: CliIo, options: KeysOptions): Promise<void>
     }
     throw error;
   }
+  const kept = keptRollbackKey(file.shown, assigned.get(STAGED_SIGNING_KEY_VARIABLE), publicSet);
+  const now = Math.floor(Date.now() / 1000);
+  const expired = kept !== null && !isKeyLive(kept.record, now);
   const cli = options.convex ? convexCli(io.cwd) : null;
 
   const { privateJwk, publicJwk } = await newKeyPair();
-  const publicKeys = serializePublicSet(rotate(publicSet, publicJwk));
+  const base = kept !== null && expired ? publicSet.filter((record) => record !== kept.record) : publicSet;
+  const publicKeys = serializePublicSet(rotate(base, publicJwk));
   writeKeyFile(
     file,
     withVariables(
@@ -118,6 +158,14 @@ export async function keysRotate(io: CliIo, options: KeysOptions): Promise<void>
   io.out(
     `Staged a new key in ${file.shown} (${WINDOWS_MODE_NOTE}): ${PUBLIC_KEYS_VARIABLE} now lists it, its private key is ${STAGED_SIGNING_KEY_VARIABLE}, and ${SIGNING_KEY_VARIABLE} is unchanged, so signing has not moved.`,
   );
+  if (kept !== null) {
+    const until = whenRemoved(kept.record.removeAfter!);
+    io.out(
+      expired
+        ? `It dropped the expired rollback key kid ${kept.kid}: its removeAfter (${until}) has passed, so its private key and its entry in ${PUBLIC_KEYS_VARIABLE} are removed.`
+        : `It replaces the kept rollback key kid ${kept.kid} in ${STAGED_SIGNING_KEY_VARIABLE}, which closes the rollback window early: evo-auth keys activate ${kept.kid} no longer rolls back. Kid ${kept.kid} stays in ${PUBLIC_KEYS_VARIABLE} until ${until}.`,
+    );
+  }
   publish(io, cli, new Map([[PUBLIC_KEYS_VARIABLE, publicKeys]]), file.shown);
-  io.out(`Next: once every verifier has the new ${PUBLIC_KEYS_VARIABLE}, run evo-auth keys activate.`);
+  io.out(`Next: once every verifier has the new ${PUBLIC_KEYS_VARIABLE}, run evo-auth keys activate ${jwkThumbprintSync(publicJwk)}.`);
 }

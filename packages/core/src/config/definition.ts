@@ -63,7 +63,7 @@ export const RATE_LIMIT_BUCKETS = Object.freeze([
     bucket: "redirect_fallback_site",
     limit: 100,
     windowSeconds: 600,
-    doc: "Redirect-fallback warning events across the whole site (key redirect_fallback_site:all). Hit before the per-address bucket; above it the fallback still happens and only the event is skipped.",
+    doc: "Redirect-fallback warning events across the whole site (key `redirect_fallback_site:all`). Hit before the per-address bucket; above it the fallback still happens and only the event is skipped.",
   }),
   Object.freeze({
     bucket: "redirect_fallback",
@@ -87,13 +87,13 @@ export const RATE_LIMIT_BUCKETS = Object.freeze([
     bucket: "session_refresh",
     limit: 60,
     windowSeconds: 600,
-    doc: "Refresh-token exchanges per session at the handshake and POST {basePath}/token, counted after reuse is checked, so a tripped limit never hides a reuse.",
+    doc: "Refresh-token exchanges per session at the handshake and `POST {basePath}/token`, counted after reuse is checked, so a tripped limit never hides a reuse.",
   }),
   Object.freeze({
     bucket: "self_read",
     limit: 300,
     windowSeconds: 600,
-    doc: "GET {basePath}/me and GET {basePath}/sessions carrying a Bearer token, per client address.",
+    doc: "`GET {basePath}/me` and `GET {basePath}/sessions` carrying a Bearer token, per client address.",
   }),
   Object.freeze({
     bucket: "self_service",
@@ -113,7 +113,7 @@ const DAY = 86_400;
  * Location header.
  */
 const REDIRECT_TARGET_LIMITS =
-  "a relative path starting with exactly one / (not // or /\\), with no backslash and only visible ASCII characters (U+0021 to U+007E; percent-encode any other character), or an absolute http or https URL with no user name or password, written exactly as a URL parser writes it back (lower-case scheme and host, the host in its ASCII (xn--) form, no default port, no dot segments, a / before any ? or #, and non-ASCII characters in the path, query and fragment percent-encoded; a bare origin may leave out the final /), whose origin is in allowedRedirectOrigins; no spaces, other whitespace or control characters; at most 2,048 characters";
+  "a relative path starting with exactly one / (not // or /\\), with no backslash, only visible ASCII characters (U+0021 to U+007E; percent-encode any other character) and no . or .. segment before any ? or #, plain or written with %2e or %2E, or an absolute http or https URL with no user name or password, written exactly as a URL parser writes it back (lower-case scheme and host, the host in its ASCII (xn--) form, no default port, no dot segments, a / before any ? or #, and non-ASCII characters in the path, query and fragment percent-encoded; a bare origin may leave out the final /), whose origin is in allowedRedirectOrigins; no spaces, other whitespace or control characters; at most 2,048 characters";
 
 function rateLimitSettings(): SettingDefinition[] {
   return RATE_LIMIT_BUCKETS.flatMap((b): SettingDefinition[] => [
@@ -126,7 +126,7 @@ function rateLimitSettings(): SettingDefinition[] {
       max: 1_000_000,
       defaultText: String(b.limit),
       limitsText: "a whole number from 1 to 1000000",
-      doc: `Requests allowed per window. ${b.doc}`,
+      doc: `Requests allowed per window in the \`${b.bucket}\` bucket. ${b.doc}`,
       sources: ["ARC-0004", "ARC-0011", "REQ-0019", "REQ-0055"],
     },
     {
@@ -138,7 +138,7 @@ function rateLimitSettings(): SettingDefinition[] {
       max: DAY,
       defaultText: String(b.windowSeconds),
       limitsText: "a whole number from 1 to 86400 (1 day)",
-      doc: `Length of the fixed window in seconds. ${b.doc}`,
+      doc: `Length in seconds of the fixed window of the \`${b.bucket}\` bucket; \`rateLimits.${b.bucket}.limit\` says what the bucket counts.`,
       sources: ["ARC-0004", "ARC-0011", "REQ-0019", "REQ-0055"],
     },
   ]);
@@ -152,8 +152,8 @@ const SETTING_LIST: readonly SettingDefinition[] = [
     required: true,
     defaultText: "none (required)",
     limitsText:
-      "an absolute http or https URL in its normal form (lower-case scheme and host, no default port, no dot segments) with no query, fragment or user name, whose path equals basePath; http needs cookies.devMode",
-    doc: "The absolute URL the browser uses for the auth endpoints: the origin plus basePath, for example https://app.example.com/auth. Used exactly as the token issuer (iss), the base of each provider callback ({publicUrl}/{id}/callback) and the JWKS location ({publicUrl}/.well-known/jwks.json), so it must be written exactly as a URL parser would write it back: the origin followed by the path and nothing else.",
+      "an absolute http or https URL in its normal form (lower-case scheme and host, no default port, no dot segments) with no query, fragment or user name, whose path equals basePath; http needs cookies.devMode; at most 256 characters",
+    doc: "The absolute URL the browser uses for the auth endpoints: the origin plus `basePath`, for example `https://app.example.com/auth`. Used exactly as the token issuer (`iss`), the base of each provider callback (`{publicUrl}/{id}/callback`) and the JWKS location (`{publicUrl}/.well-known/jwks.json`), so it must be written exactly as a URL parser would write it back: the origin followed by the path and nothing else.",
     sources: ["ARC-0004", "REQ-0046", "REQ-0055"],
   },
   {
@@ -165,7 +165,7 @@ const SETTING_LIST: readonly SettingDefinition[] = [
     defaultText: "/auth",
     limitsText:
       "one or more /segments of letters, digits and . _ ~ - (the pattern ^(/[A-Za-z0-9._~-]+)+$), with no trailing /, no percent-encoding and no . or .. segment",
-    doc: "The path under which the auth endpoints are served; the refresh cookie's Path. Only unreserved URL characters are allowed, so the value can be written into the cookie's Path attribute unchanged and cannot add another attribute such as Domain or SameSite.",
+    doc: "The path under which the auth endpoints are served; the refresh cookie's `Path`. Only unreserved URL characters are allowed, so the value can be written into the cookie's `Path` attribute unchanged and cannot add another attribute such as `Domain` or `SameSite`.",
     sources: ["ARC-0004", "REQ-0055", "REQ-0042"],
   },
   {
@@ -175,8 +175,8 @@ const SETTING_LIST: readonly SettingDefinition[] = [
     required: false,
     derivedDefault: "publicUrlOrigin",
     defaultText: "the origin of publicUrl",
-    limitsText: "a non-empty string with no control characters",
-    doc: "The audience (aud) written into and checked on every access token.",
+    limitsText: "a non-empty string of at most 256 characters with no control characters",
+    doc: "The audience (`aud`) written into and checked on every access token.",
     sources: ["ARC-0004", "REQ-0055", "REQ-0010"],
   },
   {
@@ -187,7 +187,7 @@ const SETTING_LIST: readonly SettingDefinition[] = [
     default: "evo",
     defaultText: "evo",
     limitsText: "lower-case letters and digits, at least one",
-    doc: "The prefix of every cookie name, for example __Host-evo_session.",
+    doc: "The prefix of every cookie name, for example `__Host-evo_session`.",
     sources: ["ARC-0004", "REQ-0042", "REQ-0055"],
   },
   {
@@ -197,7 +197,7 @@ const SETTING_LIST: readonly SettingDefinition[] = [
     default: false,
     defaultText: "false",
     limitsText: "true only when publicUrl is http on a loopback host (localhost, 127.0.0.0/8 or [::1])",
-    doc: "Development cookie mode: drops the __Host- and __Secure- prefixes and the Secure flag so cookies work on http://localhost. Never for production.",
+    doc: "Development cookie mode: drops the `__Host-` and `__Secure-` prefixes and the `Secure` flag so cookies work on `http://localhost`. Never for production.",
     sources: ["ARC-0004", "REQ-0042", "REQ-0055"],
   },
   {
@@ -208,7 +208,7 @@ const SETTING_LIST: readonly SettingDefinition[] = [
     derivedDefault: "publicUrlOriginList",
     defaultText: "[the origin of publicUrl]",
     limitsText: "exact http or https origins (scheme, host and port only), no wildcards",
-    doc: "Origins whose POST requests are accepted; the CSRF check. Separate from allowedRedirectOrigins.",
+    doc: "Origins whose POST requests are accepted; the CSRF check. Separate from `allowedRedirectOrigins`.",
     sources: ["ARC-0004", "REQ-0017", "REQ-0055"],
   },
   {
@@ -219,7 +219,7 @@ const SETTING_LIST: readonly SettingDefinition[] = [
     derivedDefault: "publicUrlOriginList",
     defaultText: "[the origin of publicUrl]",
     limitsText: "exact http or https origins (scheme, host and port only), no wildcards or patterns",
-    doc: "Origins an absolute redirect may point to after sign-in. Any other redirect falls back to afterSignInUrl.",
+    doc: "Origins an absolute redirect may point to after sign-in. Any other redirect falls back to `afterSignInUrl`.",
     sources: ["ARC-0004", "REQ-0016", "REQ-0055"],
   },
   {
@@ -252,7 +252,7 @@ const SETTING_LIST: readonly SettingDefinition[] = [
     default: "/sign-in",
     defaultText: "/sign-in",
     limitsText: REDIRECT_TARGET_LIMITS,
-    doc: "The app's sign-in page. Failed navigation requests redirect here with error=<code>.",
+    doc: "The app's sign-in page. Failed navigation requests redirect here with `error=<code>`.",
     sources: ["ARC-0004", "ARC-0026", "REQ-0016", "REQ-0055"],
   },
   {
@@ -288,7 +288,7 @@ const SETTING_LIST: readonly SettingDefinition[] = [
     max: 60,
     defaultText: "5",
     limitsText: "a whole number from 0 to 60",
-    doc: "Clock skew allowed when checking a token's exp and nbf.",
+    doc: "Clock skew allowed when checking a token's `exp` and `nbf`.",
     sources: ["ARC-0004", "REQ-0069", "REQ-0055"],
   },
   {
@@ -300,7 +300,7 @@ const SETTING_LIST: readonly SettingDefinition[] = [
     max: 60,
     defaultText: "30",
     limitsText: "a whole number from 0 to 60",
-    doc: "How long the immediately previous refresh token may be exchanged again, for concurrent reloads and lost responses. 0 turns the window off: then a failed sign, a lost response, a double reload or restored tabs each end the session and cost a sign-in.",
+    doc: "How long the immediately previous refresh token may be exchanged again, for concurrent reloads and lost responses. 0 turns the window off: then a lost response, a double reload or restored tabs each end the session and cost a sign-in.",
     sources: ["ARC-0004", "REQ-0066", "REQ-0055"],
   },
   {
@@ -325,7 +325,7 @@ const SETTING_LIST: readonly SettingDefinition[] = [
     max: 400 * DAY,
     defaultText: "7776000 (90 days)",
     limitsText: "a whole number from 86400 to 34560000 (1 to 400 days)",
-    doc: "How long an auth event row is kept: each row's expiresAt is set when it is written, to its time plus this value, and a batched sweep removes expired rows. Changing the setting does not rewrite rows already written; they keep the expiresAt set when they were written.",
+    doc: "How long an auth event row is kept: each row's `expiresAt` is set when it is written, to its time plus this value, and a batched sweep removes expired rows. Changing the setting rewrites neither the auth event rows already written nor the `purgeAt` of session rows already written; they keep the values set when they were written.",
     sources: ["ARC-0004", "ARC-0014", "REQ-0021", "REQ-0055"],
   },
   {
@@ -334,8 +334,8 @@ const SETTING_LIST: readonly SettingDefinition[] = [
     required: true,
     defaultText: "none (required)",
     limitsText:
-      "a list of provider objects, each with a unique id of lower-case letters, digits and hyphens, kind oauth2, and the functions authorizationUrl, exchangeCode and fetchProfile",
-    doc: "The enabled sign-in providers, for example [github()].",
+      "a list of provider objects, each with a unique id of lower-case letters, digits and hyphens, kind oauth2, a label (non-empty text with no control character), and the functions authorizationUrl, exchangeCode and fetchProfile",
+    doc: "The enabled sign-in providers, for example `[github()]`.",
     sources: ["ARC-0004", "ARC-0009", "REQ-0055"],
   },
 ];
@@ -354,10 +354,15 @@ export type EnvRole = "render" | "proxy" | "auth";
 
 export interface EnvVariableDefinition {
   readonly name: string;
-  /** Roles that read the variable. */
+  /** Roles that read the variable. Empty for a variable the command line owns. */
   readonly roles: readonly EnvRole[];
   /** Roles that refuse to start without it. A provider's variables are required only when it is enabled. */
   readonly requiredIn: readonly EnvRole[];
+  /**
+   * Set when the evo-auth command line writes the variable and the library never reads it: no role reads it, none
+   * requires it, and it does not belong in .env.example.
+   */
+  readonly ownedBy?: "command-line";
   /** The provider id whose credentials this is, when it is one. */
   readonly provider?: string;
   readonly secret: boolean;
@@ -386,7 +391,7 @@ export const ENV_VARIABLES: readonly EnvVariableDefinition[] = Object.freeze(
         requiredIn: ["proxy"],
         secret: true,
         purpose:
-          "Shared by the auth deployment and the app's proxy only. When set on the auth side, every request must carry it in X-Evo-Proxy-Secret and the client address is read only from X-Evo-Client-IP. Required on Convex outside the development cookie mode.",
+          "Shared by the auth deployment and the app's proxy only. When set on the auth side, every request must carry it in `X-Evo-Proxy-Secret` and the client address is read only from `X-Evo-Client-IP`. The proxy role requires it. The auth role reads it when it is set and does not refuse to start without it, but on Convex, outside the development cookie mode, every auth route answers unavailable until it is set.",
         strength:
           "base64url text without padding that decodes to at least 32 bytes, the rule of EVO_AUTH_SECRET, and it must differ from EVO_AUTH_SECRET; fromEnv refuses it otherwise",
         sources: ["REQ-0056", "REQ-0045", "ARC-0031", "ARC-0012"],
@@ -396,9 +401,20 @@ export const ENV_VARIABLES: readonly EnvVariableDefinition[] = Object.freeze(
         roles: ["auth"],
         requiredIn: ["auth"],
         secret: true,
-        purpose: "The active private signing key for access tokens. Its kid is recomputed as the RFC 7638 thumbprint.",
+        purpose: "The active private signing key for access tokens. Its `kid` is recomputed as the RFC 7638 thumbprint.",
         strength: "an ES256 (P-256) private key as a JWK whose public part is in EVO_AUTH_PUBLIC_KEYS",
         sources: ["REQ-0011", "ARC-0007", "ARC-0031"],
+      },
+      {
+        name: "EVO_AUTH_STAGED_SIGNING_KEY",
+        roles: [],
+        requiredIn: [],
+        ownedBy: "command-line",
+        secret: true,
+        purpose:
+          "The private key `evo-auth keys rotate` stages, until `evo-auth keys activate <kid>` makes it `EVO_AUTH_SIGNING_KEY`. After activation it holds the previous signing key, so the printed rollback command works until that key's `removeAfter`. No library role reads it, and it is never sent to a deployment.",
+        strength: null,
+        sources: ["ARC-0004", "ARC-0023", "ARC-0031"],
       },
       {
         name: "EVO_AUTH_PUBLIC_KEYS",
@@ -406,7 +422,7 @@ export const ENV_VARIABLES: readonly EnvVariableDefinition[] = Object.freeze(
         requiredIn: ["render", "auth"],
         secret: false,
         purpose:
-          "The public key set: the active key plus any retiring ones, each retiring key with a removeAfter time. Published at {publicUrl}/.well-known/jwks.json.",
+          "The public key set: the active key plus any retiring ones, each retiring key with a removeAfter time. Published at `{publicUrl}/.well-known/jwks.json`.",
         strength: "a JSON list of ES256 (P-256) public JWKs that contains the active key",
         sources: ["REQ-0011", "ARC-0007", "ARC-0031"],
       },
@@ -416,7 +432,7 @@ export const ENV_VARIABLES: readonly EnvVariableDefinition[] = Object.freeze(
         requiredIn: ["auth"],
         provider: "github",
         secret: false,
-        purpose: "The client id of the GitHub OAuth app. Read only when the github provider is enabled.",
+        purpose: "The client id of the GitHub OAuth app. Read only when the `github` provider is enabled.",
         strength: null,
         sources: ["REQ-0056", "ARC-0009", "ARC-0031"],
       },
@@ -426,7 +442,7 @@ export const ENV_VARIABLES: readonly EnvVariableDefinition[] = Object.freeze(
         requiredIn: ["auth"],
         provider: "github",
         secret: true,
-        purpose: "The client secret of the GitHub OAuth app. Read only when the github provider is enabled.",
+        purpose: "The client secret of the GitHub OAuth app. Read only when the `github` provider is enabled.",
         strength: null,
         sources: ["REQ-0056", "ARC-0009", "ARC-0031"],
       },

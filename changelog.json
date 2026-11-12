@@ -695,6 +695,63 @@
         "Unverified until a later task proves it: the items of the earlier entries that no merge here settled.",
         "Owner's items: the 22 leftover worktree folders, the LICENSE copyright holder, a GitHub OAuth app, a git remote, and the go-ahead for each release."
       ]
+    },
+    {
+      "date": "2026-11-12",
+      "task_id": "TASK-0004",
+      "status": "partial",
+      "summary": "Built and merged five more delivery tasks (the checks against a real Convex backend, sign out everywhere, the session sweep, the example app's pages, and the single uat parser with three small fixes) and one set of small corrections that is not a delivery task. Ten merged tasks were marked implemented after a conformance check. The owner asked whether reviews were putting edge cases before features; the review rule and the build order were changed. 46 of the 53 delivery tasks are merged.",
+      "changes": [
+        "Merged on 12 November, each a reviewed branch with the lead's checks in the git note on the merge: the checks against a real local Convex backend IMP-0041 (cdea436), sign out everywhere IMP-0054 (addbddd), small corrections to merged code (76b5954, not a delivery task), the session sweep IMP-0052 (3012ef6), the example app's pages IMP-0046 (7bef6c9) and the single uat parser with three small fixes IMP-0055 (10f11ea).",
+        "Marked implemented after conformance check 3, with their tests: IMP-0022, IMP-0039, IMP-0026, IMP-0018, IMP-0043, IMP-0040, IMP-0019, IMP-0020 and IMP-0049 (cf7d8be), then IMP-0021 (4241be2).",
+        "The session sweep took five review rounds, the most the method allows for auth logic. Rounds 3 and 4 failed on the quality of tests the lead had added to a fix round, not on the product's behaviour. What ended it was a change of mechanism: recordEvent refuses any event that carries a session id, so the rule that an event naming a session is written with its session row is enforced by the code and no longer by a scan of the source text.",
+        "The session sweep's merge failed the real-backend suite on its first run: that suite, merged earlier the same day, seeds 2,500 session rows, and they lacked the two fields the sweep makes required. Each branch had passed on its own. The lead added the two fields to the seed rows in the merge commit and the suite passed.",
+        "Owner, 12 November: \"tell me your not focusing on edge cases over features\". The lead's answer was partly yes: five of the last six review failures were on code that already behaved correctly, and three features were queued behind the session sweep. Three mechanisms changed. The common review brief now says a review fails only for wrong behaviour on a real path, a security property that does not hold, or an unjustified change outside the task's paths; missing tests on correct code, contrived evasions, comment wording and tidier designs are notes, and a reviewer tries at most five mutants, only on the security properties its brief names. The lead adds no test-quality extras to a fix round. Tasks that share files are built in parallel and the lead resolves the conflicts at the merge; the sentences in IMP-0053, IMP-0055 and IMP-0056 that say they are not built beside each other were a lead ruling and are withdrawn. Security findings keep their stricter treatment.",
+        "Under the new rule the example's pages and the uat parser each passed review in their first round, and IMP-0053, IMP-0055 and the acceptance suite IMP-0024 were built beside each other; IMP-0056 took the slot IMP-0055's review freed.",
+        "Lessons for briefs. A rule enforced by scanning source text invites rounds about the scan; enforce it in the code where that is possible. A branch that adds a required field is checked against every suite that seeds rows of that table, including suites merged after the branch was cut. A review brief names the security properties to attack and stops there.",
+        "Each merged change's worktree and branch were removed and its agents' processes stopped in the same step as its merge. A Fleet hook refuses shell deletes outside the repository, so 29 deregistered worktree folders remain under the T3 worktrees directory."
+      ],
+      "verification": [
+        {
+          "check": "per merge, by the lead on the merged result: the task's tests, pnpm test --bail 1, pnpm lint, pnpm check:lint, pnpm build, pnpm check:docs, pnpm check:snippets, validate_traceability.py, pnpm run check:packed and the three-browser cookie probe",
+          "result": "pass",
+          "details": "Recorded in the git note on each merge commit named above."
+        },
+        {
+          "check": "full checks on the last merged code change (10f11ea)",
+          "result": "pass",
+          "details": "Unit suite: 3646 passed in 127 files. Convex client and component tests: 161 passed in 13 files. The example's tests: 99 passed in 13 files. validate_traceability.py --base HEAD~1: 328 items, 826 files. Probe: 189 passed, 35 processes started and 35 confirmed gone. pnpm build, pnpm lint, pnpm check:lint, pnpm check:docs, pnpm check:snippets and pnpm run check:packed exit 0. In the git note on 10f11ea."
+        },
+        {
+          "check": "the real-backend suite on the merged session sweep (3012ef6)",
+          "result": "pass",
+          "details": "pnpm test:local-backend: 31 passed, on the second run, after the seed rows gained the two new fields. The first run failed as the changes describe. In the git note on 3012ef6."
+        },
+        {
+          "check": "review of each whole branch, security included, by a reviewer agent",
+          "result": "pass",
+          "details": "Rounds to a pass: IMP-0041 3, IMP-0054 2, the small corrections 2, IMP-0052 5 (the last allowed), IMP-0046 1, IMP-0055 1."
+        }
+      ],
+      "evidence": [
+        "git notes on the merge commits named in the changes",
+        "packages/core/src/storage/flows/purge.ts",
+        "packages/core/src/storage/flows/audit.ts",
+        "packages/core/src/cookies/index.ts",
+        "packages/core/src/redirect/target.ts",
+        "packages/convex/test/local-backend/local-backend.check.ts",
+        "examples/tanstack-convex/src/routes/profile.tsx",
+        "PRD/implementation.json"
+      ],
+      "remaining_work": [
+        "Merged in code and still accepted, to be marked after records pass 7 and their conformance check: IMP-0033, IMP-0047, IMP-0010, IMP-0036, IMP-0037, IMP-0050, IMP-0014, IMP-0035, IMP-0015, IMP-0013, IMP-0016, IMP-0017, IMP-0023, IMP-0045, IMP-0041, IMP-0054, IMP-0052, IMP-0046 and IMP-0055, with their tests.",
+        "In progress: config wording and length limits IMP-0053 (branch t3/config-wording-length-limits, built as fc83287, review round 1), the Convex adapter's cursor IMP-0056 (branch t3/build-imp-0056, being built) and the acceptance suite IMP-0024 (branch t3/acceptance-harness-browser-suite, being built).",
+        "Not started, four tasks: the key activation command IMP-0042, which follows IMP-0053; the documentation IMP-0025; IMP-0048; and the release task IMP-0027.",
+        "Records pass 7 is owed; its inputs are in the lead's running notes: sections 20 and 21 of review 10, the tasks merged here as built, three record corrections from conformance check 3, and the withdrawn ruling about building tasks one at a time.",
+        "Logged, not fixed: no gate type-checks the test folders; cookies.prefix has no length limit; the {provider} placeholder is not filled in per-provider strings; a comment in pipeline/issue.ts still says the uat writer refuses only a value that is not a whole number of seconds; pnpm test leaves an empty temp/cli-test folder; a generated route file shows as modified after the example's build through line endings alone.",
+        "Unverified until a later task proves it: the items of the earlier entries that no merge here settled.",
+        "Owner's items: the 29 leftover worktree folders, whether agents.json allows four agents at once, the look of the styled components, the LICENSE copyright holder, a GitHub OAuth app, a git remote, and the go-ahead for each release."
+      ]
     }
   ]
 }

@@ -117,8 +117,8 @@ const OAUTH_MAX_AGE = 600;
 // value is refused rather than encoded, so a bug upstream cannot add an attribute.
 const COOKIE_VALUE = /^[\x21\x23-\x2B\x2D-\x3A\x3C-\x5B\x5D-\x7E]+$/;
 const SESSION_ID = /^[A-Za-z0-9_-]{22}$/;
-// {signedInSeconds}.{sessionId}: a decimal time with no sign or leading zero, one dot, and a 22-character id.
-const UAT = /^(0|[1-9][0-9]*)\.([A-Za-z0-9_-]{22})$/;
+// {signedInSeconds}.{sessionId}: a positive decimal time with no sign or leading zero, one dot, and a 22-character id.
+const UAT = /^([1-9][0-9]*)\.([A-Za-z0-9_-]{22})$/;
 const SIGNED_OUT = "0";
 
 function requireValue(value: unknown, what: string): string {
@@ -139,14 +139,21 @@ function uatValue(sessionId: unknown, signedInSeconds: unknown): string {
   if (typeof sessionId !== "string" || !SESSION_ID.test(sessionId)) {
     throw new TypeError("cookies: sessionId must be 22 base64url characters");
   }
-  if (typeof signedInSeconds !== "number" || !Number.isSafeInteger(signedInSeconds) || signedInSeconds < 0) {
-    throw new TypeError("cookies: signedInSeconds must be a whole number of seconds of at least 0");
+  // At least 1, so the writer never writes a value parseUat refuses.
+  if (typeof signedInSeconds !== "number" || !Number.isSafeInteger(signedInSeconds) || signedInSeconds < 1) {
+    throw new TypeError("cookies: signedInSeconds must be a whole number of seconds of at least 1");
   }
   return `${signedInSeconds}.${sessionId}`;
 }
 
-function parseUat(value: string | null): string | null {
-  if (value === null) return null;
+/**
+ * The one reader of a uat value in core (ARC-0032): the session id when the value is exactly
+ * {signedInSeconds}.{sessionId}, with signedInSeconds a positive decimal with no sign or leading zero within the safe
+ * integers and a session id of 22 base64url characters; null for 0, for an absent value and for anything else, 0.{id}
+ * included, so a malformed uat counts as an absent one. Exported from this module, not from the package root.
+ */
+export function parseUat(value: string | null): string | null {
+  if (typeof value !== "string") return null;
   const match = UAT.exec(value);
   if (match === null || !Number.isSafeInteger(Number(match[1]))) return null;
   return match[2] as string;
