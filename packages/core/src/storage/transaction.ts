@@ -46,7 +46,7 @@ export interface Transaction extends OperationContext {
   delete(table: TableName, id: string): Promise<void>;
   /** Schedules a job to run in a transaction of its own after `delayMs` and returns its id. */
   schedule(delayMs: number, job: ScheduledJob): Promise<string>;
-  /** True while a scheduled job has not started. */
+  /** True until the job has run. A flow never asks it about its own job. */
   jobPending(jobId: string): Promise<boolean>;
 }
 

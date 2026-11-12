@@ -6,7 +6,7 @@
 // returns or forwards a refresh value even when one arrives.
 
 import { type AuthConfig, isValidatedConfig } from "../config/index.js";
-import { createCookies, loopGuardMarker } from "../cookies/index.js";
+import { createCookies, loopGuardMarker, parseUat } from "../cookies/index.js";
 import { PUBLIC_KEYS_VARIABLE, publicSetOf } from "../keys/set.js";
 import type { Logger } from "../log/index.js";
 import { validateRedirect } from "../redirect/index.js";
@@ -73,18 +73,6 @@ const CONFIG_REFUSED = "createGetAuth: config must be the object validateConfig 
 
 const SIGNED_OUT: SignedOutState = Object.freeze({ state: "signed-out", headers: PAGE_HEADERS, reason: null });
 const SIGNED_OUT_ORIGIN: SignedOutState = Object.freeze({ state: "signed-out", headers: PAGE_HEADERS, reason: "origin" });
-
-// uat names a session when it is {signedInSeconds}.{sessionId} with a non-zero number (ARC-0032): a whole number with
-// no sign or leading zero, one dot and a 22-character base64url session id. "0" and every other form name none.
-const UAT = /^(0|[1-9][0-9]*)\.[A-Za-z0-9_-]{22}$/;
-
-function namesSession(uat: string | null): boolean {
-  if (uat === null) return false;
-  const match = UAT.exec(uat);
-  if (match === null) return false;
-  const seconds = match[1] as string;
-  return seconds !== "0" && Number.isSafeInteger(Number(seconds));
-}
 
 /** Checks the optional third argument; the logger is kept for the factory shape and has nothing to log. */
 function checkExtras(extras: unknown): void {
@@ -210,10 +198,10 @@ export function createGetAuth(config: AuthConfig, secrets: RenderSecrets, extras
       if (result.ok) return originAllowed(method, headers) ? signedIn(cookies.session, result.claims) : SIGNED_OUT_ORIGIN;
     }
 
-    // No verified session: the handshake only for an unmarked GET document request, not a prefetch, whose uat names a
-    // session. A HEAD, a prefetch, a non-document request such as a server function call, and a uat that is 0,
-    // missing or malformed render signed out (REQ-0043).
-    if (!namesSession(cookies.uat) || method !== "GET" || !isDocument(headers) || isPrefetch(headers)) return SIGNED_OUT;
+    // No verified session: the handshake only for an unmarked GET document request, not a prefetch, whose uat the
+    // cookie module's one parser accepts (ARC-0032). A HEAD, a prefetch, a non-document request such as a server
+    // function call, and a uat that is 0, missing or malformed, 0.{sessionId} included, render signed out (REQ-0043).
+    if (parseUat(cookies.uat) === null || method !== "GET" || !isDocument(headers) || isPrefetch(headers)) return SIGNED_OUT;
     const location = handshakeLocation(request.url);
     if (location === null) return SIGNED_OUT;
     return Object.freeze({ state: "handshake", headers: PAGE_HEADERS, status: 307, location });
