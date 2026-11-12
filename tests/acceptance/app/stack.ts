@@ -69,8 +69,8 @@ function swappedProviders(loginBase: string, apiBase: string, oidcUrls: FakeOidc
 // Variables of this process that must never reach the app server: it gets only the values below.
 const INHERITED = /^(EVO_AUTH_|VITE_|CONVEX_|NODE_ENV$|NODE_OPTIONS$|PLAYWRIGHT|PW_|FORCE_COLOR$|DEBUG_COLORS$)/;
 
-/** Fails, naming the port, when anything is listening on it, on either loopback family. */
-export async function assertPortFree(port: number): Promise<void> {
+/** The loopback addresses on which something accepts a connection on the port. */
+async function busyHosts(port: number): Promise<string[]> {
   const busy: string[] = [];
   for (const host of ["127.0.0.1", "::1"]) {
     const open = await new Promise<boolean>((done) => {
@@ -87,8 +87,82 @@ export async function assertPortFree(port: number): Promise<void> {
     });
     if (open) busy.push(host);
   }
-  if (busy.length > 0) {
-    throw new Error(`port ${port} is in use (${busy.join(" and ")} accepts a connection): the example app needs it, and this run stops no process it did not start`);
+  return busy;
+}
+
+/** How long a run waits for the example's port before it gives up, so a server left running does not hang a run for ever. */
+export const PORT_WAIT_LIMIT_MS = 20 * 60_000;
+/** How many times a run starts the example's server when the port was taken between the check and the bind. */
+export const START_ATTEMPTS = 5;
+
+export interface PortWaitOptions {
+  /** The longest wait, in milliseconds. */
+  readonly limitMs?: number;
+  /** The pause between two looks at the port, in milliseconds. */
+  readonly pollMs?: number;
+  /** Where the two lines about a wait go. */
+  readonly log?: (line: string) => void;
+}
+
+/**
+ * Waits until neither loopback address accepts a connection on the port, and resolves with the milliseconds waited
+ * (0 when it was free at once). Prints one line when a wait begins and one when it ends. After the limit it throws,
+ * naming the port and the length of the wait. It stops no process: whoever holds the port keeps it.
+ */
+export async function waitForPortFree(port: number, options: PortWaitOptions = {}): Promise<number> {
+  const limitMs = options.limitMs ?? PORT_WAIT_LIMIT_MS;
+  const pollMs = options.pollMs ?? 1_000;
+  const log = options.log ?? ((line: string) => console.log(line));
+  const began = Date.now();
+  let busy = await busyHosts(port);
+  if (busy.length === 0) return 0;
+  log(`port ${port} is in use (${busy.join(" and ")} accepts a connection): waiting for it to be free, for at most ${Math.round(limitMs / 1000)} s`);
+  while (busy.length > 0) {
+    const waited = Date.now() - began;
+    if (waited >= limitMs) {
+      throw new Error(
+        `port ${port} is in use (${busy.join(" and ")} accepts a connection): the example app needs it, and this run stops no process it did not start; it waited ${Math.round(waited / 1000)} s`,
+      );
+    }
+    await new Promise((resolve) => setTimeout(resolve, Math.min(pollMs, limitMs - waited)));
+    busy = await busyHosts(port);
+  }
+  const waited = Date.now() - began;
+  log(`port ${port} is free after waiting ${(waited / 1000).toFixed(1)} s`);
+  return waited;
+}
+
+/**
+ * Whether a start failure is the server failing to bind because another process took the port: the example's dev
+ * server runs with strictPort ("Port 3000 is already in use"), and a Node server reports EADDRINUSE. Any other failure is
+ * not.
+ */
+export function isPortTaken(error: unknown): boolean {
+  const message = error instanceof Error ? error.message : String(error);
+  return /Port \d+ is already in use|EADDRINUSE/i.test(message);
+}
+
+/**
+ * Runs one attempt to start the stack after the port is free. The server that binds is the lock: when two runs both
+ * saw the port free, one fails to bind. That attempt has already stopped what it started, so the run goes back to
+ * waiting and tries again, up to the attempts given. Any other failure, and a failure whose own cleanup was incomplete,
+ * is thrown as it is.
+ */
+export async function startWhenPortFree<T>(
+  start: () => Promise<T>,
+  options: PortWaitOptions & { readonly port: number; readonly attempts?: number },
+): Promise<T> {
+  const attempts = options.attempts ?? START_ATTEMPTS;
+  const log = options.log ?? ((line: string) => console.log(line));
+  for (let attempt = 1; ; attempt++) {
+    await waitForPortFree(options.port, options);
+    try {
+      return await start();
+    } catch (error) {
+      const unclean = error instanceof Error && error.message.includes("did not stop cleanly");
+      if (!isPortTaken(error) || unclean || attempt >= attempts) throw error;
+      log(`port ${options.port} was taken by another run before the server bound it (attempt ${attempt} of ${attempts}); waiting and trying again`);
+    }
   }
 }
 
@@ -249,9 +323,16 @@ export interface Stack {
   stop(): Promise<void>;
 }
 
-/** Starts the stack. On any failure it stops what it started before it throws. */
+/**
+ * Starts the stack, waiting first for port 3000 when another run holds it. When the example's server then fails to bind
+ * because another run took the port in the gap, that attempt is stopped and the start waits and tries again.
+ */
 export async function startStack(): Promise<Stack> {
-  await assertPortFree(APP_PORT);
+  return startWhenPortFree(startStackOnce, { port: APP_PORT });
+}
+
+/** One attempt to start the stack. On any failure it stops what it started before it throws. */
+async function startStackOnce(): Promise<Stack> {
   const timings: Record<string, number> = {};
   const lap = (name: string, since: number): void => {
     timings[name] = Math.round((Date.now() - since) / 100) / 10;
