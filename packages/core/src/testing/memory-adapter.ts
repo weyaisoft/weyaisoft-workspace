@@ -352,12 +352,30 @@ export function createMemoryAdapter(options: MemoryAdapterOptions = {}): MemoryA
 
   const transact = <R>(fn: (tx: Transaction) => Promise<R>): Promise<R> => enqueue(() => execute(fn));
 
-  const storage = Object.fromEntries(
+  const general = Object.fromEntries(
     OPERATION_NAMES.map((name: OperationName) => [
       name,
       (...args: unknown[]) => transact((tx) => (flows[name] as unknown as AnyFlow)(tx, ...args)),
     ]),
-  ) as unknown as Storage;
+  );
+
+  // The storage operation recordEvent takes only { type: "redirect_fallback" } (ARC-0014). A JavaScript caller is not
+  // stopped by the type, so anything else is refused before the operation starts and nothing is written; every other
+  // event type is written by the flow that makes the change. The flow receives a fresh object, never the caller's.
+  const recordEvent: Storage["recordEvent"] = async (event) => {
+    if (event === null || typeof event !== "object" || Array.isArray(event)) {
+      throw new TypeError('recordEvent: event must be the object { type: "redirect_fallback" }');
+    }
+    const keys = Reflect.ownKeys(event);
+    if (keys.length !== 1 || keys[0] !== "type" || (event as { readonly type?: unknown }).type !== "redirect_fallback") {
+      throw new TypeError(
+        'recordEvent: event must be exactly { type: "redirect_fallback" }; other event types are written by the flow that makes the change',
+      );
+    }
+    return transact((tx) => flows.recordEvent(tx, { type: "redirect_fallback" }));
+  };
+
+  const storage = { ...general, recordEvent } as unknown as Storage;
 
   const jobs: MemoryJobs = {
     list: () =>

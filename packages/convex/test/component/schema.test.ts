@@ -110,6 +110,7 @@ describe("component boundary", () => {
         "setPrivateMetadata",
         "deleteUserStart",
         "hitRateLimit",
+        "recordEvent",
       ].map((name) => [name, "public mutation" as const]),
     ),
     queries: Object.fromEntries(
@@ -264,7 +265,7 @@ describe("committed _generated files", () => {
         (expected[name] ??= {})[exportName] = [`${value.isMutation ? "mutation" : "query"} internal`, normal(typeOf(JSON.parse(value.exportArgs())))];
       }
     }
-    expect(Object.keys(expected.mutations ?? {}).length).toBe(13);
+    expect(Object.keys(expected.mutations ?? {}).length).toBe(14);
     expect(Object.keys(expected.queries ?? {}).length).toBe(5);
     expect(generatedFunctions()).toEqual(expected);
   });

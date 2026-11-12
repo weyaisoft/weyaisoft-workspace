@@ -1,12 +1,12 @@
 // trace: BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0026 BRN-0027 BRN-0029 BRN-0031 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 REQ-0020 REQ-0058 TST-0039
 // Compiled by types.test.ts, and it must compile without error. It pins every operation's arguments and outcome
 // (so an added time argument breaks the build), shows the in-memory adapter is a Storage and that vitest's
-// describe and it fit the contract suite, and shows a VerifiedCandidate cannot be forged for a storage operation.
+// describe and it fit the contract suite, and shows a VerifiedCandidate cannot be forged for a storage operation and
+// that the storage operation recordEvent accepts no event but redirect_fallback.
 
 import { describe, it } from "vitest";
 import { verifyRefresh } from "../../../src/crypto/index.js";
 import type {
-  AuthEventInput,
   BanUserOutcome,
   CheckSessionOutcome,
   CleanupBatchOutcome,
@@ -83,7 +83,7 @@ export type Signatures = [
   Expect<Equal<Storage["sweepRateLimits"], () => Promise<SweepOutcome>>>,
   Expect<Equal<Storage["sweepAuthEvents"], () => Promise<SweepOutcome>>>,
   Expect<Equal<Storage["hitRateLimit"], (key: string, limit: number, windowSeconds: number, peek?: boolean) => Promise<HitRateLimitOutcome>>>,
-  Expect<Equal<Storage["recordEvent"], (event: AuthEventInput) => Promise<RecordEventOutcome>>>,
+  Expect<Equal<Storage["recordEvent"], (event: { readonly type: "redirect_fallback" }) => Promise<RecordEventOutcome>>>,
   Expect<Equal<Storage["getUser"], (userId: string) => Promise<UserDoc | null>>>,
   Expect<Equal<Storage["listUsers"], (cursor: string | null, limit: number) => Promise<UserPage>>>,
   Expect<Equal<Storage["getSelf"], (sessionId: string) => Promise<GetSelfOutcome>>>,
@@ -112,6 +112,12 @@ void exchange([plain]);
 
 // @ts-expect-error a bare session id is not a refresh value
 void adapter.signOut("s", "s");
+
+// @ts-expect-error the storage operation records only redirect_fallback; sign_in comes only from the sign-in flow
+void adapter.recordEvent({ type: "sign_in" });
+
+// @ts-expect-error nor redirect_fallback with an id beside it
+void adapter.recordEvent({ type: "redirect_fallback", userId: "x" });
 
 // The value verifyRefresh returns is accepted once junk is ruled out.
 export async function accepted(key: CryptoKey, value: string, sessionId: string): Promise<void> {

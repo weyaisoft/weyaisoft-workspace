@@ -16,6 +16,7 @@ import {
   metadata,
   operationContext,
   providerAccount,
+  redirectFallbackEvent,
   replacedSession,
   revokeReason,
   signInProfile,
@@ -106,6 +107,14 @@ export const setPrivateMetadata = mutation({
 export const deleteUserStart = mutation({
   args: { ...operationContext, userId: v.string() },
   handler: (ctx, { settings, hooks, userId }) => flows.deleteUserStart(mutationTransaction(ctx, settings, hooks), userId),
+});
+
+// The route helper's redirect_fallback event, the only event a caller outside a flow records. It runs core's
+// recordEvent flow, so the row gets expiresAt and the event sweep's guard runs as for every other event.
+export const recordEvent = mutation({
+  args: { ...operationContext, event: redirectFallbackEvent },
+  handler: (ctx, { settings, hooks, event }) =>
+    flows.recordEvent(mutationTransaction(ctx, settings, hooks), { type: event.type }),
 });
 
 export const hitRateLimit = mutation({

@@ -132,7 +132,7 @@ type Probe = (adapter: StorageContractAdapter) => Promise<unknown>;
 // so it is let through here and caught by the cases that need that operation. completeSignIn has no probe: it needs
 // a profile and a session id, and the sign-in cases below call it.
 const PROBES: Readonly<Partial<Record<OperationName, Probe>>> = {
-  recordEvent: (a) => a.recordEvent({ type: "sign_in" }),
+  recordEvent: (a) => a.recordEvent({ type: "redirect_fallback" }),
   sweepAuthEvents: (a) => a.sweepAuthEvents(),
   exchangeRefresh: async (a) => a.exchangeRefresh(newSessionId(), [], await nonceHash(newNonce())),
   signOut: (a) => a.signOut(newSessionId(), []),

@@ -168,7 +168,7 @@ describe("component: sweep chains", () => {
 
   it("leaves one scheduled auth event sweep after two concurrent triggers", async () => {
     const adapter = createComponentAdapter();
-    await Promise.all([adapter.recordEvent({ type: "sign_in" }), adapter.recordEvent({ type: "sign_out" })]);
+    await Promise.all([adapter.recordEvent({ type: "redirect_fallback" }), adapter.recordEvent({ type: "redirect_fallback" })]);
     const pending = await pendingJobs(adapter, "jobs:sweepAuthEvents");
     expect(pending.length).toBe(1);
     expect((await guard(adapter, "authevents_sweep")).map((row) => row.jobId)).toEqual([pending[0]?._id]);
@@ -268,6 +268,19 @@ describe("component: sweep chains", () => {
     expect(results.map((result) => (result.outcome === "allowed" ? result.count : null)).sort()).toEqual([1, 2]);
     const rows = await adapter.dump("rateLimits");
     expect(rows.map((row) => [row.key, row.count])).toEqual([["shared:key", 2]]);
+  });
+});
+
+describe("component: recordEvent", () => {
+  it("records the redirect_fallback event through core's flow, with expiresAt and the event sweep's guard", async () => {
+    const adapter = createComponentAdapter({ settings: { authEventsRetentionSeconds: 86_400 } });
+    const at = adapter.clock.now();
+    expect(await adapter.recordEvent({ type: "redirect_fallback" })).toEqual({ outcome: "recorded" });
+    const rows = await adapter.dump("authEvents");
+    expect(rows.map(({ _id, _creationTime, ...fields }) => fields)).toEqual([{ type: "redirect_fallback", at, expiresAt: at + 86_400_000 }]);
+    const pending = await pendingJobs(adapter, "jobs:sweepAuthEvents");
+    expect(pending.length).toBe(1);
+    expect((await guard(adapter, "authevents_sweep")).map((row) => row.jobId)).toEqual([pending[0]?._id]);
   });
 });
 
@@ -403,6 +416,10 @@ describe("component: validators", () => {
       ["query", () => t.query(component.queries.getUser, { userId, extra: 1 })],
       ["internal job", () => t.mutation(component.jobs.sweepRateLimits, { ...context, extra: 1 })],
       ["a bad reason", () => t.mutation(component.mutations.revokeSession, { ...context, sessionId, reason: "because" })],
+      ["another event type", () => t.mutation(component.mutations.recordEvent, { ...context, event: { type: "sign_in" } })],
+      ["an event with a user id", () => t.mutation(component.mutations.recordEvent, { ...context, event: { type: "redirect_fallback", userId } })],
+      ["an event with an extra field", () => t.mutation(component.mutations.recordEvent, { ...context, event: { type: "redirect_fallback", note: "x" } })],
+      ["an event at the top level", () => t.mutation(component.mutations.recordEvent, { ...context, type: "redirect_fallback" })],
     ];
     for (const [, call] of cases) await refusedWithNothingWritten(adapter, call);
   });

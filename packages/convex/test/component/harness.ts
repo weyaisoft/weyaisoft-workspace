@@ -3,7 +3,7 @@
 // transaction limits on: the test app installs the component as evoauth, and every storage operation calls the
 // component function of the same name with this adapter's settings and hook handles. The internal jobs are called the
 // way an operator would; convex-test does not enforce visibility, which schema.test.ts checks on the functions
-// themselves. recordEvent has no component function, so it runs core's flow in a component transaction.
+// themselves.
 //
 // What the harness adds, and why:
 // - The clock is the test's fake Date, which convex-test reads for each function's time.
@@ -19,7 +19,7 @@
 import { convexTest } from "convex-test";
 import { createFunctionHandle } from "convex/server";
 import { vi } from "vitest";
-import { flows, type Hooks, type StorageSettings, type TableName, type Transaction } from "@evo-auth/core/storage";
+import type { Hooks, StorageSettings, TableName, Transaction } from "@evo-auth/core/storage";
 import {
   DEFAULT_CLOCK_START,
   defaultStorageSettings,
@@ -341,7 +341,7 @@ class Harness {
       sweepRateLimits: () => m("jobs.sweepRateLimits")({}),
       sweepAuthEvents: () => m("jobs.sweepAuthEvents")({}),
       hitRateLimit: (key, limit, windowSeconds, peek) => m("mutations.hitRateLimit")({ key, limit, windowSeconds, peek }),
-      recordEvent: (event) => this.transact((tx) => flows.recordEvent(tx, event)),
+      recordEvent: (event) => m("mutations.recordEvent")({ event: { ...event } }),
       getUser: (userId) => q("getUser")({ userId }),
       listUsers: (cursor, limit) => q("listUsers")({ cursor, limit }),
       getSelf: (sessionId) => q("getSelf")({ sessionId }),

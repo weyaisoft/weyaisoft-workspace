@@ -3335,7 +3335,7 @@
           "review_note": "Mapped when the file was added; reviewed against revision 12."
         }
       ],
-      "reviewed_sha256": "c5e734aba8d734324994704b67433d98a74624952ccbd55814a1d249891a1fe6",
+      "reviewed_sha256": "14f7ee6fb2546c4ddf748f59b89f326267091c72ff3bd6cc8b5a46ce4410cd00",
       "generated_from": [
         "packages/convex/src/component/convex.config.ts",
         "packages/convex/src/component/schema.ts",
@@ -4812,7 +4812,7 @@
           "review_note": "Mapped when the file was added; reviewed against revision 12."
         }
       ],
-      "reviewed_sha256": "de6ea6df2bf5c7c47625927ea4fbe81c29e8268e0bef0e7c71c7fd66e48b47cb"
+      "reviewed_sha256": "5bedf42855ab574c9d7076d6b703c6b9e1141f9bac0c03c556c5f3fe9ddf6122"
     },
     {
       "path": "packages/convex/src/component/queries.ts",
@@ -6028,7 +6028,7 @@
           "review_note": "Mapped when the file was added; reviewed against revision 12."
         }
       ],
-      "reviewed_sha256": "bd592ae98068e676d6618d813eeb526f1f9ff6c26f2e195ac908c8fabd0398d3"
+      "reviewed_sha256": "1808805c088e37a54322c46360817fcbf833c3c063ada0d3872c772666fb49bc"
     },
     {
       "path": "packages/convex/test/component/app/_generated/api.ts",
@@ -8051,7 +8051,7 @@
           "review_note": "Mapped when the file was added; reviewed against revision 12."
         }
       ],
-      "reviewed_sha256": "d4c26f1c06c01d50531b6d20b5fd072847c729df187d0f149ba51329883d71f7"
+      "reviewed_sha256": "7e59ad4f6f3c03479c9ff61d91565d6d8de8aa4ecf7b00e040f75008c9bb1683"
     },
     {
       "path": "packages/convex/test/component/contract.test.ts",
@@ -8629,7 +8629,7 @@
           "review_note": "Mapped when the file was added; reviewed against revision 12."
         }
       ],
-      "reviewed_sha256": "b277d51eb12aeed77b5aaeb468bbb43376d9570b11b950b1bbd168ff3107f2b9"
+      "reviewed_sha256": "1ed17463a992bdcc2a9c680a98f9bef68258edb3220fa4d24a6883000600005a"
     },
     {
       "path": "packages/convex/test/component/helpers.ts",
@@ -9207,7 +9207,7 @@
           "review_note": "Mapped when the file was added; reviewed against revision 12."
         }
       ],
-      "reviewed_sha256": "09382dc7fecb3298638f7596f5c8650537f70f26b18e4fc3bb75e0508c7ed279"
+      "reviewed_sha256": "c5da6bfada9fb16308fc0497586a724e37972fb60b8e6879d3c633654ac5df54"
     },
     {
       "path": "packages/convex/tsconfig.json",
@@ -20010,7 +20010,7 @@
           "review_note": "Marked implemented with evidence; contract unchanged."
         }
       ],
-      "reviewed_sha256": "e7f551d4e0654fb60bffe84b24e64a2b0123e2f77cda9c523322cebf88a2f6d2"
+      "reviewed_sha256": "0ab22eb963bbc71fcf4c6bf9e8aeadfa57e810d644eba7c06b4d61e2ae34ac59"
     },
     {
       "path": "packages/core/src/storage/records.ts",
@@ -21086,7 +21086,7 @@
           "review_note": "Marked implemented with evidence; contract unchanged."
         }
       ],
-      "reviewed_sha256": "9bcc5035e624ea58474cf309fc2f3f95774ade862f2bd5c91b5ecd9916f274a4"
+      "reviewed_sha256": "6ec7a487991c2ec456e5b99e974803ac477997128b343ae8ef91f9d8274a6b7a"
     },
     {
       "path": "packages/core/src/testing/index.ts",
@@ -21669,7 +21669,7 @@
           "review_note": "Marked implemented with evidence; contract unchanged."
         }
       ],
-      "reviewed_sha256": "a43f5d312c939ef4f8f3f24cb1db3e87f7d1dd465fd62b52c85e9e9afd65ff1e"
+      "reviewed_sha256": "eeae5aee88f585d5f10bbda6f26b60d02def91e163051e21fa4698438469c24b"
     },
     {
       "path": "packages/core/src/tokens/claims.ts",
@@ -39128,7 +39128,7 @@
           "review_note": "Marked implemented with evidence; contract unchanged."
         }
       ],
-      "reviewed_sha256": "2b09ebeab477430f4f74bb374a92960724cc531de604922f73e7d26dacefa65c"
+      "reviewed_sha256": "9b78bb5cd51601d03bb9153ab906575125c55cb7da356758b94f33bb6c758bf1"
     },
     {
       "path": "packages/core/test/storage/contract.test.ts",
@@ -39905,7 +39905,7 @@
           "review_note": "Marked implemented with evidence; contract unchanged."
         }
       ],
-      "reviewed_sha256": "8ec494d338c90e9995f0b47daf27fa06f0f8c963c802b6ca4a4c97c080fbbb14"
+      "reviewed_sha256": "0ed18fd97ff42c351ca1b8f4349dacf20820981fac7317677a59bdf714a96a62"
     },
     {
       "path": "packages/core/test/storage/flows.test.ts",
@@ -112297,7 +112297,7 @@
           "review_note": "Records pass 4 (BRN-0061): read the changed items; file content unchanged."
         }
       ],
-      "reviewed_sha256": "ff661ebd47d6559a64231c2a31c4713001b33013d050498cadfc81f646afd94d"
+      "reviewed_sha256": "4b24285d7c54c00a3c72bf398ce1a866316d9a09996be47e707c14001d43637c"
     },
     {
       "path": "docs/reference/configuration.md",

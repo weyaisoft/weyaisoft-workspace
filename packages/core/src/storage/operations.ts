@@ -242,5 +242,16 @@ export type OperationNamesAreComplete = AssertNever<Exclude<OperationName, (type
 
 type WithoutTransaction<F> = F extends (tx: Transaction, ...args: infer A) => infer R ? (...args: A) => R : never;
 
-/** What an adapter exposes: every operation of `Operations` without the transaction, each run atomically and serializably. */
-export type Storage = { readonly [K in OperationName]: WithoutTransaction<Operations[K]> };
+/** The one event a caller outside a flow may record through the storage interface: a refused redirect (ARC-0014). */
+type RedirectFallbackEvent = { readonly type: "redirect_fallback" };
+
+/**
+ * What an adapter exposes: every operation of `Operations` without the transaction, each run atomically and
+ * serializably. recordEvent is narrowed to the redirect_fallback event. An audit trail is only worth something if an
+ * event such as sign_in or user_banned can come only from the flow that performs the change, in the same operation;
+ * the route helper recordRedirectFallback is the one caller that records an event outside a flow, and it records only
+ * this one. The flow function recordEvent that the other flows call stays general.
+ */
+export type Storage = { readonly [K in Exclude<OperationName, "recordEvent">]: WithoutTransaction<Operations[K]> } & {
+  readonly recordEvent: (event: RedirectFallbackEvent) => Promise<RecordEventOutcome>;
+};

@@ -3,7 +3,9 @@
 // test: every event type written once with only the allowed fields, the revoke reasons, an extra field refused with
 // no value in the error and nothing written, a rolled-back operation leaving no event, retention in force when a row
 // is written, the guarded sweep in batches of 1,000, one scheduled chain, and the redirect_fallback pair. Rows are
-// compared with dump. Every token, hash, address and redirect value in this file is made up here.
+// compared with dump. Every token, hash, address and redirect value in this file is made up here. The writer's rules
+// are tested on the flow function recordEvent, run as one operation through the adapter's transact (write below): the
+// storage operation recordEvent takes only { type: "redirect_fallback" }, and its own cases are at the end.
 
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { validateConfig, type RateLimitBucket } from "../../src/config/index.js";
@@ -43,6 +45,11 @@ function settings(overrides: Partial<Record<RateLimitBucket, { limit?: number; w
 
 function makeAdapter(retentionSeconds = DAY_SECONDS): MemoryAdapter {
   return createMemoryAdapter({ clock: createMemoryClock(), settings: { authEventsRetentionSeconds: retentionSeconds } });
+}
+
+/** Writes an event the way a flow does: the flow function recordEvent, run as one operation of its own. */
+function write(adapter: MemoryAdapter, event: AuthEventInput) {
+  return adapter.transact((tx) => flows.recordEvent(tx, event));
 }
 
 /** Runs the flow as one operation of its own whose transaction reports other settings. */
@@ -123,7 +130,7 @@ describe("every event type is written once with only the allowed fields", () => 
   it.each(AUTH_EVENT_TYPES.filter((type) => type !== "session_revoked"))("%s: one row with type, userId, sessionId, at and expiresAt and nothing else", async (type) => {
     const adapter = makeAdapter();
     const at = adapter.clock.now();
-    expect(await adapter.recordEvent({ type, userId: "user-1", sessionId: "session-1" })).toEqual({ outcome: "recorded" });
+    expect(await write(adapter, { type, userId: "user-1", sessionId: "session-1" })).toEqual({ outcome: "recorded" });
     const rows = adapter.dump("authEvents");
     expect(rows).toHaveLength(1);
     expect(Object.keys(rows[0]!).sort()).toEqual(["_creationTime", "_id", "at", "expiresAt", "sessionId", "type", "userId"]);
@@ -133,13 +140,13 @@ describe("every event type is written once with only the allowed fields", () => 
   it("writes only the fields given: a bare event has type, at and expiresAt, and an undefined field counts as not given", async () => {
     const adapter = makeAdapter();
     await adapter.recordEvent({ type: "redirect_fallback" });
-    await adapter.recordEvent({ type: "sign_out", userId: undefined, sessionId: undefined, reason: undefined });
+    await write(adapter, { type: "sign_out", userId: undefined, sessionId: undefined, reason: undefined });
     for (const row of adapter.dump("authEvents")) expect(Object.keys(row).sort()).toEqual(["_creationTime", "_id", "at", "expiresAt", "type"]);
   });
 
   it.each(REVOKE_REASONS)("session_revoked with reason %s keeps the reason, replaced included", async (reason) => {
     const adapter = makeAdapter();
-    await adapter.recordEvent({ type: "session_revoked", userId: "user-1", sessionId: "session-1", reason });
+    await write(adapter, { type: "session_revoked", userId: "user-1", sessionId: "session-1", reason });
     const rows = adapter.dump("authEvents");
     expect(rows).toHaveLength(1);
     expect(Object.keys(rows[0]!).sort()).toEqual(["_creationTime", "_id", "at", "expiresAt", "reason", "sessionId", "type", "userId"]);
@@ -150,10 +157,10 @@ describe("every event type is written once with only the allowed fields", () => 
     const adapter = makeAdapter();
     adapter.clock.advance(12_345);
     const at = adapter.clock.now();
-    await adapter.recordEvent({ type: "sign_in" });
+    await write(adapter, { type: "sign_in" });
     expect(adapter.dump("authEvents")[0]).toMatchObject({ at, expiresAt: at + DAY });
     for (const field of ["at", "expiresAt"]) {
-      await expect(adapter.recordEvent({ type: "sign_in", [field]: 1 } as never)).rejects.toThrow(TypeError);
+      await expect(write(adapter, { type: "sign_in", [field]: 1 } as never)).rejects.toThrow(TypeError);
     }
     expect(adapter.dump("authEvents")).toHaveLength(1);
   });
@@ -175,7 +182,7 @@ describe("what is refused", () => {
   ])("refuses an extra field carrying %s, with none of it in the error text, and writes nothing", async (_label, field, value) => {
     const adapter = makeAdapter();
     const before = snapshot(adapter);
-    const error = await adapter.recordEvent({ type: "sign_in", userId: "user-1", [field]: value } as never).then(
+    const error = await write(adapter, { type: "sign_in", userId: "user-1", [field]: value } as never).then(
       () => null,
       (caught: unknown) => caught,
     );
@@ -190,8 +197,8 @@ describe("what is refused", () => {
     const adapter = makeAdapter();
     const hidden: Record<string | symbol, unknown> = { type: "sign_in" };
     Object.defineProperty(hidden, "secret", { value: token, enumerable: false });
-    await expect(adapter.recordEvent(hidden as never)).rejects.toThrow(TypeError);
-    await expect(adapter.recordEvent({ type: "sign_in", [Symbol("s")]: token } as never)).rejects.toThrow(TypeError);
+    await expect(write(adapter, hidden as never)).rejects.toThrow(TypeError);
+    await expect(write(adapter, { type: "sign_in", [Symbol("s")]: token } as never)).rejects.toThrow(TypeError);
     expect(adapter.dump("authEvents")).toEqual([]);
   });
 
@@ -214,7 +221,7 @@ describe("what is refused", () => {
     ["event", "sign_in"],
   ])("throws a TypeError naming %s for %j and writes nothing", async (name, event) => {
     const adapter = makeAdapter();
-    const error = await adapter.recordEvent(event as never).then(
+    const error = await write(adapter, event as never).then(
       () => null,
       (caught: unknown) => caught,
     );
@@ -233,7 +240,7 @@ describe("what is refused", () => {
       { type: "sign_in", reason: token },
     ];
     for (const attempt of attempts) {
-      const error = await adapter.recordEvent(attempt as never).then(
+      const error = await write(adapter, attempt as never).then(
         () => null,
         (caught: unknown) => caught,
       );
@@ -262,7 +269,7 @@ describe("what is refused", () => {
         },
       });
     }
-    await adapter.recordEvent(event as never);
+    await write(adapter, event as never);
     expect(reads).toEqual({ type: 1, userId: 1, sessionId: 1 });
     expect(adapter.dump("authEvents")[0]).toMatchObject({ type: "sign_in", userId: "user-first", sessionId: "session-first" });
   });
@@ -316,10 +323,10 @@ describe("retention", () => {
   it("gives each row the retention in force when it was written, and a change rewrites nothing", async () => {
     const adapter = makeAdapter(DAY_SECONDS);
     const first = adapter.clock.now();
-    await adapter.recordEvent({ type: "sign_in", userId: "first" });
+    await write(adapter, { type: "sign_in", userId: "first" });
     adapter.clock.advance(DAY);
     const second = adapter.clock.now();
-    await adapter.recordEvent({ type: "sign_in", userId: "second" });
+    await write(adapter, { type: "sign_in", userId: "second" });
     const beforeChange = structuredClone(adapter.dump("authEvents"));
     expect(beforeChange.map((row) => row.expiresAt)).toEqual([first + DAY, second + DAY]);
 
@@ -425,7 +432,7 @@ describe("the sweep", () => {
     expect(adapter.dump("cleanupJobs")).toEqual([]);
     expect(adapter.jobs.list()).toEqual([]);
 
-    await adapter.recordEvent({ type: "sign_in" });
+    await write(adapter, { type: "sign_in" });
     expect(adapter.jobs.list()).toHaveLength(1);
     expect(adapter.dump("cleanupJobs")).toHaveLength(1);
   });
@@ -475,8 +482,8 @@ describe("one scheduled chain", () => {
 
   it("two triggers in two operations leave one scheduled job", async () => {
     const adapter = makeAdapter();
-    await adapter.recordEvent({ type: "sign_in" });
-    await adapter.recordEvent({ type: "sign_out" });
+    await write(adapter, { type: "sign_in" });
+    await write(adapter, { type: "sign_out" });
     expect(adapter.jobs.list()).toHaveLength(1);
     expect(adapter.dump("cleanupJobs")).toHaveLength(1);
     expect(adapter.dump("authEvents")).toHaveLength(2);
@@ -484,14 +491,14 @@ describe("one scheduled chain", () => {
 
   it("two triggers started together leave one scheduled job", async () => {
     const adapter = makeAdapter();
-    await Promise.all([adapter.recordEvent({ type: "sign_in" }), adapter.recordEvent({ type: "sign_out" }), adapter.transact((tx) => ensureEventSweep(tx))]);
+    await Promise.all([write(adapter, { type: "sign_in" }), write(adapter, { type: "sign_out" }), adapter.transact((tx) => ensureEventSweep(tx))]);
     expect(adapter.jobs.list()).toHaveLength(1);
   });
 
   it("replaces a guard that names a job no longer pending, and patches the record rather than adding one", async () => {
     const adapter = makeAdapter();
     await adapter.transact((tx) => tx.insert("cleanupJobs", { key: EVENT_SWEEP_GUARD_KEY, jobId: "job:gone" }));
-    await adapter.recordEvent({ type: "sign_in" });
+    await write(adapter, { type: "sign_in" });
     expect(adapter.jobs.list()).toHaveLength(1);
     const guards = adapter.dump("cleanupJobs");
     expect(guards).toHaveLength(1);
@@ -500,10 +507,10 @@ describe("one scheduled chain", () => {
 
   it("keeps one chain through a run: the successor replaces the job that ran, and a new event adds no job", async () => {
     const adapter = makeAdapter(1);
-    await adapter.recordEvent({ type: "sign_in" });
+    await write(adapter, { type: "sign_in" });
     await adapter.jobs.runNext();
     expect(adapter.jobs.list()).toHaveLength(1);
-    await adapter.recordEvent({ type: "sign_out" });
+    await write(adapter, { type: "sign_out" });
     expect(adapter.jobs.list()).toHaveLength(1);
     expect(adapter.dump("cleanupJobs")[0]?.jobId).toBe(adapter.jobs.list()[0]!.id);
   });
@@ -511,7 +518,7 @@ describe("one scheduled chain", () => {
   it("keeps the event chain apart from the limiter's: each has its own guard record and job", async () => {
     const adapter = makeAdapter();
     await adapter.hitRateLimit("k", 1, 60);
-    await adapter.recordEvent({ type: "sign_in" });
+    await write(adapter, { type: "sign_in" });
     expect(adapter.dump("cleanupJobs").map((row) => row.key).sort()).toEqual([EVENT_SWEEP_GUARD_KEY, "ratelimit_sweep"]);
     expect(adapter.jobs.list().map((job) => job.job.operation).sort()).toEqual(["sweepAuthEvents", "sweepRateLimits"]);
   });
@@ -618,10 +625,56 @@ describe("nothing logs", () => {
   it("writes no console output on a write, a refusal, a sweep or a fallback", async () => {
     const spies = (["log", "info", "warn", "error", "debug"] as const).map((method) => vi.spyOn(console, method).mockImplementation(() => undefined));
     const adapter = makeAdapter();
-    await adapter.recordEvent({ type: "sign_in", userId: "user-1" });
-    await adapter.recordEvent({ type: "sign_in", token: "t" } as never).catch(() => undefined);
+    await write(adapter, { type: "sign_in", userId: "user-1" });
+    await write(adapter, { type: "sign_in", token: "t" } as never).catch(() => undefined);
     await adapter.sweepAuthEvents();
     await recordRedirectFallback(adapter, "addr", settings());
     for (const spy of spies) expect(spy).not.toHaveBeenCalled();
+  });
+});
+
+describe("the storage operation recordEvent", () => {
+  it("records { type: \"redirect_fallback\" } with at and expiresAt from the clock and the retention setting", async () => {
+    const adapter = makeAdapter();
+    const at = adapter.clock.now();
+    expect(await adapter.recordEvent({ type: "redirect_fallback" })).toEqual({ outcome: "recorded" });
+    const rows = adapter.dump("authEvents");
+    expect(rows).toHaveLength(1);
+    expect(Object.keys(rows[0]!).sort()).toEqual(["_creationTime", "_id", "at", "expiresAt", "type"]);
+    expect(rows[0]).toMatchObject({ type: "redirect_fallback", at, expiresAt: at + DAY });
+    expect(adapter.jobs.list()).toHaveLength(1);
+  });
+
+  const unique = crypto.randomUUID();
+  it.each([
+    ["another event type", { type: "sign_in" }],
+    ["a session_revoked event", { type: "session_revoked", reason: "admin" }],
+    ["a user id beside the type", { type: "redirect_fallback", userId: "x" }],
+    ["an extra field", { type: "redirect_fallback", note: unique }],
+    ["an extra symbol", { type: "redirect_fallback", [Symbol("s")]: unique }],
+    ["no type", {}],
+    ["null", null],
+    ["a string", "redirect_fallback"],
+    ["an array", ["redirect_fallback"]],
+  ])("refuses %s with a TypeError naming the event and quoting no value, and writes nothing", async (_label, event) => {
+    const adapter = makeAdapter();
+    const error = await adapter.recordEvent(event as never).then(
+      () => null,
+      (caught: unknown) => caught,
+    );
+    expect(error).toBeInstanceOf(TypeError);
+    expect((error as Error).message).toContain("event");
+    expect((error as Error).message).not.toContain(unique);
+    expect(snapshot(adapter)).toEqual(snapshot(makeAdapter()));
+    expect(adapter.jobs.list()).toEqual([]);
+  });
+
+  it("refuses a getter for type without writing, and passes the flow its own object", async () => {
+    const adapter = makeAdapter();
+    let reads = 0;
+    const event = {};
+    Object.defineProperty(event, "type", { enumerable: true, get: () => (reads += 1) === 1 ? "redirect_fallback" : "sign_in" });
+    await adapter.recordEvent(event as never);
+    expect(adapter.dump("authEvents").map((row) => row.type)).toEqual(["redirect_fallback"]);
   });
 });

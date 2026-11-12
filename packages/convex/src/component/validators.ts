@@ -116,6 +116,10 @@ export const operationContext = { settings, hooks };
 /** A refresh candidate the HTTP action verified: its generation and nonce hash, never the token (ARC-0015). */
 export const candidate = v.object({ generation: v.number(), nonceHash: v.string() });
 
+/** The one event the storage operation recordEvent takes: a refused redirect (ARC-0014). Every other event type is
+ * written by the flow that makes the change, inside its own mutation. */
+export const redirectFallbackEvent = v.object({ type: v.literal("redirect_fallback") });
+
 /** The provider account a reverification names. */
 export const providerAccount = v.object({ provider: v.string(), providerUserId: v.string() });
 
