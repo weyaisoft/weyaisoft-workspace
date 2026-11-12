@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0002",
-  "revision": 19,
+  "revision": 20,
   "document": "product_requirements",
   "status": "accepted",
   "title": "Product Requirements",
@@ -1380,10 +1380,10 @@
     },
     {
       "id": "REQ-0020",
-      "revision": 11,
+      "revision": 12,
       "kind": "requirement",
       "title": "Data model",
-      "description": "Storage is an interface with these records: users (id, displayName, avatarUrl, createdAt, updatedAt, bannedAt?, deletedAt?, revokedAllAt?, publicMetadata, privateMetadata); accounts (userId, provider, providerUserId unique with provider, login, linkedAt); sessions (sessionId, userId, createdAt, lastActiveAt, lastVerifiedAt?, expiresAt, purgeAt, revokedAt?, revokeReason?, currentGeneration, currentNonceHashes, previousNonceHash?, previousUsedAt?, userAgent); rateLimits (key, windowStart, count, expiresAt); cleanupJobs (key, jobId), the singleton guards of the batched cleanups of expired rows (REQ-0019, REQ-0021); authEvents, each row carrying expiresAt (REQ-0021, review 9 ruling 9). There is no OAuth state record: a sign-in attempt lives only in the sealed cookie (REQ-0075). There is no refresh token table and no token history (review 6 ruling 1): currentNonceHashes holds the nonce hashes of the usable tokens of currentGeneration, the token issued by the last sign-in or rotation plus any grace siblings; previousNonceHash is the hash of the token that started the last normal rotation and previousUsedAt when it was first used (REQ-0008). sessionId is 128 random bits written as exactly 22 base64url characters, made by the product with the nonce before the session is created, not by the database; it is stored as an indexed field, by_sessionId, and every operation looks a session up by it. A session id is 128 random bits, so it is never reused, even after its row is deleted; creating a session whose id already exists is refused as a guard (review 7 detail 6, review 8 detail 4). users.revokedAllAt makes revoke-all and ban one write however many sessions the user has: a session created at or before it grants nothing. publicMetadata is readable by the client; privateMetadata is server only (REQ-0068). Indexes are named by_<fields>. All writes go through the adapter's functions; the app never writes these tables directly. In the Convex component the tables are isolated from the app's own, so their names need no prefix (REQ-0051). sessions.revokedAt and users.deletedAt are the flags that revocation and deletion set in their first mutation (REQ-0076). users.id is the row's document id. Check: the component schema has exactly these tables and fields, besides the document id (_id) and creation time (_creationTime) that every row has as the adapter's own, and no oauthStates or refreshTokens table; creating a session with an existing sessionId is refused; a session id is 22 base64url characters. A session row is deleted once it has been dead for authEvents.retentionSeconds (review 10 section 8 ruling A): purgeAt is expiresAt plus that retention at creation and becomes revokedAt plus it on revocation when that is earlier; a guarded sweep deletes rows whose purgeAt has passed, through the index by_purgeAt, and changing the setting rewrites no row. An auth event is written while its session is alive and expires that long after, so no event outlives the session it names; a valid refresh token whose row is gone matches nothing and revokes nothing. Check: purgeAt is set at creation and moved earlier by a revocation, and a row is deleted at its purgeAt and not before (TST-0076).",
+      "description": "Storage is an interface with these records: users (id, displayName, avatarUrl, createdAt, updatedAt, bannedAt?, deletedAt?, revokedAllAt?, publicMetadata, privateMetadata); accounts (userId, provider, providerUserId unique with provider, login, linkedAt); sessions (sessionId, userId, createdAt, lastActiveAt, lastVerifiedAt?, expiresAt, purgeAt, eventsUntil, revokedAt?, revokeReason?, currentGeneration, currentNonceHashes, previousNonceHash?, previousUsedAt?, userAgent); rateLimits (key, windowStart, count, expiresAt); cleanupJobs (key, jobId), the singleton guards of the batched cleanups of expired rows (REQ-0019, REQ-0021); authEvents, each row carrying expiresAt (REQ-0021, review 9 ruling 9). There is no OAuth state record: a sign-in attempt lives only in the sealed cookie (REQ-0075). There is no refresh token table and no token history (review 6 ruling 1): currentNonceHashes holds the nonce hashes of the usable tokens of currentGeneration, the token issued by the last sign-in or rotation plus any grace siblings; previousNonceHash is the hash of the token that started the last normal rotation and previousUsedAt when it was first used (REQ-0008). sessionId is 128 random bits written as exactly 22 base64url characters, made by the product with the nonce before the session is created, not by the database; it is stored as an indexed field, by_sessionId, and every operation looks a session up by it. A session id is 128 random bits, so it is never reused, even after its row is deleted; creating a session whose id already exists is refused as a guard (review 7 detail 6, review 8 detail 4). users.revokedAllAt makes revoke-all and ban one write however many sessions the user has: a session created at or before it grants nothing. publicMetadata is readable by the client; privateMetadata is server only (REQ-0068). Indexes are named by_<fields>. All writes go through the adapter's functions; the app never writes these tables directly. In the Convex component the tables are isolated from the app's own, so their names need no prefix (REQ-0051). sessions.revokedAt and users.deletedAt are the flags that revocation and deletion set in their first mutation (REQ-0076). users.id is the row's document id. Check: the component schema has exactly these tables and fields, besides the document id (_id) and creation time (_creationTime) that every row has as the adapter's own, and no oauthStates or refreshTokens table; creating a session with an existing sessionId is refused; a session id is 22 base64url characters. A session row is deleted once it has been dead for authEvents.retentionSeconds and no auth event naming it remains (review 10 section 8 ruling A, section 21): eventsUntil is the largest expiresAt of any event that names the session, raised in the same write as each such event, and purgeAt is max(rule, eventsUntil), where rule is expiresAt plus the retention at creation and min(purgeAt, revokedAt plus the retention) on revocation, the retention being the setting in force at the write; a guarded sweep deletes rows whose purgeAt has passed, through the index by_purgeAt, and changing the setting rewrites no row. Every event that names a session is written in the same operation as a change to that session while it is live, and revoking a session that is not live writes nothing and records no event (section 20), so no event outlives the session row it names, whatever changes are made to the setting; a valid refresh token whose row is gone matches nothing and revokes nothing. Check: purgeAt is set at creation and moved by a revocation as above, never earlier than eventsUntil, and a row is deleted at its purgeAt and not before; with the setting raised and lowered between operations, no event naming a session outlives its row (TST-0076).",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -1497,16 +1497,20 @@
         {
           "revision": 11,
           "summary": "Records pass 5 (BRN-0062): purgeAt on sessions and the session sweep (review 10 section 8 ruling A)."
+        },
+        {
+          "revision": 12,
+          "summary": "Records pass 7 (BRN-0064): review 10 sections 20 and 21: sessions gain eventsUntil, purgeAt = max(rule, eventsUntil), revoking a session that is not live writes nothing, and the check covers changes of the setting."
         }
       ],
       "evidence": []
     },
     {
       "id": "REQ-0021",
-      "revision": 5,
+      "revision": 6,
       "kind": "requirement",
       "title": "Audit events",
-      "description": "The product records an authEvents row for sign_in, sign_out, refresh_reuse, session revocation, ban, delete and the redirect fallback warning of REQ-0016, with type, userId?, sessionId?, at and expiresAt. Every refresh reuse and every revocation is recorded. An event never contains a token, a secret or a raw IP address. A revocation records its reason, among them replaced when a new sign-in in the same browser replaces the session (REQ-0007). Retention (review 9 ruling 9): expiresAt is set when the row is written, to at plus the setting authEvents.retentionSeconds (REQ-0055), default 7,776,000 (90 days), from 86,400 to 34,560,000 (1 to 400 days). A batched cleanup of at most 1,000 rows per run behind a singleton guard removes rows whose expiresAt has passed, as for expired counter rows (REQ-0019). Changing the setting does not rewrite rows already written, and the docs say so. Deleting an account also removes that user's events through the same batched deletion (REQ-0023). Check: each listed action writes one event of its type, an expired event row is removed by the cleanup while an unexpired one is kept, a row written before the setting changed keeps its expiresAt, and a scan of every event field finds no token, secret or address.",
+      "description": "The product records an authEvents row for sign_in, sign_out, refresh_reuse, session revocation, ban, delete and the redirect fallback warning of REQ-0016, with type, userId?, sessionId?, at and expiresAt. Every refresh reuse and every revocation is recorded. An event never contains a token, a secret or a raw IP address. A revocation records its reason, among them replaced when a new sign-in in the same browser replaces the session (REQ-0007). Retention (review 9 ruling 9): expiresAt is set when the row is written, to at plus the setting authEvents.retentionSeconds (REQ-0055), default 7,776,000 (90 days), from 86,400 to 34,560,000 (1 to 400 days). A batched cleanup of at most 1,000 rows per run behind a singleton guard removes rows whose expiresAt has passed, as for expired counter rows (REQ-0019). Changing the setting does not rewrite rows already written, and the docs say so. Deleting an account also removes that user's events through the same batched deletion (REQ-0023). An event that names a session id is written only in the same operation as a change to that session while it is live (review 10 section 20), and raises that session row's eventsUntil in the same write (section 21), so the row is kept until the event expires; revoking a session that is not live records nothing. Check: each listed action writes one event of its type, revoking a session that is not live writes none, an expired event row is removed by the cleanup while an unexpired one is kept, a row written before the setting changed keeps its expiresAt, and a scan of every event field finds no token, secret or address.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -1569,6 +1573,10 @@
         {
           "revision": 5,
           "summary": "Auth event retention (review 9 ruling 9): rows carry expiresAt from authEvents.retentionSeconds, a guarded batched sweep removes expired rows, changing the setting rewrites nothing, and account deletion removes the user's events."
+        },
+        {
+          "revision": 6,
+          "summary": "Records pass 7 (BRN-0064): review 10 sections 20 and 21: an event naming a session is written only with a change to the live session and raises its row's eventsUntil."
         }
       ],
       "evidence": []
@@ -3655,8 +3663,8 @@
         {
           "id": "REQ-0020",
           "relation": "derives_from",
-          "reviewed_revision": 11,
-          "review_note": "Read REQ-0020 r11 (records pass 5): purgeAt on sessions, the by_purgeAt index and the session sweep (review 10 section 8 ruling A); no change needed here."
+          "reviewed_revision": 12,
+          "review_note": "Read REQ-0020 r12 (records pass 7): sessions gain eventsUntil and purgeAt = max(rule, eventsUntil), and revoking a session that is not live writes nothing (review 10 sections 20 and 21); no change needed here."
         },
         {
           "id": "BRN-0041",
@@ -4216,8 +4224,8 @@
         {
           "id": "REQ-0020",
           "relation": "derives_from",
-          "reviewed_revision": 11,
-          "review_note": "Read REQ-0020 r11 (records pass 5): purgeAt on sessions, the by_purgeAt index and the session sweep (review 10 section 8 ruling A); no change needed here."
+          "reviewed_revision": 12,
+          "review_note": "Read REQ-0020 r12 (records pass 7): sessions gain eventsUntil and purgeAt = max(rule, eventsUntil), and revoking a session that is not live writes nothing (review 10 sections 20 and 21); no change needed here."
         },
         {
           "id": "BRN-0045",
@@ -5057,8 +5065,8 @@
         {
           "id": "REQ-0020",
           "relation": "derives_from",
-          "reviewed_revision": 11,
-          "review_note": "Read REQ-0020 r11 (records pass 5): purgeAt on sessions, the by_purgeAt index and the session sweep (review 10 section 8 ruling A); no change needed here."
+          "reviewed_revision": 12,
+          "review_note": "Read REQ-0020 r12 (records pass 7): sessions gain eventsUntil and purgeAt = max(rule, eventsUntil), and revoking a session that is not live writes nothing (review 10 sections 20 and 21); no change needed here."
         },
         {
           "id": "REQ-0022",
