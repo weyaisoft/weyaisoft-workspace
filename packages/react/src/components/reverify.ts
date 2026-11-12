@@ -5,19 +5,45 @@
 // and evo_profile=menu when the profile was open in UserButton's dialog. Back on the page the markers only reopen the
 // confirmation; the delete itself always waits for another click, so no address alone deletes an account. That click
 // guards against a stray link, not against a script running on the page, which can send the delete itself.
+//
+// Connecting and disconnecting an account (ARC-0048) use the same round trip with evo_reverified=link.{provider} or
+// unlink.{provider}: the return reopens that confirmation and nothing is sent before another click. A link's own return
+// carries evo_connect={provider}, which the profile adds to the redirect it gives the link start, and evo_linked=1, which
+// the server adds, so the profile can show which account was connected.
 
 import { isRelativeRedirect } from "../controls/redirect.js";
 import type { PublicConfig } from "../provider/index.js";
 
 export const REVERIFIED_PARAM = "evo_reverified";
 export const PROFILE_PARAM = "evo_profile";
+/** The provider a link was started for, in the redirect the profile gives the link start. */
+export const CONNECT_PARAM = "evo_connect";
+/** Added by the server to a completed link's return. */
+export const LINKED_PARAM = "evo_linked";
+
+/** A confirmation reverification can return to: deleting the account, or connecting or disconnecting one. */
+export type ReverifiedAction = "delete" | `link.${string}` | `unlink.${string}`;
+
+/** The connect or disconnect a marker names, or null for any other value. The provider id is checked by the caller. */
+export function accountAction(marker: string | null): { readonly kind: "link" | "unlink"; readonly provider: string } | null {
+  if (marker === null) return null;
+  const dot = marker.indexOf(".");
+  const kind = marker.slice(0, dot);
+  const provider = marker.slice(dot + 1);
+  if (dot < 0 || (kind !== "link" && kind !== "unlink") || provider === "") return null;
+  return { kind, provider };
+}
 
 export interface Markers {
   /** The first evo_reverified value, or null when there is none. */
   readonly reverified: string | null;
   /** The first evo_profile value, or null when there is none. */
   readonly profile: string | null;
-  /** The query without either marker, other parameters kept as written: "" or text starting with "?". */
+  /** The first evo_connect value, or null when there is none. */
+  readonly connect: string | null;
+  /** The first evo_linked value, or null when there is none. */
+  readonly linked: string | null;
+  /** The query without any of the markers, other parameters kept as written: "" or text starting with "?". */
   readonly rest: string;
 }
 
@@ -29,11 +55,13 @@ function decode(text: string): string {
   }
 }
 
-/** The two markers in a query string, read as URLSearchParams would, and the query with every copy of both removed. */
+/** The markers in a query string, read as URLSearchParams would, and the query with every copy of each removed. */
 export function readMarkers(search: string): Markers {
   const query = search.startsWith("?") ? search.slice(1) : search;
   let reverified: string | null = null;
   let profile: string | null = null;
+  let connect: string | null = null;
+  let linked: string | null = null;
   const kept: string[] = [];
   for (const segment of query === "" ? [] : query.split("&")) {
     const equals = segment.indexOf("=");
@@ -41,19 +69,32 @@ export function readMarkers(search: string): Markers {
     const value = equals < 0 ? "" : decode(segment.slice(equals + 1));
     if (name === REVERIFIED_PARAM) reverified ??= value;
     else if (name === PROFILE_PARAM) profile ??= value;
+    else if (name === CONNECT_PARAM) connect ??= value;
+    else if (name === LINKED_PARAM) linked ??= value;
     else kept.push(segment);
   }
-  return { reverified, profile, rest: kept.length === 0 ? "" : `?${kept.join("&")}` };
+  return { reverified, profile, connect, linked, rest: kept.length === 0 ? "" : `?${kept.join("&")}` };
 }
 
 /**
  * The redirect back to this page: its path and query with the markers set, or null when that is not a relative path
  * the redirect rule accepts.
  */
-export function returnPath(pathname: string, search: string, inMenu: boolean): string | null {
+export function returnPath(pathname: string, search: string, inMenu: boolean, action: ReverifiedAction = "delete"): string | null {
   const { rest } = readMarkers(search);
-  const markers = `${REVERIFIED_PARAM}=delete${inMenu ? `&${PROFILE_PARAM}=menu` : ""}`;
+  const markers = `${REVERIFIED_PARAM}=${encodeURIComponent(action)}${inMenu ? `&${PROFILE_PARAM}=menu` : ""}`;
   const value = `${pathname}${rest === "" ? "?" : `${rest}&`}${markers}`;
+  return isRelativeRedirect(value) ? value : null;
+}
+
+/**
+ * The redirect the profile gives the link start: this page's path and query with evo_connect set to the provider and
+ * every other marker removed, or null when that is not a relative path the redirect rule accepts. The server adds
+ * evo_linked=1 when the link completes.
+ */
+export function connectPath(pathname: string, search: string, provider: string): string | null {
+  const { rest } = readMarkers(search);
+  const value = `${pathname}${rest === "" ? "?" : `${rest}&`}${CONNECT_PARAM}=${encodeURIComponent(provider)}`;
   return isRelativeRedirect(value) ? value : null;
 }
 
@@ -77,13 +118,13 @@ export function reverifyUrl(config: Pick<PublicConfig, "basePath" | "providers">
   return `${config.basePath}/${encodeURIComponent(provider)}/start?intent=reverify&redirect=${encodeURIComponent(redirect)}`;
 }
 
-/** True when the address carries either marker. */
+/** True when the address carries any of the markers. */
 export function hasMarkers(): boolean {
-  const { reverified, profile } = readMarkers(window.location.search);
-  return reverified !== null || profile !== null;
+  const { reverified, profile, connect, linked } = readMarkers(window.location.search);
+  return reverified !== null || profile !== null || connect !== null || linked !== null;
 }
 
-/** Removes both markers from the address bar, keeping the path, the other parameters, the fragment and the history state. */
+/** Removes the markers from the address bar, keeping the path, the other parameters, the fragment and the history state. */
 export function removeMarkers(): void {
   const { pathname, search, hash } = window.location;
   const { rest } = readMarkers(search);
