@@ -227,7 +227,7 @@ export class Run {
           done({ code, stdout, stderr });
         },
       );
-      this.registry.noteSpawn(child.pid, after);
+      this.registry.noteSpawn(child, after);
       if (options.input !== undefined) child.stdin?.end(options.input);
       else child.stdin?.end();
     });
@@ -292,7 +292,7 @@ export class Run {
       mkdirSync(RUNS_ROOT, { recursive: true });
       const after = startTimeNow();
       const child = spawn(file, [...args], { cwd: RUNS_ROOT, env, stdio: ["ignore", "pipe", "pipe"], windowsHide: true, shell: false });
-      this.registry.noteSpawn(child.pid, after);
+      this.registry.noteSpawn(child, after);
       const output = new ScrubbedTail((text) => this.scrub(text), 20_000);
       child.stdout?.setEncoding("utf8").on("data", (chunk: string) => output.append(chunk));
       child.stderr?.setEncoding("utf8").on("data", (chunk: string) => output.append(chunk));
