@@ -82,6 +82,41 @@ describe("GET /me", () => {
     });
   });
 
+  it("builds its own allow-list: a getSelf that returns privateMetadata and extra fields on the user, account and session gives only the listed fields", async () => {
+    const world = await createWorld();
+    const a = await signIn(world);
+    const extra = `extra-field-${PRIVATE_MARKER}`;
+    const overReturning = {
+      ...world.storage,
+      getSelf: async (sessionId: string) => {
+        const self = await world.storage.getSelf(sessionId);
+        if (self.outcome !== "found") return self;
+        return {
+          ...self,
+          user: { ...self.user, privateMetadata: { [PRIVATE_MARKER]: PRIVATE_MARKER }, internalNote: extra },
+          accounts: self.accounts.map((account) => ({ ...account, providerUserId: extra })),
+          session: { ...self.session, userAgent: extra, currentNonceHashes: [extra] },
+        };
+      },
+    };
+    const response = await call(world, "me", { token: a.accessToken }, world.ctx({ storage: overReturning }));
+    const captured = await capture(response);
+    expect(captured.status).toBe(200);
+    const user = world.adapter.dump("users").find((row) => row._id === a.userId);
+    const account = world.adapter.dump("accounts").find((row) => row.userId === a.userId);
+    expect(JSON.parse(captured.body)).toEqual({
+      user: { id: a.userId, displayName: USER.displayName, avatarUrl: USER.avatarUrl, publicMetadata: USER.publicMetadata, createdAt: user?.createdAt },
+      accounts: [{ provider: "github", login: account?.login, linkedAt: account?.linkedAt }],
+      session: { id: a.sessionId, expiresAt: sessionRow(world, a.sessionId).expiresAt },
+    });
+    const text = flatten(captured);
+    expect(text).not.toContain(PRIVATE_MARKER);
+    expect(text).not.toContain("privateMetadata");
+    expect(text).not.toContain("internalNote");
+    expect(text).not.toContain("providerUserId");
+    expect(text).not.toContain("currentNonceHashes");
+  });
+
   it("never holds privateMetadata: the planted marker appears in no response of any route", async () => {
     const world = await createWorld();
     const a = await signIn(world);
@@ -350,8 +385,17 @@ describe("POST /sessions/revoke", () => {
     const world = await createWorld();
     const a = await signIn(world);
     const other = await signIn(world, { userId: a.userId });
+    const third = await signIn(world, { userId: a.userId });
     const valid = revokeBody(other.sessionId);
+    const escapedFirst = `\\u${other.sessionId.charCodeAt(0).toString(16).padStart(4, "0")}${other.sessionId.slice(1)}`;
     const bodies: BodyInit[] = [
+      // A repeated key: two of the caller's own live sessions, a valid one then a bad one, and the reverse.
+      `{"sessionId":"${other.sessionId}","sessionId":"${third.sessionId}"}`,
+      `{"sessionId":"${other.sessionId}","sessionId":"not-a-session-id"}`,
+      `{"sessionId":"not-a-session-id","sessionId":"${other.sessionId}"}`,
+      // An escape sequence in the key or in the value.
+      `{"\\u0073essionId":"${other.sessionId}"}`,
+      `{"sessionId":"${escapedFirst}"}`,
       `${valid}${" ".repeat(4097 - valid.length)}`,
       "",
       "{",
@@ -384,6 +428,16 @@ describe("POST /sessions/revoke", () => {
     expect(noBody).toEqual(reference);
     expect(snapshot(world)).toBe(before);
     expect(sessionRow(world, other.sessionId).revokedAt).toBeUndefined();
+    expect(sessionRow(world, third.sessionId).revokedAt).toBeUndefined();
+  });
+
+  it("accepts ordinary JSON whitespace around and between the tokens of a valid body", async () => {
+    const world = await createWorld();
+    const a = await signIn(world);
+    const other = await signIn(world, { userId: a.userId });
+    const response = await call(world, "revoke", { token: a.accessToken, body: `\r\n {\t"sessionId" :\n "${other.sessionId}"  }\n` });
+    expect(response.status).toBe(200);
+    expect(sessionRow(world, other.sessionId).revokeReason).toBe("self");
   });
 
   it("accepts a body of exactly 4,096 bytes", async () => {

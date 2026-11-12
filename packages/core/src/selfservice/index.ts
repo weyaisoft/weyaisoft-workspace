@@ -242,7 +242,7 @@ function cutUserAgent(userAgent: string): string {
 /**
  * The sessionId of POST /sessions/revoke's body, or null. The body is read as a stream and abandoned once it passes
  * MAX_REVOKE_BODY_BYTES; it must be strict UTF-8 JSON holding an object whose only member is sessionId, a session id
- * of 22 base64url characters.
+ * of 22 base64url characters, written once and with no escape sequence. Whitespace between JSON tokens is allowed.
  */
 async function readRevokeBody(request: Request): Promise<string | null> {
   const stream = request.body;
@@ -270,9 +270,11 @@ async function readRevokeBody(request: Request): Promise<string | null> {
     bytes.set(chunk, offset);
     offset += chunk.byteLength;
   }
+  let text: string;
   let parsed: unknown;
   try {
-    parsed = JSON.parse(fatalUtf8.decode(bytes));
+    text = fatalUtf8.decode(bytes);
+    parsed = JSON.parse(text);
   } catch {
     return null;
   }
@@ -280,7 +282,12 @@ async function readRevokeBody(request: Request): Promise<string | null> {
   const members = Object.keys(parsed);
   if (members.length !== 1 || members[0] !== "sessionId") return null;
   const sessionId: unknown = (parsed as Record<string, unknown>).sessionId;
-  return isId22(sessionId) ? sessionId : null;
+  if (!isId22(sessionId)) return null;
+  // JSON.parse keeps the last of a repeated key, so {"sessionId":X,"sessionId":Y} would read as Y while anything in
+  // front of this code that reads the first sees X. The key and a valid value hold no whitespace and need no escape,
+  // so with JSON's whitespace removed the text must be exactly the one spelling of the parsed object: a repeated key,
+  // or an escape sequence in the key or the value, is refused rather than guessed at.
+  return text.replace(/[\t\n\r ]/g, "") === JSON.stringify({ sessionId }) ? sessionId : null;
 }
 
 /**
@@ -355,8 +362,8 @@ export async function handleSessions(request: Request, ctx: SelfServiceContext):
 
 /**
  * POST {basePath}/sessions/revoke with the JSON body {sessionId}: revokes one of the caller's own live sessions with
- * reason self. A body over 4,096 bytes, not a JSON object, with any other member, or whose sessionId is not 22
- * base64url characters is 400 invalid_request before any storage call beyond the caller's own check. The target is
+ * reason self. A body over 4,096 bytes, not a JSON object, with any other member, with sessionId repeated or written
+ * with an escape sequence, or whose sessionId is not 22 base64url characters is 400 invalid_request before any storage call beyond the caller's own check. The target is
  * revoked only when checkSession finds it live and its user is the caller; a missing session, another user's and one
  * already ended all get the same 404 not_found, byte for byte, and nothing is revoked. 200 {revoked: true}; revoking
  * the caller's current session also carries the signed-out cookies (session cleared, host-only refresh cookie
