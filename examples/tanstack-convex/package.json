@@ -5,6 +5,9 @@
   "type": "module",
   "license": "MIT",
   "scripts": {
+    "dev": "vite dev",
+    "build": "vite build",
+    "start": "vite preview",
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run --bail 1",
     "convex:dev": "convex dev",

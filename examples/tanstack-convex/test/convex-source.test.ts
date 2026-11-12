@@ -4,25 +4,26 @@
 // shared config and its provider module read no environment variable, and no file imports the testing entry. The scan
 // is by text because the generated api is a proxy at run time (TST-0074 checks the types).
 
-import { readdirSync, readFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const SOURCE_FILE = /\.(ts|tsx|mts|js|jsx|mjs)$/;
-const SKIPPED_FOLDERS = new Set(["node_modules", ".convex", "_generated", "test"]);
+// dist holds build output and the server tests' app copies, which other tests build and serve while this one runs.
+const SKIPPED_FOLDERS = new Set(["node_modules", ".convex", "_generated", "test", "dist"]);
 
-/** Source files under a folder of the example ("" is the whole example) without generated code, dependencies and the tests, as [path relative to the example, code without comments]. */
-function sources(folder: string): [string, string][] {
+/** Source files under a folder of the example ("" is the whole example) without generated code, dependencies, the tests and build output, as [path relative to the example, code without comments]. base is the example folder. */
+function sources(folder: string, base: string = root): [string, string][] {
   const found: [string, string][] = [];
   const walk = (directory: string): void => {
-    for (const entry of readdirSync(join(root, directory), { withFileTypes: true })) {
+    for (const entry of readdirSync(join(base, directory), { withFileTypes: true })) {
       const relative = directory === "" ? entry.name : `${directory}/${entry.name}`;
       if (entry.isDirectory()) {
         if (!SKIPPED_FOLDERS.has(entry.name)) walk(relative);
       } else if (SOURCE_FILE.test(entry.name)) {
-        const code = readFileSync(join(root, relative), "utf8").replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/.*$/gm, "");
+        const code = readFileSync(join(base, relative), "utf8").replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/.*$/gm, "");
         found.push([relative, code]);
       }
     }
@@ -46,6 +47,22 @@ function exportedFunctions(path: string): { name: string; constructor: string }[
 }
 
 describe("the example's Convex source", () => {
+  it("never reads build output or the server tests' app copies under dist", () => {
+    // A scratch folder shaped like the example, with a copy under dist holding a file that would be a finding.
+    const scratchRoot = fileURLToPath(new URL("../../../temp/", import.meta.url));
+    mkdirSync(scratchRoot, { recursive: true });
+    const scratch = mkdtempSync(join(scratchRoot, "source-scan-"));
+    try {
+      mkdirSync(join(scratch, "convex"));
+      mkdirSync(join(scratch, "dist", "app-x", "convex"), { recursive: true });
+      writeFileSync(join(scratch, "convex", "http.ts"), "registerRoutes(http);\n");
+      writeFileSync(join(scratch, "dist", "app-x", "convex", "http.ts"), "registerRoutes(http);\n");
+      expect(sources("", scratch).map(([path]) => path)).toEqual(["convex/http.ts"]);
+    } finally {
+      rmSync(scratch, { recursive: true, force: true });
+    }
+  });
+
   it("calls registerRoutes once, in http.ts", () => {
     const calls = convex.flatMap(([path, text]) => [...text.matchAll(/\bregisterRoutes\(/g)].map(() => path));
     expect(calls).toEqual(["convex/http.ts"]);
