@@ -1,0 +1,148 @@
+<!-- trace: BRN-0002 BRN-0003 BRN-0034 REQ-0002 -->
+# EVO_AUTH spec: answers to review 11
+
+The spec author's rulings of 2026-11-12 on the two pieces that follow phase 1: sign-in providers by configuration, and an admin web UI. This file records the author's reply as given; the questions are summarised from the message that asked them. Where this file differs from `evo-auth-spec.md` or from reviews 1 to 10, this file wins.
+
+## Why this review exists
+
+With phase 1 built, the owner asked on 12 November 2026: "isnt there already a github oauth thing out there?", "also how easy is it to add oauth providers?" and "also do we have a web ui like clerk does or similar?", then "ok wwud for the stuff i requested". The lead decided (DEC-0010; the lead's choices, not the owner's words): stay on Evo Auth; build the generic OAuth 2 and OpenID Connect provider that phase 2 held, and let an app supply a provider of its own; build an admin web UI as a component an app mounts on its own page. The lead then asked the author to rule on the design, with these facts from the merged code:
+
+- A provider is a plain object with six members: `id`, `kind: "oauth2"`, `label`, `authorizationUrl`, `exchangeCode`, `fetchProfile`. PKCE S256 always. The profile is `{ providerUserId, login?, name?, avatarUrl? }`; there is no email and no id_token handling.
+- `PROVIDER_CREDENTIALS` in `packages/core/src/config/definition.ts` is a frozen table that knows only `github`, so a provider with another id has no credentials.
+- The server API has `getUser`, `listUsers`, `banUser`, `unbanUser`, `revokeSession`, `revokeAllSessions`, the two metadata setters and `deleteUser`. Nothing lists a user's sessions or the auth events, and nothing in the browser can call these.
+
+The author read Clerk's docs for A1, A6 and B1 (sources at the end).
+
+## A. Generic providers
+
+**A1. Two kinds, as two factories that return the same provider object: `oauth2({...})` and `oidc({...})`. An app may also pass its own provider object, so the `Provider` type becomes a public export.**
+
+- Clerk's custom social connection is OIDC-first: a name, a key, a discovery endpoint, the client id and secret, and optional PKCE. Manual endpoint setup is available, a user-info URL takes priority over the id_token, and attribute mapping covers non-standard claims.
+- Reason: many providers worth having (GitHub among them) are plain OAuth 2 with a user-info endpoint, while OIDC providers give a signed identity worth checking. One factory cannot cover both without a mode flag that changes its security properties. A custom provider object is trusted app code, and state, PKCE, sealing and the session stay in core whatever it does.
+- This reverses the author's earlier ruling that the interface stays internal until phase 2. Phase 2 is the thing being pulled forward.
+- Confidence: 88%.
+
+**A2. Explicit endpoints in the config, and no discovery at run time.**
+
+- `oauth2`: `id`, `label`, `authorizationEndpoint`, `tokenEndpoint`, `userinfoEndpoint`, `scopes`, `tokenAuth: "client_secret_basic" | "client_secret_post"` (default basic), and `profile`. `profile` maps claim paths to fields: `providerUserId` is required, and `login`, `name`, `avatarUrl`, `email` and `emailVerified` are optional.
+- `oidc`: `id`, `label`, `issuer`, `authorizationEndpoint`, `tokenEndpoint`, `jwksUri`, optional `userinfoEndpoint`, `scopes` (must include `openid`; default `openid profile email`), and optional `profile` overrides. `providerUserId` is always `sub`.
+- `evo-auth check` fetches `{issuer}/.well-known/openid-configuration` and reports any endpoint that differs. Discovery at run time is ruled out because Convex keeps no module state, so every sign-in would fetch it, and the endpoints would change without a deploy.
+- The validator refuses: an id outside the A4 grammar; a duplicate id; an endpoint that is not `https:`, except loopback `http:` with `cookies.devMode`; an endpoint with userinfo, a fragment or a query string; a scope containing whitespace; an `oidc` provider without `openid`; a claim path that is not dot-separated identifiers; `emailVerified` set to a constant `true`. Clerk allows that last one with a warning; this product does not.
+- No extra authorization parameters until a preset needs one.
+- Confidence: 85%.
+
+**A3. id_token checks, in this order, any failure being `oauth_failed`:**
+
+1. Parse it as a compact JWS.
+2. `alg` must be in an allowlist of `RS256` and `ES256`. `none` and `HS*` are refused.
+3. Fetch `jwksUri` on each callback. That is acceptable because sign-in is rare and the callback bucket already limits it.
+4. Pick keys by `kid` when the header has one, otherwise by `kty` and `alg`, then verify the signature. The `kid` is only a selection hint; the rule that a kid field is never trusted covers the product's own keys.
+5. `iss` must equal `issuer` exactly. `aud` must contain the client id, and if `aud` holds more than one value, `azp` must equal the client id.
+6. `exp` must be later than now minus the clock skew, `iat` no later than now plus the skew, and `sub` 1 to 255 characters.
+7. `nonce` must equal the nonce in the sealed sign-in cookie, compared in constant time. The nonce is a new field sealed beside `state` and `codeVerifier`.
+
+`at_hash` is not required, because the token comes straight from the token endpoint over TLS. Confidence: 90%.
+
+**A4. Credentials follow a naming rule rather than a table.**
+
+- The id grammar is `^[a-z][a-z0-9]{1,31}$`. The variables are `EVO_AUTH_{ID_UPPERCASE}_CLIENT_ID` and `EVO_AUTH_{ID_UPPERCASE}_CLIENT_SECRET`. GitHub's existing names already fit the rule.
+- `PROVIDER_CREDENTIALS` is replaced by that rule. `secrets.providerCredentials(id)` reads the derived names, and only the auth role gets them.
+- The definition table documents the pattern once. `evo-auth init` writes both variables for each configured provider into `.env.example`. `evo-auth check` and `createAuth` refuse a configured provider whose two variables are missing, naming them.
+- Confidence: 92%.
+
+**A5. Email is display data only.** `ProviderProfile` and the account row gain `email?` and `emailVerified` (default `false`). The user record shows the primary account's email. Nothing reads it to link, find or deduplicate users. `github()` stays as it is: adding email there needs the `user:email` scope and a second API call, and nobody has asked for it. Confidence: 85%.
+
+**A6. Two providers, one person: separate users by default, and never linked by email.**
+
+- Clerk links automatically on a matching verified email. This product refuses to: with app-defined providers, a misconfigured or hostile provider that asserts someone else's verified email would take over that person's account.
+- Linking is explicit only. A signed-in user chooses "Connect account" in `UserProfile`, behind reverification. That is a sealed-cookie intent `link` carrying the session id. A link is refused when the provider account already belongs to another user. Unlinking is allowed while at least one account remains.
+- Reason: separate users are safe, and explicit linking is the only rule that needs no trust in the provider's email.
+- Confidence: 88%.
+
+**A7. Reverification with a provider that ignores the prompt.**
+
+- `oidc` sends `prompt=login` and `max_age=0`. When the id_token carries `auth_time`, it must be no earlier than the reverify start minus the skew. When it is absent, GitHub's documented limit applies: the round trip proves control of the provider session, not a fresh login.
+- `oauth2` sends no prompt. The docs state the same limit for it.
+- `github()` keeps `select_account`.
+- Confidence: 82%.
+
+**A8. Tests.** Extend the existing `node:http` fake with a fake OIDC provider: a discovery document, a JWKS of WebCrypto-generated `RS256` and `ES256` keys, token and user-info endpoints, and switches for a wrong `iss`, `aud` or `nonce`, an expired token, `alg: none`, `HS256`, an unknown `kid` and a missing `auth_time`. One provider conformance suite that every factory passes against the fakes. No new dependency. Confidence: 92%.
+
+## B. Admin UI
+
+**B1. Smallest first set.**
+
+- Clerk's dashboard has users with search; a user profile showing identifiers, connected accounts and public, private and unsafe metadata, with edit; impersonate, lock, ban and delete; devices, with revoke one and revoke all; and admin logs.
+- Build: the user list (paged, with exact search), user detail (accounts, created, banned, public metadata read-only), the user's live sessions with revoke one and revoke all, ban and unban, delete, and recent events per user and site-wide.
+- Leave out: impersonation (out since review 1), lock (there are no passwords), user creation, metadata editing, and private metadata.
+- Confidence: 85%.
+
+**B2. An admin is a user id in `config.admins.userIds`.**
+
+- That is checked on the server on every admin request. The default is empty, and with no admins every admin route answers `not_found` (404), as though the routes do not exist.
+- Reason: it is explicit, reviewable in the app's code and safe by default. A claim in the token would make admin status as stale as the token. An app-supplied function is more flexible, but nobody needs it yet.
+- Changing admins needs a deploy. Operators find their own id in `UserProfile`.
+- Confidence: 87%.
+
+**B3. New routes under `{basePath}/admin/`, never functions the app exposes.**
+
+- Each admin request needs a Bearer access token, a live session read from storage (not the token alone), a user who is not banned and whose id is in the list, the Origin check on POSTs, and buckets `admin_read` (per session, 300 per 600 s) and `admin_write` (per session, 30 per 600 s). A non-admin gets 404.
+- Reverification within `reverification.maxAgeSeconds` applies to ban, unban and delete. Revoking sessions is protective, so it is not behind reverification.
+- Reason: exposing the server API through each app's own functions would make every app re-implement the authorisation check, and an admin key must never reach the browser.
+- Confidence: 85%.
+
+**B4. New reads.**
+
+- Users: page size `LIST_USERS_PAGE_LIMIT`; exact search by user id, provider login or email through indexed equality (no prefix search); a filter for banned users.
+- User detail: the API's view of the user, without `privateMetadata`, plus an `isAdmin` flag.
+- A user's sessions: live only, at most 100, with `sessionId`, `createdAt`, `expiresAt` and user-agent text.
+- Events, per user and site-wide, newest first, 100 per page: `type`, `at`, `sessionId?`, `reason?`, `actorUserId?`.
+- Private metadata is never shown. Reason: apps keep server-only data there, and "private" has to mean it stays on the server.
+- Confidence: 85%.
+
+**B5. What admin actions record, and what they may not do.**
+
+- Every admin write records the existing event type plus `actorUserId`. Such an event belongs to the actor and names the target only by id, so deleting the target does not erase the record of who deleted them.
+- Admin routes refuse any write action on the caller themselves (they use their own self-service flows) and on any user in the admins list. Removing an admin needs a deploy first.
+- Confidence: 88%.
+
+**B6. Never sent to the browser:** `privateMetadata`; address HMACs; nonce hashes, generations and any MAC material; `purgeAt` and `eventsUntil`; provider tokens; secrets; and the admins list itself, beyond the per-user `isAdmin` flag. Confidence: 95%.
+
+**B7. One `AdminPanel`** from a separate entry, `@evo-auth/react/admin`, so admin code stays out of ordinary bundles whatever the app's bundler does. It uses the existing CSS-variable appearance and overridable strings. It is desktop only, by the owner's UI rule. It renders a "not available" state when the routes answer 404. Exposing its parts can wait until someone needs them. Confidence: 88%.
+
+## C. Order, scope and what this supersedes
+
+**Order.**
+
+1. Export `Provider` and switch to the A4 credential naming.
+2. `oauth2()` with the conformance suite.
+3. `oidc()` with the fake OIDC provider.
+4. The email fields.
+5. The admin reads and routes in core, and the Convex component's functions.
+6. `AdminPanel`.
+7. Explicit account linking.
+
+Reason: each step stands on the one before. The admin UI is more useful once users can come from several providers, and linking has the most moving parts.
+
+**Out of scope:** named presets (the owner's pick, per REQ-0038), discovery at run time, linking by email, SAML, impersonation, lock, user creation, metadata editing, private metadata display, organisations and an app-supplied admin function.
+
+**What this supersedes.**
+
+- Review 1, point 11, left the dashboard and the generic OIDC provider out of phase 1. Both are now in.
+- The provider interface was internal. It is now public.
+- ARC-0026, "never says whether a user exists", now has a scoped exception for admins.
+- Review 3 G's "banning stays a server function": that function stays, and the admin route is added beside it.
+- The CLI still holds no deployment credentials.
+
+The author's overall rating: Complexity High, Confidence 82%. The largest risks are the id_token validation path, which only the fake provider tests, not a real OIDC provider, and the admin authorisation path. Both get the stricter security review.
+
+**The author's recommendation.** Run one real OIDC sign-in against a provider the owner already has an account with before calling `oidc()` done. The fake proves the checks, but only a real issuer shows the reading of its tokens is right. Which provider to use is the owner's choice, because it is his account.
+
+## Sources (read by the author on 2026-11-12)
+
+- Clerk: Add a custom OAuth provider as a social connection: https://clerk.com/docs/guides/configure/auth-strategies/social-connections/custom-provider
+- Clerk: Custom OIDC provider (enterprise connection): https://clerk.com/docs/guides/configure/auth-strategies/enterprise-connections/oidc/custom-provider
+- Clerk: Account linking: https://clerk.com/docs/guides/configure/auth-strategies/social-connections/account-linking
+- Clerk: User profile in the Dashboard: https://clerk.com/docs/guides/dashboard/user-profile
+- Clerk: User impersonation: https://clerk.com/docs/guides/users/impersonation
+- Clerk: Admin Logs: https://clerk.com/docs/guides/dashboard/logs/admin-logs
