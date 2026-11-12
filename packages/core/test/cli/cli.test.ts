@@ -5,7 +5,7 @@
 // Every child process and every file opened by the command line is recorded through pass-through mocks.
 import type * as ChildProcess from "node:child_process";
 import type * as Fs from "node:fs";
-import { mkdirSync, readFileSync, readdirSync, statSync, symlinkSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, symlinkSync, writeFileSync } from "node:fs";
 import { dirname, join, sep } from "node:path";
 import { parseEnv } from "node:util";
 
@@ -411,7 +411,7 @@ describe("evo-auth keys generate", () => {
   it("refuses an env file that git does not ignore, changing nothing", async () => {
     const app = project();
     const before = snapshot(app);
-    const result = await run(app, "keys", "generate", "--env-file", ".env.production");
+    const result = await run(app, "keys", "generate", "--file", ".env.production");
     expect(result.code).toBe(1);
     expect(result.err).toContain(".env.production is not ignored by git");
     expect(snapshot(app)).toEqual(before);
@@ -425,7 +425,7 @@ describe("evo-auth keys generate", () => {
     const saved = process.env.GIT_CEILING_DIRECTORIES;
     process.env.GIT_CEILING_DIRECTORIES = scratch;
     try {
-      const result = await run(app, "keys", "generate", "--env-file", "../outside/.env.local");
+      const result = await run(app, "keys", "generate", "--file", "../outside/.env.local");
       expect(result.code).toBe(1);
       expect(result.err).toContain("its folder is not in a git repository");
     } finally {
@@ -441,7 +441,7 @@ describe("evo-auth keys generate", () => {
     mkdirSync(join(app, "real"));
     symlinkSync(join(app, "real"), join(app, "shared"), "junction");
     const before = snapshot(app);
-    const result = await run(app, "keys", "generate", "--env-file", join("shared", ".env.local"));
+    const result = await run(app, "keys", "generate", "--file", join("shared", ".env.local"));
     expect(result.code).toBe(1);
     expect(result.err).toContain(`${join("real", ".env.local")} is not ignored by git`);
     expect(snapshot(app)).toEqual(before);
@@ -458,7 +458,7 @@ describe("evo-auth keys generate", () => {
     runQuiet(realChild.spawnSync, "git", ["add", "-f", ".env.local"], inner);
     const before = snapshot(app);
 
-    const fromOuter = await run(app, "keys", "generate", "--env-file", join("vendor", "app", ".env.local"));
+    const fromOuter = await run(app, "keys", "generate", "--file", join("vendor", "app", ".env.local"));
     expect(fromOuter.code).toBe(1);
     expect(fromOuter.err).toContain(`${join("vendor", "app", ".env.local")} is tracked by git`);
     expect(snapshot(app)).toEqual(before);
@@ -476,6 +476,89 @@ describe("evo-auth keys generate", () => {
     const result = await run(viaLink, "keys", "generate");
     expect(result.code).toBe(0);
     expect(result.out).toContain(`Wrote ${SIGNING} and ${PUBLIC} to .env.local`);
+    expect(Object.keys(readEnvFile(join(app, ".env.local"))).sort()).toEqual([PUBLIC, SIGNING].sort());
+  });
+
+  it("writes at the real location when the env file is named through a linked folder from outside it", async () => {
+    // Run from the project folder with the file named through the link: the typed path and the real path differ.
+    const app = project([".env.local"]);
+    mkdirSync(join(app, "real"));
+    symlinkSync(join(app, "real"), join(app, "shared"), "junction");
+    const result = await run(app, "keys", "generate", "--file", join("shared", ".env.local"));
+    expect(result.code).toBe(0);
+    expect(result.out).toContain(`Wrote ${SIGNING} and ${PUBLIC} to ${join("real", ".env.local")} (`);
+    expect(readdirSync(join(app, "real"))).toEqual([".env.local"]);
+    const written = readEnvFile(join(app, "real", ".env.local"));
+    expect(Object.keys(written).sort()).toEqual([PUBLIC, SIGNING].sort());
+    expect(fromEnv(written, "render")).toBeDefined();
+  });
+
+  /** A project whose index tracks `tracked` (relative to the project), with .gitignore listing .env.local. */
+  function trackingProject(tracked: string): string {
+    const app = project([".env.local"]);
+    mkdirSync(dirname(join(app, tracked)), { recursive: true });
+    writeFileSync(join(app, tracked), "OTHER=1\n");
+    runQuiet(realChild.spawnSync, "git", ["add", "-f", "--", tracked], app);
+    return app;
+  }
+
+  it("refuses keys generate when the repository tracks the env file under another letter case", async () => {
+    const app = trackingProject(".env.Local");
+    const before = snapshot(app);
+    const result = await run(app, "keys", "generate");
+    expect(result.code).toBe(1);
+    expect(result.err).toContain(".env.Local is tracked by git");
+    expect(snapshot(app)).toEqual(before);
+  });
+
+  it("refuses init when the repository tracks the env file under another letter case", async () => {
+    const app = trackingProject(".env.Local");
+    const before = snapshot(app);
+    const result = await run(app, "init");
+    expect(result.code).toBe(1);
+    expect(result.err).toContain(".env.Local is tracked by git");
+    expect(snapshot(app)).toEqual(before);
+  });
+
+  it("refuses a typed path whose folder and file differ in letter case from a tracked file", async () => {
+    const app = trackingProject("Tracked/.env.local");
+    const before = snapshot(app);
+    const result = await run(app, "keys", "generate", "--file", join("TRACKED", ".ENV.LOCAL"));
+    expect(result.code).toBe(1);
+    expect(result.err).toContain(`${join("Tracked", ".env.local")} is tracked by git`);
+    expect(snapshot(app)).toEqual(before);
+  });
+
+  it("refuses when a tracked file of another letter case is missing from disk but still in the index", async () => {
+    const app = trackingProject(".env.Local");
+    rmSync(join(app, ".env.Local"));
+    const before = snapshot(app);
+    const result = await run(app, "keys", "generate");
+    expect(result.code).toBe(1);
+    expect(result.err).toContain(".env.Local is tracked by git");
+    expect(snapshot(app)).toEqual(before);
+    expect(existsSync(join(app, ".env.local"))).toBe(false);
+  });
+
+  it("writes into an existing ignored env file under its own letter case when the name is typed in another", async () => {
+    const app = project([".env.local"]);
+    writeFileSync(join(app, ".env.Local"), "OTHER=1\n");
+    const result = await run(app, "keys", "generate");
+    expect(result.code).toBe(0);
+    expect(result.out).toContain(`Wrote ${SIGNING} and ${PUBLIC} to .env.Local (`);
+    expect(readdirSync(app).filter((name) => name.toLowerCase() === ".env.local")).toEqual([".env.Local"]);
+    expect(readFileSync(join(app, ".env.Local"), "latin1").startsWith("OTHER=1\n")).toBe(true);
+    readEnvFile(join(app, ".env.Local"));
+  });
+
+  it("treats a differently-cased tracked name as a different file when the repository is case-sensitive", async () => {
+    // This file system cannot hold .env.Local and .env.local side by side, so the tracked file is removed from disk
+    // and the repository's core.ignorecase is set to false: what git then reports decides, and .env.local is free.
+    const app = trackingProject(".env.Local");
+    rmSync(join(app, ".env.Local"));
+    runQuiet(realChild.spawnSync, "git", ["config", "core.ignorecase", "false"], app);
+    const result = await run(app, "keys", "generate");
+    expect(result.code).toBe(0);
     expect(Object.keys(readEnvFile(join(app, ".env.local"))).sort()).toEqual([PUBLIC, SIGNING].sort());
   });
 
@@ -750,7 +833,7 @@ describe("--convex", () => {
 });
 
 describe("the command line", () => {
-  for (const argv of [[], ["ban"], ["ban", "user_1"], ["keys"], ["keys", "delete"], ["init", "--force"], ["keys", "generate", "--env-file"], ["keys", "rotate", "--convex", "--convex"], ["init", "extra"]]) {
+  for (const argv of [[], ["ban"], ["ban", "user_1"], ["keys"], ["keys", "delete"], ["init", "--force"], ["keys", "generate", "--file"], ["keys", "generate", "--env-file", ".env.production"], ["init", "--env-file", ".env.local"], ["keys", "rotate", "--convex", "--convex"], ["init", "extra"]]) {
     it(`prints usage and exits 2 for: evo-auth ${argv.join(" ")}`, async () => {
       const app = project();
       const result = await run(app, ...argv);

@@ -13,6 +13,7 @@ import {
   lstatSync,
   openSync,
   readFileSync,
+  readdirSync,
   realpathSync,
   renameSync,
   rmSync,
@@ -82,13 +83,31 @@ function realFolderOf(path: string): string | null {
 }
 
 /**
+ * The file's name as the folder holds it: the typed name when an entry has exactly that name, otherwise the one entry
+ * whose name differs from it only in letter case (on a case-insensitive file system the typed name opens that file).
+ * The typed name when no such entry exists.
+ */
+function nameOnDisk(folder: string, typed: string): string {
+  const names = readdirSync(folder);
+  if (names.includes(typed)) return typed;
+  const lower = typed.toLowerCase();
+  const matches = names.filter((name) => name.toLowerCase() === lower);
+  return matches.length === 1 ? matches[0]! : typed;
+}
+
+/**
  * Refuses unless the key file may be written, and returns where it really lands. The file's folder is resolved to its
- * real path (links and junctions followed), and the question "ignored, and not tracked" goes to the repository that
- * holds that real folder, about the real file path: git runs with the real folder as its working directory. So a
- * linked folder or a nested repository on the typed path cannot send the key to a file git would commit, while a
- * project reached through a linked folder keeps working. The file itself may not be a link or a folder.
- * git check-ignore answers 0 for an ignored path, 1 for a path that is not ignored or is tracked (tracked files are
- * never reported as ignored) and 128 when the folder is in no repository.
+ * real path (links and junctions followed) and an existing file to its name on disk, and the question "ignored, and
+ * not tracked" goes to the repository that holds that real folder, about that real path: git runs with the real folder
+ * as its working directory. So a linked folder, a nested repository or a name typed in another letter case cannot send
+ * the key to a file git would commit, while a project reached through a linked folder keeps working. The file itself
+ * may not be a link or a folder.
+ *
+ * Tracked is asked of the index, so a tracked file deleted from disk and not yet committed is still found. Whether
+ * letter case matters comes from the repository's own core.ignorecase (true where git found the file system
+ * case-insensitive when the repository was made); when it is true, a tracked name that differs only in case counts as
+ * this file. git check-ignore answers 0 for an ignored path, 1 for a path that is not ignored or is tracked, and 128
+ * when the folder is in no repository.
  */
 export function guardKeyFile(cwd: string, file: TargetFile): TargetFile {
   const folder = realFolderOf(file.path);
@@ -108,7 +127,8 @@ export function guardKeyFile(cwd: string, file: TargetFile): TargetFile {
   } catch {
     // The working directory as given; it only shapes how paths are shown.
   }
-  const realPath = join(folder, basename(file.path));
+  const name = entry === null ? basename(file.path) : nameOnDisk(folder, basename(file.path));
+  const realPath = join(folder, name);
   const real: TargetFile = { path: realPath, shown: shownFrom(realCwd, realPath) };
 
   const asked = runHidden("git", ["-C", folder, "check-ignore", "-q", "--", real.path], folder);
@@ -117,19 +137,22 @@ export function guardKeyFile(cwd: string, file: TargetFile): TargetFile {
       "git could not be started. It is needed to confirm that the key file is ignored: install git and run the command again inside your project.",
     );
   }
-  if (asked.status === 0) return real;
-  if (asked.status === 1) {
-    const tracked = runHidden("git", ["-C", folder, "ls-files", "--error-unmatch", "--", real.path], folder).status === 0;
-    if (tracked) {
-      throw new Refusal(
-        `${real.shown} is tracked by git, so a key written to it could be committed. Remove it from the index with git rm --cached, make sure .gitignore lists it, then run the command again.`,
-      );
-    }
-    throw new Refusal(`${real.shown} is not ignored by git, so a key written to it could be committed. Add it to .gitignore, then run the command again.`);
+  if (asked.status !== 0 && asked.status !== 1) {
+    throw new Refusal(
+      `git cannot confirm that ${real.shown} is ignored: its folder is not in a git repository. Run the command inside your project's git repository and name an env file inside it that .gitignore lists.`,
+    );
   }
-  throw new Refusal(
-    `git cannot confirm that ${real.shown} is ignored: its folder is not in a git repository. Run the command inside your project's git repository and name an env file inside it that .gitignore lists.`,
-  );
+  const ignoreCase = runHidden("git", ["-C", folder, "config", "--bool", "core.ignorecase"], folder).stdout.trim() === "true";
+  const pathspec = `:(${ignoreCase ? "icase," : ""}literal)${name}`;
+  const listed = runHidden("git", ["-C", folder, "ls-files", "-z", "--", pathspec], folder);
+  const trackedName = listed.status === 0 ? listed.stdout.split("\0").find((path) => path !== "" && !path.includes("/")) : undefined;
+  if (trackedName !== undefined) {
+    throw new Refusal(
+      `${shownFrom(realCwd, join(folder, trackedName))} is tracked by git, so a key written to it could be committed. Remove it from the index with git rm --cached, make sure .gitignore lists it, then run the command again.`,
+    );
+  }
+  if (asked.status === 0) return real;
+  throw new Refusal(`${real.shown} is not ignored by git, so a key written to it could be committed. Add it to .gitignore, then run the command again.`);
 }
 
 /** The file's text as latin1 (one character per byte), or null when there is no file. */

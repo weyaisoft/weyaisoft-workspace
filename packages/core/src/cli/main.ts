@@ -25,12 +25,12 @@ Commands:
   init                  Write evo-auth.config.ts and .env.example, write a new EVO_AUTH_SECRET to the env file,
                         and print the command that installs the release tarballs.
     --from <where>      Where the tarballs are: an http or https URL prefix, or a folder. Default: this folder.
-    --env-file <file>   The env file for the master secret. Default: .env.local
+    --file <file>       The env file for the master secret. Default: .env.local
   keys generate         Make a P-256 signing key and write EVO_AUTH_SIGNING_KEY and EVO_AUTH_PUBLIC_KEYS to the
                         env file. Refused when the file already holds keys.
   keys rotate           Stage a new signing key: add its public key to EVO_AUTH_PUBLIC_KEYS and keep its private
                         key as EVO_AUTH_STAGED_SIGNING_KEY. Signing does not change until keys activate.
-    --env-file <file>   The env file. Default: .env.local
+    --file <file>       The env file. Default: .env.local
     --convex            Also set the changed variables on the Convex deployment with the project's Convex command
                         line. Each value is passed on standard input, never on a command line.
   keys activate         Not available in this version.
@@ -79,8 +79,8 @@ async function dispatch(io: CliIo, argv: readonly string[]): Promise<number> {
   }
   switch (command) {
     case "init": {
-      const options = parseOptions(rest, ["--from", "--env-file"], []);
-      init(io, { from: options.values.get("--from"), envFile: options.values.get("--env-file") });
+      const options = parseOptions(rest, ["--from", "--file"], []);
+      init(io, { from: options.values.get("--from"), envFile: options.values.get("--file") });
       return EXIT_OK;
     }
     case "keys": {
@@ -89,8 +89,8 @@ async function dispatch(io: CliIo, argv: readonly string[]): Promise<number> {
       if (sub !== "generate" && sub !== "rotate") {
         throw new UsageError(sub === undefined ? "keys needs generate, rotate or activate." : `keys ${sub} is not a command.`);
       }
-      const options = parseOptions(args, ["--env-file"], ["--convex"]);
-      const keysOptions = { envFile: options.values.get("--env-file"), convex: options.switches.has("--convex") };
+      const options = parseOptions(args, ["--file"], ["--convex"]);
+      const keysOptions = { envFile: options.values.get("--file"), convex: options.switches.has("--convex") };
       await (sub === "generate" ? keysGenerate(io, keysOptions) : keysRotate(io, keysOptions));
       return EXIT_OK;
     }
