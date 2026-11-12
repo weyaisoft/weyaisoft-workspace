@@ -266,7 +266,7 @@ Every variable appears once, in the order the definition lists it.
 
 - Read by: no role
 - Holds a secret: yes
-- Purpose: The private key of a signing key that is staged and not yet active. `evo-auth keys rotate` writes it into the key file and `evo-auth keys activate` moves it to `EVO_AUTH_SIGNING_KEY`. The library never reads it.
+- Purpose: The private key `evo-auth keys rotate` stages, until `evo-auth keys activate <kid>` makes it `EVO_AUTH_SIGNING_KEY`. After activation it holds the previous signing key, so the printed rollback command works until that key's `removeAfter`. No library role reads it, and it is never sent to a deployment.
 - Strength rule: none stated
 - Note: the command line writes this variable; it does not go in `.env.example`.
 
