@@ -4,7 +4,7 @@
 
 import net from "node:net";
 import { expect, test } from "@playwright/test";
-import { isPortTaken, startWhenPortFree, waitForPortFree } from "./stack.js";
+import { type AttemptParts, attemptStopper, isPortTaken, startApp, startWhenPortFree, waitForPortFree } from "./stack.js";
 
 /** Holds a loopback port; resolves with the port and a function that releases it. */
 async function hold(): Promise<{ port: number; release(): Promise<void> }> {
@@ -129,6 +129,81 @@ test("what counts as a taken port", async () => {
       second.listen(held.port, "127.0.0.1");
     });
     expect(isPortTaken(error)).toBe(true);
+  } finally {
+    await held.release();
+  }
+});
+
+// ---- the real stop path of an attempt, joined to a real bind failure ----
+// What is still faked: the fake GitHub and OIDC servers (no-op stops), no Convex backend, no example copy, and a small
+// Node script in place of Vite. The server process, its failed bind, the registry, the attempt's stop and the retry are
+// the real ones.
+
+const SERVER_SCRIPT = [
+  "const net = require('node:net');",
+  "const port = Number(process.argv[1]);",
+  "const server = net.createServer((socket) => socket.destroy());",
+  "server.once('error', () => { console.error('Error: Port ' + port + ' is already in use'); process.exit(1); });",
+  "server.listen(port, '127.0.0.1', () => { console.log('ready http://127.0.0.1:' + port + '/'); });",
+  "process.stdin.on('end', () => server.close(() => process.exit(0))); process.stdin.resume();",
+].join("\n");
+
+test("the gap: the port is taken after the wait's look, the attempt fails to bind, stops cleanly, waits and retries", async () => {
+  const holder = await hold();
+  await holder.release();
+  const port = holder.port;
+  const lines: string[] = [];
+  let second: Awaited<ReturnType<typeof hold>> | undefined;
+  let attempts = 0;
+  const noop = { stop: async () => undefined };
+  const results: string[] = [];
+  const attempt = async (): Promise<string> => {
+    attempts += 1;
+    if (attempts === 1) {
+      // The other run takes the port between this run's look and its server's bind.
+      second = await new Promise((resolve) => {
+        const server = net.createServer((socket) => socket.destroy());
+        server.listen(port, "127.0.0.1", () => resolve({ port, release: () => new Promise<void>((done) => server.close(() => done())) }));
+      });
+    }
+    const parts: AttemptParts = { app: undefined, appReady: false, appPort: port, run: undefined, copy: undefined, fake: noop, oidcFake: noop, ports: [], stops: [] };
+    const stopper = attemptStopper(parts);
+    try {
+      await startApp(parts, {
+        role: "bind test server",
+        command: process.execPath,
+        args: ["-e", SERVER_SCRIPT, String(port)],
+        ready: { line: new RegExp(`ready http://127\.0\.0\.1:${port}/`) },
+        readyTimeoutMs: 30_000,
+      });
+      await stopper.stop();
+      results.push(`attempt ${attempts}: went on`);
+      return "went on";
+    } catch (error) {
+      const failure = await stopper.failure(error);
+      results.push(`attempt ${attempts}: ${failure.message.split("\n")[0]}`);
+      throw failure;
+    }
+  };
+  // The other run lets go of the port a moment after this run's failed attempt is reported.
+  const log = (line: string): void => {
+    lines.push(line);
+    if (line.includes("was taken by another run")) setTimeout(() => void second?.release(), 400);
+  };
+  expect(await startWhenPortFree(attempt, { port, pollMs: 50, limitMs: 30_000, log })).toBe("went on");
+  expect(attempts).toBe(2);
+  expect(results[0]).toContain("exited before it was ready");
+  expect(results.join("\n")).not.toContain("did not stop cleanly");
+  expect(lines.some((line) => line.includes("was taken by another run"))).toBe(true);
+  expect(lines.some((line) => line.includes("is free after waiting"))).toBe(true);
+});
+
+test("an app server that did bind but stays open after the stop is still an unclean stop", async () => {
+  const held = await hold();
+  const noop = { stop: async () => undefined };
+  const parts: AttemptParts = { app: undefined, appReady: true, appPort: held.port, run: undefined, copy: undefined, fake: noop, oidcFake: noop, ports: [], stops: [] };
+  try {
+    await expect(attemptStopper(parts).stop()).rejects.toThrow(new RegExp(`example app port ${held.port}: Error: still accepts connections after the stop`));
   } finally {
     await held.release();
   }
