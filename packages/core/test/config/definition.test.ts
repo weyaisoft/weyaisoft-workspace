@@ -53,6 +53,7 @@ const EXPECTED_ENV = [
   "EVO_AUTH_SECRET",
   "EVO_AUTH_PROXY_SECRET",
   "EVO_AUTH_SIGNING_KEY",
+  "EVO_AUTH_STAGED_SIGNING_KEY",
   "EVO_AUTH_PUBLIC_KEYS",
   "EVO_AUTH_GITHUB_CLIENT_ID",
   "EVO_AUTH_GITHUB_CLIENT_SECRET",
@@ -120,9 +121,9 @@ describe("configuration definition", () => {
     }
   });
 
-  it("says in the retention doc text that a change does not rewrite existing rows", () => {
+  it("says in the retention doc text that a change rewrites neither event rows nor session purgeAt values", () => {
     const doc = SETTINGS.find((s) => s.name === "authEvents.retentionSeconds")?.doc ?? "";
-    expect(doc).toContain("does not rewrite");
+    expect(doc).toContain("rewrites neither the auth event rows already written nor the `purgeAt` of session rows already written");
     expect(doc).toContain("expiresAt");
   });
 
@@ -132,7 +133,7 @@ describe("configuration definition", () => {
 
   it("warns in the grace window's doc text what 0 costs (REQ-0066)", () => {
     const doc = SETTINGS.find((s) => s.name === "refresh.reuseGraceSeconds")?.doc ?? "";
-    for (const words of ["0", "a failed sign", "a lost response", "a double reload", "restored tabs", "end the session"]) {
+    for (const words of ["0", "a lost response", "a double reload", "restored tabs", "end the session"]) {
       expect(doc).toContain(words);
     }
   });
@@ -147,7 +148,8 @@ describe("configuration definition", () => {
     expect(ENV_VARIABLES.map((v) => v.name)).toEqual(EXPECTED_ENV);
     for (const v of ENV_VARIABLES) {
       expect(v.purpose.length, v.name).toBeGreaterThan(10);
-      expect(v.roles.length, v.name).toBeGreaterThan(0);
+      // Only a variable the command line owns has no reading role.
+      if (v.ownedBy === undefined) expect(v.roles.length, v.name).toBeGreaterThan(0);
       for (const role of v.requiredIn) expect(v.roles, v.name).toContain(role);
     }
     const by = new Map(ENV_VARIABLES.map((v) => [v.name, v]));

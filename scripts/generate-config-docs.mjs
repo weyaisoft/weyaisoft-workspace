@@ -81,12 +81,21 @@ export async function loadBuiltCore({ root = repositoryRoot, rejectStale = false
 
 // Prose from the tables goes through this so it renders as written on GitHub: no emphasis, no links, no HTML, no
 // table breaks, and a pipe or line break inside a cell cannot split it.
-function text(value) {
-  return String(value)
-    .replace(/\r?\n/g, " ")
+function plain(value) {
+  return value
     .replace(/[\\`*~<>[\]|]/g, (character) => `\\${character}`)
     // An underscore between letters or digits (EVO_AUTH_SECRET) is never emphasis; any other one is escaped.
     .replace(/(?<![A-Za-z0-9])_|_(?![A-Za-z0-9])/g, "\\_");
+}
+
+// A span between a pair of backticks in the tables is a name, a cookie name or a URL: it is written as code. A lone
+// backtick has no pair and is escaped like any other character.
+function text(value) {
+  return String(value)
+    .replace(/\r?\n/g, " ")
+    .split(/(`[^`]+`)/)
+    .map((part, index) => (index % 2 === 1 ? code(part.slice(1, -1)) : plain(part)))
+    .join("");
 }
 
 // A name or value as code, with a fence long enough to hold any backtick inside it.
@@ -168,8 +177,12 @@ function renderSettings(settings) {
   return lines;
 }
 
+// The note a variable owned by the command line carries on the page. The example app's .env.example test looks for it.
+const COMMAND_LINE_NOTE = `the command line writes this variable; it does not go in ${code(".env.example")}.`;
+
 function renderRoles(variable) {
-  const roles = variable.roles.map((role) => `${code(role)} (${variable.requiredIn.includes(role) ? "required" : "not required"})`).join(", ");
+  if (variable.roles.length === 0) return "no role";
+  const roles =variable.roles.map((role) => `${code(role)} (${variable.requiredIn.includes(role) ? "required" : "not required"})`).join(", ");
   return variable.provider === undefined ? roles : `${roles}; read only when the ${code(variable.provider)} provider is enabled`;
 }
 
@@ -183,8 +196,9 @@ function renderEnvVariables(variables) {
       `- Holds a secret: ${variable.secret ? "yes" : "no"}`,
       `- Purpose: ${text(variable.purpose)}`,
       `- Strength rule: ${variable.strength === null ? "none stated" : text(variable.strength)}`,
-      "",
     );
+    if (variable.ownedBy === "command-line") lines.push(`- Note: ${COMMAND_LINE_NOTE}`);
+    lines.push("");
   }
   return lines;
 }

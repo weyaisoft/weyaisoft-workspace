@@ -11,6 +11,7 @@ import { accountSubject } from "../ratelimit/index.js";
 import {
   FLOW_FAMILIES,
   OPERATION_NAMES,
+  TABLE_NAMES,
   flows,
   isNotBuiltError,
   isOperationBuilt,
@@ -73,8 +74,20 @@ async function refused(call: Promise<unknown>, what: string): Promise<unknown> {
   throw new Error(`${what}: expected the call to be refused, but it succeeded`);
 }
 
+/** The id rule of the transaction interface's insert: every id an adapter returns is short, plain ASCII. */
+const MAX_ID_LENGTH = 64;
+const ID_RULE = `every id an adapter returns is at most ${MAX_ID_LENGTH} ASCII characters`;
+
+function checkId(id: unknown, what: string): void {
+  const ok = typeof id === "string" && id.length <= MAX_ID_LENGTH && [...id].every((character) => character.charCodeAt(0) < 0x80);
+  check(ok, `${what}: ${ID_RULE}${typeof id === "string" ? ` (this id has ${id.length} characters)` : ""}`);
+}
+
+// Every row the suite reads back is also checked for the id rule, so the ids of each table a flow writes are covered.
 async function rows<T extends TableName>(adapter: StorageContractAdapter, table: T): Promise<Doc<T>[]> {
-  return adapter.transact((tx) => tx.query(table, "by_creationTime"));
+  const found = await adapter.transact((tx) => tx.query(table, "by_creationTime"));
+  for (const row of found) checkId(row._id, `a row of ${table}`);
+  return found;
 }
 
 const idle = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 0));
@@ -217,6 +230,31 @@ export function runStorageContract(
       }
       const named = Object.values(FLOW_FAMILIES).flat().sort();
       same(named, [...OPERATION_NAMES].sort(), "the flow families list every operation once");
+    });
+
+    always("returns ids of at most 64 ASCII characters from insert, in every table", async () => {
+      const adapter = createAdapter({});
+      const now = adapter.clock.now();
+      const inserted = await adapter.transact(async (tx) => ({
+        users: await tx.insert("users", {
+          displayName: "Contract User",
+          avatarUrl: null,
+          createdAt: now,
+          updatedAt: now,
+          publicMetadata: {},
+          privateMetadata: {},
+        }),
+        accounts: await tx.insert("accounts", { userId: "users:1", provider: "github", providerUserId: "42", login: "a", linkedAt: now }),
+        sessions: await tx.insert("sessions", sessionRow("users:1", now + 2, now)),
+        rateLimits: await tx.insert("rateLimits", { key: "id-rule", windowStart: 0, count: 1, expiresAt: now + 1 }),
+        cleanupJobs: await tx.insert("cleanupJobs", { key: "id-rule", jobId: "job" }),
+        authEvents: await tx.insert("authEvents", { type: "redirect_fallback", at: now, expiresAt: now + 1 }),
+      }));
+      same(Object.keys(inserted).sort(), [...TABLE_NAMES].sort(), "the tables the suite inserted into");
+      for (const table of TABLE_NAMES) {
+        checkId(inserted[table], `the id insert returned for ${table}`);
+        same((await rows(adapter, table)).map((row) => row._id), [inserted[table]], `the id of the ${table} row as read back`);
+      }
     });
 
     always("keeps the unique index of a provider account", async () => {

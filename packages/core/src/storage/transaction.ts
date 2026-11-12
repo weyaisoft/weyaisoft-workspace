@@ -40,7 +40,11 @@ export interface Transaction extends OperationContext {
   now(): number;
   get<T extends TableName>(table: T, id: string): Promise<Doc<T> | null>;
   query<T extends TableName>(table: T, index: IndexName<T>, range?: IndexRange): Promise<Doc<T>[]>;
-  /** Inserts a row and returns its id. Repeating the values of a unique index is refused. */
+  /**
+   * Inserts a row and returns its id. Repeating the values of a unique index is refused. Every id an adapter returns
+   * is at most 64 ASCII characters: a user's id is the id of its users row, and it is written into the access
+   * token, so the size bound of the session cookie (REQ-0010) depends on it. The shared contract suite checks this.
+   */
   insert<T extends TableName>(table: T, fields: TableFields[T]): Promise<string>;
   patch<T extends TableName>(table: T, id: string, fields: Patch<T>): Promise<void>;
   delete(table: TableName, id: string): Promise<void>;

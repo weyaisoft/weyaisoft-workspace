@@ -8,8 +8,8 @@ Every refusal carries one of these reason codes, in the order the table lists th
 | --- | --- | --- | --- |
 | `invalid_request` | 400 | The request was malformed or of a kind the endpoint does not accept, such as a prefetch of the handshake. | Integrator: send the documented method, path and parameters. User: reload the page. |
 | `origin_refused` | 403 | A POST carried a missing, null or unlisted Origin header, so it was refused as a possible cross-site request. | Integrator: add the page's exact origin to allowedOrigins. User: use the site from its own address. |
-| `proxy_refused` | 403 | Proxy mode is on and the request did not carry the right proxy secret or a valid client address. | Integrator: send auth requests through the app's proxy with the same EVO_AUTH_PROXY_SECRET on both sides. |
-| `rate_limited` | 429 | A rate-limit bucket is full for this window. | Wait for the number of seconds in Retry-After, then try again. |
+| `proxy_refused` | 403 | Proxy mode is on and the request did not carry the right proxy secret or a valid client address. | Integrator: send auth requests through the app's proxy with the same EVO_AUTH_PROXY_SECRET on both sides. User: reload the page; if it keeps failing, tell the site's owner. |
+| `rate_limited` | 429 | A rate-limit bucket is full for this window. | Wait for the number of seconds in Retry-After, then try again. Integrator: if real users reach the limit, raise that bucket's limit or windowSeconds in rateLimits, or find the client that retries too often. |
 | `oauth_failed` | 400 | The sign-in with the provider could not be completed: the sign-in cookie was missing, expired or altered, the state did not match, or the provider refused. | User: start the sign-in again. Integrator: check the provider's callback URL and credentials with evo-auth check. |
 | `invalid_refresh` | 401 | No refresh token in the request matched the signed-in session. | User: sign in again. |
 | `session_ended` | 401 | The session has expired or was revoked. | User: sign in again. |
