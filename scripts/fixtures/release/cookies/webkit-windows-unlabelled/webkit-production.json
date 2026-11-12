@@ -1,0 +1,30 @@
+{
+  "test": "TST-0072",
+  "run": "production cookie names over https on sibling hosts",
+  "browser": "webkit",
+  "platform": "win32",
+  "commit": "fixture",
+  "gate": "recorded",
+  "rule": "fail-closed",
+  "leg": {
+    "ran": true
+  },
+  "cases": [
+    {
+      "case": "production: sibling plants, signed in",
+      "run": "production",
+      "plantedSentAsRealUat": [],
+      "plantedSentAsRealSession": [],
+      "readerReadPlanted": [],
+      "strictFindings": []
+    },
+    {
+      "case": "production: sibling plants, signed out",
+      "run": "production",
+      "plantedSentAsRealUat": [],
+      "plantedSentAsRealSession": [],
+      "readerReadPlanted": [],
+      "strictFindings": []
+    }
+  ]
+}
