@@ -1,7 +1,7 @@
 <!-- trace: BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0029 BRN-0031 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 BRN-0067 BRN-0068 BRN-0069 BRN-0070 BRN-0071 BRN-0072 BRN-0073 BRN-0074 BRN-0075 BRN-0076 BRN-0077 REQ-0092 REQ-0094 ARC-0040 ARC-0043 IMP-0057 -->
 # Sign-in providers
 
-A provider is the object in `providers` that knows how to talk to one sign-in service. `github()` makes one for GitHub. `oauth2()` makes one from configuration for any service that speaks OAuth 2 with PKCE and has a user-info endpoint: see [oauth2()](#oauth2). For anything else you can write your own and list it beside them. This page says what the object holds, what EVO_AUTH does around it, and where its client id and secret go.
+A provider is the object in `providers` that knows how to talk to one sign-in service. `github()` makes one for GitHub. `oauth2()` makes one from configuration for any service that speaks OAuth 2 with PKCE and has a user-info endpoint: see [oauth2()](#oauth2). `oidc()` makes one for any OpenID Connect service, and checks the signed id_token it returns: see [oidc()](#oidc). For anything else you can write your own and list it beside them. This page says what the object holds, what EVO_AUTH does around it, and where its client id and secret go.
 
 ## oauth2()
 
@@ -53,6 +53,51 @@ The authorize request carries `response_type=code`, `client_id`, `redirect_uri`,
 
 `oauth2()` sends no reauthentication prompt. Plain OAuth 2 has no standard parameter that makes the user sign in again, so when a user confirms who they are before a sensitive action, a service that remembers them sends them straight back. That reverification proves the user still controls their session at the service, not that they signed in again just now. See [the security model](security-model.md#the-twelve-limits).
 
+## oidc()
+
+`oidc()` takes an OpenID Connect service's issuer and endpoints, written out. The account id is always the `sub` of the id_token the service signs, and nothing else.
+
+```ts mount=node
+import { oidc, validateConfig } from "@evo-auth/core";
+
+export const acme = oidc({
+  id: "acme",
+  label: "Acme ID",
+  issuer: "https://id.acme.example",
+  authorizationEndpoint: "https://id.acme.example/oauth/authorize",
+  tokenEndpoint: "https://id.acme.example/oauth/token",
+  jwksUri: "https://id.acme.example/oauth/jwks",
+  userinfoEndpoint: "https://id.acme.example/oauth/userinfo",
+});
+
+export default validateConfig({
+  publicUrl: "https://app.example.com/auth",
+  providers: [acme],
+});
+```
+
+As with `oauth2()`, set `EVO_AUTH_ACME_CLIENT_ID` and `EVO_AUTH_ACME_CLIENT_SECRET` where the auth endpoints run, and register `https://app.example.com/auth/acme/callback` with the service. The values to copy are in the service's discovery document, at `{issuer}/.well-known/openid-configuration`; `evo-auth check` reads that document and tells you when the config differs from it (see [below](#what-evo-auth-check-compares)).
+
+| Option | Required | What it is |
+| --- | --- | --- |
+| `id` | yes | See [The id](#the-id). |
+| `label` | yes | The text on the sign-in button. |
+| `issuer` | yes | The issuer exactly as the service writes it in its id_tokens' `iss`. |
+| `authorizationEndpoint`, `tokenEndpoint`, `jwksUri` | yes | The service's URLs. Nothing is looked up at run time. |
+| `userinfoEndpoint` | no | When set, the profile is read from it as well, and its fields win over the id_token's. |
+| `scopes` | no | A list of scope names, sent joined by spaces. It must include `openid`. Default: `openid`, `profile` and `email`. |
+| `profile` | no | Where `login`, `name` and `avatarUrl` are read, as claim paths. Defaults: `preferred_username`, `name` and `picture`. |
+
+`oidc()` checks its options when it is called, as `oauth2()` does, and throws a `TypeError` that names the option and never its value. It also refuses a `scopes` list without `openid`, and a `profile` entry for `providerUserId`, which is always `sub`. The client id and secret reach the token endpoint in an HTTP Basic header (`client_secret_basic`); `oidc()` has no other way, so a service must accept that one.
+
+The authorize request is the one `oauth2()` sends, plus a `nonce`: 32 random bytes EVO_AUTH makes for each sign-in and seals in the sign-in cookie beside the state. The token answer must carry an `id_token`, and EVO_AUTH checks it before it reads anything in it: the algorithm (`RS256` or `ES256` only), the signature against the service's JWKS (fetched at every sign-in, never kept), the issuer, the audience, the times and the nonce. [The security model](security-model.md#openid-connect-id_tokens) lists every check. Any failure ends the sign-in with `oauth_failed`, no session and nothing the token or the service said. When `userinfoEndpoint` is set, its `sub` must equal the id_token's.
+
+When a user confirms who they are before a sensitive action, `oidc()` sends `prompt=login` and `max_age=0`. If the id_token carries `auth_time`, it must be no earlier than the moment the confirmation started, less `clockSkewSeconds`, or the confirmation is refused. **A service may leave `auth_time` out.** Then the round trip proves that the user still controls their session at the service, as with `oauth2()`, not that they signed in again just now.
+
+### What evo-auth check compares
+
+For each `oidc()` provider, `evo-auth check` reads `{issuer}/.well-known/openid-configuration` and compares its `issuer`, `authorization_endpoint`, `token_endpoint`, `jwks_uri` and, when you set one, `userinfo_endpoint` with your config. Each one that differs or is missing is a problem that names the member and your option. A `token_endpoint_auth_methods_supported` list that does not include `client_secret_basic` is a problem too, because sign-in through `oidc()` cannot work with that service; a document without the list passes, since `client_secret_basic` is the default. A document that cannot be read is a problem. See [the command line](command-line.md#evo-auth-check).
+
 ## What a provider object is
 
 A provider is a plain object with six members, and an optional seventh, `endpoints`. Its type is `Provider`, exported from `@evo-auth/core`.
@@ -64,18 +109,18 @@ A provider is a plain object with six members, and an optional seventh, `endpoin
 | `label` | text | The text on the sign-in button, such as `Acme`. Not empty, no control characters. |
 | `authorizationUrl` | `(input) => string` | Builds the URL the browser is sent to at the provider. Synchronous. |
 | `exchangeCode` | `(input) => Promise<result>` | Swaps the code from the callback for an access token. |
-| `fetchProfile` | `(tokens) => Promise<result>` | Reads who signed in, with that access token. |
-| `endpoints` | list of URL text, optional | The URLs the provider talks to. `oauth2()` sets it to its three endpoints. |
+| `fetchProfile` | `(tokens, context) => Promise<result>` | Reads who signed in, with the tokens `exchangeCode` returned. |
+| `endpoints` | list of URL text, optional | The URLs the provider talks to. `oauth2()` sets it to its three endpoints, `oidc()` to its issuer and endpoints. |
 
 `validateConfig` checks every provider, whichever way it was made: the id, the label, that `kind` is one of the two values, that the three functions are functions, that no two providers share an id, and, when `endpoints` is there, that each one is an absolute `https:` URL, or `http:` on a loopback host only with `cookies.devMode`, with no user name, password, query string or fragment. Each refusal names the provider by its place in the list, and by its id once the id is valid. The object must be a plain object whose members are its own data properties: a class instance, a getter or any other member is refused. `validateConfig` copies the members into a new frozen object, so changing your object afterwards changes nothing.
 
 ## The three functions
 
-`authorizationUrl` receives `{ clientId, state, codeChallenge, redirectUri, reauthenticate }` and returns the authorize URL as absolute URL text. Put `state`, `codeChallenge` with `code_challenge_method=S256`, and `redirectUri` on it. `reauthenticate` is `true` when the user is confirming who they are before a sensitive action, such as deleting their account. Turn it into your provider's way of asking again, if it has one: `github()` adds `prompt=select_account`. If it has none, ignore it, as `oauth2()` does; the round trip then proves the user still controls the provider account, not that they typed a password just now.
+`authorizationUrl` receives `{ clientId, state, codeChallenge, redirectUri, nonce, reauthenticate }` and returns the authorize URL as absolute URL text. Put `state`, `codeChallenge` with `code_challenge_method=S256`, and `redirectUri` on it. `nonce` is the attempt's OpenID Connect nonce: an OpenID Connect provider sends it, and any other ignores it. `reauthenticate` is `true` when the user is confirming who they are before a sensitive action, such as deleting their account. Turn it into your provider's way of asking again, if it has one: `github()` adds `prompt=select_account`, `oidc()` adds `prompt=login` and `max_age=0`. If it has none, ignore it, as `oauth2()` does; the round trip then proves the user still controls the provider account, not that they typed a password just now.
 
-`exchangeCode` receives `{ code, codeVerifier, redirectUri, credentials }`, where `credentials` is `{ clientId, clientSecret }`, your provider's own pair. Send `redirectUri` and `codeVerifier` to the token endpoint. Return `{ ok: true, tokens: { accessToken } }`, or `{ ok: false, error }` with `error` set to `new AuthError("oauth_failed")`.
+`exchangeCode` receives `{ code, codeVerifier, redirectUri, credentials }`, where `credentials` is `{ clientId, clientSecret }`, your provider's own pair. Send `redirectUri` and `codeVerifier` to the token endpoint. Return `{ ok: true, tokens: { accessToken } }`, with `idToken` beside `accessToken` when the service gave one, or `{ ok: false, error }` with `error` set to `new AuthError("oauth_failed")`.
 
-`fetchProfile` receives `{ accessToken }`. Return `{ ok: true, profile }` or the same failure. `profile` is:
+`fetchProfile` receives those tokens and a context, `{ clientId, nonce, nowSeconds, clockSkewSeconds, reauthenticatedAfter }`: what an OpenID Connect provider needs to check the id_token. `nonce` is the one sealed at the start, `nowSeconds` the current time in seconds, and `reauthenticatedAfter` the time in seconds the confirmation before a sensitive action started, or `null` for a plain sign-in. A provider that is not OpenID Connect ignores the context. Return `{ ok: true, profile }` or the same failure. `profile` is:
 
 | Field | Required | What it is |
 | --- | --- | --- |
@@ -88,7 +133,7 @@ A provider is a plain object with six members, and an optional seventh, `endpoin
 
 ## What EVO_AUTH keeps to itself
 
-Your provider is your code, and it is trusted for its own logic. It gets the inputs above and its own credentials, and nothing else: no storage, cookie, session, master secret or other provider's credentials. EVO_AUTH makes the state and the PKCE verifier, seals the attempt into the sign-in cookie, checks the state when the browser comes back, completes the sign-in and makes the session, whatever the provider does.
+Your provider is your code, and it is trusted for its own logic. It gets the inputs above and its own credentials, and nothing else: no storage, cookie, session, master secret or other provider's credentials. EVO_AUTH makes the state, the PKCE verifier and the nonce, seals the attempt into the sign-in cookie, checks the state when the browser comes back, completes the sign-in and makes the session, whatever the provider does.
 
 A provider function that throws, returns a promise that rejects, or returns anything other than the shapes above ends the sign-in with `oauth_failed`. No session is made, and one log line names the event, `oauth.provider_failed`, and nothing the provider said. Only the documented members of a result are read. EVO_AUTH does not time your provider's requests out, so give each one its own timeout, as the example below does with `AbortSignal.timeout`. Refuse redirects on any request that carries the client secret or the access token (`redirect: "error"`), so neither is sent on to another address.
 

@@ -1,9 +1,11 @@
 // trace: BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0006 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0029 BRN-0031 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 REQ-0027 REQ-0029 REQ-0035 REQ-0036 REQ-0043 REQ-0071 REQ-0077 REQ-0080 REQ-0090 ARC-0024 ARC-0025 IMP-0024 TST-0022 TST-0023 TST-0024 TST-0025 TST-0026 TST-0062
-// The real stack one browser project runs against, hidden and on the loopback address only: a fake GitHub, the pinned
-// local Convex backend (started through the local-backend suite's own helpers), a scratch copy of the example app in
-// which only shared/providers.ts differs (and the admins list of shared/auth-config.ts while a test sets it with
-// listAdmins), that copy's Convex functions deployed as a self-hosted deployment, and the
-// copy's dev server on port 3000. Throwaway values are made in memory and reach a child only through its environment or
+// The real stack one browser project runs against, hidden and on the loopback address only: a fake GitHub and a fake
+// OpenID Connect provider, the pinned local Convex backend (started through the local-backend suite's own helpers), a
+// scratch copy of the example app in which only shared/providers.ts differs (it lists githubForTesting() and an oidc()
+// provider pointed at the fake, which is goal 1 of REQ-0103: a second provider added by configuration alone; and the
+// admins list of shared/auth-config.ts while a test sets it with listAdmins), that copy's Convex functions deployed as
+// a self-hosted deployment, and the copy's dev server on port 3000. Throwaway values are made in memory and reach a
+// child only through its environment or
 // its standard input; nothing here prints or writes one.
 //
 // Every long-lived process is registered when it starts and stopped through the handle it was started with (the dev
@@ -20,6 +22,7 @@ import { checkLoopbackOnly } from "../../../packages/convex/test/local-backend/h
 import { Run } from "../../../packages/convex/test/local-backend/harness/backend.js";
 import { newRunEnvironment, secretValues } from "../../../packages/convex/test/local-backend/harness/environment.js";
 import { type FakeGithub, createFakeGithub } from "../../../packages/core/test-support/fake-github.js";
+import { type FakeOidc, type FakeOidcUrls, createFakeOidc } from "../../../packages/core/test-support/fake-oidc.js";
 import { type ManagedServer, REPO_ROOT, recordStarted, startServer } from "../setup/processes.js";
 
 /** The example app, and the port its publicUrl names. The app is opened as localhost, never as 127.0.0.1. */
@@ -30,6 +33,11 @@ export const APP_ORIGIN = `http://localhost:${APP_PORT}`;
 /** The avatar the fake's profile carries. The browser never reaches it: the tests answer the request themselves. */
 export const AVATAR_URL = "https://avatars.evo-auth.invalid/u/4242.png";
 
+/** The second provider of the copy: an oidc() provider with this id and label, pointed at the fake OIDC provider. */
+export const OIDC_PROVIDER = { id: "acme", label: "Acme ID" } as const;
+/** The avatar the fake OIDC provider's users carry; answered by the tests like AVATAR_URL. */
+export const OIDC_AVATAR_URL = "https://avatars.evo-auth.invalid/oidc/acme.png";
+
 // What the app is made of: everything Vite and Start read to serve it. Nothing else of the example is copied.
 const APP_ENTRIES = ["package.json", "vite.config.ts", "src", "shared", "convex"] as const;
 /** The one file the copy changes (ARC-0024). */
@@ -38,12 +46,27 @@ export const SWAPPED_FILE = "shared/providers.ts";
 const CONFIG_FILE = "shared/auth-config.ts";
 const EMPTY_ADMINS = "admins: { userIds: [] },";
 
-/** What the example's shared/providers.ts becomes in the copy. */
-function swappedProviders(loginBase: string, apiBase: string): string {
+/**
+ * What the example's shared/providers.ts becomes in the copy: the fake GitHub, and a second provider added by
+ * configuration alone, oidc() pointed at the fake OIDC provider on loopback http (the example runs with cookies.devMode).
+ */
+function swappedProviders(loginBase: string, apiBase: string, oidcUrls: FakeOidcUrls): string {
   return [
+    'import { oidc } from "@evo-auth/core";',
     'import { githubForTesting } from "@evo-auth/core/testing";',
     "",
-    `export const providers = [githubForTesting({ loginBase: ${JSON.stringify(loginBase)}, apiBase: ${JSON.stringify(apiBase)} })];`,
+    "export const providers = [",
+    `  githubForTesting({ loginBase: ${JSON.stringify(loginBase)}, apiBase: ${JSON.stringify(apiBase)} }),`,
+    "  oidc({",
+    `    id: ${JSON.stringify(OIDC_PROVIDER.id)},`,
+    `    label: ${JSON.stringify(OIDC_PROVIDER.label)},`,
+    `    issuer: ${JSON.stringify(oidcUrls.issuer)},`,
+    `    authorizationEndpoint: ${JSON.stringify(oidcUrls.authorizationEndpoint)},`,
+    `    tokenEndpoint: ${JSON.stringify(oidcUrls.tokenEndpoint)},`,
+    `    jwksUri: ${JSON.stringify(oidcUrls.jwksUri)},`,
+    `    userinfoEndpoint: ${JSON.stringify(oidcUrls.userinfoEndpoint)},`,
+    "  }),",
+    "];",
     "",
   ].join("\n");
 }
@@ -119,12 +142,12 @@ export function differingFiles(a: string, b: string): string[] {
  * A scratch copy of the example under the example's own ignored dist folder, so the copy finds its packages in the
  * example's node_modules (the merged example tests do the same). Plain files only: no link, junction or symlink is made.
  */
-function makeCopy(loginBase: string, apiBase: string): { readonly path: string; remove(): void } {
+function makeCopy(loginBase: string, apiBase: string, oidcUrls: FakeOidcUrls): { readonly path: string; readonly differing: readonly string[]; remove(): void } {
   const base = join(EXAMPLE_DIR, "dist");
   mkdirSync(base, { recursive: true });
   const path = mkdtempSync(join(base, "acceptance-"));
   for (const entry of APP_ENTRIES) cpSync(join(EXAMPLE_DIR, entry), join(path, entry), { recursive: true });
-  writeFileSync(join(path, SWAPPED_FILE), swappedProviders(loginBase, apiBase));
+  writeFileSync(join(path, SWAPPED_FILE), swappedProviders(loginBase, apiBase, oidcUrls));
   const differing = differingFiles(EXAMPLE_DIR, path);
   if (differing.join() !== SWAPPED_FILE) {
     rmSync(path, { recursive: true, force: true });
@@ -132,6 +155,7 @@ function makeCopy(loginBase: string, apiBase: string): { readonly path: string; 
   }
   return {
     path,
+    differing: Object.freeze(differing),
     remove() {
       rmSync(path, { recursive: true, force: true });
       try {
@@ -204,6 +228,15 @@ export interface Stack {
   /** http://localhost:3000, the origin the browser opens. */
   readonly origin: string;
   readonly fake: FakeGithub;
+  /** The fake OpenID Connect provider the copy's second provider points at. */
+  readonly oidc: FakeOidc;
+  /** The scratch copy of the example the dev server serves. */
+  readonly copyDir: string;
+  /**
+   * The files in which the copy differed from the example when it was made, before the dev server started (the server's
+   * router plugin then writes src/routeTree.gen.ts again from src/routes).
+   */
+  readonly copyDiffering: readonly string[];
   /** The deployment's HTTP API origin (the browser's Convex client) and its HTTP actions origin (the app's proxy target). */
   readonly convexUrl: string;
   readonly siteUrl: string;
@@ -237,12 +270,14 @@ export async function startStack(): Promise<Stack> {
   let stopped = false;
 
   const fake = createFakeGithub({ profile: { id: 4242, login: "ada", name: "Ada Lovelace", avatar_url: AVATAR_URL } });
+  const oidcFake = createFakeOidc({ user: { sub: "acme-user-1", preferred_username: "grace", name: "Grace Hopper", picture: OIDC_AVATAR_URL } });
   let run: Run | undefined;
-  let copy: { readonly path: string; remove(): void } | undefined;
+  let copy: { readonly path: string; readonly differing: readonly string[]; remove(): void } | undefined;
   let app: ManagedServer | undefined;
   let backendPort = 0;
   let sitePort = 0;
   let fakePort = 0;
+  let oidcPort = 0;
 
   async function stop(): Promise<void> {
     if (stopped) return;
@@ -264,9 +299,16 @@ export async function startStack(): Promise<Stack> {
       });
     }
     await attempt("fake GitHub", () => fake.stop());
+    await attempt("fake OIDC provider", () => oidcFake.stop());
     if (copy !== undefined) await attempt("example copy", () => copy?.remove());
     if (run !== undefined) await attempt("run folder", () => run?.removeFolder());
-    for (const [name, port] of [["example app", APP_PORT], ["convex backend", backendPort], ["convex site proxy", sitePort], ["fake GitHub", fakePort]] as const) {
+    for (const [name, port] of [
+      ["example app", APP_PORT],
+      ["convex backend", backendPort],
+      ["convex site proxy", sitePort],
+      ["fake GitHub", fakePort],
+      ["fake OIDC provider", oidcPort],
+    ] as const) {
       if (port !== 0) await attempt(`${name} port ${port}`, async () => {
         if (!(await refuses(port))) throw new Error("still accepts connections after the stop");
       });
@@ -296,6 +338,8 @@ export async function startStack(): Promise<Stack> {
     let t = Date.now();
     const urls = await fake.start();
     fakePort = Number(new URL(urls.loginBase).port);
+    const oidcUrls = await oidcFake.start();
+    oidcPort = Number(new URL(oidcUrls.issuer).port);
     lap("fake GitHub", t);
 
     t = Date.now();
@@ -308,18 +352,21 @@ export async function startStack(): Promise<Stack> {
 
     t = Date.now();
     const environment = await newRunEnvironment();
-    // The deployment's GitHub credentials are the fake's, so its token exchange succeeds.
+    // The deployment's credentials for both providers are the fakes', so each token exchange succeeds. The second
+    // provider's two variables are named by the rule from its id.
     const variables: Record<string, string> = {
       ...environment.variables,
       EVO_AUTH_GITHUB_CLIENT_ID: fake.clientId,
       EVO_AUTH_GITHUB_CLIENT_SECRET: fake.clientSecret,
+      [`EVO_AUTH_${OIDC_PROVIDER.id.toUpperCase()}_CLIENT_ID`]: oidcFake.clientId,
+      [`EVO_AUTH_${OIDC_PROVIDER.id.toUpperCase()}_CLIENT_SECRET`]: oidcFake.clientSecret,
     };
     for (const value of [...secretValues(environment), ...Object.values(variables)]) run.keepSecret(value);
     for (const [name, value] of Object.entries(variables)) await run.setEnv(name, value);
     lap("deployment environment", t);
 
     t = Date.now();
-    copy = makeCopy(urls.loginBase, urls.apiBase);
+    copy = makeCopy(urls.loginBase, urls.apiBase, oidcUrls);
     await deployCopy(run, copy.path);
     lap("deploy", t);
 
@@ -348,11 +395,12 @@ export async function startStack(): Promise<Stack> {
     });
     lap("example dev server", t);
 
-    const bind = await checkLoopbackOnly([APP_PORT, backendPort, sitePort, fakePort]);
+    const ports = [APP_PORT, backendPort, sitePort, fakePort, oidcPort];
+    const bind = await checkLoopbackOnly(ports);
     const bindCheck =
       bind.addresses.length === 0
         ? "this machine has no non-loopback address, so there was nothing to try"
-        : `${bind.lines.length} connections to ${bind.addresses.length} non-loopback addresses on the stack's 4 ports were all refused`;
+        : `${bind.lines.length} connections to ${bind.addresses.length} non-loopback addresses on the stack's ${ports.length} ports were all refused`;
 
     const cloudUrl = run.cloudUrl;
     const siteUrl = run.siteUrl;
@@ -363,6 +411,9 @@ export async function startStack(): Promise<Stack> {
     return {
       origin: APP_ORIGIN,
       fake,
+      oidc: oidcFake,
+      copyDir: activeCopy.path,
+      copyDiffering: activeCopy.differing,
       convexUrl: cloudUrl,
       siteUrl,
       timings,

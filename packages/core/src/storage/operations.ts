@@ -175,11 +175,18 @@ export interface AdminUserEntry {
   readonly avatarUrl: string | null;
   readonly createdAt: number;
   readonly bannedAt: number | null;
+  /** The primary account's login: the earliest-linked account's; absent with no account or an empty login. */
+  readonly login?: string;
+  /** The distinct provider ids of the user's accounts, in linking order. */
+  readonly providers: readonly string[];
 }
 
-/** adminListUsers' input: an exact search term or null, the banned filter, and a page cursor or null. */
+/**
+ * adminListUsers' input: an exact search or null, the banned filter, and a page cursor or null. A search names the one
+ * field it matches, `by`, and the text it must equal.
+ */
 export interface AdminListUsersInput {
-  readonly search: string | null;
+  readonly search: { readonly by: "id"; readonly text: string } | null;
   readonly banned: boolean;
   readonly cursor: string | null;
 }

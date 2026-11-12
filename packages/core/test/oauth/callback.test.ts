@@ -120,7 +120,7 @@ describe("refusals before the oauth cookie opened touch no bucket (TST-0002)", (
     const state = new URL(back).searchParams.get("state") as string;
     const other = await sealFlow(
       { key: w.flowKey, cookieName: "__Host-other_oauth", nowMs: w.clock.now() },
-      { state, codeVerifier: "v".repeat(43), provider: "github", redirect: "/", intent: "signin" },
+      { state, codeVerifier: "v".repeat(43), nonce: "n".repeat(43), provider: "github", redirect: "/", intent: "signin" },
     );
     const second = new Browser();
     second.jar.set(w.cookies.names.oauth, other);
@@ -164,7 +164,7 @@ describe("refusals after the oauth cookie opened count toward callback_refusal (
     const attempt = await sealedAttempt(w, real.response);
     const other = await sealFlow(
       { key: w.flowKey, cookieName: w.cookies.names.oauth, nowMs: w.clock.now() },
-      { state: attempt.state, codeVerifier: attempt.codeVerifier, provider: "gitlab", redirect: attempt.redirect, intent: "signin" },
+      { state: attempt.state, codeVerifier: attempt.codeVerifier, nonce: attempt.nonce, provider: "gitlab", redirect: attempt.redirect, intent: "signin" },
     );
     const browser = new Browser();
     browser.jar.set(w.cookies.names.oauth, other);

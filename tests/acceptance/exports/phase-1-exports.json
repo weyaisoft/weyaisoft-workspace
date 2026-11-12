@@ -34,6 +34,7 @@
         "ErrorCode",
         "ExchangeCodeInput",
         "ExchangeCodeResult",
+        "FetchProfileContext",
         "FetchProfileResult",
         "GetAuth",
         "GetAuthExtras",
@@ -72,6 +73,7 @@
         "isValidatedConfig",
         "jwksDataUri",
         "oauth2",
+        "oidc",
         "publicConfig",
         "publicSetOf",
         "validateConfig"

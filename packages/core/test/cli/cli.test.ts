@@ -27,6 +27,10 @@ import { randomBytes } from "../../src/crypto/random.js";
 import { publicSetOf } from "../../src/keys/index.js";
 import { SecretsError, fromEnv } from "../../src/secrets/index.js";
 
+// Every case builds a throwaway git repository and runs git and the command line as child processes. Alone the slowest
+// takes about 2 s, but on a busy machine it passes the 5 s default, so this file (and no other) allows 30 s.
+vi.setConfig({ testTimeout: 30_000, hookTimeout: 30_000 });
+
 const recorded = vi.hoisted(() => ({
   spawns: [] as { file: string; args: string[]; options: Record<string, unknown>; status?: number | null }[],
   opens: [] as { path: string; flags: unknown; mode: unknown }[],

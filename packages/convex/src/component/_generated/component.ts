@@ -1419,7 +1419,11 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
       adminListUsers: FunctionReference<
         "query",
         "internal",
-        { banned: boolean; cursor: string | null; search: string | null },
+        {
+          banned: boolean;
+          cursor: string | null;
+          search: { by: "id"; text: string } | null;
+        },
         any,
         Name
       >;

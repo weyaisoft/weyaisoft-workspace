@@ -15,11 +15,11 @@
 import { cutName, keptPicture } from "../tokens/claims.js";
 import { AuthError } from "../errors/index.js";
 import { issueSession } from "../pipeline/index.js";
-import type { Provider, ProviderProfile, ProviderTokens } from "../providers/index.js";
+import type { FetchProfileContext, Provider, ProviderProfile, ProviderTokens } from "../providers/index.js";
 import type { ProviderCredentials } from "../secrets/index.js";
 import { checkAddressBuckets, countRefusal } from "../ratelimit/index.js";
 import type { ReplacedSession, SignInProfile } from "../storage/index.js";
-import { type FlowAttempt, openFlow } from "./flow-cookie.js";
+import { FLOW_LIFETIME_SECONDS, type FlowAttempt, openFlow } from "./flow-cookie.js";
 import {
   type OAuthRouteContext,
   type RouteContext,
@@ -103,11 +103,17 @@ function okOf(result: unknown): boolean | undefined {
   return typeof ok === "boolean" ? ok : undefined;
 }
 
-/** The tokens of an exchangeCode success: a fresh frozen copy holding a non-empty accessToken, or undefined. */
+/**
+ * The tokens of an exchangeCode success: a fresh frozen copy holding a non-empty accessToken and, when the provider
+ * gave one, a non-empty idToken; undefined for anything else.
+ */
 function readTokens(tokens: unknown): ProviderTokens | undefined {
   if (!isObject(tokens)) return undefined;
   const accessToken = tokens["accessToken"];
-  return typeof accessToken === "string" && accessToken !== "" ? Object.freeze({ accessToken }) : undefined;
+  const idToken = tokens["idToken"];
+  if (typeof accessToken !== "string" || accessToken === "") return undefined;
+  if (idToken === undefined) return Object.freeze({ accessToken });
+  return typeof idToken === "string" && idToken !== "" ? Object.freeze({ accessToken, idToken }) : undefined;
 }
 
 /**
@@ -150,8 +156,22 @@ function exchange(provider: Provider, code: string, codeVerifier: string, redire
   return guarded(() => provider.exchangeCode({ code, codeVerifier, redirectUri, credentials }), "tokens", readTokens);
 }
 
-function profileOf(provider: Provider, tokens: ProviderTokens): Promise<Guarded<ProviderProfile>> {
-  return guarded(() => provider.fetchProfile(tokens), "profile", readProfile);
+function profileOf(provider: Provider, tokens: ProviderTokens, context: FetchProfileContext): Promise<Guarded<ProviderProfile>> {
+  return guarded(() => provider.fetchProfile(tokens, context), "profile", readProfile);
+}
+
+/**
+ * What fetchProfile gets beside the tokens (ARC-0040): the client id, the sealed nonce, the time and the skew, and for
+ * a reverification the time it started, which is the sealed exp minus the attempt's lifetime (ARC-0042).
+ */
+function profileContext(route: RouteContext, attempt: FlowAttempt): FetchProfileContext {
+  return Object.freeze({
+    clientId: route.credentials.clientId,
+    nonce: attempt.nonce,
+    nowSeconds: Math.floor(route.clock() / 1000),
+    clockSkewSeconds: route.config.clockSkewSeconds,
+    reauthenticatedAfter: attempt.intent === "reverify" ? attempt.exp - FLOW_LIFETIME_SECONDS : null,
+  });
 }
 
 /** One value of a query parameter: the only one, or undefined when it is absent or repeated. */
@@ -200,7 +220,7 @@ async function afterOpen(route: RouteContext, request: Request, params: URLSearc
   const exchanged = await exchange(provider, single(params, "code") ?? "", attempt.codeVerifier, callbackUrl(route.config, provider), route.credentials);
   if (exchanged.kind === "broken") return refuseBroken(route);
   if (exchanged.kind === "refused") return refuseCounted(route);
-  const fetched = await profileOf(provider, exchanged.value);
+  const fetched = await profileOf(provider, exchanged.value, profileContext(route, attempt));
   if (fetched.kind === "broken") return refuseBroken(route);
   if (fetched.kind === "refused") return refuseCounted(route);
   const profile = fetched.value;

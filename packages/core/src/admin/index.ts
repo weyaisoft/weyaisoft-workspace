@@ -42,7 +42,7 @@ import { AuthError, type ErrorCode, renderAuthError } from "../errors/index.js";
 import type { Logger } from "../log/index.js";
 import { requireRecentVerification } from "../oauth/reverify.js";
 import { bucketKey } from "../ratelimit/index.js";
-import type { AdminEventEntry, AdminUserEntry, AdminUserView, SessionDoc, Storage } from "../storage/index.js";
+import type { AdminEventEntry, AdminListUsersInput, AdminUserEntry, AdminUserView, SessionDoc, Storage } from "../storage/index.js";
 import { isId22 } from "../tokens/claims.js";
 import type { AccessTokenClaims, AccessTokenVerifier } from "../tokens/index.js";
 
@@ -240,20 +240,34 @@ function isCursor(value: string): boolean {
   return value.length <= MAX_CURSOR_LENGTH && CURSOR.test(value);
 }
 
-type UsersQuery = { readonly search: string | null; readonly banned: boolean; readonly cursor: string | null };
+type UsersQuery = AdminListUsersInput;
+type SearchField = NonNullable<UsersQuery["search"]>["by"];
 
-/** GET /admin/users: search, banned=1 and cursor, each optional; a search takes no cursor. */
+/** The values of searchBy: the one field a search matches. */
+const SEARCH_FIELDS: readonly SearchField[] = ["id"];
+
+function isSearchField(value: string): value is SearchField {
+  return (SEARCH_FIELDS as readonly string[]).includes(value);
+}
+
+/**
+ * GET /admin/users: search with searchBy, banned=1 and cursor, each optional. searchBy is given exactly when search
+ * is, and names one of SEARCH_FIELDS; a search takes no cursor.
+ */
 function parseUsersQuery(url: URL): UsersQuery | null {
-  const query = readQuery(url, ["search", "banned", "cursor"]);
+  const query = readQuery(url, ["search", "searchBy", "banned", "cursor"]);
   if (query === null) return null;
   const search = query.get("search") ?? null;
+  const searchBy = query.get("searchBy") ?? null;
   const banned = query.get("banned");
   const cursor = query.get("cursor") ?? null;
+  if ((search === null) !== (searchBy === null)) return null;
   if (search !== null && !isSearchTerm(search)) return null;
+  if (searchBy !== null && !isSearchField(searchBy)) return null;
   if (banned !== undefined && banned !== "1") return null;
   if (cursor !== null && !isCursor(cursor)) return null;
   if (search !== null && cursor !== null) return null;
-  return { search, banned: banned === "1", cursor };
+  return { search: search === null || searchBy === null ? null : { by: searchBy, text: search }, banned: banned === "1", cursor };
 }
 
 /** GET /admin/user and GET /admin/user/sessions: exactly userId. */
@@ -335,8 +349,27 @@ async function readBody(request: Request, withSession: boolean): Promise<WriteBo
 
 // ---- responses, built from allow-lists ----
 
-function userEntry(entry: AdminUserEntry): AdminUserEntry {
-  return { id: entry.id, displayName: entry.displayName, avatarUrl: entry.avatarUrl, createdAt: entry.createdAt, bannedAt: entry.bannedAt };
+/** A provider id from storage, or a throw (503) when storage handed back something else in its place. */
+function providerId(value: unknown): string {
+  if (typeof value !== "string") throw new Error("adminListUsers gave a provider the storage interface does not name");
+  return value;
+}
+
+/**
+ * One user of the list: the flow's allow-listed fields copied one by one, providers as ids only, and isAdmin from
+ * admins.userIds; the list itself never leaves the server.
+ */
+function userEntry(c: Context, entry: AdminUserEntry): AdminUserEntry & { readonly isAdmin: boolean } {
+  return {
+    id: entry.id,
+    displayName: entry.displayName,
+    avatarUrl: entry.avatarUrl,
+    createdAt: entry.createdAt,
+    bannedAt: entry.bannedAt,
+    ...(typeof entry.login === "string" ? { login: entry.login } : {}),
+    providers: entry.providers.map(providerId),
+    isAdmin: c.admins.has(entry.id),
+  };
 }
 
 function eventEntry(event: AdminEventEntry): AdminEventEntry {
@@ -358,9 +391,9 @@ async function users(c: Context, url: URL): Promise<Response> {
   const result = await c.storage.adminListUsers(query);
   switch (result?.outcome) {
     case "page":
-      return success({ users: result.users.map(userEntry), nextCursor: result.nextCursor });
+      return success({ users: result.users.map((entry) => userEntry(c, entry)), nextCursor: result.nextCursor });
     case "search":
-      return success({ users: result.users.map(userEntry), truncated: result.truncated === true });
+      return success({ users: result.users.map((entry) => userEntry(c, entry)), truncated: result.truncated === true });
     case "invalid_cursor":
       return refuse(c, "invalid_request");
     default:

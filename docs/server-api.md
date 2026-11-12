@@ -110,7 +110,7 @@ The auth handler also serves nine admin routes under `{basePath}/admin/`, beside
 
 | Method and path | Input | Answer |
 | --- | --- | --- |
-| `GET {basePath}/admin/users` | query `search`, `banned=1`, `cursor`, each optional | `{ users, nextCursor }`, or for a search `{ users, truncated }` |
+| `GET {basePath}/admin/users` | query `search` with `searchBy`, `banned=1`, `cursor`, each optional | `{ users, nextCursor }`, or for a search `{ users, truncated }` |
 | `GET {basePath}/admin/user` | query `userId` | `{ user, accounts, isAdmin }` |
 | `GET {basePath}/admin/user/sessions` | query `userId` | `{ sessions, truncated }` |
 | `GET {basePath}/admin/events` | query `userId` (optional), `cursor` | `{ events, users, nextCursor }` |
@@ -120,8 +120,8 @@ The auth handler also serves nine admin routes under `{basePath}/admin/`, beside
 | `POST {basePath}/admin/sessions/revoke` | body `{ userId, sessionId }` | `{ done: true }` |
 | `POST {basePath}/admin/sessions/revoke-all` | body `{ userId }` | `{ done: true }` |
 
-- The user list pages 100 users at a time in creation order; with `banned=1` it lists banned users only. A search is exact: it matches a user id, and a prefix matches nothing. The banned filter applies to a search's results too. A search returns at most 100 users and no cursor.
-- Each user is `{ id, displayName, avatarUrl, createdAt, bannedAt }`. User detail adds `publicMetadata`, the linked accounts `{ provider, login, linkedAt }` and `isAdmin`. `privateMetadata` is never sent.
+- The user list pages 100 users at a time in creation order; with `banned=1` it lists banned users only. A search needs `searchBy`, the one field it matches, and `searchBy` needs a search; anything else is `400 invalid_request`. `searchBy=id` matches the user whose id is exactly the search text, and a prefix matches nothing. The banned filter applies to a search's results too. A search returns at most 100 users and no cursor.
+- Each user is `{ id, displayName, avatarUrl, createdAt, bannedAt, login?, providers, isAdmin }`: `login` is the login of the user's first linked account, left out when there is none; `providers` lists the provider ids of the user's accounts once each, in the order they were linked; `isAdmin` says whether the user is in `admins.userIds`. User detail adds `publicMetadata`, the linked accounts `{ provider, login, linkedAt }` and `isAdmin`. `privateMetadata` is never sent.
 - Sessions are the user's live ones only, at most 100, each `{ sessionId, createdAt, expiresAt, userAgent }`.
 - Events are newest first, 100 a page, each `{ type, at, userId?, sessionId?, reason?, actorUserId? }`. `users` names every user and admin on the page as `{ displayName, login? }`; a deleted user is left out.
 - Ban, unban and delete need the admin's session to have confirmed with the provider within `reverification.maxAgeSeconds`, as account deletion does, and answer `403 reverification_required` otherwise. Revoking sessions needs no confirmation.

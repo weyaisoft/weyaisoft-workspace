@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: MIT
 // trace: BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0026 BRN-0027 BRN-0029 BRN-0031 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 REQ-0075 ARC-0035 IMP-0034
-// The sealed sign-in cookie of ARC-0035 (REQ-0075). Start stores nothing: sealFlow seals the attempt
-// {state, codeVerifier, provider, redirect, intent, sessionId, exp} with seal() under the oauth-flow key and the
-// oauth cookie's name, and writes it as {exp}.{IV and ciphertext in base64url}. openFlow reads the clear exp before
-// any decoding or decryption, opens the value, checks the payload's shape, requires the sealed exp to equal the
-// clear one and compares the state in constant time. Every refusal is the same oauth_failed error.
+// The sealed sign-in cookie of ARC-0035 and ARC-0042 (REQ-0075, REQ-0093). Start stores nothing: sealFlow seals the
+// attempt {state, codeVerifier, nonce, provider, redirect, intent, sessionId, exp} with seal() under the oauth-flow key
+// and the oauth cookie's name, and writes it as {exp}.{IV and ciphertext in base64url}. openFlow reads the clear exp
+// before any decoding or decryption, opens the value, checks the payload's shape, requires the sealed exp to equal the
+// clear one and compares the state in constant time. Every refusal is the same oauth_failed error, so an attempt sealed
+// without a nonce (by an earlier version, during a deploy) fails like an expired one.
 // This module writes no cookie, reads no request, reads no clock or environment and touches no storage.
 
 import { timingSafeEqual } from "../crypto/digest.js";
@@ -36,6 +37,8 @@ export interface FlowContext {
 export interface FlowAttemptInput {
   readonly state: string;
   readonly codeVerifier: string;
+  /** The OpenID Connect nonce made at this start (ARC-0042), sent by oidc() and compared with the id_token's. */
+  readonly nonce: string;
   readonly provider: string;
   /** Already validated by start with validateRedirect; carried here as text. */
   readonly redirect: string;
@@ -43,10 +46,11 @@ export interface FlowAttemptInput {
   readonly sessionId?: string | null;
 }
 
-/** The opened attempt: the seven sealed members. sessionId is a string exactly when intent is reverify. */
+/** The opened attempt: the eight sealed members. sessionId is a string exactly when intent is reverify. */
 export interface FlowAttempt {
   readonly state: string;
   readonly codeVerifier: string;
+  readonly nonce: string;
   readonly provider: string;
   readonly redirect: string;
   readonly intent: FlowIntent;
@@ -60,8 +64,8 @@ export type OpenFlowResult =
   | { readonly ok: true; readonly attempt: FlowAttempt }
   | { readonly ok: false; readonly error: AuthError };
 
-const MEMBERS = ["state", "codeVerifier", "provider", "redirect", "intent", "sessionId", "exp"] as const;
-const TEXT_MEMBERS = ["state", "codeVerifier", "provider", "redirect"] as const;
+const MEMBERS = ["state", "codeVerifier", "nonce", "provider", "redirect", "intent", "sessionId", "exp"] as const;
+const TEXT_MEMBERS = ["state", "codeVerifier", "nonce", "provider", "redirect"] as const;
 const INPUT_MEMBERS: ReadonlySet<string> = new Set(MEMBERS.filter((member) => member !== "exp"));
 
 // The clear exp: decimal digits only, no sign, no leading zero, no space, at most 15 digits.
@@ -136,6 +140,7 @@ export async function sealFlow(ctx: FlowContext, attempt: FlowAttemptInput): Pro
   const payload = JSON.stringify({
     state: attempt.state,
     codeVerifier: attempt.codeVerifier,
+    nonce: attempt.nonce,
     provider: attempt.provider,
     redirect: attempt.redirect,
     intent: attempt.intent,
@@ -145,7 +150,8 @@ export async function sealFlow(ctx: FlowContext, attempt: FlowAttemptInput): Pro
   return `${exp}.${await seal(ctx.key, ctx.cookieName, payload)}`;
 }
 
-// The payload as sealFlow writes it: a plain object with exactly the seven members, each of its type.
+// The payload as sealFlow writes it: a plain object with exactly the eight members, each of its type. One without a
+// nonce is refused (ARC-0042).
 function readPayload(text: string): FlowAttempt | null {
   let parsed: unknown;
   try {
@@ -157,12 +163,12 @@ function readPayload(text: string): FlowAttempt | null {
   const record = parsed as Record<string, unknown>;
   const keys = Object.keys(record);
   if (keys.length !== MEMBERS.length || !MEMBERS.every((member) => Object.hasOwn(record, member))) return null;
-  const { state, codeVerifier, provider, redirect, intent, sessionId, exp } = record;
-  if (!isText(state) || !isText(codeVerifier) || !isText(provider) || !isText(redirect)) return null;
+  const { state, codeVerifier, nonce, provider, redirect, intent, sessionId, exp } = record;
+  if (!isText(state) || !isText(codeVerifier) || !isText(nonce) || !isText(provider) || !isText(redirect)) return null;
   if (!isIntent(intent)) return null;
   if (intent === "reverify" ? !isText(sessionId) : sessionId !== null) return null;
   if (typeof exp !== "number" || !Number.isSafeInteger(exp)) return null;
-  return Object.freeze({ state, codeVerifier, provider, redirect, intent, sessionId: sessionId as string | null, exp });
+  return Object.freeze({ state, codeVerifier, nonce, provider, redirect, intent, sessionId: sessionId as string | null, exp });
 }
 
 // Returns the attempt, or null for every cause alike; the caller turns null into the one refusal.
@@ -188,7 +194,7 @@ async function openChecked(ctx: FlowContext, value: unknown, queryState: unknown
  * Opens the oauth cookie's value for the callback and checks it against the state in the callback's query. Returns
  * the attempt, or the one refusal (oauth_failed) for every cause: an expired, malformed, truncated or tampered value,
  * a value under another cookie name or key, a sealed exp that differs from the clear one, a payload of the wrong
- * shape, or a query state that is missing, empty or different. An expired or malformed value is refused before it
+ * shape (one without a nonce among them), or a query state that is missing, empty or different. An expired or malformed value is refused before it
  * is decoded. The refusal is made in one place, so nothing in it tells the causes apart; nothing is logged here.
  */
 export async function openFlow(ctx: FlowContext, value: unknown, queryState: unknown): Promise<OpenFlowResult> {

@@ -91,10 +91,10 @@ async function history(adapter: StorageContractAdapter): Promise<{ reads: unknow
   const reads = named({
     list: await adapter.adminListUsers({ search: null, banned: false, cursor: null }),
     bannedList: await adapter.adminListUsers({ search: null, banned: true, cursor: null }),
-    searchBanned: await adapter.adminListUsers({ search: banned.userId, banned: true, cursor: null }),
-    searchPlainBanned: await adapter.adminListUsers({ search: plain.userId, banned: true, cursor: null }),
-    searchGone: await adapter.adminListUsers({ search: gone.userId, banned: false, cursor: null }),
-    searchText: await adapter.adminListUsers({ search: "not an id", banned: false, cursor: null }),
+    searchBanned: await adapter.adminListUsers({ search: { by: "id", text: banned.userId }, banned: true, cursor: null }),
+    searchPlainBanned: await adapter.adminListUsers({ search: { by: "id", text: plain.userId }, banned: true, cursor: null }),
+    searchGone: await adapter.adminListUsers({ search: { by: "id", text: gone.userId }, banned: false, cursor: null }),
+    searchText: await adapter.adminListUsers({ search: { by: "id", text: "not an id" }, banned: false, cursor: null }),
     detail: await adapter.adminGetUser(banned.userId),
     detailGone: await adapter.adminGetUser(gone.userId),
     sessionsAdmin: await adapter.adminListSessions(admin.userId),
@@ -130,7 +130,10 @@ describe("TST-0090 admin reads and kept actor events on the component", () => {
     expect(inMemory.events).toEqual(onComponent.events);
 
     const reads = onComponent.reads as Record<string, Record<string, unknown>>;
-    expect(reads.searchBanned?.users).toEqual([expect.objectContaining({ id: "banned" })]);
+    expect(reads.searchBanned?.users).toEqual([expect.objectContaining({ id: "banned", login: "banned", providers: ["github"] })]);
+    for (const entry of (reads.list as { users: Record<string, unknown>[] }).users) {
+      expect(Object.keys(entry).sort()).toEqual(["avatarUrl", "bannedAt", "createdAt", "displayName", "id", "login", "providers"]);
+    }
     expect(reads.searchPlainBanned?.users).toEqual([]);
     expect(reads.searchGone?.users).toEqual([]);
     expect(reads.detailGone).toBeNull();

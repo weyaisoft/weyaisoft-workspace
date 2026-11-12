@@ -409,7 +409,7 @@ describe("the start step's hand-off to the provider and the oauth cookie", () =>
     if (result.outcome !== "accepted") throw new Error(`expected accepted, got ${result.outcome}`);
     const ctx = { key: await deriveOAuthFlowKey(randomBytes(32)), cookieName: world.jar.names.oauth, nowMs: world.adapter.clock.now() };
     const state = newState();
-    const sealed = await sealFlow(ctx, { state, codeVerifier: newCodeVerifier(), provider: "github", redirect: "/account", intent: result.intent, sessionId: result.sessionId });
+    const sealed = await sealFlow(ctx, { state, codeVerifier: newCodeVerifier(), nonce: newState(), provider: "github", redirect: "/account", intent: result.intent, sessionId: result.sessionId });
     const opened = await openFlow(ctx, sealed, state);
     if (!opened.ok) throw new Error("expected the sealed attempt to open");
     expect([opened.attempt.intent, opened.attempt.sessionId]).toEqual(["reverify", browser.sessionId]);
