@@ -110,6 +110,15 @@
         "Someone holding a real token, even from a revoked session, can make the server read the session and its user on each request with no limit from the product; raw request volume is left to the host.",
         "The Convex component's storage operations trust the HTTP action. On a local backend no caller without the admin key could run a component function (docs/spikes/convex.md, Addendum 2). That holds while the component defines no HTTP routes, the app-side package exports no public function that forwards caller input to a refresh operation, and admin and deploy keys stay out of the browser; each condition gets a check. Convex cloud is unverified."
       ]
+    },
+    {
+      "id": "DEC-0010",
+      "date": "2026-11-12",
+      "status": "accepted",
+      "title": "After phase 1: providers by configuration and an admin UI, on Evo Auth",
+      "context": "With phase 1 built, the owner asked on 12 November 2026: \"isnt there already a github oauth thing out there?\", \"also how easy is it to add oauth providers?\" and \"also do we have a web ui like clerk does or similar?\", then \"ok wwud for the stuff i requested\". The lead had answered that Better Auth and others exist, that a new provider is a small file but a change inside Evo Auth, and that the components exist but an admin dashboard does not. The owner has not decided whether the project is open-sourced.",
+      "decision": "The lead's choices, made at the owner's request to decide and not the owner's own words. (1) Stay on Evo Auth: it is built and its gate passes. (2) Build the generic OAuth 2 and OpenID Connect provider that REQ-0038 places in phase 2, so an app adds a provider by configuration with no change inside Evo Auth, and let an app supply its own provider. Named presets still wait for the owner's pick. (3) Build an admin web UI as a component an app mounts on its own page, not a hosted dashboard. The design of both is settled with the spec's author (DEC-0001); the admin UI's look needs a mockup the owner approves before it is built.",
+      "consequences": "REQ-0038 and REQ-0070 change: the generic provider moves out of phase 2, and a dashboard is no longer left out. The standalone server and webhooks stay in phase 2. An admin surface reachable from a browser is new attack surface and gets the stricter review. The owner can redirect any of the three."
     }
   ]
 }

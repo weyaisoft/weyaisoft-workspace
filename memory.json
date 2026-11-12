@@ -138,5 +138,22 @@
       ]
     }
   ],
-  "active_tasks": []
+  "active_tasks": [
+    {
+      "id": "TASK-0006",
+      "status": "in_progress",
+      "outcome": "An app adds an OAuth 2 or OpenID Connect sign-in provider by configuration, with no change inside Evo Auth, and can supply a provider of its own.",
+      "acceptance_check": "The example app signs a user in through a second, configured provider against a fake, in the three-browser suite, and pnpm check:repo passes on the default branch.",
+      "evidence": [],
+      "blockers": []
+    },
+    {
+      "id": "TASK-0007",
+      "status": "in_progress",
+      "outcome": "An app can mount an admin page from the React package where an administrator sees users and their sessions and can ban, unban, revoke and delete.",
+      "acceptance_check": "The owner has approved the mockup; in the three-browser suite an administrator bans a user and revokes a session from the admin page and a non-administrator is refused; pnpm check:repo passes on the default branch.",
+      "evidence": [],
+      "blockers": []
+    }
+  ]
 }
