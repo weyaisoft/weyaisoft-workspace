@@ -1,0 +1,20 @@
+{
+  "browsers": {
+    "chromium": "158.0.8127.18",
+    "firefox": "159.0",
+    "webkit": "27.2"
+  },
+  "authSetupCost": {
+    "samples": 100,
+    "authRequestMedianMs": 5.45,
+    "authRequestP95Ms": 6.98,
+    "routerOnlyMedianMs": 4.03,
+    "routerOnlyP95Ms": 5.03,
+    "extraMedianMs": 1.42
+  },
+  "recordedWith": {
+    "node": "v26.3.0",
+    "platform": "win32-x64",
+    "convexBackend": "precompiled-2026-10-22-1447815"
+  }
+}

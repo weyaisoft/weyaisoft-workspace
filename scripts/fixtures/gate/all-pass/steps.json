@@ -1,0 +1,1 @@
+{ "steps": [ { "name": "first", "script": "pass.mjs" }, { "name": "second", "script": "pass.mjs" }, { "name": "third", "script": "pass.mjs" } ] }

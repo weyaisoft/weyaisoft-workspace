@@ -1,0 +1,22 @@
+{
+  "name": "@evo-auth/react",
+  "version": "0.1.0",
+  "peerDependencies": {
+    "@evo-auth/core": "0.1.x",
+    "convex": "^1.49.0",
+    "react": "^19.0.0"
+  },
+  "peerDependenciesMeta": {
+    "convex": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@evo-auth/core": "workspace:*",
+    "convex": "1.49.0",
+    "react": "19.3.1"
+  },
+  "dependencies": {
+    "@evo-auth/core": "workspace:*"
+  }
+}
