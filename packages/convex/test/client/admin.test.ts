@@ -59,11 +59,16 @@ describe("the admin operations from the app to the component", () => {
   it("runs the four admin reads as queries with exactly their arguments", async () => {
     const { sent, adapter } = recording();
     await adapter.adminListUsers({ search: { by: "id", text: "x" }, banned: true, cursor: null, extra: 1 });
+    await adapter.adminListUsers({ search: { by: "login", text: "Some-Login" }, banned: false, cursor: null });
+    await adapter.adminListUsers({ search: { by: "email", text: "Some@Example.com" }, banned: false, cursor: null });
     await adapter.adminGetUser("u1");
     await adapter.adminListSessions("u1");
     await adapter.adminListEvents({ userId: null, cursor: "events.abc", extra: 1 });
     expect(sent).toEqual([
       { kind: "query", args: { search: { by: "id", text: "x" }, banned: true, cursor: null } },
+      // The text goes as given: the flow puts it in the lowercase form, inside the component.
+      { kind: "query", args: { search: { by: "login", text: "Some-Login" }, banned: false, cursor: null } },
+      { kind: "query", args: { search: { by: "email", text: "Some@Example.com" }, banned: false, cursor: null } },
       { kind: "query", args: { userId: "u1" } },
       { kind: "query", args: { userId: "u1" } },
       { kind: "query", args: { userId: null, cursor: "events.abc" } },

@@ -104,7 +104,7 @@ describe("the options", () => {
 
   it("refuse a profile mapping that is not an object, or maps a field that does not exist", () => {
     expectFault({ profile: "sub" }, "profile", ["sub"]);
-    expectFault({ profile: { providerUserId: "sub", email: "hiddenclaim" } }, "profile", ["hiddenclaim"]);
+    expectFault({ profile: { providerUserId: "sub", nickname: "hiddenclaim" } }, "profile", ["hiddenclaim"]);
   });
 
   it("refuse an id outside the grammar and a label that is empty or holds a control character", () => {

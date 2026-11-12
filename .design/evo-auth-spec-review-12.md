@@ -1,0 +1,83 @@
+<!-- trace: BRN-0002 BRN-0003 BRN-0034 REQ-0002 -->
+# EVO_AUTH spec: answers to review 12
+
+The spec author's rulings of 2026-11-12 on a shared sign-in server (the "hub"), which is not in `evo-auth-spec.md`. The owner asked for it after phase 1 and the provider work: "wait why havnt we got a shared server?" and, asked whether to build it after the admin page, "so server plus fallback." This file records the author's reply as given; the questions are summarised from the message that asked them. Where this file differs from `evo-auth-spec.md` or from earlier reviews, this file wins for the hub. Nothing here is built yet, and the planning records do not carry it until the records pass that follows.
+
+The lead's reading, read back to the owner: one sign-in server all his apps share, Google and GitHub registered against it once, an app points at it with no provider setup; fallback is an app still running on its own with its own provider credentials; built after the admin page.
+
+## 1. Shape: the hub is an OpenID provider, and apps keep their own sessions
+
+- Reason: the app side already exists (`oidc()` with every id_token check). Apps that delegated their sessions as well would rely on cross-site cookies and lose the fallback.
+- Minimum endpoints:
+  - `GET {basePath}/oidc/authorize`: `response_type=code` only. Requires `client_id`, `redirect_uri`, `state`, `nonce`, and PKCE with `code_challenge_method=S256`. Honours `prompt=login` and `max_age=0` by rerunning the upstream sign-in, so the app's reverification still works.
+  - `POST {basePath}/oidc/token`.
+  - `GET {basePath}/.well-known/openid-configuration`.
+  - The existing JWKS. No user-info endpoint; the claims travel in the id_token.
+- id_token claims: `iss`, `sub`, `aud` (the client id), `exp` (at most 300 s), `iat`, `nonce`, `auth_time`, `name`, `preferred_username`, `picture`, `email`, `email_verified`.
+- Reused from core: the hub's own sign-in with GitHub and Google, its sessions and cookies, the key module and JWKS, sealing, buckets, sweeps and both adapters.
+- New: the three routes; an `authCodes` table (hashed, single use, cleaned by the existing sweep pattern); the client rule in 3; id_token minting; a plain sign-in chooser page, shown only when the hub has more than one provider. That page needs an approved mockup first.
+- id_tokens and the hub's own Convex access tokens share the signing key and are kept apart by `aud`. The access-token verifier also requires `sid`, which id_tokens do not carry.
+- Author's confidence: 85%.
+
+## 2. Where it runs: the existing app shape, a Start app plus Convex
+
+- The hub is another Evo Auth deployment with hub mode switched on. It sits behind the proxy (review 3 refuses Convex without the proxy secret outside development mode).
+- The spec's phase 2 Node and SQLite server is not needed for the hub and stays after it.
+- Where it is hosted is the owner's call.
+- Author's confidence: 88%.
+
+## 3. No per-app setup
+
+- Client id: the app's origin (scheme, host and port). Apps are public clients with no client secret; PKCE is required. `oidc()` gains `tokenAuth: "none"`, allowed only for the hub preset.
+- Redirects: `redirect_uri` must be on the same origin as `client_id`; the token endpoint requires an exact match with the authorize request. Errors found before the redirect is validated are shown on the hub, never redirected.
+- Relay control: the hub config has `hub.allowedClients`: exact origins, single-label wildcards such as `https://*.example.com`, and `http://localhost` or `127.0.0.1` on any port. Default empty, which refuses everything. Reason: without the list any site could use the owner's GitHub and Google apps to sign people in and receive their identity.
+- App config, simplest case: `providers: [evoHub({ url: "https://auth.example.com" })]`, a preset over `oidc()` that fills in the fixed endpoint paths and sets the client id from `publicUrl`. No discovery at run time, no provider variables in the app.
+- `evo-auth init --hub <url>` writes that line. `evo-auth check` compares the hub's discovery document, as for any `oidc()` provider, and prints the origin the hub must allow.
+- Author's confidence: 85%.
+
+## 4. Identity
+
+- One subject across all apps: the hub's user id. Per-app pairwise subjects are logged as a later option for other people's hubs.
+- Apps receive the name, login, picture, and email with its verified flag, under IMP-0060's display-only rules.
+- An existing app's users are keyed by their old provider, so a hub sign-in creates a new user. Migration goes through explicit linking (IMP-0063): sign in the old way, connect the hub account, then the old provider can be removed. Never automatic linking by email.
+- Author's confidence: 87%.
+
+## 5. Fallback is configuration only
+
+- An app runs on its own as today, or lists `evoHub()` beside its own `github()` as two buttons.
+- When the hub is down its button fails with the generic `oauth_failed`; the other button still works.
+- Not built: automatic failover, health checks, switching providers at run time, caching hub users, syncing users between the hub and an app.
+- Author's confidence: 92%.
+
+## 6. Sign-out, bans and deletion
+
+- A banned hub user is refused at `authorize`, which stops new sign-ins to every app.
+- Hub sign-out ends only the hub's own session.
+- Existing app sessions are untouched. Back-channel logout and propagating deletion are logged as later work.
+- Author's confidence: 88%.
+
+## 7. Security properties, written down before building
+
+- Codes are single use, live at most 60 s, are stored hashed, and are bound to the client id, the exact redirect, the PKCE challenge and the nonce. A reused code is refused.
+- Only `response_type=code` with query response mode. No implicit flow; plain PKCE is refused.
+- `client_id` must be a bare origin, https except on loopback, and must match `allowedClients`.
+- `nonce` is required and copied into the id_token. `auth_time` is always present.
+- The hub's pages send `frame-ancestors 'none'`. The chooser page names the requesting origin.
+- Buckets: `authorize` per address; `token` per client and address.
+- Test setup: no new fake. The three-browser suite runs a real hub (the example in hub mode, with the fake GitHub behind it) on `127.0.0.1:3001`, so its cookies are separate, and an app on `localhost:3000` that lists only `evoHub()`. Cases for a non-allowed origin, a mismatched redirect, a reused code, a wrong PKCE verifier and a missing nonce.
+- Author's confidence: 85%.
+
+## 8. The task
+
+- Acceptance check the owner can follow: start the hub. Start a new copy of the example whose config lists only `evoHub({ url })`, with no GitHub variables. Click Sign in, pick GitHub on the hub, and land back signed in. Start a second app the same way and sign in without being asked for GitHub again. Stop the hub, then sign in to an app that also lists its own `github()`; that button still works.
+- Order: IMP-0065 (admin search), IMP-0062 (AdminPanel), IMP-0063 (explicit linking), then the hub, then phase 2's server. Linking comes before the hub because it is the migration path for existing users.
+- Author's rating: Complexity High, Confidence 82%. Main risk: the hub's authorize and token endpoints are new security surface and need the stricter review.
+
+## The owner's, with the author's suggested defaults
+
+- Where the hub lives: a subdomain of a domain he owns, hosted like his other apps. Not needed until the hub is built and tested locally; raised then.
+- Providers at first: GitHub only, Google added when a Google sign-in app exists on his account.
+- Which sites may use it: every subdomain of his domain plus localhost.
+- Button label: "Sign in with Evo".
+
+Lead's defaults taken (lead's choices, not the owner's): the three with workable defaults stand as suggested until he says otherwise; the hosting question is asked when the hub is ready to deploy.

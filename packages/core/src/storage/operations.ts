@@ -20,6 +20,10 @@ export interface SignInProfile extends ProviderAccount {
   readonly login: string;
   readonly displayName: string;
   readonly avatarUrl: string | null;
+  /** Display data only, already bounded by the callback; absent when the provider gave none it kept. */
+  readonly email?: string;
+  /** True only when the provider gave the boolean true for this email; absent reads as false. */
+  readonly emailVerified?: boolean;
 }
 
 /** The session named in uat with the candidates the route handler verified (ARC-0032), for sign-in to replace. */
@@ -173,6 +177,8 @@ export interface AdminUserEntry {
   readonly id: string;
   readonly displayName: string;
   readonly avatarUrl: string | null;
+  /** The user's email, display data only (ARC-0044); absent when the user has none. */
+  readonly email?: string;
   readonly createdAt: number;
   readonly bannedAt: number | null;
   /** The primary account's login: the earliest-linked account's; absent with no account or an empty login. */
@@ -183,10 +189,11 @@ export interface AdminUserEntry {
 
 /**
  * adminListUsers' input: an exact search or null, the banned filter, and a page cursor or null. A search names the one
- * field it matches, `by`, and the text it must equal.
+ * field it matches, `by`, and the text it must equal: the stored user id exactly, or an account's login or email in
+ * any letter case.
  */
 export interface AdminListUsersInput {
-  readonly search: { readonly by: "id"; readonly text: string } | null;
+  readonly search: { readonly by: "id" | "login" | "email"; readonly text: string } | null;
   readonly banned: boolean;
   readonly cursor: string | null;
 }
@@ -197,17 +204,21 @@ export type AdminListUsersOutcome =
   | { readonly outcome: "search"; readonly users: readonly AdminUserEntry[]; readonly truncated: boolean }
   | { readonly outcome: "invalid_cursor" };
 
-/** The admin's view of one user: the server API's view without privateMetadata, and the linked accounts. */
+/**
+ * The admin's view of one user: the server API's view without privateMetadata, and the linked accounts, each with its
+ * display email (absent when it has none) and emailVerified (true only for a stored true).
+ */
 export interface AdminUserView {
   readonly user: {
     readonly id: string;
     readonly displayName: string;
     readonly avatarUrl: string | null;
+    readonly email?: string;
     readonly createdAt: number;
     readonly bannedAt: number | null;
     readonly publicMetadata: Metadata;
   };
-  readonly accounts: readonly SelfAccount[];
+  readonly accounts: readonly (SelfAccount & { readonly email?: string; readonly emailVerified: boolean })[];
 }
 
 /** One live session as the admin sees it. */

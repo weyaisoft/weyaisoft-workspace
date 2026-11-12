@@ -33,7 +33,8 @@ export const listSessions = query({
 
 export const adminListUsers = query({
   args: {
-    search: v.union(v.object({ by: v.literal("id"), text: v.string() }), v.null()),
+    // The one field a search matches; any other value of `by` is refused here, before the flow runs.
+    search: v.union(v.object({ by: v.union(v.literal("id"), v.literal("login"), v.literal("email")), text: v.string() }), v.null()),
     banned: v.boolean(),
     cursor: v.union(v.string(), v.null()),
   },

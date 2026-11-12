@@ -37,6 +37,13 @@ export interface OAuth2ProfileMapping {
   readonly login?: string;
   readonly name?: string;
   readonly avatarUrl?: string;
+  /** Display data only (REQ-0095): never used to find, link or deduplicate a user. */
+  readonly email?: string;
+  /**
+   * The claim saying the provider verified the email; it counts only when its value is the boolean true. A claim path
+   * only: the constant true is refused.
+   */
+  readonly emailVerified?: string;
 }
 
 /** How the client authenticates at the token endpoint: HTTP Basic (the default), or client_id and client_secret in the body. */
@@ -58,7 +65,8 @@ export interface OAuth2Options {
 
 const OPTIONS = ["id", "label", "authorizationEndpoint", "tokenEndpoint", "userinfoEndpoint", "scopes", "tokenAuth", "profile"] as const;
 const ENDPOINTS = ["authorizationEndpoint", "tokenEndpoint", "userinfoEndpoint"] as const;
-const PROFILE_FIELDS = ["providerUserId", "login", "name", "avatarUrl"] as const;
+const PROFILE_FIELDS = ["providerUserId", "login", "name", "avatarUrl", "email", "emailVerified"] as const;
+const TEXT_FIELDS = ["login", "name", "avatarUrl", "email"] as const;
 const TOKEN_AUTH: readonly string[] = ["client_secret_basic", "client_secret_post"];
 const MAX_PROVIDER_USER_ID_LENGTH = 255;
 
@@ -88,7 +96,9 @@ export function oauth2(options: OAuth2Options): OAuth2Provider {
   if (mapping["providerUserId"] === undefined) throw checks.fault("profile.providerUserId", "is required");
   const paths: Partial<Record<(typeof PROFILE_FIELDS)[number], readonly string[]>> = {};
   for (const field of PROFILE_FIELDS) {
-    if (mapping[field] !== undefined) paths[field] = checks.claimPath(`profile.${field}`, mapping[field]);
+    if (mapping[field] === undefined) continue;
+    paths[field] =
+      field === "emailVerified" ? checks.emailVerifiedPath(`profile.${field}`, mapping[field]) : checks.claimPath(`profile.${field}`, mapping[field]);
   }
   const userIdPath = paths.providerUserId as readonly string[];
   const scope = scopes.join(" ");
@@ -147,12 +157,16 @@ export function oauth2(options: OAuth2Options): OAuth2Provider {
     if (body === undefined) return oauthFailed();
     const providerUserId = providerUserIdOf(readClaim(body, userIdPath));
     if (providerUserId === undefined) return oauthFailed();
-    const profile: { providerUserId: string; login?: string; name?: string; avatarUrl?: string } = { providerUserId };
-    for (const field of ["login", "name", "avatarUrl"] as const) {
+    const profile: { providerUserId: string; login?: string; name?: string; avatarUrl?: string; email?: string; emailVerified?: boolean } = {
+      providerUserId,
+    };
+    for (const field of TEXT_FIELDS) {
       const path = paths[field];
       const text = path === undefined ? undefined : optionalText(readClaim(body, path));
       if (text !== undefined) profile[field] = text;
     }
+    // Only the boolean true counts: the text "true", 1 and anything else are false (ARC-0044).
+    if (paths.emailVerified !== undefined) profile.emailVerified = readClaim(body, paths.emailVerified) === true;
     return { ok: true, profile: Object.freeze(profile as ProviderProfile) };
   };
 

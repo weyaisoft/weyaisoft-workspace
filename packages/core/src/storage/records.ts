@@ -50,15 +50,40 @@ export interface UserFields {
   revokedAllAt?: number | undefined;
   publicMetadata: Metadata;
   privateMetadata: Metadata;
+  /** The email of the user's primary account, the earliest linked; display data only (ARC-0044). */
+  email?: string | undefined;
 }
 
-/** accounts: one provider account linked to a user. */
+/**
+ * accounts: one provider account linked to a user, found by (provider, providerUserId) only. `email` and
+ * `emailVerified` are display data the provider gave (ARC-0044); an absent emailVerified reads as false
+ * (emailVerifiedOf). `loginLower` and `emailLower` are searchForm of login and email, written by completeSignIn beside
+ * them and never taken from outside; a row written before they existed gets them at its next sign-in.
+ */
 export interface AccountFields {
   userId: string;
   provider: string;
   providerUserId: string;
   login: string;
   linkedAt: number;
+  email?: string | undefined;
+  emailVerified?: boolean | undefined;
+  loginLower?: string | undefined;
+  emailLower?: string | undefined;
+}
+
+/**
+ * The form a login or email is stored in for an exact search, and the form a search term is put in before it is
+ * compared: String.prototype.toLowerCase, which uses no locale, so the same text gives the same form on every
+ * server (review 11 section D). The displayed values keep their case.
+ */
+export function searchForm(text: string): string {
+  return text.toLowerCase();
+}
+
+/** An account's emailVerified as a reader sees it: true only when the stored value is true, so an old row reads false. */
+export function emailVerifiedOf(account: Pick<AccountFields, "emailVerified">): boolean {
+  return account.emailVerified === true;
 }
 
 /**
@@ -151,6 +176,10 @@ export const INDEXES = Object.freeze({
   accounts: Object.freeze({
     by_provider_providerUserId: ["provider", "providerUserId"],
     by_userId: ["userId"],
+    // The admin's exact search by login and by email (ARC-0045). A row without the lowercase form is in neither
+    // range an equality reads, so it is found from its next sign-in on.
+    by_loginLower: ["loginLower"],
+    by_emailLower: ["emailLower"],
     by_creationTime: ["_creationTime"],
   }),
   sessions: Object.freeze({

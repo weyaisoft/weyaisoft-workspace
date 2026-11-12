@@ -5,8 +5,8 @@
 // once; the exact search by id finds a user and a prefix finds none, and combines with the banned filter by AND; user
 // detail, sessions and both event lists hold the allow-listed fields only; and no response holds anything on the
 // never-sent list. Each list entry carries the primary account's login, the providers once each in linking order and
-// isAdmin; a search needs searchBy, and only id is accepted. The search by login and by email joins this file with
-// the email fields.
+// isAdmin; a search needs searchBy, one of id, login and email. The search by login and by email is TST-0097, in
+// search.test.ts.
 
 import { beforeAll, describe, expect, it } from "vitest";
 import { adminGetUser } from "../../src/storage/flows/admin.js";
@@ -164,7 +164,8 @@ describe("TST-0088 admin reads: bounded, allow-listed data with the users map", 
     const detail = await getJson(world, admin, `/admin/user?userId=${encodeURIComponent(target.userId)}`);
     expect(Object.keys(detail).sort()).toEqual(["accounts", "isAdmin", "user"]);
     expect(Object.keys(detail.user as object).sort()).toEqual(["avatarUrl", "bannedAt", "createdAt", "displayName", "id", "publicMetadata"]);
-    expect(detail.accounts).toEqual([{ provider: "github", login: target.login, linkedAt: expect.any(Number) }]);
+    // The account gains emailVerified (false: this one has no email) beside the three fields it had.
+    expect(detail.accounts).toEqual([{ provider: "github", login: target.login, emailVerified: false, linkedAt: expect.any(Number) }]);
     expect(detail.isAdmin).toBe(false);
     const self = await getJson(world, admin, `/admin/user?userId=${encodeURIComponent(admin.userId)}`);
     expect(self.isAdmin).toBe(true);
@@ -180,7 +181,7 @@ describe("TST-0088 admin reads: bounded, allow-listed data with the users map", 
     try {
       const detail = await getJson(world, admin, `/admin/user?userId=${encodeURIComponent(target.userId)}`);
       expect(Object.keys(detail.user as object).sort()).toEqual(["avatarUrl", "bannedAt", "createdAt", "displayName", "id", "publicMetadata"]);
-      expect(Object.keys((detail.accounts as object[])[0] as object).sort()).toEqual(["linkedAt", "login", "provider"]);
+      expect(Object.keys((detail.accounts as object[])[0] as object).sort()).toEqual(["emailVerified", "linkedAt", "login", "provider"]);
       expect(JSON.stringify(detail)).not.toContain(PRIVATE_MARKER);
     } finally {
       world.replace("adminGetUser", undefined);
@@ -395,9 +396,10 @@ describe("TST-0088 the admin user list's login, providers and isAdmin", () => {
   for (const [name, query] of [
     ["search without searchBy", "search=x"],
     ["searchBy without search", "searchBy=id"],
-    ["searchBy=login", "search=x&searchBy=login"],
-    ["searchBy=email", "search=x%40example.com&searchBy=email"],
+    ["searchBy=login without search", "searchBy=login"],
     ["searchBy=x", "search=x&searchBy=x"],
+    ["searchBy=Email", "search=x%40example.com&searchBy=Email"],
+    ["searchBy=all", "search=x&searchBy=all"],
   ] as const) {
     it(`refuses ${name} with 400 invalid_request and no storage read beyond the admin check`, async () => {
       const world = await createWorld();
@@ -405,6 +407,17 @@ describe("TST-0088 the admin user list's login, providers and isAdmin", () => {
       const before = world.calls.length;
       await expectRefusal(await world.send(`/admin/users?${query}`, { as: A }), 400, "invalid_request");
       expect(world.calls.slice(before).map((call) => call.operation)).toEqual(["checkSession", "hitRateLimit"]);
+    });
+  }
+
+  for (const [by, text] of [
+    ["login", "x"],
+    ["email", "x@example.com"],
+  ] as const) {
+    it(`accepts searchBy=${by} and answers a search with no cursor`, async () => {
+      const world = await createWorld();
+      const { A } = world.people;
+      expect(await getJson(world, A, `/admin/users?search=${encodeURIComponent(text)}&searchBy=${by}`)).toEqual({ users: [], truncated: false });
     });
   }
 
@@ -419,10 +432,12 @@ describe("TST-0088 the admin user list's login, providers and isAdmin", () => {
   it("builds each list entry from an allow-list even when storage adds private fields to the row", async () => {
     const world = await createWorld();
     const { A, C } = world.people;
+    // email is an allowed field now; the lowercase search forms are not.
     const extra = {
       privateMetadata: { [PRIVATE_MARKER]: PRIVATE_MARKER },
       providerUserId: `leak-${PRIVATE_MARKER}`,
-      email: `${PRIVATE_MARKER}@example.com`,
+      emailLower: `${PRIVATE_MARKER}@example.com`,
+      loginLower: `lower-${PRIVATE_MARKER}`,
       admins: [A.userId],
       updatedAt: 1,
     };

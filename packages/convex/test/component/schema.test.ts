@@ -15,8 +15,10 @@ type Any = any;
 
 /** REQ-0020's records, field by field; `?` marks an optional field. users.id is the document id, so it is not a field. */
 const REQ_0020: Record<string, readonly string[]> = {
-  users: ["displayName", "avatarUrl", "createdAt", "updatedAt", "bannedAt?", "deletedAt?", "revokedAllAt?", "publicMetadata", "privateMetadata"],
-  accounts: ["userId", "provider", "providerUserId", "login", "linkedAt"],
+  // email? from review 11 (ARC-0044): the primary account's email, display data only.
+  users: ["displayName", "avatarUrl", "createdAt", "updatedAt", "bannedAt?", "deletedAt?", "revokedAllAt?", "publicMetadata", "privateMetadata", "email?"],
+  // email?, emailVerified?, loginLower? and emailLower? from review 11 (ARC-0044, section D).
+  accounts: ["userId", "provider", "providerUserId", "login", "linkedAt", "email?", "emailVerified?", "loginLower?", "emailLower?"],
   sessions: [
     "sessionId",
     "userId",
@@ -40,10 +42,15 @@ const REQ_0020: Record<string, readonly string[]> = {
   authEvents: ["type", "userId?", "sessionId?", "reason?", "actorUserId?", "at", "expiresAt"],
 };
 
-/** ARC-0005's indexes, with ARC-0045's admin indexes; every table also has Convex's own creation-time index. */
+/** ARC-0005's indexes, with ARC-0045's admin indexes, the search's among them; every table also has Convex's own creation-time index. */
 const ARC_0005_INDEXES: Record<string, Record<string, readonly string[]>> = {
   users: { by_bannedAt: ["bannedAt"] },
-  accounts: { by_provider_providerUserId: ["provider", "providerUserId"], by_userId: ["userId"] },
+  accounts: {
+    by_provider_providerUserId: ["provider", "providerUserId"],
+    by_userId: ["userId"],
+    by_loginLower: ["loginLower"],
+    by_emailLower: ["emailLower"],
+  },
   sessions: { by_sessionId: ["sessionId"], by_userId: ["userId"], by_purgeAt: ["purgeAt"] },
   rateLimits: { by_key: ["key"], by_expiresAt: ["expiresAt"] },
   cleanupJobs: { by_key: ["key"] },

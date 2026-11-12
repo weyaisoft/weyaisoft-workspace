@@ -37,7 +37,9 @@ Set its two variables, `EVO_AUTH_ACME_CLIENT_ID` and `EVO_AUTH_ACME_CLIENT_SECRE
 | `tokenAuth` | no | How the client id and secret reach the token endpoint: `"client_secret_basic"` (the default), in an HTTP Basic header, or `"client_secret_post"`, in the request body. Only that one way is used. |
 | `profile` | yes | Where each profile field is in the user-info answer. |
 
-Each field of `profile` is a claim path: names joined by dots, such as `sub` or `data.user.id`, each name a letter or `_` followed by letters, digits or `_`. `providerUserId` is required. Its claim may be text of 1 to 255 characters, used as it is, or a whole number, written as decimal text; anything else ends the sign-in with `oauth_failed`. `login`, `name` and `avatarUrl` are optional, and a claim that is missing, empty or not text is left out.
+Each field of `profile` is a claim path: names joined by dots, such as `sub` or `data.user.id`, each name a letter or `_` followed by letters, digits or `_`. `providerUserId` is required. Its claim may be text of 1 to 255 characters, used as it is, or a whole number, written as decimal text; anything else ends the sign-in with `oauth_failed`. `login`, `name`, `avatarUrl`, `email` and `emailVerified` are optional, and a claim that is missing, empty or not text is left out. `emailVerified` counts only when its claim is the boolean `true`; the text `"true"`, `1` and anything else are false. It must be a claim path: `emailVerified: true`, a promise that every email is verified, is refused.
+
+Email is display data only. EVO_AUTH stores it on the account and shows the primary account's email as the user's, and no sign-in, link or deduplication reads it: a user is found by the provider's id and `providerUserId` alone, so two provider accounts that give the same verified email are two users. An email longer than 254 characters, or holding a control character, is dropped and the sign-in goes on without it.
 
 `oauth2()` checks its options when it is called, and throws a `TypeError` that names the option and never its value for:
 
@@ -86,11 +88,11 @@ As with `oauth2()`, set `EVO_AUTH_ACME_CLIENT_ID` and `EVO_AUTH_ACME_CLIENT_SECR
 | `authorizationEndpoint`, `tokenEndpoint`, `jwksUri` | yes | The service's URLs. Nothing is looked up at run time. |
 | `userinfoEndpoint` | no | When set, the profile is read from it as well, and its fields win over the id_token's. |
 | `scopes` | no | A list of scope names, sent joined by spaces. It must include `openid`. Default: `openid`, `profile` and `email`. |
-| `profile` | no | Where `login`, `name` and `avatarUrl` are read, as claim paths. Defaults: `preferred_username`, `name` and `picture`. |
+| `profile` | no | Where `login`, `name`, `avatarUrl`, `email` and `emailVerified` are read, as claim paths. Defaults: `preferred_username`, `name`, `picture`, `email` and `email_verified`. |
 
-`oidc()` checks its options when it is called, as `oauth2()` does, and throws a `TypeError` that names the option and never its value. It also refuses a `scopes` list without `openid`, and a `profile` entry for `providerUserId`, which is always `sub`. The client id and secret reach the token endpoint in an HTTP Basic header (`client_secret_basic`); `oidc()` has no other way, so a service must accept that one.
+`oidc()` checks its options when it is called, as `oauth2()` does, and throws a `TypeError` that names the option and never its value. It also refuses a `scopes` list without `openid`, a `profile` entry for `providerUserId`, which is always `sub`, and `emailVerified: true` in place of a claim path. The client id and secret reach the token endpoint in an HTTP Basic header (`client_secret_basic`); `oidc()` has no other way, so a service must accept that one.
 
-The authorize request is the one `oauth2()` sends, plus a `nonce`: 32 random bytes EVO_AUTH makes for each sign-in and seals in the sign-in cookie beside the state. The token answer must carry an `id_token`, and EVO_AUTH checks it before it reads anything in it: the algorithm (`RS256` or `ES256` only), the signature against the service's JWKS (fetched at every sign-in, never kept), the issuer, the audience, the times and the nonce. [The security model](security-model.md#openid-connect-id_tokens) lists every check. Any failure ends the sign-in with `oauth_failed`, no session and nothing the token or the service said. When `userinfoEndpoint` is set, its `sub` must equal the id_token's.
+The authorize request is the one `oauth2()` sends, plus a `nonce`: 32 random bytes EVO_AUTH makes for each sign-in and seals in the sign-in cookie beside the state. The token answer must carry an `id_token`, and EVO_AUTH checks it before it reads anything in it: the algorithm (`RS256` or `ES256` only), the signature against the service's JWKS (fetched at every sign-in, never kept), the issuer, the audience, the times and the nonce. [The security model](security-model.md#openid-connect-id_tokens) lists every check. Any failure ends the sign-in with `oauth_failed`, no session and nothing the token or the service said. When `userinfoEndpoint` is set, its `sub` must equal the id_token's. The email and its verified flag are read from the same answer: the user-info answer when it has an email, the id_token otherwise. As with `oauth2()`, the email is display data only and never finds or links a user.
 
 When a user confirms who they are before a sensitive action, `oidc()` sends `prompt=login` and `max_age=0`. If the id_token carries `auth_time`, it must be no earlier than the moment the confirmation started, less `clockSkewSeconds`, or the confirmation is refused. **A service may leave `auth_time` out.** Then the round trip proves that the user still controls their session at the service, as with `oauth2()`, not that they signed in again just now.
 
@@ -128,8 +130,10 @@ A provider is a plain object with six members, and an optional seventh, `endpoin
 | `login` | no | The account's handle. |
 | `name` | no | The display name. |
 | `avatarUrl` | no | A picture URL. |
+| `email` | no | The account's email address, for display only. Nothing that decides who a user is or what they may do reads it. |
+| `emailVerified` | no | `true` when the service says it verified `email`. Anything other than the boolean `true` is stored as false. |
 
-`login`, `name` and `avatarUrl` are cut and filtered by the same rules as the access token's claims before anything is stored.
+`login`, `name` and `avatarUrl` are cut and filtered by the same rules as the access token's claims before anything is stored. `email` is kept only when it is text of at most 254 characters with no control character; any other value is dropped, and the sign-in goes on without it.
 
 ## What EVO_AUTH keeps to itself
 

@@ -126,6 +126,34 @@
         "firefox": "159.0",
         "webkit": "27.2"
       }
+    },
+    {
+      "commit": "b327f3d584c9733f100b98a1f0bace61b2269956",
+      "date": "2026-11-12",
+      "versions": {
+        "node": "26.3.0",
+        "pnpm": "10.16.0",
+        "convex": "1.49.0",
+        "react": "19.3.1",
+        "tanstack-start": "1.169.5",
+        "chromium": "158.0.8127.18",
+        "firefox": "159.0",
+        "webkit": "27.2"
+      }
+    },
+    {
+      "commit": "269f3b91f9b75114b79c11a117cd3db1d90a63f7",
+      "date": "2026-11-12",
+      "versions": {
+        "node": "26.3.0",
+        "pnpm": "10.16.0",
+        "convex": "1.49.0",
+        "react": "19.3.1",
+        "tanstack-start": "1.169.5",
+        "chromium": "158.0.8127.18",
+        "firefox": "159.0",
+        "webkit": "27.2"
+      }
     }
   ]
 }
