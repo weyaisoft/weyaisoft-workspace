@@ -83,7 +83,7 @@ export const STORED_NAME = "Stored Display Name";
 export function signInDouble(adapter: MemoryAdapter): SignInDouble {
   let refusal: SignInRefusal | null = null;
   let revokeBroken = false;
-  const completeSignIn: Storage["completeSignIn"] = (_profile, userAgent, _replaced, newSessionId, newNonceHash) =>
+  const completeSignIn: Storage["completeSignIn"] = (_profile, _accountSubject, userAgent, _replaced, newSessionId, newNonceHash) =>
     adapter.transact(async (tx): Promise<CompleteSignInOutcome> => {
       if (refusal !== null) return refusal;
       const now = tx.now();

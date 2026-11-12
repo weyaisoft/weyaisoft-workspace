@@ -7,6 +7,7 @@
 // VerifiedCandidate.
 
 import { deriveRefreshMacKey, newNonce, newSessionId, nonceHash, randomBytes, refreshToken, verifyRefresh } from "../crypto/index.js";
+import { accountSubject } from "../ratelimit/index.js";
 import {
   FLOW_FAMILIES,
   OPERATION_NAMES,
@@ -95,6 +96,11 @@ function profile(): SignInProfile {
   };
 }
 
+/** The sign_in_account subject of a profile, made the way the signing pipeline makes it. */
+function subjectOf(who: SignInProfile): Promise<string> {
+  return accountSubject(who.provider, who.providerUserId);
+}
+
 /** A candidate for the token {sid}.{generation}.{nonce}, made the only way one can be: by verifyRefresh. */
 async function candidate(sessionId: string, generation: number, nonce: string): Promise<VerifiedCandidate> {
   const key = await macKey();
@@ -111,7 +117,7 @@ interface SignedIn {
 
 async function signIn(adapter: StorageContractAdapter, who: SignInProfile = profile(), sessionId: string = newSessionId()): Promise<SignedIn> {
   const nonce = newNonce();
-  const result = await adapter.completeSignIn(who, "contract-agent", null, sessionId, await nonceHash(nonce));
+  const result = await adapter.completeSignIn(who, await subjectOf(who), "contract-agent", null, sessionId, await nonceHash(nonce));
   check(result.outcome === "signed_in", `completeSignIn: expected signed_in, got ${result.outcome}`);
   check(result.sessionId === sessionId && result.generation === 0, "completeSignIn returned another session id or a generation other than 0");
   return { sessionId, nonce, userId: result.userId };
@@ -400,7 +406,8 @@ export function runStorageContract(
       const adapter = createAdapter({});
       const first = await signIn(adapter);
       const before = (await rows(adapter, "sessions"))[0];
-      const result = await adapter.completeSignIn(profile(), "contract-agent", null, first.sessionId, await nonceHash(newNonce()));
+      const other = profile();
+      const result = await adapter.completeSignIn(other, await subjectOf(other), "contract-agent", null, first.sessionId, await nonceHash(newNonce()));
       same(result.outcome, "session_exists", "the outcome for a session id that exists");
       const after = await rows(adapter, "sessions");
       same(after.length, 1, "sessions after the refusal");
@@ -420,7 +427,7 @@ export function runStorageContract(
       const adapter = createAdapter({});
       const who = profile();
       const sessionId = newSessionId();
-      const result = await adapter.completeSignIn(who, "contract-agent", null, sessionId, await nonceHash(newNonce()));
+      const result = await adapter.completeSignIn(who, await subjectOf(who), "contract-agent", null, sessionId, await nonceHash(newNonce()));
       check(result.outcome === "signed_in", `completeSignIn: expected signed_in, got ${result.outcome}`);
       const [session] = await rows(adapter, "sessions");
       const [user] = await rows(adapter, "users");
@@ -440,8 +447,9 @@ export function runStorageContract(
           },
         },
       });
+      const failing = profile();
       const error = await refused(
-        adapter.completeSignIn(profile(), "contract-agent", null, newSessionId(), await nonceHash(newNonce())),
+        adapter.completeSignIn(failing, await subjectOf(failing), "contract-agent", null, newSessionId(), await nonceHash(newNonce())),
         "sign-in with a failing hook",
       );
       check(error === boom, "the hook's error did not reach the caller");

@@ -16,6 +16,7 @@ import { nonceHash, refreshToken as computeRefreshToken } from "../crypto/refres
 import { loadSigningKey } from "../keys/load.js";
 import { KeysError } from "../keys/set.js";
 import type { Logger } from "../log/index.js";
+import { accountSubject } from "../ratelimit/index.js";
 import { type AuthSecrets, SecretsError, type SigningKeyEntry, isAuthSecrets } from "../secrets/index.js";
 import type { CompleteSignInOutcome, ExchangeRefreshOutcome, IssuedSession, ReplacedSession, SignInProfile, Storage } from "../storage/operations.js";
 import type { VerifiedCandidate } from "../storage/verified-candidate.js";
@@ -286,6 +287,17 @@ export async function issueSession(ctx: PipelineContext, op: IssueOperation): Pr
     logger("pipeline.preflight_failed", "signing_failed");
     return transient("signing_failed");
   }
+  // At sign-in, the subject of the provider account's sign_in_account bucket: storage counts the bucket but never
+  // hashes, so the subject is made here, before the commit. A profile it cannot be made from fails here too.
+  let signInSubject: string | null = null;
+  if (operation.kind === "sign_in") {
+    try {
+      signInSubject = await accountSubject(operation.profile.provider, operation.profile.providerUserId);
+    } catch {
+      logger("pipeline.preflight_failed", "signing_failed");
+      return transient("signing_failed");
+    }
+  }
   const nonce = newNonce();
   const newNonceHash = await nonceHash(nonce);
   const jti = newJti();
@@ -297,7 +309,14 @@ export async function issueSession(ctx: PipelineContext, op: IssueOperation): Pr
     committed =
       operation.kind === "rotation"
         ? await storage.exchangeRefresh(operation.sessionId, operation.candidates, newNonceHash)
-        : await storage.completeSignIn(operation.profile, operation.userAgent, operation.replaced, newSessionId(), newNonceHash);
+        : await storage.completeSignIn(
+            operation.profile,
+            signInSubject as string,
+            operation.userAgent,
+            operation.replaced,
+            newSessionId(),
+            newNonceHash,
+          );
   } catch {
     logger("pipeline.commit_failed", "unavailable");
     return transient("unavailable");
