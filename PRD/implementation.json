@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 38,
+  "revision": 39,
   "document": "implementation_plan",
   "status": "accepted",
   "title": "Implementation Plan",
@@ -858,8 +858,8 @@
         {
           "id": "ARC-0009",
           "relation": "implements",
-          "reviewed_revision": 11,
-          "review_note": "Read ARC-0009 r11: review 11 makes the interface public with oauth2() and oidc(), moves credentials to a naming rule, adds the nonce and the link intent. This item is implemented and stays as built; the change is built by the review 11 tasks (IMP-0057 to IMP-0063), which name the files they change."
+          "reviewed_revision": 12,
+          "review_note": "Read ARC-0009 r12: the optional seventh member endpoints, reauthenticate in place of prompt?, the shared request module and its token-answer rule, and the 1 MiB response cap built by IMP-0059. No change needed here."
         },
         {
           "id": "ARC-0011",
@@ -876,8 +876,8 @@
         {
           "id": "ARC-0031",
           "relation": "implements",
-          "reviewed_revision": 14,
-          "review_note": "Read ARC-0031 r14: review 11 has providerCredentials(id) read the names the naming rule derives. This item is implemented and stays as built; the change is built by the review 11 tasks (IMP-0057 to IMP-0063), which name the files they change. Also read in the same revision, from review 11 section D: providerCredentials(id) caches only within one createAuth instance."
+          "reviewed_revision": 15,
+          "review_note": "Read ARC-0031 r15: fromEnv reads no provider variable; half a pair is refused at the first providerCredentials(id) call, which createAuth makes, and the outcome is kept on the object. No change needed here."
         },
         {
           "id": "REQ-0019",
@@ -1597,8 +1597,8 @@
         {
           "id": "ARC-0009",
           "relation": "implements",
-          "reviewed_revision": 11,
-          "review_note": "Read ARC-0009 r11: review 11 makes the interface public with oauth2() and oidc(), moves credentials to a naming rule, adds the nonce and the link intent. This item is implemented and stays as built; the change is built by the review 11 tasks (IMP-0057 to IMP-0063), which name the files they change."
+          "reviewed_revision": 12,
+          "review_note": "Read ARC-0009 r12: the optional seventh member endpoints, reauthenticate in place of prompt?, the shared request module and its token-answer rule, and the 1 MiB response cap built by IMP-0059. No change needed here."
         },
         {
           "id": "IMP-0006",
@@ -1757,8 +1757,8 @@
         {
           "id": "ARC-0036",
           "relation": "implements",
-          "reviewed_revision": 13,
-          "review_note": "Read ARC-0036 r13: review 11 keeps admin-written events through the target's deletion. This item is implemented and stays as built; the change is built by the review 11 tasks (IMP-0057 to IMP-0063), which name the files they change."
+          "reviewed_revision": 14,
+          "review_note": "Read ARC-0036 r14: cleanup finds a deleted user's own events through authEvents.by_userId_actorUserId with the actor absent. No change needed here."
         }
       ],
       "history": [
@@ -2756,8 +2756,8 @@
         {
           "id": "ARC-0023",
           "relation": "implements",
-          "reviewed_revision": 16,
-          "review_note": "Read ARC-0023 r16: review 11 has init and check use the naming rule and check compare oidc() endpoints with discovery. This item is implemented and stays as built; the change is built by the review 11 tasks (IMP-0057 to IMP-0063), which name the files they change."
+          "reviewed_revision": 17,
+          "review_note": "Read ARC-0023 r17: init writes both credential variables of each skeleton provider and comments out no provider variable; check reports a missing pair as one problem and a half pair by name. No change needed here."
         },
         {
           "id": "IMP-0005",
@@ -3100,8 +3100,8 @@
         {
           "id": "ARC-0019",
           "relation": "implements",
-          "reviewed_revision": 11,
-          "review_note": "Read ARC-0019 r11 (records pass 11): the default token values and the look of SignIn, UserButton and UserProfile follow the approved mockup, --evo-shadow-* joins the token families and --evo-color-border is changed to meet 3:1. This item is implemented and stays as built; the restyle is IMP-0064."
+          "reviewed_revision": 12,
+          "review_note": "Read ARC-0019 r12: five colour values differ from the mockup for contrast, and decorative marks are drawn through data attributes, with no style attribute. No change needed here."
         },
         {
           "id": "IMP-0036",
@@ -4957,8 +4957,8 @@
         {
           "id": "ARC-0031",
           "relation": "implements",
-          "reviewed_revision": 14,
-          "review_note": "Read ARC-0031 r14: review 11 has providerCredentials(id) read the names the naming rule derives. This item is implemented and stays as built; the change is built by the review 11 tasks (IMP-0057 to IMP-0063), which name the files they change. Also read in the same revision, from review 11 section D: providerCredentials(id) caches only within one createAuth instance."
+          "reviewed_revision": 15,
+          "review_note": "Read ARC-0031 r15: fromEnv reads no provider variable; half a pair is refused at the first providerCredentials(id) call, which createAuth makes, and the outcome is kept on the object. No change needed here."
         },
         {
           "id": "IMP-0006",
@@ -5582,8 +5582,8 @@
         {
           "id": "ARC-0036",
           "relation": "implements",
-          "reviewed_revision": 13,
-          "review_note": "Read ARC-0036 r13: review 11 keeps admin-written events through the target's deletion. This item is implemented and stays as built; the change is built by the review 11 tasks (IMP-0057 to IMP-0063), which name the files they change."
+          "reviewed_revision": 14,
+          "review_note": "Read ARC-0036 r14: cleanup finds a deleted user's own events through authEvents.by_userId_actorUserId with the actor absent. No change needed here."
         }
       ],
       "history": [
@@ -5876,8 +5876,8 @@
         {
           "id": "ARC-0009",
           "relation": "implements",
-          "reviewed_revision": 11,
-          "review_note": "Read ARC-0009 r11: review 11 makes the interface public with oauth2() and oidc(), moves credentials to a naming rule, adds the nonce and the link intent. This item is implemented and stays as built; the change is built by the review 11 tasks (IMP-0057 to IMP-0063), which name the files they change."
+          "reviewed_revision": 12,
+          "review_note": "Read ARC-0009 r12: the optional seventh member endpoints, reauthenticate in place of prompt?, the shared request module and its token-answer rule, and the 1 MiB response cap built by IMP-0059. No change needed here."
         },
         {
           "id": "IMP-0010",
@@ -6294,8 +6294,8 @@
         {
           "id": "ARC-0036",
           "relation": "implements",
-          "reviewed_revision": 13,
-          "review_note": "Read ARC-0036 r13: review 11 keeps admin-written events through the target's deletion. This item is implemented and stays as built; the change is built by the review 11 tasks (IMP-0057 to IMP-0063), which name the files they change."
+          "reviewed_revision": 14,
+          "review_note": "Read ARC-0036 r14: cleanup finds a deleted user's own events through authEvents.by_userId_actorUserId with the actor absent. No change needed here."
         },
         {
           "id": "IMP-0010",
@@ -7147,8 +7147,8 @@
         {
           "id": "ARC-0023",
           "relation": "implements",
-          "reviewed_revision": 16,
-          "review_note": "Read ARC-0023 r16: review 11 has init and check use the naming rule and check compare oidc() endpoints with discovery. This item is implemented and stays as built; the change is built by the review 11 tasks (IMP-0057 to IMP-0063), which name the files they change."
+          "reviewed_revision": 17,
+          "review_note": "Read ARC-0023 r17: init writes both credential variables of each skeleton provider and comments out no provider variable; check reports a missing pair as one problem and a half pair by name. No change needed here."
         },
         {
           "id": "IMP-0017",
@@ -7707,8 +7707,8 @@
         {
           "id": "ARC-0019",
           "relation": "implements",
-          "reviewed_revision": 11,
-          "review_note": "Read ARC-0019 r11 (records pass 11): the default token values and the look of SignIn, UserButton and UserProfile follow the approved mockup, --evo-shadow-* joins the token families and --evo-color-border is changed to meet 3:1. This item is implemented and stays as built; the restyle is IMP-0064."
+          "reviewed_revision": 12,
+          "review_note": "Read ARC-0019 r12: five colour values differ from the mockup for contrast, and decorative marks are drawn through data attributes, with no style attribute. No change needed here."
         },
         {
           "id": "IMP-0018",
@@ -19188,8 +19188,8 @@
         {
           "id": "ARC-0036",
           "relation": "implements",
-          "reviewed_revision": 13,
-          "review_note": "Read ARC-0036 r13: review 11 keeps admin-written events through the target's deletion. This item is implemented and stays as built; the change is built by the review 11 tasks (IMP-0057 to IMP-0063), which name the files they change."
+          "reviewed_revision": 14,
+          "review_note": "Read ARC-0036 r14: cleanup finds a deleted user's own events through authEvents.by_userId_actorUserId with the actor absent. No change needed here."
         },
         {
           "id": "ARC-0015",
@@ -19466,8 +19466,8 @@
         {
           "id": "ARC-0023",
           "relation": "implements",
-          "reviewed_revision": 16,
-          "review_note": "Read ARC-0023 r16: review 11 has init and check use the naming rule and check compare oidc() endpoints with discovery. This item is implemented and stays as built; the change is built by the review 11 tasks (IMP-0057 to IMP-0063), which name the files they change."
+          "reviewed_revision": 17,
+          "review_note": "Read ARC-0023 r17: init writes both credential variables of each skeleton provider and comments out no provider variable; check reports a missing pair as one problem and a half pair by name. No change needed here."
         },
         {
           "id": "IMP-0008",
@@ -20016,8 +20016,8 @@
         {
           "id": "ARC-0036",
           "relation": "implements",
-          "reviewed_revision": 13,
-          "review_note": "Read ARC-0036 r13: review 11 keeps admin-written events through the target's deletion. This item is implemented and stays as built; the change is built by the review 11 tasks (IMP-0057 to IMP-0063), which name the files they change."
+          "reviewed_revision": 14,
+          "review_note": "Read ARC-0036 r14: cleanup finds a deleted user's own events through authEvents.by_userId_actorUserId with the actor absent. No change needed here."
         },
         {
           "id": "ARC-0005",
@@ -20434,10 +20434,10 @@
     },
     {
       "id": "IMP-0057",
-      "revision": 1,
+      "revision": 2,
       "kind": "task",
       "title": "Review 11 step 1: the public Provider type and the credential naming rule",
-      "description": "Builds: the public half of ARC-0040 and all of ARC-0043 (review 11 A1, A4; build order step 1). Core exports the type Provider and the input and result types it names from its root; authorizationUrl's prompt?: \"select_account\" becomes reauthenticate: boolean, which github() turns into prompt=select_account; the callback and start pass reauthenticate true for intent reverify; core catches a provider function that throws, rejects or returns the wrong shape and makes it oauth_failed, logged by event name only, so an app's own provider object cannot break the flow; validateConfig checks every provider's generic shape, whichever way it was made: the id grammar ^[a-z][a-z0-9]{1,31}$, the label rules, the six members and their types, and duplicate ids, naming the provider (review 11 section D). PROVIDER_CREDENTIALS is removed from packages/core/src/config/definition.ts in favour of PROVIDER_ID_PATTERN and providerCredentialNames(id); the definition table documents EVO_AUTH_{ID}_CLIENT_ID and EVO_AUTH_{ID}_CLIENT_SECRET once, and the generated reference is regenerated; the auth role's providerCredentials(id) reads the derived names on its first call for an id within one createAuth instance, which is built per request, and caches nothing across requests; createAuth refuses a configured provider whose credentials are missing, naming both variables; evo-auth init writes both variables for each provider of its skeleton and evo-auth check reports a missing one by name. The export list of the export check gains the new names. A new guide, docs/providers.md, explains a provider object of the app's own and the naming rule; docs/configuration.md and docs/command-line.md say the same. Depends on: IMP-0011, IMP-0029, IMP-0013, IMP-0017, IMP-0042 and IMP-0047, all implemented. Paths it may change: packages/core/src/providers/types.ts, packages/core/src/providers/index.ts, packages/core/src/providers/github.ts, packages/core/src/index.ts, packages/core/src/oauth/**, packages/core/src/config/**, packages/core/src/secrets/**, packages/core/src/create-auth.ts, packages/core/src/cli/init.ts, packages/core/src/cli/templates.ts, packages/core/src/cli/check.ts, packages/core/test/providers/**, packages/core/test/oauth/**, packages/core/test/config/**, packages/core/test/secrets/**, packages/core/test/handler/**, packages/core/test/cli/**, packages/core/test/cli-check/**, tests/acceptance/exports/phase-1-exports.json, docs/providers.md, docs/configuration.md, docs/command-line.md, docs/reference/configuration.md (regenerated with pnpm docs:generate). Done when: pnpm test:core test/providers test/oauth test/config test/secrets test/handler test/cli test/cli-check passes (TST-0081), pnpm check:docs passes, and after pnpm build, node tests/acceptance/exports/check-exports.mjs passes. Role: complex-coding. Review: security review (auth logic, tokens and secrets), covering only what this branch changes; the docs files it changes get an ordinary review. Tests it writes: TST-0081.",
+      "description": "Builds: the public half of ARC-0040 and all of ARC-0043 (review 11 A1, A4; build order step 1). Core exports the type Provider and the input and result types it names from its root; authorizationUrl's prompt?: \"select_account\" becomes reauthenticate: boolean, which github() turns into prompt=select_account; the callback and start pass reauthenticate true for intent reverify; core catches a provider function that throws, rejects or returns the wrong shape and makes it oauth_failed, logged by event name only, so an app's own provider object cannot break the flow; validateConfig checks every provider's generic shape, whichever way it was made: the id grammar ^[a-z][a-z0-9]{1,31}$, the label rules, the six members and their types, and duplicate ids, naming the provider (review 11 section D). PROVIDER_CREDENTIALS is removed from packages/core/src/config/definition.ts in favour of PROVIDER_ID_PATTERN and providerCredentialNames(id); the definition table documents EVO_AUTH_{ID}_CLIENT_ID and EVO_AUTH_{ID}_CLIENT_SECRET once, and the generated reference is regenerated; the auth role's providerCredentials(id) reads the derived names on its first call for an id within one createAuth instance, which is built per request, and caches nothing across requests; createAuth refuses a configured provider whose credentials are missing, naming both variables; evo-auth init writes both variables for each provider of its skeleton and evo-auth check reports a missing one by name. The export list of the export check gains the new names. A new guide, docs/providers.md, explains a provider object of the app's own and the naming rule; docs/configuration.md and docs/command-line.md say the same. Depends on: IMP-0011, IMP-0029, IMP-0013, IMP-0017, IMP-0042 and IMP-0047, all implemented. Paths it may change: packages/core/src/providers/types.ts, packages/core/src/providers/index.ts, packages/core/src/providers/github.ts, packages/core/src/index.ts, packages/core/src/oauth/**, packages/core/src/config/**, packages/core/src/secrets/**, packages/core/src/create-auth.ts, packages/core/src/cli/init.ts, packages/core/src/cli/templates.ts, packages/core/src/cli/check.ts, packages/core/test/providers/**, packages/core/test/oauth/**, packages/core/test/config/**, packages/core/test/secrets/**, packages/core/test/handler/**, packages/core/test/cli/**, packages/core/test/cli-check/**, tests/acceptance/exports/phase-1-exports.json, docs/providers.md, docs/configuration.md, docs/command-line.md, docs/reference/configuration.md (regenerated with pnpm docs:generate). Done when: pnpm test:core test/providers test/oauth test/config test/secrets test/handler test/cli test/cli-check passes (TST-0081), pnpm check:docs passes, and after pnpm build, node tests/acceptance/exports/check-exports.mjs passes. Role: complex-coding. Review: security review (auth logic, tokens and secrets), covering only what this branch changes; the docs files it changes get an ordinary review. Tests it writes: TST-0081. As built (merged as 22a2984, described from the source; records pass 12). The root of @evo-auth/core exports github(), oauth2() (IMP-0058) and the types Provider, AuthorizationUrlInput, ExchangeCodeInput, ExchangeCodeResult, FetchProfileResult, ProviderFailure, ProviderProfile and ProviderTokens of packages/core/src/providers/types.ts; ConfigProvider is the same type under the config's name. AuthorizationUrlInput is {clientId, state, codeChallenge, redirectUri, reauthenticate}; the nonce, ProviderTokens.idToken and fetchProfile's second argument come with IMP-0059. A built-in provider takes reauthenticate as true or false and treats anything else as a caller's TypeError. Start passes reauthenticate true for intent reverify and puts the parsed form of the provider's answer in the Location header: a throw, a returned promise (its rejection settled so it is never unhandled) or a value that is not text parsing as an absolute URL is oauth_failed with no cookie set, logged as oauth.provider_failed. The callback calls exchangeCode and fetchProfile inside a guard: a throw, a rejection, a result whose ok is not a boolean, tokens without a non-empty accessToken text, or a profile whose providerUserId is not text of 1 to 255 characters (UTF-16 code units) or whose present login, name or avatarUrl is not text, is the counted oauth_failed of a provider failure, logged as oauth.provider_failed with the code only. Each member of a result is read once into a fresh frozen copy, other members are not read, and the provider's own error object is never used. The 1 to 255 bound applies to every provider, github() included. validateConfig reads each provider once from the own data properties of a plain object, refusing a class instance or a getter, and refuses a member outside id, kind, label, authorizationUrl, exchangeCode, fetchProfile and endpoints, an id outside PROVIDER_ID_PATTERN, a duplicate id (naming the first place), a kind other than oauth2 or oidc, a label that is not non-empty text without a control character, and a function member that is not a function; each refusal names the provider by its place in the list, and by its id once the id is valid; it returns new frozen provider objects with the functions kept by reference. packages/core/src/config/definition.ts exports PROVIDER_ID_PATTERN, PROVIDER_MEMBERS, PROVIDER_FUNCTIONS, PROVIDER_KINDS, providerCredentialNames(id) (a frozen {clientId, clientSecret}; a TypeError for an id outside the pattern) and the two definition rows EVO_AUTH_{ID}_CLIENT_ID and EVO_AUTH_{ID}_CLIENT_SECRET, role auth; none of them is a root export, and packages/core/src/secrets/bind.ts refuses to load unless the definition documents both patterns as read by role auth only. Credentials: fromEnv(env, \"auth\") keeps env and reads no provider variable; the auth role's providerCredentials(id) reads the two derived names by property read the first time that object is asked for the id and keeps the outcome on that object: the same frozen {clientId, clientSecret}, null when both are unset, or the same SecretsError, thrown on every call, naming the variable that is unset or set but empty when only one is usable. fromEnv makes one object per createAuth, so nothing is kept between requests. createAuth asks for every configured provider's credentials at creation and throws one SecretsError covering every provider whose two variables are both unset (naming both and the provider, neither value) or only half usable. evo-auth init's .env.example writes both variables, empty, for each provider the skeleton configures (github) and comments out no provider variable, and the skeleton's comment names the two GitHub variables. evo-auth check reports a configured provider with both variables missing as one problem naming both, and a half pair by the variable's name, and redacts every client-secret value the env file assigns, whichever provider it is for, from a child process's text. docs/providers.md is the new guide (a provider object of the app's own, its containment, the naming rule); the lead linked it from the README. Changed outside the listed paths, each pinning replaced behaviour and passed by the review: examples/tanstack-convex/test/env-example.test.ts, examples/tanstack-convex/test/auth-config.test.ts, packages/core/test-support/support.test.ts, packages/core/test/reverify/start.test.ts and packages/core/test/public-config/public-config.test.ts.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0001",
@@ -20508,8 +20508,8 @@
         {
           "id": "REQ-0092",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0092 r1: the public Provider type and core catching a custom provider's faults."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0092 r2: a provider has six required members and an optional seventh, endpoints, which validateConfig checks. Carried here in this pass."
         },
         {
           "id": "REQ-0094",
@@ -20520,8 +20520,8 @@
         {
           "id": "ARC-0040",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read ARC-0040 r1: the public type and the custom provider rules."
+          "reviewed_revision": 2,
+          "review_note": "Read ARC-0040 r2: six required members and an optional seventh, endpoints; the shared request module and the 1 MiB cap; the token-answer rule; the profile mapping through own members. Carried here in this pass."
         },
         {
           "id": "ARC-0043",
@@ -20571,15 +20571,19 @@
         {
           "revision": 1,
           "summary": "Added for review 11 (records pass 10); the lead accepted it on the spec author's rulings in review 11 under DEC-0010, as IMP-0004 did for phase 1. Not built."
+        },
+        {
+          "revision": 2,
+          "summary": "Records pass 12: the as-built text from the merged source (22a2984), so the lead can mark it implemented; its contract is unchanged."
         }
       ]
     },
     {
       "id": "IMP-0058",
-      "revision": 1,
+      "revision": 2,
       "kind": "task",
       "title": "Review 11 step 2: oauth2() and the provider conformance suite",
-      "description": "Builds: oauth2() of ARC-0040 and the conformance suite of ARC-0049 (review 11 A1, A2, A8; build order step 2). packages/core/src/providers/oauth2.ts makes the provider from {id, label, authorizationEndpoint, tokenEndpoint, userinfoEndpoint, scopes?, tokenAuth?, profile} with profile mapping providerUserId, login, name and avatarUrl through claim paths (email and emailVerified come in step 4, IMP-0060); the factory refuses its option faults with a TypeError naming the option, and validateConfig refuses a loopback http endpoint without cookies.devMode through the provider's endpoints member. The conformance suite, packages/core/test/providers/conformance.ts, runs for github() and for oauth2() configured against the fake GitHub, whose token endpoint also accepts client_secret_post; oidc() joins it in step 3. Root export oauth2; the export list gains it. docs/providers.md gains an oauth2() example with its two variables, and states that oauth2() sends no reauthentication prompt, so reverification proves control of the provider session only. Depends on: IMP-0057 and IMP-0022. Paths it may change: packages/core/src/providers/**, packages/core/src/config/**, packages/core/src/index.ts, packages/core/test/providers/**, packages/core/test/config/**, packages/core/test-support/fake-github.ts, packages/core/test-support/fake-github.test.ts, tests/acceptance/exports/phase-1-exports.json, docs/providers.md, docs/security-model.md. Done when: pnpm test:core test/providers test/config test-support passes (TST-0082), and after pnpm build, node tests/acceptance/exports/check-exports.mjs passes. Role: complex-coding. Review: security review (auth logic, tokens and secrets), covering only what this branch changes; the docs files it changes get an ordinary review. Tests it writes: TST-0082.",
+      "description": "Builds: oauth2() of ARC-0040 and the conformance suite of ARC-0049 (review 11 A1, A2, A8; build order step 2). packages/core/src/providers/oauth2.ts makes the provider from {id, label, authorizationEndpoint, tokenEndpoint, userinfoEndpoint, scopes?, tokenAuth?, profile} with profile mapping providerUserId, login, name and avatarUrl through claim paths (email and emailVerified come in step 4, IMP-0060); the factory refuses its option faults with a TypeError naming the option, and validateConfig refuses a loopback http endpoint without cookies.devMode through the provider's endpoints member. The conformance suite, packages/core/test/providers/conformance.ts, runs for github() and for oauth2() configured against the fake GitHub, whose token endpoint also accepts client_secret_post; oidc() joins it in step 3. Root export oauth2; the export list gains it. docs/providers.md gains an oauth2() example with its two variables, and states that oauth2() sends no reauthentication prompt, so reverification proves control of the provider session only. Depends on: IMP-0057 and IMP-0022. Paths it may change: packages/core/src/providers/**, packages/core/src/config/**, packages/core/src/index.ts, packages/core/test/providers/**, packages/core/test/config/**, packages/core/test-support/fake-github.ts, packages/core/test-support/fake-github.test.ts, tests/acceptance/exports/phase-1-exports.json, docs/providers.md, docs/security-model.md. Done when: pnpm test:core test/providers test/config test-support passes (TST-0082), and after pnpm build, node tests/acceptance/exports/check-exports.mjs passes. Role: complex-coding. Review: security review (auth logic, tokens and secrets), covering only what this branch changes; the docs files it changes get an ordinary review. Tests it writes: TST-0082. As built (merged as 7fc55d3, described from the source; records pass 12). packages/core/src/providers/request.ts is the shared request module, not exported from the package: the User-Agent evo-auth; one 10-second timeout covering the body read; the loopback test (localhost, 127.0.0.0/8, [::1]); the endpoint rule (an absolute https URL, or http on a loopback host, with no user name, password, query, even an empty one, or fragment, and no whitespace or control character); one request that uses only an HTTP 200 answer whose body is a JSON object, follows no redirect and turns every other outcome into the same failure; and the token-answer rule (no error member, a non-empty access_token, token_type bearer in any case). github() moved onto it, unchanged in what it sends. oauth2(options) reads the options as a plain object's own data members and refuses, with a TypeError naming the option and never its value: an option that does not exist; an id outside the grammar; a label that is empty or holds a control character; an endpoint breaking the endpoint rule; scopes that are not a list, or a scope that is not an RFC 6749 scope token (empty, or holding a space, a quote or a backslash), named by its place; a tokenAuth other than the two methods (left out, it is client_secret_basic); a profile that is not a plain object or maps a field other than providerUserId, login, name and avatarUrl; a missing providerUserId path; and a claim path that is not identifiers (a letter or _, then letters, digits or _) joined by dots. It makes no request and reads no environment when built and keeps no reference to the options. client_secret_basic sends the form-encoded client id and secret (RFC 6749 section 2.3.1) in one Basic header and no client field in the body; client_secret_post sends client_id and client_secret in the body and no Authorization header; never both. The token request is a form POST of grant_type=authorization_code, code, redirect_uri and code_verifier asking for JSON; the profile request is a GET with the bearer token, Accept: application/json and the User-Agent. The profile mapping reads each claim path through own members only; providerUserId is text of 1 to 255 characters used as it is, or a safe integer (zero and negative included) written as decimal text, and anything else is oauth_failed; login, name and avatarUrl are kept only when non-empty text. The provider object is frozen, of kind oauth2, with the six members and endpoints, a frozen list of its three endpoints in configuration order. validateConfig keeps a frozen copy of any provider's endpoints list, refuses a member that is not a list or a URL breaking the endpoint rule (even with cookies.devMode), and refuses a loopback http endpoint without cookies.devMode, naming the provider and not the URL; a provider without endpoints is accepted as before. The conformance suite, packages/core/test/providers/conformance.ts run by conformance.test.ts, takes one entry per factory; github() and oauth2() with each client authentication method pass it. The fake GitHub gained HTTP Basic client authentication beside the form body (a request using both or neither is refused, and the method each token request used is recorded), a record of the method and path of every request, switches that redirect the token or user request once to a target that answers as the endpoint would, or leave it unanswered, and extra claims laid over the profile. Root export oauth2; the export list gained it. Changed outside the listed paths: packages/core/test/handler/create-auth.test.ts (the root export list) and docs/reference/configuration.md (regenerated). The review found no response body limit, only the timeout: the 1 MiB cap is BRN-0080 ruling 3, built by IMP-0059.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0001",
@@ -20650,14 +20654,14 @@
         {
           "id": "REQ-0092",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0092 r1: oauth2() and the conformance suite."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0092 r2: a provider has six required members and an optional seventh, endpoints, which validateConfig checks. Carried here in this pass."
         },
         {
           "id": "ARC-0040",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read ARC-0040 r1: the oauth2() factory."
+          "reviewed_revision": 2,
+          "review_note": "Read ARC-0040 r2: six required members and an optional seventh, endpoints; the shared request module and the 1 MiB cap; the token-answer rule; the profile mapping through own members. Carried here in this pass."
         },
         {
           "id": "ARC-0049",
@@ -20668,8 +20672,8 @@
         {
           "id": "IMP-0057",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read IMP-0057 r1: the public type and the naming rule come first."
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0057 r2: the as-built text of the merged Provider type, containment and naming rule; its contract is unchanged. Carried here in this pass."
         },
         {
           "id": "IMP-0022",
@@ -20683,15 +20687,19 @@
         {
           "revision": 1,
           "summary": "Added for review 11 (records pass 10); the lead accepted it on the spec author's rulings in review 11 under DEC-0010, as IMP-0004 did for phase 1. Not built."
+        },
+        {
+          "revision": 2,
+          "summary": "Records pass 12: the as-built text from the merged source (7fc55d3), so the lead can mark it implemented; its contract is unchanged."
         }
       ]
     },
     {
       "id": "IMP-0059",
-      "revision": 1,
+      "revision": 2,
       "kind": "task",
       "title": "Review 11 step 3: oidc(), id_token checks and the fake OIDC provider",
-      "description": "Builds: oidc() of ARC-0040, ARC-0041, ARC-0042's nonce, the fake OIDC provider of ARC-0049, and check's discovery comparison of ARC-0043, including the refusal of a token_endpoint_auth_methods_supported list without client_secret_basic (review 11 A2, A3, A7, A8 and section D; build order step 3). The sealed attempt gains the nonce, made at every start and passed to authorizationUrl; ProviderTokens gains idToken; fetchProfile gets the context of ARC-0040, with reauthenticatedAfter set from the attempt's exp for a reverify callback; openFlow refuses an attempt without a nonce. oidc() sends prompt=login and max_age=0 when reauthenticate is true. packages/core/test-support/fake-oidc.ts serves the discovery document, the JWKS, authorize, token and user-info endpoints and the switches of ARC-0049, and oidc() joins the conformance suite. Root export oidc; the export check stops refusing names that match oidc (its pattern for the generic provider goes, since REQ-0038 and REQ-0070 no longer leave it out) and its list gains oidc. The acceptance suite gains the case of goal 1 (TST-0085): the stack's copy of the example swaps shared/providers.ts for [githubForTesting(...), oidc({...})] pointing at the fake OIDC provider on loopback http with cookies.devMode, and nothing else of the example changes. docs/providers.md gains an oidc() example, the reauthentication limit when auth_time is absent and the check comparison; docs/security-model.md states the id_token checks and the limit. Owner's item (not a test, lead ruling): one real OIDC sign-in against a provider the owner already has an account with, the provider being the owner's choice, before oidc() is called done (review 11 C). Depends on: IMP-0058, IMP-0034, IMP-0035, IMP-0036, IMP-0042 and IMP-0024. Paths it may change: packages/core/src/providers/**, packages/core/src/oauth/**, packages/core/src/cli/check.ts, packages/core/src/index.ts, packages/core/test/providers/**, packages/core/test/oauth/**, packages/core/test/oauth-state/**, packages/core/test/reverify/**, packages/core/test/cli-check/**, packages/core/test-support/fake-oidc.ts, packages/core/test-support/fake-oidc.test.ts, packages/core/test-support/index.ts, tests/acceptance/app/**, tests/acceptance/exports/**, docs/providers.md, docs/security-model.md, docs/command-line.md. Done when: pnpm test:core test/providers test/oauth test/oauth-state test/reverify test/cli-check test-support passes (TST-0083, TST-0084), and after pnpm build, node tests/acceptance/exports/check-exports.mjs passes and pnpm test:browser --grep \"second provider\" passes in Chromium, Firefox and WebKit (TST-0085). Role: complex-coding. Review: security review (auth logic, tokens and secrets), covering only what this branch changes; the docs files it changes get an ordinary review. Tests it writes: TST-0083, TST-0084, TST-0085.",
+      "description": "Builds: oidc() of ARC-0040, ARC-0041, ARC-0042's nonce, the fake OIDC provider of ARC-0049, and check's discovery comparison of ARC-0043, including the refusal of a token_endpoint_auth_methods_supported list without client_secret_basic (review 11 A2, A3, A7, A8 and section D; build order step 3). The sealed attempt gains the nonce, made at every start and passed to authorizationUrl; ProviderTokens gains idToken; fetchProfile gets the context of ARC-0040, with reauthenticatedAfter set from the attempt's exp for a reverify callback; openFlow refuses an attempt without a nonce. oidc() sends prompt=login and max_age=0 when reauthenticate is true. The shared request module packages/core/src/providers/request.ts caps every provider response body at 1 MiB, for github(), oauth2() and oidc(), the JWKS fetch included; a larger body is the same failure as any other, oauth_failed (ARC-0009, BRN-0080 ruling 3). packages/core/test-support/fake-oidc.ts serves the discovery document, the JWKS, authorize, token and user-info endpoints and the switches of ARC-0049, and oidc() joins the conformance suite. Root export oidc; the export check stops refusing names that match oidc (its pattern for the generic provider goes, since REQ-0038 and REQ-0070 no longer leave it out) and its list gains oidc. The acceptance suite gains the case of goal 1 (TST-0085): the stack's copy of the example swaps shared/providers.ts for [githubForTesting(...), oidc({...})] pointing at the fake OIDC provider on loopback http with cookies.devMode, and nothing else of the example changes. docs/providers.md gains an oidc() example, the reauthentication limit when auth_time is absent and the check comparison; docs/security-model.md states the id_token checks and the limit. Owner's item (not a test, lead ruling): one real OIDC sign-in against a provider the owner already has an account with, the provider being the owner's choice, before oidc() is called done (review 11 C). Depends on: IMP-0058, IMP-0034, IMP-0035, IMP-0036, IMP-0042 and IMP-0024. Paths it may change: packages/core/src/providers/**, packages/core/src/oauth/**, packages/core/src/cli/check.ts, packages/core/src/index.ts, packages/core/test/providers/**, packages/core/test/oauth/**, packages/core/test/oauth-state/**, packages/core/test/reverify/**, packages/core/test/cli-check/**, packages/core/test-support/fake-oidc.ts, packages/core/test-support/fake-oidc.test.ts, packages/core/test-support/index.ts, tests/acceptance/app/**, tests/acceptance/exports/**, docs/providers.md, docs/security-model.md, docs/command-line.md. Done when: pnpm test:core test/providers test/oauth test/oauth-state test/reverify test/cli-check test-support passes (TST-0083, TST-0084), and after pnpm build, node tests/acceptance/exports/check-exports.mjs passes and pnpm test:browser --grep \"second provider\" passes in Chromium, Firefox and WebKit (TST-0085). Role: complex-coding. Review: security review (auth logic, tokens and secrets), covering only what this branch changes; the docs files it changes get an ordinary review. Tests it writes: TST-0083, TST-0084, TST-0085.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0001",
@@ -20762,8 +20770,8 @@
         {
           "id": "REQ-0092",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0092 r1: oidc() and check's discovery comparison."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0092 r2: a provider has six required members and an optional seventh, endpoints, which validateConfig checks. Carried here in this pass."
         },
         {
           "id": "REQ-0093",
@@ -20780,8 +20788,8 @@
         {
           "id": "ARC-0040",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read ARC-0040 r1: the oidc() factory."
+          "reviewed_revision": 2,
+          "review_note": "Read ARC-0040 r2: six required members and an optional seventh, endpoints; the shared request module and the 1 MiB cap; the token-answer rule; the profile mapping through own members. Carried here in this pass."
         },
         {
           "id": "ARC-0041",
@@ -20810,8 +20818,8 @@
         {
           "id": "IMP-0058",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read IMP-0058 r1: oauth2() and the conformance suite come first."
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0058 r2: the as-built text of oauth2(), the shared request module and the conformance suite; its contract is unchanged. Carried here in this pass."
         },
         {
           "id": "IMP-0034",
@@ -20849,15 +20857,19 @@
         {
           "revision": 1,
           "summary": "Added for review 11 (records pass 10); the lead accepted it on the spec author's rulings in review 11 under DEC-0010, as IMP-0004 did for phase 1. Not built."
+        },
+        {
+          "revision": 2,
+          "summary": "Records pass 12: the 1 MiB response cap in the shared request module, for all three factories and the JWKS (BRN-0080 ruling 3, from the security review of IMP-0058)."
         }
       ]
     },
     {
       "id": "IMP-0060",
-      "revision": 1,
+      "revision": 2,
       "kind": "task",
       "title": "Review 11 step 4: the email fields",
-      "description": "Builds: ARC-0044 and the email half of ARC-0040's profile maps (review 11 A5; build order step 4). ProviderProfile gains email? and emailVerified?; oauth2()'s profile map gains email and emailVerified and its factory refuses emailVerified mapped to the constant true; oidc()'s defaults read email and email_verified; the callback bounds and filters email (254 characters, no control character) and sets emailVerified only from the boolean true; the accounts record gains email?, emailVerified? and the lowercase loginLower? and emailLower? written beside login and email (review 11 section D), and users gains email?, in records.ts, the in-memory adapter and the Convex component's schema and validators; completeSignIn writes and updates them, users.email following the primary account; AuthApiUser gains email. No decision about identity or access reads email. github() is unchanged. CHANGELOG.md's upgrade note says the component schema gained optional fields only. docs/providers.md and docs/server-api.md say email is display data only. Depends on: IMP-0059, IMP-0008, IMP-0014, IMP-0016 and IMP-0035. Paths it may change: packages/core/src/providers/**, packages/core/src/oauth/**, packages/core/src/storage/**, packages/core/src/testing/**, packages/core/src/api/**, packages/convex/src/component/**, packages/convex/src/client/**, packages/core/test/providers/**, packages/core/test/oauth/**, packages/core/test/storage/**, packages/core/test/session/**, packages/core/test/api/**, packages/convex/test/component/**, packages/convex/test/client/**, CHANGELOG.md, docs/providers.md, docs/server-api.md. Done when: pnpm test:core test/providers test/oauth test/storage test/session test/api and pnpm test:convex test/component test/client pass (TST-0086), and pnpm check:schema passes. Role: complex-coding. Review: security review (auth logic, tokens and secrets), covering only what this branch changes; the docs files it changes get an ordinary review. Tests it writes: TST-0086.",
+      "description": "Builds: ARC-0044 and the email half of ARC-0040's profile maps (review 11 A5; build order step 4). ProviderProfile gains email? and emailVerified?; oauth2()'s profile map gains email and emailVerified and its factory refuses emailVerified mapped to the constant true; oidc()'s defaults read email and email_verified; the callback bounds and filters email (254 characters, no control character) and sets emailVerified only from the boolean true; the accounts record gains email?, emailVerified? and the lowercase loginLower? and emailLower? written beside login and email (review 11 section D), and users gains email?, in records.ts, the in-memory adapter and the Convex component's schema and validators; completeSignIn writes and updates them, users.email following the primary account; AuthApiUser gains email. No decision about identity or access reads email. github() is unchanged. CHANGELOG.md's upgrade note says the component schema gained optional fields only. docs/providers.md and docs/server-api.md say email is display data only. Depends on: IMP-0059, IMP-0008, IMP-0014, IMP-0016 and IMP-0035. Paths it may change: packages/core/src/providers/**, packages/core/src/oauth/**, packages/core/src/storage/**, packages/core/src/testing/**, packages/core/src/api/**, packages/convex/src/component/**, packages/convex/src/client/**, packages/core/test/providers/**, packages/core/test/oauth/**, packages/core/test/storage/**, packages/core/test/session/**, packages/core/test/api/**, packages/convex/test/component/**, packages/convex/test/client/**, CHANGELOG.md, docs/providers.md, docs/server-api.md, tests/acceptance/exports/phase-1-exports.json (when it adds a public name, BRN-0080 ruling 7). Done when: pnpm test:core test/providers test/oauth test/storage test/session test/api and pnpm test:convex test/component test/client pass (TST-0086), pnpm check:schema passes, and after pnpm build, node tests/acceptance/exports/check-exports.mjs passes (BRN-0080 ruling 7). Role: complex-coding. Review: security review (auth logic, tokens and secrets), covering only what this branch changes; the docs files it changes get an ordinary review. Tests it writes: TST-0086.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0001",
@@ -20940,14 +20952,14 @@
         {
           "id": "ARC-0040",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read ARC-0040 r1: the email entries of the profile maps."
+          "reviewed_revision": 2,
+          "review_note": "Read ARC-0040 r2: six required members and an optional seventh, endpoints; the shared request module and the 1 MiB cap; the token-answer rule; the profile mapping through own members. Carried here in this pass."
         },
         {
           "id": "IMP-0059",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read IMP-0059 r1: oidc()'s defaults gain email."
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0059 r2: it also builds the 1 MiB response cap for the three factories and the JWKS (BRN-0080 ruling 3). Carried here in this pass."
         },
         {
           "id": "IMP-0008",
@@ -20979,15 +20991,19 @@
         {
           "revision": 1,
           "summary": "Added for review 11 (records pass 10); the lead accepted it on the spec author's rulings in review 11 under DEC-0010, as IMP-0004 did for phase 1. Not built."
+        },
+        {
+          "revision": 2,
+          "summary": "Records pass 12: the export check in its checks and the export list in its paths (BRN-0080 ruling 7)."
         }
       ]
     },
     {
       "id": "IMP-0061",
-      "revision": 1,
+      "revision": 2,
       "kind": "task",
       "title": "Review 11 step 5: admin reads and routes in core, and the Convex component's functions",
-      "description": "Builds: ARC-0045 and ARC-0046 (review 11 B2 to B6, addendum B8 1 and 2; build order step 5). Config: admins.userIds (default empty) and rateLimits.admin_read and rateLimits.admin_write in the definition table, nine buckets, regenerated reference. Storage: actorUserId on authEvents and the optional actorUserId argument of recordEvent and writeSessionEvents; the indexes accounts.by_loginLower, accounts.by_emailLower, users.by_bannedAt and authEvents.by_userId_actorUserId in records.ts, the in-memory adapter and the Convex component's schema; the storage contract suite gains a case that both adapters order an absent field before any value; the flows adminListUsers, adminGetUser, adminListSessions and adminListEvents (with the users map of addendum B8 1) and the admin writes that pass the actor id, registered in the flow registry so the component runs them; cleanupBatch keeps events that carry an actorUserId, and the property test of TST-0076 is scoped to match: no event written by the user's own flows outlives the session row it names, and admin actor events kept after their target's deletion are excluded by design (review 11 section D). Routes: packages/core/src/admin with the nine routes of ARC-0046 in its order of checks, in the route table only when admins.userIds is not empty, the search and banned filter combining by AND (addendum B8 2), responses from allow-lists with Cache-Control: no-store, and the scoped exception to ARC-0026. The Convex package's prefix route and the proxy already forward every path under basePath, so they need no change; the component's storage adapter gains the new operations if its operation list names them. docs/server-api.md describes the admin routes beside the server API and that the internal ban stays; docs/security-model.md describes the admin surface, the 404 for non-admins and the kept actor events; docs/configuration.md describes admins.userIds; CHANGELOG.md's upgrade note lists the new optional field and indexes. Depends on: IMP-0060, IMP-0012, IMP-0013, IMP-0014, IMP-0015, IMP-0016, IMP-0033, IMP-0037 and IMP-0040. Paths it may change: packages/core/src/admin/**, packages/core/src/handler/**, packages/core/src/config/**, packages/core/src/ratelimit/**, packages/core/src/storage/**, packages/core/src/testing/**, packages/core/src/api/**, packages/convex/src/component/**, packages/convex/src/client/**, packages/core/test/admin/**, packages/core/test/handler/**, packages/core/test/config/**, packages/core/test/storage/**, packages/core/test/audit/**, packages/core/test/revoke/**, packages/core/test/purge/**, packages/core/test/ratelimit/**, packages/convex/test/component/**, packages/convex/test/client/**, docs/server-api.md, docs/security-model.md, docs/configuration.md, docs/reference/configuration.md (regenerated with pnpm docs:generate), CHANGELOG.md. Done when: pnpm test:core test/admin test/handler test/config test/storage test/audit test/revoke test/purge test/ratelimit passes (TST-0087, TST-0088, TST-0089), pnpm test:convex test/component test/client passes (TST-0090), and pnpm check:docs and pnpm check:schema pass. Role: complex-coding. Review: security review (auth logic, tokens, sessions and admin authorisation), covering only what this branch changes; the docs files it changes get an ordinary review. Tests it writes: TST-0087, TST-0088, TST-0089, TST-0090.",
+      "description": "Builds: ARC-0046 and ARC-0045, except the search by login and by email, its two indexes and email in the admin responses, which are IMP-0065 (review 11 B2 to B6, addendum B8 1 and 2; build order step 5; built in two parts by BRN-0080 ruling 4). Merged as 4c23c2e, with the export list completed by the lead as ccc821a; this text describes the merged source (records pass 12). Config: admins.userIds (default empty; each entry a user id of 1 to 64 printable ASCII characters, U+0021 to U+007E, through MAX_USER_ID_LENGTH and isUserIdText of packages/core/src/config) and rateLimits.admin_read (300 per 600 s) and rateLimits.admin_write (30 per 600 s) in the definition table, nine buckets, regenerated reference. Storage: actorUserId? on authEvents; recordEvent and recordSessionEvent take an optional actorUserId and refuse one that is not non-empty text; the five existing operations banUser, unbanUser, deleteUserStart, revokeSession and revokeAllSessions take an optional actorUserId, which only the admin routes pass and the server API never sends, so their events carry the admin beside the user; the indexes users.by_bannedAt [bannedAt] and authEvents.by_userId_actorUserId [userId, actorUserId] in records.ts, the in-memory adapter and the Convex component's schema; the storage contract suite gains a case that both adapters order a missing field before any value and find the rows without it by equality with undefined, and a case that cleanupBatch deletes a user's own events and keeps those an admin wrote, reading no kept row. cleanupBatch reads the deleted user's events through authEvents.by_userId_actorUserId with userId equal and actorUserId absent, so an event that carries an actorUserId is never read and stays until the retention sweep removes it; the property test of TST-0076 is scoped to match: no event written by the user's own flows outlives the session row it names, and admin actor events kept after their target's deletion are excluded by design (review 11 section D). The flows adminListUsers, adminGetUser, adminListSessions and adminListEvents are in packages/core/src/storage/flows/admin.ts, registered in the flow registry, each building its answer from an allow-list; a user marked deleted is answered as missing and left out of lists and of the users map. adminListUsers with no search pages at most 100 users in creation order with the listUsers cursor, or, with banned, through users.by_bannedAt above 0, oldest ban first, with a cursor holding the ban time and the row id that still works after its user is unbanned; with a search, the user whose stored id equals the text exactly (BRN-0080 ruling 2), then the banned filter (AND), at most 100 with truncated and no cursor; a search takes no cursor; each entry is {id, displayName, avatarUrl, createdAt, bannedAt}. adminGetUser gives the user without privateMetadata and at most 100 accounts as {provider, login, linkedAt}, or null for a missing or deleted user. adminListSessions keeps listSessions' bounds, each {sessionId, createdAt, expiresAt, userAgent} with the user agent cut to 256 UTF-16 units, and truncated. adminListEvents reads one user's events through authEvents.by_userId or the site's through authEvents.by_at, newest first, 100 per page, each {type, at, userId?, sessionId?, reason?, actorUserId?}, with a cursor naming the last event row (refused when it names no event or another user's), and users: for each distinct user and actor id on the page, in the order first seen, {displayName, login?} from the user row and its earliest linked account, at most two reads per id. Routes: packages/core/src/admin/index.ts with the nine routes of ARC-0046, in the route table only when admins.userIds is not empty, when the handler's wiring check also requires the admin storage operations. The handler matches the path, the method (405 with Allow) and, for a POST, the Origin before handleAdmin runs; then come the Bearer token (the scheme in any case, verified locally, never taken from a cookie), the admins list, checkSession (live, and owned by the token's sub), one hit on admin_read or admin_write per session, the input, the target and, for ban, unban and delete only, reverification. A failure at the token, the list or the session is the handler's own 404 for a path that does not exist, from the same renderer with the same status, body and headers, and nothing is logged; the token and list checks make no storage call and the session check makes one checkSession read whatever the reason. resolveUser (BRN-0080 ruling 2): a userId the request names is looked up with adminGetUser; no user, or a deleted one, is 404 not_found, and a row whose stored id differs from the text is 400 invalid_request; every later read and write is given the stored id. A write naming the caller or a listed admin is 400 invalid_request, by the request's text before any storage call and again by the stored id, before reverification and before any write; the single revoke also needs the session's stored owner to be the stored target (404 otherwise) and answers 200 with nothing written for a target's session that has already ended; ban, unban and delete need the session row's lastVerifiedAt within reverification.maxAgeSeconds, a stamp ahead of the clock by no more than clockSkewSeconds counting as now; delete answers 200 when another request deleted the user after the target check. Input limits: a query parameter not on the route's list, or given twice, is 400 invalid_request; a search term is 1 to 254 characters with no control character and no space at either end; banned is only 1; a cursor is at most 512 characters of [A-Za-z0-9._-]; a userId is 1 to 64 printable ASCII characters; a POST body is read as a stream and abandoned past 4,096 bytes, and must be strict UTF-8 JSON holding an object with exactly userId (and, for the single revoke, sessionId of 22 base64url characters), a repeated key refused. Every body is built field by field; user detail is {user: {id, displayName, avatarUrl, createdAt, bannedAt, publicMetadata}, accounts, isAdmin}; every response carries Cache-Control: private, no-store; a throw past the admin check is 503 unavailable; a refusal past the admin check is logged as admin.refused or admin.failed with the code only. Convex: the component's queries adminListUsers, adminGetUser, adminListSessions and adminListEvents and the five mutations with the optional actorUserId; the storage adapter (packages/convex/src/client/storage-adapter.ts) passes actorUserId only when an admin route gave one and runs the four reads as queries, and the server API's operations never send it; the committed packages/convex/src/component/_generated/component.ts was edited by hand for the new functions and arguments, and packages/convex/test/component/schema.test.ts checks that it declares exactly the public functions with the arguments their validators accept. The prefix route and the proxy already forward every path under basePath and needed no change. The export list tests/acceptance/exports/phase-1-exports.json holds the ten storage types the routes added to @evo-auth/core/storage (AdminEventEntry, AdminEventUser, AdminListEventsInput, AdminListEventsOutcome, AdminListUsersInput, AdminListUsersOutcome, AdminSessionEntry, AdminSessionList, AdminUserEntry and AdminUserView), added by the lead as ccc821a after the gate's export check failed on the merge (BRN-0080 ruling 7). docs/server-api.md describes the admin routes beside the server API and that the internal ban stays; docs/security-model.md the admin surface, the 404 for non-admins and the kept actor events; docs/configuration.md admins.userIds and how an operator finds and adds their own id; CHANGELOG.md's upgrade note the new optional field and the two indexes. Depends on: IMP-0012, IMP-0013, IMP-0014, IMP-0015, IMP-0016, IMP-0033, IMP-0037 and IMP-0040. Paths it may change: packages/core/src/admin/**, packages/core/src/handler/**, packages/core/src/config/**, packages/core/src/ratelimit/**, packages/core/src/storage/**, packages/core/src/testing/**, packages/core/src/api/**, packages/convex/src/component/**, packages/convex/src/client/**, packages/core/test/admin/**, packages/core/test/handler/**, packages/core/test/config/**, packages/core/test/storage/**, packages/core/test/audit/**, packages/core/test/revoke/**, packages/core/test/purge/**, packages/core/test/ratelimit/**, packages/convex/test/component/**, packages/convex/test/client/**, tests/acceptance/exports/phase-1-exports.json (BRN-0080 ruling 7), docs/server-api.md, docs/security-model.md, docs/configuration.md, docs/reference/configuration.md (regenerated with pnpm docs:generate), CHANGELOG.md. Done when: pnpm test:core test/admin test/handler test/config test/storage test/audit test/revoke test/purge test/ratelimit passes (TST-0087, TST-0088, TST-0089), pnpm test:convex test/component test/client passes (TST-0090), pnpm check:docs and pnpm check:schema pass, and after pnpm build, node tests/acceptance/exports/check-exports.mjs passes (BRN-0080 ruling 7). Role: complex-coding. Review: security review (auth logic, tokens, sessions and admin authorisation), covering only what this branch changes; the docs files it changes get an ordinary review. Round 1 failed on the text comparison BRN-0080 ruling 2 settles and on a missing test that the routes take no token from a cookie; round 2 passed. Tests it writes: TST-0087, TST-0088, TST-0089, TST-0090.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0001",
@@ -21064,8 +21080,8 @@
         {
           "id": "REQ-0099",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0099 r1: the routes and their protections."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0099 r2: the reworded non-admin answer, with 405 and 403 before the token (BRN-0080 ruling 1), and the stored-id rule (ruling 2). Carried here in this pass."
         },
         {
           "id": "REQ-0100",
@@ -21094,14 +21110,8 @@
         {
           "id": "ARC-0046",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read ARC-0046 r1: the routes and their order of checks."
-        },
-        {
-          "id": "IMP-0060",
-          "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read IMP-0060 r1: the email fields the search reads come first."
+          "reviewed_revision": 2,
+          "review_note": "Read ARC-0046 r2: a non-admin cannot tell a failed admin check from a missing route, with 405 and 403 first (BRN-0080 ruling 1), and the stored-id rule at the target step (ruling 2). Carried here in this pass."
         },
         {
           "id": "IMP-0012",
@@ -21157,15 +21167,19 @@
         {
           "revision": 1,
           "summary": "Added for review 11 (records pass 10); the lead accepted it on the spec author's rulings in review 11 under DEC-0010, as IMP-0004 did for phase 1. Not built. It carries the author's addendum B8, given after the records brief."
+        },
+        {
+          "revision": 2,
+          "summary": "Records pass 12: describes what is merged (4c23c2e, ccc821a), so the lead can mark it implemented. The search by login and by email, accounts.by_loginLower and accounts.by_emailLower, and email in the admin responses move to IMP-0065 (BRN-0080 ruling 4), so the dependency on IMP-0060 goes; resolveUser and the stored-id rule (ruling 2), the input limits, the hand-edited component.ts and the export list (ruling 7) are added."
         }
       ]
     },
     {
       "id": "IMP-0062",
-      "revision": 2,
+      "revision": 3,
       "kind": "task",
       "title": "Review 11 step 6: AdminPanel",
-      "description": "Builds: ARC-0047 (review 11 B1, B7, addendum B8 3; build order step 6). The owner approved the mockup PRD/mockups/REQ-0091.html on 12 November 2026 (design B; REQ-0091 r2, DEC-0010); the page is built to it, on the token set IMP-0064 puts in the package stylesheet. The entry @evo-auth/react/admin (packages/react/package.json export \"./admin\", built to dist/admin) exports AdminPanel and its props type; the panel's views, its use of the response's users map, its not-available state on 404, no write control on itself or another admin, and ban, unban and delete through UserProfile's reverification flow and a fresh confirm click, with the pending action and target carried as UserProfile carries its pending delete. Strings join the overridable localization, styles the package stylesheet, with the existing CSS variables and class-name slots; desktop only. UserProfile shows the signed-in user's own id. The example app gains a page, examples/tanstack-convex/src/routes/admin.tsx, mounting AdminPanel, and its shared config sets admins.userIds to an empty list with a comment saying where an operator puts their id. The acceptance suite gains the case of goal 2 (TST-0092), with the stack's copy listing the signed-in test user as an admin. The export check's list gains the admin entry. docs/react.md describes AdminPanel, and docs/react.md and docs/configuration.md show how an operator adds their own id to admins.userIds: sign in, copy the id UserProfile shows, add it to admins.userIds in the shared config module, and deploy (review 11 section D). Depends on: IMP-0061, IMP-0019, IMP-0043, IMP-0046, IMP-0024 and IMP-0064 (the approved look's tokens); the owner's approval of REQ-0091's mockup is given. Paths it may change: packages/react/src/admin/**, packages/react/src/components/userProfile.tsx, packages/react/src/components/reverify.ts, packages/react/src/localization/**, packages/react/src/appearance/**, packages/react/src/styles.css, packages/react/package.json, packages/react/tsconfig.json, packages/react/test/admin/**, packages/react/test/components/**, examples/tanstack-convex/src/routes/admin.tsx, examples/tanstack-convex/src/routeTree.gen.ts (generated), examples/tanstack-convex/shared/auth-config.ts, tests/acceptance/app/**, tests/acceptance/exports/**, docs/react.md, docs/configuration.md. Done when: pnpm test:react test/admin test/components passes (TST-0091); pnpm build and pnpm check:packed pass and show the admin entry in the packed manifest; node tests/acceptance/exports/check-exports.mjs passes; pnpm test:browser --grep \"admin\" passes in Chromium, Firefox and WebKit (TST-0092); and screenshots of every view at desktop width, taken in a real browser against the fake GitHub, match the approved mockup with no overflow or clipped text. Role: frontend. Review: security review (auth logic, tokens, sessions and admin authorisation), covering only what this branch changes; the docs files it changes get an ordinary review. Tests it writes: TST-0091, TST-0092.",
+      "description": "Builds: ARC-0047 (review 11 B1, B7, addendum B8 3; build order step 6). The owner approved the mockup PRD/mockups/REQ-0091.html on 12 November 2026 (design B; REQ-0091 r2, DEC-0010); the page is built to it, on the token set IMP-0064 puts in the package stylesheet. The entry @evo-auth/react/admin (packages/react/package.json export \"./admin\", built to dist/admin) exports AdminPanel and its props type; the panel's views, its use of the response's users map, its not-available state on 404, no write control on itself or another admin, and ban, unban and delete through UserProfile's reverification flow and a fresh confirm click, with the pending action and target carried as UserProfile carries its pending delete. Strings join the overridable localization, styles the package stylesheet, with the existing CSS variables and class-name slots; desktop only. UserProfile shows the signed-in user's own id. A control's only edge meets 3:1 against its surroundings: the mockup's soft danger button, whose edge is --evo-color-danger-border alone at about 1.5:1 in light, takes an outline that does (BRN-0080 ruling 5, REQ-0029). The example app gains a page, examples/tanstack-convex/src/routes/admin.tsx, mounting AdminPanel, and its shared config sets admins.userIds to an empty list with a comment saying where an operator puts their id. The acceptance suite gains the case of goal 2 (TST-0092), with the stack's copy listing the signed-in test user as an admin; it finds the second user by searching their user id until IMP-0065 merges, and by their login after it (BRN-0080 ruling 4). The export check's list gains the admin entry. docs/react.md describes AdminPanel, and docs/react.md and docs/configuration.md show how an operator adds their own id to admins.userIds: sign in, copy the id UserProfile shows, add it to admins.userIds in the shared config module, and deploy (review 11 section D). Depends on: IMP-0061, IMP-0019, IMP-0043, IMP-0046, IMP-0024 and IMP-0064 (the approved look's tokens); the owner's approval of REQ-0091's mockup is given. Paths it may change: packages/react/src/admin/**, packages/react/src/components/userProfile.tsx, packages/react/src/components/reverify.ts, packages/react/src/localization/**, packages/react/src/appearance/**, packages/react/src/styles.css, packages/react/package.json, packages/react/tsconfig.json, packages/react/test/admin/**, packages/react/test/components/**, examples/tanstack-convex/src/routes/admin.tsx, examples/tanstack-convex/src/routeTree.gen.ts (generated), examples/tanstack-convex/shared/auth-config.ts, tests/acceptance/app/**, tests/acceptance/exports/**, docs/react.md, docs/configuration.md. Done when: pnpm test:react test/admin test/components passes (TST-0091); pnpm build and pnpm check:packed pass and show the admin entry in the packed manifest; node tests/acceptance/exports/check-exports.mjs passes; pnpm test:browser --grep \"admin\" passes in Chromium, Firefox and WebKit (TST-0092); and screenshots of every view at desktop width, taken in a real browser against the fake GitHub, match the approved mockup with no overflow or clipped text. Role: frontend. Review: security review (auth logic, tokens, sessions and admin authorisation), covering only what this branch changes; the docs files it changes get an ordinary review. Tests it writes: TST-0091, TST-0092.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0001",
@@ -21254,14 +21268,14 @@
         {
           "id": "ARC-0047",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read ARC-0047 r1: AdminPanel and its entry."
+          "reviewed_revision": 2,
+          "review_note": "Read ARC-0047 r2: a control's only edge meets 3:1, so the soft danger button takes an outline that does (BRN-0080 ruling 5). Carried here in this pass."
         },
         {
           "id": "IMP-0061",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read IMP-0061 r1: the admin routes the page calls."
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0061 r2: it describes what is merged; the search by login and by email, its indexes and email in the admin responses moved to IMP-0065, and the admin routes and reads it built are unchanged. Carried here in this pass."
         },
         {
           "id": "IMP-0019",
@@ -21290,8 +21304,8 @@
         {
           "id": "IMP-0064",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read IMP-0064 r1: the token set of the approved look, which the admin page is built on."
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0064 r2: the as-built token set, the five values that differ from the mockup, icons.tsx and the example's own pages. Carried here in this pass."
         }
       ],
       "evidence": [],
@@ -21303,15 +21317,19 @@
         {
           "revision": 2,
           "summary": "Records pass 11 (BRN-0079): depends on IMP-0064, because the admin page is built on the same tokens; the text no longer says the mockup approval is pending, since the owner approved design B on 2026-11-12 (REQ-0091 r2)."
+        },
+        {
+          "revision": 3,
+          "summary": "Records pass 12: the browser case searches by user id until IMP-0065 merges, then by login (BRN-0080 ruling 4). It also carries BRN-0080 ruling 5: the soft danger button's outline meets 3:1."
         }
       ]
     },
     {
       "id": "IMP-0063",
-      "revision": 1,
+      "revision": 2,
       "kind": "task",
       "title": "Review 11 step 7: explicit account linking and unlinking",
-      "description": "Builds: ARC-0048 and ARC-0042's link intent (review 11 A6; build order step 7). Core: GET {basePath}/{provider}/start?intent=link (the session read as at reverify start, a fresh lastVerifiedAt required, intent link sealed with the session id, reauthenticate true); the callback's link branch with the storage operation linkAccount; POST {basePath}/account/unlink, a self-service route behind reverification, refusing another user's or a missing account with 404 and the last account with 400, recomputing users.email; GET /me's accounts gain providerUserId. A link that inserts an account records account_linked and an unlink account_unlinked, each with userId, provider and providerUserId and no sessionId: the two types join the event types, authEvents gains provider? and providerUserId? in records.ts, the in-memory adapter and the Convex component, and the admin events entries carry the two fields when present (review 11 section D); CHANGELOG.md's upgrade note lists the new event types and fields. Convex: the component runs linkAccount and the unlink operation. React: UserProfile lists each configured provider with Connect account (reverification flow, confirm click, then the link start) and each account with an unlink button when more than one remains, with overridable strings. docs/react.md and docs/providers.md describe linking; docs/security-model.md says linking never uses an email and why. Depends on: IMP-0062, IMP-0059, IMP-0060, IMP-0015 and IMP-0036. Paths it may change: packages/core/src/oauth/**, packages/core/src/storage/**, packages/core/src/selfservice/**, packages/core/src/handler/**, packages/core/src/audit/**, packages/core/src/admin/**, packages/core/src/testing/**, packages/convex/src/component/**, packages/convex/src/client/**, packages/react/src/components/userProfile.tsx, packages/react/src/components/reverify.ts, packages/react/src/hooks/**, packages/react/src/localization/**, packages/core/test/oauth/**, packages/core/test/oauth-state/**, packages/core/test/selfservice/**, packages/core/test/handler/**, packages/core/test/storage/**, packages/core/test/audit/**, packages/core/test/admin/**, packages/convex/test/component/**, packages/react/test/components/**, packages/react/test/hooks/**, docs/react.md, docs/providers.md, docs/security-model.md, CHANGELOG.md. Done when: pnpm test:core test/oauth test/oauth-state test/selfservice test/handler test/storage test/audit test/admin, pnpm test:convex test/component and pnpm test:react test/components test/hooks pass (TST-0093). Role: complex-coding. Review: security review (auth logic, tokens, sessions and admin authorisation), covering only what this branch changes; the docs files it changes get an ordinary review. Tests it writes: TST-0093.",
+      "description": "Builds: ARC-0048 and ARC-0042's link intent (review 11 A6; build order step 7). Core: GET {basePath}/{provider}/start?intent=link (the session read as at reverify start, a fresh lastVerifiedAt required, intent link sealed with the session id, reauthenticate true); the callback's link branch with the storage operation linkAccount; POST {basePath}/account/unlink, a self-service route behind reverification, refusing another user's or a missing account with 404 and the last account with 400, recomputing users.email; GET /me's accounts gain providerUserId. A link that inserts an account records account_linked and an unlink account_unlinked, each with userId, provider and providerUserId and no sessionId: the two types join the event types, authEvents gains provider? and providerUserId? in records.ts, the in-memory adapter and the Convex component, the two fields take the bounds of the account fields (provider the provider id grammar, providerUserId 1 to 255 characters), the admin events entries carry them when present, and nothing GET /me returns carries them (review 11 section D); CHANGELOG.md's upgrade note lists the new event types and fields. Convex: the component runs linkAccount and the unlink operation. React: UserProfile lists each configured provider with Connect account (reverification flow, confirm click, then the link start) and each account with an unlink button when more than one remains, with overridable strings. docs/react.md and docs/providers.md describe linking; docs/security-model.md says linking never uses an email and why. Depends on: IMP-0062, IMP-0059, IMP-0060, IMP-0015 and IMP-0036. Paths it may change: packages/core/src/oauth/**, packages/core/src/storage/**, packages/core/src/selfservice/**, packages/core/src/handler/**, packages/core/src/audit/**, packages/core/src/admin/**, packages/core/src/testing/**, packages/convex/src/component/**, packages/convex/src/client/**, packages/react/src/components/userProfile.tsx, packages/react/src/components/reverify.ts, packages/react/src/hooks/**, packages/react/src/localization/**, packages/core/test/oauth/**, packages/core/test/oauth-state/**, packages/core/test/selfservice/**, packages/core/test/handler/**, packages/core/test/storage/**, packages/core/test/audit/**, packages/core/test/admin/**, packages/convex/test/component/**, packages/react/test/components/**, packages/react/test/hooks/**, docs/react.md, docs/providers.md, docs/security-model.md, CHANGELOG.md, tests/acceptance/exports/phase-1-exports.json (when it adds a public name, BRN-0080 ruling 7). Done when: pnpm test:core test/oauth test/oauth-state test/selfservice test/handler test/storage test/audit test/admin, pnpm test:convex test/component and pnpm test:react test/components test/hooks pass (TST-0093), and after pnpm build, node tests/acceptance/exports/check-exports.mjs passes (BRN-0080 ruling 7). Role: complex-coding. Review: security review (auth logic, tokens, sessions and admin authorisation), covering only what this branch changes; the docs files it changes get an ordinary review. Tests it writes: TST-0093.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0001",
@@ -21394,8 +21412,8 @@
         {
           "id": "ARC-0048",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read ARC-0048 r1: the linking flow and the unlink route."
+          "reviewed_revision": 2,
+          "review_note": "Read ARC-0048 r2: the events' provider and providerUserId take the account fields' bounds, show in the admin's event list and never in GET /me. Carried here in this pass."
         },
         {
           "id": "ARC-0042",
@@ -21406,20 +21424,20 @@
         {
           "id": "IMP-0062",
           "relation": "depends_on",
-          "reviewed_revision": 2,
-          "review_note": "Read IMP-0062 r2: gains the dependency on IMP-0064 and states the approved mockup; no change needed here."
+          "reviewed_revision": 3,
+          "review_note": "Read IMP-0062 r3: the browser case searches by user id until IMP-0065 merges, and the soft danger button's outline meets 3:1. Carried here in this pass."
         },
         {
           "id": "IMP-0059",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read IMP-0059 r1: the nonce and the intent handling of the sealed attempt."
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0059 r2: it also builds the 1 MiB response cap for the three factories and the JWKS (BRN-0080 ruling 3). Carried here in this pass."
         },
         {
           "id": "IMP-0060",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read IMP-0060 r1: linked accounts carry the email fields."
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0060 r2: the export check joins its checks and the export list its paths (BRN-0080 ruling 7); the email fields are unchanged. Carried here in this pass."
         },
         {
           "id": "IMP-0015",
@@ -21439,15 +21457,19 @@
         {
           "revision": 1,
           "summary": "Added for review 11 (records pass 10); the lead accepted it on the spec author's rulings in review 11 under DEC-0010, as IMP-0004 did for phase 1. Not built."
+        },
+        {
+          "revision": 2,
+          "summary": "Records pass 12: the events' provider and providerUserId bounds, their place in the admin's event list and their absence from GET /me (review 11 section D); the export check in its checks and the export list in its paths (BRN-0080 ruling 7)."
         }
       ]
     },
     {
       "id": "IMP-0064",
-      "revision": 1,
+      "revision": 2,
       "kind": "task",
       "title": "Restyle SignIn, UserButton and UserProfile to the approved look",
-      "description": "Builds: the default look of ARC-0019 r11 and REQ-0029 r6 for the styled components of ARC-0018. Source: the approved mockup PRD/mockups/REQ-0091.html, state \"Existing components in this look\", in light and dark. packages/react/src/styles.css takes the token set of that look: the --evo-* declarations at the top of the mockup, light by default and dark under prefers-color-scheme or data-evo-theme as now, keeping every token name the stylesheet already has and adding the others (among them --evo-shadow-*), without --evo-color-host-bg and --evo-color-host-mark, which draw only the mockup's host page. --evo-color-border, the outline of inputs and secondary buttons, is changed from the mockup's value until it meets 3:1 against the backgrounds it sits on, in light and dark. SignIn, UserButton (its trigger and avatar menu) and UserProfile are restyled to match that state. What they do, their part names and class-name slots, their strings, their keyboard operation and focus handling, and the appearance option stay as they are; no style attribute, no inline script and no colour outside the token declarations, as today. docs/react.md lists the variables appearance.variables accepts and gains the new names; the example app's own stylesheet, examples/tanstack-convex/src/styles/app.css, which repeats the old colours in its --app-* variables, takes the new values so the example's pages match the components. Desktop only, by the owner's UI rule; the existing 320 px overflow check of the browser suite (TST-0062) stays and must still pass. Depends on: IMP-0019 and IMP-0043. IMP-0062 (AdminPanel) depends on this task, because the admin page is built on the same tokens. Paths it may change: packages/react/src/styles.css, packages/react/src/components/** (markup and classes the look needs; no change of behaviour, part names or strings), packages/react/test/components/**, docs/react.md, examples/tanstack-convex/src/styles/app.css. Done when: TST-0096 passes (pnpm test:react test/components); pnpm test:browser passes in Chromium, Firefox and WebKit; and the lead has compared screenshots of SignIn, UserButton's open menu and UserProfile, built and taken in a real browser at 1440 CSS pixels wide in light and in dark, with the mockup's state \"Existing components in this look\" in the same theme. Role: frontend. Review: ordinary. Tests it writes: TST-0096.",
+      "description": "Builds: the default look of ARC-0019 r11 and REQ-0029 r6 for the styled components of ARC-0018. Source: the approved mockup PRD/mockups/REQ-0091.html, state \"Existing components in this look\", in light and dark. packages/react/src/styles.css takes the token set of that look: the --evo-* declarations at the top of the mockup, light by default and dark under prefers-color-scheme or data-evo-theme as now, keeping every token name the stylesheet already has and adding the others (among them --evo-shadow-*), without --evo-color-host-bg and --evo-color-host-mark, which draw only the mockup's host page. --evo-color-border, the outline of inputs and secondary buttons, is changed from the mockup's value until it meets 3:1 against the backgrounds it sits on, in light and dark. SignIn, UserButton (its trigger and avatar menu) and UserProfile are restyled to match that state. What they do, their part names and class-name slots, their strings, their keyboard operation and focus handling, and the appearance option stay as they are; no style attribute, no inline script and no colour outside the token declarations, as today. docs/react.md lists the variables appearance.variables accepts and gains the new names; the example app's own stylesheet, examples/tanstack-convex/src/styles/app.css, which repeats the old colours in its --app-* variables, takes the new values so the example's pages match the components. Desktop only, by the owner's UI rule; the existing 320 px overflow check of the browser suite (TST-0062) stays and must still pass. Depends on: IMP-0019 and IMP-0043. IMP-0062 (AdminPanel) depends on this task, because the admin page is built on the same tokens. Paths it may change: packages/react/src/styles.css, packages/react/src/components/** (markup and classes the look needs; no change of behaviour, part names or strings), packages/react/test/components/**, docs/react.md, examples/tanstack-convex/src/styles/app.css. Done when: TST-0096 passes (pnpm test:react test/components); pnpm test:browser passes in Chromium, Firefox and WebKit; and the lead has compared screenshots of SignIn, UserButton's open menu and UserProfile, built and taken in a real browser at 1440 CSS pixels wide in light and in dark, with the mockup's state \"Existing components in this look\" in the same theme. Role: frontend. Review: ordinary. Tests it writes: TST-0096. As built (merged as c1ede0a, described from the source; records pass 12). packages/react/src/styles.css declares every token on .evo-root under :where(): a warm neutral scale (--evo-color-neutral-0 to -900) that the light role tokens name, redefined for dark so the roles follow it; the role, status, avatar, tile, code and toast colours; --evo-shadow-*, --evo-radius-*, --evo-space-*, --evo-font-*, --evo-focus-ring, --evo-duration and --evo-ease; light by default, dark under prefers-color-scheme, and data-evo-theme=\"light\" or \"dark\" on an ancestor repeating the two sets exactly and winning over the media query. Every rule is one :where() with no !important, and motion respects prefers-reduced-motion. Five colour values differ from the mockup, each to meet its contrast rule: --evo-color-border (light #8e8d88, dark #6c6a67; the mockup's #cbc9c2 and #45433f), --evo-color-border-strong, its hover (light #82817b, dark #797772; the mockup's #b0aea6 and #57554f), the new opaque --evo-color-focus-ring (light #7c8ad4, dark #6069a2), which --evo-focus-ring draws outside a 2 px ring of --evo-color-bg, --evo-color-code-gutter, the line numbers beside code (light #73726d, dark #81807b; the mockup's #a9a8a1 and #5b5a54), and dark --evo-color-danger-hover (#d0453e; the mockup's #d2463f). packages/react/src/components/icons.tsx draws the decorative marks without a style attribute: Icon, inline SVG line icons (16 units, a 1.5 stroke in the current colour) marked data-evo-icon and hidden from assistive technology; ProviderTile, a span whose data-evo-tile picks one of three colours by the provider's place in the public config and whose data-evo-glyph, the label's first character upper-cased, the stylesheet draws with content: attr(); the avatar's data-evo-hue, one of eight colour pairs from a hash of the name; and the dialog's data-evo-dialog-icon. SignIn's provider buttons show the tile, the text and a chevron, the marks hidden so the name is the text. The example app's own stylesheet (examples/tanstack-convex/src/styles/app.css) takes the token values in its --app-* variables, light and dark, and styles the example's own pages in the approved look: the header links, the Sign in control, the sign-in card centred in the content column and body links (BRN-0080 ruling 6). docs/react.md lists every variable appearance.variables accepts, by family. Review notes logged, not fixed: the example's links have no forced-colours focus fallback; the danger zone's heading and description run together for a screen reader; the contrast pairs are listed by hand; a label whose first letter upper-cases to two letters gives a two-letter tile; dialogs have no entrance animation, because the test's CSS reader does not handle @keyframes.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0001",
@@ -21512,8 +21534,8 @@
         {
           "id": "ARC-0019",
           "relation": "implements",
-          "reviewed_revision": 11,
-          "review_note": "Read ARC-0019 r11: the token set, the kept names, the shadow family, the host-page tokens left out and the border change."
+          "reviewed_revision": 12,
+          "review_note": "Read ARC-0019 r12: five colour values differ from the mockup for contrast, and decorative marks are drawn through data attributes, with no style attribute. Carried here in this pass."
         },
         {
           "id": "ARC-0018",
@@ -21539,15 +21561,137 @@
         {
           "revision": 1,
           "summary": "Added in records pass 11 for the approved look (BRN-0079); the lead accepted it under DEC-0010. The restyle as its own task is the lead's choice; the look is the owner's approval of design B."
+        },
+        {
+          "revision": 2,
+          "summary": "Records pass 12: the as-built text from the merged source (c1ede0a), so the lead can mark it implemented: the token set, the five values that differ from the mockup, icons.tsx and the example's own pages (BRN-0080 ruling 6)."
+        }
+      ]
+    },
+    {
+      "id": "IMP-0065",
+      "revision": 1,
+      "kind": "task",
+      "title": "Review 11 step 5, second part: the admin search by login and by email, and email in the admin responses",
+      "description": "Builds: what IMP-0061 left of ARC-0045 and ARC-0046 (BRN-0080 ruling 4; review 11 B4 and section D). The indexes accounts.by_loginLower [loginLower] and accounts.by_emailLower [emailLower], over the lowercase fields IMP-0060 writes, in records.ts, the in-memory adapter and the Convex component's schema. adminListUsers' search adds, beside the user whose stored id equals the text, the users of the accounts whose loginLower equals the lowercased text and of those whose emailLower equals it, deduplicated, then the banned filter (AND), at most 100 with truncated and no cursor; a deleted user is left out; there is no prefix or partial match. email joins the admin user entry ({id, displayName, avatarUrl, email, createdAt, bannedAt}) and user detail (the user's email, and each account's email and emailVerified), from IMP-0060's fields, built from the allow-lists as now. No decision about identity or access reads email: the search's result is shown and never acted on automatically (review 11 section D). CHANGELOG.md's upgrade note lists the two indexes; docs/server-api.md says the search takes an id, a login or an email in any letter case. Depends on: IMP-0060 and IMP-0061. Paths it may change: packages/core/src/storage/**, packages/core/src/admin/**, packages/core/src/testing/**, packages/convex/src/component/**, packages/convex/src/client/**, packages/core/test/admin/**, packages/core/test/storage/**, packages/convex/test/component/**, packages/convex/test/client/**, tests/acceptance/exports/phase-1-exports.json (when it adds a public name, BRN-0080 ruling 7), docs/server-api.md, CHANGELOG.md. Done when: pnpm test:core test/admin test/storage and pnpm test:convex test/component test/client pass (TST-0097, with TST-0087 to TST-0090 still passing), pnpm check:schema and pnpm check:docs pass, and after pnpm build, node tests/acceptance/exports/check-exports.mjs passes (BRN-0080 ruling 7). Role: complex-coding. Review: security review (admin authorisation and what an admin response carries), covering only what this branch changes; the docs files it changes get an ordinary review. Tests it writes: TST-0097.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0001",
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0019",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0022",
+        "BRN-0023",
+        "BRN-0024",
+        "BRN-0025",
+        "BRN-0026",
+        "BRN-0027",
+        "BRN-0028",
+        "BRN-0029",
+        "BRN-0031",
+        "BRN-0032",
+        "BRN-0033",
+        "BRN-0034",
+        "BRN-0035",
+        "BRN-0036",
+        "BRN-0037",
+        "BRN-0038",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0044",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077"
+      ],
+      "links": [
+        {
+          "id": "REQ-0100",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0100 r1: the exact search by id, login or email on lowercase forms, with the banned filter by AND, and email in the user entry and detail."
+        },
+        {
+          "id": "REQ-0102",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0102 r1: the allow-lists the email fields join; nothing on the never-sent list is added."
+        },
+        {
+          "id": "ARC-0045",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read ARC-0045 r1: accounts.by_loginLower and accounts.by_emailLower, the search's dedup and AND, and the entry and detail shapes with email."
+        },
+        {
+          "id": "IMP-0060",
+          "relation": "depends_on",
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0060 r2: the export check joins its checks and the export list its paths (BRN-0080 ruling 7); the email fields are unchanged. Carried here in this pass."
+        },
+        {
+          "id": "ARC-0046",
+          "relation": "implements",
+          "reviewed_revision": 2,
+          "review_note": "Read ARC-0046 r2: the routes' search input and allow-lists, the stored-id rule the search keeps for ids, and the order of checks, unchanged by this task."
+        },
+        {
+          "id": "IMP-0061",
+          "relation": "depends_on",
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0061 r2: the merged admin reads, routes and search by id that this task extends."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added in records pass 12 by the split of IMP-0061 (BRN-0080 ruling 4); the lead accepted it under DEC-0010. Not built."
         }
       ]
     },
     {
       "id": "TST-0081",
-      "revision": 1,
+      "revision": 2,
       "kind": "automated_test",
       "title": "Public Provider type and the credential naming rule",
-      "description": "Layer: core. Proves: an app's own provider object works and is contained, and provider credentials follow the naming rule (REQ-0092, REQ-0094). How: sign in with a stand-in provider object of type Provider with id acme against a local stub; make each of its functions throw, reject and return the wrong shape; read credentials for acme, github and a provider with one variable missing through each role; call createAuth with acme configured and its variables missing; run init and check on a config naming acme; give validateConfig the ids Acme, a, a 33-character id and a duplicate, and custom objects without fetchProfile, with an empty label, with kind \"saml\" and with authorizationUrl not a function. Passes when: the stand-in signs in; each fault gives oauth_failed with no session and a log line naming the event only; providerCredentials reads EVO_AUTH_ACME_CLIENT_ID and EVO_AUTH_ACME_CLIENT_SECRET and returns the same frozen object on a second call, null with both unset, and a refusal naming the missing one with only one set; render and proxy roles have no providerCredentials; createAuth and check name both missing variables and neither value; init's .env.example lists both variables for each skeleton provider; each bad id and each bad shape is refused by validateConfig naming the provider; github() still sends prompt=select_account for a reverify start; PROVIDER_CREDENTIALS no longer exists. Written by IMP-0057.",
+      "description": "Layer: core. Proves: an app's own provider object works and is contained, and provider credentials follow the naming rule (REQ-0092, REQ-0094). How: sign in with a stand-in provider object of type Provider with id acme against a local stub; make each of its functions throw, reject and return the wrong shape; read credentials for acme, github and a provider with one variable missing through each role; call createAuth with acme configured and its variables missing; run init and check on a config naming acme; give validateConfig the ids Acme, a, a 33-character id and a duplicate, and custom objects without fetchProfile, with an empty label, with kind \"saml\" and with authorizationUrl not a function. Passes when: the stand-in signs in; each fault gives oauth_failed with no session and a log line naming the event only; providerCredentials reads EVO_AUTH_ACME_CLIENT_ID and EVO_AUTH_ACME_CLIENT_SECRET and returns the same frozen object on a second call, null with both unset, and a refusal naming the missing one with only one set; render and proxy roles have no providerCredentials; createAuth and check name both missing variables and neither value; init's .env.example lists both variables for each skeleton provider; each bad id and each bad shape is refused by validateConfig naming the provider; github() still sends prompt=select_account for a reverify start; PROVIDER_CREDENTIALS no longer exists. Written by IMP-0057. As built by IMP-0057 (records pass 12): packages/core/test/handler/custom-provider.test.ts signs in with a stand-in provider acme against a local stub, makes authorizationUrl, exchangeCode and fetchProfile each throw, reject and return the wrong shape, checks a reverify start for acme and github(), and calls createAuth with acme's variables both missing, one missing, beside github, and set; packages/core/test/secrets/provider-credentials.test.ts covers the naming rule (ids Acme, a, 33 characters, acme-id, 1acme, the empty id and a leading space refused; 2 and 32 characters accepted), PROVIDER_CREDENTIALS gone, the credentials' first read, the kept null and refusal, a new object reading again, and the render and proxy roles; packages/core/test/config/provider-shape.test.ts covers the shape check; the command line's cases are in packages/core/test/cli and packages/core/test/cli-check. Known gaps from the review, recorded and not work: no test gives a relative or protocol-relative authorizationUrl result, and no test counts the reads of a provider result's fields.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0001",
@@ -21618,8 +21762,8 @@
         {
           "id": "REQ-0092",
           "relation": "verifies",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0092 r1: a custom provider object is contained."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0092 r2: a provider has six required members and an optional seventh, endpoints, which validateConfig checks. Carried here in this pass."
         },
         {
           "id": "REQ-0094",
@@ -21630,8 +21774,8 @@
         {
           "id": "IMP-0057",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read IMP-0057 r1: tests the output of step 1."
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0057 r2: the as-built text of the merged Provider type, containment and naming rule; its contract is unchanged. Carried here in this pass."
         }
       ],
       "evidence": [],
@@ -21639,15 +21783,19 @@
         {
           "revision": 1,
           "summary": "Added for review 11 (records pass 10); the lead accepted it on the spec author's rulings in review 11 under DEC-0010. Not written yet."
+        },
+        {
+          "revision": 2,
+          "summary": "Records pass 12: the as-built cases and the review's two known gaps; what the test proves is unchanged."
         }
       ]
     },
     {
       "id": "TST-0082",
-      "revision": 1,
+      "revision": 2,
       "kind": "automated_test",
       "title": "oauth2() passes the provider conformance suite",
-      "description": "Layer: core, against the fake GitHub. Proves: oauth2() is a conforming provider and its option checks refuse what review 11 A2 lists (REQ-0092). How: run the conformance suite for github() and for oauth2() configured against the fake GitHub with client_secret_basic and with client_secret_post; sign in through oauth2() end to end; build oauth2() with each bad option (an http non-loopback endpoint, an endpoint with a query, a fragment or a user name, a scope with a space, a claim path a..b, a missing providerUserId path); validate a config with a loopback http endpoint with and without cookies.devMode. Passes when: every conformance case passes for both providers; the sign-in creates a session with the mapped profile, a numeric id written as decimal text; each bad option is a TypeError naming the option and not its value; the loopback endpoint is refused without devMode and accepted with it. Written by IMP-0058.",
+      "description": "Layer: core, against the fake GitHub. Proves: oauth2() is a conforming provider and its option checks refuse what review 11 A2 lists (REQ-0092). How: run the conformance suite for github() and for oauth2() configured against the fake GitHub with client_secret_basic and with client_secret_post; sign in through oauth2() end to end; build oauth2() with each bad option (an http non-loopback endpoint, an endpoint with a query, a fragment or a user name, a scope with a space, a claim path a..b, a missing providerUserId path); validate a config with a loopback http endpoint with and without cookies.devMode. Passes when: every conformance case passes for both providers; the sign-in creates a session with the mapped profile, a numeric id written as decimal text; each bad option is a TypeError naming the option and not its value; the loopback endpoint is refused without devMode and accepted with it. Written by IMP-0058. As built by IMP-0058 (records pass 12): the conformance cases cover the authorize URL (its parameters accepted by the fake, exactly the provider's reauthenticate parameters, never the secret), the exchange (verifier and redirect_uri always sent; the client authenticated by one method only, the secret only to the token endpoint; a differing redirect_uri, a wrong verifier, a wrong secret, a reused code and an empty code with no request each oauth_failed), every token and profile failure of the fake and a network error as oauth_failed with nothing secret in its text and nothing logged, no redirect followed from either endpoint, and the 10-second signal with a hanging endpoint cut off. packages/core/test/providers/oauth2.test.ts also refuses an endpoint that is not an absolute URL, uses another scheme or holds a space; an empty scope or one with a quote or backslash; an id or label outside the rules, an unknown tokenAuth, an unknown option and options that are not a plain object; and checks the frozen object with endpoints in order, the Basic encoding of a colon, a space and a plus, nested claim paths, the refused and accepted providerUserId values (a 255-character text, zero and a negative integer accepted), own members only, and a token answer without token_type bearer refused. packages/core/test/providers/oauth2-signin.test.ts signs in end to end; packages/core/test/config/provider-endpoints.test.ts holds the endpoints cases, an app's own object included; packages/core/test-support/fake-github.test.ts covers what the fake gained.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0001",
@@ -21718,14 +21866,14 @@
         {
           "id": "REQ-0092",
           "relation": "verifies",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0092 r1: oauth2() and the conformance suite."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0092 r2: a provider has six required members and an optional seventh, endpoints, which validateConfig checks. Carried here in this pass."
         },
         {
           "id": "IMP-0058",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read IMP-0058 r1: tests the output of step 2."
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0058 r2: the as-built text of oauth2(), the shared request module and the conformance suite; its contract is unchanged. Carried here in this pass."
         }
       ],
       "evidence": [],
@@ -21733,15 +21881,19 @@
         {
           "revision": 1,
           "summary": "Added for review 11 (records pass 10); the lead accepted it on the spec author's rulings in review 11 under DEC-0010. Not written yet."
+        },
+        {
+          "revision": 2,
+          "summary": "Records pass 12: the as-built cases; what the test proves is unchanged."
         }
       ]
     },
     {
       "id": "TST-0083",
-      "revision": 1,
+      "revision": 2,
       "kind": "automated_test",
       "title": "oidc() id_token checks refuse every fault of the fake OIDC provider",
-      "description": "Layer: core, against the fake OIDC provider. Proves: the id_token checks run in order and refuse each fault (REQ-0093), and oidc() conforms (REQ-0092). How: run the conformance suite for oidc(); sign in with a good RS256 token and a good ES256 token; then with each switch of the fake: wrong iss, wrong aud, a second aud without azp, wrong nonce, expired, iat beyond the skew, alg none, HS256, unknown kid, bad signature, sub of 256 characters, no id_token, a user-info sub that differs; with a header without kid and two candidate keys; run evo-auth check against a discovery document matching the config, one with a different token_endpoint, one whose token_endpoint_auth_methods_supported lists only client_secret_post, and one without that list; build oidc() without openid in scopes. Passes when: both good tokens sign in, with the nonce in the authorize URL equal to the sealed one; each fault is oauth_failed with no session and only the oauth cookie cleared; selection without kid verifies against the matching key; check reports the differing endpoint by name and exits 1, reports the list without client_secret_basic and exits 1, and passes on the match and on the document without the list; the scopes without openid are refused naming scopes. Written by IMP-0059.",
+      "description": "Layer: core, against the fake OIDC provider. Proves: the id_token checks run in order and refuse each fault (REQ-0093), and oidc() conforms (REQ-0092). How: run the conformance suite for oidc(); give the token, user-info and JWKS endpoints a body over 1 MiB, for github(), oauth2() and oidc(); sign in with a good RS256 token and a good ES256 token; then with each switch of the fake: wrong iss, wrong aud, a second aud without azp, wrong nonce, expired, iat beyond the skew, alg none, HS256, unknown kid, bad signature, sub of 256 characters, no id_token, a user-info sub that differs; with a header without kid and two candidate keys; run evo-auth check against a discovery document matching the config, one with a different token_endpoint, one whose token_endpoint_auth_methods_supported lists only client_secret_post, and one without that list; build oidc() without openid in scopes. Passes when: each body over 1 MiB is oauth_failed with no session; both good tokens sign in, with the nonce in the authorize URL equal to the sealed one; each fault is oauth_failed with no session and only the oauth cookie cleared; selection without kid verifies against the matching key; check reports the differing endpoint by name and exits 1, reports the list without client_secret_basic and exits 1, and passes on the match and on the document without the list; the scopes without openid are refused naming scopes. Written by IMP-0059.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0001",
@@ -21818,14 +21970,14 @@
         {
           "id": "REQ-0092",
           "relation": "verifies",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0092 r1: oidc() conforms and check compares discovery."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0092 r2: a provider has six required members and an optional seventh, endpoints, which validateConfig checks. Carried here in this pass."
         },
         {
           "id": "IMP-0059",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read IMP-0059 r1: tests the output of step 3."
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0059 r2: it also builds the 1 MiB response cap for the three factories and the JWKS (BRN-0080 ruling 3). Carried here in this pass."
         }
       ],
       "evidence": [],
@@ -21833,6 +21985,10 @@
         {
           "revision": 1,
           "summary": "Added for review 11 (records pass 10); the lead accepted it on the spec author's rulings in review 11 under DEC-0010. Not written yet."
+        },
+        {
+          "revision": 2,
+          "summary": "Records pass 12: the 1 MiB response cap case for the three factories and the JWKS (BRN-0080 ruling 3)."
         }
       ]
     },
@@ -21918,8 +22074,8 @@
         {
           "id": "IMP-0059",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read IMP-0059 r1: tests the output of step 3."
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0059 r2: it also builds the 1 MiB response cap for the three factories and the JWKS (BRN-0080 ruling 3). No change needed here."
         }
       ],
       "evidence": [],
@@ -22012,14 +22168,14 @@
         {
           "id": "REQ-0092",
           "relation": "verifies",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0092 r1: oidc() works end to end."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0092 r2: a provider has six required members and an optional seventh, endpoints, which validateConfig checks. No change needed here."
         },
         {
           "id": "IMP-0059",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read IMP-0059 r1: tests the output of step 3."
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0059 r2: it also builds the 1 MiB response cap for the three factories and the JWKS (BRN-0080 ruling 3). No change needed here."
         },
         {
           "id": "IMP-0024",
@@ -22118,8 +22274,8 @@
         {
           "id": "IMP-0060",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read IMP-0060 r1: tests the output of step 4."
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0060 r2: the export check joins its checks and the export list its paths (BRN-0080 ruling 7); the email fields are unchanged. No change needed here."
         }
       ],
       "evidence": [],
@@ -22132,10 +22288,10 @@
     },
     {
       "id": "TST-0087",
-      "revision": 1,
+      "revision": 2,
       "kind": "automated_test",
       "title": "Admin routes: who gets in, and the order of checks",
-      "description": "Layer: core on the in-memory adapter. Proves: REQ-0098 and REQ-0099. How: with admins.userIds empty, send GET and POST to every admin path; then list user A as admin and send each route with no token, a malformed token, a token of a revoked session, of a banned A, of a deleted user and of user B; send each POST with no Origin, Origin null and an unlisted origin; send a method the path does not list; send 301 GETs and 31 POSTs from one session in a window; send ban, unban and delete with lastVerifiedAt unset, stale and fresh; send revoke and revoke-all without fresh verification; send a ban on A and on another listed admin D without fresh verification; send a malformed query and body; validate admins.userIds entries that are empty, of 65 characters, with a control character and with a non-ASCII character. Passes when: with the empty list every path answers 404 for every method and makes no storage call; each failed admin check answers 404 not_found, the token failures and B's token with no storage call; the Origin refusals are 403 before any token is read; the unlisted method is 405 with Allow; the 301st GET and the 31st POST are 429 with Retry-After, counted in admin_read and admin_write; ban, unban and delete without fresh verification are 403 reverification_required and change nothing; revoke and revoke-all succeed without it; the ban on A or on D without fresh verification is 400 invalid_request, not 403, because the target is checked before reverification; the malformed input is 400 invalid_request; the bad entries are refused naming admins.userIds; every response carries Cache-Control: no-store. Written by IMP-0061.",
+      "description": "Layer: core on the in-memory adapter. Proves: REQ-0098 and REQ-0099. How: with admins.userIds empty, send GET and POST to every admin path; then list user A as admin and send each route with no token, a malformed token, a token of a revoked session, of a banned A, of a deleted user and of user B; send each POST with no Origin, Origin null and an unlisted origin; send a method the path does not list; send 301 GETs and 31 POSTs from one session in a window; send ban, unban and delete with lastVerifiedAt unset, stale and fresh; send revoke and revoke-all without fresh verification; send a ban on A and on another listed admin D without fresh verification; send a malformed query and body; validate admins.userIds entries that are empty, of 65 characters, with a control character and with a non-ASCII character. Passes when: with the empty list every path answers 404 for every method and makes no storage call; each failed admin check answers 404 not_found, the token failures and B's token with no storage call; the Origin refusals are 403 before any token is read; the unlisted method is 405 with Allow; the 301st GET and the 31st POST are 429 with Retry-After, counted in admin_read and admin_write; ban, unban and delete without fresh verification are 403 reverification_required and change nothing; revoke and revoke-all succeed without it; the ban on A or on D without fresh verification is 400 invalid_request, not 403, because the target is checked before reverification; the malformed input is 400 invalid_request; the bad entries are refused naming admins.userIds; every response carries Cache-Control: no-store. Written by IMP-0061. As built by IMP-0061 (records pass 12), in packages/core/test/admin/routes.test.ts: also a listed admin's browser cookies with no Authorization header get the unknown path's 404 (a token is never taken from a cookie); the 405 and the Origin refusals come before any token is read; a target user that does not exist and a session that is not the target's are 404 once the admin check has passed; a storage operation that throws past the admin check is 503 unavailable; the handler's wiring check asks for the admin operations only when admins.userIds is not empty; every response carries Cache-Control: private, no-store, which holds no-store.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0001",
@@ -22212,14 +22368,14 @@
         {
           "id": "REQ-0099",
           "relation": "verifies",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0099 r1: the routes' protections and order."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0099 r2: the reworded non-admin answer, with 405 and 403 before the token (BRN-0080 ruling 1), and the stored-id rule (ruling 2). Carried here in this pass."
         },
         {
           "id": "IMP-0061",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read IMP-0061 r1: tests the output of step 5."
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0061 r2: it describes what is merged; the search by login and by email, its indexes and email in the admin responses moved to IMP-0065, and the admin routes and reads it built are unchanged. Carried here in this pass."
         }
       ],
       "evidence": [],
@@ -22227,15 +22383,19 @@
         {
           "revision": 1,
           "summary": "Added for review 11 (records pass 10); the lead accepted it on the spec author's rulings in review 11 under DEC-0010. Not written yet."
+        },
+        {
+          "revision": 2,
+          "summary": "Records pass 12: the as-built cases of IMP-0061; what the test proves is unchanged."
         }
       ]
     },
     {
       "id": "TST-0088",
-      "revision": 1,
+      "revision": 2,
       "kind": "automated_test",
       "title": "Admin reads return the bounded, allow-listed data, with the users map",
-      "description": "Layer: core on the in-memory adapter. Proves: REQ-0100 and REQ-0102. How: with 250 users, some banned, accounts with logins and emails, a user with private metadata, live, revoked and expired sessions and events written by users and by an admin, call each read as an admin: list pages with the cursor; search by exact id, login and email, by login and email in other letter case, by a prefix of each, and by a login and an email shared by several users; search plus the banned filter; user detail; sessions; events per user and site-wide over two pages, after deleting one user named on the page; then scan every response. Passes when: pages hold at most 100 users and the cursor reaches all 250 once; exact search finds the matches whatever the letter case and a prefix finds none; search plus banned returns only banned matches (AND); user detail has isAdmin and no privateMetadata key; sessions lists only live ones with the four fields; events are newest first, 100 per page, each with type, at and the optional userId, sessionId, reason and actorUserId; users holds every user and actor id of the page with displayName and login only, and the deleted user is absent; no response holds privateMetadata, an address HMAC, a nonce hash, a generation, MAC material, purgeAt, eventsUntil, a provider token, a secret or the admins list. Written by IMP-0061.",
+      "description": "Layer: core on the in-memory adapter. Proves: REQ-0100 and REQ-0102, for what IMP-0061 builds; the search by login and by email is TST-0097. How: with 250 users, some banned, a user with private metadata, live, revoked and expired sessions and events written by users and by an admin, call each read as an admin: list pages with the cursor; the banned filter over pages, with the cursor's user unbanned between pages; search by exact id and by a prefix of it; name a user by a second spelling of their id, in the search and in the reads that take a userId; search plus the banned filter; user detail, also with storage handing back a whole row; sessions; events per user and site-wide over two pages, after deleting one user named on the page; then scan every response. Passes when: pages hold at most 100 users and the cursor reaches all 250 once; each listed user is exactly {id, displayName, avatarUrl, createdAt, bannedAt}; the banned pages hold banned users only and the cursor still works; exact search by id finds the user and a prefix finds none; the second spelling finds nobody in the search and is 400 invalid_request on the reads that name a user (BRN-0080 ruling 2); search plus banned returns only banned matches (AND); user detail has isAdmin, the accounts and no privateMetadata key, built from an allow-list whatever storage returns; sessions lists only live ones with the four fields and the user agent cut to 256 characters; events are newest first, 100 per page, each with type, at and the optional userId, sessionId, reason and actorUserId; users holds every user and actor id of the page with displayName and login only, the deleted user is absent, and their own event list is 404; no response holds privateMetadata, an address HMAC, a nonce hash, a generation, MAC material, purgeAt, eventsUntil, a provider token, a secret or the admins list. Written by IMP-0061, in packages/core/test/admin/reads.test.ts.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0001",
@@ -22318,8 +22478,8 @@
         {
           "id": "IMP-0061",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read IMP-0061 r1: tests the output of step 5."
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0061 r2: it describes what is merged; the search by login and by email, its indexes and email in the admin responses moved to IMP-0065, and the admin routes and reads it built are unchanged. Carried here in this pass."
         }
       ],
       "evidence": [],
@@ -22327,15 +22487,19 @@
         {
           "revision": 1,
           "summary": "Added for review 11 (records pass 10); the lead accepted it on the spec author's rulings in review 11 under DEC-0010. Not written yet."
+        },
+        {
+          "revision": 2,
+          "summary": "Records pass 12: describes what IMP-0061 merged. The cases of the search by login and by email (logins and emails on the accounts, the letter case, prefixes, shared values) move to TST-0097 (BRN-0080 ruling 4); the second-spelling and banned-cursor cases are added as built."
         }
       ]
     },
     {
       "id": "TST-0089",
-      "revision": 1,
+      "revision": 2,
       "kind": "automated_test",
       "title": "Admin writes record the actor and may not touch the caller or another admin",
-      "description": "Layer: core on the in-memory adapter. Proves: REQ-0101. How: as admin A, with fresh verification, ban, unban and delete user C, revoke one of C's sessions and all of them; try each write on A and on admin B; run the deletion cleanup of C to the end with C holding more events than one batch; run the retention sweep past the expiry; revoke one of C's sessions that has already ended. Passes when: each write records its existing event type with userId C and actorUserId A (user_banned and session_revoked with reason ban; user_unbanned; user_deleted; session_revoked with reason admin; session_revoked with reason revoke_all); the writes on A and B are 400 invalid_request and change nothing; after the cleanup C's own events are gone and every event with actorUserId remains, and the cleanup finishes without reading a kept row twice; the sweep removes the kept events once expired; the ended session answers 200 and writes nothing; events written by self-service routes carry no actorUserId; TST-0076's property, scoped to events written by the user's own flows, still holds with the kept admin events present. Written by IMP-0061.",
+      "description": "Layer: core on the in-memory adapter. Proves: REQ-0101. How: as admin A, with fresh verification, ban, unban and delete user C, revoke one of C's sessions and all of them; try each write on A and on admin B; run the deletion cleanup of C to the end with C holding more events than one batch; run the retention sweep past the expiry; revoke one of C's sessions that has already ended. Passes when: each write records its existing event type with userId C and actorUserId A (user_banned and session_revoked with reason ban; user_unbanned; user_deleted; session_revoked with reason admin; session_revoked with reason revoke_all); the writes on A and B are 400 invalid_request and change nothing; after the cleanup C's own events are gone and every event with actorUserId remains, and the cleanup finishes without reading a kept row twice; the sweep removes the kept events once expired; the ended session answers 200 and writes nothing; events written by self-service routes carry no actorUserId; TST-0076's property, scoped to events written by the user's own flows, still holds with the kept admin events present. Written by IMP-0061. As built by IMP-0061 (records pass 12), in packages/core/test/admin/writes.test.ts: also every write naming a user by a second spelling of their id (another admin, the caller or anyone) is 400 invalid_request and writes nothing (BRN-0080 ruling 2); the cleanup case shows no kept row is read; the scoped property test is packages/core/test/purge/property.test.ts, whose histories include an admin's bans, revocations and deletions.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0001",
@@ -22412,8 +22576,8 @@
         {
           "id": "IMP-0061",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read IMP-0061 r1: tests the output of step 5."
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0061 r2: it describes what is merged; the search by login and by email, its indexes and email in the admin responses moved to IMP-0065, and the admin routes and reads it built are unchanged. Carried here in this pass."
         }
       ],
       "evidence": [],
@@ -22421,15 +22585,19 @@
         {
           "revision": 1,
           "summary": "Added for review 11 (records pass 10); the lead accepted it on the spec author's rulings in review 11 under DEC-0010. Not written yet."
+        },
+        {
+          "revision": 2,
+          "summary": "Records pass 12: the as-built cases of IMP-0061, the second-spelling refusal among them."
         }
       ]
     },
     {
       "id": "TST-0090",
-      "revision": 1,
+      "revision": 2,
       "kind": "automated_test",
       "title": "Convex component: admin indexes, reads and the kept actor events under convex-test",
-      "description": "Layer: Convex component under convex-test with transactionLimits set. Proves: the admin reads and writes behave in the component as on the in-memory adapter (REQ-0100, REQ-0101). How: run the storage contract suite, including the new case that an absent field orders before any value, on the component; run the admin flows for search, the banned filter, sessions and events with the users map; delete a user with actor events and run the cleanup chain. Passes when: the contract suite passes; the schema has the new indexes and optional field and nothing else new; the reads match the in-memory results; the actor events survive the cleanup. Written by IMP-0061.",
+      "description": "Layer: Convex component under convex-test with transactionLimits set. Proves: the admin reads and writes IMP-0061 builds behave in the component as on the in-memory adapter (REQ-0100, REQ-0101); the search by login and by email on the component is TST-0097. How: run the storage contract suite, including the new cases that an absent field orders before any value and that the cleanup keeps an admin's events, on the component; run the admin flows for the user list, the banned filter, the search by id, user detail, sessions and events with the users map; delete a user with actor events and run the cleanup chain. Passes when: the contract suite passes; the schema has the new indexes users.by_bannedAt and authEvents.by_userId_actorUserId and the optional field actorUserId and nothing else new; the reads match the in-memory results; the actor events survive the cleanup. Written by IMP-0061. As built (records pass 12): packages/convex/test/component/admin.test.ts; packages/convex/test/client/admin.test.ts checks that the storage adapter sends actorUserId on each admin write only when one is given, runs the four reads as queries with exactly their arguments, and that the server API never sends one; packages/convex/test/component/schema.test.ts checks the hand-edited _generated/component.ts against the validators.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0001",
@@ -22512,8 +22680,8 @@
         {
           "id": "IMP-0061",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read IMP-0061 r1: tests the output of step 5."
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0061 r2: it describes what is merged; the search by login and by email, its indexes and email in the admin responses moved to IMP-0065, and the admin routes and reads it built are unchanged. Carried here in this pass."
         }
       ],
       "evidence": [],
@@ -22521,6 +22689,10 @@
         {
           "revision": 1,
           "summary": "Added for review 11 (records pass 10); the lead accepted it on the spec author's rulings in review 11 under DEC-0010. Not written yet."
+        },
+        {
+          "revision": 2,
+          "summary": "Records pass 12: describes what IMP-0061 merged; the component's search by login and by email moves to TST-0097 (BRN-0080 ruling 4); the client and generated-file checks are added as built."
         }
       ]
     },
@@ -22618,8 +22790,8 @@
         {
           "id": "IMP-0062",
           "relation": "depends_on",
-          "reviewed_revision": 2,
-          "review_note": "Read IMP-0062 r2: gains the dependency on IMP-0064 and states the approved mockup; no change needed here."
+          "reviewed_revision": 3,
+          "review_note": "Read IMP-0062 r3: the browser case searches by user id until IMP-0065 merges, and the soft danger button's outline meets 3:1. No change needed here."
         }
       ],
       "evidence": [],
@@ -22632,10 +22804,10 @@
     },
     {
       "id": "TST-0092",
-      "revision": 1,
+      "revision": 2,
       "kind": "automated_test",
       "title": "Acceptance: an administrator manages users from the admin page, in three browsers",
-      "description": "Layer: browser acceptance (Chromium, Firefox, WebKit) on the example app at desktop width, against the fake GitHub. Proves: goal 2 (REQ-0104) and the page (REQ-0091). How: the stack's copy lists the test admin in admins.userIds; sign in a second user in another context; as the admin open the admin page, search the second user's login, open them, revoke one session, ban them (through reverification and the confirm click), unban, and delete; view the site-wide events; then open the page as the second user and with the list empty. Passes when: each action takes effect (the revoked context loses access within a token lifetime, the banned user cannot sign in, the deleted user is gone); the events show the admin as actor by name; the second user and the empty-list copy see the not-available state. Written by IMP-0062.",
+      "description": "Layer: browser acceptance (Chromium, Firefox, WebKit) on the example app at desktop width, against the fake GitHub. Proves: goal 2 (REQ-0104) and the page (REQ-0091). How: the stack's copy lists the test admin in admins.userIds; sign in a second user in another context; as the admin open the admin page, search the second user's user id (their login once IMP-0065 has merged), open them, revoke one session, ban them (through reverification and the confirm click), unban, and delete; view the site-wide events; then open the page as the second user and with the list empty. Passes when: each action takes effect (the revoked context loses access within a token lifetime, the banned user cannot sign in, the deleted user is gone); the events show the admin as actor by name; the second user and the empty-list copy see the not-available state. Written by IMP-0062.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0001",
@@ -22718,8 +22890,8 @@
         {
           "id": "IMP-0062",
           "relation": "depends_on",
-          "reviewed_revision": 2,
-          "review_note": "Read IMP-0062 r2: gains the dependency on IMP-0064 and states the approved mockup; no change needed here."
+          "reviewed_revision": 3,
+          "review_note": "Read IMP-0062 r3: the browser case searches by user id until IMP-0065 merges, and the soft danger button's outline meets 3:1. Carried here in this pass."
         },
         {
           "id": "IMP-0024",
@@ -22733,15 +22905,19 @@
         {
           "revision": 1,
           "summary": "Added for review 11 (records pass 10); the lead accepted it on the spec author's rulings in review 11 under DEC-0010. Not written yet."
+        },
+        {
+          "revision": 2,
+          "summary": "Records pass 12: the search is by user id until IMP-0065 merges, then by login (BRN-0080 ruling 4)."
         }
       ]
     },
     {
       "id": "TST-0093",
-      "revision": 1,
+      "revision": 2,
       "kind": "automated_test",
       "title": "Explicit linking and unlinking; never by email",
-      "description": "Layer: core on the in-memory adapter, the Convex component under convex-test, and React under jsdom. Proves: REQ-0096. How: sign in through two providers with the same verified email; with fresh verification, link a second provider account to user A; try to link an account owned by user B; start a link without fresh verification and with no refresh candidate; sign in through each linked account; unlink one of two accounts and then the last; unlink B's account from A; in React, click Connect account and Unlink with the server answering 403 and then 200. Passes when: the two sign-ins make two users; each link that adds an account records account_linked and each unlink account_unlinked, with the user, the provider and providerUserId and no session id, and the link to an account A already holds records nothing; the admin events read shows both events with provider and providerUserId; the link adds the account to A and changes no session or cookie but the oauth cookie; the link to B's account is oauth_failed and changes nothing; the start without fresh verification is refused with reverification_required and the one without a candidate makes no storage call; both accounts reach A; unlinking one works and recomputes the display email, the last is 400 and B's account is 404; GET /me's accounts carry providerUserId; UserProfile runs reverification and the confirm click before the link start and before an unlink. Written by IMP-0063.",
+      "description": "Layer: core on the in-memory adapter, the Convex component under convex-test, and React under jsdom. Proves: REQ-0096. How: sign in through two providers with the same verified email; with fresh verification, link a second provider account to user A; try to link an account owned by user B; start a link without fresh verification and with no refresh candidate; sign in through each linked account; unlink one of two accounts and then the last; unlink B's account from A; in React, click Connect account and Unlink with the server answering 403 and then 200. Passes when: the two sign-ins make two users; each link that adds an account records account_linked and each unlink account_unlinked, with the user, the provider and providerUserId and no session id, and the link to an account A already holds records nothing; the admin events read shows both events with provider and providerUserId; the link adds the account to A and changes no session or cookie but the oauth cookie; the link to B's account is oauth_failed and changes nothing; the start without fresh verification is refused with reverification_required and the one without a candidate makes no storage call; both accounts reach A; unlinking one works and recomputes the display email, the last is 400 and B's account is 404; GET /me's accounts carry providerUserId; each event's provider matches the provider id grammar and its providerUserId is the account's, 1 to 255 characters, and nothing GET /me returns carries an event's provider or providerUserId; UserProfile runs reverification and the confirm click before the link start and before an unlink. Written by IMP-0063.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0001",
@@ -22818,8 +22994,8 @@
         {
           "id": "IMP-0063",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read IMP-0063 r1: tests the output of step 7."
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0063 r2: the events' provider and providerUserId bounds and their absence from GET /me, and the export check (BRN-0080 ruling 7). Carried here in this pass."
         }
       ],
       "evidence": [],
@@ -22827,6 +23003,10 @@
         {
           "revision": 1,
           "summary": "Added for review 11 (records pass 10); the lead accepted it on the spec author's rulings in review 11 under DEC-0010. Not written yet."
+        },
+        {
+          "revision": 2,
+          "summary": "Records pass 12: the check of the events' provider and providerUserId bounds and their absence from GET /me (review 11 section D)."
         }
       ]
     },
@@ -22912,8 +23092,8 @@
         {
           "id": "IMP-0059",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read IMP-0059 r1: oidc() and the acceptance case."
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0059 r2: it also builds the 1 MiB response cap for the three factories and the JWKS (BRN-0080 ruling 3). No change needed here."
         },
         {
           "id": "TST-0085",
@@ -22937,10 +23117,10 @@
     },
     {
       "id": "TST-0095",
-      "revision": 1,
+      "revision": 2,
       "kind": "user_check",
       "title": "Owner's check of goal 2: managing users from the admin page",
-      "description": "The owner's check of REQ-0104, run once IMP-0061 and IMP-0062 are merged, on the example app with the owner's GitHub OAuth app of REQ-0050, which phase 1's first real sign-in already needed.",
+      "description": "The owner's check of REQ-0104, run once IMP-0061, IMP-0062 and IMP-0065 are merged (the search by login is IMP-0065's, BRN-0080 ruling 4), on the example app with the owner's GitHub OAuth app of REQ-0050, which phase 1's first real sign-in already needed.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0001",
@@ -23017,14 +23197,20 @@
         {
           "id": "IMP-0062",
           "relation": "depends_on",
-          "reviewed_revision": 2,
-          "review_note": "Read IMP-0062 r2: gains the dependency on IMP-0064 and states the approved mockup; no change needed here."
+          "reviewed_revision": 3,
+          "review_note": "Read IMP-0062 r3: the browser case searches by user id until IMP-0065 merges, and the soft danger button's outline meets 3:1. Carried here in this pass."
         },
         {
           "id": "IMP-0061",
           "relation": "depends_on",
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0061 r2: it describes what is merged; the search by login and by email, its indexes and email in the admin responses moved to IMP-0065, and the admin routes and reads it built are unchanged. Carried here in this pass."
+        },
+        {
+          "id": "IMP-0065",
+          "relation": "depends_on",
           "reviewed_revision": 1,
-          "review_note": "Read IMP-0061 r1: the admin routes."
+          "review_note": "Read IMP-0065 r1: the search by login that step 4 of this check uses."
         }
       ],
       "evidence": [],
@@ -23032,6 +23218,10 @@
         {
           "revision": 1,
           "summary": "Added for review 11 (records pass 10); the lead accepted it on the spec author's rulings in review 11 under DEC-0010. Not written yet."
+        },
+        {
+          "revision": 2,
+          "summary": "Records pass 12: step 4 searches by login, which IMP-0065 builds after the split of IMP-0061 (BRN-0080 ruling 4), so the check also waits for IMP-0065."
         }
       ],
       "steps": [
@@ -23047,10 +23237,10 @@
     },
     {
       "id": "TST-0096",
-      "revision": 1,
+      "revision": 2,
       "kind": "automated_test",
       "title": "Restyled components: existing behaviour, contrast of the new tokens, no inline style",
-      "description": "Layer: React with jsdom (pnpm test:react test/components). Proves: the restyle of IMP-0064 changes the look only, and the new default tokens meet WCAG 2.2 AA. How: run the existing component tests unchanged in what they assert (behaviour, keyboard operation, focus return, class-name slots, the reverification retry, per-user state, busy states, the truncated notice); extend the contrast calculation over the token values in styles.css to every new text colour against its background token (at least 4.5:1) and every control outline, --evo-color-border included, and focus indicator against its surroundings (at least 3:1), in light and dark; scan the output and the stylesheet as today for style attributes, inline scripts and colours outside the token declarations. Passes when: every existing component test passes; every pair meets its ratio in both themes; no style attribute, inline script or hard-coded colour exists. Written by IMP-0064.",
+      "description": "Layer: React with jsdom (pnpm test:react test/components). Proves: the restyle of IMP-0064 changes the look only, and the new default tokens meet WCAG 2.2 AA. How: run the existing component tests unchanged in what they assert (behaviour, keyboard operation, focus return, class-name slots, the reverification retry, per-user state, busy states, the truncated notice); extend the contrast calculation over the token values in styles.css to every new text colour against its background token (at least 4.5:1) and every control outline, --evo-color-border included, and focus indicator against its surroundings (at least 3:1), in light and dark; scan the output and the stylesheet as today for style attributes, inline scripts and colours outside the token declarations. Passes when: every existing component test passes; every pair meets its ratio in both themes; no style attribute, inline script or hard-coded colour exists. Written by IMP-0064. As built by IMP-0064 (records pass 12): packages/react/test/components/source.test.ts computes 67 pairs in each theme, 59 listed and one for each of the eight avatar hues, text at 4.5:1 and outlines, fills and focus rings at 3:1, the outline pairs including --evo-color-border on bg, bg-subtle and bg-hover, --evo-color-border-strong on bg and bg-hover, --evo-color-focus on bg and bg-pressed and --evo-color-focus-ring on bg, bg-subtle and bg-hover; it names eleven colour tokens no contrast rule applies to, each with its reason (border-subtle, accent-border, danger-border, success-border, warning-border, info-border, violet-border, code-border, scrim, skeleton and skeleton-shine), and fails when a colour token is in no pair, not a step of the neutral scale and not named there; it checks the border is moved from the mockup's value (darker in light, lighter in dark) and the hover outline is stronger than the outline at rest, the WCAG reference values, the kept token names, the token blocks, the absence of colour literals outside token declarations, zero specificity, reduced motion, and no style prop, dangerouslySetInnerHTML or run-time style injection in the source.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0001",
@@ -23115,8 +23305,8 @@
         {
           "id": "IMP-0064",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read IMP-0064 r1: the restyle this test checks."
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0064 r2: the as-built token set, the five values that differ from the mockup, icons.tsx and the example's own pages. Carried here in this pass."
         }
       ],
       "evidence": [],
@@ -23124,6 +23314,104 @@
         {
           "revision": 1,
           "summary": "Added in records pass 11 for the approved look (BRN-0079); the lead accepted it under DEC-0010. The restyle as its own task is the lead's choice; the look is the owner's approval of design B."
+        },
+        {
+          "revision": 2,
+          "summary": "Records pass 12: the as-built contrast test, its 67 pairs per theme and its named decorative list."
+        }
+      ]
+    },
+    {
+      "id": "TST-0097",
+      "revision": 1,
+      "kind": "automated_test",
+      "title": "Admin search by login and by email, on both adapters",
+      "description": "Layer: core on the in-memory adapter, and the Convex component under convex-test. Proves: the search by login and by email of REQ-0100, moved from TST-0088 and TST-0090 by the split of IMP-0061 (BRN-0080 ruling 4). How: with users whose accounts have logins and emails, search by exact login and email, by login and email in other letter case, by a prefix of each, and by a login and an email shared by several users; run the admin flows for search on the component. Passes when: exact search finds the matches whatever the letter case and a prefix finds none; the component's schema has the new indexes accounts.by_loginLower and accounts.by_emailLower; its search results match the in-memory results. Written by IMP-0065.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0001",
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0019",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0022",
+        "BRN-0023",
+        "BRN-0024",
+        "BRN-0025",
+        "BRN-0026",
+        "BRN-0027",
+        "BRN-0028",
+        "BRN-0029",
+        "BRN-0031",
+        "BRN-0032",
+        "BRN-0033",
+        "BRN-0034",
+        "BRN-0035",
+        "BRN-0036",
+        "BRN-0037",
+        "BRN-0038",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0044",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077"
+      ],
+      "links": [
+        {
+          "id": "REQ-0100",
+          "relation": "verifies",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0100 r1: the exact, case-insensitive search by login and by email, with no prefix match."
+        },
+        {
+          "id": "IMP-0065",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Read IMP-0065 r1: the indexes and the search this test checks."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added in records pass 12 by the split of IMP-0061 (BRN-0080 ruling 4); the lead accepted it under DEC-0010. Not built."
         }
       ]
     }

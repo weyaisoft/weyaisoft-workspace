@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0002",
-  "revision": 24,
+  "revision": 25,
   "document": "product_requirements",
   "status": "accepted",
   "title": "Product Requirements",
@@ -7036,10 +7036,10 @@
     },
     {
       "id": "REQ-0092",
-      "revision": 1,
+      "revision": 2,
       "kind": "requirement",
       "title": "Sign-in providers by configuration: oauth2(), oidc() and the public Provider type",
-      "description": "An app adds a sign-in provider by configuration, with no change inside Evo Auth (review 11 A1, A2). @evo-auth/core exports two factories that return the same kind of provider object, oauth2({...}) and oidc({...}), and the type Provider, so an app may also pass a provider object of its own in config.providers. oauth2 takes id, label, authorizationEndpoint, tokenEndpoint, userinfoEndpoint, scopes, tokenAuth (client_secret_basic, the default, or client_secret_post) and profile, which maps claim paths of the user-info response to providerUserId (required), login, name and avatarUrl (and email and emailVerified, REQ-0095). oidc takes id, label, issuer, authorizationEndpoint, tokenEndpoint, jwksUri, an optional userinfoEndpoint, scopes (must include openid; default openid profile email) and optional profile overrides; its providerUserId is always the id_token's sub. Endpoints are explicit: nothing is discovered at run time, and evo-auth check fetches {issuer}/.well-known/openid-configuration for each oidc provider and reports, exiting 1, any endpoint that differs from the config and a token_endpoint_auth_methods_supported list without client_secret_basic, the only method oidc() uses (review 11 section D). The validator refuses, naming the provider and the option: an id outside the grammar of REQ-0094; a duplicate id; an endpoint that is not https:, except http: on a loopback host with cookies.devMode; an endpoint carrying a user name or password, a fragment or a query string; a scope containing whitespace; an oidc provider whose scopes lack openid; a claim path that is not identifiers joined by dots; and emailVerified mapped to the constant true. validateConfig checks every provider in config.providers, whichever way it was made, for the id grammar, the label rules, the six members and their types, and duplicate ids, because an app's own provider object never passes through a factory; the factories still check their own options (review 11 section D). No extra authorization parameters are taken. Whatever a provider object does, state, PKCE (S256), the sealed sign-in cookie and the session stay in core; a provider function that throws or returns a malformed result is the generic oauth_failed. github() is unchanged. Named presets, discovery at run time and SAML stay out (REQ-0038, REQ-0040). Check: one provider conformance suite (authorize URL with state, S256 challenge and redirect_uri; the secret sent only to the token endpoint; redirect_uri always sent; every provider and network failure oauth_failed, never a throw; no redirect followed; the 10-second timeout) passes for github(), oauth2() and oidc() against the fake GitHub and the fake OIDC provider; a sign-in through oauth2() and through oidc() against the fakes creates a session; each validator refusal above names the provider and the option; check reports an oidc endpoint that differs from the discovery document.",
+      "description": "An app adds a sign-in provider by configuration, with no change inside Evo Auth (review 11 A1, A2). @evo-auth/core exports two factories that return the same kind of provider object, oauth2({...}) and oidc({...}), and the type Provider, so an app may also pass a provider object of its own in config.providers. oauth2 takes id, label, authorizationEndpoint, tokenEndpoint, userinfoEndpoint, scopes, tokenAuth (client_secret_basic, the default, or client_secret_post) and profile, which maps claim paths of the user-info response to providerUserId (required), login, name and avatarUrl (and email and emailVerified, REQ-0095). oidc takes id, label, issuer, authorizationEndpoint, tokenEndpoint, jwksUri, an optional userinfoEndpoint, scopes (must include openid; default openid profile email) and optional profile overrides; its providerUserId is always the id_token's sub. Endpoints are explicit: nothing is discovered at run time, and evo-auth check fetches {issuer}/.well-known/openid-configuration for each oidc provider and reports, exiting 1, any endpoint that differs from the config and a token_endpoint_auth_methods_supported list without client_secret_basic, the only method oidc() uses (review 11 section D). The validator refuses, naming the provider and the option: an id outside the grammar of REQ-0094; a duplicate id; an endpoint that is not https:, except http: on a loopback host with cookies.devMode; an endpoint carrying a user name or password, a fragment or a query string; a scope containing whitespace; an oidc provider whose scopes lack openid; a claim path that is not identifiers joined by dots; and emailVerified mapped to the constant true. validateConfig checks every provider in config.providers, whichever way it was made, for the id grammar, the label rules, the six required members and their types, the optional seventh member endpoints, the list of the provider's URLs, each held to the endpoint rule above, and duplicate ids, because an app's own provider object never passes through a factory; the factories still check their own options (review 11 section D). No extra authorization parameters are taken. Whatever a provider object does, state, PKCE (S256), the sealed sign-in cookie and the session stay in core; a provider function that throws or returns a malformed result is the generic oauth_failed. github() is unchanged. Named presets, discovery at run time and SAML stay out (REQ-0038, REQ-0040). Check: one provider conformance suite (authorize URL with state, S256 challenge and redirect_uri; the secret sent only to the token endpoint; redirect_uri always sent; every provider and network failure oauth_failed, never a throw; no redirect followed; the 10-second timeout) passes for github(), oauth2() and oidc() against the fake GitHub and the fake OIDC provider; a sign-in through oauth2() and through oidc() against the fakes creates a session; each validator refusal above names the provider and the option; check reports an oidc endpoint that differs from the discovery document.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -7103,6 +7103,10 @@
         {
           "revision": 1,
           "summary": "Added for review 11 (records pass 10); the lead accepted it on the spec author's rulings in review 11 under DEC-0010, as IMP-0004 did for phase 1."
+        },
+        {
+          "revision": 2,
+          "summary": "Records pass 12 (IMP-0058 as built): a provider has six required members and an optional seventh, endpoints, which validateConfig checks."
         }
       ]
     },
@@ -7172,8 +7176,8 @@
         {
           "id": "REQ-0092",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0092 r1: the checks belong to the oidc() factory."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0092 r2: a provider has six required members and an optional seventh, endpoints, which validateConfig checks. No change needed here."
         },
         {
           "id": "REQ-0075",
@@ -7320,8 +7324,8 @@
         {
           "id": "REQ-0092",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0092 r1: the factories' profile maps carry the two fields."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0092 r2: a provider has six required members and an optional seventh, endpoints, which validateConfig checks. No change needed here."
         }
       ],
       "evidence": [],
@@ -7553,10 +7557,10 @@
     },
     {
       "id": "REQ-0099",
-      "revision": 1,
+      "revision": 2,
       "kind": "requirement",
       "title": "Admin routes and their protections",
-      "description": "The admin surface is a set of routes under {basePath}/admin/, served by the auth handler and never by functions the app exposes (review 11 B3): GET {basePath}/admin/users (query search, banned, cursor), GET {basePath}/admin/user (query userId), GET {basePath}/admin/user/sessions (query userId), GET {basePath}/admin/events (query userId, optional, and cursor), and POST {basePath}/admin/user/ban, POST {basePath}/admin/user/unban, POST {basePath}/admin/user/delete, POST {basePath}/admin/sessions/revoke and POST {basePath}/admin/sessions/revoke-all, each taking a JSON body with userId (and sessionId for the single revoke) (paths, methods, query names and bodies chosen by the records pass, after the existing self-service routes). Every admin request needs a Bearer access token that verifies, a session read from storage that is live, and a user who is not banned or deleted and whose id is in admins.userIds; anyone else gets 404 not_found, whatever failed, so a caller who is not an admin learns nothing about the routes (404 for a missing or failing token is chosen by the records pass). The POSTs pass the Origin check first, as every POST does. GETs count toward the bucket admin_read and POSTs toward admin_write, both per session (admin_read 300 per 600 s, admin_write 30 per 600 s), configurable as rateLimits.admin_read and rateLimits.admin_write, making nine buckets (REQ-0019). Ban, unban and delete need the caller's session to have been reverified within reverification.maxAgeSeconds, read from the session row, and answer 403 reverification_required otherwise; revoking sessions is protective and needs no reverification. A malformed query or body is 400 invalid_request; a target user or session that does not exist, or a session that is not the target user's, is 404 not_found. Every admin response carries Cache-Control: no-store. The checks run in this order: route, method, Origin, token, the admins list, the live session, the bucket, input, target, then reverification, so an admin is never sent to the provider for an action that is then refused on themselves or on another admin (review 11 section D). No new error code is added. Check: each failure of the admin check (no token, a bad token, a revoked session, a banned admin, an unlisted user) gets 404 and writes nothing; a POST without an allowed Origin gets 403 origin_refused before any token is read; the 301st GET and the 31st POST within a window from one session get 429 with Retry-After; ban, unban and delete without fresh verification get 403 reverification_required and change nothing; revoke and revoke-all need none.",
+      "description": "The admin surface is a set of routes under {basePath}/admin/, served by the auth handler and never by functions the app exposes (review 11 B3): GET {basePath}/admin/users (query search, banned, cursor), GET {basePath}/admin/user (query userId), GET {basePath}/admin/user/sessions (query userId), GET {basePath}/admin/events (query userId, optional, and cursor), and POST {basePath}/admin/user/ban, POST {basePath}/admin/user/unban, POST {basePath}/admin/user/delete, POST {basePath}/admin/sessions/revoke and POST {basePath}/admin/sessions/revoke-all, each taking a JSON body with userId (and sessionId for the single revoke) (paths, methods, query names and bodies chosen by the records pass, after the existing self-service routes). Every admin request needs a Bearer access token that verifies, a session read from storage that is live, and a user who is not banned or deleted and whose id is in admins.userIds; anyone else gets 404 not_found, whatever failed, the same answer as a path that does not exist, so a caller who is not an admin cannot tell a failed admin check from a missing route (404 for a missing or failing token is chosen by the records pass). The method and Origin checks come before the token, as for every route, so with admins listed a method the path does not list is 405 and a POST from an origin that is not allowed is 403; the paths are public in an open-source package, and this requirement's check puts the Origin refusal before any token is read (BRN-0080 ruling 1). The POSTs pass the Origin check first, as every POST does. GETs count toward the bucket admin_read and POSTs toward admin_write, both per session (admin_read 300 per 600 s, admin_write 30 per 600 s), configurable as rateLimits.admin_read and rateLimits.admin_write, making nine buckets (REQ-0019). Ban, unban and delete need the caller's session to have been reverified within reverification.maxAgeSeconds, read from the session row, and answer 403 reverification_required otherwise; revoking sessions is protective and needs no reverification. A malformed query or body is 400 invalid_request; a target user or session that does not exist, or a session that is not the target user's, is 404 not_found. A user is named only by the id storage holds: a userId that storage resolves to a row whose stored id differs from the request's text is 400 invalid_request, before reverification and before any write; every later read and write is given the stored id, and the search matches only an exact stored id (BRN-0080 ruling 2). Every admin response carries Cache-Control: no-store. The checks run in this order: route, method, Origin, token, the admins list, the live session, the bucket, input, target, then reverification, so an admin is never sent to the provider for an action that is then refused on themselves or on another admin (review 11 section D). No new error code is added. Check: each failure of the admin check (no token, a bad token, a revoked session, a banned admin, an unlisted user) gets 404 and writes nothing; a POST without an allowed Origin gets 403 origin_refused before any token is read; the 301st GET and the 31st POST within a window from one session get 429 with Retry-After; ban, unban and delete without fresh verification get 403 reverification_required and change nothing; revoke and revoke-all need none; a write that names another admin by a second spelling of their id is 400 and changes nothing.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -7637,6 +7641,10 @@
         {
           "revision": 1,
           "summary": "Added for review 11 (records pass 10); the lead accepted it on the spec author's rulings in review 11 under DEC-0010, as IMP-0004 did for phase 1."
+        },
+        {
+          "revision": 2,
+          "summary": "Records pass 12: BRN-0080 ruling 1 rewords what a non-admin learns (they cannot tell a failed admin check from a missing route; 405 and 403 come first) and ruling 2 adds the stored-id rule, from the security review of IMP-0061."
         }
       ]
     },
@@ -7706,8 +7714,8 @@
         {
           "id": "REQ-0099",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0099 r1: the reads are served by the admin routes."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0099 r2: the reworded non-admin answer, with 405 and 403 before the token (BRN-0080 ruling 1), and the stored-id rule (ruling 2). No change needed here."
         },
         {
           "id": "REQ-0095",
@@ -7791,8 +7799,8 @@
         {
           "id": "REQ-0099",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0099 r1: the writes are the admin POST routes."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0099 r2: the reworded non-admin answer, with 405 and 403 before the token (BRN-0080 ruling 1), and the stored-id rule (ruling 2). No change needed here."
         },
         {
           "id": "REQ-0021",
@@ -8073,8 +8081,8 @@
         {
           "id": "REQ-0092",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0092 r1: the factories and the public type."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0092 r2: a provider has six required members and an optional seventh, endpoints, which validateConfig checks. No change needed here."
         },
         {
           "id": "REQ-0093",
@@ -8169,8 +8177,8 @@
         {
           "id": "REQ-0099",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0099 r1: the admin routes."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0099 r2: the reworded non-admin answer, with 405 and 403 before the token (BRN-0080 ruling 1), and the stored-id rule (ruling 2). No change needed here."
         },
         {
           "id": "REQ-0100",
