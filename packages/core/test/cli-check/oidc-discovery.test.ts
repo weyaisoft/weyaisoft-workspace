@@ -40,8 +40,45 @@ afterEach(() => {
   jwks.serve(null);
 });
 
-/** The config: github() and one oidc() provider pointed at the fake, on a loopback publicUrl with cookies.devMode. */
-function configText(issuer: string): string {
+/**
+ * How the acme provider is made. made: by oidc(). anotherCopy: as another copy of the package's oidc() makes it, with
+ * the mark oidc() put on its own fetchProfile copied onto a new one, whose settings this copy cannot read. handWritten: an object the app wrote itself,
+ * kind oidc, with no mark. wrapped: oidc()'s provider with its fetchProfile replaced by a wrapper, which has no mark.
+ */
+type AcmeShape = "made" | "anotherCopy" | "handWritten" | "wrapped";
+
+/** The config: github() and an acme provider pointed at the fake, on a loopback publicUrl with cookies.devMode. */
+function configText(issuer: string, shape: AcmeShape = "made"): string {
+  const replaced: Record<Exclude<AcmeShape, "made" | "handWritten">, string> = {
+    anotherCopy:
+      // The new function carries the mark only when oidc() put it on its own, as another copy's oidc() would have.
+      'const f = (...a: Parameters<typeof p.fetchProfile>) => p.fetchProfile(...a); const mark = Symbol.for("evo-auth.oidc"); if (Object.hasOwn(p.fetchProfile, mark)) Object.defineProperty(f, mark, { value: true }); return { ...p, fetchProfile: f };',
+    wrapped: "return { ...p, fetchProfile: (...a: Parameters<typeof p.fetchProfile>) => p.fetchProfile(...a) };",
+  };
+  if (shape === "handWritten") {
+    return [
+      `import { github, validateConfig } from ${JSON.stringify(SOURCE_INDEX)};`,
+      "",
+      "export default validateConfig({",
+      `  publicUrl: "http://127.0.0.1:${jwks.port}/auth",`,
+      "  cookies: { devMode: true },",
+      "  providers: [",
+      "    github(),",
+      "    {",
+      '      id: "acme",',
+      '      kind: "oidc",',
+      '      label: "Acme ID",',
+      `      authorizationUrl: () => ${JSON.stringify(urls.authorizationEndpoint)},`,
+      '      exchangeCode: async () => ({ ok: false, error: new Error("not used") }),',
+      '      fetchProfile: async () => ({ ok: false, error: new Error("not used") }),',
+      "    },",
+      "  ],",
+      "});",
+      "",
+    ].join("\n");
+  }
+  const open = shape === "made" ? "    oidc({" : `    ((p) => { ${replaced[shape]} })(oidc({`;
+  const close = shape === "made" ? "    })," : "    })),";
   return [
     `import { github, oidc, validateConfig } from ${JSON.stringify(SOURCE_INDEX)};`,
     "",
@@ -50,7 +87,7 @@ function configText(issuer: string): string {
     "  cookies: { devMode: true },",
     "  providers: [",
     "    github(),",
-    "    oidc({",
+    open,
     '      id: "acme",',
     '      label: "Acme ID",',
     `      issuer: ${JSON.stringify(issuer)},`,
@@ -58,7 +95,7 @@ function configText(issuer: string): string {
     `      tokenEndpoint: ${JSON.stringify(urls.tokenEndpoint)},`,
     `      jwksUri: ${JSON.stringify(urls.jwksUri)},`,
     `      userinfoEndpoint: ${JSON.stringify(urls.userinfoEndpoint)},`,
-    "    }),",
+    close,
     "  ],",
     "});",
     "",
@@ -73,7 +110,7 @@ interface Ran {
 }
 
 /** A complete project for the config, with both providers' credentials, and check run in it. */
-async function check(issuer = urls.issuer): Promise<Ran> {
+async function check(issuer = urls.issuer, shape: AcmeShape = "made"): Promise<Ran> {
   const { env, active } = await completeEnv();
   env["EVO_AUTH_ACME_CLIENT_ID"] = fake.clientId;
   env["EVO_AUTH_ACME_CLIENT_SECRET"] = fake.clientSecret;
@@ -83,7 +120,7 @@ async function check(issuer = urls.issuer): Promise<Ran> {
   const app = join(dir, "app");
   mkdirSync(app);
   gitProject(spawnSync, app);
-  writeFileSync(join(app, "evo-auth.config.ts"), configText(issuer));
+  writeFileSync(join(app, "evo-auth.config.ts"), configText(issuer, shape));
   writeFileSync(join(app, ".env.local"), envText(env));
   const out: string[] = [];
   const err: string[] = [];
@@ -134,6 +171,35 @@ describe("evo-auth check compares each oidc() provider with its discovery docume
     expect(result.out).toContain(`problem: ${subject()}: issuer differs from the config; the config's issuer is ${urls.issuer}`);
     expect(result.out).toContain(`problem: ${subject()}: jwks_uri is missing; the config's jwksUri is ${urls.jwksUri}`);
   });
+
+  it("names a provider another copy's oidc() made, whose settings it cannot read, as not compared, and exits 1", async () => {
+    const before = fake.requests.length;
+    const result = await check(urls.issuer, "anotherCopy");
+    expect(result.code).toBe(1);
+    const heading = result.out.indexOf("OpenID Connect discovery");
+    const line = result.out.indexOf("problem: provider acme: its discovery document was not compared:");
+    expect(heading).toBeGreaterThan(-1);
+    expect(line).toBeGreaterThan(heading);
+    expect(result.out).toContain("another copy of @evo-auth/core");
+    expect(result.out).not.toContain("matches the config.");
+    expect(result.out).toContain("check found 1 problem.");
+    expect(fake.requests.slice(before).map((request) => request.path)).not.toContain(new URL(urls.discoveryUrl).pathname);
+  });
+
+  for (const [name, shape] of [
+    ["a provider the app wrote itself with kind oidc", "handWritten"],
+    ["an oidc() provider whose fetchProfile the app replaced", "wrapped"],
+  ] as const) {
+    it(`does not compare or report ${name}, and exits 0`, async () => {
+      const before = fake.requests.length;
+      const result = await check(urls.issuer, shape);
+      expect(result.out).not.toContain("problem:");
+      expect(result.out).not.toContain("OpenID Connect discovery");
+      expect(result.out).toContain("check found no problems.");
+      expect(result.code).toBe(0);
+      expect(fake.requests.slice(before).map((request) => request.path)).not.toContain(new URL(urls.discoveryUrl).pathname);
+    });
+  }
 
   it("reports a document it cannot read and exits 1", async () => {
     const elsewhere = `${urls.issuer}/no-such-issuer`;

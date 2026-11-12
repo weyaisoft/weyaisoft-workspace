@@ -31,7 +31,7 @@ A provider made with `oidc()` gets a signed id_token from the service's token en
 1. It is a compact JWS: three base64url parts, the header and the payload JSON objects.
 2. Its `alg` is `RS256` or `ES256`, read from the header and held to that list, never taken from a key. `none`, every `HS*` and anything else are refused before a key is looked at, so a token signed with HMAC under the service's public key goes nowhere. A `crit` header is refused.
 3. The JWKS at `jwksUri` is fetched at every sign-in, with no redirect followed, a 10-second timeout and a 1 MiB cap, and nothing of it is kept.
-4. The candidate keys are those of the algorithm's type, narrowed by `kid` when the header has one; the `kid` only picks keys. The signature must verify against one of them.
+4. The candidate keys are those of the algorithm's type, with that `alg` and `use` `sig` when a key names them, so a key marked `use: "enc"` is never used. They are narrowed by `kid` when the header has one; the `kid` only picks keys. An RSA key whose modulus is shorter than 2048 bits is not used either, as RFC 7518 section 3.3 requires for `RS256`; its size is read from the key's `n` before it is imported. The signature must verify against one of the keys left.
 5. `iss` equals the configured issuer exactly. `aud` contains the client id, and when `aud` holds more than one value, or `azp` is present, `azp` equals the client id.
 6. `exp` is later than now minus `clockSkewSeconds`, `iat` no later than now plus it, and `sub` is 1 to 255 characters.
 7. `nonce` equals the nonce sealed in the sign-in cookie at the start, compared in constant time.

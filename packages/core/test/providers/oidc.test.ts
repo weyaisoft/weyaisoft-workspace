@@ -95,6 +95,8 @@ describe("each fault of the fake is oauth_failed, with no session and only the o
     ["HS256 signed with the RSA public key as the secret", (f) => f.nextIdToken("hs256")],
     ["an unknown kid", (f) => f.nextIdToken("unknown_kid")],
     ["a bad signature", (f) => f.nextIdToken("bad_signature")],
+    ["an RS256 key of 1024 bits that the signature verifies with", (f) => f.nextIdToken("short_rsa_key")],
+    ["a JWKS whose only key with the token's kid is marked use enc", (f) => f.nextIdToken("enc_key")],
     ["a sub of 256 characters", (f) => f.nextIdToken("long_sub")],
     ["no id_token", (f) => f.nextIdToken("no_id_token")],
     ["a user-info sub that differs from the id_token's", (f) => f.failNext("userinfo", "other_sub")],

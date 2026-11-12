@@ -6,7 +6,8 @@
 // from a key, so none, every HS* and anything else are refused before a key is looked at; (3) the JWKS is fetched on
 // each call through the shared request rule (no redirect, the 10-second timeout, the 1 MiB cap) and nothing of it is
 // kept between calls; (4) the candidate keys are those of the alg's key type, narrowed by kid when the header has one
-// (the kid is a selection hint only), and the signature must verify against one of them; (5) iss, aud and azp; (6) exp
+// (the kid is a selection hint only), an RSA key whose modulus is shorter than 2048 bits is no candidate (RFC 7518
+// section 3.3), and the signature must verify against one of them; (5) iss, aud and azp; (6) exp
 // and iat with the skew, and sub; (7) the nonce, compared with the sealed one in constant time; (8) for a
 // reverification, auth_time when present. Every failure is the same oauth_failed, carrying nothing from the token or
 // the endpoint. Nothing here logs, and the function never throws.
@@ -51,6 +52,19 @@ interface AlgorithmRule {
 
 const text = (value: unknown): value is string => typeof value === "string" && value !== "";
 
+/** The shortest RSA modulus RS256 may use, in bits (RFC 7518 section 3.3). */
+const MIN_RSA_MODULUS_BITS = 2048;
+
+/** The bit length of an RSA modulus given as a JWK's base64url `n`, leading zero bytes ignored; 0 when it does not decode. */
+function modulusBits(n: string): number {
+  const bytes = base64urlDecode(n);
+  if (bytes === null) return 0;
+  let start = 0;
+  while (start < bytes.length && bytes[start] === 0) start += 1;
+  if (start === bytes.length) return 0;
+  return (bytes.length - start - 1) * 8 + (32 - Math.clz32(bytes[start] as number));
+}
+
 /**
  * The allow-list (REQ-0093): RS256 and ES256 only. A token's alg is looked up here and nowhere else; anything this map
  * does not hold is refused before the JWKS is fetched.
@@ -60,7 +74,9 @@ const ALGORITHMS: ReadonlyMap<string, AlgorithmRule> = new Map<string, Algorithm
     "RS256",
     {
       kty: "RSA",
-      publicJwk: (key) => (text(key["n"]) && text(key["e"]) ? { kty: "RSA", n: key["n"], e: key["e"] } : undefined),
+      // The size is read from n before the key is imported: a modulus shorter than 2048 bits is not used.
+      publicJwk: (key) =>
+        text(key["n"]) && text(key["e"]) && modulusBits(key["n"]) >= MIN_RSA_MODULUS_BITS ? { kty: "RSA", n: key["n"], e: key["e"] } : undefined,
       importAlgorithm: { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" },
       verifyAlgorithm: { name: "RSASSA-PKCS1-v1_5" },
     },
@@ -153,7 +169,7 @@ async function checked(idToken: unknown, options: VerifyIdTokenOptions): Promise
   if (!Array.isArray(keys)) return undefined;
 
   // (4) Candidates: keys of the algorithm's type (and alg, when a key names one) meant for signatures, narrowed by kid
-  // when the header has one.
+  // when the header has one. An RSA candidate shorter than 2048 bits is then skipped by publicJwk.
   const candidates = keys.filter(
     (key): key is Record<string, unknown> =>
       isRecord(key) &&

@@ -28,7 +28,9 @@ export type FakeOidcAlg = "RS256" | "ES256";
 
 /**
  * The ways the next id_token can be wrong. no_kid is not a fault: it signs with the second RSA key (or the EC key for
- * ES256) and leaves kid out, so a verifier must find the key by type.
+ * ES256) and leaves kid out, so a verifier must find the key by type. short_rsa_key signs with a 1024-bit RSA key that
+ * the next JWKS answer adds to the set under its own kid; enc_key signs as usual and the next JWKS answer marks that
+ * key use "enc". Both tokens are otherwise good and verify with the key they name.
  */
 export type IdTokenFault =
   | "wrong_iss"
@@ -44,6 +46,8 @@ export type IdTokenFault =
   | "long_sub"
   | "no_id_token"
   | "no_kid"
+  | "short_rsa_key"
+  | "enc_key"
   | "missing_auth_time"
   | "old_auth_time";
 
@@ -181,9 +185,9 @@ interface SigningKey {
   readonly publicJwk: Readonly<Record<string, unknown>>;
 }
 
-async function rsaKey(kid: string): Promise<SigningKey> {
+async function rsaKey(kid: string, modulusLength = 2048): Promise<SigningKey> {
   const pair = await crypto.subtle.generateKey(
-    { name: "RSASSA-PKCS1-v1_5", modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: "SHA-256" },
+    { name: "RSASSA-PKCS1-v1_5", modulusLength, publicExponent: new Uint8Array([1, 0, 1]), hash: "SHA-256" },
     true,
     ["sign", "verify"],
   );
@@ -227,6 +231,8 @@ export function createFakeOidc(options: FakeOidcOptions = {}): FakeOidc {
   const received: { method: string; path: string }[] = [];
   const sockets = new Set<Socket>();
   let keys: { rsaA: SigningKey; rsaB: SigningKey; ec: SigningKey } | undefined;
+  /** The keys the next JWKS answer serves instead of the usual set, when a fault set them. */
+  let nextJwksKeys: readonly Readonly<Record<string, unknown>>[] | undefined;
   let server: Server | undefined;
   let urls: FakeOidcUrls | undefined;
 
@@ -316,6 +322,14 @@ export function createFakeOidc(options: FakeOidcOptions = {}): FakeOidc {
         break;
       case "unknown_kid":
         header = { ...header, kid: "not-in-the-set" };
+        break;
+      case "short_rsa_key":
+        key = await rsaKey("rsa-short", 1024);
+        header = { alg: "RS256", typ: "JWT", kid: key.kid };
+        nextJwksKeys = [rsaA.publicJwk, rsaB.publicJwk, ec.publicJwk, key.publicJwk];
+        break;
+      case "enc_key":
+        nextJwksKeys = [rsaA, rsaB, ec].map((each) => (each === key ? { ...each.publicJwk, use: "enc" } : each.publicJwk));
         break;
       default:
         break;
@@ -438,7 +452,9 @@ export function createFakeOidc(options: FakeOidcOptions = {}): FakeOidc {
     if (failure === "redirect") return redirectAway(response);
     if (failure === "hang") return;
     const { rsaA, rsaB, ec } = required(keys, "serving its keys");
-    sendJson(response, 200, { keys: [rsaA.publicJwk, rsaB.publicJwk, ec.publicJwk] });
+    const served = nextJwksKeys ?? [rsaA.publicJwk, rsaB.publicJwk, ec.publicJwk];
+    nextJwksKeys = undefined;
+    sendJson(response, 200, { keys: served });
   }
 
   async function handle(request: IncomingMessage, response: ServerResponse): Promise<void> {
