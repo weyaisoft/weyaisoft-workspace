@@ -4,7 +4,8 @@
 // generated from the config definition's list of EVO_AUTH_* names, never from a second list: a variable the auth role
 // requires is an empty assignment, the enabled provider's client id and secret included, and every other one
 // (EVO_AUTH_PROXY_SECRET, and the credentials of providers the skeleton does not enable) is commented out, because
-// fromEnv refuses a variable that is set but empty (ARC-0031).
+// fromEnv refuses a variable that is set but empty (ARC-0031). A variable the command line owns
+// (EVO_AUTH_STAGED_SIGNING_KEY) is left out: the command line writes it.
 
 import { readFileSync, statSync } from "node:fs";
 import { isAbsolute, join, normalize, resolve } from "node:path";
@@ -56,7 +57,8 @@ export function envExample(): string {
     "# A commented-out variable is optional: leave it commented out unless you use it. A variable that is set but",
     "# empty is refused at start-up.",
   ];
-  for (const variable of ENV_VARIABLES) {
+  // A variable the command line owns is written by the command line, so it is not in the template.
+  for (const variable of ENV_VARIABLES.filter((candidate) => candidate.ownedBy === undefined)) {
     lines.push("", `# ${variable.purpose}`);
     if (variable.strength !== null) lines.push(`# Format: ${variable.strength}.`);
     lines.push(requiredBySkeleton(variable) ? `${variable.name}=` : `# ${variable.name}=`);

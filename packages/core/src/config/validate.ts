@@ -168,7 +168,15 @@ function checkInteger(setting: SettingDefinition, value: unknown): Problem {
   return undefined;
 }
 
+/**
+ * The longest publicUrl and appId, in characters. With a 64-character user id and the largest name and picture the
+ * claim rules allow, the session cookie's Set-Cookie header then stays under 4,096 bytes (REQ-0010).
+ */
+const MAX_URL_OR_AUDIENCE_LENGTH = 256;
+const TOO_LONG = `must be at most ${MAX_URL_OR_AUDIENCE_LENGTH} characters`;
+
 function checkPublicUrl(value: string): Problem {
+  if (value.length > MAX_URL_OR_AUDIENCE_LENGTH) return TOO_LONG;
   if (value.trim() !== value || hasControl(value) || /\s/.test(value)) {
     return "must not contain spaces or control characters";
   }
@@ -229,7 +237,7 @@ function checkString(setting: SettingDefinition, value: string): Problem {
     case "basePath":
       return checkBasePath(value);
     case "appId":
-      return value === "" || hasControl(value) ? `must be ${setting.limitsText}` : undefined;
+      return value === "" || value.length > MAX_URL_OR_AUDIENCE_LENGTH || hasControl(value) ? `must be ${setting.limitsText}` : undefined;
     case "cookiePrefix":
       return COOKIE_PREFIX.test(value) ? undefined : `must be ${setting.limitsText}`;
     case "redirectTarget":

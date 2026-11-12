@@ -347,10 +347,20 @@ describe("evo-auth init", () => {
 });
 
 describe(".env.example", () => {
+  // A variable the command line owns is written by the command line and is not in the template.
   const definedNames = new Set([
-    ...ENV_VARIABLES.map((v) => v.name),
+    ...ENV_VARIABLES.filter((v) => v.ownedBy === undefined).map((v) => v.name),
     ...Object.values(PROVIDER_CREDENTIALS).flatMap((c) => [c.clientId, c.clientSecret]),
   ]);
+
+  it("does not name a variable the command line owns, such as the staged signing key", async () => {
+    const app = project();
+    await run(app, "init");
+    const template = readFileSync(join(app, ".env.example"), "utf8");
+    const owned = ENV_VARIABLES.filter((v) => v.ownedBy === "command-line").map((v) => v.name);
+    expect(owned).toEqual(["EVO_AUTH_STAGED_SIGNING_KEY"]);
+    for (const name of owned) expect(template).not.toContain(name);
+  });
 
   it("lists every EVO_AUTH_* name of the config definition: the required ones empty, the optional ones commented out", async () => {
     const app = project();
