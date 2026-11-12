@@ -550,38 +550,45 @@ describe("the secrets objects", () => {
 
   /**
    * Everything reachable from a role object without calling a function: the object's own properties, each
-   * prototype's up to Object.prototype, and the static properties of each class reached through `constructor`,
-   * descending into object values (plain objects, arrays, Map keys and values, Set members) with a visited set so
-   * cycles end. At every depth an accessor, a byte view or ArrayBuffer, a CryptoKey, or text containing a secret is a
-   * finding. Functions are never called or entered: the secrets live in private fields and closures, which no walk
-   * can inspect, and that is where they belong.
+   * prototype's up to Object.prototype, and the static properties of each class reached through `constructor`. The
+   * walk allows only what it can see all the way through. It descends into plain objects (prototype Object.prototype
+   * or null), arrays, Maps (keys and values) and Sets (members), with a visited set so cycles end. It passes over
+   * primitives, checking strings for secret text, and functions, which it never calls or enters: the secrets live in
+   * private fields and closures, which no walk can inspect, and that is where they belong. Every other value is
+   * reported as opaque with its kind, whatever it is (a Promise, a WeakMap or WeakRef, bytes, a CryptoKey, a class
+   * instance), because the walk cannot show what it holds. Accessors are reported at every depth.
    */
   function findExposed(root: object, secretTexts: readonly string[]): string[] {
     const found: string[] = [];
     const seen = new Set<unknown>();
+    const kindOf = (value: object): string => {
+      const tag = Object.prototype.toString.call(value).slice(8, -1);
+      if (tag !== "Object") return tag;
+      const owner: unknown = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(value) ?? {}, "constructor")?.value;
+      return typeof owner === "function" && owner.name !== "" ? owner.name : tag;
+    };
     const visitValue = (value: unknown, path: string): void => {
       if (typeof value === "string") {
         if (secretTexts.some((text) => value.includes(text))) found.push(`${path} holds secret text`);
         return;
       }
-      if (typeof value !== "object" || value === null || seen.has(value)) return;
+      if (typeof value === "function" || typeof value !== "object" || value === null || seen.has(value)) return;
       seen.add(value);
-      if (value instanceof CryptoKey) {
-        found.push(`${path} holds a CryptoKey`);
-        return;
-      }
-      if (ArrayBuffer.isView(value) || value instanceof ArrayBuffer) {
-        found.push(`${path} holds bytes`);
-        return;
-      }
-      if (value instanceof Map) {
-        for (const [key, entry] of value) {
+      const prototype: unknown = Object.getPrototypeOf(value);
+      if (prototype === Object.prototype || prototype === null || (Array.isArray(value) && prototype === Array.prototype)) {
+        visitOwn(value, path);
+      } else if (prototype === Map.prototype) {
+        for (const [key, entry] of Map.prototype.entries.call(value as Map<unknown, unknown>)) {
           visitValue(key, `${path} (Map key)`);
           visitValue(entry, `${path} (Map value)`);
         }
+        visitOwn(value, path);
+      } else if (prototype === Set.prototype) {
+        for (const member of Set.prototype.values.call(value as Set<unknown>)) visitValue(member, `${path} (Set member)`);
+        visitOwn(value, path);
+      } else {
+        found.push(`${path} holds an opaque value (${kindOf(value)})`);
       }
-      if (value instanceof Set) for (const member of value) visitValue(member, `${path} (Set member)`);
-      visitOwn(value, path);
     };
     const visitOwn = (target: object, path: string): void => {
       for (const name of Reflect.ownKeys(target)) {
@@ -605,21 +612,37 @@ describe("the secrets objects", () => {
     return found;
   }
 
-  it("finds an accessor, bytes, a key or secret text wherever a container on an object, prototype or class holds it", async () => {
-    const key = (await crypto.subtle.generateKey({ name: "HMAC", hash: "SHA-256" }, false, ["sign"])) as CryptoKey;
+  it("reports an accessor, secret text and every value it cannot see through, wherever an object, prototype or class holds it", async () => {
+    const newKey = async (): Promise<CryptoKey> =>
+      (await crypto.subtle.generateKey({ name: "HMAC", hash: "SHA-256" }, false, ["sign"])) as CryptoKey;
+    const [deepKey, promisedKey, mapKey] = await Promise.all([newKey(), newKey(), newKey()]);
     class Planted {
-      static cache = new Map<string, unknown>([["k", [{ deep: new Set([key]) }]]]);
+      static cache = new Map<string, unknown>([["k", [{ deep: new Set([deepKey]) }]]]);
+      static byInstance = new WeakMap<object, unknown>();
     }
     const prototype = Planted.prototype as unknown as Record<string, unknown>;
     prototype.store = { bytes: new Uint8Array(4) };
-    const planted = Object.assign(new Planted(), { note: { text: `x${complete[MASTER]}x` } }) as unknown as Record<string, unknown>;
+    prototype.pending = Promise.resolve(promisedKey);
+    const instance = new Planted();
+    Planted.byInstance.set(instance, complete[MASTER]);
+    const planted = Object.assign(instance, {
+      note: { text: `x${complete[MASTER]}x` },
+      ref: new WeakRef({ secret: complete[MASTER] }),
+      index: new Map([[mapKey, "public"]]),
+      [Symbol("planted")]: complete[MASTER],
+    }) as unknown as Record<string, unknown>;
     Object.defineProperty(planted, "hidden", { get: () => 1 });
     planted.loop = planted;
     expect(findExposed(planted, [complete[MASTER]!]).sort()).toEqual([
-      "class Planted.cache (Map value).0.deep (Set member) holds a CryptoKey",
+      "class Planted.byInstance holds an opaque value (WeakMap)",
+      "class Planted.cache (Map value).0.deep (Set member) holds an opaque value (CryptoKey)",
+      "object.Symbol(planted) holds secret text",
       "object.hidden is an accessor",
+      "object.index (Map key) holds an opaque value (CryptoKey)",
       "object.note.text holds secret text",
-      "prototype 1.store.bytes holds bytes",
+      "object.ref holds an opaque value (WeakRef)",
+      "prototype 1.pending holds an opaque value (Promise)",
+      "prototype 1.store.bytes holds an opaque value (Uint8Array)",
     ]);
   });
 
