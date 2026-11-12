@@ -1,0 +1,5 @@
+{
+  "remove": [
+    "docs/supported-versions.md"
+  ]
+}

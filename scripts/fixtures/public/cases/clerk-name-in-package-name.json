@@ -1,0 +1,5 @@
+{
+  "files": {
+    "packages/react/package.json": "{\n  \"name\": \"@evo-auth/clerk-react\",\n  \"version\": \"0.1.0\",\n  \"exports\": {\n    \".\": {\n      \"types\": \"./dist/index.d.ts\",\n      \"default\": \"./dist/index.js\"\n    }\n  }\n}\n"
+  }
+}

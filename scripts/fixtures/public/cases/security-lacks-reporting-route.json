@@ -1,0 +1,5 @@
+{
+  "files": {
+    "SECURITY.md": "# Security policy\n\nTell us about a problem by email.\n\nBefore 1.0.0, only the latest release gets fixes.\n\nA report is acknowledged, fixed in a new release and disclosed in an advisory once the fix is out.\n"
+  }
+}

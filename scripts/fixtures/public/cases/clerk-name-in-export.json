@@ -1,0 +1,5 @@
+{
+  "files": {
+    "packages/react/src/index.ts": "// SPDX-License-Identifier: MIT\nexport const ClerkProvider = 1;\n"
+  }
+}

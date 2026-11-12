@@ -1,0 +1,5 @@
+{
+  "files": {
+    "examples/app/src/main.tsx": "export const app = 1;\n"
+  }
+}

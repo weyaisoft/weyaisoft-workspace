@@ -1,0 +1,5 @@
+{
+  "files": {
+    "docs/github-oauth-app.md": "# GitHub OAuth app\n\n> **Warning:** turn wildcard redirect matching off on the GitHub OAuth app, so only the exact callback URL is accepted.\n\n## Steps\n\n1. Create an OAuth app in GitHub's developer settings.\n2. Set the callback URL to `https://app.example.com/auth/github/callback/`.\n3. Put the client id and secret in the env file.\n"
+  }
+}
