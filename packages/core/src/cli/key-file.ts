@@ -104,18 +104,44 @@ function nameOnDisk(folder: string, typed: string): string {
  * written there lands in .env.local.
  */
 export function samePath(a: string, b: string): boolean {
-  const trimmed = (path: string): string => path.split("/").map((part) => part.replace(/[. ]+$/, "")).join("/");
-  const x = trimmed(a.normalize("NFC"));
-  const y = trimmed(b.normalize("NFC"));
+  const x = withoutTrailing(a.normalize("NFC"));
+  const y = withoutTrailing(b.normalize("NFC"));
   return x.toLowerCase() === y.toLowerCase() || x.toUpperCase() === y.toUpperCase();
 }
 
-/** Whether any folder from `dir` up to the file system root holds a .git entry (a folder or a gitfile). */
-function gitEntryAbove(dir: string): boolean {
+/** The path with the trailing dots and spaces of each part dropped, as Windows drops them. */
+function withoutTrailing(path: string): string {
+  return path.split("/").map((part) => part.replace(/[. ]+$/, "")).join("/");
+}
+
+/** How two paths that samePath matches differ, in the words a refusal uses. */
+function howTheyDiffer(a: string, b: string): string {
+  const reasons: string[] = [];
+  if (withoutTrailing(a) !== withoutTrailing(b)) reasons.push("letter case or Unicode form");
+  if (withoutTrailing(a) !== a || withoutTrailing(b) !== b) reasons.push("trailing dots or spaces, which Windows drops when it opens a file");
+  return reasons.join(" and ");
+}
+
+/** The nearest folder from `dir` up to the file system root that holds a .git entry (a folder or a gitfile), or null. */
+function gitEntryAbove(dir: string): string | null {
   for (let at = dir; ; at = dirname(at)) {
-    if (exists(join(at, ".git"))) return true;
-    if (dirname(at) === at) return false;
+    if (exists(join(at, ".git"))) return at;
+    if (dirname(at) === at) return null;
   }
+}
+
+/**
+ * The nearest folder from `dir` up to, but not including, `top` that holds a .git entry, or null. git skips a .git it
+ * does not recognise (a corrupt HEAD, an empty folder) and answers with the next repository up, and a repository whose
+ * core.worktree points higher answers with that higher folder; either way a repository git did not name lies between,
+ * and it may track the file. `top` is the folder git named for `dir`, so it is `dir` or one of its parents.
+ */
+function gitEntryBelow(dir: string, top: string, failed: Refusal): string | null {
+  for (let at = dir; at !== top; at = dirname(at)) {
+    if (exists(join(at, ".git"))) return at;
+    if (dirname(at) === at) throw failed;
+  }
+  return null;
 }
 
 /** Where a folder sits in its repository: the repository's top folder and the folder's path from it. */
@@ -128,11 +154,16 @@ interface Located {
  * The repository that holds `dir`, or null when git says there is none. git answers a folder outside every repository
  * with exit 128, the same code it uses for other fatal errors, and its message may be translated, so the message is
  * not read: exit 128 counts as "no repository" only when no folder from `dir` up to the root holds a .git entry, which
- * is where git looked. Any other failure throws `failed`.
+ * is where git looked. When one does, `unread` gets that folder (a stray .git, a repository git refuses to read for its
+ * owner, or one beyond a ceiling) and its refusal is thrown. Any other failure throws `failed`.
  */
-function locate(dir: string, failed: Refusal): Located | null {
+function locate(dir: string, failed: Refusal, unread: (folder: string) => Refusal): Located | null {
   const located = runHidden("git", ["-C", dir, "rev-parse", "--show-cdup", "--show-prefix"], dir);
-  if (located.errorCode === null && located.status === 128 && !gitEntryAbove(dir)) return null;
+  if (located.errorCode === null && located.status === 128) {
+    const holder = gitEntryAbove(dir);
+    if (holder === null) return null;
+    throw unread(holder);
+  }
   const lines = located.status === 0 && located.errorCode === null ? located.stdoutExact?.split("\n") : undefined;
   if (lines?.length !== 3 || lines[2] !== "") throw failed;
   return { top: resolve(dir, lines[0]!), prefix: lines[1]! };
@@ -181,7 +212,13 @@ function pathFromTop(top: string, file: string): string | null {
  * git from the folder above the previous repository's top until git says there is none. Each index is listed whole
  * (ls-files -z from its top, no pathspec) and compared in this tool with the file's path from that top, whole path
  * against whole path, under samePath, so no repository setting decides whether letter case matters. A name that
- * differs from a tracked one only in case or Unicode form is refused too; being wrongly strict is the safe side.
+ * differs from a tracked one only in case, Unicode form or trailing dots and spaces is refused too; being wrongly
+ * strict is the safe side.
+ *
+ * At every step of the walk, the nearest repository included, no folder from the one git was asked about up to, but
+ * not including, the top git named may hold a .git entry: git skips a .git it does not recognise and answers with the
+ * next repository up, so a repository it did not name could track the file. A submodule or nested repository git
+ * recognises is itself the top, so for it there is nothing in between.
  *
  * Every git answer must be complete and expected, or nothing is written: only check-ignore's "ignored" (0) allows a
  * write, and a failed, stopped, oversized, unterminated or undecodable answer from rev-parse or ls-files refuses.
@@ -226,10 +263,15 @@ export function guardKeyFile(cwd: string, file: TargetFile): TargetFile {
     );
   }
 
+  const unread = (holder: string): Refusal =>
+    new Refusal(
+      `git could not read a repository at ${shownFrom(realCwd, holder)}, which holds a .git entry, so it cannot be confirmed that git will not commit ${real.shown}. Nothing was written; check that git works in that folder, then run the command again.`,
+    );
+
   // Tracked, by every repository that holds the file: the nearest, then each enclosing one up to the root.
-  const nearest = locate(folder, unreadable);
+  const nearest = locate(folder, unreadable, unread);
   if (nearest === null) throw unreadable;
-  for (let repository: Located | null = nearest, depth = 0; repository !== null; depth++) {
+  for (let repository: Located | null = nearest, from = folder, depth = 0; repository !== null; depth++) {
     const { top }: Located = repository;
     const target = pathFromTop(top, realPath);
     if (target === null) throw unreadable;
@@ -244,11 +286,18 @@ export function guardKeyFile(cwd: string, file: TargetFile): TargetFile {
         );
       }
       throw new Refusal(
-        `${real.shown} would collide with ${trackedShown}, which ${by} tracks; the two names differ only in letter case or Unicode form, so a key written to one can be committed as the other. Name an env file that differs by more than letter case, or remove the tracked file from that repository's index with git rm --cached.`,
+        `${real.shown} would collide with ${trackedShown}, which ${by} tracks; the two names differ only in ${howTheyDiffer(target, tracked)}, so a key written to one can be committed as the other. Name an env file that differs by more than that, or remove the tracked file from that repository's index with git rm --cached.`,
+      );
+    }
+    const between = gitEntryBelow(from, top, unreadable);
+    if (between !== null) {
+      throw new Refusal(
+        `${shownFrom(realCwd, between)} holds a .git entry that git did not treat as a repository (it answered with the one at ${topShown}), so evo-auth cannot tell whether it will commit ${real.shown}. Nothing was written; repair or remove that .git entry, then run the command again.`,
       );
     }
     const above = dirname(top);
-    repository = above === top ? null : locate(above, unreadable);
+    from = above;
+    repository = above === top ? null : locate(above, unreadable, unread);
     if (repository !== null && pathFromTop(repository.top, top) === null) throw unreadable;
   }
   if (asked.status === 0) return real;
