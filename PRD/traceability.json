@@ -27289,28 +27289,28 @@
         },
         {
           "id": "REQ-0042",
-          "reviewed_revision": 8,
-          "review_note": "Mapped when the file was added; reviewed against revision 8."
+          "reviewed_revision": 9,
+          "review_note": "Read REQ-0042 r9 (records pass 4): the reader rule and the probe's gating rule of review 10 section 6; the probe gates Chromium and Firefox and records Windows WebKit as built."
         },
         {
           "id": "REQ-0081",
-          "reviewed_revision": 7,
-          "review_note": "Mapped when the file was added; reviewed against revision 7."
+          "reviewed_revision": 8,
+          "review_note": "Read REQ-0081 r8 (records pass 4): the victim's old token is reuse outside the grace window or after two rotations; nothing in this file depends on it."
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 9,
-          "review_note": "Mapped when the file was added; reviewed against revision 9."
+          "reviewed_revision": 10,
+          "review_note": "Read ARC-0025 r10 (records pass 4): the probe's gating rule and the Windows WebKit exemption keyed to the platform, as built; the fake GitHub and old-token changes do not touch this file."
         },
         {
           "id": "ARC-0032",
-          "reviewed_revision": 8,
-          "review_note": "Mapped when the file was added; reviewed against revision 8."
+          "reviewed_revision": 9,
+          "review_note": "Read ARC-0032 r9 (records pass 4): the reader rule, what the probe measured and its gating rule, and the two known limits; the probe records and judges them as built."
         },
         {
           "id": "IMP-0050",
-          "reviewed_revision": 7,
-          "review_note": "Mapped when the file was added; reviewed against revision 7."
+          "reviewed_revision": 8,
+          "review_note": "Read IMP-0050 r8 (records pass 4): the gating rule, the platform-keyed exemption and the no-cookie profile, as built."
         }
       ],
       "reviewed_sha256": "c9eee826a9297b420a478d5f524ac21be4b3de9072e78fa2cb2cc7ab099925b9"
@@ -83683,33 +83683,33 @@
         },
         {
           "id": "REQ-0042",
-          "reviewed_revision": 8,
-          "review_note": "Mapped when the file was added; reviewed against revision 8."
+          "reviewed_revision": 9,
+          "review_note": "Read REQ-0042 r9 (records pass 4): the reader rule and the probe's gating rule of review 10 section 6; the probe gates Chromium and Firefox and records Windows WebKit as built."
         },
         {
           "id": "REQ-0081",
-          "reviewed_revision": 7,
-          "review_note": "Mapped when the file was added; reviewed against revision 7."
+          "reviewed_revision": 8,
+          "review_note": "Read REQ-0081 r8 (records pass 4): the victim's old token is reuse outside the grace window or after two rotations; nothing in this file depends on it."
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 9,
-          "review_note": "Mapped when the file was added; reviewed against revision 9."
+          "reviewed_revision": 10,
+          "review_note": "Read ARC-0025 r10 (records pass 4): the probe's gating rule and the Windows WebKit exemption keyed to the platform, as built; the fake GitHub and old-token changes do not touch this file."
         },
         {
           "id": "ARC-0032",
-          "reviewed_revision": 8,
-          "review_note": "Mapped when the file was added; reviewed against revision 8."
+          "reviewed_revision": 9,
+          "review_note": "Read ARC-0032 r9 (records pass 4): the reader rule, what the probe measured and its gating rule, and the two known limits; the probe records and judges them as built."
         },
         {
           "id": "IMP-0050",
-          "reviewed_revision": 7,
-          "review_note": "Mapped when the file was added; reviewed against revision 7."
+          "reviewed_revision": 8,
+          "review_note": "Read IMP-0050 r8 (records pass 4): the gating rule, the platform-keyed exemption and the no-cookie profile, as built."
         },
         {
           "id": "TST-0072",
-          "reviewed_revision": 6,
-          "review_note": "Mapped when the file was added; reviewed against revision 6."
+          "reviewed_revision": 7,
+          "review_note": "Read TST-0072 r7 (records pass 4): the gating rule, the Windows WebKit label and fail-closed assertion and the no-cookie profile, as built."
         }
       ],
       "reviewed_sha256": "19e365361e5776e48622f6842acba51c4f711a73c612f888f1f663a219c5e3ea"
@@ -83982,33 +83982,33 @@
         },
         {
           "id": "REQ-0042",
-          "reviewed_revision": 8,
-          "review_note": "Mapped when the file was added; reviewed against revision 8."
+          "reviewed_revision": 9,
+          "review_note": "Read REQ-0042 r9 (records pass 4): the reader rule and the probe's gating rule of review 10 section 6; the probe gates Chromium and Firefox and records Windows WebKit as built."
         },
         {
           "id": "REQ-0081",
-          "reviewed_revision": 7,
-          "review_note": "Mapped when the file was added; reviewed against revision 7."
+          "reviewed_revision": 8,
+          "review_note": "Read REQ-0081 r8 (records pass 4): the victim's old token is reuse outside the grace window or after two rotations; nothing in this file depends on it."
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 9,
-          "review_note": "Mapped when the file was added; reviewed against revision 9."
+          "reviewed_revision": 10,
+          "review_note": "Read ARC-0025 r10 (records pass 4): the probe's gating rule and the Windows WebKit exemption keyed to the platform, as built; the fake GitHub and old-token changes do not touch this file."
         },
         {
           "id": "ARC-0032",
-          "reviewed_revision": 8,
-          "review_note": "Mapped when the file was added; reviewed against revision 8."
+          "reviewed_revision": 9,
+          "review_note": "Read ARC-0032 r9 (records pass 4): the reader rule, what the probe measured and its gating rule, and the two known limits; the probe records and judges them as built."
         },
         {
           "id": "IMP-0050",
-          "reviewed_revision": 7,
-          "review_note": "Mapped when the file was added; reviewed against revision 7."
+          "reviewed_revision": 8,
+          "review_note": "Read IMP-0050 r8 (records pass 4): the gating rule, the platform-keyed exemption and the no-cookie profile, as built."
         },
         {
           "id": "TST-0072",
-          "reviewed_revision": 6,
-          "review_note": "Mapped when the file was added; reviewed against revision 6."
+          "reviewed_revision": 7,
+          "review_note": "Read TST-0072 r7 (records pass 4): the gating rule, the Windows WebKit label and fail-closed assertion and the no-cookie profile, as built."
         }
       ],
       "reviewed_sha256": "f83cdef653ce4f7832af831a5c14518e1896a2c5f5e6ae005e7d85fd73edc601"
@@ -84281,33 +84281,33 @@
         },
         {
           "id": "REQ-0042",
-          "reviewed_revision": 8,
-          "review_note": "Mapped when the file was added; reviewed against revision 8."
+          "reviewed_revision": 9,
+          "review_note": "Read REQ-0042 r9 (records pass 4): the reader rule and the probe's gating rule of review 10 section 6; the probe gates Chromium and Firefox and records Windows WebKit as built."
         },
         {
           "id": "REQ-0081",
-          "reviewed_revision": 7,
-          "review_note": "Mapped when the file was added; reviewed against revision 7."
+          "reviewed_revision": 8,
+          "review_note": "Read REQ-0081 r8 (records pass 4): the victim's old token is reuse outside the grace window or after two rotations; nothing in this file depends on it."
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 9,
-          "review_note": "Mapped when the file was added; reviewed against revision 9."
+          "reviewed_revision": 10,
+          "review_note": "Read ARC-0025 r10 (records pass 4): the probe's gating rule and the Windows WebKit exemption keyed to the platform, as built; the fake GitHub and old-token changes do not touch this file."
         },
         {
           "id": "ARC-0032",
-          "reviewed_revision": 8,
-          "review_note": "Mapped when the file was added; reviewed against revision 8."
+          "reviewed_revision": 9,
+          "review_note": "Read ARC-0032 r9 (records pass 4): the reader rule, what the probe measured and its gating rule, and the two known limits; the probe records and judges them as built."
         },
         {
           "id": "IMP-0050",
-          "reviewed_revision": 7,
-          "review_note": "Mapped when the file was added; reviewed against revision 7."
+          "reviewed_revision": 8,
+          "review_note": "Read IMP-0050 r8 (records pass 4): the gating rule, the platform-keyed exemption and the no-cookie profile, as built."
         },
         {
           "id": "TST-0072",
-          "reviewed_revision": 6,
-          "review_note": "Mapped when the file was added; reviewed against revision 6."
+          "reviewed_revision": 7,
+          "review_note": "Read TST-0072 r7 (records pass 4): the gating rule, the Windows WebKit label and fail-closed assertion and the no-cookie profile, as built."
         }
       ],
       "reviewed_sha256": "943277e002f33096d13f1d5e9d99dd619956e89ee4b1e910db76015e9da89b0d"
@@ -84580,28 +84580,28 @@
         },
         {
           "id": "REQ-0042",
-          "reviewed_revision": 8,
-          "review_note": "Mapped when the file was added; reviewed against revision 8."
+          "reviewed_revision": 9,
+          "review_note": "Read REQ-0042 r9 (records pass 4): the reader rule and the probe's gating rule of review 10 section 6; the probe gates Chromium and Firefox and records Windows WebKit as built."
         },
         {
           "id": "REQ-0081",
-          "reviewed_revision": 7,
-          "review_note": "Mapped when the file was added; reviewed against revision 7."
+          "reviewed_revision": 8,
+          "review_note": "Read REQ-0081 r8 (records pass 4): the victim's old token is reuse outside the grace window or after two rotations; nothing in this file depends on it."
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 9,
-          "review_note": "Mapped when the file was added; reviewed against revision 9."
+          "reviewed_revision": 10,
+          "review_note": "Read ARC-0025 r10 (records pass 4): the probe's gating rule and the Windows WebKit exemption keyed to the platform, as built; the fake GitHub and old-token changes do not touch this file."
         },
         {
           "id": "ARC-0032",
-          "reviewed_revision": 8,
-          "review_note": "Mapped when the file was added; reviewed against revision 8."
+          "reviewed_revision": 9,
+          "review_note": "Read ARC-0032 r9 (records pass 4): the reader rule, what the probe measured and its gating rule, and the two known limits; the probe records and judges them as built."
         },
         {
           "id": "IMP-0050",
-          "reviewed_revision": 7,
-          "review_note": "Mapped when the file was added; reviewed against revision 7."
+          "reviewed_revision": 8,
+          "review_note": "Read IMP-0050 r8 (records pass 4): the gating rule, the platform-keyed exemption and the no-cookie profile, as built."
         }
       ],
       "reviewed_sha256": "854dd818bb86823ea45edc77ee4c924147e48a8ef040f469be11b57ab860688d"
@@ -84874,33 +84874,33 @@
         },
         {
           "id": "REQ-0042",
-          "reviewed_revision": 8,
-          "review_note": "Mapped when the file was added; reviewed against revision 8."
+          "reviewed_revision": 9,
+          "review_note": "Read REQ-0042 r9 (records pass 4): the reader rule and the probe's gating rule of review 10 section 6; the probe gates Chromium and Firefox and records Windows WebKit as built."
         },
         {
           "id": "REQ-0081",
-          "reviewed_revision": 7,
-          "review_note": "Mapped when the file was added; reviewed against revision 7."
+          "reviewed_revision": 8,
+          "review_note": "Read REQ-0081 r8 (records pass 4): the victim's old token is reuse outside the grace window or after two rotations; nothing in this file depends on it."
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 9,
-          "review_note": "Mapped when the file was added; reviewed against revision 9."
+          "reviewed_revision": 10,
+          "review_note": "Read ARC-0025 r10 (records pass 4): the probe's gating rule and the Windows WebKit exemption keyed to the platform, as built; the fake GitHub and old-token changes do not touch this file."
         },
         {
           "id": "ARC-0032",
-          "reviewed_revision": 8,
-          "review_note": "Mapped when the file was added; reviewed against revision 8."
+          "reviewed_revision": 9,
+          "review_note": "Read ARC-0032 r9 (records pass 4): the reader rule, what the probe measured and its gating rule, and the two known limits; the probe records and judges them as built."
         },
         {
           "id": "IMP-0050",
-          "reviewed_revision": 7,
-          "review_note": "Mapped when the file was added; reviewed against revision 7."
+          "reviewed_revision": 8,
+          "review_note": "Read IMP-0050 r8 (records pass 4): the gating rule, the platform-keyed exemption and the no-cookie profile, as built."
         },
         {
           "id": "TST-0072",
-          "reviewed_revision": 6,
-          "review_note": "Mapped when the file was added; reviewed against revision 6."
+          "reviewed_revision": 7,
+          "review_note": "Read TST-0072 r7 (records pass 4): the gating rule, the Windows WebKit label and fail-closed assertion and the no-cookie profile, as built."
         }
       ],
       "reviewed_sha256": "b2648eee6c1bbbd9bec3dd1276f37ce658df47a88ac53f0c99674eb4c41e921b"
@@ -85173,33 +85173,33 @@
         },
         {
           "id": "REQ-0042",
-          "reviewed_revision": 8,
-          "review_note": "Mapped when the file was added; reviewed against revision 8."
+          "reviewed_revision": 9,
+          "review_note": "Read REQ-0042 r9 (records pass 4): the reader rule and the probe's gating rule of review 10 section 6; the probe gates Chromium and Firefox and records Windows WebKit as built."
         },
         {
           "id": "REQ-0081",
-          "reviewed_revision": 7,
-          "review_note": "Mapped when the file was added; reviewed against revision 7."
+          "reviewed_revision": 8,
+          "review_note": "Read REQ-0081 r8 (records pass 4): the victim's old token is reuse outside the grace window or after two rotations; nothing in this file depends on it."
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 9,
-          "review_note": "Mapped when the file was added; reviewed against revision 9."
+          "reviewed_revision": 10,
+          "review_note": "Read ARC-0025 r10 (records pass 4): the probe's gating rule and the Windows WebKit exemption keyed to the platform, as built; the fake GitHub and old-token changes do not touch this file."
         },
         {
           "id": "ARC-0032",
-          "reviewed_revision": 8,
-          "review_note": "Mapped when the file was added; reviewed against revision 8."
+          "reviewed_revision": 9,
+          "review_note": "Read ARC-0032 r9 (records pass 4): the reader rule, what the probe measured and its gating rule, and the two known limits; the probe records and judges them as built."
         },
         {
           "id": "IMP-0050",
-          "reviewed_revision": 7,
-          "review_note": "Mapped when the file was added; reviewed against revision 7."
+          "reviewed_revision": 8,
+          "review_note": "Read IMP-0050 r8 (records pass 4): the gating rule, the platform-keyed exemption and the no-cookie profile, as built."
         },
         {
           "id": "TST-0072",
-          "reviewed_revision": 6,
-          "review_note": "Mapped when the file was added; reviewed against revision 6."
+          "reviewed_revision": 7,
+          "review_note": "Read TST-0072 r7 (records pass 4): the gating rule, the Windows WebKit label and fail-closed assertion and the no-cookie profile, as built."
         }
       ],
       "reviewed_sha256": "cccff585f029293dfbe94136a5f9c2ffe45dbd4211665bcf30a81db212f94997"
@@ -85472,33 +85472,33 @@
         },
         {
           "id": "REQ-0042",
-          "reviewed_revision": 8,
-          "review_note": "Mapped when the file was added; reviewed against revision 8."
+          "reviewed_revision": 9,
+          "review_note": "Read REQ-0042 r9 (records pass 4): the reader rule and the probe's gating rule of review 10 section 6; the probe gates Chromium and Firefox and records Windows WebKit as built."
         },
         {
           "id": "REQ-0081",
-          "reviewed_revision": 7,
-          "review_note": "Mapped when the file was added; reviewed against revision 7."
+          "reviewed_revision": 8,
+          "review_note": "Read REQ-0081 r8 (records pass 4): the victim's old token is reuse outside the grace window or after two rotations; nothing in this file depends on it."
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 9,
-          "review_note": "Mapped when the file was added; reviewed against revision 9."
+          "reviewed_revision": 10,
+          "review_note": "Read ARC-0025 r10 (records pass 4): the probe's gating rule and the Windows WebKit exemption keyed to the platform, as built; the fake GitHub and old-token changes do not touch this file."
         },
         {
           "id": "ARC-0032",
-          "reviewed_revision": 8,
-          "review_note": "Mapped when the file was added; reviewed against revision 8."
+          "reviewed_revision": 9,
+          "review_note": "Read ARC-0032 r9 (records pass 4): the reader rule, what the probe measured and its gating rule, and the two known limits; the probe records and judges them as built."
         },
         {
           "id": "IMP-0050",
-          "reviewed_revision": 7,
-          "review_note": "Mapped when the file was added; reviewed against revision 7."
+          "reviewed_revision": 8,
+          "review_note": "Read IMP-0050 r8 (records pass 4): the gating rule, the platform-keyed exemption and the no-cookie profile, as built."
         },
         {
           "id": "TST-0072",
-          "reviewed_revision": 6,
-          "review_note": "Mapped when the file was added; reviewed against revision 6."
+          "reviewed_revision": 7,
+          "review_note": "Read TST-0072 r7 (records pass 4): the gating rule, the Windows WebKit label and fail-closed assertion and the no-cookie profile, as built."
         }
       ],
       "reviewed_sha256": "843f0190ea5fba80bdb0c3a31f550c87796edf5d61902fb2911a38a62ee19a92"
@@ -85771,28 +85771,28 @@
         },
         {
           "id": "REQ-0042",
-          "reviewed_revision": 8,
-          "review_note": "Mapped when the file was added; reviewed against revision 8."
+          "reviewed_revision": 9,
+          "review_note": "Read REQ-0042 r9 (records pass 4): the reader rule and the probe's gating rule of review 10 section 6; the probe gates Chromium and Firefox and records Windows WebKit as built."
         },
         {
           "id": "REQ-0081",
-          "reviewed_revision": 7,
-          "review_note": "Mapped when the file was added; reviewed against revision 7."
+          "reviewed_revision": 8,
+          "review_note": "Read REQ-0081 r8 (records pass 4): the victim's old token is reuse outside the grace window or after two rotations; nothing in this file depends on it."
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 9,
-          "review_note": "Mapped when the file was added; reviewed against revision 9."
+          "reviewed_revision": 10,
+          "review_note": "Read ARC-0025 r10 (records pass 4): the probe's gating rule and the Windows WebKit exemption keyed to the platform, as built; the fake GitHub and old-token changes do not touch this file."
         },
         {
           "id": "ARC-0032",
-          "reviewed_revision": 8,
-          "review_note": "Mapped when the file was added; reviewed against revision 8."
+          "reviewed_revision": 9,
+          "review_note": "Read ARC-0032 r9 (records pass 4): the reader rule, what the probe measured and its gating rule, and the two known limits; the probe records and judges them as built."
         },
         {
           "id": "IMP-0050",
-          "reviewed_revision": 7,
-          "review_note": "Mapped when the file was added; reviewed against revision 7."
+          "reviewed_revision": 8,
+          "review_note": "Read IMP-0050 r8 (records pass 4): the gating rule, the platform-keyed exemption and the no-cookie profile, as built."
         }
       ],
       "reviewed_sha256": "04f26d481a516dd1adbb7b97456b919b95b414a337dc568233f65d102b92f4c4"
@@ -86065,28 +86065,28 @@
         },
         {
           "id": "REQ-0042",
-          "reviewed_revision": 8,
-          "review_note": "Mapped when the file was added; reviewed against revision 8."
+          "reviewed_revision": 9,
+          "review_note": "Read REQ-0042 r9 (records pass 4): the reader rule and the probe's gating rule of review 10 section 6; the probe gates Chromium and Firefox and records Windows WebKit as built."
         },
         {
           "id": "REQ-0081",
-          "reviewed_revision": 7,
-          "review_note": "Mapped when the file was added; reviewed against revision 7."
+          "reviewed_revision": 8,
+          "review_note": "Read REQ-0081 r8 (records pass 4): the victim's old token is reuse outside the grace window or after two rotations; nothing in this file depends on it."
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 9,
-          "review_note": "Mapped when the file was added; reviewed against revision 9."
+          "reviewed_revision": 10,
+          "review_note": "Read ARC-0025 r10 (records pass 4): the probe's gating rule and the Windows WebKit exemption keyed to the platform, as built; the fake GitHub and old-token changes do not touch this file."
         },
         {
           "id": "ARC-0032",
-          "reviewed_revision": 8,
-          "review_note": "Mapped when the file was added; reviewed against revision 8."
+          "reviewed_revision": 9,
+          "review_note": "Read ARC-0032 r9 (records pass 4): the reader rule, what the probe measured and its gating rule, and the two known limits; the probe records and judges them as built."
         },
         {
           "id": "IMP-0050",
-          "reviewed_revision": 7,
-          "review_note": "Mapped when the file was added; reviewed against revision 7."
+          "reviewed_revision": 8,
+          "review_note": "Read IMP-0050 r8 (records pass 4): the gating rule, the platform-keyed exemption and the no-cookie profile, as built."
         }
       ],
       "reviewed_sha256": "bb01a648d7562c0d1cde22b839f1e7307bb7898eab63f8c8f528a3d589f9d575"
@@ -86359,28 +86359,28 @@
         },
         {
           "id": "REQ-0042",
-          "reviewed_revision": 8,
-          "review_note": "Mapped when the file was added; reviewed against revision 8."
+          "reviewed_revision": 9,
+          "review_note": "Read REQ-0042 r9 (records pass 4): the reader rule and the probe's gating rule of review 10 section 6; the probe gates Chromium and Firefox and records Windows WebKit as built."
         },
         {
           "id": "REQ-0081",
-          "reviewed_revision": 7,
-          "review_note": "Mapped when the file was added; reviewed against revision 7."
+          "reviewed_revision": 8,
+          "review_note": "Read REQ-0081 r8 (records pass 4): the victim's old token is reuse outside the grace window or after two rotations; nothing in this file depends on it."
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 9,
-          "review_note": "Mapped when the file was added; reviewed against revision 9."
+          "reviewed_revision": 10,
+          "review_note": "Read ARC-0025 r10 (records pass 4): the probe's gating rule and the Windows WebKit exemption keyed to the platform, as built; the fake GitHub and old-token changes do not touch this file."
         },
         {
           "id": "ARC-0032",
-          "reviewed_revision": 8,
-          "review_note": "Mapped when the file was added; reviewed against revision 8."
+          "reviewed_revision": 9,
+          "review_note": "Read ARC-0032 r9 (records pass 4): the reader rule, what the probe measured and its gating rule, and the two known limits; the probe records and judges them as built."
         },
         {
           "id": "IMP-0050",
-          "reviewed_revision": 7,
-          "review_note": "Mapped when the file was added; reviewed against revision 7."
+          "reviewed_revision": 8,
+          "review_note": "Read IMP-0050 r8 (records pass 4): the gating rule, the platform-keyed exemption and the no-cookie profile, as built."
         }
       ],
       "reviewed_sha256": "288012c06aa711a894a9cdb38207e774aab1a83ef5bf215cba7cbb07f4dcd0cc"
@@ -86653,28 +86653,28 @@
         },
         {
           "id": "REQ-0042",
-          "reviewed_revision": 8,
-          "review_note": "Mapped when the file was added; reviewed against revision 8."
+          "reviewed_revision": 9,
+          "review_note": "Read REQ-0042 r9 (records pass 4): the reader rule and the probe's gating rule of review 10 section 6; the probe gates Chromium and Firefox and records Windows WebKit as built."
         },
         {
           "id": "REQ-0081",
-          "reviewed_revision": 7,
-          "review_note": "Mapped when the file was added; reviewed against revision 7."
+          "reviewed_revision": 8,
+          "review_note": "Read REQ-0081 r8 (records pass 4): the victim's old token is reuse outside the grace window or after two rotations; nothing in this file depends on it."
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 9,
-          "review_note": "Mapped when the file was added; reviewed against revision 9."
+          "reviewed_revision": 10,
+          "review_note": "Read ARC-0025 r10 (records pass 4): the probe's gating rule and the Windows WebKit exemption keyed to the platform, as built; the fake GitHub and old-token changes do not touch this file."
         },
         {
           "id": "ARC-0032",
-          "reviewed_revision": 8,
-          "review_note": "Mapped when the file was added; reviewed against revision 8."
+          "reviewed_revision": 9,
+          "review_note": "Read ARC-0032 r9 (records pass 4): the reader rule, what the probe measured and its gating rule, and the two known limits; the probe records and judges them as built."
         },
         {
           "id": "IMP-0050",
-          "reviewed_revision": 7,
-          "review_note": "Mapped when the file was added; reviewed against revision 7."
+          "reviewed_revision": 8,
+          "review_note": "Read IMP-0050 r8 (records pass 4): the gating rule, the platform-keyed exemption and the no-cookie profile, as built."
         }
       ],
       "reviewed_sha256": "150ff35c5bca7ef59bd428f627dee5f7f7fc161cf95c20ea9d2f89cebc671e03"
@@ -86947,28 +86947,28 @@
         },
         {
           "id": "REQ-0042",
-          "reviewed_revision": 8,
-          "review_note": "Mapped when the file was added; reviewed against revision 8."
+          "reviewed_revision": 9,
+          "review_note": "Read REQ-0042 r9 (records pass 4): the reader rule and the probe's gating rule of review 10 section 6; the probe gates Chromium and Firefox and records Windows WebKit as built."
         },
         {
           "id": "REQ-0081",
-          "reviewed_revision": 7,
-          "review_note": "Mapped when the file was added; reviewed against revision 7."
+          "reviewed_revision": 8,
+          "review_note": "Read REQ-0081 r8 (records pass 4): the victim's old token is reuse outside the grace window or after two rotations; nothing in this file depends on it."
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 9,
-          "review_note": "Mapped when the file was added; reviewed against revision 9."
+          "reviewed_revision": 10,
+          "review_note": "Read ARC-0025 r10 (records pass 4): the probe's gating rule and the Windows WebKit exemption keyed to the platform, as built; the fake GitHub and old-token changes do not touch this file."
         },
         {
           "id": "ARC-0032",
-          "reviewed_revision": 8,
-          "review_note": "Mapped when the file was added; reviewed against revision 8."
+          "reviewed_revision": 9,
+          "review_note": "Read ARC-0032 r9 (records pass 4): the reader rule, what the probe measured and its gating rule, and the two known limits; the probe records and judges them as built."
         },
         {
           "id": "IMP-0050",
-          "reviewed_revision": 7,
-          "review_note": "Mapped when the file was added; reviewed against revision 7."
+          "reviewed_revision": 8,
+          "review_note": "Read IMP-0050 r8 (records pass 4): the gating rule, the platform-keyed exemption and the no-cookie profile, as built."
         }
       ],
       "reviewed_sha256": "ec4ada89cc51b4e839dcb8775c85f0c9be0d9121525358ae07e6a5ba634aa1e7"
