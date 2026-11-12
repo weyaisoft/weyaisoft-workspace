@@ -25,23 +25,46 @@
 // Every child process starts hidden.
 //
 // The temporary folder. Each run works in a folder named evo-snippets-<process id>-<six characters> directly under the
-// OS temporary folder. It is removed at the end, and on SIGINT and SIGTERM (exit status 130 and 143). A hard kill cannot
-// be caught, so each run starts by removing the leftovers of earlier runs: a directory directly under the OS temporary
-// folder whose name has exactly that form, is not a link, and whose process id belongs to no running process. A folder
-// whose process is alive is never touched, so a second run in parallel is safe. If the id was reused by an unrelated
-// process, the folder is kept, which only leaves it behind. Inside a leftover, each link is unlinked as a link and
-// never followed, then the folder is removed.
+// OS temporary folder. It is removed at the end, and on SIGINT and SIGTERM (exit status 130 and 143).
+//
+// What removes a folder. One call, rmSync(path, { recursive: true, force: true }), never a walk of our own. It removes a
+// link (a junction, a directory symbolic link, a file symbolic link) as the link itself and never enters it, and it
+// removes a hard link as one more name of the file, so the other name and the content stay. The self-tests below show
+// this for the link kinds the system lets them make. The run's own folder holds links we made ourselves; they are
+// unlinked first, by name, as a belt over that call.
+//
+// The sweep. A hard kill cannot be caught, so each run starts by removing the leftovers of earlier runs: a directory
+// (not a link, not a file) directly under the OS temporary folder whose name has exactly the form above, or the form
+// evo-snippets-selftest-<process id>-<six characters> that the self-tests use, and whose process id belongs to no
+// running process. A folder whose process is alive is never touched, so a second run in parallel is safe. If the id was
+// reused by an unrelated process, the folder is kept, which only leaves it behind. A folder or entry that is already
+// gone when the sweep reaches it (another run removed it first) counts as removed, with no message. Any other failure
+// to remove a leftover is printed once, by name, and does not fail the check: a leftover is litter, not a wrong snippet.
+//
+// Interrupts. A real Ctrl+C in a terminal reaches the SIGINT handler through Node, which stops the compiler that is
+// running, removes the folder and exits 130; SIGTERM does the same and exits 143. The handlers cannot cover a hard kill
+// (SIGKILL, TerminateProcess, the task manager, a power cut) or a closed console (SIGHUP is not handled): those leave
+// the folder, and the sweep removes it on the next run.
+//
+// Self-tests. Before any snippet is compiled, the check runs itself as a child with `--self-test-child <mode>` (an argument for the
+// self-tests only) to test the sweep and the interrupt handlers where they live. The child's temporary-folder variables
+// (TEMP, TMP, TMPDIR) point at a scratch root the test made under the OS temporary folder, so nothing else there is
+// listed or removed. The children never make the link-laden folder of a real run: the sweep modes only sweep, and the
+// interrupt mode makes an empty folder. The only links under the scratch root are the ones the test planted, to folders
+// the test made. The scratch root is removed at the end, on failure and on interrupt, by the same call.
 import { spawn } from "node:child_process";
+import { createHash } from "node:crypto";
 import {
   cpSync,
   existsSync,
+  linkSync,
   lstatSync,
   mkdirSync,
   mkdtempSync,
   readdirSync,
   readFileSync,
   realpathSync,
-  rmdirSync,
+  rmSync,
   symlinkSync,
   unlinkSync,
   writeFileSync,
@@ -56,7 +79,10 @@ const stubRoot = join(fixtureRoot, "stubs");
 const TSC = join(root, "node_modules", "typescript", "lib", "tsc.js");
 const WORKSPACE_PACKAGES = ["core", "convex", "react"];
 const FOLDER_PREFIX = "evo-snippets-";
-const FOLDER_NAME = /^evo-snippets-(\d+)-[A-Za-z0-9]{6}$/;
+const SCRATCH_PREFIX = "evo-snippets-selftest-";
+const FOLDER_NAME = /^evo-snippets-(?:selftest-)?(\d+)-[A-Za-z0-9]{6}$/;
+const SELF_TEST_FLAG = "--self-test-child";
+const SCRIPT = fileURLToPath(import.meta.url);
 
 // The mounts, and the compiler's `types` list for each. `tanstack-start` has no fixture and no stub: the example app's
 // own route becomes that page's snippet when the example is built, and the docs task adds it. Until then no snippet
@@ -96,8 +122,9 @@ function fail(message) {
   throw new CheckError(message);
 }
 
-// What an interrupt has to clean up: the workspace folder and the compiler process that is running.
-const live = { workspace: null, child: null };
+// What an interrupt has to clean up: the workspace folder with the links made in it, the self-tests' scratch root with
+// the links planted in it, and the process that is running.
+const live = { workspace: null, links: [], scratch: null, testLinks: [], child: null };
 
 // ---- finding the snippets ----
 
@@ -152,16 +179,24 @@ function readSnippets(path, label) {
 
 // ---- the temporary folder ----
 
-// Removes a folder tree without ever following a link: each link is unlinked as a link, each directory is emptied and
-// then removed. It uses lstat only, so a junction or symbolic link is never entered.
-function removeTree(path) {
-  const stat = lstatSync(path);
-  if (stat.isSymbolicLink() || !stat.isDirectory()) {
-    unlinkSync(path);
-    return;
+// Removes a leftover folder tree with Node's own recursive removal; see the header for what it does with links. The
+// retries are Node's: it repeats a removal that met EBUSY, EMFILE, ENFILE, ENOTEMPTY or EPERM, which another run
+// removing the same folder at the same moment can cause.
+function removeLeftover(path) {
+  rmSync(path, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
+}
+
+// Removes a folder this run made, after unlinking, by name, the links this run made in it. A link that is already gone
+// is no failure. The links are ours and point at folders that must stay, so they never rest on the removal alone.
+function removeOwnFolder(path, links) {
+  for (const link of links.splice(0)) {
+    try {
+      unlinkSync(link);
+    } catch (error) {
+      if (error.code !== "ENOENT") throw error;
+    }
   }
-  for (const entry of readdirSync(path)) removeTree(join(path, entry));
-  rmdirSync(path);
+  rmSync(path, { recursive: true, force: true });
 }
 
 function processIsRunning(id) {
@@ -174,38 +209,87 @@ function processIsRunning(id) {
   }
 }
 
-// Removes the leftovers of earlier runs; returns how many folders it removed. See the header for what counts as one.
-function sweepLeftovers() {
+function isGone(path) {
+  try {
+    lstatSync(path);
+    return false;
+  } catch (error) {
+    return error.code === "ENOENT";
+  }
+}
+
+function sleep(milliseconds) {
+  Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, milliseconds);
+}
+
+// Removes a leftover. When the removal fails, the usual cause is another run removing the same folder at the same
+// moment (on Windows the folder then refuses with EPERM until that run has finished), so it looks again: gone counts as
+// removed, and otherwise it waits a moment and tries again. Returns null when the folder is gone, or the last error
+// when it is still there after ten tries.
+function removeWhileOthersFinish(path, remove) {
+  let failure = null;
+  for (let attempt = 0; attempt < 10; attempt += 1) {
+    try {
+      remove(path);
+      return null;
+    } catch (error) {
+      failure = error;
+      if (isGone(path)) return null;
+      sleep(100);
+    }
+  }
+  return failure;
+}
+
+function reportCannotRemove(path, error) {
+  console.error(`check-snippets: could not remove the leftover folder ${path}: ${error.message}`);
+}
+
+// Removes the leftovers of earlier runs and returns how many folders it counted as removed. See the header for what
+// counts as a leftover and for what happens when another run got to one first. `listing`, `afterListing` and `remove`
+// are given only by the self-tests: the names to look at, a step run between the listing and the first stat (the other
+// run, made deterministic), and the removal.
+function sweepLeftovers({ listing = readdirSync(tmpdir()), afterListing = () => {}, remove = removeLeftover } = {}) {
+  afterListing(listing);
   let removed = 0;
-  for (const name of readdirSync(tmpdir())) {
+  for (const name of listing) {
     const named = FOLDER_NAME.exec(name);
     if (named === null) continue;
     const id = Number(named[1]);
     if (!Number.isSafeInteger(id) || id <= 0 || (id !== process.pid && processIsRunning(id))) continue;
     const path = join(tmpdir(), name);
-    if (!lstatSync(path).isDirectory() || lstatSync(path).isSymbolicLink()) continue;
+    let stat;
     try {
-      removeTree(path);
-      removed += 1;
+      stat = lstatSync(path);
     } catch (error) {
-      console.error(`check-snippets: could not remove the leftover folder ${path}: ${error.message}`);
+      // Gone already: another run removed it first.
+      if (error.code !== "ENOENT") reportCannotRemove(path, error);
+      else removed += 1;
+      continue;
     }
+    if (!stat.isDirectory()) continue;
+    const failure = removeWhileOthersFinish(path, remove);
+    if (failure === null) removed += 1;
+    else reportCannotRemove(path, failure);
   }
   return removed;
 }
 
 // A temporary folder whose node_modules links to what the repository has installed and to the workspace packages, so a
-// snippet resolves modules the way an app that installed them would.
-function makeWorkspace() {
+// snippet resolves modules the way an app that installed them would. `withLinks: false` makes the folder and nothing
+// more, for the interrupt self-test.
+function makeWorkspace({ withLinks = true } = {}) {
   const dir = mkdtempSync(join(tmpdir(), `${FOLDER_PREFIX}${process.pid}-`));
   live.workspace = dir;
   // An app that mounts the handler is an ES module package, as this repository is.
   writeFileSync(join(dir, "package.json"), '{ "type": "module" }\n');
+  if (!withLinks) return dir;
   const link = (name, target) => {
     const at = join(dir, "node_modules", name);
     if (existsSync(at)) return;
     mkdirSync(dirname(at), { recursive: true });
     symlinkSync(realpathSync(target), at, "junction");
+    live.links.push(at);
   };
   for (const modules of [join(root, "node_modules"), join(root, "examples", "tanstack-convex", "node_modules"), join(root, "packages", "react", "node_modules")]) {
     if (!existsSync(modules)) continue;
@@ -222,18 +306,31 @@ function makeWorkspace() {
 function removeWorkspace() {
   const dir = live.workspace;
   live.workspace = null;
-  if (dir !== null && existsSync(dir)) removeTree(dir);
+  if (dir !== null) removeOwnFolder(dir, live.links);
 }
 
-// SIGINT and SIGTERM: stop the compiler that is running, remove the folder and leave with the conventional status.
+function removeScratch() {
+  const dir = live.scratch;
+  live.scratch = null;
+  if (dir !== null) removeOwnFolder(dir, live.testLinks);
+}
+
+// SIGINT and SIGTERM: stop the compiler that is running, remove the folders and leave with the conventional status.
 function interrupt(signal) {
   live.child?.kill();
-  try {
-    removeWorkspace();
-  } catch (error) {
-    console.error(`check-snippets: could not remove the temporary folder: ${error.message}`);
+  for (const remove of [removeWorkspace, removeScratch]) {
+    try {
+      remove();
+    } catch (error) {
+      console.error(`check-snippets: could not remove a temporary folder: ${error.message}`);
+    }
   }
   process.exit(128 + osConstants.signals[signal]);
+}
+
+function installInterruptHandlers() {
+  process.once("SIGINT", () => interrupt("SIGINT"));
+  process.once("SIGTERM", () => interrupt("SIGTERM"));
 }
 
 // ---- the compiler ----
@@ -255,11 +352,11 @@ function listFiles(directory, prefix = "") {
   return found;
 }
 
-// Runs the compiler hidden; resolves with its exit status and its output. The working folder is the repository, never the
+// Runs a Node child hidden (the compiler, or a self-test child); resolves with its exit status and its output. The working folder is the repository, never the
 // temporary folder, so no compiler process holds the temporary folder open.
-function runCompiler(configPath) {
+function runNode(args, env) {
   return new Promise((done, reject) => {
-    const child = spawn(process.execPath, [TSC, "-p", configPath, "--pretty", "false"], { cwd: root, windowsHide: true, stdio: ["ignore", "pipe", "pipe"] });
+    const child = spawn(process.execPath, args, { cwd: root, env, windowsHide: true, stdio: ["ignore", "pipe", "pipe"] });
     live.child = child;
     let output = "";
     child.stdout.on("data", (chunk) => (output += chunk));
@@ -270,6 +367,10 @@ function runCompiler(configPath) {
       done({ status, output });
     });
   });
+}
+
+function runCompiler(configPath) {
+  return runNode([TSC, "-p", configPath, "--pretty", "false"], process.env);
 }
 
 // Compiles one snippet in its own folder under the workspace; returns the problems, one line each, empty on success.
@@ -371,15 +472,237 @@ async function checkFixtures(counter) {
   return true;
 }
 
+// ---- the self-tests ----
+
+// Errors that mean the system will not make this kind of link for this user (a symbolic link needs a privilege on
+// Windows). Any other error from making one is a failure.
+const LINK_REFUSED = new Set(["EPERM", "EACCES", "ENOTSUP", "ENOSYS"]);
+
+const childEnv = (temporaryRoot) => ({ ...process.env, TEMP: temporaryRoot, TMP: temporaryRoot, TMPDIR: temporaryRoot });
+
+// The id of a process that has just ended, so no process is running under it.
+async function endedProcessId() {
+  const child = spawn(process.execPath, ["-e", ""], { windowsHide: true, stdio: "ignore" });
+  await new Promise((done) => child.on("close", done));
+  return child.pid;
+}
+
+// The paths and the content digest of every file under a folder of plain files and folders, to compare before and after.
+function treeDigest(directory) {
+  const lines = [];
+  const walk = (path, prefix) => {
+    for (const entry of readdirSync(path, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
+      if (entry.isDirectory()) {
+        lines.push(`${prefix}${entry.name}/`);
+        walk(join(path, entry.name), `${prefix}${entry.name}/`);
+      } else lines.push(`${prefix}${entry.name} ${createHash("sha256").update(readFileSync(join(path, entry.name))).digest("hex")}`);
+    }
+  };
+  walk(directory, "");
+  return lines.join("\n");
+}
+
+// Makes a link and records it for the scratch root's removal; false when the system refuses this kind of link.
+function plantLink(type, target, at) {
+  try {
+    symlinkSync(target, at, type);
+  } catch (error) {
+    if (LINK_REFUSED.has(error.code)) return false;
+    throw error;
+  }
+  live.testLinks.push(at);
+  return true;
+}
+
+function runSelfTestChild(root, ...args) {
+  return runNode([SCRIPT, SELF_TEST_FLAG, ...args], childEnv(root));
+}
+
+// The sweep removes a dead run's folder and follows no link in it; it keeps a live run's folder, a file or a link whose
+// name matches, and names that only resemble the form. One child run, two reported tests.
+async function sweepSelfTests(scratch) {
+  const swept = join(scratch, "sweep");
+  const outside = join(scratch, "sweep-outside");
+  mkdirSync(swept);
+  for (const name of ["junction", "directory-symlink", "linked-name"]) {
+    mkdirSync(join(outside, name, "inner"), { recursive: true });
+    writeFileSync(join(outside, name, "sentinel.txt"), `${name} sentinel\n`);
+    writeFileSync(join(outside, name, "inner", "deep.txt"), `${name} deep\n`);
+  }
+  writeFileSync(join(outside, "file-sentinel.txt"), "file symlink sentinel\n");
+  writeFileSync(join(outside, "hard-sentinel.txt"), "hard link sentinel\n");
+
+  const [deadA, deadB, deadC] = [await endedProcessId(), await endedProcessId(), await endedProcessId()];
+  const dead = join(swept, `${FOLDER_PREFIX}${deadA}-abcdef`);
+  mkdirSync(join(dead, "node_modules", "@scope"), { recursive: true });
+  mkdirSync(join(dead, "inner"));
+  writeFileSync(join(dead, "package.json"), "{}\n");
+  writeFileSync(join(dead, "inner", "file.txt"), "a file of the leftover\n");
+  const exercised = [];
+  const refused = [];
+  const kinds = [
+    ["junction", plantLink("junction", join(outside, "junction"), join(dead, "node_modules", "@scope", "junction"))],
+    ["directory symlink", plantLink("dir", join(outside, "directory-symlink"), join(dead, "directory-symlink"))],
+    ["file symlink", plantLink("file", join(outside, "file-sentinel.txt"), join(dead, "file-symlink"))],
+  ];
+  linkSync(join(outside, "hard-sentinel.txt"), join(dead, "hard-link.txt"));
+  for (const [kind, made] of kinds) (made ? exercised : refused).push(kind);
+  exercised.push("hard link");
+
+  const sleeper = spawn(process.execPath, ["-e", "setTimeout(() => {}, 120000)"], { windowsHide: true, stdio: "ignore" });
+  const kept = [
+    join(swept, `${FOLDER_PREFIX}${sleeper.pid}-abcdef`),
+    join(swept, `${FOLDER_PREFIX}12-abc`),
+    join(swept, `${FOLDER_PREFIX}abc-abcdef`),
+    join(swept, `my-${FOLDER_PREFIX}${deadA}-abcdef`),
+    join(swept, `${FOLDER_PREFIX}${deadA}-abcdefg`),
+    join(swept, `${SCRATCH_PREFIX}abc-abcdef`),
+  ];
+  for (const path of kept) mkdirSync(path);
+  const namedLikeFile = join(swept, `${FOLDER_PREFIX}${deadB}-abcdef`);
+  writeFileSync(namedLikeFile, "a file, not a folder\n");
+  const namedLikeLink = join(swept, `${FOLDER_PREFIX}${deadC}-abcdef`);
+  plantLink("junction", join(outside, "linked-name"), namedLikeLink);
+
+  const before = treeDigest(outside);
+  let run;
+  try {
+    run = await runSelfTestChild(swept, "sweep");
+  } finally {
+    sleeper.kill();
+  }
+  const removal = [];
+  if (run.status !== 0) removal.push(`the child exited ${run.status}: ${run.output.trim()}`);
+  if (run.output.includes("could not remove")) removal.push(`the child printed a failure: ${run.output.trim()}`);
+  if (!isGone(dead)) removal.push("the folder of a dead run is still there");
+  if (treeDigest(outside) !== before) removal.push("something a link or a hard link points at changed");
+  const keeping = [];
+  for (const path of [...kept, namedLikeFile]) if (isGone(path)) keeping.push(`${path.slice(swept.length + 1)} was removed`);
+  if (isGone(namedLikeLink) || !lstatSync(namedLikeLink).isSymbolicLink()) keeping.push("the link with a matching name was removed or replaced");
+  const note = `${exercised.join(", ")} planted${refused.length === 0 ? "" : `; the system refused to make a ${refused.join(" or ")}, so ${refused.length === 1 ? "it was" : "they were"} not exercised here`}`;
+  return [
+    [`sweep removes a dead run's folder and touches nothing it links to (${note})`, removal],
+    ["sweep keeps a live run's folder, a file or link with a matching name, and look-alike names", keeping],
+  ];
+}
+
+// A folder that is gone when the sweep reaches it is no failure: gone between the listing and the stat, named in the
+// listing and never there, and removed by another run during the removal itself.
+async function raceSelfTest(scratch) {
+  const root = join(scratch, "race");
+  mkdirSync(root);
+  const [raced, midRemoval, ghost] = [await endedProcessId(), await endedProcessId(), await endedProcessId()];
+  for (const id of [raced, midRemoval]) {
+    const folder = join(root, `${FOLDER_PREFIX}${id}-abcdef`);
+    mkdirSync(folder);
+    for (let index = 0; index < 100; index += 1) writeFileSync(join(folder, `file-${index}.txt`), `${index}\n`);
+  }
+  const run = await runSelfTestChild(root, "sweep-race", String(raced), String(midRemoval), String(ghost));
+  const problems = [];
+  if (run.status !== 0) problems.push(`the child exited ${run.status}: ${run.output.trim()}`);
+  if (run.output.includes("could not remove")) problems.push(`the child printed a failure for a folder that was gone: ${run.output.trim()}`);
+  return [["sweep counts a folder that is already gone as removed, with no message", problems]];
+}
+
+// Any other failure to remove a leftover is printed once, by name, and the run still passes.
+async function failureSelfTest(scratch) {
+  const root = join(scratch, "failure");
+  mkdirSync(root);
+  const folder = join(root, `${FOLDER_PREFIX}${await endedProcessId()}-abcdef`);
+  mkdirSync(folder);
+  const run = await runSelfTestChild(root, "sweep-failure");
+  const problems = [];
+  if (run.status !== 0) problems.push(`the child exited ${run.status}: ${run.output.trim()}`);
+  const lines = run.output.split(/\r?\n/).filter((line) => line.includes("could not remove the leftover folder"));
+  if (lines.length !== 1 || !lines[0].includes(folder)) problems.push(`expected one line naming ${folder}, got ${lines.length}: ${lines.join(" | ")}`);
+  if (isGone(folder)) problems.push("the folder was removed although its removal failed");
+  return [["sweep prints a failure to remove once, by name, and still passes", problems]];
+}
+
+// A child that raises the signal in itself once its folder exists must remove the folder and exit 128 plus the signal.
+async function interruptSelfTests(scratch) {
+  const results = [];
+  for (const [signal, code] of [
+    ["SIGINT", 130],
+    ["SIGTERM", 143],
+  ]) {
+    const root = join(scratch, `interrupt-${signal}`);
+    mkdirSync(root);
+    const run = await runSelfTestChild(root, "interrupt", signal);
+    const problems = [];
+    if (run.status !== code) problems.push(`the child exited ${run.status}, wanted ${code}: ${run.output.trim()}`);
+    const left = readdirSync(root);
+    if (left.length > 0) problems.push(`left behind: ${left.join(", ")}`);
+    results.push([`${signal} removes the run's folder and exits ${code}`, problems]);
+  }
+  return results;
+}
+
+// What the self-test children do; see the header. Each returns the child's exit status.
+function selfTestChild(mode, extra) {
+  switch (mode) {
+    case "sweep":
+      console.log(`swept ${sweepLeftovers()}`);
+      return 0;
+    case "sweep-race": {
+      const [raced, midRemoval, ghost] = extra;
+      const gone = (path) => rmSync(path, { recursive: true, force: true });
+      const removed = sweepLeftovers({
+        // Another run removes one folder after the listing, and the listing names one that was never there.
+        afterListing: (names) => {
+          for (const name of names) if (name.startsWith(`${FOLDER_PREFIX}${raced}-`)) gone(join(tmpdir(), name));
+          names.push(`${FOLDER_PREFIX}${ghost}-ghostx`);
+        },
+        // Another run removes the other folder while this one is removing it, so this removal fails with ENOENT.
+        remove: (path) => {
+          gone(path);
+          throw Object.assign(new Error("removed by another run"), { code: "ENOENT" });
+        },
+      });
+      console.log(`swept ${removed} of ${raced}, ${midRemoval}, ${ghost}`);
+      return 0;
+    }
+    case "sweep-failure":
+      sweepLeftovers({
+        remove: () => {
+          throw Object.assign(new Error("simulated: in use"), { code: "EBUSY" });
+        },
+      });
+      return 0;
+    case "interrupt":
+      installInterruptHandlers();
+      makeWorkspace({ withLinks: false });
+      process.emit(extra[0]);
+      console.log("no interrupt handler ran");
+      return 0;
+    default:
+      return fail(`unknown self-test mode ${mode}`);
+  }
+}
+
+// Runs the self-tests in a scratch root of their own; prints one line each and returns false at the first failure.
+async function checkSelfTests() {
+  live.scratch = mkdtempSync(join(tmpdir(), `${SCRATCH_PREFIX}${process.pid}-`));
+  for (const run of [sweepSelfTests, raceSelfTest, failureSelfTest, interruptSelfTests]) {
+    for (const [name, problems] of await run(live.scratch)) {
+      if (!report(problems.map((problem) => `self-test: ${name}: ${problem}`))) return false;
+      console.log(`  ok   self-test: ${name}`);
+    }
+  }
+  return true;
+}
+
 async function main() {
   const args = process.argv.slice(2).filter((value) => value !== "--");
   try {
+    if (args[0] === SELF_TEST_FLAG) return await selfTestChild(args[1], args.slice(2));
     if (args.length > 0) fail(`unknown argument ${args.join(" ")}; this check takes none`);
     requireBuilt();
     const swept = sweepLeftovers();
     if (swept > 0) console.log(`check-snippets: removed ${swept} leftover temporary folder${swept === 1 ? "" : "s"} from earlier runs`);
-    process.once("SIGINT", () => interrupt("SIGINT"));
-    process.once("SIGTERM", () => interrupt("SIGTERM"));
+    installInterruptHandlers();
+    console.log("Self-tests of the temporary folder (in a scratch root, before any snippet is compiled):");
+    if (!(await checkSelfTests())) return 1;
     makeWorkspace();
     const counter = { next: 0 };
     console.log("Mount snippets in README.md and docs/:");
@@ -392,7 +715,13 @@ async function main() {
     console.error(error instanceof CheckError ? `check-snippets: ${error.message}` : (error?.stack ?? String(error)));
     return 1;
   } finally {
-    removeWorkspace();
+    for (const remove of [removeWorkspace, removeScratch]) {
+      try {
+        remove();
+      } catch (error) {
+        console.error(`check-snippets: could not remove a temporary folder: ${error.message}`);
+      }
+    }
   }
 }
 
