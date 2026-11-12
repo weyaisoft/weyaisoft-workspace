@@ -1,17 +1,72 @@
-# Evo_Auth
+<!-- trace: BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0029 BRN-0031 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 REQ-0011 REQ-0032 REQ-0079 REQ-0006 REQ-0074 REQ-0057 REQ-0045 ARC-0007 ARC-0016 ARC-0028 ARC-0010 ARC-0012 REQ-0082 REQ-0083 REQ-0084 REQ-0089 ARC-0038 IMP-0025 -->
+# EVO_AUTH
 
-Initialized with Fleet 1.0.0, using JSON planning and working records.
+EVO_AUTH is a self-hosted sign-in system for web apps. It signs users in with GitHub, keeps them signed in with three first-party cookies, and issues short-lived signed tokens that your backend (Convex is the supported one) accepts as proof of who the user is. It is three packages: `@evo-auth/core` (no runtime dependency, plus the `evo-auth` command), `@evo-auth/convex` (a Convex component and server API) and `@evo-auth/react` (provider, hooks and components). It is MIT licensed, and nothing is published to npm.
 
-Start with `PRD/README.md` and record the project intent before implementation.
-Run the Fleet skill with `--check` to inspect setup (`/fleet` in Claude, `$fleet` in Codex). The PRD adoption remains in progress; generated starter files are not product acceptance or sign-off.
+## Quick start
 
-Local hooks provide the records brief and tracking snapshot at SessionStart, request prd-records before stopping with unreviewed changes, and save pending reviews at SessionEnd. See the prd-records skill for the validated review checkpoint. The Jev memory scout is active: it retrieves source-linked context for each prompt and replays it after compaction. It reads `JEV_API_KEY` or `TYPESAFE_API_KEY` from the environment or `.env`, which Fleet copies whole from the machine's master env file; `.env.example` lists its key names without values. Without a key it returns a manual-search notice. The Jev pre-tool guard checks each tool call against the repository rules and denies tools whenever TypeSafe is unavailable, so it stays staged under `.fleet/host-hooks/` unless setup was given `--guard-advisory` or `--guard-block`. Switch it with the Fleet skill's `--adopt` plus `--guard-advisory`, `--guard-block` or `--guard-off`; `--check` reports its state. Never commit `.env`.
+For an app that uses Convex and a React server such as TanStack Start. You need Node `^22.18.0 || >=23.6.0` (the `engines` range of `@evo-auth/core`), a git repository for your project, and a GitHub account. Each command runs in your project's folder. Each step links to the page that explains it.
 
-`agents.json` sets which sub-agents may run here (the claude preset): each kind of work names its provider, model and effort range. The roadshow-progress mod reads and enforces it; edit it there or by hand.
+1. **Install the three tarballs.** Nothing is on npm. Release tarballs are `evo-auth-core-0.1.0.tgz`, `evo-auth-convex-0.1.0.tgz` and `evo-auth-react-0.1.0.tgz`, made by `pnpm pack` in each package. Put them in a folder and install them by path. To install by URL, the owner of the project must have published the tarballs at that address, for example under their git remote. Join the URL prefix (ending in `/`) and each file name: `npm install <URL prefix>evo-auth-core-0.1.0.tgz <URL prefix>evo-auth-convex-0.1.0.tgz <URL prefix>evo-auth-react-0.1.0.tgz`. You cannot run `evo-auth init` before this install, because the command comes from the core package. Once installed, `evo-auth init --from <URL prefix>` prints the same command.
 
-## Workspace
+   ```
+   npm install ./evo-auth-core-0.1.0.tgz ./evo-auth-convex-0.1.0.tgz ./evo-auth-react-0.1.0.tgz
+   ```
 
-EVO_AUTH is a pnpm workspace in strict TypeScript, built with `tsc -b` to ESM and licensed MIT. Packages: `packages/core` (`@evo-auth/core`), `packages/convex` (`@evo-auth/convex`), `packages/react` (`@evo-auth/react`) and `examples/tanstack-convex`. Core has no runtime dependency; the adapters take it as a peer dependency (`0.1.x`).
+   Your project also needs the peer packages it uses: `convex` and `react`.
+
+2. **Set up the files.** `init` writes `evo-auth.config.ts` and `.env.example`, and writes a new `EVO_AUTH_SECRET` into `.env.local`. It refuses unless git confirms `.env.local` is ignored, so add it to `.gitignore` first.
+
+   ```
+   npx evo-auth init
+   ```
+
+3. **Make the signing key.** This writes `EVO_AUTH_SIGNING_KEY` and `EVO_AUTH_PUBLIC_KEYS` to `.env.local`. With `--convex` it also sets them on your Convex deployment.
+
+   ```
+   npx evo-auth keys generate
+   ```
+
+4. **Register a GitHub OAuth app** and put its client id and secret in `.env.local` as `EVO_AUTH_GITHUB_CLIENT_ID` and `EVO_AUTH_GITHUB_CLIENT_SECRET`: [Register a GitHub OAuth app](docs/github-oauth-app.md).
+
+5. **Share the config.** `evo-auth.config.ts` default-exports the object `validateConfig` returned. Import that one object in your Convex code and in your app server, so both read the same `basePath`, cookie names and providers. See [Configuration](docs/configuration.md).
+
+6. **Set the variables where each deployment reads them.** `.env.local` is only your local copy. Before the app runs, set `EVO_AUTH_SECRET`, `EVO_AUTH_SIGNING_KEY`, `EVO_AUTH_PUBLIC_KEYS` and the GitHub pair on the Convex deployment, `EVO_AUTH_PROXY_SECRET` there too unless `cookies.devMode` is on, and `EVO_AUTH_PUBLIC_KEYS` and `EVO_AUTH_PROXY_SECRET` on the app server. Until they are set, every auth route answers 503 `unavailable`. See [Variables](docs/convex.md#variables) for the table and how to set each one.
+
+7. **Mount the auth routes and the proxy.** On Convex, mount the routes in `convex/http.ts` and install the component, then proxy `/auth/*` from your app server: [Convex guide](docs/convex.md) and [TanStack Start guide](docs/tanstack-start.md). Other hosts: [The proxy and the client address](docs/proxy-and-client-address.md) and [Handler mounts](docs/handler-mounts.md).
+
+8. **Run.** Start your Convex deployment and your app. Open the app and sign in. The working reference for every step is `examples/tanstack-convex/`.
+
+9. **Check.** With the app running, `check` reports anything missing or weak by name without printing a value, compares your keys with the key set your app publishes at `{publicUrl}/.well-known/jwks.json`, and prints the callback URL to register with GitHub. It exits 0 when it finds no problem. Add `--convex` to compare with the Convex deployment too.
+
+   ```
+   npx evo-auth check
+   ```
+
+   You can run it earlier. Its Config, Environment and Keys sections are complete without the app, and the one problem it then reports is that the JWKS could not be reached. [The command line](docs/command-line.md#evo-auth-check) shows the whole report.
+
+## The guides
+
+| Page | What it is for |
+| --- | --- |
+| [Convex guide](docs/convex.md) | Install the component, mount the routes, set the variables, rotate the signing keys. |
+| [TanStack Start guide](docs/tanstack-start.md) | The proxy route, middleware, the nonce and the content security policy, and hosting the built example. |
+| [The proxy and the client address](docs/proxy-and-client-address.md) | What the proxy forwards, and how to get the client address on each host. |
+| [Handler mounts](docs/handler-mounts.md) | Mount the handler on Hono, Bun, Deno or Node with your own storage. |
+| [Server API and hooks](docs/server-api.md) | Read, list, ban and delete users from server code, and the hooks. |
+| [React components, hooks and strings](docs/react.md) | The provider, hooks, components, their look and their text. |
+| [The command line](docs/command-line.md) | `init`, `keys generate`, `keys rotate`, `keys activate` and `check`. |
+| [Configuration](docs/configuration.md) | How the config is made and shared, the routes, and the rules the tables leave out. |
+| [Security model](docs/security-model.md) | The cookies, how rotation works, and the limits of the design. |
+| [Rotating secrets](docs/rotating-secrets.md) | Replace `EVO_AUTH_SECRET` or `EVO_AUTH_PROXY_SECRET`. |
+| [Register a GitHub OAuth app](docs/github-oauth-app.md) | Create the app and put its credentials where they belong. |
+| [Troubleshooting](docs/troubleshooting.md) | Symptoms, causes and fixes, and the console lines that are normal. |
+| [Configuration reference](docs/reference/configuration.md) and [error reference](docs/reference/errors.md) | Every setting, variable and error code, generated from the code. |
+| [Upgrading](docs/upgrading.md) and [Supported versions](docs/supported-versions.md) | How versions change, and what the project has been tested on. |
+
+## Working on this repository
+
+EVO_AUTH is a pnpm workspace in strict TypeScript, built with `tsc -b` to ESM. Packages: `packages/core` (`@evo-auth/core`), `packages/convex` (`@evo-auth/convex`), `packages/react` (`@evo-auth/react`) and `examples/tanstack-convex`. Core has no runtime dependency; the adapters take it as a peer dependency (`0.1.x`).
 
 ```
 pnpm install
@@ -19,6 +74,10 @@ pnpm build           # tsc -b, then copies packages/react/src/styles.css into di
 pnpm lint
 pnpm test
 pnpm check:packed    # builds from clean, packs each package, unpacks the tarball and checks its package.json
+pnpm check:docs      # the generated reference pages match the code
+pnpm check:snippets  # every documented mount snippet type-checks
 ```
 
-`check:packed` also runs the check on the fixture packages in `scripts/fixtures/packed`; each broken one must fail. Run one by name to see its message: `pnpm run check:packed script-prepare`. The check starts pnpm without a shell and only runs under pnpm, so do not run `scripts/check-packed-manifest.mjs` with a bare `node` for a full check. Release tarballs come from `pnpm pack` in each package directory; nothing is published to npm. Browser tests need Playwright's browsers once: `pnpm exec playwright install chromium firefox webkit`. Keep real secrets in `.env` or `.env.local`; both are ignored.
+`check:packed` also runs the check on the fixture packages in `scripts/fixtures/packed`; each broken one must fail. Run one by name to see its message: `pnpm run check:packed script-prepare`. It starts pnpm without a shell and only runs under pnpm, so do not run `scripts/check-packed-manifest.mjs` with a bare `node` for a full check. Release tarballs come from `pnpm pack` in each package directory. Browser tests need Playwright's browsers once: `pnpm exec playwright install chromium firefox webkit`. Keep real secrets in `.env` or `.env.local`; both are ignored and never committed.
+
+The planning records are in `PRD/`; start with `PRD/README.md`.

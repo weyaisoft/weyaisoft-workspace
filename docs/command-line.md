@@ -1,0 +1,189 @@
+<!-- trace: BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0029 BRN-0031 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 REQ-0011 REQ-0032 REQ-0079 REQ-0006 REQ-0074 REQ-0057 REQ-0045 ARC-0007 ARC-0016 ARC-0028 ARC-0010 ARC-0012 REQ-0082 REQ-0083 REQ-0084 REQ-0089 ARC-0038 IMP-0025 -->
+# The `evo-auth` command line
+
+This page is for the developer or operator who sets up, checks and rotates keys. The command is the `bin` entry of `@evo-auth/core`: after you install the package, run it with `npx evo-auth`. It uses only Node's own modules and needs Node `^22.18.0 || >=23.6.0`.
+
+```
+evo-auth <command> [options]
+evo-auth --help
+```
+
+| Command | What it does |
+| --- | --- |
+| `init` | Writes `evo-auth.config.ts` and `.env.example`, writes a new `EVO_AUTH_SECRET` to the env file, and prints the command that installs the release tarballs. |
+| `keys generate` | Makes a signing key and writes `EVO_AUTH_SIGNING_KEY` and `EVO_AUTH_PUBLIC_KEYS` to the env file. |
+| `keys rotate` | Stages a new signing key. Signing does not change. |
+| `keys activate <kid>` | Moves signing to the staged key, after you type `yes`. Also the rollback. |
+| `check` | Checks the config, the environment and the keys, compares the public key sets, and prints what to register with each provider. |
+
+There is no ban command. Banning is a function you write on your own server: see [the Convex guide](convex.md#banning-a-user).
+
+**Exit codes:** `0` done, `1` refused or failed, `2` unknown command or option. A usage error prints the reason and the usage text. A refusal prints a message that names files, variables and options, never values.
+
+## What the key file is
+
+`init` and the `keys` commands write to one **env file**, `.env.local` by default; `--file <file>` names another. It holds the master secret, the signing key, the public keys and a staged key. These rules protect it:
+
+- It is written only if git confirms the file is ignored. If git cannot say so, or the file is tracked, the command refuses and changes nothing. The project must be a git repository whose ignore rules cover the file.
+- It is never written through a symbolic link, and an existing key is never replaced.
+- It is created with mode `0600`: read and write for its owner only. **On Windows the mode restricts nothing.** The file gets its folder's permissions, so keep the project in a folder only your account can read.
+- It is replaced whole, through a temporary file in the same folder and a rename. An interrupted write can leave that temporary file behind, holding a key. Delete it.
+- No command prints a secret or key value.
+
+Name the file with `--file`, not with Node's `--env-file`. Node loads a file named by `--env-file` before `evo-auth` runs, then `evo-auth` refuses the option.
+
+## `evo-auth init`
+
+```
+evo-auth init [--from <where>] [--file <file>]
+```
+
+- `--from <where>`: where the tarballs are. An `http` or `https` URL prefix (no user name, password, query or fragment), or a folder. The default is the current folder.
+- `--file <file>`: the env file for the master secret. The default is `.env.local`.
+
+It checks everything first, and refuses, changing nothing, when:
+
+- `evo-auth.config.ts` or `.env.example` already exists. It never overwrites a file.
+- The env file already assigns `EVO_AUTH_SECRET`. Remove that line to generate a new one.
+- Git does not confirm the env file is ignored.
+- `--from` is neither a URL prefix nor an existing folder.
+
+Otherwise it writes:
+
+- `EVO_AUTH_SECRET` to the env file: 32 random bytes as base64url.
+- `evo-auth.config.ts`: a skeleton that default-exports `validateConfig({ publicUrl: "http://localhost:3000/auth", cookies: { devMode: true }, providers: [github()] })`. It is valid for local development. It enables GitHub, so the auth side refuses to start until the GitHub client id and secret are set. For production, set an https `publicUrl` and remove `cookies.devMode`.
+- `.env.example`: every `EVO_AUTH_*` name from the config definition. The required ones are empty assignments. The optional ones (`EVO_AUTH_PROXY_SECRET`, and the variables of providers the skeleton does not enable) are commented out, so a copied template with its optional lines untouched still starts: a variable that is set but empty is refused. `EVO_AUTH_STAGED_SIGNING_KEY` is left out, because the command line writes it.
+
+It then prints the install command:
+
+```
+npm install ./evo-auth-core-0.1.0.tgz ./evo-auth-convex-0.1.0.tgz ./evo-auth-react-0.1.0.tgz
+```
+
+With `--from https://example.com/releases/` the same command names the three URLs. Nothing is fetched. Nothing is on npm: a URL install works only if the owner has published the tarballs at that address, for example under their git remote.
+
+## `evo-auth keys generate`
+
+```
+evo-auth keys generate [--file <file>] [--convex]
+```
+
+Makes a P-256 signing key and writes `EVO_AUTH_SIGNING_KEY` (the private key) and `EVO_AUTH_PUBLIC_KEYS` (the public set) to the env file. It refuses when the file already holds `EVO_AUTH_SIGNING_KEY`, `EVO_AUTH_PUBLIC_KEYS` or `EVO_AUTH_STAGED_SIGNING_KEY`. Use `keys rotate` to change keys.
+
+## `evo-auth keys rotate`
+
+```
+evo-auth keys rotate [--file <file>] [--convex]
+```
+
+Stages a new key. It adds the new public key to `EVO_AUTH_PUBLIC_KEYS` and keeps the new private key as `EVO_AUTH_STAGED_SIGNING_KEY`. `EVO_AUTH_SIGNING_KEY` does not change, so signing does not move until `keys activate`. It prints the id of the staged key (its `kid`, the RFC 7638 thumbprint of its public part) in its last line:
+
+```
+Next: once every verifier has the new EVO_AUTH_PUBLIC_KEYS, run evo-auth keys activate <staged kid>.
+```
+
+It refuses when the file holds no signing key, when the public set cannot be read, and when the file already holds a staged key that is waiting to be activated (it names that key's `kid`: activate it, or remove the line). If the staged key is a kept rollback key from an earlier activation, `keys rotate` replaces it and says so, because that closes the rollback window early:
+
+```
+It replaces the kept rollback key kid <previous kid> in EVO_AUTH_STAGED_SIGNING_KEY, which closes the rollback window early: evo-auth keys activate <previous kid> no longer rolls back. Kid <previous kid> stays in EVO_AUTH_PUBLIC_KEYS until <time>.
+```
+
+## `evo-auth keys activate`
+
+```
+evo-auth keys activate <kid> [--file <file>] [--convex]
+```
+
+Switches signing to the staged key, once every verifier has the new public set. The `kid` is required and must equal the staged key's. A bare `keys activate` is refused with exit code `2`. When a key is staged, the message names its `kid`; when nothing is staged, it says the file holds no staged key and to run `evo-auth keys rotate` first. A `kid` that is not the staged key's is refused with exit code `1` and "Nothing was written." So a rollback never happens by accident: the key in `EVO_AUTH_STAGED_SIGNING_KEY` is the one you name.
+
+It then:
+
+1. Shows the comparison `check` makes of the public sets and asks `Make kid <staged kid> the signing key and retire kid <previous kid>? Type yes to confirm:`. Any answer but `yes`, or no answer, changes nothing (`Not confirmed. Nothing was written.`, exit code `1`). It reads the answer from standard input.
+2. Writes the staged key as `EVO_AUTH_SIGNING_KEY`, sets the retiring key's `removeAfter` to now plus `accessToken.lifetimeSeconds`, `clockSkewSeconds` and 300 seconds, and moves the previous signing key into `EVO_AUTH_STAGED_SIGNING_KEY`. The line is not removed.
+3. Prints the rollback command and when its window closes:
+
+```
+Activated kid <staged kid> in .env.local (mode 0600; on Windows the mode does not restrict access): it is now EVO_AUTH_SIGNING_KEY. The previous signing key, kid <previous kid>, is kept as EVO_AUTH_STAGED_SIGNING_KEY for a rollback and stays in EVO_AUTH_PUBLIC_KEYS until <time>.
+Set EVO_AUTH_SIGNING_KEY and EVO_AUTH_PUBLIC_KEYS from .env.local where your deployments read them; values are not printed.
+To roll back: evo-auth keys activate <previous kid> (available until <time>)
+```
+
+`<time>` is an ISO 8601 date and time in this machine's time zone, with its offset, for example `2026-11-12T14:07:12+00:00`.
+
+**There is no flag to skip a check and no flag for a redeploy.** Without `--convex`, `activate` compares the public sets `check` compares and nothing about Convex. Set the new variables where your deployments read them, as the second line says.
+
+### `--convex`
+
+With `--convex`, `activate` is refused, before it asks, until the Convex deployment's `EVO_AUTH_PUBLIC_KEYS` lists the staged key. Set that variable first (`evo-auth keys rotate --convex` does it) and run `evo-auth check --convex` until it says the deployment lists the staged `kid`. A key added to the variable is picked up with no push on the local backend; on Convex cloud that is unverified, so push after setting the variable and before `keys activate` (see [the Convex guide](convex.md#rotating-the-signing-keys)).
+
+After the file is written, `--convex` sets `EVO_AUTH_SIGNING_KEY` and `EVO_AUTH_PUBLIC_KEYS` on the deployment, each value on standard input and shown as `[redacted]` in the Convex output. The staged private key never goes to Convex, so a rollback sets the same two variables.
+
+### Rolling back
+
+Run the `To roll back:` line it printed. It works until the retiring key's `removeAfter`. After that `activate` refuses that `kid` (`can no longer be activated: its rollback window closed`), and the next `keys rotate` removes the key and stages a new one. `check` reports a staged key whose `removeAfter` has passed, or whose `kid` is not in the public set, and tells you to remove it.
+
+A rollback is itself an activation: it asks you to confirm, keeps the key it replaces as the staged key, and prints a new `To roll back:` line.
+
+## `evo-auth check`
+
+```
+evo-auth check [--file <file>] [--convex]
+```
+
+Checks `evo-auth.config.ts` in the current folder and the env file (`.env.local`, or `--file`). It reads the env file only, not the running process's environment, so its report describes the file your deployments are set from. It prints no value.
+
+The report has five sections. A passing run:
+
+```
+evo-auth check: evo-auth.config.ts and .env.local. No value is printed.
+
+Config
+  evo-auth.config.ts is valid.
+
+Environment (.env.local)
+  Every variable the auth deployment reads is set and well formed.
+
+Keys
+  EVO_AUTH_PUBLIC_KEYS lists kid <active kid> (active).
+
+Public key sets
+  the JWKS at http://localhost:3000/auth/.well-known/jwks.json: the same keys as .env.local.
+
+Deployment
+  Register this callback URL with GitHub: http://localhost:3000/auth/github/callback
+  WARNING: wildcard redirect matching must be off on the GitHub OAuth app. Register exactly the callback URL above.
+  Client-address mode: connection_address
+  Development cookie mode: on
+
+check found no problems.
+```
+
+| Section | What it checks |
+| --- | --- |
+| Config | The config loads and is valid. A setting that is missing or breaks a rule is named. |
+| Environment | Every variable the auth deployment reads is set and well formed. A master secret or proxy secret that is not base64url or decodes to under 32 bytes, a proxy secret equal to the master secret, a malformed key, and an enabled provider whose client id and secret are not set are each named. With `--convex`, a missing `EVO_AUTH_PROXY_SECRET` outside the development cookie mode is a problem. |
+| Keys | The keys import, the active key's thumbprint is in the public set, and each key in `EVO_AUTH_PUBLIC_KEYS` is listed by `kid` with its role: `active`, `staged`, or `retiring, removeAfter <time>`. A key past its `removeAfter`, and a staged key that is not in the public set or whose rollback window has closed, are problems. |
+| Public key sets | The local set is compared with the JWKS published at `{publicUrl}/.well-known/jwks.json` (10-second timeout). With `--convex` it is also compared with the Convex deployment's `EVO_AUTH_PUBLIC_KEYS`. A difference, or a set that cannot be read, is a problem. With a staged key, it says whether each set lists it. |
+| Deployment | The callback URL to register with each provider, `{publicUrl}/{id}/callback`, and for GitHub the wildcard warning; the client-address mode (`proxy`, `connection_address`, or `convex_dev_metadata`); and whether the development cookie mode is on. |
+
+Every problem is one line starting `problem:` and is counted. Any problem makes the exit code `1`; the last line is `check found <n> problem(s).` A usage error exits `2`.
+
+The JWKS comes from your running app, so `check` finds one problem until the app serves it. Before that, the Public key sets section says:
+
+```
+  problem: the JWKS at http://localhost:3000/auth/.well-known/jwks.json: could not be reached
+```
+
+The other sections are still worth reading.
+
+### `--convex`
+
+`--convex` also compares the keys with the Convex deployment's `EVO_AUTH_PUBLIC_KEYS`, read through the project's own Convex command line (the `convex` package must be installed in the project). It then starts with `On Convex the order is: set the variables, push, then run evo-auth check.`
+
+Loading `evo-auth.config.ts` relies on Node's built-in TypeScript type stripping, so `evo-auth` needs Node `^22.18.0 || >=23.6.0`, the `engines` range of `@evo-auth/core`.
+
+## See also
+
+- [Rotating secrets](rotating-secrets.md)
+- [Security model](security-model.md#where-secrets-live)
+- [Configuration](configuration.md)
