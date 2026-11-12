@@ -3,6 +3,7 @@
 // forces a token refresh so the tab settles signed out (and, through the provider's BroadcastChannel signed-out
 // message, the other tabs holding the session), and on any refusal rejects with RevokeError {status, code}.
 
+import { act } from "react";
 import { describe, expect, it } from "vitest";
 
 import { RevokeError, useAuth, useSessions } from "../../src/hooks/index.js";
@@ -102,6 +103,41 @@ describe("TST-0078: useSessions().revokeAll()", () => {
     expect(channelLog).toEqual([{ type: "signed-out", sessionId: SID_A }]);
     expect(otherAuth).toMatchObject({ isLoaded: true, isSignedIn: false, userId: null, sessionId: null });
     expectNoTokenStored();
+  });
+
+  it("with the real provider: revokeAll() does not resolve until the forced refresh has settled, and then the tab is signed out", async () => {
+    const token = makeToken({ ttl: 300 });
+    let shown: ReturnType<typeof useSessions> | undefined;
+    let auth: ReturnType<typeof useAuth> | undefined;
+    function Probe(): null {
+      shown = useSessions();
+      auth = useAuth();
+      return null;
+    }
+    server.current.reply(ok(sessionsBody([SID_A, SID_2], SID_A)), ok({ revoked: true }));
+    const refresh = server.current.hold();
+    await mountProvided(Probe, { initialState: signedIn(token) });
+
+    let settled = false;
+    let pending: Promise<void> | undefined;
+    await act(async () => {
+      pending = shown?.revokeAll().then(() => {
+        settled = true;
+      });
+    });
+    await settle();
+    expect(server.current.tokenCalls()).toHaveLength(1);
+    expect(settled).toBe(false);
+    expect(auth?.isSignedIn).toBe(true);
+
+    refresh.resolve(refusal(401, "session_ended"));
+    await act(async () => {
+      await pending;
+    });
+    await settle();
+    expect(settled).toBe(true);
+    expect(server.current.tokenCalls()).toHaveLength(1);
+    expect(auth).toMatchObject({ isLoaded: true, isSignedIn: false, userId: null, sessionId: null });
   });
 
   it("with the real provider: a refusal leaves the tab signed in with its token", async () => {

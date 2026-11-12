@@ -6,7 +6,7 @@
 import { describe, expect, it } from "vitest";
 
 import { handleRevokeAllSessions } from "../../src/selfservice/index.js";
-import { BASE, ORIGIN, createWorld, signIn } from "./support.js";
+import { BASE, ORIGIN, ROUTES, type Signed, type World, call, capture, createWorld, revokeBody, signIn, signToken } from "./support.js";
 
 function revokeAllRequest(token?: string, body?: BodyInit): Request {
   const headers = new Headers({ Origin: ORIGIN });
@@ -48,4 +48,41 @@ describe("TST-0078: handleRevokeAllSessions", () => {
       ["self_service.refused", "session_ended"],
     ]);
   });
+
+  for (const [what, tokenUser, sessionOf] of [
+    ["user B's sub with user A's live session", "b", "a"],
+    ["user A's sub with user B's live session", "a", "b"],
+  ] as const) {
+    it(`a token carrying ${what} is 401 session_ended, the same bytes as the other routes, and no user's revokedAllAt is set`, async () => {
+      const world = await createWorld();
+      const users: Record<"a" | "b", Signed> = { a: await signIn(world), b: await signIn(world) };
+      const session = users[sessionOf];
+      const forged = await signToken(world, users[tokenUser].userId, session.sessionId);
+      world.calls.length = 0;
+
+      const response = await capture(await handleRevokeAllSessions(revokeAllRequest(forged), world.ctx()));
+      expect(response.status).toBe(401);
+      expect(JSON.parse(response.body)).toEqual({ error: "session_ended" });
+      expect(response.setCookies).toEqual([]);
+      expect(world.calls).toEqual(["checkSession"]);
+      expect(world.calls).not.toContain("revokeAllSessions");
+      expectNoRevokeAll(world);
+
+      for (const route of ROUTES) {
+        const other = await capture(await call(world, route, { token: forged, ...(route === "revoke" ? { body: revokeBody(session.sessionId) } : {}) }));
+        expect(response, route).toEqual(other);
+      }
+      expect(world.calls).not.toContain("revokeAllSessions");
+      expectNoRevokeAll(world);
+      // Both users' own tokens still work.
+      for (const own of [users.a, users.b]) expect((await call(world, "me", { token: own.accessToken })).status).toBe(200);
+    });
+  }
 });
+
+/** No user row carries revokedAllAt. */
+function expectNoRevokeAll(world: World): void {
+  const users = world.adapter.dump("users");
+  expect(users.length).toBeGreaterThan(0);
+  for (const user of users) expect(user.revokedAllAt).toBeUndefined();
+}

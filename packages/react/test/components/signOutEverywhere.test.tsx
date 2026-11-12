@@ -131,6 +131,27 @@ describe("TST-0078: the Sign out everywhere button", () => {
     expect(tab.container.innerHTML).toBe("");
   });
 
+  it("with the real provider, stays busy until the forced refresh has settled, then the profile goes", async () => {
+    loadedProfile();
+    const tab = await mountProvided(() => createElement(UserProfile), { initialState: signedIn(makeToken({ ttl: 300 })) });
+    api.current.on("POST", "/sessions/revoke-all", { status: 200, body: { revoked: true } });
+    const refresh = api.current.hold("POST", "/token");
+    const button = everywhere(tab.container) as HTMLButtonElement;
+    await focus(button);
+    await press("Enter");
+    await settle();
+    expect(api.current.count("POST", "/sessions/revoke-all")).toBe(1);
+    expect(api.current.count("POST", "/token")).toBe(1);
+    expect(button.isConnected).toBe(true);
+    expect(button.getAttribute("aria-busy")).toBe("true");
+    expect(button.textContent).toBe("Signing out everywhere…");
+
+    refresh(refused(401, "session_ended"));
+    await settle();
+    expect(api.current.count("POST", "/token")).toBe(1);
+    expect(tab.container.innerHTML).toBe("");
+  });
+
   it("is disabled while a session's revoke is in flight, and pressing it then sends nothing", async () => {
     loadedProfile();
     const tab = await mount(UserProfile);
