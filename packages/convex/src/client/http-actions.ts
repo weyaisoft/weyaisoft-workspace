@@ -10,8 +10,10 @@
 // pushed and again once in each isolate that serves the routes. That one evaluation reads fromEnv(process.env, "auth")
 // and builds createAuth, so both happen once per isolate and every request in it shares them. Every start-up refusal
 // is thrown from that evaluation: a config validateConfig did not return, an incomplete or malformed environment (a
-// SecretsError naming each variable and never a value), and EVO_AUTH_PROXY_SECRET unset outside the development cookie
-// mode. A refusal thrown while Convex evaluates http.ts at push time fails the push, so the operator sees it at deploy.
+// SecretsError naming each variable and never a value), EVO_AUTH_PROXY_SECRET unset outside the development cookie
+// mode, and a route the app already holds on basePath for one of the methods. A refusal thrown while Convex evaluates
+// http.ts at push time fails the push, so the operator sees it at deploy. Every refusal comes before the first route is
+// registered, so registerRoutes registers all of its routes or none.
 //
 // The address (ARC-0012): with the proxy secret set, core takes it only from the proxy's X-Evo-Client-IP and request
 // metadata is not read. Without it, which registerRoutes allows only with cookies.devMode on, the HTTP action reads
@@ -48,10 +50,11 @@ const PROXY_SECRET_REQUIRED =
 /**
  * Mounts the auth endpoints under config.basePath on the app's router: `registerRoutes(http, components.evoauth,
  * { config, hooks })`. Throws at the call, and registers nothing, when the config is not the object validateConfig
- * returned, the environment is incomplete, or EVO_AUTH_PROXY_SECRET is unset with cookies.devMode off.
+ * returned, the environment is incomplete, EVO_AUTH_PROXY_SECRET is unset with cookies.devMode off, or the router
+ * already has a route on `${basePath}/` for one of the methods.
  */
 export function registerRoutes(http: HttpRouter, component: EvoAuthComponent, options: RegisterRoutesOptions): void {
-  if (http === null || typeof http !== "object" || typeof http.route !== "function") {
+  if (http === null || typeof http !== "object" || typeof http.route !== "function" || typeof http.getRoutes !== "function") {
     throw new TypeError(`${CALLER}: the first argument must be the app's router from httpRouter()`);
   }
   requireComponent(component, CALLER, "second");
@@ -62,12 +65,20 @@ export function registerRoutes(http: HttpRouter, component: EvoAuthComponent, op
   const proxyMode = proxySecret !== null;
   proxySecret?.fill(0);
   if (!proxyMode && !config.cookies.devMode) throw new Error(PROXY_SECRET_REQUIRED);
-  const settings = storageSettings(config, CALLER);
+  const settings = storageSettings(config);
+  const pathPrefix = `${config.basePath}/`;
+  // The router refuses a second route on the same prefix and method, which would leave the methods before it
+  // registered; getRoutes lists a prefix route as `${prefix}*`, so a clash is found before anything is registered.
+  const taken = new Set(http.getRoutes().map(([path, method]) => `${method} ${path}`));
+  const clashes = ROUTABLE_HTTP_METHODS.filter((method) => taken.has(`${method} ${pathPrefix}*`));
+  if (clashes.length > 0) {
+    throw new Error(`${CALLER}: the router already has a route on ${pathPrefix}* for ${clashes.join(", ")}; registerRoutes mounts every method there, so it registered nothing`);
+  }
 
   const handler = httpActionGeneric(async (ctx, request) => {
     const storage = createStorageAdapter(component, bindComponent(ctx, settings, hooks, CALLER));
     if (proxyMode) return auth.handler(request, { storage });
     return auth.handler(request, { storage, connectionAddress: convexClientAddress(await ctx.meta.getRequestMetadata()) });
   });
-  for (const method of ROUTABLE_HTTP_METHODS) http.route({ pathPrefix: `${config.basePath}/`, method, handler });
+  for (const method of ROUTABLE_HTTP_METHODS) http.route({ pathPrefix, method, handler });
 }

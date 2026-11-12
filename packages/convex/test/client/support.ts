@@ -5,7 +5,7 @@
 // stubbed into process.env. Every request goes through t.fetch on the mounted routes.
 //
 // The router records: its route method hands each mounted HTTP action a ctx whose runQuery and runMutation note the
-// argument object before passing the call on unchanged. registerRoutes, its HTTP action and the storage adapter run as
+// argument object before passing the call on unchanged, and whose meta.getRequestMetadata counts its calls. registerRoutes, its HTTP action and the storage adapter run as
 // written; only the ctx Convex hands them is tapped, so `sent` holds every argument object the app sent the component.
 //
 // Scheduled functions sit on convex-test's setTimeout, which is faked here, so the component's sweeps and cleanup jobs
@@ -138,9 +138,21 @@ export interface Sent {
 
 type ActionHandler = (ctx: GenericActionCtx<GenericDataModel>, request: Request) => Promise<Response>;
 
-function tap(ctx: GenericActionCtx<GenericDataModel>, sent: Sent[]): GenericActionCtx<GenericDataModel> {
+/** How often the mounted HTTP actions read request metadata. */
+export interface MetadataReads {
+  count: number;
+}
+
+function tap(ctx: GenericActionCtx<GenericDataModel>, sent: Sent[], reads: MetadataReads): GenericActionCtx<GenericDataModel> {
   return {
     ...ctx,
+    meta: {
+      ...ctx.meta,
+      getRequestMetadata: () => {
+        reads.count += 1;
+        return ctx.meta.getRequestMetadata();
+      },
+    },
     runQuery: ((reference: Any, args: Record<string, unknown>) => {
       sent.push({ kind: "query", args });
       return ctx.runQuery(reference, args);
@@ -153,12 +165,12 @@ function tap(ctx: GenericActionCtx<GenericDataModel>, sent: Sent[]): GenericActi
 }
 
 /** A real router whose mounted HTTP actions receive a recording ctx. */
-export function recordingRouter(sent: Sent[]): HttpRouter {
+export function recordingRouter(sent: Sent[], reads: MetadataReads = { count: 0 }): HttpRouter {
   const router = httpRouter();
   const route = router.route;
   router.route = (spec) => {
     const inner = (spec.handler as unknown as { readonly _handler: ActionHandler })._handler;
-    return route({ ...spec, handler: httpActionGeneric((ctx, request) => inner(tap(ctx, sent), request)) });
+    return route({ ...spec, handler: httpActionGeneric((ctx, request) => inner(tap(ctx, sent, reads), request)) });
   };
   return router;
 }
@@ -193,6 +205,8 @@ export interface World {
   readonly origin: string;
   /** Every argument object sent to the component, in order. */
   readonly sent: Sent[];
+  /** The calls of ctx.meta.getRequestMetadata the mounted HTTP actions made. */
+  readonly metadataReads: MetadataReads;
   /** Every response t.fetch returned, in order. */
   readonly responses: Response[];
 }
@@ -204,10 +218,11 @@ export async function createWorld(options: WorldOptions = {}): Promise<World> {
   useEnv(env.values);
   const config = makeConfig(fake, mode, options.config);
   const sent: Sent[] = [];
-  const router = recordingRouter(sent);
+  const metadataReads: MetadataReads = { count: 0 };
+  const router = recordingRouter(sent, metadataReads);
   registerRoutes(router, components.evoauth, options.hooks === false ? { config } : { config, hooks: HOOKS });
   const { t, component } = deployment(router);
-  return { t, component, router, mode, config, env, fake, origin: new URL(config.publicUrl).origin, sent, responses: [] };
+  return { t, component, router, mode, config, env, fake, origin: new URL(config.publicUrl).origin, sent, metadataReads, responses: [] };
 }
 
 // ---- requests ----

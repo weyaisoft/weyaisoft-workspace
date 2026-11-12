@@ -38,6 +38,6 @@ export function createAuthApi<PublicMeta extends Metadata = Metadata, PrivateMet
 ): (ctx: AuthApiCtx) => AuthApi<PublicMeta, PrivateMeta> {
   requireComponent(component, CALLER, "first");
   const { config, hooks } = readOptions(options, CALLER);
-  const settings = storageSettings(config, CALLER);
+  const settings = storageSettings(config);
   return (ctx) => createCoreAuthApi<PublicMeta, PrivateMeta>(serverOperations(component, bindComponent(ctx, settings, hooks, CALLER)));
 }

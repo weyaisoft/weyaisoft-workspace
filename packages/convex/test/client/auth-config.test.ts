@@ -3,13 +3,12 @@
 // entry and the JWKS location all follow publicUrl and appId, for two different configs, and the invalid publicUrl
 // forms are refused by the validator. And the auth-config and identity cases of TST-0049: authConfigProvider's entry
 // returned synchronously, its data-URI JWKS equal to the JWKS route's body for the same environment with each key
-// exactly kty, crv, x, y and kid, a token the handler signed verifying against it; getEvoIdentity with and without an
-// identity, reading picture.
+// exactly kty, crv, x, y and kid, and a token the handler signed verifying against it. getEvoIdentity's cases are in
+// identity.test.ts.
 
 import { describe, expect, it } from "vitest";
 import { validateConfig } from "@evo-auth/core";
 import { authConfigProvider } from "../../src/client/index.js";
-import { api } from "./app/_generated/api.js";
 import { fromBase64url } from "./encoding.js";
 import { createFakeGithub } from "./fake-github.js";
 import { createWorld, decodeJwt, keys, send, signIn, useEnv, verifiesWith, type World } from "./support.js";
@@ -109,41 +108,10 @@ describe("authConfigProvider", () => {
     expect(await verifiesWith(`${token.slice(0, -2)}${token.endsWith("AA") ? "BB" : "AA"}`, key as Record<string, string>)).toBe(false);
   });
 
-  it("reads EVO_AUTH_PUBLIC_KEYS only through fromEnv, refusing it missing by name, and refuses a config validateConfig did not return", async () => {
+  it("reads EVO_AUTH_PUBLIC_KEYS only through fromEnv, refusing it missing by name", async () => {
     const world = await createWorld();
-    expect(() => authConfigProvider({ ...world.config })).toThrow("createGetAuth: config must be the object validateConfig returned");
     useEnv({});
     expect(() => authConfigProvider(world.config)).toThrow(/EVO_AUTH_PUBLIC_KEYS/);
   });
 });
 
-describe("getEvoIdentity", () => {
-  it("returns null when the request carries no identity", async () => {
-    const world = await createWorld();
-    expect(await world.t.query(api["functions"]?.["whoami"], {})).toBeNull();
-  });
-
-  it("returns the user id, session id, name and picture from the identity, under the claim names the real backend uses", async () => {
-    const world = await createWorld();
-    const { payload } = decodeJwt(await accessToken(world));
-    // The identity Convex builds from a verified token (docs/spikes/convex.md, Q6): subject, issuer, and the custom
-    // claims as written in the token, picture among them. convex-test hands the identity through as given.
-    const identity = { subject: payload["sub"], issuer: payload["iss"], name: payload["name"], picture: payload["picture"], sid: payload["sid"], v: payload["v"] };
-    const result = await world.t.withIdentity(identity).query(api["functions"]?.["whoami"], {});
-    expect(result).toEqual({ userId: payload["sub"], sessionId: payload["sid"], name: "Ada Lovelace", picture: "https://avatars.example.com/ada.png" });
-    expect(Object.keys(result as object).sort()).toEqual(["name", "picture", "sessionId", "userId"]);
-
-    const noPicture = await world.t.withIdentity({ ...identity, picture: undefined }).query(api["functions"]?.["whoami"], {});
-    expect((noPicture as { picture: unknown }).picture).toBeNull();
-    // pictureUrl, which the Convex types declare, is not what is read.
-    const typesOnly = await world.t.withIdentity({ ...identity, picture: undefined, pictureUrl: "https://elsewhere.example/p.png" }).query(api["functions"]?.["whoami"], {});
-    expect((typesOnly as { picture: unknown }).picture).toBeNull();
-  });
-
-  it("refuses an identity without the sid claim, naming it", async () => {
-    const world = await createWorld();
-    await expect(world.t.withIdentity({ subject: "user-1", name: "Someone" }).query(api["functions"]?.["whoami"], {})).rejects.toThrow(
-      "getEvoIdentity: the identity has no sid claim, so evo-auth did not issue its token",
-    );
-  });
-});

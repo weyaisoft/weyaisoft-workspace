@@ -5,8 +5,9 @@
 // crv, x, y and its recomputed kid, with no removeAfter and nothing private. The issuer is publicUrl, the token's iss,
 // and applicationID is appId, the token's aud.
 
-import { createGetAuth, fromEnv, jwksDataUri, publicSetOf, type AuthConfig } from "@evo-auth/core";
+import { fromEnv, jwksDataUri, publicSetOf, type AuthConfig } from "@evo-auth/core";
 import { deploymentEnv } from "./env.js";
+import { requireValidatedConfig } from "./validated.js";
 
 /** The customJwt provider entry, a plain object Convex reads from auth.config.ts. */
 export interface CustomJwtProvider {
@@ -18,13 +19,13 @@ export interface CustomJwtProvider {
 }
 
 /**
- * Returns the customJwt entry, synchronously. The public set comes from fromEnv(process.env, "render"), so a missing
- * or malformed EVO_AUTH_PUBLIC_KEYS is refused naming the variable. The config is checked as getAuth checks it:
- * createGetAuth refuses an object validateConfig did not return before reading any member of it.
+ * Returns the customJwt entry, synchronously. A config validateConfig did not return is refused first. The public set
+ * comes from fromEnv(process.env, "render"), so a missing or malformed EVO_AUTH_PUBLIC_KEYS is refused naming the
+ * variable.
  */
 export function authConfigProvider(config: AuthConfig): CustomJwtProvider {
+  requireValidatedConfig(config);
   const secrets = fromEnv(deploymentEnv(), "render");
-  createGetAuth(config, secrets);
   return Object.freeze({
     type: "customJwt",
     issuer: config.publicUrl,

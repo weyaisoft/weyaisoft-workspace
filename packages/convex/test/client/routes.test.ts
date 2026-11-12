@@ -246,6 +246,22 @@ describe("methods and responses", () => {
   });
 });
 
+describe("request metadata", () => {
+  it("is never read in proxy mode, over a whole life", async () => {
+    const world = await createWorld();
+    await live(world);
+    expect(world.responses.length).toBe(10);
+    expect(world.metadataReads.count).toBe(0);
+  });
+
+  it("is read once for each request in the development cookie mode, over a whole life", async () => {
+    const world = await createWorld({ mode: "dev" });
+    await live(world);
+    expect(world.responses.length).toBe(10);
+    expect(world.metadataReads.count).toBe(world.responses.length);
+  });
+});
+
 describe("createAuth per isolate", () => {
   it("reads the environment and builds createAuth once, when registerRoutes runs, not on each request", async () => {
     const world = await createWorld();

@@ -18,6 +18,7 @@ import {
 import type { AuthApiStorage, AuthConfig } from "@evo-auth/core";
 import type { Hooks, StorageSettings } from "@evo-auth/core/storage";
 import type { ComponentApi } from "../component/_generated/component.js";
+import { requireValidatedConfig } from "./validated.js";
 
 /** The installed component as the app sees it: `components.evoauth`. */
 export type EvoAuthComponent = ComponentApi;
@@ -81,43 +82,29 @@ function readHooks(hooks: unknown, caller: string): HookReferences {
   return Object.freeze(read);
 }
 
-/** Reads the options object once: an object holding config and, optionally, hooks, and nothing else. */
+/**
+ * Reads the options object once: an object holding config and, optionally, hooks, and nothing else. The config must
+ * be the object validateConfig returned.
+ */
 export function readOptions(options: unknown, caller: string): { readonly config: AuthConfig; readonly hooks: HookReferences } {
   if (options === null || typeof options !== "object") throw new TypeError(`${caller}: options must be { config, hooks }`);
   for (const key of Reflect.ownKeys(options)) {
     if (!OPTION_KEYS.has(key)) throw new TypeError(`${caller}: options may hold only config and hooks; ${String(key)} is not one of them`);
   }
   const { config, hooks } = options as { readonly config?: unknown; readonly hooks?: unknown };
-  return { config: config as AuthConfig, hooks: readHooks(hooks, caller) };
+  requireValidatedConfig(config);
+  return { config, hooks: readHooks(hooks, caller) };
 }
 
-/**
- * The five settings the component's flows read, each from the setting its StorageSettings doc names. The values are
- * read once; one that is not a whole number is refused naming the setting, because the config did not come from
- * validateConfig.
- */
-export function storageSettings(config: AuthConfig, caller: string): StorageSettings {
-  if (config === null || typeof config !== "object") throw new TypeError(`${caller}: options.config must be the object validateConfig returned`);
-  const whole = (value: unknown, setting: string): number => {
-    if (typeof value !== "number" || !Number.isSafeInteger(value) || value < 0) {
-      throw new TypeError(`${caller}: config.${setting} must be a whole number; pass the object validateConfig returned`);
-    }
-    return value;
-  };
-  const signIn = config.rateLimits?.sign_in_account;
-  const refresh = config.rateLimits?.session_refresh;
+/** The five settings the component's flows read from a validated config, each from the setting its StorageSettings doc names. */
+export function storageSettings(config: AuthConfig): StorageSettings {
+  const { sign_in_account: signIn, session_refresh: refresh } = config.rateLimits;
   return Object.freeze({
-    sessionLifetimeSeconds: whole(config.session?.lifetimeSeconds, "session.lifetimeSeconds"),
-    refreshReuseGraceSeconds: whole(config.refresh?.reuseGraceSeconds, "refresh.reuseGraceSeconds"),
-    authEventsRetentionSeconds: whole(config.authEvents?.retentionSeconds, "authEvents.retentionSeconds"),
-    signInAccountLimit: Object.freeze({
-      limit: whole(signIn?.limit, "rateLimits.sign_in_account.limit"),
-      windowSeconds: whole(signIn?.windowSeconds, "rateLimits.sign_in_account.windowSeconds"),
-    }),
-    sessionRefreshLimit: Object.freeze({
-      limit: whole(refresh?.limit, "rateLimits.session_refresh.limit"),
-      windowSeconds: whole(refresh?.windowSeconds, "rateLimits.session_refresh.windowSeconds"),
-    }),
+    sessionLifetimeSeconds: config.session.lifetimeSeconds,
+    refreshReuseGraceSeconds: config.refresh.reuseGraceSeconds,
+    authEventsRetentionSeconds: config.authEvents.retentionSeconds,
+    signInAccountLimit: Object.freeze({ limit: signIn.limit, windowSeconds: signIn.windowSeconds }),
+    sessionRefreshLimit: Object.freeze({ limit: refresh.limit, windowSeconds: refresh.windowSeconds }),
   });
 }
 

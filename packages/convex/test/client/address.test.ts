@@ -9,9 +9,10 @@
 // redirect is refused counts one hit on redirect_fallback:<address hash>, so requests from one address share a row and
 // requests from another get their own.
 
-import { httpRouter } from "convex/server";
+import { httpActionGeneric, httpRouter } from "convex/server";
 import { describe, expect, it, vi } from "vitest";
 import { convexClientAddress, registerRoutes } from "../../src/client/index.js";
+import { CONFIG_REFUSED } from "../../src/client/validated.js";
 import { components } from "./app/_generated/api.js";
 import { randomText } from "./encoding.js";
 import { createFakeGithub } from "./fake-github.js";
@@ -76,7 +77,7 @@ describe("registerRoutes at start-up", () => {
     useEnv((await makeEnv(fake, true)).values);
     const router = httpRouter();
     const copy = { ...makeConfig(fake, "proxy") };
-    expect(() => registerRoutes(router, components.evoauth, { config: copy })).toThrow("createAuth: config must be the object validateConfig returned");
+    expect(() => registerRoutes(router, components.evoauth, { config: copy })).toThrow(CONFIG_REFUSED);
     expect(() => registerRoutes(router, components.evoauth, { config: makeConfig(fake, "proxy"), extra: true } as never)).toThrow(
       "registerRoutes: options may hold only config and hooks; extra is not one of them",
     );
@@ -84,6 +85,21 @@ describe("registerRoutes at start-up", () => {
       "registerRoutes: options.hooks.onSignIn must be a reference to one of the app's mutations, such as internal.auth.onSignIn",
     );
     expect(router.getRoutes()).toEqual([]);
+  });
+});
+
+describe("a route the app already holds", () => {
+  it("makes registerRoutes register nothing, naming the path and method, when the router already has one of its routes", async () => {
+    const fake = createFakeGithub();
+    useEnv((await makeEnv(fake, true)).values);
+    const router = httpRouter();
+    const appsOwn = httpActionGeneric(() => Promise.resolve(new Response("the app's own")));
+    // PATCH is the last method registerRoutes mounts, so registering as it goes would leave the five before it behind.
+    router.route({ pathPrefix: "/auth/", method: "PATCH", handler: appsOwn });
+    expect(() => registerRoutes(router, components.evoauth, { config: makeConfig(fake, "proxy"), hooks: HOOKS })).toThrow(
+      "registerRoutes: the router already has a route on /auth/* for PATCH; registerRoutes mounts every method there, so it registered nothing",
+    );
+    expect(router.getRoutes().map(([path, method, handler]) => [path, method, handler === appsOwn])).toEqual([["/auth/*", "PATCH", true]]);
   });
 });
 

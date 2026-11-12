@@ -4,7 +4,7 @@
 
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { addressHashInput, parseIpLiteral } from "../../src/address/literal.js";
-import { validateConfig } from "../../src/config/index.js";
+import { isValidatedConfig, validateConfig } from "../../src/config/index.js";
 import { createAuth } from "../../src/create-auth.js";
 import { base64urlDecode, base64urlEncode, deriveClientAddressKey, exportPublicJwk, hmacSha256 } from "../../src/crypto/index.js";
 import { github } from "../../src/providers/index.js";
@@ -121,13 +121,14 @@ describe("the keys derived from the master secret", () => {
 });
 
 describe("the package root", () => {
-  it("exports exactly the factories, validateConfig, fromEnv, PAGE_HEADERS, the two public-key functions, the error table and class and the listUsers page bound at runtime", async () => {
+  it("exports exactly the factories, validateConfig, isValidatedConfig, fromEnv, PAGE_HEADERS, the two public-key functions, the error table and class and the listUsers page bound at runtime", async () => {
     const root = await import("../../src/index.js");
     expect(Object.keys(root).sort()).toEqual(
       [
         "createAuth",
         "fromEnv",
         "validateConfig",
+        "isValidatedConfig",
         "createAccessTokenVerifier",
         "createGetAuth",
         "PAGE_HEADERS",
@@ -141,6 +142,7 @@ describe("the package root", () => {
       ].sort(),
     );
     expect(root.validateConfig).toBe(validateConfig);
+    expect(root.isValidatedConfig).toBe(isValidatedConfig);
     expect(root.createAuth).toBe(createAuth);
     expect(root.ERROR_CODES).toBe(ERROR_CODES);
     expect(root.AuthError).toBe(AuthError);

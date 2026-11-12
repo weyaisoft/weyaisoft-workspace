@@ -6,6 +6,7 @@
 
 import { describe, expect, it } from "vitest";
 import { createAuthApi } from "../../src/client/index.js";
+import { CONFIG_REFUSED } from "../../src/client/validated.js";
 import { bindComponent, serverOperations, storageSettings } from "../../src/client/component.js";
 import { components, internal } from "./app/_generated/api.js";
 import { control } from "./control.js";
@@ -53,7 +54,7 @@ describe("createAuthApi", () => {
     const ctx = { runQuery: () => Promise.reject(new Error("not called")), runMutation: () => Promise.reject(new Error("not called")) };
     const apiObject = createAuthApi(components.evoauth, { config: world.config })(ctx);
     expect(Object.keys(apiObject).sort()).toEqual(API_METHODS);
-    const settings = storageSettings(world.config, "test");
+    const settings = storageSettings(world.config);
     const storage = serverOperations(components.evoauth, bindComponent(ctx, settings, {}, "test"));
     expect(Object.keys(storage).sort()).toEqual(STORAGE_OPERATIONS);
     for (const name of FOUR) {
@@ -109,8 +110,6 @@ describe("createAuthApi", () => {
     expect(() => createAuthApi(components.evoauth, { config: world.config, logger: () => undefined } as never)).toThrow(
       "createAuthApi: options may hold only config and hooks; logger is not one of them",
     );
-    expect(() => createAuthApi(components.evoauth, { config: { ...world.config, session: {} } as never })).toThrow(
-      "createAuthApi: config.session.lifetimeSeconds must be a whole number; pass the object validateConfig returned",
-    );
+    expect(() => createAuthApi(components.evoauth, { config: { ...world.config } })).toThrow(CONFIG_REFUSED);
   });
 });
