@@ -12,7 +12,7 @@
 // Everything that holds per-user state lives in an inner component keyed by the signed-in user's id, so a change of
 // user in the tab discards what the previous one saw. Admin data lives in component state only.
 
-import { type ReactNode, useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
+import { type ReactNode, useCallback, useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from "react";
 
 import { ROOT_CLASS, AppearanceScopeContext, useAppearance, usePartClass, useVariablesRef } from "../appearance/index.js";
 import { useIdentity } from "../components/identity.js";
@@ -83,14 +83,29 @@ function useAdminText(): ReturnType<typeof mergeStrings<keyof typeof defaultAdmi
   return useMemo(() => mergeStrings(defaultAdminLocalization, override), [override]);
 }
 
+const noSubscription = (): (() => void) => () => undefined;
+
+/**
+ * False on the server and in the hydrating render, true after: the body reads the address bar in its first render, so
+ * it renders in the browser only, and the server's markup and the hydrating render agree.
+ */
+function useInBrowser(): boolean {
+  return useSyncExternalStore(
+    noSubscription,
+    () => true,
+    () => false,
+  );
+}
+
 function PanelRoot(): ReactNode {
   const { userId, mayReturn } = useIdentity();
+  const inBrowser = useInBrowser();
   const { isLoaded } = useAuthContext();
   const part = useAdminPartClass();
   const rootRef = useVariablesRef();
   return (
     <div ref={rootRef} className={`${ROOT_CLASS} ${part("adminPanel")}`}>
-      {userId !== null ? <PanelBody key={userId} me={userId} mayReturn={mayReturn} /> : isLoaded ? <NotAvailable /> : null}
+      {userId !== null ? inBrowser ? <PanelBody key={userId} me={userId} mayReturn={mayReturn} /> : null : isLoaded ? <NotAvailable /> : null}
     </div>
   );
 }

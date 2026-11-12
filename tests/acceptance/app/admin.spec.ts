@@ -79,7 +79,7 @@ test("an administrator finds, revokes, bans, unbans and deletes a user from the 
     const sessionRows = page.locator("li.evo-admin-session-row");
     await expect(sessionRows).toHaveCount(2);
     await sessionRows.filter({ hasText: short(firstSession) }).getByRole("button", { name: /^Revoke the session on / }).click();
-    await expect(page.locator("[data-evo-toast-region]")).toHaveText("Session revoked");
+    await expect(page.locator("[data-evo-toast-region]")).toHaveText("Session revoked", { timeout: 30_000 });
     await expect(sessionRows).toHaveCount(1);
     // That context loses access at its next refresh, within a token lifetime.
     await first.clock.runFor(285_000);

@@ -101,12 +101,13 @@ function Confirm({ action, detail, liveSessions, returned, myAccounts, returnFoc
   const name = detail.displayName;
   const provider = labelOf(config, reverifyProvider(myAccounts, config) ?? config.providers[0]?.id ?? "");
 
-  useEffect(
-    () => () => {
+  // Set again on each mount: React's development double mount runs the cleanup once before the real mount.
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
       mounted.current = false;
-    },
-    [],
-  );
+    };
+  }, []);
 
   // Only ever called from a click: the confirm button of a first attempt, or the control shown after a second 403.
   const startReverification = (): void => {
@@ -238,12 +239,13 @@ function SessionsCard({ detail, sessions, locked, onChanged }: { readonly detail
   const [failed, setFailed] = useState<FailReason | null>(null);
   const titleId = useId();
   const mounted = useRef(true);
-  useEffect(
-    () => () => {
+  // Set again on each mount: React's development double mount runs the cleanup once before the real mount.
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
       mounted.current = false;
-    },
-    [],
-  );
+    };
+  }, []);
 
   const settle = (outcome: Outcome<true>, done: () => void): void => {
     if (!mounted.current) return;
