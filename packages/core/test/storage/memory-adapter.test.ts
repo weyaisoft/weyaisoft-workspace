@@ -24,7 +24,7 @@ describe("in-memory adapter", () => {
 
   it("stores a frozen copy of a row, so neither side can change the other", async () => {
     const adapter = createMemoryAdapter();
-    const fields = { sessionId: "s", userId: "u", createdAt: 1, lastActiveAt: 1, expiresAt: 2, purgeAt: 3, userAgent: "a", currentGeneration: 0, currentNonceHashes: ["h"] };
+    const fields = { sessionId: "s", userId: "u", createdAt: 1, lastActiveAt: 1, expiresAt: 2, purgeAt: 3, eventsUntil: 1, userAgent: "a", currentGeneration: 0, currentNonceHashes: ["h"] };
     const id = await adapter.transact((tx) => tx.insert("sessions", fields));
     fields.currentNonceHashes.push("changed after the insert");
     const row = await adapter.transact((tx) => tx.get("sessions", id));
@@ -41,7 +41,7 @@ describe("in-memory adapter", () => {
   it("removes a field a patch sets to undefined, and refuses a patch or delete of a row that is not there", async () => {
     const adapter = createMemoryAdapter();
     const id = await adapter.transact((tx) =>
-      tx.insert("sessions", { sessionId: "s", userId: "u", createdAt: 1, lastActiveAt: 1, expiresAt: 2, purgeAt: 3, revokedAt: 5, userAgent: "a", currentGeneration: 0, currentNonceHashes: [] }),
+      tx.insert("sessions", { sessionId: "s", userId: "u", createdAt: 1, lastActiveAt: 1, expiresAt: 2, purgeAt: 3, eventsUntil: 1, revokedAt: 5, userAgent: "a", currentGeneration: 0, currentNonceHashes: [] }),
     );
     await adapter.transact((tx) => tx.patch("sessions", id, { revokedAt: undefined, lastActiveAt: 3 }));
     const row = await adapter.transact((tx) => tx.get("sessions", id));
@@ -75,7 +75,7 @@ describe("in-memory adapter", () => {
   it("sorts a missing field before every value, and equal values in insertion order", async () => {
     const adapter = createMemoryAdapter();
     await adapter.transact(async (tx) => {
-      const base = { userId: "u", createdAt: 1, lastActiveAt: 1, expiresAt: 9, purgeAt: 9, userAgent: "a", currentGeneration: 0, currentNonceHashes: [] };
+      const base = { userId: "u", createdAt: 1, lastActiveAt: 1, expiresAt: 9, purgeAt: 9, eventsUntil: 1, userAgent: "a", currentGeneration: 0, currentNonceHashes: [] };
       await tx.insert("sessions", { ...base, sessionId: "b" });
       await tx.insert("sessions", { ...base, sessionId: "a" });
       await tx.insert("sessions", { ...base, sessionId: "c" });

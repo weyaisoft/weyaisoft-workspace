@@ -105,6 +105,10 @@
           "validator": "number",
           "optional": false
         },
+        "eventsUntil": {
+          "validator": "number",
+          "optional": false
+        },
         "revokedAt": {
           "validator": "number",
           "optional": true

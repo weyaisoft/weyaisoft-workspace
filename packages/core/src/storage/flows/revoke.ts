@@ -45,8 +45,7 @@ export async function revokeSession(tx: Transaction, sessionId: string, reason: 
   if (session === undefined) return { outcome: "not_found" };
   const user = await tx.get("users", session.userId);
   if (!sessionIsLive(user, session, tx.now())) return { outcome: "already_ended", userId: session.userId };
-  await writeRevocation(tx, session, reason);
-  await recordEvent(tx, { type: "session_revoked", userId: session.userId, sessionId: session.sessionId, reason });
+  await writeRevocation(tx, session, reason, [{ type: "session_revoked", reason }]);
   return { outcome: "revoked" };
 }
 

@@ -25,6 +25,7 @@ function row(lastVerifiedAt?: number): SessionDoc {
     ...(lastVerifiedAt === undefined ? {} : { lastVerifiedAt }),
     expiresAt: VERIFIED_AT + 86_400 * SECOND,
     purgeAt: VERIFIED_AT + 2 * 86_400 * SECOND,
+    eventsUntil: VERIFIED_AT,
     userAgent: "Test Browser/1.0",
     currentGeneration: 0,
     currentNonceHashes: ["h0"],

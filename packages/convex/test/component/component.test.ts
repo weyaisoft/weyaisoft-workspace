@@ -240,6 +240,7 @@ describe("component: sweep chains", () => {
           lastActiveAt: now,
           expiresAt: now + 60_000,
           purgeAt: now + 120_000,
+          eventsUntil: now,
           userAgent: "component-agent",
           currentGeneration: 0,
           currentNonceHashes: ["h"],

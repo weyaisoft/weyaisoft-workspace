@@ -150,7 +150,7 @@ describe("TST-0016: the server API on the in-memory adapter", () => {
     expect(await api.unbanUser(browser.userId)).toEqual({ outcome: "unbanned" });
     expect((await api.getUser(browser.userId))?.bannedAt).toBeUndefined();
     expect(eventsSince(world.adapter, from)).toEqual([{ type: "user_unbanned", userId: browser.userId }]);
-    expect(await world.adapter.checkSession(browser.sessionId)).toEqual({ outcome: "not_live" });
+    expect(await world.adapter.checkSession(browser.sessionId)).toMatchObject({ outcome: "not_live" });
     world.adapter.clock.advance(SECOND);
     const fresh = await signIn(world, { userId: browser.userId });
     expect((await world.adapter.checkSession(fresh.sessionId)).outcome).toBe("live");
@@ -234,7 +234,7 @@ describe("TST-0016: the server API on the in-memory adapter", () => {
 
     expect(await api.deleteUser(browser.userId)).toEqual({ outcome: "started" });
     expect(userRow(world.adapter, browser.userId).deletedAt).toBe(world.adapter.clock.now());
-    expect(await world.adapter.checkSession(browser.sessionId)).toEqual({ outcome: "not_live" });
+    expect(await world.adapter.checkSession(browser.sessionId)).toMatchObject({ outcome: "not_live" });
     expect(eventsSince(world.adapter, from)).toEqual([
       { type: "user_deleted", userId: browser.userId },
       { type: "session_revoked", userId: browser.userId, reason: "delete" },

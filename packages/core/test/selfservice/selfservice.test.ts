@@ -374,6 +374,62 @@ describe("POST /sessions/revoke", () => {
     expect(sessionRow(world, live.sessionId).revokeReason).toBe("self");
   });
 
+  it("makes the same storage calls, in the same order, and the same answer for every target that is not the caller's own", async () => {
+    const world = await createWorld();
+    const a = await signIn(world);
+    const ownLive = await signIn(world, { userId: a.userId });
+    const ownEnded = await signIn(world, { userId: a.userId });
+    await world.adapter.revokeSession(ownEnded.sessionId, "admin");
+    const b = await signIn(world);
+    const bEnded = await signIn(world, { userId: b.userId });
+    await world.adapter.revokeSession(bEnded.sessionId, "admin");
+    const missing = "M".repeat(22);
+
+    // A storage stand-in that records each call, its operation and its arguments, and passes it on.
+    const log: [string, unknown[]][] = [];
+    const recording = Object.fromEntries(
+      Object.entries(world.storage).map(([name, operation]) => [
+        name,
+        (...args: unknown[]) => {
+          log.push([name, args]);
+          return (operation as (...rest: unknown[]) => Promise<unknown>)(...args);
+        },
+      ]),
+    ) as typeof world.storage;
+    async function revokeAs(target: string) {
+      const from = log.length;
+      const before = recordsSnapshot(world);
+      const captured = await capture(await call(world, "revoke", { token: a.accessToken, body: revokeBody(target) }, world.ctx({ storage: recording })));
+      // The target's own id is the one argument that differs between targets; the rest of the call list must not.
+      const calls = log.slice(from).map(([name, args]) => [name, args.map((arg) => (arg === target ? "<target>" : arg))]);
+      return { captured, calls, unchanged: recordsSnapshot(world) === before };
+    }
+
+    const notMine = [await revokeAs(missing), await revokeAs(b.sessionId), await revokeAs(bEnded.sessionId)];
+    for (const answer of notMine) {
+      expect(answer.calls).toEqual(notMine[0]?.calls);
+      expect(answer.captured).toEqual(notMine[0]?.captured);
+      expect(answer.unchanged).toBe(true);
+      expect(flatten(answer.captured)).not.toContain(b.userId);
+    }
+    expect(notMine[0]?.captured.status).toBe(404);
+    expect(notMine[0]?.calls.map(([name]) => name)).toEqual(["checkSession", "hitRateLimit", "checkSession"]);
+    expect(notMine[0]?.calls[2]).toEqual(["checkSession", ["<target>"]]);
+    expect(sessionRow(world, b.sessionId).revokedAt).toBeUndefined();
+
+    // The caller's own ended session: that same single read of the target, and the real revocation's answer.
+    const ended = await revokeAs(ownEnded.sessionId);
+    expect(ended.calls).toEqual(notMine[0]?.calls);
+    expect(ended.unchanged).toBe(true);
+    // The caller's own live session is the only target that reaches revokeSession.
+    const live = await revokeAs(ownLive.sessionId);
+    expect(live.calls.map(([name]) => name)).toEqual(["checkSession", "hitRateLimit", "checkSession", "revokeSession"]);
+    expect(live.calls[3]).toEqual(["revokeSession", ["<target>", "self"]]);
+    expect(live.captured.status).toBe(200);
+    expect(ended.captured).toEqual(live.captured);
+    expect(log.filter(([name]) => name === "revokeSession")).toHaveLength(1);
+  });
+
   it("the caller's current session ending between the check and the revocation gets the signed-out cookies, as a real revocation", async () => {
     const world = await createWorld();
     const a = await signIn(world);

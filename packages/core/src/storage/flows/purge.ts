@@ -1,19 +1,24 @@
 // trace: BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0029 BRN-0031 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 REQ-0020 REQ-0021 ARC-0005 ARC-0008 ARC-0036 IMP-0052
-// The flow family 'purge' (ARC-0036, ARC-0008, REQ-0020): when a session row may be deleted, and the guarded sweep
-// that deletes it. Each session row carries purgeAt, the time from which it may be deleted: expiresAt plus
-// authEvents.retentionSeconds when it is created, brought forward to revokedAt plus that retention when it is revoked,
-// never moved later. The retention is the transaction's settings.authEventsRetentionSeconds at the moment of the
-// write; the sweep never reads it, so changing the setting rewrites no row. An auth event is written while its session
-// is alive and expires that long after, so no event outlives the session it names.
+// The flow family 'purge' (ARC-0036, ARC-0008, REQ-0020, REQ-0021): when a session row may be deleted, the
+// events that name a session, and the guarded sweep that deletes rows. Each session row carries purgeAt, the time from
+// which it may be deleted, and eventsUntil, the latest expiresAt of any auth event that names it. purgeAt is expiresAt
+// plus authEvents.retentionSeconds when the row is created and min(purgeAt, revokedAt plus that retention) when it is
+// revoked, and never earlier than eventsUntil. The retention is the transaction's settings.authEventsRetentionSeconds
+// at the moment of the write; the sweep never reads it, so changing the setting rewrites no row, and because every
+// event naming a session raises that row's eventsUntil in the same operation, no event outlives the row it names
+// whatever the setting was when either was written.
 //
-// writeRevocation is the one place that sets a session's revokedAt: every revoking flow calls it, so revokedAt and
-// purgeAt are always written together. sweepSessions deletes by purgeAt alone, through sessions.by_purgeAt, at most
-// SESSION_SWEEP_BATCH_SIZE rows per run behind the cleanupJobs record `sessions_sweep`; each run asks again for the rows
-// due now and never pages with a cursor. Nothing here logs, and no error quotes a value.
+// writeSessionEvents is the one place that records an event naming a session: it records the events and writes the
+// row's eventsUntil and purgeAt in the same operation, with any other fields the caller's change needs. writeRevocation
+// is the one place that sets a session's revokedAt, and it goes through writeSessionEvents with the revocation's
+// events. sweepSessions deletes by purgeAt alone, through sessions.by_purgeAt, at most SESSION_SWEEP_BATCH_SIZE rows per
+// run behind the cleanupJobs record `sessions_sweep`; each run asks again for the rows due now and never pages with a
+// cursor. Nothing here logs, and no error quotes a value.
 
 import type { SweepOutcome } from "../operations.js";
-import type { RevokeReason, SessionDoc } from "../records.js";
-import type { Transaction } from "../transaction.js";
+import type { AuthEventType, RevokeReason, SessionDoc } from "../records.js";
+import type { Patch, Transaction } from "../transaction.js";
+import { recordEvent } from "./audit.js";
 
 /** The key of the singleton cleanupJobs record that holds the id of the pending session sweep job. */
 export const SESSION_SWEEP_GUARD_KEY = "sessions_sweep";
@@ -22,21 +27,50 @@ export const SESSION_SWEEP_BATCH_SIZE = 1000;
 /** The wait before the next sweep run while session rows remain and the last batch was not full. */
 export const SESSION_SWEEP_IDLE_DELAY_MS = 600_000;
 
-/** The time a session dead since `deadAt` may be deleted: `deadAt` plus the retention setting in force now. */
-export function purgeAfter(tx: Transaction, deadAt: number): number {
-  return deadAt + tx.settings.authEventsRetentionSeconds * 1000;
+/**
+ * `at` plus the retention setting in force in this operation: when a session dead since `at` may be deleted, and the
+ * expiresAt recordEvent gives an event written at `at`.
+ */
+export function purgeAfter(tx: Transaction, at: number): number {
+  return at + tx.settings.authEventsRetentionSeconds * 1000;
+}
+
+/** An event that names a session, as a flow gives it; the session's user and session ids come from the row. */
+export interface SessionEvent {
+  readonly type: AuthEventType;
+  readonly reason?: RevokeReason;
 }
 
 /**
- * Revokes a session row that is not yet revoked: sets revokedAt to now and revokeReason, and brings purgeAt forward to
- * now plus the retention when that is earlier than the row's purgeAt; it never moves purgeAt later. Records no event:
- * the caller records the ones its revocation needs. A row that is already revoked is a fault in the caller, which
- * checks first, so it throws and nothing is written: the first revocation, its reason and its purgeAt stand.
+ * Records `events`, each naming `session`, and writes the row in the same operation: `fields` (the caller's own change
+ * to the row, possibly none) together with eventsUntil raised to the latest expiresAt of those events and purgeAt
+ * never earlier than eventsUntil. Every event that names a session is recorded here, so none can be written without
+ * its row's eventsUntil and purgeAt. An event's expiresAt is the operation's time plus the retention in force in the
+ * operation, which is what recordEvent writes.
  */
-export async function writeRevocation(tx: Transaction, session: SessionDoc, reason: RevokeReason): Promise<void> {
+export async function writeSessionEvents(
+  tx: Transaction,
+  session: SessionDoc,
+  events: readonly SessionEvent[],
+  fields: Patch<"sessions"> = {},
+): Promise<void> {
+  // Every event of one operation is written at tx.now() with the same retention, so they share one expiresAt.
+  const eventsUntil = events.length === 0 ? session.eventsUntil : Math.max(session.eventsUntil, purgeAfter(tx, tx.now()));
+  await tx.patch("sessions", session._id, { ...fields, eventsUntil, purgeAt: Math.max(fields.purgeAt ?? session.purgeAt, eventsUntil) });
+  for (const event of events) await recordEvent(tx, { ...event, userId: session.userId, sessionId: session.sessionId });
+}
+
+/**
+ * Revokes a session row that is not yet revoked and records the revocation's `events`: sets revokedAt to now and
+ * revokeReason, and purgeAt to the later of min(purgeAt, now plus the retention) and eventsUntil, with the revocation's
+ * own events already counted in eventsUntil (writeSessionEvents). With the setting unchanged that brings purgeAt
+ * forward to now plus the retention. A row that is already revoked is a fault in the caller, which checks first, so it
+ * throws and nothing is written: the first revocation, its reason and its purgeAt stand.
+ */
+export async function writeRevocation(tx: Transaction, session: SessionDoc, reason: RevokeReason, events: readonly SessionEvent[]): Promise<void> {
   if (session.revokedAt !== undefined) throw new Error("writeRevocation: the session is already revoked");
   const now = tx.now();
-  await tx.patch("sessions", session._id, {
+  await writeSessionEvents(tx, session, events, {
     revokedAt: now,
     revokeReason: reason,
     purgeAt: Math.min(session.purgeAt, purgeAfter(tx, now)),

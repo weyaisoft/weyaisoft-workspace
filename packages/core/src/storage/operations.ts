@@ -156,9 +156,14 @@ export type ListSessionsOutcome =
     }
   | { readonly outcome: "not_live" };
 
+/**
+ * `live` with the owner and the row; `not_live` for a missing session and a non-live one, with `userId` the owner when
+ * a row exists, so a caller can tell its own ended session from anyone else's in the same read. The owner is for that
+ * comparison only: no route returns or logs it.
+ */
 export type CheckSessionOutcome =
   | { readonly outcome: "live"; readonly userId: string; readonly session: SessionDoc }
-  | { readonly outcome: "not_live" };
+  | { readonly outcome: "not_live"; readonly userId?: string };
 
 /**
  * The flow functions, one per operation. The operations that act on a refresh value (completeSignIn for the replaced

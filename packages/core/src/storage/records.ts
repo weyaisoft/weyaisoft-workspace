@@ -65,7 +65,8 @@ export interface AccountFields {
  * `currentNonceHashes` holds the usable tokens of `currentGeneration`, `previousNonceHash` the token that started
  * the last normal rotation and `previousUsedAt` when it was first used (ARC-0008). `purgeAt` is when the row may be
  * deleted: expiresAt plus authEvents.retentionSeconds at creation, brought forward to revokedAt plus that retention on
- * revocation (ARC-0036).
+ * revocation (ARC-0036), and never earlier than `eventsUntil`, the latest expiresAt of any auth event that names the
+ * session, raised in the same write as each such event, so no event outlives the row it names.
  */
 export interface SessionFields {
   sessionId: string;
@@ -75,6 +76,7 @@ export interface SessionFields {
   lastVerifiedAt?: number | undefined;
   expiresAt: number;
   purgeAt: number;
+  eventsUntil: number;
   revokedAt?: number | undefined;
   revokeReason?: RevokeReason | undefined;
   userAgent: string;

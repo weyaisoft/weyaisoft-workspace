@@ -45,6 +45,7 @@ function sessionFields(userId: string, now: number, purgeAt: number) {
     lastActiveAt: now,
     expiresAt: now + LIFETIME,
     purgeAt,
+    eventsUntil: now,
     userAgent: "Purge Browser/1.0",
     currentGeneration: 0,
     currentNonceHashes: ["h"],

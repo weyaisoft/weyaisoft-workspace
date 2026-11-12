@@ -38,7 +38,7 @@ describe("banUser", () => {
     const row = world.adapter.dump("sessions").find((session) => session.sessionId === browser.sessionId);
     if (row === undefined) throw new Error("test: the session row is gone");
     expect(sessionIsLive(user, row, now)).toBe(false);
-    expect(await world.adapter.checkSession(browser.sessionId)).toEqual({ outcome: "not_live" });
+    expect(await world.adapter.checkSession(browser.sessionId)).toMatchObject({ outcome: "not_live" });
     expect((await refreshBrowser(world, browser)).outcome).toBe("session_ended");
 
     // Another user's session is untouched.
@@ -92,7 +92,7 @@ describe("banUser", () => {
       { type: "user_banned", userId: first.userId },
       { type: "session_revoked", userId: first.userId, reason: "ban" },
     ]);
-    expect(await world.adapter.checkSession(after.sessionId)).toEqual({ outcome: "not_live" });
+    expect(await world.adapter.checkSession(after.sessionId)).toMatchObject({ outcome: "not_live" });
     expect(await world.adapter.getSelf(after.sessionId)).toEqual({ outcome: "not_live" });
     expect((await refreshBrowser(world, after)).outcome).toBe("session_ended");
   });
@@ -138,7 +138,7 @@ describe("unbanUser", () => {
     expect(user.updatedAt).toBe(world.adapter.clock.now());
     expect(eventsSince(world.adapter, eventsBefore)).toEqual([{ type: "user_unbanned", userId: before.userId }]);
 
-    expect(await world.adapter.checkSession(before.sessionId)).toEqual({ outcome: "not_live" });
+    expect(await world.adapter.checkSession(before.sessionId)).toMatchObject({ outcome: "not_live" });
     expect((await refreshBrowser(world, before)).outcome).toBe("session_ended");
 
     world.adapter.clock.advance(SECOND);

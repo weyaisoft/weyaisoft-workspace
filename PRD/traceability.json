@@ -7389,7 +7389,7 @@
           "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
         }
       ],
-      "reviewed_sha256": "f95c0b5ff0c43955b2ce17eb4e710cba559efb77bdedccf56b621fc05bd44afc"
+      "reviewed_sha256": "78cde36fedb3e73b2521093a0714ddac404fec08f9f9762d648cf466368b71c6"
     },
     {
       "path": "packages/convex/test/client/fixtures/validator-types.ts",
@@ -10000,7 +10000,7 @@
           "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
         }
       ],
-      "reviewed_sha256": "44912b11ea96a3c859921f70b879ee5d35c4ddacb6b87a5ae9d329ce9729a500"
+      "reviewed_sha256": "c7dcefbbf1f5574b1225a3806aa3f9652dbf16487102b4fe4a41d8ada7f3e56b"
     },
     {
       "path": "packages/convex/test/component/contract.test.ts",
@@ -11146,7 +11146,7 @@
           "review_note": "Mapped when the file was added; reviewed against revision 1."
         }
       ],
-      "reviewed_sha256": "a2cca20adb5f1b7497decfc6559d34db20c17b1361c803905ff2b2da8f4000b1"
+      "reviewed_sha256": "fd8fbd996e11513ba70eeb5bcb88085ffa50f79e1d8e3bc776ab5ab0c963a3a3"
     },
     {
       "path": "packages/convex/test/component/schema.test.ts",
@@ -11435,7 +11435,7 @@
           "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
         }
       ],
-      "reviewed_sha256": "3c4599c937e12bac9bebb54be08766858d1f0e48c099f9bb7a05c817d7bb82c1"
+      "reviewed_sha256": "301dbd10f269a0f9d07ff91f5099c6597cf2fca131eecb8cca013937e1ce94ba"
     },
     {
       "path": "packages/convex/tsconfig.json",
@@ -22846,7 +22846,7 @@
           "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
         }
       ],
-      "reviewed_sha256": "a3915cc3283bc369f2da744f5834d7e96a40d2325b09125f57a365e9ed569b94"
+      "reviewed_sha256": "bafb697287d3b790d984085236c1a2da9deedea55aa261defe3c75c9f62bdf71"
     },
     {
       "path": "packages/core/src/storage/flows/admin.ts",
@@ -24560,7 +24560,7 @@
           "review_note": "Mapped when the file was added; reviewed against revision 1."
         }
       ],
-      "reviewed_sha256": "7ec7b72bb60b2eea2baebce0f10dc36a9fccccaf9efe239914c6d3fdb9f316c8"
+      "reviewed_sha256": "efd9d94ca85d2e5f77b5be560582c2102f6da503322da5385fad9e1a5576e8a8"
     },
     {
       "path": "packages/core/src/storage/flows/ratelimit.ts",
@@ -25173,7 +25173,7 @@
           "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
         }
       ],
-      "reviewed_sha256": "13d53afce04c3dca5ba4a27796adf43a21f66ecc9739ab518c5b2dccb48416c5"
+      "reviewed_sha256": "d938c9c3e1dda43c883daafd50febc37cc9a32b9d667c3a0686161f4881b6acb"
     },
     {
       "path": "packages/core/src/storage/flows/revoke.ts",
@@ -25502,7 +25502,7 @@
           "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
         }
       ],
-      "reviewed_sha256": "c85e3c4f755449773eba930be98123ee49fd9170638f7ad2ec7c1db1d2e56e3e"
+      "reviewed_sha256": "7e7b423bd970076e834eb1a43c9c6a2ed00dcddce13cc5aabfa8c2fd2666bf81"
     },
     {
       "path": "packages/core/src/storage/flows/session.ts",
@@ -25841,7 +25841,7 @@
           "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
         }
       ],
-      "reviewed_sha256": "9f366cbd9f92295b1a446ef890f76270244245b117affe8e2c3a8cab3cdf1e76"
+      "reviewed_sha256": "22fae77e8e8eebb55f81ef58784c53a6edf03ad299a2cf542387f45ec74dd7a0"
     },
     {
       "path": "packages/core/src/storage/flows/signin.ts",
@@ -26190,7 +26190,7 @@
           "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
         }
       ],
-      "reviewed_sha256": "c695960c702118a9adb97448beaca9228b4fd837a7a2299a1491feda25d87fe5"
+      "reviewed_sha256": "8e544be206e3bb33ae4b40d464709a41e03c80f0de0ab0c59ae9889ee65df697"
     },
     {
       "path": "packages/core/src/storage/index.ts",
@@ -26773,7 +26773,7 @@
           "review_note": "Marked implemented with evidence; contract unchanged."
         }
       ],
-      "reviewed_sha256": "156f5b02fc545d01098c8a80af8e2479741e69a319257b22db5ce2194c0ad9b9"
+      "reviewed_sha256": "7239f5ad50e211fef3ba6be8162f29d76bf340a78ac2924432bd02267dab0ef6"
     },
     {
       "path": "packages/core/src/storage/records.ts",
@@ -27042,7 +27042,7 @@
           "review_note": "Marked implemented with evidence; contract unchanged."
         }
       ],
-      "reviewed_sha256": "a38ef61ff1151b5bca4c5e80b228e6fc68bdabf6d6ffaea26a0c0e11c3074bd7"
+      "reviewed_sha256": "9f9de287a956d7942aafb1abdbb34472a4e7c1b48a6304b06c363d31fb3ac52b"
     },
     {
       "path": "packages/core/src/storage/transaction.ts",
@@ -27849,7 +27849,7 @@
           "review_note": "Marked implemented with evidence; contract unchanged."
         }
       ],
-      "reviewed_sha256": "283c9b8fc1359096b1056837a573d77f80d070725648eab83ff05c19627ef5d9"
+      "reviewed_sha256": "c370572df94788ca11f1e1601fe55676dce3c5b306d037265d0057d0bc75aa17"
     },
     {
       "path": "packages/core/src/testing/github.ts",
@@ -32861,7 +32861,7 @@
           "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
         }
       ],
-      "reviewed_sha256": "874dd39770c89fb4ac67d67a32196e4a35b8aa0869b86616bf94b554f3c1eea7"
+      "reviewed_sha256": "45c27cb8ca02c52454851080f78d327162f51cef02809fb2241ed921f4cdb21f"
     },
     {
       "path": "packages/core/test/api/api.test.ts",
@@ -33145,7 +33145,7 @@
           "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
         }
       ],
-      "reviewed_sha256": "b486accc71d15da51a1cf76b991428257f8d2b92661f127741895724e570d961"
+      "reviewed_sha256": "4490e309f09e5dae2bf943dc3668dde7fe16cf421c7db01d632e8d400b207675"
     },
     {
       "path": "packages/core/test/api/fixtures/api-control.ts",
@@ -41551,7 +41551,7 @@
           "review_note": "Marked implemented with evidence; contract unchanged."
         }
       ],
-      "reviewed_sha256": "93e9d23c8b3bb134cccbf69d20b8fae4c8bfb5d2bd11a6539862b16c334337d0"
+      "reviewed_sha256": "5099536502f4694154c9416e5b3cae6c34adbab47425a744a7b8153190143a79"
     },
     {
       "path": "packages/core/test/oauth-state/flow-cookie.test.ts",
@@ -45358,7 +45358,7 @@
           "review_note": "Mapped when the file was added; reviewed against revision 1."
         }
       ],
-      "reviewed_sha256": "dd3dfa2bc0323c190c6e35bbb0eafb22379ac32636fd505cc2d44b97a5cebcdf"
+      "reviewed_sha256": "80cf8efdf3f42dd157a2a5b20d0d8396b56806e0d93720000e4f2775701d057a"
     },
     {
       "path": "packages/core/test/purge/purge-at.test.ts",
@@ -45637,7 +45637,7 @@
           "review_note": "Mapped when the file was added; reviewed against revision 1."
         }
       ],
-      "reviewed_sha256": "0951b62e295ce828b19b3954dac95527587caffed99733084f8449f99f2d396e"
+      "reviewed_sha256": "46997a889b003b114017d442942c55e376bba6f2d3158f6c8483f344352a6545"
     },
     {
       "path": "packages/core/test/purge/routes.test.ts",
@@ -46474,7 +46474,7 @@
           "review_note": "Mapped when the file was added; reviewed against revision 1."
         }
       ],
-      "reviewed_sha256": "31ead6d5e31bdb8b34504ef244c3dfac24526e73a188aaf26f78587408be3707"
+      "reviewed_sha256": "3c859a8cc63404dd680c94f5df8ef266031c7c6ded63a30fa9829deffa91dffc"
     },
     {
       "path": "packages/core/test/ratelimit/address-buckets.test.ts",
@@ -47580,7 +47580,7 @@
           "review_note": "Mapped when the file was added; reviewed against revision 10."
         }
       ],
-      "reviewed_sha256": "409703bd7534e73d18db775b1e98ba9114e2dd5be01858292fc17fa49e4a1941"
+      "reviewed_sha256": "80e9a03bd6ca4cedfc7d1abe06973ce4a444fad3c52aa160bee08d834efa0c0e"
     },
     {
       "path": "packages/core/test/reverify/reverify.test.ts",
@@ -47864,7 +47864,7 @@
           "review_note": "Mapped when the file was added; reviewed against revision 10."
         }
       ],
-      "reviewed_sha256": "8a39c96a01a2910f4c5acfda22b46ad98971e4273a8ba00feb6e6c2d00eee79c"
+      "reviewed_sha256": "04792ab40e95f53958f01202a1fac3151353c910a6e03702d92997ac4f59b4f8"
     },
     {
       "path": "packages/core/test/reverify/start.test.ts",
@@ -48726,7 +48726,7 @@
           "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
         }
       ],
-      "reviewed_sha256": "cff60579a3244f71115ba21237f44a99a8c67685b115e0363bfdfec76651be99"
+      "reviewed_sha256": "00f950156d07969bbbfa1a272b53f241795da39e71b3e5aa794db7db1fb95eb7"
     },
     {
       "path": "packages/core/test/revoke/revoke.test.ts",
@@ -49005,7 +49005,7 @@
           "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
         }
       ],
-      "reviewed_sha256": "b07d99320946826393f42a4504df232adc66f6e315d889d3eadb9b585ce6fcf5"
+      "reviewed_sha256": "a03dbf997c31d375698085a66cbdeffaaa7e30875ce3003ac2a33b2b46b34fa5"
     },
     {
       "path": "packages/core/test/revoke/support.ts",
@@ -49299,7 +49299,7 @@
           "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
         }
       ],
-      "reviewed_sha256": "295e61a69ebda169d9e0e21a8b82be1ee6dd4267e0b093965767c64030aa4c92"
+      "reviewed_sha256": "be1e8c2901a1112395fb090b40fdb6a0c8fa57c960fa94ee94bf7621aa3d7df0"
     },
     {
       "path": "packages/core/test/selfservice/ban.test.ts",
@@ -49867,7 +49867,7 @@
           "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
         }
       ],
-      "reviewed_sha256": "4083e2b37ebd55c53474ac66a85c886f104541486c201547c7cce2cd812f6d48"
+      "reviewed_sha256": "ac96c64f82a57b062dfd383ae0b1707364eea469778c07790bafe8d890522661"
     },
     {
       "path": "packages/core/test/selfservice/support.ts",
@@ -50485,7 +50485,7 @@
           "review_note": "Mapped when the file was added; reviewed against revision 8."
         }
       ],
-      "reviewed_sha256": "8e15d46e19dea81cb2dd6a1a57be2fc3fc9757ff87820591f1d53ab047bbb51b"
+      "reviewed_sha256": "6cb6246005ee86b6bf65a8018e7bd873aa347ab3750690595a955eabc04136e9"
     },
     {
       "path": "packages/core/test/session/invariants.test.ts",
@@ -54082,7 +54082,7 @@
           "review_note": "Marked implemented with evidence; contract unchanged."
         }
       ],
-      "reviewed_sha256": "4cae0124ef8fbdd828ca847f763a38ea7c47ca4f4092bc4faefb959ae6ee2a6f"
+      "reviewed_sha256": "6e1968d489a18cf077e85a96aae2ebfe1b9d233ac4688f11f1c82fe11284080d"
     },
     {
       "path": "packages/core/test/storage/types.test.ts",
@@ -137758,7 +137758,7 @@
           "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
         }
       ],
-      "reviewed_sha256": "9f6ac58a6c0d4d508a63518a90350462891d44524a215af6029d7db07aa03f3d"
+      "reviewed_sha256": "a88254dda8bc340e9e58b99cc14c50aafb9f98af41e98cd7c65eb117a51be904"
     },
     {
       "path": "scripts/fixtures/snippets/bad/blockquote-broken.md",
@@ -168768,7 +168768,7 @@
           "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
         }
       ],
-      "reviewed_sha256": "a599b08bea2756437c393210621d1107e1321d9b87e7097ac11a2a0dfde21462"
+      "reviewed_sha256": "836b1841253959d88e72c2be74fc0ea34d22f7da06a5c2d675861e8a678b6718"
     },
     {
       "path": "packages/core/src/server/index.ts",

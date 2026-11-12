@@ -9,7 +9,7 @@ import { describe, expect, it } from "vitest";
 import { newNonce, newSessionId, nonceHash } from "../../src/crypto/index.js";
 import { writeRevocation } from "../../src/storage/flows/purge.js";
 import { createSession } from "../../src/storage/flows/session.js";
-import { REVOKE_REASONS } from "../../src/storage/index.js";
+import { REVOKE_REASONS, flows } from "../../src/storage/index.js";
 import {
   type Browser,
   LIFETIME,
@@ -205,31 +205,240 @@ describe("the retention a row is given", () => {
     const after = requireRow(adapter, sessionId);
     expect(after.purgeAt).toBe(after.expiresAt + longer * SECOND);
 
-    // A revocation under the changed setting brings purgeAt forward by that setting, still never later.
+    // A revocation under the raised setting records session_revoked expiring at + longer, later than the row's
+    // purgeAt: eventsUntil takes that expiry, and purgeAt is never earlier than eventsUntil.
     adapter.clock.advance(MINUTE);
     const at = adapter.clock.now();
-    await adapter.transact((tx) => writeRevocation(withSettings(tx, { authEventsRetentionSeconds: longer }), kept, "admin"));
-    expect(requireRow(adapter, before.sessionId).purgeAt).toBe(Math.min(kept.purgeAt, at + longer * SECOND));
+    await adapter.transact((tx) => flows.revokeSession(withSettings(tx, { authEventsRetentionSeconds: longer }), before.sessionId, "admin"));
+    const revoked = requireRow(adapter, before.sessionId);
+    const event = adapter.dump("authEvents").find((row) => row.type === "session_revoked" && row.sessionId === before.sessionId);
+    expect(event?.expiresAt).toBe(at + longer * SECOND);
+    expect([revoked.eventsUntil, revoked.purgeAt]).toEqual([at + longer * SECOND, at + longer * SECOND]);
+    expect(revoked.purgeAt).toBeGreaterThan(kept.purgeAt);
+  });
+
+  it("a revocation under a lowered setting keeps purgeAt at the expiry of the earlier events that name the session", async () => {
+    // Created and signed in under three times the retention, revoked under the minimum.
+    const adapter = makeAdapter({ authEventsRetentionSeconds: 3 * RETENTION_SECONDS });
+    const browser = await signIn(adapter);
+    const created = requireRow(adapter, browser.sessionId);
+    expect(created.eventsUntil).toBe(created.createdAt + 3 * RETENTION);
+    adapter.clock.advance(10 * MINUTE);
+    const at = adapter.clock.now();
+    await adapter.transact((tx) => flows.revokeSession(withSettings(tx, { authEventsRetentionSeconds: RETENTION_SECONDS }), browser.sessionId, "self"));
+    const revoked = requireRow(adapter, browser.sessionId);
+    // The rule alone would give min(purgeAt, at + RETENTION) = at + RETENTION, before the sign_in event's expiry.
+    expect(at + RETENTION).toBeLessThan(created.eventsUntil);
+    expect([revoked.revokedAt, revoked.eventsUntil, revoked.purgeAt]).toEqual([at, created.eventsUntil, created.eventsUntil]);
+    for (const event of adapter.dump("authEvents")) {
+      if (event.sessionId === browser.sessionId) expect(event.expiresAt).toBeLessThanOrEqual(revoked.purgeAt);
+    }
   });
 });
 
+/** The row's eventsUntil is the latest expiresAt of the events naming it, and purgeAt is not earlier. */
+function expectEventsCounted(adapter: ReturnType<typeof makeAdapter>, sessionId: string): void {
+  const row = requireRow(adapter, sessionId);
+  const named = adapter.dump("authEvents").filter((event) => event.sessionId === sessionId);
+  expect(named.length).toBeGreaterThan(0);
+  expect(row.eventsUntil).toBe(Math.max(...named.map((event) => event.expiresAt)));
+  expect(row.purgeAt).toBeGreaterThanOrEqual(row.eventsUntil);
+}
+
+describe("eventsUntil", () => {
+  it("is createdAt plus the retention when createSession inserts the row, the expiresAt of the sign_in event to come", async () => {
+    const adapter = makeAdapter();
+    const sessionId = newSessionId();
+    await adapter.transact(async (tx) => {
+      const userId = await tx.insert("users", { displayName: "", avatarUrl: null, createdAt: START, updatedAt: START, publicMetadata: {}, privateMetadata: {} });
+      await createSession(tx, { sessionId, userId, userAgent: "", nonceHash: await nonceHash(newNonce()) });
+    });
+    const row = requireRow(adapter, sessionId);
+    expect([row.eventsUntil, row.purgeAt]).toEqual([START + RETENTION, START + LIFETIME + RETENTION]);
+  });
+
+  it("is the sign_in event's expiresAt after completeSignIn", async () => {
+    const adapter = makeAdapter();
+    const browser = await signIn(adapter);
+    expectEventsCounted(adapter, browser.sessionId);
+    expect(requireRow(adapter, browser.sessionId).eventsUntil).toBe(START + RETENTION);
+  });
+
+  it("is raised by sign-out's events", async () => {
+    const adapter = makeAdapter();
+    const browser = await signIn(adapter);
+    adapter.clock.advance(10 * MINUTE);
+    await adapter.signOut(browser.sessionId, [await candidate(browser.sessionId, browser.current)]);
+    expectEventsCounted(adapter, browser.sessionId);
+    expect(requireRow(adapter, browser.sessionId).eventsUntil).toBe(adapter.clock.now() + RETENTION);
+  });
+
+  it("is raised by refresh reuse at an exchange, at sign-out, at reverification start and at sign-in", async () => {
+    for (const route of ["exchange", "signOut", "reverifyStart", "signIn"] as const) {
+      const adapter = makeAdapter();
+      const browser = await signIn(adapter);
+      await rotate(adapter, browser);
+      adapter.clock.advance(10 * MINUTE);
+      const old = browser.previous as NonNullable<Browser["previous"]>;
+      const stale = await candidate(browser.sessionId, old);
+      if (route === "exchange") await adapter.exchangeRefresh(browser.sessionId, [stale], await nonceHash(newNonce()));
+      else if (route === "signOut") await adapter.signOut(browser.sessionId, [stale]);
+      else if (route === "reverifyStart") await adapter.reverifyStart(browser.sessionId, [stale]);
+      else await signIn(adapter, browser.who, { ...browser, current: old });
+      expect([route, requireRow(adapter, browser.sessionId).revokeReason]).toEqual([route, "refresh_reuse"]);
+      expectEventsCounted(adapter, browser.sessionId);
+      expect(requireRow(adapter, browser.sessionId).eventsUntil).toBe(adapter.clock.now() + RETENTION);
+    }
+  });
+
+  it("is raised by a grace exchange's refresh_grace_reuse event", async () => {
+    const adapter = makeAdapter({ refreshReuseGraceSeconds: 30 });
+    const browser = await signIn(adapter);
+    await rotate(adapter, browser);
+    adapter.clock.advance(10 * SECOND);
+    const result = await adapter.exchangeRefresh(browser.sessionId, [await candidate(browser.sessionId, browser.previous!)], await nonceHash(newNonce()));
+    expect(result.outcome).toBe("grace");
+    expectEventsCounted(adapter, browser.sessionId);
+    expect(requireRow(adapter, browser.sessionId).eventsUntil).toBe(adapter.clock.now() + RETENTION);
+  });
+
+  it("is raised by the replaced revocation at sign-in, by revokeSession and by reverification", async () => {
+    const adapter = makeAdapter();
+    const replaced = await signIn(adapter);
+    const revoked = await signIn(adapter);
+    const reverified = await signIn(adapter);
+    adapter.clock.advance(10 * MINUTE);
+    await signIn(adapter, replaced.who, replaced);
+    await adapter.revokeSession(revoked.sessionId, "admin");
+    expect(await adapter.reverify(reverified.sessionId, { provider: reverified.who.provider, providerUserId: reverified.who.providerUserId })).toEqual({
+      outcome: "reverified",
+    });
+    for (const browser of [replaced, revoked, reverified]) {
+      expectEventsCounted(adapter, browser.sessionId);
+      expect(requireRow(adapter, browser.sessionId).eventsUntil).toBe(adapter.clock.now() + RETENTION);
+    }
+  });
+
+  it("raises purgeAt when an event under a raised setting would outlive it", async () => {
+    const adapter = makeAdapter({ refreshReuseGraceSeconds: 30 });
+    const browser = await signIn(adapter);
+    await rotate(adapter, browser);
+    const created = requireRow(adapter, browser.sessionId);
+    adapter.clock.set(created.expiresAt - SECOND);
+    const longest = 34_560_000;
+    await adapter.transact(async (tx) =>
+      flows.exchangeRefresh(withSettings(tx, { authEventsRetentionSeconds: longest }), browser.sessionId, [await candidate(browser.sessionId, browser.previous!)], await nonceHash(newNonce())),
+    );
+    // The previous token is outside the grace window by now, so this is reuse: the session is revoked, and its two
+    // events expire at now plus the longest retention, well after expiresAt plus the old one.
+    const row = requireRow(adapter, browser.sessionId);
+    expect(row.revokeReason).toBe("refresh_reuse");
+    expect([row.eventsUntil, row.purgeAt]).toEqual([adapter.clock.now() + longest * SECOND, adapter.clock.now() + longest * SECOND]);
+    expect(row.purgeAt).toBeGreaterThan(created.purgeAt);
+    expectEventsCounted(adapter, browser.sessionId);
+  });
+});
+
+/** The source without comments; a // after a colon or a quote is part of a string such as a URL and is kept. */
+function withoutComments(source: string): string {
+  return source.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[^:"'])\/\/.*$/gm, "$1");
+}
+
+/**
+ * How many times `source` may write revokedAt: every revokedAt outside comments, except a property read (x.revokedAt or
+ * x?.revokedAt that is not assigned to) and an optional type member (revokedAt?:). A shorthand, a quoted or computed
+ * key, a key in an object spread later, Object.assign and an assignment all count, and so does a destructuring, which
+ * errs on the side of failing.
+ */
+function revokedAtWrites(source: string): number {
+  // A string is text, not code, unless it is exactly the key itself ("revokedAt": or ["revokedAt"]:).
+  const text = withoutComments(source).replace(/(["'`])((?:(?!\1)[^\\\n]|\\.)*)\1/g, (whole: string, quote: string, body: string) =>
+    body === "revokedAt" ? whole : `${quote}${quote}`,
+  );
+  let count = 0;
+  for (const match of text.matchAll(/\brevokedAt\b/g)) {
+    const at = match.index ?? 0;
+    const after = text.slice(at + "revokedAt".length);
+    if (text[at - 1] === "." && !/^\s*=(?!=)/.test(after)) continue;
+    if (/^\s*\?:/.test(after)) continue;
+    count += 1;
+  }
+  return count;
+}
+
+/** The argument text of every recordEvent(...) call in `source`, outside comments. */
+function recordEventArguments(source: string): string[] {
+  const text = withoutComments(source);
+  const found: string[] = [];
+  for (const match of text.matchAll(/\brecordEvent\(/g)) {
+    let depth = 1;
+    let end = (match.index ?? 0) + match[0].length;
+    while (depth > 0 && end < text.length) {
+      if (text[end] === "(") depth += 1;
+      else if (text[end] === ")") depth -= 1;
+      end += 1;
+    }
+    found.push(text.slice((match.index ?? 0) + match[0].length, end - 1));
+  }
+  return found;
+}
+
+/** Core's source files, as paths under src/ with forward slashes. */
+function coreSources(): { name: string; source: string }[] {
+  const root = new URL("../../src/", import.meta.url);
+  return readdirSync(root, { recursive: true, encoding: "utf8" })
+    .map((entry) => entry.replaceAll("\\", "/"))
+    .filter((name) => name.endsWith(".ts"))
+    .map((name) => ({ name, source: readFileSync(new URL(name, root), "utf8") }));
+}
+
 describe("the writers of revokedAt", () => {
+  const planted: [string, string, number][] = [
+    ["a shorthand", 'await tx.patch("sessions", row._id, { revokedAt, revokeReason });', 1],
+    ["a computed key", 'await tx.patch("sessions", row._id, { ["revokedAt"]: now });', 1],
+    ["a key spread later", 'const change = { revokedAt: now };\nawait tx.patch("sessions", row._id, { ...change });', 1],
+    ["a quoted key", "await tx.patch(\"sessions\", row._id, { 'revokedAt': now });", 1],
+    ["a patch built in a variable", 'const fields: Patch<"sessions"> = {};\nfields.revokedAt = now;\nawait tx.patch("sessions", row._id, fields);', 1],
+    ["Object.assign", 'Object.assign(fields, { revokedAt: tx.now() });', 1],
+    ["a read", "if (session.revokedAt !== undefined) return false;", 0],
+    ["an optional read and a comparison", "const same = row?.revokedAt === other.revokedAt;", 0],
+    ["a type member", "interface Row {\n  revokedAt?: number | undefined;\n}", 0],
+    ["line and block comments", '// sets revokedAt: now\n/* { revokedAt: now } */\nconst url = "https://example.com/revoked";', 0],
+    ["a message that mentions it", 'same(row.revokeReason, "admin", "revokedAt and purgeAt after the revocation");', 0],
+  ];
+  for (const [name, snippet, expected] of planted) {
+    it(`counts ${name} as ${expected === 1 ? "a write" : "no write"}`, () => {
+      expect(revokedAtWrites(snippet)).toBe(expected);
+    });
+  }
+
   it("is one function in core's source, writeRevocation, which sets purgeAt with it", () => {
-    const root = new URL("../../src/", import.meta.url);
     const writers: Record<string, number> = {};
-    for (const entry of readdirSync(root, { recursive: true, encoding: "utf8" })) {
-      const name = entry.replaceAll("\\", "/");
-      if (!name.endsWith(".ts")) continue;
-      const source = readFileSync(new URL(name, root), "utf8")
-        .replace(/\/\*[\s\S]*?\*\//g, "")
-        .replace(/^\s*\/\/.*$/gm, "");
-      // Outside comments, a property written as revokedAt: (or "revokedAt":) is a write; the optional field's
-      // declaration is revokedAt?:.
-      const count = source.match(/["']?\brevokedAt["']?\s*:/g)?.length ?? 0;
+    for (const { name, source } of coreSources()) {
+      const count = revokedAtWrites(source);
       if (count > 0) writers[name] = count;
     }
     expect(writers).toEqual({ "storage/flows/purge.ts": 1 });
-    const purge = readFileSync(new URL("storage/flows/purge.ts", root), "utf8");
+    const purge = coreSources().find((file) => file.name === "storage/flows/purge.ts")?.source ?? "";
     expect(purge).toMatch(/revokedAt: now,\s+revokeReason: reason,\s+purgeAt: Math\.min\(session\.purgeAt, purgeAfter\(tx, now\)\),/);
+  });
+});
+
+describe("the events that name a session", () => {
+  it("counts a session id, a spread and a plain event as the pin does", () => {
+    expect(recordEventArguments('await recordEvent(tx, { type: "sign_out", userId, sessionId });')).toEqual(['tx, { type: "sign_out", userId, sessionId }']);
+    expect(recordEventArguments("await recordEvent(tx, { type: reason, ...ids });")).toEqual(["tx, { type: reason, ...ids }"]);
+    expect(recordEventArguments("// recordEvent(tx, { sessionId })\nawait recordEvent(tx, { type: f(x) });")).toEqual(["tx, { type: f(x) }"]);
+  });
+
+  it("are recorded only through writeSessionEvents: no other recordEvent call in core passes a session id or a spread", () => {
+    const outside: string[] = [];
+    for (const { name, source } of coreSources()) {
+      if (name === "storage/flows/purge.ts" || name === "storage/flows/audit.ts") continue;
+      for (const args of recordEventArguments(source)) if (/\bsessionId\b|\.\.\./.test(args)) outside.push(`${name}: recordEvent(${args})`);
+    }
+    expect(outside).toEqual([]);
+    const purge = coreSources().find((file) => file.name === "storage/flows/purge.ts")?.source ?? "";
+    expect(recordEventArguments(purge)).toEqual(["tx, { ...event, userId: session.userId, sessionId: session.sessionId }"]);
   });
 });

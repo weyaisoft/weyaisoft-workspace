@@ -11,9 +11,8 @@ import type { CompleteSignInOutcome, ReplacedSession, SignInProfile } from "../o
 import type { SessionDoc, UserDoc } from "../records.js";
 import type { Transaction } from "../transaction.js";
 import type { VerifiedCandidate } from "../verified-candidate.js";
-import { recordEvent } from "./audit.js";
 import { matchRefresh } from "./match.js";
-import { writeRevocation } from "./purge.js";
+import { writeRevocation, writeSessionEvents } from "./purge.js";
 import { hitRateLimit } from "./ratelimit.js";
 import { createSession, revokeLiveSession } from "./session.js";
 
@@ -92,8 +91,7 @@ function readReplaced(replaced: unknown): ReplacedSession | null {
 
 /** Revokes the live session a new sign-in replaces through writeRevocation, and records session_revoked as replaced. */
 async function revokeReplaced(tx: Transaction, session: SessionDoc): Promise<void> {
-  await writeRevocation(tx, session, "replaced");
-  await recordEvent(tx, { type: "session_revoked", reason: "replaced", userId: session.userId, sessionId: session.sessionId });
+  await writeRevocation(tx, session, "replaced", [{ type: "session_revoked", reason: "replaced" }]);
 }
 
 async function readUser(tx: Transaction, userId: string): Promise<UserDoc> {
@@ -195,7 +193,7 @@ export async function completeSignIn(
   const session = created.session;
 
   await tx.hooks.onSignIn?.({ user, sessionId: session.sessionId });
-  await recordEvent(tx, { type: "sign_in", userId: user._id, sessionId: session.sessionId });
+  await writeSessionEvents(tx, session, [{ type: "sign_in" }]);
 
   return {
     outcome: "signed_in",

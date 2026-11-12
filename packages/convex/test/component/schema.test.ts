@@ -25,6 +25,7 @@ const REQ_0020: Record<string, readonly string[]> = {
     "lastVerifiedAt?",
     "expiresAt",
     "purgeAt",
+    "eventsUntil",
     "revokedAt?",
     "revokeReason?",
     "currentGeneration",

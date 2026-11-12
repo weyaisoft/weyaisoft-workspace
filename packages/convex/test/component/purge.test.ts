@@ -1,6 +1,6 @@
 // trace: BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0029 BRN-0031 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 REQ-0020 REQ-0021 TST-0076
-// TST-0076 on the component under convex-test with transaction limits on: the schema holds purgeAt and by_purgeAt and
-// no sessions.by_expiresAt; purgeAt at creation and after each kind of revocation, before and after expiresAt; revoke-all
+// TST-0076 on the component under convex-test with transaction limits on: the schema holds purgeAt, eventsUntil and
+// by_purgeAt and no sessions.by_expiresAt; eventsUntil follows the events that name the session; purgeAt at creation and after each kind of revocation, before and after expiresAt; revoke-all
 // and ban leave it; a changed retention rewrites no row; a row is kept one millisecond before its purgeAt and deleted
 // at it; no event outlives its session; a deleted row's token matches nothing; two triggers, in one mutation or two,
 // and a trigger committed during a run leave one chain; a full batch continues it; an empty table clears the guard; and
@@ -96,6 +96,7 @@ describe("component schema for the session sweep", () => {
   it("holds purgeAt as a required number and the index by_purgeAt, and no sessions.by_expiresAt", () => {
     const shape = (schema as Any).tables.sessions.export();
     expect(shape.documentType.value.purgeAt).toEqual({ fieldType: { type: "number" }, optional: false });
+    expect(shape.documentType.value.eventsUntil).toEqual({ fieldType: { type: "number" }, optional: false });
     const indexes = Object.fromEntries((shape.indexes as { indexDescriptor: string; fields: string[] }[]).map((index) => [index.indexDescriptor, index.fields]));
     expect(indexes.by_purgeAt).toEqual(["purgeAt"]);
     expect(indexes.by_expiresAt).toBeUndefined();
@@ -109,6 +110,19 @@ describe("component: purgeAt at creation and on revocation", () => {
     const browser = await signIn(adapter);
     const row = await rowOf(adapter, browser.sessionId);
     expect([row.expiresAt, row.purgeAt]).toEqual([start + LIFETIME, start + LIFETIME + RETENTION]);
+  });
+
+  it("has eventsUntil at the sign_in event's expiry, raised to each later event's expiry, and purgeAt never earlier", async () => {
+    const adapter = adapterWithSettings();
+    const browser = await signIn(adapter);
+    const signedIn = await rowOf(adapter, browser.sessionId);
+    const signInEvent = (await adapter.dump("authEvents")).find((event) => event.type === "sign_in" && event.sessionId === browser.sessionId) as Any;
+    expect(signedIn.eventsUntil).toBe(signInEvent.expiresAt);
+    adapter.clock.advance(10 * MINUTE);
+    await adapter.revokeSession(browser.sessionId, "admin");
+    const revoked = await rowOf(adapter, browser.sessionId);
+    const latest = Math.max(...((await adapter.dump("authEvents")) as Any[]).filter((event) => event.sessionId === browser.sessionId).map((event) => event.expiresAt));
+    expect([revoked.eventsUntil, revoked.purgeAt]).toEqual([latest, latest]);
   });
 
   it("is brought forward by sign-out", async () => {
@@ -335,6 +349,7 @@ describe("component: one session sweep chain", () => {
           lastActiveAt: now,
           expiresAt: now + LIFETIME,
           purgeAt: now - 1,
+          eventsUntil: now - 1,
           userAgent: "purge-agent",
           currentGeneration: 0,
           currentNonceHashes: ["h"],

@@ -44,7 +44,7 @@ describe("revokeSession", () => {
     const row = world.adapter.dump("sessions").find((session) => session.sessionId === browser.sessionId);
     if (row === undefined) throw new Error("test: the session row is gone");
     expect(sessionIsLive(user, row, world.adapter.clock.now())).toBe(false);
-    expect(await world.adapter.checkSession(browser.sessionId)).toEqual({ outcome: "not_live" });
+    expect(await world.adapter.checkSession(browser.sessionId)).toMatchObject({ outcome: "not_live" });
     const exchanged = await refreshBrowser(world, browser);
     expect(exchanged.outcome).toBe("session_ended");
   });
@@ -194,8 +194,8 @@ describe("revokeAllSessions", () => {
     expect(liveSessions(adapter, userId)).toEqual([]);
     expect(adapter.dump("sessions").filter((session) => session.revokedAt !== undefined)).toEqual([]);
     const ids = adapter.dump("sessions").filter((session) => session.userId === userId).map((session) => session.sessionId);
-    expect(await adapter.checkSession(ids[0]!)).toEqual({ outcome: "not_live" });
-    expect(await adapter.checkSession(ids[ids.length - 1]!)).toEqual({ outcome: "not_live" });
+    expect(await adapter.checkSession(ids[0]!)).toMatchObject({ outcome: "not_live" });
+    expect(await adapter.checkSession(ids[ids.length - 1]!)).toMatchObject({ outcome: "not_live" });
     expect(liveSessions(adapter, otherUser)).toHaveLength(2);
 
     const added = adapter.dump("authEvents").slice(eventsBefore);
@@ -211,7 +211,7 @@ describe("revokeAllSessions", () => {
     await adapter.revokeAllSessions(userId);
     adapter.clock.advance(1);
     const [fresh] = await addSessions(adapter, userId, 1);
-    expect(await adapter.checkSession(old!)).toEqual({ outcome: "not_live" });
+    expect(await adapter.checkSession(old!)).toMatchObject({ outcome: "not_live" });
     expect((await adapter.checkSession(fresh!)).outcome).toBe("live");
   });
 

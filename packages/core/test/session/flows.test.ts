@@ -66,6 +66,8 @@ describe("createSession", () => {
       expiresAt: 1_800_000_000_123 + 7_200 * SECOND,
       // purgeAt is expiresAt plus authEvents.retentionSeconds, here its default of 7,776,000.
       purgeAt: 1_800_000_000_123 + (7_200 + 7_776_000) * SECOND,
+      // eventsUntil is createdAt plus the retention: the expiry of the sign_in event that names the session.
+      eventsUntil: 1_800_000_000_123 + 7_776_000 * SECOND,
       userAgent: "Agent/1",
       currentGeneration: 0,
       currentNonceHashes: ["h0"],
@@ -414,12 +416,14 @@ describe("checkSession and listSessions", () => {
       const browser = await signIn(world);
       await end(browser);
       const id = name === "missing" ? world.ids.sessionId() : browser.sessionId;
-      expect([name, await world.storage.checkSession(id)]).toEqual([name, { outcome: "not_live" }]);
+      // A row that exists carries its owner, for the revoke route's comparison; a missing one carries nothing.
+      const owner = name === "missing" ? {} : { userId: browser.userId };
+      expect([name, await world.storage.checkSession(id)]).toEqual([name, { outcome: "not_live", ...owner }]);
       expect([name, await world.storage.listSessions(id)]).toEqual([name, { outcome: "not_live" }]);
     }
     const expiring = await signIn(world);
     world.adapter.clock.set(sessionRow(world, expiring.sessionId).expiresAt);
-    expect(await world.storage.checkSession(expiring.sessionId)).toEqual({ outcome: "not_live" });
+    expect(await world.storage.checkSession(expiring.sessionId)).toEqual({ outcome: "not_live", userId: expiring.userId });
     expect(await world.storage.listSessions(expiring.sessionId)).toEqual({ outcome: "not_live" });
   });
 
@@ -492,6 +496,7 @@ describe("listSessions bounds", () => {
           lastActiveAt: now,
           expiresAt: kind === "expired" ? now : now + 3_600 * SECOND,
           purgeAt: now + 7_200 * SECOND,
+          eventsUntil: now,
           ...(kind === "revoked" ? { revokedAt: now, revokeReason: "sign_out" as const } : {}),
           userAgent: `Agent/${i}`,
           currentGeneration: 0,
