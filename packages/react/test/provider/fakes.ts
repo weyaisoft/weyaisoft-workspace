@@ -287,7 +287,7 @@ export async function mount(props: Partial<AuthProviderProps> = {}): Promise<Mou
 }
 
 export async function unmountAll(): Promise<void> {
-  for (const unmount of [...mounted]) await unmount();
+  for (const unmount of mounted) await unmount();
 }
 
 /** Runs an async operation inside act and returns its result (or rethrows its error). */
