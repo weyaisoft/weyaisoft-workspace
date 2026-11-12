@@ -1,0 +1,100 @@
+// trace: BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0029 BRN-0031 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 REQ-0027 REQ-0043 REQ-0047 REQ-0090 ARC-0017 IMP-0018
+// The provider's checks of its two data props, run once when it mounts. A refusal is a TypeError that names the
+// field and never its value. The formats are the ones core produces: basePath as core's validator allows it, the uat
+// cookie and marker names as core derives them from cookies.prefix, and provider ids as core's provider factories make
+// them.
+
+import { type HeldToken, decodeAccessToken } from "./token.js";
+import type { PublicConfig, PublicProvider } from "./types.js";
+
+const KEYS: readonly string[] = ["basePath", "signInUrl", "afterSignOutUrl", "uatCookieName", "loopGuardParam", "providers"];
+const BASE_PATH = /^(\/[A-Za-z0-9._~-]+)+$/;
+const UAT_NAME = /^(__Host-)?[a-z0-9]+_uat$/;
+const MARKER = /^[a-z0-9]+_hs$/;
+const PROVIDER_ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const PATH_BASE = "http://base.invalid";
+
+/** True when text holds a control character, U+0000 to U+001F or U+007F. */
+function hasControl(text: string): boolean {
+  for (let i = 0; i < text.length; i++) {
+    const code = text.charCodeAt(i);
+    if (code < 0x20 || code === 0x7f) return true;
+  }
+  return false;
+}
+
+function refuse(field: string, rule: string): never {
+  throw new TypeError(`AuthProvider: publicConfig.${field} ${rule}`);
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return value !== null && typeof value === "object" && !Array.isArray(value);
+}
+
+function isBasePath(value: unknown): value is string {
+  return typeof value === "string" && BASE_PATH.test(value) && new URL(value, PATH_BASE).pathname === value;
+}
+
+/** A path on this site (one leading /, not //) or an absolute http or https URL. */
+function isTarget(value: unknown): value is string {
+  if (typeof value !== "string" || value === "" || hasControl(value)) return false;
+  if (value.startsWith("/")) return new URL(value, PATH_BASE).origin === PATH_BASE;
+  try {
+    const { protocol } = new URL(value);
+    return protocol === "https:" || protocol === "http:";
+  } catch {
+    return false;
+  }
+}
+
+function checkProviders(value: unknown): readonly PublicProvider[] {
+  if (!Array.isArray(value)) refuse("providers", "must be an array of { id, label }");
+  return Object.freeze(
+    value.map((entry: unknown, index): PublicProvider => {
+      const field = `providers[${index}]`;
+      if (!isRecord(entry)) refuse(field, "must be an object { id, label }");
+      for (const key of Object.keys(entry)) if (key !== "id" && key !== "label") refuse(`${field}.${key}`, "is not a provider field");
+      if (typeof entry.id !== "string" || !PROVIDER_ID.test(entry.id)) refuse(`${field}.id`, "must be a provider id of lowercase letters, digits and single hyphens");
+      if (typeof entry.label !== "string" || entry.label === "" || hasControl(entry.label)) refuse(`${field}.label`, "must be non-empty text");
+      return Object.freeze({ id: entry.id, label: entry.label });
+    }),
+  );
+}
+
+/** Checks the publicConfig prop and returns a frozen copy, refusing any missing, extra or malformed field. */
+export function checkPublicConfig(value: unknown): PublicConfig {
+  if (!isRecord(value)) throw new TypeError("AuthProvider: publicConfig must be an object");
+  for (const key of Object.keys(value)) if (!KEYS.includes(key)) refuse(key, "is not a public config field");
+  const { basePath, signInUrl, afterSignOutUrl, uatCookieName, loopGuardParam } = value;
+  if (!isBasePath(basePath)) refuse("basePath", "must be one or more /segments with no trailing /, as the server config has it");
+  if (!isTarget(signInUrl)) refuse("signInUrl", "must be a path on this site or an absolute http or https URL");
+  if (!isTarget(afterSignOutUrl)) refuse("afterSignOutUrl", "must be a path on this site or an absolute http or https URL");
+  if (typeof uatCookieName !== "string" || !UAT_NAME.test(uatCookieName)) refuse("uatCookieName", "must be the uat cookie name, {prefix}_uat or __Host-{prefix}_uat");
+  if (typeof loopGuardParam !== "string" || !MARKER.test(loopGuardParam)) refuse("loopGuardParam", "must be the marker parameter name, {prefix}_hs");
+  const providers = checkProviders(value.providers);
+  return Object.freeze({ basePath, signInUrl, afterSignOutUrl, uatCookieName, loopGuardParam, providers });
+}
+
+/** How the provider starts: from a held token, signed out, or (with no initialState) not yet known. */
+export type Start = { readonly kind: "signed-in"; readonly token: HeldToken } | { readonly kind: "signed-out" } | { readonly kind: "none" };
+
+/**
+ * Checks the initialState prop. A signed-in state's accessToken must decode with sub, sid and exp; identity and expiry
+ * come from it. A handshake state, which the app should have answered with its redirect, starts as signed out.
+ */
+export function checkInitialState(value: unknown): Start {
+  if (value === undefined) return { kind: "none" };
+  if (!isRecord(value)) throw new TypeError("AuthProvider: initialState must be the object getAuth returns, or left out");
+  switch (value.state) {
+    case "signed-in": {
+      const token = decodeAccessToken(value.accessToken);
+      if (token === null) throw new TypeError("AuthProvider: initialState.accessToken must be an access token whose payload carries sub, sid and exp");
+      return { kind: "signed-in", token };
+    }
+    case "signed-out":
+    case "handshake":
+      return { kind: "signed-out" };
+    default:
+      throw new TypeError("AuthProvider: initialState.state must be signed-in, signed-out or handshake");
+  }
+}

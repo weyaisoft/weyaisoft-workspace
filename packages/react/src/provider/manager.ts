@@ -1,0 +1,554 @@
+// trace: BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0029 BRN-0031 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 REQ-0027 REQ-0043 REQ-0047 REQ-0090 ARC-0017 IMP-0018
+// The token manager of ARC-0017: the browser half of the session. It holds the access token in this object only,
+// refreshes it through POST {basePath}/token before it expires, and makes sure two tabs never spend the same refresh
+// token at once. Nothing here runs before start(), so the provider can render on a server and hydrate unchanged.
+//
+// Rules it keeps:
+// - The token lives in memory. It is never written to localStorage, sessionStorage, a cookie, the URL, history.state,
+//   a global or a log line.
+// - One refresh across tabs: inside navigator.locks.request("evo-auth-refresh") a tab first takes any fresher token
+//   another tab has broadcast, and only then posts. Without Web Locks each tab keeps one flight of its own and relies
+//   on the server's grace window for the previous refresh token.
+// - A tab adopts a broadcast token only if its sub and sid equal the tab's own, or the tab is signed out and the
+//   session named in uat has changed (REQ-0027). Any other message is ignored.
+// - A 401 is terminal: signed out, broadcast, never retried. A network error and every other status is transient:
+//   retried with backoff only while the current token is still valid (REQ-0090), never sooner than a Retry-After.
+
+import { searchWithoutMarker, uatSession } from "./browser.js";
+import type { Start } from "./config.js";
+import { type HeldToken, decodeAccessToken } from "./token.js";
+import type { AuthUser, GetTokenOptions, PublicConfig } from "./types.js";
+
+/** The Web Locks name every tab of the origin refreshes under. */
+export const LOCK_NAME = "evo-auth-refresh";
+
+/**
+ * The BroadcastChannel name. The channel carries the access token itself, which is acceptable because a
+ * BroadcastChannel delivers only to documents and workers of the same origin (and storage partition) that are open at
+ * that moment, and stores nothing. Any script able to listen on it already runs in the origin and could call getToken()
+ * or POST {basePath}/token itself, so the channel gives no one a token they could not already get.
+ */
+export const CHANNEL_NAME = "evo-auth";
+
+/** A new token, sent after a successful refresh. */
+export interface TokenMessage {
+  readonly type: "token";
+  readonly accessToken: string;
+}
+
+/** A session ended, sent after a sign-out or a 401. Only a tab holding that session acts on it. */
+export interface SignedOutMessage {
+  readonly type: "signed-out";
+  readonly sessionId: string;
+}
+
+/** The auth state the provider renders from. */
+export interface AuthSnapshot {
+  readonly isLoaded: boolean;
+  readonly isSignedIn: boolean;
+  readonly userId: string | null;
+  readonly sessionId: string | null;
+  readonly user: AuthUser | null;
+}
+
+// Refresh this long before exp, and treat a token this close to exp as due for refresh.
+const WINDOW_MS = 30_000;
+// Seconds between transient retries; the last value repeats.
+const BACKOFF_SECONDS: readonly number[] = [1, 2, 4, 8, 16, 30];
+const MAX_RETRY_AFTER = 86_400;
+// setTimeout's largest delay; a longer one would fire at once.
+const MAX_DELAY_MS = 2_147_483_647;
+
+// What one attempt ended in: null when nothing more is to be done (success, a token adopted, a terminal refusal, a
+// cancelled attempt), or a transient failure with the Retry-After seconds it gave (0 when none).
+type Outcome = { readonly retryAfter: number } | null;
+
+type Parsed = { readonly type: "token"; readonly token: HeldToken } | { readonly type: "signed-out"; readonly sessionId: string };
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return value !== null && typeof value === "object" && !Array.isArray(value);
+}
+
+/** A channel message of exactly one of the two shapes, with a token that decodes; null for anything else. */
+function parseMessage(data: unknown): Parsed | null {
+  if (!isRecord(data) || Object.keys(data).length !== 2) return null;
+  if (data.type === "token") {
+    const token = decodeAccessToken(data.accessToken);
+    return token === null ? null : { type: "token", token };
+  }
+  if (data.type === "signed-out" && typeof data.sessionId === "string" && data.sessionId !== "") {
+    return { type: "signed-out", sessionId: data.sessionId };
+  }
+  return null;
+}
+
+/** Retry-After in whole seconds from 1 to 86,400; 0 for a missing header or any other form, which is ignored. */
+function retryAfterSeconds(header: string | null): number {
+  if (header === null || !/^[0-9]+$/.test(header)) return 0;
+  const seconds = Number(header);
+  return seconds >= 1 && seconds <= MAX_RETRY_AFTER ? seconds : 0;
+}
+
+function clampDelay(ms: number): number {
+  return Math.min(Math.max(ms, 0), MAX_DELAY_MS);
+}
+
+function webLocks(): LockManager | null {
+  if (typeof navigator === "undefined") return null;
+  const locks = (navigator as { readonly locks?: LockManager | null }).locks;
+  return locks !== undefined && locks !== null && typeof locks.request === "function" ? locks : null;
+}
+
+function sameUser(a: AuthUser | null, b: AuthUser | null): boolean {
+  if (a === null || b === null) return a === b;
+  return a.id === b.id && a.name === b.name && a.picture === b.picture;
+}
+
+export class TokenManager {
+  readonly config: PublicConfig;
+  readonly #initialSnapshot: AuthSnapshot;
+  #snapshot: AuthSnapshot;
+  readonly #listeners = new Set<() => void>();
+
+  #token: HeldToken | null;
+  // The tab's own user and session. Kept when the token expires, so a sibling's refresh of the same session can
+  // still be adopted; cleared by a 401 or a sign-out.
+  #identity: { readonly sub: string; readonly sid: string } | null;
+  #loaded: boolean;
+  // The start-up POST is owed: with no initialState, or a signed-out one, when uat names a session at mount.
+  #startupPending: boolean;
+  // The session uat named when the tab last became signed out: what "the session named in uat has changed" compares
+  // the current uat with.
+  #signedOutUat: string | null = null;
+  #latestBroadcast: HeldToken | null = null;
+
+  #running = false;
+  // Bumped whenever refresh work is cancelled (unmount, sign-out, 401, expiry), so a late response changes nothing.
+  #epoch = 0;
+  // Set while a refresh run is active; its identity tells a finished run from a newer one.
+  #run: object | null = null;
+  #attempt: Promise<void> | null = null;
+  #attemptWaiters: (() => void)[] = [];
+  #retryBlockedUntil = 0;
+  #refreshTimer: ReturnType<typeof setTimeout> | undefined;
+  #expiryTimer: ReturnType<typeof setTimeout> | undefined;
+  readonly #sleeps = new Map<ReturnType<typeof setTimeout>, () => void>();
+  #channel: BroadcastChannel | null = null;
+
+  #settled!: Promise<void>;
+  #resolveSettled!: () => void;
+  #settledDone = false;
+
+  constructor(config: PublicConfig, start: Start) {
+    this.config = config;
+    this.#token = start.kind === "signed-in" ? start.token : null;
+    this.#identity = this.#token === null ? null : { sub: this.#token.sub, sid: this.#token.sid };
+    this.#loaded = start.kind !== "none";
+    this.#startupPending = start.kind !== "signed-in";
+    this.#resetSettled();
+    if (this.#loaded) this.#settle();
+    this.#initialSnapshot = this.#compute();
+    this.#snapshot = this.#initialSnapshot;
+  }
+
+  // ---- React store -------------------------------------------------------------------------------------------------
+
+  subscribe = (listener: () => void): (() => void) => {
+    this.#listeners.add(listener);
+    return () => {
+      this.#listeners.delete(listener);
+    };
+  };
+
+  getSnapshot = (): AuthSnapshot => this.#snapshot;
+
+  /** The state the server rendered, from initialState alone, so hydration matches. */
+  getServerSnapshot = (): AuthSnapshot => this.#initialSnapshot;
+
+  // ---- lifecycle ---------------------------------------------------------------------------------------------------
+
+  /** Mount: strip the marker, listen, then schedule or run the start-up refresh. */
+  start = (): void => {
+    if (this.#running) return;
+    this.#running = true;
+    if (!this.#loaded && this.#settledDone) this.#resetSettled();
+    this.#removeMarker();
+    if (typeof BroadcastChannel === "function") {
+      this.#channel = new BroadcastChannel(CHANNEL_NAME);
+      this.#channel.addEventListener("message", this.#onMessage);
+    }
+    document.addEventListener("visibilitychange", this.#onVisibility);
+
+    if (this.#token !== null) {
+      this.#schedule();
+      return;
+    }
+    if (!this.#startupPending) return;
+    const session = this.#readUat();
+    this.#signedOutUat = session;
+    if (session === null) {
+      this.#startupPending = false;
+      this.#markLoaded();
+      return;
+    }
+    this.#request(true);
+  };
+
+  /** Unmount: every timer, listener and the channel go, and a response arriving later changes nothing. */
+  stop = (): void => {
+    if (!this.#running) return;
+    this.#running = false;
+    this.#cancelWork();
+    document.removeEventListener("visibilitychange", this.#onVisibility);
+    if (this.#channel !== null) {
+      this.#channel.removeEventListener("message", this.#onMessage);
+      this.#channel.close();
+      this.#channel = null;
+    }
+    this.#settle();
+  };
+
+  // ---- public operations -------------------------------------------------------------------------------------------
+
+  /**
+   * The current token, or null when signed out. Within 30 seconds of expiry it waits for the refresh attempt in
+   * flight; force starts a refresh through the same lock and waits for its attempt. A transient failure resolves with
+   * the still-valid current token, never a rejection.
+   */
+  getToken = async (options?: GetTokenOptions): Promise<string | null> => {
+    if (options !== undefined && !isRecord(options)) throw new TypeError("getToken: options must be an object such as { force: true }");
+    const force: unknown = options?.force;
+    if (force !== undefined && typeof force !== "boolean") throw new TypeError("getToken: options.force must be true or false");
+    if (!this.#loaded) await this.#settled;
+    const token = this.#token;
+    if (token === null) return null;
+    if (force === true) {
+      this.#request(true);
+      if (this.#run !== null) await this.#nextAttempt();
+    } else if (token.exp * 1000 - Date.now() <= WINDOW_MS) {
+      this.#request(false);
+      if (this.#attempt !== null) await this.#attempt;
+    }
+    return this.#currentValue();
+  };
+
+  /**
+   * POST {basePath}/signout. On 200: clear the token, broadcast the sign-out and navigate to afterSignOutUrl. On any
+   * other outcome the cookies are still set and the next page load would sign the user back in, so the state is kept
+   * and the promise rejects for the caller to show an error.
+   */
+  signOut = async (): Promise<void> => {
+    const sessionId = this.#identity?.sid ?? (this.#running ? this.#readUat() : null);
+    let response: Response;
+    try {
+      response = await fetch(`${this.config.basePath}/signout`, { method: "POST", credentials: "same-origin" });
+    } catch {
+      throw new Error("signOut: the request did not reach the server, so nothing was signed out");
+    }
+    if (response.status !== 200) throw new Error(`signOut: the server answered ${response.status}, so nothing was signed out`);
+    if (!this.#running) return;
+    this.#signOutLocally(sessionId, true);
+    window.location.assign(this.config.afterSignOutUrl);
+  };
+
+  // ---- refresh -----------------------------------------------------------------------------------------------------
+
+  /** Starts a refresh run unless one is running, the provider is stopped or a Retry-After wait is still open. */
+  #request(force: boolean): void {
+    if (!this.#running || this.#run !== null || Date.now() < this.#retryBlockedUntil) return;
+    // Marked active before the loop starts, so a request made from inside its first attempt joins it.
+    const run = {};
+    this.#run = run;
+    const finish = (): void => {
+      if (this.#run === run) this.#run = null;
+      this.#flushAttemptWaiters();
+    };
+    this.#loop(force, this.#epoch).then(finish, finish);
+  }
+
+  /** One run: attempts with backoff while the current token is valid, until success, refusal or cancellation. */
+  async #loop(force: boolean, epoch: number): Promise<void> {
+    const baseExp = this.#token === null ? null : this.#token.exp;
+    for (let step = 0; ; step++) {
+      const outcome = await this.#attemptOnce(force, baseExp, epoch);
+      if (epoch !== this.#epoch) return;
+      this.#startupPending = false;
+      if (outcome === null) return;
+      const token = this.#token;
+      // The start-up POST with no token held: one try, then signed out with uat left alone.
+      if (token === null) {
+        this.#markLoaded();
+        return;
+      }
+      const now = Date.now();
+      const expiresAt = token.exp * 1000;
+      if (now >= expiresAt) {
+        this.#expire();
+        return;
+      }
+      const delay = Math.max(BACKOFF_SECONDS[Math.min(step, BACKOFF_SECONDS.length - 1)] as number, outcome.retryAfter) * 1000;
+      this.#retryBlockedUntil = now + delay;
+      // No valid token at the retry time: stop; the expiry timer signs the tab out at exp.
+      if (now + delay >= expiresAt) return;
+      if (!(await this.#sleep(delay)) || epoch !== this.#epoch) return;
+    }
+  }
+
+  /** One attempt, inside the cross-tab lock when Web Locks exist. */
+  async #attemptOnce(force: boolean, baseExp: number | null, epoch: number): Promise<Outcome> {
+    const body = async (): Promise<Outcome> => {
+      if (epoch !== this.#epoch) return null;
+      const latest = this.#latestBroadcast;
+      if (latest !== null && this.#mayAdopt(latest)) this.#adopt(latest);
+      const token = this.#token;
+      // A fresher token arrived while waiting (or the tab signed out): nothing to post.
+      if (baseExp === null ? token !== null : token === null || token.exp > baseExp) return null;
+      if (!force && token !== null && token.exp * 1000 - Date.now() > WINDOW_MS) return null;
+      return this.#post(epoch);
+    };
+    const locks = webLocks();
+    const attempt = locks === null ? body() : (async () => locks.request(LOCK_NAME, body))();
+    const settled = attempt.then(
+      () => undefined,
+      () => undefined,
+    );
+    this.#attempt = settled;
+    try {
+      return await attempt;
+    } catch {
+      return { retryAfter: 0 };
+    } finally {
+      if (this.#attempt === settled) this.#attempt = null;
+      this.#flushAttemptWaiters();
+    }
+  }
+
+  /** POST {basePath}/token with same-origin credentials, no body and no custom header. */
+  async #post(epoch: number): Promise<Outcome> {
+    const sessionId = this.#identity?.sid ?? this.#readUat();
+    let response: Response;
+    try {
+      response = await fetch(`${this.config.basePath}/token`, { method: "POST", credentials: "same-origin" });
+    } catch {
+      return { retryAfter: 0 };
+    }
+    if (epoch !== this.#epoch) return null;
+    if (response.status === 401) {
+      this.#signOutLocally(sessionId, true);
+      return null;
+    }
+    if (response.status !== 200) return { retryAfter: retryAfterSeconds(response.headers.get("retry-after")) };
+    let body: unknown;
+    try {
+      body = await response.json();
+    } catch {
+      return { retryAfter: 0 };
+    }
+    if (epoch !== this.#epoch) return null;
+    const token = decodeAccessToken(isRecord(body) ? body.accessToken : undefined);
+    if (token === null) return { retryAfter: 0 };
+    this.#adopt(token);
+    this.#broadcast({ type: "token", accessToken: token.value });
+    return null;
+  }
+
+  /** The adoption rule of REQ-0027, applied to a decoded token from another tab. */
+  #mayAdopt(candidate: HeldToken): boolean {
+    if (candidate.exp * 1000 <= Date.now()) return false;
+    const own = this.#identity;
+    if (own !== null && candidate.sub === own.sub && candidate.sid === own.sid) {
+      return this.#token === null || candidate.exp > this.#token.exp;
+    }
+    if (this.#token !== null) return false;
+    // Signed out: adopt only when uat now names a session other than the one it named when the tab became signed
+    // out, and the token belongs to that session.
+    const session = this.#readUat();
+    return session !== null && session !== this.#signedOutUat && candidate.sid === session;
+  }
+
+  #adopt(token: HeldToken): void {
+    this.#token = token;
+    this.#identity = { sub: token.sub, sid: token.sid };
+    this.#retryBlockedUntil = 0;
+    this.#schedule();
+    this.#markLoaded();
+  }
+
+  /** A refresh 30 seconds before exp (at once inside that window) and a check at exp itself. */
+  #schedule(): void {
+    this.#clearTimers();
+    const token = this.#token;
+    if (!this.#running || token === null) return;
+    const untilExpiry = token.exp * 1000 - Date.now();
+    this.#refreshTimer = setTimeout(() => {
+      this.#refreshTimer = undefined;
+      this.#request(false);
+    }, clampDelay(untilExpiry - WINDOW_MS));
+    this.#expiryTimer = setTimeout(() => {
+      this.#expiryTimer = undefined;
+      this.#expireIfStale();
+    }, clampDelay(untilExpiry));
+    if (untilExpiry <= WINDOW_MS) this.#request(false);
+  }
+
+  #expireIfStale(): void {
+    const token = this.#token;
+    if (token !== null && Date.now() >= token.exp * 1000 && this.#attempt === null) this.#expire();
+  }
+
+  /** The token expired with no successful refresh: signed out, uat untouched, no broadcast, no further POST. */
+  #expire(): void {
+    this.#cancelWork();
+    this.#token = null;
+    this.#signedOutUat = this.#readUat();
+    this.#publish();
+  }
+
+  /** A 401, a sign-out, or a sign-out broadcast for this tab's session. */
+  #signOutLocally(sessionId: string | null, broadcast: boolean): void {
+    this.#cancelWork();
+    this.#token = null;
+    this.#identity = null;
+    this.#startupPending = false;
+    this.#signedOutUat = this.#readUat();
+    this.#markLoaded();
+    if (broadcast && sessionId !== null) this.#broadcast({ type: "signed-out", sessionId });
+  }
+
+  #cancelWork(): void {
+    this.#epoch++;
+    this.#run = null;
+    this.#attempt = null;
+    this.#retryBlockedUntil = 0;
+    this.#clearTimers();
+    for (const [timer, wake] of this.#sleeps) {
+      clearTimeout(timer);
+      wake();
+    }
+    this.#sleeps.clear();
+    this.#flushAttemptWaiters();
+  }
+
+  #clearTimers(): void {
+    if (this.#refreshTimer !== undefined) clearTimeout(this.#refreshTimer);
+    if (this.#expiryTimer !== undefined) clearTimeout(this.#expiryTimer);
+    this.#refreshTimer = undefined;
+    this.#expiryTimer = undefined;
+  }
+
+  /** Resolves true after ms, or false at once when the work is cancelled. */
+  #sleep(ms: number): Promise<boolean> {
+    return new Promise((resolve) => {
+      const timer = setTimeout(() => {
+        this.#sleeps.delete(timer);
+        resolve(true);
+      }, ms);
+      this.#sleeps.set(timer, () => resolve(false));
+    });
+  }
+
+  /** Resolves when the attempt in progress ends, or the run's next attempt does, or the run ends. */
+  #nextAttempt(): Promise<void> {
+    return new Promise((resolve) => this.#attemptWaiters.push(resolve));
+  }
+
+  #flushAttemptWaiters(): void {
+    const waiters = this.#attemptWaiters;
+    this.#attemptWaiters = [];
+    for (const wake of waiters) wake();
+  }
+
+  // ---- browser events ----------------------------------------------------------------------------------------------
+
+  #onMessage = (event: MessageEvent): void => {
+    if (!this.#running) return;
+    const message = parseMessage(event.data);
+    if (message === null) return;
+    if (message.type === "token") {
+      const latest = this.#latestBroadcast;
+      if (latest === null || message.token.exp > latest.exp) this.#latestBroadcast = message.token;
+      if (this.#mayAdopt(message.token)) this.#adopt(message.token);
+      return;
+    }
+    // Another tab signed out or was refused: drop the token without a request. No navigation, because that tab's
+    // user acted there, navigating would discard work in this one, and any same-origin script can post on the channel.
+    if (this.#identity !== null && this.#identity.sid === message.sessionId) this.#signOutLocally(null, false);
+  };
+
+  #onVisibility = (): void => {
+    const token = this.#token;
+    if (!this.#running || token === null || document.visibilityState !== "visible") return;
+    // Timers may have been throttled while hidden: refresh now if due, otherwise re-arm them.
+    if (token.exp * 1000 - Date.now() <= WINDOW_MS) this.#request(false);
+    else this.#schedule();
+  };
+
+  // ---- helpers -----------------------------------------------------------------------------------------------------
+
+  #broadcast(message: TokenMessage | SignedOutMessage): void {
+    try {
+      this.#channel?.postMessage(message);
+    } catch {
+      // A closed channel: other tabs refresh on their own schedule.
+    }
+  }
+
+  #readUat(): string | null {
+    return uatSession(document.cookie, this.config.uatCookieName);
+  }
+
+  /** Removes the loop-guard marker from the address bar, keeping the path, other parameters, fragment and state. */
+  #removeMarker(): void {
+    const { pathname, search, hash } = window.location;
+    const kept = searchWithoutMarker(search, this.config.loopGuardParam);
+    if (kept !== null) window.history.replaceState(window.history.state, "", `${pathname}${kept}${hash}`);
+  }
+
+  #currentValue(): string | null {
+    const token = this.#token;
+    return token !== null && token.exp * 1000 > Date.now() ? token.value : null;
+  }
+
+  #resetSettled(): void {
+    this.#settledDone = false;
+    this.#settled = new Promise<void>((resolve) => {
+      this.#resolveSettled = resolve;
+    });
+  }
+
+  #settle(): void {
+    this.#settledDone = true;
+    this.#resolveSettled();
+  }
+
+  #markLoaded(): void {
+    this.#loaded = true;
+    this.#publish();
+    this.#settle();
+  }
+
+  #compute(): AuthSnapshot {
+    const token = this.#token;
+    if (token !== null) {
+      const user: AuthUser = Object.freeze({ id: token.sub, name: token.name, picture: token.picture });
+      return Object.freeze({ isLoaded: true, isSignedIn: true, userId: token.sub, sessionId: token.sid, user });
+    }
+    return Object.freeze({ isLoaded: this.#loaded, isSignedIn: false, userId: null, sessionId: null, user: null });
+  }
+
+  #publish(): void {
+    const next = this.#compute();
+    const prev = this.#snapshot;
+    if (
+      prev.isLoaded === next.isLoaded &&
+      prev.isSignedIn === next.isSignedIn &&
+      prev.userId === next.userId &&
+      prev.sessionId === next.sessionId &&
+      sameUser(prev.user, next.user)
+    ) {
+      return;
+    }
+    this.#snapshot = next;
+    for (const listener of this.#listeners) listener();
+  }
+}

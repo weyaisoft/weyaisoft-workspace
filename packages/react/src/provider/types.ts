@@ -1,0 +1,95 @@
+// trace: BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0029 BRN-0031 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 REQ-0027 REQ-0043 REQ-0047 REQ-0090 ARC-0017 IMP-0018
+// The shapes the provider takes and gives (ARC-0017, REQ-0027, REQ-0047). They are declared in the React package,
+// structurally equal to what @evo-auth/core produces, so the browser bundle imports nothing from core.
+
+/** The signed-in user, from the access token's claims: sub, name and picture. picture is null when the token has none. */
+export interface AuthUser {
+  readonly id: string;
+  readonly name: string;
+  readonly picture: string | null;
+}
+
+/** getAuth's signed-in state: the page renders signed in with the access token the server already verified. */
+export interface SignedInInitialState {
+  readonly state: "signed-in";
+  readonly accessToken: string;
+  /** The token's exp times 1000. The provider schedules from the token's own exp claim, not from this field. */
+  readonly expiresAt: number;
+  readonly user: AuthUser;
+}
+
+/** getAuth's signed-out state. */
+export interface SignedOutInitialState {
+  readonly state: "signed-out";
+}
+
+/**
+ * getAuth's handshake state. The app answers it with a 307 and never renders a page for it; a provider given one
+ * starts exactly as it does from the signed-out state.
+ */
+export interface HandshakeInitialState {
+  readonly state: "handshake";
+}
+
+/** What getAuth returns, passed to <AuthProvider initialState>. Leave it out for a page rendered only in the browser. */
+export type InitialState = SignedInInitialState | SignedOutInitialState | HandshakeInitialState;
+
+/** A sign-in provider as the browser sees it: its id and its button label. */
+export interface PublicProvider {
+  readonly id: string;
+  readonly label: string;
+}
+
+/** The part of the config the browser receives (ARC-0018): nothing secret and nothing the provider does not use. */
+export interface PublicConfig {
+  /** The path the auth routes are mounted under, such as /api/auth. */
+  readonly basePath: string;
+  readonly signInUrl: string;
+  readonly afterSignOutUrl: string;
+  /** The uat cookie's name, such as __Host-evo_uat. */
+  readonly uatCookieName: string;
+  /** The loop-guard marker's query parameter name, such as evo_hs (ARC-0027). */
+  readonly loopGuardParam: string;
+  readonly providers: readonly PublicProvider[];
+}
+
+/**
+ * The styled components' appearance option (ARC-0019), carried in context untouched. classNames maps a component's
+ * named part (card, header, providerButton, avatar, menu, menuItem, dialog, sessionRow and the rest) to a class added
+ * beside the default; variables sets the --evo-* CSS variables after mount.
+ */
+export interface Appearance {
+  readonly classNames?: Readonly<Record<string, string>>;
+  readonly variables?: Readonly<Record<`--evo-${string}`, string>>;
+}
+
+/**
+ * Text overrides for the components, by key, merged over the English defaults so a partial override works
+ * (REQ-0067). Carried in context untouched; the components define the keys.
+ */
+export type Localization = Readonly<Record<string, string>>;
+
+/** getToken's option. force starts a refresh, through the same lock, and waits for it. */
+export interface GetTokenOptions {
+  readonly force?: boolean;
+}
+
+/** What the provider puts in context for the hooks and components. */
+export interface AuthContextValue {
+  /** False only while a page with no initialState is still finding out whether it is signed in. */
+  readonly isLoaded: boolean;
+  readonly isSignedIn: boolean;
+  readonly userId: string | null;
+  readonly sessionId: string | null;
+  readonly user: AuthUser | null;
+  /**
+   * The current access token, or null when signed out. It waits for a refresh in flight when the token is within
+   * 30 seconds of expiry, and never rejects for a transient failure while a valid token is held.
+   */
+  getToken(options?: GetTokenOptions): Promise<string | null>;
+  /** POST {basePath}/signout, then navigate to afterSignOutUrl. Rejects, changing nothing, if the server did not answer 200. */
+  signOut(): Promise<void>;
+  readonly publicConfig: PublicConfig;
+  readonly appearance: Appearance | undefined;
+  readonly localization: Localization | undefined;
+}
