@@ -152,3 +152,23 @@ On top of these the proxy adds only its own two headers: the proxy-secret header
 **Records the ruling touches.** REQ-0083, ARC-0016, IMP-0044 and TST-0066 for the exact list; ARC-0027, IMP-0026 and TST-0031 for the end-to-end prefetch test through the proxy; ARC-0010 or wherever the endpoint rules are gathered for the constraint in ruling B.
 
 **Measured after the ruling (lead note).** Building the exact list showed that Node's fetch does not merely add `Sec-Fetch-Mode` when it is absent: it replaces the header on every request with its own request mode (`cors` by default; `navigate` cannot be set and throws). So behind a proxy running on Node the upstream never sees the browser's `Sec-Fetch-Mode`, even though the proxy hands it to fetch as sent. Ruling B's constraint already covers this (no endpoint decision reads Sec-Fetch-Mode), the header stays on the list for runtimes that pass it through, and the proxy's test expects `cors` for it on Node. Node adds `Accept`, `User-Agent` and `Accept-Language` only when absent.
+
+## 8. Addendum: when session rows are deleted, and the bound on the sessions list
+
+**Question.** The records never say when a session row is deleted, other than when its user is deleted (ARC-0036, IMP-0037). Rate-limit rows and auth-event rows each have an expiry sweep; sessions have a `by_expiresAt` index in the built schema but no sweep, no retention rule and no task that reads the index, so expired and revoked rows stay for the life of the user. As built, `listSessions(sessionId)` reads every session row of the user through `by_userId` with no limit and filters with `sessionIsLive` in memory, so its cost grows with every sign-in the user has ever made, and the table grows without bound. The lead asked whether that is intended, and whether the list should be bounded.
+
+**Ruling A, dead session rows are deleted.** Keeping them for ever was not intended. A row is deleted once it has been dead for `authEvents.retentionSeconds`. An auth event expires that long after it is written and is always written while its session is alive, so deleting the session that long after its death guarantees no event outlives the session it names, with no new setting. Deleting a row leaves no hole in reuse detection: session ids are 128 random bits and never reused (review 7 detail 6), and a valid MAC whose session row is gone matches nothing and revokes nothing. The rule:
+
+> Each session row carries `purgeAt`. At creation it is `expiresAt + authEvents.retentionSeconds`. On revocation it becomes `revokedAt + authEvents.retentionSeconds` when that is earlier. A third guarded sweep on the ARC-0036 pattern (a guard row in cleanupJobs, batches of 1,000, self-rescheduling) deletes rows with `purgeAt <= now`, through a `by_purgeAt` index. Changing the setting doesn't rewrite existing rows. `by_purgeAt` replaces `by_expiresAt` if nothing else reads that index.
+
+Owner: a small new task that depends on IMP-0010 and the ARC-0036 sweep. One field and one index cover both the expired and the revoked case, so the sweep needs a single query.
+
+**Ruling B, the list is bounded.** Reads are capped as well as results, because purging limits dead rows only to the last lifetime-plus-retention window, and a user looping sign-in could still build up enough rows to break an unbounded read. The rule:
+
+> `listSessions` reads the user's rows through `by_userId` in descending creation order, reads at most 1,000 rows, and returns at most the 100 most recently created live sessions. GET /sessions returns `{ sessions, truncated }`, where `truncated` is true when either cap was reached. When it is true, the docs and the example UI say "Showing your 100 most recent sessions" and offer sign-out everywhere.
+
+`revokeAllSessions` must not go through `listSessions`: it revokes every live session through batched work over `by_userId`. If built code relies on the capped list, that is a defect.
+
+**Where it lands.** The bound goes into the session flows (IMP-0010) before their review; the sweep is its own task. The author's confidence is 93%; the open check is that `revokeAllSessions`, when built, batches independently of `listSessions`.
+
+**Records the ruling touches.** REQ-0020 and ARC-0005 for `purgeAt` and `by_purgeAt`; ARC-0036 for the third sweep; a new delivery task and test for it; ARC-0008 and IMP-0010 for `purgeAt` at creation and on revocation and for the bounded list; ARC-0022, IMP-0015 and TST-0027 for `{ sessions, truncated }`; the revocation task (IMP-0037) for the `revokeAllSessions` rule; the docs and the example UI for the truncated notice.
