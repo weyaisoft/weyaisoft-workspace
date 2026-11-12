@@ -195,6 +195,7 @@ export interface Operations {
   cleanupBatch(tx: Transaction, userId: string): Promise<CleanupBatchOutcome>;
   sweepRateLimits(tx: Transaction): Promise<SweepOutcome>;
   sweepAuthEvents(tx: Transaction): Promise<SweepOutcome>;
+  sweepSessions(tx: Transaction): Promise<SweepOutcome>;
   /** With `peek` true the bucket is read and nothing is counted or written. */
   hitRateLimit(tx: Transaction, key: string, limit: number, windowSeconds: number, peek?: boolean): Promise<HitRateLimitOutcome>;
   recordEvent(tx: Transaction, event: AuthEventInput): Promise<RecordEventOutcome>;
@@ -227,6 +228,7 @@ export const OPERATION_NAMES = Object.freeze([
   "cleanupBatch",
   "sweepRateLimits",
   "sweepAuthEvents",
+  "sweepSessions",
   "hitRateLimit",
   "recordEvent",
   "getUser",

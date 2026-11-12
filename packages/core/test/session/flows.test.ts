@@ -64,6 +64,8 @@ describe("createSession", () => {
       createdAt: 1_800_000_000_123,
       lastActiveAt: 1_800_000_000_123,
       expiresAt: 1_800_000_000_123 + 7_200 * SECOND,
+      // purgeAt is expiresAt plus authEvents.retentionSeconds, here its default of 7,776,000.
+      purgeAt: 1_800_000_000_123 + (7_200 + 7_776_000) * SECOND,
       userAgent: "Agent/1",
       currentGeneration: 0,
       currentNonceHashes: ["h0"],
@@ -489,6 +491,7 @@ describe("listSessions bounds", () => {
           createdAt: now - 5 * SECOND + i,
           lastActiveAt: now,
           expiresAt: kind === "expired" ? now : now + 3_600 * SECOND,
+          purgeAt: now + 7_200 * SECOND,
           ...(kind === "revoked" ? { revokedAt: now, revokeReason: "sign_out" as const } : {}),
           userAgent: `Agent/${i}`,
           currentGeneration: 0,

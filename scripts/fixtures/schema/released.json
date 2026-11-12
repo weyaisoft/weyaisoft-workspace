@@ -101,6 +101,10 @@
           "validator": "number",
           "optional": false
         },
+        "purgeAt": {
+          "validator": "number",
+          "optional": false
+        },
         "revokedAt": {
           "validator": "number",
           "optional": true
@@ -137,8 +141,8 @@
         "by_userId": [
           "userId"
         ],
-        "by_expiresAt": [
-          "expiresAt"
+        "by_purgeAt": [
+          "purgeAt"
         ]
       }
     },

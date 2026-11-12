@@ -239,6 +239,7 @@ describe("component: sweep chains", () => {
           createdAt: now,
           lastActiveAt: now,
           expiresAt: now + 60_000,
+          purgeAt: now + 120_000,
           userAgent: "component-agent",
           currentGeneration: 0,
           currentNonceHashes: ["h"],
@@ -352,7 +353,7 @@ describe("component: jobs", () => {
       running.push(job?.name as string);
       expect(asked.slice(before)).not.toContain(job?.id);
     }
-    expect(new Set(running)).toEqual(new Set(["jobs:sweepRateLimits", "jobs:sweepAuthEvents", "jobs:cleanupBatch"]));
+    expect(new Set(running)).toEqual(new Set(["jobs:sweepRateLimits", "jobs:sweepAuthEvents", "jobs:sweepSessions", "jobs:cleanupBatch"]));
     expect(asked.length).toBeGreaterThan(0);
   });
 });

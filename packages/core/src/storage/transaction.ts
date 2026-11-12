@@ -32,7 +32,8 @@ export type Patch<T extends TableName> = { [K in keyof TableFields[T]]?: TableFi
 export type ScheduledJob =
   | { readonly operation: "cleanupBatch"; readonly userId: string }
   | { readonly operation: "sweepRateLimits" }
-  | { readonly operation: "sweepAuthEvents" };
+  | { readonly operation: "sweepAuthEvents" }
+  | { readonly operation: "sweepSessions" };
 
 export interface Transaction extends OperationContext {
   /** The time, in milliseconds since the epoch, for the whole operation. */

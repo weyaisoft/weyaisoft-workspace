@@ -102,6 +102,7 @@ async function setup(options: Setup = {}): Promise<World> {
       createdAt,
       lastActiveAt: t0,
       expiresAt: createdAt + 30 * DAY,
+      purgeAt: createdAt + 120 * DAY,
       userAgent: "test agent",
       currentGeneration: C,
       currentNonceHashes: [current.nonceHash],

@@ -82,6 +82,7 @@ export type Signatures = [
   Expect<Equal<Storage["cleanupBatch"], (userId: string) => Promise<CleanupBatchOutcome>>>,
   Expect<Equal<Storage["sweepRateLimits"], () => Promise<SweepOutcome>>>,
   Expect<Equal<Storage["sweepAuthEvents"], () => Promise<SweepOutcome>>>,
+  Expect<Equal<Storage["sweepSessions"], () => Promise<SweepOutcome>>>,
   Expect<Equal<Storage["hitRateLimit"], (key: string, limit: number, windowSeconds: number, peek?: boolean) => Promise<HitRateLimitOutcome>>>,
   Expect<Equal<Storage["recordEvent"], (event: { readonly type: "redirect_fallback" }) => Promise<RecordEventOutcome>>>,
   Expect<Equal<Storage["getUser"], (userId: string) => Promise<UserDoc | null>>>,

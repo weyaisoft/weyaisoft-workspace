@@ -13,6 +13,7 @@ import type { Transaction } from "../transaction.js";
 import type { VerifiedCandidate } from "../verified-candidate.js";
 import { recordEvent } from "./audit.js";
 import { matchRefresh } from "./match.js";
+import { writeRevocation } from "./purge.js";
 import { hitRateLimit } from "./ratelimit.js";
 import { createSession, revokeLiveSession } from "./session.js";
 
@@ -89,9 +90,9 @@ function readReplaced(replaced: unknown): ReplacedSession | null {
   return { sessionId: requireNonEmptyString(sessionId, "replaced.sessionId"), candidates: readCandidates(candidates) };
 }
 
-/** Revokes the live session a new sign-in replaces and records session_revoked with reason replaced. */
+/** Revokes the live session a new sign-in replaces through writeRevocation, and records session_revoked as replaced. */
 async function revokeReplaced(tx: Transaction, session: SessionDoc): Promise<void> {
-  await tx.patch("sessions", session._id, { revokedAt: tx.now(), revokeReason: "replaced" });
+  await writeRevocation(tx, session, "replaced");
   await recordEvent(tx, { type: "session_revoked", reason: "replaced", userId: session.userId, sessionId: session.sessionId });
 }
 

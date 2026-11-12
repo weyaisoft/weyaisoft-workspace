@@ -24,6 +24,7 @@ const REQ_0020: Record<string, readonly string[]> = {
     "lastActiveAt",
     "lastVerifiedAt?",
     "expiresAt",
+    "purgeAt",
     "revokedAt?",
     "revokeReason?",
     "currentGeneration",
@@ -41,7 +42,7 @@ const REQ_0020: Record<string, readonly string[]> = {
 const ARC_0005_INDEXES: Record<string, Record<string, readonly string[]>> = {
   users: {},
   accounts: { by_provider_providerUserId: ["provider", "providerUserId"], by_userId: ["userId"] },
-  sessions: { by_sessionId: ["sessionId"], by_userId: ["userId"], by_expiresAt: ["expiresAt"] },
+  sessions: { by_sessionId: ["sessionId"], by_userId: ["userId"], by_purgeAt: ["purgeAt"] },
   rateLimits: { by_key: ["key"], by_expiresAt: ["expiresAt"] },
   cleanupJobs: { by_key: ["key"] },
   authEvents: { by_at: ["at"], by_userId: ["userId"], by_expiresAt: ["expiresAt"] },
@@ -116,7 +117,7 @@ describe("component boundary", () => {
     queries: Object.fromEntries(
       ["getUser", "listUsers", "getSelf", "listSessions", "checkSession"].map((name) => [name, "public query" as const]),
     ),
-    jobs: Object.fromEntries(["cleanupBatch", "sweepRateLimits", "sweepAuthEvents"].map((name) => [name, "internal mutation" as const])),
+    jobs: Object.fromEntries(["cleanupBatch", "sweepRateLimits", "sweepAuthEvents", "sweepSessions"].map((name) => [name, "internal mutation" as const])),
   };
 
   function kind(value: Any): string | null {

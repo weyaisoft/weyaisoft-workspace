@@ -20,6 +20,7 @@ import {
   type SignInProfile,
   type Storage,
   type StorageSettings,
+  type SweepOutcome,
   type TableName,
   type Transaction,
   type VerifiedCandidate,
@@ -153,7 +154,28 @@ const PROBES: Readonly<Partial<Record<OperationName, Probe>>> = {
   getSelf: (a) => a.getSelf(newSessionId()),
   hitRateLimit: (a) => a.hitRateLimit(`contract:${newNonce()}`, 5, 60),
   sweepRateLimits: (a) => a.sweepRateLimits(),
+  sweepSessions: (a) => a.sweepSessions(),
 };
+
+/** A sweep's outcome as its members in a fixed order, since an adapter may hand back an object with its keys reordered. */
+function swept(result: SweepOutcome): [string, number, boolean] {
+  return [result.outcome, result.deleted, result.more];
+}
+
+/** A session row with every required field, for the cases that write rows directly; `purgeAt` decides the sweep. */
+function sessionRow(userId: string, purgeAt: number, now: number) {
+  return {
+    sessionId: newSessionId(),
+    userId,
+    createdAt: now,
+    lastActiveAt: now,
+    expiresAt: now + 1,
+    purgeAt,
+    userAgent: "contract-agent",
+    currentGeneration: 0,
+    currentNonceHashes: ["h"],
+  };
+}
 
 /**
  * Runs the contract against the adapters `createAdapter` makes, a fresh one for each case. Returns which cases are
@@ -215,6 +237,7 @@ export function runStorageContract(
         createdAt: 1,
         lastActiveAt: 1,
         expiresAt: 2,
+        purgeAt: 3,
         userAgent: "contract-agent",
         currentGeneration: 0,
         currentNonceHashes: ["h"],
@@ -494,6 +517,48 @@ export function runStorageContract(
       const [session] = await rows(adapter, "sessions");
       same([typeof session?.revokedAt, session?.revokeReason], ["number", "refresh_reuse"], "the revocation after the reuse outcome");
       same((await adapter.checkSession(sessionId)).outcome, "not_live", "checkSession after the revocation");
+    });
+
+    contractCase("sign-in sets purgeAt to expiresAt plus the retention, and a revocation brings it forward", [...SIGN_IN_FLOWS, "revokeSession"], async () => {
+      const adapter = createAdapter({ settings: { sessionLifetimeSeconds: 3_600, authEventsRetentionSeconds: 86_400 } });
+      adapter.clock.set(1_700_000_000_000);
+      const { sessionId } = await signIn(adapter);
+      const [created] = await rows(adapter, "sessions");
+      same([created?.expiresAt, created?.purgeAt], [1_700_003_600_000, 1_700_090_000_000], "expiresAt and purgeAt at creation");
+      adapter.clock.advance(60_000);
+      same((await adapter.revokeSession(sessionId, "admin")).outcome, "revoked", "the revocation");
+      const [revoked] = await rows(adapter, "sessions");
+      same([revoked?.revokedAt, revoked?.purgeAt], [1_700_000_060_000, 1_700_086_460_000], "revokedAt and purgeAt after the revocation");
+    });
+
+    contractCase("sweepSessions deletes a session row at its purgeAt and not one millisecond before", ["sweepSessions"], async () => {
+      const adapter = createAdapter({});
+      const now = adapter.clock.now();
+      await adapter.transact(async (tx) => {
+        await tx.insert("sessions", sessionRow("users:1", now + 1_000, now));
+        await tx.insert("sessions", sessionRow("users:1", now + 2_000, now));
+      });
+      adapter.clock.set(now + 999);
+      same(swept(await adapter.sweepSessions()), ["swept", 0, false], "the sweep one millisecond before the first purgeAt");
+      adapter.clock.set(now + 1_000);
+      same(swept(await adapter.sweepSessions()), ["swept", 1, false], "the sweep at the first purgeAt");
+      same((await rows(adapter, "sessions")).map((row) => row.purgeAt), [now + 2_000], "the row left after the sweep");
+    });
+
+    contractCase("sweepSessions continues its chain after a full batch and clears its guard on an empty table", ["sweepSessions"], async () => {
+      const adapter = createAdapter({});
+      const now = adapter.clock.now();
+      await adapter.transact(async (tx) => {
+        for (let i = 0; i < 1_001; i += 1) await tx.insert("sessions", sessionRow("users:1", now, now));
+      });
+      same(swept(await adapter.sweepSessions()), ["swept", 1_000, true], "the run over a full batch");
+      const guard = async () => (await rows(adapter, "cleanupJobs")).filter((row) => row.key === "sessions_sweep");
+      same((await guard()).length, 1, "the guard after a full batch");
+      same(adapter.jobs.list().length, 1, "the jobs after a full batch");
+      await adapter.jobs.runNext();
+      same((await rows(adapter, "sessions")).length, 0, "the sessions after the successor ran");
+      same((await guard()).length, 0, "the guard once the table is empty");
+      same(adapter.jobs.list().length, 0, "the jobs once the table is empty");
     });
   });
 

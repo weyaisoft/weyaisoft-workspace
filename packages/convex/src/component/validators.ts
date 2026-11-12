@@ -58,6 +58,7 @@ export const tableFields = {
     lastActiveAt: v.number(),
     lastVerifiedAt: v.optional(v.number()),
     expiresAt: v.number(),
+    purgeAt: v.number(),
     revokedAt: v.optional(v.number()),
     revokeReason: v.optional(revokeReason),
     userAgent: v.string(),

@@ -69,6 +69,7 @@ const JOBS = {
   cleanupBatch: internal.jobs.cleanupBatch,
   sweepRateLimits: internal.jobs.sweepRateLimits,
   sweepAuthEvents: internal.jobs.sweepAuthEvents,
+  sweepSessions: internal.jobs.sweepSessions,
 } as const;
 
 /** Convex's name for the index core calls by_creationTime, and its one field. */
@@ -340,6 +341,8 @@ class ConvexTransaction implements Transaction {
         return writer.scheduler.runAfter(delayMs, JOBS.sweepRateLimits, context);
       case "sweepAuthEvents":
         return writer.scheduler.runAfter(delayMs, JOBS.sweepAuthEvents, context);
+      case "sweepSessions":
+        return writer.scheduler.runAfter(delayMs, JOBS.sweepSessions, context);
       default:
         throw new Error("schedule: unknown job");
     }
