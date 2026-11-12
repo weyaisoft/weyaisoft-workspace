@@ -2,17 +2,17 @@
 // trace: BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0029 BRN-0031 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 REQ-0015 REQ-0017 REQ-0018 REQ-0033 REQ-0044 REQ-0057 REQ-0081 REQ-0090 ARC-0010 ARC-0026 IMP-0013
 // createAuth (ARC-0004): called once, with the config validateConfig returned, the auth-role secrets object and an
 // optional { logger, clock }. It does everything that needs no storage, once: it refuses a config the validator did
-// not return and an enabled provider whose credentials the secrets object lacks, builds the cookie jar, the token
+// not return and a configured provider whose credentials the environment lacks, builds the cookie jar, the token
 // verifier over the public set and the JWKS body, and arranges the keys derived from the master secret. Storage
 // arrives only with each request, as the handler's second argument, so createAuth returns { handler } and nothing else.
 
-import { PROVIDER_CREDENTIALS, type AuthConfig, isValidatedConfig } from "./config/index.js";
+import { type AuthConfig, isValidatedConfig } from "./config/index.js";
 import { createCookies } from "./cookies/index.js";
 import { deriveClientAddressKey, deriveOAuthFlowKey, deriveRefreshMacKey } from "./crypto/keys.js";
 import { type AuthHandler, type DerivedKeys, createHandler } from "./handler/index.js";
 import { jwksBody, publicSetOf } from "./keys/index.js";
 import { type Logger, createLogger } from "./log/index.js";
-import { type AuthSecrets, SecretsError, type SecretsIssue, isAuthSecrets } from "./secrets/index.js";
+import { type AuthSecrets, SecretsError, type SecretsIssue, isAuthSecrets, unsetCredentialIssues } from "./secrets/index.js";
 import { createAccessTokenVerifier } from "./tokens/index.js";
 
 /** The optional third argument of createAuth. Neither member is a setting. */
@@ -48,19 +48,19 @@ function readExtras(extras: unknown): { logger: Logger; clock: () => number } {
 }
 
 /**
- * Refuses a provider the config enables whose credentials the secrets object does not hold, naming the provider id
- * and its two variables, never a value. fromEnv has no config, so this is where the pair is required.
+ * Asks the secrets object for every configured provider's credentials (ARC-0043), so they are read once, here, and
+ * refuses in one SecretsError every provider whose two variables are both unset (naming both) or only half usable
+ * (naming the missing or empty one), never a value. fromEnv has no config, so this is where the pair is required.
  */
 function requireProviderCredentials(config: AuthConfig, secrets: AuthSecrets): void {
   const issues: SecretsIssue[] = [];
   for (const provider of config.providers) {
-    if (secrets.providerCredentials(provider.id) !== null) continue;
-    const names = Object.hasOwn(PROVIDER_CREDENTIALS, provider.id) ? PROVIDER_CREDENTIALS[provider.id] : undefined;
-    if (names === undefined) {
-      throw new Error(`createAuth: provider ${provider.id} is enabled in the config, and no EVO_AUTH_* credential variables exist for it`);
+    try {
+      if (secrets.providerCredentials(provider.id) === null) issues.push(...unsetCredentialIssues(provider.id));
+    } catch (error) {
+      if (!(error instanceof SecretsError)) throw error;
+      issues.push(...error.issues);
     }
-    const problem = `provider ${provider.id} is enabled in the config, so ${names.clientId} and ${names.clientSecret} must both be set`;
-    issues.push({ variable: names.clientId, problem }, { variable: names.clientSecret, problem });
   }
   if (issues.length > 0) throw new SecretsError(issues);
 }

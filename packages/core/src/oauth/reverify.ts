@@ -5,12 +5,11 @@
 // outcome the route turns into 403 reverification_required. startReverification is what the start route runs for
 // intent reverify: the handler part of the matcher (verifiedCandidates), no storage call without a valid candidate,
 // then the reverifyStart operation, and on acceptance exactly what the route seals into the oauth cookie (intent and
-// session id) and adds to the authorize URL (prompt). Nothing here logs, reads a clock or counts a bucket.
+// session id) and asks of the provider (reauthenticate). Nothing here logs, reads a clock or counts a bucket.
 
 import { SETTINGS } from "../config/index.js";
 import type { AuthCookieJar } from "../cookies/index.js";
 import { AuthError } from "../errors/index.js";
-import type { AuthorizationUrlInput } from "../providers/index.js";
 import type { SessionDoc, Storage } from "../storage/index.js";
 import type { FlowIntent } from "./flow-cookie.js";
 
@@ -67,7 +66,7 @@ export type ReverificationStorage = Pick<Storage, "reverifyStart">;
 /**
  * startReverification's outcome.
  * - `accepted`: reverifyStart accepted a current or grace token. The route seals `intent` and `sessionId` into the
- *   oauth cookie with sealFlow and passes `prompt` to the provider's authorizationUrl.
+ *   oauth cookie with sealFlow and passes `reauthenticate` to the provider's authorizationUrl.
  * - `reuse`: a valid superseded token came back and reverifyStart revoked the session.
  * - `refused`: no valid candidate (no storage call was made), or reverifyStart refused.
  */
@@ -76,7 +75,7 @@ export type ReverificationStart =
       readonly outcome: "accepted";
       readonly intent: Extract<FlowIntent, "reverify">;
       readonly sessionId: string;
-      readonly prompt: NonNullable<AuthorizationUrlInput["prompt"]>;
+      readonly reauthenticate: true;
     }
   | { readonly outcome: "reuse" }
   | { readonly outcome: "refused" };
@@ -102,7 +101,7 @@ function requireArguments(header: unknown, macKey: unknown, jar: unknown, storag
  * Reverify start (ARC-0037, REQ-0081): verifies the refresh values naming the session in uat with
  * `jar.verifiedCandidates(header, macKey)`; with no valid candidate it makes no storage call and returns `refused`.
  * Otherwise it calls `storage.reverifyStart` once with the session id and candidates verifiedCandidates returned, and
- * returns its outcome; on `accepted` it adds intent reverify, that session id and prompt select_account. The session
+ * returns its outcome; on `accepted` it adds intent reverify, that session id and reauthenticate true. The session
  * id handed back is never one read from uat alone.
  */
 export async function startReverification(
@@ -116,7 +115,7 @@ export async function startReverification(
   if (sessionId === null || candidates.length === 0) return REFUSED;
   // An outcome the interface does not name, or none at all, is an adapter fault and is refused, never accepted.
   const result: { readonly outcome?: unknown } | null | undefined = await storage.reverifyStart(sessionId, candidates);
-  if (result?.outcome === "accepted") return Object.freeze({ outcome: "accepted", intent: "reverify", sessionId, prompt: "select_account" });
+  if (result?.outcome === "accepted") return Object.freeze({ outcome: "accepted", intent: "reverify", sessionId, reauthenticate: true });
   if (result?.outcome === "reuse") return REUSE;
   return REFUSED;
 }

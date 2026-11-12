@@ -67,8 +67,10 @@ describe("createTestConfig", () => {
   it("passes invalid overrides to the real validators, which refuse them by name", async () => {
     await expect(createTestConfig({ config: { publicUrl: "not a url" } })).rejects.toThrow("publicUrl");
     await expect(createTestConfig({ env: { EVO_AUTH_SECRET: "short" } })).rejects.toThrow("EVO_AUTH_SECRET");
-    // An undefined override removes the variable, so fromEnv names it as not set.
-    await expect(createTestConfig({ env: { EVO_AUTH_GITHUB_CLIENT_SECRET: undefined } })).rejects.toThrow("EVO_AUTH_GITHUB_CLIENT_SECRET");
+    // An undefined override removes the variable, so the secrets object names it as not set when the provider's
+    // credentials are first read.
+    const { secrets } = await createTestConfig({ env: { EVO_AUTH_GITHUB_CLIENT_SECRET: undefined } });
+    expect(() => secrets.providerCredentials("github")).toThrow("EVO_AUTH_GITHUB_CLIENT_SECRET");
   });
 
   it("reads nothing from process.env and writes nothing to it", async () => {

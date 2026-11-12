@@ -2,8 +2,8 @@
 // trace: BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0026 BRN-0027 BRN-0029 BRN-0031 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 REQ-0011 REQ-0033 REQ-0056 ARC-0031 IMP-0029
 // The secrets loader fromEnv(env, role) of ARC-0031: the one place that reads the EVO_AUTH_* variables listed in the
 // config definition, for one role. Each name is written once here and bound to its definition entry at module load;
-// the provider names come from the definition's provider table. It never reads a global environment: the caller
-// passes process.env or Convex's. Refusals name the variable and never its value.
+// a provider's two names come from the naming rule, providerCredentialNames(id) (ARC-0043). It never reads a global
+// environment: the caller passes process.env or Convex's. Refusals name the variable and never its value.
 //
 // fromEnv is synchronous, so the app can pass its result straight into a factory at module load. It refuses every
 // fault it can find without Web Crypto. Importing the keys and computing their thumbprints happen once, on first
@@ -15,8 +15,8 @@
 // option (getters: true included) can run one. Each role has its own class and guard, so a consumer can refuse another
 // role's object at run time, and a hand-built look-alike has no private field and fails the guard.
 
-import { ENV_VARIABLES, PROVIDER_CREDENTIALS, type EnvRole, type EnvVariableDefinition } from "../config/definition.js";
-import { bindVariable, checkProviderVariables } from "./bind.js";
+import { ENV_VARIABLES, providerCredentialNames, type EnvRole, type EnvVariableDefinition } from "../config/definition.js";
+import { bindProviderPattern, bindVariable } from "./bind.js";
 import { type Es256PrivateJwk, type Es256PublicJwk, importSigningKey, importVerifyKey, jwkThumbprint, signEs256, verifyEs256 } from "../crypto/ecdsa.js";
 import { type Bytes, base64urlDecode } from "../crypto/encoding.js";
 import { MIN_MASTER_SECRET_BYTES } from "../crypto/keys.js";
@@ -45,7 +45,7 @@ const MASTER_SECRET = bindVariable(ENV_VARIABLES, "EVO_AUTH_SECRET", ["auth"]);
 const PROXY_SECRET = bindVariable(ENV_VARIABLES, "EVO_AUTH_PROXY_SECRET", ["proxy", "auth"]);
 const SIGNING_KEY = bindVariable(ENV_VARIABLES, "EVO_AUTH_SIGNING_KEY", ["auth"]);
 const PUBLIC_KEYS = bindVariable(ENV_VARIABLES, "EVO_AUTH_PUBLIC_KEYS", ["render", "auth"]);
-checkProviderVariables(ENV_VARIABLES, PROVIDER_CREDENTIALS);
+bindProviderPattern(ENV_VARIABLES);
 
 const REDACTED = "[redacted]";
 const INSPECT: unique symbol = Symbol.for("nodejs.util.inspect.custom");
@@ -198,14 +198,44 @@ interface AuthValues {
   readonly publicJwks: readonly Es256PublicJwk[];
   readonly publicRecords: readonly PublicJwkRecord[];
   readonly proxySecret: Bytes | null;
-  readonly providers: ReadonlyMap<string, ProviderCredentials>;
+  /** The environment fromEnv was given, read again only for provider credentials, by property read. */
+  readonly env: object;
 }
+
+/**
+ * One provider's credentials from env (ARC-0043): the two names the naming rule derives from id, each read as
+ * env[name]. Null when both are unset; a SecretsError naming the variable when only one is set or one is empty, as
+ * fromEnv refuses a variable a role can do without. A TypeError for an id outside the grammar.
+ */
+function readProviderCredentials(env: object, id: string): ProviderCredentials | null {
+  const names = providerCredentialNames(id);
+  // Each variable is read once, so the values checked are the values kept.
+  const clientId = lookup(env, names.clientId);
+  const clientSecret = lookup(env, names.clientSecret);
+  if (clientId === undefined && clientSecret === undefined) return null;
+  // Both are required once either is set; a provider is left out by removing both. An empty value is refused with
+  // the advice fromEnv gives for a variable a role can do without.
+  const issues: SecretsIssue[] = [];
+  for (const [name, value] of [
+    [names.clientId, clientId],
+    [names.clientSecret, clientSecret],
+  ] as const) {
+    if (value === undefined) issues.push({ variable: name, problem: "is not set" });
+    else if (value === "") issues.push({ variable: name, problem: "is set but empty; remove it or give it a value" });
+  }
+  if (issues.length > 0) throw new SecretsError(issues);
+  return Object.freeze({ clientId: clientId as string, clientSecret: clientSecret as string });
+}
+
+/** What providerCredentials(id) found the first time it was asked: the credentials, null, or the refusal. */
+type CredentialsOutcome = ProviderCredentials | null | SecretsError;
 
 /** Role auth: everything, for createAuth and the auth endpoints. */
 class AuthSecrets {
   readonly #values: AuthValues;
   #publicKeys: Promise<readonly PublicKeyEntry[]> | undefined;
   #signingKey: Promise<SigningKeyEntry> | undefined;
+  readonly #credentials = new Map<string, CredentialsOutcome>();
 
   constructor(token: symbol, values: AuthValues) {
     refuseForeignConstruction(token);
@@ -238,9 +268,27 @@ class AuthSecrets {
     return secret === null ? null : new Uint8Array(secret);
   }
 
-  /** The credentials for a provider id, or null when the environment holds none for it. */
+  /**
+   * The credentials of the provider `id` (ARC-0031, ARC-0043): EVO_AUTH_{ID}_CLIENT_ID and EVO_AUTH_{ID}_CLIENT_SECRET,
+   * read by property read the first time this object is asked for that id. From then on every call for the id gives the
+   * same outcome: the same frozen object, null when both variables are unset, or the same SecretsError, naming the
+   * missing or empty one, when only one is usable. The outcome is kept on this object only, which fromEnv makes for
+   * one createAuth, so nothing is kept between requests where each request builds its own. A TypeError for an id
+   * outside the provider id grammar. Consumers never log the result.
+   */
   providerCredentials(id: string): ProviderCredentials | null {
-    return this.#values.providers.get(id) ?? null;
+    let outcome = this.#credentials.get(id);
+    if (outcome === undefined && !this.#credentials.has(id)) {
+      try {
+        outcome = readProviderCredentials(this.#values.env, id);
+      } catch (error) {
+        if (!(error instanceof SecretsError)) throw error;
+        outcome = error;
+      }
+      this.#credentials.set(id, outcome);
+    }
+    if (outcome instanceof SecretsError) throw outcome;
+    return outcome ?? null;
   }
 
   static is(value: unknown): value is AuthSecrets {
@@ -417,21 +465,6 @@ class Reader {
     return readEcJwk(parseJson(value), "private") ?? this.refuse(name, "is not an ES256 private JWK");
   }
 
-  /** Each provider whose credentials are present: both loads it, neither leaves it out, one alone is refused. */
-  providers(): ReadonlyMap<string, ProviderCredentials> {
-    const providers = new Map<string, ProviderCredentials>();
-    for (const [id, names] of Object.entries(PROVIDER_CREDENTIALS)) {
-      const idSet = lookup(this.#env, names.clientId) !== undefined;
-      const secretSet = lookup(this.#env, names.clientSecret) !== undefined;
-      if (!idSet && !secretSet) continue;
-      // Both are required once either is set; a provider can be left out by removing both.
-      const clientId = this.text(names.clientId, true, true);
-      const clientSecret = this.text(names.clientSecret, true, true);
-      if (clientId && clientSecret) providers.set(id, Object.freeze({ clientId, clientSecret }));
-    }
-    return providers;
-  }
-
   fail(): void {
     if (this.issues.length > 0) throw new SecretsError(this.issues);
   }
@@ -444,9 +477,38 @@ function frozen<T extends object>(value: T): T {
 }
 
 /**
+ * The refusal for a configured provider whose two credential variables are both unset: both named, neither value.
+ * createAuth throws it; evo-auth check reports the same pair.
+ */
+export function unsetCredentialIssues(id: string): SecretsIssue[] {
+  const names = providerCredentialNames(id);
+  const problem = `provider ${id} is enabled in the config, so ${names.clientId} and ${names.clientSecret} must both be set`;
+  return [
+    { variable: names.clientId, problem },
+    { variable: names.clientSecret, problem },
+  ];
+}
+
+/**
+ * For evo-auth check, which reads an env file and has no secrets object when another variable is faulty: what
+ * providerCredentials(id) would refuse in env, by name. Empty when both variables are usable or both are unset; the
+ * values themselves are never returned.
+ */
+export function providerCredentialIssues(env: SecretsEnv, id: string): readonly SecretsIssue[] {
+  try {
+    readProviderCredentials(env, id);
+    return [];
+  } catch (error) {
+    if (error instanceof SecretsError) return error.issues;
+    throw error;
+  }
+}
+
+/**
  * Reads one role's secrets from env (ARC-0031), synchronously. Role render requires and returns the public key set;
- * role proxy the proxy secret; role auth the master secret, the signing key, the public key set and the credentials
- * of each provider present in env, plus the proxy secret when it is set (proxy mode). Role auth refuses a proxy
+ * role proxy the proxy secret; role auth the master secret, the signing key and the public key set, plus the proxy
+ * secret when it is set (proxy mode). fromEnv has no config, so it does not know the provider ids: role auth keeps env
+ * and reads a provider's two variables when providerCredentials(id) is first asked for that id (ARC-0043). Role auth refuses a proxy
  * secret that decodes to the same bytes as the master secret and a signing key whose public part is not in the
  * public set. Throws one SecretsError naming every faulty variable and never a value. The result is frozen; its
  * keys are imported on first use.
@@ -476,7 +538,6 @@ export function fromEnv(env: SecretsEnv, role: EnvRole): RenderSecrets | ProxySe
       const proxySecret = reader.secret(PROXY_SECRET);
       const signingJwk = reader.signingKey();
       const publicJwks = reader.publicSet();
-      const providers = reader.providers();
       if (masterSecret && proxySecret && fixedTimeEqual(masterSecret, proxySecret)) {
         reader.refuse(PROXY_SECRET.name, `decodes to the same bytes as ${MASTER_SECRET.name}; they must differ`);
       }
@@ -491,7 +552,7 @@ export function fromEnv(env: SecretsEnv, role: EnvRole): RenderSecrets | ProxySe
           publicJwks: publicJwks!,
           publicRecords: reader.publicRecords!,
           proxySecret: proxySecret ?? null,
-          providers,
+          env,
         }),
       );
     }

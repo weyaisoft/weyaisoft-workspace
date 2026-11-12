@@ -7,7 +7,7 @@ import { isValidatedConfig } from "@evo-auth/core";
 import * as shared from "../shared/auth-config.js";
 import { providers } from "../shared/providers.js";
 
-const authorizeInput = { clientId: "client", state: "state", codeChallenge: "challenge", redirectUri: "http://localhost:3000/auth/callback" };
+const authorizeInput = { clientId: "client", state: "state", codeChallenge: "challenge", redirectUri: "http://localhost:3000/auth/callback", reauthenticate: false };
 
 describe("shared/auth-config", () => {
   it("exports only the config validateConfig returned", () => {

@@ -5,8 +5,10 @@
 // refused redirect parameter touches storage, through the two redirect_fallback buckets and their event (ARC-0014).
 // intent=reverify first runs reverify start's read on the refresh values whose MAC verifies (ARC-0037), and without
 // one makes no storage call at all. No decision reads Sec-Fetch-Mode, Accept, Accept-Language or User-Agent, and no
-// response echoes a request header or query value except the validated redirect target, sealed in the cookie. This
-// file also holds the context both OAuth routes take and the response helpers they share.
+// response echoes a request header or query value except the validated redirect target, sealed in the cookie. The
+// provider's authorizationUrl may be an app's own code (ARC-0040): a throw or a result that is not absolute URL text
+// is the generic oauth_failed, logged by event name only. This file also holds the context both OAuth routes take and
+// the response helpers they share.
 
 import { recordRedirectFallback } from "../audit/index.js";
 import { type AuthConfig, isValidatedConfig } from "../config/validate.js";
@@ -15,7 +17,7 @@ import { codeChallengeS256, newCodeVerifier, newState } from "../crypto/random.j
 import { AuthError, renderAuthError } from "../errors/index.js";
 import type { Logger } from "../log/index.js";
 import type { PipelineContext } from "../pipeline/index.js";
-import type { OAuth2Provider } from "../providers/index.js";
+import type { AuthorizationUrlInput, Provider } from "../providers/index.js";
 import { validateRedirect } from "../redirect/index.js";
 import { type AuthSecrets, type ProviderCredentials, isAuthSecrets } from "../secrets/index.js";
 import type { Storage } from "../storage/index.js";
@@ -34,7 +36,7 @@ export interface OAuthRouteContext {
   /** The oauth cookie's sealing key: deriveOAuthFlowKey(secrets.masterSecret()). */
   readonly flowKey: CryptoKey;
   /** The route's provider: one of config.providers, the very object the config holds. */
-  readonly provider: OAuth2Provider;
+  readonly provider: Provider;
   /** The client address's HMAC (resolveClientAddress's addressHash), the subject of the per-address buckets. */
   readonly addressHash: string;
 }
@@ -50,7 +52,7 @@ export interface RouteContext {
   readonly logger: Logger;
   readonly clock: () => number;
   readonly flowKey: CryptoKey;
-  readonly provider: OAuth2Provider;
+  readonly provider: Provider;
   readonly credentials: ProviderCredentials;
   readonly addressHash: string;
 }
@@ -94,7 +96,7 @@ export function readRouteContext(ctx: OAuthRouteContext, route: string, storageN
   if (typeof clock !== "function") throw fault(route, "ctx.pipeline.clock", "a function");
   if (!(flowKey instanceof CryptoKey) || flowKey.algorithm.name !== "AES-GCM") throw fault(route, "ctx.flowKey", "the key from deriveOAuthFlowKey");
   if (!config.providers.some((listed) => listed === provider)) throw fault(route, "ctx.provider", "one of the config's providers");
-  const routeProvider = provider as OAuth2Provider;
+  const routeProvider = provider as Provider;
   if (typeof addressHash !== "string" || addressHash.length === 0) throw fault(route, "ctx.addressHash", "the client address's HMAC");
   const credentials = secrets.providerCredentials(routeProvider.id);
   if (credentials === null) throw fault(route, "ctx.pipeline.secrets", "holding credentials for the route's provider");
@@ -118,7 +120,7 @@ export function readRouteContext(ctx: OAuthRouteContext, route: string, storageN
 export const NO_STORE = "no-store";
 
 /** The provider's callback address, the redirect_uri of both the authorize request and the code exchange. */
-export function callbackUrl(config: AuthConfig, provider: OAuth2Provider): string {
+export function callbackUrl(config: AuthConfig, provider: Provider): string {
   return `${config.publicUrl}/${provider.id}/callback`;
 }
 
@@ -161,8 +163,28 @@ function readIntent(params: URLSearchParams): FlowIntent | null {
 }
 
 /**
- * The start route. Answers 302 to the provider's authorize URL with the oauth cookie; for intent=reverify the URL
- * carries prompt=select_account and the cookie seals intent reverify with the session id reverifyStart accepted.
+ * The provider's authorize URL for this attempt, or null when the provider's function throws or returns anything but
+ * text that parses as an absolute URL. The parsed form is what goes into the Location header, so nothing the provider
+ * returned reaches the response unparsed.
+ */
+function providerLocation(provider: Provider, input: AuthorizationUrlInput): string | null {
+  try {
+    const location: unknown = provider.authorizationUrl(input);
+    if (typeof location !== "string") {
+      // An async function's promise is the wrong shape too; its rejection is settled here so it is never unhandled.
+      if (location !== null && typeof location === "object") Promise.resolve(location).catch(() => undefined);
+      return null;
+    }
+    return new URL(location).href;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * The start route. Answers 302 to the provider's authorize URL with the oauth cookie; for intent=reverify the provider
+ * is asked to reauthenticate (github() adds prompt=select_account) and the cookie seals intent reverify with the
+ * session id reverifyStart accepted. A provider whose authorizationUrl fails gets oauth_failed with no cookie set.
  * A reverification refused (no valid candidate, or no live match) gets the generic oauth_failed refusal with no cookie
  * set or cleared; one whose token was a reused one revoked the session and gets refresh_reuse with the signed-out
  * cookies. An intent other than signin or reverify is invalid_request. A storage failure is unavailable with no cookie.
@@ -219,13 +241,17 @@ export async function start(request: Request, ctx: OAuthRouteContext): Promise<R
       intent,
       sessionId,
     });
-    const location = provider.authorizationUrl({
+    const location = providerLocation(provider, {
       clientId: route.credentials.clientId,
       state,
       codeChallenge: await codeChallengeS256(codeVerifier),
       redirectUri: callbackUrl(config, provider),
-      ...(intent === "reverify" ? { prompt: "select_account" as const } : {}),
+      reauthenticate: intent === "reverify",
     });
+    if (location === null) {
+      logger("oauth.provider_failed", "oauth_failed");
+      return refusal(route, new AuthError("oauth_failed"), []);
+    }
     return redirect(302, location, [cookies.oauth(sealed)]);
   } catch {
     logger("oauth.start_failed", "unavailable");

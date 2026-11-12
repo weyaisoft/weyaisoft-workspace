@@ -63,15 +63,15 @@ describe("publicConfig", () => {
   });
 
   it("has exactly six keys, and exactly id and label on each provider", () => {
-    const result = publicConfig(make({ providers: [github(), { ...github(), id: "git-lab", label: "GitLab" }] }));
+    const result = publicConfig(make({ providers: [github(), { ...github(), id: "gitlab", label: "GitLab" }] }));
     expect(Object.keys(result).sort()).toEqual(SIX);
     for (const entry of result.providers) expect(Object.keys(entry).sort()).toEqual(["id", "label"]);
   });
 
   it("lists the providers in the config's order", () => {
-    const result = publicConfig(make({ providers: [{ ...github(), id: "git-lab", label: "GitLab" }, github()] }));
+    const result = publicConfig(make({ providers: [{ ...github(), id: "gitlab", label: "GitLab" }, github()] }));
     expect(result.providers).toEqual([
-      { id: "git-lab", label: "GitLab" },
+      { id: "gitlab", label: "GitLab" },
       { id: "github", label: "GitHub" },
     ]);
   });

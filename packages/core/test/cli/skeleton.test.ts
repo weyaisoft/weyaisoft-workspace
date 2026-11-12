@@ -12,7 +12,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { REPO_ROOT, gitProject, newScratch, removeScratch } from "./support.js";
 import { main } from "../../src/cli/main.js";
-import { PROVIDER_CREDENTIALS } from "../../src/config/definition.js";
+import { providerCredentialNames } from "../../src/config/definition.js";
 
 let scratch: string;
 let app: string;
@@ -59,7 +59,7 @@ describe("evo-auth.config.ts", () => {
     expect(source).toContain('import { github, validateConfig } from "@evo-auth/core";');
     expect(source).toMatch(/^export default validateConfig\(\{$/m);
     expect(source).toMatch(/^  providers: \[github\(\)\],$/m);
-    const { clientId, clientSecret } = PROVIDER_CREDENTIALS.github!;
+    const { clientId, clientSecret } = providerCredentialNames("github");
     expect(source).toContain(`  // GitHub needs its client id and secret in the environment: ${clientId} and ${clientSecret}.\n  providers:`);
   });
 
@@ -99,9 +99,10 @@ describe("evo-auth.config.ts", () => {
 describe(".env.example beside the skeleton", () => {
   it("lists GitHub's client id and secret as required, with no value written for either", () => {
     const lines = readFileSync(join(app, ".env.example"), "utf8").split("\n");
-    const { clientId, clientSecret } = PROVIDER_CREDENTIALS.github!;
+    const { clientId, clientSecret } = providerCredentialNames("github");
+    // Each is assigned once, empty; the comment above it may name it as the example of the naming rule.
     for (const name of [clientId, clientSecret]) {
-      expect(lines.filter((line) => line.includes(name))).toEqual([`${name}=`]);
+      expect(lines.filter((line) => new RegExp(`^(# )?${name}=`).test(line))).toEqual([`${name}=`]);
     }
     expect(lines).toContain("EVO_AUTH_SECRET=");
     expect(readFileSync(join(app, ".env.local"), "utf8")).not.toContain("GITHUB");

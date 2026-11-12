@@ -8,12 +8,15 @@
 // and answers one refusal. A request without the cookie, or whose cookie does not open, touches no bucket; only
 // refusals after the cookie opened count toward callback_refusal (ARC-0011). The redirect is always the sealed one;
 // any redirect in the callback's own query is ignored. No log line carries a code, a state, a token, a cookie or a
-// profile field.
+// profile field. The provider may be an app's own object (ARC-0040): exchangeCode and fetchProfile are called inside
+// a guard, and a throw, a rejection or a result of the wrong shape is the same counted oauth_failed refusal as a
+// provider's own failure, logged by event name only. Only the documented members of a result are read, once each.
 
 import { cutName, keptPicture } from "../tokens/claims.js";
 import { AuthError } from "../errors/index.js";
 import { issueSession } from "../pipeline/index.js";
-import type { ProviderProfile } from "../providers/index.js";
+import type { Provider, ProviderProfile, ProviderTokens } from "../providers/index.js";
+import type { ProviderCredentials } from "../secrets/index.js";
 import { checkAddressBuckets, countRefusal } from "../ratelimit/index.js";
 import type { ReplacedSession, SignInProfile } from "../storage/index.js";
 import { type FlowAttempt, openFlow } from "./flow-cookie.js";
@@ -80,6 +83,77 @@ export function boundedProfile(providerId: string, profile: ProviderProfile): Si
 
 const CALLBACK_STORAGE = ["completeSignIn", "revokeSession", "reverify", "hitRateLimit"] as const;
 
+/** The longest providerUserId core accepts from a provider, in characters (ARC-0040). */
+const MAX_PROVIDER_USER_ID_LENGTH = 255;
+
+/** What a guarded provider call gives the callback: the value, the provider's own refusal, or a broken call. */
+type Guarded<T> = { readonly kind: "ok"; readonly value: T } | { readonly kind: "refused" } | { readonly kind: "broken" };
+
+const REFUSED = Object.freeze({ kind: "refused" as const });
+const BROKEN = Object.freeze({ kind: "broken" as const });
+
+function isObject(value: unknown): value is Record<string, unknown> {
+  return value !== null && typeof value === "object";
+}
+
+/** The ok member of a provider result: true, false, or undefined for anything else, which is a broken result. */
+function okOf(result: unknown): boolean | undefined {
+  if (!isObject(result)) return undefined;
+  const ok = result["ok"];
+  return typeof ok === "boolean" ? ok : undefined;
+}
+
+/** The tokens of an exchangeCode success: a fresh frozen copy holding a non-empty accessToken, or undefined. */
+function readTokens(tokens: unknown): ProviderTokens | undefined {
+  if (!isObject(tokens)) return undefined;
+  const accessToken = tokens["accessToken"];
+  return typeof accessToken === "string" && accessToken !== "" ? Object.freeze({ accessToken }) : undefined;
+}
+
+/**
+ * The profile of a fetchProfile success: a fresh frozen copy, or undefined when providerUserId is not text of 1 to 255
+ * characters or a present login, name or avatarUrl is not text. Other members are not read.
+ */
+function readProfile(profile: unknown): ProviderProfile | undefined {
+  if (!isObject(profile)) return undefined;
+  const providerUserId = profile["providerUserId"];
+  if (typeof providerUserId !== "string" || providerUserId === "" || providerUserId.length > MAX_PROVIDER_USER_ID_LENGTH) return undefined;
+  const copy: { providerUserId: string; login?: string; name?: string; avatarUrl?: string } = { providerUserId };
+  for (const key of ["login", "name", "avatarUrl"] as const) {
+    const value = profile[key];
+    if (value === undefined) continue;
+    if (typeof value !== "string") return undefined;
+    copy[key] = value;
+  }
+  return Object.freeze(copy);
+}
+
+/**
+ * Calls one provider function and reads its result as `{ ok: true, <member> }` or `{ ok: false }`. A throw, a
+ * rejection, or a result of any other shape is broken; the provider's own error object is never used.
+ */
+async function guarded<T>(call: () => unknown, member: "tokens" | "profile", read: (value: unknown) => T | undefined): Promise<Guarded<T>> {
+  try {
+    const result: unknown = await call();
+    // Each member is read once; a getter that throws is a broken result like any other.
+    const ok = okOf(result);
+    if (ok === false) return REFUSED;
+    if (ok !== true) return BROKEN;
+    const value = read((result as Record<string, unknown>)[member]);
+    return value === undefined ? BROKEN : { kind: "ok", value };
+  } catch {
+    return BROKEN;
+  }
+}
+
+function exchange(provider: Provider, code: string, codeVerifier: string, redirectUri: string, credentials: ProviderCredentials): Promise<Guarded<ProviderTokens>> {
+  return guarded(() => provider.exchangeCode({ code, codeVerifier, redirectUri, credentials }), "tokens", readTokens);
+}
+
+function profileOf(provider: Provider, tokens: ProviderTokens): Promise<Guarded<ProviderProfile>> {
+  return guarded(() => provider.fetchProfile(tokens), "profile", readProfile);
+}
+
 /** One value of a query parameter: the only one, or undefined when it is absent or repeated. */
 function single(params: URLSearchParams, name: string): string | undefined {
   const values = params.getAll(name);
@@ -99,6 +173,16 @@ async function refuseCounted(route: RouteContext, error: AuthError = new AuthErr
   return refusal(route, error, [route.cookies.clearOAuth()]);
 }
 
+/**
+ * A provider function that threw, rejected or returned the wrong shape: counted like any refusal after the cookie
+ * opened, and logged as oauth.provider_failed, an event name and a code, nothing the provider said.
+ */
+async function refuseBroken(route: RouteContext): Promise<Response> {
+  await countRefusal(route.storage, "callback_refusal", route.addressHash, route.config.rateLimits);
+  route.logger("oauth.provider_failed", "oauth_failed");
+  return refusal(route, new AuthError("oauth_failed"), [route.cookies.clearOAuth()]);
+}
+
 async function afterOpen(route: RouteContext, request: Request, params: URLSearchParams, attempt: FlowAttempt): Promise<Response> {
   const { cookies, provider } = route;
 
@@ -112,23 +196,21 @@ async function afterOpen(route: RouteContext, request: Request, params: URLSearc
   if (attempt.provider !== provider.id) return refuseCounted(route);
   if (params.has("error")) return refuseCounted(route);
 
-  const exchanged = await provider.exchangeCode({
-    // A missing or repeated code is the empty code, which the provider refuses without a request.
-    code: single(params, "code") ?? "",
-    codeVerifier: attempt.codeVerifier,
-    redirectUri: callbackUrl(route.config, provider),
-    credentials: route.credentials,
-  });
-  if (!exchanged.ok) return refuseCounted(route);
-  const fetched = await provider.fetchProfile(exchanged.tokens);
-  if (!fetched.ok) return refuseCounted(route);
+  // A missing or repeated code is the empty code, which the provider refuses without a request.
+  const exchanged = await exchange(provider, single(params, "code") ?? "", attempt.codeVerifier, callbackUrl(route.config, provider), route.credentials);
+  if (exchanged.kind === "broken") return refuseBroken(route);
+  if (exchanged.kind === "refused") return refuseCounted(route);
+  const fetched = await profileOf(provider, exchanged.value);
+  if (fetched.kind === "broken") return refuseBroken(route);
+  if (fetched.kind === "refused") return refuseCounted(route);
+  const profile = fetched.value;
 
   if (attempt.intent === "reverify") {
     // Only the sealed session id is used, never one from the query or from uat. Whatever the outcome, the session
     // cookies are left alone and the browser returns to the sealed path.
     const outcome = await route.storage.reverify(attempt.sessionId as string, {
       provider: provider.id,
-      providerUserId: fetched.profile.providerUserId,
+      providerUserId: profile.providerUserId,
     });
     route.logger(outcome.outcome === "reverified" ? "oauth.reverified" : "oauth.reverify_refused");
     return redirect(303, attempt.redirect, [cookies.clearOAuth()]);
@@ -139,7 +221,7 @@ async function afterOpen(route: RouteContext, request: Request, params: URLSearc
     verified.sessionId === null ? null : { sessionId: verified.sessionId, candidates: verified.candidates };
   const result = await issueSession(route.pipeline, {
     kind: "sign_in",
-    profile: boundedProfile(provider.id, fetched.profile),
+    profile: boundedProfile(provider.id, profile),
     userAgent: boundUserAgent(request.headers.get("user-agent")),
     replaced,
   });

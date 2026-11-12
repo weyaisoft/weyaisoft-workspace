@@ -2,7 +2,9 @@
 // trace: BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0026 BRN-0027 BRN-0029 BRN-0031 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 REQ-0016 REQ-0017 REQ-0018 REQ-0019 REQ-0021 REQ-0033 REQ-0042 REQ-0046 REQ-0055 REQ-0056 REQ-0066 REQ-0069 ARC-0004 ARC-0026 IMP-0007
 // The one configuration definition (ARC-0004): every setting and every EVO_AUTH_* name with type, default, limits
 // and doc text. The validator, the defaults, evo-auth check and the generated reference all read these tables.
-// There is no secret field: secrets are environment variables (REQ-0033, REQ-0056), listed in ENV_VARIABLES.
+// There is no secret field: secrets are environment variables (REQ-0033, REQ-0056), listed in ENV_VARIABLES. A
+// provider's two credential variables follow one naming rule (ARC-0043): the table documents the pattern once and
+// providerCredentialNames(id) makes each provider's names.
 
 /** How the validator checks a setting. `type` is what the reference shows. */
 export type SettingType = "string" | "boolean" | "integer" | "string[]" | "Provider[]";
@@ -335,9 +337,9 @@ const SETTING_LIST: readonly SettingDefinition[] = [
     required: true,
     defaultText: "none (required)",
     limitsText:
-      "a list of provider objects, each with a unique id of lower-case letters, digits and hyphens, kind oauth2, a label (non-empty text with no control character), and the functions authorizationUrl, exchangeCode and fetchProfile",
-    doc: "The enabled sign-in providers, for example `[github()]`.",
-    sources: ["ARC-0004", "ARC-0009", "REQ-0055"],
+      "a list of plain provider objects with exactly six own data members: a unique id (a lower-case letter, then 1 to 31 lower-case letters or digits), kind oauth2 or oidc, a label (non-empty text with no control character), and the functions authorizationUrl, exchangeCode and fetchProfile",
+    doc: "The enabled sign-in providers, for example `[github()]`, or a provider object the app writes itself. Each provider's client id and secret are the variables `EVO_AUTH_{ID}_CLIENT_ID` and `EVO_AUTH_{ID}_CLIENT_SECRET`, with its id in upper case.",
+    sources: ["ARC-0004", "ARC-0009", "ARC-0040", "ARC-0043", "REQ-0055", "REQ-0092", "REQ-0094"],
   },
 ];
 
@@ -348,7 +350,32 @@ export const SETTINGS: readonly SettingDefinition[] = Object.freeze(
 /** The members a provider object has (ARC-0009). Any other member is refused, so no secret can ride along. */
 export const PROVIDER_MEMBERS = Object.freeze(["id", "kind", "label", "authorizationUrl", "exchangeCode", "fetchProfile"] as const);
 export const PROVIDER_FUNCTIONS = Object.freeze(["authorizationUrl", "exchangeCode", "fetchProfile"] as const);
-export const PROVIDER_KINDS = Object.freeze(["oauth2"] as const);
+export const PROVIDER_KINDS = Object.freeze(["oauth2", "oidc"] as const);
+
+/**
+ * A provider id (ARC-0043): a lower-case letter, then 1 to 31 lower-case letters or digits. The id names the callback
+ * path and, upper-cased, the provider's two credential variables, so it holds nothing a variable name cannot.
+ */
+export const PROVIDER_ID_PATTERN = /^[a-z][a-z0-9]{1,31}$/;
+
+/** The two variables that hold one provider's client id and secret. */
+export interface ProviderCredentialNames {
+  readonly clientId: string;
+  readonly clientSecret: string;
+}
+
+/**
+ * The credential variables of the provider `id` (ARC-0043): EVO_AUTH_{ID}_CLIENT_ID and EVO_AUTH_{ID}_CLIENT_SECRET,
+ * with the id upper-cased. The one place these names are made. Throws a TypeError, naming no value, for an id outside
+ * PROVIDER_ID_PATTERN.
+ */
+export function providerCredentialNames(id: string): ProviderCredentialNames {
+  if (typeof id !== "string" || !PROVIDER_ID_PATTERN.test(id)) {
+    throw new TypeError("providerCredentialNames: id must be a lower-case letter followed by 1 to 31 lower-case letters or digits");
+  }
+  const upper = id.toUpperCase();
+  return Object.freeze({ clientId: `EVO_AUTH_${upper}_CLIENT_ID`, clientSecret: `EVO_AUTH_${upper}_CLIENT_SECRET` });
+}
 
 /** The roles fromEnv reads for (ARC-0031). */
 export type EnvRole = "render" | "proxy" | "auth";
@@ -364,14 +391,21 @@ export interface EnvVariableDefinition {
    * requires it, and it does not belong in .env.example.
    */
   readonly ownedBy?: "command-line";
-  /** The provider id whose credentials this is, when it is one. */
-  readonly provider?: string;
+  /**
+   * Set on the two rows that document the provider credential pattern (ARC-0043): "{id}", standing for each configured
+   * provider's id. The name of such a row is the pattern, not a variable; providerCredentialNames makes the real names.
+   */
+  readonly provider?: "{id}";
   readonly secret: boolean;
   readonly purpose: string;
   /** The strength or format rule; null when the planning records state none. */
   readonly strength: string | null;
   readonly sources: readonly string[];
 }
+
+/** The names of the two pattern rows, as the reference shows them. */
+export const PROVIDER_CLIENT_ID_PATTERN = "EVO_AUTH_{ID}_CLIENT_ID";
+export const PROVIDER_CLIENT_SECRET_PATTERN = "EVO_AUTH_{ID}_CLIENT_SECRET";
 
 export const ENV_VARIABLES: readonly EnvVariableDefinition[] = Object.freeze(
   (
@@ -428,24 +462,26 @@ export const ENV_VARIABLES: readonly EnvVariableDefinition[] = Object.freeze(
         sources: ["REQ-0011", "ARC-0007", "ARC-0031"],
       },
       {
-        name: "EVO_AUTH_GITHUB_CLIENT_ID",
+        name: PROVIDER_CLIENT_ID_PATTERN,
         roles: ["auth"],
         requiredIn: ["auth"],
-        provider: "github",
+        provider: "{id}",
         secret: false,
-        purpose: "The client id of the GitHub OAuth app. Read only when the `github` provider is enabled.",
+        purpose:
+          "The client id of the OAuth app registered with one provider. `{ID}` is the provider's id in upper case, so `github()` reads `EVO_AUTH_GITHUB_CLIENT_ID` and a provider with id `acme` reads `EVO_AUTH_ACME_CLIENT_ID`. Required for each provider in `providers`, read only for those.",
         strength: null,
-        sources: ["REQ-0056", "ARC-0009", "ARC-0031"],
+        sources: ["REQ-0056", "REQ-0094", "ARC-0009", "ARC-0031", "ARC-0043"],
       },
       {
-        name: "EVO_AUTH_GITHUB_CLIENT_SECRET",
+        name: PROVIDER_CLIENT_SECRET_PATTERN,
         roles: ["auth"],
         requiredIn: ["auth"],
-        provider: "github",
+        provider: "{id}",
         secret: true,
-        purpose: "The client secret of the GitHub OAuth app. Read only when the `github` provider is enabled.",
+        purpose:
+          "The client secret of the OAuth app registered with one provider. `{ID}` is the provider's id in upper case, so `github()` reads `EVO_AUTH_GITHUB_CLIENT_SECRET` and a provider with id `acme` reads `EVO_AUTH_ACME_CLIENT_SECRET`. Required for each provider in `providers`, read only for those.",
         strength: null,
-        sources: ["REQ-0056", "ARC-0009", "ARC-0031"],
+        sources: ["REQ-0056", "REQ-0094", "ARC-0009", "ARC-0031", "ARC-0043"],
       },
     ] satisfies EnvVariableDefinition[]
   ).map((variable) =>
@@ -457,9 +493,3 @@ export const ENV_VARIABLES: readonly EnvVariableDefinition[] = Object.freeze(
     }),
   ),
 );
-
-/** Each provider's credential variables, keyed by provider id (ARC-0009). */
-export const PROVIDER_CREDENTIALS: Readonly<Record<string, { readonly clientId: string; readonly clientSecret: string }>> =
-  Object.freeze({
-    github: Object.freeze({ clientId: "EVO_AUTH_GITHUB_CLIENT_ID", clientSecret: "EVO_AUTH_GITHUB_CLIENT_SECRET" }),
-  });

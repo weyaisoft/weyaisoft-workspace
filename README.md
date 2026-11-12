@@ -60,6 +60,7 @@ For an app that uses Convex and a React server such as TanStack Start. You need 
 | [Security model](docs/security-model.md) | The cookies, how rotation works, and the limits of the design. |
 | [Rotating secrets](docs/rotating-secrets.md) | Replace `EVO_AUTH_SECRET` or `EVO_AUTH_PROXY_SECRET`. |
 | [Register a GitHub OAuth app](docs/github-oauth-app.md) | Create the app and put its credentials where they belong. |
+| [Providers](docs/providers.md) | Write a sign-in provider of your own, and how each provider's credentials are named. |
 | [Troubleshooting](docs/troubleshooting.md) | Symptoms, causes and fixes, and the console lines that are normal. |
 | [Configuration reference](docs/reference/configuration.md) and [error reference](docs/reference/errors.md) | Every setting, variable and error code, generated from the code. |
 | [Upgrading](docs/upgrading.md) and [Supported versions](docs/supported-versions.md) | How versions change, and what the project has been tested on. |

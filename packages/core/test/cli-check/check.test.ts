@@ -37,7 +37,7 @@ import {
   privateText,
 } from "./support.js";
 import { REPO_ROOT, gitProject, newScratch, removeScratch } from "../cli/support.js";
-import { CONVEX_ORDER, whenRemoved } from "../../src/cli/check.js";
+import { CONVEX_ORDER, secretValues, whenRemoved } from "../../src/cli/check.js";
 import { main } from "../../src/cli/main.js";
 import { jwkThumbprintSync } from "../../src/crypto/ecdsa.js";
 import { base64urlDecode, base64urlEncode } from "../../src/crypto/encoding.js";
@@ -836,6 +836,71 @@ describe("a repository git refuses for its owner", () => {
       expect(readFileSync(join(app, ".env.local")).equals(before)).toBe(true);
     });
   }
+});
+
+describe("TST-0081 evo-auth check on a config naming acme", () => {
+  const ACME_ID = "EVO_AUTH_ACME_CLIENT_ID";
+  const ACME_SECRET = "EVO_AUTH_ACME_CLIENT_SECRET";
+
+  /** The fixture config with an app's own provider object, id acme, beside github(). */
+  function acmeConfig(): string {
+    const text = configText(jwks.port, { importFrom: SOURCE_INDEX });
+    const provider = [
+      "{",
+      '    id: "acme",',
+      '    kind: "oauth2",',
+      '    label: "Acme",',
+      '    authorizationUrl: () => "https://id.acme.test/authorize",',
+      "    exchangeCode: async () => ({ ok: false }),",
+      "    fetchProfile: async () => ({ ok: false }),",
+      "  }",
+    ].join("\n");
+    const changed = text.replace("providers: [github()],", `providers: [github(), ${provider}],`);
+    if (changed === text) throw new Error("the fixture config no longer lists providers: [github()]");
+    return changed;
+  }
+
+  it("reports both of acme's variables missing by name, and neither value", async () => {
+    const { env, active } = await completeEnv();
+    const app = project(env, { config: acmeConfig() });
+    jwks.serve([active.publicJwk]);
+    const result = await expectProblem(app, env, ["check"], `problem: ${ACME_ID} and ${ACME_SECRET}: are not set, and the config enables acme`);
+    expect(result.out).toContain(`Register this callback URL with Acme: http://127.0.0.1:${jwks.port}/auth/acme/callback`);
+  });
+
+  it("reports acme's missing client secret by name when only its client id is set, and never the client id", async () => {
+    const { env, active } = await completeEnv();
+    const clientId = `acme-${newSecret(9)}`;
+    const withId = { ...env, [ACME_ID]: clientId };
+    const app = project(withId, { config: acmeConfig() });
+    jwks.serve([active.publicJwk]);
+    const result = await expectProblem(app, withId, ["check"], `problem: ${ACME_SECRET}: is not set`);
+    expect(result.out).not.toContain(`problem: ${ACME_ID}`);
+    expect(result.all).not.toContain(clientId);
+  });
+
+  it("passes with both of acme's variables set, and never prints acme's client secret", async () => {
+    const { env, active } = await completeEnv();
+    const clientSecret = newSecret(20);
+    planted.add(clientSecret);
+    const full = { ...env, [ACME_ID]: `acme-${newSecret(9)}`, [ACME_SECRET]: clientSecret };
+    const app = project(full, { config: acmeConfig() });
+    jwks.serve([active.publicJwk]);
+    const result = await run(app, ["check"]);
+    expect(result.code).toBe(0);
+    expect(result.all).not.toContain(clientSecret);
+  });
+
+  it("counts every provider's client secret in the file among the values it hides from a child's output", () => {
+    const acmeSecret = newSecret(20);
+    planted.add(acmeSecret);
+    const values = new Map([
+      [ACME_ID, "acme-client"],
+      [ACME_SECRET, acmeSecret],
+      ["EVO_AUTH_NOT_A_PROVIDER_SECRET", "kept"],
+    ]);
+    expect(secretValues(values)).toEqual([acmeSecret]);
+  });
 });
 
 describe("output", () => {

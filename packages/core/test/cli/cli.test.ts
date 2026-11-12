@@ -20,7 +20,7 @@ import { REPO_ROOT, gitProject, newScratch, removeScratch, runQuiet, snapshot } 
 import { redactValues } from "../../src/cli/convex.js";
 import { samePath } from "../../src/cli/key-file.js";
 import { USAGE, main } from "../../src/cli/main.js";
-import { ENV_VARIABLES, PROVIDER_CREDENTIALS } from "../../src/config/definition.js";
+import { ENV_VARIABLES, providerCredentialNames } from "../../src/config/definition.js";
 import { jwkThumbprintSync } from "../../src/crypto/ecdsa.js";
 import { base64urlDecode, base64urlEncode } from "../../src/crypto/encoding.js";
 import { randomBytes } from "../../src/crypto/random.js";
@@ -103,7 +103,7 @@ const SIGNING = "EVO_AUTH_SIGNING_KEY";
 const PUBLIC = "EVO_AUTH_PUBLIC_KEYS";
 const STAGED = "EVO_AUTH_STAGED_SIGNING_KEY";
 const PROXY = "EVO_AUTH_PROXY_SECRET";
-const GITHUB = PROVIDER_CREDENTIALS.github!;
+const GITHUB = providerCredentialNames("github");
 const VERSION = (JSON.parse(readFileSync(join(REPO_ROOT, "packages/core/package.json"), "utf8")) as { version: string }).version;
 const TARBALLS = ["core", "convex", "react"].map((name) => `evo-auth-${name}-${VERSION}.tgz`);
 
@@ -361,10 +361,12 @@ describe("evo-auth init", () => {
 });
 
 describe(".env.example", () => {
-  // A variable the command line owns is written by the command line and is not in the template.
+  // A variable the command line owns is written by the command line and is not in the template. The provider
+  // credential pattern stands for the skeleton's one provider, github(), by the naming rule.
   const definedNames = new Set([
-    ...ENV_VARIABLES.filter((v) => v.ownedBy === undefined).map((v) => v.name),
-    ...Object.values(PROVIDER_CREDENTIALS).flatMap((c) => [c.clientId, c.clientSecret]),
+    ...ENV_VARIABLES.filter((v) => v.ownedBy === undefined && v.provider === undefined).map((v) => v.name),
+    GITHUB.clientId,
+    GITHUB.clientSecret,
   ]);
 
   it("does not name a variable the command line owns, such as the staged signing key", async () => {
@@ -382,16 +384,23 @@ describe(".env.example", () => {
     const lines = readFileSync(join(app, ".env.example"), "utf8").split("\n");
     const active = lines.filter((l) => /^EVO_AUTH_\w+=/.test(l));
     const commented = lines.filter((l) => /^# EVO_AUTH_\w+=/.test(l));
-    // The skeleton enables GitHub, so its two credentials are required; any other provider's are optional.
+    // The skeleton configures GitHub, so both of its credentials are required.
     expect(active).toEqual([`${MASTER}=`, `${SIGNING}=`, `${PUBLIC}=`, `${GITHUB.clientId}=`, `${GITHUB.clientSecret}=`]);
     const commentedNames = commented.map((l) => l.slice(2, -1));
-    expect(commentedNames).toContain(PROXY);
-    for (const [id, credentials] of Object.entries(PROVIDER_CREDENTIALS)) {
-      if (id === "github") continue;
-      expect(commentedNames).toContain(credentials.clientId);
-      expect(commentedNames).toContain(credentials.clientSecret);
-    }
+    expect(commentedNames).toEqual([PROXY]);
     expect(new Set([...active.map((l) => l.slice(0, -1)), ...commentedNames])).toEqual(definedNames);
+  });
+
+  it("TST-0081: lists both credential variables, empty, for each provider of the skeleton config, named by the rule", async () => {
+    const app = project();
+    await run(app, "init");
+    const lines = readFileSync(join(app, ".env.example"), "utf8").split("\n");
+    // The skeleton configures github() only.
+    expect(readFileSync(join(app, "evo-auth.config.ts"), "utf8")).toMatch(/^ {2}providers: \[github\(\)\],$/m);
+    for (const name of [GITHUB.clientId, GITHUB.clientSecret]) expect(lines.filter((line) => line.startsWith(`${name}=`))).toEqual([`${name}=`]);
+    expect([GITHUB.clientId, GITHUB.clientSecret]).toEqual(["EVO_AUTH_GITHUB_CLIENT_ID", "EVO_AUTH_GITHUB_CLIENT_SECRET"]);
+    // The pattern itself is never written as a variable.
+    expect(lines.some((line) => /^#? ?EVO_AUTH_\{ID\}/.test(line))).toBe(false);
   });
 
   it("starts under fromEnv when copied with only the required lines filled", async () => {

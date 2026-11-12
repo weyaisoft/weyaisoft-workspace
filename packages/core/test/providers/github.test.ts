@@ -39,7 +39,7 @@ interface Attempt {
 }
 
 /** Authorizes at the fake the way a browser would, without following the redirect, and reads code and state from it. */
-async function authorize(options: { readonly prompt?: "select_account"; readonly redirectUri?: string } = {}): Promise<Attempt> {
+async function authorize(options: { readonly reauthenticate?: boolean; readonly redirectUri?: string } = {}): Promise<Attempt> {
   const verifier = newCodeVerifier();
   const state = newState();
   const url = provider.authorizationUrl({
@@ -47,7 +47,7 @@ async function authorize(options: { readonly prompt?: "select_account"; readonly
     state,
     codeChallenge: await codeChallengeS256(verifier),
     redirectUri: options.redirectUri ?? REDIRECT_URI,
-    ...(options.prompt === undefined ? {} : { prompt: options.prompt }),
+    reauthenticate: options.reauthenticate ?? false,
   });
   const response = await fetch(url, { redirect: "manual" });
   expect(response.status).toBe(302);
@@ -81,7 +81,7 @@ async function signedInToken(): Promise<string> {
 describe("the authorize URL", () => {
   it("carries client_id, redirect_uri, state, the S256 challenge and no scope or prompt by default", () => {
     const url = new URL(
-      provider.authorizationUrl({ clientId: "client-1", state: "state-1", codeChallenge: "challenge-1", redirectUri: REDIRECT_URI }),
+      provider.authorizationUrl({ clientId: "client-1", state: "state-1", codeChallenge: "challenge-1", redirectUri: REDIRECT_URI, reauthenticate: false }),
     );
     expect(`${url.origin}${url.pathname}`).toBe(`${fake.urls.loginBase}/login/oauth/authorize`);
     expect([...url.searchParams.keys()].sort()).toEqual(["client_id", "code_challenge", "code_challenge_method", "redirect_uri", "state"]);
@@ -94,24 +94,25 @@ describe("the authorize URL", () => {
     expect(url.searchParams.has("prompt")).toBe(false);
   });
 
-  it("adds prompt=select_account only when the caller passes it", () => {
+  it("adds prompt=select_account only when the caller asks it to reauthenticate", () => {
     const input = { clientId: "client-1", state: "state-1", codeChallenge: "challenge-1", redirectUri: REDIRECT_URI };
-    const url = new URL(provider.authorizationUrl({ ...input, prompt: "select_account" }));
+    const url = new URL(provider.authorizationUrl({ ...input, reauthenticate: true }));
     expect(url.searchParams.get("prompt")).toBe("select_account");
     expect(url.searchParams.has("scope")).toBe(false);
     expect([...url.searchParams.keys()]).toHaveLength(6);
+    expect(new URL(provider.authorizationUrl({ ...input, reauthenticate: false })).searchParams.has("prompt")).toBe(false);
   });
 
   it("is built with URL encoding, so a redirect_uri with a query or special characters survives intact", () => {
     const redirectUri = "https://app.example.com/auth/github/callback?a=1&b=two words#x";
-    const url = new URL(provider.authorizationUrl({ clientId: "c", state: "s&t=1", codeChallenge: "x y", redirectUri }));
+    const url = new URL(provider.authorizationUrl({ clientId: "c", state: "s&t=1", codeChallenge: "x y", redirectUri, reauthenticate: false }));
     expect(url.searchParams.get("redirect_uri")).toBe(redirectUri);
     expect(url.searchParams.get("state")).toBe("s&t=1");
     expect(url.searchParams.get("code_challenge")).toBe("x y");
     expect(url.searchParams.has("b")).toBe(false);
   });
 
-  it("is a TypeError that names the argument when one is missing or not text, and when prompt is anything else", () => {
+  it("is a TypeError that names the argument when one is missing or not text, and when reauthenticate is not a boolean", () => {
     const input = { clientId: "c", state: "s", codeChallenge: "x", redirectUri: REDIRECT_URI };
     for (const name of ["clientId", "state", "codeChallenge", "redirectUri"] as const) {
       expect(() => provider.authorizationUrl({ ...input, [name]: undefined } as never)).toThrow(new RegExp(`${name} must be non-empty text`));
@@ -119,7 +120,7 @@ describe("the authorize URL", () => {
       expect(() => provider.authorizationUrl({ ...input, [name]: "" } as never)).toThrow(TypeError);
     }
     expect(() => provider.authorizationUrl(undefined as never)).toThrow("input must be an object");
-    expect(() => provider.authorizationUrl({ ...input, prompt: "consent" } as never)).toThrow("prompt");
+    expect(() => provider.authorizationUrl({ ...input, reauthenticate: "select_account" } as never)).toThrow("reauthenticate must be true or false");
   });
 });
 
@@ -142,7 +143,7 @@ describe("the code exchange and the profile", () => {
   });
 
   it("round trips with prompt=select_account, which the fake sees", async () => {
-    await authorize({ prompt: "select_account" });
+    await authorize({ reauthenticate: true });
     expect(fake.authorizeRequests[0]?.prompt).toBe("select_account");
   });
 
@@ -386,7 +387,7 @@ describe("the endpoints", () => {
   it("default to the two GitHub URLs, asserted from the requests made, which are answered by a stand-in and sent nowhere", async () => {
     const spy = vi.spyOn(globalThis, "fetch").mockImplementation(async () => new Response(JSON.stringify({ id: 1, access_token: "t", token_type: "bearer" }), { status: 200 }));
     const live = github();
-    const url = new URL(live.authorizationUrl({ clientId: "c", state: "s", codeChallenge: "x", redirectUri: REDIRECT_URI }));
+    const url = new URL(live.authorizationUrl({ clientId: "c", state: "s", codeChallenge: "x", redirectUri: REDIRECT_URI, reauthenticate: false }));
     expect(`${url.origin}${url.pathname}`).toBe("https://github.com/login/oauth/authorize");
     await live.exchangeCode({ code: "c", codeVerifier: "v", redirectUri: REDIRECT_URI, credentials: { clientId: "i", clientSecret: "s" } });
     await live.fetchProfile({ accessToken: "t" });
@@ -410,7 +411,7 @@ describe("the endpoints", () => {
     ]) {
       expect(() => githubForTesting({ loginBase: base, apiBase: base }), base).not.toThrow();
     }
-    const url = new URL(githubForTesting({ loginBase: "http://127.0.0.1:8080/", apiBase: "http://127.0.0.1:8081" }).authorizationUrl({ clientId: "c", state: "s", codeChallenge: "x", redirectUri: REDIRECT_URI }));
+    const url = new URL(githubForTesting({ loginBase: "http://127.0.0.1:8080/", apiBase: "http://127.0.0.1:8081" }).authorizationUrl({ clientId: "c", state: "s", codeChallenge: "x", redirectUri: REDIRECT_URI, reauthenticate: false }));
     expect(url.origin).toBe("http://127.0.0.1:8080");
   });
 
@@ -480,7 +481,7 @@ describe("the endpoints", () => {
 
   it("are not read by the public github(): an argument from a JavaScript caller gives the provider for GitHub's own origins", () => {
     const pointed = (github as unknown as (options: unknown) => OAuth2Provider)({ loginBase: "http://127.0.0.1:1", apiBase: "http://127.0.0.1:1" });
-    const url = new URL(pointed.authorizationUrl({ clientId: "c", state: "s", codeChallenge: "x", redirectUri: REDIRECT_URI }));
+    const url = new URL(pointed.authorizationUrl({ clientId: "c", state: "s", codeChallenge: "x", redirectUri: REDIRECT_URI, reauthenticate: false }));
     expect(`${url.origin}${url.pathname}`).toBe("https://github.com/login/oauth/authorize");
     expect(() => (github as unknown as (options: unknown) => OAuth2Provider)({ loginBase: "not an origin" })).not.toThrow();
     expect(() => (github as unknown as (options: unknown) => OAuth2Provider)(null)).not.toThrow();
@@ -516,6 +517,7 @@ describe("the provider object", () => {
         state: newState(),
         codeChallenge: await codeChallengeS256(verifier),
         redirectUri: REDIRECT_URI,
+        reauthenticate: false,
       }),
       { redirect: "manual" },
     );
@@ -534,7 +536,7 @@ describe("the provider object", () => {
     const { config } = await createTestConfig();
     expect(config.providers.map((p) => p.id)).toEqual(["github"]);
     const configured = config.providers[0] as unknown as OAuth2Provider;
-    const url = new URL(configured.authorizationUrl({ clientId: "c", state: "s", codeChallenge: "x", redirectUri: REDIRECT_URI }));
+    const url = new URL(configured.authorizationUrl({ clientId: "c", state: "s", codeChallenge: "x", redirectUri: REDIRECT_URI, reauthenticate: false }));
     expect(`${url.origin}${url.pathname}`).toBe("https://github.com/login/oauth/authorize");
   });
 

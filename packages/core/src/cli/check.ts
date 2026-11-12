@@ -20,12 +20,12 @@ import { DEFAULT_ENV_FILE, STAGED_SIGNING_KEY_VARIABLE, type TargetFile, exists,
 import type { CliIo } from "./main.js";
 import { CONFIG_FILE } from "./templates.js";
 import { CLIENT_ADDRESS_MODES, type ClientAddressMode } from "../address/index.js";
-import { ENV_VARIABLES, PROVIDER_CREDENTIALS } from "../config/definition.js";
+import { ENV_VARIABLES, PROVIDER_ID_PATTERN, providerCredentialNames } from "../config/definition.js";
 import { type AuthConfig, checkConfig } from "../config/validate.js";
 import { type Es256PrivateJwk, importSigningKey, importVerifyKey, jwkThumbprintSync, signEs256, verifyEs256 } from "../crypto/ecdsa.js";
 import { base64urlDecode } from "../crypto/encoding.js";
 import { KeysError, PUBLIC_KEYS_VARIABLE, type PublicKeySet, buildJwks, isKeyLive, loadSigningKey, publicSetOf } from "../keys/index.js";
-import { type AuthSecrets, SecretsError, fromEnv } from "../secrets/index.js";
+import { type AuthSecrets, SecretsError, fromEnv, providerCredentialIssues } from "../secrets/index.js";
 
 const PROXY_SECRET_VARIABLE = "EVO_AUTH_PROXY_SECRET";
 const [PROXY_MODE, CONNECTION_MODE, CONVEX_DEV_MODE] = CLIENT_ADDRESS_MODES;
@@ -101,11 +101,22 @@ export function readEnvFile(cwd: string, envFile: string): EnvFile {
   return { file, text, values: readAssignments(text, file) };
 }
 
-/** The secret values of the env file, so any text from a child process can be redacted before it is shown. */
+const PROVIDER_SECRET_NAME = /^EVO_AUTH_([A-Z][A-Z0-9]{1,31})_CLIENT_SECRET$/;
+
+/** True for a name the naming rule gives as some provider's client secret (ARC-0043). */
+function isProviderSecretName(name: string): boolean {
+  const id = PROVIDER_SECRET_NAME.exec(name)?.[1]?.toLowerCase();
+  return id !== undefined && PROVIDER_ID_PATTERN.test(id) && providerCredentialNames(id).clientSecret === name;
+}
+
+/**
+ * The secret values of the env file, so any text from a child process can be redacted before it is shown: each
+ * secret variable of the definition, and every provider client secret the file assigns, whichever provider it is for.
+ */
 export function secretValues(values: ReadonlyMap<string, string>): string[] {
-  return ENV_VARIABLES.filter((variable) => variable.secret)
-    .map((variable) => values.get(variable.name))
-    .filter((value): value is string => value !== undefined && value !== "");
+  const names = ENV_VARIABLES.filter((variable) => variable.secret && variable.provider === undefined).map((variable) => variable.name);
+  for (const name of values.keys()) if (isProviderSecretName(name)) names.push(name);
+  return names.map((name) => values.get(name)).filter((value): value is string => value !== undefined && value !== "");
 }
 
 /** The issues a ConfigError carries, read by shape: the config module may load its own copy of the library. */
@@ -408,12 +419,14 @@ export async function check(io: CliIo, args: readonly string[]): Promise<number>
   } catch (error) {
     for (const problem of problemsOf(error)) report.problem(problem);
   }
+  // Each configured provider's two variables, by the naming rule (ARC-0043): both missing, or one missing or empty.
   for (const provider of config?.providers ?? []) {
-    const names = PROVIDER_CREDENTIALS[provider.id];
-    if (names === undefined) continue;
+    const names = providerCredentialNames(provider.id);
     if (!values.has(names.clientId) && !values.has(names.clientSecret)) {
       report.problem({ subject: `${names.clientId} and ${names.clientSecret}`, problem: `are not set, and the config enables ${provider.id}` });
+      continue;
     }
+    for (const issue of providerCredentialIssues(variables, provider.id)) report.problem({ subject: issue.variable, problem: issue.problem });
   }
   const devMode = config?.cookies.devMode ?? false;
   const proxySecretSet = values.has(PROXY_SECRET_VARIABLE);

@@ -15,6 +15,12 @@ const read = (relative: string): string => readFileSync(new URL(relative, import
 /** Variables the example requires beyond those the auth role requires. */
 const REQUIRED_BY_EXAMPLE: ReadonlySet<string> = new Set(["EVO_AUTH_PROXY_SECRET"]);
 
+/**
+ * The ids of the providers the example's config lists, upper-cased as the reference's credential pattern
+ * (EVO_AUTH_{ID}_CLIENT_ID and EVO_AUTH_{ID}_CLIENT_SECRET) writes them: the example signs in with github() only.
+ */
+const EXAMPLE_PROVIDER_IDS: readonly string[] = ["GITHUB"];
+
 interface ProductVariable {
   readonly name: string;
   readonly requiredByAuth: boolean;
@@ -31,14 +37,18 @@ function productVariables(): ProductVariable[] {
   const reference = read("../../../docs/reference/configuration.md");
   const section = reference.slice(reference.indexOf("## Environment variables"));
   for (const part of section.split(/^### /m).slice(1)) {
-    const name = /^`(EVO_AUTH_[A-Z0-9_]+)`/.exec(part)?.[1];
+    const name = /^`(EVO_AUTH_(?:\{ID\}_)?[A-Z0-9_]+)`/.exec(part)?.[1];
     const readBy = /^- Read by: (.*)$/m.exec(part)?.[1];
     if (name === undefined || readBy === undefined) throw new Error("the configuration reference has an environment variable section this test cannot read");
-    variables.push({
-      name,
-      requiredByAuth: readBy.includes("`auth` (required)"),
-      commandLineOwned: /^- Note: the command line writes this variable/m.test(part),
-    });
+    // A provider credential pattern stands for one variable per provider the example configures.
+    const names = name.includes("{ID}") ? EXAMPLE_PROVIDER_IDS.map((id) => name.replace("{ID}", id)) : [name];
+    for (const each of names) {
+      variables.push({
+        name: each,
+        requiredByAuth: readBy.includes("`auth` (required)"),
+        commandLineOwned: /^- Note: the command line writes this variable/m.test(part),
+      });
+    }
   }
   return variables;
 }
