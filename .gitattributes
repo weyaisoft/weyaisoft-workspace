@@ -1,8 +1,4 @@
-# trace: BRN-0001 REQ-0001 ARC-0001 IMP-0001 BRN-0006 REQ-0006 ARC-0006 IMP-0006 BRN-0004 REQ-0004 ARC-0004 IMP-0004
-# The file map merges entry by entry through scripts/merge_trace_map.py once the driver is registered (PRD/README.md).
-PRD/traceability.yaml merge=tracemap
 *.sh text eol=lf
-.githooks/* text eol=lf
 *.bundle binary
 vendor/** -text
 fork/vendor/** -text
