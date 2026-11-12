@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 26,
+  "revision": 27,
   "document": "implementation_plan",
   "status": "accepted",
   "title": "Implementation Plan",
@@ -1601,8 +1601,8 @@
         {
           "id": "IMP-0022",
           "relation": "depends_on",
-          "reviewed_revision": 13,
-          "review_note": "Read IMP-0022 r13 (records pass 5): createTestConfig's default provider is github() with real endpoints, and sign-in tests pass githubForTesting; no change needed here."
+          "reviewed_revision": 14,
+          "review_note": "Read IMP-0022 r14: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
       "history": [
@@ -1952,8 +1952,8 @@
         {
           "id": "IMP-0026",
           "relation": "depends_on",
-          "reviewed_revision": 13,
-          "review_note": "Read IMP-0026 r13 (records pass 5): the handshake's context, marker, fallback and transient rules as built; carried here where this item states the matter."
+          "reviewed_revision": 14,
+          "review_note": "Read IMP-0026 r14: status moved to implemented with evidence, contract unchanged. No change needed here."
         },
         {
           "id": "IMP-0030",
@@ -1976,8 +1976,8 @@
         {
           "id": "IMP-0039",
           "relation": "depends_on",
-          "reviewed_revision": 12,
-          "review_note": "Read IMP-0039 r12 (records pass 5): the four result kinds, createdAt in uat, expiresAt in milliseconds, the subject in preflight and the signer check; carried here where this item states the matter."
+          "reviewed_revision": 13,
+          "review_note": "Read IMP-0039 r13: status moved to implemented with evidence, contract unchanged. No change needed here."
         },
         {
           "id": "REQ-0081",
@@ -2782,11 +2782,11 @@
     },
     {
       "id": "IMP-0018",
-      "revision": 10,
+      "revision": 11,
       "kind": "task",
       "title": "React provider and token manager",
       "description": "Builds: ARC-0017 in packages/react/src/provider. <AuthProvider initialState publicConfig appearance localization> holds the access token in memory only. It starts from initialState (the getAuth result); with none it reads the uat cookie and refreshes at once if it names a session ({signedInSeconds}.{sessionId}), or settles signed out if it is 0, missing or malformed. When initialState is signed out and uat names a session it tries POST /token once; a transient failure leaves uat alone and stays signed out, and a refused token clears as usual. It schedules a refresh 30 seconds before the token's deadline, which is expiresAt - 30,000 when the clocks agree (review 10 section 9 ruling 3), at once when the token expires within 30 seconds, with at least 5 s between timer refreshes, and checks again when the tab becomes visible. A refresh runs inside navigator.locks.request('evo-auth-refresh'); inside the lock it first takes any fresher token another tab has broadcast on the evo-auth BroadcastChannel, adopting one only if its sub and sid equal the tab's own or the tab is signed out and the session named in uat has changed, and only then calls POST {basePath}/token with same-origin credentials, so at most one refresh is in flight across tabs; the result is broadcast. A terminal failure (401) moves to signed out; a transient one (network error, 429, 503) retries with backoff from 1 to 30 seconds, waiting at least any Retry-After, while the current token is valid, which is safe because the previous refresh token stays usable inside the grace window. Without Web Locks it keeps one flight per tab. getToken({force}) waits for a refresh in flight when the token is within 30 seconds of expiry. Sign-out calls POST /signout, broadcasts and navigates to afterSignOutUrl. On mount it removes the loop-guard marker from the address bar with history.replaceState. The provider takes the PublicConfig that core's publicConfig(config) builds (review 10 section 18): basePath, signInUrl, afterSignOutUrl, uatCookieName, loopGuardParam and providers [{id, label}], checked strictly; this task does not build publicConfig, which lives in core. No token is written to localStorage, sessionStorage or a script-readable cookie. Paths it may change: packages/react/src/provider/**, packages/react/src/index.ts, packages/react/test/provider/**. Done when: TST-0017 passes (pnpm test:react test/provider) with fake timers, a fake lock and a fake channel, including two tabs refreshing with one network call, a lost response retried inside the grace window, a broadcast for another user or session ignored, and a signed-out start with uat naming a session making exactly one POST /token. Role: complex-coding. Tests it writes: TST-0017. A tab's own refresh (review 10 section 11): a signed-in tab adopts its own POST /token result only when the sub is the tab's, the sid may differ; a different sub is discarded, the tab becomes signed out locally without broadcasting, retrying or changing cookies, keeps the discarded-from sub for the life of the provider, and useAuth's identityChanged is true from then until the page loads again; a signed-out tab adopts any token; the provider never reloads or navigates by itself. As built (lead rulings): the provider imports nothing from @evo-auth/core, with structural InitialState and PublicConfig types; identity and expiry come from the token's own claims decoded without verification; offset is the browser clock minus the server's, learned from the tab's own POST, and every token's deadline is min(exp x 1000 + offset, receivedAt + (exp - iat) x 1000), computed once on arrival; a token needs a whole-number iat no later than exp; initialState's deadline is exp capped at page load plus the token's life; the fresher token has the larger exp and an expired broadcast is ignored; a broadcast token's sid must equal the session uat names now; every /token status other than 200 and 401, and a 200 with an undecodable token, is transient; getToken({force}) on a signed-out tab makes no request; a failed sign-out POST keeps the state and rejects, and a sign-out broadcast clears without navigating; channel messages are {type: \"token\", accessToken} and {type: \"signed-out\", sessionId}; Appearance is {classNames?, variables?} and Localization a Record<string, string>.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0001",
         "BRN-0002",
@@ -2916,17 +2916,27 @@
         {
           "revision": 10,
           "summary": "Records pass 5 (BRN-0062): the own-refresh identity rule (section 11), the refresh time (section 9), publicConfig built in core (section 18) and the provider as built (lead rulings)."
+        },
+        {
+          "revision": 11,
+          "summary": "Marked implemented: merged as d8e2810; conformance check 3 on cdea436 found every claim of the current text met."
         }
       ],
-      "evidence": []
+      "evidence": [
+        {
+          "path": "packages/react/test/provider/provider.test.ts",
+          "check": "pnpm test:react test/provider",
+          "result": "pass"
+        }
+      ]
     },
     {
       "id": "IMP-0019",
-      "revision": 10,
+      "revision": 11,
       "kind": "task",
       "title": "Styled components and stylesheet",
       "description": "Builds: ARC-0018 styled half and ARC-0019 in packages/react/src/components, appearance and styles.css. SignIn (a card listing the providers from publicConfig), UserButton (an avatar menu following the menu-button pattern with profile and sign out) and UserProfile (linked accounts, live sessions with revoke, and delete account behind a confirmation dialog; on 403 reverification_required it starts reverification with a redirect back to itself carrying evo_reverified=delete, reopens the confirmation on return and needs one more confirmation, so no URL alone deletes an account; the click guards against a stray link and is not a defence against injected script, which the security model says). One CSS file, @evo-auth/react/styles.css; nothing injects styles at run time and no component renders a style attribute. Every colour, radius, spacing and font is a CSS variable (--evo-color-*, --evo-radius-*, --evo-font-*) with no hard-coded colour. The appearance option has classNames (a slot map for every named part, added beside the defaults) and variables (applied after mount through the CSSOM); both have defaults. Keyboard operation for every control, visible focus, modal-dialog focus return and Escape, labelled controls, WCAG 2.2 AA contrast for the default tokens and a layout that works at 320 px. Paths it may change: packages/react/src/components/**, packages/react/src/appearance/**, packages/react/src/localization/** (new keys), packages/react/src/styles.css, packages/react/src/index.ts, packages/react/test/components/**, and the two lists packages/react/test/hooks pins exactly, of localization keys and of root exports (lead ruling). Done when: TST-0018 passes (pnpm test:react test/components): behaviour, keyboard operation, focus return, no style attributes, a contrast calculation over the default tokens and the reverification retry; the 320 px layout is checked in the browser suite. Role: frontend. Tests it writes: TST-0018. As built (lead rulings): UserButton and UserProfile take no props, and UserProfile renders nothing signed out; the profile opens in UserButton's dialog, a native dialog shown with showModal, and reverification returns with evo_reverified=delete, plus evo_profile=menu from that dialog; everything that holds per-user state lives in an inner component keyed by the user id, and the hook useIdentity in components/identity.ts remembers the first identity a component knew, removes markers seen while signed out and lets only that identity act on them; reverifyUrl(config, provider, redirect) returns null for a provider id the public config does not list, and the reverification provider is the first linked account whose id equals a configured one; aria-busy and a busy name on Confirm and Revoke while a request is in flight; variables are applied with element.style.setProperty on the component root, --evo- names only, and the tokens sit on the components' root class with a data-evo-theme override, with --evo-space-* tokens; 39 part names and 33 new localization keys; when GET /sessions is truncated UserProfile shows the sessionsTruncated notice.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0001",
         "BRN-0002",
@@ -3026,8 +3036,8 @@
         {
           "id": "IMP-0043",
           "relation": "depends_on",
-          "reviewed_revision": 9,
-          "review_note": "Read IMP-0043 r9 (records pass 5): useAuth's signOut and identityChanged, truncated, failed and reload(), and the controls as built; carried here where this item states the matter."
+          "reviewed_revision": 10,
+          "review_note": "Read IMP-0043 r10: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
       "history": [
@@ -3070,17 +3080,27 @@
         {
           "revision": 10,
           "summary": "Records pass 5 (BRN-0062): the styled components as built and their paths (lead rulings)."
+        },
+        {
+          "revision": 11,
+          "summary": "Marked implemented: merged as 5a48fbb; conformance check 3 on cdea436 found every claim of the current text met."
         }
       ],
-      "evidence": []
+      "evidence": [
+        {
+          "path": "packages/react/test/components/delete.test.tsx",
+          "check": "pnpm test:react test/components",
+          "result": "pass"
+        }
+      ]
     },
     {
       "id": "IMP-0020",
-      "revision": 10,
+      "revision": 11,
       "kind": "task",
       "title": "Convex React bridge",
       "description": "Builds: ARC-0020 in packages/react/src/convex. ConvexProviderWithEvoAuth wraps Convex's ConvexProviderWithAuth with a useAuth adapter returning {isLoading, isAuthenticated, fetchAccessToken({forceRefreshToken})}, where fetchAccessToken never throws and is stable per user id. The forced-refresh rule in its final form (lead ruling after two review rounds): the adapter keeps the last token it handed Convex for the current user, cleared on a user change and on unmount; a forced call resolves at once with the provider's token when it differs from that one, with no request; otherwise it forces one refresh and, if that gives the same token, re-reads the provider's token every 250 ms until it differs or the provider holds none, resolving null only then; two forced calls share one wait, and unmount or a user change ends it; a call without force resolves with the provider's token or null. Between refreshes only iat, nbf, exp and jti change, so the adapter returns a stable identity and Convex queries do not re-run on a refresh. Paths it may change: packages/react/src/convex/**, packages/react/test/convex/**. Done when: TST-0019 passes (pnpm test:react test/convex): fetchAccessToken passes force through, returns null when signed out, and the adapter object stays the same across a token refresh. Role: standard-coding. Tests it writes: TST-0019. As built: the tests drive Convex's real AuthenticationManager loaded from the installed convex package. Known and logged: a cancelled fetch can still make one forced /token request when the user changes while its first read is pending (fix in the next change that touches the bridge); a page load without server-rendered state costs two /token requests, one with it.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0001",
         "BRN-0002",
@@ -3155,8 +3175,8 @@
         {
           "id": "IMP-0018",
           "relation": "depends_on",
-          "reviewed_revision": 10,
-          "review_note": "Read IMP-0018 r10 (records pass 5): the own-refresh identity rule, identityChanged, the deadline and offset rule, PublicConfig from core and the provider as built; carried here where this item states the matter."
+          "reviewed_revision": 11,
+          "review_note": "Read IMP-0018 r11: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
       "history": [
@@ -3199,9 +3219,19 @@
         {
           "revision": 10,
           "summary": "Records pass 5 (BRN-0062): the forced-refresh rule in its final form (lead ruling)."
+        },
+        {
+          "revision": 11,
+          "summary": "Marked implemented: merged as 17723d9; conformance check 3 on cdea436 found every claim of the current text met."
         }
       ],
-      "evidence": []
+      "evidence": [
+        {
+          "path": "packages/react/test/convex/wait.test.ts",
+          "check": "pnpm test:react test/convex",
+          "result": "pass"
+        }
+      ]
     },
     {
       "id": "IMP-0021",
@@ -3393,11 +3423,11 @@
     },
     {
       "id": "IMP-0022",
-      "revision": 13,
+      "revision": 14,
       "kind": "task",
       "title": "Fake GitHub and test support",
       "description": "Builds: ARC-0025 test support under packages/core/test-support (not shipped). A fake GitHub on node:http with no dependency, started on a free loopback port: authorize redirects back to redirect_uri with a code and the state, the token endpoint checks the client secret, checks the PKCE verifier against the challenge and refuses a redirect_uri that differs from the authorize request's, and /user returns a configurable profile; it can be told to fail each step. A fetch guard registered as a vitest setup file in packages/core/vitest.config.ts that throws on any request to a non-loopback host, so no test calls real GitHub. As built (packages/core/test-support): createFakeGithub and FAKE_GITHUB_CLIENT_ID; the guard installFetchGuard, guardFetch and FetchGuardError, which decides every redirect hop itself and covers fetch only; createTestConfig, whose default provider is github() with its real endpoints, which the fetch guard refuses, so a test that signs in passes githubForTesting with the fake's URLs through the config override (githubForTesting is exported by @evo-auth/core/testing, review 10 section 14); createFailingSigner; and clockFunction. The fake is stricter than GitHub in spending a code on any request that names it and laxer in not checking the PKCE verifier's format. A fake clock, a signer that can be made to fail on demand, and a createTestConfig() that builds a valid configuration and secrets for core tests. createTestConfig() uses the configuration definition and validator of IMP-0007 and fromEnv of IMP-0029, and its configuration is the object validateConfig returns, so the factories, which refuse any other config object (ARC-0004), accept it; and the failing signer stands in for the signing function of the access-token service (IMP-0009) that the signing pipeline injects (IMP-0039). Every process the helpers start runs hidden and stops when the test ends. Paths it may change: packages/core/test-support/**, packages/core/vitest.config.ts. Done when: TST-0030 passes (pnpm test:core test-support): the fake GitHub serves a full authorize, token and user round trip, rejects a wrong verifier, a wrong secret and a mismatched redirect_uri, and the fetch guard throws for a non-loopback host. Role: standard-coding. Tests it writes: TST-0030.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0001",
         "BRN-0002",
@@ -3541,9 +3571,19 @@
         {
           "revision": 13,
           "summary": "Records pass 5 (BRN-0062): corrects createTestConfig's default provider to what was built (lead conformance check)."
+        },
+        {
+          "revision": 14,
+          "summary": "Marked implemented: merged as cd34b6f; conformance check 3 on cdea436 found every claim of the current text met."
         }
       ],
-      "evidence": []
+      "evidence": [
+        {
+          "path": "packages/core/test-support/fake-github.test.ts",
+          "check": "pnpm test:core test-support",
+          "result": "pass"
+        }
+      ]
     },
     {
       "id": "IMP-0023",
@@ -3627,8 +3667,8 @@
         {
           "id": "IMP-0040",
           "relation": "depends_on",
-          "reviewed_revision": 12,
-          "review_note": "Read IMP-0040 r12 (records pass 5): request-time setup, the byte-identical refusal and log line, getEvoIdentity(ctx, config), createAuthApi(components.evoauth, { config, hooks }) and the hook validators; carried here where this item states the matter."
+          "reviewed_revision": 13,
+          "review_note": "Read IMP-0040 r13: status moved to implemented with evidence, contract unchanged. No change needed here."
         },
         {
           "id": "REQ-0025",
@@ -3791,8 +3831,8 @@
         {
           "id": "IMP-0022",
           "relation": "depends_on",
-          "reviewed_revision": 13,
-          "review_note": "Read IMP-0022 r13 (records pass 5): createTestConfig's default provider is github() with real endpoints, and sign-in tests pass githubForTesting; carried here where this item states the matter."
+          "reviewed_revision": 14,
+          "review_note": "Read IMP-0022 r14: status moved to implemented with evidence, contract unchanged. No change needed here."
         },
         {
           "id": "IMP-0046",
@@ -4039,8 +4079,8 @@
         {
           "id": "IMP-0049",
           "relation": "depends_on",
-          "reviewed_revision": 8,
-          "review_note": "Read IMP-0049 r8 (records pass 5): the snippet fixtures, the fourth compatible kind and the snippet check's cleanup; carried here where this item states the matter."
+          "reviewed_revision": 9,
+          "review_note": "Read IMP-0049 r9: status moved to implemented with evidence, contract unchanged. No change needed here."
         },
         {
           "id": "IMP-0041",
@@ -4115,11 +4155,11 @@
     },
     {
       "id": "IMP-0026",
-      "revision": 13,
+      "revision": 14,
       "kind": "task",
       "title": "Handshake endpoint and loop guard",
       "description": "Builds: ARC-0027 in packages/core/src/handshake. handshake(request, ctx) for GET {basePath}/handshake?redirect=; HEAD gets 405 and is never handshaken, and the prefetch refusal comes before any cookie is read: a request carrying a Sec-Purpose or Purpose header whose value contains prefetch is refused before any cookie is read, with status 400, the JSON body {error: invalid_request}, Cache-Control: private, no-store, Vary: Cookie and no Set-Cookie; it rotates nothing, touches no storage and counts toward no bucket. Behind the first-party proxy (IMP-0044) the marker arrives as sent, so this refusal fires there unchanged and the proxy never answers it itself (review 10 section 7 ruling A). It accepts only a relative redirect (validateRedirect with relativeOnly) and falls back to afterSignInUrl; every other response is a 307 with Cache-Control: private, no-store and Vary: Cookie set before any other step, and its Location is built with the URL API from the redirect with the marker {prefix}_hs=1 set in its query, so a redirect containing # cannot push the marker into the fragment. It reads uat and the refresh candidates through createCookies(config).verifiedCandidates(header, macKey), which returns { sessionId, candidates } with sessionId non-null exactly when candidates is non-empty, so route code never holds a session id that came from uat alone; an empty list is the nothing-matched outcome (IMP-0031): with uat 0 or malformed (any form other than the strict one) it ignores every refresh cookie; with no valid candidate (the empty list) it makes no storage call and takes outcome (2) with no bucket counted (review 7 ruling B), and otherwise it passes the session id and the verified candidates to exchangeRefresh, whose matcher (IMP-0051) classifies them. Outcomes: (1) the matching refresh token exchanges, including a grace sibling, goes through the signing pipeline and sets new session, refresh and uat cookies; (2) junk only, nothing matched or a newer generation (invalid_refresh), or another terminal outcome (session_ended, refresh_reuse, including a valid old token beside a live one), clears the session cookie, expires the product's own refresh cookie (host-only: Path={basePath}, no Domain) and sets uat to 0; (3) a transient outcome (rate limited, storage unavailable or signing failed) sets no cookie, leaving the previous refresh token for a retry inside the grace window, and a rate-limited 307 carries Retry-After. The marked redirect makes getAuth render signed out without another handshake, so one navigation gets at most one handshake. The handshake has no per-address bucket (review 8 ruling Q1): junk makes no storage call and counts nowhere; a candidate whose MAC verifies is always read and its outcome is acted on in full (a live match rotates under the per-session success limit (session_refresh), reuse revokes, any other refusal gets the generic refusal); nothing shared can be tripped, so a caller on the same public address cannot switch off reuse detection or block another user's refresh; only the session_refresh bucket inside the exchange counts, and there is no per-session refusal bucket (review 6 ruling 1). The handshake rotates; nothing issues tokens without rotating (review 6 ruling 2). Paths it may change: packages/core/src/handshake/**, packages/core/test/handshake/**, and the loop-guard marker's lines in packages/core/src/cookies/index.ts and packages/core/src/server/index.ts (lead ruling). Done when: TST-0031 passes (pnpm test:core test/handshake): each outcome including the transient one with no Set-Cookie, the marker in the query and not the fragment, absolute and protocol-relative redirects refused, HEAD refused with 405, cache headers on every response, a planted refresh value for another session ignored and not cleared, the real token behind 0, 5 and 50 junk values carrying the uat session id used after one session read, only junk values ending terminal with no storage call and no bucket row, the victim's old token in first, fifth and fiftieth place, presented outside the grace window or after two rotations (inside the window after one rotation it is the previous token and is grace, REQ-0066), revoking the session as refresh_reuse after a thief's rotation, with no history lookup, a live and an old token together revoking the session, a newer generation revoking nothing, a MAC made to fail after commit giving the transient outcome with no Set-Cookie, a prefetch refused with 400, no Set-Cookie and nothing rotated, the same end to end through createAuthProxy in front of a local server running the handshake (a request carrying Sec-Purpose: prefetch gets 400 and the refresh token is not rotated), and concurrent handshakes with one token ending with one live session. Role: complex-coding. Tests it writes: TST-0031. As built (lead rulings): handshake(request, ctx) in src/handshake/index.ts takes ctx {config, cookies, macKey, pipeline}, the pipeline's config, cookies and macKey being ctx's own objects, and checks at the call every member a rotation needs (secrets, storage.exchangeRefresh, cookies.signedIn, clock, refreshToken and signer); loopGuardMarker(config), {name, value: \"1\"} in the cookies module, is the one marker definition, used by getAuth too; a marked path starting with // is refused, checked on the serialised result; an absolute afterSignInUrl on another allowed origin falls back to /; an unexpected throw and the pipeline's refused kind are the transient outcome, logged handshake.failed, and nothing matched is logged handshake.nothing_matched; Retry-After is sent only as a whole number from 1 to 86,400.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0001",
         "BRN-0002",
@@ -4231,8 +4271,8 @@
         {
           "id": "IMP-0039",
           "relation": "depends_on",
-          "reviewed_revision": 12,
-          "review_note": "Read IMP-0039 r12 (records pass 5): the four result kinds, createdAt in uat, expiresAt in milliseconds, the subject in preflight and the signer check; carried here where this item states the matter."
+          "reviewed_revision": 13,
+          "review_note": "Read IMP-0039 r13: status moved to implemented with evidence, contract unchanged. No change needed here."
         },
         {
           "id": "REQ-0081",
@@ -4317,9 +4357,19 @@
         {
           "revision": 13,
           "summary": "Records pass 5 (BRN-0062): the handshake as built (lead rulings)."
+        },
+        {
+          "revision": 14,
+          "summary": "Marked implemented: merged as c3f9a1c; conformance check 3 on cdea436 found every claim of the current text met."
         }
       ],
-      "evidence": []
+      "evidence": [
+        {
+          "path": "packages/core/test/handshake/handshake.test.ts",
+          "check": "pnpm test:core test/handshake",
+          "result": "pass"
+        }
+      ]
     },
     {
       "id": "IMP-0027",
@@ -5705,8 +5755,8 @@
         {
           "id": "IMP-0039",
           "relation": "depends_on",
-          "reviewed_revision": 12,
-          "review_note": "Read IMP-0039 r12 (records pass 5): the four result kinds, createdAt in uat, expiresAt in milliseconds, the subject in preflight and the signer check; carried here where this item states the matter."
+          "reviewed_revision": 13,
+          "review_note": "Read IMP-0039 r13: status moved to implemented with evidence, contract unchanged. No change needed here."
         },
         {
           "id": "IMP-0051",
@@ -6276,11 +6326,11 @@
     },
     {
       "id": "IMP-0039",
-      "revision": 12,
+      "revision": 13,
       "kind": "task",
       "title": "Signing pipeline: commit, then sign, then set cookies",
       "description": "Builds: ARC-0034 in packages/core/src/pipeline. issueSession(ctx, op) runs the four steps in order for the callback, the handshake and POST /token. (1) Preflight: call loadSigningKey(secrets) of the key module (IMP-0030), which takes the active key through signingKey() (imported and proved on first use, IMP-0029) and refuses it unless its recomputed kid is in the public set; a KeysError or SecretsError from it is signing_failed; and make the new nonce (newNonce), its nonceHash and the jti, and at sign-in the new session id (newSessionId, IMP-0006); a missing or malformed key, or one absent from the public set, fails here with signing_failed before any state changes. (2) Commit: one storage operation (completeSignIn or exchangeRefresh) receives only ids and hashes (the new nonce hash, at sign-in the new session id, and the session id in uat with the verified candidates, the non-empty result of createCookies(config).verifiedCandidates(header, macKey)), commits and returns the outcome, the session id and generation the new token carries, and the claim inputs. (3) Compute the new refresh token with refreshToken(macKey, sessionId, generation, nonce) from the values the operation returned, never before the commit (review 7 detail 2), and sign the access token with createAccessTokenSigner(config).signAccessToken(signingKey, input) of the token service (IMP-0009), passing the key from the preflight and the claim inputs with the jti and the issue time (one reading for the whole response); the MAC and the signer are injectable so tests can make either fail. (4) Respond: only after the MAC and signing succeed, one response sets the session, refresh and uat cookies together, each Max-Age the whole seconds left rounded down (Math.floor(msLeft / 1000)); since the writer refuses a Max-Age under 1 (IMP-0031), under one second of session life left counts as expired: the terminal session_ended outcome, with the cookies cleared as below and no signed-in cookie written. If the MAC or signing throws, the response is signing_failed (503) with no session, refresh or uat cookie (the callback still clears its oauth cookie) and the committed change stands; for a sign-in a second operation revokes the just-created session with reason sign_failed; for a rotation the browser keeps its previous refresh token, which the grace window accepts. A terminal refresh failure clears the session cookie, expires the host-only refresh cookie and sets uat to 0; a transient one (rate limited, storage unavailable, signing failed) sets no cookie, and a rate-limited response carries Retry-After. Nothing in a query or mutation signs. Paths it may change: packages/core/src/pipeline/**, packages/core/test/pipeline/**, and the createdAt line of the type fixture packages/core/test/storage/fixtures/storage-types.ts (lead ruling). Done when: TST-0043 passes (pnpm test:core test/pipeline), including an active key absent from the public set refused before any state changes a signing failure that sets no Set-Cookie header, an issued refresh token carrying the generation and session id the operation returned, and a MAC made to throw after commit giving 503 with no Set-Cookie while the committed change stands and a retry inside the window gets a sibling, and a session with under one second left ending as session_ended with no signed-in cookie written. Role: complex-coding. Tests it writes: TST-0043. As built and ruled (review 10 section 9; lead rulings): issueSession builds no Response and returns issued, terminal, transient or refused (ARC-0034); user_refused and session_exists are refused with oauth_failed and no session cookie set or cleared; the cookie writer gets signedInSeconds = floor(createdAt / 1000) at sign-in and at every rotation; the issued result's expiresAt is exp x 1000; the preflight computes accountSubject(provider, providerUserId) at sign-in and passes it to completeSignIn; a storage throw or an outcome the interface does not name is unavailable; issueSession throws only for argument faults and unexpected key-loader errors; the signer's result is checked before any cookie; under one second left on the session or the access token is session_ended.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0001",
         "BRN-0002",
@@ -6432,17 +6482,27 @@
         {
           "revision": 12,
           "summary": "Records pass 5 (BRN-0062): the pipeline's result kinds, createdAt and the unit (section 9), and the subject, adapter faults, signer check and the oauth cookie on a callback failure (lead rulings)."
+        },
+        {
+          "revision": 13,
+          "summary": "Marked implemented: merged as 8fd0d0c; conformance check 3 on cdea436 found every claim of the current text met."
         }
       ],
-      "evidence": []
+      "evidence": [
+        {
+          "path": "packages/core/test/pipeline/pipeline.test.ts",
+          "check": "pnpm test:core test/pipeline",
+          "result": "pass"
+        }
+      ]
     },
     {
       "id": "IMP-0040",
-      "revision": 12,
+      "revision": 13,
       "kind": "task",
       "title": "Convex app-side routes, address and identity helpers",
       "description": "Builds: ARC-0015 app side, ARC-0012 Convex address, in packages/convex/src/client. registerRoutes(http, components.evoauth, {config, hooks}) adds the GET and POST routes under basePath to the app's own router in one call. Those HTTP actions run in the app's context: they read EVO_AUTH_* from the app's process.env through fromEnv(env, 'auth'), make every random value, call GitHub, compute the address HMAC, sign tokens, and call the component's functions with only hashes, ids and request data. A convex storage adapter in this package implements the core storage interface by calling the component. The convex storage adapter is internal to packages/convex/src/client and used only by registerRoutes' HTTP actions. registerRoutes' HTTP actions live in packages/convex/src/client/http-actions.ts and the convex storage adapter in packages/convex/src/client/storage-adapter.ts; they are the only two modules that may reference the component's exchangeRefresh, signOut, reverifyStart and completeSignIn or the adapter's matching operations, which the third lint rule of IMP-0028 enforces. It is exported from no package entry point, and createAuthApi exposes none of exchangeRefresh, signOut, reverifyStart or completeSignIn (condition 2 of ARC-0015). Environment and setup (review 10 section 16 as corrected twice): at load registerRoutes reads no environment and does only what needs none (its options, the validated config, a route clash), registering every route or none (lead ruling); on each auth request the HTTP action builds fromEnv(process.env, 'auth'), the proxy-secret rule and createAuth, with no cache, and calls auth.handler(request, { storage: <a fresh adapter over ctx>, connectionAddress: convexClientAddress(metadata) }) with extras.clock the clock the transactions read (section 10); while the environment is incomplete, or EVO_AUTH_PROXY_SECRET is unset outside the development cookie mode, every auth route answers a response byte-identical to the handler's own unavailable, and each refused request writes one console.warn line, [evo-auth] register_routes.setup_failed with the names at fault and no value. The Convex-like environment, which answers property reads only, is the default in this package's tests. convexClientAddress(request metadata) returns {source: \"convex_dev_metadata\", address}, is used only in that development mode (resolveClientAddress refuses that source as unavailable unless cookies.devMode is on, IMP-0038) and is the only place that knows how Convex derives the address (locally the leftmost X-Forwarded-For entry, taken without validation); otherwise the address comes from the proxy's X-Evo-Client-IP. When resolveClientAddress refuses with unavailable, the HTTP action logs the refusal by event name with the code unavailable, because the error text points the operator at the server log. The HTTP actions verify the Bearer token with core and pass the verified user and session ids into the component, because ctx.auth is null there. authConfigProvider(config) returns the customJwt entry for auth.config.ts: issuer publicUrl, applicationID appId, algorithm ES256 and jwks as the data URI jwksDataUri(publicSetOf(secrets)) of the key module (IMP-0030), where secrets is the render-role object fromEnv returns for the Convex environment: built synchronously from the validated public set, each key reduced to kty, crv, x, y and its recomputed kid, with no removeAfter (review 10 section 4). authConfigProvider calls that builder and reads no EVO_AUTH_* variable itself; EVO_AUTH_JWKS is not a product variable, and the data URI comes from the one EVO_AUTH_PUBLIC_KEYS value, never from a second copy (review 9 ruling 7). getEvoIdentity(ctx, config) returns null without an identity or when its issuer is not exactly config.publicUrl, throws naming the claim only when our own issuer's identity lacks sid or name, and reads picture, not pictureUrl (review 10 section 15). createAuthApi(components.evoauth, { config, hooks }) returns (ctx) => AuthApi for app functions (lead ruling). registerRoutes, createAuthApi, authConfigProvider and getEvoIdentity refuse a config isValidatedConfig rejects with the one message \"@evo-auth/convex: config must be the object validateConfig returned\". Hooks are passed as function references and their handles are made on the first mutation of each request; unknown option keys and hook names are refused. The package exports evoUserValidator, the component's userDoc, and evoSessionIdValidator, v.string(), with a type test that the validator infers core's UserDoc both ways. Paths it may change: packages/convex/src/client/**, packages/convex/test/client/**. Done when: TST-0034, TST-0049 and TST-0067 pass (pnpm test:convex test/client), including every auth route answering the handler's own unavailable response without the proxy secret outside the development cookie mode, the address taken from the proxy header, convexClientAddress returning {source: \"convex_dev_metadata\", address}, an unavailable refusal logged by event name, and no secret passed as a function argument; a type test shows createAuthApi has none of the four, and the packed-manifest check shows the adapter is not reachable from a public entry (TST-0049). Role: complex-coding. Tests it writes: TST-0034, TST-0049, TST-0067. publicSetOf and jwksDataUri come from core's root (review 10 section 12 ruling 2). TST-0034's check-output part belongs to IMP-0042, because the lint boundary forbids the Convex package importing the command line.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0001",
         "BRN-0002",
@@ -6612,9 +6672,19 @@
         {
           "revision": 12,
           "summary": "Records pass 5 (BRN-0062): request-time setup with no cache and the refusal (section 16), the handler call (section 10), getEvoIdentity(ctx, config) and the shared refusal (section 15), createAuthApi's signature and all-or-none registration (lead rulings), and the hook validators."
+        },
+        {
+          "revision": 13,
+          "summary": "Marked implemented: merged as 65410d5, with the request-time setup of 8e6c7b5; conformance check 3 on cdea436 found every claim of the current text met."
         }
       ],
-      "evidence": []
+      "evidence": [
+        {
+          "path": "packages/convex/test/client/routes.test.ts",
+          "check": "pnpm test:convex test/client",
+          "result": "pass"
+        }
+      ]
     },
     {
       "id": "IMP-0041",
@@ -6698,8 +6768,8 @@
         {
           "id": "IMP-0040",
           "relation": "depends_on",
-          "reviewed_revision": 12,
-          "review_note": "Read IMP-0040 r12 (records pass 5): request-time setup, the byte-identical refusal and log line, getEvoIdentity(ctx, config), createAuthApi(components.evoauth, { config, hooks }) and the hook validators; carried here where this item states the matter."
+          "reviewed_revision": 13,
+          "review_note": "Read IMP-0040 r13: status moved to implemented with evidence, contract unchanged. No change needed here."
         },
         {
           "id": "IMP-0006",
@@ -6958,11 +7028,11 @@
     },
     {
       "id": "IMP-0043",
-      "revision": 9,
+      "revision": 10,
       "kind": "task",
       "title": "React hooks, control components and localization",
       "description": "Builds: ARC-0018 non-styled half in packages/react/src/hooks, controls and localization. useAuth() returns {isLoaded, isSignedIn, userId, sessionId, getToken, signOut, identityChanged} (review 10 section 11); useUser<TPublicMetadata>() returns {isLoaded, user, failed, reload()} with the claim fields at once and the GET /me fields (publicMetadata typed by the app, linked accounts) once loaded, isLoaded false and those fields undefined until GET /me answers, and /me refused unless its user id is the context's; useSessions() returns {isLoaded, sessions, truncated, failed, reload(), revoke(id)} over GET /sessions and POST /sessions/revoke, and revoking the tab's own session is followed by getToken({force: true}); reload() sends one request at a time, starts no timer and ignores Retry-After; RevokeError {status, code}, with codes unknown, unreachable and unauthenticated, is a value export (lead rulings). SignedIn, SignedOut, AuthLoading and RedirectToSignIn, which navigates to signInUrl with redirect set to the current path and query, a relative path the redirect rule accepts, and keeps nothing in sessionStorage. Unstyled SignInButton (a top-level navigation to {basePath}/{provider}/start?redirect=) and SignOutButton, both buttons whose redirect is worked out at click time, SignOutButton taking onError; the root does not export AuthContext, useAuthContext or useLocalization; the localization keys include signInWith and signOut (lead rulings). A localization object, English by default, merged over the defaults so a partial override works, which every visible string in the package comes from. Paths it may change: packages/react/src/hooks/**, packages/react/src/controls/**, packages/react/src/localization/**, packages/react/src/index.ts, packages/react/test/hooks/**. Done when: TST-0050 passes (pnpm test:react test/hooks): every hook state, the typed publicMetadata, RedirectToSignIn producing a relative redirect, and a partial localization override. Role: standard-coding. Tests it writes: TST-0050.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0001",
         "BRN-0002",
@@ -7050,8 +7120,8 @@
         {
           "id": "IMP-0018",
           "relation": "depends_on",
-          "reviewed_revision": 10,
-          "review_note": "Read IMP-0018 r10 (records pass 5): the own-refresh identity rule, identityChanged, the deadline and offset rule, PublicConfig from core and the provider as built; carried here where this item states the matter."
+          "reviewed_revision": 11,
+          "review_note": "Read IMP-0018 r11: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
       "history": [
@@ -7090,9 +7160,19 @@
         {
           "revision": 9,
           "summary": "Records pass 5 (BRN-0062): identityChanged and signOut on useAuth (section 11), truncated (section 8) and the hooks and controls as built (lead rulings)."
+        },
+        {
+          "revision": 10,
+          "summary": "Marked implemented: merged as c9fc6e3; conformance check 3 on cdea436 found every claim of the current text met."
         }
       ],
-      "evidence": []
+      "evidence": [
+        {
+          "path": "packages/react/test/hooks/hooks.test.tsx",
+          "check": "pnpm test:react test/hooks",
+          "result": "pass"
+        }
+      ]
     },
     {
       "id": "IMP-0044",
@@ -7390,14 +7470,14 @@
         {
           "id": "IMP-0018",
           "relation": "depends_on",
-          "reviewed_revision": 10,
-          "review_note": "Read IMP-0018 r10 (records pass 5): the own-refresh identity rule, identityChanged, the deadline and offset rule, PublicConfig from core and the provider as built; carried here where this item states the matter."
+          "reviewed_revision": 11,
+          "review_note": "Read IMP-0018 r11: status moved to implemented with evidence, contract unchanged. No change needed here."
         },
         {
           "id": "IMP-0020",
           "relation": "depends_on",
-          "reviewed_revision": 10,
-          "review_note": "Read IMP-0020 r10 (records pass 5): the bridge's forced-refresh rule in its final form; carried here where this item states the matter."
+          "reviewed_revision": 11,
+          "review_note": "Read IMP-0020 r11: status moved to implemented with evidence, contract unchanged. No change needed here."
         },
         {
           "id": "IMP-0021",
@@ -7552,14 +7632,14 @@
         {
           "id": "IMP-0019",
           "relation": "depends_on",
-          "reviewed_revision": 10,
-          "review_note": "Read IMP-0019 r10 (records pass 5): the per-user state rule, reverifyUrl, the busy state and the styling rules as built; carried here where this item states the matter."
+          "reviewed_revision": 11,
+          "review_note": "Read IMP-0019 r11: status moved to implemented with evidence, contract unchanged. No change needed here."
         },
         {
           "id": "IMP-0043",
           "relation": "depends_on",
-          "reviewed_revision": 9,
-          "review_note": "Read IMP-0043 r9 (records pass 5): useAuth's signOut and identityChanged, truncated, failed and reload(), and the controls as built; carried here where this item states the matter."
+          "reviewed_revision": 10,
+          "review_note": "Read IMP-0043 r10: status moved to implemented with evidence, contract unchanged. No change needed here."
         },
         {
           "id": "IMP-0045",
@@ -7898,8 +7978,8 @@
         {
           "id": "IMP-0049",
           "relation": "depends_on",
-          "reviewed_revision": 8,
-          "review_note": "Read IMP-0049 r8 (records pass 5): the snippet fixtures, the fourth compatible kind and the snippet check's cleanup; carried here where this item states the matter."
+          "reviewed_revision": 9,
+          "review_note": "Read IMP-0049 r9: status moved to implemented with evidence, contract unchanged. No change needed here."
         },
         {
           "id": "ARC-0015",
@@ -8036,8 +8116,8 @@
         {
           "id": "IMP-0022",
           "relation": "depends_on",
-          "reviewed_revision": 13,
-          "review_note": "Read IMP-0022 r13 (records pass 5): createTestConfig's default provider is github() with real endpoints, and sign-in tests pass githubForTesting; no change needed here."
+          "reviewed_revision": 14,
+          "review_note": "Read IMP-0022 r14: status moved to implemented with evidence, contract unchanged. No change needed here."
         },
         {
           "id": "REQ-0019",
@@ -9503,8 +9583,8 @@
         {
           "id": "IMP-0022",
           "relation": "depends_on",
-          "reviewed_revision": 13,
-          "review_note": "Read IMP-0022 r13 (records pass 5): createTestConfig's default provider is github() with real endpoints, and sign-in tests pass githubForTesting; no change needed here."
+          "reviewed_revision": 14,
+          "review_note": "Read IMP-0022 r14: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
       "history": [
@@ -9963,11 +10043,11 @@
     },
     {
       "id": "TST-0017",
-      "revision": 10,
+      "revision": 11,
       "kind": "automated_test",
       "title": "React provider and token manager",
       "description": "Layer: React with jsdom. Proves: The provider holds the token in memory, refreshes before expiry, and shares one refresh across tabs. How: With fake timers, a fake lock and a fake BroadcastChannel: start from initialState; start with none and a uat naming a session ({signedInSeconds}.{sessionId}), with uat 0 and with a malformed uat; start signed out with uat naming a session and check exactly one POST /token, with a transient failure leaving uat alone; advance to 30 seconds before exp and check one POST /token; run two providers (two tabs) and check one network call and both get the token; return 401 and check signed out; return 429 and 503 and check backoff from 1 to 30 seconds with the current token still valid and waiting at least any Retry-After; lose a response and retry; broadcast a token for another user or session and check it is ignored; remove Web Locks and check one flight per tab; check the loop-guard marker is removed with replaceState; scan localStorage, sessionStorage and document.cookie for the token. Passes when: each case ends in the stated state, exactly one refresh is in flight across the two tabs, a terminal failure never retries, a broadcast for another user or session is never adopted, and the token is found in none of the three stores. Written by IMP-0018. Also (review 10 section 11; lead rulings): two tabs signed in as one user, then a sign-in as another user in the second tab, and the first tab's own refresh answering with the other user's token; the same user signing in again (new sid); a browser clock 10 minutes ahead of and behind the server; a broadcast token delivered after its expiry; a token with no iat. Passes when also: the different-sub token is discarded, never handed to getToken, the tab is signed out locally with nothing broadcast, no retry and no cookie change, and identityChanged is true; a new sid for the same sub is adopted; deadlines follow min(exp x 1000 + offset, receivedAt + (exp - iat) x 1000), with no back-to-back refreshes at any skew and at least 5 s between timer refreshes; the late broadcast is ignored; a token without a whole-number iat is refused.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0001",
         "BRN-0002",
@@ -10041,8 +10121,8 @@
         {
           "id": "IMP-0018",
           "relation": "depends_on",
-          "reviewed_revision": 10,
-          "review_note": "Read IMP-0018 r10 (records pass 5): the own-refresh identity rule, identityChanged, the deadline and offset rule, PublicConfig from core and the provider as built; carried here where this item states the matter."
+          "reviewed_revision": 11,
+          "review_note": "Read IMP-0018 r11: status moved to implemented with evidence, contract unchanged. No change needed here."
         },
         {
           "id": "REQ-0090",
@@ -10091,17 +10171,27 @@
         {
           "revision": 10,
           "summary": "Records pass 5 (BRN-0062): the two-tab identity tests (section 11) and the timing rule."
+        },
+        {
+          "revision": 11,
+          "summary": "Marked implemented: written by IMP-0018; conformance check 3 on cdea436 found its cases present and passing."
         }
       ],
-      "evidence": []
+      "evidence": [
+        {
+          "path": "packages/react/test/provider/provider.test.ts",
+          "check": "pnpm test:react test/provider",
+          "result": "pass"
+        }
+      ]
     },
     {
       "id": "TST-0018",
-      "revision": 10,
+      "revision": 11,
       "kind": "automated_test",
       "title": "Components: behaviour, keyboard, contrast, CSP",
       "description": "Layer: React with jsdom. Proves: SignIn, UserButton and UserProfile work from the keyboard, follow the dialog patterns, use only variables and class slots, and add no inline style. How: Render each component; drive them with key events only (Tab, Enter, Space, arrows, Escape); check focus returns after a dialog closes; scan the output for style attributes and inline scripts; check classNames slots are added beside the defaults; compute contrast for every colour token pair in styles.css; run UserProfile delete with a reverification_required answer and check it starts reverification, returns, reopens the dialog and needs a second confirmation; apply variables through the CSSOM. Passes when: every control is reachable and operable by keyboard, focus returns, no style attribute or inline script exists, every token pair meets WCAG 2.2 AA, the delete needs two confirmations after reverification, and an override of a variable takes effect. Written by IMP-0019. Also (lead rulings): switch the provider to another user while the delete confirmation and the profile dialog are open; load signed out with evo_reverified=delete in the address; give the first linked account a provider id the public config does not list; send a revoke and a delete that stay in flight. Passes when also: neither the dialog nor the confirmation carries over to the next user; markers seen while signed out open nothing; reverifyUrl returns null for the unlisted id; Confirm and Revoke carry aria-busy and a busy name while in flight; when GET /sessions is truncated the sessionsTruncated notice shows.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0001",
         "BRN-0002",
@@ -10183,8 +10273,8 @@
         {
           "id": "IMP-0019",
           "relation": "depends_on",
-          "reviewed_revision": 10,
-          "review_note": "Read IMP-0019 r10 (records pass 5): the per-user state rule, reverifyUrl, the busy state and the styling rules as built; carried here where this item states the matter."
+          "reviewed_revision": 11,
+          "review_note": "Read IMP-0019 r11: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
       "history": [
@@ -10227,17 +10317,27 @@
         {
           "revision": 10,
           "summary": "Records pass 5 (BRN-0062): the per-user state, marker, reverifyUrl and busy-state cases."
+        },
+        {
+          "revision": 11,
+          "summary": "Marked implemented: written by IMP-0019; conformance check 3 on cdea436 found its cases present and passing."
         }
       ],
-      "evidence": []
+      "evidence": [
+        {
+          "path": "packages/react/test/components/delete.test.tsx",
+          "check": "pnpm test:react test/components",
+          "result": "pass"
+        }
+      ]
     },
     {
       "id": "TST-0019",
-      "revision": 10,
+      "revision": 11,
       "kind": "automated_test",
       "title": "Convex bridge",
       "description": "Layer: React with jsdom. Proves: The Convex auth adapter passes the force flag through, returns null when signed out and stays stable across refreshes. How: Render ConvexProviderWithEvoAuth with a fake Convex client; call fetchAccessToken with forceRefreshToken true and false while signed in and out; refresh the token and compare the adapter object before and after. Also, with Convex's real AuthenticationManager: a forced fetch when the provider holds a token Convex has not seen, one when it holds the same token and its refresh fails for a passing reason, and a user change during the wait. Passes when: a forced call resolves at once with a token that differs from the last one handed to Convex, waits otherwise until the token differs or there is none, never throws, and ends its wait on unmount or a user change (lead ruling); force is forwarded as given, a signed-out call returns null, the adapter identity does not change on a refresh, and the isLoading and isAuthenticated values follow the provider state. Written by IMP-0020.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0001",
         "BRN-0002",
@@ -10300,8 +10400,8 @@
         {
           "id": "IMP-0020",
           "relation": "depends_on",
-          "reviewed_revision": 10,
-          "review_note": "Read IMP-0020 r10 (records pass 5): the bridge's forced-refresh rule in its final form; carried here where this item states the matter."
+          "reviewed_revision": 11,
+          "review_note": "Read IMP-0020 r11: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
       "history": [
@@ -10344,9 +10444,19 @@
         {
           "revision": 10,
           "summary": "Records pass 5 (BRN-0062): the forced-refresh rule in its final form."
+        },
+        {
+          "revision": 11,
+          "summary": "Marked implemented: written by IMP-0020; conformance check 3 on cdea436 found its cases present and passing."
         }
       ],
-      "evidence": []
+      "evidence": [
+        {
+          "path": "packages/react/test/convex/wait.test.ts",
+          "check": "pnpm test:react test/convex",
+          "result": "pass"
+        }
+      ]
     },
     {
       "id": "TST-0020",
@@ -11594,11 +11704,11 @@
     },
     {
       "id": "TST-0030",
-      "revision": 10,
+      "revision": 11,
       "kind": "automated_test",
       "title": "Tests make no live calls",
       "description": "Layer: core test support. Proves: No test reaches a real provider or any non-loopback host. How: Run the core suite with the fetch guard on; run a deliberate fetch to a non-loopback host inside a test and expect the guard to throw; check the fake GitHub is the only server the OAuth tests talk to. The guard covers fetch only and decides every redirect hop itself. Passes when: the suite passes with the guard on, the deliberate call throws, and no test file configures a real provider URL. Written by IMP-0022.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0001",
         "BRN-0002",
@@ -11668,8 +11778,8 @@
         {
           "id": "IMP-0022",
           "relation": "depends_on",
-          "reviewed_revision": 13,
-          "review_note": "Read IMP-0022 r13 (records pass 5): createTestConfig's default provider is github() with real endpoints, and sign-in tests pass githubForTesting; no change needed here."
+          "reviewed_revision": 14,
+          "review_note": "Read IMP-0022 r14: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
       "history": [
@@ -11712,17 +11822,27 @@
         {
           "revision": 10,
           "summary": "Records pass 4 (BRN-0061): the guard covers fetch only and decides every redirect hop (BRN-0061 F)."
+        },
+        {
+          "revision": 11,
+          "summary": "Marked implemented: written by IMP-0022; conformance check 3 on cdea436 found its cases present and passing."
         }
       ],
-      "evidence": []
+      "evidence": [
+        {
+          "path": "packages/core/test-support/fake-github.test.ts",
+          "check": "pnpm test:core test-support",
+          "result": "pass"
+        }
+      ]
     },
     {
       "id": "TST-0031",
-      "revision": 11,
+      "revision": 12,
       "kind": "automated_test",
       "title": "Handshake rotates and the loop guard ends",
       "description": "Layer: core on the in-memory adapter, and for one prefetch case end to end through createAuthProxy (IMP-0044) in front of a local server running the handshake (review 10 section 7). Proves: The handshake rotates the refresh token, redirects once with the marker, and a navigation gets at most one handshake even when every cookie is dropped. How: Call the handshake with: a good refresh cookie; a grace sibling; a missing cookie; an unknown, used and revoked token; a rate-limited and a failing-signer case; two refresh values where one matches uat and one belongs to another session; 0, 5 and 50 junk values carrying the uat session id placed before the real one; 0, 1 and 50 junk values and no valid one; the victim's old token in first, fifth and fiftieth place after a thief has rotated, outside the grace window and after two rotations, and once inside the window after one rotation; a live and an old token together; a valid token on a newer generation; a refresh MAC made to fail after commit; a prefetch marked with Sec-Purpose: prefetch and one marked with Purpose: prefetch, and a Sec-Purpose: prefetch handshake sent through the proxy with a good refresh cookie; uat 0 and a malformed uat; a relative, an absolute and a protocol-relative redirect; HEAD. Then chain getAuth and the handshake with a client that drops every Set-Cookie. Passes when: every GET response other than the prefetch refusal is a 307 with the cache headers and the marker in the query; a prefetch gets 400 {error: invalid_request} with Cache-Control: private, no-store, Vary: Cookie and no Set-Cookie, rotates nothing and reads no storage; the prefetch sent through the proxy gets the same 400 and the refresh token is not rotated; the good token rotates and sets session, refresh and uat; terminal outcomes clear the session cookie, expire the host-only refresh cookie and set uat to 0, and no Set-Cookie carries a Domain attribute; transient outcomes (rate limited with Retry-After, signing failure, storage failure) set none; behind junk values the real token rotates after one session read; with only junk values the outcome is terminal with zero storage calls and no bucket row; after a thief's rotation the victim's old token in each place, outside the window or after two rotations, revokes the session as refresh_reuse, detected by MAC and generation with no history lookup, while inside the window after one rotation it is the previous token and is accepted as grace; a live and an old token together revoke the session; a newer generation is terminal and revokes nothing; the MAC failure after commit is transient with no Set-Cookie; HEAD gets 405; absolute redirects fall back; the chain with dropped cookies takes exactly one handshake and renders signed out; two concurrent handshakes end with one live session. Written by IMP-0026. Also (lead rulings): a marked redirect starting with //, an absolute afterSignInUrl on another allowed origin, and a pipeline made to throw. Passes when also: the // path is refused, the off-site afterSignInUrl falls back to /, and the throw is the transient outcome with no cookie and the loop guard still ending the chain.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0001",
         "BRN-0002",
@@ -11798,8 +11918,8 @@
         {
           "id": "IMP-0026",
           "relation": "depends_on",
-          "reviewed_revision": 13,
-          "review_note": "Read IMP-0026 r13 (records pass 5): the handshake's context, marker, fallback and transient rules as built; carried here where this item states the matter."
+          "reviewed_revision": 14,
+          "review_note": "Read IMP-0026 r14: status moved to implemented with evidence, contract unchanged. No change needed here."
         },
         {
           "id": "IMP-0021",
@@ -11870,9 +11990,19 @@
         {
           "revision": 11,
           "summary": "Records pass 5 (BRN-0062): the // refusal, the off-site fallback and the throw case."
+        },
+        {
+          "revision": 12,
+          "summary": "Marked implemented: written by IMP-0026; conformance check 3 on cdea436 found its cases present and passing."
         }
       ],
-      "evidence": []
+      "evidence": [
+        {
+          "path": "packages/core/test/handshake/handshake.test.ts",
+          "check": "pnpm test:core test/handshake",
+          "result": "pass"
+        }
+      ]
     },
     {
       "id": "TST-0032",
@@ -12144,11 +12274,11 @@
     },
     {
       "id": "TST-0034",
-      "revision": 10,
+      "revision": 11,
       "kind": "automated_test",
       "title": "One public URL everywhere",
       "description": "Layer: Convex adapter unit with convex-test. Proves: The issuer, audience, OAuth callback and JWKS location all derive from publicUrl and appId. How: Build a config with publicUrl and appId; read the token iss and aud, the callback URL the provider receives, the customJwt entry from authConfigProvider, and the check output; change publicUrl and compare again; try a publicUrl with a query, a fragment or a path that differs from basePath. Also call getEvoIdentity(ctx, config) with no identity, an identity from another issuer, one from our issuer lacking sid or name, and a valid one, and call registerRoutes, createAuthApi, authConfigProvider and getEvoIdentity with a config validateConfig did not return (review 10 section 15). The check output part is proven when IMP-0042 is built, because the lint boundary keeps the Convex package from importing the command line. Passes when: getEvoIdentity returns null for no identity and another issuer, throws naming the claim for our issuer's incomplete identity and returns the user for the valid one; the four refuse the config with one message; all four values follow publicUrl and appId, the customJwt issuer equals the token iss, the callback is {publicUrl}/{id}/callback, and the invalid publicUrl forms are refused by the validator. Written by IMP-0040.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0001",
         "BRN-0002",
@@ -12218,8 +12348,8 @@
         {
           "id": "IMP-0040",
           "relation": "depends_on",
-          "reviewed_revision": 12,
-          "review_note": "Read IMP-0040 r12 (records pass 5): request-time setup, the byte-identical refusal and log line, getEvoIdentity(ctx, config), createAuthApi(components.evoauth, { config, hooks }) and the hook validators; carried here where this item states the matter."
+          "reviewed_revision": 13,
+          "review_note": "Read IMP-0040 r13: status moved to implemented with evidence, contract unchanged. No change needed here."
         },
         {
           "id": "IMP-0042",
@@ -12268,9 +12398,19 @@
         {
           "revision": 10,
           "summary": "Records pass 5 (BRN-0062): getEvoIdentity(ctx, config) and the four refusals (section 15), and the check output part's dependency on IMP-0042."
+        },
+        {
+          "revision": 11,
+          "summary": "Marked implemented: written by IMP-0040; conformance check 3 on cdea436 found its cases present and passing."
         }
       ],
-      "evidence": []
+      "evidence": [
+        {
+          "path": "packages/convex/test/client/auth-config.test.ts",
+          "check": "pnpm test:convex test/client",
+          "result": "pass"
+        }
+      ]
     },
     {
       "id": "TST-0035",
@@ -13053,8 +13193,8 @@
         {
           "id": "IMP-0022",
           "relation": "depends_on",
-          "reviewed_revision": 13,
-          "review_note": "Read IMP-0022 r13 (records pass 5): createTestConfig's default provider is github() with real endpoints, and sign-in tests pass githubForTesting; no change needed here."
+          "reviewed_revision": 14,
+          "review_note": "Read IMP-0022 r14: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
       "history": [
@@ -13343,11 +13483,11 @@
     },
     {
       "id": "TST-0043",
-      "revision": 10,
+      "revision": 11,
       "kind": "automated_test",
       "title": "Signing failure path: no cookie and a recoverable state",
       "description": "Layer: core on the in-memory adapter with a failing signer. Proves: A signing failure never sets a cookie and leaves the account in a state the user can recover from. How: Call issueSession for a sign-in and for a rotation with the signer made to throw (the callback, POST /token and handshake routes use it, and TST-0031 and TST-0036 repeat the failure through those routes). Also remove the private key (preflight failure), malform it, and give a key whose thumbprint is absent from the public set. Make the refresh MAC throw after commit, for a rotation and a sign-in. Then retry the rotation with the previous refresh token. Rotate a session with 1,400 ms and with 400 ms of life left. Passes when: every failure answers signing_failed (503) with no Set-Cookie header of any name; a missing or malformed key, or one absent from the public set, fails before any state changes; a failed sign-in leaves its session revoked with reason sign_failed; a MAC failure after commit behaves like a signing failure, with the committed change standing; after a failed rotation the previous token works inside the grace window and the retry gets a sibling; with a window of 0 the retry revokes the session; the rotation with 1,400 ms left sets the refresh and uat cookies with Max-Age=1, and the one with 400 ms left ends as session_ended, clearing the cookies with no signed-in cookie written. Written by IMP-0039. Also (review 10 section 9; lead rulings): rotate twice and compare uat's number with the session's createdAt; read the issued result's expiresAt; complete a sign-in that storage refuses as user_refused and as session_exists; make the adapter throw and resolve to null; make the signer return an empty token and an exp past the session's expiry; the 1,400 ms case pins the clock's phase within the second. Passes when also: uat's number is floor(createdAt / 1000) at sign-in and after each rotation; expiresAt is exp x 1000; the refused sign-in is the refused kind with oauth_failed and no cookie set or cleared; the adapter faults are unavailable with no cookie; a bad signer result is signing_failed with no cookie.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0001",
         "BRN-0002",
@@ -13417,8 +13557,8 @@
         {
           "id": "IMP-0039",
           "relation": "depends_on",
-          "reviewed_revision": 12,
-          "review_note": "Read IMP-0039 r12 (records pass 5): the four result kinds, createdAt in uat, expiresAt in milliseconds, the subject in preflight and the signer check; carried here where this item states the matter."
+          "reviewed_revision": 13,
+          "review_note": "Read IMP-0039 r13: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
       "history": [
@@ -13461,9 +13601,19 @@
         {
           "revision": 10,
           "summary": "Records pass 5 (BRN-0062): createdAt in uat, expiresAt in milliseconds, the refused kind, adapter faults and the signer check."
+        },
+        {
+          "revision": 11,
+          "summary": "Marked implemented: written by IMP-0039; conformance check 3 on cdea436 found its cases present and passing."
         }
       ],
-      "evidence": []
+      "evidence": [
+        {
+          "path": "packages/core/test/pipeline/pipeline.test.ts",
+          "check": "pnpm test:core test/pipeline",
+          "result": "pass"
+        }
+      ]
     },
     {
       "id": "TST-0044",
@@ -13967,8 +14117,8 @@
         {
           "id": "IMP-0040",
           "relation": "depends_on",
-          "reviewed_revision": 12,
-          "review_note": "Read IMP-0040 r12 (records pass 5): request-time setup, the byte-identical refusal and log line, getEvoIdentity(ctx, config), createAuthApi(components.evoauth, { config, hooks }) and the hook validators; carried here where this item states the matter."
+          "reviewed_revision": 13,
+          "review_note": "Read IMP-0040 r13: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
       "history": [
@@ -14145,11 +14295,11 @@
     },
     {
       "id": "TST-0049",
-      "revision": 10,
+      "revision": 11,
       "kind": "automated_test",
       "title": "Convex routes, hooks, auth config and identity",
       "description": "Layer: convex-test with HTTP actions. Proves: The app-side half of the Convex adapter keeps secrets in the app, passes only hashes to the component and gives Convex a working identity. How: Mount registerRoutes in a test router; run sign-in and refresh; record every argument of every component call and search it for the markers of the secrets and tokens; make a hook function handle throw; read the customJwt entry and decode the data-URI JWKS; call getEvoIdentity; call convexClientAddress with a forged X-Forwarded-For (development mode only); list the public exports of every entry point of @evo-auth/convex and the members of createAuthApi, with a type test and the packed-manifest check. Passes when: no component argument holds a secret, key or raw token; the throwing hook rolls back the component and the caller write; the decoded JWKS equals jwksBody(publicSetOf(secrets)) for the same environment, each key exactly kty, crv, x, y and its recomputed kid with no removeAfter, and the entry is returned synchronously; the identity has picture and no pictureUrl; the address function is the only reader of request metadata and is used only in the development cookie mode, and the address otherwise comes from the proxy header; none of exchangeRefresh, signOut, reverifyStart or completeSignIn, nor the convex storage adapter, is reachable from a public entry point or from createAuthApi (condition 2 of ARC-0015, review 8). Written by IMP-0040. Also (review 10 section 16 as corrected twice): run the routes with the Convex-like environment, which answers property reads only; leave a variable unset, then set it with no new registration; set each variable to a recognisable value and trigger the refusal; type-check evoUserValidator against core's UserDoc. Passes when also: nothing is read at load and each request builds its setup; the refusal is byte-identical to the handler's own unavailable response; the log line names the missing variables and no value; a changed variable is used by the next request; Infer<typeof evoUserValidator> equals UserDoc both ways.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0001",
         "BRN-0002",
@@ -14231,8 +14381,8 @@
         {
           "id": "IMP-0040",
           "relation": "depends_on",
-          "reviewed_revision": 12,
-          "review_note": "Read IMP-0040 r12 (records pass 5): request-time setup, the byte-identical refusal and log line, getEvoIdentity(ctx, config), createAuthApi(components.evoauth, { config, hooks }) and the hook validators; carried here where this item states the matter."
+          "reviewed_revision": 13,
+          "review_note": "Read IMP-0040 r13: status moved to implemented with evidence, contract unchanged. No change needed here."
         },
         {
           "id": "IMP-0016",
@@ -14281,17 +14431,27 @@
         {
           "revision": 10,
           "summary": "Records pass 5 (BRN-0062): request-time setup, the byte-identical refusal, the log line and the validator type test (section 16)."
+        },
+        {
+          "revision": 11,
+          "summary": "Marked implemented: written by IMP-0040; conformance check 3 on cdea436 found its cases present and passing."
         }
       ],
-      "evidence": []
+      "evidence": [
+        {
+          "path": "packages/convex/test/client/routes.test.ts",
+          "check": "pnpm test:convex test/client",
+          "result": "pass"
+        }
+      ]
     },
     {
       "id": "TST-0050",
-      "revision": 9,
+      "revision": 10,
       "kind": "automated_test",
       "title": "React hooks and control components",
       "description": "Layer: React with jsdom. Proves: The hooks report the right state, RedirectToSignIn sends a safe relative redirect, and strings can be overridden. How: Render useAuth, useUser and useSessions in each provider state; check GET /me fields appear after load; revoke through useSessions; render SignedIn, SignedOut, AuthLoading; render RedirectToSignIn at a path with a query and check the redirect value and that sessionStorage is untouched; override one localization string and leave the rest. Passes when: each hook returns the documented shape in each state, the redirect value is a relative path the redirect rule accepts, nothing is stored in sessionStorage, and a partial localization override changes only that string. Written by IMP-0043. Also (review 10 section 11; lead rulings): read identityChanged and signOut from useAuth; truncated from useSessions; make GET /me fail and call reload(); revoke the tab's own session. Passes when also: identityChanged follows the provider, failed is true after a failed load and reload() sends one request at a time, truncated follows the body, and revoking the own session forces a token refresh.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0001",
         "BRN-0002",
@@ -14367,8 +14527,8 @@
         {
           "id": "IMP-0043",
           "relation": "depends_on",
-          "reviewed_revision": 9,
-          "review_note": "Read IMP-0043 r9 (records pass 5): useAuth's signOut and identityChanged, truncated, failed and reload(), and the controls as built; carried here where this item states the matter."
+          "reviewed_revision": 10,
+          "review_note": "Read IMP-0043 r10: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
       "history": [
@@ -14407,9 +14567,19 @@
         {
           "revision": 9,
           "summary": "Records pass 5 (BRN-0062): identityChanged, truncated, failed and reload()."
+        },
+        {
+          "revision": 10,
+          "summary": "Marked implemented: written by IMP-0043; conformance check 3 on cdea436 found its cases present and passing."
         }
       ],
-      "evidence": []
+      "evidence": [
+        {
+          "path": "packages/react/test/hooks/hooks.test.tsx",
+          "check": "pnpm test:react test/hooks",
+          "result": "pass"
+        }
+      ]
     },
     {
       "id": "TST-0051",
@@ -15742,8 +15912,8 @@
         {
           "id": "IMP-0022",
           "relation": "depends_on",
-          "reviewed_revision": 13,
-          "review_note": "Read IMP-0022 r13 (records pass 5): createTestConfig's default provider is github() with real endpoints, and sign-in tests pass githubForTesting; no change needed here."
+          "reviewed_revision": 14,
+          "review_note": "Read IMP-0022 r14: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
       "history": [
@@ -16223,11 +16393,11 @@
     },
     {
       "id": "IMP-0049",
-      "revision": 8,
+      "revision": 9,
       "kind": "task",
       "title": "Upgrade policy, supported versions and repository checks",
       "description": "Builds: the upgrade and version pages of ARC-0038 and the repository checks of ARC-0025. docs/upgrading.md states the upgrade policy of REQ-0085: semantic versioning, a minor version may break before 1.0.0, every breaking change is listed under its version in the CHANGELOG with the upgrade steps, and a change to the Convex component's tables is either backward compatible (new optional fields, new tables, new indexes, and a literal union that gains members and loses none, with the rollback note of a new optional field) or ships with a migration the upgrade notes describe, and a field is never removed or retyped in the same release that stops writing it. docs/supported-versions.md lists the versions of Node, pnpm, Convex, React, TanStack Start and the three browsers that a recorded full-suite run passed on, and only those. scripts/check-snippets.mjs type-checks every documented mount snippet in README.md and docs under strict TypeScript against the built package types (REQ-0057), and runs on fixture snippets with one bad fixture that must fail. scripts/check-schema.mjs compares the component's tables with the previous release's schema snapshot in scripts/fixtures/schema and fails when a table or field is lost or retyped, a field is new and required, or an optional field becomes required; a literal union that gains members and loses none passes, a narrowed or replaced one fails, and indexes are recorded but not compared (review 10 section 17 ruling 2; lead ruling); until the first release the snapshot is the current schema, refreshed with --write-snapshot. scripts/check-versions.mjs reads the versions the full suite recorded for its passing run and fails when a version in docs/supported-versions.md is not among them. A rotation test in tests/rotation replaces the master secret in a fixture deployment and shows that an earlier sealed sign-in cookie is refused, an existing session's refresh token is treated as junk with no storage read and no revocation, so the session no longer refreshes, and the limiter counts from zero (REQ-0084). Paths it may change: docs/upgrading.md, docs/supported-versions.md, docs/tested-versions.json (committed with no runs; the gate task appends to it), three script lines of the root package.json and one project entry of vitest.config.ts (lead ruling), scripts/check-snippets.mjs, scripts/check-schema.mjs, scripts/check-versions.mjs, scripts/fixtures/snippets/**, scripts/fixtures/schema/**, scripts/fixtures/versions/**, tests/rotation/**. Done when: TST-0069, TST-0070 and TST-0071 pass (pnpm check:snippets, pnpm check:schema and pnpm check:versions on their fixtures, each failing on its bad fixture, and the rotation test under pnpm vitest run tests/rotation). Role: standard-coding. Tests it writes: TST-0069, TST-0070, TST-0071. The snippet fixtures (review 10 section 17 ruling 1; lead rulings): convex through registerRoutes; next as a createAuthProxy mount with the app's own clientAddress declared in the snippet; hono passing { source: \"connection\", address: getConnInfo(c).remote.address ?? null } from @hono/node-server/conninfo, null being the type's own \"no address\", which gets the handler's 503; bun, deno and node; the tanstack-start fixture and stub are removed until the example's route exists, the mount name kept; frameworks not installed are stubbed under scripts/fixtures/snippets/stubs. A snippet check cannot catch a handler mount that passes no address, because the option is optional; the rule and review guard it. As built: the marker is ts mount=<name>; the check runs the installed compiler hidden once per snippet through junctions in a temporary node_modules, because TypeScript 7.0.2 has no classic compiler API; its temporary folder is evo-snippets-<pid>-<six characters>, a run sweeps the folders of ended runs and removes its own with one rmSync call (recursive, force, retries) that does not follow links, and six self-tests inside pnpm check:snippets prove that under a scratch temporary root; SIGINT exits 130 and SIGTERM 143. The rotation controls assert every storage call by name.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0001",
         "BRN-0002",
@@ -16369,9 +16539,19 @@
         {
           "revision": 8,
           "summary": "Records pass 5 (BRN-0062): the fourth compatible kind (section 17 ruling 2), the snippet fixtures (section 17 ruling 1) and the snippet check's cleanup and paths as built (lead rulings)."
+        },
+        {
+          "revision": 9,
+          "summary": "Marked implemented: merged as 3beba0c; conformance check 3 on cdea436 found every claim of the current text met."
         }
       ],
-      "evidence": []
+      "evidence": [
+        {
+          "path": "scripts/check-schema.mjs",
+          "check": "pnpm check:schema",
+          "result": "pass"
+        }
+      ]
     },
     {
       "id": "TST-0064",
@@ -16725,11 +16905,11 @@
     },
     {
       "id": "TST-0067",
-      "revision": 8,
+      "revision": 9,
       "kind": "automated_test",
       "title": "Without the proxy secret the Convex auth routes refuse every request",
       "description": "Layer: convex-test with HTTP actions. Proves: On Convex the auth routes cannot be served without the proxy secret, except in the development cookie mode, while the app's other routes still serve (review 10 section 16). How: Call registerRoutes with EVO_AUTH_PROXY_SECRET unset and cookies.devMode off; with it unset and devMode on; with it set. Send a request with no X-Evo-Proxy-Secret, a wrong one and the right one with a valid and a malformed X-Evo-Client-IP to the registered routes. Passes when: in the first case registration succeeds and every auth request gets the unavailable refusal with a log line naming EVO_AUTH_PROXY_SECRET and no value; devMode allows the request-metadata address; with the secret set a missing or wrong secret is refused before any other work and the address comes only from X-Evo-Client-IP. Written by IMP-0040.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0001",
         "BRN-0002",
@@ -16793,8 +16973,8 @@
         {
           "id": "IMP-0040",
           "relation": "depends_on",
-          "reviewed_revision": 12,
-          "review_note": "Read IMP-0040 r12 (records pass 5): request-time setup, the byte-identical refusal and log line, getEvoIdentity(ctx, config), createAuthApi(components.evoauth, { config, hooks }) and the hook validators; carried here where this item states the matter."
+          "reviewed_revision": 13,
+          "review_note": "Read IMP-0040 r13: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
       "history": [
@@ -16829,9 +17009,19 @@
         {
           "revision": 8,
           "summary": "Records pass 5 (BRN-0062): the refusal moves from start-up to every request (section 16)."
+        },
+        {
+          "revision": 9,
+          "summary": "Marked implemented: written by IMP-0040; conformance check 3 on cdea436 found its cases present and passing."
         }
       ],
-      "evidence": []
+      "evidence": [
+        {
+          "path": "packages/convex/test/client/setup.test.ts",
+          "check": "pnpm test:convex test/client",
+          "result": "pass"
+        }
+      ]
     },
     {
       "id": "TST-0068",
@@ -16951,11 +17141,11 @@
     },
     {
       "id": "TST-0069",
-      "revision": 8,
+      "revision": 9,
       "kind": "automated_test",
       "title": "Documented mount snippets compile",
       "description": "Layer: repository script. Proves: Each documented mount has been run or compiles under strict TypeScript against a real, documented API (review 10 section 17 ruling 1). How: pnpm check:snippets extracts every snippet marked as a mount from README.md and docs (Convex through registerRoutes; Next as a createAuthProxy mount with the app's own clientAddress; Hono passing getConnInfo(c).remote.address ?? null; Bun, Deno and Node; TanStack Start from the example's own route) and type-checks it; run it also on a fixture with a snippet that calls the handler with the wrong arguments. Passes when: every documented mount compiles, and the fixture fails naming the file and the snippet. Written by IMP-0049. Also: the check's cleanup self-tests run inside pnpm check:snippets under a scratch temporary root. Passes when also: the self-tests pass and no temporary folder of the run remains.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0001",
         "BRN-0002",
@@ -17019,8 +17209,8 @@
         {
           "id": "IMP-0049",
           "relation": "depends_on",
-          "reviewed_revision": 8,
-          "review_note": "Read IMP-0049 r8 (records pass 5): the snippet fixtures, the fourth compatible kind and the snippet check's cleanup; carried here where this item states the matter."
+          "reviewed_revision": 9,
+          "review_note": "Read IMP-0049 r9: status moved to implemented with evidence, contract unchanged. No change needed here."
         },
         {
           "id": "IMP-0025",
@@ -17061,17 +17251,27 @@
         {
           "revision": 8,
           "summary": "Records pass 5 (BRN-0062): the mount fixtures (section 17) and the cleanup self-tests."
+        },
+        {
+          "revision": 9,
+          "summary": "Marked implemented: written by IMP-0049; conformance check 3 on cdea436 found its cases present and passing."
         }
       ],
-      "evidence": []
+      "evidence": [
+        {
+          "path": "scripts/check-snippets.mjs",
+          "check": "pnpm check:snippets",
+          "result": "pass"
+        }
+      ]
     },
     {
       "id": "TST-0070",
-      "revision": 7,
+      "revision": 8,
       "kind": "automated_test",
       "title": "Replacing the master secret has the documented effects",
       "description": "Layer: core on the in-memory adapter. Proves: Replacing EVO_AUTH_SECRET has exactly the effects the rotation page states, including signing everyone out. How: Sign in and start a second sign-in so a sealed cookie exists; build a new secrets object with a different master secret on the same storage; open the earlier sealed cookie, refresh the existing session, and send requests from one address before and after to read the limiter rows. Passes when: the earlier sealed cookie is refused with the generic refusal, the existing session's refresh token is junk, with no storage read and no revocation, so it no longer refreshes, while its access tokens still verify until they expire, and the limiter counts from zero because the address hashes changed. Written by IMP-0049.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0001",
         "BRN-0002",
@@ -17135,8 +17335,8 @@
         {
           "id": "IMP-0049",
           "relation": "depends_on",
-          "reviewed_revision": 8,
-          "review_note": "Read IMP-0049 r8 (records pass 5): the snippet fixtures, the fourth compatible kind and the snippet check's cleanup; no change needed here."
+          "reviewed_revision": 9,
+          "review_note": "Read IMP-0049 r9: status moved to implemented with evidence, contract unchanged. No change needed here."
         },
         {
           "id": "IMP-0013",
@@ -17179,17 +17379,27 @@
         {
           "revision": 7,
           "summary": "Kind normalised from check to automated_test for uniform records."
+        },
+        {
+          "revision": 8,
+          "summary": "Marked implemented: written by IMP-0049; conformance check 3 on cdea436 found its cases present and passing."
         }
       ],
-      "evidence": []
+      "evidence": [
+        {
+          "path": "tests/rotation/rotation.test.ts",
+          "check": "pnpm vitest run tests/rotation",
+          "result": "pass"
+        }
+      ]
     },
     {
       "id": "TST-0071",
-      "revision": 8,
+      "revision": 9,
       "kind": "automated_test",
       "title": "Component schema and supported-version checks",
       "description": "Layer: repository script on fixtures and on the real component. Proves: A component schema change that loses data and a supported-version list that was never tested both fail the repository checks. How: pnpm check:schema compares the component's tables with the previous release's snapshot: run it on fixtures that add an optional field, a table and an index, make a required field optional and widen a literal union (should pass) and that remove a field, retype a field, remove a table, add a required field, make an optional field required and narrow or replace a union member (should fail) (review 10 section 17 ruling 2). pnpm check:versions compares docs/supported-versions.md with the versions recorded by a passing full-suite run: run it on a fixture list with a version the record lacks. Passes when: the five compatible fixtures pass and each destructive one fails naming the table and field; the real component passes against the snapshot; a version missing from the record fails the version check naming it. Written by IMP-0049.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0001",
         "BRN-0002",
@@ -17259,8 +17469,8 @@
         {
           "id": "IMP-0049",
           "relation": "depends_on",
-          "reviewed_revision": 8,
-          "review_note": "Read IMP-0049 r8 (records pass 5): the snippet fixtures, the fourth compatible kind and the snippet check's cleanup; carried here where this item states the matter."
+          "reviewed_revision": 9,
+          "review_note": "Read IMP-0049 r9: status moved to implemented with evidence, contract unchanged. No change needed here."
         },
         {
           "id": "IMP-0016",
@@ -17301,9 +17511,19 @@
         {
           "revision": 8,
           "summary": "Records pass 5 (BRN-0062): the widened union passes and the stricter failures (section 17 ruling 2)."
+        },
+        {
+          "revision": 9,
+          "summary": "Marked implemented: written by IMP-0049; conformance check 3 on cdea436 found its cases present and passing."
         }
       ],
-      "evidence": []
+      "evidence": [
+        {
+          "path": "scripts/check-schema.mjs",
+          "check": "pnpm check:schema",
+          "result": "pass"
+        }
+      ]
     },
     {
       "id": "IMP-0050",
@@ -18651,14 +18871,14 @@
         {
           "id": "IMP-0043",
           "relation": "depends_on",
-          "reviewed_revision": 9,
-          "review_note": "Extends the hook and localization IMP-0043 built."
+          "reviewed_revision": 10,
+          "review_note": "Read IMP-0043 r10: status moved to implemented with evidence, contract unchanged. No change needed here."
         },
         {
           "id": "IMP-0019",
           "relation": "depends_on",
-          "reviewed_revision": 10,
-          "review_note": "Extends UserProfile, which IMP-0019 built."
+          "reviewed_revision": 11,
+          "review_note": "Read IMP-0019 r11: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
       "evidence": [],

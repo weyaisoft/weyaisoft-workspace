@@ -2077,23 +2077,23 @@
         },
         {
           "id": "IMP-0049",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0069",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0070",
-          "reviewed_revision": 7,
-          "review_note": "Mapped when the file was added; reviewed against revision 7."
+          "reviewed_revision": 8,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0071",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "2717613f8541f1d6a2c23201fbb2613cb5e657d6f256e410ce3d3bfbf515082f"
@@ -2391,23 +2391,23 @@
         },
         {
           "id": "IMP-0049",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0069",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0070",
-          "reviewed_revision": 7,
-          "review_note": "Mapped when the file was added; reviewed against revision 7."
+          "reviewed_revision": 8,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0071",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "082e51aa7da17dab36492349c38cbea68d29673fa3d42727257d7700b9c26d3b"
@@ -2705,23 +2705,23 @@
         },
         {
           "id": "IMP-0049",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0069",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0070",
-          "reviewed_revision": 7,
-          "review_note": "Mapped when the file was added; reviewed against revision 7."
+          "reviewed_revision": 8,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0071",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "f3beb23e2254131640431e9926b81fb582be2b578c2091686b75c4de362b8dff"
@@ -3726,8 +3726,8 @@
         },
         {
           "id": "IMP-0040",
-          "reviewed_revision": 12,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 13,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "be4d5f0d476526a05786183c64cb9a4167f72c8919734e43bfe62ee85abe005d"
@@ -4075,8 +4075,8 @@
         },
         {
           "id": "IMP-0040",
-          "reviewed_revision": 12,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 13,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "33ea7e1eb5ec6eafc80242e17ba139ab1d8bc05bdc2dbba692beb63f3874afb3"
@@ -7674,8 +7674,8 @@
         },
         {
           "id": "TST-0049",
-          "reviewed_revision": 10,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 11,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "93204023812060bb03d7325f5349d3e494c1c8f60572df94e9e10d4d5329e362"
@@ -7968,13 +7968,13 @@
         },
         {
           "id": "TST-0049",
-          "reviewed_revision": 10,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 11,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0067",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "fceaa001b7a5c27896ad932eaefd3cf64702ac8225b4d9af4e8c5b32bd3e505b"
@@ -18078,8 +18078,8 @@
         },
         {
           "id": "IMP-0026",
-          "reviewed_revision": 13,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 14,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "0cc1df9924046a98dfa018c87c8c4d2ea4a3f1eef5159aed4f8a687cd851f145"
@@ -21462,8 +21462,8 @@
         },
         {
           "id": "IMP-0018",
-          "reviewed_revision": 10,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 11,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "7d488015cd71acfd4b119c8cf80dfacf8bd37ad000a32a3f8f842ceb9aaa78d9"
@@ -29489,8 +29489,8 @@
         },
         {
           "id": "IMP-0022",
-          "reviewed_revision": 13,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 14,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "5ecf34c6ed8618b4a2f234ef47d3b9b843a5d394867c2a5122215e643d655a63"
@@ -29768,8 +29768,8 @@
         },
         {
           "id": "IMP-0022",
-          "reviewed_revision": 13,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 14,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "77a8c623d9b8131cc6d3509c4a9c71300344120556b8392bcb784e03578039bc"
@@ -30047,8 +30047,8 @@
         },
         {
           "id": "TST-0030",
-          "reviewed_revision": 10,
-          "review_note": "Records pass 4 (BRN-0061): read the changed items; file content unchanged."
+          "reviewed_revision": 11,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "8bf003d7e8b97cff47dc6c5161e6beddd3feb38a9accc61e6c0c9b9426d3065a"
@@ -30326,8 +30326,8 @@
         },
         {
           "id": "IMP-0022",
-          "reviewed_revision": 13,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 14,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "4e28a3ffc40e5d144028cefc773926872ab5a254c6d28024d4b423584f50c896"
@@ -30605,8 +30605,8 @@
         },
         {
           "id": "IMP-0022",
-          "reviewed_revision": 13,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 14,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "f9c1fde06c63d4f5e9a39676f40437d929e37ed545b4399a87970fffef043239"
@@ -30884,8 +30884,8 @@
         },
         {
           "id": "TST-0030",
-          "reviewed_revision": 10,
-          "review_note": "Records pass 4 (BRN-0061): read the changed items; file content unchanged."
+          "reviewed_revision": 11,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "b6937f9d639f6c3a57fcb1e6ab6acc79b708e986e379e3704d428b97ae835626"
@@ -31163,8 +31163,8 @@
         },
         {
           "id": "IMP-0022",
-          "reviewed_revision": 13,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 14,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "da1142d44737eb3fdb80f67b52323841349a2c2d741e038adb7a199041e50acf"
@@ -31442,8 +31442,8 @@
         },
         {
           "id": "IMP-0022",
-          "reviewed_revision": 13,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 14,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "ec4434feab0c69f20f2d953ced9c6f1d2a895e57a70dd2f13d3363ce7f474974"
@@ -31721,8 +31721,8 @@
         },
         {
           "id": "TST-0030",
-          "reviewed_revision": 10,
-          "review_note": "Records pass 4 (BRN-0061): read the changed items; file content unchanged."
+          "reviewed_revision": 11,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "344dfbd7e4185f47d6b3197a577d23be5df4044a17616214a673cef2ded2d884"
@@ -32000,8 +32000,8 @@
         },
         {
           "id": "IMP-0022",
-          "reviewed_revision": 13,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 14,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "626df75a46f7a1e138c5cd84fbb46d5ba14ffe9a673771872546ad2f0a2b7015"
@@ -39534,8 +39534,8 @@
         },
         {
           "id": "TST-0031",
-          "reviewed_revision": 11,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 12,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "c19b9282ca9c563773ea60eec9349b9ff4c81785afba274d7b87ccbedaef15e0"
@@ -39828,8 +39828,8 @@
         },
         {
           "id": "TST-0031",
-          "reviewed_revision": 11,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 12,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "1f5d8351f443468b6771533b9d4281ac2726f4bc375685c5cc3239ecefb45e40"
@@ -40122,8 +40122,8 @@
         },
         {
           "id": "TST-0031",
-          "reviewed_revision": 11,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 12,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "ac83090cc0d8a3f3dbacacc2b4786e6539524989c30dab28657f15d41a311908"
@@ -40416,8 +40416,8 @@
         },
         {
           "id": "TST-0031",
-          "reviewed_revision": 11,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 12,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "aafbd4cb87b142fc9768b3ca8ac5f15a8838bf0bc758f27909970fe4dbcdacc3"
@@ -44497,13 +44497,13 @@
         },
         {
           "id": "IMP-0018",
-          "reviewed_revision": 10,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 11,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0017",
-          "reviewed_revision": 10,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 11,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "a3bddb826668bd356e46c98d3ea97f566cd480c37a3c8ee93dfea4142d169a18"
@@ -53898,8 +53898,8 @@
         },
         {
           "id": "IMP-0019",
-          "reviewed_revision": 10,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 11,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "8ec9ff7d53f82a07bb3e7ecff9694286b8eafe385ae4e451b426d92eb1372eb9"
@@ -54197,8 +54197,8 @@
         },
         {
           "id": "IMP-0019",
-          "reviewed_revision": 10,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 11,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "e366c15d96650c367413e3229d30113dc7a743d92475b1a6f2472726243c0662"
@@ -54496,8 +54496,8 @@
         },
         {
           "id": "IMP-0019",
-          "reviewed_revision": 10,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 11,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "ed4eba03672b34402585173b3164f2edf49c653f06ea96106c9a7c3eb4c46771"
@@ -54795,8 +54795,8 @@
         },
         {
           "id": "IMP-0019",
-          "reviewed_revision": 10,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 11,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "57799020c32dc0127122f84b3eaab60d1658629ed91173d66f0c1361ef03b499"
@@ -55094,8 +55094,8 @@
         },
         {
           "id": "IMP-0019",
-          "reviewed_revision": 10,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 11,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "683107306d1b6f0f33e89638027245835d59f1fb3886dc13f09007f2b31b58a7"
@@ -55393,8 +55393,8 @@
         },
         {
           "id": "IMP-0019",
-          "reviewed_revision": 10,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 11,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "5530831a0ce8607064f1da382adc21b658cf80ff39a8f4d0b24219d713b8bfe1"
@@ -55692,8 +55692,8 @@
         },
         {
           "id": "IMP-0019",
-          "reviewed_revision": 10,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 11,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "5cbb4093de4ea7f3258c778706b7ad07c10c69b080a40fe61870d556181b74f6"
@@ -55991,8 +55991,8 @@
         },
         {
           "id": "IMP-0019",
-          "reviewed_revision": 10,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 11,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "cfad35cd4c6c6342284330c38f964b6dd49cf89aeb1014c2070a25a524d8aa06"
@@ -56290,8 +56290,8 @@
         },
         {
           "id": "IMP-0019",
-          "reviewed_revision": 10,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 11,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "abf2945f79b8a707b75faaf62196f66903d7dac72e130126c075ec807198f458"
@@ -56589,8 +56589,8 @@
         },
         {
           "id": "IMP-0019",
-          "reviewed_revision": 10,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 11,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "6dd47fafb60de117c4220bb123be2e396a72c60d69b3c55b1bf6cf7cad07d485"
@@ -56888,8 +56888,8 @@
         },
         {
           "id": "IMP-0019",
-          "reviewed_revision": 10,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 11,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "6d3c20e0e206597b58e2508aa273ff18c61cb0b13489aa6769abb06819495414"
@@ -57187,8 +57187,8 @@
         },
         {
           "id": "IMP-0019",
-          "reviewed_revision": 10,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 11,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "2d5263578a0431d0534c54f97278448a73d3458beb5717f6e518d8b4e78b3888"
@@ -57481,8 +57481,8 @@
         },
         {
           "id": "IMP-0043",
-          "reviewed_revision": 9,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 10,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "6782d36a9a3bc8acea469db584c9a6d7f31c121d0c3e0afa0831819895d20ef8"
@@ -57775,8 +57775,8 @@
         },
         {
           "id": "IMP-0043",
-          "reviewed_revision": 9,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 10,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "22ff7bb654347b1fb1075ad59e564a91ab84c78f585751f529668747102b2b81"
@@ -58069,8 +58069,8 @@
         },
         {
           "id": "IMP-0043",
-          "reviewed_revision": 9,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 10,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "ee4bcfa0fa892d1ac5a9e22855a5ab6f124b2ee32a5fa576a4d8593724304d63"
@@ -58363,8 +58363,8 @@
         },
         {
           "id": "IMP-0043",
-          "reviewed_revision": 9,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 10,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "5cb260dec878c9c1cb0f6e54dfb809622bde6f5f1c48eb429057a7b4786253ca"
@@ -58657,8 +58657,8 @@
         },
         {
           "id": "IMP-0043",
-          "reviewed_revision": 9,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 10,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "3d90bd1db27e8c87e5671edef856d82f083c0fb65c82040aab25d6712fc12423"
@@ -59185,8 +59185,8 @@
         },
         {
           "id": "IMP-0043",
-          "reviewed_revision": 9,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 10,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "02f42c93eb4ca701d716ea87dc38c8e9afdfd2edde1326a2c0ec69a42b56561e"
@@ -59479,8 +59479,8 @@
         },
         {
           "id": "IMP-0043",
-          "reviewed_revision": 9,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 10,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "492cc7a14931dd3628d147472a8a65fdfec2b53554a89306b0338f3631c3225b"
@@ -59773,8 +59773,8 @@
         },
         {
           "id": "IMP-0043",
-          "reviewed_revision": 9,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 10,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "8ac2b02588b584e025fdbcad5ae159edbaa960c00ff3b7f497a83fd46a2008f9"
@@ -60067,8 +60067,8 @@
         },
         {
           "id": "IMP-0043",
-          "reviewed_revision": 9,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 10,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "a13cdcccd61941bf5bf1ce25c2f13ffb091a4a219438aa5215f6147b8a06aba2"
@@ -60361,8 +60361,8 @@
         },
         {
           "id": "IMP-0043",
-          "reviewed_revision": 9,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 10,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "15c11a6c2aec9ece575b885ba268babd9256250eedf5511ab1ee6796d6691996"
@@ -60655,8 +60655,8 @@
         },
         {
           "id": "IMP-0043",
-          "reviewed_revision": 9,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 10,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "60a74852ecd3a8cfb56acf934ae08046712b015eb1fa5006293eff378320428e"
@@ -61183,8 +61183,8 @@
         },
         {
           "id": "IMP-0043",
-          "reviewed_revision": 9,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 10,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "06ec256817ed34b52063b1eaa6c65bb425f25b19e94aa79f5a4c4a0731599edb"
@@ -61467,8 +61467,8 @@
         },
         {
           "id": "IMP-0018",
-          "reviewed_revision": 10,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 11,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "5c529734e665e4d726480501a9ccfe9a4b5b065b0a88dc98a539176643bf9e8c"
@@ -61751,8 +61751,8 @@
         },
         {
           "id": "IMP-0018",
-          "reviewed_revision": 10,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 11,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "e47ba039a989157d7925933556b6fccdc621253e9ece2378f3a73bb273e009cb"
@@ -62035,8 +62035,8 @@
         },
         {
           "id": "IMP-0018",
-          "reviewed_revision": 10,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 11,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "9c8f4bfc3d2203e8e738bd5b8596b8bd34f8ea5414145f110a5ac8223c216633"
@@ -62319,8 +62319,8 @@
         },
         {
           "id": "IMP-0018",
-          "reviewed_revision": 10,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 11,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "54e59d21c0642371d92051bed28912e79c76e6ed836cf8e212f9a4fd9c4a8342"
@@ -62603,8 +62603,8 @@
         },
         {
           "id": "IMP-0018",
-          "reviewed_revision": 10,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 11,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "8ee7eea6a0d1d44c582a2fdffca5f843fd11d2e827b1c03b2c8856540a58088c"
@@ -62887,8 +62887,8 @@
         },
         {
           "id": "IMP-0018",
-          "reviewed_revision": 10,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 11,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "44878d113da45352ddaccea541dece25197c9a8bb4588ca938b208921b2afffc"
@@ -63171,8 +63171,8 @@
         },
         {
           "id": "IMP-0018",
-          "reviewed_revision": 10,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 11,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "dc3a0577336a46950fe6a08429c28f6348e454a2c62a00f3c94d2f4d991be4d0"
@@ -63515,8 +63515,8 @@
         },
         {
           "id": "IMP-0019",
-          "reviewed_revision": 10,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 11,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "a1f8e98c99d3f663f3da1d3852cc0eea30bcf257f8063c00e512e2ec3d326673"
@@ -63814,13 +63814,13 @@
         },
         {
           "id": "IMP-0019",
-          "reviewed_revision": 10,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 11,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0018",
-          "reviewed_revision": 10,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 11,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "e3ed4b621b613b9a8f4ce030ae495610012531754dc4a1290090b8a96b9b5f67"
@@ -64118,13 +64118,13 @@
         },
         {
           "id": "IMP-0019",
-          "reviewed_revision": 10,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 11,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0018",
-          "reviewed_revision": 10,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 11,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "083008cdf4de9231c1d7892bb051b0b460cf352df98034eb2cc75dde1e970cbf"
@@ -64422,13 +64422,13 @@
         },
         {
           "id": "IMP-0019",
-          "reviewed_revision": 10,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 11,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0018",
-          "reviewed_revision": 10,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 11,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "fae3ab1078a29a28e07d1c7e1ab9b4b7cd66f751e2f0ff898680035c5cf3f17c"
@@ -64726,13 +64726,13 @@
         },
         {
           "id": "IMP-0019",
-          "reviewed_revision": 10,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 11,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0018",
-          "reviewed_revision": 10,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 11,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "bebdc289d3a3e40cc8c25aaece1476f8892da6949583399301d97b230fda72cb"
@@ -65030,13 +65030,13 @@
         },
         {
           "id": "IMP-0019",
-          "reviewed_revision": 10,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 11,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0018",
-          "reviewed_revision": 10,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 11,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "a08732bda32c9eab39413f7569f2325791ff207052ad44eff743edc15ad0ed62"
@@ -65334,13 +65334,13 @@
         },
         {
           "id": "IMP-0019",
-          "reviewed_revision": 10,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 11,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0018",
-          "reviewed_revision": 10,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 11,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "e62b3211905eb7f9ce290ccc896879776feffaa8430a62013a128f732a5ae0ba"
@@ -65638,13 +65638,13 @@
         },
         {
           "id": "IMP-0019",
-          "reviewed_revision": 10,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 11,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0018",
-          "reviewed_revision": 10,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 11,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "82e21c8987440db07028e951be1107ccc82ac493cfca6e24f7a30293570207e8"
@@ -65942,13 +65942,13 @@
         },
         {
           "id": "IMP-0019",
-          "reviewed_revision": 10,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 11,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0018",
-          "reviewed_revision": 10,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 11,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "cb8dd2303da55288aa9c19e956e33fb9ad864f8d62f64775cd00acb71a92df0d"
@@ -66246,13 +66246,13 @@
         },
         {
           "id": "IMP-0019",
-          "reviewed_revision": 10,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 11,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0018",
-          "reviewed_revision": 10,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 11,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "cbc990d2084b263cb0f518a155002fc2acb0a34e13c5e3967518cb8fd2554f3f"
@@ -66550,13 +66550,13 @@
         },
         {
           "id": "IMP-0019",
-          "reviewed_revision": 10,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 11,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0018",
-          "reviewed_revision": 10,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 11,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "de4ffcdfcc5b1f07c00c2545c453017222e119f7d969c4f7b567fc506d076f14"
@@ -66854,13 +66854,13 @@
         },
         {
           "id": "IMP-0019",
-          "reviewed_revision": 10,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 11,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0018",
-          "reviewed_revision": 10,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 11,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "9684b13fd0e4538d7d50896a3646a221751e41608f726fbe1aa9671b71ea951f"
@@ -67158,13 +67158,13 @@
         },
         {
           "id": "IMP-0019",
-          "reviewed_revision": 10,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 11,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0018",
-          "reviewed_revision": 10,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 11,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "aee2989234a0fd2a4e1123e71882026cd1f6544245490b307707b5a2d0bba7da"
@@ -67457,13 +67457,13 @@
         },
         {
           "id": "IMP-0043",
-          "reviewed_revision": 9,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 10,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0050",
-          "reviewed_revision": 9,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 10,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "5506b39a318696641d6fc5cbddf74c06c65f30387d1f5c15ddea310d7b8e4903"
@@ -67756,13 +67756,13 @@
         },
         {
           "id": "IMP-0043",
-          "reviewed_revision": 9,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 10,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0050",
-          "reviewed_revision": 9,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 10,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "245f5d98be16079c42f4df3d98933328a771bc8a23e9fd88518088a2a88a91fd"
@@ -68055,13 +68055,13 @@
         },
         {
           "id": "IMP-0043",
-          "reviewed_revision": 9,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 10,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0050",
-          "reviewed_revision": 9,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 10,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "39fce26d24b34207647bca7d08168c0ea2c2846878dfe894d458e2dd6d43fba6"
@@ -68354,13 +68354,13 @@
         },
         {
           "id": "IMP-0043",
-          "reviewed_revision": 9,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 10,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0050",
-          "reviewed_revision": 9,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 10,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "055e5ee70299be896a1d25d4b04612a1a27116ecb68463c08f019df4a8c4ad89"
@@ -68653,13 +68653,13 @@
         },
         {
           "id": "IMP-0043",
-          "reviewed_revision": 9,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 10,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0050",
-          "reviewed_revision": 9,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 10,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "56da98e275c80de3d04ce709e10ccc88726319ebf927b68f7dd53b30d3baf3dd"
@@ -68952,13 +68952,13 @@
         },
         {
           "id": "IMP-0043",
-          "reviewed_revision": 9,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 10,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0050",
-          "reviewed_revision": 9,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 10,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "74caaaf1ecced80c2b6da38534e58775ca5cc3d292ca548862522a0be83dfe99"
@@ -69251,13 +69251,13 @@
         },
         {
           "id": "IMP-0043",
-          "reviewed_revision": 9,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 10,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0050",
-          "reviewed_revision": 9,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 10,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "044445d620ee9536f5777c255c6cddafba26bb92f2b57130211f8156851445e4"
@@ -69550,13 +69550,13 @@
         },
         {
           "id": "IMP-0043",
-          "reviewed_revision": 9,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 10,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0050",
-          "reviewed_revision": 9,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 10,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "3ecc30add555fa621a16a5191f397316079e85c06af4b18a13cdf3dc1e41e8c0"
@@ -69849,13 +69849,13 @@
         },
         {
           "id": "IMP-0043",
-          "reviewed_revision": 9,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 10,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0050",
-          "reviewed_revision": 9,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 10,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "82d548cd5fb967a742dafefa47f4b7ddbcc4d820ce21c770f9faabd238532538"
@@ -70133,8 +70133,8 @@
         },
         {
           "id": "TST-0017",
-          "reviewed_revision": 10,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 11,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "3b15657f013ed9581830c3f3621d852471808fa45be2ca2f8639f3a81855fd2f"
@@ -70412,8 +70412,8 @@
         },
         {
           "id": "TST-0017",
-          "reviewed_revision": 10,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 11,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "a29ded340cd3915a495cb617b127990bb0c34bcb898e4ac9ccda7af4b112f8ef"
@@ -70691,8 +70691,8 @@
         },
         {
           "id": "TST-0017",
-          "reviewed_revision": 10,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 11,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "0def0a5b7cfbbe0f50898f36d5799fde51e01102e8de038cf5b813792315b6f1"
@@ -70975,13 +70975,13 @@
         },
         {
           "id": "IMP-0018",
-          "reviewed_revision": 10,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 11,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0017",
-          "reviewed_revision": 10,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 11,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "2ef83642a76fe0040394da9e954ad3c57d5b58baaf14c7762c8269f1376c4857"
@@ -71264,13 +71264,13 @@
         },
         {
           "id": "IMP-0018",
-          "reviewed_revision": 10,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 11,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0017",
-          "reviewed_revision": 10,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 11,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "17f59f33caa56515e4d82ab8808a179b437593a7a1e7c94ae3ddb8f3949832a5"
@@ -71553,13 +71553,13 @@
         },
         {
           "id": "IMP-0018",
-          "reviewed_revision": 10,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 11,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0017",
-          "reviewed_revision": 10,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 11,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "54829774ea8a45003e81d1566a0097e930eaef386ed098ebb2c1dad154d6766b"
@@ -71837,8 +71837,8 @@
         },
         {
           "id": "TST-0017",
-          "reviewed_revision": 10,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 11,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "b016d3c826212f6bbe04132ee7d107788985198de751fb8391f3abab37f9c357"
@@ -72116,8 +72116,8 @@
         },
         {
           "id": "TST-0017",
-          "reviewed_revision": 10,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 11,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "877c8982712529cd1880ef0fa7c707b3b4c690e13c2c8a6a1263e896c2a9dea9"
@@ -72400,13 +72400,13 @@
         },
         {
           "id": "IMP-0018",
-          "reviewed_revision": 10,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 11,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0017",
-          "reviewed_revision": 10,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 11,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "a311faf8e613c8fedbec2cdab16acdb04c595aaf125b1addc6fa5308a3583e5e"
@@ -72684,8 +72684,8 @@
         },
         {
           "id": "TST-0017",
-          "reviewed_revision": 10,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 11,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "ed259400e707953774a41f58e6f99bcc81c9a1f972d10c7431ac479437b35bc0"
@@ -75043,23 +75043,23 @@
         },
         {
           "id": "IMP-0049",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0069",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0070",
-          "reviewed_revision": 7,
-          "review_note": "Mapped when the file was added; reviewed against revision 7."
+          "reviewed_revision": 8,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0071",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "8b46f43e994ae6e8e4ea8824fb68fab3f6e5953ad7c4557cddf1849476300853"
@@ -75357,23 +75357,23 @@
         },
         {
           "id": "IMP-0049",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0069",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0070",
-          "reviewed_revision": 7,
-          "review_note": "Mapped when the file was added; reviewed against revision 7."
+          "reviewed_revision": 8,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0071",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "1314eb850bd082608523d3a11da0e4765d8d442e97e785c14cd85cd42ed21d2f"
@@ -75671,23 +75671,23 @@
         },
         {
           "id": "IMP-0049",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0069",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0070",
-          "reviewed_revision": 7,
-          "review_note": "Mapped when the file was added; reviewed against revision 7."
+          "reviewed_revision": 8,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0071",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "841c8b76976399b6148dec77850847d6d34f3bcb13af5a146799afd524a1521e"
@@ -126979,23 +126979,23 @@
         },
         {
           "id": "IMP-0049",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0069",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0070",
-          "reviewed_revision": 7,
-          "review_note": "Mapped when the file was added; reviewed against revision 7."
+          "reviewed_revision": 8,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0071",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "35df26bb88fa024798f6e56bb4f9f49d89b7a2bf358353b702001c4bfc4249a3"
@@ -127293,23 +127293,23 @@
         },
         {
           "id": "IMP-0049",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0069",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0070",
-          "reviewed_revision": 7,
-          "review_note": "Mapped when the file was added; reviewed against revision 7."
+          "reviewed_revision": 8,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0071",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "e708d54759a6a368423a644e19a5f0753924d9441df362ecd90a823fb617a524"
@@ -127607,23 +127607,23 @@
         },
         {
           "id": "IMP-0049",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0069",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0070",
-          "reviewed_revision": 7,
-          "review_note": "Mapped when the file was added; reviewed against revision 7."
+          "reviewed_revision": 8,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0071",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "8ae687f7fcc799ce56996096dd7e7c81275aeac75c9158b21f7f628f7ea3b013"
@@ -127921,23 +127921,23 @@
         },
         {
           "id": "IMP-0049",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0069",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0070",
-          "reviewed_revision": 7,
-          "review_note": "Mapped when the file was added; reviewed against revision 7."
+          "reviewed_revision": 8,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0071",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "e708d54759a6a368423a644e19a5f0753924d9441df362ecd90a823fb617a524"
@@ -128235,23 +128235,23 @@
         },
         {
           "id": "IMP-0049",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0069",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0070",
-          "reviewed_revision": 7,
-          "review_note": "Mapped when the file was added; reviewed against revision 7."
+          "reviewed_revision": 8,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0071",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "525a7489d897f66f1f71c4ff6a9efdd80c82579bb651b9fa36b56b0cd8dd1f40"
@@ -128549,23 +128549,23 @@
         },
         {
           "id": "IMP-0049",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0069",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0070",
-          "reviewed_revision": 7,
-          "review_note": "Mapped when the file was added; reviewed against revision 7."
+          "reviewed_revision": 8,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0071",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "e708d54759a6a368423a644e19a5f0753924d9441df362ecd90a823fb617a524"
@@ -128863,23 +128863,23 @@
         },
         {
           "id": "IMP-0049",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0069",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0070",
-          "reviewed_revision": 7,
-          "review_note": "Mapped when the file was added; reviewed against revision 7."
+          "reviewed_revision": 8,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0071",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "40bde3a7704f1fd108742fe1fc237a139eac90db89690dd43a745d500f4079a0"
@@ -129177,23 +129177,23 @@
         },
         {
           "id": "IMP-0049",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0069",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0070",
-          "reviewed_revision": 7,
-          "review_note": "Mapped when the file was added; reviewed against revision 7."
+          "reviewed_revision": 8,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0071",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "e708d54759a6a368423a644e19a5f0753924d9441df362ecd90a823fb617a524"
@@ -129491,23 +129491,23 @@
         },
         {
           "id": "IMP-0049",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0069",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0070",
-          "reviewed_revision": 7,
-          "review_note": "Mapped when the file was added; reviewed against revision 7."
+          "reviewed_revision": 8,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0071",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "450baf8a9372a4ea9da1e900fe5d8a6cede1d5f2f9aff66a896fb6cad4e469c7"
@@ -129805,23 +129805,23 @@
         },
         {
           "id": "IMP-0049",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0069",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0070",
-          "reviewed_revision": 7,
-          "review_note": "Mapped when the file was added; reviewed against revision 7."
+          "reviewed_revision": 8,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0071",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "e708d54759a6a368423a644e19a5f0753924d9441df362ecd90a823fb617a524"
@@ -130119,23 +130119,23 @@
         },
         {
           "id": "IMP-0049",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0069",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0070",
-          "reviewed_revision": 7,
-          "review_note": "Mapped when the file was added; reviewed against revision 7."
+          "reviewed_revision": 8,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0071",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "366fcd6d51f4f235d0cc366116d7bef9a594c087a7fdff74c03458dc41c3bcf7"
@@ -130433,23 +130433,23 @@
         },
         {
           "id": "IMP-0049",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0069",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0070",
-          "reviewed_revision": 7,
-          "review_note": "Mapped when the file was added; reviewed against revision 7."
+          "reviewed_revision": 8,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0071",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "e708d54759a6a368423a644e19a5f0753924d9441df362ecd90a823fb617a524"
@@ -130747,23 +130747,23 @@
         },
         {
           "id": "IMP-0049",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0069",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0070",
-          "reviewed_revision": 7,
-          "review_note": "Mapped when the file was added; reviewed against revision 7."
+          "reviewed_revision": 8,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0071",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "4f9727f4f5d3d4d810eead3f512f61c77f2ebc7358e9904f7f709a232a1c7cf2"
@@ -131061,23 +131061,23 @@
         },
         {
           "id": "IMP-0049",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0069",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0070",
-          "reviewed_revision": 7,
-          "review_note": "Mapped when the file was added; reviewed against revision 7."
+          "reviewed_revision": 8,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0071",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "e708d54759a6a368423a644e19a5f0753924d9441df362ecd90a823fb617a524"
@@ -131375,23 +131375,23 @@
         },
         {
           "id": "IMP-0049",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0069",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0070",
-          "reviewed_revision": 7,
-          "review_note": "Mapped when the file was added; reviewed against revision 7."
+          "reviewed_revision": 8,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0071",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "8a394d106fe604143ea0cbae264ee6012b012403fd8d84e6b481d24b9a4b75da"
@@ -131689,23 +131689,23 @@
         },
         {
           "id": "IMP-0049",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0069",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0070",
-          "reviewed_revision": 7,
-          "review_note": "Mapped when the file was added; reviewed against revision 7."
+          "reviewed_revision": 8,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0071",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "e708d54759a6a368423a644e19a5f0753924d9441df362ecd90a823fb617a524"
@@ -132003,23 +132003,23 @@
         },
         {
           "id": "IMP-0049",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0069",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0070",
-          "reviewed_revision": 7,
-          "review_note": "Mapped when the file was added; reviewed against revision 7."
+          "reviewed_revision": 8,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0071",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "40c64584e524ef458fb14035e1acacf84a819dcf27148b2c300149925fb9d09b"
@@ -132317,23 +132317,23 @@
         },
         {
           "id": "IMP-0049",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0069",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0070",
-          "reviewed_revision": 7,
-          "review_note": "Mapped when the file was added; reviewed against revision 7."
+          "reviewed_revision": 8,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0071",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "e708d54759a6a368423a644e19a5f0753924d9441df362ecd90a823fb617a524"
@@ -132631,23 +132631,23 @@
         },
         {
           "id": "IMP-0049",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0069",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0070",
-          "reviewed_revision": 7,
-          "review_note": "Mapped when the file was added; reviewed against revision 7."
+          "reviewed_revision": 8,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0071",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "4bea077f432580209c328301d39e74386fd89183b5273aa3b07d657acef5a3a2"
@@ -132945,23 +132945,23 @@
         },
         {
           "id": "IMP-0049",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0069",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0070",
-          "reviewed_revision": 7,
-          "review_note": "Mapped when the file was added; reviewed against revision 7."
+          "reviewed_revision": 8,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0071",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "e708d54759a6a368423a644e19a5f0753924d9441df362ecd90a823fb617a524"
@@ -133259,23 +133259,23 @@
         },
         {
           "id": "IMP-0049",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0069",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0070",
-          "reviewed_revision": 7,
-          "review_note": "Mapped when the file was added; reviewed against revision 7."
+          "reviewed_revision": 8,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0071",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "aa3c52f90be903c8f156170fbf11e7dfb896e4d8fa6749ba04e762d6238075bf"
@@ -133573,23 +133573,23 @@
         },
         {
           "id": "IMP-0049",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0069",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0070",
-          "reviewed_revision": 7,
-          "review_note": "Mapped when the file was added; reviewed against revision 7."
+          "reviewed_revision": 8,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0071",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "e708d54759a6a368423a644e19a5f0753924d9441df362ecd90a823fb617a524"
@@ -133887,23 +133887,23 @@
         },
         {
           "id": "IMP-0049",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0069",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0070",
-          "reviewed_revision": 7,
-          "review_note": "Mapped when the file was added; reviewed against revision 7."
+          "reviewed_revision": 8,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0071",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "459b348a2655ed314c17a36951a6b1bd08f128b1623280d2e4d362dd47734924"
@@ -134201,23 +134201,23 @@
         },
         {
           "id": "IMP-0049",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0069",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0070",
-          "reviewed_revision": 7,
-          "review_note": "Mapped when the file was added; reviewed against revision 7."
+          "reviewed_revision": 8,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0071",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "e708d54759a6a368423a644e19a5f0753924d9441df362ecd90a823fb617a524"
@@ -134515,23 +134515,23 @@
         },
         {
           "id": "IMP-0049",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0069",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0070",
-          "reviewed_revision": 7,
-          "review_note": "Mapped when the file was added; reviewed against revision 7."
+          "reviewed_revision": 8,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0071",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "10c5750e99eff37b50bb1a2949ceba4390e1e66477499484c15a5e65ab739799"
@@ -134829,23 +134829,23 @@
         },
         {
           "id": "IMP-0049",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0069",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0070",
-          "reviewed_revision": 7,
-          "review_note": "Mapped when the file was added; reviewed against revision 7."
+          "reviewed_revision": 8,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0071",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "e708d54759a6a368423a644e19a5f0753924d9441df362ecd90a823fb617a524"
@@ -135143,23 +135143,23 @@
         },
         {
           "id": "IMP-0049",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0069",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0070",
-          "reviewed_revision": 7,
-          "review_note": "Mapped when the file was added; reviewed against revision 7."
+          "reviewed_revision": 8,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0071",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "1fdeb85d4853cfbed5e1071d13d3e9f0ad0bad81be73b2c46845b3f92e02b717"
@@ -135457,23 +135457,23 @@
         },
         {
           "id": "IMP-0049",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0069",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0070",
-          "reviewed_revision": 7,
-          "review_note": "Mapped when the file was added; reviewed against revision 7."
+          "reviewed_revision": 8,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0071",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "e708d54759a6a368423a644e19a5f0753924d9441df362ecd90a823fb617a524"
@@ -135771,23 +135771,23 @@
         },
         {
           "id": "IMP-0049",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0069",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0070",
-          "reviewed_revision": 7,
-          "review_note": "Mapped when the file was added; reviewed against revision 7."
+          "reviewed_revision": 8,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0071",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "fdb7b0dab98964a25a11dead40fcc84c5fcd88a4d2caab80565c6f2b2144b201"
@@ -136085,23 +136085,23 @@
         },
         {
           "id": "IMP-0049",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0069",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0070",
-          "reviewed_revision": 7,
-          "review_note": "Mapped when the file was added; reviewed against revision 7."
+          "reviewed_revision": 8,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0071",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "4dd2bca05b1e8b4db273bbcaa30dc2cbefb4b34fb85d799a330fd4551d54e6c1"
@@ -136399,23 +136399,23 @@
         },
         {
           "id": "IMP-0049",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0069",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0070",
-          "reviewed_revision": 7,
-          "review_note": "Mapped when the file was added; reviewed against revision 7."
+          "reviewed_revision": 8,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0071",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "fe9a1715c01f2ff1214bb0c0d1b11b04058735033c97c5d254870bce3c1cfe5a"
@@ -136713,23 +136713,23 @@
         },
         {
           "id": "IMP-0049",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0069",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0070",
-          "reviewed_revision": 7,
-          "review_note": "Mapped when the file was added; reviewed against revision 7."
+          "reviewed_revision": 8,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0071",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "4c10aa23651060d57e6d3eb79fac1116693e22c726ad6c852edd4479aa0bb609"
@@ -137027,23 +137027,23 @@
         },
         {
           "id": "IMP-0049",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0069",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0070",
-          "reviewed_revision": 7,
-          "review_note": "Mapped when the file was added; reviewed against revision 7."
+          "reviewed_revision": 8,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0071",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "808cac00020acd812fc897386d4560adeb68af1e316f17a18c90c65d0f79dfd4"
@@ -137341,23 +137341,23 @@
         },
         {
           "id": "IMP-0049",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0069",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0070",
-          "reviewed_revision": 7,
-          "review_note": "Mapped when the file was added; reviewed against revision 7."
+          "reviewed_revision": 8,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0071",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "66ea259bf9d0faa6543394e4dcfe5fbcb9385550c97e18d9a7816fd888fd914f"
@@ -137655,23 +137655,23 @@
         },
         {
           "id": "IMP-0049",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0069",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0070",
-          "reviewed_revision": 7,
-          "review_note": "Mapped when the file was added; reviewed against revision 7."
+          "reviewed_revision": 8,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0071",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "48ab144bb42976db087ba1b280d5371af236f8aded46829fa2774b830c3db643"
@@ -137969,23 +137969,23 @@
         },
         {
           "id": "IMP-0049",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0069",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0070",
-          "reviewed_revision": 7,
-          "review_note": "Mapped when the file was added; reviewed against revision 7."
+          "reviewed_revision": 8,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0071",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "c7a96a90aa858867b1999edd5d9493672b7df272dc31dd08f6911bdda43acdf1"
@@ -138283,23 +138283,23 @@
         },
         {
           "id": "IMP-0049",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0069",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0070",
-          "reviewed_revision": 7,
-          "review_note": "Mapped when the file was added; reviewed against revision 7."
+          "reviewed_revision": 8,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0071",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "fe51d2a354b04d53a02171814ece50f820cd72a8652f990f87e1d782d7abcc01"
@@ -138597,23 +138597,23 @@
         },
         {
           "id": "IMP-0049",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0069",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0070",
-          "reviewed_revision": 7,
-          "review_note": "Mapped when the file was added; reviewed against revision 7."
+          "reviewed_revision": 8,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0071",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "0034813d536b89ed89a1039a019e33d2fbf6aa41998c789a0026f8e197d57fe9"
@@ -138911,23 +138911,23 @@
         },
         {
           "id": "IMP-0049",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0069",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0070",
-          "reviewed_revision": 7,
-          "review_note": "Mapped when the file was added; reviewed against revision 7."
+          "reviewed_revision": 8,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0071",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "0add6555c0da2e925200cdba91d418d9ee47aeb10187000eed584a6e26f4f2ee"
@@ -139225,23 +139225,23 @@
         },
         {
           "id": "IMP-0049",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0069",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0070",
-          "reviewed_revision": 7,
-          "review_note": "Mapped when the file was added; reviewed against revision 7."
+          "reviewed_revision": 8,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0071",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "1685ab7ba7297a884e622f157237dd4dcc4c9c4ab11b67eba11b62d32a904207"
@@ -139539,23 +139539,23 @@
         },
         {
           "id": "IMP-0049",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0069",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0070",
-          "reviewed_revision": 7,
-          "review_note": "Mapped when the file was added; reviewed against revision 7."
+          "reviewed_revision": 8,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0071",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "1cd199b33f8b1ee828186527d01557eb6168ab8ef562e621d99b9098d157d0e3"
@@ -139853,23 +139853,23 @@
         },
         {
           "id": "IMP-0049",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0069",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0070",
-          "reviewed_revision": 7,
-          "review_note": "Mapped when the file was added; reviewed against revision 7."
+          "reviewed_revision": 8,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0071",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "2ba3119f16c4594f1559afd05b80fe5857a0384b057f58a53f8c1f65898e1509"
@@ -140167,23 +140167,23 @@
         },
         {
           "id": "IMP-0049",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0069",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0070",
-          "reviewed_revision": 7,
-          "review_note": "Mapped when the file was added; reviewed against revision 7."
+          "reviewed_revision": 8,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0071",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "3b40a921640a60b55e4cdf319247661bdd7eb4f53b25315212bc149cb18f76ba"
@@ -140481,23 +140481,23 @@
         },
         {
           "id": "IMP-0049",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0069",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0070",
-          "reviewed_revision": 7,
-          "review_note": "Mapped when the file was added; reviewed against revision 7."
+          "reviewed_revision": 8,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0071",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "995998fccbc66bddb093f740a41372a25662acc3cb6818003bd4213db3e56262"
@@ -140795,23 +140795,23 @@
         },
         {
           "id": "IMP-0049",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0069",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0070",
-          "reviewed_revision": 7,
-          "review_note": "Mapped when the file was added; reviewed against revision 7."
+          "reviewed_revision": 8,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0071",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "7ca46a71a6124f01f1864d36fc416a405ff850b974e77fc8bf22d195ac770cf0"
@@ -141109,23 +141109,23 @@
         },
         {
           "id": "IMP-0049",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0069",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0070",
-          "reviewed_revision": 7,
-          "review_note": "Mapped when the file was added; reviewed against revision 7."
+          "reviewed_revision": 8,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0071",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "d0ca437bf15e5cf4dca89e9ebe85bc481c31a6aa8c1dc9f4b3f9ec7fec391663"
@@ -141423,23 +141423,23 @@
         },
         {
           "id": "IMP-0049",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0069",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0070",
-          "reviewed_revision": 7,
-          "review_note": "Mapped when the file was added; reviewed against revision 7."
+          "reviewed_revision": 8,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0071",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "b4cca7bb43507097bfce458cc9f3697680a63cd5033141d430490955e907d3d5"
@@ -141737,23 +141737,23 @@
         },
         {
           "id": "IMP-0049",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0069",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0070",
-          "reviewed_revision": 7,
-          "review_note": "Mapped when the file was added; reviewed against revision 7."
+          "reviewed_revision": 8,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0071",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "2c608d2fbdf44660e01fe8ca3416a6f3d175bcf6a73d24b4c75bb2bc91e032e0"
@@ -142051,23 +142051,23 @@
         },
         {
           "id": "IMP-0049",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0069",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0070",
-          "reviewed_revision": 7,
-          "review_note": "Mapped when the file was added; reviewed against revision 7."
+          "reviewed_revision": 8,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0071",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "b4cca7bb43507097bfce458cc9f3697680a63cd5033141d430490955e907d3d5"
@@ -142365,23 +142365,23 @@
         },
         {
           "id": "IMP-0049",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0069",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0070",
-          "reviewed_revision": 7,
-          "review_note": "Mapped when the file was added; reviewed against revision 7."
+          "reviewed_revision": 8,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0071",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "2c608d2fbdf44660e01fe8ca3416a6f3d175bcf6a73d24b4c75bb2bc91e032e0"
@@ -142679,23 +142679,23 @@
         },
         {
           "id": "IMP-0049",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0069",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0070",
-          "reviewed_revision": 7,
-          "review_note": "Mapped when the file was added; reviewed against revision 7."
+          "reviewed_revision": 8,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0071",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "bc1147a52d603344e638c007cc4e24943b20d9f3b63dcb39cd8c9eadc2d314e4"
@@ -142993,23 +142993,23 @@
         },
         {
           "id": "IMP-0049",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0069",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0070",
-          "reviewed_revision": 7,
-          "review_note": "Mapped when the file was added; reviewed against revision 7."
+          "reviewed_revision": 8,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0071",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "d6af580df7351441a3c826a62dea7d2c809ff0b3c9c616f1cb0438114580b53f"
@@ -143307,23 +143307,23 @@
         },
         {
           "id": "IMP-0049",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0069",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0070",
-          "reviewed_revision": 7,
-          "review_note": "Mapped when the file was added; reviewed against revision 7."
+          "reviewed_revision": 8,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0071",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "b4cca7bb43507097bfce458cc9f3697680a63cd5033141d430490955e907d3d5"
@@ -143621,23 +143621,23 @@
         },
         {
           "id": "IMP-0049",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0069",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0070",
-          "reviewed_revision": 7,
-          "review_note": "Mapped when the file was added; reviewed against revision 7."
+          "reviewed_revision": 8,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0071",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "65b712ca1078ca390a4e1b98cf9bc2babaad8c83a75da9f813baa1dcd158b01c"
@@ -143935,23 +143935,23 @@
         },
         {
           "id": "IMP-0049",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0069",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0070",
-          "reviewed_revision": 7,
-          "review_note": "Mapped when the file was added; reviewed against revision 7."
+          "reviewed_revision": 8,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0071",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "b4cca7bb43507097bfce458cc9f3697680a63cd5033141d430490955e907d3d5"
@@ -144249,23 +144249,23 @@
         },
         {
           "id": "IMP-0049",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0069",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0070",
-          "reviewed_revision": 7,
-          "review_note": "Mapped when the file was added; reviewed against revision 7."
+          "reviewed_revision": 8,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0071",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "568f453e73bd2802b45ed78a1478e3a41b5e1e6ceeaba360553b0d687e4f3b9f"
@@ -144563,23 +144563,23 @@
         },
         {
           "id": "IMP-0049",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0069",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0070",
-          "reviewed_revision": 7,
-          "review_note": "Mapped when the file was added; reviewed against revision 7."
+          "reviewed_revision": 8,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0071",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "b4cca7bb43507097bfce458cc9f3697680a63cd5033141d430490955e907d3d5"
@@ -144877,23 +144877,23 @@
         },
         {
           "id": "IMP-0049",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0069",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0070",
-          "reviewed_revision": 7,
-          "review_note": "Mapped when the file was added; reviewed against revision 7."
+          "reviewed_revision": 8,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0071",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "d9610e6e939d5ca06d26322464cdd49f827411602735102c2a1d5ef63b58df2b"
@@ -145191,23 +145191,23 @@
         },
         {
           "id": "IMP-0049",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0069",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0070",
-          "reviewed_revision": 7,
-          "review_note": "Mapped when the file was added; reviewed against revision 7."
+          "reviewed_revision": 8,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0071",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "b4cca7bb43507097bfce458cc9f3697680a63cd5033141d430490955e907d3d5"
@@ -145505,23 +145505,23 @@
         },
         {
           "id": "IMP-0049",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0069",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0070",
-          "reviewed_revision": 7,
-          "review_note": "Mapped when the file was added; reviewed against revision 7."
+          "reviewed_revision": 8,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0071",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "f34d47ca49df6995ad593a02fb65d7933d552a77f4f3c2e83cef1f9e3bc0f8c0"
@@ -145819,23 +145819,23 @@
         },
         {
           "id": "IMP-0049",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0069",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0070",
-          "reviewed_revision": 7,
-          "review_note": "Mapped when the file was added; reviewed against revision 7."
+          "reviewed_revision": 8,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0071",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "b4cca7bb43507097bfce458cc9f3697680a63cd5033141d430490955e907d3d5"
@@ -147368,11 +147368,11 @@
         },
         {
           "id": "DOC-0004",
-          "reviewed_revision": 26,
-          "review_note": "Read after records pass 6 (BRN-0063): the item's text now states review 10 section 19 and what the last builds settled; this file's content is unchanged by it."
+          "reviewed_revision": 27,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
-      "reviewed_sha256": "b286595fca9ff73bfd3638bed792d8818024ca6d96a09289f0223d502b28043e"
+      "reviewed_sha256": "951f7484cf0cdfe8beb074b5d453c1d83ff32ee99c5e1abff858fcd6eeb1aef6"
     },
     {
       "path": "PRD/prd.json",
@@ -153499,23 +153499,23 @@
         },
         {
           "id": "IMP-0049",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0069",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0070",
-          "reviewed_revision": 7,
-          "review_note": "Mapped when the file was added; reviewed against revision 7."
+          "reviewed_revision": 8,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0071",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "ead90d5d809eb87e21fce1f51c9c748b74df278c9ece7adbac2447be4aed46e8"
@@ -153813,23 +153813,23 @@
         },
         {
           "id": "IMP-0049",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0069",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0070",
-          "reviewed_revision": 7,
-          "review_note": "Mapped when the file was added; reviewed against revision 7."
+          "reviewed_revision": 8,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0071",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "4e63e378b46d323ca4e1ebc4c95554fd3ecfea5b9d4a9ee6957b9445e086c0ae"
@@ -165675,8 +165675,8 @@
         },
         {
           "id": "IMP-0039",
-          "reviewed_revision": 12,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 13,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "7a224082464a28b90b12432ef1ebbc66e8a536d4ed80f1d9fde650fb97869764"
@@ -165959,8 +165959,8 @@
         },
         {
           "id": "IMP-0039",
-          "reviewed_revision": 12,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 13,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "fa2ad8e304f64c1f92ecf897e2a7fa2f5d4219562a78e0df4edd9c509ecfb7b2"
@@ -166238,8 +166238,8 @@
         },
         {
           "id": "TST-0043",
-          "reviewed_revision": 10,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 11,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "ec709b1ce30d6321fee8dbae099ba2a7df3230092987d4699dcf90f5c3b1397b"
@@ -166517,8 +166517,8 @@
         },
         {
           "id": "TST-0043",
-          "reviewed_revision": 10,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 11,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "f325e1a91dfb59a0cfda2a2948b8142aa442fe46a4968dbf445adb67427d9e56"
@@ -166796,8 +166796,8 @@
         },
         {
           "id": "TST-0043",
-          "reviewed_revision": 10,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 11,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "a599b08bea2756437c393210621d1107e1321d9b87e7097ac11a2a0dfde21462"
@@ -167663,8 +167663,8 @@
         },
         {
           "id": "IMP-0040",
-          "reviewed_revision": 12,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 13,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "feb1f568508b281beff38f59ab613b28b5cb890406cc4b6f457d953651cc9d25"
@@ -167967,8 +167967,8 @@
         },
         {
           "id": "IMP-0040",
-          "reviewed_revision": 12,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 13,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "7d52b1a030deeea88cac7a00ee3b763425d82d9dc3fe46f83356bf925c8546fb"
@@ -168276,8 +168276,8 @@
         },
         {
           "id": "IMP-0040",
-          "reviewed_revision": 12,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 13,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "c623a0751c7600010b80be64502f994c8c01c200de62c089e2a4d9b8b0fee4f6"
@@ -168580,8 +168580,8 @@
         },
         {
           "id": "IMP-0040",
-          "reviewed_revision": 12,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 13,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "9ad00d373b121be47dd3d93f6e9e96dcbd72ffc815bb8edfe5dd07139d3dc0e6"
@@ -168889,8 +168889,8 @@
         },
         {
           "id": "IMP-0040",
-          "reviewed_revision": 12,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 13,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "57518625323502d2b84aff431a9cd72a70c719c8ec6607a3e7210ddcb7e1780a"
@@ -169188,8 +169188,8 @@
         },
         {
           "id": "IMP-0040",
-          "reviewed_revision": 12,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 13,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "e29d613ae50233314cfd7efefc328654314a224a8f06761a60fe37395295a0e9"
@@ -169492,8 +169492,8 @@
         },
         {
           "id": "IMP-0040",
-          "reviewed_revision": 12,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 13,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "8c4130cc7218a3dace4b10469ebe8289722c3afcb5bcfc942fb50a5f2e438ee9"
@@ -169796,8 +169796,8 @@
         },
         {
           "id": "IMP-0040",
-          "reviewed_revision": 12,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 13,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "7e7ffcd9a2cb1c83f5dcd855a459f315673b0b1c05afdbc147bab9472edd9186"
@@ -170100,8 +170100,8 @@
         },
         {
           "id": "IMP-0040",
-          "reviewed_revision": 12,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 13,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "4a5d31ef760c34f70a93aa5dfac51bbc2ee2e9910012263635d174b4e65a1adf"
@@ -170394,13 +170394,13 @@
         },
         {
           "id": "TST-0049",
-          "reviewed_revision": 10,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 11,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0067",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "5a46c862079a0cd7af56c2b910a829eb7fbaba5e57e4e74194285eca703a8a2e"
@@ -170698,18 +170698,18 @@
         },
         {
           "id": "TST-0034",
-          "reviewed_revision": 10,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 11,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0049",
-          "reviewed_revision": 10,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 11,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0067",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "1222bb1e4903df7c8a3abb5700dd674d4c0c62e79853dfeb0a006f69597b9957"
@@ -171007,18 +171007,18 @@
         },
         {
           "id": "TST-0034",
-          "reviewed_revision": 10,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 11,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0049",
-          "reviewed_revision": 10,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 11,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0067",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "57eed2b226de6e050415d61d16846bc72d328342957c637380dd018122ba7203"
@@ -171316,18 +171316,18 @@
         },
         {
           "id": "TST-0034",
-          "reviewed_revision": 10,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 11,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0049",
-          "reviewed_revision": 10,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 11,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0067",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "b2e5b2969da9898c50d17e4c887faee403bff9df1ff7193d4863e65c7bfbd2da"
@@ -171625,18 +171625,18 @@
         },
         {
           "id": "TST-0034",
-          "reviewed_revision": 10,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 11,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0049",
-          "reviewed_revision": 10,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 11,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0067",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "67c407435a612953750e4b877e4b026dab14e4651da59e95943af9310c97494a"
@@ -171929,13 +171929,13 @@
         },
         {
           "id": "TST-0034",
-          "reviewed_revision": 10,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 11,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0049",
-          "reviewed_revision": 10,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 11,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "4ddedd194663c75b971a80d6db89a17caed854e5de1e7845e9bc1378d913a2fd"
@@ -172228,8 +172228,8 @@
         },
         {
           "id": "TST-0049",
-          "reviewed_revision": 10,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 11,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "5f673095ad3976d79db56199894cea050fd366315140d02abb125c30da3d3a67"
@@ -172527,18 +172527,18 @@
         },
         {
           "id": "TST-0034",
-          "reviewed_revision": 10,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 11,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0049",
-          "reviewed_revision": 10,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 11,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0067",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "d33ae57c5109270e06c21790430c8173b0346947196351aed5ea55934b6c67db"
@@ -172836,18 +172836,18 @@
         },
         {
           "id": "TST-0034",
-          "reviewed_revision": 10,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 11,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0049",
-          "reviewed_revision": 10,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 11,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0067",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "ccc91533753151f74364a34c3c554585c2872458ff0ec69464ad71c8786b8a64"
@@ -173145,18 +173145,18 @@
         },
         {
           "id": "TST-0034",
-          "reviewed_revision": 10,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 11,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0049",
-          "reviewed_revision": 10,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 11,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0067",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "ec82351be32d8817e2dad316b159899fefd1299fdf76f4a8141de1b06728521f"
@@ -173454,18 +173454,18 @@
         },
         {
           "id": "TST-0034",
-          "reviewed_revision": 10,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 11,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0049",
-          "reviewed_revision": 10,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 11,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0067",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "107a6387e262d824748625654f6b92420380a2d14c977b30b59c7ca2df518aca"
@@ -173753,8 +173753,8 @@
         },
         {
           "id": "TST-0049",
-          "reviewed_revision": 10,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 11,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "a41564bd91c446894bc596d41109dc6dd9b6029130390a4da03dcbbab6121e91"
@@ -174042,8 +174042,8 @@
         },
         {
           "id": "TST-0049",
-          "reviewed_revision": 10,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 11,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "e104fa77ea6ec8e679e04c413bc47b3b5417ade82338b4d5151a11df9e0b2863"
@@ -174336,13 +174336,13 @@
         },
         {
           "id": "TST-0034",
-          "reviewed_revision": 10,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 11,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0049",
-          "reviewed_revision": 10,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 11,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "915c614ae1313bb7e8db284bb4498299b8ea944a15dcab60653464ec52a2ff8a"
@@ -174630,8 +174630,8 @@
         },
         {
           "id": "TST-0049",
-          "reviewed_revision": 10,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 11,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "28b306fc0f0de45cc946f5d29f7d931998e5f3f521f61aa1226238fbd4510d24"
@@ -174919,8 +174919,8 @@
         },
         {
           "id": "TST-0049",
-          "reviewed_revision": 10,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 11,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "9cd10f5018542b9f3da9fe4e6438de9fd802b002d002812004730308a5f0fbcb"
@@ -175208,8 +175208,8 @@
         },
         {
           "id": "TST-0049",
-          "reviewed_revision": 10,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 11,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "aaf158c104bc2cf0b961203172a0aae50cf5a114363303d08cde9a0b55ea116c"
@@ -175507,18 +175507,18 @@
         },
         {
           "id": "TST-0034",
-          "reviewed_revision": 10,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 11,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0049",
-          "reviewed_revision": 10,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 11,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0067",
-          "reviewed_revision": 8,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 9,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "81eda4eb89dc23499b00fda657d6a16c29e757b889e9c5535d9f5946308e06ee"
@@ -181581,8 +181581,8 @@
         },
         {
           "id": "IMP-0020",
-          "reviewed_revision": 10,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 11,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "1728fc5987a084631a298816c3dff389f67811f1228b13e7d73556f8c4e02a60"
@@ -181865,13 +181865,13 @@
         },
         {
           "id": "IMP-0020",
-          "reviewed_revision": 10,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 11,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0019",
-          "reviewed_revision": 10,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 11,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "5c7d7bdcb5322c77989b145577ca99c679b964b01d7c94bc66dcd742b5ad5fdc"
@@ -182154,13 +182154,13 @@
         },
         {
           "id": "IMP-0020",
-          "reviewed_revision": 10,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 11,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0019",
-          "reviewed_revision": 10,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 11,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "7b589fc232d09dd5f9c9cd874a4f3a9c475cfaa1ec516b596fb794526daeaa04"
@@ -182443,13 +182443,13 @@
         },
         {
           "id": "IMP-0020",
-          "reviewed_revision": 10,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 11,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         },
         {
           "id": "TST-0019",
-          "reviewed_revision": 10,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 11,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "f7619e985c10022a6f8f6aa697f33748ef87b95a5f17577086e4221f8bb303b7"
