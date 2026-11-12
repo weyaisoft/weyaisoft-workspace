@@ -1,0 +1,412 @@
+// trace: BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0029 BRN-0031 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 REQ-0015 REQ-0072 ARC-0034 IMP-0039
+// The signing pipeline of ARC-0034: the one place that turns a committed session change into a refresh token, an
+// access token and cookies. Four steps, in this order: (1) preflight: load the active key, which must be in the public
+// set, and make the new nonce, its hash, the jti and, at sign-in, the session id; (2) commit: one storage operation,
+// given only ids and hashes; (3) after the commit only: the refresh token from the session id and generation the
+// operation returned, and the access token from the returned claim inputs; (4) the result: the session, refresh and
+// uat cookies together. Invariants: no cookie carrying a token is set unless the MAC and the signature both succeeded;
+// the session and refresh cookies are never set in different results; nothing is computed from a value the commit did
+// not return. The pipeline builds no Response: each route owns its status, body and other headers, and reads
+// everything it must send from the result.
+
+import { type AuthConfig, isValidatedConfig } from "../config/validate.js";
+import type { AuthCookieJar } from "../cookies/index.js";
+import { newJti, newNonce, newSessionId } from "../crypto/random.js";
+import { nonceHash, refreshToken as computeRefreshToken } from "../crypto/refresh.js";
+import { loadSigningKey } from "../keys/load.js";
+import { KeysError } from "../keys/set.js";
+import type { Logger } from "../log/index.js";
+import { type AuthSecrets, SecretsError, type SigningKeyEntry, isAuthSecrets } from "../secrets/index.js";
+import type { CompleteSignInOutcome, ExchangeRefreshOutcome, IssuedSession, ReplacedSession, SignInProfile, Storage } from "../storage/operations.js";
+import type { VerifiedCandidate } from "../storage/verified-candidate.js";
+import { type AccessTokenSigner, createAccessTokenSigner } from "../tokens/sign.js";
+
+/** Computes a refresh token {sid}.{gen}.{nonce}.{mac}; crypto's refreshToken unless a test replaces it. */
+export type RefreshTokenFunction = (macKey: CryptoKey, sessionId: string, generation: number, nonce: string) => Promise<string>;
+
+/**
+ * What a factory binds once, and nothing from the request. `refreshToken` and `signer` default to the real refresh
+ * MAC and createAccessTokenSigner(config); they can be replaced so a test can make either fail, and nothing in the
+ * configuration can replace them.
+ */
+export interface PipelineContext {
+  /** The object validateConfig returned. */
+  readonly config: AuthConfig;
+  /** The auth-role object from fromEnv. */
+  readonly secrets: AuthSecrets;
+  readonly storage: Storage;
+  /** createCookies(config). */
+  readonly cookies: AuthCookieJar;
+  /** deriveRefreshMacKey(secrets.masterSecret()). */
+  readonly macKey: CryptoKey;
+  readonly logger: Logger;
+  /** The time in milliseconds since the epoch: the same clock the storage adapter's transactions read. */
+  readonly clock: () => number;
+  readonly refreshToken?: RefreshTokenFunction;
+  readonly signer?: AccessTokenSigner;
+}
+
+/** A rotation: the non-empty result of createCookies(config).verifiedCandidates(header, macKey). */
+export interface RotationOperation {
+  readonly kind: "rotation";
+  readonly sessionId: string;
+  readonly candidates: readonly VerifiedCandidate[];
+}
+
+/** A sign-in: the provider's profile, the request's user agent and the session named in uat to replace, or null. */
+export interface SignInOperation {
+  readonly kind: "sign_in";
+  readonly profile: SignInProfile;
+  readonly userAgent: string;
+  readonly replaced: ReplacedSession | null;
+}
+
+export type IssueOperation = RotationOperation | SignInOperation;
+
+/** Tokens were issued: the three signed-in cookies, and what POST {basePath}/token answers with. */
+export interface IssuedResult {
+  readonly kind: "issued";
+  /** What the commit did: a sign-in, a normal rotation or a grace sibling. */
+  readonly commit: "signed_in" | "rotated" | "grace";
+  /** Exactly three Set-Cookie lines: session, refresh and uat, in that order. */
+  readonly setCookie: readonly [string, string, string];
+  readonly accessToken: string;
+  /**
+   * When the access token expires: an integer count of milliseconds since the epoch, the token's exp claim times
+   * 1,000, like every expiresAt outside a JWT. The JWT's own claims stay in seconds.
+   */
+  readonly expiresAt: number;
+  readonly sessionId: string;
+  readonly userId: string;
+  readonly generation: number;
+}
+
+/** A refused refresh (ARC-0010, ARC-0027, REQ-0090): the session, refresh and uat cookies are cleared. */
+export interface TerminalResult {
+  readonly kind: "terminal";
+  readonly code: "invalid_refresh" | "session_ended" | "refresh_reuse";
+  /** createCookies(config).signedOut(). */
+  readonly setCookie: readonly string[];
+}
+
+/** A rate limit, a storage failure or a failed sign: no cookie is set or cleared. */
+export type TransientResult =
+  | { readonly kind: "transient"; readonly code: "rate_limited"; readonly retryAfterSeconds: number; readonly setCookie: readonly [] }
+  | { readonly kind: "transient"; readonly code: "signing_failed" | "unavailable"; readonly setCookie: readonly [] };
+
+/**
+ * A sign-in that storage refused: a banned or deleted user, or a session id that already exists. It answers the
+ * generic oauth_failed and the pipeline sets and clears no session, refresh or uat cookie, because a refused sign-in
+ * must leave whoever is already signed in on that browser untouched; the callback clears only its own oauth cookie.
+ */
+export interface RefusedResult {
+  readonly kind: "refused";
+  readonly code: "oauth_failed";
+  readonly reason: "user_refused" | "session_exists";
+  readonly setCookie: readonly [];
+}
+
+export type IssueResult = IssuedResult | TerminalResult | TransientResult | RefusedResult;
+
+const SESSION_ID = /^[A-Za-z0-9_-]{22}$/;
+const NO_COOKIES: readonly [] = Object.freeze([]) as readonly [];
+
+// ---- Argument checks: a fault in ctx or op is a bug in the calling code, a TypeError naming the member. ----
+
+function fault(member: string, rule: string): TypeError {
+  return new TypeError(`issueSession: ${member} must be ${rule}`);
+}
+
+function requireFunction<F>(value: unknown, member: string): F {
+  if (typeof value !== "function") throw fault(member, "a function");
+  return value as F;
+}
+
+function requireCandidates(value: unknown, member: string): readonly VerifiedCandidate[] {
+  if (!Array.isArray(value) || value.length === 0) throw fault(member, "the non-empty candidates of verifiedCandidates");
+  const copy: VerifiedCandidate[] = [];
+  for (const candidate of value as unknown[]) {
+    const generation = (candidate as { generation?: unknown } | null)?.generation;
+    const hash = (candidate as { nonceHash?: unknown } | null)?.nonceHash;
+    if (
+      typeof generation !== "number" ||
+      !Number.isSafeInteger(generation) ||
+      generation < 0 ||
+      typeof hash !== "string" ||
+      hash.length === 0
+    ) {
+      throw fault(member, "the non-empty candidates of verifiedCandidates");
+    }
+    copy.push(candidate as VerifiedCandidate);
+  }
+  return Object.freeze(copy);
+}
+
+function requireSessionId(value: unknown, member: string): string {
+  if (typeof value !== "string" || !SESSION_ID.test(value)) throw fault(member, "a session id of 22 base64url characters");
+  return value;
+}
+
+function requireString(value: unknown, member: string): string {
+  if (typeof value !== "string") throw fault(member, "a string");
+  return value;
+}
+
+interface Context {
+  readonly config: AuthConfig;
+  readonly secrets: AuthSecrets;
+  readonly storage: Storage;
+  readonly cookies: AuthCookieJar;
+  readonly macKey: CryptoKey;
+  readonly logger: Logger;
+  readonly clock: () => number;
+  readonly refreshToken: RefreshTokenFunction;
+  readonly signer: AccessTokenSigner;
+}
+
+/** Reads each member of ctx once and checks it. */
+function readContext(ctx: PipelineContext, kind: IssueOperation["kind"]): Context {
+  if (ctx === null || typeof ctx !== "object") throw fault("ctx", "an object");
+  const config: unknown = ctx.config;
+  const secrets: unknown = ctx.secrets;
+  const storage: unknown = ctx.storage;
+  const cookies: unknown = ctx.cookies;
+  const macKey: unknown = ctx.macKey;
+  const logger: unknown = ctx.logger;
+  const clock: unknown = ctx.clock;
+  const refreshToken: unknown = ctx.refreshToken;
+  const signer: unknown = ctx.signer;
+
+  if (!isValidatedConfig(config)) throw fault("ctx.config", "the object validateConfig returned");
+  if (!isAuthSecrets(secrets)) throw fault("ctx.secrets", "the auth-role object from fromEnv");
+  if (storage === null || typeof storage !== "object") throw fault("ctx.storage", "a storage adapter");
+  const operations = kind === "rotation" ? (["exchangeRefresh"] as const) : (["completeSignIn", "revokeSession"] as const);
+  for (const name of operations) requireFunction((storage as Record<string, unknown>)[name], `ctx.storage.${name}`);
+  if (cookies === null || typeof cookies !== "object") throw fault("ctx.cookies", "the jar createCookies returned");
+  requireFunction((cookies as Record<string, unknown>).signedIn, "ctx.cookies.signedIn");
+  requireFunction((cookies as Record<string, unknown>).signedOut, "ctx.cookies.signedOut");
+  if (!(macKey instanceof CryptoKey) || macKey.algorithm.name !== "HMAC") throw fault("ctx.macKey", "the refresh MAC key");
+  requireFunction(logger, "ctx.logger");
+  requireFunction(clock, "ctx.clock");
+  if (refreshToken !== undefined) requireFunction(refreshToken, "ctx.refreshToken");
+  if (signer !== undefined) {
+    if (signer === null || typeof signer !== "object") throw fault("ctx.signer", "an access-token signer");
+    requireFunction((signer as Record<string, unknown>).signAccessToken, "ctx.signer.signAccessToken");
+  }
+  return {
+    config,
+    secrets,
+    storage: storage as Storage,
+    cookies: cookies as AuthCookieJar,
+    macKey,
+    logger: logger as Logger,
+    clock: clock as () => number,
+    refreshToken: (refreshToken as RefreshTokenFunction | undefined) ?? computeRefreshToken,
+    signer: (signer as AccessTokenSigner | undefined) ?? createAccessTokenSigner(config),
+  };
+}
+
+type Operation =
+  | { readonly kind: "rotation"; readonly sessionId: string; readonly candidates: readonly VerifiedCandidate[] }
+  | { readonly kind: "sign_in"; readonly profile: SignInProfile; readonly userAgent: string; readonly replaced: ReplacedSession | null };
+
+/** Reads each member of op once and checks it; the storage operation receives these copies. */
+function readOperation(op: IssueOperation): Operation {
+  if (op === null || typeof op !== "object") throw fault("op", "an object");
+  const kind: unknown = op.kind;
+  if (kind === "rotation") {
+    const rotation = op as RotationOperation;
+    const sessionId = requireSessionId(rotation.sessionId, "op.sessionId");
+    const candidates = requireCandidates(rotation.candidates, "op.candidates");
+    return { kind, sessionId, candidates };
+  }
+  if (kind !== "sign_in") throw fault("op.kind", "rotation or sign_in");
+  const signIn = op as SignInOperation;
+  const given: unknown = signIn.profile;
+  if (given === null || typeof given !== "object") throw fault("op.profile", "the provider's profile");
+  const source = given as Record<string, unknown>;
+  const avatarUrl: unknown = source.avatarUrl;
+  if (avatarUrl !== null && typeof avatarUrl !== "string") throw fault("op.profile.avatarUrl", "a string or null");
+  const profile: SignInProfile = Object.freeze({
+    provider: requireString(source.provider, "op.profile.provider"),
+    providerUserId: requireString(source.providerUserId, "op.profile.providerUserId"),
+    login: requireString(source.login, "op.profile.login"),
+    displayName: requireString(source.displayName, "op.profile.displayName"),
+    avatarUrl,
+  });
+  const userAgent = requireString(signIn.userAgent, "op.userAgent");
+  const replacedGiven: unknown = signIn.replaced;
+  let replaced: ReplacedSession | null = null;
+  if (replacedGiven !== null) {
+    if (typeof replacedGiven !== "object") throw fault("op.replaced", "null or the non-empty result of verifiedCandidates");
+    const replacedSource = replacedGiven as Record<string, unknown>;
+    replaced = Object.freeze({
+      sessionId: requireSessionId(replacedSource.sessionId, "op.replaced.sessionId"),
+      candidates: requireCandidates(replacedSource.candidates, "op.replaced.candidates"),
+    });
+  }
+  return { kind, profile, userAgent, replaced };
+}
+
+// ---- Results ----
+
+function terminal(cookies: AuthCookieJar, code: TerminalResult["code"]): TerminalResult {
+  return Object.freeze({ kind: "terminal", code, setCookie: Object.freeze([...cookies.signedOut()]) });
+}
+
+function transient(code: "signing_failed" | "unavailable"): TransientResult {
+  return Object.freeze({ kind: "transient", code, setCookie: NO_COOKIES });
+}
+
+/** Whole seconds left, rounded down, from milliseconds. */
+function wholeSecondsLeft(msLeft: number): number {
+  return Math.floor(msLeft / 1000);
+}
+
+/**
+ * Runs the four steps of ARC-0034 for a rotation (the handshake and POST {basePath}/token) or a sign-in (the
+ * callback), and returns everything the response must carry. It never retries the signer and never throws for a
+ * refusal or a failure, an adapter fault included: a storage operation that throws, or resolves to anything but an
+ * outcome the storage interface names, is the transient unavailable. It throws in two cases only: an argument fault
+ * in ctx or op, a TypeError naming the member, before the preflight; and an error from the key loader that is neither
+ * a KeysError nor a SecretsError, which passes through unchanged before any storage call, for the handler to answer
+ * as unavailable.
+ */
+export async function issueSession(ctx: PipelineContext, op: IssueOperation): Promise<IssueResult> {
+  const operation = readOperation(op);
+  const { secrets, storage, cookies, macKey, logger, clock, refreshToken, signer } = readContext(ctx, operation.kind);
+
+  // (1) Preflight: before any state changes. A missing or malformed key, or one whose recomputed kid is not in the
+  // public set, is signing_failed with no storage call (ARC-0007, ARC-0034).
+  let signingKey: SigningKeyEntry;
+  try {
+    signingKey = await loadSigningKey(secrets);
+  } catch (error) {
+    if (!(error instanceof KeysError) && !(error instanceof SecretsError)) throw error;
+    logger("pipeline.preflight_failed", "signing_failed");
+    return transient("signing_failed");
+  }
+  const nonce = newNonce();
+  const newNonceHash = await nonceHash(nonce);
+  const jti = newJti();
+
+  // (2) Commit: exactly one storage operation, given only ids and hashes. A throw is a storage failure: transient,
+  // with no cookie (unavailable, ARC-0026).
+  let committed: ExchangeRefreshOutcome | CompleteSignInOutcome;
+  try {
+    committed =
+      operation.kind === "rotation"
+        ? await storage.exchangeRefresh(operation.sessionId, operation.candidates, newNonceHash)
+        : await storage.completeSignIn(operation.profile, operation.userAgent, operation.replaced, newSessionId(), newNonceHash);
+  } catch {
+    logger("pipeline.commit_failed", "unavailable");
+    return transient("unavailable");
+  }
+
+  // An adapter that resolves to something other than an outcome object is a fault in the adapter: a storage failure,
+  // never a success and never a thrown error.
+  if (committed === null || typeof committed !== "object") {
+    logger("pipeline.commit_failed", "unavailable");
+    return transient("unavailable");
+  }
+  switch (committed.outcome) {
+    case "rotated":
+    case "grace":
+    case "signed_in":
+      break;
+    case "rate_limited":
+      logger("pipeline.refused", "rate_limited");
+      return Object.freeze({ kind: "transient", code: "rate_limited", retryAfterSeconds: committed.retryAfterSeconds, setCookie: NO_COOKIES });
+    case "reuse":
+      logger("pipeline.refused", "refresh_reuse");
+      return terminal(cookies, "refresh_reuse");
+    case "invalid_refresh":
+    case "session_ended":
+      logger("pipeline.refused", committed.outcome);
+      return terminal(cookies, committed.outcome);
+    case "user_refused":
+    case "session_exists":
+      logger("pipeline.refused", "oauth_failed");
+      return Object.freeze({ kind: "refused", code: "oauth_failed", reason: committed.outcome, setCookie: NO_COOKIES });
+    default:
+      // An outcome the storage interface does not define: a fault in the adapter, treated as a storage failure.
+      logger("pipeline.commit_failed", "unavailable");
+      return transient("unavailable");
+  }
+
+  // (3) and (4), after the commit only, from the values the operation returned and one clock reading.
+  const issued: IssuedSession = committed;
+  const commit = committed.outcome;
+  try {
+    const now = clock();
+    const expiresAt: unknown = issued.expiresAt;
+    if (typeof now !== "number" || !Number.isFinite(now)) throw new TypeError("issueSession: ctx.clock must return milliseconds");
+    if (typeof expiresAt !== "number" || !Number.isFinite(expiresAt)) throw new TypeError("issueSession: the commit's expiresAt must be milliseconds");
+    // The writer refuses a Max-Age under 1, so under one second of session life left counts as expired.
+    const sessionMaxAge = wholeSecondsLeft(expiresAt - now);
+    if (sessionMaxAge < 1) {
+      logger("pipeline.refused", "session_ended");
+      return terminal(cookies, "session_ended");
+    }
+    const token = await refreshToken(macKey, issued.sessionId, issued.generation, nonce);
+    const signed = await signer.signAccessToken(signingKey, {
+      userId: issued.userId,
+      sessionId: issued.sessionId,
+      displayName: issued.displayName,
+      avatarUrl: issued.avatarUrl,
+      expiresAt,
+      jti,
+      issuedAtMs: now,
+    });
+    // The signer's result is checked before any cookie is built: a non-empty token, and an exp in whole seconds after
+    // the issue second and no later than the session's expiry. Anything else is a failed sign.
+    const accessToken: unknown = signed.accessToken;
+    const exp: unknown = signed.claims.exp;
+    if (typeof accessToken !== "string" || accessToken.length === 0) throw new TypeError("issueSession: the signer gave no token");
+    if (typeof exp !== "number" || !Number.isSafeInteger(exp) || exp <= Math.floor(now / 1000) || exp > Math.floor(expiresAt / 1000)) {
+      throw new TypeError("issueSession: the signer's exp is outside the session");
+    }
+    // The token's exp is the session's expiry rounded down to a second at most, so in the session's last two seconds
+    // the token can have under one second left while the session has more: that too counts as expired.
+    const accessTokenMaxAge = wholeSecondsLeft(exp * 1000 - now);
+    if (accessTokenMaxAge < 1) {
+      logger("pipeline.refused", "session_ended");
+      return terminal(cookies, "session_ended");
+    }
+    const lines = cookies.signedIn({
+      accessToken,
+      accessTokenMaxAge,
+      refreshToken: token,
+      sessionMaxAge,
+      sessionId: issued.sessionId,
+      // The session's sign-in time, the same number at sign-in and at every rotation; the writer refuses a value
+      // that is not a whole number of seconds.
+      signedInSeconds: Math.floor(issued.createdAt / 1000),
+    });
+    if (lines.length !== 3) throw new Error("issueSession: the cookie writer must give the three signed-in cookies");
+    const [session, refresh, uat] = lines as readonly [string, string, string];
+    return Object.freeze({
+      kind: "issued",
+      commit,
+      setCookie: Object.freeze([session, refresh, uat]) as readonly [string, string, string],
+      accessToken,
+      expiresAt: exp * 1000,
+      sessionId: issued.sessionId,
+      userId: issued.userId,
+      generation: issued.generation,
+    });
+  } catch {
+    // The committed change stands. A rotation writes nothing more: the browser keeps its previous refresh token,
+    // which the grace window accepts. A sign-in's session has a token no browser holds, so it is revoked, by the
+    // session id the commit returned.
+    logger("pipeline.sign_failed", "signing_failed");
+    if (commit === "signed_in") {
+      try {
+        await storage.revokeSession(issued.sessionId, "sign_failed");
+      } catch {
+        logger("pipeline.sign_failed_revoke_failed", "unavailable");
+      }
+    }
+    return transient("signing_failed");
+  }
+}
