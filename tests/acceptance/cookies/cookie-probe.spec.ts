@@ -131,7 +131,9 @@ async function withBrowser<T>(
   const known = new Set(readRegistry().map((entry) => entry.pid));
   const recorded: StartedProcess[] = [];
   const snapshot = async (): Promise<void> => {
-    const fresh = descendantsIn(await listProcesses(), process.pid).filter((entry) => !known.has(entry.pid));
+    const table = await listProcesses();
+    const self = table.find((entry) => entry.pid === process.pid);
+    const fresh = (self === undefined ? [] : descendantsIn(table, self)).filter((entry) => !known.has(entry.pid));
     for (const entry of fresh) known.add(entry.pid);
     recorded.push(...recordStarted(`${browserType.name()} browser`, fresh));
   };

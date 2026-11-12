@@ -83712,7 +83712,7 @@
           "review_note": "Read TST-0072 r7 (records pass 4): the gating rule, the Windows WebKit label and fail-closed assertion and the no-cookie profile, as built."
         }
       ],
-      "reviewed_sha256": "398e7157268dd64dcc9d4978309072b44d9a4edf0dd871474eb1981fc33d9a97"
+      "reviewed_sha256": "b27155efc6097a3747d9cc53d411667ba155d0abc400fe1811b0bd621e38f36c"
     },
     {
       "path": "tests/acceptance/cookies/gate.spec.ts",
@@ -84011,7 +84011,7 @@
           "review_note": "Read TST-0072 r7 (records pass 4): the gating rule, the Windows WebKit label and fail-closed assertion and the no-cookie profile, as built."
         }
       ],
-      "reviewed_sha256": "d1a9dacf06ab63ea59b6e848ad301edb3d0a672f9e5a5fb26d240dbad0d682b4"
+      "reviewed_sha256": "07f61c084574d514aa646f868b1430cd44d794c2e7ad0f4e7fa049a199a585cb"
     },
     {
       "path": "tests/acceptance/cookies/harness.spec.ts",
@@ -84310,7 +84310,7 @@
           "review_note": "Read TST-0072 r7 (records pass 4): the gating rule, the Windows WebKit label and fail-closed assertion and the no-cookie profile, as built."
         }
       ],
-      "reviewed_sha256": "4289f2d0b97193665f25f7c6828a04a8ac166f863b43b8fbc86290bec118f0b6"
+      "reviewed_sha256": "ba1d92ea20c0a504c004a17e43d19c11a465fff40e6d989586f7e326ec827a89"
     },
     {
       "path": "tests/acceptance/cookies/probe-server.ts",
@@ -86089,7 +86089,7 @@
           "review_note": "Read IMP-0050 r8 (records pass 4): the gating rule, the platform-keyed exemption and the no-cookie profile, as built."
         }
       ],
-      "reviewed_sha256": "223711ded9d759405f6ad23c216c1845224621f4eba50cbc3f24cdce1c831de4"
+      "reviewed_sha256": "0428612ef467e1e40a0054f7f6ab71689e0af62ecb0e7497f585f3c82a3ce031"
     },
     {
       "path": "tests/acceptance/setup/global-teardown.ts",
@@ -86677,7 +86677,7 @@
           "review_note": "Read IMP-0050 r8 (records pass 4): the gating rule, the platform-keyed exemption and the no-cookie profile, as built."
         }
       ],
-      "reviewed_sha256": "b3b6e5ee1555f116d20ec48df98ca13de21ab3d5a82b370703ae66d8c2c1fba0"
+      "reviewed_sha256": "4b73827683b2bd69fb70f4b6d5fc186035e25d53c4905e6f49bb609e6b2fb59d"
     },
     {
       "path": "tests/acceptance/setup/proxy.ts",

@@ -16,6 +16,7 @@ import { join } from "node:path";
 import {
   REPO_ROOT,
   RUN_DIR_VARIABLE,
+  type StartedProcess,
   harnessStopRules,
   leftoverAcceptanceProcesses,
   listProcesses,
@@ -74,11 +75,21 @@ async function clearEarlierRunDirs(): Promise<void> {
     .filter((dir) => statSync(dir).isDirectory() && existsSync(join(dir, "processes.jsonl")));
   for (const dir of dirs) {
     const runner = readRunner(dir);
-    if (runner !== null && (await stillRunning([runner])).length > 0) {
+    let recorded: StartedProcess[] | null;
+    try {
+      recorded = readRegistry(dir);
+    } catch {
+      recorded = null;
+    }
+    if (runner === null || recorded === null) {
+      throw new Error(
+        `the earlier browser run directory ${dir} has a ${runner === null ? "runner.json" : "process registry"} this harness cannot read, so nothing in it was stopped; check that none of its processes runs and remove the directory by hand`,
+      );
+    }
+    if ((await stillRunning([runner])).length > 0) {
       console.log(`browser run: ${dir} belongs to a run still in progress (runner ${runner.name} ${runner.pid}); left alone`);
       continue;
     }
-    const recorded = readRegistry(dir);
     const plan = await stopRecorded(recorded, harnessStopRules(runner));
     for (const entry of plan.stop) console.log(`browser run: stopped ${entry.role}: ${entry.name} pid ${entry.pid}, left by an earlier run (${dir})`);
     for (const named of plan.named) console.log(`browser run: ${named.entry.role}: ${named.reason} (${dir})`);
@@ -101,13 +112,14 @@ export default async function globalSetup(): Promise<void> {
   console.log("browser run: no process from an earlier run of this checkout is running");
   rmSync(COOKIE_PROBE_RECORD_DIR, { recursive: true, force: true });
 
-  const dir = mkdtempSync(join(tmpdir(), RUN_DIR_PREFIX));
-  writeFileSync(join(dir, "processes.jsonl"), "");
+  // The runner goes in before the registry, so an earlier-run clean-up never finds this directory with a registry
+  // and no runner.
   const self = (await listProcesses()).find((entry) => entry.pid === process.pid);
-  if (self !== undefined) {
-    const runner = { role: "runner", pid: self.pid, name: self.name, created: self.created, image: self.image, commandLine: self.commandLine };
-    writeFileSync(join(dir, RUNNER_FILE), JSON.stringify(runner));
-  }
+  if (self === undefined) throw new Error("the browser run could not find its own runner in the process table");
+  const dir = mkdtempSync(join(tmpdir(), RUN_DIR_PREFIX));
+  const runner: StartedProcess = { role: "runner", pid: self.pid, name: self.name, created: self.created, image: self.image, commandLine: self.commandLine };
+  writeFileSync(join(dir, RUNNER_FILE), JSON.stringify(runner));
+  writeFileSync(join(dir, "processes.jsonl"), "");
   process.env[RUN_DIR_VARIABLE] = dir;
 
   process.env[STAMP.startedAt] = new Date().toISOString();

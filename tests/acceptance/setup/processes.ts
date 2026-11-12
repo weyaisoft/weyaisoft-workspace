@@ -4,7 +4,9 @@
 // creation time, image path and command line, so the global teardown can confirm by PID and creation time that each
 // one is gone. Nothing is stopped on one inference: planStops stops a process only when it is in the registry with a
 // matching PID and start time, started no earlier than the run's runner, and its image is the Node binary running the
-// harness or lies under Playwright's browser directory. Anything else is named and left running.
+// harness or lies under Playwright's browser directory. Anything else is named and left running. A process tree is
+// walked only from a root whose PID and start time prove it is the process that was spawned, and a server's tree is
+// never walked once the server has exited, because its PID may by then belong to another process.
 
 import { type ChildProcess, execFile, spawn } from "node:child_process";
 import { appendFileSync, existsSync, readFileSync } from "node:fs";
@@ -119,9 +121,9 @@ export async function leftoverAcceptanceProcesses(): Promise<ProcessEntry[]> {
 }
 
 /**
- * When a process started, in whole milliseconds, so processes can be ordered: from the FILETIME count (100 ns steps,
- * beyond JavaScript's safe integers, so divided as a BigInt) on Windows, from the start date elsewhere. NaN when the
- * platform gave no start time.
+ * When a process started, in whole milliseconds, for messages: from the FILETIME count (100 ns steps, beyond
+ * JavaScript's safe integers, so divided as a BigInt) on Windows, from the start date elsewhere. NaN when the platform
+ * gave no start time. Start times are compared exactly with startedNoEarlier, not with this.
  */
 export function startOrder(entry: { readonly created: string }): number {
   if (process.platform !== "win32") return Date.parse(entry.created);
@@ -129,20 +131,46 @@ export function startOrder(entry: { readonly created: string }): number {
 }
 
 /**
- * Every process descended from rootPid; rootPid itself is not included. A process counts as a child only if it started
- * no earlier than its parent: Windows keeps a process's parent PID after the parent exits, and once that PID is reused
- * an unrelated older process would otherwise look like a child of the new holder.
+ * Whether a started no earlier than b, compared exactly: the FILETIME counts as BigInts on Windows, the dates
+ * elsewhere. False when either start time is missing or unreadable.
  */
-export function descendantsIn(table: readonly ProcessEntry[], rootPid: number): ProcessEntry[] {
-  const root = table.find((entry) => entry.pid === rootPid);
-  if (root === undefined) return [];
+export function startedNoEarlier(a: { readonly created: string }, b: { readonly created: string }): boolean {
+  if (process.platform === "win32") {
+    return /^\d+$/.test(a.created) && /^\d+$/.test(b.created) && BigInt(a.created) >= BigInt(b.created);
+  }
+  const first = Date.parse(a.created);
+  const second = Date.parse(b.created);
+  return !Number.isNaN(first) && !Number.isNaN(second) && first >= second;
+}
+
+/**
+ * The current time as a process start time of this platform, rounded down: a FILETIME count on Windows, a date to the
+ * second elsewhere. A process spawned after this call has a start time no earlier than it.
+ */
+export function startTimeNow(): { readonly created: string } {
+  const ms = Date.now();
+  // A FILETIME counts 100 ns steps from 1601-01-01, 11,644,473,600,000 ms before the Unix epoch.
+  if (process.platform === "win32") return { created: String((BigInt(ms) + 11_644_473_600_000n) * 10_000n) };
+  return { created: new Date(Math.floor(ms / 1000) * 1000).toUTCString() };
+}
+
+/**
+ * Every process descended from root; root itself is not included. The walk starts only when the table's entry for the
+ * root's PID has the root's start time: once a process exits, Windows can give its PID to an unrelated process, whose
+ * children must not be taken for the root's. A process counts as a child only if it started no earlier than its
+ * parent: Windows keeps a process's parent PID after the parent exits, and once that PID is reused an unrelated older
+ * process would otherwise look like a child of the new holder.
+ */
+export function descendantsIn(table: readonly ProcessEntry[], root: { readonly pid: number; readonly created: string }): ProcessEntry[] {
+  const rootEntry = table.find((entry) => entry.pid === root.pid && entry.created === root.created);
+  if (rootEntry === undefined) return [];
   const found: ProcessEntry[] = [];
-  const frontier: ProcessEntry[] = [root];
-  const seen = new Set<number>([rootPid]);
+  const frontier: ProcessEntry[] = [rootEntry];
+  const seen = new Set<number>([root.pid]);
   while (frontier.length > 0) {
     const parent = frontier.pop() as ProcessEntry;
     for (const entry of table) {
-      if (entry.ppid === parent.pid && !seen.has(entry.pid) && startOrder(entry) >= startOrder(parent)) {
+      if (entry.ppid === parent.pid && !seen.has(entry.pid) && startedNoEarlier(entry, parent)) {
         seen.add(entry.pid);
         found.push(entry);
         frontier.push(entry);
@@ -152,7 +180,22 @@ export function descendantsIn(table: readonly ProcessEntry[], rootPid: number): 
   return found;
 }
 
-/** The processes the run's registry lists, in the order they were recorded, one entry per process. */
+/** A registry or runner entry as written by this harness, or null when it is anything else. */
+function asStarted(value: unknown): StartedProcess | null {
+  if (typeof value !== "object" || value === null) return null;
+  const entry = value as Record<string, unknown>;
+  const ok =
+    typeof entry["role"] === "string" &&
+    Number.isSafeInteger(entry["pid"]) &&
+    (entry["pid"] as number) > 0 &&
+    typeof entry["name"] === "string" &&
+    typeof entry["created"] === "string" &&
+    typeof entry["image"] === "string" &&
+    typeof entry["commandLine"] === "string";
+  return ok ? (entry as unknown as StartedProcess) : null;
+}
+
+/** The processes the run's registry lists, in the order they were recorded, one entry per process. Throws on a malformed line. */
 export function readRegistry(dir: string = runDir()): StartedProcess[] {
   const path = registryPath(dir);
   if (!existsSync(path)) return [];
@@ -160,7 +203,14 @@ export function readRegistry(dir: string = runDir()): StartedProcess[] {
   const entries: StartedProcess[] = [];
   for (const line of readFileSync(path, "utf8").split("\n")) {
     if (line.trim() === "") continue;
-    const entry = JSON.parse(line) as StartedProcess;
+    let parsed: unknown;
+    try {
+      parsed = JSON.parse(line);
+    } catch {
+      parsed = null;
+    }
+    const entry = asStarted(parsed);
+    if (entry === null) throw new Error(`the process registry ${path} has a line this harness did not write`);
     const key = `${entry.pid}@${entry.created}`;
     if (seen.has(key)) continue;
     seen.add(key);
@@ -201,12 +251,12 @@ export async function waitUntilGone(started: readonly StartedProcess[], waitMs: 
   return remaining;
 }
 
-/** The run's runner as runner.json in the run directory records it, or null when it is missing or unreadable. */
+/** The run's runner as runner.json in the run directory records it, or null when it is missing or malformed. */
 export function readRunner(dir: string): StartedProcess | null {
   const path = join(dir, "runner.json");
   if (!existsSync(path)) return null;
   try {
-    return JSON.parse(readFileSync(path, "utf8")) as StartedProcess;
+    return asStarted(JSON.parse(readFileSync(path, "utf8")));
   } catch {
     return null;
   }
@@ -248,8 +298,9 @@ export interface StopPlan {
 const samePath = (a: string, b: string): boolean =>
   process.platform === "win32" ? resolve(a).toLowerCase() === resolve(b).toLowerCase() : resolve(a) === resolve(b);
 
+// path.relative ignores letter case on Windows.
 function under(dir: string, path: string): boolean {
-  const rel = relative(process.platform === "win32" ? dir.toLowerCase() : dir, process.platform === "win32" ? path.toLowerCase() : path);
+  const rel = relative(dir, path);
   return rel !== "" && !rel.startsWith("..") && !isAbsolute(rel);
 }
 
@@ -281,7 +332,7 @@ export function planStops(recorded: readonly StartedProcess[], table: readonly P
       named.push({ entry, leftover: false, reason: `its PID now belongs to another process (${describe(live)}); not stopped` });
       continue;
     }
-    if (rules.runner === null || !(startOrder(live) >= startOrder(rules.runner))) {
+    if (rules.runner === null || !startedNoEarlier(live, rules.runner)) {
       named.push({ entry, leftover: true, reason: `${describe(live)}: started before the run's runner, or the runner is unknown; not stopped` });
       continue;
     }
@@ -312,6 +363,24 @@ export async function stopRecorded(recorded: readonly StartedProcess[], rules: S
     }
   }
   return plan;
+}
+
+/**
+ * The table's entry for a process just spawned, or null when the entry for that PID cannot be proven to be it: its
+ * start time must be no earlier than the moment just before the spawn, and its image the command that was spawned.
+ */
+export function spawnedRoot(table: readonly ProcessEntry[], pid: number, spawnedAfter: { readonly created: string }, command: string): ProcessEntry | null {
+  const entry = table.find((candidate) => candidate.pid === pid);
+  if (entry === undefined || !startedNoEarlier(entry, spawnedAfter)) return null;
+  return entry.image !== "" && samePath(entry.image, command) ? entry : null;
+}
+
+/**
+ * What a server's stop plans beyond what was recorded while it ran: the root's current descendants, walked only from
+ * the root as recorded at start-up and only while the server has not exited.
+ */
+export function treeToRecord(table: readonly ProcessEntry[], root: StartedProcess | null, exited: boolean): ProcessEntry[] {
+  return root === null || exited ? [] : descendantsIn(table, root);
 }
 
 /** How a started server says it is ready. */
@@ -346,6 +415,8 @@ export interface ManagedServer {
    * naming any that is not.
    */
   stop(): Promise<void>;
+  /** Ends the server through its own process handle, never by PID; does nothing once it has exited. */
+  kill(): void;
 }
 
 async function answers(url: string): Promise<boolean> {
@@ -361,6 +432,7 @@ async function answers(url: string): Promise<boolean> {
 /** Starts a server hidden (no console window, no shell), records it, and waits until it is ready. */
 export async function startServer(options: StartOptions): Promise<ManagedServer> {
   const readyTimeoutMs = options.readyTimeoutMs ?? 30_000;
+  const spawnedAfter = startTimeNow();
   const child: ChildProcess = spawn(options.command, [...options.args], {
     cwd: options.cwd,
     env: options.env ?? process.env,
@@ -383,14 +455,15 @@ export async function startServer(options: StartOptions): Promise<ManagedServer>
   child.stderr?.setEncoding("utf8");
   child.stderr?.on("data", (chunk: string) => (output += chunk));
 
-  // The process and what it has already started (on Windows, the hidden console host of a console program).
+  // The process and what it has already started (on Windows, the hidden console host of a console program), only once
+  // the table's entry for its PID is proven to be the process just spawned and while it has not exited.
   const table = await listProcesses();
-  const own = table.filter((entry) => entry.pid === pid);
-  const recorded = [...recordStarted(options.role, own), ...recordStarted(`${options.role} (child)`, descendantsIn(table, pid))];
+  const own = exited ? null : spawnedRoot(table, pid, spawnedAfter, options.command);
+  const [root = null] = own === null ? [] : recordStarted(options.role, [own]);
+  const recorded = [...(root === null ? [] : [root]), ...recordStarted(`${options.role} (child)`, treeToRecord(table, root, exited))];
 
   async function stopTree(): Promise<void> {
-    const before = descendantsIn(await listProcesses(), pid);
-    const tree = [...recorded, ...recordStarted(`${options.role} (child)`, before)];
+    const tree = [...recorded, ...recordStarted(`${options.role} (child)`, treeToRecord(await listProcesses(), root, exited))];
     child.stdin?.end();
     const gracefulExit = await Promise.race([exit.then(() => true), new Promise<boolean>((r) => setTimeout(() => r(false), 5_000))]);
     // The process this call spawned is stopped through its own handle; the rest of the tree only as planStops allows.
@@ -448,5 +521,8 @@ export async function startServer(options: StartOptions): Promise<ManagedServer>
     readyLine,
     output: () => output,
     stop: stopTree,
+    kill: () => {
+      if (!exited) child.kill();
+    },
   };
 }
