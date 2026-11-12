@@ -345,7 +345,7 @@ export const SETTINGS: readonly SettingDefinition[] = Object.freeze(
 );
 
 /** The members a provider object has (ARC-0009). Any other member is refused, so no secret can ride along. */
-export const PROVIDER_MEMBERS = Object.freeze(["id", "kind", "authorizationUrl", "exchangeCode", "fetchProfile"] as const);
+export const PROVIDER_MEMBERS = Object.freeze(["id", "kind", "label", "authorizationUrl", "exchangeCode", "fetchProfile"] as const);
 export const PROVIDER_FUNCTIONS = Object.freeze(["authorizationUrl", "exchangeCode", "fetchProfile"] as const);
 export const PROVIDER_KINDS = Object.freeze(["oauth2"] as const);
 

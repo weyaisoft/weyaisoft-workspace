@@ -1,0 +1,168 @@
+// trace: BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0029 BRN-0031 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 REQ-0027 REQ-0043 REQ-0047 REQ-0090 ARC-0018 IMP-0018 TST-0017
+// TST-0017, the builder's half: publicConfig(config) gives the browser exactly six fields from a validated config,
+// frozen at every level, derived through the cookie module's own name rules, and refuses anything validateConfig did
+// not return. The React package's half (core's type and output against React's own check) is in its test folder.
+
+import { describe, expect, it } from "vitest";
+
+import { type AuthConfig, validateConfig } from "../../src/config/index.js";
+import * as root from "../../src/index.js";
+import { publicConfig } from "../../src/public-config/index.js";
+
+const fn = (): undefined => undefined;
+const github = () => ({ id: "github", kind: "oauth2", label: "GitHub", authorizationUrl: fn, exchangeCode: fn, fetchProfile: fn });
+
+function make(extra: Record<string, unknown> = {}): AuthConfig {
+  return validateConfig({ publicUrl: "https://app.example.com/auth", providers: [github()], ...extra });
+}
+
+const SIX = ["afterSignOutUrl", "basePath", "loopGuardParam", "providers", "signInUrl", "uatCookieName"];
+
+describe("publicConfig", () => {
+  it("is a root export of the package", () => {
+    expect(root.publicConfig).toBe(publicConfig);
+  });
+
+  it("gives the six fields for a default config", () => {
+    expect(publicConfig(make())).toEqual({
+      basePath: "/auth",
+      signInUrl: "/sign-in",
+      afterSignOutUrl: "/",
+      uatCookieName: "__Host-evo_uat",
+      loopGuardParam: "evo_hs",
+      providers: [{ id: "github", label: "GitHub" }],
+    });
+  });
+
+  it("follows a custom cookie prefix in both derived names", () => {
+    const result = publicConfig(make({ cookies: { prefix: "acme" } }));
+    expect(result.uatCookieName).toBe("__Host-acme_uat");
+    expect(result.loopGuardParam).toBe("acme_hs");
+  });
+
+  it("follows the development cookie mode: no __Host- prefix on the uat name", () => {
+    const result = publicConfig(make({ publicUrl: "http://localhost:3000/auth", cookies: { devMode: true } }));
+    expect(result.uatCookieName).toBe("evo_uat");
+    expect(result.loopGuardParam).toBe("evo_hs");
+  });
+
+  it("follows a custom base path, sign-in and sign-out target", () => {
+    const result = publicConfig(
+      make({ publicUrl: "https://app.example.com/api/auth", basePath: "/api/auth", signInUrl: "/login", afterSignOutUrl: "/bye" }),
+    );
+    expect(result.basePath).toBe("/api/auth");
+    expect(result.signInUrl).toBe("/login");
+    expect(result.afterSignOutUrl).toBe("/bye");
+  });
+
+  it("keeps an absolute sign-in target the config allows", () => {
+    const result = publicConfig(
+      make({ allowedRedirectOrigins: ["https://app.example.com", "https://id.example.com"], signInUrl: "https://id.example.com/sign-in" }),
+    );
+    expect(result.signInUrl).toBe("https://id.example.com/sign-in");
+  });
+
+  it("has exactly six keys, and exactly id and label on each provider", () => {
+    const result = publicConfig(make({ providers: [github(), { ...github(), id: "git-lab", label: "GitLab" }] }));
+    expect(Object.keys(result).sort()).toEqual(SIX);
+    for (const entry of result.providers) expect(Object.keys(entry).sort()).toEqual(["id", "label"]);
+  });
+
+  it("lists the providers in the config's order", () => {
+    const result = publicConfig(make({ providers: [{ ...github(), id: "git-lab", label: "GitLab" }, github()] }));
+    expect(result.providers).toEqual([
+      { id: "git-lab", label: "GitLab" },
+      { id: "github", label: "GitHub" },
+    ]);
+  });
+
+  it("is frozen at each level", () => {
+    const result = publicConfig(make());
+    expect(Object.isFrozen(result)).toBe(true);
+    expect(Object.isFrozen(result.providers)).toBe(true);
+    for (const entry of result.providers) expect(Object.isFrozen(entry)).toBe(true);
+    expect(() => {
+      (result as unknown as Record<string, unknown>)["basePath"] = "/other";
+    }).toThrow(TypeError);
+    expect(() => (result.providers as unknown as unknown[]).push({})).toThrow(TypeError);
+  });
+
+  it("shares nothing mutable with the config and returns a new object each call", () => {
+    const config = make();
+    const first = publicConfig(config);
+    expect(publicConfig(config)).not.toBe(first);
+    expect(first.providers).not.toBe(config.providers);
+    expect(first.providers[0]).not.toBe(config.providers[0]);
+  });
+
+  it("holds no secret name, publicUrl, origin list or function once serialised", () => {
+    const config = make({
+      allowedOrigins: ["https://zq-origin.example"],
+      allowedRedirectOrigins: ["https://app.example.com", "https://zq-redirect.example"],
+      afterSignInUrl: "/zq-after-sign-in",
+      appId: "zq-app-id",
+    });
+    const result = publicConfig(config);
+    const text = JSON.stringify(result);
+    for (const absent of [
+      "EVO_AUTH",
+      "ecret",
+      "publicUrl",
+      "allowedOrigins",
+      "allowedRedirectOrigins",
+      "afterSignInUrl",
+      "app.example.com",
+      "zq-origin",
+      "zq-redirect",
+      "zq-after-sign-in",
+      "zq-app-id",
+      "oauth2",
+      "kind",
+      "devMode",
+      "prefix",
+    ]) {
+      expect(text, absent).not.toContain(absent);
+    }
+    const seen: unknown[] = [];
+    (function walk(value: unknown): void {
+      seen.push(typeof value);
+      if (value !== null && typeof value === "object") for (const item of Object.values(value)) walk(item);
+    })(result);
+    expect(seen).not.toContain("function");
+  });
+
+  describe("refuses anything validateConfig did not return, with the shared message", () => {
+    const MESSAGE = "publicConfig: config must be the object validateConfig returned";
+
+    it("refuses an unvalidated config", () => {
+      const raw = { publicUrl: "https://app.example.com/auth", providers: [github()] };
+      expect(() => publicConfig(raw as unknown as AuthConfig)).toThrow(new TypeError(MESSAGE));
+    });
+
+    it("refuses a copy of a validated config", () => {
+      const config = make();
+      expect(() => publicConfig({ ...config })).toThrow(new TypeError(MESSAGE));
+      expect(() => publicConfig(structuredClone({ ...config, providers: [] }))).toThrow(new TypeError(MESSAGE));
+    });
+
+    it("refuses a look-alike: a proxy of a validated config, and values that are not objects", () => {
+      const config = make();
+      expect(() => publicConfig(new Proxy(config, {}))).toThrow(new TypeError(MESSAGE));
+      for (const value of [null, undefined, "config", 7, []]) {
+        expect(() => publicConfig(value as unknown as AuthConfig)).toThrow(new TypeError(MESSAGE));
+      }
+    });
+
+    it("words the refusal as core's other functions that take a validated config do", async () => {
+      const { createGetAuth } = await import("../../src/server/index.js");
+      const raw = {} as unknown as AuthConfig;
+      let other = "";
+      try {
+        createGetAuth(raw, undefined as never);
+      } catch (error) {
+        other = (error as Error).message;
+      }
+      expect(other.split(": ").slice(1).join(": ")).toBe(MESSAGE.split(": ").slice(1).join(": "));
+    });
+  });
+});

@@ -26,7 +26,7 @@ import { createAccessTokenSigner } from "../../src/tokens/sign.js";
 import { createAccessTokenVerifier } from "../../src/tokens/index.js";
 
 const fn = (): undefined => undefined;
-const github = () => ({ id: "github", kind: "oauth2", authorizationUrl: fn, exchangeCode: fn, fetchProfile: fn });
+const github = () => ({ id: "github", kind: "oauth2", label: "GitHub", authorizationUrl: fn, exchangeCode: fn, fetchProfile: fn });
 const config = validateConfig({ publicUrl: "https://app.example.com/auth", providers: [github()] });
 const signer = createAccessTokenSigner(config);
 const MASTER = base64urlEncode(randomBytes(32));

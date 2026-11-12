@@ -47,6 +47,7 @@ export function createFakeGithub(user: FakeUser = ADA): FakeGithub {
   const provider = {
     id: "github",
     kind: "oauth2" as const,
+    label: "GitHub",
     authorizationUrl(input: { clientId: string; state: string; codeChallenge: string; redirectUri: string; prompt?: string }): string {
       const url = new URL("https://github.test/login/oauth/authorize");
       url.searchParams.set("client_id", input.clientId);

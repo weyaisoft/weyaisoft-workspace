@@ -134,6 +134,7 @@ describe("the package root", () => {
         "PAGE_HEADERS",
         "createAuthProxy",
         "createAuthApi",
+        "publicConfig",
         "publicSetOf",
         "jwksDataUri",
         "LIST_USERS_PAGE_LIMIT",
