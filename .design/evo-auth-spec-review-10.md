@@ -117,3 +117,36 @@ The reader rule:
 **Ruling D, the held tasks.** IMP-0010, IMP-0026 and IMP-0035 may start. Nothing in the product changes and the probe needs no re-run for them; TST-0072's expectations change to the rule in A. The author's confidence is 85%: the Safari evidence is a published 2022 measurement that has not been rerun on a current Safari, and a Safari web-platform-tests result would raise it without hardware.
 
 **Records the ruling touches.** ARC-0032, REQ-0042, IMP-0050 and TST-0072 for the gating rule and the `non-conforming-test-build` label; the security model page of the docs for the two limits in ruling B.
+
+## 7. Addendum: the prefetch marker and the proxy's exact request allowlist
+
+**Question.** REQ-0090, ARC-0027 and IMP-0026 say the handshake endpoint refuses, before any cookie is read, a request carrying a `Sec-Purpose` or `Purpose` header whose value contains `prefetch`, so a prefetch never rotates a refresh token. REQ-0083, ARC-0016 and IMP-0044 say the proxy forwards request headers from an allowlist and drops every other header; `Sec-Purpose` and `Purpose` are not on it, and the proxy as built drops them. The handshake lives under `{basePath}`, so in the first-party setup the endpoint never sees the marker and its refusal cannot fire. The lead also reported that when the browser's request carries no Sec-Fetch headers, Node's fetch adds its own `sec-fetch-mode: cors` to the upstream request, and `accept`, `user-agent` and `accept-language` when those are absent.
+
+**Ruling A, prefetch.** The proxy forwards `Sec-Purpose` and `Purpose` exactly as sent, and the endpoint's existing refusal (400, before any cookie is read) fires unchanged. The proxy does not answer the 400 itself. One rule in one place, the proxy stays a relay, and the header can only get the sender's own request refused. The prefix test for `Sec-Fetch-*` is replaced by explicit names, so the list is exactly what the endpoints read and a new browser header does not slip through unreviewed. The test: end to end, a handshake request carrying `Sec-Purpose: prefetch` goes through the proxy, gets 400, and the refresh token is not rotated.
+
+**Ruling B, Node's own headers.** No endpoint rule depends on them and the proxy sends nothing in their place. The records gain a constraint:
+
+> No endpoint decision reads Sec-Fetch-Mode, Accept, Accept-Language or User-Agent. User-Agent, where it is stored for the sessions list, is display text only. Behind the proxy, an absent Sec-Fetch-Dest or Sec-Fetch-Site means the browser sent none.
+
+Behind the proxy those headers are either the browser's own values or Node's defaults, so a rule that trusted them would be wrong exactly when the browser sent nothing. REQ-0075 reads only Sec-Fetch-Dest, which Node does not add, and REQ-0031 runs in getAuth, outside the proxy.
+
+**The exact request allowlist.** Names are compared case-insensitively; everything else, Forwarded, X-Forwarded-* and X-Real-IP included, is dropped:
+
+```
+cookie            (cut down to the product's cookie names)
+authorization
+origin
+content-type
+accept
+user-agent
+sec-fetch-dest
+sec-fetch-mode
+sec-fetch-site
+sec-fetch-user
+sec-purpose
+purpose
+```
+
+On top of these the proxy adds only its own two headers: the proxy-secret header and the client-address header.
+
+**Records the ruling touches.** REQ-0083, ARC-0016, IMP-0044 and TST-0066 for the exact list; ARC-0027, IMP-0026 and TST-0031 for the end-to-end prefetch test through the proxy; ARC-0010 or wherever the endpoint rules are gathered for the constraint in ruling B.
