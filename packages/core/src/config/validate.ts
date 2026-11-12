@@ -380,6 +380,20 @@ function deepFreeze<T>(value: T): T {
   return value;
 }
 
+/**
+ * Every config object checkConfig returned (validateConfig returns the same objects). Private to this module, so
+ * there is no brand a caller can copy: a hand-built object, a spread, a JSON copy or a Proxy is a different object.
+ */
+const VALIDATED = new WeakSet<object>();
+
+/**
+ * True only for an object validateConfig or checkConfig returned (ARC-0004). Reads no member of the value, so a
+ * getter or a Proxy trap on it never runs.
+ */
+export function isValidatedConfig(value: unknown): value is AuthConfig {
+  return typeof value === "object" && value !== null && VALIDATED.has(value);
+}
+
 /** Validates without throwing, for evo-auth check: every problem is listed. */
 export function checkConfig(input: unknown): ConfigCheck {
   const issues: ConfigIssue[] = [];
@@ -453,7 +467,8 @@ export function checkConfig(input: unknown): ConfigCheck {
     // Lists are already new arrays (copied by index before checking) or fresh defaults; stored as they are.
     setPath(config, setting.name, value);
   }
-  return { ok: true, config: deepFreeze(config) as unknown as AuthConfig };
+  VALIDATED.add(deepFreeze(config));
+  return { ok: true, config: config as unknown as AuthConfig };
 }
 
 /** Validates at start-up and throws one ConfigError that names every bad setting, never a value. */
