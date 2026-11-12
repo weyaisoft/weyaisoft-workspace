@@ -150,3 +150,5 @@ purpose
 On top of these the proxy adds only its own two headers: the proxy-secret header and the client-address header.
 
 **Records the ruling touches.** REQ-0083, ARC-0016, IMP-0044 and TST-0066 for the exact list; ARC-0027, IMP-0026 and TST-0031 for the end-to-end prefetch test through the proxy; ARC-0010 or wherever the endpoint rules are gathered for the constraint in ruling B.
+
+**Measured after the ruling (lead note).** Building the exact list showed that Node's fetch does not merely add `Sec-Fetch-Mode` when it is absent: it replaces the header on every request with its own request mode (`cors` by default; `navigate` cannot be set and throws). So behind a proxy running on Node the upstream never sees the browser's `Sec-Fetch-Mode`, even though the proxy hands it to fetch as sent. Ruling B's constraint already covers this (no endpoint decision reads Sec-Fetch-Mode), the header stays on the list for runtimes that pass it through, and the proxy's test expects `cors` for it on Node. Node adds `Accept`, `User-Agent` and `Accept-Language` only when absent.
