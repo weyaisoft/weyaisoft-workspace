@@ -21,7 +21,7 @@ import { Run } from "../../../packages/convex/test/local-backend/harness/backend
 import { newRunEnvironment, secretValues } from "../../../packages/convex/test/local-backend/harness/environment.js";
 import { type FakeGithub, createFakeGithub } from "../../../packages/core/test-support/fake-github.js";
 import { type FakeOidc, type FakeOidcUrls, createFakeOidc } from "../../../packages/core/test-support/fake-oidc.js";
-import { type ManagedServer, REPO_ROOT, recordStarted, startServer } from "../setup/processes.js";
+import { type ManagedServer, REPO_ROOT, type StartOptions, recordStarted, startServer } from "../setup/processes.js";
 
 /** The example app, and the port its publicUrl names. The app is opened as localhost, never as 127.0.0.1. */
 export const EXAMPLE_DIR = join(REPO_ROOT, "examples", "tanstack-convex");
@@ -69,8 +69,8 @@ function swappedProviders(loginBase: string, apiBase: string, oidcUrls: FakeOidc
 // Variables of this process that must never reach the app server: it gets only the values below.
 const INHERITED = /^(EVO_AUTH_|VITE_|CONVEX_|NODE_ENV$|NODE_OPTIONS$|PLAYWRIGHT|PW_|FORCE_COLOR$|DEBUG_COLORS$)/;
 
-/** Fails, naming the port, when anything is listening on it, on either loopback family. */
-export async function assertPortFree(port: number): Promise<void> {
+/** The loopback addresses on which something accepts a connection on the port. */
+async function busyHosts(port: number): Promise<string[]> {
   const busy: string[] = [];
   for (const host of ["127.0.0.1", "::1"]) {
     const open = await new Promise<boolean>((done) => {
@@ -87,8 +87,82 @@ export async function assertPortFree(port: number): Promise<void> {
     });
     if (open) busy.push(host);
   }
-  if (busy.length > 0) {
-    throw new Error(`port ${port} is in use (${busy.join(" and ")} accepts a connection): the example app needs it, and this run stops no process it did not start`);
+  return busy;
+}
+
+/** How long a run waits for the example's port before it gives up, so a server left running does not hang a run for ever. */
+export const PORT_WAIT_LIMIT_MS = 20 * 60_000;
+/** How many times a run starts the example's server when the port was taken between the check and the bind. */
+export const START_ATTEMPTS = 5;
+
+export interface PortWaitOptions {
+  /** The longest wait, in milliseconds. */
+  readonly limitMs?: number;
+  /** The pause between two looks at the port, in milliseconds. */
+  readonly pollMs?: number;
+  /** Where the two lines about a wait go. */
+  readonly log?: (line: string) => void;
+}
+
+/**
+ * Waits until neither loopback address accepts a connection on the port, and resolves with the milliseconds waited
+ * (0 when it was free at once). Prints one line when a wait begins and one when it ends. After the limit it throws,
+ * naming the port and the length of the wait. It stops no process: whoever holds the port keeps it.
+ */
+export async function waitForPortFree(port: number, options: PortWaitOptions = {}): Promise<number> {
+  const limitMs = options.limitMs ?? PORT_WAIT_LIMIT_MS;
+  const pollMs = options.pollMs ?? 1_000;
+  const log = options.log ?? ((line: string) => console.log(line));
+  const began = Date.now();
+  let busy = await busyHosts(port);
+  if (busy.length === 0) return 0;
+  log(`port ${port} is in use (${busy.join(" and ")} accepts a connection): waiting for it to be free, for at most ${Math.round(limitMs / 1000)} s`);
+  while (busy.length > 0) {
+    const waited = Date.now() - began;
+    if (waited >= limitMs) {
+      throw new Error(
+        `port ${port} is in use (${busy.join(" and ")} accepts a connection): the example app needs it, and this run stops no process it did not start; it waited ${Math.round(waited / 1000)} s`,
+      );
+    }
+    await new Promise((resolve) => setTimeout(resolve, Math.min(pollMs, limitMs - waited)));
+    busy = await busyHosts(port);
+  }
+  const waited = Date.now() - began;
+  log(`port ${port} is free after waiting ${(waited / 1000).toFixed(1)} s`);
+  return waited;
+}
+
+/**
+ * Whether a start failure is the server failing to bind because another process took the port: the example's dev
+ * server runs with strictPort ("Port 3000 is already in use"), and a Node server reports EADDRINUSE. Any other failure is
+ * not.
+ */
+export function isPortTaken(error: unknown): boolean {
+  const message = error instanceof Error ? error.message : String(error);
+  return /Port \d+ is already in use|EADDRINUSE/i.test(message);
+}
+
+/**
+ * Runs one attempt to start the stack after the port is free. The server that binds is the lock: when two runs both
+ * saw the port free, one fails to bind. That attempt has already stopped what it started, so the run goes back to
+ * waiting and tries again, up to the attempts given. Any other failure, and a failure whose own cleanup was incomplete,
+ * is thrown as it is.
+ */
+export async function startWhenPortFree<T>(
+  start: () => Promise<T>,
+  options: PortWaitOptions & { readonly port: number; readonly attempts?: number },
+): Promise<T> {
+  const attempts = options.attempts ?? START_ATTEMPTS;
+  const log = options.log ?? ((line: string) => console.log(line));
+  for (let attempt = 1; ; attempt++) {
+    await waitForPortFree(options.port, options);
+    try {
+      return await start();
+    } catch (error) {
+      const unclean = error instanceof Error && error.message.includes("did not stop cleanly");
+      if (!isPortTaken(error) || unclean || attempt >= attempts) throw error;
+      log(`port ${options.port} was taken by another run before the server bound it (attempt ${attempt} of ${attempts}); waiting and trying again`);
+    }
   }
 }
 
@@ -249,29 +323,43 @@ export interface Stack {
   stop(): Promise<void>;
 }
 
-/** Starts the stack. On any failure it stops what it started before it throws. */
-export async function startStack(): Promise<Stack> {
-  await assertPortFree(APP_PORT);
-  const timings: Record<string, number> = {};
-  const lap = (name: string, since: number): void => {
-    timings[name] = Math.round((Date.now() - since) / 100) / 10;
-  };
-  const stops: (() => Promise<void>)[] = [];
+/** What an attempt to start the stack holds, for its stop. The tests give it fakes for the parts they do not exercise. */
+export interface AttemptParts {
+  /** The example's server, once it is ready; startApp sets it. */
+  app: ManagedServer | undefined;
+  /** Whether this attempt's app server reached ready, that is, whether it bound the app port. */
+  appReady: boolean;
+  /** The port the app server binds. */
+  readonly appPort: number;
+  readonly run: Run | undefined;
+  readonly copy: { remove(): void } | undefined;
+  readonly fake: { stop(): Promise<void> };
+  readonly oidcFake: { stop(): Promise<void> };
+  /** The attempt's other ports, by name; 0 is a port not yet opened. */
+  readonly ports: readonly (readonly [string, number])[];
+  readonly stops: readonly (() => Promise<void>)[];
+}
+
+/** Starts the app server and records it in the attempt's parts as ready. A start that fails leaves the parts as they were. */
+export async function startApp(parts: AttemptParts, options: StartOptions): Promise<ManagedServer> {
+  const server = await startServer(options);
+  parts.app = server;
+  parts.appReady = true;
+  return server;
+}
+
+/**
+ * The stop of one attempt, and the failure it ends with. The app port is confirmed closed only when this attempt's
+ * server reached ready: a server that failed to bind has nothing of its own listening there, and the process that does
+ * hold the port (another run's server) must not be taken for this attempt's leftover. Every other port, and every process
+ * the attempt started, is still checked.
+ */
+export function attemptStopper(parts: AttemptParts): { stop(): Promise<void>; failure(error: unknown): Promise<Error> } {
   let stopped = false;
-
-  const fake = createFakeGithub({ profile: { id: 4242, login: "ada", name: "Ada Lovelace", avatar_url: AVATAR_URL } });
-  const oidcFake = createFakeOidc({ user: { sub: "acme-user-1", preferred_username: "grace", name: "Grace Hopper", picture: OIDC_AVATAR_URL } });
-  let run: Run | undefined;
-  let copy: { readonly path: string; readonly differing: readonly string[]; remove(): void } | undefined;
-  let app: ManagedServer | undefined;
-  let backendPort = 0;
-  let sitePort = 0;
-  let fakePort = 0;
-  let oidcPort = 0;
-
   async function stop(): Promise<void> {
     if (stopped) return;
     stopped = true;
+    const { run, app } = parts;
     const problems: string[] = [];
     const attempt = async (what: string, action: () => Promise<void> | void): Promise<void> => {
       try {
@@ -280,36 +368,94 @@ export async function startStack(): Promise<Stack> {
         problems.push(`${what}: ${run === undefined ? String(error) : run.scrubbed(error).message}`);
       }
     };
-    if (app !== undefined) await attempt("example dev server", () => app?.stop());
+    if (app !== undefined) await attempt("example dev server", () => app.stop());
     if (run !== undefined) {
-      await attempt("convex backend", () => run?.registry.stop("backend"));
+      await attempt("convex backend", () => run.registry.stop("backend"));
       await attempt("process check", async () => {
-        const left = await run?.registry.leftovers();
-        if (left !== undefined && left.length > 0) throw new Error(`still running: ${left.join("; ")}`);
+        const left = await run.registry.leftovers();
+        if (left.length > 0) throw new Error(`still running: ${left.join("; ")}`);
       });
     }
-    await attempt("fake GitHub", () => fake.stop());
-    await attempt("fake OIDC provider", () => oidcFake.stop());
-    if (copy !== undefined) await attempt("example copy", () => copy?.remove());
-    if (run !== undefined) await attempt("run folder", () => run?.removeFolder());
-    for (const [name, port] of [
-      ["example app", APP_PORT],
-      ["convex backend", backendPort],
-      ["convex site proxy", sitePort],
-      ["fake GitHub", fakePort],
-      ["fake OIDC provider", oidcPort],
-    ] as const) {
+    await attempt("fake GitHub", () => parts.fake.stop());
+    await attempt("fake OIDC provider", () => parts.oidcFake.stop());
+    if (parts.copy !== undefined) await attempt("example copy", () => parts.copy?.remove());
+    if (run !== undefined) await attempt("run folder", () => run.removeFolder());
+    const closed: (readonly [string, number])[] = [...(parts.appReady ? ([["example app", parts.appPort]] as const) : []), ...parts.ports];
+    for (const [name, port] of closed) {
       if (port !== 0) await attempt(`${name} port ${port}`, async () => {
         if (!(await refuses(port))) throw new Error("still accepts connections after the stop");
       });
     }
-    for (const extra of stops) await attempt("extra stop", extra);
+    for (const extra of parts.stops) await attempt("extra stop", extra);
     if (problems.length > 0) throw new Error(`the stack did not stop cleanly:\n${problems.join("\n")}`);
   }
+  return {
+    stop,
+    async failure(error) {
+      let cleanup = "";
+      try {
+        await stop();
+      } catch (failure) {
+        cleanup = `\n${failure instanceof Error ? failure.message : String(failure)}`;
+      }
+      const failure = parts.run === undefined ? (error instanceof Error ? error : new Error(String(error))) : parts.run.scrubbed(error);
+      return new Error(`${failure.message}${cleanup}`);
+    },
+  };
+}
+
+/**
+ * Starts the stack, waiting first for port 3000 when another run holds it. When the example's server then fails to bind
+ * because another run took the port in the gap, that attempt is stopped and the start waits and tries again.
+ */
+export async function startStack(): Promise<Stack> {
+  return startWhenPortFree(startStackOnce, { port: APP_PORT });
+}
+
+/** One attempt to start the stack. On any failure it stops what it started before it throws. */
+async function startStackOnce(): Promise<Stack> {
+  const timings: Record<string, number> = {};
+  const lap = (name: string, since: number): void => {
+    timings[name] = Math.round((Date.now() - since) / 100) / 10;
+  };
+  const stops: (() => Promise<void>)[] = [];
+
+  const fake = createFakeGithub({ profile: { id: 4242, login: "ada", name: "Ada Lovelace", avatar_url: AVATAR_URL } });
+  const oidcFake = createFakeOidc({ user: { sub: "acme-user-1", preferred_username: "grace", name: "Grace Hopper", picture: OIDC_AVATAR_URL } });
+  let run: Run | undefined;
+  let copy: { readonly path: string; readonly differing: readonly string[]; remove(): void } | undefined;
+  let backendPort = 0;
+  let sitePort = 0;
+  let fakePort = 0;
+  let oidcPort = 0;
+  const parts: AttemptParts = {
+    app: undefined,
+    appReady: false,
+    appPort: APP_PORT,
+    get run() {
+      return run;
+    },
+    get copy() {
+      return copy;
+    },
+    fake,
+    oidcFake,
+    get ports() {
+      return [
+        ["convex backend", backendPort],
+        ["convex site proxy", sitePort],
+        ["fake GitHub", fakePort],
+        ["fake OIDC provider", oidcPort],
+      ] as const;
+    },
+    stops,
+  };
+  const stopper = attemptStopper(parts);
+  const stop = stopper.stop;
 
   // A worker that exits before its fixture's teardown ends what it started, through the handles, and removes its folders.
   const onExit = (): void => {
-    app?.kill();
+    parts.app?.kill();
     run?.registry.killAllNow();
     try {
       run?.removeFolder();
@@ -374,7 +520,7 @@ export async function startStack(): Promise<Stack> {
       VITE_CONVEX_URL: run.cloudUrl,
       VITE_CONVEX_SITE_URL: run.siteUrl,
     });
-    app = await startServer({
+    const server = await startApp(parts, {
       role: "example dev server",
       command: process.execPath,
       args: [VITE_BIN, "dev"],
@@ -394,7 +540,6 @@ export async function startStack(): Promise<Stack> {
 
     const cloudUrl = run.cloudUrl;
     const siteUrl = run.siteUrl;
-    const server = app;
     const activeRun = run;
     const activeCopy = copy;
     const scrub = (text: string): string => activeRun.scrub(text);
@@ -440,14 +585,8 @@ export async function startStack(): Promise<Stack> {
       },
     };
   } catch (error) {
-    let cleanup = "";
-    try {
-      await stop();
-    } catch (failure) {
-      cleanup = `\n${failure instanceof Error ? failure.message : String(failure)}`;
-    }
+    const failure = await stopper.failure(error);
     process.off("exit", onExit);
-    const failure = run === undefined ? (error instanceof Error ? error : new Error(String(error))) : run.scrubbed(error);
-    throw new Error(`${failure.message}${cleanup}`);
+    throw failure;
   }
 }
