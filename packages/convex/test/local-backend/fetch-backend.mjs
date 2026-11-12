@@ -93,14 +93,18 @@ export async function installBackend({ table = release, platform = currentPlatfo
   mkdirSync(dirname(target), { recursive: true });
   const partial = `${target}.partial`;
   rmSync(partial, { force: true });
-  writeFileSync(partial, executable);
-  if (sha256(readFileSync(partial)) !== row.executableSha256) {
+  // Whatever fails from here (the write, the check on disk, removing the old target or the rename), the partial file
+  // is removed before the error goes on, so nothing half-written is left beside the target.
+  try {
+    writeFileSync(partial, executable);
+    if (sha256(readFileSync(partial)) !== row.executableSha256) throw new Error(`${row.executable} did not write intact; nothing was installed`);
+    if (process.platform !== "win32") chmodSync(partial, 0o755);
+    rmSync(target, { force: true });
+    renameSync(partial, target);
+  } catch (error) {
     rmSync(partial, { force: true });
-    throw new Error(`${row.executable} did not write intact; nothing was installed`);
+    throw error;
   }
-  if (process.platform !== "win32") chmodSync(partial, 0o755);
-  rmSync(target, { force: true });
-  renameSync(partial, target);
   return target;
 }
 

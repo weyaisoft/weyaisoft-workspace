@@ -19,6 +19,7 @@
 
 import { afterAll, describe, expect, inject, it } from "vitest";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import os from "node:os";
 import { join } from "node:path";
 import { ConvexHttpClient } from "convex/browser";
 import { anyApi } from "convex/server";
@@ -37,7 +38,7 @@ import {
 import { createAccessTokenSigner } from "../../../core/dist/tokens/sign.js";
 import { devConfig } from "./app/shared/configs.js";
 import { BACKEND_VERSION, CLI_VERSION, HERE, Run } from "./harness/backend.js";
-import { nonLoopbackAddresses } from "./harness/bind-check.js";
+import { writesUntilAccepted } from "./harness/retry.js";
 import type { KeyPair } from "./harness/environment.js";
 
 // oxlint-disable-next-line typescript/no-explicit-any
@@ -161,7 +162,16 @@ describe("the real package on a local Convex backend", () => {
   it("listens on the loopback address only: the setup's bind check ran on all three ports and every non-loopback address refused", () => {
     const { bindCheck } = context;
     expect(bindCheck, "the setup's bind check report").toBeDefined();
-    expect(bindCheck.addresses, "every non-loopback address of this machine was tried").toEqual(nonLoopbackAddresses());
+    // The expected addresses are read here from the machine's own interface table, not from the function the setup
+    // used, so a family or an address it dropped shows; the scope suffix is the harness table test's business.
+    const machine = new Set(
+      Object.values(os.networkInterfaces())
+        .flatMap((entries) => entries ?? [])
+        .filter((entry) => !entry.internal)
+        .map((entry) => entry.address),
+    );
+    const tried = new Set(bindCheck.addresses.map((host) => host.split("%")[0]));
+    expect([...tried].sort(), "every non-internal address of this machine, IPv4 and IPv6, was tried").toEqual([...machine].sort());
     const ports = [run.cloudUrl, run.siteUrl, context.fetchBase].map((origin) => new URL(origin).port);
     const expected = bindCheck.addresses.flatMap((host) => ports.map((port) => `${host} port ${port}: refused`));
     expect([...bindCheck.lines].sort()).toEqual(expected.sort());
@@ -301,15 +311,9 @@ describe("the real package on a local Convex backend", () => {
   it("stops a mutation at 16,000 writes and at 4,096 reads with each delete counted as a read, and runs the cleanup batch of its real size (TST-0047)", async () => {
     const tooManyWrites = await outcome(() => client().mutation(api.probes.insertRows, { tag: "over", count: 16_001 }));
     expect(tooManyWrites.ok ? "accepted" : tooManyWrites.message).toMatch(/Too many writes in a single function execution \(limit: 16000\)/);
-    // The refused attempt still counts against the deployment's per-second write rate (4 MiB per second on this
-    // backend), so the 16,000 writes are tried until that limit lets them through. 30 s is many times the limit's
-    // one-second window: past it something else is wrong, and any other refusal fails at once.
-    const rateLimited = /Too many writes per second/;
-    let written = await outcome(() => client().mutation(api.probes.insertRows, { tag: "rows", count: 16_000 }));
-    for (const deadline = Date.now() + 30_000; !written.ok && rateLimited.test(written.message) && Date.now() < deadline; ) {
-      await pause(1_000);
-      written = await outcome(() => client().mutation(api.probes.insertRows, { tag: "rows", count: 16_000 }));
-    }
+    // The refused attempt still counts against the deployment's per-second write rate, so the 16,000 writes are tried
+    // until that limit lets them through; any other refusal reaches the assertion at once.
+    const written = await writesUntilAccepted(() => outcome(() => client().mutation(api.probes.insertRows, { tag: "rows", count: 16_000 })));
     expect(written.ok ? written.value : written.message, "16,000 writes in one mutation").toBe(16_000);
 
     const readWarnings = (path: string): LogEntry[] =>

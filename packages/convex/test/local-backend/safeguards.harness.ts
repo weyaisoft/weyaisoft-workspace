@@ -11,13 +11,15 @@ import { afterAll, describe, expect, it } from "vitest";
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import net from "node:net";
+import os from "node:os";
 import { join } from "node:path";
 import { crc32 } from "node:zlib";
 import type { TestProject } from "vitest/node";
 import { installBackend } from "./fetch-backend.mjs";
-import { BINARY_REFUSED, REPO_ROOT, Run, randomHex, verifyExecutable } from "./harness/backend.js";
-import { checkLoopbackOnly, nonLoopbackAddresses } from "./harness/bind-check.js";
+import { BINARY_REFUSED, REPO_ROOT, Run, ScrubbedTail, randomHex, verifyExecutable } from "./harness/backend.js";
+import { checkLoopbackOnly, nonLoopbackAddresses, type InterfaceTable } from "./harness/bind-check.js";
 import { setupRun, type LocalBackendContext } from "./harness/global-setup.js";
+import { retryWhile, writesUntilAccepted, type Outcome } from "./harness/retry.js";
 
 const SCRATCH = join(REPO_ROOT, "temp", "local-backend", `harness-${randomHex(6)}`);
 mkdirSync(SCRATCH, { recursive: true });
@@ -174,6 +176,18 @@ describe("the fetch script, through its injected fetch", () => {
     expect(filesUnder(binRoot)).toEqual([]);
   });
 
+  it("removes the partial file when putting the executable in place fails", async () => {
+    const archive = zip([{ name: EXECUTABLE, data: PAYLOAD }]);
+    const binRoot = join(SCRATCH, "fetch-replace-fails");
+    // A folder holding a file stands where the executable goes, so removing the old target fails after the partial file
+    // is written; the removal and the rename share one catch, which is what this checks.
+    const target = join(binRoot, "test-release", "test-platform", EXECUTABLE);
+    mkdirSync(target, { recursive: true });
+    writeFileSync(join(target, "keep"), "x");
+    expect(await refusal(() => install(archive, table(archive), binRoot))).not.toBe("installed");
+    expect(filesUnder(binRoot), "only the folder's own file is left; no partial file").toEqual([join("test-release", "test-platform", EXECUTABLE, "keep")]);
+  });
+
   it("refuses an archive whose entry has another name or a path that climbs out, writing nothing anywhere", async () => {
     for (const name of ["convex-local-backend-other.exe", `../${EXECUTABLE}`, `bin/../../${EXECUTABLE}`]) {
       const archive = zip([{ name, data: PAYLOAD }]);
@@ -199,11 +213,24 @@ function listen(host: string, port: number): Promise<{ server: net.Server; port:
 const close = (server: net.Server): Promise<void> => new Promise((done) => server.close(() => done()));
 
 describe("the bind check", () => {
-  it("passes a server on 127.0.0.1 only, trying every non-loopback address of this machine", async () => {
+  it("lists every non-internal address of an interface table once, IPv4 and IPv6, link-local with its scope", () => {
+    const entry = (address: string, family: "IPv4" | "IPv6", internal: boolean, scopeid?: number) => ({ address, family, internal, scopeid, netmask: "", mac: "", cidr: null });
+    const table = {
+      ethernet: [entry("192.0.2.10", "IPv4", false), entry("2001:db8::10", "IPv6", false, 0), entry("fe80::1234:5678", "IPv6", false, 7)],
+      loopback: [entry("127.0.0.1", "IPv4", true), entry("::1", "IPv6", true, 0)],
+      wireless: [entry("192.0.2.10", "IPv4", false), entry("198.51.100.20", "IPv4", false)],
+      unplugged: [],
+    } as unknown as InterfaceTable;
+    expect(nonLoopbackAddresses(table)).toEqual(["192.0.2.10", "2001:db8::10", "fe80::1234:5678%7", "198.51.100.20"]);
+  });
+
+  it("passes a server on 127.0.0.1 only, trying every non-internal address of this machine", async () => {
     const { server, port } = await listen("127.0.0.1", 0);
     try {
       const report = await checkLoopbackOnly([port]);
-      expect(report.addresses).toEqual(nonLoopbackAddresses());
+      // Read from the machine's own table here, not from the function the check used.
+      const machine = new Set(Object.values(os.networkInterfaces()).flatMap((entries) => entries ?? []).filter((entry) => !entry.internal).map((entry) => entry.address));
+      expect([...new Set(report.addresses.map((host) => host.split("%")[0]))].sort()).toEqual([...machine].sort());
       expect(report.lines).toEqual(report.addresses.map((host) => `${host} port ${port}: refused`));
     } finally {
       await close(server);
@@ -290,5 +317,75 @@ describe("errors leaving the harness are scrubbed", () => {
     }
     expect(message).toContain("did not start");
     expectClean(message, secrets);
+  });
+
+  it("keeps an AggregateError's inner messages, scrubbed", () => {
+    const run = new Run();
+    const secrets = secretsOf(run);
+    try {
+      const error = run.scrubbed(new AggregateError([new Error(`first holds ${secrets[0]}`), new Error("second")], `outer holds ${secrets[1]}`));
+      expectClean(error.message, secrets);
+      expect(error.message).toBe("outer holds [redacted]: first holds [redacted]; second");
+    } finally {
+      run.removeFolder();
+    }
+  });
+
+  it("scrubs a child's output before cutting it, so a value the cut would split leaves no part of itself", () => {
+    const secret = `secret-${randomHex(16)}`;
+    const tail = new ScrubbedTail((text) => text.split(secret).join("[redacted]"), 100);
+    // The last 100 characters begin 5 characters before the value ends; the value also arrives split across chunks.
+    const text = `${"a".repeat(50)}${secret}${"b".repeat(95)}`;
+    for (let at = 0; at < text.length; at += 17) tail.append(text.slice(at, at + 17));
+    const read = tail.read();
+    expect(read).toHaveLength(100);
+    for (let length = 4; length <= secret.length; length += 1) expect(read.includes(secret.slice(-length)), `the value's last ${length} characters`).toBe(false);
+  });
+});
+
+describe("the write retry", () => {
+  /** A fake clock that moves only when the retry sleeps, and an attempt that plays back `outcomes`, counting calls. */
+  function rig(outcomes: Outcome<number>[]) {
+    const state = { now: 0, calls: 0, sleeps: [] as number[] };
+    return {
+      state,
+      attempt: async (): Promise<Outcome<number>> => outcomes[Math.min(state.calls++, outcomes.length - 1)] as Outcome<number>,
+      options: { deadlineMs: 3_000, pauseMs: 1_000, now: () => state.now, sleep: async (ms: number) => void (state.sleeps.push(ms), (state.now += ms)) },
+    };
+  }
+  const isRate = (message: string): boolean => message.startsWith("rate");
+
+  it("returns another refusal after exactly one call, as it was", async () => {
+    const other: Outcome<number> = { ok: false, message: "Too many reads in a single function execution" };
+    const { state, attempt, options } = rig([other, { ok: true, value: 1 }]);
+    expect(await retryWhile(attempt, isRate, options)).toBe(other);
+    expect(state.calls).toBe(1);
+  });
+
+  it("retries a rate-limit refusal and returns the later success", async () => {
+    const { state, attempt, options } = rig([{ ok: false, message: "rate 1" }, { ok: false, message: "rate 2" }, { ok: true, value: 16_000 }]);
+    expect(await retryWhile(attempt, isRate, options)).toEqual({ ok: true, value: 16_000 });
+    expect(state.calls).toBe(3);
+    expect(state.sleeps).toEqual([1_000, 1_000]);
+  });
+
+  it("ends rate-limit refusals at the deadline with the last refusal and no call after it", async () => {
+    const refusals: Outcome<number>[] = Array.from({ length: 10 }, (_, n) => ({ ok: false, message: `rate ${n + 1}` }));
+    const { state, attempt, options } = rig(refusals);
+    // Attempts start at 0, 1,000 and 2,000 ms; one at 3,000 ms would start at the deadline, so it is not made.
+    expect(await retryWhile(attempt, isRate, options)).toBe(refusals[2]);
+    expect(state.calls).toBe(3);
+    expect(state.now).toBe(2_000);
+  });
+
+  it("treats only the backend's per-second write-rate refusal as the rate limit", async () => {
+    let calls = 0;
+    const perFunction: Outcome<number> = { ok: false, message: "Uncaught Error: Too many writes in a single function execution (limit: 16000)" };
+    expect(await writesUntilAccepted(async () => (calls++, perFunction))).toBe(perFunction);
+    expect(calls).toBe(1);
+    calls = 0;
+    const rate: Outcome<number> = { ok: false, message: "Too many writes per second. Your deployment is limited to 4 MiB bytes written per second." };
+    expect(await writesUntilAccepted(async () => (calls++ === 0 ? rate : { ok: true, value: 16_000 }))).toEqual({ ok: true, value: 16_000 });
+    expect(calls).toBe(2);
   });
 });

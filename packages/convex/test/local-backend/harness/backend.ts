@@ -108,6 +108,30 @@ export interface ChildResult {
   readonly stderr: string;
 }
 
+/**
+ * A child's output, read back scrubbed and cut to its last `limit` characters. The whole text is kept and scrubbed
+ * before it is cut, so a throwaway value that a cut would split is replaced whole instead of leaving its tail. A
+ * child's output over one run is small (the backend logs to its log sink), so keeping all of it costs little.
+ */
+export class ScrubbedTail {
+  #text = "";
+  readonly #scrub: (text: string) => string;
+  readonly #limit: number;
+
+  constructor(scrub: (text: string) => string, limit: number) {
+    this.#scrub = scrub;
+    this.#limit = limit;
+  }
+
+  append(chunk: string): void {
+    this.#text += chunk;
+  }
+
+  read(): string {
+    return this.#scrub(this.#text).slice(-this.#limit);
+  }
+}
+
 /** A long-lived child just started and registered. */
 export interface LongLived {
   readonly child: ChildProcess;
@@ -178,7 +202,10 @@ export class Run {
    * through this.
    */
   scrubbed(error: unknown): Error {
-    return new Error(this.scrub(error instanceof Error ? error.message : String(error)));
+    const message = error instanceof Error ? error.message : String(error);
+    // An AggregateError's detail is in its inner errors; their messages are kept, scrubbed with the rest.
+    const inner = error instanceof AggregateError ? error.errors.map((each: unknown) => (each instanceof Error ? each.message : String(each))) : [];
+    return new Error(this.scrub(inner.length === 0 ? message : `${message}: ${inner.join("; ")}`));
   }
 
   /** Whether `text` holds any remembered throwaway value; the value itself is never returned. */
@@ -266,9 +293,9 @@ export class Run {
       const after = startTimeNow();
       const child = spawn(file, [...args], { cwd: RUNS_ROOT, env, stdio: ["ignore", "pipe", "pipe"], windowsHide: true, shell: false });
       this.registry.noteSpawn(child.pid, after);
-      let output = "";
-      child.stdout?.setEncoding("utf8").on("data", (chunk: string) => (output = (output + chunk).slice(-20_000)));
-      child.stderr?.setEncoding("utf8").on("data", (chunk: string) => (output = (output + chunk).slice(-20_000)));
+      const output = new ScrubbedTail((text) => this.scrub(text), 20_000);
+      child.stdout?.setEncoding("utf8").on("data", (chunk: string) => output.append(chunk));
+      child.stderr?.setEncoding("utf8").on("data", (chunk: string) => output.append(chunk));
       const spawnError = new Promise<Error>((done) => child.once("error", done));
       const exited = new Promise<void>((done) => child.once("exit", () => done()));
       if (child.pid === undefined) {
@@ -276,7 +303,7 @@ export class Run {
         throw new Error(`${role} (${file}) did not start (${error.name}${"code" in error ? ` ${String(error.code)}` : ""})`);
       }
       const registered = await this.registry.register(role, child, file, after, exited);
-      return { child, exited, registered, output: () => this.scrub(output) };
+      return { child, exited, registered, output: () => output.read() };
     } catch (error) {
       throw this.scrubbed(error);
     }

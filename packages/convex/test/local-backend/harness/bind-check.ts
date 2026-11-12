@@ -10,10 +10,16 @@ import os from "node:os";
 /** How long one attempt may take: Windows tries a refused connection again for about two seconds before it reports it. */
 const ATTEMPT_MS = 8_000;
 
-/** Every non-internal address of this machine, as a host to connect to; IPv6 link-local ones carry their scope. */
-export function nonLoopbackAddresses(): string[] {
+/** The interface table os.networkInterfaces() returns. */
+export type InterfaceTable = ReturnType<typeof os.networkInterfaces>;
+
+/**
+ * Every non-internal address in `table` (by default this machine's), IPv4 and IPv6, each once, as a host to connect
+ * to; IPv6 link-local ones carry their scope.
+ */
+export function nonLoopbackAddresses(table: InterfaceTable = os.networkInterfaces()): string[] {
   const hosts: string[] = [];
-  for (const entries of Object.values(os.networkInterfaces())) {
+  for (const entries of Object.values(table)) {
     for (const entry of entries ?? []) {
       if (entry.internal) continue;
       const scoped = entry.family === "IPv6" && entry.scopeid !== undefined && entry.scopeid !== 0 && entry.address.toLowerCase().startsWith("fe80:");
