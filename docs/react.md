@@ -1,0 +1,175 @@
+<!-- trace: BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0029 BRN-0031 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 REQ-0011 REQ-0032 REQ-0079 REQ-0006 REQ-0074 REQ-0057 REQ-0045 ARC-0007 ARC-0016 ARC-0028 ARC-0010 ARC-0012 REQ-0082 REQ-0083 REQ-0084 REQ-0089 ARC-0038 IMP-0025 -->
+# React components, hooks and strings
+
+This page is for a developer using `@evo-auth/react`: the provider, the hooks, the buttons and the styled components, and how to change their text and look. The React package imports nothing from `@evo-auth/core`, so it adds no server code to your browser bundle. Types are in the package's `.d.ts` files.
+
+Exports: `@evo-auth/react` (everything below), `@evo-auth/react/convex` (`ConvexProviderWithEvoAuth`, which needs `convex`) and `@evo-auth/react/styles.css`.
+
+## The provider
+
+```tsx
+<AuthProvider initialState={auth.initialState} publicConfig={auth.publicConfig}>
+  {children}
+</AuthProvider>
+```
+
+| Prop | What it is |
+| --- | --- |
+| `initialState` | What `getAuth` returned for this request. Leave it out for a page rendered only in the browser. A `handshake` state is treated as signed out. |
+| `publicConfig` | The object `publicConfig(config)` from `@evo-auth/core` returns, built on the server and passed as data. Exactly six fields: `basePath`, `signInUrl`, `afterSignOutUrl`, `uatCookieName`, `loopGuardParam` and `providers` (`{ id, label }` each). |
+| `appearance` | `{ classNames?, variables? }`. See [Look](#look). |
+| `localization` | Text overrides. See [Strings](#strings). |
+
+`initialState` and `publicConfig` are read once, when the provider mounts. Later changes are not read.
+
+On a server-rendered page, the provider's first render matches the server's. In the browser it keeps the access token fresh: it refreshes before expiry and shares one refresh across tabs.
+
+### Another tab signs in as someone else
+
+`useAuth().identityChanged` turns `true` when this tab's own refresh answered for a different user. The provider has already signed this tab out and discarded the token, but it never reloads by itself, and the page still shows the first user's content. The app reloads:
+
+```tsx
+function ReloadOnIdentityChange(): null {
+  const { identityChanged } = useAuth();
+  useEffect(() => {
+    if (identityChanged) window.location.reload();
+  }, [identityChanged]);
+  return null;
+}
+```
+
+Render it inside `AuthProvider`.
+
+## Hooks
+
+### `useAuth()`
+
+| Field | Meaning |
+| --- | --- |
+| `isLoaded` | `false` only while a page with no `initialState` is finding out whether anyone is signed in. |
+| `isSignedIn`, `userId`, `sessionId` | The current state. `null` ids when signed out. |
+| `getToken({ force? })` | The current access token, or `null` when signed out. It waits for a refresh in flight when the token is within 30 seconds of expiry, and does not reject for a transient failure while a valid token is held. `force: true` starts a refresh and waits for it. |
+| `signOut()` | `POST {basePath}/signout`, then goes to `afterSignOutUrl`. Rejects, changing nothing, if the server did not answer 200. |
+| `identityChanged` | See above. |
+
+### `useUser()`
+
+Returns `{ isLoaded, failed, reload, user }`. `user` has `id`, `name` and `picture` from the access token, present from the first render. `publicMetadata`, `accounts` (`{ provider, login, linkedAt }`) and `createdAt` come from `GET {basePath}/me` and are `undefined` until it answers.
+
+### `useSessions()`
+
+Returns `{ isLoaded, failed, sessions, truncated, reload, revoke, revokeAll }`. A session has `id`, `createdAt`, `lastActiveAt`, `expiresAt`, `userAgent` (display text only) and `current`.
+
+- `revoke(id)` revokes one of the user's own sessions. Revoking this tab's own session signs this tab out.
+- `revokeAll()` ends every session of the user, this tab's included, and the provider tells the other tabs. It calls `POST {basePath}/sessions/revoke-all`.
+- Both reject with a `RevokeError` (with `status` and `code`) unless the server answered 200, and then change nothing.
+- `truncated` is `true` when the server says the list may be incomplete. The components then show "Showing your 100 most recent sessions".
+
+> **Call `reload()` from a user action**, such as a click on a Retry button. Never call it from an effect that runs on every render, and never because `failed` is `true`: that would retry a failing request in a loop. `reload()` does nothing when signed out or while a load is in flight, and it is the same function on every render.
+
+## Buttons and gates
+
+| Component | What it does |
+| --- | --- |
+| `SignedIn`, `SignedOut` | Show their children once the provider has loaded and the user is signed in, or signed out. |
+| `AuthLoading` | Shows its children while the provider is still loading. |
+| `RedirectToSignIn` | Once loaded and signed out, sends the browser to `signInUrl` once, with `redirect` set to the current path and query when that is a safe relative path. |
+| `SignInButton` | A plain `<button>` that navigates to `{basePath}/{provider}/start?redirect=…`. `provider` may be left out only when exactly one provider is listed. `redirect` defaults to the page the user is on. |
+| `SignOutButton` | A plain `<button>` that calls `signOut()`. It is disabled while the call runs. `onError` receives a failure. |
+
+Start sign-in with `SignInButton` or a link, never with a form: a content security policy with `form-action 'self'` blocks the redirect that follows a form submission in Chrome.
+
+## Styled components
+
+| Component | What it does |
+| --- | --- |
+| `SignIn` | A card with one button per provider. Takes `redirect?`. Renders nothing while loading or signed in. |
+| `UserButton` | The avatar as a menu button with the profile and sign out. Takes no props. |
+| `UserProfile` | Linked accounts, sessions with Revoke, a "Sign out everywhere" button that is always shown, and account deletion. Takes no props and renders nothing when signed out, so give the page its own signed-out content. |
+
+Import the stylesheet from your own origin, as a link or an import, so a strict `style-src 'self'` allows it:
+
+```tsx
+import "@evo-auth/react/styles.css";
+```
+
+Account deletion asks for a recent confirmation with the provider (`reverification.maxAgeSeconds`, ten minutes by default). If it is too old, the dialog sends the user to the provider and back, then asks once more.
+
+## Look
+
+```tsx
+<AuthProvider
+  publicConfig={publicConfig}
+  appearance={{
+    classNames: { card: "my-card", providerButton: "my-button" },
+    variables: { "--evo-color-accent": "#0b5fff" },
+  }}
+>
+```
+
+`classNames` maps a component's named part to a class added beside the default. The parts are `card`, `header`, `title`, `providerList`, `providerButton`, `userButton`, `trigger`, `avatar`, `avatarImage`, `avatarInitials`, `menu`, `menuItem`, `message`, `dialog`, `dialogHeader`, `dialogTitle`, `dialogClose`, `dialogBody`, `dialogFooter`, `profile`, `profileHeader`, `profileName`, `section`, `sectionTitle`, `list`, `accountRow`, `sessionRow`, `rowLabel`, `rowText`, `meta`, `currentBadge`, `notice`, `retryButton`, `revokeButton`, `dangerZone`, `deleteButton`, `cancelButton`, `confirmButton` and `reverifyButton`.
+
+`variables` sets CSS custom properties, applied after mount through the CSSOM, which a strict `style-src` does not block. The components render no `style` attribute. The variables are `--evo-color-accent`, `-bg`, `-bg-subtle`, `-border`, `-danger`, `-focus`, `-on-danger`, `-text` and `-text-muted` (all after `--evo-color`); `--evo-font-family`, `--evo-font-line-height`, `--evo-font-size-sm`, `-md`, `-lg` and `-xl`, and `--evo-font-weight-normal`, `-medium` and `-bold`; `--evo-radius-sm`, `-md` and `-full`; and `--evo-space-1` to `--evo-space-5`.
+
+Avatars come from the provider over https, so `img-src` must allow `https:` or the avatar host.
+
+## Strings
+
+Every word the components show comes from `defaultLocalization`. Override any of them by key, in the provider's `localization` prop. A partial override is fine. A key the defaults do not have is ignored, and so is a value that is not a string.
+
+| Key | Default |
+| --- | --- |
+| `signInWith` | Sign in with {provider} |
+| `signOut` | Sign out |
+| `signInTitle` | Sign in |
+| `userButtonLabel` | Account menu for {name} |
+| `profileTitle` | Profile |
+| `signOutFailed` | Could not sign out. Try again. |
+| `close` | Close |
+| `loading` | Loading… |
+| `loadFailed` | Could not load this section. |
+| `retry` | Retry |
+| `accountsTitle` | Linked accounts |
+| `accountLinked` | Linked {date} |
+| `sessionsTitle` | Sessions |
+| `sessionDevice` | {browser} on {system} |
+| `sessionUnknown` | Unknown device |
+| `sessionThisDevice` | This device |
+| `sessionLastActive` | Last active {date} |
+| `sessionsTruncated` | Showing your 100 most recent sessions |
+| `revokeSession` | Revoke |
+| `revokeSessionLabel` | Revoke the session on {device} |
+| `revokeFailed` | Could not revoke the session. Try again. |
+| `revoking` | Revoking… |
+| `revokingSessionLabel` | Revoking the session on {device}… |
+| `signOutEverywhere` | Sign out everywhere |
+| `signingOutEverywhere` | Signing out everywhere… |
+| `signOutEverywhereFailed` | Could not sign out everywhere. Try again. |
+| `deleteDescription` | Delete your account and end every session. This cannot be undone. |
+| `deleteAccount` | Delete account |
+| `deleteConfirmTitle` | Delete your account? |
+| `deleteConfirmBody` | Your account and its data will be deleted and you will be signed out everywhere. This cannot be undone. |
+| `deleteConfirm` | Delete my account |
+| `deleting` | Deleting… |
+| `cancel` | Cancel |
+| `deleteReturned` | You confirmed with {provider}. Confirm once more to delete your account. |
+| `deleteFailed` | Could not delete the account. Try again. |
+| `deleteReverifyAgain` | {provider} needs to confirm it's you again. |
+| `reverifyStart` | Continue with {provider} |
+| `deleteUnavailable` | Your account can't be deleted from this page. |
+
+A `{name}` in braces is a value the component fills in. A name with no value stays as written.
+
+### One provider's button
+
+The key `signInWith.{id}`, such as `signInWith.github`, sets the text of one provider's sign-in button and leaves the others on `signInWith` with their own label. It is not one of the keys above. **A per-provider string is used as written: its `{provider}` placeholder is not filled.**
+
+```tsx
+localization={{ "signInWith.github": "Continue with your GitHub account" }}
+```
+
+A key that names a provider the public config does not list is never read.
+
+## With Convex
+
+`ConvexProviderWithEvoAuth` from `@evo-auth/react/convex` goes inside `AuthProvider` and sends the access token with every Convex call. It takes `client`, such as a `ConvexReactClient`. See the [TanStack Start guide](tanstack-start.md#the-root-route) for the whole root route.
