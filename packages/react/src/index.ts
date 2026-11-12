@@ -18,7 +18,7 @@ export type {
 
 export { AuthLoading, RedirectToSignIn, SignedIn, SignedOut, SignInButton, SignOutButton } from "./controls/index.js";
 export type { GateProps, SignInButtonProps, SignOutButtonProps } from "./controls/index.js";
-export { useAuth, useSessions, useUser } from "./hooks/index.js";
-export type { RevokeError, SessionEntry, UseAuthResult, UserAccount, UserResource, UseSessionsResult, UseUserResult } from "./hooks/index.js";
+export { RevokeError, useAuth, useSessions, useUser } from "./hooks/index.js";
+export type { SessionEntry, UseAuthResult, UserAccount, UserResource, UseSessionsResult, UseUserResult } from "./hooks/index.js";
 export { defaultLocalization } from "./localization/index.js";
 export type { LocalizationKey, ResolvedLocalization } from "./localization/index.js";

@@ -46,6 +46,11 @@ export function named(): void {
   const gate: GateProps = {};
   const signIn: SignInButtonProps = { provider: "github", redirect: "/x" };
   const signOut: SignOutButtonProps = { onError: (error: unknown) => void error };
+  const failed: boolean = user.failed;
+  const reload: () => void = user.reload;
+  const listFailed: boolean = sessions.failed;
+  const listReload: () => void = sessions.reload;
+  void [failed, reload, listFailed, listReload];
   void [auth, account, entry, failure, key, text, gate, signIn, signOut];
 }
 

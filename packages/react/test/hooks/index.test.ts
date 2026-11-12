@@ -12,6 +12,7 @@ describe("index", () => {
       [
         "AuthLoading",
         "AuthProvider",
+        "RevokeError",
         "RedirectToSignIn",
         "SignInButton",
         "SignOutButton",

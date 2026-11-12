@@ -128,6 +128,23 @@ describe("RedirectToSignIn", () => {
     expect(assign).toHaveBeenCalledWith("/sign-in?theme=dark");
   });
 
+  it("with a backslash after the start of the query (/a?x=\\y) navigates with no redirect parameter", async () => {
+    const assign = spyNavigation();
+    locate("/a?x=\\y");
+    expect(window.location.search).toBe("?x=\\y");
+    await mountWith(signedOutContext().value, () => createElement(RedirectToSignIn));
+    expect(assign).toHaveBeenCalledTimes(1);
+    expect(assign).toHaveBeenCalledWith("/sign-in");
+  });
+
+  it("at a path starting /\\x navigates with no redirect parameter", async () => {
+    const assign = spyNavigation();
+    locate("/\\x");
+    await mountWith(signedOutContext().value, () => createElement(RedirectToSignIn));
+    expect(assign).toHaveBeenCalledTimes(1);
+    expect(assign).toHaveBeenCalledWith("/sign-in");
+  });
+
   it("at a location longer than 2,048 characters navigates with no redirect parameter", async () => {
     const assign = spyNavigation();
     locate(`/${"a".repeat(2_100)}`);
@@ -238,6 +255,22 @@ describe("SignInButton", () => {
     expect(assign).toHaveBeenCalledWith("/api/auth/github/start");
   });
 
+  it("with a backslash after the start of the query (/a?x=\\y), the default redirect is left out", async () => {
+    const assign = spyNavigation();
+    locate("/a?x=\\y");
+    const tab = await mountWith(signedOutContext().value, () => createElement(SignInButton));
+    await act(async () => tab.container.querySelector("button")?.click());
+    expect(assign).toHaveBeenCalledWith("/api/auth/github/start");
+  });
+
+  it("at a path starting /\\x, the default redirect is left out", async () => {
+    const assign = spyNavigation();
+    locate("/\\x");
+    const tab = await mountWith(signedOutContext().value, () => createElement(SignInButton));
+    await act(async () => tab.container.querySelector("button")?.click());
+    expect(assign).toHaveBeenCalledWith("/api/auth/github/start");
+  });
+
   it("throws at render for a provider that is not in the public config, naming it", () => {
     const render = (): string =>
       renderToString(createElement(AuthContext.Provider, { value: signedOutContext().value }, createElement(SignInButton, { provider: "gitlab" })));
@@ -336,6 +369,18 @@ describe("SignOutButton", () => {
     await act(async () => finish());
     await settle();
     expect(button.disabled).toBe(false);
+  });
+
+  it("two clicks inside one act call signOut once", async () => {
+    const ctx = makeContext();
+    ctx.signOut.mockImplementation(() => new Promise<void>(() => undefined));
+    const tab = await mountWith(ctx.value, () => createElement(SignOutButton));
+    const button = tab.container.querySelector("button") as HTMLButtonElement;
+    await act(async () => {
+      button.click();
+      button.click();
+    });
+    expect(ctx.signOut).toHaveBeenCalledTimes(1);
   });
 
   it("on success the button is enabled again and onError is not called", async () => {

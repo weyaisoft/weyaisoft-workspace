@@ -31,6 +31,10 @@ export interface UserResource<TPublicMetadata = Record<string, unknown>> {
 export interface UseUserResult<TPublicMetadata = Record<string, unknown>> {
   /** Signed out: the provider's isLoaded. Signed in: true once GET /me has answered. */
   readonly isLoaded: boolean;
+  /** True when the latest GET /me for this user and session ended without data. False while a load is in flight, after a success and when signed out. */
+  readonly failed: boolean;
+  /** Loads GET /me again. Does nothing when signed out or while a load is in flight; what is shown stays until the new answer arrives. The same function every render. */
+  readonly reload: () => void;
   readonly user: UserResource<TPublicMetadata> | null;
 }
 
@@ -58,11 +62,13 @@ function parseProfile(body: unknown, userId: string): Profile | null {
 /** The signed-in user: `useUser<{ plan: string }>()` types publicMetadata. */
 export function useUser<TPublicMetadata = Record<string, unknown>>(): UseUserResult<TPublicMetadata> {
   const { isLoaded, isSignedIn, user } = useAuthContext();
-  const profile = useIdentityResource("/me", parseProfile);
+  const { value: profile, failed, reload } = useIdentityResource("/me", parseProfile);
   return useMemo((): UseUserResult<TPublicMetadata> => {
-    if (!isSignedIn || user === null) return { isLoaded, user: null };
+    if (!isSignedIn || user === null) return { isLoaded, failed: false, reload, user: null };
     return {
       isLoaded: profile !== undefined,
+      failed,
+      reload,
       user: {
         id: user.id,
         name: user.name,
@@ -72,5 +78,5 @@ export function useUser<TPublicMetadata = Record<string, unknown>>(): UseUserRes
         createdAt: profile?.createdAt,
       },
     };
-  }, [isLoaded, isSignedIn, user, profile]);
+  }, [isLoaded, isSignedIn, user, profile, failed, reload]);
 }

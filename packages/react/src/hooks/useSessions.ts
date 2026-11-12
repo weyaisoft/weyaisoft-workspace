@@ -2,7 +2,7 @@
 // useSessions (ARC-0018): the user's live sessions from GET {basePath}/sessions, and revoke(id) over
 // POST {basePath}/sessions/revoke.
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef } from "react";
 
 import { useAuthContext } from "../provider/index.js";
 import { authedRequest, isRecord } from "./request.js";
@@ -23,10 +23,14 @@ export interface SessionEntry {
 export interface UseSessionsResult {
   /** Signed out: the provider's isLoaded. Signed in: true once GET /sessions has answered. */
   readonly isLoaded: boolean;
+  /** True when the latest GET /sessions for this user and session ended without data. False while a load is in flight, after a success and when signed out. */
+  readonly failed: boolean;
   /** Newest first; empty until loaded and when signed out. */
   readonly sessions: readonly SessionEntry[];
   /** True when the server says the list may be incomplete. */
   readonly truncated: boolean;
+  /** Loads the list again. Does nothing when signed out or while a load is in flight; the list shown stays until the new answer arrives. The same function every render. */
+  readonly reload: () => void;
   /**
    * Revokes one of the user's own sessions. Resolves once the server answered 200 and, for another session, the list is
    * being loaded again. Any other answer rejects with a RevokeError and changes nothing. Revoking this tab's own session
@@ -94,8 +98,7 @@ function errorCode(body: unknown): string {
 
 export function useSessions(): UseSessionsResult {
   const { isLoaded, isSignedIn, sessionId, getToken, publicConfig } = useAuthContext();
-  const [version, setVersion] = useState(0);
-  const list = useIdentityResource("/sessions", parseSessions, version);
+  const { value: list, failed, reload, restart } = useIdentityResource("/sessions", parseSessions);
   const mounted = useRef(true);
   const { basePath } = publicConfig;
 
@@ -121,18 +124,20 @@ export function useSessions(): UseSessionsResult {
         await getToken({ force: true }).catch(() => null);
         return;
       }
-      if (mounted.current) setVersion((current) => current + 1);
+      if (mounted.current) restart();
     },
-    [getToken, basePath, sessionId],
+    [getToken, basePath, sessionId, restart],
   );
 
   return useMemo(
     () => ({
       isLoaded: isSignedIn ? list !== undefined : isLoaded,
+      failed,
       sessions: list?.sessions ?? NONE,
       truncated: list?.truncated ?? false,
+      reload,
       revoke,
     }),
-    [isLoaded, isSignedIn, list, revoke],
+    [isLoaded, isSignedIn, list, failed, reload, revoke],
   );
 }

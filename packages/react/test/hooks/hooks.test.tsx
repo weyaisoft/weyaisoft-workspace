@@ -7,6 +7,7 @@ import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
 import { RevokeError, useAuth, useSessions, useUser } from "../../src/hooks/index.js";
+import { RevokeError as ExportedRevokeError } from "../../src/index.js";
 import { AuthProvider } from "../../src/provider/index.js";
 import { SID_A, SID_B, expectNoTokenStored, channelLog, inAct, makeToken, signedIn, tokenReply, advance } from "../provider/fakes.js";
 import {
@@ -108,14 +109,14 @@ describe("useAuth", () => {
 describe("useUser", () => {
   it("signed out: user is null and isLoaded is true; no request", async () => {
     const tab = await mountHook(signedOutContext().value, useUser);
-    expect(tab.last()).toEqual({ isLoaded: true, user: null });
+    expect(tab.last()).toEqual({ isLoaded: true, failed: false, reload: expect.any(Function), user: null });
     expect(server.current.calls).toHaveLength(0);
   });
 
   it("while the provider is loading: isLoaded false, user null; no request", async () => {
     const ctx = makeContext({ isLoaded: false, isSignedIn: false, userId: null, sessionId: null, user: null });
     const tab = await mountHook(ctx.value, useUser);
-    expect(tab.last()).toEqual({ isLoaded: false, user: null });
+    expect(tab.last()).toEqual({ isLoaded: false, failed: false, reload: expect.any(Function), user: null });
     expect(server.current.calls).toHaveLength(0);
   });
 
@@ -123,7 +124,7 @@ describe("useUser", () => {
     server.current.reply(ok(meBody()));
     const tab = await mountHook(makeContext().value, useUser);
     await tab.setContext(signedOutContext({ identityChanged: true }).value);
-    expect(tab.last()).toEqual({ isLoaded: true, user: null });
+    expect(tab.last()).toEqual({ isLoaded: true, failed: false, reload: expect.any(Function), user: null });
   });
 
   it("signed in: claim fields from the first render, the /me fields after GET /me answers", async () => {
@@ -131,6 +132,8 @@ describe("useUser", () => {
     const tab = await mountHook(makeContext().value, useUser);
     expect(tab.results[0]).toEqual({
       isLoaded: false,
+      failed: false,
+      reload: expect.any(Function),
       user: { id: "user_a", name: "Ada Lovelace", picture: null, publicMetadata: undefined, accounts: undefined, createdAt: undefined },
     });
     expect(tab.last()).toEqual(tab.results[0]);
@@ -138,6 +141,8 @@ describe("useUser", () => {
     await settle();
     expect(tab.last()).toEqual({
       isLoaded: true,
+      failed: false,
+      reload: expect.any(Function),
       user: {
         id: "user_a",
         name: "Ada Lovelace",
@@ -159,7 +164,7 @@ describe("useUser", () => {
 
   it("on a server render: the claim fields are there, isLoaded is false and nothing is requested", () => {
     const shown = serverRender(() => useUser());
-    expect(shown).toEqual({ isLoaded: false, user: { id: "user_a", name: "Ada Lovelace", picture: null } });
+    expect(shown).toEqual({ isLoaded: false, failed: false, user: { id: "user_a", name: "Ada Lovelace", picture: null } });
     expect(server.current.calls).toHaveLength(0);
   });
 
@@ -245,7 +250,7 @@ describe("useUser", () => {
     expect(tab.last().isLoaded).toBe(false);
     expect(tab.last().user?.createdAt).toBeUndefined();
     await tab.setContext(signedOutContext().value);
-    expect(tab.last()).toEqual({ isLoaded: true, user: null });
+    expect(tab.last()).toEqual({ isLoaded: true, failed: false, reload: expect.any(Function), user: null });
   });
 
   it("a second 401 leaves the fields unloaded and asks no third time", async () => {
@@ -333,7 +338,7 @@ describe("useUser", () => {
     await tab.setContext(signedOutContext().value);
     held.resolve(ok(meBody()));
     await settle();
-    expect(tab.last()).toEqual({ isLoaded: true, user: null });
+    expect(tab.last()).toEqual({ isLoaded: true, failed: false, reload: expect.any(Function), user: null });
     await tab.setContext(makeContext().value);
     expect(tab.last().isLoaded).toBe(false);
     expect(tab.last().user?.publicMetadata).toBeUndefined();
@@ -374,7 +379,7 @@ describe("useUser", () => {
     }
     await mountProvided(Probe, { initialState: signedIn(token) });
     expect(server.current.calls.map((call) => call.url)).toEqual(["/api/auth/me", "/api/auth/token"]);
-    expect(shown).toEqual({ isLoaded: true, user: null });
+    expect(shown).toEqual({ isLoaded: true, failed: false, reload: expect.any(Function), user: null });
   });
 
   it("with the real provider: after an identity change the hook is signed out", async () => {
@@ -397,7 +402,7 @@ describe("useUser", () => {
     });
     await settle();
     expect(auth?.identityChanged).toBe(true);
-    expect(shown).toEqual({ isLoaded: true, user: null });
+    expect(shown).toEqual({ isLoaded: true, failed: false, reload: expect.any(Function), user: null });
     expect(channelLog).toEqual([]);
   });
 });
@@ -465,7 +470,7 @@ describe("useSessions", () => {
 
   it("returns exactly these members", async () => {
     const tab = await mountHook(signedOutContext().value, useSessions);
-    expect(Object.keys(tab.last()).sort()).toEqual(["isLoaded", "revoke", "sessions", "truncated"]);
+    expect(Object.keys(tab.last()).sort()).toEqual(["failed", "isLoaded", "reload", "revoke", "sessions", "truncated"]);
   });
 
   it("after an identity change: signed out, an empty list", async () => {
@@ -521,6 +526,31 @@ describe("useSessions", () => {
     await settle();
     expect(server.current.calls).toHaveLength(2);
     expect(tab.last().sessions.map((session) => session.id)).toEqual([SID_1, SID_2]);
+  });
+
+  it("the RevokeError a rejected revoke carries is the class the package index exports", async () => {
+    server.current.reply(ok(sessionsBody([SID_1, SID_2])), refusal(404, "not_found"));
+    const tab = await mountHook(makeContext().value, useSessions);
+    const error = await inAct(() => tab.last().revoke(SID_3)).then(
+      () => null,
+      (caught: unknown) => caught,
+    );
+    expect(error).toBeInstanceOf(ExportedRevokeError);
+    expect(ExportedRevokeError).toBe(RevokeError);
+  });
+
+  it("a revoke finishing while a list load is in flight still loads the list again, and the older answer is ignored", async () => {
+    const stale = server.current.hold();
+    server.current.reply(ok({ revoked: true }), ok(sessionsBody([SID_1])));
+    const tab = await mountHook(makeContext().value, useSessions);
+    expect(tab.last().isLoaded).toBe(false);
+    await inAct(() => tab.last().revoke(SID_2));
+    await settle();
+    expect(tab.last().sessions.map((session) => session.id)).toEqual([SID_1]);
+    stale.resolve(ok(sessionsBody([SID_1, SID_2])));
+    await settle();
+    expect(tab.last().sessions.map((session) => session.id)).toEqual([SID_1]);
+    expect(server.current.calls.map((call) => call.init?.method)).toEqual(["GET", "POST", "GET"]);
   });
 
   it.each([
