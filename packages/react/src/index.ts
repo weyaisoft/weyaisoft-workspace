@@ -22,3 +22,6 @@ export { RevokeError, useAuth, useSessions, useUser } from "./hooks/index.js";
 export type { SessionEntry, UseAuthResult, UserAccount, UserResource, UseSessionsResult, UseUserResult } from "./hooks/index.js";
 export { defaultLocalization } from "./localization/index.js";
 export type { LocalizationKey, ResolvedLocalization } from "./localization/index.js";
+export { SignIn, UserButton, UserProfile } from "./components/index.js";
+export type { SignInProps, UserButtonProps, UserProfileProps } from "./components/index.js";
+export type { AppearancePart } from "./appearance/index.js";

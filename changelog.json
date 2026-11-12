@@ -570,6 +570,65 @@
         "Unverified until a later task proves it: the items of the previous entry; whether Convex's _creationTime is unique within a table, which the component's listUsers cursor assumes; whether the Convex CLI can set an environment variable without the value in a child's arguments.",
         "Owner's items: the nine leftover worktree folders, the LICENSE copyright holder, a GitHub OAuth app, a git remote, and the go-ahead for each release."
       ]
+    },
+    {
+      "date": "2026-11-12",
+      "task_id": "TASK-0004",
+      "status": "partial",
+      "summary": "Built and merged three more delivery tasks (the Convex component, the React hooks and control components, the Convex app-side routes and helpers) and the GitHub provider's export. The spec's author added three rulings. The first real deployment showed the Convex routes cannot deploy as merged; the fix is being built. 35 of the 48 delivery tasks are merged.",
+      "changes": [
+        "Merged on 12 November, each a reviewed branch with the lead's checks in the git note on the merge: the Convex component IMP-0016 (cdf95f9), the React hooks, control components and localization IMP-0043 (c9fc6e3), the GitHub provider's export from core's root and testing entries (7264be9, not a delivery task) and the Convex app-side routes, address and identity helpers IMP-0040 (65410d5).",
+        "The spec's author ruled on three gaps; all are in .design/evo-auth-spec-review-10.md. Section 14 (450f923): core's root exports github() with no options and the testing entry exports githubForTesting; the provider interface stays internal. Section 15 (7427b00): getEvoIdentity(ctx, config) returns null for no identity or another issuer's and throws only when our issuer's identity lacks its claims; isValidatedConfig is a root export and the Convex entry points refuse a config it rejects. Section 16 (1aee8a4): the Convex routes read the environment on a request, not at load; the setup is kept keyed by the values it read; while it is incomplete every auth route answers 503 and the log names the missing variables; the example's shared config reads no environment variable; the Convex package exports validators for the hook arguments.",
+        "Section 16 exists because the example app's first push to a local Convex backend failed: Convex analyses http.ts at push with an empty environment, so registerRoutes, which read its secrets at load, could never deploy. convex-test hid it, because it evaluates http.ts with the test's own environment. The lead's IMP-0040 brief had asked for a refusal at registration and marked the push-time environment as unverified. A brief that depends on an unverified runtime fact should schedule the check that settles it before anything is built on it. IMP-0040 is merged with the fault; the fix is a separate change in progress, and the example app's Convex side (IMP-0023) waits for it.",
+        "The command line (IMP-0017) failed four review rounds on one step, whether the env file a key is written to is tracked or ignored by git: a linked folder and a nested repository, the letter case of the file name, the letter case of a folder with core.ignorecase, then a file tracked by an enclosing repository. After the third round the lead changed the mechanism instead of patching again: the tool lists the whole index and compares whole paths under a case and Unicode fold, and every git failure is a refusal. The fourth round confirmed that mechanism and found a different gap, which the fifth and last allowed round is to close by asking every enclosing repository.",
+        "The styled components (IMP-0019) failed the full unit run on two tests that pin a list exactly (localization keys, root exports), because the lead's brief left those test files out of the allowed paths. When a task adds to a set an existing test pins exactly, the brief's allowed paths must name that test file.",
+        "Each merged change's worktree and branch were removed and its agents' processes stopped in the same step as its merge. A Fleet hook refuses shell deletes outside the repository, so thirteen deregistered worktree folders remain under the T3 worktrees directory."
+      ],
+      "verification": [
+        {
+          "check": "per merge, by the lead on the merged result: the task's tests, pnpm test --bail 1, pnpm lint, pnpm build, pnpm check:docs, validate_traceability.py, pnpm run check:packed and the three-browser cookie probe",
+          "result": "pass",
+          "details": "Recorded in the git note on each merge commit named above."
+        },
+        {
+          "check": "full checks on the last merged result (65410d5)",
+          "result": "pass",
+          "details": "pnpm test:convex test/client test/component: 127 passed in 11 files. pnpm test:core test/handler test/providers: 321 passed in 12 files. Unit suite: 2826 passed, 0 skipped in 93 files. validate_traceability.py --base HEAD~1: 315 items, 612 files. Probe: 189 passed, 36 processes started and 36 confirmed gone. The other checks exit 0. In the git note on 65410d5. Four short-lived processes (two python.exe, two console hosts) ended during the probe; none is in the probe's log and their command lines were not recorded."
+        },
+        {
+          "check": "review of each whole branch, security included, by a reviewer agent",
+          "result": "pass",
+          "details": "Rounds to a pass: IMP-0016 1, IMP-0043 2, the provider export 2, IMP-0040 2."
+        },
+        {
+          "check": "the three design-note commits: update_trace_hashes.py, validate_traceability.py --base master, pnpm check:docs",
+          "result": "pass",
+          "details": "In the git notes on 450f923, 7427b00 and 1aee8a4."
+        },
+        {
+          "check": "deploying the merged Convex routes to a real Convex backend",
+          "result": "fail",
+          "details": "Reported by the IMP-0023 developer on a local anonymous backend: the push fails while http.ts is analysed, with every variable set on the deployment. Not reproduced by the lead. The fix (review 10 section 16) is in progress and is to be proven on the same backend."
+        }
+      ],
+      "evidence": [
+        "git notes on the merge commits named in the changes",
+        ".design/evo-auth-spec-review-10.md",
+        "packages/convex/src/component/schema.ts",
+        "packages/convex/src/client/index.ts",
+        "packages/react/src/hooks/index.ts",
+        "packages/core/src/testing/github.ts"
+      ],
+      "remaining_work": [
+        "Merged in code and still accepted, to be marked after records pass 5 and their conformance check: the fifteen tasks the earlier entries list, and IMP-0016, IMP-0043 and IMP-0040 with their tests.",
+        "In progress: the Convex request-time setup fix (being built from 1aee8a4), the command line IMP-0017 (branch t3/cli-init-and-keys, fix round 4), the styled components IMP-0019 (branch t3/styled-react-components-stylesheet, review round 1 on 4c49b7d), the Convex React bridge IMP-0020 (branch t3/imp-0020-convex-react-bridge, built as 61844f2, review waiting) and the example app's Convex side IMP-0023 (branch t3/example-app-convex-side, parked on the fix, nothing committed).",
+        "Next: the repository gate IMP-0049, the local backend checks IMP-0041, then the example app's pages, the acceptance suite, the key activation command, the docs and the release tasks. Nine delivery tasks are not started.",
+        "Still owed from section 14: evo-auth init writes providers: [github()] and lists the two GitHub credentials as required in .env.example.",
+        "Records pass 5 is owed; its inputs are in the lead's running notes. They now include the three rulings above, the hooks as built (failed and reload on useUser and useSessions, RevokeError), the command line's --file option and its key guard, registerRoutes registering all routes or none, and the styled components' parts and tokens.",
+        "Logged, not fixed: no gate type-checks the test folders; pnpm test needs pnpm build first; pnpm lint does not lint tests/; no lint rule stops core's root importing the testing module; the component's listUsers cursor assumes _creationTime is unique within a table; an app route under the auth base path shadows the handler without an error.",
+        "Unverified until a later task proves it: the items of the earlier entries; whether Convex gives auth.config.ts its environment at push; what a real Convex backend does with a HEAD request to the handshake.",
+        "Owner's items: the thirteen leftover worktree folders, the LICENSE copyright holder, a GitHub OAuth app, a git remote, and the go-ahead for each release."
+      ]
     }
   ]
 }
