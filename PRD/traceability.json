@@ -3963,7 +3963,7 @@
           "review_note": "Mapped when the file was added; reviewed against revision 10."
         }
       ],
-      "reviewed_sha256": "ec5ee9b7bba1febbf09d7095647210bfdbc7129f824ba135f4d41743145688e1"
+      "reviewed_sha256": "b20055b5fe67cee55178685f3fe83687e77643cc83bd0cf6d12df6401c2518cf"
     },
     {
       "path": "packages/core/src/cli/bin.ts",
@@ -7691,7 +7691,7 @@
           "review_note": "Added with the root exports of the fetch handler task; reviewed against revision 14."
         }
       ],
-      "reviewed_sha256": "bb2a3affeca612a18fb5e0c8dc96a9a8264c1b138d7c58cf1ddb88200347d41b"
+      "reviewed_sha256": "f3e98ce68aa35431bbae8511f3683e5d95449066ce2b80b83dfc6ba821671689"
     },
     {
       "path": "packages/core/src/log/index.ts",
@@ -21842,7 +21842,7 @@
           "review_note": "Mapped when the file was added; reviewed against revision 10."
         }
       ],
-      "reviewed_sha256": "f4ffe5b39c64ac94f7f86a550096a087a3e244797be9749c6a2de0c023d46c96"
+      "reviewed_sha256": "8a58bfa490592c8aeec84f7425c7beeac9667e49ee9995b61fa27763db171f05"
     },
     {
       "path": "packages/core/test/api/support.ts",
@@ -24139,7 +24139,7 @@
           "review_note": "Mapped when the file was added; reviewed against revision 12."
         }
       ],
-      "reviewed_sha256": "6c6cc562f0d662f55470b8be3834886a8a6013759eeac4dc5fde63e2dcd6f599"
+      "reviewed_sha256": "c05ce442a5d6884d5e1b75fc8caf23ce7f0aa4d8ca3f593dc36715408367dc76"
     },
     {
       "path": "packages/core/test/handler/life.test.ts",

@@ -6,8 +6,10 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { addressHashInput, parseIpLiteral } from "../../src/address/literal.js";
 import { validateConfig } from "../../src/config/index.js";
 import { createAuth } from "../../src/create-auth.js";
-import { base64urlDecode, base64urlEncode, deriveClientAddressKey, hmacSha256 } from "../../src/crypto/index.js";
+import { base64urlDecode, base64urlEncode, deriveClientAddressKey, exportPublicJwk, hmacSha256 } from "../../src/crypto/index.js";
 import { github } from "../../src/providers/index.js";
+import { LIST_USERS_PAGE_LIMIT } from "../../src/api/index.js";
+import { AuthError, ERROR_CODES } from "../../src/errors/index.js";
 import { SecretsError, fromEnv } from "../../src/secrets/index.js";
 import { createTestConfig } from "../../test-support/index.js";
 import { ADDRESS, createWorld, expectRefusal, request } from "./support.js";
@@ -119,12 +121,60 @@ describe("the keys derived from the master secret", () => {
 });
 
 describe("the package root", () => {
-  it("exports exactly the factories, validateConfig, fromEnv and PAGE_HEADERS at runtime", async () => {
+  it("exports exactly the factories, validateConfig, fromEnv, PAGE_HEADERS, the two public-key functions, the error table and class and the listUsers page bound at runtime", async () => {
     const root = await import("../../src/index.js");
     expect(Object.keys(root).sort()).toEqual(
-      ["PAGE_HEADERS", "createAccessTokenVerifier", "createAuth", "createAuthApi", "createAuthProxy", "createGetAuth", "fromEnv", "validateConfig"].sort(),
+      [
+        "createAuth",
+        "fromEnv",
+        "validateConfig",
+        "createAccessTokenVerifier",
+        "createGetAuth",
+        "PAGE_HEADERS",
+        "createAuthProxy",
+        "createAuthApi",
+        "publicSetOf",
+        "jwksDataUri",
+        "LIST_USERS_PAGE_LIMIT",
+        "ERROR_CODES",
+        "AuthError",
+      ].sort(),
     );
     expect(root.validateConfig).toBe(validateConfig);
     expect(root.createAuth).toBe(createAuth);
+    expect(root.ERROR_CODES).toBe(ERROR_CODES);
+    expect(root.AuthError).toBe(AuthError);
+    expect(root.LIST_USERS_PAGE_LIMIT).toBe(LIST_USERS_PAGE_LIMIT);
+  });
+
+  it("publicSetOf through the root reads a render-role object made from only EVO_AUTH_PUBLIC_KEYS, and the set and its data URI hold no private member", async () => {
+    const root = await import("../../src/index.js");
+    const { env } = await createTestConfig();
+    const retiring = await crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, true, ["sign", "verify"]);
+    const retiringJwk = await exportPublicJwk(retiring.publicKey);
+    const published = [...(JSON.parse(env.EVO_AUTH_PUBLIC_KEYS as string) as object[]), { ...retiringJwk, removeAfter: 1_900_000_000 }];
+    const renderOnly = root.fromEnv({ EVO_AUTH_PUBLIC_KEYS: JSON.stringify(published) }, "render");
+    const set = root.publicSetOf(renderOnly);
+    expect(set).toHaveLength(2);
+    expect(Object.keys(set[0] as object).sort()).toEqual(["crv", "kty", "x", "y"]);
+    expect(Object.keys(set[1] as object).sort()).toEqual(["crv", "kty", "removeAfter", "x", "y"]);
+    for (const entry of set) expect(Object.keys(entry).every((member) => ["kty", "crv", "x", "y", "kid", "removeAfter"].includes(member))).toBe(true);
+    const uri = root.jwksDataUri(set);
+    const prefix = "data:text/plain;charset=utf-8;base64,";
+    expect(uri.startsWith(prefix)).toBe(true);
+    const body = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(uri.slice(prefix.length)), (c) => c.charCodeAt(0)))) as { keys: Record<string, unknown>[] };
+    expect(body.keys).toHaveLength(2);
+    for (const key of body.keys) expect(Object.keys(key).sort()).toEqual(["crv", "kid", "kty", "x", "y"]);
+    expect(JSON.stringify(body)).not.toContain('"d"');
+  });
+
+  it("ERROR_CODES is the frozen table of fourteen codes and AuthError carries one of them as code", async () => {
+    const root = await import("../../src/index.js");
+    expect(Object.isFrozen(root.ERROR_CODES)).toBe(true);
+    expect(root.ERROR_CODES).toHaveLength(14);
+    const error = new root.AuthError("not_found");
+    expect(error).toBeInstanceOf(Error);
+    expect(error.code).toBe("not_found");
+    expect(error.status).toBe(404);
   });
 });

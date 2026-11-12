@@ -4,7 +4,7 @@
 // compile error (the @ts-expect-error lines fail the build if it ever becomes reachable). The in-memory adapter is
 // a storage the server API accepts.
 
-import { createAuthApi, type AuthApi, type AuthUser, type PublicUser } from "../../../src/api/index.js";
+import { createAuthApi, type AuthApi, type AuthApiUser, type PublicUser } from "../../../src/api/index.js";
 import { createMemoryAdapter } from "../../../src/testing/index.js";
 
 type PublicMeta = { plan: "free" | "pro"; seats: number };
@@ -20,8 +20,8 @@ export type NoPrivateKeyByDefault = Assert<"privateMetadata" extends keyof Publi
 export type PublicTyped = Assert<Equal<PublicUser<PublicMeta>["publicMetadata"], PublicMeta>>;
 
 // The server API's user: both metadata objects, each typed by the app.
-export type ServerPublic = Assert<Equal<AuthUser<PublicMeta, PrivateMeta>["publicMetadata"], PublicMeta>>;
-export type ServerPrivate = Assert<Equal<AuthUser<PublicMeta, PrivateMeta>["privateMetadata"], PrivateMeta>>;
+export type ServerPublic = Assert<Equal<AuthApiUser<PublicMeta, PrivateMeta>["publicMetadata"], PublicMeta>>;
+export type ServerPrivate = Assert<Equal<AuthApiUser<PublicMeta, PrivateMeta>["privateMetadata"], PrivateMeta>>;
 
 declare const reactUser: PublicUser<PublicMeta>;
 export const plan: "free" | "pro" = reactUser.publicMetadata.plan;
