@@ -290,3 +290,21 @@ auth.handler(
 - The log: `console.warn` in core's line format, `[evo-auth] register_routes.setup_failed` followed by the names at fault, because core's `Logger` carries only an event name and a reason code. A test sets each variable to a recognisable value, triggers the failure and asserts no value appears in the output.
 
 The author's confidence is 96%.
+
+**Second correction: the section's premise was wrong (asked the same day, after the fix was proven against the real backend).** Built as ruled, the fix still answered 503 with every variable set. The developer's measurements on the same local backend (convex 1.49.0, `precompiled-2026-10-22-1447815`) show why:
+
+- In a Convex function `process.env` answers a direct property read and nothing else: with a variable set, `typeof process.env.EVO_AUTH_SECRET` is `"string"`, while `Object.keys(process.env)` is empty, `Object.hasOwn` and `in` are false and there is no property descriptor.
+- Core's `fromEnv` looked each variable up with `Object.hasOwn`, so on Convex it saw none, at load or on a request. That produced the original `SecretsError` at push. The probe behind the question above counted the environment's keys, so "an empty environment" was a wrong reading of it.
+- Push analysis does see the environment: a module that throws at load unless a variable is a string pushed with the variable set and failed to push with it removed.
+- `authConfigProvider` failed the same way, whether or not `EVO_AUTH_PUBLIC_KEYS` was set.
+- This backend keeps no module state between requests: a module-level counter read 1 on every request.
+
+The author's rulings, which replace the matching parts of ruling 1 and of the first correction:
+
+- **A, the root cause.** `fromEnv` reads each variable as `env[name]`, and anything other than a string counts as unset. Nothing in core or the Convex package enumerates the environment object or asks it `hasOwn` or `in`. A core test uses an environment that behaves like Convex's, and that environment is the default in the Convex package's tests, because a plain-object environment has hidden this fault twice. A polluted `Object.prototype` is outside the threat model, as elsewhere.
+- **B, setup stays on the request.** The reason is corrected: a missing or malformed variable takes down only the auth routes, not the app's other HTTP routes, and nothing depends on what push analysis sees. After A, a push still fails early, naming it, when `EVO_AUTH_PUBLIC_KEYS` is missing, because `auth.config.ts` reads it.
+- **C, no cache.** Every auth request builds `fromEnv` and `createAuth`. The value-keyed cache of ruling 1 and the `EVO_AUTH_` prefix key of the first correction are withdrawn: the backend keeps no module state, so a cache saves nothing measured, and without one there is no key, no stale secret after a rotation and no list of names to keep in step. The cost, one key import and the derivations, falls only on auth requests; the acceptance run records it as a measured number.
+- **D, the log.** While the environment is incomplete, each refused request writes one line naming the missing variables and no value. "Once per isolate" is dropped. The docs say the line repeats until the environment is fixed.
+- **E, the operator's order** is unchanged: set the variables, push, run `evo-auth check`.
+
+**Records these touch, beyond those above.** The core secrets task and its tests for the property read; IMP-0040 for no cache and the Convex-like environment as the tests' default; ARC-0025 and IMP-0041 for the facts about `process.env` and module state on Convex, replacing "push analysis has no environment". The author's confidence is 93%; the open item is the measured cost of the per-request setup.
