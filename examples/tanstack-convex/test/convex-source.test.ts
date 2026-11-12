@@ -1,0 +1,101 @@
+// trace: BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0029 BRN-0031 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 REQ-0025 TST-0074
+// A scan of the example's own source: registerRoutes is called once, the hooks and admin.ban are internal functions,
+// the hooks declare their arguments with the package's validators, nothing is public except the identity query, the
+// shared config and its provider module read no environment variable, and no file imports the testing entry. The scan
+// is by text because the generated api is a proxy at run time (TST-0074 checks the types).
+
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { describe, expect, it } from "vitest";
+
+const root = fileURLToPath(new URL("..", import.meta.url));
+const SOURCE_FILE = /\.(ts|tsx|mts|js|jsx|mjs)$/;
+const SKIPPED_FOLDERS = new Set(["node_modules", ".convex", "_generated", "test"]);
+
+/** Source files under a folder of the example ("" is the whole example) without generated code, dependencies and the tests, as [path relative to the example, code without comments]. */
+function sources(folder: string): [string, string][] {
+  const found: [string, string][] = [];
+  const walk = (directory: string): void => {
+    for (const entry of readdirSync(join(root, directory), { withFileTypes: true })) {
+      const relative = directory === "" ? entry.name : `${directory}/${entry.name}`;
+      if (entry.isDirectory()) {
+        if (!SKIPPED_FOLDERS.has(entry.name)) walk(relative);
+      } else if (SOURCE_FILE.test(entry.name)) {
+        const code = readFileSync(join(root, relative), "utf8").replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/.*$/gm, "");
+        found.push([relative, code]);
+      }
+    }
+  };
+  walk(folder);
+  return found;
+}
+
+const convex = sources("convex");
+const shared = sources("shared");
+const everything = sources("");
+const code = (path: string): string => {
+  const found = convex.find(([name]) => name === path);
+  if (found === undefined) throw new Error(`${path} is missing from the example`);
+  return found[1];
+};
+
+/** `export const name = constructor(` declarations of a file. */
+function exportedFunctions(path: string): { name: string; constructor: string }[] {
+  return [...code(path).matchAll(/export const (\w+) = (\w+)\(/g)].map((match) => ({ name: match[1]!, constructor: match[2]! }));
+}
+
+describe("the example's Convex source", () => {
+  it("calls registerRoutes once, in http.ts", () => {
+    const calls = convex.flatMap(([path, text]) => [...text.matchAll(/\bregisterRoutes\(/g)].map(() => path));
+    expect(calls).toEqual(["convex/http.ts"]);
+  });
+
+  it("passes every hook as an internal function reference", () => {
+    const hooks = exportedFunctions("convex/hooks.ts");
+    expect(hooks.map((hook) => hook.name).sort()).toEqual(["onSignIn", "onUserCreated", "onUserDeleted", "onUserUpdated"]);
+    expect(hooks.filter((hook) => hook.constructor !== "internalMutation")).toEqual([]);
+    const http = code("convex/http.ts");
+    for (const { name } of hooks) expect(http).toContain(`${name}: internal.hooks.${name}`);
+    expect(http).not.toMatch(/\bapi\.hooks\b/);
+  });
+
+  it("defines admin.ban as an internalMutation and exports nothing else from admin.ts", () => {
+    expect(exportedFunctions("convex/admin.ts")).toEqual([{ name: "ban", constructor: "internalMutation" }]);
+  });
+
+  it("makes the identity query the only public function", () => {
+    const publicConstructors = new Set(["query", "mutation", "action", "httpAction"]);
+    const exposed = convex.flatMap(([path]) =>
+      exportedFunctions(path)
+        .filter((fn) => publicConstructors.has(fn.constructor))
+        .map((fn) => `${path}:${fn.name}`),
+    );
+    expect(exposed).toEqual(["convex/whoami.ts:whoami"]);
+  });
+
+  it("exposes no server API method but the ban", () => {
+    for (const [path, text] of convex) {
+      expect(text, path).not.toMatch(/\b(unbanUser|setPublicMetadata|setPrivateMetadata|listUsers|getUser|revokeSession|revokeAllSessions|deleteUserStart)\b/);
+      if (path !== "convex/admin.ts") expect(text, path).not.toMatch(/\bbanUser\b/);
+    }
+  });
+
+  it("declares every hook argument with the package's validators", () => {
+    const hooks = code("convex/hooks.ts");
+    expect(hooks.match(/user: evoUserValidator\b/g)).toHaveLength(4);
+    expect(hooks.match(/sessionId: evoSessionIdValidator\b/g)).toHaveLength(1);
+    expect(hooks).not.toMatch(/\bv\.|convex\/values/);
+  });
+
+  it("reads no environment variable in the shared config or its provider module", () => {
+    expect(shared.map(([path]) => path).sort()).toEqual(["shared/auth-config.ts", "shared/providers.ts"]);
+    for (const [path, text] of shared) expect(text, path).not.toMatch(/\bprocess\b|import\.meta\.env/);
+  });
+
+  it("builds github() as the only provider and imports no file from the testing entry", () => {
+    const providers = shared.find(([path]) => path === "shared/providers.ts")?.[1] ?? "";
+    expect(providers).toMatch(/export const providers = \[github\(\)\];/);
+    expect(everything.filter(([, text]) => /@evo-auth\/core\/testing/.test(text)).map(([path]) => path)).toEqual([]);
+  });
+});
