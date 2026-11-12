@@ -6,7 +6,7 @@
 // returns or forwards a refresh value even when one arrives.
 
 import { type AuthConfig, isValidatedConfig } from "../config/index.js";
-import { createCookies } from "../cookies/index.js";
+import { createCookies, loopGuardMarker } from "../cookies/index.js";
 import { PUBLIC_KEYS_VARIABLE, publicSetOf } from "../keys/set.js";
 import type { Logger } from "../log/index.js";
 import { validateRedirect } from "../redirect/index.js";
@@ -145,7 +145,7 @@ export function createGetAuth(config: AuthConfig, secrets: RenderSecrets, extras
   const allowedOrigins: ReadonlySet<string> = new Set(config.allowedOrigins);
   const handshakePath = `${config.basePath}/handshake`;
   // The loop-guard marker the handshake sets on its redirect back (ARC-0027): {prefix}_hs=1.
-  const markerName = `${config.cookies.prefix}_hs`;
+  const marker = loopGuardMarker(config);
 
   /**
    * For a method other than GET or HEAD a verified session cookie counts only when Origin is exactly one of
@@ -169,11 +169,11 @@ export function createGetAuth(config: AuthConfig, secrets: RenderSecrets, extras
     for (const piece of search.slice(1).split("&")) {
       const eq = piece.indexOf("=");
       const name = decodeComponent(eq < 0 ? piece : piece.slice(0, eq));
-      if (name !== markerName) {
+      if (name !== marker.name) {
         kept.push(piece);
         continue;
       }
-      if (eq >= 0 && decodeComponent(piece.slice(eq + 1)) === "1") return null;
+      if (eq >= 0 && decodeComponent(piece.slice(eq + 1)) === marker.value) return null;
     }
     return kept.length === 0 ? "" : `?${kept.join("&")}`;
   }

@@ -90,6 +90,20 @@ export interface AuthCookieJar {
   verifiedCandidates(header: string | null | undefined, macKey: CryptoKey): Promise<VerifiedRefresh>;
 }
 
+/** The loop-guard marker: the query parameter the handshake sets on its redirect back, {prefix}_hs=1. */
+export interface LoopGuardMarker {
+  readonly name: string;
+  readonly value: "1";
+}
+
+/**
+ * The loop-guard marker for a validated config: name {prefix}_hs (evo_hs by default), value "1". The handshake sets
+ * it on the redirect it answers with, and getAuth renders a request that carries it signed out.
+ */
+export function loopGuardMarker(config: Pick<AuthConfig, "cookies">): LoopGuardMarker {
+  return Object.freeze({ name: `${config.cookies.prefix}_hs`, value: "1" });
+}
+
 // The attributes one cookie is written with. There is no Domain field, so no cookie can carry Domain.
 interface CookieSpec {
   readonly name: string;
