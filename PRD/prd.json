@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0002",
-  "revision": 25,
+  "revision": 26,
   "document": "product_requirements",
   "status": "accepted",
   "title": "Product Requirements",
@@ -1169,8 +1169,8 @@
         {
           "id": "BRN-0043",
           "relation": "derives_from",
-          "reviewed_revision": 4,
-          "review_note": "Read BRN-0043 r2: notes that review 3 amends ruling 3 (proxy mandatory on Convex, no state cap) and ruling 5 (transient handshake sets no cookie). Checked against this item; no change needed here."
+          "reviewed_revision": 5,
+          "review_note": "Read BRN-0043 r5 (records pass 13): a note that DEC-0011 replaced ruling 7's full suite after each merge and nightly; no change needed here."
         }
       ],
       "history": [
@@ -2507,8 +2507,8 @@
         {
           "id": "BRN-0016",
           "relation": "derives_from",
-          "reviewed_revision": 5,
-          "review_note": "Read BRN-0016 r4: replaces the state-cap tests with sealed-cookie tests and adds tests for cookie matching, transient handshakes, the Convex proxy requirement, reverification and redirect_uri. This item was revised in the same change to match."
+          "reviewed_revision": 6,
+          "review_note": "Read BRN-0016 r6 (records pass 13): when the full suite runs is now the owner's testing rule (DEC-0011); no change needed here."
         },
         {
           "id": "BRN-0041",
@@ -2574,8 +2574,8 @@
         {
           "id": "BRN-0016",
           "relation": "derives_from",
-          "reviewed_revision": 5,
-          "review_note": "Read BRN-0016 r4: replaces the state-cap tests with sealed-cookie tests and adds tests for cookie matching, transient handshakes, the Convex proxy requirement, reverification and redirect_uri. Checked against this item; no change needed here."
+          "reviewed_revision": 6,
+          "review_note": "Read BRN-0016 r6 (records pass 13): when the full suite runs is now the owner's testing rule (DEC-0011); no change needed here."
         }
       ],
       "history": [
@@ -2875,8 +2875,8 @@
         {
           "id": "BRN-0043",
           "relation": "derives_from",
-          "reviewed_revision": 4,
-          "review_note": "Read BRN-0043 r2: notes that review 3 amends ruling 3 (proxy mandatory on Convex, no state cap) and ruling 5 (transient handshake sets no cookie). This item was revised in the same change to match."
+          "reviewed_revision": 5,
+          "review_note": "Read BRN-0043 r5 (records pass 13): a note that DEC-0011 replaced ruling 7's full suite after each merge and nightly; no change needed here."
         },
         {
           "id": "BRN-0046",
@@ -3230,8 +3230,8 @@
         {
           "id": "BRN-0043",
           "relation": "derives_from",
-          "reviewed_revision": 4,
-          "review_note": "Read BRN-0043 r2: notes that review 3 amends ruling 3 (proxy mandatory on Convex, no state cap) and ruling 5 (transient handshake sets no cookie). This item was revised in the same change to match."
+          "reviewed_revision": 5,
+          "review_note": "Read BRN-0043 r5 (records pass 13): a note that DEC-0011 replaced ruling 7's full suite after each merge and nightly; no change needed here."
         },
         {
           "id": "BRN-0046",
@@ -3472,8 +3472,8 @@
         {
           "id": "BRN-0043",
           "relation": "derives_from",
-          "reviewed_revision": 4,
-          "review_note": "Read BRN-0043 r2: notes that review 3 amends ruling 3 (proxy mandatory on Convex, no state cap) and ruling 5 (transient handshake sets no cookie). This item was revised in the same change to match."
+          "reviewed_revision": 5,
+          "review_note": "Read BRN-0043 r5 (records pass 13): a note that DEC-0011 replaced ruling 7's full suite after each merge and nightly; no change needed here."
         },
         {
           "id": "BRN-0045",
@@ -3544,8 +3544,8 @@
         {
           "id": "BRN-0030",
           "relation": "derives_from",
-          "reviewed_revision": 6,
-          "review_note": "Read BRN-0030 r4: cut to the question and outcomes; no rule changed. Checked against this item; no change needed here."
+          "reviewed_revision": 7,
+          "review_note": "Read BRN-0030 r7 (records pass 13): the owner's statement and testing rule of 12 November 2026 (DEC-0011) replace review 2's full suite after each merge and nightly; no change needed here."
         },
         {
           "id": "REQ-0041",
@@ -4669,8 +4669,8 @@
         {
           "id": "BRN-0043",
           "relation": "derives_from",
-          "reviewed_revision": 4,
-          "review_note": "Read BRN-0043 r2: notes that review 3 amends ruling 3 (proxy mandatory on Convex, no state cap) and ruling 5 (transient handshake sets no cookie). Checked against this item; no change needed here."
+          "reviewed_revision": 5,
+          "review_note": "Read BRN-0043 r5 (records pass 13): a note that DEC-0011 replaced ruling 7's full suite after each merge and nightly; no change needed here."
         }
       ],
       "history": [
@@ -5197,8 +5197,8 @@
         {
           "id": "BRN-0043",
           "relation": "derives_from",
-          "reviewed_revision": 4,
-          "review_note": "Read BRN-0043 r2: notes that review 3 amends ruling 3 (proxy mandatory on Convex, no state cap) and ruling 5 (transient handshake sets no cookie). Checked against this item; no change needed here."
+          "reviewed_revision": 5,
+          "review_note": "Read BRN-0043 r5 (records pass 13): a note that DEC-0011 replaced ruling 7's full suite after each merge and nightly; no change needed here."
         }
       ],
       "history": [
@@ -5311,8 +5311,8 @@
         {
           "id": "BRN-0016",
           "relation": "derives_from",
-          "reviewed_revision": 5,
-          "review_note": "Read BRN-0016 r4: replaces the state-cap tests with sealed-cookie tests and adds tests for cookie matching, transient handshakes, the Convex proxy requirement, reverification and redirect_uri. Checked against this item; no change needed here."
+          "reviewed_revision": 6,
+          "review_note": "Read BRN-0016 r6 (records pass 13): when the full suite runs is now the owner's testing rule (DEC-0011); no change needed here."
         },
         {
           "id": "REQ-0036",
@@ -5428,8 +5428,8 @@
         {
           "id": "BRN-0043",
           "relation": "derives_from",
-          "reviewed_revision": 4,
-          "review_note": "Read BRN-0043 r2: notes that review 3 amends ruling 3 (proxy mandatory on Convex, no state cap) and ruling 5 (transient handshake sets no cookie). This item was revised in the same change to match."
+          "reviewed_revision": 5,
+          "review_note": "Read BRN-0043 r5 (records pass 13): a note that DEC-0011 replaced ruling 7's full suite after each merge and nightly; no change needed here."
         },
         {
           "id": "REQ-0011",
@@ -5523,8 +5523,8 @@
         {
           "id": "BRN-0043",
           "relation": "derives_from",
-          "reviewed_revision": 4,
-          "review_note": "Read BRN-0043 r2: notes that review 3 amends ruling 3 (proxy mandatory on Convex, no state cap) and ruling 5 (transient handshake sets no cookie). Checked against this item; no change needed here."
+          "reviewed_revision": 5,
+          "review_note": "Read BRN-0043 r5 (records pass 13): a note that DEC-0011 replaced ruling 7's full suite after each merge and nightly; no change needed here."
         },
         {
           "id": "BRN-0044",
@@ -5599,8 +5599,8 @@
         {
           "id": "BRN-0043",
           "relation": "derives_from",
-          "reviewed_revision": 4,
-          "review_note": "Read BRN-0043 r2: notes that review 3 amends ruling 3 (proxy mandatory on Convex, no state cap) and ruling 5 (transient handshake sets no cookie). Checked against this item; no change needed here."
+          "reviewed_revision": 5,
+          "review_note": "Read BRN-0043 r5 (records pass 13): a note that DEC-0011 replaced ruling 7's full suite after each merge and nightly; no change needed here."
         },
         {
           "id": "REQ-0063",
@@ -5691,8 +5691,8 @@
         {
           "id": "BRN-0043",
           "relation": "derives_from",
-          "reviewed_revision": 4,
-          "review_note": "Read BRN-0043 r2: notes that review 3 amends ruling 3 (proxy mandatory on Convex, no state cap) and ruling 5 (transient handshake sets no cookie). This item was revised in the same change to match."
+          "reviewed_revision": 5,
+          "review_note": "Read BRN-0043 r5 (records pass 13): a note that DEC-0011 replaced ruling 7's full suite after each merge and nightly; no change needed here."
         },
         {
           "id": "REQ-0045",
@@ -5826,8 +5826,8 @@
         {
           "id": "BRN-0043",
           "relation": "derives_from",
-          "reviewed_revision": 4,
-          "review_note": "Read BRN-0043 r2: notes that review 3 amends ruling 3 (proxy mandatory on Convex, no state cap) and ruling 5 (transient handshake sets no cookie). This item was revised in the same change to match."
+          "reviewed_revision": 5,
+          "review_note": "Read BRN-0043 r5 (records pass 13): a note that DEC-0011 replaced ruling 7's full suite after each merge and nightly; no change needed here."
         },
         {
           "id": "REQ-0023",
@@ -5930,8 +5930,8 @@
         {
           "id": "BRN-0043",
           "relation": "derives_from",
-          "reviewed_revision": 4,
-          "review_note": "Read BRN-0043 r2: notes that review 3 amends ruling 3 (proxy mandatory on Convex, no state cap) and ruling 5 (transient handshake sets no cookie). Checked against this item; no change needed here."
+          "reviewed_revision": 5,
+          "review_note": "Read BRN-0043 r5 (records pass 13): a note that DEC-0011 replaced ruling 7's full suite after each merge and nightly; no change needed here."
         },
         {
           "id": "REQ-0029",
@@ -5958,10 +5958,10 @@
     },
     {
       "id": "REQ-0078",
-      "revision": 3,
+      "revision": 4,
       "kind": "method",
       "title": "Working rules in AGENTS.md: review rounds, test schedule and release go-ahead",
-      "description": "This repository's AGENTS.md carries the development method with the author's changes (BRN-0030). Auth logic gets up to 5 review rounds, in the one review stage that covers security, with no separate security stage. The full test suite, including the three-browser Playwright suite (Chromium, Firefox and WebKit), runs hidden after each merge and nightly, not on every commit. Release tags and tarball uploads count as publishing, and each release needs the owner's go-ahead (REQ-0050); a backup push of the default branch does not. agents.json stays as the owner set it, and auth logic and its review go to the Opus 5.5 high roles. These are working rules for this repository, not product behaviour (REQ-0049). Check: AGENTS.md's Development method section states each of these rules and names no other repository's decision. AGENTS.md also carries the edge-case rule of review 2 point 7: a case is handled only if it has happened or a normal user doing a normal thing on a normal setup will plausibly hit it; whoever raises a case states how a real user gets there, or it becomes a one-line log entry; unknown or broken input gets one generic refusal that says why; security, data loss, and token, session, cookie and key handling get stricter treatment, and a security finding is never dismissed as an edge case.",
+      "description": "This repository's AGENTS.md carries the development method with the author's changes (BRN-0030). Auth logic gets up to 5 review rounds, in the one review stage that covers security, with no separate security stage. After a merge, impact picks the tests: the tests that cover what the merge changed run, and the full test suite (pnpm check:repo, including the three-browser Playwright suite in Chromium, Firefox and WebKit) runs only for wide impact: shared core, build or dependencies, schema or migrations, test infrastructure; what ran and why the rest did not is reported, every run is hidden, and no nightly run is scheduled (DEC-0011, the owner's testing rule, which replaced the earlier sentence that the full suite runs after each merge and nightly). Release tags and tarball uploads count as publishing, and each release needs the owner's go-ahead (REQ-0050); a backup push of the default branch does not. agents.json stays as the owner set it, and auth logic and its review go to the Opus 5.5 high roles. These are working rules for this repository, not product behaviour (REQ-0049). Check: AGENTS.md's Development method section states each of these rules and names no other repository's decision. AGENTS.md also carries the edge-case rule of review 2 point 7: a case is handled only if it has happened or a normal user doing a normal thing on a normal setup will plausibly hit it; whoever raises a case states how a real user gets there, or it becomes a one-line log entry; unknown or broken input gets one generic refusal that says why; security, data loss, and token, session, cookie and key handling get stricter treatment, and a security finding is never dismissed as an edge case.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -5989,14 +5989,14 @@
         {
           "id": "BRN-0030",
           "relation": "derives_from",
-          "reviewed_revision": 6,
-          "review_note": "Read BRN-0030 r4: cut to the question and outcomes; no rule changed. This item was revised in the same change to match."
+          "reviewed_revision": 7,
+          "review_note": "Read BRN-0030 r7 (records pass 13): the owner's statement and testing rule of 12 November 2026 (DEC-0011) replace review 2's full suite after each merge and nightly; this item is updated to match where it states the same thing."
         },
         {
           "id": "BRN-0043",
           "relation": "derives_from",
-          "reviewed_revision": 4,
-          "review_note": "Read BRN-0043 r2: notes that review 3 amends ruling 3 (proxy mandatory on Convex, no state cap) and ruling 5 (transient handshake sets no cookie). This item was revised in the same change to match."
+          "reviewed_revision": 5,
+          "review_note": "Read BRN-0043 r5 (records pass 13): a note that DEC-0011 replaced ruling 7's full suite after each merge and nightly; this item is updated to match where it states the same thing."
         },
         {
           "id": "BRN-0042",
@@ -6029,6 +6029,10 @@
         {
           "revision": 3,
           "summary": "Accepted by the lead (IMP-0004) on the spec author's rulings in reviews 1 to 8; status draft to accepted, contract unchanged."
+        },
+        {
+          "revision": 4,
+          "summary": "Records pass 13: the owner's testing rule (DEC-0011) replaces the sentence that the full suite runs after each merge and nightly."
         }
       ],
       "evidence": []
@@ -6178,8 +6182,8 @@
         {
           "id": "BRN-0043",
           "relation": "derives_from",
-          "reviewed_revision": 4,
-          "review_note": "Read BRN-0043 r2: notes that review 3 amends ruling 3 (proxy mandatory on Convex, no state cap) and ruling 5 (transient handshake sets no cookie). This item was revised in the same change to match."
+          "reviewed_revision": 5,
+          "review_note": "Read BRN-0043 r5 (records pass 13): a note that DEC-0011 replaced ruling 7's full suite after each merge and nightly; no change needed here."
         },
         {
           "id": "REQ-0043",
@@ -7557,10 +7561,10 @@
     },
     {
       "id": "REQ-0099",
-      "revision": 2,
+      "revision": 3,
       "kind": "requirement",
       "title": "Admin routes and their protections",
-      "description": "The admin surface is a set of routes under {basePath}/admin/, served by the auth handler and never by functions the app exposes (review 11 B3): GET {basePath}/admin/users (query search, banned, cursor), GET {basePath}/admin/user (query userId), GET {basePath}/admin/user/sessions (query userId), GET {basePath}/admin/events (query userId, optional, and cursor), and POST {basePath}/admin/user/ban, POST {basePath}/admin/user/unban, POST {basePath}/admin/user/delete, POST {basePath}/admin/sessions/revoke and POST {basePath}/admin/sessions/revoke-all, each taking a JSON body with userId (and sessionId for the single revoke) (paths, methods, query names and bodies chosen by the records pass, after the existing self-service routes). Every admin request needs a Bearer access token that verifies, a session read from storage that is live, and a user who is not banned or deleted and whose id is in admins.userIds; anyone else gets 404 not_found, whatever failed, the same answer as a path that does not exist, so a caller who is not an admin cannot tell a failed admin check from a missing route (404 for a missing or failing token is chosen by the records pass). The method and Origin checks come before the token, as for every route, so with admins listed a method the path does not list is 405 and a POST from an origin that is not allowed is 403; the paths are public in an open-source package, and this requirement's check puts the Origin refusal before any token is read (BRN-0080 ruling 1). The POSTs pass the Origin check first, as every POST does. GETs count toward the bucket admin_read and POSTs toward admin_write, both per session (admin_read 300 per 600 s, admin_write 30 per 600 s), configurable as rateLimits.admin_read and rateLimits.admin_write, making nine buckets (REQ-0019). Ban, unban and delete need the caller's session to have been reverified within reverification.maxAgeSeconds, read from the session row, and answer 403 reverification_required otherwise; revoking sessions is protective and needs no reverification. A malformed query or body is 400 invalid_request; a target user or session that does not exist, or a session that is not the target user's, is 404 not_found. A user is named only by the id storage holds: a userId that storage resolves to a row whose stored id differs from the request's text is 400 invalid_request, before reverification and before any write; every later read and write is given the stored id, and the search matches only an exact stored id (BRN-0080 ruling 2). Every admin response carries Cache-Control: no-store. The checks run in this order: route, method, Origin, token, the admins list, the live session, the bucket, input, target, then reverification, so an admin is never sent to the provider for an action that is then refused on themselves or on another admin (review 11 section D). No new error code is added. Check: each failure of the admin check (no token, a bad token, a revoked session, a banned admin, an unlisted user) gets 404 and writes nothing; a POST without an allowed Origin gets 403 origin_refused before any token is read; the 301st GET and the 31st POST within a window from one session get 429 with Retry-After; ban, unban and delete without fresh verification get 403 reverification_required and change nothing; revoke and revoke-all need none; a write that names another admin by a second spelling of their id is 400 and changes nothing.",
+      "description": "The admin surface is a set of routes under {basePath}/admin/, served by the auth handler and never by functions the app exposes (review 11 B3): GET {basePath}/admin/users (query search with searchBy, banned, cursor; searchBy required whenever search is given, review 11 section E), GET {basePath}/admin/user (query userId), GET {basePath}/admin/user/sessions (query userId), GET {basePath}/admin/events (query userId, optional, and cursor), and POST {basePath}/admin/user/ban, POST {basePath}/admin/user/unban, POST {basePath}/admin/user/delete, POST {basePath}/admin/sessions/revoke and POST {basePath}/admin/sessions/revoke-all, each taking a JSON body with userId (and sessionId for the single revoke) (paths, methods, query names and bodies chosen by the records pass, after the existing self-service routes). Every admin request needs a Bearer access token that verifies, a session read from storage that is live, and a user who is not banned or deleted and whose id is in admins.userIds; anyone else gets 404 not_found, whatever failed, the same answer as a path that does not exist, so a caller who is not an admin cannot tell a failed admin check from a missing route (404 for a missing or failing token is chosen by the records pass). The method and Origin checks come before the token, as for every route, so with admins listed a method the path does not list is 405 and a POST from an origin that is not allowed is 403; the paths are public in an open-source package, and this requirement's check puts the Origin refusal before any token is read (BRN-0080 ruling 1). The POSTs pass the Origin check first, as every POST does. GETs count toward the bucket admin_read and POSTs toward admin_write, both per session (admin_read 300 per 600 s, admin_write 30 per 600 s), configurable as rateLimits.admin_read and rateLimits.admin_write, making nine buckets (REQ-0019). Ban, unban and delete need the caller's session to have been reverified within reverification.maxAgeSeconds, read from the session row, and answer 403 reverification_required otherwise; revoking sessions is protective and needs no reverification. A malformed query or body is 400 invalid_request; a target user or session that does not exist, or a session that is not the target user's, is 404 not_found. A user is named only by the id storage holds: a userId that storage resolves to a row whose stored id differs from the request's text is 400 invalid_request, before reverification and before any write; every later read and write is given the stored id, and searchBy=id matches only an exact stored id (BRN-0080 ruling 2). Every admin response carries Cache-Control: no-store. The checks run in this order: route, method, Origin, token, the admins list, the live session, the bucket, input, target, then reverification, so an admin is never sent to the provider for an action that is then refused on themselves or on another admin (review 11 section D). No new error code is added. Check: each failure of the admin check (no token, a bad token, a revoked session, a banned admin, an unlisted user) gets 404 and writes nothing; a POST without an allowed Origin gets 403 origin_refused before any token is read; the 301st GET and the 31st POST within a window from one session get 429 with Retry-After; ban, unban and delete without fresh verification get 403 reverification_required and change nothing; revoke and revoke-all need none; a write that names another admin by a second spelling of their id is 400 and changes nothing.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -7645,15 +7649,19 @@
         {
           "revision": 2,
           "summary": "Records pass 12: BRN-0080 ruling 1 rewords what a non-admin learns (they cannot tell a failed admin check from a missing route; 405 and 403 come first) and ruling 2 adds the stored-id rule, from the security review of IMP-0061."
+        },
+        {
+          "revision": 3,
+          "summary": "Records pass 13: the spec author's rulings on the admin list (review 11 section E): each user list entry carries login?, providers and isAdmin, and searchBy (id, login or email) is required with every search, exactly one field matched."
         }
       ]
     },
     {
       "id": "REQ-0100",
-      "revision": 1,
+      "revision": 2,
       "kind": "requirement",
       "title": "What an admin can read",
-      "description": "The admin reads (review 11 B4, addendum B8). Users: pages of at most LIST_USERS_PAGE_LIMIT (100), each entry {id, displayName, avatarUrl, email, createdAt, bannedAt}, with nextCursor; an exact search by user id, provider login or email through indexed equality on lowercase forms of login and email, the term lowercased, so letter case does not matter (review 11 section D), with no prefix or partial match; and a filter for banned users, which combines with the search by AND, so it applies to the search's results too. User detail: the server API's view of the user without privateMetadata (id, displayName, avatarUrl, email, createdAt, bannedAt and publicMetadata), the linked accounts {provider, login, email, emailVerified, linkedAt}, and isAdmin. A user's sessions: live only, at most 100, each {sessionId, createdAt, expiresAt, userAgent}, with truncated as GET /sessions gives it. Events, per user (those whose userId is the user) and site-wide, newest first, 100 per page with nextCursor, each {type, at, userId?, sessionId?, reason?, actorUserId?}, and provider and providerUserId on account_linked and account_unlinked (added with linking, REQ-0096); each events response also carries users: { [id]: { displayName, login? } } for every user id and actor id on that page, where login is that user's primary account's login; a deleted user is absent from the map, and the map holds nothing else. Private metadata is never shown. (The entry fields of the user list, userId on events and the cursor form are chosen by the records pass; the userId field is what B8 names.) Check: a page holds at most 100 users and its cursor reaches the rest; an exact login, email or id finds the user, a login or email in other letter case finds it too, and a prefix of it finds nothing; search plus the banned filter returns only banned matches; user detail has no privateMetadata key; sessions lists only live ones; a site-wide events page names its users and actors in users, a deleted user is absent from it, and no entry of users has a field other than displayName and login.",
+      "description": "The admin reads (review 11 B4, addendum B8). Users: pages of at most LIST_USERS_PAGE_LIMIT (100), each entry {id, displayName, avatarUrl, email?, createdAt, bannedAt, login?, providers, isAdmin}, with nextCursor: login is the primary account's login (the earliest-linked account, the rule the events users map uses; absent when the user has no account or the account has no login), providers the distinct provider ids of the user's accounts in linking order (two accounts at one provider list its id once), and isAdmin is computed in the route from admins.userIds, whose list never leaves the server (review 11 section E); the same entry serves the plain list, the banned list and a search. An exact search names its one field with searchBy, which is required whenever search is given: id matches the stored user id exactly, and login and email match through indexed equality on the lowercase forms of the accounts' login and email, the term put in the same form, so letter case does not matter (review 11 section D); only that field is matched and there is no path that matches all three; a search without searchBy, a searchBy without a search, or any other value of searchBy is 400 invalid_request (review 11 section E); there is no prefix or partial match, and a search takes no cursor; and a filter for banned users, which combines with the search by AND, so it applies to the search's results too. User detail: the server API's view of the user without privateMetadata (id, displayName, avatarUrl, email, createdAt, bannedAt and publicMetadata), the linked accounts {provider, login, email, emailVerified, linkedAt}, and isAdmin. A user's sessions: live only, at most 100, each {sessionId, createdAt, expiresAt, userAgent}, with truncated as GET /sessions gives it. Events, per user (those whose userId is the user) and site-wide, newest first, 100 per page with nextCursor, each {type, at, userId?, sessionId?, reason?, actorUserId?}, and provider and providerUserId on account_linked and account_unlinked (added with linking, REQ-0096); each events response also carries users: { [id]: { displayName, login? } } for every user id and actor id on that page, where login is that user's primary account's login; a deleted user is absent from the map, and the map holds nothing else. Private metadata is never shown. (The entry fields of the user list, userId on events and the cursor form are chosen by the records pass; the userId field is what B8 names.) Check: a page holds at most 100 users and its cursor reaches the rest; an exact id, login or email, named by searchBy, finds the user, a login or email in other letter case finds it too, a prefix of it finds nothing, and a search without searchBy, a searchBy without a search or another searchBy value is 400 invalid_request; each list entry carries login (when there is one), providers and isAdmin, and email when the user has one; search plus the banned filter returns only banned matches; user detail has no privateMetadata key; sessions lists only live ones; a site-wide events page names its users and actors in users, a deleted user is absent from it, and no entry of users has a field other than displayName and login.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -7714,8 +7722,8 @@
         {
           "id": "REQ-0099",
           "relation": "derives_from",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0099 r2: the reworded non-admin answer, with 405 and 403 before the token (BRN-0080 ruling 1), and the stored-id rule (ruling 2). No change needed here."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0099 r3 (records pass 13): the admin users route takes searchBy with every search (review 11 section E), and searchBy=id matches only an exact stored id; this item is updated to match where it states the same thing."
         },
         {
           "id": "REQ-0095",
@@ -7735,6 +7743,10 @@
         {
           "revision": 1,
           "summary": "Added for review 11 (records pass 10); the lead accepted it on the spec author's rulings in review 11 under DEC-0010, as IMP-0004 did for phase 1. It carries the author's addendum B8, given after the records brief."
+        },
+        {
+          "revision": 2,
+          "summary": "Records pass 13: the spec author's rulings on the admin list (review 11 section E): each user list entry carries login?, providers and isAdmin, and searchBy (id, login or email) is required with every search, exactly one field matched."
         }
       ]
     },
@@ -7799,8 +7811,8 @@
         {
           "id": "REQ-0099",
           "relation": "derives_from",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0099 r2: the reworded non-admin answer, with 405 and 403 before the token (BRN-0080 ruling 1), and the stored-id rule (ruling 2). No change needed here."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0099 r3 (records pass 13): the admin users route takes searchBy with every search (review 11 section E), and searchBy=id matches only an exact stored id; no change needed here."
         },
         {
           "id": "REQ-0021",
@@ -7825,10 +7837,10 @@
     },
     {
       "id": "REQ-0102",
-      "revision": 1,
+      "revision": 2,
       "kind": "requirement",
       "title": "What is never sent to the browser",
-      "description": "No admin response, and nothing AdminPanel renders, carries (review 11 B6): privateMetadata; address HMACs; nonce hashes, generations or any MAC material; purgeAt or eventsUntil; provider tokens; secrets; or the admins list itself, beyond the per-user isAdmin flag of user detail. Admin responses are built from allow-lists, never by removing fields from a stored row. Check: a scan of every admin response, with a user holding private metadata, a revoked session and events present, finds none of these field names or values.",
+      "description": "No admin response, and nothing AdminPanel renders, carries (review 11 B6): privateMetadata; address HMACs; nonce hashes, generations or any MAC material; purgeAt or eventsUntil; provider tokens; secrets; or the admins list itself, beyond the per-user isAdmin flag of each user list entry and of user detail (review 11 section E); providers in a list entry are provider ids only. Admin responses are built from allow-lists, never by removing fields from a stored row. Check: a scan of every admin response, with a user holding private metadata, a revoked session and events present, finds none of these field names or values.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -7897,6 +7909,10 @@
         {
           "revision": 1,
           "summary": "Added for review 11 (records pass 10); the lead accepted it on the spec author's rulings in review 11 under DEC-0010, as IMP-0004 did for phase 1."
+        },
+        {
+          "revision": 2,
+          "summary": "Records pass 13: isAdmin is on each user list entry as well as user detail, and a list entry's providers are ids only (review 11 section E)."
         }
       ]
     },
@@ -7972,8 +7988,8 @@
         {
           "id": "REQ-0100",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0100 r1: the page shows the admin reads."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0100 r2 (records pass 13): each user list entry carries login?, providers and isAdmin, and searchBy (id, login or email) is required with every search, exactly one field matched, 400 otherwise (review 11 section E); no change needed here."
         },
         {
           "id": "REQ-0101",
@@ -8177,14 +8193,14 @@
         {
           "id": "REQ-0099",
           "relation": "derives_from",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0099 r2: the reworded non-admin answer, with 405 and 403 before the token (BRN-0080 ruling 1), and the stored-id rule (ruling 2). No change needed here."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0099 r3 (records pass 13): the admin users route takes searchBy with every search (review 11 section E), and searchBy=id matches only an exact stored id; no change needed here."
         },
         {
           "id": "REQ-0100",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0100 r1: the admin reads."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0100 r2 (records pass 13): each user list entry carries login?, providers and isAdmin, and searchBy (id, login or email) is required with every search, exactly one field matched, 400 otherwise (review 11 section E); no change needed here."
         },
         {
           "id": "REQ-0101",
@@ -8195,8 +8211,8 @@
         {
           "id": "REQ-0102",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0102 r1: what never reaches the browser."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0102 r2 (records pass 13): isAdmin is on each user list entry as well as user detail, and providers are ids only (review 11 section E); no change needed here."
         }
       ],
       "evidence": [],

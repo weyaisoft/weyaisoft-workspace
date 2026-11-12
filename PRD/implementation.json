@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 39,
+  "revision": 40,
   "document": "implementation_plan",
   "status": "accepted",
   "title": "Implementation Plan",
@@ -3577,8 +3577,8 @@
         {
           "id": "ARC-0025",
           "relation": "implements",
-          "reviewed_revision": 12,
-          "review_note": "Read ARC-0025 r12 (records pass 6): recorded facts of the local backend and the core/dist import rule; built by IMP-0041, so this item's own contract is unchanged."
+          "reviewed_revision": 13,
+          "review_note": "Read ARC-0025 r13 (records pass 13): the owner's testing rule (DEC-0011) replaces the full suite after each merge and nightly, and the two harness fixes as merged; no change needed here."
         },
         {
           "id": "IMP-0005",
@@ -3919,8 +3919,8 @@
         {
           "id": "ARC-0025",
           "relation": "implements",
-          "reviewed_revision": 12,
-          "review_note": "Read ARC-0025 r12 (records pass 6): recorded facts of the local backend and the core/dist import rule; carried here where this item states the matter."
+          "reviewed_revision": 13,
+          "review_note": "Read ARC-0025 r13 (records pass 13): the owner's testing rule (DEC-0011) replaces the full suite after each merge and nightly, and the two harness fixes as merged; no change needed here."
         },
         {
           "id": "IMP-0005",
@@ -6967,8 +6967,8 @@
         {
           "id": "ARC-0025",
           "relation": "implements",
-          "reviewed_revision": 12,
-          "review_note": "Read ARC-0025 r12 (records pass 6): recorded facts of the local backend and the core/dist import rule; carried here where this item states the matter."
+          "reviewed_revision": 13,
+          "review_note": "Read ARC-0025 r13 (records pass 13): the owner's testing rule (DEC-0011) replaces the full suite after each merge and nightly, and the two harness fixes as merged; no change needed here."
         },
         {
           "id": "IMP-0016",
@@ -17248,8 +17248,8 @@
         {
           "id": "ARC-0025",
           "relation": "implements",
-          "reviewed_revision": 12,
-          "review_note": "Read ARC-0025 r12 (records pass 6): recorded facts of the local backend and the core/dist import rule; built by IMP-0041, so this item's own contract is unchanged."
+          "reviewed_revision": 13,
+          "review_note": "Read ARC-0025 r13 (records pass 13): the owner's testing rule (DEC-0011) replaces the full suite after each merge and nightly, and the two harness fixes as merged; no change needed here."
         },
         {
           "id": "IMP-0005",
@@ -18396,8 +18396,8 @@
         {
           "id": "ARC-0025",
           "relation": "implements",
-          "reviewed_revision": 12,
-          "review_note": "Read ARC-0025 r12 (records pass 6): recorded facts of the local backend and the core/dist import rule; built by IMP-0041, so this item's own contract is unchanged."
+          "reviewed_revision": 13,
+          "review_note": "Read ARC-0025 r13 (records pass 13): the owner's testing rule (DEC-0011) replaces the full suite after each merge and nightly, and the two harness fixes as merged; no change needed here."
         },
         {
           "id": "ARC-0032",
@@ -20696,10 +20696,10 @@
     },
     {
       "id": "IMP-0059",
-      "revision": 2,
+      "revision": 3,
       "kind": "task",
       "title": "Review 11 step 3: oidc(), id_token checks and the fake OIDC provider",
-      "description": "Builds: oidc() of ARC-0040, ARC-0041, ARC-0042's nonce, the fake OIDC provider of ARC-0049, and check's discovery comparison of ARC-0043, including the refusal of a token_endpoint_auth_methods_supported list without client_secret_basic (review 11 A2, A3, A7, A8 and section D; build order step 3). The sealed attempt gains the nonce, made at every start and passed to authorizationUrl; ProviderTokens gains idToken; fetchProfile gets the context of ARC-0040, with reauthenticatedAfter set from the attempt's exp for a reverify callback; openFlow refuses an attempt without a nonce. oidc() sends prompt=login and max_age=0 when reauthenticate is true. The shared request module packages/core/src/providers/request.ts caps every provider response body at 1 MiB, for github(), oauth2() and oidc(), the JWKS fetch included; a larger body is the same failure as any other, oauth_failed (ARC-0009, BRN-0080 ruling 3). packages/core/test-support/fake-oidc.ts serves the discovery document, the JWKS, authorize, token and user-info endpoints and the switches of ARC-0049, and oidc() joins the conformance suite. Root export oidc; the export check stops refusing names that match oidc (its pattern for the generic provider goes, since REQ-0038 and REQ-0070 no longer leave it out) and its list gains oidc. The acceptance suite gains the case of goal 1 (TST-0085): the stack's copy of the example swaps shared/providers.ts for [githubForTesting(...), oidc({...})] pointing at the fake OIDC provider on loopback http with cookies.devMode, and nothing else of the example changes. docs/providers.md gains an oidc() example, the reauthentication limit when auth_time is absent and the check comparison; docs/security-model.md states the id_token checks and the limit. Owner's item (not a test, lead ruling): one real OIDC sign-in against a provider the owner already has an account with, the provider being the owner's choice, before oidc() is called done (review 11 C). Depends on: IMP-0058, IMP-0034, IMP-0035, IMP-0036, IMP-0042 and IMP-0024. Paths it may change: packages/core/src/providers/**, packages/core/src/oauth/**, packages/core/src/cli/check.ts, packages/core/src/index.ts, packages/core/test/providers/**, packages/core/test/oauth/**, packages/core/test/oauth-state/**, packages/core/test/reverify/**, packages/core/test/cli-check/**, packages/core/test-support/fake-oidc.ts, packages/core/test-support/fake-oidc.test.ts, packages/core/test-support/index.ts, tests/acceptance/app/**, tests/acceptance/exports/**, docs/providers.md, docs/security-model.md, docs/command-line.md. Done when: pnpm test:core test/providers test/oauth test/oauth-state test/reverify test/cli-check test-support passes (TST-0083, TST-0084), and after pnpm build, node tests/acceptance/exports/check-exports.mjs passes and pnpm test:browser --grep \"second provider\" passes in Chromium, Firefox and WebKit (TST-0085). Role: complex-coding. Review: security review (auth logic, tokens and secrets), covering only what this branch changes; the docs files it changes get an ordinary review. Tests it writes: TST-0083, TST-0084, TST-0085.",
+      "description": "Builds: oidc() of ARC-0040, ARC-0041, ARC-0042's nonce, the fake OIDC provider of ARC-0049, and check's discovery comparison of ARC-0043, including the refusal of a token_endpoint_auth_methods_supported list without client_secret_basic (review 11 A2, A3, A7, A8 and section D; build order step 3). The sealed attempt gains the nonce, made at every start and passed to authorizationUrl; ProviderTokens gains idToken; fetchProfile gets the context of ARC-0040, with reauthenticatedAfter set from the attempt's exp for a reverify callback; openFlow refuses an attempt without a nonce. oidc() sends prompt=login and max_age=0 when reauthenticate is true. The shared request module packages/core/src/providers/request.ts caps every provider response body at 1 MiB, for github(), oauth2() and oidc(), the JWKS fetch included; a larger body is the same failure as any other, oauth_failed (ARC-0009, BRN-0080 ruling 3). packages/core/test-support/fake-oidc.ts serves the discovery document, the JWKS, authorize, token and user-info endpoints and the switches of ARC-0049, and oidc() joins the conformance suite. Root export oidc; the export check stops refusing names that match oidc (its pattern for the generic provider goes, since REQ-0038 and REQ-0070 no longer leave it out) and its list gains oidc. The acceptance suite gains the case of goal 1 (TST-0085): the stack's copy of the example swaps shared/providers.ts for [githubForTesting(...), oidc({...})] pointing at the fake OIDC provider on loopback http with cookies.devMode, and nothing else of the example changes. docs/providers.md gains an oidc() example, the reauthentication limit when auth_time is absent and the check comparison; docs/security-model.md states the id_token checks and the limit. Owner's item (not a test, lead ruling): one real OIDC sign-in against a provider the owner already has an account with, before oidc() is called done (review 11 C); the lead proposed Google and asked the owner once, there is no answer, and it blocks nothing (BRN-0081 ruling 6). Depends on: IMP-0058, IMP-0034, IMP-0035, IMP-0036, IMP-0042 and IMP-0024. Paths it may change: packages/core/src/providers/**, packages/core/src/oauth/**, packages/core/src/cli/check.ts, packages/core/src/index.ts, packages/core/test/providers/**, packages/core/test/oauth/**, packages/core/test/oauth-state/**, packages/core/test/reverify/**, packages/core/test/cli-check/**, packages/core/test-support/fake-oidc.ts, packages/core/test-support/fake-oidc.test.ts, packages/core/test-support/index.ts, tests/acceptance/app/**, tests/acceptance/exports/**, docs/providers.md, docs/security-model.md, docs/command-line.md, and, as built and accepted at review, packages/core/test/handler/create-auth.test.ts and examples/tanstack-convex/test/auth-config.test.ts (each pins the root export list, which gained oidc). Done when: pnpm test:core test/providers test/oauth test/oauth-state test/reverify test/cli-check test-support passes (TST-0083, TST-0084), and after pnpm build, node tests/acceptance/exports/check-exports.mjs passes and pnpm test:browser --grep \"second provider\" passes in Chromium, Firefox and WebKit (TST-0085). Role: complex-coding. Review: security review (auth logic, tokens and secrets), covering only what this branch changes; the docs files it changes get an ordinary review. Tests it writes: TST-0083, TST-0084, TST-0085. As built (merged as d72a6fe, branch commit 1fe2610; records pass 13). oidc({id, label, issuer, authorizationEndpoint, tokenEndpoint, jwksUri, userinfoEndpoint?, scopes?, profile?}) in packages/core/src/providers/oidc.ts checks its options at the call and throws a TypeError naming the option, never its value; scopes default to openid, profile and email and must include openid; profile maps login, name, avatarUrl, email and emailVerified to claim paths (defaults preferred_username, name, picture, email and email_verified), providerUserId is always the id_token's sub, and a configured user-info endpoint's sub must equal it, its fields taking priority. The option checks oauth2() and oidc() share moved to packages/core/src/providers/options.ts. The client authenticates at the token endpoint by client_secret_basic only. packages/core/src/providers/id-token.ts checks the id_token in ARC-0041's order, the first failure ending it with the one oauth_failed: three base64url parts and JSON header and payload; alg from an allow-list of RS256 and ES256 read from the header and never from a key, so none, every HS* and anything else are refused before the JWKS is fetched; the JWKS fetched on every callback under the shared request rule and nothing kept between calls; the candidate keys those of the alg's key type, narrowed by kid when the header has one; iss exactly, aud containing the client id, and azp equal to the client id when there are several audiences; exp and iat with clockSkewSeconds; sub of 1 to 255 characters; the nonce compared with the sealed one in constant time; for a reverification, a present auth_time no earlier than the start minus the skew. The developer's choices where ARC-0041 left room, passed at review: a header with crit is refused; azp is checked whenever it is present, not only with several audiences; a key whose use is anything but sig is not used. The nonce is 32 random bytes in base64url, made at every start whatever the provider's kind and sealed in the attempt; openFlow refuses an attempt without one. A reverification through oidc() sends prompt=login and max_age=0, and a stale auth_time is refused with lastVerifiedAt unchanged. evo-auth check, under the heading OpenID Connect discovery, reads each oidc() provider's {issuer}/.well-known/openid-configuration and compares it with the configured issuer and endpoints by name; a difference, a token_endpoint_auth_methods_supported list without client_secret_basic, or a document it cannot read is a problem (exit 1); it finds oidc() providers through a registry inside the provider module keyed by the provider's fetchProfile, and nothing is discovered at run time. Every provider response, the JWKS included, is read through readBounded in packages/core/src/providers/request.ts: a Content-Length over 1 MiB (MAX_RESPONSE_BYTES) is refused, and a body that passes 1 MiB while it is read is cancelled and refused. packages/core/test-support/fake-oidc.ts serves the discovery document, a JWKS of two RS256 keys and one ES256 key, authorize, token (checking the client secret, the single-use code, the redirect_uri and the PKCE verifier) and user-info, with switches for each id_token fault of TST-0083 and for failures of the token, user-info and JWKS requests; tests/acceptance/app/second-provider.spec.ts runs the case of goal 1 in Chromium, Firefox and WebKit on the stack's copy of the example with [githubForTesting(...), oidc({...})]. Known gaps from the review, logged and not work: the content type of a provider's response is not checked; oauth2() accepts tokenAuth: null and treats it as the default, client_secret_basic. The rulings that a key shorter than 2048 bits is not used for RS256 and that evo-auth check names a provider it could not compare are being built in the hardening task (BRN-0081 rulings 2 and 3). The review of the whole branch passed with no findings.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0001",
@@ -20861,15 +20861,19 @@
         {
           "revision": 2,
           "summary": "Records pass 12: the 1 MiB response cap in the shared request module, for all three factories and the JWKS (BRN-0080 ruling 3, from the security review of IMP-0058)."
+        },
+        {
+          "revision": 3,
+          "summary": "Records pass 13: describes what is merged (d72a6fe), so the lead can mark it implemented: oidc()'s options, the id_token checks as built, the nonce, reverification, check's comparison, the 1 MiB cap, the fake and the browser case, the two test files outside the listed paths, two known gaps, and the real sign-in as BRN-0081 ruling 6 has it."
         }
       ]
     },
     {
       "id": "IMP-0060",
-      "revision": 2,
+      "revision": 3,
       "kind": "task",
       "title": "Review 11 step 4: the email fields",
-      "description": "Builds: ARC-0044 and the email half of ARC-0040's profile maps (review 11 A5; build order step 4). ProviderProfile gains email? and emailVerified?; oauth2()'s profile map gains email and emailVerified and its factory refuses emailVerified mapped to the constant true; oidc()'s defaults read email and email_verified; the callback bounds and filters email (254 characters, no control character) and sets emailVerified only from the boolean true; the accounts record gains email?, emailVerified? and the lowercase loginLower? and emailLower? written beside login and email (review 11 section D), and users gains email?, in records.ts, the in-memory adapter and the Convex component's schema and validators; completeSignIn writes and updates them, users.email following the primary account; AuthApiUser gains email. No decision about identity or access reads email. github() is unchanged. CHANGELOG.md's upgrade note says the component schema gained optional fields only. docs/providers.md and docs/server-api.md say email is display data only. Depends on: IMP-0059, IMP-0008, IMP-0014, IMP-0016 and IMP-0035. Paths it may change: packages/core/src/providers/**, packages/core/src/oauth/**, packages/core/src/storage/**, packages/core/src/testing/**, packages/core/src/api/**, packages/convex/src/component/**, packages/convex/src/client/**, packages/core/test/providers/**, packages/core/test/oauth/**, packages/core/test/storage/**, packages/core/test/session/**, packages/core/test/api/**, packages/convex/test/component/**, packages/convex/test/client/**, CHANGELOG.md, docs/providers.md, docs/server-api.md, tests/acceptance/exports/phase-1-exports.json (when it adds a public name, BRN-0080 ruling 7). Done when: pnpm test:core test/providers test/oauth test/storage test/session test/api and pnpm test:convex test/component test/client pass (TST-0086), pnpm check:schema passes, and after pnpm build, node tests/acceptance/exports/check-exports.mjs passes (BRN-0080 ruling 7). Role: complex-coding. Review: security review (auth logic, tokens and secrets), covering only what this branch changes; the docs files it changes get an ordinary review. Tests it writes: TST-0086.",
+      "description": "Builds: ARC-0044 and the email half of ARC-0040's profile maps (review 11 A5; build order step 4). ProviderProfile gains email? and emailVerified?; oauth2()'s profile map gains email and emailVerified and its factory refuses emailVerified mapped to the constant true; oidc()'s defaults read email and email_verified; the callback bounds and filters email (254 characters, no control character) and sets emailVerified only from the boolean true; the accounts record gains email?, emailVerified? and the lowercase loginLower? and emailLower? written beside login and email (review 11 section D), and users gains email?, in records.ts, the in-memory adapter and the Convex component's schema and validators; completeSignIn writes and updates them, users.email following the primary account; AuthApiUser gains email. No decision about identity or access reads email. github() is unchanged. CHANGELOG.md's upgrade note says the component schema gained optional fields only. docs/providers.md and docs/server-api.md say email is display data only. Depends on: IMP-0059, IMP-0008, IMP-0014, IMP-0016 and IMP-0035. Paths it may change: packages/core/src/providers/**, packages/core/src/pipeline/** (the lines that carry email and emailVerified to storage, BRN-0081 ruling 5), packages/core/src/oauth/**, packages/core/src/storage/**, packages/core/src/testing/**, packages/core/src/api/**, packages/convex/src/component/**, packages/convex/src/client/**, packages/core/test/providers/**, packages/core/test/oauth/**, packages/core/test/storage/**, packages/core/test/session/**, packages/core/test/api/**, packages/convex/test/component/**, packages/convex/test/client/**, CHANGELOG.md, docs/providers.md, docs/server-api.md, tests/acceptance/exports/phase-1-exports.json (when it adds a public name, BRN-0080 ruling 7). Done when: pnpm test:core test/providers test/oauth test/storage test/session test/api and pnpm test:convex test/component test/client pass (TST-0086), pnpm check:schema passes, and after pnpm build, node tests/acceptance/exports/check-exports.mjs passes (BRN-0080 ruling 7). Role: complex-coding. Review: security review (auth logic, tokens and secrets), covering only what this branch changes; the docs files it changes get an ordinary review. Tests it writes: TST-0086. As built (merged as 269f3b9, branch commit 546861d; records pass 13). The callback keeps an email through keptEmail (packages/core/src/oauth/callback.ts): well-formed text of 1 to 254 UTF-16 units (MAX_EMAIL_LENGTH) with no control character, U+0000 to U+001F or U+007F to U+009F; anything else, a lone surrogate or a value that is not text included, is dropped and the sign-in carries on. emailVerified is true only for the boolean true, and false when no email was kept. oauth2() and oidc() refuse emailVerified mapped to the constant true at configuration, naming the option (emailVerifiedPath in packages/core/src/providers/options.ts). issueSession (packages/core/src/pipeline/issue.ts) type-checks email and emailVerified and carries them to the storage operation only when present (BRN-0081 ruling 5). completeSignIn writes login, loginLower, email, emailLower and emailVerified on the account when it creates it, and on a later sign-in writes each one that differs, so an account written before the fields gets them at its next sign-in; a later sign-in without an email clears the stored email and its lowercase form together. The lowercase forms are made only by searchForm in packages/core/src/storage/records.ts (String.prototype.toLowerCase, no locale) and never taken from outside: the component refuses a profile that carries one. users.email follows the primary account, the earliest linked (the first row of accounts.by_userId), and a sign-in through a later account leaves it. AuthApiUser gains email (text or null); GET /me, PublicUser, the access token and every browser-facing response are unchanged, so nothing new reaches a browser. No backfill: CHANGELOG.md's upgrade note says the component schema gained optional fields only and that an old row reads emailVerified false and gets the fields at its next sign-in. github() is unchanged and asks for no email scope. The developer's choices where the contract left room, from the source and passed at review: an email must also be well-formed UTF-16 (a lone surrogate is dropped) and the C1 controls U+0080 to U+009F count as control characters; emailVerified is stored false when no email was kept, so a flag never stands without its email; a sign-in that only fills in a lowercase form or an absent emailVerified calls no onUserUpdated hook, while a real change of email does, as a change of display name does; the user's accounts are read to find the primary account only when the email would change. Known gaps from the review, logged and not work: no test covers the oidc() rule that an email and its flag come from one answer; docs/server-api.md does not name email among what a hook's stored document carries. The review of the whole branch passed with no findings.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0001",
@@ -20958,8 +20962,8 @@
         {
           "id": "IMP-0059",
           "relation": "depends_on",
-          "reviewed_revision": 2,
-          "review_note": "Read IMP-0059 r2: it also builds the 1 MiB response cap for the three factories and the JWKS (BRN-0080 ruling 3). Carried here in this pass."
+          "reviewed_revision": 3,
+          "review_note": "Read IMP-0059 r3 (records pass 13): describes the merged oidc() (d72a6fe) and its tests' files; the real sign-in as BRN-0081 ruling 6 has it; this item is updated to match where it states the same thing."
         },
         {
           "id": "IMP-0008",
@@ -20995,15 +20999,19 @@
         {
           "revision": 2,
           "summary": "Records pass 12: the export check in its checks and the export list in its paths (BRN-0080 ruling 7)."
+        },
+        {
+          "revision": 3,
+          "summary": "Records pass 13: describes what is merged (269f3b9), so the lead can mark it implemented; its paths gain packages/core/src/pipeline/** (BRN-0081 ruling 5); two known gaps."
         }
       ]
     },
     {
       "id": "IMP-0061",
-      "revision": 2,
+      "revision": 3,
       "kind": "task",
       "title": "Review 11 step 5: admin reads and routes in core, and the Convex component's functions",
-      "description": "Builds: ARC-0046 and ARC-0045, except the search by login and by email, its two indexes and email in the admin responses, which are IMP-0065 (review 11 B2 to B6, addendum B8 1 and 2; build order step 5; built in two parts by BRN-0080 ruling 4). Merged as 4c23c2e, with the export list completed by the lead as ccc821a; this text describes the merged source (records pass 12). Config: admins.userIds (default empty; each entry a user id of 1 to 64 printable ASCII characters, U+0021 to U+007E, through MAX_USER_ID_LENGTH and isUserIdText of packages/core/src/config) and rateLimits.admin_read (300 per 600 s) and rateLimits.admin_write (30 per 600 s) in the definition table, nine buckets, regenerated reference. Storage: actorUserId? on authEvents; recordEvent and recordSessionEvent take an optional actorUserId and refuse one that is not non-empty text; the five existing operations banUser, unbanUser, deleteUserStart, revokeSession and revokeAllSessions take an optional actorUserId, which only the admin routes pass and the server API never sends, so their events carry the admin beside the user; the indexes users.by_bannedAt [bannedAt] and authEvents.by_userId_actorUserId [userId, actorUserId] in records.ts, the in-memory adapter and the Convex component's schema; the storage contract suite gains a case that both adapters order a missing field before any value and find the rows without it by equality with undefined, and a case that cleanupBatch deletes a user's own events and keeps those an admin wrote, reading no kept row. cleanupBatch reads the deleted user's events through authEvents.by_userId_actorUserId with userId equal and actorUserId absent, so an event that carries an actorUserId is never read and stays until the retention sweep removes it; the property test of TST-0076 is scoped to match: no event written by the user's own flows outlives the session row it names, and admin actor events kept after their target's deletion are excluded by design (review 11 section D). The flows adminListUsers, adminGetUser, adminListSessions and adminListEvents are in packages/core/src/storage/flows/admin.ts, registered in the flow registry, each building its answer from an allow-list; a user marked deleted is answered as missing and left out of lists and of the users map. adminListUsers with no search pages at most 100 users in creation order with the listUsers cursor, or, with banned, through users.by_bannedAt above 0, oldest ban first, with a cursor holding the ban time and the row id that still works after its user is unbanned; with a search, the user whose stored id equals the text exactly (BRN-0080 ruling 2), then the banned filter (AND), at most 100 with truncated and no cursor; a search takes no cursor; each entry is {id, displayName, avatarUrl, createdAt, bannedAt}. adminGetUser gives the user without privateMetadata and at most 100 accounts as {provider, login, linkedAt}, or null for a missing or deleted user. adminListSessions keeps listSessions' bounds, each {sessionId, createdAt, expiresAt, userAgent} with the user agent cut to 256 UTF-16 units, and truncated. adminListEvents reads one user's events through authEvents.by_userId or the site's through authEvents.by_at, newest first, 100 per page, each {type, at, userId?, sessionId?, reason?, actorUserId?}, with a cursor naming the last event row (refused when it names no event or another user's), and users: for each distinct user and actor id on the page, in the order first seen, {displayName, login?} from the user row and its earliest linked account, at most two reads per id. Routes: packages/core/src/admin/index.ts with the nine routes of ARC-0046, in the route table only when admins.userIds is not empty, when the handler's wiring check also requires the admin storage operations. The handler matches the path, the method (405 with Allow) and, for a POST, the Origin before handleAdmin runs; then come the Bearer token (the scheme in any case, verified locally, never taken from a cookie), the admins list, checkSession (live, and owned by the token's sub), one hit on admin_read or admin_write per session, the input, the target and, for ban, unban and delete only, reverification. A failure at the token, the list or the session is the handler's own 404 for a path that does not exist, from the same renderer with the same status, body and headers, and nothing is logged; the token and list checks make no storage call and the session check makes one checkSession read whatever the reason. resolveUser (BRN-0080 ruling 2): a userId the request names is looked up with adminGetUser; no user, or a deleted one, is 404 not_found, and a row whose stored id differs from the text is 400 invalid_request; every later read and write is given the stored id. A write naming the caller or a listed admin is 400 invalid_request, by the request's text before any storage call and again by the stored id, before reverification and before any write; the single revoke also needs the session's stored owner to be the stored target (404 otherwise) and answers 200 with nothing written for a target's session that has already ended; ban, unban and delete need the session row's lastVerifiedAt within reverification.maxAgeSeconds, a stamp ahead of the clock by no more than clockSkewSeconds counting as now; delete answers 200 when another request deleted the user after the target check. Input limits: a query parameter not on the route's list, or given twice, is 400 invalid_request; a search term is 1 to 254 characters with no control character and no space at either end; banned is only 1; a cursor is at most 512 characters of [A-Za-z0-9._-]; a userId is 1 to 64 printable ASCII characters; a POST body is read as a stream and abandoned past 4,096 bytes, and must be strict UTF-8 JSON holding an object with exactly userId (and, for the single revoke, sessionId of 22 base64url characters), a repeated key refused. Every body is built field by field; user detail is {user: {id, displayName, avatarUrl, createdAt, bannedAt, publicMetadata}, accounts, isAdmin}; every response carries Cache-Control: private, no-store; a throw past the admin check is 503 unavailable; a refusal past the admin check is logged as admin.refused or admin.failed with the code only. Convex: the component's queries adminListUsers, adminGetUser, adminListSessions and adminListEvents and the five mutations with the optional actorUserId; the storage adapter (packages/convex/src/client/storage-adapter.ts) passes actorUserId only when an admin route gave one and runs the four reads as queries, and the server API's operations never send it; the committed packages/convex/src/component/_generated/component.ts was edited by hand for the new functions and arguments, and packages/convex/test/component/schema.test.ts checks that it declares exactly the public functions with the arguments their validators accept. The prefix route and the proxy already forward every path under basePath and needed no change. The export list tests/acceptance/exports/phase-1-exports.json holds the ten storage types the routes added to @evo-auth/core/storage (AdminEventEntry, AdminEventUser, AdminListEventsInput, AdminListEventsOutcome, AdminListUsersInput, AdminListUsersOutcome, AdminSessionEntry, AdminSessionList, AdminUserEntry and AdminUserView), added by the lead as ccc821a after the gate's export check failed on the merge (BRN-0080 ruling 7). docs/server-api.md describes the admin routes beside the server API and that the internal ban stays; docs/security-model.md the admin surface, the 404 for non-admins and the kept actor events; docs/configuration.md admins.userIds and how an operator finds and adds their own id; CHANGELOG.md's upgrade note the new optional field and the two indexes. Depends on: IMP-0012, IMP-0013, IMP-0014, IMP-0015, IMP-0016, IMP-0033, IMP-0037 and IMP-0040. Paths it may change: packages/core/src/admin/**, packages/core/src/handler/**, packages/core/src/config/**, packages/core/src/ratelimit/**, packages/core/src/storage/**, packages/core/src/testing/**, packages/core/src/api/**, packages/convex/src/component/**, packages/convex/src/client/**, packages/core/test/admin/**, packages/core/test/handler/**, packages/core/test/config/**, packages/core/test/storage/**, packages/core/test/audit/**, packages/core/test/revoke/**, packages/core/test/purge/**, packages/core/test/ratelimit/**, packages/convex/test/component/**, packages/convex/test/client/**, tests/acceptance/exports/phase-1-exports.json (BRN-0080 ruling 7), docs/server-api.md, docs/security-model.md, docs/configuration.md, docs/reference/configuration.md (regenerated with pnpm docs:generate), CHANGELOG.md. Done when: pnpm test:core test/admin test/handler test/config test/storage test/audit test/revoke test/purge test/ratelimit passes (TST-0087, TST-0088, TST-0089), pnpm test:convex test/component test/client passes (TST-0090), pnpm check:docs and pnpm check:schema pass, and after pnpm build, node tests/acceptance/exports/check-exports.mjs passes (BRN-0080 ruling 7). Role: complex-coding. Review: security review (auth logic, tokens, sessions and admin authorisation), covering only what this branch changes; the docs files it changes get an ordinary review. Round 1 failed on the text comparison BRN-0080 ruling 2 settles and on a missing test that the routes take no token from a cookie; round 2 passed. Tests it writes: TST-0087, TST-0088, TST-0089, TST-0090.",
+      "description": "Builds: ARC-0046 and ARC-0045, except the search by login and by email, its two indexes and email in the admin responses, which are IMP-0065 (review 11 B2 to B6, addendum B8 1 and 2; build order step 5; built in two parts by BRN-0080 ruling 4). Merged as 4c23c2e, with the export list completed by the lead as ccc821a; this text describes the merged source (records pass 12). Config: admins.userIds (default empty; each entry a user id of 1 to 64 printable ASCII characters, U+0021 to U+007E, through MAX_USER_ID_LENGTH and isUserIdText of packages/core/src/config) and rateLimits.admin_read (300 per 600 s) and rateLimits.admin_write (30 per 600 s) in the definition table, nine buckets, regenerated reference. Storage: actorUserId? on authEvents; recordEvent and recordSessionEvent take an optional actorUserId and refuse one that is not non-empty text; the five existing operations banUser, unbanUser, deleteUserStart, revokeSession and revokeAllSessions take an optional actorUserId, which only the admin routes pass and the server API never sends, so their events carry the admin beside the user; the indexes users.by_bannedAt [bannedAt] and authEvents.by_userId_actorUserId [userId, actorUserId] in records.ts, the in-memory adapter and the Convex component's schema; the storage contract suite gains a case that both adapters order a missing field before any value and find the rows without it by equality with undefined, and a case that cleanupBatch deletes a user's own events and keeps those an admin wrote, reading no kept row. cleanupBatch reads the deleted user's events through authEvents.by_userId_actorUserId with userId equal and actorUserId absent, so an event that carries an actorUserId is never read and stays until the retention sweep removes it; the property test of TST-0076 is scoped to match: no event written by the user's own flows outlives the session row it names, and admin actor events kept after their target's deletion are excluded by design (review 11 section D). The flows adminListUsers, adminGetUser, adminListSessions and adminListEvents are in packages/core/src/storage/flows/admin.ts, registered in the flow registry, each building its answer from an allow-list; a user marked deleted is answered as missing and left out of lists and of the users map. adminListUsers with no search pages at most 100 users in creation order with the listUsers cursor, or, with banned, through users.by_bannedAt above 0, oldest ban first, with a cursor holding the ban time and the row id that still works after its user is unbanned; with a search, the user whose stored id equals the text exactly (BRN-0080 ruling 2), then the banned filter (AND), at most 100 with truncated and no cursor; a search takes no cursor; each entry is {id, displayName, avatarUrl, createdAt, bannedAt}. adminGetUser gives the user without privateMetadata and at most 100 accounts as {provider, login, linkedAt}, or null for a missing or deleted user. adminListSessions keeps listSessions' bounds, each {sessionId, createdAt, expiresAt, userAgent} with the user agent cut to 256 UTF-16 units, and truncated. adminListEvents reads one user's events through authEvents.by_userId or the site's through authEvents.by_at, newest first, 100 per page, each {type, at, userId?, sessionId?, reason?, actorUserId?}, with a cursor naming the last event row (refused when it names no event or another user's), and users: for each distinct user and actor id on the page, in the order first seen, {displayName, login?} from the user row and its earliest linked account, at most two reads per id. Routes: packages/core/src/admin/index.ts with the nine routes of ARC-0046, in the route table only when admins.userIds is not empty, when the handler's wiring check also requires the admin storage operations. The handler matches the path, the method (405 with Allow) and, for a POST, the Origin before handleAdmin runs; then come the Bearer token (the scheme in any case, verified locally, never taken from a cookie), the admins list, checkSession (live, and owned by the token's sub), one hit on admin_read or admin_write per session, the input, the target and, for ban, unban and delete only, reverification. A failure at the token, the list or the session is the handler's own 404 for a path that does not exist, from the same renderer with the same status, body and headers, and nothing is logged; the token and list checks make no storage call and the session check makes one checkSession read whatever the reason. resolveUser (BRN-0080 ruling 2): a userId the request names is looked up with adminGetUser; no user, or a deleted one, is 404 not_found, and a row whose stored id differs from the text is 400 invalid_request; every later read and write is given the stored id. A write naming the caller or a listed admin is 400 invalid_request, by the request's text before any storage call and again by the stored id, before reverification and before any write; the single revoke also needs the session's stored owner to be the stored target (404 otherwise) and answers 200 with nothing written for a target's session that has already ended; ban, unban and delete need the session row's lastVerifiedAt within reverification.maxAgeSeconds, a stamp ahead of the clock by no more than clockSkewSeconds counting as now; delete answers 200 when another request deleted the user after the target check. Input limits: a query parameter not on the route's list, or given twice, is 400 invalid_request; a search term is 1 to 254 characters with no control character and no space at either end; banned is only 1; a cursor is at most 512 characters of [A-Za-z0-9._-]; a userId is 1 to 64 printable ASCII characters; a POST body is read as a stream and abandoned past 4,096 bytes, and must be strict UTF-8 JSON holding an object with exactly userId (and, for the single revoke, sessionId of 22 base64url characters), a repeated key refused. Every body is built field by field; user detail is {user: {id, displayName, avatarUrl, createdAt, bannedAt, publicMetadata}, accounts, isAdmin}; every response carries Cache-Control: private, no-store; a throw past the admin check is 503 unavailable; a refusal past the admin check is logged as admin.refused or admin.failed with the code only. Convex: the component's queries adminListUsers, adminGetUser, adminListSessions and adminListEvents and the five mutations with the optional actorUserId; the storage adapter (packages/convex/src/client/storage-adapter.ts) passes actorUserId only when an admin route gave one and runs the four reads as queries, and the server API's operations never send it; the committed packages/convex/src/component/_generated/component.ts was edited by hand for the new functions and arguments, and packages/convex/test/component/schema.test.ts checks that it declares exactly the public functions with the arguments their validators accept. The prefix route and the proxy already forward every path under basePath and needed no change. The export list tests/acceptance/exports/phase-1-exports.json holds the ten storage types the routes added to @evo-auth/core/storage (AdminEventEntry, AdminEventUser, AdminListEventsInput, AdminListEventsOutcome, AdminListUsersInput, AdminListUsersOutcome, AdminSessionEntry, AdminSessionList, AdminUserEntry and AdminUserView), added by the lead as ccc821a after the gate's export check failed on the merge (BRN-0080 ruling 7). docs/server-api.md describes the admin routes beside the server API and that the internal ban stays; docs/security-model.md the admin surface, the 404 for non-admins and the kept actor events; docs/configuration.md admins.userIds and how an operator finds and adds their own id; CHANGELOG.md's upgrade note the new optional field and the two indexes. Depends on: IMP-0012, IMP-0013, IMP-0014, IMP-0015, IMP-0016, IMP-0033, IMP-0037 and IMP-0040. Paths it may change: packages/core/src/admin/**, packages/core/src/handler/**, packages/core/src/config/**, packages/core/src/ratelimit/**, packages/core/src/storage/**, packages/core/src/testing/**, packages/core/src/api/**, packages/convex/src/component/**, packages/convex/src/client/**, packages/core/test/admin/**, packages/core/test/handler/**, packages/core/test/config/**, packages/core/test/storage/**, packages/core/test/audit/**, packages/core/test/revoke/**, packages/core/test/purge/**, packages/core/test/ratelimit/**, packages/convex/test/component/**, packages/convex/test/client/**, tests/acceptance/exports/phase-1-exports.json (BRN-0080 ruling 7), docs/server-api.md, docs/security-model.md, docs/configuration.md, docs/reference/configuration.md (regenerated with pnpm docs:generate), CHANGELOG.md. Done when: pnpm test:core test/admin test/handler test/config test/storage test/audit test/revoke test/purge test/ratelimit passes (TST-0087, TST-0088, TST-0089), pnpm test:convex test/component test/client passes (TST-0090), pnpm check:docs and pnpm check:schema pass, and after pnpm build, node tests/acceptance/exports/check-exports.mjs passes (BRN-0080 ruling 7). Role: complex-coding. Review: security review (auth logic, tokens, sessions and admin authorisation), covering only what this branch changes; the docs files it changes get an ordinary review. Round 1 failed on the text comparison BRN-0080 ruling 2 settles and on a missing test that the routes take no token from a cookie; round 2 passed. Tests it writes: TST-0087, TST-0088, TST-0089, TST-0090. Changed after this task merged, by the admin list fields change (b327f3d, review 11 section E) and IMP-0065 (54ae233): the flow's search argument is {by, text} | null, searchBy is required with every search and names its one field (id, login or email), each list entry also carries login?, providers and isAdmin (and email with IMP-0065) from both allow-lists, and user detail's accounts carry email and emailVerified; TST-0088 and TST-0090 say what their files now check.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0001",
@@ -21080,14 +21088,14 @@
         {
           "id": "REQ-0099",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0099 r2: the reworded non-admin answer, with 405 and 403 before the token (BRN-0080 ruling 1), and the stored-id rule (ruling 2). Carried here in this pass."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0099 r3 (records pass 13): the admin users route takes searchBy with every search (review 11 section E), and searchBy=id matches only an exact stored id; this item is updated to match where it states the same thing."
         },
         {
           "id": "REQ-0100",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0100 r1: the reads and the users map."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0100 r2 (records pass 13): each user list entry carries login?, providers and isAdmin, and searchBy (id, login or email) is required with every search, exactly one field matched, 400 otherwise (review 11 section E); this item is updated to match where it states the same thing."
         },
         {
           "id": "REQ-0101",
@@ -21098,20 +21106,20 @@
         {
           "id": "REQ-0102",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0102 r1: allow-listed responses."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0102 r2 (records pass 13): isAdmin is on each user list entry as well as user detail, and providers are ids only (review 11 section E); this item is updated to match where it states the same thing."
         },
         {
           "id": "ARC-0045",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read ARC-0045 r1: indexes, flows and actorUserId."
+          "reviewed_revision": 2,
+          "review_note": "Read ARC-0045 r2 (records pass 13): the flow's search is {by, text}, each entry carries login?, providers and email? from one accounts read per row, the lookups' bounds and the worst-case cost (review 11 section E, IMP-0065); this item is updated to match where it states the same thing."
         },
         {
           "id": "ARC-0046",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Read ARC-0046 r2: a non-admin cannot tell a failed admin check from a missing route, with 405 and 403 first (BRN-0080 ruling 1), and the stored-id rule at the target step (ruling 2). Carried here in this pass."
+          "reviewed_revision": 3,
+          "review_note": "Read ARC-0046 r3 (records pass 13): searchBy required and refused otherwise, the search text's bound, isAdmin and the new fields named in the route's allow-list (review 11 section E); this item is updated to match where it states the same thing."
         },
         {
           "id": "IMP-0012",
@@ -21171,15 +21179,19 @@
         {
           "revision": 2,
           "summary": "Records pass 12: describes what is merged (4c23c2e, ccc821a), so the lead can mark it implemented. The search by login and by email, accounts.by_loginLower and accounts.by_emailLower, and email in the admin responses move to IMP-0065 (BRN-0080 ruling 4), so the dependency on IMP-0060 goes; resolveUser and the stored-id rule (ruling 2), the input limits, the hand-edited component.ts and the export list (ruling 7) are added."
+        },
+        {
+          "revision": 3,
+          "summary": "Records pass 13: one sentence on what the admin list fields change (b327f3d) and IMP-0065 (54ae233) changed after this task merged, so the text does not contradict the merged source; what this task built is unchanged."
         }
       ]
     },
     {
       "id": "IMP-0062",
-      "revision": 3,
+      "revision": 4,
       "kind": "task",
       "title": "Review 11 step 6: AdminPanel",
-      "description": "Builds: ARC-0047 (review 11 B1, B7, addendum B8 3; build order step 6). The owner approved the mockup PRD/mockups/REQ-0091.html on 12 November 2026 (design B; REQ-0091 r2, DEC-0010); the page is built to it, on the token set IMP-0064 puts in the package stylesheet. The entry @evo-auth/react/admin (packages/react/package.json export \"./admin\", built to dist/admin) exports AdminPanel and its props type; the panel's views, its use of the response's users map, its not-available state on 404, no write control on itself or another admin, and ban, unban and delete through UserProfile's reverification flow and a fresh confirm click, with the pending action and target carried as UserProfile carries its pending delete. Strings join the overridable localization, styles the package stylesheet, with the existing CSS variables and class-name slots; desktop only. UserProfile shows the signed-in user's own id. A control's only edge meets 3:1 against its surroundings: the mockup's soft danger button, whose edge is --evo-color-danger-border alone at about 1.5:1 in light, takes an outline that does (BRN-0080 ruling 5, REQ-0029). The example app gains a page, examples/tanstack-convex/src/routes/admin.tsx, mounting AdminPanel, and its shared config sets admins.userIds to an empty list with a comment saying where an operator puts their id. The acceptance suite gains the case of goal 2 (TST-0092), with the stack's copy listing the signed-in test user as an admin; it finds the second user by searching their user id until IMP-0065 merges, and by their login after it (BRN-0080 ruling 4). The export check's list gains the admin entry. docs/react.md describes AdminPanel, and docs/react.md and docs/configuration.md show how an operator adds their own id to admins.userIds: sign in, copy the id UserProfile shows, add it to admins.userIds in the shared config module, and deploy (review 11 section D). Depends on: IMP-0061, IMP-0019, IMP-0043, IMP-0046, IMP-0024 and IMP-0064 (the approved look's tokens); the owner's approval of REQ-0091's mockup is given. Paths it may change: packages/react/src/admin/**, packages/react/src/components/userProfile.tsx, packages/react/src/components/reverify.ts, packages/react/src/localization/**, packages/react/src/appearance/**, packages/react/src/styles.css, packages/react/package.json, packages/react/tsconfig.json, packages/react/test/admin/**, packages/react/test/components/**, examples/tanstack-convex/src/routes/admin.tsx, examples/tanstack-convex/src/routeTree.gen.ts (generated), examples/tanstack-convex/shared/auth-config.ts, tests/acceptance/app/**, tests/acceptance/exports/**, docs/react.md, docs/configuration.md. Done when: pnpm test:react test/admin test/components passes (TST-0091); pnpm build and pnpm check:packed pass and show the admin entry in the packed manifest; node tests/acceptance/exports/check-exports.mjs passes; pnpm test:browser --grep \"admin\" passes in Chromium, Firefox and WebKit (TST-0092); and screenshots of every view at desktop width, taken in a real browser against the fake GitHub, match the approved mockup with no overflow or clipped text. Role: frontend. Review: security review (auth logic, tokens, sessions and admin authorisation), covering only what this branch changes; the docs files it changes get an ordinary review. Tests it writes: TST-0091, TST-0092.",
+      "description": "Builds: ARC-0047 (review 11 B1, B7, addendum B8 3; build order step 6). The owner approved the mockup PRD/mockups/REQ-0091.html on 12 November 2026 (design B; REQ-0091 r2, DEC-0010); the page is built to it, on the token set IMP-0064 puts in the package stylesheet. The user list's search box has the mockup's chooser for user id, login and email and always sends searchBy with search; each row shows the avatar and name with an Admin badge from isAdmin, the login, a chip per provider id in providers, the email, the creation date and the status (review 11 section E). The entry @evo-auth/react/admin (packages/react/package.json export \"./admin\", built to dist/admin) exports AdminPanel and its props type; the panel's views, its use of the response's users map, its not-available state on 404, no write control on itself or another admin, and ban, unban and delete through UserProfile's reverification flow and a fresh confirm click, with the pending action and target carried as UserProfile carries its pending delete. Strings join the overridable localization, styles the package stylesheet, with the existing CSS variables and class-name slots; desktop only. UserProfile shows the signed-in user's own id. A control's only edge meets 3:1 against its surroundings: the mockup's soft danger button, whose edge is --evo-color-danger-border alone at about 1.5:1 in light, takes an outline that does (BRN-0080 ruling 5, REQ-0029). The example app gains a page, examples/tanstack-convex/src/routes/admin.tsx, mounting AdminPanel, and its shared config sets admins.userIds to an empty list with a comment saying where an operator puts their id. The acceptance suite gains the case of goal 2 (TST-0092), with the stack's copy listing the signed-in test user as an admin; IMP-0065 is merged (54ae233) and this task merges only after it (BRN-0081 ruling 4), so the case finds the second user by searching their login. The export check's list gains the admin entry. docs/react.md describes AdminPanel, and docs/react.md and docs/configuration.md show how an operator adds their own id to admins.userIds: sign in, copy the id UserProfile shows, add it to admins.userIds in the shared config module, and deploy (review 11 section D). Depends on: IMP-0061, IMP-0065 (merges after it, BRN-0081 ruling 4), IMP-0019, IMP-0043, IMP-0046, IMP-0024 and IMP-0064 (the approved look's tokens); the owner's approval of REQ-0091's mockup is given. Paths it may change: packages/react/src/admin/**, packages/react/src/components/userProfile.tsx, packages/react/src/components/reverify.ts, packages/react/src/localization/**, packages/react/src/appearance/**, packages/react/src/styles.css, packages/react/package.json, packages/react/tsconfig.json, packages/react/test/admin/**, packages/react/test/components/**, examples/tanstack-convex/src/routes/admin.tsx, examples/tanstack-convex/src/routeTree.gen.ts (generated), examples/tanstack-convex/shared/auth-config.ts, tests/acceptance/app/**, tests/acceptance/exports/**, docs/react.md, docs/configuration.md. Done when: pnpm test:react test/admin test/components passes (TST-0091); pnpm build and pnpm check:packed pass and show the admin entry in the packed manifest; node tests/acceptance/exports/check-exports.mjs passes; pnpm test:browser --grep \"admin\" passes in Chromium, Firefox and WebKit (TST-0092); and screenshots of every view at desktop width, taken in a real browser against the fake GitHub, match the approved mockup with no overflow or clipped text. Role: frontend. Review: security review (auth logic, tokens, sessions and admin authorisation), covering only what this branch changes; the docs files it changes get an ordinary review. Tests it writes: TST-0091, TST-0092.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0001",
@@ -21256,8 +21268,8 @@
         {
           "id": "REQ-0102",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0102 r1: the page shows only allow-listed fields."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0102 r2 (records pass 13): isAdmin is on each user list entry as well as user detail, and providers are ids only (review 11 section E); this item is updated to match where it states the same thing."
         },
         {
           "id": "REQ-0098",
@@ -21268,14 +21280,14 @@
         {
           "id": "ARC-0047",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Read ARC-0047 r2: a control's only edge meets 3:1, so the soft danger button takes an outline that does (BRN-0080 ruling 5). Carried here in this pass."
+          "reviewed_revision": 3,
+          "review_note": "Read ARC-0047 r3 (records pass 13): the search chooser for user id, login and email and what a row shows, as the approved mockup has them (review 11 section E); this item is updated to match where it states the same thing."
         },
         {
           "id": "IMP-0061",
           "relation": "depends_on",
-          "reviewed_revision": 2,
-          "review_note": "Read IMP-0061 r2: it describes what is merged; the search by login and by email, its indexes and email in the admin responses moved to IMP-0065, and the admin routes and reads it built are unchanged. Carried here in this pass."
+          "reviewed_revision": 3,
+          "review_note": "Read IMP-0061 r3 (records pass 13): one sentence on what the admin list fields and IMP-0065 changed after it merged; what it built is unchanged; this item is updated to match where it states the same thing."
         },
         {
           "id": "IMP-0019",
@@ -21306,6 +21318,12 @@
           "relation": "depends_on",
           "reviewed_revision": 2,
           "review_note": "Read IMP-0064 r2: the as-built token set, the five values that differ from the mockup, icons.tsx and the example's own pages. Carried here in this pass."
+        },
+        {
+          "id": "IMP-0065",
+          "relation": "depends_on",
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0065 r2: merged as 54ae233 with the search by login and by email; the panel merges after it (BRN-0081 ruling 4) and its browser case searches by login."
         }
       ],
       "evidence": [],
@@ -21321,6 +21339,10 @@
         {
           "revision": 3,
           "summary": "Records pass 12: the browser case searches by user id until IMP-0065 merges, then by login (BRN-0080 ruling 4). It also carries BRN-0080 ruling 5: the soft danger button's outline meets 3:1."
+        },
+        {
+          "revision": 4,
+          "summary": "Records pass 13: the user list's search chooser and what a row shows (review 11 section E); IMP-0065 is merged and this task merges only after it, so it depends on IMP-0065 and its browser case searches by login (BRN-0081 ruling 4)."
         }
       ]
     },
@@ -21424,20 +21446,20 @@
         {
           "id": "IMP-0062",
           "relation": "depends_on",
-          "reviewed_revision": 3,
-          "review_note": "Read IMP-0062 r3: the browser case searches by user id until IMP-0065 merges, and the soft danger button's outline meets 3:1. Carried here in this pass."
+          "reviewed_revision": 4,
+          "review_note": "Read IMP-0062 r4 (records pass 13): the search chooser and the row (review 11 section E), and it now depends on IMP-0065 (BRN-0081 ruling 4); no change needed here."
         },
         {
           "id": "IMP-0059",
           "relation": "depends_on",
-          "reviewed_revision": 2,
-          "review_note": "Read IMP-0059 r2: it also builds the 1 MiB response cap for the three factories and the JWKS (BRN-0080 ruling 3). Carried here in this pass."
+          "reviewed_revision": 3,
+          "review_note": "Read IMP-0059 r3 (records pass 13): describes the merged oidc() (d72a6fe) and its tests' files; the real sign-in as BRN-0081 ruling 6 has it; no change needed here."
         },
         {
           "id": "IMP-0060",
           "relation": "depends_on",
-          "reviewed_revision": 2,
-          "review_note": "Read IMP-0060 r2: the export check joins its checks and the export list its paths (BRN-0080 ruling 7); the email fields are unchanged. Carried here in this pass."
+          "reviewed_revision": 3,
+          "review_note": "Read IMP-0060 r3 (records pass 13): describes the merged email fields (269f3b9); the pipeline is in its paths (BRN-0081 ruling 5); no change needed here."
         },
         {
           "id": "IMP-0015",
@@ -21570,10 +21592,10 @@
     },
     {
       "id": "IMP-0065",
-      "revision": 1,
+      "revision": 2,
       "kind": "task",
       "title": "Review 11 step 5, second part: the admin search by login and by email, and email in the admin responses",
-      "description": "Builds: what IMP-0061 left of ARC-0045 and ARC-0046 (BRN-0080 ruling 4; review 11 B4 and section D). The indexes accounts.by_loginLower [loginLower] and accounts.by_emailLower [emailLower], over the lowercase fields IMP-0060 writes, in records.ts, the in-memory adapter and the Convex component's schema. adminListUsers' search adds, beside the user whose stored id equals the text, the users of the accounts whose loginLower equals the lowercased text and of those whose emailLower equals it, deduplicated, then the banned filter (AND), at most 100 with truncated and no cursor; a deleted user is left out; there is no prefix or partial match. email joins the admin user entry ({id, displayName, avatarUrl, email, createdAt, bannedAt}) and user detail (the user's email, and each account's email and emailVerified), from IMP-0060's fields, built from the allow-lists as now. No decision about identity or access reads email: the search's result is shown and never acted on automatically (review 11 section D). CHANGELOG.md's upgrade note lists the two indexes; docs/server-api.md says the search takes an id, a login or an email in any letter case. Depends on: IMP-0060 and IMP-0061. Paths it may change: packages/core/src/storage/**, packages/core/src/admin/**, packages/core/src/testing/**, packages/convex/src/component/**, packages/convex/src/client/**, packages/core/test/admin/**, packages/core/test/storage/**, packages/convex/test/component/**, packages/convex/test/client/**, tests/acceptance/exports/phase-1-exports.json (when it adds a public name, BRN-0080 ruling 7), docs/server-api.md, CHANGELOG.md. Done when: pnpm test:core test/admin test/storage and pnpm test:convex test/component test/client pass (TST-0097, with TST-0087 to TST-0090 still passing), pnpm check:schema and pnpm check:docs pass, and after pnpm build, node tests/acceptance/exports/check-exports.mjs passes (BRN-0080 ruling 7). Role: complex-coding. Review: security review (admin authorisation and what an admin response carries), covering only what this branch changes; the docs files it changes get an ordinary review. Tests it writes: TST-0097.",
+      "description": "Builds: what IMP-0061 left of ARC-0045 and ARC-0046 (BRN-0080 ruling 4; review 11 B4, section D and section E). Merged as 54ae233 (branch commit 48bae43); this text describes the merged source (records pass 13). The search: searchBy is required whenever search is given and only the field it names is matched (review 11 section E): id (built by the admin list fields change, b327f3d), login or email; there is no path that matches all three. A search without searchBy, a searchBy without a search and any other value are each 400 invalid_request, decided after the admin check and the bucket and before any other storage read; a search takes no cursor; it combines with banned by AND. login and email were added to the shape the earlier change left: the flow's argument search: {by, text} | null and its by union, SEARCH_FIELDS in the route, the Convex validator's literal for by (which still refuses every value the route does not send) and SEARCH_LOOKUPS in the flow. The two lookups: searchBy=login finds the users of the accounts whose loginLower equals the search text put through searchForm (the one function in records.ts), and searchBy=email the same with emailLower; exact match only, no prefix, no partial match and no trimming. usersOfAccounts reads at most 101 account rows through the index (ADMIN_SEARCH_ACCOUNTS_READ_LIMIT, one more than a search returns), then one user row per distinct user id; the results are in the order of each user's first matching account (the accounts' creation order), a deleted user left out, then the banned filter, at most 100, with truncated true when more matched or the index read was full. The search text keeps the parser's bound of 254 UTF-16 units (MAX_SEARCH_LENGTH), which fits the longest email; it has no control character and no space at either end. The two indexes: accounts.by_loginLower [loginLower] and accounts.by_emailLower [emailLower], declared once in the INDEXES table of records.ts, from which the in-memory adapter and the Convex component's schema both build their indexes; pnpm check:schema reports the schema compatible with rows written before the change. An account row written before the email fields has no lowercase forms and is not found until its user next signs in; CHANGELOG.md's upgrade note lists the two indexes and says so. Email in the admin responses: the list entry gains email (the user's, text or absent) beside login, providers and isAdmin; GET /admin/user gains the user's email, and each account email and emailVerified (true only for a stored true); each is named in both allow-lists, the flow's and the route's, so an adapter that hands back whole rows leaks no provider user id beyond what the detail carries, no loginLower or emailLower and no token material. No decision about identity or access reads email, emailLower, emailVerified or loginLower: a search result is shown to an administrator and never acted on, and every action route names its user by the stored id through resolveUser (review 11 section D). Cost: the worst case one search can produce is one index read of 101 account rows, 101 user reads and one accounts read of up to 100 rows for each of the 100 entries, 202 queries and 10,202 documents, within Convex's per-function limits of 4,096 index ranges read and 32,000 documents scanned (docs/spikes/convex.md). docs/server-api.md says the search takes an id, a login or an email, named by searchBy, in any letter case; docs/security-model.md says an admin response carries email, and its sentence that isAdmin is a flag of user detail only is reworded to what the code does. Known gaps from the review, logged and not work: no test fails if the bound on the index read is removed; an email stored with spaces at either end cannot be found, since the search text may not have them. Depends on: IMP-0060 and IMP-0061. Paths it may change: packages/core/src/storage/**, packages/core/src/admin/**, packages/core/src/testing/**, packages/convex/src/component/**, packages/convex/src/client/**, packages/core/test/admin/**, packages/core/test/storage/**, packages/convex/test/component/**, packages/convex/test/client/**, tests/acceptance/exports/phase-1-exports.json (when it adds a public name, BRN-0080 ruling 7), docs/server-api.md, docs/security-model.md (the sentences on what an admin response carries and on isAdmin), CHANGELOG.md. Done when: pnpm test:core test/admin test/storage and pnpm test:convex test/component test/client pass (TST-0097, with TST-0087 to TST-0090 still passing), pnpm check:schema and pnpm check:docs pass, and after pnpm build, node tests/acceptance/exports/check-exports.mjs passes (BRN-0080 ruling 7). Role: complex-coding. Review: security review (admin authorisation and what an admin response carries), covering only what this branch changes; the docs files it changes get an ordinary review. The review of the whole branch passed with no findings. Tests it writes: TST-0097.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0001",
@@ -21644,38 +21666,38 @@
         {
           "id": "REQ-0100",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0100 r1: the exact search by id, login or email on lowercase forms, with the banned filter by AND, and email in the user entry and detail."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0100 r2 (records pass 13): each user list entry carries login?, providers and isAdmin, and searchBy (id, login or email) is required with every search, exactly one field matched, 400 otherwise (review 11 section E); this item is updated to match where it states the same thing."
         },
         {
           "id": "REQ-0102",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0102 r1: the allow-lists the email fields join; nothing on the never-sent list is added."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0102 r2 (records pass 13): isAdmin is on each user list entry as well as user detail, and providers are ids only (review 11 section E); this item is updated to match where it states the same thing."
         },
         {
           "id": "ARC-0045",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read ARC-0045 r1: accounts.by_loginLower and accounts.by_emailLower, the search's dedup and AND, and the entry and detail shapes with email."
+          "reviewed_revision": 2,
+          "review_note": "Read ARC-0045 r2 (records pass 13): the flow's search is {by, text}, each entry carries login?, providers and email? from one accounts read per row, the lookups' bounds and the worst-case cost (review 11 section E, IMP-0065); this item is updated to match where it states the same thing."
         },
         {
           "id": "IMP-0060",
           "relation": "depends_on",
-          "reviewed_revision": 2,
-          "review_note": "Read IMP-0060 r2: the export check joins its checks and the export list its paths (BRN-0080 ruling 7); the email fields are unchanged. Carried here in this pass."
+          "reviewed_revision": 3,
+          "review_note": "Read IMP-0060 r3 (records pass 13): describes the merged email fields (269f3b9); the pipeline is in its paths (BRN-0081 ruling 5); this item is updated to match where it states the same thing."
         },
         {
           "id": "ARC-0046",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Read ARC-0046 r2: the routes' search input and allow-lists, the stored-id rule the search keeps for ids, and the order of checks, unchanged by this task."
+          "reviewed_revision": 3,
+          "review_note": "Read ARC-0046 r3 (records pass 13): searchBy required and refused otherwise, the search text's bound, isAdmin and the new fields named in the route's allow-list (review 11 section E); this item is updated to match where it states the same thing."
         },
         {
           "id": "IMP-0061",
           "relation": "depends_on",
-          "reviewed_revision": 2,
-          "review_note": "Read IMP-0061 r2: the merged admin reads, routes and search by id that this task extends."
+          "reviewed_revision": 3,
+          "review_note": "Read IMP-0061 r3 (records pass 13): one sentence on what the admin list fields and IMP-0065 changed after it merged; what it built is unchanged; this item is updated to match where it states the same thing."
         }
       ],
       "evidence": [],
@@ -21683,6 +21705,10 @@
         {
           "revision": 1,
           "summary": "Added in records pass 12 by the split of IMP-0061 (BRN-0080 ruling 4); the lead accepted it under DEC-0010. Not built."
+        },
+        {
+          "revision": 2,
+          "summary": "Records pass 13: describes what is merged (54ae233), so the lead can mark it implemented: searchBy names the one field matched (review 11 section E), the two lookups and their bounds, the indexes from the one INDEXES table, email in both allow-lists, the worst-case cost, docs/security-model.md in its paths, and two known gaps."
         }
       ]
     },
@@ -21890,10 +21916,10 @@
     },
     {
       "id": "TST-0083",
-      "revision": 2,
+      "revision": 3,
       "kind": "automated_test",
       "title": "oidc() id_token checks refuse every fault of the fake OIDC provider",
-      "description": "Layer: core, against the fake OIDC provider. Proves: the id_token checks run in order and refuse each fault (REQ-0093), and oidc() conforms (REQ-0092). How: run the conformance suite for oidc(); give the token, user-info and JWKS endpoints a body over 1 MiB, for github(), oauth2() and oidc(); sign in with a good RS256 token and a good ES256 token; then with each switch of the fake: wrong iss, wrong aud, a second aud without azp, wrong nonce, expired, iat beyond the skew, alg none, HS256, unknown kid, bad signature, sub of 256 characters, no id_token, a user-info sub that differs; with a header without kid and two candidate keys; run evo-auth check against a discovery document matching the config, one with a different token_endpoint, one whose token_endpoint_auth_methods_supported lists only client_secret_post, and one without that list; build oidc() without openid in scopes. Passes when: each body over 1 MiB is oauth_failed with no session; both good tokens sign in, with the nonce in the authorize URL equal to the sealed one; each fault is oauth_failed with no session and only the oauth cookie cleared; selection without kid verifies against the matching key; check reports the differing endpoint by name and exits 1, reports the list without client_secret_basic and exits 1, and passes on the match and on the document without the list; the scopes without openid are refused naming scopes. Written by IMP-0059.",
+      "description": "Layer: core, against the fake OIDC provider. Proves: the id_token checks run in order and refuse each fault (REQ-0093), and oidc() conforms (REQ-0092). How: run the conformance suite for oidc(); give the token, user-info and JWKS endpoints a body over 1 MiB, for github(), oauth2() and oidc(); sign in with a good RS256 token and a good ES256 token; then with each switch of the fake: wrong iss, wrong aud, a second aud without azp, wrong nonce, expired, iat beyond the skew, alg none, HS256, unknown kid, bad signature, sub of 256 characters, no id_token, a user-info sub that differs; with a header without kid and two candidate keys; run evo-auth check against a discovery document matching the config, one with a different token_endpoint, one whose token_endpoint_auth_methods_supported lists only client_secret_post, and one without that list; build oidc() without openid in scopes. Passes when: each body over 1 MiB is oauth_failed with no session; both good tokens sign in, with the nonce in the authorize URL equal to the sealed one; each fault is oauth_failed with no session and only the oauth cookie cleared; selection without kid verifies against the matching key; check reports the differing endpoint by name and exits 1, reports the list without client_secret_basic and exits 1, and passes on the match and on the document without the list; the scopes without openid are refused naming scopes. Written by IMP-0059. As built by IMP-0059 (records pass 13): packages/core/test/providers/oidc.test.ts (a good RS256 and ES256 token with the authorize URL's nonce equal to the sealed one, the header without kid and two RSA keys, a profile from the id_token alone, every fault switch, alg none and HS256 refused before the JWKS is fetched, the JWKS fetched on each callback, the exp and iat edges, an azp naming another client with one audience, and the option refusals including scopes without openid); packages/core/test/providers/response-size.test.ts (a Content-Length over the cap, a body passing the cap while read, a body of exactly the cap, and the cap on github()'s token request, oauth2()'s user-info request and oidc()'s JWKS request); packages/core/test/cli-check/oidc-discovery.test.ts (a match, a different token_endpoint, a list with only client_secret_post, a document without the list, a missing member and a different issuer, an unreadable document); packages/core/test/providers/conformance.test.ts, which also carries this item's conformance half; packages/core/test-support/fake-oidc.test.ts, which checks the fake itself. The developer undid the algorithm allow-list, the nonce comparison, the azp check and the size cap in the source in turn, and each was caught.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0001",
@@ -21976,8 +22002,8 @@
         {
           "id": "IMP-0059",
           "relation": "depends_on",
-          "reviewed_revision": 2,
-          "review_note": "Read IMP-0059 r2: it also builds the 1 MiB response cap for the three factories and the JWKS (BRN-0080 ruling 3). Carried here in this pass."
+          "reviewed_revision": 3,
+          "review_note": "Read IMP-0059 r3 (records pass 13): describes the merged oidc() (d72a6fe) and its tests' files; the real sign-in as BRN-0081 ruling 6 has it; this item is updated to match where it states the same thing."
         }
       ],
       "evidence": [],
@@ -21989,15 +22015,19 @@
         {
           "revision": 2,
           "summary": "Records pass 12: the 1 MiB response cap case for the three factories and the JWKS (BRN-0080 ruling 3)."
+        },
+        {
+          "revision": 3,
+          "summary": "Records pass 13: the as-built cases of IMP-0059 (d72a6fe) and the files that hold them."
         }
       ]
     },
     {
       "id": "TST-0084",
-      "revision": 1,
+      "revision": 2,
       "kind": "automated_test",
       "title": "Reverification prompts and auth_time for each provider kind; the nonce in the sealed attempt",
-      "description": "Layer: core. Proves: each kind sends its own reauthentication prompt and oidc() refuses a stale auth_time (REQ-0097). How: start a reverify through github(), oauth2() and oidc(); complete the oidc reverify with auth_time before the start minus the skew, at the edge, after the start, and absent; open an attempt sealed without a nonce; measure the sealed attempt with the nonce and a 300-character redirect. Passes when: github() sends prompt=select_account, oidc() prompt=login and max_age=0, oauth2() no prompt; the stale auth_time is refused with oauth_failed and lastVerifiedAt unchanged, the others succeed and stamp lastVerifiedAt; the attempt without a nonce gets the generic refusal; the cookie stays under 4,096 bytes and its size is recorded. Written by IMP-0059.",
+      "description": "Layer: core. Proves: each kind sends its own reauthentication prompt and oidc() refuses a stale auth_time (REQ-0097). How: start a reverify through github(), oauth2() and oidc(); complete the oidc reverify with auth_time before the start minus the skew, at the edge, after the start, and absent; open an attempt sealed without a nonce; measure the sealed attempt with the nonce and a 300-character redirect. Passes when: github() sends prompt=select_account, oidc() prompt=login and max_age=0, oauth2() no prompt; the stale auth_time is refused with oauth_failed and lastVerifiedAt unchanged, the others succeed and stamp lastVerifiedAt; the attempt without a nonce gets the generic refusal; the cookie stays under 4,096 bytes and its size is recorded. Written by IMP-0059. As built by IMP-0059 (records pass 13), in packages/core/test/reverify/provider-kinds.test.ts: each kind's reauthentication prompt; an auth_time before the start minus the skew refused with the session and lastVerifiedAt unchanged, the edge, a later one and an absent one stamping lastVerifiedAt, and auth_time ignored on a plain sign-in however old; an attempt sealed without a nonce refused by openFlow and by the callback; the sealed attempt with the nonce and a 300-character redirect under 4,096 bytes. Undoing the stale auth_time refusal in the source was caught.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0001",
@@ -22074,8 +22104,8 @@
         {
           "id": "IMP-0059",
           "relation": "depends_on",
-          "reviewed_revision": 2,
-          "review_note": "Read IMP-0059 r2: it also builds the 1 MiB response cap for the three factories and the JWKS (BRN-0080 ruling 3). No change needed here."
+          "reviewed_revision": 3,
+          "review_note": "Read IMP-0059 r3 (records pass 13): describes the merged oidc() (d72a6fe) and its tests' files; the real sign-in as BRN-0081 ruling 6 has it; this item is updated to match where it states the same thing."
         }
       ],
       "evidence": [],
@@ -22083,15 +22113,19 @@
         {
           "revision": 1,
           "summary": "Added for review 11 (records pass 10); the lead accepted it on the spec author's rulings in review 11 under DEC-0010. Not written yet."
+        },
+        {
+          "revision": 2,
+          "summary": "Records pass 13: the as-built cases of IMP-0059 (d72a6fe) and the files that hold them."
         }
       ]
     },
     {
       "id": "TST-0085",
-      "revision": 1,
+      "revision": 2,
       "kind": "automated_test",
       "title": "Acceptance: a second provider added by configuration, in three browsers",
-      "description": "Layer: browser acceptance (Chromium, Firefox, WebKit) on the example app. Proves: goal 1 (REQ-0103): a second provider is added by configuration alone. How: the stack's copy of the example swaps only shared/providers.ts for [githubForTesting(...), oidc({...})] pointing at the fake OIDC provider, with its two variables set; open the sign-in page, choose the second provider, return signed in; reload; sign out; sign in with GitHub. Passes when: the sign-in page lists both providers by label; the second provider's sign-in shows its avatar and name in UserButton and a Convex query reads the identity; the reload renders signed in; the GitHub sign-in makes a different user; the copy differs from the example in shared/providers.ts only. Written by IMP-0059.",
+      "description": "Layer: browser acceptance (Chromium, Firefox, WebKit) on the example app. Proves: goal 1 (REQ-0103): a second provider is added by configuration alone. How: the stack's copy of the example swaps only shared/providers.ts for [githubForTesting(...), oidc({...})] pointing at the fake OIDC provider, with its two variables set; open the sign-in page, choose the second provider, return signed in; reload; sign out; sign in with GitHub. Passes when: the sign-in page lists both providers by label; the second provider's sign-in shows its avatar and name in UserButton and a Convex query reads the identity; the reload renders signed in; the GitHub sign-in makes a different user; the copy differs from the example in shared/providers.ts only. Written by IMP-0059. As built by IMP-0059 (records pass 13): tests/acceptance/app/second-provider.spec.ts, with the stack (tests/acceptance/app/stack.ts) starting the fake OIDC provider beside the fake GitHub; it passed in Chromium, Firefox and WebKit on the branch and in the full suite after the merge.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0001",
@@ -22174,8 +22208,8 @@
         {
           "id": "IMP-0059",
           "relation": "depends_on",
-          "reviewed_revision": 2,
-          "review_note": "Read IMP-0059 r2: it also builds the 1 MiB response cap for the three factories and the JWKS (BRN-0080 ruling 3). No change needed here."
+          "reviewed_revision": 3,
+          "review_note": "Read IMP-0059 r3 (records pass 13): describes the merged oidc() (d72a6fe) and its tests' files; the real sign-in as BRN-0081 ruling 6 has it; this item is updated to match where it states the same thing."
         },
         {
           "id": "IMP-0024",
@@ -22189,15 +22223,19 @@
         {
           "revision": 1,
           "summary": "Added for review 11 (records pass 10); the lead accepted it on the spec author's rulings in review 11 under DEC-0010. Not written yet."
+        },
+        {
+          "revision": 2,
+          "summary": "Records pass 13: the as-built cases of IMP-0059 (d72a6fe) and the files that hold them."
         }
       ]
     },
     {
       "id": "TST-0086",
-      "revision": 1,
+      "revision": 2,
       "kind": "automated_test",
       "title": "Email is stored for display and never used to find or link a user",
-      "description": "Layer: core on the in-memory adapter, and the Convex component under convex-test. Proves: REQ-0095. How: sign in through oauth2() and oidc() asserting the same verified email for two different provider accounts; sign in again with a changed email and a login in other letter case; send an email of 255 characters, one with a control character, and emailVerified as the string \"true\"; build oauth2() with emailVerified mapped to the constant true; read the user through the server API; compare the component schema with the record shapes. Passes when: two users are created; the account rows hold email and emailVerified, with loginLower and emailLower the lowercase forms beside login and email, and the second sign-in updates all four; users.email follows the primary account; the long and the control-character emails are not stored and the string \"true\" is stored as false; the constant true is refused naming emailVerified; AuthApiUser has email and GET /me does not; github() sends no email scope; the component schema has the optional fields and an old row without them reads emailVerified false. Written by IMP-0060.",
+      "description": "Layer: core on the in-memory adapter, and the Convex component under convex-test. Proves: REQ-0095. How: sign in through oauth2() and oidc() asserting the same verified email for two different provider accounts; sign in again with a changed email and a login in other letter case; send an email of 255 characters, one with a control character, and emailVerified as the string \"true\"; build oauth2() with emailVerified mapped to the constant true; read the user through the server API; compare the component schema with the record shapes. Passes when: two users are created; the account rows hold email and emailVerified, with loginLower and emailLower the lowercase forms beside login and email, and the second sign-in updates all four; users.email follows the primary account; the long and the control-character emails are not stored and the string \"true\" is stored as false; the constant true is refused naming emailVerified; AuthApiUser has email and GET /me does not; github() sends no email scope; the component schema has the optional fields and an old row without them reads emailVerified false. Written by IMP-0060. As built by IMP-0060 (records pass 13): packages/core/test/oauth/email.test.ts (two accounts with one verified email through oauth2() and oidc() are two users; a later sign-in updates email, emailVerified, loginLower and emailLower; users.email follows the primary account; 255 units dropped and 254 kept, a control character, a value that is not text and a lone surrogate each dropped with the sign-in going on; emailVerified as \"true\", 1 or anything but true stored as false; the lowercase forms made by the sign-in and never taken from the profile; an old account gets loginLower at its next sign-in; oauth2() and oidc() refuse emailVerified mapped to true; AuthApiUser has email, null when there is none, and GET /me does not; github() asks for no email scope and stores none); packages/convex/test/component/email.test.ts (the optional fields in the schema, an old row read with emailVerified false and given loginLower at its next sign-in, the fields written on a sign-in with two users kept apart, a profile carrying a lowercase form refused); packages/convex/test/client/email.test.ts (the adapter sends email and emailVerified only when the profile has them and nothing beyond what the component takes, and the server API returns the user's email or null); the storage contract suite (packages/core/src/testing/contract.ts) gained the cases for both adapters. The developer undid finding a user by email, the control-character filter, the boolean-only emailVerified and the later update of loginLower in the source in turn, and each was caught. No test covers the oidc() rule that an email and its flag come from one answer (a known gap, IMP-0060).",
       "status": "accepted",
       "origin_ids": [
         "BRN-0001",
@@ -22274,8 +22312,8 @@
         {
           "id": "IMP-0060",
           "relation": "depends_on",
-          "reviewed_revision": 2,
-          "review_note": "Read IMP-0060 r2: the export check joins its checks and the export list its paths (BRN-0080 ruling 7); the email fields are unchanged. No change needed here."
+          "reviewed_revision": 3,
+          "review_note": "Read IMP-0060 r3 (records pass 13): describes the merged email fields (269f3b9); the pipeline is in its paths (BRN-0081 ruling 5); this item is updated to match where it states the same thing."
         }
       ],
       "evidence": [],
@@ -22283,6 +22321,10 @@
         {
           "revision": 1,
           "summary": "Added for review 11 (records pass 10); the lead accepted it on the spec author's rulings in review 11 under DEC-0010. Not written yet."
+        },
+        {
+          "revision": 2,
+          "summary": "Records pass 13: the as-built cases of IMP-0060 (269f3b9) and the files that hold them."
         }
       ]
     },
@@ -22368,14 +22410,14 @@
         {
           "id": "REQ-0099",
           "relation": "verifies",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0099 r2: the reworded non-admin answer, with 405 and 403 before the token (BRN-0080 ruling 1), and the stored-id rule (ruling 2). Carried here in this pass."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0099 r3 (records pass 13): the admin users route takes searchBy with every search (review 11 section E), and searchBy=id matches only an exact stored id; no change needed here."
         },
         {
           "id": "IMP-0061",
           "relation": "depends_on",
-          "reviewed_revision": 2,
-          "review_note": "Read IMP-0061 r2: it describes what is merged; the search by login and by email, its indexes and email in the admin responses moved to IMP-0065, and the admin routes and reads it built are unchanged. Carried here in this pass."
+          "reviewed_revision": 3,
+          "review_note": "Read IMP-0061 r3 (records pass 13): one sentence on what the admin list fields and IMP-0065 changed after it merged; what it built is unchanged; no change needed here."
         }
       ],
       "evidence": [],
@@ -22392,10 +22434,10 @@
     },
     {
       "id": "TST-0088",
-      "revision": 2,
+      "revision": 3,
       "kind": "automated_test",
       "title": "Admin reads return the bounded, allow-listed data, with the users map",
-      "description": "Layer: core on the in-memory adapter. Proves: REQ-0100 and REQ-0102, for what IMP-0061 builds; the search by login and by email is TST-0097. How: with 250 users, some banned, a user with private metadata, live, revoked and expired sessions and events written by users and by an admin, call each read as an admin: list pages with the cursor; the banned filter over pages, with the cursor's user unbanned between pages; search by exact id and by a prefix of it; name a user by a second spelling of their id, in the search and in the reads that take a userId; search plus the banned filter; user detail, also with storage handing back a whole row; sessions; events per user and site-wide over two pages, after deleting one user named on the page; then scan every response. Passes when: pages hold at most 100 users and the cursor reaches all 250 once; each listed user is exactly {id, displayName, avatarUrl, createdAt, bannedAt}; the banned pages hold banned users only and the cursor still works; exact search by id finds the user and a prefix finds none; the second spelling finds nobody in the search and is 400 invalid_request on the reads that name a user (BRN-0080 ruling 2); search plus banned returns only banned matches (AND); user detail has isAdmin, the accounts and no privateMetadata key, built from an allow-list whatever storage returns; sessions lists only live ones with the four fields and the user agent cut to 256 characters; events are newest first, 100 per page, each with type, at and the optional userId, sessionId, reason and actorUserId; users holds every user and actor id of the page with displayName and login only, the deleted user is absent, and their own event list is 404; no response holds privateMetadata, an address HMAC, a nonce hash, a generation, MAC material, purgeAt, eventsUntil, a provider token, a secret or the admins list. Written by IMP-0061, in packages/core/test/admin/reads.test.ts.",
+      "description": "Layer: core on the in-memory adapter. Proves: REQ-0100 and REQ-0102, for what IMP-0061 builds; the search by login and by email is TST-0097. How: with 250 users, some banned, a user with private metadata, live, revoked and expired sessions and events written by users and by an admin, call each read as an admin: list pages with the cursor; the banned filter over pages, with the cursor's user unbanned between pages; search by exact id and by a prefix of it; name a user by a second spelling of their id, in the search and in the reads that take a userId; search plus the banned filter; user detail, also with storage handing back a whole row; sessions; events per user and site-wide over two pages, after deleting one user named on the page; then scan every response. Passes when: pages hold at most 100 users and the cursor reaches all 250 once; each listed user is exactly {id, displayName, avatarUrl, createdAt, bannedAt, login, providers, isAdmin} (login left out when there is none; email joins with IMP-0065, TST-0097); the banned pages hold banned users only and the cursor still works; exact search with searchBy=id finds the user and a prefix finds none; the second spelling finds nobody in the search and is 400 invalid_request on the reads that name a user (BRN-0080 ruling 2); search plus banned returns only banned matches (AND); user detail has isAdmin, the accounts and no privateMetadata key, built from an allow-list whatever storage returns; sessions lists only live ones with the four fields and the user agent cut to 256 characters; events are newest first, 100 per page, each with type, at and the optional userId, sessionId, reason and actorUserId; users holds every user and actor id of the page with displayName and login only, the deleted user is absent, and their own event list is 404; no response holds privateMetadata, an address HMAC, a nonce hash, a generation, MAC material, purgeAt, eventsUntil, a provider token, a secret or the admins list. Written by IMP-0061, in packages/core/test/admin/reads.test.ts. As changed by the admin list fields (b327f3d, review 11 section E), in packages/core/test/admin/reads.test.ts: login, providers and isAdmin are on a plain page, a banned page and a search result; a user with two accounts at one provider and one at another lists each provider id once, in linking order, with the first account's login; login is left out for a user with no account and for one whose account has no login; isAdmin is true for a listed admin and false otherwise, and no response holds the admins list; a search without searchBy, a searchBy without a search, and searchBy values x, Email and all are each 400 invalid_request with no storage read beyond the admin check; searchBy=id with a second spelling of a user's id finds nobody; each list entry is built from an allow-list when storage adds private fields to the row.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0001",
@@ -22466,20 +22508,20 @@
         {
           "id": "REQ-0100",
           "relation": "verifies",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0100 r1: the reads and the users map."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0100 r2 (records pass 13): each user list entry carries login?, providers and isAdmin, and searchBy (id, login or email) is required with every search, exactly one field matched, 400 otherwise (review 11 section E); this item is updated to match where it states the same thing."
         },
         {
           "id": "REQ-0102",
           "relation": "verifies",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0102 r1: nothing on the never-sent list."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0102 r2 (records pass 13): isAdmin is on each user list entry as well as user detail, and providers are ids only (review 11 section E); this item is updated to match where it states the same thing."
         },
         {
           "id": "IMP-0061",
           "relation": "depends_on",
-          "reviewed_revision": 2,
-          "review_note": "Read IMP-0061 r2: it describes what is merged; the search by login and by email, its indexes and email in the admin responses moved to IMP-0065, and the admin routes and reads it built are unchanged. Carried here in this pass."
+          "reviewed_revision": 3,
+          "review_note": "Read IMP-0061 r3 (records pass 13): one sentence on what the admin list fields and IMP-0065 changed after it merged; what it built is unchanged; this item is updated to match where it states the same thing."
         }
       ],
       "evidence": [],
@@ -22491,6 +22533,10 @@
         {
           "revision": 2,
           "summary": "Records pass 12: describes what IMP-0061 merged. The cases of the search by login and by email (logins and emails on the accounts, the letter case, prefixes, shared values) move to TST-0097 (BRN-0080 ruling 4); the second-spelling and banned-cursor cases are added as built."
+        },
+        {
+          "revision": 3,
+          "summary": "Records pass 13: the list entry and the searchBy cases as the admin list fields change (b327f3d, review 11 section E) left them in reads.test.ts."
         }
       ]
     },
@@ -22576,8 +22622,8 @@
         {
           "id": "IMP-0061",
           "relation": "depends_on",
-          "reviewed_revision": 2,
-          "review_note": "Read IMP-0061 r2: it describes what is merged; the search by login and by email, its indexes and email in the admin responses moved to IMP-0065, and the admin routes and reads it built are unchanged. Carried here in this pass."
+          "reviewed_revision": 3,
+          "review_note": "Read IMP-0061 r3 (records pass 13): one sentence on what the admin list fields and IMP-0065 changed after it merged; what it built is unchanged; no change needed here."
         }
       ],
       "evidence": [],
@@ -22594,10 +22640,10 @@
     },
     {
       "id": "TST-0090",
-      "revision": 2,
+      "revision": 3,
       "kind": "automated_test",
       "title": "Convex component: admin indexes, reads and the kept actor events under convex-test",
-      "description": "Layer: Convex component under convex-test with transactionLimits set. Proves: the admin reads and writes IMP-0061 builds behave in the component as on the in-memory adapter (REQ-0100, REQ-0101); the search by login and by email on the component is TST-0097. How: run the storage contract suite, including the new cases that an absent field orders before any value and that the cleanup keeps an admin's events, on the component; run the admin flows for the user list, the banned filter, the search by id, user detail, sessions and events with the users map; delete a user with actor events and run the cleanup chain. Passes when: the contract suite passes; the schema has the new indexes users.by_bannedAt and authEvents.by_userId_actorUserId and the optional field actorUserId and nothing else new; the reads match the in-memory results; the actor events survive the cleanup. Written by IMP-0061. As built (records pass 12): packages/convex/test/component/admin.test.ts; packages/convex/test/client/admin.test.ts checks that the storage adapter sends actorUserId on each admin write only when one is given, runs the four reads as queries with exactly their arguments, and that the server API never sends one; packages/convex/test/component/schema.test.ts checks the hand-edited _generated/component.ts against the validators.",
+      "description": "Layer: Convex component under convex-test with transactionLimits set. Proves: the admin reads and writes IMP-0061 builds behave in the component as on the in-memory adapter (REQ-0100, REQ-0101); the search by login and by email on the component is TST-0097. How: run the storage contract suite, including the new cases that an absent field orders before any value and that the cleanup keeps an admin's events, on the component; run the admin flows for the user list, the banned filter, the search by id, user detail, sessions and events with the users map; delete a user with actor events and run the cleanup chain. Passes when: the contract suite passes; the schema has the new indexes users.by_bannedAt and authEvents.by_userId_actorUserId and the optional field actorUserId and nothing else new; the reads match the in-memory results; the actor events survive the cleanup. Written by IMP-0061. As built (records pass 12): packages/convex/test/component/admin.test.ts; packages/convex/test/client/admin.test.ts checks that the storage adapter sends actorUserId on each admin write only when one is given, runs the four reads as queries with exactly their arguments, and that the server API never sends one; packages/convex/test/component/schema.test.ts checks the hand-edited _generated/component.ts against the validators. As changed by the admin list fields (b327f3d, review 11 section E): the component's flow answers each plain-list entry with exactly the keys avatarUrl, bannedAt, createdAt, displayName, id, login and providers (isAdmin is the route's), a search by id with banned carries login and providers, and every search is sent as {by, text}; packages/convex/test/client/admin.test.ts checks the adapter sends the search in that form.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0001",
@@ -22668,8 +22714,8 @@
         {
           "id": "REQ-0100",
           "relation": "verifies",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0100 r1: the reads in the component."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0100 r2 (records pass 13): each user list entry carries login?, providers and isAdmin, and searchBy (id, login or email) is required with every search, exactly one field matched, 400 otherwise (review 11 section E); this item is updated to match where it states the same thing."
         },
         {
           "id": "REQ-0101",
@@ -22680,8 +22726,8 @@
         {
           "id": "IMP-0061",
           "relation": "depends_on",
-          "reviewed_revision": 2,
-          "review_note": "Read IMP-0061 r2: it describes what is merged; the search by login and by email, its indexes and email in the admin responses moved to IMP-0065, and the admin routes and reads it built are unchanged. Carried here in this pass."
+          "reviewed_revision": 3,
+          "review_note": "Read IMP-0061 r3 (records pass 13): one sentence on what the admin list fields and IMP-0065 changed after it merged; what it built is unchanged; this item is updated to match where it states the same thing."
         }
       ],
       "evidence": [],
@@ -22693,6 +22739,10 @@
         {
           "revision": 2,
           "summary": "Records pass 12: describes what IMP-0061 merged; the component's search by login and by email moves to TST-0097 (BRN-0080 ruling 4); the client and generated-file checks are added as built."
+        },
+        {
+          "revision": 3,
+          "summary": "Records pass 13: the component's list entry and search argument as the admin list fields change (b327f3d, review 11 section E) left them."
         }
       ]
     },
@@ -22778,8 +22828,8 @@
         {
           "id": "REQ-0102",
           "relation": "verifies",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0102 r1: the page shows only what the routes send."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0102 r2 (records pass 13): isAdmin is on each user list entry as well as user detail, and providers are ids only (review 11 section E); no change needed here."
         },
         {
           "id": "REQ-0098",
@@ -22790,8 +22840,8 @@
         {
           "id": "IMP-0062",
           "relation": "depends_on",
-          "reviewed_revision": 3,
-          "review_note": "Read IMP-0062 r3: the browser case searches by user id until IMP-0065 merges, and the soft danger button's outline meets 3:1. No change needed here."
+          "reviewed_revision": 4,
+          "review_note": "Read IMP-0062 r4 (records pass 13): the search chooser and the row (review 11 section E), and it now depends on IMP-0065 (BRN-0081 ruling 4); no change needed here."
         }
       ],
       "evidence": [],
@@ -22890,8 +22940,8 @@
         {
           "id": "IMP-0062",
           "relation": "depends_on",
-          "reviewed_revision": 3,
-          "review_note": "Read IMP-0062 r3: the browser case searches by user id until IMP-0065 merges, and the soft danger button's outline meets 3:1. Carried here in this pass."
+          "reviewed_revision": 4,
+          "review_note": "Read IMP-0062 r4 (records pass 13): the search chooser and the row (review 11 section E), and it now depends on IMP-0065 (BRN-0081 ruling 4); no change needed here."
         },
         {
           "id": "IMP-0024",
@@ -23092,14 +23142,14 @@
         {
           "id": "IMP-0059",
           "relation": "depends_on",
-          "reviewed_revision": 2,
-          "review_note": "Read IMP-0059 r2: it also builds the 1 MiB response cap for the three factories and the JWKS (BRN-0080 ruling 3). No change needed here."
+          "reviewed_revision": 3,
+          "review_note": "Read IMP-0059 r3 (records pass 13): describes the merged oidc() (d72a6fe) and its tests' files; the real sign-in as BRN-0081 ruling 6 has it; no change needed here."
         },
         {
           "id": "TST-0085",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read TST-0085 r1: the acceptance case the owner runs."
+          "reviewed_revision": 2,
+          "review_note": "Read TST-0085 r2 (records pass 13): as-built cases; no change needed here."
         }
       ],
       "evidence": [],
@@ -23197,20 +23247,20 @@
         {
           "id": "IMP-0062",
           "relation": "depends_on",
-          "reviewed_revision": 3,
-          "review_note": "Read IMP-0062 r3: the browser case searches by user id until IMP-0065 merges, and the soft danger button's outline meets 3:1. Carried here in this pass."
+          "reviewed_revision": 4,
+          "review_note": "Read IMP-0062 r4 (records pass 13): the search chooser and the row (review 11 section E), and it now depends on IMP-0065 (BRN-0081 ruling 4); no change needed here."
         },
         {
           "id": "IMP-0061",
           "relation": "depends_on",
-          "reviewed_revision": 2,
-          "review_note": "Read IMP-0061 r2: it describes what is merged; the search by login and by email, its indexes and email in the admin responses moved to IMP-0065, and the admin routes and reads it built are unchanged. Carried here in this pass."
+          "reviewed_revision": 3,
+          "review_note": "Read IMP-0061 r3 (records pass 13): one sentence on what the admin list fields and IMP-0065 changed after it merged; what it built is unchanged; no change needed here."
         },
         {
           "id": "IMP-0065",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read IMP-0065 r1: the search by login that step 4 of this check uses."
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0065 r2 (records pass 13): describes the merged search by login and by email and email in the admin responses (54ae233); no change needed here."
         }
       ],
       "evidence": [],
@@ -23323,10 +23373,10 @@
     },
     {
       "id": "TST-0097",
-      "revision": 1,
+      "revision": 2,
       "kind": "automated_test",
       "title": "Admin search by login and by email, on both adapters",
-      "description": "Layer: core on the in-memory adapter, and the Convex component under convex-test. Proves: the search by login and by email of REQ-0100, moved from TST-0088 and TST-0090 by the split of IMP-0061 (BRN-0080 ruling 4). How: with users whose accounts have logins and emails, search by exact login and email, by login and email in other letter case, by a prefix of each, and by a login and an email shared by several users; run the admin flows for search on the component. Passes when: exact search finds the matches whatever the letter case and a prefix finds none; the component's schema has the new indexes accounts.by_loginLower and accounts.by_emailLower; its search results match the in-memory results. Written by IMP-0065.",
+      "description": "Layer: core on the in-memory adapter, and the Convex component under convex-test. Proves: the search by login and by email and the email fields of the admin responses of REQ-0100 and REQ-0102, moved from TST-0088 and TST-0090 by the split of IMP-0061 (BRN-0080 ruling 4). How: with users whose accounts have logins and emails, search with searchBy=login and searchBy=email by the exact value, by the value in other letter case and by a prefix; by a login or an email several users share and by one a user's two accounts share; with a deleted user and with banned=1; with an account row written without the lowercase forms; search by login for a value only an email holds and the reverse; with more than 100 users sharing an email; name a user by their email or login in userId on an action route; read list entries and user detail, also with storage handing back whole rows with private fields; on the component, read its schema and send a search by a field the routes do not send. Passes when: the exact value finds the user whatever the letter case and a prefix finds nobody; a shared value finds each user once, in the order their accounts were made, and a user with two matching accounts once; the deleted user is left out; search plus banned returns only banned matches; the row without lowercase forms is not found; searchBy=login finds only what logins hold and searchBy=email only what emails hold; more than 100 matches give 100 users and truncated; an email or login in userId is 404 and changes nothing; the list entry carries email, absent for a user without one, and user detail the user's email and each account's email and emailVerified; no search, list or detail response carries a lowercase form, a provider user id beyond the detail's or a private field, whatever storage hands back; the component's schema has accounts.by_loginLower and accounts.by_emailLower, its results match the in-memory ones, and its validator refuses the unsent field. Written by IMP-0065, in packages/core/test/admin/search.test.ts and packages/convex/test/component/search.test.ts (records pass 13, as built). The undone changes the developer tried (no lowercasing, a prefix match, emailLower through the route's allow-list, an action route resolving a user by an email search) each failed search.test.ts. No test fails if the bound on the index read is removed (a known gap, IMP-0065).",
       "status": "accepted",
       "origin_ids": [
         "BRN-0001",
@@ -23397,14 +23447,14 @@
         {
           "id": "REQ-0100",
           "relation": "verifies",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0100 r1: the exact, case-insensitive search by login and by email, with no prefix match."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0100 r2 (records pass 13): each user list entry carries login?, providers and isAdmin, and searchBy (id, login or email) is required with every search, exactly one field matched, 400 otherwise (review 11 section E); this item is updated to match where it states the same thing."
         },
         {
           "id": "IMP-0065",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read IMP-0065 r1: the indexes and the search this test checks."
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0065 r2 (records pass 13): describes the merged search by login and by email and email in the admin responses (54ae233); this item is updated to match where it states the same thing."
         }
       ],
       "evidence": [],
@@ -23412,6 +23462,10 @@
         {
           "revision": 1,
           "summary": "Added in records pass 12 by the split of IMP-0061 (BRN-0080 ruling 4); the lead accepted it under DEC-0010. Not built."
+        },
+        {
+          "revision": 2,
+          "summary": "Records pass 13: the as-built cases of IMP-0065 (54ae233) in its two test files, searchBy naming the field (review 11 section E), the email fields of the responses and the gap left by the review."
         }
       ]
     }
