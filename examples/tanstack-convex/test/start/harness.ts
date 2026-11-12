@@ -210,21 +210,35 @@ export interface App {
 /**
  * Starts the app in dir on a free port of 127.0.0.1: the dev server, or vite preview serving the build buildApp made
  * there. Resolves once the server says it is listening; rejects with its output when it exits first.
+ *
+ * Another process can take the picked port between freePort() and the server binding it. When the server exits
+ * before listening and says the port is in use, it starts again on a fresh port, three starts in all; any other early
+ * exit, and a third port failure, rejects with the output.
  */
-export async function startApp(mode: "dev" | "preview", dir: string, values: Readonly<Record<string, string>>): Promise<App> {
-  const port = await freePort();
-  const child = run(dir, [mode, "--host", "127.0.0.1", "--port", String(port), "--strictPort"], values);
-  const origin = `http://127.0.0.1:${port}`;
-  const deadline = Date.now() + 60_000;
-  while (!child.output().includes(`${origin}/`)) {
-    const ended = await Promise.race([child.exited().then(() => true), new Promise<false>((resolve) => setTimeout(() => resolve(false), 100))]);
-    if (ended) throw new Error(`the ${mode} server exited before listening:\n${child.output()}`);
-    if (Date.now() > deadline) {
-      await child.stop();
-      throw new Error(`the ${mode} server did not listen within 60 seconds:\n${child.output()}`);
+export async function startApp(
+  mode: "dev" | "preview",
+  dir: string,
+  values: Readonly<Record<string, string>>,
+  pickPort: () => Promise<number> = freePort,
+): Promise<App> {
+  for (let start = 1; ; start++) {
+    const port = await pickPort();
+    const child = run(dir, [mode, "--host", "127.0.0.1", "--port", String(port), "--strictPort"], values);
+    const origin = `http://127.0.0.1:${port}`;
+    const deadline = Date.now() + 60_000;
+    while (!child.output().includes(`${origin}/`)) {
+      const ended = await Promise.race([child.exited().then(() => true), new Promise<false>((resolve) => setTimeout(() => resolve(false), 100))]);
+      if (ended) {
+        if (start < 3 && /already in use/i.test(child.output())) break;
+        throw new Error(`the ${mode} server exited before listening:\n${child.output()}`);
+      }
+      if (Date.now() > deadline) {
+        await child.stop();
+        throw new Error(`the ${mode} server did not listen within 60 seconds:\n${child.output()}`);
+      }
     }
+    if (child.output().includes(`${origin}/`)) return { origin, child };
   }
-  return { origin, child };
 }
 
 export const MODES = ["dev", "preview"] as const;
