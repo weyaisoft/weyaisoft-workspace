@@ -117,3 +117,58 @@ The reader rule:
 **Ruling D, the held tasks.** IMP-0010, IMP-0026 and IMP-0035 may start. Nothing in the product changes and the probe needs no re-run for them; TST-0072's expectations change to the rule in A. The author's confidence is 85%: the Safari evidence is a published 2022 measurement that has not been rerun on a current Safari, and a Safari web-platform-tests result would raise it without hardware.
 
 **Records the ruling touches.** ARC-0032, REQ-0042, IMP-0050 and TST-0072 for the gating rule and the `non-conforming-test-build` label; the security model page of the docs for the two limits in ruling B.
+
+## 7. Addendum: the prefetch marker and the proxy's exact request allowlist
+
+**Question.** REQ-0090, ARC-0027 and IMP-0026 say the handshake endpoint refuses, before any cookie is read, a request carrying a `Sec-Purpose` or `Purpose` header whose value contains `prefetch`, so a prefetch never rotates a refresh token. REQ-0083, ARC-0016 and IMP-0044 say the proxy forwards request headers from an allowlist and drops every other header; `Sec-Purpose` and `Purpose` are not on it, and the proxy as built drops them. The handshake lives under `{basePath}`, so in the first-party setup the endpoint never sees the marker and its refusal cannot fire. The lead also reported that when the browser's request carries no Sec-Fetch headers, Node's fetch adds its own `sec-fetch-mode: cors` to the upstream request, and `accept`, `user-agent` and `accept-language` when those are absent.
+
+**Ruling A, prefetch.** The proxy forwards `Sec-Purpose` and `Purpose` exactly as sent, and the endpoint's existing refusal (400, before any cookie is read) fires unchanged. The proxy does not answer the 400 itself. One rule in one place, the proxy stays a relay, and the header can only get the sender's own request refused. The prefix test for `Sec-Fetch-*` is replaced by explicit names, so the list is exactly what the endpoints read and a new browser header does not slip through unreviewed. The test: end to end, a handshake request carrying `Sec-Purpose: prefetch` goes through the proxy, gets 400, and the refresh token is not rotated.
+
+**Ruling B, Node's own headers.** No endpoint rule depends on them and the proxy sends nothing in their place. The records gain a constraint:
+
+> No endpoint decision reads Sec-Fetch-Mode, Accept, Accept-Language or User-Agent. User-Agent, where it is stored for the sessions list, is display text only. Behind the proxy, an absent Sec-Fetch-Dest or Sec-Fetch-Site means the browser sent none.
+
+Behind the proxy those headers are either the browser's own values or Node's defaults, so a rule that trusted them would be wrong exactly when the browser sent nothing. REQ-0075 reads only Sec-Fetch-Dest, which Node does not add, and REQ-0031 runs in getAuth, outside the proxy.
+
+**The exact request allowlist.** Names are compared case-insensitively; everything else, Forwarded, X-Forwarded-* and X-Real-IP included, is dropped:
+
+```
+cookie            (cut down to the product's cookie names)
+authorization
+origin
+content-type
+accept
+user-agent
+sec-fetch-dest
+sec-fetch-mode
+sec-fetch-site
+sec-fetch-user
+sec-purpose
+purpose
+```
+
+On top of these the proxy adds only its own two headers: the proxy-secret header and the client-address header.
+
+**Records the ruling touches.** REQ-0083, ARC-0016, IMP-0044 and TST-0066 for the exact list; ARC-0027, IMP-0026 and TST-0031 for the end-to-end prefetch test through the proxy; ARC-0010 or wherever the endpoint rules are gathered for the constraint in ruling B.
+
+**Measured after the ruling (lead note).** Building the exact list showed that Node's fetch does not merely add `Sec-Fetch-Mode` when it is absent: it replaces the header on every request with its own request mode (`cors` by default; `navigate` cannot be set and throws). So behind a proxy running on Node the upstream never sees the browser's `Sec-Fetch-Mode`, even though the proxy hands it to fetch as sent. Ruling B's constraint already covers this (no endpoint decision reads Sec-Fetch-Mode), the header stays on the list for runtimes that pass it through, and the proxy's test expects `cors` for it on Node. Node adds `Accept`, `User-Agent` and `Accept-Language` only when absent.
+
+## 8. Addendum: when session rows are deleted, and the bound on the sessions list
+
+**Question.** The records never say when a session row is deleted, other than when its user is deleted (ARC-0036, IMP-0037). Rate-limit rows and auth-event rows each have an expiry sweep; sessions have a `by_expiresAt` index in the built schema but no sweep, no retention rule and no task that reads the index, so expired and revoked rows stay for the life of the user. As built, `listSessions(sessionId)` reads every session row of the user through `by_userId` with no limit and filters with `sessionIsLive` in memory, so its cost grows with every sign-in the user has ever made, and the table grows without bound. The lead asked whether that is intended, and whether the list should be bounded.
+
+**Ruling A, dead session rows are deleted.** Keeping them for ever was not intended. A row is deleted once it has been dead for `authEvents.retentionSeconds`. An auth event expires that long after it is written and is always written while its session is alive, so deleting the session that long after its death guarantees no event outlives the session it names, with no new setting. Deleting a row leaves no hole in reuse detection: session ids are 128 random bits and never reused (review 7 detail 6), and a valid MAC whose session row is gone matches nothing and revokes nothing. The rule:
+
+> Each session row carries `purgeAt`. At creation it is `expiresAt + authEvents.retentionSeconds`. On revocation it becomes `revokedAt + authEvents.retentionSeconds` when that is earlier. A third guarded sweep on the ARC-0036 pattern (a guard row in cleanupJobs, batches of 1,000, self-rescheduling) deletes rows with `purgeAt <= now`, through a `by_purgeAt` index. Changing the setting doesn't rewrite existing rows. `by_purgeAt` replaces `by_expiresAt` if nothing else reads that index.
+
+Owner: a small new task that depends on IMP-0010 and the ARC-0036 sweep. One field and one index cover both the expired and the revoked case, so the sweep needs a single query.
+
+**Ruling B, the list is bounded.** Reads are capped as well as results, because purging limits dead rows only to the last lifetime-plus-retention window, and a user looping sign-in could still build up enough rows to break an unbounded read. The rule:
+
+> `listSessions` reads the user's rows through `by_userId` in descending creation order, reads at most 1,000 rows, and returns at most the 100 most recently created live sessions. GET /sessions returns `{ sessions, truncated }`, where `truncated` is true when either cap was reached. When it is true, the docs and the example UI say "Showing your 100 most recent sessions" and offer sign-out everywhere.
+
+`revokeAllSessions` must not go through `listSessions`: it revokes every live session through batched work over `by_userId`. If built code relies on the capped list, that is a defect.
+
+**Where it lands.** The bound goes into the session flows (IMP-0010) before their review; the sweep is its own task. The author's confidence is 93%; the open check is that `revokeAllSessions`, when built, batches independently of `listSessions`.
+
+**Records the ruling touches.** REQ-0020 and ARC-0005 for `purgeAt` and `by_purgeAt`; ARC-0036 for the third sweep; a new delivery task and test for it; ARC-0008 and IMP-0010 for `purgeAt` at creation and on revocation and for the bounded list; ARC-0022, IMP-0015 and TST-0027 for `{ sessions, truncated }`; the revocation task (IMP-0037) for the `revokeAllSessions` rule; the docs and the example UI for the truncated notice.
