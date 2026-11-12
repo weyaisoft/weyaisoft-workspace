@@ -12,6 +12,7 @@ import { useAuthContext } from "../provider/index.js";
 import { Avatar } from "./avatar.js";
 import { Dialog } from "./dialog.js";
 import { ProfileHostContext } from "./host.js";
+import { useIdentity } from "./identity.js";
 import { readMarkers, removeMarkers } from "./reverify.js";
 import { UserProfile } from "./userProfile.js";
 
@@ -20,8 +21,18 @@ export type UserButtonProps = Record<string, never>;
 
 type Opening = "first" | "last";
 
+/**
+ * Renders the menu button for the signed-in user, keyed by the user id, so an open menu, an open profile dialog or a
+ * message is discarded when the user changes or signs out. Nothing while loading or signed out.
+ */
 export function UserButton(_props: UserButtonProps): ReactNode {
-  const { isLoaded, isSignedIn, user, signOut } = useAuthContext();
+  const { userId, mayReturn } = useIdentity();
+  if (userId === null) return null;
+  return <UserButtonBody key={userId} mayReturn={mayReturn} />;
+}
+
+function UserButtonBody({ mayReturn }: { readonly mayReturn: boolean }): ReactNode {
+  const { user, signOut } = useAuthContext();
   const part = usePartClass();
   const text = useLocalization();
   const variablesRef = useVariablesRef();
@@ -37,7 +48,6 @@ export function UserButton(_props: UserButtonProps): ReactNode {
   const signingOut = useRef(false);
   const mounted = useRef(true);
   const checkedReturn = useRef(false);
-  const active = isLoaded && isSignedIn && user !== null;
 
   const setRoot = useCallback(
     (element: HTMLDivElement | null) => {
@@ -55,14 +65,15 @@ export function UserButton(_props: UserButtonProps): ReactNode {
   }, []);
 
   // Back from reverification started in this menu's dialog: reopen the dialog, whose profile reopens the confirmation.
+  // Only the first identity this button knew may act on the markers.
   useEffect(() => {
-    if (!active || checkedReturn.current) return;
+    if (!mayReturn || checkedReturn.current) return;
     checkedReturn.current = true;
     const markers = readMarkers(window.location.search);
     if (markers.reverified !== "delete" || markers.profile !== "menu") return;
     removeMarkers();
     setProfile({ returned: true });
-  }, [active]);
+  }, [mayReturn]);
 
   useLayoutEffect(() => {
     if (!menuOpen) return;
@@ -81,7 +92,7 @@ export function UserButton(_props: UserButtonProps): ReactNode {
     return () => document.removeEventListener("pointerdown", onPointerDown, true);
   }, [menuOpen]);
 
-  if (!active) return null;
+  if (user === null) return null;
 
   const open = (at: Opening): void => {
     opening.current = at;

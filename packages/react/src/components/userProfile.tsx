@@ -19,7 +19,8 @@ import { useAuthContext } from "../provider/index.js";
 import { Avatar } from "./avatar.js";
 import { Dialog } from "./dialog.js";
 import { ProfileHostContext } from "./host.js";
-import { readMarkers, removeMarkers, returnPath, reverifyUrl } from "./reverify.js";
+import { useIdentity } from "./identity.js";
+import { readMarkers, removeMarkers, returnPath, reverifyProvider, reverifyUrl } from "./reverify.js";
 import { Moment } from "./time.js";
 import { describeUserAgent } from "./userAgent.js";
 
@@ -49,8 +50,18 @@ function LoadFailed({ part, text, onRetry }: { part: PartClass; text: ResolvedLo
   );
 }
 
+/**
+ * Renders the profile for the signed-in user, keyed by the user id, so everything the profile holds (dialogs, messages,
+ * lists, requests in flight) is discarded when the user changes or signs out. Nothing while loading or signed out.
+ */
 export function UserProfile(_props: UserProfileProps): ReactNode {
-  const { isLoaded, isSignedIn, getToken, publicConfig } = useAuthContext();
+  const { userId, mayReturn } = useIdentity();
+  if (userId === null) return null;
+  return <ProfileBody key={userId} mayReturn={mayReturn} />;
+}
+
+function ProfileBody({ mayReturn }: { readonly mayReturn: boolean }): ReactNode {
+  const { getToken, publicConfig } = useAuthContext();
   const host = useContext(ProfileHostContext);
   const userResult = useUser();
   const sessions = useSessions();
@@ -74,7 +85,6 @@ export function UserProfile(_props: UserProfileProps): ReactNode {
   const accounts = userResult.user?.accounts;
   const latestAccounts = useRef(accounts);
   const user = userResult.user;
-  const active = isLoaded && isSignedIn && user !== null;
   const inMenu = host !== null;
   const hostReturned = host?.returned === true;
 
@@ -90,9 +100,10 @@ export function UserProfile(_props: UserProfileProps): ReactNode {
   }, []);
 
   // Back from reverification: on a page of its own the profile reacts to evo_reverified=delete only without evo_profile;
-  // inside UserButton's dialog, UserButton has read and removed the markers and says so through the host.
+  // inside UserButton's dialog, UserButton has read and removed the markers and says so through the host. Only the
+  // first identity this profile knew may act on them.
   useEffect(() => {
-    if (!active || checkedReturn.current) return;
+    if (!mayReturn || checkedReturn.current) return;
     checkedReturn.current = true;
     if (inMenu) {
       if (!hostReturned) return;
@@ -103,14 +114,13 @@ export function UserProfile(_props: UserProfileProps): ReactNode {
     }
     setReturned(true);
     setConfirmOpen(true);
-  }, [active, inMenu, hostReturned]);
+  }, [mayReturn, inMenu, hostReturned]);
 
-  if (!active) return null;
+  if (user === null) return null;
 
   const { basePath, providers } = publicConfig;
   const labelOf = (id: string): string => providers.find((provider) => provider.id === id)?.label ?? id;
-  const reverifyProvider = accounts?.[0]?.provider ?? providers[0]?.id ?? "";
-  const reverifyLabel = labelOf(reverifyProvider);
+  const reverifyLabel = labelOf(reverifyProvider(accounts, publicConfig) ?? providers[0]?.id ?? "");
 
   const revoke = (id: string): void => {
     if (revoking.includes(id)) return;
@@ -129,14 +139,15 @@ export function UserProfile(_props: UserProfileProps): ReactNode {
 
   // Only ever called from a click: on the confirm button of a first attempt, or on the control shown after a second 403.
   const startReverification = (): void => {
-    const provider = latestAccounts.current?.[0]?.provider;
+    const provider = reverifyProvider(latestAccounts.current, publicConfig);
     const { pathname, search } = window.location;
-    const target = provider === undefined ? null : returnPath(pathname, search, inMenu);
-    if (provider === undefined || target === null) {
+    const target = provider === null ? null : returnPath(pathname, search, inMenu);
+    const url = provider === null || target === null ? null : reverifyUrl(publicConfig, provider, target);
+    if (url === null) {
       setProblem("unavailable");
       return;
     }
-    navigation.assign(reverifyUrl(basePath, provider, target));
+    navigation.assign(url);
   };
 
   const openConfirm = (): void => {
@@ -154,12 +165,19 @@ export function UserProfile(_props: UserProfileProps): ReactNode {
     deletingRef.current = true;
     setDeleting(true);
     setProblem(null);
+    // A token is used only while this user's profile is still mounted: after a change of user it is not sent.
+    const tokenForThisUser: typeof getToken = async (options) => {
+      const token = await getToken(options);
+      return mounted.current ? token : null;
+    };
     let answer;
     try {
-      answer = await authedRequest(getToken, `${basePath}/account/delete`, "POST");
+      answer = await authedRequest(tokenForThisUser, `${basePath}/account/delete`, "POST");
     } catch {
       answer = null;
     }
+    // The user changed or signed out while the request was in flight: nothing more is shown or started for it.
+    if (!mounted.current) return;
     if (answer !== null && answer.status === 200) {
       // The cookies are gone, so this refresh is refused and the provider signs the tab out and tells the other tabs.
       await getToken({ force: true }).catch(() => null);
@@ -167,7 +185,6 @@ export function UserProfile(_props: UserProfileProps): ReactNode {
       return;
     }
     deletingRef.current = false;
-    if (!mounted.current) return;
     setDeleting(false);
     const code = answer !== null && isRecord(answer.body) ? answer.body.error : undefined;
     if (answer !== null && answer.status === 403 && code === "reverification_required") {
@@ -191,11 +208,12 @@ export function UserProfile(_props: UserProfileProps): ReactNode {
           <button
             type="button"
             className={part("revokeButton")}
-            aria-label={formatMessage(text.revokeSessionLabel, { device })}
+            aria-label={formatMessage(revoking.includes(session.id) ? text.revokingSessionLabel : text.revokeSessionLabel, { device })}
             aria-disabled={revoking.includes(session.id) ? true : undefined}
+            aria-busy={revoking.includes(session.id) ? true : undefined}
             onClick={() => revoke(session.id)}
           >
-            {text.revokeSession}
+            {revoking.includes(session.id) ? text.revoking : text.revokeSession}
           </button>
         )}
       </li>
@@ -268,7 +286,7 @@ export function UserProfile(_props: UserProfileProps): ReactNode {
               <button ref={cancelRef} type="button" className={part("cancelButton")} onClick={closeConfirm}>
                 {text.cancel}
               </button>
-              <button type="button" className={part("confirmButton")} aria-disabled={deleting ? true : undefined} onClick={() => void confirmDelete()}>
+              <button type="button" className={part("confirmButton")} aria-disabled={deleting ? true : undefined} aria-busy={deleting ? true : undefined} onClick={() => void confirmDelete()}>
                 {deleting ? text.deleting : text.deleteConfirm}
               </button>
             </>

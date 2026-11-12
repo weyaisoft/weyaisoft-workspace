@@ -146,7 +146,9 @@ describe("the first confirm", () => {
   it("markers already in the address are replaced, not repeated", () => {
     expect(returnPath("/a", "?evo_reverified=old&x=1&evo_profile=other", false)).toBe("/a?x=1&evo_reverified=delete");
     expect(returnPath("/a", "?evo%5Freverified=delete", true)).toBe("/a?evo_reverified=delete&evo_profile=menu");
-    expect(reverifyUrl("/api/auth", "git hub", "/a?b=1")).toBe("/api/auth/git%20hub/start?intent=reverify&redirect=%2Fa%3Fb%3D1");
+    expect(reverifyUrl({ basePath: "/api/auth", providers: [{ id: "git hub", label: "Git hub" }] }, "git hub", "/a?b=1")).toBe(
+      "/api/auth/git%20hub/start?intent=reverify&redirect=%2Fa%3Fb%3D1",
+    );
   });
 
   it.each([
@@ -264,11 +266,11 @@ describe("back from reverification", () => {
     expect(api.current.calls.every((call) => call.method === "GET")).toBe(true);
   });
 
-  it("the markers while signed out do nothing and stay in the address bar", async () => {
-    locate("/account?evo_reverified=delete");
+  it("the markers while signed out are removed, the rest of the address kept, and nothing is asked for", async () => {
+    locate("/account?tab=a&evo_reverified=delete#top");
     const tab = await mount(UserProfile, makeContext({ isSignedIn: false }).value);
     expect(tab.container.innerHTML).toBe("");
-    expect(currentPath()).toBe("/account?evo_reverified=delete");
+    expect(currentPath()).toBe("/account?tab=a#top");
     expect(api.current.calls).toEqual([]);
   });
 

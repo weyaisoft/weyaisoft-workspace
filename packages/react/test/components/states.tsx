@@ -139,6 +139,13 @@ export const STATES: Readonly<Record<string, (data: StateData) => Promise<Render
     return tab;
   },
 
+  "UserProfile, revoking": async (data) => {
+    const tab = await profile(data);
+    api.current.hold("POST", "/sessions/revoke");
+    await click(q(tab.container, "button.evo-revoke-button"));
+    return tab;
+  },
+
   "UserProfile, delete confirmation": async (data) => {
     const tab = await profile(data);
     await click(q(tab.container, "button.evo-delete-button"));

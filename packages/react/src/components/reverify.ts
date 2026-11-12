@@ -6,6 +6,7 @@
 // guards against a stray link, not against a script running on the page, which can send the delete itself.
 
 import { isRelativeRedirect } from "../controls/redirect.js";
+import type { PublicConfig } from "../provider/index.js";
 
 export const REVERIFIED_PARAM = "evo_reverified";
 export const PROFILE_PARAM = "evo_profile";
@@ -55,9 +56,30 @@ export function returnPath(pathname: string, search: string, inMenu: boolean): s
   return isRelativeRedirect(value) ? value : null;
 }
 
-/** The reverification start for a provider, coming back to redirect. */
-export function reverifyUrl(basePath: string, provider: string, redirect: string): string {
-  return `${basePath}/${encodeURIComponent(provider)}/start?intent=reverify&redirect=${encodeURIComponent(redirect)}`;
+/**
+ * The provider to reverify with: the first linked account whose provider id is exactly the id of a provider in the
+ * public config, or null when there is none. Only a configured id ever reaches a URL.
+ */
+export function reverifyProvider(accounts: readonly { readonly provider: string }[] | undefined, config: Pick<PublicConfig, "providers">): string | null {
+  for (const account of accounts ?? []) {
+    if (config.providers.some((provider) => provider.id === account.provider)) return account.provider;
+  }
+  return null;
+}
+
+/**
+ * The reverification start for a provider, coming back to redirect; null when the provider is not one the public config
+ * lists, so no caller can put another id in the address.
+ */
+export function reverifyUrl(config: Pick<PublicConfig, "basePath" | "providers">, provider: string, redirect: string): string | null {
+  if (!config.providers.some((listed) => listed.id === provider)) return null;
+  return `${config.basePath}/${encodeURIComponent(provider)}/start?intent=reverify&redirect=${encodeURIComponent(redirect)}`;
+}
+
+/** True when the address carries either marker. */
+export function hasMarkers(): boolean {
+  const { reverified, profile } = readMarkers(window.location.search);
+  return reverified !== null || profile !== null;
 }
 
 /** Removes both markers from the address bar, keeping the path, the other parameters, the fragment and the history state. */

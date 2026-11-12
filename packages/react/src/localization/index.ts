@@ -30,6 +30,8 @@ export const defaultLocalization = Object.freeze({
   revokeSession: "Revoke",
   revokeSessionLabel: "Revoke the session on {device}",
   revokeFailed: "Could not revoke the session. Try again.",
+  revoking: "Revoking…",
+  revokingSessionLabel: "Revoking the session on {device}…",
   deleteDescription: "Delete your account and end every session. This cannot be undone.",
   deleteAccount: "Delete account",
   deleteConfirmTitle: "Delete your account?",
