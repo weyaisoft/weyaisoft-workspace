@@ -1,0 +1,5 @@
+{
+  "files": {
+    "examples/app/dist/client/assets/main.js": "console.log(process.env.CONVEX_ADMIN_KEY);\n"
+  }
+}

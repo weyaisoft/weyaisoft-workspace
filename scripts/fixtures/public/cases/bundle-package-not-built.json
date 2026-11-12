@@ -1,0 +1,5 @@
+{
+  "remove": [
+    "packages/convex/dist/index.js"
+  ]
+}

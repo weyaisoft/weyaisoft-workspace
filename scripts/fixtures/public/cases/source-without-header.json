@@ -1,0 +1,5 @@
+{
+  "files": {
+    "packages/core/src/session.ts": "export function readSession(): number {\n  return 1;\n}\n"
+  }
+}

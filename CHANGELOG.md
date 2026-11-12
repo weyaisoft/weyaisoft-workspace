@@ -1,0 +1,25 @@
+<!-- trace: BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0029 BRN-0031 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 REQ-0062 REQ-0054 ARC-0038 REQ-0082 REQ-0084 REQ-0087 REQ-0089 ARC-0015 REQ-0005 IMP-0048 TST-0032 TST-0056 -->
+# Changelog
+
+All notable changes to this project are listed here, in the form of [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). The project follows [semantic versioning](https://semver.org) from 0.1.0. Before 1.0.0 a minor version may contain breaking changes, and each one is listed under its version with the steps to upgrade.
+
+## [Unreleased]
+
+### Added
+
+The first release has three packages, all at 0.1.0 and all under the MIT licence.
+
+- `@evo-auth/core`: the sign-in protocol (GitHub sign-in, sessions with rotating refresh tokens, short-lived signed access tokens), the cryptography, the configuration and its validation, and the `evo-auth` command line (`init`, `keys generate`, `keys rotate`, `keys activate`, `check`). It has no runtime dependency and uses only Web-standard globals.
+- `@evo-auth/convex`: a Convex component named `evoauth` that stores users, accounts, sessions, rate-limit counters and auth events, with `registerRoutes`, `createAuthApi`, `authConfigProvider` and `getEvoIdentity` for the app that installs it.
+- `@evo-auth/react`: `AuthProvider`, the `useAuth`, `useUser` and `useSessions` hooks, the signed-in and signed-out controls, and the `SignIn`, `UserButton` and `UserProfile` components, with a stylesheet.
+
+### Upgrade notes
+
+A deployment that holds session rows written before the session sweep existed must add two fields to its session rows before it runs this version. `purgeAt` and `eventsUntil` are new on the component's `sessions` table. Until a release has been cut, nothing runs these steps for you.
+
+1. Add `purgeAt` and `eventsUntil` to the `sessions` table as optional fields.
+2. Backfill every session row, in a backfill that also starts the session sweep:
+   - `eventsUntil` = the larger of `createdAt + R` and the latest `expiresAt` of the stored auth events that name the session;
+   - `purgeAt` = the larger of `rule` and `eventsUntil`, where `rule` is `expiresAt + R`, or, for a revoked session, the smaller of `expiresAt + R` and `revokedAt + R`;
+   - `R` is the value of the `authEvents.retentionSeconds` setting.
+3. Make both fields required.
