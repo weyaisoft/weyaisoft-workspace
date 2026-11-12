@@ -17,7 +17,6 @@ import { base64urlEncode, deriveRefreshMacKey, newNonce, newSessionId, nonceHash
 import { type ErrorCode, WWW_AUTHENTICATE } from "../../src/errors/index.js";
 import type { AuthHandler } from "../../src/handler/index.js";
 import { JWKS_CACHE_CONTROL } from "../../src/keys/index.js";
-import { github } from "../../src/providers/index.js";
 import type { AuthSecrets } from "../../src/secrets/index.js";
 import { createSession } from "../../src/storage/flows/session.js";
 import {
@@ -30,7 +29,7 @@ import {
   type Transaction,
   type UserFields,
 } from "../../src/storage/index.js";
-import { type MemoryAdapter, type MemoryClock, createMemoryAdapter, createMemoryClock } from "../../src/testing/index.js";
+import { type MemoryAdapter, type MemoryClock, createMemoryAdapter, createMemoryClock, githubForTesting } from "../../src/testing/index.js";
 import { type FakeGithub, createFakeGithub, createTestConfig } from "../../test-support/index.js";
 import { countingTransaction } from "../session/support.js";
 
@@ -104,7 +103,7 @@ export async function createWorld(options: WorldOptions = {}): Promise<World> {
   const fake = createFakeGithub();
   fakes.push(fake);
   const urls = await fake.start();
-  const provider = github({ loginBase: urls.loginBase, apiBase: urls.apiBase });
+  const provider = githubForTesting({ loginBase: urls.loginBase, apiBase: urls.apiBase });
   const proxySecret = options.proxy === true ? base64urlEncode(randomBytes(32)) : undefined;
   const { config, secrets, env } = await createTestConfig({
     config: { providers: [provider], refresh: { reuseGraceSeconds: 30 }, ...options.config },

@@ -9,7 +9,7 @@ import type { Socket } from "node:net";
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { github } from "../../src/providers/github.js";
+import { githubForTesting } from "../../src/testing/index.js";
 import type { ExchangeCodeInput, OAuth2Provider } from "../../src/providers/types.js";
 
 const REDIRECT_URI = "https://app.example.com/auth/github/callback";
@@ -50,7 +50,7 @@ beforeEach(async () => {
   const address = server.address();
   if (address === null || typeof address === "string") throw new Error("no port");
   base = `http://127.0.0.1:${address.port}`;
-  provider = github({ loginBase: base, apiBase: base });
+  provider = githubForTesting({ loginBase: base, apiBase: base });
 });
 
 afterEach(async () => {

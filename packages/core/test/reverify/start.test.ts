@@ -9,7 +9,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { codeChallengeS256, deriveOAuthFlowKey, newCodeVerifier, newSessionId, newState, randomBytes } from "../../src/crypto/index.js";
 import { openFlow, sealFlow } from "../../src/oauth/flow-cookie.js";
 import { type ReverificationStorage, startReverification } from "../../src/oauth/reverify.js";
-import { github } from "../../src/providers/index.js";
+import { githubForTesting } from "../../src/testing/index.js";
 import { reverifyStart } from "../../src/storage/flows/reverify.js";
 import type { ReverifyStartOutcome, Transaction, VerifiedCandidate } from "../../src/storage/index.js";
 import { type FakeGithub, FAKE_GITHUB_CLIENT_ID, createFakeGithub } from "../../test-support/index.js";
@@ -389,7 +389,7 @@ describe("the start step's hand-off to the provider and the oauth cookie", () =>
     const { world, browser } = await signedIn();
     const result = await startReverification(cookieHeader(world, browser.uat, [browser.refresh]), world.macKey, world.jar, world.adapter);
     if (result.outcome !== "accepted") throw new Error(`expected accepted, got ${result.outcome}`);
-    const provider = github(await fake.start());
+    const provider = githubForTesting(await fake.start());
     const base = { clientId: FAKE_GITHUB_CLIENT_ID, state: newState(), codeChallenge: await codeChallengeS256(newCodeVerifier()), redirectUri: REDIRECT_URI };
 
     const reverifyUrl = new URL(provider.authorizationUrl({ ...base, prompt: result.prompt }));

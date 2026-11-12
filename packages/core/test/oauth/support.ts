@@ -13,7 +13,7 @@ import { publicSetOf } from "../../src/keys/index.js";
 import { type FlowAttempt, openFlow } from "../../src/oauth/flow-cookie.js";
 import { type OAuthRouteContext, callback, start } from "../../src/oauth/index.js";
 import type { PipelineContext } from "../../src/pipeline/index.js";
-import { type OAuth2Provider, github } from "../../src/providers/index.js";
+import type { OAuth2Provider } from "../../src/providers/index.js";
 import type { AuthSecrets } from "../../src/secrets/index.js";
 import {
   OPERATION_NAMES,
@@ -26,7 +26,7 @@ import {
   type StorageSettings,
   type Transaction,
 } from "../../src/storage/index.js";
-import { type MemoryAdapter, type MemoryClock, createMemoryAdapter, createMemoryClock } from "../../src/testing/index.js";
+import { type MemoryAdapter, type MemoryClock, createMemoryAdapter, createMemoryClock, githubForTesting } from "../../src/testing/index.js";
 import { type AccessTokenVerifier, createAccessTokenVerifier } from "../../src/tokens/index.js";
 import type { AccessTokenSigner } from "../../src/tokens/sign.js";
 import { type FakeGithub, clockFunction, createFakeGithub, createTestConfig } from "../../test-support/index.js";
@@ -86,7 +86,7 @@ export async function createWorld(options: WorldOptions = {}): Promise<World> {
   const fake = createFakeGithub();
   fakes.push(fake);
   const urls = await fake.start();
-  const provider = github({ loginBase: urls.loginBase, apiBase: urls.apiBase });
+  const provider = githubForTesting({ loginBase: urls.loginBase, apiBase: urls.apiBase });
   const { config, secrets } = await createTestConfig({
     config: { providers: [provider], refresh: { reuseGraceSeconds: 30 }, ...options.config },
     env: { EVO_AUTH_GITHUB_CLIENT_SECRET: fake.clientSecret },
