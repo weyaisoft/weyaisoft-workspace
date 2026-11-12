@@ -403,6 +403,10 @@ describe("the endpoints", () => {
       "http://localhost:3000",
       "http://[::1]:9",
       "http://127.0.0.1:1/",
+      "http://127.0.0.1",
+      "http://127.255.255.255",
+      "http://localhost",
+      "http://[::1]",
     ]) {
       expect(() => githubForTesting({ loginBase: base, apiBase: base }), base).not.toThrow();
     }
@@ -415,6 +419,11 @@ describe("the endpoints", () => {
       "http://leak-marker.example.net",
       "http://192.168.0.1",
       "http://localhost.leak-marker.example.net",
+      "http://example.com",
+      "http://127.leak-marker.example.net",
+      "http://127.0.0.1.leak-marker.example.net",
+      "http://0.0.0.0",
+      "http://128.0.0.1",
       "https://leak-marker.example.net/path",
       "https://leak-marker.example.net//",
       "https://leak-marker.example.net/?q=1",
@@ -441,6 +450,7 @@ describe("the endpoints", () => {
         expect(thrown, `${option} ${JSON.stringify(value)}`).toBeInstanceOf(TypeError);
         expect((thrown as Error).message).toContain(option);
         expect((thrown as Error).message).not.toContain("leak-marker");
+        if (typeof value === "string" && value !== "") expect((thrown as Error).message).not.toContain(value.replace(/^https?:\/\//, ""));
       }
     }
     expect(() => githubForTesting(null as never)).toThrow(TypeError);
