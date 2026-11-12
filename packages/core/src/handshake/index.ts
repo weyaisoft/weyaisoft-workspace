@@ -7,11 +7,12 @@
 // the redirect stays on the site, and one navigation gets at most one handshake (REQ-0043, REQ-0080, REQ-0090).
 
 import { type AuthConfig, isValidatedConfig } from "../config/index.js";
-import { type AuthCookieJar, loopGuardMarker } from "../cookies/index.js";
+import { type AuthCookieJar, type VerifiedRefresh, loopGuardMarker } from "../cookies/index.js";
 import { AuthError, renderAuthError } from "../errors/index.js";
 import type { Logger } from "../log/index.js";
 import { type IssueResult, type PipelineContext, issueSession } from "../pipeline/index.js";
 import { validateRedirect } from "../redirect/index.js";
+import { isAuthSecrets } from "../secrets/index.js";
 
 /**
  * What the handshake is given with each request: pieces the auth factory has already built. config, cookies and
@@ -44,7 +45,11 @@ function fault(member: string, rule: string): TypeError {
   return new TypeError(`handshake: ${member} must be ${rule}`);
 }
 
-/** Reads each member of ctx once and checks it; a fault is a bug in the calling code, a TypeError naming the member. */
+/**
+ * Reads each member of ctx once and checks it, the pipeline context included: every member a rotation needs, so a
+ * wiring mistake throws at the call rather than turning every handshake into a signed-out redirect. A fault is a bug
+ * in the calling code, a TypeError naming the member.
+ */
 function readContext(ctx: HandshakeContext): Context {
   if (ctx === null || typeof ctx !== "object") throw fault("ctx", "an object");
   const config: unknown = ctx.config;
@@ -54,7 +59,7 @@ function readContext(ctx: HandshakeContext): Context {
 
   if (!isValidatedConfig(config)) throw fault("ctx.config", "the object validateConfig returned");
   if (cookies === null || typeof cookies !== "object") throw fault("ctx.cookies", "the jar createCookies returned");
-  for (const name of ["verifiedCandidates", "signedOut"]) {
+  for (const name of ["verifiedCandidates", "signedOut", "signedIn"]) {
     if (typeof (cookies as Record<string, unknown>)[name] !== "function") throw fault(`ctx.cookies.${name}`, "a function");
   }
   if (!(macKey instanceof CryptoKey) || macKey.algorithm.name !== "HMAC") throw fault("ctx.macKey", "the refresh MAC key");
@@ -63,8 +68,26 @@ function readContext(ctx: HandshakeContext): Context {
   if (shared.config !== config) throw fault("ctx.pipeline.config", "the same object as ctx.config");
   if (shared.cookies !== cookies) throw fault("ctx.pipeline.cookies", "the same object as ctx.cookies");
   if (shared.macKey !== macKey) throw fault("ctx.pipeline.macKey", "the same object as ctx.macKey");
+  const secrets: unknown = shared.secrets;
+  const storage: unknown = shared.storage;
   const logger: unknown = shared.logger;
+  const clock: unknown = shared.clock;
+  const refreshToken: unknown = shared.refreshToken;
+  const signer: unknown = shared.signer;
+  if (!isAuthSecrets(secrets)) throw fault("ctx.pipeline.secrets", "the auth-role object from fromEnv");
+  if (storage === null || typeof storage !== "object") throw fault("ctx.pipeline.storage", "a storage adapter");
+  if (typeof (storage as Record<string, unknown>).exchangeRefresh !== "function") {
+    throw fault("ctx.pipeline.storage.exchangeRefresh", "a function");
+  }
   if (typeof logger !== "function") throw fault("ctx.pipeline.logger", "a function");
+  if (typeof clock !== "function") throw fault("ctx.pipeline.clock", "a function");
+  if (refreshToken !== undefined && typeof refreshToken !== "function") throw fault("ctx.pipeline.refreshToken", "a function");
+  if (signer !== undefined) {
+    if (signer === null || typeof signer !== "object") throw fault("ctx.pipeline.signer", "an access-token signer");
+    if (typeof (signer as Record<string, unknown>).signAccessToken !== "function") {
+      throw fault("ctx.pipeline.signer.signAccessToken", "a function");
+    }
+  }
   return {
     config,
     cookies: cookies as AuthCookieJar,
@@ -93,8 +116,9 @@ function isPrefetch(headers: Headers): boolean {
  * - transient (rate limited, storage unavailable, signing failed): no cookie, and Retry-After when rate limited.
  * With no candidate whose MAC verifies it makes no storage call and runs no pipeline: the terminal outcome. It reads
  * no Sec-Fetch-Mode, Accept, Accept-Language or User-Agent header and echoes nothing from the request but the
- * validated redirect. A fault in ctx is a TypeError; nothing else it meets after the method and prefetch checks
- * escapes as an error, so the loop guard holds on every path.
+ * validated redirect. A fault in ctx, the pipeline context included, is a TypeError thrown before any response and
+ * before any cookie is read. Once ctx is sound nothing escapes as an error: a throw from the cookie reader or from
+ * inside the pipeline is the transient outcome, so the loop guard holds on every path.
  */
 export async function handshake(request: Request, ctx: HandshakeContext): Promise<Response> {
   if (!(request instanceof Request)) throw new TypeError("handshake: request must be a standard Request");
@@ -116,19 +140,34 @@ export async function handshake(request: Request, ctx: HandshakeContext): Promis
 
   headers.set("Location", markedRedirect(request.url, config));
 
-  let result: IssueResult | { readonly kind: "none" };
+  // A throw here comes from a soundly built context: transient, no cookie, and the marked redirect follows.
+  const failed = (): IssueResult => {
+    logger("handshake.failed", "unavailable");
+    return { kind: "transient", code: "unavailable", setCookie: [] };
+  };
+
+  let verified: VerifiedRefresh | null;
   try {
-    const { sessionId, candidates } = await cookies.verifiedCandidates(request.headers.get("cookie"), macKey);
+    verified = await cookies.verifiedCandidates(request.headers.get("cookie"), macKey);
+  } catch {
+    verified = null;
+  }
+
+  let result: IssueResult | { readonly kind: "none" };
+  if (verified === null) {
+    result = failed();
+  } else if (verified.sessionId === null || verified.candidates.length === 0) {
     // No candidate whose MAC verifies (uat 0 or malformed, no refresh value, or junk only): nothing matched, with no
     // storage call and no bucket counted (REQ-0081 H4).
-    result =
-      sessionId === null || candidates.length === 0
-        ? { kind: "none" }
-        : await issueSession(pipeline, { kind: "rotation", sessionId, candidates });
-  } catch {
-    // An unexpected failure is a storage or signing fault: transient, no cookie, and the marked redirect follows.
-    logger("handshake.failed", "unavailable");
-    result = { kind: "transient", code: "unavailable", setCookie: [] };
+    result = { kind: "none" };
+  } else {
+    try {
+      result = await issueSession(pipeline, { kind: "rotation", sessionId: verified.sessionId, candidates: verified.candidates });
+    } catch {
+      // readContext has checked every member a rotation needs, so the only throw left is one the pipeline passes
+      // through from inside itself: an error from the key loader that is neither a KeysError nor a SecretsError.
+      result = failed();
+    }
   }
 
   switch (result.kind) {

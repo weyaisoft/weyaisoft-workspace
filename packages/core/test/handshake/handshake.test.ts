@@ -6,7 +6,8 @@
 import { describe, expect, it } from "vitest";
 import { loopGuardMarker } from "../../src/cookies/index.js";
 import { validateConfig } from "../../src/config/index.js";
-import { handshake } from "../../src/handshake/index.js";
+import { type HandshakeContext, handshake } from "../../src/handshake/index.js";
+import type { PipelineContext } from "../../src/pipeline/index.js";
 import { fromEnv } from "../../src/secrets/index.js";
 import { createGetAuth } from "../../src/server/index.js";
 import { github } from "../../src/providers/github.js";
@@ -551,4 +552,39 @@ describe("logging and context", () => {
     expect(refresh?.line).toContain(`Path=${world.config.basePath};`);
     expect(refresh?.line.toLowerCase()).not.toContain("domain");
   });
+});
+
+describe("a broken pipeline context", () => {
+  /** The world's context with the cookie reader counted, and members of the pipeline context replaced. */
+  function counted(world: World, overrides: Partial<PipelineContext>): { ctx: HandshakeContext; reads: () => number } {
+    let reads = 0;
+    const cookies = {
+      ...world.cookies,
+      verifiedCandidates: (header: string | null | undefined, macKey: CryptoKey) => {
+        reads += 1;
+        return world.cookies.verifiedCandidates(header, macKey);
+      },
+    };
+    const base = world.ctx(overrides);
+    return { ctx: { ...base, cookies, pipeline: { ...base.pipeline, cookies } }, reads: () => reads };
+  }
+
+  const cases: readonly [string, (world: World) => Partial<PipelineContext>, string][] = [
+    ["a storage with no exchangeRefresh", (world) => ({ storage: { ...world.storage, exchangeRefresh: undefined } as never }), "ctx.pipeline.storage.exchangeRefresh"],
+    ["the render-role secrets in place of the auth-role ones", (world) => ({ secrets: fromEnv(world.env, "render") as never }), "ctx.pipeline.secrets"],
+    ["no clock", () => ({ clock: undefined as never }), "ctx.pipeline.clock"],
+  ];
+
+  for (const [name, overrides, member] of cases) {
+    it(`throws a TypeError naming ${member} for ${name}, before any cookie is read`, async () => {
+      const world = await createWorld();
+      const browser = await signIn(world);
+      const { ctx, reads } = counted(world, overrides(world));
+      const call = handshake(handshakeRequest(cookieHeader(world, browser.uat, [browser.first.value])), ctx);
+      await expect(call).rejects.toThrow(TypeError);
+      await expect(call).rejects.toThrow(`handshake: ${member} must be`);
+      expect(reads()).toBe(0);
+      expect(world.operations).toEqual([]);
+    });
+  }
 });
