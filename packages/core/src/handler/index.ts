@@ -1,0 +1,212 @@
+// trace: BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0029 BRN-0031 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 REQ-0015 REQ-0017 REQ-0018 REQ-0033 REQ-0044 REQ-0057 REQ-0081 REQ-0090 ARC-0010 ARC-0026 IMP-0013
+// The fetch handler of ARC-0010: the one entry in front of every auth route. Its own rules are the order of checks,
+// the Origin check, the exact path and method match, and never answering with anything a request supplied; the routes
+// behind it are built elsewhere and take a context the handler assembles per request from the pieces createAuth made
+// once and the storage that arrives with the request.
+//
+// Order: the wiring check (a Request, and a context whose storage has every operation the routes call), which throws
+// a TypeError because it is a fault in the calling code, not a request; then, for everything after it, the cache
+// headers on whatever response leaves (Cache-Control: private, no-store and Vary: Cookie; the JWKS route sets its
+// own Cache-Control); the client address; the path; 404 or 405; the Origin check for every POST; then the route.
+// Storage is never touched before the route runs. Anything thrown after the wiring check is logged by event name and
+// answered unavailable, with nothing of the exception in the response.
+//
+// No decision here reads Sec-Fetch-Mode, Accept, Accept-Language or User-Agent; the handler itself reads only the
+// Origin header (and resolveClientAddress the proxy's two headers). Only Fetch types are used.
+
+import { type ConnectionAddress, resolveClientAddress } from "../address/index.js";
+import type { AuthConfig } from "../config/index.js";
+import type { AuthCookieJar } from "../cookies/index.js";
+import { AuthError, renderAuthError } from "../errors/index.js";
+import { handshake } from "../handshake/index.js";
+import { JWKS_CACHE_CONTROL } from "../keys/index.js";
+import type { Logger } from "../log/index.js";
+import { callback, start } from "../oauth/index.js";
+import type { PipelineContext } from "../pipeline/index.js";
+import type { OAuth2Provider } from "../providers/index.js";
+import type { AuthSecrets } from "../secrets/index.js";
+import { handleDeleteAccount, handleMe, handleRevokeSession, handleSessions, type SelfServiceContext } from "../selfservice/index.js";
+import type { Storage } from "../storage/index.js";
+import type { AccessTokenVerifier } from "../tokens/index.js";
+import { type RefreshRouteContext, signOutRoute, tokenRoute } from "./refresh.js";
+import { type RouteEntry, matchPath } from "./table.js";
+
+/**
+ * The second argument of auth.handler, given on every call. `storage` is the storage adapter for this request (on
+ * Convex, the adapter over the HTTP action's ctx). `connectionAddress` is the client's connection address as the host
+ * adapter states it; it is read only when no proxy secret is set and ignored otherwise.
+ */
+export interface AuthHandlerContext {
+  readonly storage: Storage;
+  readonly connectionAddress?: ConnectionAddress;
+}
+
+/** The one entry for the auth endpoints. */
+export type AuthHandler = (request: Request, context: AuthHandlerContext) => Promise<Response>;
+
+/** The keys derived from the master secret, made once and shared by every request. */
+export interface DerivedKeys {
+  /** deriveRefreshMacKey: verifies and makes refresh token MACs. */
+  readonly macKey: CryptoKey;
+  /** deriveOAuthFlowKey: seals and opens the oauth cookie. */
+  readonly flowKey: CryptoKey;
+  /** deriveClientAddressKey: the client-address HMAC key resolveClientAddress uses. */
+  readonly addressKey: CryptoKey;
+}
+
+/** What createAuth builds once and the handler reads on every request. Nothing in it comes from a request. */
+export interface HandlerPieces {
+  readonly config: AuthConfig;
+  readonly secrets: AuthSecrets;
+  readonly logger: Logger;
+  readonly clock: () => number;
+  readonly cookies: AuthCookieJar;
+  readonly verifier: AccessTokenVerifier;
+  /** The decoded proxy secret, or null when EVO_AUTH_PROXY_SECRET is not set. Chooses the client-address mode. */
+  readonly proxySecret: Uint8Array | null;
+  /** The JWKS body, jwksBody(publicSetOf(secrets)). */
+  readonly jwks: string;
+  /** The derived keys: one shared promise. */
+  readonly keys: () => Promise<DerivedKeys>;
+}
+
+/** Every storage operation a route behind the handler calls. */
+export const HANDLER_STORAGE_OPERATIONS = Object.freeze([
+  "completeSignIn",
+  "exchangeRefresh",
+  "signOut",
+  "reverifyStart",
+  "revokeSession",
+  "reverify",
+  "deleteUserStart",
+  "hitRateLimit",
+  "recordEvent",
+  "getSelf",
+  "listSessions",
+  "checkSession",
+] as const satisfies readonly (keyof Storage)[]);
+
+const PRIVATE_NO_STORE = "private, no-store";
+
+/** The wiring check: throws a TypeError naming the member, before anything about the request is read. */
+function readWiring(request: unknown, context: unknown): { storage: Storage; context: AuthHandlerContext } {
+  if (!(request instanceof Request)) throw new TypeError("auth.handler: request must be a Request");
+  if (context === null || typeof context !== "object") throw new TypeError("auth.handler: context must be an object holding storage");
+  const storage: unknown = (context as { readonly storage?: unknown }).storage;
+  if (storage === null || typeof storage !== "object") throw new TypeError("auth.handler: context.storage must be a storage adapter");
+  for (const name of HANDLER_STORAGE_OPERATIONS) {
+    if (typeof (storage as Record<string, unknown>)[name] !== "function") {
+      throw new TypeError(`auth.handler: context.storage.${name} must be a function`);
+    }
+  }
+  return { storage: storage as Storage, context: context as AuthHandlerContext };
+}
+
+/** The response as it leaves: the same status, body and headers, with the cache headers set. */
+function withCacheHeaders(response: Response, cacheControl: string): Response {
+  const headers = new Headers(response.headers);
+  headers.set("Cache-Control", cacheControl);
+  headers.set("Vary", "Cookie");
+  return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
+}
+
+/**
+ * Builds auth.handler over the pieces createAuth made. Each call: the wiring check, then one answer for the request,
+ * every answer carrying the cache headers.
+ */
+export function createHandler(pieces: HandlerPieces): AuthHandler {
+  const { config, logger } = pieces;
+  const allowedOrigins: ReadonlySet<string> = new Set(config.allowedOrigins);
+  // The responses that leave with the JWKS route's public Cache-Control; every other one is private, no-store.
+  const publicResponses = new WeakSet<Response>();
+
+  const json = (error: AuthError): Response =>
+    renderAuthError(error, { navigation: false, publicUrl: config.publicUrl, signInUrl: config.signInUrl });
+
+  async function serve(request: Request, storage: Storage, connectionAddress: ConnectionAddress | null): Promise<Response> {
+    const keys = await pieces.keys();
+
+    const address = await resolveClientAddress(request, {
+      key: keys.addressKey,
+      proxySecret: pieces.proxySecret,
+      connectionAddress,
+      devMode: config.cookies.devMode,
+    });
+    if (!address.ok) {
+      // The error text sends the operator to the server log, so the refusal is logged; never with the address.
+      if (address.error.code === "unavailable") logger("handler.client_address_unavailable", "unavailable");
+      return json(address.error);
+    }
+
+    const match = matchPath(new URL(request.url), config.basePath, config.providers);
+    if (!match.found) return json(new AuthError("not_found"));
+    const { route } = match;
+    if (!route.methods.includes(request.method)) return json(new AuthError("method_not_allowed", { allow: route.methods }));
+
+    // The CSRF defence (REQ-0017): before the body or any cookie is read and before any bucket. A repeated header
+    // reaches here joined into one value, which is never an exact listed origin.
+    if (request.method === "POST") {
+      const origin = request.headers.get("origin");
+      if (origin === null || origin === "null" || !allowedOrigins.has(origin)) return json(new AuthError("origin_refused"));
+    }
+
+    return run(route, match.provider, request, storage, address.addressHash, keys);
+  }
+
+  async function run(
+    route: RouteEntry,
+    provider: unknown,
+    request: Request,
+    storage: Storage,
+    addressHash: string,
+    keys: DerivedKeys,
+  ): Promise<Response> {
+    const { cookies, clock } = pieces;
+    const { macKey, flowKey } = keys;
+    // One pipeline context per request; every route context below holds these same objects, so the handshake's
+    // identity checks (config, cookies and macKey shared with the pipeline) hold by construction.
+    const pipeline: PipelineContext = { config, secrets: pieces.secrets, storage, cookies, macKey, logger, clock };
+    const selfService = (): SelfServiceContext => ({ config, verifier: pieces.verifier, storage, cookies, addressHash, clock, logger });
+    const refresh = (): RefreshRouteContext => ({ config, cookies, macKey, logger, storage, pipeline });
+
+    switch (route.name) {
+      case "start":
+        return start(request, { pipeline, flowKey, provider: provider as OAuth2Provider, addressHash });
+      case "callback":
+        return callback(request, { pipeline, flowKey, provider: provider as OAuth2Provider, addressHash });
+      case "handshake":
+        return handshake(request, { config, cookies, macKey, pipeline });
+      case "token":
+        return tokenRoute(request, refresh());
+      case "signout":
+        return signOutRoute(request, refresh());
+      case "me":
+        return handleMe(request, selfService());
+      case "sessions":
+        return handleSessions(request, selfService());
+      case "revoke":
+        return handleRevokeSession(request, selfService());
+      case "delete":
+        return handleDeleteAccount(request, selfService());
+      case "jwks": {
+        const response = new Response(pieces.jwks, { status: 200, headers: { "Content-Type": "application/json" } });
+        publicResponses.add(response);
+        return response;
+      }
+    }
+  }
+
+  return async function handler(request: Request, context: AuthHandlerContext): Promise<Response> {
+    const wired = readWiring(request, context);
+    let response: Response;
+    try {
+      // Read once, and only in connection-address mode: in proxy mode the member is ignored.
+      const connectionAddress = pieces.proxySecret === null ? (wired.context.connectionAddress ?? null) : null;
+      response = await serve(request, wired.storage, connectionAddress);
+    } catch {
+      logger("handler.failed", "unavailable");
+      response = json(new AuthError("unavailable"));
+    }
+    return withCacheHeaders(response, publicResponses.has(response) ? JWKS_CACHE_CONTROL : PRIVATE_NO_STORE);
+  }
+}

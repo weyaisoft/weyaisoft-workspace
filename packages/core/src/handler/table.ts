@@ -1,0 +1,76 @@
+// trace: BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0029 BRN-0031 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 REQ-0015 REQ-0017 REQ-0018 REQ-0033 REQ-0044 REQ-0057 REQ-0081 REQ-0090 ARC-0010 ARC-0026 IMP-0013
+// The route table of ARC-0010 and the exact path match in front of it. A path is matched only under basePath and only
+// as the request URL's parser wrote it: no trailing slash, no doubled slash, no percent-encoded segment and no other
+// letter case reaches a route, and a route that reads no query refuses a path that carries one. The provider routes
+// exist only for a provider id the config lists, compared exactly, and hand the route the config's own provider
+// object. Nothing here reads a header.
+
+import type { ConfigProvider } from "../config/index.js";
+
+/** The routes, by the function each one runs. */
+export type RouteName = "start" | "callback" | "handshake" | "token" | "signout" | "me" | "sessions" | "revoke" | "delete" | "jwks";
+
+/** One path of the table: the route it runs, its methods (the Allow header of a 405) and whether it reads a query. */
+export interface RouteEntry {
+  readonly name: RouteName;
+  readonly methods: readonly string[];
+  readonly query: boolean;
+}
+
+const GET = Object.freeze(["GET"]);
+const POST = Object.freeze(["POST"]);
+
+function entry(name: RouteName, methods: readonly string[], query: boolean): RouteEntry {
+  return Object.freeze({ name, methods, query });
+}
+
+/** The fixed paths, each relative to basePath. HEAD and OPTIONS are in no entry: there is no CORS. */
+const FIXED: ReadonlyMap<string, RouteEntry> = new Map([
+  ["/handshake", entry("handshake", GET, true)],
+  ["/token", entry("token", POST, false)],
+  ["/signout", entry("signout", POST, false)],
+  ["/me", entry("me", GET, false)],
+  ["/sessions", entry("sessions", GET, false)],
+  ["/sessions/revoke", entry("revoke", POST, false)],
+  ["/account/delete", entry("delete", POST, false)],
+  ["/.well-known/jwks.json", entry("jwks", GET, false)],
+]);
+
+/** The two paths under /{provider}: both GET navigations that read their query (redirect, intent, code, state). */
+const PROVIDER_ROUTES: ReadonlyMap<string, RouteEntry> = new Map([
+  ["start", entry("start", GET, true)],
+  ["callback", entry("callback", GET, true)],
+]);
+
+/** The path's route and, for a provider route, the config's provider object; or no route at all. */
+export type PathMatch =
+  | { readonly found: true; readonly route: RouteEntry; readonly provider: ConfigProvider | null }
+  | { readonly found: false };
+
+const NOT_FOUND: PathMatch = Object.freeze({ found: false });
+
+/**
+ * Matches the request URL's path against the table under `basePath`. A path outside basePath, basePath itself, a path
+ * the table does not list, a provider segment that is not exactly one of `providers`' ids, and a query on a route
+ * that reads none are all the same not found.
+ */
+export function matchPath(url: URL, basePath: string, providers: readonly ConfigProvider[]): PathMatch {
+  const { pathname } = url;
+  if (!pathname.startsWith(`${basePath}/`)) return NOT_FOUND;
+  const rest = pathname.slice(basePath.length);
+
+  let route = FIXED.get(rest);
+  let provider: ConfigProvider | null = null;
+  if (route === undefined) {
+    const parts = rest.split("/");
+    // "", the provider segment and the action: exactly two segments after basePath.
+    if (parts.length !== 3) return NOT_FOUND;
+    route = PROVIDER_ROUTES.get(parts[2] as string);
+    if (route === undefined) return NOT_FOUND;
+    const id = parts[1] as string;
+    provider = providers.find((listed) => listed.id === id) ?? null;
+    if (provider === null) return NOT_FOUND;
+  }
+  if (!route.query && url.search !== "") return NOT_FOUND;
+  return Object.freeze({ found: true, route, provider });
+}
