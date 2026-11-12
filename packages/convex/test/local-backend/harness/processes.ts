@@ -3,7 +3,8 @@
 // recorded at spawn by PID, exact start time and image path, read from the process table once the spawned process is
 // proven to be the entry for its PID; it is stopped only through its own child handle and only while all three still
 // match. Every child the suite spawns, short-lived ones included, is noted with the start-time floor taken just before
-// the spawn, so the final check can find what such a child left behind (for example the bundler a CLI run starts).
+// the spawn and, once it exits, a start-time ceiling taken when its handle reports the exit, so the final check can find
+// what such a child left behind (for example the bundler a CLI run starts) and nothing a later holder of its PID started.
 // No command line is ever read: the backend's carries its instance secret.
 
 import { execFile, type ChildProcess } from "node:child_process";
@@ -72,12 +73,20 @@ export async function processTable(): Promise<ProcessRow[]> {
   return rows;
 }
 
+/**
+ * A time read from Date.now() as a process start time of this platform: rounded down by default, or, with `ceiling`,
+ * rounded up past the rest of that millisecond (Date.now() drops it) and then to the platform's unit.
+ */
+export function startTimeAt(ms: number, ceiling = false): string {
+  const at = ceiling ? ms + 1 : ms;
+  // A FILETIME counts 100 ns steps from 1601-01-01, 11,644,473,600,000 ms before the Unix epoch.
+  if (process.platform === "win32") return String((BigInt(at) + 11_644_473_600_000n) * 10_000n);
+  return new Date((ceiling ? Math.ceil(at / 1000) : Math.floor(at / 1000)) * 1000).toUTCString();
+}
+
 /** The current time as a process start time of this platform, rounded down. */
 export function startTimeNow(): string {
-  const ms = Date.now();
-  // A FILETIME counts 100 ns steps from 1601-01-01, 11,644,473,600,000 ms before the Unix epoch.
-  if (process.platform === "win32") return String((BigInt(ms) + 11_644_473_600_000n) * 10_000n);
-  return new Date(Math.floor(ms / 1000) * 1000).toUTCString();
+  return startTimeAt(Date.now());
 }
 
 /** Whether start time a is no earlier than b, compared exactly; false when either is unreadable. */
@@ -111,7 +120,12 @@ interface Spawned {
   readonly pid: number;
   /** A start time no later than the child's own. */
   readonly after: string;
+  /** Once its handle has reported the exit: a start time no earlier than the exit, and earlier than any reuse of its PID. */
+  exitedBy?: string;
 }
+
+/** What noteSpawn needs of a spawned child: its PID and its exit event. */
+export type SpawnHandle = Pick<ChildProcess, "pid" | "once">;
 
 interface Live extends Registered {
   readonly child: ChildProcess;
@@ -130,9 +144,22 @@ export class ProcessRegistry {
     this.#ownedRoot = ownedRoot;
   }
 
-  /** Notes a child just spawned, short-lived or not; `after` was taken just before the spawn. */
-  noteSpawn(pid: number | undefined, after: string): void {
-    if (pid !== undefined) this.#spawned.push({ pid, after });
+  /**
+   * Notes a child just spawned, short-lived or not; `after` was taken just before the spawn. When its handle reports
+   * the exit, the time is noted, rounded up: a process the child started began before then. Node closes the child's
+   * process handle only after the exit event has run its listeners, and Windows reuses no PID while a handle to its
+   * process is open, so a later holder of the PID started after the noted time. The rounding up adds under 1 ms; a
+   * reused PID's holder would have to be created and then start its own child inside it, and process creation takes far
+   * longer (in the case that prompted this, 30 ms between the two). Elsewhere start times are whole seconds, so a reuse within the second of the exit is not told apart.
+   */
+  noteSpawn(child: SpawnHandle, after: string): void {
+    const pid = child.pid;
+    if (pid === undefined) return;
+    const spawned: Spawned = { pid, after };
+    this.#spawned.push(spawned);
+    child.once("exit", () => {
+      spawned.exitedBy = startTimeAt(Date.now(), true);
+    });
   }
 
   /**
@@ -209,21 +236,37 @@ export class ProcessRegistry {
   }
 
   /**
-   * What the suite started that still runs: each registered process still matching its record, each process whose
-   * parent is a child the suite spawned, that started after that spawn and runs an image under the repository or the
-   * Node binary, and every descendant of those. Nothing is stopped here.
+   * Whether `row` was started by a child the suite spawned: a spawned child had its parent PID, and the row started
+   * while that child held it, no earlier than the spawn and, once the child has exited, no later than the exit. A later
+   * holder of that PID started after the exit, and so did everything under it, so none of it is the suite's (the same
+   * idea as the acceptance harness's descendantsIn, which walks only from a root proven to hold its PID). An orphan the
+   * child started keeps its parent PID and its start time, so it is still the suite's whoever holds that PID now.
    */
-  async leftovers(): Promise<string[]> {
-    const table = await processTable();
+  #startedBySpawned(row: ProcessRow): boolean {
+    return this.#spawned.some(
+      (spawned) =>
+        spawned.pid === row.ppid &&
+        startedNoEarlier(row.created, spawned.after) &&
+        (spawned.exitedBy === undefined || startedNoEarlier(spawned.exitedBy, row.created)),
+    );
+  }
+
+  /**
+   * What the suite started that still runs: each registered process still matching its record, each process started
+   * by a child the suite spawned while that child lived (see #startedBySpawned) that runs an image under the
+   * repository or the Node binary, and every descendant of those. Nothing is stopped here. `table` is the process table
+   * to read, for tests; by default the live one.
+   */
+  async leftovers(table?: readonly ProcessRow[]): Promise<string[]> {
+    table ??= await processTable();
     const found = new Map<number, string>();
     for (const entry of this.#live.values()) {
       if (table.some((row) => row.pid === entry.pid && row.created === entry.created)) found.set(entry.pid, `${entry.role}: ${describeRow(entry)}`);
     }
     const frontier: ProcessRow[] = [];
     for (const row of table) {
-      const parent = this.#spawned.find((spawned) => spawned.pid === row.ppid && startedNoEarlier(row.created, spawned.after));
       const owned = row.image !== "" && (isUnder(this.#ownedRoot, row.image) || samePath(row.image, process.execPath));
-      if (parent !== undefined && owned && !found.has(row.pid)) {
+      if (owned && !found.has(row.pid) && this.#startedBySpawned(row)) {
         found.set(row.pid, `left by a child of the suite: ${row.name} ${describeRow(row)}`);
         frontier.push(row);
       }
