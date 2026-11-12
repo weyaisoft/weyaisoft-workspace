@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0002",
-  "revision": 20,
+  "revision": 21,
   "document": "product_requirements",
   "status": "accepted",
   "title": "Product Requirements",
@@ -4519,10 +4519,10 @@
     },
     {
       "id": "REQ-0062",
-      "revision": 3,
+      "revision": 4,
       "kind": "requirement",
       "title": "Public-project basics",
-      "description": "The repository carries: a README with a quick start an agent can follow alone; a LICENSE (MIT); an SPDX header in every source file; SECURITY.md with the vulnerability response policy of REQ-0087; docs/security-model.md with the points of REQ-0082; a CHANGELOG in Keep a Changelog form; semantic versioning from 0.1.0; and CONTRIBUTING. Check: each file exists, every source file has the SPDX header, and the version is 0.1.0 or later.",
+      "description": "The repository carries: a README with a quick start an agent can follow alone; a LICENSE (MIT); an SPDX header in every source file except generated ones, which a tool rewrites (Convex's _generated folder, routeTree.gen.ts); SECURITY.md with the vulnerability response policy of REQ-0087; docs/security-model.md with the points of REQ-0082; a CHANGELOG in Keep a Changelog form; semantic versioning from 0.1.0; and CONTRIBUTING. Check: each file exists, every source file that is not generated has the SPDX header, and the version is 0.1.0 or later.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -4577,6 +4577,10 @@
         {
           "revision": 3,
           "summary": "Accepted by the lead (IMP-0004) on the spec author's rulings in reviews 1 to 8; status draft to accepted, contract unchanged."
+        },
+        {
+          "revision": 4,
+          "summary": "Wording brought in line with lead ruling L4 (BRN-0065) and ARC-0038 r9: generated files get no licence header, because a tool rewrites them. Records pass 9 reported the contradiction. The check as built (IMP-0048) already excepts them; no behaviour changes."
         }
       ],
       "evidence": []

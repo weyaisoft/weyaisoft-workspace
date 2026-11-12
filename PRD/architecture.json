@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0003",
-  "revision": 21,
+  "revision": 22,
   "document": "architecture",
   "status": "accepted",
   "title": "Architecture",
@@ -5200,8 +5200,8 @@
         {
           "id": "REQ-0062",
           "relation": "implements",
-          "reviewed_revision": 3,
-          "review_note": "Read REQ-0062 r2: SECURITY.md and the security model now follow REQ-0087 and REQ-0082. This item was revised in the same change to match."
+          "reviewed_revision": 4,
+          "review_note": "Read REQ-0062 r4: generated files are excepted from the header sentence, as this item already says or does. No change needed here."
         },
         {
           "id": "REQ-0054",

@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 33,
+  "revision": 34,
   "document": "implementation_plan",
   "status": "accepted",
   "title": "Implementation Plan",
@@ -8156,8 +8156,8 @@
         {
           "id": "REQ-0062",
           "relation": "implements",
-          "reviewed_revision": 3,
-          "review_note": "Read REQ-0062 r2 again: adds SECURITY.md policy and the security model points. In this item: SECURITY.md carries the policy and the check also covers the new guides and the six security-model points."
+          "reviewed_revision": 4,
+          "review_note": "Read REQ-0062 r4: generated files are excepted from the header sentence, as this item already says or does. No change needed here."
         },
         {
           "id": "REQ-0054",
@@ -15899,8 +15899,8 @@
         {
           "id": "REQ-0062",
           "relation": "verifies",
-          "reviewed_revision": 3,
-          "review_note": "Read REQ-0062 r2 again: adds SECURITY.md policy and the security model points. In this item: the check also covers the new documents and their required content."
+          "reviewed_revision": 4,
+          "review_note": "Read REQ-0062 r4: generated files are excepted from the header sentence, as this item already says or does. No change needed here."
         },
         {
           "id": "REQ-0054",
