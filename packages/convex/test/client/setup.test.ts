@@ -1,10 +1,10 @@
 // trace: BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0029 BRN-0031 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 REQ-0011 REQ-0026 REQ-0045 REQ-0051 REQ-0072 TST-0049 TST-0067
-// TST-0049 and TST-0067, the setup registerRoutes' HTTP action builds on a request: nothing is read or built while
-// http.ts loads; the setup is built on the first request and kept, keyed by the EVO_AUTH_* entries of process.env,
-// until one of their names or values changes; a failed setup answers every route and method with the handler's own
-// unavailable refusal, touches no storage, is logged once per distinct line by variable name and never by value, and
-// is tried again on the next request; the proxy-secret rule refuses requests, not registration. Also the two hook
-// validators the package exports, which are the component's own.
+// TST-0049 and TST-0067, the setup registerRoutes' HTTP action builds on each auth request: nothing is read or built
+// while http.ts loads; every request builds its own setup from the environment as it is then and keeps nothing; a
+// failed setup answers every route and method with the handler's own unavailable refusal, touches no storage and
+// writes one log line per refused request by variable name and never by value; the proxy-secret rule refuses requests,
+// not registration. Also the two hook validators the package exports, which are the component's own. Every case runs
+// on the support's Convex-like environment.
 //
 // createAuth and fromEnv are wrapped in counting spies that call core's own functions, so the cases can count builds.
 
@@ -58,6 +58,19 @@ function untouchableStorage(): Storage {
   const refuse = () => Promise.reject(new Error("storage must not be touched"));
   return Object.fromEntries(OPERATION_NAMES.map((name) => [name, refuse])) as unknown as Storage;
 }
+
+describe("the test support's environment", () => {
+  it("behaves like Convex's process.env in every case: reads answer, nothing else does", async () => {
+    const world = await createWorld();
+    const env = process.env as Record<string, string | undefined>;
+    expect(env["EVO_AUTH_SECRET"]).toBe(world.env.values["EVO_AUTH_SECRET"]);
+    expect(Object.keys(env)).toEqual([]);
+    expect("EVO_AUTH_SECRET" in env).toBe(false);
+    expect(Object.hasOwn(env, "EVO_AUTH_SECRET")).toBe(false);
+    expect(Object.getOwnPropertyDescriptor(env, "EVO_AUTH_SECRET")).toBeUndefined();
+    expect((await send(world, JWKS)).status).toBe(200);
+  });
+});
 
 describe("while http.ts loads", () => {
   it("registerRoutes succeeds with an empty environment, reads no variable and builds nothing", async () => {
@@ -142,18 +155,15 @@ describe("while the setup fails", () => {
     expect(await viaRoutes.text()).toBe(await own.text());
   });
 
-  it("logs the names of the variables at fault and no value, once for the same names over many requests and again for different names", async () => {
+  it("logs the names of the variables at fault and no value on each refused request", async () => {
     const world = await createWorld();
     const warnings = captureWarnings();
     useEnv({ ...world.env.values, EVO_AUTH_SIGNING_KEY: undefined });
-    for (let i = 0; i < 5; i += 1) await expectUnavailable(await send(world, JWKS));
-    expect(warnings).toEqual([line("EVO_AUTH_SIGNING_KEY")]);
+    for (let i = 0; i < 3; i += 1) await expectUnavailable(await send(world, JWKS));
+    expect(warnings).toEqual(Array(3).fill(line("EVO_AUTH_SIGNING_KEY")));
     useEnv({ ...world.env.values, EVO_AUTH_SIGNING_KEY: undefined, EVO_AUTH_SECRET: undefined });
-    for (let i = 0; i < 3; i += 1) await expectUnavailable(await send(world, JWKS));
-    expect(warnings).toEqual([line("EVO_AUTH_SIGNING_KEY"), line("EVO_AUTH_SECRET", "EVO_AUTH_SIGNING_KEY")]);
-    useEnv({ ...world.env.values, EVO_AUTH_SIGNING_KEY: undefined });
-    for (let i = 0; i < 3; i += 1) await expectUnavailable(await send(world, JWKS));
-    expect(warnings).toHaveLength(2);
+    for (let i = 0; i < 2; i += 1) await expectUnavailable(await send(world, JWKS));
+    expect(warnings.slice(3)).toEqual(Array(2).fill(line("EVO_AUTH_SECRET", "EVO_AUTH_SIGNING_KEY")));
   });
 
   it("writes no value and no part of one to the console, whatever the failure", async () => {
@@ -213,76 +223,41 @@ describe("the setup across requests", () => {
     expect(response.headers.get("location")).toBe("/dashboard");
   });
 
-  it("builds createAuth on the first request and not again for an unchanged environment; a changed EVO_AUTH_SECRET rebuilds on the next request", async () => {
+  it("builds a setup on each request and keeps none: two requests, two builds, and a failed one is tried again", async () => {
     const world = await createWorld();
+    captureWarnings();
     expect(builds()).toBe(0);
-    for (let i = 0; i < 3; i += 1) expect((await send(world, JWKS)).status).toBe(200);
-    expect(builds()).toBe(1);
+    expect((await send(world, JWKS)).status).toBe(200);
+    expect((await send(world, JWKS)).status).toBe(200);
+    expect(builds()).toBe(2);
+    expect(reads()).toBe(2);
+    useEnv({ ...world.env.values, EVO_AUTH_SECRET: undefined });
+    await expectUnavailable(await send(world, JWKS));
+    await expectUnavailable(await send(world, JWKS));
+    expect(reads()).toBe(4);
+    expect(builds()).toBe(2);
+    useEnv(world.env.values);
+    expect((await send(world, JWKS)).status).toBe(200);
+    expect(builds()).toBe(3);
+  });
+
+  it("uses a changed EVO_AUTH_SECRET on the very next request", async () => {
+    const world = await createWorld();
     // A sign-in started under the first master secret: its oauth cookie is sealed with a key derived from it.
     const browser = new Browser(world);
     const started = await browser.send("/auth/github/start?redirect=%2Fdashboard");
     expect(started.status).toBe(302);
     const back = world.fake.authorize(started.headers.get("location") as string);
-    expect(builds()).toBe(1);
     useEnv({ ...world.env.values, EVO_AUTH_SECRET: randomText(32) });
-    // The next request is served by a setup built from the new secret, which cannot open that cookie.
+    // The next request builds its setup from the new secret, which cannot open that cookie.
     const refused = await browser.send(back);
-    expect(builds()).toBe(2);
     expect(refused.status).toBe(303);
     expect(new URL(refused.headers.get("location") as string, world.origin).searchParams.get("error")).toBe("oauth_failed");
-    // A sign-in made under the new secret works, with no further build.
+    // A sign-in made under the new secret works.
     const { response } = await signIn(world);
     expect(response.headers.get("location")).toBe("/dashboard");
-    expect(builds()).toBe(2);
-  });
-
-  it("compares the number of names, each name and each value: a removed, renamed or added variable rebuilds, and an empty one is not an unset one", async () => {
-    const world = await createWorld();
-    captureWarnings();
-    const values = world.env.values;
-    expect((await send(world, JWKS)).status).toBe(200);
-    expect(builds()).toBe(1);
-    // The last name in sorted order, removed: the first names and their values still match the key.
-    expect(Object.keys(values).sort().at(-1)).toBe("EVO_AUTH_SIGNING_KEY");
-    useEnv({ ...values, EVO_AUTH_SIGNING_KEY: undefined });
-    await expectUnavailable(await send(world, JWKS));
-    useEnv(values);
-    expect((await send(world, JWKS)).status).toBe(200);
-    expect(builds()).toBe(2);
-    // A misspelt name holding the same value, in the same sorted position: only the name differs from the key.
-    useEnv({ ...values, EVO_AUTH_SECRET: undefined });
-    vi.stubEnv("EVO_AUTH_SECRET_", values["EVO_AUTH_SECRET"]);
-    const renamed = Object.keys({ ...values, EVO_AUTH_SECRET: undefined, EVO_AUTH_SECRET_: "" })
-      .filter((name) => name !== "EVO_AUTH_SECRET")
-      .sort();
-    expect(renamed.indexOf("EVO_AUTH_SECRET_")).toBe(Object.keys(values).sort().indexOf("EVO_AUTH_SECRET"));
-    await expectUnavailable(await send(world, JWKS));
-    vi.stubEnv("EVO_AUTH_SECRET_", undefined);
-    useEnv(values);
-    expect((await send(world, JWKS)).status).toBe(200);
-    expect(builds()).toBe(3);
-    // A variable the setup does not read, set empty and then unset: each is a different key, so each rebuilds.
-    vi.stubEnv("EVO_AUTH_UNREAD", "");
-    expect((await send(world, JWKS)).status).toBe(200);
+    // Four requests (two starts, two callbacks), four builds.
     expect(builds()).toBe(4);
-    vi.stubEnv("EVO_AUTH_UNREAD", undefined);
-    expect((await send(world, JWKS)).status).toBe(200);
-    expect(builds()).toBe(5);
-    expect((await send(world, JWKS)).status).toBe(200);
-    expect(builds()).toBe(5);
-  });
-
-  it("does not keep a failed setup: each request while the environment is incomplete tries again", async () => {
-    const world = await createWorld();
-    captureWarnings();
-    useEnv({ ...world.env.values, EVO_AUTH_SECRET: undefined });
-    for (let i = 0; i < 3; i += 1) await expectUnavailable(await send(world, JWKS));
-    expect(reads()).toBe(3);
-    expect(builds()).toBe(0);
-    useEnv(world.env.values);
-    expect((await send(world, JWKS)).status).toBe(200);
-    expect(reads()).toBe(4);
-    expect(builds()).toBe(1);
   });
 });
 
@@ -299,13 +274,13 @@ describe("the proxy-secret rule", () => {
     useEnv(env.values);
     await expectUnavailable(await send(proxyWorld, JWKS, { headers: { "X-Evo-Proxy-Secret": "" } }));
     await expectUnavailable(await send(proxyWorld, "/auth/github/start", { headers: { "X-Evo-Proxy-Secret": "" } }));
-    expect(warnings).toEqual([line("EVO_AUTH_PROXY_SECRET")]);
+    expect(warnings).toEqual([line("EVO_AUTH_PROXY_SECRET"), line("EVO_AUTH_PROXY_SECRET")]);
     expect(builds()).toBe(0);
     expect(proxyWorld.sent).toEqual([]);
 
     const devWorld = await createWorld({ mode: "dev" });
     expect((await send(devWorld, "/auth/github/start")).status).toBe(302);
-    expect(warnings).toHaveLength(1);
+    expect(warnings).toHaveLength(2);
   });
 });
 
@@ -329,7 +304,6 @@ describe("what the app sends the component, across a changed environment", () =>
     const second = { ...first, EVO_AUTH_SECRET: randomText(32) };
     useEnv(second);
     tokens.push(...(await shortLife(world)));
-    expect(builds()).toBe(2);
     const sentText = JSON.stringify(world.sent);
     expect(world.sent.length).toBeGreaterThan(8);
     const hidden = [

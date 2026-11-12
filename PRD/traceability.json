@@ -7035,7 +7035,7 @@
           "review_note": "Mapped when the file was added; reviewed against revision 7."
         }
       ],
-      "reviewed_sha256": "28873f46a334dd82a839a4143068a70f3905ef9da615c5515c6eb2accf4c0ee4"
+      "reviewed_sha256": "fceaa001b7a5c27896ad932eaefd3cf64702ac8225b4d9af4e8c5b32bd3e505b"
     },
     {
       "path": "packages/convex/test/component/app/_generated/api.ts",
@@ -135277,7 +135277,7 @@
           "review_note": "Added at the merge of the records pass after the first builds: a cited item now derives from or serves this item."
         }
       ],
-      "reviewed_sha256": "e5f01f12813628a1e164c310523a05e6b9fae9ad6b1ced9fe7f4c625d12c90d2"
+      "reviewed_sha256": "82713e922f6d54734478c98f0a9ecb5e17da10f32dbf5e1357f9faa2072bcc24"
     },
     {
       "path": "packages/core/test/secrets/from-env.test.ts",
@@ -135536,7 +135536,7 @@
           "review_note": "Added at the merge of the records pass after the first builds: a cited item now derives from or serves this item."
         }
       ],
-      "reviewed_sha256": "725b08ca6d27370e818dbad8e289ab029cd491ed8a453bc961c6b337cbcbbf1e"
+      "reviewed_sha256": "04c1baa742babcd35d209db9332290dec14b5ae9738ffb6dc2560da84eaff01c"
     },
     {
       "path": "packages/core/src/crypto/thumbprint-sha256.ts",
@@ -145189,7 +145189,7 @@
           "review_note": "Mapped when the file was added; reviewed against revision 11."
         }
       ],
-      "reviewed_sha256": "83216b1abea24540f22e6d81da58d4188f214d8222ce847f6b807dd1c1e0393d"
+      "reviewed_sha256": "9ad00d373b121be47dd3d93f6e9e96dcbd72ffc815bb8edfe5dd07139d3dc0e6"
     },
     {
       "path": "packages/convex/src/client/http-actions.ts",
@@ -145498,7 +145498,7 @@
           "review_note": "Mapped when the file was added; reviewed against revision 11."
         }
       ],
-      "reviewed_sha256": "16b8e9bcd181911f3d349d57827a0d5bdf9d3311e581ec4f5b773f1f9d9a2bd6"
+      "reviewed_sha256": "57518625323502d2b84aff431a9cd72a70c719c8ec6607a3e7210ddcb7e1780a"
     },
     {
       "path": "packages/convex/src/client/identity.ts",
@@ -147008,7 +147008,7 @@
           "review_note": "Mapped when the file was added; reviewed against revision 7."
         }
       ],
-      "reviewed_sha256": "0d0f8d6cc5af12ad7ff24379aa1fd7929a7717d73c08ee27a0138edb5a282d78"
+      "reviewed_sha256": "5a46c862079a0cd7af56c2b910a829eb7fbaba5e57e4e74194285eca703a8a2e"
     },
     {
       "path": "packages/convex/test/client/app/_generated/api.ts",
@@ -152126,7 +152126,7 @@
           "review_note": "Mapped when the file was added; reviewed against revision 7."
         }
       ],
-      "reviewed_sha256": "e22ddf15189f5dcd48e4dfb1948344a1744b0f923a536a0ac3163e0703fbee16"
+      "reviewed_sha256": "81eda4eb89dc23499b00fda657d6a16c29e757b889e9c5535d9f5946308e06ee"
     }
   ]
 }

@@ -80,7 +80,7 @@ describe("registerRoutes and the request-time setup", () => {
     for (const path of ["/auth/.well-known/jwks.json", "/auth/github/start", "/auth/me"]) {
       await expectUnavailable(await send(world, path));
     }
-    expect(warnings).toEqual(["[evo-auth] register_routes.setup_failed EVO_AUTH_PROXY_SECRET"]);
+    expect(warnings).toEqual(Array(3).fill("[evo-auth] register_routes.setup_failed EVO_AUTH_PROXY_SECRET"));
     expect(world.sent).toEqual([]);
   });
 

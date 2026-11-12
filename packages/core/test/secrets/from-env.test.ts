@@ -389,22 +389,78 @@ describe("fromEnv refuses a missing or faulty variable by name, never by value",
     expect(empty.issues[0]!.problem).toBe("is set but empty; remove it or give it a value");
   });
 
-  it("refuses a provider variable that is not a string, by name", () => {
+  it("counts a provider variable that is not a string as unset, so its pair is refused by name", () => {
     const env = { ...complete, [GITHUB_ID]: 42 } as unknown as SecretsEnv;
     const refusal = expectRefused(() => fromEnv(env, "auth"), [GITHUB_ID], complete);
-    expect(refusal.issues[0]!.problem).toBe("is not a string");
+    expect(refusal.issues[0]!.problem).toBe("is not set");
   });
 
-  it("refuses a value that is not a string and never reads an inherited property", () => {
+  it("counts a value that is not a string as unset, and reads each variable as env[name], an inherited one included", () => {
     const env = { ...complete, [MASTER]: 42 } as unknown as SecretsEnv;
-    expectRefused(() => fromEnv(env, "auth"), [MASTER], complete);
+    const refusal = expectRefused(() => fromEnv(env, "auth"), [MASTER], complete);
+    expect(refusal.issues[0]!.problem).toBe("is not set");
+    // The variable is read as env[name] and nothing else, so a value the object answers through its prototype is read.
     const inherited = Object.create({ [PROXY]: complete[PROXY] }) as SecretsEnv;
-    expectRefused(() => fromEnv(inherited, "proxy"), [PROXY], complete);
+    expect(isProxySecrets(fromEnv(inherited, "proxy"))).toBe(true);
   });
 
   it("refuses an unknown role and an env that is not an object", () => {
     expect(() => fromEnv(complete, "admin" as "auth")).toThrow("fromEnv: role must be render, proxy or auth");
     expect(() => fromEnv(null as unknown as SecretsEnv, "auth")).toThrow("fromEnv: env must be an object");
+  });
+});
+
+/**
+ * An environment that behaves like Convex's process.env in a function: a property read answers with the value, but it
+ * has no own keys, `in` and Object.hasOwn are false and it gives no property descriptor. `asked` records every
+ * question other than a read, so a case can show fromEnv asks none.
+ */
+function convexLike(values: Readonly<Record<string, string | undefined>>): { env: SecretsEnv; asked: string[] } {
+  const asked: string[] = [];
+  const env = new Proxy(
+    {},
+    {
+      get: (_target, key) => (typeof key === "string" ? values[key] : undefined),
+      has: (_target, key) => (asked.push(`has ${String(key)}`), false),
+      ownKeys: () => (asked.push("ownKeys"), []),
+      getOwnPropertyDescriptor: (_target, key) => (asked.push(`describe ${String(key)}`), undefined),
+    },
+  ) as SecretsEnv;
+  return { env, asked };
+}
+
+describe("an environment that behaves like Convex's process.env", () => {
+  it("answers reads only: no own keys, no in, no hasOwn and no descriptor", () => {
+    const { env } = convexLike(complete);
+    expect(env[MASTER]).toBe(complete[MASTER]);
+    expect(Object.keys(env)).toEqual([]);
+    expect(MASTER in env).toBe(false);
+    expect(Object.hasOwn(env, MASTER)).toBe(false);
+    expect(Object.getOwnPropertyDescriptor(env, MASTER)).toBeUndefined();
+  });
+
+  it("serves every role, reading each variable as env[name] and asking nothing else", async () => {
+    const { env, asked } = convexLike(complete);
+    const render = fromEnv(env, "render");
+    expect(render.publicJwks().map((key) => key.x)).toEqual([active.publicJwk["x"], retiring.publicJwk["x"]]);
+    expect(base64urlEncode(fromEnv(env, "proxy").proxySecret())).toBe(complete[PROXY]);
+    const auth = fromEnv(env, "auth");
+    expect(base64urlEncode(auth.masterSecret())).toBe(complete[MASTER]);
+    expect(base64urlEncode(auth.proxySecret() as Uint8Array)).toBe(complete[PROXY]);
+    expect((await auth.signingKey()).kid).toBe(active.kid);
+    expect(auth.providerCredentials("github")).toEqual({ clientId: complete[GITHUB_ID], clientSecret: complete[GITHUB_SECRET] });
+    expect(asked).toEqual([]);
+  });
+
+  it("refuses a missing or malformed variable by name, never by value, in every role", () => {
+    const missing = envWith({ [MASTER]: undefined, [PUBLIC]: undefined });
+    expectRefused(() => fromEnv(convexLike(missing).env, "auth"), [MASTER, PUBLIC], complete);
+    expectRefused(() => fromEnv(convexLike(missing).env, "render"), [PUBLIC], complete);
+    expectRefused(() => fromEnv(convexLike(envWith({ [PROXY]: undefined })).env, "proxy"), [PROXY], complete);
+    const malformed = envWith({ [MASTER]: "not base64url!", [SIGNING]: "{}" });
+    expectRefused(() => fromEnv(convexLike(malformed).env, "auth"), [MASTER, SIGNING], malformed);
+    const half = envWith({ [GITHUB_SECRET]: undefined });
+    expectRefused(() => fromEnv(convexLike(half).env, "auth"), [GITHUB_SECRET], complete);
   });
 });
 
