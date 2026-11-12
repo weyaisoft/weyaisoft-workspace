@@ -8,6 +8,7 @@
 import { afterAll, describe, expect, it } from "vitest";
 import { newSessionId, refreshToken as realRefreshToken, verifyRefresh } from "../../src/crypto/index.js";
 import { isErrorCode } from "../../src/errors/index.js";
+import { accountSubject } from "../../src/ratelimit/index.js";
 import { isLogEventName } from "../../src/log/index.js";
 import { type IssueResult, type IssuedResult, type PipelineContext, issueSession } from "../../src/pipeline/index.js";
 import type { AccessTokenSigner, SignedAccessToken } from "../../src/tokens/sign.js";
@@ -230,8 +231,9 @@ describe("a successful sign-in", () => {
     expect(result.commit).toBe("signed_in");
     expect(result.generation).toBe(0);
     expect(w.calls.map((call) => call.operation)).toEqual(["completeSignIn"]);
-    const [profile, userAgent, replaced, newSessionId, newNonceHash] = w.calls[0]!.args;
+    const [profile, subject, userAgent, replaced, newSessionId, newNonceHash] = w.calls[0]!.args;
     expect(profile).toEqual(PROFILE);
+    expect(subject).toBe(await accountSubject(PROFILE.provider, PROFILE.providerUserId));
     expect(userAgent).toBe("Test Browser/1.0");
     expect(replaced).toBeNull();
     expect(newSessionId).toMatch(/^[A-Za-z0-9_-]{22}$/);
@@ -249,7 +251,21 @@ describe("a successful sign-in", () => {
     const browser = await signedInBrowser(w);
     const replaced = await rotation(w, browser.uat, [browser.first.value]);
     issued(await issueSession(w.ctx(), { ...signInOp(), replaced: { sessionId: replaced.sessionId, candidates: replaced.candidates } }));
-    expect(w.calls[0]!.args[2]).toEqual({ sessionId: browser.sessionId, candidates: replaced.candidates });
+    expect(w.calls[0]!.args[3]).toEqual({ sessionId: browser.sessionId, candidates: replaced.candidates });
+  });
+
+  it("passes the commit accountSubject of the profile's provider pair, made before the storage call", async () => {
+    const w = await world();
+    const other = { ...PROFILE, providerUserId: "777" };
+    issued(await issueSession(w.ctx(), signInOp(PROFILE)));
+    issued(await issueSession(w.ctx(), signInOp(other)));
+    expect(w.calls.map((call) => call.operation)).toEqual(["completeSignIn", "completeSignIn"]);
+    // The value is already a string when the call is made: the pipeline awaited the hash in its preflight.
+    expect(typeof w.calls[0]!.args[1]).toBe("string");
+    expect(w.calls[0]!.args[1]).toBe(await accountSubject(PROFILE.provider, PROFILE.providerUserId));
+    expect(w.calls[1]!.args[1]).toBe(await accountSubject(other.provider, other.providerUserId));
+    expect(w.calls[0]!.args[1]).not.toBe(w.calls[1]!.args[1]);
+    expect(JSON.stringify(w.calls.map((call) => call.args[1]))).not.toContain(PROFILE.providerUserId);
   });
 });
 
@@ -276,7 +292,7 @@ describe("a failure after the commit (TST-0043)", () => {
     expectClassRules(w, result);
     expect(result).toEqual({ kind: "transient", code: "signing_failed", setCookie: [] });
     expect(w.calls.map((call) => call.operation)).toEqual(["completeSignIn", "revokeSession"]);
-    const createdId = w.calls[0]!.args[3];
+    const createdId = w.calls[0]!.args[4];
     expect(w.calls[1]!.args).toEqual([createdId, "sign_failed"]);
     const row = sessionRow(w, createdId as string);
     expect(row.revokedAt).toBe(w.clock.now());
@@ -309,7 +325,7 @@ describe("a failure after the commit (TST-0043)", () => {
     );
     expect(result).toEqual({ kind: "transient", code: "signing_failed", setCookie: [] });
     expect(w.calls.map((call) => call.operation)).toEqual(["completeSignIn", "revokeSession"]);
-    expect(sessionRow(w, w.calls[0]!.args[3] as string).revokeReason).toBe("sign_failed");
+    expect(sessionRow(w, w.calls[0]!.args[4] as string).revokeReason).toBe("sign_failed");
   });
 
   it("the cookie writer refusing after the commit is signing_failed with no Set-Cookie", async () => {
@@ -339,7 +355,7 @@ describe("a failure after the commit (TST-0043)", () => {
       ["pipeline.sign_failed_revoke_failed", "unavailable"],
     ]);
     // What is left: a live session whose token never left the server.
-    expect(sessionRow(w, w.calls[0]!.args[3] as string).revokedAt).toBeUndefined();
+    expect(sessionRow(w, w.calls[0]!.args[4] as string).revokedAt).toBeUndefined();
   });
 
   it("after a failed rotation the previous token works inside the grace window and the retry gets a sibling", async () => {
@@ -561,7 +577,7 @@ describe("values the commit returned, not the request's", () => {
     const w = await world();
     const returnedId = newSessionId();
     const result = issued(await issueSession(w.ctx(signInReturning(w, returnedId)), signInOp()));
-    const generatedId = w.calls[0]!.args[3] as string;
+    const generatedId = w.calls[0]!.args[4] as string;
     expect(generatedId).not.toBe(returnedId);
     expect(result.sessionId).toBe(returnedId);
     expect(result.generation).toBe(0);
@@ -582,7 +598,7 @@ describe("values the commit returned, not the request's", () => {
     const result = await issueSession(w.ctx({ ...signInReturning(w, returnedId), signer }), signInOp());
     expect(result).toEqual({ kind: "transient", code: "signing_failed", setCookie: [] });
     expect(w.calls.map((call) => call.operation)).toEqual(["completeSignIn", "revokeSession"]);
-    expect(w.calls[0]!.args[3]).not.toBe(returnedId);
+    expect(w.calls[0]!.args[4]).not.toBe(returnedId);
     expect(w.calls[1]!.args).toEqual([returnedId, "sign_failed"]);
   });
 
@@ -634,7 +650,7 @@ describe("the signer's result is checked before any cookie", () => {
     const result = await issueSession(w.ctx({ signer }), signInOp());
     expect(result).toEqual({ kind: "transient", code: "signing_failed", setCookie: [] });
     expect(w.calls.map((call) => call.operation)).toEqual(["completeSignIn", "revokeSession"]);
-    expect(sessionRow(w, w.calls[0]!.args[3] as string).revokeReason).toBe("sign_failed");
+    expect(sessionRow(w, w.calls[0]!.args[4] as string).revokeReason).toBe("sign_failed");
   });
 });
 

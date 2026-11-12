@@ -8,7 +8,8 @@
 import { describe, expect, it } from "vitest";
 import { createAuthApi, LIST_USERS_PAGE_LIMIT, type AuthApiStorage } from "../../src/api/index.js";
 import { newNonce, newSessionId, nonceHash } from "../../src/crypto/index.js";
-import { isOperationBuilt, type UserDoc } from "../../src/storage/index.js";
+import { accountSubject } from "../../src/ratelimit/index.js";
+import type { UserDoc } from "../../src/storage/index.js";
 import { createMemoryAdapter } from "../../src/testing/index.js";
 import { addAccount, addSessions, addUser, createFixture, liveSessions, snapshot, userRow } from "../revoke/support.js";
 import { createWorld, refreshBrowser, signIn } from "../session/support.js";
@@ -326,8 +327,6 @@ describe("TST-0016: the server API on the in-memory adapter", () => {
     }
   });
 
-  // These two cases need completeSignIn, which fires onUserCreated and onSignIn; they run as soon as it is built.
-  const signInBuilt = isOperationBuilt("completeSignIn");
   const profile = () => ({
     provider: "github",
     providerUserId: `api-test-${newNonce()}`,
@@ -336,14 +335,18 @@ describe("TST-0016: the server API on the in-memory adapter", () => {
     avatarUrl: null,
   });
 
-  it.skipIf(!signInBuilt)("onUserCreated receives {user} and onSignIn receives {user, sessionId}", async () => {
+  // The account subject is made as the signing pipeline's preflight makes it, from the profile's provider pair.
+  const subjectOf = (who: { provider: string; providerUserId: string }) => accountSubject(who.provider, who.providerUserId);
+
+  it("onUserCreated receives {user} and onSignIn receives {user, sessionId}", async () => {
     const created: unknown[] = [];
     const signedIn: unknown[] = [];
     const adapter = createMemoryAdapter({
       hooks: { onUserCreated: (event) => void created.push(event), onSignIn: (event) => void signedIn.push(event) },
     });
     const sessionId = newSessionId();
-    const result = await adapter.completeSignIn(profile(), "Test Browser/1.0", null, sessionId, await nonceHash(newNonce()));
+    const who = profile();
+    const result = await adapter.completeSignIn(who, await subjectOf(who), "Test Browser/1.0", null, sessionId, await nonceHash(newNonce()));
     if (result.outcome !== "signed_in") throw new Error("test: expected signed_in");
     expect(created).toHaveLength(1);
     expect(Object.keys(created[0] as object)).toEqual(["user"]);
@@ -353,7 +356,7 @@ describe("TST-0016: the server API on the in-memory adapter", () => {
     expect(signedIn[0]).toMatchObject({ sessionId, user: { _id: result.userId } });
   });
 
-  it.skipIf(!signInBuilt)("a throwing onUserCreated discards the sign-in's writes", async () => {
+  it("a throwing onUserCreated discards the sign-in's writes", async () => {
     const boom = new Error("test: onUserCreated fails");
     const adapter = createMemoryAdapter({
       hooks: {
@@ -363,7 +366,10 @@ describe("TST-0016: the server API on the in-memory adapter", () => {
       },
     });
     const before = snapshot(adapter);
-    await expect(adapter.completeSignIn(profile(), "Test Browser/1.0", null, newSessionId(), await nonceHash(newNonce()))).rejects.toBe(boom);
+    const who = profile();
+    await expect(
+      adapter.completeSignIn(who, await subjectOf(who), "Test Browser/1.0", null, newSessionId(), await nonceHash(newNonce())),
+    ).rejects.toBe(boom);
     expect(snapshot(adapter)).toBe(before);
   });
 });

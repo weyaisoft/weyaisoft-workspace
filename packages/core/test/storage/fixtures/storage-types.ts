@@ -67,7 +67,7 @@ export type Outcomes = [
 
 // Every operation as built: its arguments, none of them a time, and its outcome.
 export type Signatures = [
-  Expect<Equal<Storage["completeSignIn"], (profile: SignInProfile, userAgent: string, replaced: ReplacedSession | null, newSessionId: string, newNonceHash: string) => Promise<CompleteSignInOutcome>>>,
+  Expect<Equal<Storage["completeSignIn"], (profile: SignInProfile, accountSubject: string, userAgent: string, replaced: ReplacedSession | null, newSessionId: string, newNonceHash: string) => Promise<CompleteSignInOutcome>>>,
   Expect<Equal<Storage["exchangeRefresh"], (sessionId: string, candidates: Candidates, newNonceHash: string) => Promise<ExchangeRefreshOutcome>>>,
   Expect<Equal<Storage["signOut"], (sessionId: string, candidates: Candidates) => Promise<SignOutOutcome>>>,
   Expect<Equal<Storage["reverifyStart"], (sessionId: string, candidates: Candidates) => Promise<ReverifyStartOutcome>>>,

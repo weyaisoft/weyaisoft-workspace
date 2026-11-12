@@ -162,9 +162,15 @@ export type CheckSessionOutcome =
  * or the operation it just committed, never from a cookie (ARC-0005).
  */
 export interface Operations {
+  /**
+   * `accountSubject` is the subject of the provider account's sign_in_account bucket: the SHA-256 of
+   * `provider:providerUserId` as base64url, which the caller makes with accountSubject from the rate-limit module
+   * before the operation, because a flow never hashes (ARC-0011). The flow builds the key `sign_in_account:<subject>`.
+   */
   completeSignIn(
     tx: Transaction,
     profile: SignInProfile,
+    accountSubject: string,
     userAgent: string,
     replaced: ReplacedSession | null,
     newSessionId: string,
