@@ -148569,11 +148569,11 @@
         },
         {
           "id": "DOC-0004",
-          "reviewed_revision": 27,
+          "reviewed_revision": 28,
           "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
-      "reviewed_sha256": "951f7484cf0cdfe8beb074b5d453c1d83ff32ee99c5e1abff858fcd6eeb1aef6"
+      "reviewed_sha256": "d1bc133c9310fbd9fc910952bd150621cf0339d13d156f6a8f4260f57a94196c"
     },
     {
       "path": "PRD/prd.json",
@@ -168376,8 +168376,8 @@
         },
         {
           "id": "IMP-0021",
-          "reviewed_revision": 13,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 14,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "6dcb8bf7d8652c360faf0533909c9440a915532f8374e0752fefbd48de7ebc18"
@@ -168660,8 +168660,8 @@
         },
         {
           "id": "TST-0020",
-          "reviewed_revision": 12,
-          "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
+          "reviewed_revision": 13,
+          "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
       "reviewed_sha256": "d9d59edce34b00b794c32c778d3891bba3b19c77bc66bc000a9387728c264800"

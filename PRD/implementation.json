@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 27,
+  "revision": 28,
   "document": "implementation_plan",
   "status": "accepted",
   "title": "Implementation Plan",
@@ -2000,8 +2000,8 @@
         {
           "id": "IMP-0021",
           "relation": "depends_on",
-          "reviewed_revision": 13,
-          "review_note": "Read IMP-0021 r13 (records pass 5): getAuth's state union, marker, uat and path rules as built, and expiresAt in milliseconds; carried here where this item states the matter."
+          "reviewed_revision": 14,
+          "review_note": "Read IMP-0021 r14: status moved to implemented with evidence, contract unchanged. No change needed here."
         },
         {
           "id": "IMP-0044",
@@ -2866,8 +2866,8 @@
         {
           "id": "IMP-0021",
           "relation": "depends_on",
-          "reviewed_revision": 13,
-          "review_note": "Read IMP-0021 r13 (records pass 5): getAuth's state union, marker, uat and path rules as built, and expiresAt in milliseconds; carried here where this item states the matter."
+          "reviewed_revision": 14,
+          "review_note": "Read IMP-0021 r14: status moved to implemented with evidence, contract unchanged. No change needed here."
         },
         {
           "id": "REQ-0090",
@@ -3235,11 +3235,11 @@
     },
     {
       "id": "IMP-0021",
-      "revision": 13,
+      "revision": 14,
       "kind": "task",
       "title": "Server-rendering helper getAuth",
       "description": "Builds: ARC-0021 in packages/core/src/server. createGetAuth(config, secrets, { logger }) returns getAuth(request) (review 10 ruling 2): config is the shared config (IMP-0007), secrets the render-role object from fromEnv(env, 'render') (the public keys only, IMP-0029), and the optional third argument carries the logger of IMP-0007, accepted for the same factory shape as createAuth and createAuthProxy; getAuth has no log event today. The app writes const getAuth = createGetAuth(config, fromEnv(env, 'render')). createGetAuth refuses, with the generic error of ARC-0004, a config object that validateConfig did not return, testing it with isValidatedConfig from the config module (IMP-0044). getAuth(request) returns the headers to set on every page response (Cache-Control: private, no-store and Vary: Cookie) and a state. It reads cookies through createCookies(config).read(header) (IMP-0031): a lookalike name is ignored, and a session, uat or oauth name counts as absent only when byte-identical duplicates appear (finding N7). createGetAuth makes the verifier once with createAccessTokenVerifier(config, publicSetOf(secrets)) (IMP-0009, IMP-0030). A configured public key that will not import makes verifyAccessToken throw: a configuration fault, not attacker input, so getAuth lets it surface as a server error and never treats it as signed out. A session cookie that verifies is signed-in and returns {state, accessToken, expiresAt, user: {id, name, picture}} from that token; it mints nothing. For a method other than GET or HEAD a verified cookie is signed-in only when Origin is in allowedOrigins, or Sec-Fetch-Site is same-origin and no Origin is sent; otherwise the state is signed-out with reason origin. Otherwise, when uat parses as {signedInSeconds}.{sessionId}, the request is GET, it is a document request (Sec-Fetch-Dest document, or with no Sec-Fetch headers an Accept that includes text/html), it is not a prefetch (no Sec-Purpose or Purpose header containing prefetch) and it does not carry the loop-guard marker, the state is handshake with a 307 target {basePath}/handshake?redirect=<path and query with the marker removed>. A marked request, a HEAD request, a prefetch, a non-document request such as a /_serverFn call, and a malformed uat are signed-out. It never uses, returns or forwards the refresh cookie. Paths it may change: packages/core/src/server/**, packages/core/test/server/**. Done when: TST-0020 passes (pnpm test:core test/server): every branch above, a hand-built config refused at createGetAuth, including duplicate cookies, an expired token with uat naming a session, a marked request, a HEAD request, a prefetch, a POST with and without an allowed Origin, a non-document fetch a token signed with an unknown kid, and a public key that will not import giving a server error, not signed-out. Role: complex-coding. Tests it writes: TST-0020. As built (lead rulings): core exports createGetAuth, PAGE_HEADERS and the AuthState union (signed-in; signed-out with reason origin or null; handshake with status 307 and location), the root export being IMP-0013's; expiresAt in the signed-in state is milliseconds (review 10 section 9 ruling 3); a request is marked only when {prefix}_hs has the value 1, from loopGuardMarker in the cookies module, and every other _hs value is stripped from the target; a uat of 0.{sessionId} is signed out; a request path the redirect rule refuses, and a path and query over 2,048 characters, render signed out.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0001",
         "BRN-0002",
@@ -3417,9 +3417,19 @@
         {
           "revision": 13,
           "summary": "Records pass 5 (BRN-0062): getAuth as built and expiresAt in milliseconds (lead rulings; section 9)."
+        },
+        {
+          "revision": 14,
+          "summary": "Marked implemented: merged as bf6af9f; conformance check 3 on cdea436 found every claim of the current text met except one missing test, added by 76b5954."
         }
       ],
-      "evidence": []
+      "evidence": [
+        {
+          "path": "packages/core/test/server/get-auth.test.ts",
+          "check": "pnpm test:core test/server",
+          "result": "pass"
+        }
+      ]
     },
     {
       "id": "IMP-0022",
@@ -4253,8 +4263,8 @@
         {
           "id": "IMP-0021",
           "relation": "depends_on",
-          "reviewed_revision": 13,
-          "review_note": "Read IMP-0021 r13 (records pass 5): getAuth's state union, marker, uat and path rules as built, and expiresAt in milliseconds; carried here where this item states the matter."
+          "reviewed_revision": 14,
+          "review_note": "Read IMP-0021 r14: status moved to implemented with evidence, contract unchanged. No change needed here."
         },
         {
           "id": "IMP-0031",
@@ -7482,8 +7492,8 @@
         {
           "id": "IMP-0021",
           "relation": "depends_on",
-          "reviewed_revision": 13,
-          "review_note": "Read IMP-0021 r13 (records pass 5): getAuth's state union, marker, uat and path rules as built, and expiresAt in milliseconds; carried here where this item states the matter."
+          "reviewed_revision": 14,
+          "review_note": "Read IMP-0021 r14: status moved to implemented with evidence, contract unchanged. No change needed here."
         },
         {
           "id": "IMP-0023",
@@ -10460,11 +10470,11 @@
     },
     {
       "id": "TST-0020",
-      "revision": 12,
+      "revision": 13,
       "kind": "automated_test",
       "title": "Server-rendering helper getAuth",
       "description": "Layer: core on the in-memory adapter. Proves: getAuth returns the right state and headers in every branch and never touches the refresh token. How: Make getAuth with createGetAuth(config, fromEnv(env, 'render')), as the app does (review 10 ruling 2), and send these requests: valid session cookie; expired session cookie with uat naming a session ({signedInSeconds}.{sessionId}) on a document GET, on a HEAD and on a prefetch (Sec-Purpose prefetch); the same with a marked request; a verified cookie on a POST with an allowed Origin, with an unlisted Origin, with none, and with Sec-Fetch-Site same-origin and no Origin; a non-document fetch (such as a server function call); uat 0; a malformed uat; a duplicated session, uat or oauth cookie name; a token signed with an unknown kid; a request that carries a refresh cookie. Also call createGetAuth with a hand-built config whose cookies.devMode is the string \"false\" and with a spread copy of a validated config. Passes when: signed-in returns the user from the token and mints nothing; the unmarked document request gets the handshake state with a 307 target that has the marker removed and the path kept; every other case is signed-out (the POST with an unlisted or missing Origin with reason origin, the HEAD, the prefetch, the non-document fetch and the malformed uat); the cache headers are returned every time; the refresh cookie is never read or forwarded; createGetAuth refuses the hand-built and copied configs at the call with the generic error of ARC-0004. Written by IMP-0021. Also (lead rulings): a marker with a value other than 1, a path the redirect rule refuses, a path and query over 2,048 characters and a uat of 0.{sessionId}. Passes when also: only {prefix}_hs=1 marks a request and other values are stripped from the target; the refused path, the long one and the zero uat render signed out; expiresAt in the signed-in state is milliseconds.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0001",
         "BRN-0002",
@@ -10544,8 +10554,8 @@
         {
           "id": "IMP-0021",
           "relation": "depends_on",
-          "reviewed_revision": 13,
-          "review_note": "Read IMP-0021 r13 (records pass 5): getAuth's state union, marker, uat and path rules as built, and expiresAt in milliseconds; carried here where this item states the matter."
+          "reviewed_revision": 14,
+          "review_note": "Read IMP-0021 r14: status moved to implemented with evidence, contract unchanged. No change needed here."
         },
         {
           "id": "REQ-0055",
@@ -10602,9 +10612,19 @@
         {
           "revision": 12,
           "summary": "Records pass 5 (BRN-0062): the marker, path and uat rules as built, and expiresAt in milliseconds."
+        },
+        {
+          "revision": 13,
+          "summary": "Marked implemented: written by IMP-0021; the case for a path and query over 2,048 characters, the one conformance check 3 found missing, was added by 76b5954."
         }
       ],
-      "evidence": []
+      "evidence": [
+        {
+          "path": "packages/core/test/server/get-auth.test.ts",
+          "check": "pnpm test:core test/server",
+          "result": "pass"
+        }
+      ]
     },
     {
       "id": "TST-0021",
@@ -11924,8 +11944,8 @@
         {
           "id": "IMP-0021",
           "relation": "depends_on",
-          "reviewed_revision": 13,
-          "review_note": "Read IMP-0021 r13 (records pass 5): getAuth's state union, marker, uat and path rules as built, and expiresAt in milliseconds; carried here where this item states the matter."
+          "reviewed_revision": 14,
+          "review_note": "Read IMP-0021 r14: status moved to implemented with evidence, contract unchanged. No change needed here."
         },
         {
           "id": "REQ-0081",
@@ -19113,8 +19133,8 @@
         {
           "id": "IMP-0021",
           "relation": "depends_on",
-          "reviewed_revision": 13,
-          "review_note": "Changes the server module IMP-0021 built."
+          "reviewed_revision": 14,
+          "review_note": "Read IMP-0021 r14: status moved to implemented with evidence, contract unchanged. No change needed here."
         },
         {
           "id": "IMP-0032",
