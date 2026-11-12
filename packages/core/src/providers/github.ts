@@ -126,9 +126,13 @@ function buildGithub(loginBase: string, apiBase: string): OAuth2Provider {
     url.searchParams.set("state", requireText("authorizationUrl: state", args["state"]));
     url.searchParams.set("code_challenge", requireText("authorizationUrl: codeChallenge", args["codeChallenge"]));
     url.searchParams.set("code_challenge_method", "S256");
-    const prompt = args["prompt"];
-    if (prompt === "select_account") url.searchParams.set("prompt", prompt);
-    else if (prompt !== undefined) throw new TypeError("authorizationUrl: prompt must be select_account when given");
+    // GitHub's way of asking again is its account chooser (REQ-0013). Core always passes true or false; a caller that
+    // leaves it out asks for a plain sign-in.
+    const reauthenticate = args["reauthenticate"];
+    if (reauthenticate !== undefined && typeof reauthenticate !== "boolean") {
+      throw new TypeError("authorizationUrl: reauthenticate must be true or false");
+    }
+    if (reauthenticate === true) url.searchParams.set("prompt", "select_account");
     return url.href;
   };
 

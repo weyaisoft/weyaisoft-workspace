@@ -4,7 +4,12 @@
 // loader calls these at module load, so a name missing from the definition, or listed there with other roles,
 // stops start-up instead of drifting. Internal to the secrets module: index.ts does not re-export it.
 
-import type { EnvRole, EnvVariableDefinition } from "../config/definition.js";
+import {
+  PROVIDER_CLIENT_ID_PATTERN,
+  PROVIDER_CLIENT_SECRET_PATTERN,
+  type EnvRole,
+  type EnvVariableDefinition,
+} from "../config/definition.js";
 
 /**
  * The definition entry of a non-provider variable, checked against the roles the loader reads it in. Throws when
@@ -23,16 +28,15 @@ export function bindVariable(
   return entry;
 }
 
-/** Throws unless every provider credential name is in the definition as that provider's variable, read by role auth. */
-export function checkProviderVariables(
-  definitions: readonly EnvVariableDefinition[],
-  credentials: Readonly<Record<string, { readonly clientId: string; readonly clientSecret: string }>>,
-): void {
-  for (const [id, names] of Object.entries(credentials)) {
-    for (const name of [names.clientId, names.clientSecret]) {
-      if (!definitions.some((v) => v.name === name && v.provider === id && v.roles.includes("auth"))) {
-        throw new Error(`secrets: ${name} is not in the config definition as a credential of provider ${id}`);
-      }
+/**
+ * Throws unless the definition documents both provider credential patterns (ARC-0043) as read by role auth only, the
+ * one role whose providerCredentials(id) reads the names providerCredentialNames(id) derives.
+ */
+export function bindProviderPattern(definitions: readonly EnvVariableDefinition[]): void {
+  for (const name of [PROVIDER_CLIENT_ID_PATTERN, PROVIDER_CLIENT_SECRET_PATTERN]) {
+    const entry = definitions.find((v) => v.name === name && v.provider === "{id}");
+    if (entry === undefined || entry.roles.length !== 1 || entry.roles[0] !== "auth") {
+      throw new Error(`secrets: the config definition does not list ${name} as a provider credential read by role auth`);
     }
   }
 }

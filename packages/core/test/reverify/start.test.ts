@@ -2,8 +2,9 @@
 // TST-0045, reverify start: the reverifyStart operation accepts the current token and the previous one inside the
 // grace window with nothing written, revokes the session on any valid superseded token, even beside a live one, and
 // refuses everything else with nothing written and no limiter row; the start step makes no storage call without a
-// valid candidate and hands the route exactly intent reverify, the session id and prompt select_account, which the
-// real GitHub provider puts on the authorize URL and sealFlow carries through the oauth cookie.
+// valid candidate and hands the route exactly intent reverify, the session id and reauthenticate true, which the
+// real GitHub provider turns into prompt=select_account on the authorize URL, and sealFlow carries the intent and
+// session id through the oauth cookie.
 
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { codeChallengeS256, deriveOAuthFlowKey, newCodeVerifier, newSessionId, newState, randomBytes } from "../../src/crypto/index.js";
@@ -312,12 +313,12 @@ describe("the start step", () => {
     expect(snapshot(world)).toBe(before);
   });
 
-  it("returns intent reverify, the session id and prompt select_account on an accepted start, after one storage call", async () => {
+  it("returns intent reverify, the session id and reauthenticate true on an accepted start, after one storage call", async () => {
     const { world, browser } = await signedIn();
     const storage = countingStorage(world);
     const header = cookieHeader(world, browser.uat, [...junk(browser.sessionId, 3), browser.refresh]);
     const result = await startReverification(header, world.macKey, world.jar, storage);
-    expect(result).toStrictEqual({ outcome: "accepted", intent: "reverify", sessionId: browser.sessionId, prompt: "select_account" });
+    expect(result).toStrictEqual({ outcome: "accepted", intent: "reverify", sessionId: browser.sessionId, reauthenticate: true });
     expect(storage.calls).toBe(1);
     const expected = await world.jar.verifiedCandidates(header, world.macKey);
     expect(storage.seen).toEqual([[expected.sessionId, expected.candidates]]);
@@ -385,15 +386,15 @@ describe("the start step's hand-off to the provider and the oauth cookie", () =>
     await fake.stop();
   });
 
-  it("gives a prompt the real GitHub provider puts on the authorize URL, which a URL built without it lacks", async () => {
+  it("gives a reauthenticate the real GitHub provider turns into prompt=select_account, which a URL built without it lacks", async () => {
     const { world, browser } = await signedIn();
     const result = await startReverification(cookieHeader(world, browser.uat, [browser.refresh]), world.macKey, world.jar, world.adapter);
     if (result.outcome !== "accepted") throw new Error(`expected accepted, got ${result.outcome}`);
     const provider = githubForTesting(await fake.start());
     const base = { clientId: FAKE_GITHUB_CLIENT_ID, state: newState(), codeChallenge: await codeChallengeS256(newCodeVerifier()), redirectUri: REDIRECT_URI };
 
-    const reverifyUrl = new URL(provider.authorizationUrl({ ...base, prompt: result.prompt }));
-    const plainUrl = new URL(provider.authorizationUrl(base));
+    const reverifyUrl = new URL(provider.authorizationUrl({ ...base, reauthenticate: result.reauthenticate }));
+    const plainUrl = new URL(provider.authorizationUrl({ ...base, reauthenticate: false }));
     expect(reverifyUrl.searchParams.get("prompt")).toBe("select_account");
     expect(plainUrl.searchParams.has("prompt")).toBe(false);
 

@@ -3,31 +3,30 @@
 // The files init writes (ARC-0023) and the install command it prints (REQ-0074). The config skeleton exports
 // validateConfig({...}) from @evo-auth/core (ARC-0004) and enables GitHub, providers: [github()]. .env.example is
 // generated from the config definition's list of EVO_AUTH_* names, never from a second list: a variable the auth role
-// requires is an empty assignment, the enabled provider's client id and secret included, and every other one
-// (EVO_AUTH_PROXY_SECRET, and the credentials of providers the skeleton does not enable) is commented out, because
-// fromEnv refuses a variable that is set but empty (ARC-0031). A variable the command line owns
-// (EVO_AUTH_STAGED_SIGNING_KEY) is left out: the command line writes it.
+// requires is an empty assignment, and every other one (EVO_AUTH_PROXY_SECRET) is commented out, because fromEnv
+// refuses a variable that is set but empty (ARC-0031). The definition's two provider credential patterns are written
+// out by the naming rule (ARC-0043) as both variables, empty, for each provider the skeleton configures. A variable
+// the command line owns (EVO_AUTH_STAGED_SIGNING_KEY) is left out: the command line writes it.
 
 import { readFileSync, statSync } from "node:fs";
 import { isAbsolute, join, normalize, resolve } from "node:path";
 
 import { Refusal } from "./key-file.js";
-import { ENV_VARIABLES, PROVIDER_CREDENTIALS, type EnvVariableDefinition } from "../config/definition.js";
+import { ENV_VARIABLES, providerCredentialNames, type EnvVariableDefinition } from "../config/definition.js";
 import { github } from "../providers/github.js";
 
 export const CONFIG_FILE = "evo-auth.config.ts";
 export const ENV_EXAMPLE_FILE = ".env.example";
 
-/** The id of the one provider the skeleton enables, read from the provider itself. */
-const SKELETON_PROVIDER = github().id;
+/** The ids of the providers the skeleton configures, read from the providers themselves. */
+const SKELETON_PROVIDERS: readonly string[] = [github().id];
 
 /**
  * The config skeleton: valid as written for local development. It enables GitHub, so the auth deployment refuses to
  * start until GitHub's client id and secret are set, rather than starting with no way to sign in.
  */
 export function configSkeleton(): string {
-  const credentials = PROVIDER_CREDENTIALS[SKELETON_PROVIDER];
-  if (credentials === undefined) throw new Error(`the config definition has no credential variables for provider ${SKELETON_PROVIDER}`);
+  const credentials = providerCredentialNames(github().id);
   return [
     "// evo-auth configuration: one module, shared by the app server and the auth deployment.",
     "// Secrets never go here. They are EVO_AUTH_* environment variables: see .env.example.",
@@ -45,12 +44,20 @@ export function configSkeleton(): string {
   ].join("\n");
 }
 
-/** True for a variable the auth deployment cannot start without when the skeleton's config is used. */
-function requiredBySkeleton(variable: EnvVariableDefinition): boolean {
-  return variable.requiredIn.includes("auth") && (variable.provider === undefined || variable.provider === SKELETON_PROVIDER);
+/**
+ * The variable names one definition row stands for: its own name, or for a provider credential pattern the name the
+ * naming rule gives for each provider the skeleton configures.
+ */
+function namesOf(variable: EnvVariableDefinition): readonly string[] {
+  if (variable.provider === undefined) return [variable.name];
+  const part = variable.secret ? "clientSecret" : "clientId";
+  return SKELETON_PROVIDERS.map((id) => providerCredentialNames(id)[part]);
 }
 
-/** .env.example: every EVO_AUTH_* name of the config definition, the required ones empty, the rest commented out. */
+/**
+ * .env.example: every EVO_AUTH_* name of the config definition, the ones the auth role requires empty, the rest
+ * commented out; both credential variables of each provider the skeleton configures, empty.
+ */
 export function envExample(): string {
   const lines = [
     "# evo-auth environment variables. Copy this file to a git-ignored env file and fill in the empty values.",
@@ -62,7 +69,8 @@ export function envExample(): string {
   for (const variable of ENV_VARIABLES.filter((candidate) => candidate.ownedBy === undefined)) {
     lines.push("", `# ${variable.purpose}`);
     if (variable.strength !== null) lines.push(`# Format: ${variable.strength}.`);
-    lines.push(requiredBySkeleton(variable) ? `${variable.name}=` : `# ${variable.name}=`);
+    const required = variable.requiredIn.includes("auth");
+    for (const name of namesOf(variable)) lines.push(required ? `${name}=` : `# ${name}=`);
   }
   return `${lines.join("\n")}\n`;
 }

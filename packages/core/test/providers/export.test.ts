@@ -40,7 +40,7 @@ describe("the package root", () => {
   });
 
   it("builds github()'s authorize URL on GitHub's login origin", () => {
-    const url = new URL(root.github().authorizationUrl({ clientId: "c", state: "s", codeChallenge: "x", redirectUri: "https://app.example.com/auth/github/callback" }));
+    const url = new URL(root.github().authorizationUrl({ clientId: "c", state: "s", codeChallenge: "x", redirectUri: "https://app.example.com/auth/github/callback", reauthenticate: false }));
     expect(`${url.origin}${url.pathname}`).toBe("https://github.com/login/oauth/authorize");
   });
 
@@ -49,7 +49,7 @@ describe("the package root", () => {
     expect(Object.keys(root)).not.toContain("githubAt");
   });
 
-  it("gives a type error for github({ apiBase }), a public GithubOptions and the provider interface", () => {
+  it("gives a type error for github({ apiBase }) and a public GithubOptions, and types github() as the public Provider", () => {
     const result = compile(["--noEmit", "github-export-types.ts"], join(here, "fixtures"));
     expect(result.output).toBe("");
     expect(result.status).toBe(0);
@@ -84,7 +84,7 @@ describe("the testing entry", () => {
     const origins = { loginBase: "http://127.0.0.1:1", apiBase: "http://127.0.0.1:1" };
     const made = testing.githubForTesting(origins);
     expect(Object.keys(made).sort()).toEqual(Object.keys(githubAt("githubForTesting", origins)).sort());
-    const url = new URL(made.authorizationUrl({ clientId: "c", state: "s", codeChallenge: "x", redirectUri: "https://app.example.com/auth/github/callback" }));
+    const url = new URL(made.authorizationUrl({ clientId: "c", state: "s", codeChallenge: "x", redirectUri: "https://app.example.com/auth/github/callback", reauthenticate: false }));
     expect(url.origin).toBe("http://127.0.0.1:1");
   });
 });

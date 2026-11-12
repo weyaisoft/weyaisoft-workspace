@@ -2,7 +2,7 @@
 // The definition table lists every setting of ARC-0004 and every EVO_AUTH_* name, each with type, default, limits
 // and doc text, and holds no secret field.
 import { describe, expect, it } from "vitest";
-import { ENV_VARIABLES, PROVIDER_CREDENTIALS, RATE_LIMIT_BUCKETS, SETTINGS } from "../../src/config/index.js";
+import { ENV_VARIABLES, RATE_LIMIT_BUCKETS, SETTINGS, providerCredentialNames } from "../../src/config/index.js";
 
 const EXPECTED_SETTINGS = [
   "publicUrl",
@@ -55,8 +55,8 @@ const EXPECTED_ENV = [
   "EVO_AUTH_SIGNING_KEY",
   "EVO_AUTH_STAGED_SIGNING_KEY",
   "EVO_AUTH_PUBLIC_KEYS",
-  "EVO_AUTH_GITHUB_CLIENT_ID",
-  "EVO_AUTH_GITHUB_CLIENT_SECRET",
+  "EVO_AUTH_{ID}_CLIENT_ID",
+  "EVO_AUTH_{ID}_CLIENT_SECRET",
 ];
 
 describe("configuration definition", () => {
@@ -161,12 +161,15 @@ describe("configuration definition", () => {
     expect(by.get("EVO_AUTH_PROXY_SECRET")?.requiredIn).toEqual(["proxy"]);
   });
 
-  it("maps each provider's credentials to listed variables", () => {
-    const names = new Set(ENV_VARIABLES.map((v) => v.name));
-    for (const [id, credentials] of Object.entries(PROVIDER_CREDENTIALS)) {
-      expect(names.has(credentials.clientId), id).toBe(true);
-      expect(names.has(credentials.clientSecret), id).toBe(true);
-    }
+  it("documents the provider credential pattern once, as two rows read by role auth, the secret one marked secret", () => {
+    const rows = ENV_VARIABLES.filter((v) => v.provider !== undefined);
+    expect(rows.map((v) => [v.name, v.provider, v.roles, v.secret])).toEqual([
+      ["EVO_AUTH_{ID}_CLIENT_ID", "{id}", ["auth"], false],
+      ["EVO_AUTH_{ID}_CLIENT_SECRET", "{id}", ["auth"], true],
+    ]);
+    // The rule's names for github() fill the pattern.
+    const github = providerCredentialNames("github");
+    expect(rows.map((v) => v.name.replace("{ID}", "GITHUB"))).toEqual([github.clientId, github.clientSecret]);
   });
 
   it("is frozen", () => {

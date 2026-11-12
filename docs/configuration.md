@@ -65,9 +65,12 @@ Everything the auth endpoints answer is under `basePath`, matched exactly: no tr
 
 ## Providers
 
-`providers` lists the enabled sign-in providers. `github()` takes no options. It reads `EVO_AUTH_GITHUB_CLIENT_ID` and `EVO_AUTH_GITHUB_CLIENT_SECRET` through `fromEnv`; both are required once it is enabled. See [Register a GitHub OAuth app](github-oauth-app.md). The label on the sign-in button comes from the provider (`GitHub`); to change the text, use the [React strings](react.md#one-providers-button).
+`providers` lists the enabled sign-in providers: `github()`, which takes no options, or a provider object you write yourself (see [Sign-in providers](providers.md)). `validateConfig` checks each one's shape, whichever way it was made, and refuses two with the same id.
+
+A provider's id is a lower-case letter followed by 1 to 31 lower-case letters or digits, and its client id and secret are the variables `EVO_AUTH_{ID}_CLIENT_ID` and `EVO_AUTH_{ID}_CLIENT_SECRET`, with the id in upper case. So `github()` reads `EVO_AUTH_GITHUB_CLIENT_ID` and `EVO_AUTH_GITHUB_CLIENT_SECRET`, and a provider with id `acme` reads `EVO_AUTH_ACME_CLIENT_ID` and `EVO_AUTH_ACME_CLIENT_SECRET`. Only the auth role reads them, the first time `createAuth` asks for that provider, and `createAuth` refuses to start while either is missing for a configured provider. See [Register a GitHub OAuth app](github-oauth-app.md). The label on the sign-in button comes from the provider (`GitHub`); to change the text, use the [React strings](react.md#one-providers-button).
 
 ## See also
 
+- [Sign-in providers](providers.md): the provider object, writing your own, and the credential variables.
 - [Security model](security-model.md)
 - [The command line](command-line.md): `evo-auth check` validates the config and the environment together.

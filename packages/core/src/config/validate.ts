@@ -6,24 +6,18 @@
 import {
   BASE_PATH_PATTERN,
   PROVIDER_FUNCTIONS,
+  PROVIDER_ID_PATTERN,
   PROVIDER_KINDS,
   PROVIDER_MEMBERS,
   SETTINGS,
   type RateLimitBucket,
   type SettingDefinition,
 } from "./definition.js";
+import type { Provider } from "../providers/types.js";
 import { checkRedirectTarget } from "../redirect/target.js";
 
-/** A provider as the configuration sees it (ARC-0009). The provider task defines the full interface. */
-export interface ConfigProvider {
-  readonly id: string;
-  readonly kind: "oauth2";
-  /** The text on the provider's sign-in button: non-empty, with no control character. */
-  readonly label: string;
-  readonly authorizationUrl: (...args: never[]) => unknown;
-  readonly exchangeCode: (...args: never[]) => unknown;
-  readonly fetchProfile: (...args: never[]) => unknown;
-}
+/** A provider as the configuration holds it: the public Provider type (ARC-0040), under the name config exports. */
+export type ConfigProvider = Provider;
 
 export interface RateLimitInput {
   readonly limit?: number;
@@ -107,7 +101,6 @@ const GROUPS: ReadonlySet<string> = new Set(
 
 const SAFE_KEY = /^[A-Za-z0-9_$-]{1,64}$/;
 const COOKIE_PREFIX = /^[a-z0-9]+$/;
-const PROVIDER_ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const LOOPBACK_V4 = /^127\.\d{1,3}\.\d{1,3}\.\d{1,3}$/;
 const PATH_BASE = "http://base.invalid";
 
@@ -253,7 +246,8 @@ function checkString(setting: SettingDefinition, value: string): Problem {
 /** What checkLeaf returns for a value it refused. */
 const INVALID: unique symbol = Symbol("invalid");
 
-const NOT_PLAIN_PROVIDER = "must be a plain object as returned by a provider factory, with plain data members";
+const NOT_PLAIN_PROVIDER = "must be a plain object whose members are own data properties, such as a provider factory returns";
+const PROVIDER_ID_RULE = "must be a lower-case letter followed by 1 to 31 lower-case letters or digits";
 
 /**
  * Reads a provider's members once, from own data properties of a plain object. A class instance or a getter is
@@ -272,7 +266,12 @@ function readProvider(provider: unknown): Record<string, unknown> | undefined {
   return record;
 }
 
-/** Checks the provider list. Returns a new list of new frozen provider objects (functions by reference). */
+/**
+ * Checks the provider list (ARC-0004, ARC-0040): every provider's generic shape, whichever way it was made, since an
+ * object the app writes itself passes through no factory. Each refusal names the provider by its place in the list,
+ * and by its id once the id is valid, which the grammar keeps to letters and digits. Returns a new list of new frozen
+ * provider objects (functions by reference).
+ */
 function checkProviders(value: unknown, issues: ConfigIssue[]): unknown {
   const list = copyList(value);
   if (list === undefined) {
@@ -280,7 +279,7 @@ function checkProviders(value: unknown, issues: ConfigIssue[]): unknown {
     return INVALID;
   }
   const before = issues.length;
-  const seen = new Set<string>();
+  const firstAt = new Map<string, string>();
   const copies: Record<string, unknown>[] = [];
   list.forEach((provider: unknown, index) => {
     const at = `providers[${index}]`;
@@ -289,29 +288,30 @@ function checkProviders(value: unknown, issues: ConfigIssue[]): unknown {
       issues.push({ setting: at, problem: NOT_PLAIN_PROVIDER });
       return;
     }
-    for (const key of Object.keys(record)) {
-      if (!(PROVIDER_MEMBERS as readonly string[]).includes(key)) {
-        issues.push({ setting: `${at}.${displayKey(key)}`, problem: "is not a provider member" });
-      }
-    }
     copies.push(Object.freeze({ ...record }));
     const id = record["id"];
-    if (typeof id !== "string" || !PROVIDER_ID.test(id)) {
-      issues.push({ setting: `${at}.id`, problem: "must be lower-case letters, digits and single hyphens" });
-    } else if (seen.has(id)) {
-      issues.push({ setting: `${at}.id`, problem: "is already used by another provider" });
+    const validId = typeof id === "string" && PROVIDER_ID_PATTERN.test(id);
+    const named = validId ? ` (provider ${id})` : "";
+    const refuse = (member: string, problem: string): void => {
+      issues.push({ setting: `${at}${member}`, problem: `${problem}${named}` });
+    };
+    for (const key of Object.keys(record)) {
+      if (!(PROVIDER_MEMBERS as readonly string[]).includes(key)) refuse(`.${displayKey(key)}`, "is not a provider member");
+    }
+    if (!validId) {
+      refuse(".id", PROVIDER_ID_RULE);
     } else {
-      seen.add(id);
+      const first = firstAt.get(id);
+      if (first !== undefined) refuse(".id", `is already used by ${first}`);
+      else firstAt.set(id, at);
     }
-    if (!(PROVIDER_KINDS as readonly unknown[]).includes(record["kind"])) {
-      issues.push({ setting: `${at}.kind`, problem: "must be oauth2" });
-    }
+    if (!(PROVIDER_KINDS as readonly unknown[]).includes(record["kind"])) refuse(".kind", `must be ${PROVIDER_KINDS.join(" or ")}`);
     const label = record["label"];
     if (typeof label !== "string" || label === "" || hasControl(label)) {
-      issues.push({ setting: `${at}.label`, problem: "must be non-empty text with no control character" });
+      refuse(".label", "must be non-empty text with no control character");
     }
     for (const member of PROVIDER_FUNCTIONS) {
-      if (typeof record[member] !== "function") issues.push({ setting: `${at}.${member}`, problem: "must be a function" });
+      if (typeof record[member] !== "function") refuse(`.${member}`, "must be a function");
     }
   });
   return issues.length === before ? copies : INVALID;

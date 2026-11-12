@@ -234,8 +234,8 @@ Every setting appears once, in the order the definition lists it.
 
 - Type: `Provider[]`
 - Default: none; the setting is required
-- Limits: a list of provider objects, each with a unique id of lower-case letters, digits and hyphens, kind oauth2, a label (non-empty text with no control character), and the functions authorizationUrl, exchangeCode and fetchProfile
-- Description: The enabled sign-in providers, for example `[github()]`.
+- Limits: a list of plain provider objects with exactly six own data members: a unique id (a lower-case letter, then 1 to 31 lower-case letters or digits), kind oauth2 or oidc, a label (non-empty text with no control character), and the functions authorizationUrl, exchangeCode and fetchProfile
+- Description: The enabled sign-in providers, for example `[github()]`, or a provider object the app writes itself. Each provider's client id and secret are the variables `EVO_AUTH_{ID}_CLIENT_ID` and `EVO_AUTH_{ID}_CLIENT_SECRET`, with its id in upper case.
 
 ## Environment variables
 
@@ -277,16 +277,16 @@ Every variable appears once, in the order the definition lists it.
 - Purpose: The public key set: the active key plus any retiring ones, each retiring key with a removeAfter time. Published at `{publicUrl}/.well-known/jwks.json`.
 - Strength rule: a JSON list of ES256 (P-256) public JWKs that contains the active key
 
-### `EVO_AUTH_GITHUB_CLIENT_ID`
+### `EVO_AUTH_{ID}_CLIENT_ID`
 
-- Read by: `auth` (required); read only when the `github` provider is enabled
+- Read by: `auth` (required); read only when the `{id}` provider is enabled
 - Holds a secret: no
-- Purpose: The client id of the GitHub OAuth app. Read only when the `github` provider is enabled.
+- Purpose: The client id of the OAuth app registered with one provider. `{ID}` is the provider's id in upper case, so `github()` reads `EVO_AUTH_GITHUB_CLIENT_ID` and a provider with id `acme` reads `EVO_AUTH_ACME_CLIENT_ID`. Required for each provider in `providers`, read only for those.
 - Strength rule: none stated
 
-### `EVO_AUTH_GITHUB_CLIENT_SECRET`
+### `EVO_AUTH_{ID}_CLIENT_SECRET`
 
-- Read by: `auth` (required); read only when the `github` provider is enabled
+- Read by: `auth` (required); read only when the `{id}` provider is enabled
 - Holds a secret: yes
-- Purpose: The client secret of the GitHub OAuth app. Read only when the `github` provider is enabled.
+- Purpose: The client secret of the OAuth app registered with one provider. `{ID}` is the provider's id in upper case, so `github()` reads `EVO_AUTH_GITHUB_CLIENT_SECRET` and a provider with id `acme` reads `EVO_AUTH_ACME_CLIENT_SECRET`. Required for each provider in `providers`, read only for those.
 - Strength rule: none stated

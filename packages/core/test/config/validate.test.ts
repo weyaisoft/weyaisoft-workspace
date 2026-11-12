@@ -224,14 +224,14 @@ const badCases: BadCase[] = [
   { name: "provider with an unknown member", config: withSetting("providers", [{ ...github(), clientSecret: "zq-sentinel-secret" }]), setting: "providers[0].clientSecret", value: "zq-sentinel-secret" },
   { name: "provider id upper case", config: withSetting("providers", [{ ...github(), id: "ZqHub" }]), setting: "providers[0].id", value: "ZqHub" },
   { name: "provider ids repeated", config: withSetting("providers", [github(), github()]), setting: "providers[1].id" },
-  { name: "provider kind oidc", config: withSetting("providers", [{ ...github(), kind: "oidc" }]), setting: "providers[0].kind", value: "oidc" },
+  { name: "provider kind saml", config: withSetting("providers", [{ ...github(), kind: "saml" }]), setting: "providers[0].kind", value: "saml" },
   { name: "provider without a function", config: withSetting("providers", [{ ...github(), fetchProfile: "zq-sentinel" }]), setting: "providers[0].fetchProfile", value: "zq-sentinel" },
   { name: "provider without a label", config: withSetting("providers", [(({ label: _label, ...rest }) => rest)(github())]), setting: "providers[0].label" },
   { name: "provider with an empty label", config: withSetting("providers", [{ ...github(), label: "" }]), setting: "providers[0].label" },
   { name: "provider with a label that is not text", config: withSetting("providers", [{ ...github(), label: 7 }]), setting: "providers[0].label" },
   { name: "provider with a control character in the label", config: withSetting("providers", [{ ...github(), label: "Git\u0007zq-sentinel" }]), setting: "providers[0].label", value: "zq-sentinel" },
   { name: "provider with a newline in the label", config: withSetting("providers", [{ ...github(), label: "Git\nHub" }]), setting: "providers[0].label" },
-  { name: "second provider with a bad label", config: withSetting("providers", [github(), { ...github(), id: "git-lab", label: "" }]), setting: "providers[1].label" },
+  { name: "second provider with a bad label", config: withSetting("providers", [github(), { ...github(), id: "gitlab", label: "" }]), setting: "providers[1].label" },
   // Providers are plain objects read once.
   { name: "provider as a class instance", config: withSetting("providers", [new ClassProvider()]), setting: "providers[0]", value: "zq-class" },
   {
@@ -449,7 +449,7 @@ describe("TST-0057 configuration validator", () => {
       clockSkewSeconds: 0,
       refresh: { reuseGraceSeconds: 0 },
       rateLimits: { redirect_fallback: { limit: 3 } },
-      providers: [github(), { ...github(), id: "git-lab" }],
+      providers: [github(), { ...github(), id: "gitlab" }],
     });
     expect(config.appId).toBe("my-app");
     expect(config.cookies).toEqual({ prefix: "app2", devMode: false });
@@ -457,7 +457,7 @@ describe("TST-0057 configuration validator", () => {
     expect(config.refresh.reuseGraceSeconds).toBe(0);
     expect(config.rateLimits.redirect_fallback).toEqual({ limit: 3, windowSeconds: 600 });
     expect(config.rateLimits.redirect_fallback_site).toEqual({ limit: 100, windowSeconds: 600 });
-    expect(config.providers.map((p) => p.id)).toEqual(["github", "git-lab"]);
+    expect(config.providers.map((p) => p.id)).toEqual(["github", "gitlab"]);
   });
 
   it.each(["http://localhost:3000/auth", "http://127.0.0.1:5173/auth", "http://127.8.9.10/auth", "http://[::1]:3000/auth"])(

@@ -6,11 +6,11 @@ import { inspect } from "node:util";
 
 import { beforeAll, describe, expect, it, vi } from "vitest";
 
-import { ENV_VARIABLES, PROVIDER_CREDENTIALS } from "../../src/config/definition.js";
+import { ENV_VARIABLES } from "../../src/config/definition.js";
 import { exportPrivateJwk, exportPublicJwk, jwkThumbprint } from "../../src/crypto/ecdsa.js";
 import { base64urlDecode, base64urlEncode } from "../../src/crypto/encoding.js";
 import { randomBytes } from "../../src/crypto/random.js";
-import { bindVariable, checkProviderVariables } from "../../src/secrets/bind.js";
+import { bindProviderPattern, bindVariable } from "../../src/secrets/bind.js";
 import {
   type SecretsEnv,
   SecretsError,
@@ -238,12 +238,14 @@ describe("the variables come from the config definition", () => {
     expect(() => bindVariable(ENV_VARIABLES, GITHUB_ID, ["auth"])).toThrow("is not in the config definition");
   });
 
-  it("checking the provider names throws when the definition lacks one", () => {
-    expect(() => checkProviderVariables(ENV_VARIABLES, PROVIDER_CREDENTIALS)).not.toThrow();
-    const without = ENV_VARIABLES.filter((v) => v.name !== GITHUB_SECRET);
-    expect(() => checkProviderVariables(without, PROVIDER_CREDENTIALS)).toThrow(
-      `secrets: ${GITHUB_SECRET} is not in the config definition as a credential of provider github`,
+  it("binding the provider credential pattern throws when the definition lacks a row or gives it another role", () => {
+    expect(() => bindProviderPattern(ENV_VARIABLES)).not.toThrow();
+    const without = ENV_VARIABLES.filter((v) => v.name !== "EVO_AUTH_{ID}_CLIENT_SECRET");
+    expect(() => bindProviderPattern(without)).toThrow(
+      "secrets: the config definition does not list EVO_AUTH_{ID}_CLIENT_SECRET as a provider credential read by role auth",
     );
+    const otherRoles = ENV_VARIABLES.map((v) => (v.name === "EVO_AUTH_{ID}_CLIENT_ID" ? { ...v, roles: ["auth", "render"] as const } : v));
+    expect(() => bindProviderPattern(otherRoles)).toThrow("EVO_AUTH_{ID}_CLIENT_ID as a provider credential read by role auth");
   });
 
   it("each variable is required exactly in the roles the definition says", () => {
@@ -318,7 +320,10 @@ describe("fromEnv refuses a missing or faulty variable by name, never by value",
     [GITHUB_ID, "auth", REMOVE_OR_GIVE],
     [GITHUB_SECRET, "auth", REMOVE_OR_GIVE],
   ] as const)("refuses %s set but empty in role %s, by name and saying what to do", (name, role, problem) => {
-    const refusal = expectRefused(() => fromEnv(envWith({ [name]: "" }), role as "auth"), [name], complete);
+    // A provider's variables are read when its credentials are first asked for (ARC-0043), not by fromEnv itself.
+    const env = envWith({ [name]: "" });
+    const load = name === GITHUB_ID || name === GITHUB_SECRET ? () => fromEnv(env, "auth").providerCredentials("github") : () => fromEnv(env, role as "auth");
+    const refusal = expectRefused(load, [name], complete);
     expect(refusal.issues).toEqual([{ variable: name, problem }]);
     expect(refusal.message).toContain(`${name}: ${problem}`);
   });
@@ -382,16 +387,16 @@ describe("fromEnv refuses a missing or faulty variable by name, never by value",
   it("loads a provider only when both of its variables are present", () => {
     expect(fromEnv(envWith({ [GITHUB_ID]: undefined, [GITHUB_SECRET]: undefined }), "auth").providerCredentials("github")).toBeNull();
     const idOnly = envWith({ [GITHUB_SECRET]: undefined });
-    expectRefused(() => fromEnv(idOnly, "auth"), [GITHUB_SECRET], idOnly);
+    expectRefused(() => fromEnv(idOnly, "auth").providerCredentials("github"), [GITHUB_SECRET], idOnly);
     const secretOnly = envWith({ [GITHUB_ID]: undefined });
-    expectRefused(() => fromEnv(secretOnly, "auth"), [GITHUB_ID], secretOnly);
-    const empty = expectRefused(() => fromEnv(envWith({ [GITHUB_SECRET]: "" }), "auth"), [GITHUB_SECRET], complete);
+    expectRefused(() => fromEnv(secretOnly, "auth").providerCredentials("github"), [GITHUB_ID], secretOnly);
+    const empty = expectRefused(() => fromEnv(envWith({ [GITHUB_SECRET]: "" }), "auth").providerCredentials("github"), [GITHUB_SECRET], complete);
     expect(empty.issues[0]!.problem).toBe("is set but empty; remove it or give it a value");
   });
 
   it("counts a provider variable that is not a string as unset, so its pair is refused by name", () => {
     const env = { ...complete, [GITHUB_ID]: 42 } as unknown as SecretsEnv;
-    const refusal = expectRefused(() => fromEnv(env, "auth"), [GITHUB_ID], complete);
+    const refusal = expectRefused(() => fromEnv(env, "auth").providerCredentials("github"), [GITHUB_ID], complete);
     expect(refusal.issues[0]!.problem).toBe("is not set");
   });
 
@@ -460,7 +465,7 @@ describe("an environment that behaves like Convex's process.env", () => {
     const malformed = envWith({ [MASTER]: "not base64url!", [SIGNING]: "{}" });
     expectRefused(() => fromEnv(convexLike(malformed).env, "auth"), [MASTER, SIGNING], malformed);
     const half = envWith({ [GITHUB_SECRET]: undefined });
-    expectRefused(() => fromEnv(convexLike(half).env, "auth"), [GITHUB_SECRET], complete);
+    expectRefused(() => fromEnv(convexLike(half).env, "auth").providerCredentials("github"), [GITHUB_SECRET], complete);
   });
 });
 
