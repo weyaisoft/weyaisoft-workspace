@@ -15,7 +15,7 @@ import { createMemoryAdapter, createMemoryClock } from "../../src/testing/index.
 const fn = () => undefined;
 const rateLimits = validateConfig({
   publicUrl: "https://app.example.com/auth",
-  providers: [{ id: "github", kind: "oauth2", authorizationUrl: fn, exchangeCode: fn, fetchProfile: fn }],
+  providers: [{ id: "github", kind: "oauth2", label: "GitHub", authorizationUrl: fn, exchangeCode: fn, fetchProfile: fn }],
   rateLimits: { callback_refusal: { limit: 5, windowSeconds: 600 } },
 }).rateLimits;
 const key = await deriveClientAddressKey(randomBytes(32));

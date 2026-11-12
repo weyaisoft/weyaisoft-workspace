@@ -8,7 +8,7 @@ import { createCookies, type SignedInCookieValues } from "../../src/cookies/inde
 import { newNonce, newSessionId, randomBytes, base64urlEncode } from "../../src/crypto/index.js";
 
 const fn = (): undefined => undefined;
-const github = () => ({ id: "github", kind: "oauth2", authorizationUrl: fn, exchangeCode: fn, fetchProfile: fn });
+const github = () => ({ id: "github", kind: "oauth2", label: "GitHub", authorizationUrl: fn, exchangeCode: fn, fetchProfile: fn });
 
 function production(extra: Record<string, unknown> = {}): AuthConfig {
   return validateConfig({ publicUrl: "https://app.example.com/auth", providers: [github()], ...extra });

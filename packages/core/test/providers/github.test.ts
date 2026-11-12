@@ -488,14 +488,15 @@ describe("the endpoints", () => {
 });
 
 describe("the provider object", () => {
-  it("is a new plain object each call with exactly the five interface members", () => {
+  it("is a new plain object each call with exactly the six interface members", () => {
     const first = github();
     const second = github();
     expect(first).not.toBe(second);
-    expect(Object.keys(first).sort()).toEqual(["authorizationUrl", "exchangeCode", "fetchProfile", "id", "kind"]);
+    expect(Object.keys(first).sort()).toEqual(["authorizationUrl", "exchangeCode", "fetchProfile", "id", "kind", "label"]);
     expect(Object.getPrototypeOf(first)).toBe(Object.prototype);
     expect(first.id).toBe("github");
     expect(first.kind).toBe("oauth2");
+    expect(first.label).toBe("GitHub");
     for (const member of ["authorizationUrl", "exchangeCode", "fetchProfile"] as const) expect(typeof first[member]).toBe("function");
     for (const descriptor of Object.values(Object.getOwnPropertyDescriptors(first))) expect("value" in descriptor).toBe(true);
   });

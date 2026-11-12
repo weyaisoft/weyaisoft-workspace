@@ -6,11 +6,12 @@ import { ConfigError, SETTINGS, checkConfig, validateConfig } from "../../src/co
 import { validateRedirect } from "../../src/redirect/index.js";
 
 const fn = (): undefined => undefined;
-const github = () => ({ id: "github", kind: "oauth2", authorizationUrl: fn, exchangeCode: fn, fetchProfile: fn });
+const github = () => ({ id: "github", kind: "oauth2", label: "GitHub", authorizationUrl: fn, exchangeCode: fn, fetchProfile: fn });
 
 /** A provider built as a class: refused, since its prototype methods and getters can change after validation. */
 class ClassProvider {
   readonly kind = "oauth2";
+  readonly label = "GitHub";
   get id(): string {
     return "zq-class";
   }
@@ -225,6 +226,12 @@ const badCases: BadCase[] = [
   { name: "provider ids repeated", config: withSetting("providers", [github(), github()]), setting: "providers[1].id" },
   { name: "provider kind oidc", config: withSetting("providers", [{ ...github(), kind: "oidc" }]), setting: "providers[0].kind", value: "oidc" },
   { name: "provider without a function", config: withSetting("providers", [{ ...github(), fetchProfile: "zq-sentinel" }]), setting: "providers[0].fetchProfile", value: "zq-sentinel" },
+  { name: "provider without a label", config: withSetting("providers", [(({ label: _label, ...rest }) => rest)(github())]), setting: "providers[0].label" },
+  { name: "provider with an empty label", config: withSetting("providers", [{ ...github(), label: "" }]), setting: "providers[0].label" },
+  { name: "provider with a label that is not text", config: withSetting("providers", [{ ...github(), label: 7 }]), setting: "providers[0].label" },
+  { name: "provider with a control character in the label", config: withSetting("providers", [{ ...github(), label: "Git\u0007zq-sentinel" }]), setting: "providers[0].label", value: "zq-sentinel" },
+  { name: "provider with a newline in the label", config: withSetting("providers", [{ ...github(), label: "Git\nHub" }]), setting: "providers[0].label" },
+  { name: "second provider with a bad label", config: withSetting("providers", [github(), { ...github(), id: "git-lab", label: "" }]), setting: "providers[1].label" },
   // Providers are plain objects read once (review round 1, item 3).
   { name: "provider as a class instance", config: withSetting("providers", [new ClassProvider()]), setting: "providers[0]", value: "zq-class" },
   {
@@ -245,7 +252,7 @@ const badCases: BadCase[] = [
     name: "provider with an own __proto__ key",
     config: withSetting("providers", [
       Object.defineProperty({}, "__proto__", {
-        value: { id: "zqproto", kind: "oauth2", authorizationUrl: fn, exchangeCode: fn, fetchProfile: fn },
+        value: { id: "zqproto", kind: "oauth2", label: "GitHub", authorizationUrl: fn, exchangeCode: fn, fetchProfile: fn },
         enumerable: true,
         writable: true,
         configurable: true,
@@ -257,7 +264,7 @@ const badCases: BadCase[] = [
   {
     name: "provider spread from JSON with __proto__",
     config: withSetting("providers", [
-      { ...(JSON.parse('{"__proto__":{"id":"zqproto","kind":"oauth2"}}') as object), authorizationUrl: fn, exchangeCode: fn, fetchProfile: fn },
+      { ...(JSON.parse('{"__proto__":{"id":"zqproto","kind":"oauth2"}}') as object), label: "GitHub", authorizationUrl: fn, exchangeCode: fn, fetchProfile: fn },
     ]),
     setting: "providers[0].__proto__",
     value: "zqproto",
