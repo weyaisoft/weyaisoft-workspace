@@ -7,7 +7,7 @@
 // revokeAllSessions, banUser and deleteUser are flag-first (ARC-0036), and deleteUser asks for no reverification,
 // because server code is trusted. No HTTP route calls these methods (REQ-0022).
 //
-// The metadata types: AuthUser, which the server API returns, carries publicMetadata and privateMetadata; PublicUser,
+// The metadata types: AuthApiUser, which the server API returns, carries publicMetadata and privateMetadata; PublicUser,
 // the user type for the React package, carries publicMetadata only, so privateMetadata is not reachable from it
 // (REQ-0068). An app passes its two metadata shapes once, as the type arguments of createAuthApi.
 
@@ -27,7 +27,7 @@ import type {
 export { LIST_USERS_PAGE_LIMIT };
 
 /** A user as the server API returns them: both metadata objects, typed by the app. Times are milliseconds since the epoch. */
-export interface AuthUser<PublicMeta extends Metadata = Metadata, PrivateMeta extends Metadata = Metadata> {
+export interface AuthApiUser<PublicMeta extends Metadata = Metadata, PrivateMeta extends Metadata = Metadata> {
   readonly id: string;
   readonly displayName: string;
   readonly avatarUrl: string | null;
@@ -54,7 +54,7 @@ export interface PublicUser<PublicMeta extends Metadata = Metadata> {
 
 /** One page of listUsers. `nextCursor` is null when no user follows. */
 export interface AuthUserPage<PublicMeta extends Metadata = Metadata, PrivateMeta extends Metadata = Metadata> {
-  readonly users: readonly AuthUser<PublicMeta, PrivateMeta>[];
+  readonly users: readonly AuthApiUser<PublicMeta, PrivateMeta>[];
   readonly nextCursor: string | null;
 }
 
@@ -67,7 +67,7 @@ export interface ListUsersOptions {
 
 export interface AuthApi<PublicMeta extends Metadata = Metadata, PrivateMeta extends Metadata = Metadata> {
   /** The user, or null when no user has that id. */
-  getUser(userId: string): Promise<AuthUser<PublicMeta, PrivateMeta> | null>;
+  getUser(userId: string): Promise<AuthApiUser<PublicMeta, PrivateMeta> | null>;
   /** One page of users in creation order. */
   listUsers(options?: ListUsersOptions): Promise<AuthUserPage<PublicMeta, PrivateMeta>>;
   /** Ends every session of the user at once and refuses their sessions until unbanUser. */
@@ -115,7 +115,7 @@ const STORAGE_OPERATIONS = Object.freeze([
 const LIST_OPTION_KEYS: ReadonlySet<string | symbol> = new Set(["cursor", "limit"]);
 
 /** The user row as the server API returns it: every field by name, the row's own document id as `id`. */
-function toAuthUser<PublicMeta extends Metadata, PrivateMeta extends Metadata>(row: UserDoc): AuthUser<PublicMeta, PrivateMeta> {
+function toAuthApiUser<PublicMeta extends Metadata, PrivateMeta extends Metadata>(row: UserDoc): AuthApiUser<PublicMeta, PrivateMeta> {
   return {
     id: row._id,
     displayName: row.displayName,
@@ -159,12 +159,12 @@ export function createAuthApi<PublicMeta extends Metadata = Metadata, PrivateMet
   return Object.freeze({
     async getUser(userId: string) {
       const row = await storage.getUser(userId);
-      return row === null ? null : toAuthUser<PublicMeta, PrivateMeta>(row);
+      return row === null ? null : toAuthApiUser<PublicMeta, PrivateMeta>(row);
     },
     async listUsers(options?: ListUsersOptions) {
       const { cursor, limit } = listOptions(options);
       const page = await storage.listUsers(cursor, limit);
-      return { users: page.users.map((row) => toAuthUser<PublicMeta, PrivateMeta>(row)), nextCursor: page.nextCursor };
+      return { users: page.users.map((row) => toAuthApiUser<PublicMeta, PrivateMeta>(row)), nextCursor: page.nextCursor };
     },
     banUser: (userId: string) => storage.banUser(userId),
     unbanUser: (userId: string) => storage.unbanUser(userId),
