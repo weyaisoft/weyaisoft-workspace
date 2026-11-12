@@ -10,7 +10,7 @@ import { createCookies } from "../../src/cookies/index.js";
 import { base64urlEncode } from "../../src/crypto/encoding.js";
 import { randomBytes } from "../../src/crypto/random.js";
 import { AuthError, renderAuthError } from "../../src/errors/index.js";
-import { evoCookieHeader } from "../../src/proxy/headers.js";
+import { evoCookieHeader, upstreamRequestHeaders } from "../../src/proxy/headers.js";
 import { type AuthProxyOptions, createAuthProxy } from "../../src/proxy/index.js";
 import { type ProxySecrets, SecretsError, fromEnv } from "../../src/secrets/index.js";
 import { EVO_SET_COOKIES, type EchoServer, JSON_BODY, serveOverHttp, startEchoServer } from "./echo-server.js";
@@ -90,14 +90,14 @@ describe("request headers", () => {
       new Request(`${APP}/auth/echo`, {
         method: "POST",
         body: "{}",
-        headers: { ...sent, "X-Unlisted": "nope", Referer: `${APP}/page`, "Accept-Language": "en-GB", "X-Requested-With": "x", "Sec-Ch-Ua": "ua", "Sec-Purpose": "prefetch" },
+        headers: { ...sent, "X-Unlisted": "nope", Referer: `${APP}/page`, "Accept-Language": "en-GB", "X-Requested-With": "x", "Sec-Ch-Ua": "ua" },
       }),
     );
     for (const [name, value] of Object.entries(sent)) {
       expect(record.rawHeaders.filter(([n]) => n === name.toLowerCase())).toEqual([[name.toLowerCase(), value]]);
     }
     const names = record.rawHeaders.map(([n]) => n);
-    for (const name of ["x-unlisted", "referer", "x-requested-with", "sec-ch-ua", "sec-purpose"]) expect(names).not.toContain(name);
+    for (const name of ["x-unlisted", "referer", "x-requested-with", "sec-ch-ua"]) expect(names).not.toContain(name);
     // Accept-Language is not on the list; the runtime sends its own value in its place.
     expect(record.rawHeaders.filter(([n]) => n === "accept-language")).toEqual([["accept-language", "*"]]);
   });
@@ -146,6 +146,138 @@ describe("request headers", () => {
       ].sort(),
     );
     expect(record.rawHeaders.find(([n]) => n === "cookie")?.[1]).toBe(`${names.session}=abc; ${names.refresh}=r`);
+  });
+});
+
+describe("the exact request allowlist", () => {
+  // Written out here, not imported from the source, so a change to either list shows up as a failure.
+  const ALLOWED: [string, string][] = [
+    ["Authorization", "Bearer a.b.c"],
+    ["Origin", APP],
+    ["Content-Type", "application/json; charset=utf-8"],
+    ["Accept", "text/html,application/xhtml+xml;q=0.9,*/*;q=0.8"],
+    ["User-Agent", "Mozilla/5.0 (X11; Linux x86_64) Test/1.0"],
+    ["Sec-Fetch-Dest", "document"],
+    ["Sec-Fetch-Mode", "navigate"],
+    ["Sec-Fetch-Site", "same-origin"],
+    ["Sec-Fetch-User", "?1"],
+    ["Sec-Purpose", "prefetch;anonymous-client-ip"],
+    ["Purpose", "prefetch"],
+  ];
+
+  const values = (record: Echoed, name: string): string[] => record.rawHeaders.filter(([n]) => n === name).map(([, v]) => v);
+
+  /**
+   * What the upstream receives for a header sent with this value. Node's fetch always replaces Sec-Fetch-Mode with its
+   * own request mode, cors, whatever the proxy hands it (and it cannot send navigate at all); every other name arrives
+   * as sent.
+   */
+  const arrives = (name: string, value: string): string => (name === "Sec-Fetch-Mode" ? "cors" : value);
+
+  for (const [name, value] of ALLOWED) {
+    it(`forwards ${name} ${name === "Sec-Fetch-Mode" ? "to fetch, which replaces it with its own mode" : "exactly as sent"}`, async () => {
+      const record = await echoed(new Request(`${APP}/auth/echo`, { method: "POST", body: "{}", headers: { [name]: value } }));
+      expect(values(record, name.toLowerCase())).toEqual([arrives(name, value)]);
+    });
+  }
+
+  it("hands every listed header to fetch exactly as sent, Sec-Fetch-Mode included", () => {
+    const built = upstreamRequestHeaders(new Headers(ALLOWED), cookieNames);
+    expect([...built].sort()).toEqual(ALLOWED.map(([n, v]) => [n.toLowerCase(), v]).sort());
+  });
+
+  it("forwards Cookie, cut down to the evo cookies", async () => {
+    const record = await echoed(new Request(`${APP}/auth/echo`, { headers: { Cookie: `app=1; ${names.session}=abc` } }));
+    expect(values(record, "cookie")).toEqual([`${names.session}=abc`]);
+  });
+
+  it("forwards all twelve together, each exactly as sent", async () => {
+    const record = await echoed(
+      new Request(`${APP}/auth/echo`, { method: "POST", body: "{}", headers: [...ALLOWED, ["Cookie", `${names.uat}=0`]] }),
+    );
+    for (const [name, value] of ALLOWED) expect(values(record, name.toLowerCase()), name).toEqual([arrives(name, value)]);
+    expect(values(record, "cookie")).toEqual([`${names.uat}=0`]);
+  });
+
+  it("forwards Sec-Purpose sent in another letter case", async () => {
+    const record = await echoed(new Request(`${APP}/auth/echo`, { headers: { "SEC-PURPOSE": "prefetch" } }));
+    expect(values(record, "sec-purpose")).toEqual(["prefetch"]);
+  });
+
+  it("forwards a duplicated Sec-Purpose as the runtime joined it", async () => {
+    const sent = new Headers([
+      ["Sec-Purpose", "prefetch"],
+      ["Sec-Purpose", "prerender"],
+    ]);
+    const record = await echoed(new Request(`${APP}/auth/echo`, { headers: sent }));
+    expect(values(record, "sec-purpose")).toEqual([sent.get("sec-purpose")!]);
+    expect(values(record, "sec-purpose")).toEqual(["prefetch, prerender"]);
+  });
+
+  it("forwards a comma-joined Sec-Purpose unchanged", async () => {
+    const record = await echoed(new Request(`${APP}/auth/echo`, { headers: { "Sec-Purpose": "prefetch, prerender" } }));
+    expect(values(record, "sec-purpose")).toEqual(["prefetch, prerender"]);
+  });
+
+  for (const [name, value] of [
+    ["Sec-Fetch-Storage-Access", "active"],
+    ["Sec-Fetch-Other", "made-up"],
+    ["Sec-CH-UA", '"Chromium";v="140"'],
+    ["Sec-GPC", "1"],
+    ["X-Purpose", "preview"],
+    ["Accept-Language", "en-GB,en;q=0.9"],
+  ] as const) {
+    it(`does not forward the client's ${name}`, async () => {
+      const record = await echoed(new Request(`${APP}/auth/echo`, { headers: { [name]: value } }));
+      // Absent upstream, except Accept-Language, where Node's fetch sends its own value.
+      expect(values(record, name.toLowerCase())).toEqual(name === "Accept-Language" ? ["*"] : []);
+    });
+  }
+
+  it("sends a prefetch-marked request upstream with only the listed headers", async () => {
+    const record = await echoed(
+      new Request(`${APP}/auth/echo`, {
+        headers: {
+          Accept: "text/html",
+          "User-Agent": "Mozilla/5.0 (test)",
+          "Sec-Fetch-Dest": "document",
+          "Sec-Fetch-Mode": "navigate",
+          "Sec-Fetch-Site": "none",
+          "Sec-Purpose": "prefetch",
+          Cookie: `${names.refresh}=r; app=1`,
+          "Accept-Language": "en-GB",
+          "Sec-CH-UA": "ua",
+        },
+      }),
+    );
+    expect(record.rawHeaders.map(([n]) => n).sort()).toEqual(
+      [
+        // Set by the runtime for the upstream connection.
+        "host",
+        "connection",
+        "accept-encoding",
+        "accept-language",
+        // Forwarded from the allowlist.
+        "accept",
+        "user-agent",
+        "sec-fetch-dest",
+        "sec-fetch-mode",
+        "sec-fetch-site",
+        "sec-purpose",
+        "cookie",
+        // Set by the proxy.
+        "x-evo-client-ip",
+        "x-evo-proxy-secret",
+      ].sort(),
+    );
+    expect(values(record, "sec-purpose")).toEqual(["prefetch"]);
+    expect(values(record, "accept-language")).toEqual(["*"]);
+  });
+
+  it("sends nothing in place of an absent Sec-Fetch-Dest, Sec-Fetch-Site, Sec-Fetch-User, Sec-Purpose or Purpose", async () => {
+    const record = await echoed(new Request(`${APP}/auth/echo`));
+    const sent = record.rawHeaders.map(([n]) => n);
+    for (const name of ["sec-fetch-dest", "sec-fetch-site", "sec-fetch-user", "sec-purpose", "purpose"]) expect(sent).not.toContain(name);
   });
 });
 

@@ -3,8 +3,26 @@
 // with Cookie cut down to the evo cookies. Responses: the upstream's headers without Set-Cookie, hop-by-hop headers
 // and, where the runtime decoded the body, Content-Encoding and Content-Length; then each evo Set-Cookie value alone.
 
-/** Request headers forwarded as they are, besides Cookie (cut down) and every Sec-Fetch-* header. */
-const FORWARDED_REQUEST_HEADERS: ReadonlySet<string> = new Set(["authorization", "origin", "content-type", "accept", "user-agent"]);
+/**
+ * Request headers forwarded exactly as sent, besides Cookie (cut down): the exact names the auth endpoints read, so a
+ * new browser header does not pass unreviewed. Sec-Purpose and Purpose carry the prefetch marker the handshake refuses.
+ * Nothing is sent in place of an absent one. Node's fetch always replaces Sec-Fetch-Mode with its own request mode
+ * (cors) and adds Accept, User-Agent and Accept-Language when absent, so no endpoint decision reads those, and an
+ * absent Sec-Fetch-Dest or Sec-Fetch-Site means the browser sent none.
+ */
+const FORWARDED_REQUEST_HEADERS: ReadonlySet<string> = new Set([
+  "authorization",
+  "origin",
+  "content-type",
+  "accept",
+  "user-agent",
+  "sec-fetch-dest",
+  "sec-fetch-mode",
+  "sec-fetch-site",
+  "sec-fetch-user",
+  "sec-purpose",
+  "purpose",
+]);
 
 /** Headers that describe one connection, not the message (RFC 9110 section 7.6.1), never relayed. */
 const HOP_BY_HOP: ReadonlySet<string> = new Set([
@@ -60,7 +78,7 @@ export function evoCookieHeader(header: string | null, names: ReadonlySet<string
 export function upstreamRequestHeaders(incoming: Headers, cookieNames: ReadonlySet<string>): Headers {
   const headers = new Headers();
   for (const [name, value] of incoming) {
-    if (FORWARDED_REQUEST_HEADERS.has(name) || name.startsWith("sec-fetch-")) headers.set(name, value);
+    if (FORWARDED_REQUEST_HEADERS.has(name)) headers.set(name, value);
   }
   const cookie = evoCookieHeader(incoming.get("cookie"), cookieNames);
   if (cookie !== null) headers.set("cookie", cookie);
