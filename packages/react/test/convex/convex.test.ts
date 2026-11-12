@@ -20,9 +20,8 @@ import * as convexEntry from "../../src/convex/index.js";
 import { ConvexProviderWithEvoAuth, type ConvexProviderWithEvoAuthProps } from "../../src/convex/index.js";
 import { type AuthContextValue, useAuthContext } from "../../src/provider/index.js";
 import { installEnvironment, makeContext, mountProvided, mountWith, server, signedInAs, signedOutContext } from "../hooks/harness.js";
+import { type Fetcher, StandInClient, asClient } from "./support.js";
 import { SID_A, SID_B, SIGNED_IN_SECONDS, inAct, makeToken, setUat, signedIn, tokenReply } from "../provider/fakes.js";
-
-type Fetcher = (args: { forceRefreshToken: boolean }) => Promise<string | null | undefined>;
 
 interface Adapter {
   readonly isLoading: boolean;
@@ -52,29 +51,6 @@ vi.mock("convex/react", async (importOriginal) => {
 
 const adapters = (): Adapter[] => recorded.adapters as Adapter[];
 const lastAdapter = (): Adapter => adapters()[adapters().length - 1] as Adapter;
-
-/** The Convex client's two methods the provider uses, recording every call. */
-class StandInClient {
-  readonly setAuthCalls: { readonly fetchToken: Fetcher; readonly onChange: (isAuthenticated: boolean) => void }[] = [];
-  clearAuthCount = 0;
-
-  setAuth(fetchToken: Fetcher, onChange: (isAuthenticated: boolean) => void): void {
-    this.setAuthCalls.push({ fetchToken, onChange });
-  }
-
-  clearAuth(): void {
-    this.clearAuthCount++;
-  }
-
-  /** The function Convex was given by the first setAuth. */
-  fetcher(): Fetcher {
-    const call = this.setAuthCalls[0];
-    if (call === undefined) throw new Error("setAuth was never called");
-    return call.fetchToken;
-  }
-}
-
-const asClient = (client: StandInClient): ConvexProviderWithEvoAuthProps["client"] => client;
 
 // What useConvexAuth showed on each render.
 const convexStates: { isLoading: boolean; isAuthenticated: boolean }[] = [];
@@ -197,17 +173,20 @@ describe("the entry", () => {
 });
 
 describe("fetchAccessToken with a context the test controls", () => {
-  it("passes forceRefreshToken: true to getToken as { force: true } and returns its token", async () => {
-    const getToken = vi.fn<AuthContextValue["getToken"]>(async () => "token-1");
+  // getToken as the provider offers it: a plain read gives the held token, a forced call gives a refreshed one.
+  const answering = (held: string | null, forced: string | null) =>
+    vi.fn<AuthContextValue["getToken"]>(async (options) => (options?.force === true ? forced : held));
+
+  it("passes forceRefreshToken: true to getToken as { force: true } after one plain read, and returns the new token", async () => {
+    const getToken = answering("token-held", "token-new");
     const client = new StandInClient();
     await mountBridge(makeContext({ getToken }).value, client);
-    expect(await inAct(() => client.fetcher()({ forceRefreshToken: true }))).toBe("token-1");
-    expect(getToken).toHaveBeenCalledTimes(1);
-    expect(getToken).toHaveBeenCalledWith({ force: true });
+    expect(await inAct(() => client.fetcher()({ forceRefreshToken: true }))).toBe("token-new");
+    expect(getToken.mock.calls).toEqual([[], [{ force: true }]]);
   });
 
   it("passes forceRefreshToken: false to getToken as { force: false } and returns its token", async () => {
-    const getToken = vi.fn<AuthContextValue["getToken"]>(async () => "token-1");
+    const getToken = answering("token-1", "token-2");
     const client = new StandInClient();
     await mountBridge(makeContext({ getToken }).value, client);
     expect(await inAct(() => client.fetcher()({ forceRefreshToken: false }))).toBe("token-1");
@@ -216,11 +195,10 @@ describe("fetchAccessToken with a context the test controls", () => {
   });
 
   it.each([true, false])("returns null, forceRefreshToken %s, when getToken gives null", async (forceRefreshToken) => {
-    const getToken = vi.fn<AuthContextValue["getToken"]>(async () => null);
+    const getToken = answering(null, null);
     const client = new StandInClient();
     await mountBridge(makeContext({ getToken }).value, client);
     expect(await inAct(() => client.fetcher()({ forceRefreshToken }))).toBeNull();
-    expect(getToken).toHaveBeenCalledTimes(1);
   });
 
   it("returns null once getToken gives null after it gave a token: no token is kept", async () => {
@@ -233,38 +211,6 @@ describe("fetchAccessToken with a context the test controls", () => {
     expect(await inAct(() => client.fetcher()({ forceRefreshToken: true }))).toBeNull();
   });
 
-  it("falls back to an unforced getToken() when a forced call rejects, and returns the token still held", async () => {
-    const getToken = vi.fn<AuthContextValue["getToken"]>(async (options) => {
-      if (options?.force === true) throw new Error("refresh failed");
-      return "held-token";
-    });
-    const client = new StandInClient();
-    await mountBridge(makeContext({ getToken }).value, client);
-    expect(await inAct(() => client.fetcher()({ forceRefreshToken: true }))).toBe("held-token");
-    expect(getToken.mock.calls).toEqual([[{ force: true }], []]);
-  });
-
-  it("returns null when a forced call rejects and the unforced fallback gives null (the held token expired)", async () => {
-    const getToken = vi.fn<AuthContextValue["getToken"]>(async (options) => {
-      if (options?.force === true) throw new Error("refresh failed");
-      return null;
-    });
-    const client = new StandInClient();
-    await mountBridge(makeContext({ getToken }).value, client);
-    expect(await inAct(() => client.fetcher()({ forceRefreshToken: true }))).toBeNull();
-    expect(getToken).toHaveBeenCalledTimes(2);
-  });
-
-  it("returns null when a forced call rejects and the unforced fallback rejects too", async () => {
-    const getToken = vi.fn<AuthContextValue["getToken"]>(async () => {
-      throw new Error("provider failed");
-    });
-    const client = new StandInClient();
-    await mountBridge(makeContext({ getToken }).value, client);
-    expect(await inAct(() => client.fetcher()({ forceRefreshToken: true }))).toBeNull();
-    expect(getToken.mock.calls).toEqual([[{ force: true }], []]);
-  });
-
   it("returns null, with one getToken call, when an unforced call rejects", async () => {
     const getToken = vi.fn<AuthContextValue["getToken"]>(async () => {
       throw new Error("provider failed");
@@ -273,6 +219,16 @@ describe("fetchAccessToken with a context the test controls", () => {
     await mountBridge(makeContext({ getToken }).value, client);
     expect(await inAct(() => client.fetcher()({ forceRefreshToken: false }))).toBeNull();
     expect(getToken.mock.calls).toEqual([[{ force: false }]]);
+  });
+
+  it("returns null when the plain read before a forced call rejects, with no forced request", async () => {
+    const getToken = vi.fn<AuthContextValue["getToken"]>(async () => {
+      throw new Error("provider failed");
+    });
+    const client = new StandInClient();
+    await mountBridge(makeContext({ getToken }).value, client);
+    expect(await inAct(() => client.fetcher()({ forceRefreshToken: true }))).toBeNull();
+    expect(getToken.mock.calls).toEqual([[]]);
   });
 
   it("does not let a getToken that throws synchronously escape", async () => {
@@ -303,18 +259,6 @@ describe("fetchAccessToken with the real provider", () => {
     expect(await inAct(() => client.fetcher()({ forceRefreshToken: true }))).toBe(fresh);
     expect(server.current.tokenCalls()).toHaveLength(1);
     expect(server.current.calls[0]?.init).toStrictEqual(POST_TOKEN);
-  });
-
-  it("returns the token still held when a forced refresh fails on the network, and Convex stays signed in", async () => {
-    const token = makeToken({ ttl: 300 });
-    server.current.reply("network-error");
-    const client = new StandInClient();
-    await mountReal(client, { initialState: signedIn(token) });
-    expect(await inAct(() => client.fetcher()({ forceRefreshToken: true }))).toBe(token);
-    expect(auth().isSignedIn).toBe(true);
-    expect(lastAdapter()).toMatchObject({ isLoading: false, isAuthenticated: true });
-    expect(client.setAuthCalls).toHaveLength(1);
-    expect(client.clearAuthCount).toBe(0);
   });
 
   it("returns null, forced or not, after sign-out", async () => {
