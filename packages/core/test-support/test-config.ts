@@ -15,6 +15,7 @@ import {
 } from "../src/crypto/ecdsa.js";
 import { base64urlEncode } from "../src/crypto/encoding.js";
 import { randomBytes } from "../src/crypto/random.js";
+import { github } from "../src/providers/github.js";
 import { type AuthSecrets, fromEnv } from "../src/secrets/index.js";
 import { FAKE_GITHUB_CLIENT_ID } from "./fake-github.js";
 
@@ -58,8 +59,6 @@ function generateKeyMaterial(): Promise<KeyMaterial> {
   return keyMaterial;
 }
 
-const stub = (): undefined => undefined;
-
 /** Builds a valid configuration, its secrets and the env they were read from. */
 export async function createTestConfig(options: TestConfigOptions = {}): Promise<TestConfig> {
   const { signingJwk, publicJwk, kid } = await generateKeyMaterial();
@@ -76,7 +75,9 @@ export async function createTestConfig(options: TestConfigOptions = {}): Promise
 
   const config = validateConfig({
     publicUrl: "https://app.example.com/auth",
-    providers: [{ id: "github", kind: "oauth2", authorizationUrl: stub, exchangeCode: stub, fetchProfile: stub }],
+    // The real provider with its default endpoints, which the fetch guard refuses; a test that signs in passes
+    // github({ loginBase, apiBase }) from the fake's urls through the config override.
+    providers: [github()],
     ...options.config,
   });
   const secrets = fromEnv(env, "auth");
