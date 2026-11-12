@@ -1,2 +1,531 @@
-/* trace: BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0020 BRN-0022 BRN-0026 BRN-0029 BRN-0031 BRN-0034 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 REQ-0004 REQ-0005 REQ-0006 REQ-0048 REQ-0063 REQ-0073 ARC-0002 ARC-0028 IMP-0005 */
-/* Stub: the entry point @evo-auth/react/styles.css. scripts/copy-assets.mjs copies it into dist during build. */
+/* trace: BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0029 BRN-0031 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 REQ-0004 REQ-0005 REQ-0006 REQ-0028 REQ-0029 REQ-0048 REQ-0063 REQ-0067 REQ-0073 REQ-0077 ARC-0002 ARC-0018 ARC-0019 ARC-0028 IMP-0005 IMP-0019 */
+/*
+ * @evo-auth/react/styles.css: the look of SignIn, UserButton and UserProfile (ARC-0019, REQ-0029). Import it once.
+ *
+ * Every colour, radius, spacing and font is a --evo-* variable declared on .evo-root, the class each component's root
+ * element carries, so none of them leaks into the page. Light values are the default, dark values follow
+ * prefers-color-scheme, and data-evo-theme="light" or "dark" on <html> or any ancestor wins over the media query.
+ * Override a variable in your own stylesheet (.evo-root { --evo-color-accent: ... }), or with appearance.variables,
+ * which is applied after mount. Every rule is wrapped in :where(), so a single class of yours wins without !important.
+ * Colours appear only in the token declarations below.
+ */
+
+/* ---- tokens: light, and everything that is not a colour -------------------------------------------------------- */
+
+:where(.evo-root) {
+  --evo-color-bg: #ffffff;
+  --evo-color-bg-subtle: #f4f4f5;
+  --evo-color-text: #18181b;
+  --evo-color-text-muted: #52525b;
+  --evo-color-border: #8a8a93;
+  --evo-color-accent: #1d4ed8;
+  --evo-color-danger: #b42318;
+  --evo-color-on-danger: #ffffff;
+  --evo-color-focus: #1d4ed8;
+
+  --evo-radius-sm: 0.375rem;
+  --evo-radius-md: 0.625rem;
+  --evo-radius-full: 999px;
+
+  --evo-space-1: 0.25rem;
+  --evo-space-2: 0.5rem;
+  --evo-space-3: 0.75rem;
+  --evo-space-4: 1rem;
+  --evo-space-5: 1.5rem;
+
+  --evo-font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --evo-font-size-sm: 0.8125rem;
+  --evo-font-size-md: 0.875rem;
+  --evo-font-size-lg: 1rem;
+  --evo-font-size-xl: 1.125rem;
+  --evo-font-weight-normal: 400;
+  --evo-font-weight-medium: 500;
+  --evo-font-weight-bold: 600;
+  --evo-font-line-height: 1.45;
+}
+
+/* ---- tokens: dark ---------------------------------------------------------------------------------------------- */
+
+@media (prefers-color-scheme: dark) {
+  :where(.evo-root) {
+    --evo-color-bg: #18181b;
+    --evo-color-bg-subtle: #27272a;
+    --evo-color-text: #f4f4f5;
+    --evo-color-text-muted: #a1a1aa;
+    --evo-color-border: #7a7a83;
+    --evo-color-accent: #8ab4f8;
+    --evo-color-danger: #ff8b80;
+    --evo-color-on-danger: #18181b;
+    --evo-color-focus: #8ab4f8;
+  }
+}
+
+/* ---- tokens: a theme the page chooses, which wins over the media query ----------------------------------------- */
+
+:where([data-evo-theme="light"] .evo-root) {
+  --evo-color-bg: #ffffff;
+  --evo-color-bg-subtle: #f4f4f5;
+  --evo-color-text: #18181b;
+  --evo-color-text-muted: #52525b;
+  --evo-color-border: #8a8a93;
+  --evo-color-accent: #1d4ed8;
+  --evo-color-danger: #b42318;
+  --evo-color-on-danger: #ffffff;
+  --evo-color-focus: #1d4ed8;
+}
+
+:where([data-evo-theme="dark"] .evo-root) {
+  --evo-color-bg: #18181b;
+  --evo-color-bg-subtle: #27272a;
+  --evo-color-text: #f4f4f5;
+  --evo-color-text-muted: #a1a1aa;
+  --evo-color-border: #7a7a83;
+  --evo-color-accent: #8ab4f8;
+  --evo-color-danger: #ff8b80;
+  --evo-color-on-danger: #18181b;
+  --evo-color-focus: #8ab4f8;
+}
+
+/* ---- base ------------------------------------------------------------------------------------------------------ */
+
+:where(.evo-root) {
+  color: var(--evo-color-text);
+  font-family: var(--evo-font-family);
+  font-size: var(--evo-font-size-md);
+  font-weight: var(--evo-font-weight-normal);
+  line-height: var(--evo-font-line-height);
+  text-align: start;
+}
+
+:where(.evo-root, .evo-root *, .evo-root *::before, .evo-root *::after) {
+  box-sizing: border-box;
+}
+
+:where(.evo-root button) {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  transition: background-color 120ms ease-out, color 120ms ease-out;
+}
+
+:where(.evo-root button[aria-disabled="true"]) {
+  cursor: progress;
+}
+
+:where(.evo-root button:focus-visible) {
+  outline: 2px solid var(--evo-color-focus);
+  outline-offset: 2px;
+}
+
+:where(.evo-root h2, .evo-root h3, .evo-root p, .evo-root ul) {
+  margin: 0;
+}
+
+/* ---- SignIn ---------------------------------------------------------------------------------------------------- */
+
+:where(.evo-card) {
+  width: 100%;
+  max-width: 22rem;
+  padding: var(--evo-space-5);
+  border: 1px solid color-mix(in srgb, var(--evo-color-border) 45%, var(--evo-color-bg));
+  border-radius: var(--evo-radius-md);
+  background: var(--evo-color-bg);
+}
+
+:where(.evo-header) {
+  margin-block-end: var(--evo-space-4);
+}
+
+:where(.evo-title) {
+  font-size: var(--evo-font-size-xl);
+  font-weight: var(--evo-font-weight-bold);
+  overflow-wrap: anywhere;
+}
+
+:where(.evo-provider-list) {
+  display: grid;
+  gap: var(--evo-space-2);
+  padding: 0;
+  list-style: none;
+}
+
+:where(.evo-provider-button) {
+  width: 100%;
+  min-height: 2.5rem;
+  padding: var(--evo-space-2) var(--evo-space-4);
+  border: 1px solid var(--evo-color-border);
+  border-radius: var(--evo-radius-sm);
+  background: var(--evo-color-bg);
+  font-weight: var(--evo-font-weight-medium);
+  overflow-wrap: anywhere;
+}
+
+:where(.evo-provider-button:hover) {
+  background: var(--evo-color-bg-subtle);
+}
+
+/* ---- UserButton ------------------------------------------------------------------------------------------------ */
+
+:where(.evo-user-button) {
+  position: relative;
+  display: inline-block;
+}
+
+:where(.evo-trigger) {
+  display: inline-flex;
+  padding: 0;
+  border: 0;
+  border-radius: var(--evo-radius-full);
+  background: none;
+}
+
+:where(.evo-avatar) {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--evo-color-border) 45%, var(--evo-color-bg));
+  border-radius: var(--evo-radius-full);
+  background: var(--evo-color-bg-subtle);
+  color: var(--evo-color-text);
+  font-size: var(--evo-font-size-sm);
+  font-weight: var(--evo-font-weight-bold);
+  user-select: none;
+}
+
+:where(.evo-avatar-image) {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+:where(svg.evo-avatar-initials) {
+  width: 60%;
+  height: 60%;
+}
+
+:where(.evo-menu) {
+  position: absolute;
+  z-index: 10;
+  inset-block-start: calc(100% + var(--evo-space-1));
+  inset-inline-end: 0;
+  min-width: 10rem;
+  max-width: calc(100vw - 2 * var(--evo-space-4));
+  padding: var(--evo-space-1);
+  border: 1px solid var(--evo-color-border);
+  border-radius: var(--evo-radius-md);
+  background: var(--evo-color-bg);
+  list-style: none;
+}
+
+:where(.evo-menu-item) {
+  display: block;
+  width: 100%;
+  min-height: 2rem;
+  padding: var(--evo-space-1) var(--evo-space-3);
+  border: 0;
+  border-radius: var(--evo-radius-sm);
+  background: none;
+  text-align: start;
+  white-space: nowrap;
+}
+
+:where(.evo-menu-item:hover, .evo-menu-item:focus-visible) {
+  background: var(--evo-color-bg-subtle);
+}
+
+:where(.evo-menu-item:focus-visible) {
+  outline-offset: -2px;
+}
+
+:where(.evo-user-button > .evo-message) {
+  position: absolute;
+  z-index: 10;
+  inset-block-start: calc(100% + var(--evo-space-1));
+  inset-inline-end: 0;
+  width: max-content;
+  max-width: min(16rem, calc(100vw - 2 * var(--evo-space-4)));
+  margin: 0;
+  padding: var(--evo-space-2) var(--evo-space-3);
+  border: 1px solid var(--evo-color-danger);
+  border-radius: var(--evo-radius-sm);
+  background: var(--evo-color-bg);
+}
+
+/* ---- dialog ---------------------------------------------------------------------------------------------------- */
+
+:where(.evo-dialog) {
+  width: min(32rem, calc(100vw - 2 * var(--evo-space-4)));
+  max-width: calc(100vw - 2 * var(--evo-space-4));
+  max-height: calc(100dvh - 2 * var(--evo-space-4));
+  padding: 0;
+  border: 1px solid var(--evo-color-border);
+  border-radius: var(--evo-radius-md);
+  background: var(--evo-color-bg);
+  color: var(--evo-color-text);
+  overflow: hidden;
+}
+
+:where(.evo-dialog[open]) {
+  display: flex;
+  flex-direction: column;
+}
+
+:where(.evo-dialog-header) {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--evo-space-2);
+  padding: var(--evo-space-3) var(--evo-space-3) var(--evo-space-3) var(--evo-space-4);
+  border-block-end: 1px solid color-mix(in srgb, var(--evo-color-border) 45%, var(--evo-color-bg));
+}
+
+:where(.evo-dialog-title) {
+  min-width: 0;
+  font-size: var(--evo-font-size-lg);
+  font-weight: var(--evo-font-weight-bold);
+  overflow-wrap: anywhere;
+}
+
+:where(.evo-dialog-close) {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border: 0;
+  border-radius: var(--evo-radius-sm);
+  background: none;
+  color: var(--evo-color-text-muted);
+}
+
+:where(.evo-dialog-close:hover) {
+  background: var(--evo-color-bg-subtle);
+  color: var(--evo-color-text);
+}
+
+:where(.evo-dialog-body) {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: var(--evo-space-4);
+  overflow: auto;
+}
+
+:where(.evo-dialog-body > p + p) {
+  margin-block-start: var(--evo-space-3);
+}
+
+:where(.evo-dialog-footer) {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--evo-space-2);
+  padding: var(--evo-space-3) var(--evo-space-4);
+  border-block-start: 1px solid color-mix(in srgb, var(--evo-color-border) 45%, var(--evo-color-bg));
+}
+
+/* ---- UserProfile ----------------------------------------------------------------------------------------------- */
+
+:where(.evo-profile) {
+  width: 100%;
+  max-width: 36rem;
+  padding: var(--evo-space-5);
+  border: 1px solid color-mix(in srgb, var(--evo-color-border) 45%, var(--evo-color-bg));
+  border-radius: var(--evo-radius-md);
+  background: var(--evo-color-bg);
+}
+
+:where(.evo-dialog-body > .evo-profile) {
+  max-width: none;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+}
+
+:where(.evo-profile-header) {
+  display: flex;
+  align-items: center;
+  gap: var(--evo-space-3);
+}
+
+:where(.evo-profile-header > .evo-avatar) {
+  width: 3rem;
+  height: 3rem;
+  font-size: var(--evo-font-size-lg);
+}
+
+:where(.evo-profile-name) {
+  min-width: 0;
+  font-size: var(--evo-font-size-lg);
+  font-weight: var(--evo-font-weight-bold);
+  overflow-wrap: anywhere;
+}
+
+:where(.evo-section) {
+  margin-block-start: var(--evo-space-5);
+}
+
+:where(.evo-section-title) {
+  margin-block-end: var(--evo-space-2);
+  font-size: var(--evo-font-size-md);
+  font-weight: var(--evo-font-weight-bold);
+}
+
+:where(.evo-list) {
+  padding: 0;
+  list-style: none;
+}
+
+:where(.evo-list > li + li) {
+  border-block-start: 1px solid color-mix(in srgb, var(--evo-color-border) 45%, var(--evo-color-bg));
+}
+
+:where(.evo-account-row) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: var(--evo-space-2);
+  padding-block: var(--evo-space-2);
+}
+
+:where(.evo-session-row) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--evo-space-3);
+  padding-block: var(--evo-space-2);
+}
+
+:where(.evo-session-row > div) {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+:where(.evo-row-label) {
+  font-weight: var(--evo-font-weight-medium);
+  overflow-wrap: anywhere;
+}
+
+:where(.evo-row-text) {
+  min-width: 0;
+  color: var(--evo-color-text-muted);
+  overflow-wrap: anywhere;
+}
+
+:where(.evo-meta) {
+  display: block;
+  flex-basis: 100%;
+  color: var(--evo-color-text-muted);
+  font-size: var(--evo-font-size-sm);
+}
+
+:where(.evo-current-badge) {
+  display: inline-block;
+  margin-inline-start: var(--evo-space-2);
+  padding: 0 var(--evo-space-2);
+  border: 1px solid var(--evo-color-border);
+  border-radius: var(--evo-radius-full);
+  background: var(--evo-color-bg-subtle);
+  font-size: var(--evo-font-size-sm);
+  white-space: nowrap;
+}
+
+:where(.evo-notice) {
+  color: var(--evo-color-text-muted);
+  font-size: var(--evo-font-size-sm);
+  overflow-wrap: anywhere;
+}
+
+:where(.evo-section .evo-notice, .evo-section .evo-message) {
+  margin-block-start: var(--evo-space-2);
+}
+
+:where(.evo-message) {
+  color: var(--evo-color-danger);
+  font-size: var(--evo-font-size-sm);
+  overflow-wrap: anywhere;
+}
+
+:where(.evo-dialog-body .evo-message, .evo-dialog-body .evo-notice) {
+  margin-block-start: var(--evo-space-3);
+}
+
+/* Text-link controls: revoke, retry and starting reverification again. */
+:where(.evo-revoke-button, .evo-retry-button, .evo-reverify-button) {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  min-width: 1.5rem;
+  min-height: 1.5rem;
+  padding: 0 var(--evo-space-1);
+  border: 0;
+  border-radius: var(--evo-radius-sm);
+  background: none;
+  color: var(--evo-color-accent);
+  font-size: var(--evo-font-size-sm);
+  font-weight: var(--evo-font-weight-medium);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+:where(.evo-revoke-button:hover, .evo-retry-button:hover, .evo-reverify-button:hover) {
+  background: var(--evo-color-bg-subtle);
+}
+
+:where(.evo-danger-zone) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--evo-space-3);
+  margin-block-start: var(--evo-space-5);
+  padding-block-start: var(--evo-space-4);
+  border-block-start: 1px solid color-mix(in srgb, var(--evo-color-border) 45%, var(--evo-color-bg));
+}
+
+:where(.evo-danger-zone > .evo-notice) {
+  flex: 1 1 14rem;
+}
+
+/* Compact buttons: opening the delete confirmation, and the dialog's two actions. */
+:where(.evo-delete-button, .evo-cancel-button, .evo-confirm-button) {
+  min-height: 2rem;
+  padding: var(--evo-space-1) var(--evo-space-3);
+  border: 1px solid var(--evo-color-border);
+  border-radius: var(--evo-radius-sm);
+  background: var(--evo-color-bg);
+  font-size: var(--evo-font-size-sm);
+  font-weight: var(--evo-font-weight-medium);
+}
+
+:where(.evo-delete-button) {
+  flex: none;
+  border-color: var(--evo-color-danger);
+  color: var(--evo-color-danger);
+}
+
+:where(.evo-delete-button:hover, .evo-cancel-button:hover) {
+  background: var(--evo-color-bg-subtle);
+}
+
+:where(.evo-confirm-button) {
+  border-color: var(--evo-color-danger);
+  background: var(--evo-color-danger);
+  color: var(--evo-color-on-danger);
+}
+
+/* ---- motion ---------------------------------------------------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  :where(.evo-root *) {
+    transition: none;
+  }
+}
