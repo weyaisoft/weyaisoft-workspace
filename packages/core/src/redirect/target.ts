@@ -30,11 +30,23 @@ function hasControl(value: string): boolean {
   return false;
 }
 
+/** A path segment that is . or .., each dot written plainly or as %2e or %2E. */
+const DOT_SEGMENT = /^(?:\.|%2e){1,2}$/i;
+
+/** True when the path, the part before any ? or #, holds a dot segment. */
+function hasDotSegment(value: string): boolean {
+  const end = value.search(/[?#]/);
+  const path = end < 0 ? value : value.slice(0, end);
+  return path.split("/").some((segment) => DOT_SEGMENT.test(segment));
+}
+
 /**
  * A relative path starts with exactly one / and holds no backslash anywhere: browsers read \ as /, so /\host would
  * become //host. Percent-encoded forms such as /%2F and /%5C stay paths to a browser and are accepted. Every code
  * unit must be visible ASCII (U+0021 to U+007E), so the value, returned exactly as written, is always a legal
- * Location header; a path with other characters must arrive percent-encoded, as a browser's location gives it.
+ * Location header; a path with other characters must arrive percent-encoded, as a browser's location gives it. Its
+ * path holds no dot segment, a segment that is . or .., plain or with %2e or %2E for a dot, as the absolute form
+ * holds none (ARC-0033); /a/.../b, /a/.b and a /../ after ? or # are not dot segments of the path.
  */
 function checkRelative(value: string): RedirectTargetCheck {
   if (value.startsWith("//") || value.startsWith("/\\")) {
@@ -49,6 +61,9 @@ function checkRelative(value: string): RedirectTargetCheck {
         problem: "must use only visible ASCII characters in a relative path; percent-encode any other character",
       };
     }
+  }
+  if (hasDotSegment(value)) {
+    return { ok: false, problem: "must not contain a . or .. path segment, written plainly or percent-encoded" };
   }
   return { ok: true, origin: undefined };
 }
@@ -84,7 +99,7 @@ function checkAbsolute(value: string): RedirectTargetCheck {
 /**
  * Checks the text of a redirect target. Refused: a value over 2,048 characters, any whitespace or ASCII control
  * character (checked on the raw text, because URL parsing drops tabs and newlines silently), a path starting with //
- * or /\ or holding a backslash or any character outside visible ASCII, and an absolute value that is not an http or
+ * or /\ or holding a backslash, any character outside visible ASCII or a dot segment in its path, and an absolute value that is not an http or
  * https URL, carries user information or is not written in its serialised form.
  */
 export function checkRedirectTarget(value: string): RedirectTargetCheck {
