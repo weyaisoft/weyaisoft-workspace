@@ -99,6 +99,8 @@ export class RealConvexClient {
   /** Every line Convex logged. */
   readonly logLines: string[] = [];
   clearAuthCount = 0;
+  /** How many times Convex stopped its socket to re-authenticate. */
+  stops = 0;
 
   constructor() {
     const record = (...args: unknown[]): void => {
@@ -113,7 +115,9 @@ export class RealConvexClient {
           this.#lastBase = message.baseVersion;
           return message.baseVersion;
         },
-        stopSocket: async () => undefined,
+        stopSocket: async () => {
+          this.stops++;
+        },
         tryRestartSocket: () => undefined,
         pauseSocket: () => undefined,
         resumeSocket: () => undefined,
@@ -121,7 +125,7 @@ export class RealConvexClient {
           this.#state.clearAuth();
         },
       },
-      { refreshTokenLeewaySeconds: 2, initialAuthTokenReuse: false, logger: { logVerbose: record, log: record, warn: record, error: record } },
+      { refreshTokenLeewaySeconds: 10, initialAuthTokenReuse: false, logger: { logVerbose: record, log: record, warn: record, error: record } },
     );
   }
 

@@ -56538,7 +56538,7 @@
           "review_note": "Mapped when the file was added; reviewed against revision 9."
         }
       ],
-      "reviewed_sha256": "ef7652dc1850c7aaf2e0104b9cd0bf2020301732669ed9a5f45585e727cf38bf"
+      "reviewed_sha256": "1728fc5987a084631a298816c3dff389f67811f1228b13e7d73556f8c4e02a60"
     },
     {
       "path": "packages/react/src/convex/index.ts",
@@ -65333,7 +65333,7 @@
           "review_note": "Mapped when the file was added; reviewed against revision 9."
         }
       ],
-      "reviewed_sha256": "e6aff62c018cafed0cae5b97091483a08fe55a5d43505919bc7442da2a24c111"
+      "reviewed_sha256": "5c7d7bdcb5322c77989b145577ca99c679b964b01d7c94bc66dcd742b5ad5fdc"
     },
     {
       "path": "packages/react/test/convex/support.ts",
@@ -65622,7 +65622,7 @@
           "review_note": "Mapped when the file was added; reviewed against revision 9."
         }
       ],
-      "reviewed_sha256": "8fb057f2cadefcfab65076258c868b2d4f27f1a3814257019b309206488b9bb2"
+      "reviewed_sha256": "7b589fc232d09dd5f9c9cd874a4f3a9c475cfaa1ec516b596fb794526daeaa04"
     },
     {
       "path": "packages/react/test/convex/wait.test.ts",
@@ -65911,7 +65911,7 @@
           "review_note": "Mapped when the file was added; reviewed against revision 9."
         }
       ],
-      "reviewed_sha256": "b1cd819efa60eab260f85d1e639bd468ca4e5c856be5c04705e33785f214e0cb"
+      "reviewed_sha256": "f7619e985c10022a6f8f6aa697f33748ef87b95a5f17577086e4221f8bb303b7"
     },
     {
       "path": "packages/react/test/hooks/controls.test.tsx",

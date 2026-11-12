@@ -17,7 +17,7 @@ import { createRoot } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import * as convexEntry from "../../src/convex/index.js";
-import { ConvexProviderWithEvoAuth, type ConvexProviderWithEvoAuthProps } from "../../src/convex/index.js";
+import { ConvexProviderWithEvoAuth } from "../../src/convex/index.js";
 import { type AuthContextValue, useAuthContext } from "../../src/provider/index.js";
 import { installEnvironment, makeContext, mountProvided, mountWith, server, signedInAs, signedOutContext } from "../hooks/harness.js";
 import { type Fetcher, StandInClient, asClient } from "./support.js";
@@ -177,12 +177,13 @@ describe("fetchAccessToken with a context the test controls", () => {
   const answering = (held: string | null, forced: string | null) =>
     vi.fn<AuthContextValue["getToken"]>(async (options) => (options?.force === true ? forced : held));
 
-  it("passes forceRefreshToken: true to getToken as { force: true } after one plain read, and returns the new token", async () => {
+  it("passes forceRefreshToken: true to getToken as { force: true } after one plain read, once Convex has the held token, and returns the new token", async () => {
     const getToken = answering("token-held", "token-new");
     const client = new StandInClient();
     await mountBridge(makeContext({ getToken }).value, client);
+    expect(await inAct(() => client.fetcher()({ forceRefreshToken: false }))).toBe("token-held");
     expect(await inAct(() => client.fetcher()({ forceRefreshToken: true }))).toBe("token-new");
-    expect(getToken.mock.calls).toEqual([[], [{ force: true }]]);
+    expect(getToken.mock.calls).toEqual([[{ force: false }], [], [{ force: true }]]);
   });
 
   it("passes forceRefreshToken: false to getToken as { force: false } and returns its token", async () => {
@@ -201,7 +202,7 @@ describe("fetchAccessToken with a context the test controls", () => {
     expect(await inAct(() => client.fetcher()({ forceRefreshToken }))).toBeNull();
   });
 
-  it("returns null once getToken gives null after it gave a token: no token is kept", async () => {
+  it("returns null once getToken gives null after it gave a token", async () => {
     const answers: (string | null)[] = ["token-1", null];
     const getToken = vi.fn<AuthContextValue["getToken"]>(async () => answers.shift() ?? null);
     const client = new StandInClient();
@@ -256,6 +257,7 @@ describe("fetchAccessToken with the real provider", () => {
     server.current.reply(tokenReply(fresh));
     const client = new StandInClient();
     await mountReal(client, { initialState: signedIn(makeToken({ ttl: 300 })) });
+    await inAct(() => client.fetcher()({ forceRefreshToken: false }));
     expect(await inAct(() => client.fetcher()({ forceRefreshToken: true }))).toBe(fresh);
     expect(server.current.tokenCalls()).toHaveLength(1);
     expect(server.current.calls[0]?.init).toStrictEqual(POST_TOKEN);
@@ -308,6 +310,7 @@ describe("a stable fetchAccessToken", () => {
     const client = new StandInClient();
     await mountReal(client, { initialState: signedIn(makeToken({ ttl: 300 })) });
     const before = lastAdapter().fetchAccessToken;
+    await inAct(() => client.fetcher()({ forceRefreshToken: false }));
     const first = await inAct(() => client.fetcher()({ forceRefreshToken: true }));
     expect(server.current.tokenCalls()).toHaveLength(1);
     // The next refresh is due 30 seconds before the token's expiry.
@@ -391,6 +394,7 @@ describe("isLoading and isAuthenticated follow the provider", () => {
     server.current.reply(tokenReply(makeToken({ sub: "user_b", sid: SID_B, ttl: 300 })));
     const client = new StandInClient();
     await mountReal(client, { initialState: signedIn(makeToken({ ttl: 300 })) });
+    await inAct(() => client.fetcher()({ forceRefreshToken: false }));
     expect(await inAct(() => client.fetcher()({ forceRefreshToken: true }))).toBeNull();
     expect(auth()).toMatchObject({ isSignedIn: false, identityChanged: true });
     expect(lastAdapter()).toMatchObject({ isLoading: false, isAuthenticated: false });
