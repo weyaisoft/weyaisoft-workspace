@@ -46,6 +46,10 @@ vi.mock("../../src/storage/flows/admin.js", () => ({
   getUser: async () => null,
   listUsers: async () => ({ users: [], nextCursor: null }),
   getSelf: async () => ({ outcome: "not_live" }),
+  adminListUsers: async () => ({ outcome: "page", users: [], nextCursor: null }),
+  adminGetUser: async () => null,
+  adminListSessions: async () => null,
+  adminListEvents: async () => ({ outcome: "page", events: [], users: [], nextCursor: null }),
 }));
 
 // The operations that are still stubs in this test's registry: every other operation is built.

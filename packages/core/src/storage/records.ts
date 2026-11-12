@@ -101,12 +101,17 @@ export interface CleanupJobFields {
   jobId: string;
 }
 
-/** authEvents: an audit row; `expiresAt` is `at` plus the retention setting when the row is written. */
+/**
+ * authEvents: an audit row; `expiresAt` is `at` plus the retention setting when the row is written. `actorUserId` is
+ * set only on an event an admin route wrote: the admin who acted, beside `userId`, the user the event is about. Such a
+ * row belongs to the actor, so deleting the user it names keeps it until it expires (ARC-0045).
+ */
 export interface AuthEventFields {
   type: AuthEventType;
   userId?: string | undefined;
   sessionId?: string | undefined;
   reason?: RevokeReason | undefined;
+  actorUserId?: string | undefined;
   at: number;
   expiresAt: number;
 }
@@ -142,7 +147,7 @@ export type AuthEventDoc = Doc<"authEvents">;
  * insertion, which is how a flow pages through a table (listUsers).
  */
 export const INDEXES = Object.freeze({
-  users: Object.freeze({ by_creationTime: ["_creationTime"] }),
+  users: Object.freeze({ by_bannedAt: ["bannedAt"], by_creationTime: ["_creationTime"] }),
   accounts: Object.freeze({
     by_provider_providerUserId: ["provider", "providerUserId"],
     by_userId: ["userId"],
@@ -159,6 +164,7 @@ export const INDEXES = Object.freeze({
   authEvents: Object.freeze({
     by_at: ["at"],
     by_userId: ["userId"],
+    by_userId_actorUserId: ["userId", "actorUserId"],
     by_expiresAt: ["expiresAt"],
     by_creationTime: ["_creationTime"],
   }),

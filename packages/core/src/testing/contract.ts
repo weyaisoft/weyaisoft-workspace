@@ -169,6 +169,10 @@ const PROBES: Readonly<Partial<Record<OperationName, Probe>>> = {
   hitRateLimit: (a) => a.hitRateLimit(`contract:${newNonce()}`, 5, 60),
   sweepRateLimits: (a) => a.sweepRateLimits(),
   sweepSessions: (a) => a.sweepSessions(),
+  adminListUsers: (a) => a.adminListUsers({ search: null, banned: false, cursor: null }),
+  adminGetUser: (a) => a.adminGetUser("users:0"),
+  adminListSessions: (a) => a.adminListSessions("users:0"),
+  adminListEvents: (a) => a.adminListEvents({ userId: null, cursor: null }),
 };
 
 /** A sweep's outcome as its members in a fixed order, since an adapter may hand back an object with its keys reordered. */
@@ -473,6 +477,51 @@ export function runStorageContract(
         if (cursor === null) break;
       }
       same(users, ids(await rows(adapter, "users")), "the users listUsers lists one per page");
+    });
+
+    always("orders a missing field before any value, and finds exactly the rows without it by equality with undefined", async () => {
+      const adapter = createAdapter({});
+      const now = adapter.clock.now();
+      const event = (actorUserId: string | undefined) => ({
+        type: "user_banned" as const,
+        userId: "users:absent-order",
+        ...(actorUserId === undefined ? {} : { actorUserId }),
+        at: now,
+        expiresAt: now + 1,
+      });
+      // Written with values first, so an index that kept insertion order would put them first.
+      const inserted = await adapter.transact(async (tx) => ({
+        b: await tx.insert("authEvents", event("users:b")),
+        a: await tx.insert("authEvents", event("users:a")),
+        none1: await tx.insert("authEvents", event(undefined)),
+        none2: await tx.insert("authEvents", event(undefined)),
+      }));
+      const ids = (range: Parameters<Transaction["query"]>[2]) =>
+        adapter.transact(async (tx) => (await tx.query("authEvents", "by_userId_actorUserId", range)).map((row) => row._id));
+      same(await ids({ eq: ["users:absent-order"] }), [inserted.none1, inserted.none2, inserted.a, inserted.b], "ascending: missing first, then by value");
+      same(await ids({ eq: ["users:absent-order"], order: "desc" }), [inserted.b, inserted.a, inserted.none2, inserted.none1], "descending: missing last");
+      same(await ids({ eq: ["users:absent-order", undefined] }), [inserted.none1, inserted.none2], "equality with undefined");
+      same(await ids({ eq: ["users:absent-order", undefined], limit: 1 }), [inserted.none1], "equality with undefined and a limit");
+      same(await ids({ eq: ["users:absent-order"], gt: "" }), [inserted.a, inserted.b], "a range above the empty string leaves out the missing field");
+    });
+
+    contractCase("cleanupBatch deletes the user's own events and keeps those an admin wrote, reading no kept row", ["deleteUserStart", "cleanupBatch", "recordEvent"], async () => {
+      const adapter = createAdapter({});
+      const now = adapter.clock.now();
+      const userId = await adapter.transact((tx) =>
+        tx.insert("users", { displayName: "Kept", avatarUrl: null, createdAt: now, updatedAt: now, publicMetadata: {}, privateMetadata: {} }),
+      );
+      await adapter.transact(async (tx) => {
+        for (let i = 0; i < 3; i += 1) await tx.insert("authEvents", { type: "user_banned", userId, actorUserId: "users:admin", at: now, expiresAt: now + 1_000 });
+        await tx.insert("authEvents", { type: "user_unbanned", userId, at: now, expiresAt: now + 1_000 });
+      });
+      same((await adapter.deleteUserStart(userId, "users:admin")).outcome, "started", "deleteUserStart by an admin");
+      const result = await adapter.cleanupBatch(userId);
+      same([result.outcome, result.deleted], ["done", 1], "the cleanup deletes only the event without an actor");
+      const left = (await rows(adapter, "authEvents")).filter((row) => row.userId === userId);
+      same(left.length, 5, "the three admin events and the two deleteUserStart wrote remain");
+      check(left.every((row) => row.actorUserId === "users:admin"), "every kept event carries the admin's id");
+      same([(await adapter.cleanupBatch(userId)).outcome], ["done"], "a second run finds nothing to read");
     });
 
     always("keeps a job list: pending until it runs, discarded with a failed operation", async () => {

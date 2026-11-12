@@ -84,6 +84,7 @@ export const tableFields = {
     userId: v.optional(v.string()),
     sessionId: v.optional(v.string()),
     reason: v.optional(revokeReason),
+    actorUserId: v.optional(v.string()),
     at: v.number(),
     expiresAt: v.number(),
   },

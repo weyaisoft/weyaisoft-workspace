@@ -1,7 +1,7 @@
 <!-- trace: BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0029 BRN-0031 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 REQ-0011 REQ-0032 REQ-0079 REQ-0006 REQ-0074 REQ-0057 REQ-0045 ARC-0007 ARC-0016 ARC-0028 ARC-0010 ARC-0012 REQ-0082 REQ-0083 REQ-0084 REQ-0089 ARC-0038 IMP-0025 -->
 # Server API and hooks
 
-This page is for a developer who needs to act on users from server code: read, list, ban, revoke sessions, edit metadata, delete. It also covers the hooks that run when a user is created, changed, deleted or signs in. No HTTP route exposes any of this, so it is for trusted code only.
+This page is for a developer who needs to act on users from server code: read, list, ban, revoke sessions, edit metadata, delete. It also covers the hooks that run when a user is created, changed, deleted or signs in. The server API is for trusted code only: no HTTP route exposes it. The admin routes, for the users you list as admins, are a separate surface served by the auth handler; see [The admin routes](#the-admin-routes).
 
 ## The entry points
 
@@ -103,3 +103,30 @@ The browser components call five self-service routes under `basePath`, all with 
 - `POST {basePath}/account/delete`
 
 When `GET /sessions` is truncated, the components say "Showing your 100 most recent sessions" and offer sign-out everywhere, which is `POST {basePath}/sessions/revoke-all`. `UserProfile` always shows its "Sign out everywhere" button.
+
+## The admin routes
+
+The auth handler also serves nine admin routes under `{basePath}/admin/`, beside the server API. They exist only when `admins.userIds` lists at least one user id (see [Configuration](configuration.md#admins)); with the list empty every one of them answers 404. They are for the users you list, from the browser, with their own Bearer access token. The server API's `banUser` and the rest stay as they are, for your own server code.
+
+| Method and path | Input | Answer |
+| --- | --- | --- |
+| `GET {basePath}/admin/users` | query `search`, `banned=1`, `cursor`, each optional | `{ users, nextCursor }`, or for a search `{ users, truncated }` |
+| `GET {basePath}/admin/user` | query `userId` | `{ user, accounts, isAdmin }` |
+| `GET {basePath}/admin/user/sessions` | query `userId` | `{ sessions, truncated }` |
+| `GET {basePath}/admin/events` | query `userId` (optional), `cursor` | `{ events, users, nextCursor }` |
+| `POST {basePath}/admin/user/ban` | body `{ userId }` | `{ done: true }` |
+| `POST {basePath}/admin/user/unban` | body `{ userId }` | `{ done: true }` |
+| `POST {basePath}/admin/user/delete` | body `{ userId }` | `{ done: true }` |
+| `POST {basePath}/admin/sessions/revoke` | body `{ userId, sessionId }` | `{ done: true }` |
+| `POST {basePath}/admin/sessions/revoke-all` | body `{ userId }` | `{ done: true }` |
+
+- The user list pages 100 users at a time in creation order; with `banned=1` it lists banned users only. A search is exact: it matches a user id, and a prefix matches nothing. The banned filter applies to a search's results too. A search returns at most 100 users and no cursor.
+- Each user is `{ id, displayName, avatarUrl, createdAt, bannedAt }`. User detail adds `publicMetadata`, the linked accounts `{ provider, login, linkedAt }` and `isAdmin`. `privateMetadata` is never sent.
+- Sessions are the user's live ones only, at most 100, each `{ sessionId, createdAt, expiresAt, userAgent }`.
+- Events are newest first, 100 a page, each `{ type, at, userId?, sessionId?, reason?, actorUserId? }`. `users` names every user and admin on the page as `{ displayName, login? }`; a deleted user is left out.
+- Ban, unban and delete need the admin's session to have confirmed with the provider within `reverification.maxAgeSeconds`, as account deletion does, and answer `403 reverification_required` otherwise. Revoking sessions needs no confirmation.
+- A write on yourself or on another listed admin is `400 invalid_request`. Use your own self-service routes, and remove an admin from the list with a deploy first.
+- Every admin write records the same event the action records anywhere else, with `actorUserId`, the admin who acted. Events written by the server API and the self-service routes carry no `actorUserId`.
+- GETs count in the `admin_read` bucket and POSTs in `admin_write`, per session.
+
+The order of checks, what a non-admin sees and what the routes never send are on the [security model](security-model.md#the-admin-routes).

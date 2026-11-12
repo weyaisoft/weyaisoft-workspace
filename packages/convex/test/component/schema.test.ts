@@ -36,17 +36,18 @@ const REQ_0020: Record<string, readonly string[]> = {
   ],
   rateLimits: ["key", "windowStart", "count", "expiresAt"],
   cleanupJobs: ["key", "jobId"],
-  authEvents: ["type", "userId?", "sessionId?", "reason?", "at", "expiresAt"],
+  // actorUserId? from review 11 (ARC-0045): the admin who made the change, on events an admin route wrote.
+  authEvents: ["type", "userId?", "sessionId?", "reason?", "actorUserId?", "at", "expiresAt"],
 };
 
-/** ARC-0005's indexes; every table also has Convex's own creation-time index. */
+/** ARC-0005's indexes, with ARC-0045's admin indexes; every table also has Convex's own creation-time index. */
 const ARC_0005_INDEXES: Record<string, Record<string, readonly string[]>> = {
-  users: {},
+  users: { by_bannedAt: ["bannedAt"] },
   accounts: { by_provider_providerUserId: ["provider", "providerUserId"], by_userId: ["userId"] },
   sessions: { by_sessionId: ["sessionId"], by_userId: ["userId"], by_purgeAt: ["purgeAt"] },
   rateLimits: { by_key: ["key"], by_expiresAt: ["expiresAt"] },
   cleanupJobs: { by_key: ["key"] },
-  authEvents: { by_at: ["at"], by_userId: ["userId"], by_expiresAt: ["expiresAt"] },
+  authEvents: { by_at: ["at"], by_userId: ["userId"], by_userId_actorUserId: ["userId", "actorUserId"], by_expiresAt: ["expiresAt"] },
 };
 
 function exported(table: string): { fields: string[]; indexes: Record<string, string[]> } {
@@ -116,7 +117,9 @@ describe("component boundary", () => {
       ].map((name) => [name, "public mutation" as const]),
     ),
     queries: Object.fromEntries(
-      ["getUser", "listUsers", "getSelf", "listSessions", "checkSession"].map((name) => [name, "public query" as const]),
+      ["getUser", "listUsers", "getSelf", "listSessions", "checkSession", "adminListUsers", "adminGetUser", "adminListSessions", "adminListEvents"].map(
+        (name) => [name, "public query" as const],
+      ),
     ),
     jobs: Object.fromEntries(["cleanupBatch", "sweepRateLimits", "sweepAuthEvents", "sweepSessions"].map((name) => [name, "internal mutation" as const])),
   };
@@ -268,7 +271,7 @@ describe("committed _generated files", () => {
       }
     }
     expect(Object.keys(expected.mutations ?? {}).length).toBe(14);
-    expect(Object.keys(expected.queries ?? {}).length).toBe(5);
+    expect(Object.keys(expected.queries ?? {}).length).toBe(9);
     expect(generatedFunctions()).toEqual(expected);
   });
 });

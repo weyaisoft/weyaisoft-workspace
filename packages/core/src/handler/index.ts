@@ -5,7 +5,8 @@
 // behind it are built elsewhere and take a context the handler assembles per request from the pieces createAuth made
 // once and the storage that arrives with the request.
 //
-// Order: the wiring check (a Request, and a context whose storage has every operation the routes call), which throws
+// Order: the wiring check (a Request, and a context whose storage has every operation the routes call, the admin
+// routes' operations included when admins.userIds is not empty), which throws
 // a TypeError because it is a fault in the calling code, not a request; then, for everything after it, the cache
 // headers on whatever response leaves (Cache-Control: private, no-store and Vary: Cookie; the JWKS route sets its
 // own Cache-Control); the client address; the path; 404 or 405; the Origin check for every POST; then the route.
@@ -16,6 +17,7 @@
 // Origin header (and resolveClientAddress the proxy's two headers). Only Fetch types are used.
 
 import { type ConnectionAddress, resolveClientAddress } from "../address/index.js";
+import { ADMIN_STORAGE_OPERATIONS, type AdminContext, type AdminRouteName, handleAdmin } from "../admin/index.js";
 import type { AuthConfig } from "../config/index.js";
 import type { AuthCookieJar } from "../cookies/index.js";
 import { AuthError, renderAuthError } from "../errors/index.js";
@@ -97,13 +99,16 @@ export const HANDLER_STORAGE_OPERATIONS = Object.freeze([
 
 const PRIVATE_NO_STORE = "private, no-store";
 
-/** The wiring check: throws a TypeError naming the member, before anything about the request is read. */
-function readWiring(request: unknown, context: unknown): { storage: Storage; context: AuthHandlerContext } {
+/**
+ * The wiring check: throws a TypeError naming the member, before anything about the request is read. `operations` is
+ * HANDLER_STORAGE_OPERATIONS, with the admin routes' operations added when the admin routes are in the table.
+ */
+function readWiring(request: unknown, context: unknown, operations: readonly (keyof Storage)[]): { storage: Storage; context: AuthHandlerContext } {
   if (!(request instanceof Request)) throw new TypeError("auth.handler: request must be a Request");
   if (context === null || typeof context !== "object") throw new TypeError("auth.handler: context must be an object holding storage");
   const storage: unknown = (context as { readonly storage?: unknown }).storage;
   if (storage === null || typeof storage !== "object") throw new TypeError("auth.handler: context.storage must be a storage adapter");
-  for (const name of HANDLER_STORAGE_OPERATIONS) {
+  for (const name of operations) {
     if (typeof (storage as Record<string, unknown>)[name] !== "function") {
       throw new TypeError(`auth.handler: context.storage.${name} must be a function`);
     }
@@ -126,6 +131,11 @@ function withCacheHeaders(response: Response, cacheControl: string): Response {
 export function createHandler(pieces: HandlerPieces): AuthHandler {
   const { config, logger } = pieces;
   const allowedOrigins: ReadonlySet<string> = new Set(config.allowedOrigins);
+  // With no admins the admin paths are not in the table at all (ARC-0046): every method on them is not found.
+  const adminRoutes = config.admins.userIds.length > 0;
+  const operations: readonly (keyof Storage)[] = adminRoutes
+    ? [...new Set<keyof Storage>([...HANDLER_STORAGE_OPERATIONS, ...ADMIN_STORAGE_OPERATIONS])]
+    : HANDLER_STORAGE_OPERATIONS;
   // The responses that leave with the JWKS route's public Cache-Control; every other one is private, no-store.
   const publicResponses = new WeakSet<Response>();
 
@@ -147,7 +157,7 @@ export function createHandler(pieces: HandlerPieces): AuthHandler {
       return json(address.error);
     }
 
-    const match = matchPath(new URL(request.url), config.basePath, config.providers);
+    const match = matchPath(new URL(request.url), config.basePath, config.providers, adminRoutes);
     if (!match.found) return json(new AuthError("not_found"));
     const { route } = match;
     if (!route.methods.includes(request.method)) return json(new AuthError("method_not_allowed", { allow: route.methods }));
@@ -177,6 +187,7 @@ export function createHandler(pieces: HandlerPieces): AuthHandler {
     const pipeline: PipelineContext = { config, secrets: pieces.secrets, storage, cookies, macKey, logger, clock };
     const selfService = (): SelfServiceContext => ({ config, verifier: pieces.verifier, storage, cookies, addressHash, clock, logger });
     const refresh = (): RefreshRouteContext => ({ config, cookies, macKey, logger, storage, pipeline });
+    const admin = (): AdminContext => ({ config, verifier: pieces.verifier, storage, clock, logger });
 
     switch (route.name) {
       case "start":
@@ -204,11 +215,13 @@ export function createHandler(pieces: HandlerPieces): AuthHandler {
         publicResponses.add(response);
         return response;
       }
+      default:
+        return handleAdmin(route.name satisfies AdminRouteName, request, admin());
     }
   }
 
   return async function handler(request: Request, context: AuthHandlerContext): Promise<Response> {
-    const wired = readWiring(request, context);
+    const wired = readWiring(request, context, operations);
     let response: Response;
     try {
       // Read once, and only in connection-address mode: in proxy mode the member is ignored.

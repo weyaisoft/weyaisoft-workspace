@@ -48,18 +48,20 @@ export interface SessionEvent {
  * to the row, possibly none) together with eventsUntil raised to the latest expiresAt of those events and purgeAt
  * never earlier than eventsUntil. Every event that names a session is recorded here, so none can be written without
  * its row's eventsUntil and purgeAt. An event's expiresAt is the operation's time plus the retention in force in the
- * operation, which is what recordSessionEvent writes.
+ * operation, which is what recordSessionEvent writes. `actorUserId`, when given, is written on every event: the admin
+ * who made the change; only the admin flows pass it.
  */
 export async function writeSessionEvents(
   tx: Transaction,
   session: SessionDoc,
   events: readonly SessionEvent[],
   fields: Patch<"sessions"> = {},
+  actorUserId?: string,
 ): Promise<void> {
   // Every event of one operation is written at tx.now() with the same retention, so they share one expiresAt.
   const eventsUntil = events.length === 0 ? session.eventsUntil : Math.max(session.eventsUntil, purgeAfter(tx, tx.now()));
   await tx.patch("sessions", session._id, { ...fields, eventsUntil, purgeAt: Math.max(fields.purgeAt ?? session.purgeAt, eventsUntil) });
-  for (const event of events) await recordSessionEvent(tx, { ...event, userId: session.userId, sessionId: session.sessionId });
+  for (const event of events) await recordSessionEvent(tx, { ...event, userId: session.userId, sessionId: session.sessionId }, actorUserId);
 }
 
 /**
@@ -67,16 +69,29 @@ export async function writeSessionEvents(
  * revokeReason, and purgeAt to the later of min(purgeAt, now plus the retention) and eventsUntil, with the revocation's
  * own events already counted in eventsUntil (writeSessionEvents). With the setting unchanged that brings purgeAt
  * forward to now plus the retention. A row that is already revoked is a fault in the caller, which checks first, so it
- * throws and nothing is written: the first revocation, its reason and its purgeAt stand.
+ * throws and nothing is written: the first revocation, its reason and its purgeAt stand. `actorUserId` is passed on to
+ * the events.
  */
-export async function writeRevocation(tx: Transaction, session: SessionDoc, reason: RevokeReason, events: readonly SessionEvent[]): Promise<void> {
+export async function writeRevocation(
+  tx: Transaction,
+  session: SessionDoc,
+  reason: RevokeReason,
+  events: readonly SessionEvent[],
+  actorUserId?: string,
+): Promise<void> {
   if (session.revokedAt !== undefined) throw new Error("writeRevocation: the session is already revoked");
   const now = tx.now();
-  await writeSessionEvents(tx, session, events, {
-    revokedAt: now,
-    revokeReason: reason,
-    purgeAt: Math.min(session.purgeAt, purgeAfter(tx, now)),
-  });
+  await writeSessionEvents(
+    tx,
+    session,
+    events,
+    {
+      revokedAt: now,
+      revokeReason: reason,
+      purgeAt: Math.min(session.purgeAt, purgeAfter(tx, now)),
+    },
+    actorUserId,
+  );
 }
 
 /**

@@ -6,14 +6,38 @@
 // The metadata writes replace the whole object with a checked copy of a plain JSON object and call onUserUpdated in
 // the same operation. getUser and listUsers return whole user rows, privateMetadata included, because only server code
 // calls them; getSelf builds its answer field by field and never carries privateMetadata (REQ-0068). A hook's error is
-// not caught, so it discards the operation's writes. Events carry ids and the reason only; nothing here logs, and no
-// error quotes a value.
+// not caught, so it discards the operation's writes. Events carry ids and the reason only, and, when an admin route
+// made the change, the admin's id as actorUserId; nothing here logs, and no error quotes a value.
+//
+// The admin reads behind the admin routes (ARC-0045, REQ-0100): adminListUsers, adminGetUser, adminListSessions and
+// adminListEvents. Each builds its answer field by field from an allow-list, so nothing the browser must never see
+// (privateMetadata, nonce hashes, generations, purgeAt, eventsUntil, provider user ids) is ever copied into it
+// (REQ-0102). A user marked deleted is answered as missing, and left out of lists and of the users map. They write
+// nothing.
 
-import type { BanUserOutcome, GetSelfOutcome, SetMetadataOutcome, UnbanUserOutcome, UserPage } from "../operations.js";
-import type { JsonValue, Metadata, UserDoc } from "../records.js";
-import type { Transaction } from "../transaction.js";
+import type {
+  AdminEventEntry,
+  AdminEventUser,
+  AdminListEventsInput,
+  AdminListEventsOutcome,
+  AdminListUsersInput,
+  AdminListUsersOutcome,
+  AdminSessionEntry,
+  AdminSessionList,
+  AdminUserEntry,
+  AdminUserView,
+  BanUserOutcome,
+  GetSelfOutcome,
+  SetMetadataOutcome,
+  UnbanUserOutcome,
+  UserPage,
+} from "../operations.js";
+import type { AuthEventDoc, JsonValue, Metadata, UserDoc } from "../records.js";
+import type { IndexRange, Transaction } from "../transaction.js";
 import { recordEvent } from "./audit.js";
 import { sessionIsLive } from "./match.js";
+import { requireActor } from "./revoke.js";
+import { LIST_SESSIONS_READ_LIMIT, LIST_SESSIONS_RESULT_LIMIT } from "./session.js";
 
 /** The most users one listUsers page holds (ARC-0013). */
 export const LIST_USERS_PAGE_LIMIT = 100;
@@ -110,18 +134,20 @@ async function userUpdated(tx: Transaction, caller: string, userId: string): Pro
  * bannedAt, revokedAllAt and updatedAt to now, which ends every session of the user at once through sessionIsLive, and
  * the operation records user_banned and session_revoked (the user id, no session id, reason ban). It reads and writes
  * no session row, so the cost is the same whatever the number of sessions. `userId` must be a non-empty string;
- * anything else is a TypeError naming it, before any read.
+ * anything else is a TypeError naming it, before any read. `actorUserId`, which only an admin route passes, is written
+ * on both events as the admin who acted.
  */
-export async function banUser(tx: Transaction, userId: string): Promise<BanUserOutcome> {
+export async function banUser(tx: Transaction, userId: string, actorUserId?: string): Promise<BanUserOutcome> {
   requireNonEmptyString(userId, "banUser", "userId");
+  requireActor(actorUserId, "banUser");
 
   const user = await tx.get("users", userId);
   if (user === null || user.deletedAt !== undefined) return { outcome: "not_found" };
   if (user.bannedAt !== undefined) return { outcome: "banned" };
   const now = tx.now();
   await tx.patch("users", user._id, { bannedAt: now, revokedAllAt: now, updatedAt: now });
-  await recordEvent(tx, { type: "user_banned", userId: user._id });
-  await recordEvent(tx, { type: "session_revoked", userId: user._id, reason: "ban" });
+  await recordEvent(tx, { type: "user_banned", userId: user._id }, actorUserId);
+  await recordEvent(tx, { type: "session_revoked", userId: user._id, reason: "ban" }, actorUserId);
   return { outcome: "banned" };
 }
 
@@ -130,16 +156,18 @@ export async function banUser(tx: Transaction, userId: string): Promise<BanUserO
  * with nothing written and nothing recorded. Otherwise it clears bannedAt, sets updatedAt to now and records
  * user_unbanned with the user id. revokedAllAt stays, so every session created up to the ban stays ended and the user
  * signs in again; a session created after this call is live. `userId` must be a non-empty string; anything else is a
- * TypeError naming it, before any read.
+ * TypeError naming it, before any read. `actorUserId`, which only an admin route passes, is written on the event as
+ * the admin who acted.
  */
-export async function unbanUser(tx: Transaction, userId: string): Promise<UnbanUserOutcome> {
+export async function unbanUser(tx: Transaction, userId: string, actorUserId?: string): Promise<UnbanUserOutcome> {
   requireNonEmptyString(userId, "unbanUser", "userId");
+  requireActor(actorUserId, "unbanUser");
 
   const user = await tx.get("users", userId);
   if (user === null || user.deletedAt !== undefined) return { outcome: "not_found" };
   if (user.bannedAt === undefined) return { outcome: "unbanned" };
   await tx.patch("users", user._id, { bannedAt: undefined, updatedAt: tx.now() });
-  await recordEvent(tx, { type: "user_unbanned", userId: user._id });
+  await recordEvent(tx, { type: "user_unbanned", userId: user._id }, actorUserId);
   return { outcome: "unbanned" };
 }
 
@@ -280,4 +308,270 @@ export async function getSelf(tx: Transaction, sessionId: string): Promise<GetSe
       userAgent: session.userAgent,
     },
   };
+}
+
+// ---- The admin reads (ARC-0045, REQ-0100) ----
+
+/** The most user rows a search returns; more matches set `truncated`. */
+export const ADMIN_SEARCH_LIMIT = LIST_USERS_PAGE_LIMIT;
+/** The most events one page of adminListEvents holds. */
+export const ADMIN_EVENTS_PAGE_LIMIT = 100;
+/** The longest user agent adminListSessions returns, in UTF-16 code units, as GET /sessions cuts it. */
+export const ADMIN_USER_AGENT_LENGTH = 256;
+/** The most linked accounts adminGetUser reads for one user, the bound getSelf uses. */
+export const ADMIN_ACCOUNTS_LIMIT = SELF_ACCOUNTS_LIMIT;
+
+/** Banned-list cursors: the prefix, the ban time and the last row's id in base64url, joined by dots. */
+const BANNED_CURSOR_PREFIX = "banned.";
+/** Event cursors: the prefix and the last event row's id in base64url. */
+const EVENTS_CURSOR_PREFIX = "events.";
+const BAN_TIME = /^(0|[1-9][0-9]{0,15})$/;
+
+function fromBase64url(body: string): string | null {
+  if (!BASE64URL.test(body)) return null;
+  try {
+    const binary = atob(body.replace(/-/g, "+").replace(/_/g, "/"));
+    const text = new TextDecoder("utf-8", { fatal: true }).decode(Uint8Array.from(binary, (char) => char.charCodeAt(0)));
+    // Only the one spelling toBase64url writes is accepted, so no second spelling of a cursor exists.
+    return text.length > 0 && toBase64url(text) === body ? text : null;
+  } catch {
+    return null;
+  }
+}
+
+/** The row id a `<prefix><base64url id>` cursor names, or null when the text is not in that form. */
+function cursorId(cursor: string, prefix: string): string | null {
+  return cursor.startsWith(prefix) ? fromBase64url(cursor.slice(prefix.length)) : null;
+}
+
+/** A user as the admin's user list shows them: five allow-listed fields, never metadata. */
+function userEntry(user: UserDoc): AdminUserEntry {
+  return {
+    id: user._id,
+    displayName: user.displayName,
+    avatarUrl: user.avatarUrl,
+    createdAt: user.createdAt,
+    bannedAt: user.bannedAt ?? null,
+  };
+}
+
+function isListed(user: UserDoc | null): user is UserDoc {
+  return user !== null && user.deletedAt === undefined;
+}
+
+/** The input of adminListUsers, checked like any other argument: a fault in the calling code is a TypeError. */
+function requireListUsersInput(input: unknown): asserts input is AdminListUsersInput {
+  if (input === null || typeof input !== "object") throw new TypeError("adminListUsers: input must be { search, banned, cursor }");
+  const { search, banned, cursor } = input as Record<string, unknown>;
+  if (search !== null && (typeof search !== "string" || search.length === 0)) throw new TypeError("adminListUsers: search must be null or a non-empty string");
+  if (typeof banned !== "boolean") throw new TypeError("adminListUsers: banned must be true or false");
+  if (cursor !== null && typeof cursor !== "string") throw new TypeError("adminListUsers: cursor must be null or a string");
+}
+
+/**
+ * The exact search (ARC-0045): the users the text names, deduplicated, in the order found. Today that is the user
+ * whose id equals the text (get answers null for text that is not an id). The login and email lookups through
+ * accounts.by_loginLower and accounts.by_emailLower, with the text lowercased, add their users to the same map.
+ */
+async function searchUsers(tx: Transaction, text: string): Promise<Map<string, UserDoc>> {
+  const found = new Map<string, UserDoc>();
+  const byId = await tx.get("users", text);
+  if (byId !== null) found.set(byId._id, byId);
+  return found;
+}
+
+/**
+ * One page of the plain or banned list. The plain list runs in creation order with the cursor of listUsers; the
+ * banned list runs through users.by_bannedAt above 0, which leaves out rows without the field, oldest ban first, with
+ * a cursor holding the last row's ban time and id. A cursor row that is no longer banned at that time (an admin
+ * unbanned it in between) continues after that time instead of failing. Reads one row more than it returns; a user
+ * marked deleted is left out of the page but still moves the cursor.
+ */
+async function listPage(tx: Transaction, banned: boolean, cursor: string | null): Promise<AdminListUsersOutcome> {
+  const take = LIST_USERS_PAGE_LIMIT + 1;
+  let rows: UserDoc[];
+  if (!banned) {
+    let range: IndexRange = { limit: take };
+    if (cursor !== null) {
+      const id = cursorId(cursor, CURSOR_PREFIX);
+      const row = id === null ? null : await tx.get("users", id);
+      if (row === null || makeCursor(row._id) !== cursor) return { outcome: "invalid_cursor" };
+      range = { limit: take, after: row._id };
+    }
+    rows = await tx.query("users", "by_creationTime", range);
+  } else {
+    let range: IndexRange = { gt: 0, limit: take };
+    if (cursor !== null) {
+      const parsed = bannedCursor(cursor);
+      if (parsed === null) return { outcome: "invalid_cursor" };
+      const row = await tx.get("users", parsed.id);
+      if (row === null) return { outcome: "invalid_cursor" };
+      range = row.bannedAt === parsed.at ? { gt: 0, limit: take, after: row._id } : { gt: parsed.at, limit: take };
+    }
+    rows = await tx.query("users", "by_bannedAt", range);
+  }
+  const page = rows.slice(0, LIST_USERS_PAGE_LIMIT);
+  const last = page[page.length - 1];
+  let nextCursor: string | null = null;
+  if (rows.length > LIST_USERS_PAGE_LIMIT && last !== undefined) {
+    nextCursor = banned ? `${BANNED_CURSOR_PREFIX}${last.bannedAt ?? 0}.${toBase64url(last._id)}` : makeCursor(last._id);
+  }
+  return { outcome: "page", users: page.filter(isListed).map(userEntry), nextCursor };
+}
+
+function bannedCursor(cursor: string): { readonly at: number; readonly id: string } | null {
+  if (!cursor.startsWith(BANNED_CURSOR_PREFIX)) return null;
+  const rest = cursor.slice(BANNED_CURSOR_PREFIX.length);
+  const dot = rest.indexOf(".");
+  if (dot === -1) return null;
+  const time = rest.slice(0, dot);
+  if (!BAN_TIME.test(time)) return null;
+  const at = Number(time);
+  const id = fromBase64url(rest.slice(dot + 1));
+  return id === null || !Number.isSafeInteger(at) ? null : { at, id };
+}
+
+/**
+ * The admin's user list (ARC-0045, REQ-0100). With no search: a page of at most LIST_USERS_PAGE_LIMIT users in
+ * creation order, or of banned users when `banned` is true, with `nextCursor` (null when no user follows). With a
+ * search: the exact matches, then, when `banned` is true, only the banned ones (search and filter combine by AND), at
+ * most ADMIN_SEARCH_LIMIT with `truncated` true when more matched, and no cursor. A cursor this code did not write, or
+ * one naming no user, is `invalid_cursor`. Users marked deleted are never listed. Each entry is {id, displayName,
+ * avatarUrl, createdAt, bannedAt}, bannedAt null when not banned. Writes nothing.
+ */
+export async function adminListUsers(tx: Transaction, input: AdminListUsersInput): Promise<AdminListUsersOutcome> {
+  requireListUsersInput(input);
+  const { search, banned, cursor } = input;
+  if (search === null) return listPage(tx, banned, cursor);
+  if (cursor !== null) throw new TypeError("adminListUsers: a search takes no cursor");
+  const matches = [...(await searchUsers(tx, search)).values()].filter((user) => isListed(user) && (!banned || user.bannedAt !== undefined));
+  return {
+    outcome: "search",
+    users: matches.slice(0, ADMIN_SEARCH_LIMIT).map(userEntry),
+    truncated: matches.length > ADMIN_SEARCH_LIMIT,
+  };
+}
+
+/**
+ * One user as the admin's user detail shows them (ARC-0045): the server API's view without privateMetadata (id,
+ * displayName, avatarUrl, createdAt, bannedAt, publicMetadata) and the linked accounts {provider, login, linkedAt},
+ * at most ADMIN_ACCOUNTS_LIMIT, never a provider user id; null for a missing user or one marked deleted. The route adds
+ * isAdmin. Writes nothing.
+ */
+export async function adminGetUser(tx: Transaction, userId: string): Promise<AdminUserView | null> {
+  requireNonEmptyString(userId, "adminGetUser", "userId");
+  const user = await tx.get("users", userId);
+  if (!isListed(user)) return null;
+  const accounts = await tx.query("accounts", "by_userId", { eq: [user._id], limit: ADMIN_ACCOUNTS_LIMIT });
+  return {
+    user: {
+      id: user._id,
+      displayName: user.displayName,
+      avatarUrl: user.avatarUrl,
+      createdAt: user.createdAt,
+      bannedAt: user.bannedAt ?? null,
+      publicMetadata: user.publicMetadata,
+    },
+    accounts: accounts.map((account) => ({ provider: account.provider, login: account.login, linkedAt: account.linkedAt })),
+  };
+}
+
+/** The user agent cut to ADMIN_USER_AGENT_LENGTH code units, never ending in half a surrogate pair. */
+function cutUserAgent(userAgent: string): string {
+  if (userAgent.length <= ADMIN_USER_AGENT_LENGTH) return userAgent;
+  const cut = userAgent.slice(0, ADMIN_USER_AGENT_LENGTH);
+  const last = cut.charCodeAt(cut.length - 1);
+  return last >= 0xd800 && last <= 0xdbff ? cut.slice(0, -1) : cut;
+}
+
+/**
+ * A user's live sessions for the admin (ARC-0045), with listSessions' bounds: at most LIST_SESSIONS_READ_LIMIT rows read
+ * through sessions.by_userId, newest first, the LIST_SESSIONS_RESULT_LIMIT newest live ones returned, and `truncated`
+ * true when the read was full or more live sessions were found. Each entry is {sessionId, createdAt, expiresAt,
+ * userAgent}, the user agent cut to 256 characters. A banned user has no live session. null for a missing user or one
+ * marked deleted. Writes nothing.
+ */
+export async function adminListSessions(tx: Transaction, userId: string): Promise<AdminSessionList | null> {
+  requireNonEmptyString(userId, "adminListSessions", "userId");
+  const user = await tx.get("users", userId);
+  if (!isListed(user)) return null;
+  const now = tx.now();
+  const rows = await tx.query("sessions", "by_userId", { eq: [user._id], order: "desc", limit: LIST_SESSIONS_READ_LIMIT });
+  const live = rows.filter((row) => sessionIsLive(user, row, now));
+  const sessions: AdminSessionEntry[] = live.slice(0, LIST_SESSIONS_RESULT_LIMIT).map((row) => ({
+    sessionId: row.sessionId,
+    createdAt: row.createdAt,
+    expiresAt: row.expiresAt,
+    userAgent: cutUserAgent(row.userAgent),
+  }));
+  return { sessions, truncated: rows.length === LIST_SESSIONS_READ_LIMIT || live.length > LIST_SESSIONS_RESULT_LIMIT };
+}
+
+/** An event as the admin's event list shows it: the allow-listed fields, each optional one only when the row has it. */
+function eventEntry(event: AuthEventDoc): AdminEventEntry {
+  return {
+    type: event.type,
+    at: event.at,
+    ...(event.userId === undefined ? {} : { userId: event.userId }),
+    ...(event.sessionId === undefined ? {} : { sessionId: event.sessionId }),
+    ...(event.reason === undefined ? {} : { reason: event.reason }),
+    ...(event.actorUserId === undefined ? {} : { actorUserId: event.actorUserId }),
+  };
+}
+
+function requireListEventsInput(input: unknown): asserts input is AdminListEventsInput {
+  if (input === null || typeof input !== "object") throw new TypeError("adminListEvents: input must be { userId, cursor }");
+  const { userId, cursor } = input as Record<string, unknown>;
+  if (userId !== null && (typeof userId !== "string" || userId.length === 0)) throw new TypeError("adminListEvents: userId must be null or a non-empty string");
+  if (cursor !== null && typeof cursor !== "string") throw new TypeError("adminListEvents: cursor must be null or a string");
+}
+
+/**
+ * The names on one events page (addendum B8): for each distinct userId and actorUserId on the page, in the order they
+ * first appear, the user's displayName and the login of their primary account, the earliest linked, when there is
+ * one. A missing user or one marked deleted is left out. At most two point reads per id: the user row and one account
+ * row through accounts.by_userId.
+ */
+async function namesOf(tx: Transaction, events: readonly AuthEventDoc[]): Promise<AdminEventUser[]> {
+  const ids: string[] = [];
+  for (const event of events) {
+    for (const id of [event.userId, event.actorUserId]) if (id !== undefined && !ids.includes(id)) ids.push(id);
+  }
+  const users: AdminEventUser[] = [];
+  for (const id of ids) {
+    const user = await tx.get("users", id);
+    if (!isListed(user)) continue;
+    const [primary] = await tx.query("accounts", "by_userId", { eq: [user._id], limit: 1 });
+    users.push({ userId: user._id, displayName: user.displayName, ...(primary === undefined ? {} : { login: primary.login }) });
+  }
+  return users;
+}
+
+/**
+ * The admin's event list (ARC-0045, REQ-0100): the events whose userId is `userId`, through authEvents.by_userId, or
+ * with `userId` null every event of the site, through authEvents.by_at; newest first, ADMIN_EVENTS_PAGE_LIMIT per page,
+ * with `nextCursor` (null when no event follows). Each event is {type, at, userId?, sessionId?, reason?, actorUserId?},
+ * and `users` names every user and actor on the page (namesOf). A missing user, or one marked deleted, is `not_found`;
+ * a cursor this code did not write, one naming no event (the sweep may have removed it) or one from another user's list
+ * is `invalid_cursor`. Writes nothing.
+ */
+export async function adminListEvents(tx: Transaction, input: AdminListEventsInput): Promise<AdminListEventsOutcome> {
+  requireListEventsInput(input);
+  const { userId, cursor } = input;
+  if (userId !== null && !isListed(await tx.get("users", userId))) return { outcome: "not_found" };
+  let after: string | undefined;
+  if (cursor !== null) {
+    const id = cursorId(cursor, EVENTS_CURSOR_PREFIX);
+    const row = id === null ? null : await tx.get("authEvents", id);
+    if (row === null || (userId !== null && row.userId !== userId)) return { outcome: "invalid_cursor" };
+    after = row._id;
+  }
+  const take = ADMIN_EVENTS_PAGE_LIMIT + 1;
+  const base: IndexRange = after === undefined ? { order: "desc", limit: take } : { order: "desc", limit: take, after };
+  const rows =
+    userId === null ? await tx.query("authEvents", "by_at", base) : await tx.query("authEvents", "by_userId", { ...base, eq: [userId] });
+  const page = rows.slice(0, ADMIN_EVENTS_PAGE_LIMIT);
+  const last = page[page.length - 1];
+  const nextCursor = rows.length > ADMIN_EVENTS_PAGE_LIMIT && last !== undefined ? `${EVENTS_CURSOR_PREFIX}${toBase64url(last._id)}` : null;
+  return { outcome: "page", events: page.map(eventEntry), users: await namesOf(tx, page), nextCursor };
 }

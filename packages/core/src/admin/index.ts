@@ -1,0 +1,506 @@
+// SPDX-License-Identifier: MIT
+// trace: BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0029 BRN-0031 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 BRN-0067 BRN-0068 BRN-0069 BRN-0070 BRN-0071 BRN-0072 BRN-0073 BRN-0074 BRN-0075 BRN-0076 BRN-0077 REQ-0098 REQ-0099 REQ-0100 REQ-0101 REQ-0102 ARC-0026 ARC-0037 ARC-0045 ARC-0046 IMP-0061
+// The admin routes of ARC-0046 (REQ-0098 to REQ-0102), served by the auth handler under {basePath}/admin/:
+// GET /admin/users, GET /admin/user, GET /admin/user/sessions and GET /admin/events, and POST /admin/user/ban,
+// /admin/user/unban, /admin/user/delete, /admin/sessions/revoke and /admin/sessions/revoke-all.
+//
+// The fetch handler puts these paths in its route table only when admins.userIds is not empty, so with no admins every
+// method on them is the handler's own 404; it matches the method (405 with Allow) and, for a POST, refuses a missing,
+// null or unlisted Origin before any of this runs. Then, in this order:
+//
+//   token        the Bearer access token is verified locally;
+//   admins list  the token's sub must be in admins.userIds;
+//   live session checkSession reads the token's session: it must be live, and the token's sub must own it;
+//   bucket       one hit on admin_read (GET) or admin_write (POST) for the session, 429 with Retry-After;
+//   input        the query or the JSON body, anything malformed 400 invalid_request;
+//   target       a write on the caller or on a listed admin is 400 invalid_request, with no storage call; a target user
+//                that does not exist or is deleted, or a session that is not the target user's, is 404 not_found;
+//   reverification  ban, unban and delete only: the session row's lastVerifiedAt within
+//                reverification.maxAgeSeconds (ARC-0037), otherwise 403 reverification_required.
+//
+// A failure at the token, the admins list or the live session is the handler's own 404 for a path that does not exist:
+// the same renderer, so the same status, body and headers, and nothing logged. The token and the admins list make no
+// storage call, as a path that does not exist makes none; the live session makes one checkSession read whatever made
+// it fail (no row, a revoked or expired session, a banned or deleted user, a sub that does not own it). So a caller who
+// is not an admin learns nothing about these routes. Past that check a refusal may say that a target user or session
+// does not exist: the one exception to ARC-0026, for listed admins only.
+//
+// Every write passes the caller's user id to the flow as actorUserId, so its events record the admin beside the user
+// they are about (REQ-0101). Every body is built here field by field from what the flow returned (REQ-0102), never by
+// removing fields from a record, and every response carries Cache-Control: private, no-store. Nothing logs a token, a
+// session id or an id from the request: only event names and reason codes.
+
+import { type AuthConfig, isUserIdText, isValidatedConfig } from "../config/index.js";
+import { AuthError, type ErrorCode, renderAuthError } from "../errors/index.js";
+import type { Logger } from "../log/index.js";
+import { requireRecentVerification } from "../oauth/reverify.js";
+import { bucketKey } from "../ratelimit/index.js";
+import type { AdminEventEntry, AdminUserEntry, SessionDoc, Storage } from "../storage/index.js";
+import { isId22 } from "../tokens/claims.js";
+import type { AccessTokenClaims, AccessTokenVerifier } from "../tokens/index.js";
+
+/** The nine admin routes, by the function each one runs. */
+export const ADMIN_ROUTES = Object.freeze([
+  "adminUsers",
+  "adminUser",
+  "adminUserSessions",
+  "adminEvents",
+  "adminBan",
+  "adminUnban",
+  "adminDelete",
+  "adminRevoke",
+  "adminRevokeAll",
+] as const);
+
+export type AdminRouteName = (typeof ADMIN_ROUTES)[number];
+
+/** The storage operations the admin routes call. */
+export const ADMIN_STORAGE_OPERATIONS = Object.freeze([
+  "checkSession",
+  "hitRateLimit",
+  "adminListUsers",
+  "adminGetUser",
+  "adminListSessions",
+  "adminListEvents",
+  "banUser",
+  "unbanUser",
+  "deleteUserStart",
+  "revokeSession",
+  "revokeAllSessions",
+] as const satisfies readonly (keyof Storage)[]);
+
+export type AdminStorage = Pick<Storage, (typeof ADMIN_STORAGE_OPERATIONS)[number]>;
+
+/** What an admin route is given besides the request: pieces the fetch handler built. */
+export interface AdminContext {
+  /** The object validateConfig returned; admins.userIds is read from it. */
+  readonly config: AuthConfig;
+  /** createAccessTokenVerifier(config, publicSetOf(secrets)). */
+  readonly verifier: AccessTokenVerifier;
+  readonly storage: AdminStorage;
+  /** The time in milliseconds since the epoch: the clock the storage adapter's transactions read. */
+  readonly clock: () => number;
+  readonly logger: Logger;
+}
+
+/** The most bytes an admin POST reads from its body. */
+export const MAX_ADMIN_BODY_BYTES = 4096;
+/** The longest search term, in characters: the longest email address. */
+export const MAX_SEARCH_LENGTH = 254;
+/** The longest cursor, in characters. */
+export const MAX_CURSOR_LENGTH = 512;
+/** The Cache-Control value of every admin response. */
+export const ADMIN_CACHE_CONTROL = "private, no-store";
+
+const POST_ROUTES: ReadonlySet<AdminRouteName> = new Set(["adminBan", "adminUnban", "adminDelete", "adminRevoke", "adminRevokeAll"]);
+const ROUTE_NAMES: ReadonlySet<string> = new Set(ADMIN_ROUTES);
+
+// RFC 6750 section 2.1: the scheme (any case), one or more spaces, then one b64token.
+const BEARER = /^bearer +([A-Za-z0-9\-._~+/]+=*)$/i;
+const CURSOR = /^[A-Za-z0-9._-]+$/;
+const fatalUtf8 = new TextDecoder("utf-8", { fatal: true });
+
+interface Context {
+  readonly config: AuthConfig;
+  readonly admins: ReadonlySet<string>;
+  readonly verifier: AccessTokenVerifier;
+  readonly storage: AdminStorage;
+  readonly clock: () => number;
+  readonly logger: Logger;
+}
+
+/** The caller once the admin check has passed: ids and the session row, all from storage. */
+interface Caller {
+  readonly sessionId: string;
+  readonly userId: string;
+  readonly session: SessionDoc;
+}
+
+function fault(member: string, what: string): TypeError {
+  return new TypeError(`handleAdmin: ${member} must be ${what}`);
+}
+
+function requireFunction(value: unknown, member: string): void {
+  if (typeof value !== "function") throw fault(member, "a function");
+}
+
+/** Reads the request and each member of ctx once and checks them; a fault in the calling code is a TypeError. */
+function readContext(route: unknown, request: unknown, ctx: AdminContext): Context {
+  if (typeof route !== "string" || !ROUTE_NAMES.has(route)) throw fault("route", "one of the admin route names");
+  if (!(request instanceof Request)) throw fault("request", "a Request");
+  if (ctx === null || typeof ctx !== "object") throw fault("ctx", "an object");
+  const config: unknown = ctx.config;
+  const verifier: unknown = ctx.verifier;
+  const storage: unknown = ctx.storage;
+  const clock: unknown = ctx.clock;
+  const logger: unknown = ctx.logger;
+  if (!isValidatedConfig(config)) throw fault("ctx.config", "the object validateConfig returned");
+  if (verifier === null || typeof verifier !== "object") throw fault("ctx.verifier", "the verifier createAccessTokenVerifier returned");
+  requireFunction((verifier as Record<string, unknown>).verifyAccessToken, "ctx.verifier.verifyAccessToken");
+  if (storage === null || typeof storage !== "object") throw fault("ctx.storage", "the storage adapter");
+  for (const name of ADMIN_STORAGE_OPERATIONS) requireFunction((storage as Record<string, unknown>)[name], `ctx.storage.${name}`);
+  requireFunction(clock, "ctx.clock");
+  requireFunction(logger, "ctx.logger");
+  return Object.freeze({
+    config,
+    admins: new Set(config.admins.userIds),
+    verifier: verifier as AccessTokenVerifier,
+    storage: storage as AdminStorage,
+    clock: clock as () => number,
+    logger: logger as Logger,
+  });
+}
+
+function render(c: Context, error: AuthError): Response {
+  const response = renderAuthError(error, { navigation: false, publicUrl: c.config.publicUrl, signInUrl: c.config.signInUrl });
+  response.headers.set("Cache-Control", ADMIN_CACHE_CONTROL);
+  return response;
+}
+
+/**
+ * The answer to a failed admin check: the handler's 404 for a path that does not exist, from the same renderer with
+ * the same headers, and nothing logged, so the answer does not show that the path is an admin route.
+ */
+function notAnAdmin(c: Context): Response {
+  return render(c, new AuthError("not_found"));
+}
+
+/** A refusal past the admin check, logged by its code alone. */
+function refuse(c: Context, code: ErrorCode, retryAfterSeconds?: number): Response {
+  c.logger(code === "unavailable" ? "admin.failed" : "admin.refused", code);
+  return render(c, code === "rate_limited" ? new AuthError(code, { retryAfterSeconds }) : new AuthError(code));
+}
+
+function success(body: unknown): Response {
+  return new Response(JSON.stringify(body), {
+    status: 200,
+    headers: { "Content-Type": "application/json", "Cache-Control": ADMIN_CACHE_CONTROL },
+  });
+}
+
+const DONE = Object.freeze({ done: true });
+
+/** The verified claims of the request's Bearer token, or null for no header, a malformed one or a token that fails. */
+async function verifyBearer(request: Request, c: Context): Promise<AccessTokenClaims | null> {
+  const header = request.headers.get("Authorization");
+  if (header === null) return null;
+  const match = BEARER.exec(header);
+  if (match === null) return null;
+  const result: { readonly ok?: unknown; readonly claims?: AccessTokenClaims } | null | undefined = await c.verifier.verifyAccessToken(match[1]);
+  return result?.ok === true && result.claims !== undefined ? result.claims : null;
+}
+
+/** checkSession for the token's sid: the caller when the session is live and the token's sub owns it, otherwise null. */
+async function checkCaller(c: Context, claims: AccessTokenClaims): Promise<Caller | null> {
+  const outcome = await c.storage.checkSession(claims.sid);
+  if (outcome?.outcome !== "live") return null;
+  if (outcome.userId !== claims.sub || outcome.session?.sessionId !== claims.sid) return null;
+  return { sessionId: claims.sid, userId: outcome.userId, session: outcome.session };
+}
+
+/** One hit on admin_read or admin_write for the caller's session: null when admitted, otherwise the refusal. */
+async function countHit(c: Context, route: AdminRouteName, caller: Caller): Promise<Response | null> {
+  const bucket = POST_ROUTES.has(route) ? "admin_write" : "admin_read";
+  const { limit, windowSeconds } = c.config.rateLimits[bucket];
+  const answer = await c.storage.hitRateLimit(bucketKey(bucket, caller.sessionId), limit, windowSeconds);
+  if (answer?.outcome === "rate_limited") return refuse(c, "rate_limited", answer.retryAfterSeconds);
+  if (answer?.outcome !== "allowed") throw new Error("hitRateLimit gave an outcome the storage interface does not name");
+  return null;
+}
+
+// ---- input ----
+
+/** The query's parameters when each is one of `allowed` and appears at most once; otherwise null. */
+function readQuery(url: URL, allowed: readonly string[]): Map<string, string> | null {
+  const values = new Map<string, string>();
+  for (const [name, value] of url.searchParams) {
+    if (!allowed.includes(name) || values.has(name)) return null;
+    values.set(name, value);
+  }
+  return values;
+}
+
+function isSearchTerm(value: string): boolean {
+  if (value.length === 0 || value.length > MAX_SEARCH_LENGTH) return false;
+  for (let i = 0; i < value.length; i += 1) {
+    const unit = value.charCodeAt(i);
+    if (unit < 0x20 || unit === 0x7f) return false;
+  }
+  return value.trim() === value;
+}
+
+function isCursor(value: string): boolean {
+  return value.length <= MAX_CURSOR_LENGTH && CURSOR.test(value);
+}
+
+type UsersQuery = { readonly search: string | null; readonly banned: boolean; readonly cursor: string | null };
+
+/** GET /admin/users: search, banned=1 and cursor, each optional; a search takes no cursor. */
+function parseUsersQuery(url: URL): UsersQuery | null {
+  const query = readQuery(url, ["search", "banned", "cursor"]);
+  if (query === null) return null;
+  const search = query.get("search") ?? null;
+  const banned = query.get("banned");
+  const cursor = query.get("cursor") ?? null;
+  if (search !== null && !isSearchTerm(search)) return null;
+  if (banned !== undefined && banned !== "1") return null;
+  if (cursor !== null && !isCursor(cursor)) return null;
+  if (search !== null && cursor !== null) return null;
+  return { search, banned: banned === "1", cursor };
+}
+
+/** GET /admin/user and GET /admin/user/sessions: exactly userId. */
+function parseUserQuery(url: URL): string | null {
+  const query = readQuery(url, ["userId"]);
+  const userId = query?.get("userId");
+  return userId !== undefined && isUserIdText(userId) ? userId : null;
+}
+
+type EventsQuery = { readonly userId: string | null; readonly cursor: string | null };
+
+/** GET /admin/events: userId and cursor, each optional. */
+function parseEventsQuery(url: URL): EventsQuery | null {
+  const query = readQuery(url, ["userId", "cursor"]);
+  if (query === null) return null;
+  const userId = query.get("userId") ?? null;
+  const cursor = query.get("cursor") ?? null;
+  if (userId !== null && !isUserIdText(userId)) return null;
+  if (cursor !== null && !isCursor(cursor)) return null;
+  return { userId, cursor };
+}
+
+type WriteBody = { readonly userId: string; readonly sessionId: string | null };
+
+/**
+ * The JSON body of an admin POST, or null. The body is read as a stream and abandoned once it passes
+ * MAX_ADMIN_BODY_BYTES; it must be strict UTF-8 JSON holding an object with exactly the members `members` names: userId,
+ * a user id of 1 to 64 printable ASCII characters, and for the single revoke sessionId, 22 base64url characters. Each
+ * is written once; whitespace between JSON tokens is allowed. JSON.parse keeps the last of a repeated key, so with
+ * JSON's whitespace removed the text must be exactly the parsed object written again: a repeated key is refused rather
+ * than guessed at.
+ */
+async function readBody(request: Request, withSession: boolean): Promise<WriteBody | null> {
+  const stream = request.body;
+  if (stream === null) return null;
+  const reader = stream.getReader();
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    if (!(value instanceof Uint8Array)) {
+      await reader.cancel().catch(() => undefined);
+      return null;
+    }
+    total += value.byteLength;
+    if (total > MAX_ADMIN_BODY_BYTES) {
+      await reader.cancel().catch(() => undefined);
+      return null;
+    }
+    chunks.push(value);
+  }
+  const bytes = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  let text: string;
+  let parsed: unknown;
+  try {
+    text = fatalUtf8.decode(bytes);
+    parsed = JSON.parse(text);
+  } catch {
+    return null;
+  }
+  if (parsed === null || typeof parsed !== "object" || Array.isArray(parsed)) return null;
+  const members = Object.keys(parsed).sort();
+  const expected = withSession ? ["sessionId", "userId"] : ["userId"];
+  if (members.length !== expected.length || members.some((member, i) => member !== expected[i])) return null;
+  const record = parsed as Record<string, unknown>;
+  const userId = record.userId;
+  const sessionId = withSession ? record.sessionId : null;
+  if (!isUserIdText(userId)) return null;
+  if (withSession && !isId22(sessionId)) return null;
+  if (text.replace(/[\t\n\r ]/g, "") !== JSON.stringify(parsed)) return null;
+  return { userId, sessionId: sessionId as string | null };
+}
+
+// ---- responses, built from allow-lists ----
+
+function userEntry(entry: AdminUserEntry): AdminUserEntry {
+  return { id: entry.id, displayName: entry.displayName, avatarUrl: entry.avatarUrl, createdAt: entry.createdAt, bannedAt: entry.bannedAt };
+}
+
+function eventEntry(event: AdminEventEntry): AdminEventEntry {
+  return {
+    type: event.type,
+    at: event.at,
+    ...(event.userId === undefined ? {} : { userId: event.userId }),
+    ...(event.sessionId === undefined ? {} : { sessionId: event.sessionId }),
+    ...(event.reason === undefined ? {} : { reason: event.reason }),
+    ...(event.actorUserId === undefined ? {} : { actorUserId: event.actorUserId }),
+  };
+}
+
+// ---- the routes ----
+
+async function users(c: Context, url: URL): Promise<Response> {
+  const query = parseUsersQuery(url);
+  if (query === null) return refuse(c, "invalid_request");
+  const result = await c.storage.adminListUsers(query);
+  switch (result?.outcome) {
+    case "page":
+      return success({ users: result.users.map(userEntry), nextCursor: result.nextCursor });
+    case "search":
+      return success({ users: result.users.map(userEntry), truncated: result.truncated === true });
+    case "invalid_cursor":
+      return refuse(c, "invalid_request");
+    default:
+      throw new Error("adminListUsers gave an outcome the storage interface does not name");
+  }
+}
+
+async function user(c: Context, url: URL): Promise<Response> {
+  const userId = parseUserQuery(url);
+  if (userId === null) return refuse(c, "invalid_request");
+  const view = await c.storage.adminGetUser(userId);
+  if (view === null) return refuse(c, "not_found");
+  const { user: found, accounts } = view;
+  return success({
+    user: {
+      id: found.id,
+      displayName: found.displayName,
+      avatarUrl: found.avatarUrl,
+      createdAt: found.createdAt,
+      bannedAt: found.bannedAt,
+      publicMetadata: found.publicMetadata,
+    },
+    accounts: accounts.map((account) => ({ provider: account.provider, login: account.login, linkedAt: account.linkedAt })),
+    isAdmin: c.admins.has(found.id),
+  });
+}
+
+async function userSessions(c: Context, url: URL): Promise<Response> {
+  const userId = parseUserQuery(url);
+  if (userId === null) return refuse(c, "invalid_request");
+  const list = await c.storage.adminListSessions(userId);
+  if (list === null) return refuse(c, "not_found");
+  return success({
+    sessions: list.sessions.map((session) => ({
+      sessionId: session.sessionId,
+      createdAt: session.createdAt,
+      expiresAt: session.expiresAt,
+      userAgent: session.userAgent,
+    })),
+    truncated: list.truncated === true,
+  });
+}
+
+async function events(c: Context, url: URL): Promise<Response> {
+  const query = parseEventsQuery(url);
+  if (query === null) return refuse(c, "invalid_request");
+  const result = await c.storage.adminListEvents(query);
+  switch (result?.outcome) {
+    case "page": {
+      const names = Object.fromEntries(
+        result.users.map((named) => [named.userId, { displayName: named.displayName, ...(named.login === undefined ? {} : { login: named.login }) }]),
+      );
+      return success({ events: result.events.map(eventEntry), users: names, nextCursor: result.nextCursor });
+    }
+    case "not_found":
+      return refuse(c, "not_found");
+    case "invalid_cursor":
+      return refuse(c, "invalid_request");
+    default:
+      throw new Error("adminListEvents gave an outcome the storage interface does not name");
+  }
+}
+
+/** ARC-0037's check on the caller's session row, as POST /account/delete makes it. */
+function recentlyVerified(c: Context, caller: Caller): boolean {
+  const clockNow: unknown = c.clock();
+  if (typeof clockNow !== "number" || !Number.isFinite(clockNow)) throw new TypeError("handleAdmin: ctx.clock must return milliseconds");
+  const stamp: unknown = caller.session.lastVerifiedAt;
+  const skewMs = c.config.clockSkewSeconds * 1000;
+  // The storage clock that wrote the stamp may run slightly ahead: a stamp ahead by no more than the skew is `now`.
+  const now = typeof stamp === "number" && stamp > clockNow && stamp - clockNow <= skewMs ? stamp : clockNow;
+  return requireRecentVerification(caller.session, now, c.config.reverification.maxAgeSeconds).ok;
+}
+
+async function write(c: Context, route: AdminRouteName, request: Request, caller: Caller): Promise<Response> {
+  const body = await readBody(request, route === "adminRevoke");
+  if (body === null) return refuse(c, "invalid_request");
+  const target = body.userId;
+  // The target, before any reverification: never the caller (they use their own self-service routes) and never a
+  // listed admin, decided from the config with no storage call, nothing written and no event.
+  if (target === caller.userId || c.admins.has(target)) return refuse(c, "invalid_request");
+  if ((await c.storage.adminGetUser(target)) === null) return refuse(c, "not_found");
+  const actor = caller.userId;
+
+  if (route === "adminRevoke") {
+    const sessionId = body.sessionId as string;
+    const check = await c.storage.checkSession(sessionId);
+    const owner = check?.outcome === "live" || check?.outcome === "not_live" ? check.userId : undefined;
+    if (owner === undefined || owner !== target) return refuse(c, "not_found");
+    // A session of the target that has already ended: nothing to write, and the same answer.
+    if (check?.outcome !== "live") return success(DONE);
+    const revoked = await c.storage.revokeSession(sessionId, "admin", actor);
+    const done = revoked?.outcome === "revoked" || (revoked?.outcome === "already_ended" && revoked.userId === target);
+    return done ? success(DONE) : refuse(c, "not_found");
+  }
+  if (route === "adminRevokeAll") {
+    const revoked = await c.storage.revokeAllSessions(target, actor);
+    return revoked?.outcome === "revoked" ? success(DONE) : refuse(c, "not_found");
+  }
+
+  if (!recentlyVerified(c, caller)) return refuse(c, "reverification_required");
+  switch (route) {
+    case "adminBan":
+      return (await c.storage.banUser(target, actor))?.outcome === "banned" ? success(DONE) : refuse(c, "not_found");
+    case "adminUnban":
+      return (await c.storage.unbanUser(target, actor))?.outcome === "unbanned" ? success(DONE) : refuse(c, "not_found");
+    case "adminDelete": {
+      const outcome = (await c.storage.deleteUserStart(target, actor))?.outcome;
+      // already_deleted: another request deleted the user after the target check; the user is gone either way.
+      return outcome === "started" || outcome === "already_deleted" ? success(DONE) : refuse(c, "not_found");
+    }
+    default:
+      throw new Error("handleAdmin: a write route without a write");
+  }
+}
+
+/**
+ * Runs one admin route. The handler has already matched the path and method and, for a POST, passed the Origin check.
+ * Answers: the reads 200 with their bodies ({users, nextCursor} or {users, truncated}; {user, accounts, isAdmin};
+ * {sessions, truncated}; {events, users, nextCursor}), the writes 200 {done: true}; 404 not_found for a failed admin
+ * check, a missing target user or a session that is not the target's; 400 invalid_request for malformed input or a
+ * write on the caller or another admin; 403 reverification_required; 429 rate_limited; 503 unavailable for a throw.
+ */
+export async function handleAdmin(route: AdminRouteName, request: Request, ctx: AdminContext): Promise<Response> {
+  const c = readContext(route, request, ctx);
+  try {
+    const claims = await verifyBearer(request, c);
+    if (claims === null || !c.admins.has(claims.sub)) return notAnAdmin(c);
+    const caller = await checkCaller(c, claims);
+    if (caller === null) return notAnAdmin(c);
+    const limited = await countHit(c, route, caller);
+    if (limited !== null) return limited;
+
+    const url = new URL(request.url);
+    switch (route) {
+      case "adminUsers":
+        return await users(c, url);
+      case "adminUser":
+        return await user(c, url);
+      case "adminUserSessions":
+        return await userSessions(c, url);
+      case "adminEvents":
+        return await events(c, url);
+      default:
+        return await write(c, route, request, caller);
+    }
+  } catch {
+    return refuse(c, "unavailable");
+  }
+}

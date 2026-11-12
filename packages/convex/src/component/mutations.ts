@@ -6,7 +6,8 @@
 // functions are not reachable from a client (docs/spikes/convex.md, Addendum 2), and the app passes caller input to
 // exchangeRefresh, signOut, reverifyStart and completeSignIn only from its HTTP actions (ARC-0015 condition 2).
 // A refresh candidate's brand does not survive the function boundary: the HTTP action verified it, and the validator
-// sees the plain {generation, nonceHash} value.
+// sees the plain {generation, nonceHash} value. The optional actorUserId of the five admin writes is passed only by the
+// admin routes, through the storage adapter, never by the server API (ARC-0045).
 
 import { v } from "convex/values";
 import { flows, type VerifiedCandidate } from "@evo-auth/core/storage";
@@ -67,14 +68,15 @@ export const reverifyStart = mutation({
 });
 
 export const revokeSession = mutation({
-  args: { ...operationContext, sessionId: v.string(), reason: revokeReason },
-  handler: (ctx, { settings, hooks, sessionId, reason }) =>
-    flows.revokeSession(mutationTransaction(ctx, settings, hooks), sessionId, reason),
+  args: { ...operationContext, sessionId: v.string(), reason: revokeReason, actorUserId: v.optional(v.string()) },
+  handler: (ctx, { settings, hooks, sessionId, reason, actorUserId }) =>
+    flows.revokeSession(mutationTransaction(ctx, settings, hooks), sessionId, reason, actorUserId),
 });
 
 export const revokeAllSessions = mutation({
-  args: { ...operationContext, userId: v.string() },
-  handler: (ctx, { settings, hooks, userId }) => flows.revokeAllSessions(mutationTransaction(ctx, settings, hooks), userId),
+  args: { ...operationContext, userId: v.string(), actorUserId: v.optional(v.string()) },
+  handler: (ctx, { settings, hooks, userId, actorUserId }) =>
+    flows.revokeAllSessions(mutationTransaction(ctx, settings, hooks), userId, actorUserId),
 });
 
 export const reverify = mutation({
@@ -84,13 +86,13 @@ export const reverify = mutation({
 });
 
 export const banUser = mutation({
-  args: { ...operationContext, userId: v.string() },
-  handler: (ctx, { settings, hooks, userId }) => flows.banUser(mutationTransaction(ctx, settings, hooks), userId),
+  args: { ...operationContext, userId: v.string(), actorUserId: v.optional(v.string()) },
+  handler: (ctx, { settings, hooks, userId, actorUserId }) => flows.banUser(mutationTransaction(ctx, settings, hooks), userId, actorUserId),
 });
 
 export const unbanUser = mutation({
-  args: { ...operationContext, userId: v.string() },
-  handler: (ctx, { settings, hooks, userId }) => flows.unbanUser(mutationTransaction(ctx, settings, hooks), userId),
+  args: { ...operationContext, userId: v.string(), actorUserId: v.optional(v.string()) },
+  handler: (ctx, { settings, hooks, userId, actorUserId }) => flows.unbanUser(mutationTransaction(ctx, settings, hooks), userId, actorUserId),
 });
 
 export const setPublicMetadata = mutation({
@@ -106,8 +108,9 @@ export const setPrivateMetadata = mutation({
 });
 
 export const deleteUserStart = mutation({
-  args: { ...operationContext, userId: v.string() },
-  handler: (ctx, { settings, hooks, userId }) => flows.deleteUserStart(mutationTransaction(ctx, settings, hooks), userId),
+  args: { ...operationContext, userId: v.string(), actorUserId: v.optional(v.string()) },
+  handler: (ctx, { settings, hooks, userId, actorUserId }) =>
+    flows.deleteUserStart(mutationTransaction(ctx, settings, hooks), userId, actorUserId),
 });
 
 // The route helper's redirect_fallback event, the only event a caller outside a flow records. It runs core's

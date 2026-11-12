@@ -15,12 +15,21 @@
 // with a TypeError naming it. cleanupBatch, sweepRateLimits, sweepAuthEvents and sweepSessions are the component's
 // internal jobs, which only its own flows schedule; the app cannot call them, so they reject with an error naming the
 // operation.
+//
+// The admin routes (ARC-0046) run through this adapter only: its five admin writes pass the admin's id on as
+// actorUserId, which the server API's operations (component.ts) never send, and its four admin reads run the
+// component's admin queries.
 
-import type { Storage, VerifiedCandidate } from "@evo-auth/core/storage";
+import type { RevokeReason, Storage, VerifiedCandidate } from "@evo-auth/core/storage";
 import { serverOperations, type Binding, type EvoAuthComponent } from "./component.js";
 
 function plain(candidates: readonly VerifiedCandidate[]): { generation: number; nonceHash: string }[] {
   return candidates.map(({ generation, nonceHash }) => ({ generation, nonceHash }));
+}
+
+/** The actor member of an admin write's arguments: present only when the admin route passed one. */
+function actor(actorUserId: string | undefined): { actorUserId?: string } {
+  return actorUserId === undefined ? {} : { actorUserId };
 }
 
 async function internalJob(operation: string): Promise<never> {
@@ -60,6 +69,16 @@ export function createStorageAdapter(component: EvoAuthComponent, binding: Bindi
     getSelf: (sessionId) => binding.query(queries.getSelf, { sessionId }),
     listSessions: (sessionId) => binding.query(queries.listSessions, { sessionId }),
     checkSession: (sessionId) => binding.query(queries.checkSession, { sessionId }),
+    banUser: (userId, actorUserId) => binding.mutate("banUser", mutations.banUser, { userId, ...actor(actorUserId) }),
+    unbanUser: (userId, actorUserId) => binding.mutate("unbanUser", mutations.unbanUser, { userId, ...actor(actorUserId) }),
+    deleteUserStart: (userId, actorUserId) => binding.mutate("deleteUserStart", mutations.deleteUserStart, { userId, ...actor(actorUserId) }),
+    revokeSession: (sessionId, reason: RevokeReason, actorUserId) =>
+      binding.mutate("revokeSession", mutations.revokeSession, { sessionId, reason, ...actor(actorUserId) }),
+    revokeAllSessions: (userId, actorUserId) => binding.mutate("revokeAllSessions", mutations.revokeAllSessions, { userId, ...actor(actorUserId) }),
+    adminListUsers: ({ search, banned, cursor }) => binding.query(queries.adminListUsers, { search, banned, cursor }),
+    adminGetUser: (userId) => binding.query(queries.adminGetUser, { userId }),
+    adminListSessions: (userId) => binding.query(queries.adminListSessions, { userId }),
+    adminListEvents: ({ userId, cursor }) => binding.query(queries.adminListEvents, { userId, cursor }),
     cleanupBatch: () => internalJob("cleanupBatch"),
     sweepRateLimits: () => internalJob("sweepRateLimits"),
     sweepAuthEvents: () => internalJob("sweepAuthEvents"),

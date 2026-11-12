@@ -492,8 +492,8 @@ describe("the redirect_fallback pair", () => {
 });
 
 describe("the helpers", () => {
-  it("bucketKey gives bucket:subject for each of the seven names and refuses any other name or an empty subject", () => {
-    expect(RATE_LIMIT_BUCKETS.map((definition) => definition.bucket)).toHaveLength(7);
+  it("bucketKey gives bucket:subject for each of the nine names and refuses any other name or an empty subject", () => {
+    expect(RATE_LIMIT_BUCKETS.map((definition) => definition.bucket)).toHaveLength(9);
     for (const { bucket } of RATE_LIMIT_BUCKETS) expect(bucketKey(bucket, "x")).toBe(`${bucket}:x`);
     const subject = "private-subject-text-98765";
     for (const bad of ["token", "handshake", "signout", "reverify", "start", "refresh_refusal_session", "", "Callback_refusal"]) {
@@ -565,9 +565,19 @@ describe("the helpers", () => {
     expect(adapter.dump("rateLimits")).toEqual([]);
   });
 
-  it("has exactly the seven bucket names, none for the handshake, token, sign-out or reverify start", () => {
+  it("has exactly the nine bucket names, none for the handshake, token, sign-out or reverify start", () => {
     expect(RATE_LIMIT_BUCKETS.map((definition) => definition.bucket).sort()).toEqual(
-      ["callback_refusal", "redirect_fallback", "redirect_fallback_site", "self_read", "self_service", "session_refresh", "sign_in_account"].sort(),
+      [
+        "admin_read",
+        "admin_write",
+        "callback_refusal",
+        "redirect_fallback",
+        "redirect_fallback_site",
+        "self_read",
+        "self_service",
+        "session_refresh",
+        "sign_in_account",
+      ].sort(),
     );
   });
 

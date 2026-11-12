@@ -515,6 +515,7 @@ describe("the events that name a session", () => {
     const body = purge.slice(open, end + 1);
     const outside = (purge.slice(0, start) + purge.slice(end + 1)).replace('import { recordSessionEvent } from "./audit.js";', "");
     expect(outside).not.toMatch(/\brecordSessionEvent\b/);
-    expect(body).toContain("recordSessionEvent(tx, { ...event, userId: session.userId, sessionId: session.sessionId })");
+    // The admin flows' actorUserId rides along as the writer's own argument, never inside the event.
+    expect(body).toContain("recordSessionEvent(tx, { ...event, userId: session.userId, sessionId: session.sessionId }, actorUserId)");
   });
 });

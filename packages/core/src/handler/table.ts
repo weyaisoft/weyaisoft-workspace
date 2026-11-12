@@ -4,12 +4,26 @@
 // as the request URL's parser wrote it: no trailing slash, no doubled slash, no percent-encoded segment and no other
 // letter case reaches a route, and a route that reads no query refuses a path that carries one. The provider routes
 // exist only for a provider id the config lists, compared exactly, and hand the route the config's own provider
-// object. Nothing here reads a header.
+// object. The nine admin paths (ARC-0046) exist only when the caller says the admins list is not empty; otherwise
+// they are a path the table does not list, for every method. Nothing here reads a header.
 
+import type { AdminRouteName } from "../admin/index.js";
 import type { ConfigProvider } from "../config/index.js";
 
 /** The routes, by the function each one runs. */
-export type RouteName = "start" | "callback" | "handshake" | "token" | "signout" | "me" | "sessions" | "revoke" | "revokeAll" | "delete" | "jwks";
+export type RouteName =
+  | "start"
+  | "callback"
+  | "handshake"
+  | "token"
+  | "signout"
+  | "me"
+  | "sessions"
+  | "revoke"
+  | "revokeAll"
+  | "delete"
+  | "jwks"
+  | AdminRouteName;
 
 /** One path of the table: the route it runs, its methods (the Allow header of a 405) and whether it reads a query. */
 export interface RouteEntry {
@@ -38,6 +52,19 @@ const FIXED: ReadonlyMap<string, RouteEntry> = new Map([
   ["/.well-known/jwks.json", entry("jwks", GET, false)],
 ]);
 
+/** The admin paths, each relative to basePath: the GETs read their query, the POSTs a JSON body and no query. */
+const ADMIN: ReadonlyMap<string, RouteEntry> = new Map([
+  ["/admin/users", entry("adminUsers", GET, true)],
+  ["/admin/user", entry("adminUser", GET, true)],
+  ["/admin/user/sessions", entry("adminUserSessions", GET, true)],
+  ["/admin/events", entry("adminEvents", GET, true)],
+  ["/admin/user/ban", entry("adminBan", POST, false)],
+  ["/admin/user/unban", entry("adminUnban", POST, false)],
+  ["/admin/user/delete", entry("adminDelete", POST, false)],
+  ["/admin/sessions/revoke", entry("adminRevoke", POST, false)],
+  ["/admin/sessions/revoke-all", entry("adminRevokeAll", POST, false)],
+]);
+
 /** The two paths under /{provider}: both GET navigations that read their query (redirect, intent, code, state). */
 const PROVIDER_ROUTES: ReadonlyMap<string, RouteEntry> = new Map([
   ["start", entry("start", GET, true)],
@@ -54,14 +81,15 @@ const NOT_FOUND: PathMatch = Object.freeze({ found: false });
 /**
  * Matches the request URL's path against the table under `basePath`. A path outside basePath, basePath itself, a path
  * the table does not list, a provider segment that is not exactly one of `providers`' ids, and a query on a route
- * that reads none are all the same not found.
+ * that reads none are all the same not found. The admin paths are listed only when `adminRoutes` is true, which the
+ * handler passes when admins.userIds is not empty.
  */
-export function matchPath(url: URL, basePath: string, providers: readonly ConfigProvider[]): PathMatch {
+export function matchPath(url: URL, basePath: string, providers: readonly ConfigProvider[], adminRoutes = false): PathMatch {
   const { pathname } = url;
   if (!pathname.startsWith(`${basePath}/`)) return NOT_FOUND;
   const rest = pathname.slice(basePath.length);
 
-  let route = FIXED.get(rest);
+  let route = FIXED.get(rest) ?? (adminRoutes ? ADMIN.get(rest) : undefined);
   let provider: ConfigProvider | null = null;
   if (route === undefined) {
     const parts = rest.split("/");

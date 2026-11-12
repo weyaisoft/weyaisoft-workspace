@@ -7,6 +7,12 @@
 import { describe, it } from "vitest";
 import { verifyRefresh } from "../../../src/crypto/index.js";
 import type {
+  AdminListEventsInput,
+  AdminListEventsOutcome,
+  AdminListUsersInput,
+  AdminListUsersOutcome,
+  AdminSessionList,
+  AdminUserView,
   BanUserOutcome,
   CheckSessionOutcome,
   CleanupBatchOutcome,
@@ -71,14 +77,14 @@ export type Signatures = [
   Expect<Equal<Storage["exchangeRefresh"], (sessionId: string, candidates: Candidates, newNonceHash: string) => Promise<ExchangeRefreshOutcome>>>,
   Expect<Equal<Storage["signOut"], (sessionId: string, candidates: Candidates) => Promise<SignOutOutcome>>>,
   Expect<Equal<Storage["reverifyStart"], (sessionId: string, candidates: Candidates) => Promise<ReverifyStartOutcome>>>,
-  Expect<Equal<Storage["revokeSession"], (sessionId: string, reason: RevokeReason) => Promise<RevokeSessionOutcome>>>,
-  Expect<Equal<Storage["revokeAllSessions"], (userId: string) => Promise<RevokeAllSessionsOutcome>>>,
+  Expect<Equal<Storage["revokeSession"], (sessionId: string, reason: RevokeReason, actorUserId?: string) => Promise<RevokeSessionOutcome>>>,
+  Expect<Equal<Storage["revokeAllSessions"], (userId: string, actorUserId?: string) => Promise<RevokeAllSessionsOutcome>>>,
   Expect<Equal<Storage["reverify"], (sessionId: string, account: ProviderAccount) => Promise<ReverifyOutcome>>>,
-  Expect<Equal<Storage["banUser"], (userId: string) => Promise<BanUserOutcome>>>,
-  Expect<Equal<Storage["unbanUser"], (userId: string) => Promise<UnbanUserOutcome>>>,
+  Expect<Equal<Storage["banUser"], (userId: string, actorUserId?: string) => Promise<BanUserOutcome>>>,
+  Expect<Equal<Storage["unbanUser"], (userId: string, actorUserId?: string) => Promise<UnbanUserOutcome>>>,
   Expect<Equal<Storage["setPublicMetadata"], (userId: string, metadata: Metadata) => Promise<SetMetadataOutcome>>>,
   Expect<Equal<Storage["setPrivateMetadata"], (userId: string, metadata: Metadata) => Promise<SetMetadataOutcome>>>,
-  Expect<Equal<Storage["deleteUserStart"], (userId: string) => Promise<DeleteUserStartOutcome>>>,
+  Expect<Equal<Storage["deleteUserStart"], (userId: string, actorUserId?: string) => Promise<DeleteUserStartOutcome>>>,
   Expect<Equal<Storage["cleanupBatch"], (userId: string) => Promise<CleanupBatchOutcome>>>,
   Expect<Equal<Storage["sweepRateLimits"], () => Promise<SweepOutcome>>>,
   Expect<Equal<Storage["sweepAuthEvents"], () => Promise<SweepOutcome>>>,
@@ -90,6 +96,10 @@ export type Signatures = [
   Expect<Equal<Storage["getSelf"], (sessionId: string) => Promise<GetSelfOutcome>>>,
   Expect<Equal<Storage["listSessions"], (sessionId: string) => Promise<ListSessionsOutcome>>>,
   Expect<Equal<Storage["checkSession"], (sessionId: string) => Promise<CheckSessionOutcome>>>,
+  Expect<Equal<Storage["adminListUsers"], (input: AdminListUsersInput) => Promise<AdminListUsersOutcome>>>,
+  Expect<Equal<Storage["adminGetUser"], (userId: string) => Promise<AdminUserView | null>>>,
+  Expect<Equal<Storage["adminListSessions"], (userId: string) => Promise<AdminSessionList | null>>>,
+  Expect<Equal<Storage["adminListEvents"], (input: AdminListEventsInput) => Promise<AdminListEventsOutcome>>>,
 ];
 
 // The in-memory adapter is a Storage, with every operation.
