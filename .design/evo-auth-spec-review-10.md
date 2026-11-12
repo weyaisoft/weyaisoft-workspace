@@ -172,3 +172,21 @@ Owner: a small new task that depends on IMP-0010 and the ARC-0036 sweep. One fie
 **Where it lands.** The bound goes into the session flows (IMP-0010) before their review; the sweep is its own task. The author's confidence is 93%; the open check is that `revokeAllSessions`, when built, batches independently of `listSessions`.
 
 **Records the ruling touches.** REQ-0020 and ARC-0005 for `purgeAt` and `by_purgeAt`; ARC-0036 for the third sweep; a new delivery task and test for it; ARC-0008 and IMP-0010 for `purgeAt` at creation and on revocation and for the bounded list; ARC-0022, IMP-0015 and TST-0027 for `{ sessions, truncated }`; the revocation task (IMP-0037) for the `revokeAllSessions` rule; the docs and the example UI for the truncated notice.
+
+## 9. Addendum: three shapes the signing pipeline left open
+
+**Question.** Building the signing pipeline (IMP-0039) met three shapes the records do not pin. A refused sign-in: `completeSignIn` can answer `user_refused` (a banned or deleted user) or `session_exists`, and ARC-0034's terminal and transient lists both describe refresh failures and name neither. The number in uat: the cookie is `{signedInSeconds}.{sessionId}`, the cookie writer documents the number as when the user signed in, but the storage outcome the pipeline gets does not carry the session's creation time, so on a rotation the pipeline wrote the time of the issue. The unit of `expiresAt` in `{ accessToken, expiresAt }` from POST {basePath}/token and in getAuth's result: nothing pins it; as built it was the token's `exp` in seconds, while every other `expiresAt` in the product is milliseconds.
+
+**Ruling 1, a refused sign-in.** `user_refused` and `session_exists` come back as `refused` with code `oauth_failed`. A refused sign-in must leave whoever is already signed in on that browser untouched, and ARC-0026 already forbids saying whether a user or account exists. The rule:
+
+> A refused sign-in (`user_refused`, `session_exists`) answers `oauth_failed`. It sets no session, refresh or uat cookie, clears none of them, and clears only the oauth cookie. A banned or deleted user sees only the generic `oauth_failed`. An app that wants to explain a ban does so through its own pages, outside EVO_AUTH.
+
+**Ruling 2, the number in uat.** It is the session's sign-in time, fixed for the life of the session, at sign-in and at every rotation alike. `IssuedSession` gains `createdAt`, and the pipeline writes `floor(createdAt / 1000)`. Nothing compares the number: Clerk's updated-at value serves Clerk's own handshake, which compares it with the token's issue time; this product's handshake triggers on "token expired and uat non-zero" and spots a new session by its session id. The rule:
+
+> uat is `{signedInSeconds}.{sessionId}`, where `signedInSeconds` is `floor(session.createdAt / 1000)` and doesn't change for the life of the session, or `0` when signed out. No decision reads the number except to tell zero from non-zero.
+
+**Ruling 3, the unit of `expiresAt`.** Milliseconds since the epoch, like every other `expiresAt` in the product: one name, one unit, and a client compares it with `Date.now()` directly. The rule:
+
+> Every `expiresAt` outside a JWT is an integer count of milliseconds since the epoch, equal to the token's `exp × 1000` where it describes a token. JWT claims (`exp`, `iat`, `nbf`) stay in seconds. The token manager refreshes at `expiresAt − 30,000`.
+
+**Records the rulings touch.** ARC-0034 and IMP-0039 for the `refused` result, `createdAt` and the unit; ARC-0009 and IMP-0035 for the refused sign-in; ARC-0005, ARC-0008 and the storage outcome types for `IssuedSession.createdAt`; ARC-0032, REQ-0042 and REQ-0081 for the meaning of the number in uat; REQ-0015, ARC-0010, ARC-0021, IMP-0021, ARC-0017 and IMP-0018 for the unit.

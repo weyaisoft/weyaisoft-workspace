@@ -6251,8 +6251,8 @@
         },
         {
           "id": "IMP-0034",
-          "reviewed_revision": 10,
-          "review_note": "Records pass 3: origins recomputed after the third builds' rulings (BRN-0060)"
+          "reviewed_revision": 11,
+          "review_note": "Marked implemented with evidence; contract unchanged."
         }
       ],
       "reviewed_sha256": "d5fa242663710c7db7ef1e100cb0d26981dd3bf92f485ba2331e79e8d3c96ec1"
@@ -6844,8 +6844,8 @@
         },
         {
           "id": "IMP-0011",
-          "reviewed_revision": 10,
-          "review_note": "Records pass 4 (BRN-0061): read the changed items; file content unchanged."
+          "reviewed_revision": 11,
+          "review_note": "Marked implemented with evidence; contract unchanged."
         }
       ],
       "reviewed_sha256": "90ec5adfb629219e014efdd1c32d67da819b7ea172e9fdde283bdb398182c601"
@@ -7133,8 +7133,8 @@
         },
         {
           "id": "IMP-0011",
-          "reviewed_revision": 10,
-          "review_note": "Records pass 4 (BRN-0061): read the changed items; file content unchanged."
+          "reviewed_revision": 11,
+          "review_note": "Marked implemented with evidence; contract unchanged."
         }
       ],
       "reviewed_sha256": "90bcc92bbf49b3616922ede2ad553216b7c0b66b08d483bd370669f83c8bca52"
@@ -7422,8 +7422,8 @@
         },
         {
           "id": "IMP-0011",
-          "reviewed_revision": 10,
-          "review_note": "Records pass 4 (BRN-0061): read the changed items; file content unchanged."
+          "reviewed_revision": 11,
+          "review_note": "Marked implemented with evidence; contract unchanged."
         }
       ],
       "reviewed_sha256": "50cd9a37f51c44de667fcc02f46dad93ab69b85c0223224ae2af839d144df034"
@@ -7686,8 +7686,8 @@
         },
         {
           "id": "IMP-0012",
-          "reviewed_revision": 14,
-          "review_note": "Records pass 4 (BRN-0061): read the changed items; file content unchanged."
+          "reviewed_revision": 15,
+          "review_note": "Marked implemented with evidence; contract unchanged."
         }
       ],
       "reviewed_sha256": "58f6cb07432b19f653e485e03af2a3d61b91023065d21bb4b7fa1b97024d2acf"
@@ -8493,8 +8493,8 @@
         },
         {
           "id": "IMP-0008",
-          "reviewed_revision": 11,
-          "review_note": "Records pass 2 (33d82af) changed descriptions only; link reviews advanced by the lead at its merge. Conformance of each built item to its new text is checked before the item is marked implemented."
+          "reviewed_revision": 12,
+          "review_note": "Marked implemented with evidence; contract unchanged."
         }
       ],
       "reviewed_sha256": "cd028efe26bfc2aafa643f11f858f866f215aa8c0da801ede42bf287c5e94cef"
@@ -9031,8 +9031,8 @@
         },
         {
           "id": "IMP-0008",
-          "reviewed_revision": 11,
-          "review_note": "Records pass 2 (33d82af) changed descriptions only; link reviews advanced by the lead at its merge. Conformance of each built item to its new text is checked before the item is marked implemented."
+          "reviewed_revision": 12,
+          "review_note": "Marked implemented with evidence; contract unchanged."
         }
       ],
       "reviewed_sha256": "1339ab55683f41005c91572049030c6e07a3507b3d33c12d109a5d16d5ea5d45"
@@ -9305,8 +9305,8 @@
         },
         {
           "id": "IMP-0051",
-          "reviewed_revision": 7,
-          "review_note": "Records pass 3: origins recomputed after the third builds' rulings (BRN-0060)"
+          "reviewed_revision": 8,
+          "review_note": "Marked implemented with evidence; contract unchanged."
         }
       ],
       "reviewed_sha256": "5c89462d043f332a70225174228cc19395c84f40da397a566b50af636d7ff77e"
@@ -9574,8 +9574,8 @@
         },
         {
           "id": "IMP-0008",
-          "reviewed_revision": 11,
-          "review_note": "Records pass 2 (33d82af) changed descriptions only; link reviews advanced by the lead at its merge. Conformance of each built item to its new text is checked before the item is marked implemented."
+          "reviewed_revision": 12,
+          "review_note": "Marked implemented with evidence; contract unchanged."
         }
       ],
       "reviewed_sha256": "81bc00c2ca9a0f51b12b85ff2589995299d2a65d38d8fab281d1fff06bf99be2"
@@ -9843,8 +9843,8 @@
         },
         {
           "id": "IMP-0008",
-          "reviewed_revision": 11,
-          "review_note": "Records pass 2 (33d82af) changed descriptions only; link reviews advanced by the lead at its merge. Conformance of each built item to its new text is checked before the item is marked implemented."
+          "reviewed_revision": 12,
+          "review_note": "Marked implemented with evidence; contract unchanged."
         },
         {
           "id": "REQ-0019",
@@ -9863,8 +9863,8 @@
         },
         {
           "id": "IMP-0012",
-          "reviewed_revision": 14,
-          "review_note": "Records pass 4 (BRN-0061): read the changed items; file content unchanged."
+          "reviewed_revision": 15,
+          "review_note": "Marked implemented with evidence; contract unchanged."
         }
       ],
       "reviewed_sha256": "e1f933706f946ac698029352748dd67a9d5612aaba5ac4039aa2adeb40017551"
@@ -10182,8 +10182,8 @@
         },
         {
           "id": "IMP-0008",
-          "reviewed_revision": 11,
-          "review_note": "Mapped when the file was added; reviewed against revision 11."
+          "reviewed_revision": 12,
+          "review_note": "Marked implemented with evidence; contract unchanged."
         },
         {
           "id": "IMP-0036",
@@ -10456,8 +10456,8 @@
         },
         {
           "id": "IMP-0008",
-          "reviewed_revision": 11,
-          "review_note": "Records pass 2 (33d82af) changed descriptions only; link reviews advanced by the lead at its merge. Conformance of each built item to its new text is checked before the item is marked implemented."
+          "reviewed_revision": 12,
+          "review_note": "Marked implemented with evidence; contract unchanged."
         }
       ],
       "reviewed_sha256": "f2ca6e384ea398bfb96b608910e120fc4f9ef125f35cca5c1cfc9eacb7901055"
@@ -10790,8 +10790,8 @@
         },
         {
           "id": "IMP-0008",
-          "reviewed_revision": 11,
-          "review_note": "Records pass 2 (33d82af) changed descriptions only; link reviews advanced by the lead at its merge. Conformance of each built item to its new text is checked before the item is marked implemented."
+          "reviewed_revision": 12,
+          "review_note": "Marked implemented with evidence; contract unchanged."
         },
         {
           "id": "IMP-0010",
@@ -11064,8 +11064,8 @@
         },
         {
           "id": "IMP-0008",
-          "reviewed_revision": 11,
-          "review_note": "Records pass 2 (33d82af) changed descriptions only; link reviews advanced by the lead at its merge. Conformance of each built item to its new text is checked before the item is marked implemented."
+          "reviewed_revision": 12,
+          "review_note": "Marked implemented with evidence; contract unchanged."
         }
       ],
       "reviewed_sha256": "beb5b7aa3b25a95eeb757baef98ba467910732b61310abd18a9581ed8ef8de94"
@@ -11378,8 +11378,8 @@
         },
         {
           "id": "IMP-0008",
-          "reviewed_revision": 11,
-          "review_note": "Records pass 2 (33d82af) changed descriptions only; link reviews advanced by the lead at its merge. Conformance of each built item to its new text is checked before the item is marked implemented."
+          "reviewed_revision": 12,
+          "review_note": "Marked implemented with evidence; contract unchanged."
         }
       ],
       "reviewed_sha256": "62b5b21cda56afe6c45d82979ae33ce0ae2e444bdcab7eb6919be12e0cfa0285"
@@ -11647,8 +11647,8 @@
         },
         {
           "id": "IMP-0008",
-          "reviewed_revision": 11,
-          "review_note": "Records pass 2 (33d82af) changed descriptions only; link reviews advanced by the lead at its merge. Conformance of each built item to its new text is checked before the item is marked implemented."
+          "reviewed_revision": 12,
+          "review_note": "Marked implemented with evidence; contract unchanged."
         }
       ],
       "reviewed_sha256": "38d00689e0984e7dbf6d00bcc43270855b4649672279a95c374c2aaf927ce795"
@@ -11916,8 +11916,8 @@
         },
         {
           "id": "IMP-0008",
-          "reviewed_revision": 11,
-          "review_note": "Records pass 2 (33d82af) changed descriptions only; link reviews advanced by the lead at its merge. Conformance of each built item to its new text is checked before the item is marked implemented."
+          "reviewed_revision": 12,
+          "review_note": "Marked implemented with evidence; contract unchanged."
         }
       ],
       "reviewed_sha256": "0a1f5ec79e19a0b4947bbb3a26e9ac1cd73f5940d0fb3f5c85dd9d4fa2c0b9d3"
@@ -12185,8 +12185,8 @@
         },
         {
           "id": "IMP-0008",
-          "reviewed_revision": 11,
-          "review_note": "Records pass 2 (33d82af) changed descriptions only; link reviews advanced by the lead at its merge. Conformance of each built item to its new text is checked before the item is marked implemented."
+          "reviewed_revision": 12,
+          "review_note": "Marked implemented with evidence; contract unchanged."
         }
       ],
       "reviewed_sha256": "04a909879236f64f3d91aeea0fb31ca14d6335dde65ea038e241da32a37c0c97"
@@ -12454,8 +12454,8 @@
         },
         {
           "id": "IMP-0008",
-          "reviewed_revision": 11,
-          "review_note": "Records pass 2 (33d82af) changed descriptions only; link reviews advanced by the lead at its merge. Conformance of each built item to its new text is checked before the item is marked implemented."
+          "reviewed_revision": 12,
+          "review_note": "Marked implemented with evidence; contract unchanged."
         }
       ],
       "reviewed_sha256": "76cd81396e27355e84923c7d87adb6cc49c08639cfbc66712ce053f9f5ce51b8"
@@ -12723,8 +12723,8 @@
         },
         {
           "id": "IMP-0008",
-          "reviewed_revision": 11,
-          "review_note": "Records pass 2 (33d82af) changed descriptions only; link reviews advanced by the lead at its merge. Conformance of each built item to its new text is checked before the item is marked implemented."
+          "reviewed_revision": 12,
+          "review_note": "Marked implemented with evidence; contract unchanged."
         }
       ],
       "reviewed_sha256": "80da79b5997647e91e908776d6352ec151795e40937ccf0de534b5fe432c0e01"
@@ -13032,8 +13032,8 @@
         },
         {
           "id": "IMP-0008",
-          "reviewed_revision": 11,
-          "review_note": "Records pass 2 (33d82af) changed descriptions only; link reviews advanced by the lead at its merge. Conformance of each built item to its new text is checked before the item is marked implemented."
+          "reviewed_revision": 12,
+          "review_note": "Marked implemented with evidence; contract unchanged."
         },
         {
           "id": "BRN-0055",
@@ -13306,8 +13306,8 @@
         },
         {
           "id": "IMP-0008",
-          "reviewed_revision": 11,
-          "review_note": "Records pass 2 (33d82af) changed descriptions only; link reviews advanced by the lead at its merge. Conformance of each built item to its new text is checked before the item is marked implemented."
+          "reviewed_revision": 12,
+          "review_note": "Marked implemented with evidence; contract unchanged."
         }
       ],
       "reviewed_sha256": "a43f5d312c939ef4f8f3f24cb1db3e87f7d1dd465fd62b52c85e9e9afd65ff1e"
@@ -13580,8 +13580,8 @@
         },
         {
           "id": "IMP-0009",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 4 (BRN-0061): read the changed items; file content unchanged."
+          "reviewed_revision": 14,
+          "review_note": "Marked implemented with evidence; contract unchanged."
         }
       ],
       "reviewed_sha256": "4180ad89b628132b68d0a0a081b2ba987f7c2e4b68f9cc98b537e2a5f6b7de8a"
@@ -13854,8 +13854,8 @@
         },
         {
           "id": "IMP-0009",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 4 (BRN-0061): read the changed items; file content unchanged."
+          "reviewed_revision": 14,
+          "review_note": "Marked implemented with evidence; contract unchanged."
         }
       ],
       "reviewed_sha256": "1a782ac9e004e4f9a653a4b4e36a45443d71363547197f0142896719a8bdce35"
@@ -14128,8 +14128,8 @@
         },
         {
           "id": "IMP-0009",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 4 (BRN-0061): read the changed items; file content unchanged."
+          "reviewed_revision": 14,
+          "review_note": "Marked implemented with evidence; contract unchanged."
         }
       ],
       "reviewed_sha256": "48c914b8f731762c038c93c91acf647b8a18683def15f11947e769473a0d1423"
@@ -14402,8 +14402,8 @@
         },
         {
           "id": "IMP-0009",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 4 (BRN-0061): read the changed items; file content unchanged."
+          "reviewed_revision": 14,
+          "review_note": "Marked implemented with evidence; contract unchanged."
         }
       ],
       "reviewed_sha256": "b5b8885eece9c800caf6c852edb082367a154a97329e112fb09f010e25973934"
@@ -19170,8 +19170,8 @@
         },
         {
           "id": "TST-0073",
-          "reviewed_revision": 7,
-          "review_note": "Records pass 3: origins recomputed after the third builds' rulings (BRN-0060)"
+          "reviewed_revision": 8,
+          "review_note": "Marked implemented with evidence; contract unchanged."
         }
       ],
       "reviewed_sha256": "f3c7810c343ef6e1ba9d38129c5b48189883b13afe4d033bdfed9cb87b541e38"
@@ -19424,8 +19424,8 @@
         },
         {
           "id": "TST-0048",
-          "reviewed_revision": 10,
-          "review_note": "Records pass 3: origins recomputed after the third builds' rulings (BRN-0060)"
+          "reviewed_revision": 11,
+          "review_note": "Marked implemented with evidence; contract unchanged."
         }
       ],
       "reviewed_sha256": "77465092de9bbcb3299303c3340a101c92deccebe3d9e7bec0619c7befc1ee95"
@@ -19703,8 +19703,8 @@
         },
         {
           "id": "TST-0060",
-          "reviewed_revision": 9,
-          "review_note": "Records pass 4 (BRN-0061): read the changed items; file content unchanged."
+          "reviewed_revision": 10,
+          "review_note": "Marked implemented with evidence; contract unchanged."
         }
       ],
       "reviewed_sha256": "34756184c76fae020f3afc444bb5aba85eb3cbad8d6d83c085930ac071f1c999"
@@ -19982,8 +19982,8 @@
         },
         {
           "id": "TST-0060",
-          "reviewed_revision": 9,
-          "review_note": "Records pass 4 (BRN-0061): read the changed items; file content unchanged."
+          "reviewed_revision": 10,
+          "review_note": "Marked implemented with evidence; contract unchanged."
         }
       ],
       "reviewed_sha256": "5ac19b0a6e70f58dd5092ac648074d6f2be57e20cfd29518c554237085a083d9"
@@ -20251,18 +20251,18 @@
         },
         {
           "id": "TST-0007",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 4 (BRN-0061): read the changed items; file content unchanged."
+          "reviewed_revision": 14,
+          "review_note": "Marked implemented with evidence; contract unchanged."
         },
         {
           "id": "TST-0028",
-          "reviewed_revision": 11,
-          "review_note": "Records pass 3: origins recomputed after the third builds' rulings (BRN-0060)"
+          "reviewed_revision": 12,
+          "review_note": "Marked implemented with evidence; contract unchanged."
         },
         {
           "id": "IMP-0012",
-          "reviewed_revision": 14,
-          "review_note": "Records pass 4 (BRN-0061): read the changed items; file content unchanged."
+          "reviewed_revision": 15,
+          "review_note": "Marked implemented with evidence; contract unchanged."
         },
         {
           "id": "REQ-0035",
@@ -20530,13 +20530,13 @@
         },
         {
           "id": "TST-0007",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 4 (BRN-0061): read the changed items; file content unchanged."
+          "reviewed_revision": 14,
+          "review_note": "Marked implemented with evidence; contract unchanged."
         },
         {
           "id": "IMP-0012",
-          "reviewed_revision": 14,
-          "review_note": "Records pass 4 (BRN-0061): read the changed items; file content unchanged."
+          "reviewed_revision": 15,
+          "review_note": "Marked implemented with evidence; contract unchanged."
         },
         {
           "id": "REQ-0035",
@@ -24297,8 +24297,8 @@
         },
         {
           "id": "TST-0039",
-          "reviewed_revision": 11,
-          "review_note": "Records pass 3: origins recomputed after the third builds' rulings (BRN-0060)"
+          "reviewed_revision": 12,
+          "review_note": "Marked implemented with evidence; contract unchanged."
         }
       ],
       "reviewed_sha256": "2b09ebeab477430f4f74bb374a92960724cc531de604922f73e7d26dacefa65c"
@@ -24556,8 +24556,8 @@
         },
         {
           "id": "TST-0039",
-          "reviewed_revision": 11,
-          "review_note": "Records pass 3: origins recomputed after the third builds' rulings (BRN-0060)"
+          "reviewed_revision": 12,
+          "review_note": "Marked implemented with evidence; contract unchanged."
         }
       ],
       "reviewed_sha256": "4cbf80c14cc5cf0a8e8631dd5f46359fb2967f0d15a44b97a88ebfeffc9f383d"
@@ -24815,8 +24815,8 @@
         },
         {
           "id": "TST-0039",
-          "reviewed_revision": 11,
-          "review_note": "Records pass 3: origins recomputed after the third builds' rulings (BRN-0060)"
+          "reviewed_revision": 12,
+          "review_note": "Marked implemented with evidence; contract unchanged."
         }
       ],
       "reviewed_sha256": "0700ef97d0aec8c0c9b87a25433a418e06d22644a7c30efc4807b6c2966ee3dc"
@@ -25074,8 +25074,8 @@
         },
         {
           "id": "TST-0039",
-          "reviewed_revision": 11,
-          "review_note": "Records pass 3: origins recomputed after the third builds' rulings (BRN-0060)"
+          "reviewed_revision": 12,
+          "review_note": "Marked implemented with evidence; contract unchanged."
         }
       ],
       "reviewed_sha256": "e37cfb1c289366d5c1f74c90df55013438f24c48014590570b8aea6b1ad2e895"
@@ -25333,8 +25333,8 @@
         },
         {
           "id": "TST-0039",
-          "reviewed_revision": 11,
-          "review_note": "Records pass 3: origins recomputed after the third builds' rulings (BRN-0060)"
+          "reviewed_revision": 12,
+          "review_note": "Marked implemented with evidence; contract unchanged."
         }
       ],
       "reviewed_sha256": "823dca44fb98ffadba440257e7ab21c148d1e299629f3af1ccb08c883c2f321d"
@@ -25592,8 +25592,8 @@
         },
         {
           "id": "TST-0039",
-          "reviewed_revision": 11,
-          "review_note": "Records pass 3: origins recomputed after the third builds' rulings (BRN-0060)"
+          "reviewed_revision": 12,
+          "review_note": "Marked implemented with evidence; contract unchanged."
         }
       ],
       "reviewed_sha256": "ccd0b2e2aaa7471e053a7090060c6b6b52e604707264d9a848262e16381ca9e2"
@@ -25851,8 +25851,8 @@
         },
         {
           "id": "TST-0039",
-          "reviewed_revision": 11,
-          "review_note": "Records pass 3: origins recomputed after the third builds' rulings (BRN-0060)"
+          "reviewed_revision": 12,
+          "review_note": "Marked implemented with evidence; contract unchanged."
         }
       ],
       "reviewed_sha256": "6971ba326027e2402d9cadd2045084bc8ac28e04c30774ec369d527841e548ab"
@@ -26110,8 +26110,8 @@
         },
         {
           "id": "TST-0039",
-          "reviewed_revision": 11,
-          "review_note": "Records pass 3: origins recomputed after the third builds' rulings (BRN-0060)"
+          "reviewed_revision": 12,
+          "review_note": "Marked implemented with evidence; contract unchanged."
         }
       ],
       "reviewed_sha256": "a7e56c5968fc64edcced227384761a2307fdf45fc0052a731c0d17b2142ca352"
@@ -26379,8 +26379,8 @@
         },
         {
           "id": "TST-0003",
-          "reviewed_revision": 11,
-          "review_note": "Records pass 3: origins recomputed after the third builds' rulings (BRN-0060)"
+          "reviewed_revision": 12,
+          "review_note": "Marked implemented with evidence; contract unchanged."
         }
       ],
       "reviewed_sha256": "6b2455e8f0d81093ca53f8402a44e1f3a5324cf75525bf84b54211d4c8787388"
@@ -26638,8 +26638,8 @@
         },
         {
           "id": "TST-0006",
-          "reviewed_revision": 11,
-          "review_note": "Records pass 3: origins recomputed after the third builds' rulings (BRN-0060)"
+          "reviewed_revision": 12,
+          "review_note": "Marked implemented with evidence; contract unchanged."
         }
       ],
       "reviewed_sha256": "e28ca84ea6732eb5490f325c1631a081c043e3f2db60442418d88f52988ab4c0"
@@ -82336,11 +82336,11 @@
         },
         {
           "id": "DOC-0004",
-          "reviewed_revision": 22,
-          "review_note": "Records pass 4 (BRN-0061): read the changed items; file content unchanged."
+          "reviewed_revision": 23,
+          "review_note": "Marked implemented with evidence; contract unchanged."
         }
       ],
-      "reviewed_sha256": "3d3a3c160adca7104d46498fb12bd8f0ad90fe8b95d24e94213865ec6743dac9"
+      "reviewed_sha256": "9cb2e48b73096726fcdb31a74a18cede6398d113bda2203454b8fc7d216b1652"
     },
     {
       "path": "PRD/prd.json",
@@ -88916,7 +88916,7 @@
           "review_note": "Mapped when the file was added; reviewed against revision 4."
         }
       ],
-      "reviewed_sha256": "384499146e83daea77e24f4f50f96d4a678a0e15277ddba20f1b2e4355f9e6a8"
+      "reviewed_sha256": "535baae4b01ab2626a98b1f2572bc1ee996a1e1a1af09307cd9ec31000892537"
     },
     {
       "path": "packages/core/src/secrets/bind.ts",
@@ -89176,8 +89176,8 @@
         },
         {
           "id": "IMP-0029",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 3: origins recomputed after the third builds' rulings (BRN-0060)"
+          "reviewed_revision": 14,
+          "review_note": "Marked implemented with evidence; contract unchanged."
         },
         {
           "id": "BRN-0038",
@@ -89445,8 +89445,8 @@
         },
         {
           "id": "IMP-0029",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 3: origins recomputed after the third builds' rulings (BRN-0060)"
+          "reviewed_revision": 14,
+          "review_note": "Marked implemented with evidence; contract unchanged."
         },
         {
           "id": "BRN-0038",
@@ -89704,8 +89704,8 @@
         },
         {
           "id": "TST-0058",
-          "reviewed_revision": 12,
-          "review_note": "Records pass 3: origins recomputed after the third builds' rulings (BRN-0060)"
+          "reviewed_revision": 13,
+          "review_note": "Marked implemented with evidence; contract unchanged."
         },
         {
           "id": "BRN-0038",
@@ -89973,8 +89973,8 @@
         },
         {
           "id": "IMP-0030",
-          "reviewed_revision": 12,
-          "review_note": "Records pass 4 (BRN-0061): read the changed items; file content unchanged."
+          "reviewed_revision": 13,
+          "review_note": "Marked implemented with evidence; contract unchanged."
         }
       ],
       "reviewed_sha256": "a69e76798238b637bab68835254ab402a668d3fc560cb79ef5e8ba5c627b0aad"
@@ -90232,8 +90232,8 @@
         },
         {
           "id": "IMP-0030",
-          "reviewed_revision": 12,
-          "review_note": "Records pass 4 (BRN-0061): read the changed items; file content unchanged."
+          "reviewed_revision": 13,
+          "review_note": "Marked implemented with evidence; contract unchanged."
         }
       ],
       "reviewed_sha256": "9297d26d5e8030badb8bffd530d87812c0a5854c6c5995a26afeaf674fe7f436"
@@ -90491,8 +90491,8 @@
         },
         {
           "id": "IMP-0030",
-          "reviewed_revision": 12,
-          "review_note": "Records pass 4 (BRN-0061): read the changed items; file content unchanged."
+          "reviewed_revision": 13,
+          "review_note": "Marked implemented with evidence; contract unchanged."
         }
       ],
       "reviewed_sha256": "f20676866a1343bbb6ec09bfc5583c010328ab82ccb6bf3f2250564e69d1ad5c"
@@ -90750,8 +90750,8 @@
         },
         {
           "id": "IMP-0030",
-          "reviewed_revision": 12,
-          "review_note": "Records pass 4 (BRN-0061): read the changed items; file content unchanged."
+          "reviewed_revision": 13,
+          "review_note": "Marked implemented with evidence; contract unchanged."
         }
       ],
       "reviewed_sha256": "a285fcca842d0b16a7131ce7b9a2905b96726491cee4b1e247c9843cc47b7758"
@@ -91009,8 +91009,8 @@
         },
         {
           "id": "IMP-0030",
-          "reviewed_revision": 12,
-          "review_note": "Records pass 4 (BRN-0061): read the changed items; file content unchanged."
+          "reviewed_revision": 13,
+          "review_note": "Marked implemented with evidence; contract unchanged."
         }
       ],
       "reviewed_sha256": "1a95ec4cb8de2973873f65092d7da0b8b929d7c88fd8d83f367006542100750d"
@@ -91268,8 +91268,8 @@
         },
         {
           "id": "IMP-0030",
-          "reviewed_revision": 12,
-          "review_note": "Records pass 4 (BRN-0061): read the changed items; file content unchanged."
+          "reviewed_revision": 13,
+          "review_note": "Marked implemented with evidence; contract unchanged."
         }
       ],
       "reviewed_sha256": "3737ac36751bf605186b42b2e836cedaca659e5f784333f407a73a12744c658e"
@@ -91527,8 +91527,8 @@
         },
         {
           "id": "TST-0059",
-          "reviewed_revision": 10,
-          "review_note": "Records pass 2 (33d82af) changed descriptions only; link reviews advanced by the lead at its merge. Conformance of each built item to its new text is checked before the item is marked implemented."
+          "reviewed_revision": 11,
+          "review_note": "Marked implemented with evidence; contract unchanged."
         }
       ],
       "reviewed_sha256": "11c70872ed03a1d9678de21877ff87be9bc4210a0a4857dc37b41a7bfa99dc07"
@@ -91786,8 +91786,8 @@
         },
         {
           "id": "TST-0059",
-          "reviewed_revision": 10,
-          "review_note": "Records pass 2 (33d82af) changed descriptions only; link reviews advanced by the lead at its merge. Conformance of each built item to its new text is checked before the item is marked implemented."
+          "reviewed_revision": 11,
+          "review_note": "Marked implemented with evidence; contract unchanged."
         }
       ],
       "reviewed_sha256": "6fd4f8bb71aca42d11018b0d5be9f8466381f11dc6b18edc01552d70f06e1a72"
@@ -92045,8 +92045,8 @@
         },
         {
           "id": "TST-0059",
-          "reviewed_revision": 10,
-          "review_note": "Records pass 2 (33d82af) changed descriptions only; link reviews advanced by the lead at its merge. Conformance of each built item to its new text is checked before the item is marked implemented."
+          "reviewed_revision": 11,
+          "review_note": "Marked implemented with evidence; contract unchanged."
         }
       ],
       "reviewed_sha256": "ef56b41e66c428749572d6f1efd0cd9ab08bb9369385128a45957cc57320136f"
@@ -92304,8 +92304,8 @@
         },
         {
           "id": "IMP-0038",
-          "reviewed_revision": 12,
-          "review_note": "Records pass 4 (BRN-0061): read the changed items; file content unchanged."
+          "reviewed_revision": 13,
+          "review_note": "Marked implemented with evidence; contract unchanged."
         }
       ],
       "reviewed_sha256": "c3de31fa32bf5d49f8eda9426ba964b7e7ef5acfada4ddc7fac2732dec84f1f6"
@@ -92563,8 +92563,8 @@
         },
         {
           "id": "IMP-0038",
-          "reviewed_revision": 12,
-          "review_note": "Records pass 4 (BRN-0061): read the changed items; file content unchanged."
+          "reviewed_revision": 13,
+          "review_note": "Marked implemented with evidence; contract unchanged."
         }
       ],
       "reviewed_sha256": "3b2d15e17659c136435abd8f212d33e29510a3740ccc572dcd7152c154a04b68"
@@ -92817,8 +92817,8 @@
         },
         {
           "id": "TST-0028",
-          "reviewed_revision": 11,
-          "review_note": "Records pass 3: origins recomputed after the third builds' rulings (BRN-0060)"
+          "reviewed_revision": 12,
+          "review_note": "Marked implemented with evidence; contract unchanged."
         }
       ],
       "reviewed_sha256": "64444502a0c35bfa3b4f3f9f9b34e31791162a72411745290c1f21e3fb695c83"
@@ -93071,8 +93071,8 @@
         },
         {
           "id": "TST-0028",
-          "reviewed_revision": 11,
-          "review_note": "Records pass 3: origins recomputed after the third builds' rulings (BRN-0060)"
+          "reviewed_revision": 12,
+          "review_note": "Marked implemented with evidence; contract unchanged."
         }
       ],
       "reviewed_sha256": "3160b26ffc0ff7dedf15b6e858a0e2b4efafa55c04edd54aa61ec199f9c21888"
@@ -94474,8 +94474,8 @@
         },
         {
           "id": "IMP-0044",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 4 (BRN-0061): read the changed items; file content unchanged."
+          "reviewed_revision": 14,
+          "review_note": "Marked implemented with evidence; contract unchanged."
         }
       ],
       "reviewed_sha256": "0656f652ee01561e10725ef265d9d2aa1bbca0c1dcf7c06e0a5629507417b482"
@@ -94768,8 +94768,8 @@
         },
         {
           "id": "IMP-0044",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 4 (BRN-0061): read the changed items; file content unchanged."
+          "reviewed_revision": 14,
+          "review_note": "Marked implemented with evidence; contract unchanged."
         }
       ],
       "reviewed_sha256": "b2eb29d3503cb0f3afbf7fa676a8d7aa1ed6e4e7eb4f6ed9c18a60dd9863ee55"
@@ -95062,8 +95062,8 @@
         },
         {
           "id": "IMP-0044",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 4 (BRN-0061): read the changed items; file content unchanged."
+          "reviewed_revision": 14,
+          "review_note": "Marked implemented with evidence; contract unchanged."
         }
       ],
       "reviewed_sha256": "dc79d8664f2eaa253c2df5f723b2057d26357e08d54ee5e59f9fe7221490c97e"
@@ -95341,8 +95341,8 @@
         },
         {
           "id": "TST-0051",
-          "reviewed_revision": 12,
-          "review_note": "Records pass 4 (BRN-0061): read the changed items; file content unchanged."
+          "reviewed_revision": 13,
+          "review_note": "Marked implemented with evidence; contract unchanged."
         }
       ],
       "reviewed_sha256": "f3e48acfc77d617a72136ca973363d985a824573039b64df24a905ecbce8e36f"
@@ -95625,13 +95625,13 @@
         },
         {
           "id": "TST-0051",
-          "reviewed_revision": 12,
-          "review_note": "Records pass 4 (BRN-0061): read the changed items; file content unchanged."
+          "reviewed_revision": 13,
+          "review_note": "Marked implemented with evidence; contract unchanged."
         },
         {
           "id": "TST-0066",
-          "reviewed_revision": 8,
-          "review_note": "Records pass 4 (BRN-0061): read the changed items; file content unchanged."
+          "reviewed_revision": 9,
+          "review_note": "Marked implemented with evidence; contract unchanged."
         }
       ],
       "reviewed_sha256": "8545eff87214f4cb5130df3b5c8a24073955730e3f48139c85935569a2c3d85c"
@@ -95894,8 +95894,8 @@
         },
         {
           "id": "TST-0066",
-          "reviewed_revision": 8,
-          "review_note": "Records pass 4 (BRN-0061): read the changed items; file content unchanged."
+          "reviewed_revision": 9,
+          "review_note": "Marked implemented with evidence; contract unchanged."
         }
       ],
       "reviewed_sha256": "99901be538a455d538b8ad9cc9e46c8b37fc51be3e34563429e7e9821df19809"
@@ -96173,8 +96173,8 @@
         },
         {
           "id": "TST-0051",
-          "reviewed_revision": 12,
-          "review_note": "Records pass 4 (BRN-0061): read the changed items; file content unchanged."
+          "reviewed_revision": 13,
+          "review_note": "Marked implemented with evidence; contract unchanged."
         }
       ],
       "reviewed_sha256": "cada4aefda41d415bf759c0d5bdc7cbea9579aa5b7947e5be65f61353737e370"
