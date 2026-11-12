@@ -1,0 +1,403 @@
+// trace: BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0006 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0029 BRN-0031 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 REQ-0027 REQ-0029 REQ-0035 REQ-0036 REQ-0043 REQ-0071 REQ-0077 REQ-0080 REQ-0090 ARC-0024 ARC-0025 IMP-0024 TST-0022 TST-0023 TST-0024 TST-0025 TST-0026 TST-0062
+// The real stack one browser project runs against, hidden and on the loopback address only: a fake GitHub, the pinned
+// local Convex backend (started through the local-backend suite's own helpers), a scratch copy of the example app in
+// which only shared/providers.ts differs, that copy's Convex functions deployed as a self-hosted deployment, and the
+// copy's dev server on port 3000. Throwaway values are made in memory and reach a child only through its environment or
+// its standard input; nothing here prints or writes one.
+//
+// Every long-lived process is registered when it starts and stopped through the handle it was started with (the dev
+// server through the harness registry of tests/acceptance/setup/processes.ts, the backend through the local-backend
+// helpers' registry). The backend is also entered in the run's registry, without a command line, so the run's teardown
+// counts it and confirms it is gone.
+
+import { createHash, randomBytes } from "node:crypto";
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, rmdirSync, statSync, writeFileSync } from "node:fs";
+import { createRequire } from "node:module";
+import net from "node:net";
+import { dirname, join } from "node:path";
+import { checkLoopbackOnly } from "../../../packages/convex/test/local-backend/harness/bind-check.js";
+import { Run } from "../../../packages/convex/test/local-backend/harness/backend.js";
+import { newRunEnvironment, secretValues } from "../../../packages/convex/test/local-backend/harness/environment.js";
+import { type FakeGithub, createFakeGithub } from "../../../packages/core/test-support/fake-github.js";
+import { type ManagedServer, REPO_ROOT, recordStarted, startServer } from "../setup/processes.js";
+
+/** The example app, and the port its publicUrl names. The app is opened as localhost, never as 127.0.0.1. */
+export const EXAMPLE_DIR = join(REPO_ROOT, "examples", "tanstack-convex");
+export const APP_PORT = 3000;
+export const APP_ORIGIN = `http://localhost:${APP_PORT}`;
+
+/** The avatar the fake's profile carries. The browser never reaches it: the tests answer the request themselves. */
+export const AVATAR_URL = "https://avatars.evo-auth.invalid/u/4242.png";
+
+// What the app is made of: everything Vite and Start read to serve it. Nothing else of the example is copied.
+const APP_ENTRIES = ["package.json", "vite.config.ts", "src", "shared", "convex"] as const;
+/** The one file the copy changes (ARC-0024). */
+export const SWAPPED_FILE = "shared/providers.ts";
+
+/** What the example's shared/providers.ts becomes in the copy. */
+function swappedProviders(loginBase: string, apiBase: string): string {
+  return [
+    'import { githubForTesting } from "@evo-auth/core/testing";',
+    "",
+    `export const providers = [githubForTesting({ loginBase: ${JSON.stringify(loginBase)}, apiBase: ${JSON.stringify(apiBase)} })];`,
+    "",
+  ].join("\n");
+}
+
+// Variables of this process that must never reach the app server: it gets only the values below.
+const INHERITED = /^(EVO_AUTH_|VITE_|CONVEX_|NODE_ENV$|NODE_OPTIONS$|PLAYWRIGHT|PW_|FORCE_COLOR$|DEBUG_COLORS$)/;
+
+/** Fails, naming the port, when anything is listening on it, on either loopback family. */
+export async function assertPortFree(port: number): Promise<void> {
+  const busy: string[] = [];
+  for (const host of ["127.0.0.1", "::1"]) {
+    const open = await new Promise<boolean>((done) => {
+      const socket = net.connect({ host, port });
+      socket.setTimeout(2_000, () => {
+        socket.destroy();
+        done(false);
+      });
+      socket.once("connect", () => {
+        socket.destroy();
+        done(true);
+      });
+      socket.once("error", () => done(false));
+    });
+    if (open) busy.push(host);
+  }
+  if (busy.length > 0) {
+    throw new Error(`port ${port} is in use (${busy.join(" and ")} accepts a connection): the example app needs it, and this run stops no process it did not start`);
+  }
+}
+
+/** Whether a TCP connection to the port on the loopback address is refused. */
+async function refuses(port: number): Promise<boolean> {
+  return new Promise((done) => {
+    const socket = net.connect({ host: "127.0.0.1", port });
+    socket.setTimeout(3_000, () => {
+      socket.destroy();
+      done(false);
+    });
+    socket.once("connect", () => {
+      socket.destroy();
+      done(false);
+    });
+    socket.once("error", (error: NodeJS.ErrnoException) => done(error.code === "ECONNREFUSED"));
+  });
+}
+
+// ---- the scratch copy ----
+
+function filesUnder(root: string, entry: string, into: Map<string, string>): void {
+  const path = join(root, entry);
+  const stat = statSync(path);
+  if (stat.isDirectory()) {
+    for (const child of readdirSync(path)) filesUnder(root, `${entry}/${child}`, into);
+  } else {
+    into.set(entry, createHash("sha256").update(readFileSync(path)).digest("hex"));
+  }
+}
+
+function digests(root: string): Map<string, string> {
+  const map = new Map<string, string>();
+  for (const entry of APP_ENTRIES) filesUnder(root, entry, map);
+  return map;
+}
+
+/** The files, relative to each root, that exist in one and not the other or differ in content. */
+export function differingFiles(a: string, b: string): string[] {
+  const first = digests(a);
+  const second = digests(b);
+  return [...new Set([...first.keys(), ...second.keys()])].filter((name) => first.get(name) !== second.get(name)).sort();
+}
+
+/**
+ * A scratch copy of the example under the example's own ignored dist folder, so the copy finds its packages in the
+ * example's node_modules (the merged example tests do the same). Plain files only: no link, junction or symlink is made.
+ */
+function makeCopy(loginBase: string, apiBase: string): { readonly path: string; remove(): void } {
+  const base = join(EXAMPLE_DIR, "dist");
+  mkdirSync(base, { recursive: true });
+  const path = mkdtempSync(join(base, "acceptance-"));
+  for (const entry of APP_ENTRIES) cpSync(join(EXAMPLE_DIR, entry), join(path, entry), { recursive: true });
+  writeFileSync(join(path, SWAPPED_FILE), swappedProviders(loginBase, apiBase));
+  const differing = differingFiles(EXAMPLE_DIR, path);
+  if (differing.join() !== SWAPPED_FILE) {
+    rmSync(path, { recursive: true, force: true });
+    throw new Error(`the scratch copy of the example must differ from it in ${SWAPPED_FILE} only; it differs in: ${differing.join(", ") || "nothing"}`);
+  }
+  return {
+    path,
+    remove() {
+      rmSync(path, { recursive: true, force: true });
+      try {
+        rmdirSync(base);
+      } catch {
+        // Another run's folder, or the example's own build, is still in it.
+      }
+    },
+  };
+}
+
+// ---- the Convex command line, against the copy ----
+
+const convexPackage = createRequire(join(REPO_ROOT, "packages", "convex", "package.json")).resolve("convex/package.json");
+const CLI_MAIN = join(dirname(convexPackage), (JSON.parse(readFileSync(convexPackage, "utf8")) as { bin: Record<string, string> }).bin["convex"] ?? "bin/main.js");
+const VITE_BIN = join(EXAMPLE_DIR, "node_modules", "vite", "bin", "vite.js");
+
+/**
+ * The environment the local-backend suite gives the command line (its home, profile, cache and temporary folders under
+ * the run's scratch; the deployment and its admin key), for a run in the copy's folder: the suite's helper runs its
+ * command line in its own fixture folder only.
+ */
+function cliEnvironment(run: Run): NodeJS.ProcessEnv {
+  const env: NodeJS.ProcessEnv = {
+    PATH: process.env["PATH"],
+    HOME: run.home,
+    USERPROFILE: run.home,
+    LOCALAPPDATA: join(run.home, "local"),
+    APPDATA: join(run.home, "roaming"),
+    XDG_CACHE_HOME: join(run.home, "cache"),
+    XDG_CONFIG_HOME: join(run.home, "config"),
+    XDG_STATE_HOME: join(run.home, "state"),
+    TEMP: join(run.home, "tmp"),
+    TMP: join(run.home, "tmp"),
+    TMPDIR: join(run.home, "tmp"),
+    CI: "1",
+    CONVEX_SELF_HOSTED_URL: run.cloudUrl,
+    CONVEX_SELF_HOSTED_ADMIN_KEY: run.adminKey(),
+  };
+  for (const name of ["SystemRoot", "windir", "ComSpec", "PATHEXT"]) if (process.env[name] !== undefined) env[name] = process.env[name];
+  return env;
+}
+
+/** Deploys the copy's Convex functions to the run's deployment, with standard input closed. */
+async function deployCopy(run: Run, copyDir: string): Promise<void> {
+  mkdirSync(join(run.home, "tmp"), { recursive: true });
+  const result = await run.runChild(process.execPath, [CLI_MAIN, "deploy", "--yes", "--typecheck", "disable", "--codegen", "disable"], {
+    cwd: copyDir,
+    env: cliEnvironment(run),
+  });
+  if (result.code !== 0) {
+    const tail = run.scrub(`${result.stdout}\n${result.stderr}`).split("\n").filter((line) => line.trim() !== "").slice(-12).join("\n");
+    throw run.scrubbed(`convex deploy of the example copy failed with exit code ${result.code}:\n${tail}`);
+  }
+}
+
+// ---- the stack ----
+
+/** One row of the component's authEvents table, as the tests read it. */
+export interface StoredEvent {
+  readonly type: string;
+  readonly userId?: string;
+  readonly sessionId?: string;
+  readonly reason?: string;
+  readonly at: number;
+}
+
+/** What the tests use of a running stack. Nothing here carries a secret. */
+export interface Stack {
+  /** http://localhost:3000, the origin the browser opens. */
+  readonly origin: string;
+  readonly fake: FakeGithub;
+  /** The deployment's HTTP API origin (the browser's Convex client) and its HTTP actions origin (the app's proxy target). */
+  readonly convexUrl: string;
+  readonly siteUrl: string;
+  /** Seconds each part of the start took, for the report. */
+  readonly timings: Readonly<Record<string, number>>;
+  /** What the non-loopback bind check tried. */
+  readonly bindCheck: string;
+  /** Runs a Convex query on the deployment as the holder of accessToken; resolves with the function's value. */
+  query(accessToken: string, path: string, args?: Record<string, unknown>): Promise<unknown>;
+  /** What the app server has written to its standard output and error. */
+  appOutput(): string;
+  /** The auth events the component has stored, read with the Convex command line as a developer would. */
+  events(): Promise<StoredEvent[]>;
+  /** Stops everything this stack started, confirms each process is gone and its ports are closed, and removes its folders. */
+  stop(): Promise<void>;
+}
+
+/** Starts the stack. On any failure it stops what it started before it throws. */
+export async function startStack(): Promise<Stack> {
+  await assertPortFree(APP_PORT);
+  const timings: Record<string, number> = {};
+  const lap = (name: string, since: number): void => {
+    timings[name] = Math.round((Date.now() - since) / 100) / 10;
+  };
+  const stops: (() => Promise<void>)[] = [];
+  let stopped = false;
+
+  const fake = createFakeGithub({ profile: { id: 4242, login: "ada", name: "Ada Lovelace", avatar_url: AVATAR_URL } });
+  let run: Run | undefined;
+  let copy: { readonly path: string; remove(): void } | undefined;
+  let app: ManagedServer | undefined;
+  let backendPort = 0;
+  let sitePort = 0;
+  let fakePort = 0;
+
+  async function stop(): Promise<void> {
+    if (stopped) return;
+    stopped = true;
+    const problems: string[] = [];
+    const attempt = async (what: string, action: () => Promise<void> | void): Promise<void> => {
+      try {
+        await action();
+      } catch (error) {
+        problems.push(`${what}: ${run === undefined ? String(error) : run.scrubbed(error).message}`);
+      }
+    };
+    if (app !== undefined) await attempt("example dev server", () => app?.stop());
+    if (run !== undefined) {
+      await attempt("convex backend", () => run?.registry.stop("backend"));
+      await attempt("process check", async () => {
+        const left = await run?.registry.leftovers();
+        if (left !== undefined && left.length > 0) throw new Error(`still running: ${left.join("; ")}`);
+      });
+    }
+    await attempt("fake GitHub", () => fake.stop());
+    if (copy !== undefined) await attempt("example copy", () => copy?.remove());
+    if (run !== undefined) await attempt("run folder", () => run?.removeFolder());
+    for (const [name, port] of [["example app", APP_PORT], ["convex backend", backendPort], ["convex site proxy", sitePort], ["fake GitHub", fakePort]] as const) {
+      if (port !== 0) await attempt(`${name} port ${port}`, async () => {
+        if (!(await refuses(port))) throw new Error("still accepts connections after the stop");
+      });
+    }
+    for (const extra of stops) await attempt("extra stop", extra);
+    if (problems.length > 0) throw new Error(`the stack did not stop cleanly:\n${problems.join("\n")}`);
+  }
+
+  // A worker that exits before its fixture's teardown ends what it started, through the handles, and removes its folders.
+  const onExit = (): void => {
+    app?.kill();
+    run?.registry.killAllNow();
+    try {
+      run?.removeFolder();
+    } catch {
+      // Reported by the next run's leftover check; nothing can be awaited here.
+    }
+    try {
+      copy?.remove();
+    } catch {
+      // Same.
+    }
+  };
+  process.once("exit", onExit);
+
+  try {
+    let t = Date.now();
+    const urls = await fake.start();
+    fakePort = Number(new URL(urls.loginBase).port);
+    lap("fake GitHub", t);
+
+    t = Date.now();
+    run = new Run();
+    const backend = await run.startBackend();
+    backendPort = Number(new URL(run.cloudUrl).port);
+    sitePort = Number(new URL(run.siteUrl).port);
+    recordStarted("convex backend", [{ pid: backend.pid, ppid: 0, name: "convex-local-backend.exe", created: backend.created, image: backend.image, commandLine: "" }]);
+    lap("convex backend", t);
+
+    t = Date.now();
+    const environment = await newRunEnvironment();
+    // The deployment's GitHub credentials are the fake's, so its token exchange succeeds.
+    const variables: Record<string, string> = {
+      ...environment.variables,
+      EVO_AUTH_GITHUB_CLIENT_ID: fake.clientId,
+      EVO_AUTH_GITHUB_CLIENT_SECRET: fake.clientSecret,
+    };
+    for (const value of [...secretValues(environment), ...Object.values(variables)]) run.keepSecret(value);
+    for (const [name, value] of Object.entries(variables)) await run.setEnv(name, value);
+    lap("deployment environment", t);
+
+    t = Date.now();
+    copy = makeCopy(urls.loginBase, urls.apiBase);
+    await deployCopy(run, copy.path);
+    lap("deploy", t);
+
+    t = Date.now();
+    const env: NodeJS.ProcessEnv = {};
+    for (const [name, value] of Object.entries(process.env)) if (!INHERITED.test(name)) env[name] = value;
+    // The app server holds the public key set and a proxy secret; the deployment needs the secret only outside the
+    // development cookie mode (ARC-0024). Made here, in memory, and handed to the one child through its environment.
+    const proxySecret = randomBytes(32).toString("base64url");
+    run.keepSecret(proxySecret);
+    Object.assign(env, {
+      NO_COLOR: "1",
+      EVO_AUTH_PROXY_SECRET: proxySecret,
+      EVO_AUTH_PUBLIC_KEYS: variables["EVO_AUTH_PUBLIC_KEYS"],
+      VITE_CONVEX_URL: run.cloudUrl,
+      VITE_CONVEX_SITE_URL: run.siteUrl,
+    });
+    app = await startServer({
+      role: "example dev server",
+      command: process.execPath,
+      args: [VITE_BIN, "dev"],
+      cwd: copy.path,
+      env,
+      ready: { line: new RegExp(`http://127\\.0\\.0\\.1:${APP_PORT}/`) },
+      readyTimeoutMs: 120_000,
+    });
+    lap("example dev server", t);
+
+    const bind = await checkLoopbackOnly([APP_PORT, backendPort, sitePort, fakePort]);
+    const bindCheck =
+      bind.addresses.length === 0
+        ? "this machine has no non-loopback address, so there was nothing to try"
+        : `${bind.lines.length} connections to ${bind.addresses.length} non-loopback addresses on the stack's 4 ports were all refused`;
+
+    const cloudUrl = run.cloudUrl;
+    const siteUrl = run.siteUrl;
+    const server = app;
+    const activeRun = run;
+    const activeCopy = copy;
+    const scrub = (text: string): string => activeRun.scrub(text);
+    return {
+      origin: APP_ORIGIN,
+      fake,
+      convexUrl: cloudUrl,
+      siteUrl,
+      timings,
+      bindCheck,
+      async query(accessToken, path, args = {}) {
+        const response = await fetch(`${cloudUrl}/api/query`, {
+          method: "POST",
+          headers: { "content-type": "application/json", authorization: `Bearer ${accessToken}` },
+          body: JSON.stringify({ path, args, format: "json" }),
+        });
+        const body = (await response.json()) as { status?: string; value?: unknown; errorMessage?: string };
+        if (body.status !== "success") throw new Error(`the Convex query ${path} failed with HTTP ${response.status}: ${String(body.errorMessage ?? body.status)}`);
+        return body.value;
+      },
+      appOutput: () => scrub(server.output()),
+      async events() {
+        const result = await activeRun.runChild(
+          process.execPath,
+          [CLI_MAIN, "data", "authEvents", "--component", "evoauth", "--limit", "1000", "--format", "jsonLines"],
+          { cwd: activeCopy.path, env: cliEnvironment(activeRun) },
+        );
+        if (result.code !== 0) throw activeRun.scrubbed(`convex data authEvents failed with exit code ${result.code}:\n${result.stderr.split("\n").slice(-6).join("\n")}`);
+        return result.stdout
+          .split("\n")
+          .filter((line) => line.trim().startsWith("{"))
+          .map((line) => JSON.parse(line) as StoredEvent);
+      },
+      async stop() {
+        try {
+          await stop();
+        } finally {
+          process.off("exit", onExit);
+        }
+      },
+    };
+  } catch (error) {
+    let cleanup = "";
+    try {
+      await stop();
+    } catch (failure) {
+      cleanup = `\n${failure instanceof Error ? failure.message : String(failure)}`;
+    }
+    process.off("exit", onExit);
+    const failure = run === undefined ? (error instanceof Error ? error : new Error(String(error))) : run.scrubbed(error);
+    throw new Error(`${failure.message}${cleanup}`);
+  }
+}
