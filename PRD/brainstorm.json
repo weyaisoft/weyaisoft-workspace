@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0001",
-  "revision": 20,
+  "revision": 21,
   "document": "brainstorm",
   "status": "accepted",
   "title": "Brainstorm",
@@ -3549,6 +3549,67 @@
         {
           "revision": 1,
           "summary": "Recorded from .design/evo-auth-spec-review-10.md section 19 and the lead rulings and measured facts of the IMP-0045 and IMP-0041 builds (records pass 6); the lead accepted the author's points on the author's rulings in review 10 section 19 and its own within DEC-0001."
+        }
+      ]
+    },
+    {
+      "id": "BRN-0064",
+      "revision": 1,
+      "kind": "decision",
+      "title": "Rulings of review 10 sections 20 and 21 and what the seventh builds settled: revoking an ended session, eventsUntil, the two event writers, and the lead's rulings for the acceptance suite and key activation",
+      "description": "Source: .design/evo-auth-spec-review-10.md sections 20 and 21, the spec author's addenda written during the build and review of the session sweep (IMP-0052), and the lead's rulings and record corrections from the builds merged after records pass 6 (IMP-0052, IMP-0054, IMP-0041, IMP-0046, IMP-0055, IMP-0053, IMP-0056) and from conformance check 3. As with the earlier reviews, the author's points were settled by the spec's author at the owner's direction, not by the owner (BRN-0018); each point marked Lead was settled by the lead within DEC-0001. Author rulings. (S20) revokeSession on a session that is not live (past expiresAt, already revoked, or ended through its user) is an idempotent success: it writes no flag, moves no purgeAt and records no event; the self-service route answers it with the same success as a real revocation, and the admin API reports it as already ended. Reason: an event would record a change that did not happen, since an expired session is already unusable, and a refusal would show the user an error for a harmless click on a stale list. The invariant: every event that names a session id is written in the same operation as a change to that session while it is live; events that name no session (revoke-all, ban, delete, redirect_fallback) are outside it. (S21) A session row carries eventsUntil, the largest expiresAt of any event that names it, raised in the same write as each such event, and purgeAt = max(rule, eventsUntil), where rule is expiresAt + R at creation and min(purgeAt, revokedAt + R) at revocation, R being authEvents.retentionSeconds in force at the write, so no event outlives the session row it names whatever changes are made to the setting. Reason: by S20 the operation that writes such an event already writes the row, so the exact guarantee costs one field in a write that happens anyway. Lead rulings. (L1) S21's max supersedes the lead's earlier IMP-0052 ruling that purgeAt never moves later: after a revocation purgeAt equals revokedAt + R while the setting is unchanged and is later only when the setting was raised. Reason: the author's ruling. (L2) checkSession's not_live carries the session's owner when a row exists, for the revoke route's comparison only, and no route returns or logs it; the revoke route makes the same storage calls (the caller's check, one self_service hit and one checkSession of the target) for every target that is not the caller's own session. Reason: the first review of IMP-0052 found the route's 404 came after one storage call for another user's live session and after two for an ended one, so its timing showed whether another user's session was live. (L3) recordEvent refuses an event with a sessionId property, and its input type AuthEventInput has no sessionId; recordSessionEvent, internal to the audit flow file and no flow or operation, writes those events, and only writeSessionEvents calls it. Reason: two review rounds were spent teaching a scan of source text one more spelling; a type and a refusal in the code cover every spelling in every test that exercises it. (L4) The upgrade steps for a deployment holding session rows written before these fields: add purgeAt and eventsUntil as optional fields; backfill every row, eventsUntil = max(createdAt + R, the latest expiresAt of the stored events naming the session) and purgeAt = max(rule, eventsUntil) with rule expiresAt + R, or min(expiresAt + R, revokedAt + R) for a revoked row, in a backfill that also starts the session sweep; then make both required. Reason: both are new required fields, which REQ-0085 does not count as compatible; no release has been cut, so the docs carry the steps and nothing runs them yet. (L5) Tasks that share files are built beside each other and the lead resolves conflicts at the merge; the sentences in IMP-0053, IMP-0054, IMP-0055 and IMP-0056 saying a task is not built beside the others are withdrawn. Reason: the one-at-a-time rule held three tasks behind a review of IMP-0052 that took five rounds. (L6) The acceptance suite (IMP-0024) changes no config in the example's copy: the token tests run at the example's 300 s access-token lifetime with the browser's clock advanced by Playwright, an expired session cookie is produced by removing it, and the handshake cases come from request interception in the browser; the gate's last step is check:public, where it stops until IMP-0048 builds it; the root package.json's test:browser and check:repo lines are in its paths; the browser console lines the product causes on purpose (the 401 on /auth/token after sign out everywhere or a delete, the 403 reverification_required, requests aborted by navigation) are allowed. Reason: the copy may differ from the example only in shared/providers.ts (ARC-0024), and those lines are the product working as specified. (L7) Key activation (IMP-0042) is built on the complex-coding role, and the lowest Node version is proved by running official Node builds checked against their published checksums. Reason: it writes private keys, which go to the Opus roles (AGENTS.md), and a version claim needs a run. Record corrections, from conformance check 3 and the builds: the example's .env.example has EVO_AUTH_PROXY_SECRET as an empty assignment (IMP-0045); IMP-0050's fallback that trusts the certificate in each browser's own launch is not built, because the loopback proxy works in all three browsers; the identity read of acceptance check 1 is a query (ARC-0024); init's .env.example leaves out the staged key (IMP-0017, TST-0033); the example's policy has form-action 'self' and its index route is a page, no longer a placeholder (IMP-0045, IMP-0046); convex-test never gives two rows one _creationTime, so TST-0080's ties come from a stub of the Convex reader. Docs notes for IMP-0025: the signInWith.{id} key and the unfilled {provider} placeholder of a per-provider string, the expected console lines, form-action 'self', cookies.prefix having no length limit, and the upgrade steps of L4. No requirement links to this item, as none links to BRN-0061 to BRN-0063: a requirement's origins must match the trace annotations of its mapped files.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0016",
+        "BRN-0020",
+        "BRN-0022",
+        "BRN-0039",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0056",
+        "BRN-0057",
+        "BRN-0059",
+        "BRN-0060",
+        "BRN-0061",
+        "BRN-0062",
+        "BRN-0063",
+        "BRN-0064"
+      ],
+      "links": [
+        {
+          "id": "BRN-0063",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0063 r1: the rulings of review 10 continue here with sections 20 and 21 and the lead rulings of the seventh builds."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Recorded from .design/evo-auth-spec-review-10.md sections 20 and 21 and the lead rulings and record corrections of the builds merged after records pass 6 (records pass 7); the lead accepted the author's points on the author's rulings in review 10 sections 20 and 21 and its own within DEC-0001."
         }
       ]
     }
