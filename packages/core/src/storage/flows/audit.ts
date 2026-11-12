@@ -2,13 +2,13 @@
 // The flow family 'audit' (ARC-0014, ARC-0036): recordEvent writes one authEvents row inside the calling flow's own
 // transaction, so the event exists exactly when the change it records committed, and sweepAuthEvents removes expired
 // rows behind the cleanupJobs record `authevents_sweep`. recordEvent refuses an event that names a session;
-// recordSessionEvent writes those, is no flow or operation, and is called only by writeSessionEvents (purge.ts). The row holds only type, userId, sessionId, reason, at and
-// expiresAt: the writer refuses any other field, so a token, a token hash, a secret, an address or a redirect value
-// cannot be passed in. `at` is tx.now() and `expiresAt` is `at` plus the retention setting in force at that moment;
-// changing the setting rewrites no row already written. A wrong argument is a fault in the calling code, never
-// request input, so it throws a TypeError that names the field and never quotes a value, and nothing is written.
-// Nothing here logs. The redirect_fallback event is gated by its two rate-limit buckets in route code
-// (src/audit), because this file may not import the bucket helpers.
+// recordSessionEvent writes those, is no flow or operation, and is called only by writeSessionEvents (purge.ts). The
+// row holds only type, userId, sessionId, reason, at and expiresAt: the writer refuses any other field, so a token, a
+// token hash, a secret, an address or a redirect value cannot be passed in. `at` is tx.now() and `expiresAt` is `at`
+// plus the retention setting in force at that moment; changing the setting rewrites no row already written. A wrong
+// argument is a fault in the calling code, never request input, so it throws a TypeError that names the field and never
+// quotes a value, and nothing is written. Nothing here logs. The redirect_fallback event is gated by its two rate-limit
+// buckets in route code (src/audit), because this file may not import the bucket helpers.
 
 import type { AuthEventInput, RecordEventOutcome, SweepOutcome } from "../operations.js";
 import { AUTH_EVENT_TYPES, REVOKE_REASONS, type AuthEventFields, type AuthEventType, type RevokeReason } from "../records.js";

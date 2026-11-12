@@ -11,11 +11,10 @@
 // writeSessionEvents is the one place that records an event naming a session: it records the events and writes the
 // row's eventsUntil and purgeAt in the same operation, with any other fields the caller's change needs. recordEvent
 // refuses an event with a sessionId, so the events go through recordSessionEvent, which only this function calls.
-// writeRevocation
-// is the one place that sets a session's revokedAt, and it goes through writeSessionEvents with the revocation's
-// events. sweepSessions deletes by purgeAt alone, through sessions.by_purgeAt, at most SESSION_SWEEP_BATCH_SIZE rows per
-// run behind the cleanupJobs record `sessions_sweep`; each run asks again for the rows due now and never pages with a
-// cursor. Nothing here logs, and no error quotes a value.
+// writeRevocation is the one place that sets a session's revokedAt, and it goes through writeSessionEvents with the
+// revocation's events. sweepSessions deletes by purgeAt alone, through sessions.by_purgeAt, at most
+// SESSION_SWEEP_BATCH_SIZE rows per run behind the cleanupJobs record `sessions_sweep`; each run asks again for the
+// rows due now and never pages with a cursor. Nothing here logs, and no error quotes a value.
 
 import type { SweepOutcome } from "../operations.js";
 import type { AuthEventType, RevokeReason, SessionDoc } from "../records.js";
