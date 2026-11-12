@@ -76,7 +76,7 @@ export async function createTestConfig(options: TestConfigOptions = {}): Promise
   const config = validateConfig({
     publicUrl: "https://app.example.com/auth",
     // The real provider with its default endpoints, which the fetch guard refuses; a test that signs in passes
-    // github({ loginBase, apiBase }) from the fake's urls through the config override.
+    // githubForTesting(urls) from the fake's urls through the config override.
     providers: [github()],
     ...options.config,
   });

@@ -28,11 +28,12 @@ const USER_AGENT = "evo-auth";
 const REQUEST_TIMEOUT_MS = 10_000;
 const LOOPBACK_V4 = /^127\.\d{1,3}\.\d{1,3}\.\d{1,3}$/;
 
-export interface GithubOptions {
-  /** Serves /login/oauth/*. Default https://github.com. */
-  readonly loginBase?: string;
-  /** Serves /user. Default https://api.github.com. */
-  readonly apiBase?: string;
+/** The two origins a provider talks to. Only the testing entry takes them from a caller; both are required there. */
+export interface GithubOrigins {
+  /** Serves /login/oauth/*. */
+  readonly loginBase: string;
+  /** Serves /user. */
+  readonly apiBase: string;
 }
 
 /**
@@ -40,11 +41,10 @@ export interface GithubOptions {
  * http on a loopback host, so a typing mistake cannot send the client secret over plain HTTP to another machine.
  * Returns the origin; throws a TypeError that names the option and never its value.
  */
-function endpointBase(option: keyof GithubOptions, value: unknown, fallback: string): string {
-  const text = value === undefined ? fallback : value;
+function endpointBase(caller: string, option: keyof GithubOrigins, text: unknown): string {
   const refuse = (): never => {
     throw new TypeError(
-      `github(): ${option} must be an absolute https URL, or http on a loopback host, with no path, query, fragment or user name`,
+      `${caller}(): ${option} must be an absolute https URL, or http on a loopback host, with no path, query, fragment or user name`,
     );
   };
   if (typeof text !== "string" || text.includes("?") || text.includes("#")) return refuse();
@@ -100,11 +100,22 @@ async function requestJsonObject(url: string, init: RequestInit): Promise<Record
   }
 }
 
-/** Builds a GitHub provider. Each call returns a new plain object whose only members are the five of the interface. */
-export function github(options: GithubOptions = {}): OAuth2Provider {
-  const given = requireObject("github(): options", options);
-  const loginBase = endpointBase("loginBase", given["loginBase"], DEFAULT_LOGIN_BASE);
-  const apiBase = endpointBase("apiBase", given["apiBase"], DEFAULT_API_BASE);
+/**
+ * Builds a GitHub provider against the given origins. Both are required and checked here, for the caller named in the
+ * error. Shared by github() and the testing entry's githubForTesting() so the two cannot drift.
+ */
+export function githubAt(caller: string, origins: unknown): OAuth2Provider {
+  const given = requireObject(`${caller}(): options`, origins);
+  return buildGithub(endpointBase(caller, "loginBase", given["loginBase"]), endpointBase(caller, "apiBase", given["apiBase"]));
+}
+
+/** Builds the provider for GitHub itself. It takes no argument: its two origins are fixed, so a config cannot point sign-in elsewhere. */
+export function github(): OAuth2Provider {
+  return buildGithub(DEFAULT_LOGIN_BASE, DEFAULT_API_BASE);
+}
+
+/** Each call returns a new plain object whose only members are the five of the interface. */
+function buildGithub(loginBase: string, apiBase: string): OAuth2Provider {
 
   const authorizationUrl = (input: AuthorizationUrlInput): string => {
     const args = requireObject("authorizationUrl: input", input);
