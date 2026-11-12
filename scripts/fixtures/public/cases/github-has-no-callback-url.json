@@ -1,0 +1,5 @@
+{
+  "files": {
+    "docs/github-oauth-app.md": "# GitHub OAuth app\n\n> **Warning:** turn wildcard redirect matching off.\n\n1. Create the app.\n2. Set the callback URL to the one evo-auth check prints.\n"
+  }
+}

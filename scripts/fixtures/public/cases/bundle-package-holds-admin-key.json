@@ -1,0 +1,5 @@
+{
+  "files": {
+    "packages/core/dist/index.js": "export const k = \"fake-deployment-123|0123456789abcdef0123456789abcdef0123456789abcdef\";\n"
+  }
+}

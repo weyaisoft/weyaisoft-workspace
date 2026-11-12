@@ -1,0 +1,5 @@
+{
+  "files": {
+    "packages/core/src/session.ts": "// SPDX-License-Identifier: MIT\n// Copied from the Fleet project\n"
+  }
+}

@@ -17,7 +17,7 @@
     "test:browser": "node -e \"console.error('test:browser is not built yet'); process.exit(1)\"",
     "check:packed": "node -e \"for (const p of ['core', 'convex', 'react']) for (const f of ['dist', 'tsconfig.tsbuildinfo']) require('node:fs').rmSync('packages/' + p + '/' + f, { recursive: true, force: true })\" && pnpm run build && node scripts/check-packed-manifest.mjs",
     "check:lint": "node scripts/check-lint-boundary.mjs",
-    "check:public": "node -e \"console.error('check:public is not built yet'); process.exit(1)\"",
+    "check:public": "node scripts/check-public-files.mjs",
     "check:docs": "node scripts/check-docs-drift.mjs",
     "check:repo": "node -e \"const fs = require('node:fs'); if (!fs.existsSync('scripts/run-gate.mjs')) { console.error('check:repo is not built yet: scripts/run-gate.mjs does not exist'); process.exit(1); } require('node:child_process').execFileSync(process.execPath, ['scripts/run-gate.mjs'], { stdio: 'inherit', windowsHide: true });\"",
     "docs:generate": "node scripts/generate-config-docs.mjs",
