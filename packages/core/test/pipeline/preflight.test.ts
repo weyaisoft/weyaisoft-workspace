@@ -13,7 +13,7 @@ import { exportPrivateJwk, exportPublicJwk, jwkThumbprint } from "../../src/cryp
 import { type IssueOperation, issueSession } from "../../src/pipeline/index.js";
 import { SecretsError } from "../../src/secrets/index.js";
 import { createTestConfig } from "../../test-support/index.js";
-import { type World, createWorld, rotation, signIn, signInOp, snapshot } from "./support.js";
+import { PROFILE, type World, createWorld, rotation, signIn, signInOp, snapshot } from "./support.js";
 
 const loader = vi.hoisted(() => ({ mode: "real" as "real" | "removed" | "unpublished", publishedKids: [] as string[] }));
 
@@ -92,6 +92,11 @@ describe("the preflight (TST-0043)", () => {
     } finally {
       loader.mode = "real";
     }
+  });
+
+  it("a profile whose account subject cannot be made fails with signing_failed before any state changes", async () => {
+    const w = await createWorld();
+    await expectPreflightFailure(w, signInOp({ ...PROFILE, providerUserId: "" }));
   });
 
   it("the real loader with a published key lets the commit run", async () => {
