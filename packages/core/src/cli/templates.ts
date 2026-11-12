@@ -1,0 +1,115 @@
+// trace: BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0026 BRN-0027 BRN-0029 BRN-0031 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 REQ-0011 REQ-0025 REQ-0033 REQ-0060 REQ-0074 ARC-0004 ARC-0023 ARC-0031 IMP-0017
+// The files init writes (ARC-0023) and the install command it prints (REQ-0074). The config skeleton exports
+// validateConfig({...}) from @evo-auth/core (ARC-0004) and enables no provider. .env.example is generated from the
+// config definition's list of EVO_AUTH_* names, never from a second list: a variable the auth role requires is an empty
+// assignment, and every other one (EVO_AUTH_PROXY_SECRET, and the credentials of providers the skeleton does not
+// enable) is commented out, because fromEnv refuses a variable that is set but empty (ARC-0031).
+
+import { readFileSync, statSync } from "node:fs";
+import { isAbsolute, join, normalize, resolve } from "node:path";
+
+import { Refusal } from "./key-file.js";
+import { ENV_VARIABLES, type EnvVariableDefinition } from "../config/definition.js";
+
+export const CONFIG_FILE = "evo-auth.config.ts";
+export const ENV_EXAMPLE_FILE = ".env.example";
+
+/** The config skeleton: valid as written for local development, so the app starts before anything is changed. */
+export function configSkeleton(): string {
+  return [
+    "// evo-auth configuration: one module, shared by the app server and the auth deployment.",
+    "// Secrets never go here. They are EVO_AUTH_* environment variables: see .env.example.",
+    'import { validateConfig } from "@evo-auth/core";',
+    "",
+    "export default validateConfig({",
+    "  // The absolute URL of the auth endpoints: your site's origin followed by basePath (default /auth).",
+    '  publicUrl: "http://localhost:3000/auth",',
+    "  // Development cookie mode, for http on localhost only. Remove it, and use an https publicUrl, in production.",
+    "  cookies: { devMode: true },",
+    "  // The sign-in providers to enable. Each needs its client id and secret in the environment.",
+    "  providers: [],",
+    "});",
+    "",
+  ].join("\n");
+}
+
+/** True for a variable the auth deployment cannot start without when the skeleton's config is used. */
+function requiredBySkeleton(variable: EnvVariableDefinition): boolean {
+  return variable.provider === undefined && variable.requiredIn.includes("auth");
+}
+
+/** .env.example: every EVO_AUTH_* name of the config definition, the required ones empty, the rest commented out. */
+export function envExample(): string {
+  const lines = [
+    "# evo-auth environment variables. Copy this file to a git-ignored env file and fill in the empty values.",
+    "# evo-auth init writes EVO_AUTH_SECRET and evo-auth keys generate writes the two key variables into .env.local.",
+    "# A commented-out variable is optional: leave it commented out unless you use it. A variable that is set but",
+    "# empty is refused at start-up.",
+  ];
+  for (const variable of ENV_VARIABLES) {
+    lines.push("", `# ${variable.purpose}`);
+    if (variable.strength !== null) lines.push(`# Format: ${variable.strength}.`);
+    lines.push(requiredBySkeleton(variable) ? `${variable.name}=` : `# ${variable.name}=`);
+  }
+  return `${lines.join("\n")}\n`;
+}
+
+/** The version of this package, read from its own package.json (two folders up from src/cli or dist/cli). */
+export function ownVersion(): string {
+  const manifest = JSON.parse(readFileSync(new URL("../../package.json", import.meta.url), "utf8")) as { version?: unknown };
+  if (typeof manifest.version !== "string") throw new Error("the @evo-auth/core package.json has no version");
+  return manifest.version;
+}
+
+/** The three release tarballs of a version, as pnpm pack names them. */
+export function tarballNames(version: string): readonly string[] {
+  return ["core", "convex", "react"].map((name) => `evo-auth-${name}-${version}.tgz`);
+}
+
+const PLAIN_PATH = /^[A-Za-z0-9._/\\:~@+-]+$/;
+
+function quotedPath(path: string): string {
+  return PLAIN_PATH.test(path) ? path : `"${path}"`;
+}
+
+function urlPrefix(from: string): URL | null {
+  if (!/^https?:\/\//i.test(from)) return null;
+  try {
+    return new URL(from);
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * The one install command for the three tarballs of `version`: by URL when `from` is an http or https URL prefix, by
+ * file path when it is a folder, and by file path in the working directory when it is not given. Nothing is fetched.
+ */
+export function installCommand(version: string, from: string | undefined, cwd: string): string {
+  const names = tarballNames(version);
+  if (from !== undefined && /^[A-Za-z][A-Za-z0-9+.-]*:\/\//.test(from)) {
+    const url = urlPrefix(from);
+    if (url === null || url.username !== "" || url.password !== "" || url.search !== "" || url.hash !== "") {
+      throw new Refusal(
+        "--from is a URL that cannot hold the tarballs: give an http or https URL prefix with no user name, password, query or fragment, or a folder.",
+      );
+    }
+    const base = url.href.endsWith("/") ? url.href : `${url.href}/`;
+    return `npm install ${names.map((name) => base + name).join(" ")}`;
+  }
+  const folder = from ?? ".";
+  let isFolder = false;
+  try {
+    isFolder = statSync(resolve(cwd, folder)).isDirectory();
+  } catch {
+    isFolder = false;
+  }
+  if (!isFolder) {
+    throw new Refusal("--from is neither an http or https URL prefix nor an existing folder: give the URL the tarballs are published under, or the folder they are in.");
+  }
+  const paths = names.map((name) => {
+    const path = normalize(join(folder, name));
+    return isAbsolute(path) || path.startsWith(".") ? path : `.${path.includes("\\") ? "\\" : "/"}${path}`;
+  });
+  return `npm install ${paths.map(quotedPath).join(" ")}`;
+}
