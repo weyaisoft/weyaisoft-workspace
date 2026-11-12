@@ -11,7 +11,7 @@ import { base64urlEncode, newNonce, nonceHash, randomBytes, verifyRefresh } from
 import { callback, start } from "../../src/oauth/index.js";
 import { issueSession } from "../../src/pipeline/index.js";
 import { accountSubject } from "../../src/ratelimit/index.js";
-import { type SignInProfile, type Transaction, type UserDoc, isOperationBuilt } from "../../src/storage/index.js";
+import type { SignInProfile, Transaction, UserDoc } from "../../src/storage/index.js";
 import { createFailingSigner, createTestConfig } from "../../test-support/index.js";
 import {
   Browser,
@@ -266,6 +266,30 @@ describe("the session a sign-in replaces (TST-0061, REQ-0007, REQ-0081)", () => 
     expect(events(w, "refresh_reuse").map((event) => event.sessionId)).toEqual([aId]);
   });
 
+  it("a valid pair for a session that is no longer live (signed out) revokes nothing, and the new sign-in succeeds", async () => {
+    const w = await createWorld();
+    const { browser } = await signInThrough(w);
+    const oldId = sessionOf(w, browser);
+    const held = new Map(browser.jar);
+    // Sign the session out through the real operation, with the browser's own verified pair.
+    const { sessionId, candidates } = await w.cookies.verifiedCandidates(browser.header(), w.macKey);
+    expect(await w.storage.signOut(sessionId as string, candidates)).toEqual({ outcome: "signed_out" });
+    const signedOut = row(w, oldId);
+    expect(signedOut).toMatchObject({ revokeReason: "sign_out" });
+    const revokedEvents = events(w, "session_revoked").length;
+    w.clock.advance(5 * SECOND);
+
+    // The browser still presents the old uat and refresh pair, whose MAC verifies.
+    const stale = new Browser();
+    for (const [name, value] of held) if (name !== w.cookies.names.oauth) stale.jar.set(name, value);
+    const { response } = await signInThrough(w, stale);
+    expect(lastSignIn(w).args[3]).toEqual({ sessionId: oldId, candidates });
+    expect(response.headers.getSetCookie()).toHaveLength(4);
+    expect(row(w, oldId)).toEqual(signedOut);
+    expect(events(w, "session_revoked")).toHaveLength(revokedEvents);
+    expect(sessions(w).filter((session) => session.revokedAt === undefined)).toHaveLength(1);
+  });
+
   it("the refresh token set at sign-in carries the session id and generation 0 the commit returned", async () => {
     const w = await createWorld();
     const { response } = await signInThrough(w);
@@ -294,8 +318,7 @@ describe("limits and failures after the commit (TST-0061, ARC-0034)", () => {
     expect(w.adapter.dump("rateLimits").find((rate) => rate.key === key)?.count).toBe(limit);
   });
 
-  // Needs the revoke family's revokeSession, which the signing pipeline calls; the case runs as soon as it is built.
-  it.skipIf(!isOperationBuilt("revokeSession"))(
+  it(
     "a signing failure after the commit: signing_failed, none of the three cookies, the new session revoked as sign_failed, the hooks' writes standing",
     async () => {
       const seen: string[] = [];

@@ -7546,7 +7546,7 @@
           "review_note": "Mapped when the file was added; reviewed against revision 13."
         }
       ],
-      "reviewed_sha256": "c90fe0a1c494a4492441525866a2b906a3ee7f3825428e781bc3d75f3fc41c98"
+      "reviewed_sha256": "4d978721a5f477153aa088d5f94603dcd8b0f89ac06b923264075b509c64d554"
     },
     {
       "path": "packages/core/src/providers/github.ts",
@@ -21138,7 +21138,7 @@
           "review_note": "Mapped when the file was added; reviewed against revision 9."
         }
       ],
-      "reviewed_sha256": "fb9dea47df92c187cbd8f8441cc32e0ac171ba1ee7b4999772981a6a66f48f17"
+      "reviewed_sha256": "885f67cffb03233a3488c8ece2a52231e3037271d51f80aae57e74435e2c0b43"
     },
     {
       "path": "packages/core/test/oauth/reverify.test.ts",
@@ -21771,7 +21771,7 @@
           "review_note": "Mapped when the file was added; reviewed against revision 8."
         }
       ],
-      "reviewed_sha256": "c35c85fc0f57e37d8c49d100dab749aa5a8dfb6891e86d9b2527d080f648f539"
+      "reviewed_sha256": "488d8a473e2a2387cc6c94219611e79e85f1f375791192f9f7778927b99ba3d8"
     },
     {
       "path": "packages/core/test/oauth/start.test.ts",
@@ -22075,7 +22075,7 @@
           "review_note": "Mapped when the file was added; reviewed against revision 11."
         }
       ],
-      "reviewed_sha256": "0cd3690f2ef3ab807d5e605895e0b157f893838ea136444322f3131a0de6a19f"
+      "reviewed_sha256": "3b8fed17efcbc47f5bfd11136b4de6a18e3a774236e73d1ac33b4cf0fe2053b8"
     },
     {
       "path": "packages/core/test/oauth/support.ts",

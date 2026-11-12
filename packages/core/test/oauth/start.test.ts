@@ -182,6 +182,38 @@ describe("a reverify start (TST-0002, REQ-0065)", () => {
     expect(snapshot(w)).toBe(before);
   });
 
+  it("a refused redirect falls back to afterSignInUrl with no limiter row and no redirect_fallback event, with and without a valid candidate", async () => {
+    const w = await createWorld();
+    const { browser } = await signInThrough(w);
+    const before = snapshot(w);
+    const limiterRows = w.adapter.dump("rateLimits");
+    w.calls.length = 0;
+    const accepted = await runStart(w, browser, `intent=reverify&redirect=${encodeURIComponent("https://evil.example")}`);
+    expect(accepted.status).toBe(302);
+    expect((await sealedAttempt(w, accepted)).redirect).toBe("/");
+    const refused = await runStart(w, new Browser(), `intent=reverify&redirect=${encodeURIComponent("https://evil.example")}`);
+    expect(refused.headers.get("location")).toBe("https://app.example.com/sign-in?error=oauth_failed");
+    // The only limiter row is the earlier sign-in's own sign_in_account count; the starts added none.
+    expect(w.adapter.dump("rateLimits")).toEqual(limiterRows);
+    expect(bucketRows(w, "redirect_fallback_site") + bucketRows(w, "redirect_fallback")).toBe(0);
+    expect(events(w, "redirect_fallback")).toEqual([]);
+    expect(operations(w).filter((name) => name !== "reverifyStart")).toEqual([]);
+    expect(snapshot(w)).toBe(before);
+  });
+
+  it("accepts a relative redirect only: an absolute URL falls back even on an allowed origin, which a plain start keeps", async () => {
+    const allowed = "https://app.example.com/account";
+    const w = await createWorld({ config: { allowedRedirectOrigins: ["https://app.example.com"] } });
+    const { browser } = await signInThrough(w);
+    const relative = await runStart(w, browser, "intent=reverify&redirect=%2Faccount%2Fdelete");
+    expect((await sealedAttempt(w, relative)).redirect).toBe("/account/delete");
+    const absolute = await runStart(w, browser, `intent=reverify&redirect=${encodeURIComponent(allowed)}`);
+    expect((await sealedAttempt(w, absolute)).redirect).toBe("/");
+    expect(events(w, "redirect_fallback")).toEqual([]);
+    const plain = await runStart(w, new Browser(), `redirect=${encodeURIComponent(allowed)}`);
+    expect((await sealedAttempt(w, plain)).redirect).toBe(allowed);
+  });
+
   it("reuse at start revokes the session and signs the browser out, with no oauth cookie", async () => {
     const w = await createWorld();
     const { browser } = await signInThrough(w);

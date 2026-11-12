@@ -157,18 +157,27 @@ describe("refusals before the oauth cookie opened touch no bucket (TST-0002)", (
 });
 
 describe("refusals after the oauth cookie opened count toward callback_refusal (TST-0002)", () => {
-  it("the cookie of a different provider", async () => {
+  it("the cookie of a different provider, refused by the provider check alone", async () => {
     const w = await createWorld();
-    const { back } = await started(w);
-    const state = new URL(back).searchParams.get("state") as string;
+    const real = await started(w);
+    // Everything but the provider is the real attempt's, so only the provider check can refuse it.
+    const attempt = await sealedAttempt(w, real.response);
     const other = await sealFlow(
       { key: w.flowKey, cookieName: w.cookies.names.oauth, nowMs: w.clock.now() },
-      { state, codeVerifier: "v".repeat(43), provider: "gitlab", redirect: "/", intent: "signin" },
+      { state: attempt.state, codeVerifier: attempt.codeVerifier, provider: "gitlab", redirect: attempt.redirect, intent: "signin" },
     );
     const browser = new Browser();
     browser.jar.set(w.cookies.names.oauth, other);
-    expectRefusal(w, await runCallback(w, browser, back));
+    expectRefusal(w, await runCallback(w, browser, real.back));
     expect(bucketRows(w, "callback_refusal")).toBe(1);
+    expect(w.adapter.dump("users")).toEqual([]);
+    expect(w.adapter.dump("accounts")).toEqual([]);
+    expect(sessions(w)).toEqual([]);
+    // The code was never exchanged: the fake spends a code on its first token request, right or wrong, and the real
+    // browser's own callback with that same code still signs in.
+    const done = await runCallback(w, real.browser, real.back);
+    expect(done.headers.getSetCookie()).toHaveLength(4);
+    expect(sessions(w)).toHaveLength(1);
   });
 
   it("a provider error parameter", async () => {

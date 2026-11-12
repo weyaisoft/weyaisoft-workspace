@@ -165,7 +165,8 @@ function readIntent(params: URLSearchParams): FlowIntent | null {
  * A reverification refused (no valid candidate, or no live match) gets the generic oauth_failed refusal with no cookie
  * set or cleared; one whose token was a reused one revoked the session and gets refresh_reuse with the signed-out
  * cookies. An intent other than signin or reverify is invalid_request. A storage failure is unavailable with no cookie.
- * The redirect parameter is validated only when present; an absent one seals afterSignInUrl and touches no bucket.
+ * The redirect parameter is validated only when present; an absent one seals afterSignInUrl and touches no bucket. A
+ * reverify start takes a relative redirect only, and a refused one falls back with no bucket and no event.
  */
 export async function start(request: Request, ctx: OAuthRouteContext): Promise<Response> {
   const route = readRouteContext(ctx, "start", START_STORAGE);
@@ -195,13 +196,16 @@ export async function start(request: Request, ctx: OAuthRouteContext): Promise<R
     }
 
     // An absent parameter is the default target, not a refused one: no check, no bucket and no event. Two or more
-    // values are refused like any other unusable value.
+    // values are refused like any other unusable value. A reverification returns to a path on this site, so it takes
+    // relative paths only (ARC-0037), and like every reverify start it touches no bucket: a refused value falls back
+    // with no redirect_fallback event (REQ-0019).
     let target = config.afterSignInUrl;
     if (params.has("redirect")) {
       const values = params.getAll("redirect");
-      const checked = validateRedirect(values.length === 1 ? values[0] : undefined, { config });
+      const reverify = intent === "reverify";
+      const checked = validateRedirect(values.length === 1 ? values[0] : undefined, { config, relativeOnly: reverify });
       target = checked.target;
-      if (checked.fellBack) await recordRedirectFallback(route.storage, route.addressHash, config.rateLimits);
+      if (checked.fellBack && !reverify) await recordRedirectFallback(route.storage, route.addressHash, config.rateLimits);
     }
 
     const state = newState();
