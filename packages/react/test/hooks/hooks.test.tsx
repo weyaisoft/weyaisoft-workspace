@@ -470,7 +470,7 @@ describe("useSessions", () => {
 
   it("returns exactly these members", async () => {
     const tab = await mountHook(signedOutContext().value, useSessions);
-    expect(Object.keys(tab.last()).sort()).toEqual(["failed", "isLoaded", "reload", "revoke", "sessions", "truncated"]);
+    expect(Object.keys(tab.last()).sort()).toEqual(["failed", "isLoaded", "reload", "revoke", "revokeAll", "sessions", "truncated"]);
   });
 
   it("after an identity change: signed out, an empty list", async () => {

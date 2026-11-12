@@ -1,6 +1,6 @@
 // trace: BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0029 BRN-0031 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 REQ-0016 REQ-0027 REQ-0067 ARC-0017 ARC-0018 IMP-0043
-// useSessions (ARC-0018): the user's live sessions from GET {basePath}/sessions, and revoke(id) over
-// POST {basePath}/sessions/revoke.
+// useSessions (ARC-0018): the user's live sessions from GET {basePath}/sessions, revoke(id) over
+// POST {basePath}/sessions/revoke and revokeAll() over POST {basePath}/sessions/revoke-all.
 
 import { useCallback, useEffect, useMemo, useRef } from "react";
 
@@ -37,9 +37,15 @@ export interface UseSessionsResult {
    * also asks the provider for a token, which the server now refuses, so the provider signs this tab out.
    */
   readonly revoke: (id: string) => Promise<void>;
+  /**
+   * Ends every session of the user, this tab's included. Resolves once the server answered 200; the provider is then
+   * asked for a token, which the server now refuses, so the provider signs this tab out and tells the other tabs. Any
+   * other answer rejects with a RevokeError and changes nothing.
+   */
+  readonly revokeAll: () => Promise<void>;
 }
 
-/** What revoke rejects with when the server did not answer 200: the HTTP status (0 when no answer came) and the server's error code. */
+/** What revoke and revokeAll reject with when the server did not answer 200: the HTTP status (0 when no answer came) and the server's error code. */
 export class RevokeError extends Error {
   readonly status: number;
   readonly code: string;
@@ -129,6 +135,19 @@ export function useSessions(): UseSessionsResult {
     [getToken, basePath, sessionId, restart],
   );
 
+  const revokeAll = useCallback(async (): Promise<void> => {
+    let answer;
+    try {
+      answer = await authedRequest(getToken, `${basePath}/sessions/revoke-all`, "POST");
+    } catch {
+      throw new RevokeError(0, "unreachable");
+    }
+    if (answer === null) throw new RevokeError(401, "unauthenticated");
+    if (answer.status !== 200) throw new RevokeError(answer.status, errorCode(answer.body));
+    // Every session has ended and the cookies are cleared: this refresh gets a 401, which signs the tab out.
+    await getToken({ force: true }).catch(() => null);
+  }, [getToken, basePath]);
+
   return useMemo(
     () => ({
       isLoaded: isSignedIn ? list !== undefined : isLoaded,
@@ -137,7 +156,8 @@ export function useSessions(): UseSessionsResult {
       truncated: list?.truncated ?? false,
       reload,
       revoke,
+      revokeAll,
     }),
-    [isLoaded, isSignedIn, list, failed, reload, revoke],
+    [isLoaded, isSignedIn, list, failed, reload, revoke, revokeAll],
   );
 }

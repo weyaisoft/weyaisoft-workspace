@@ -25,7 +25,14 @@ import { callback, start } from "../oauth/index.js";
 import type { PipelineContext } from "../pipeline/index.js";
 import type { OAuth2Provider } from "../providers/index.js";
 import type { AuthSecrets } from "../secrets/index.js";
-import { handleDeleteAccount, handleMe, handleRevokeSession, handleSessions, type SelfServiceContext } from "../selfservice/index.js";
+import {
+  handleDeleteAccount,
+  handleMe,
+  handleRevokeAllSessions,
+  handleRevokeSession,
+  handleSessions,
+  type SelfServiceContext,
+} from "../selfservice/index.js";
 import type { Storage } from "../storage/index.js";
 import type { AccessTokenVerifier } from "../tokens/index.js";
 import { type RefreshRouteContext, signOutRoute, tokenRoute } from "./refresh.js";
@@ -77,6 +84,7 @@ export const HANDLER_STORAGE_OPERATIONS = Object.freeze([
   "signOut",
   "reverifyStart",
   "revokeSession",
+  "revokeAllSessions",
   "reverify",
   "deleteUserStart",
   "hitRateLimit",
@@ -186,6 +194,8 @@ export function createHandler(pieces: HandlerPieces): AuthHandler {
         return handleSessions(request, selfService());
       case "revoke":
         return handleRevokeSession(request, selfService());
+      case "revokeAll":
+        return handleRevokeAllSessions(request, selfService());
       case "delete":
         return handleDeleteAccount(request, selfService());
       case "jwks": {

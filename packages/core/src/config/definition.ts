@@ -99,7 +99,7 @@ export const RATE_LIMIT_BUCKETS = Object.freeze([
     bucket: "self_service",
     limit: 30,
     windowSeconds: 600,
-    doc: "Self-service POSTs (session revoke, account delete) per session.",
+    doc: "Self-service POSTs (session revoke, sign out everywhere, account delete) per session.",
   }),
 ] as const satisfies readonly RateLimitBucketDefinition[]);
 

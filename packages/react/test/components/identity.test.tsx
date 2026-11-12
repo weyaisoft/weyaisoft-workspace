@@ -61,6 +61,16 @@ function expectOnlyUserB(root: HTMLElement): void {
   expect([...root.querySelectorAll(".evo-session-row .evo-row-label")].map((element) => element.textContent)).toEqual(["Firefox on Linux"]);
 }
 
+const signOutEverywhere = (root: ParentNode): HTMLButtonElement | null => root.querySelector<HTMLButtonElement>(".evo-section > button.evo-revoke-button");
+
+/** The Sign out everywhere button as a new user's profile first shows it: idle, enabled, its plain name. */
+function expectSignOutEverywhereIdle(root: HTMLElement): void {
+  const button = signOutEverywhere(root);
+  expect(button?.textContent).toBe("Sign out everywhere");
+  expect(button?.getAttribute("aria-busy")).toBeNull();
+  expect(button?.getAttribute("aria-disabled")).toBeNull();
+}
+
 const switches: readonly [string, (tab: Awaited<ReturnType<typeof mount>>) => Promise<void>][] = [
   [
     "through signed out",
@@ -119,6 +129,34 @@ describe("UserProfile keeps nothing of one user for the next", () => {
     expect(tab.container.querySelector('[role="alert"]')).not.toBeNull();
     await change(tab);
     expectOnlyUserB(tab.container);
+  });
+
+  it.each(switches)("a sign out everywhere in flight, %s", async (_name, change) => {
+    loadedProfile();
+    const tab = await mount(UserProfile);
+    const release = api.current.hold("POST", "/sessions/revoke-all");
+    await click(signOutEverywhere(tab.container));
+    expect(signOutEverywhere(tab.container)?.getAttribute("aria-busy")).toBe("true");
+    await change(tab);
+    expectOnlyUserB(tab.container);
+    expectSignOutEverywhereIdle(tab.container);
+    // User A's answer arriving now changes nothing on user B's profile.
+    release(refused(503, "unavailable"));
+    await settle();
+    expectOnlyUserB(tab.container);
+    expectSignOutEverywhereIdle(tab.container);
+    expect(api.current.count("POST", "/sessions/revoke-all")).toBe(1);
+  });
+
+  it.each(switches)("a failed sign out everywhere message, %s", async (_name, change) => {
+    loadedProfile();
+    const tab = await mount(UserProfile);
+    api.current.on("POST", "/sessions/revoke-all", refused(503, "unavailable"));
+    await click(signOutEverywhere(tab.container));
+    expect(byText(tab.container, '[role="alert"]', "Could not sign out everywhere. Try again.")).toBeDefined();
+    await change(tab);
+    expectOnlyUserB(tab.container);
+    expectSignOutEverywhereIdle(tab.container);
   });
 });
 

@@ -1,9 +1,9 @@
 // trace: BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0029 BRN-0031 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 REQ-0023 REQ-0044 REQ-0065 REQ-0068 ARC-0022 ARC-0037 IMP-0015
 // The self-service routes of ARC-0022 (REQ-0044): GET {basePath}/me, GET {basePath}/sessions, POST
-// {basePath}/sessions/revoke and POST {basePath}/account/delete. Each takes the standard Request and a context of
+// {basePath}/sessions/revoke, POST {basePath}/sessions/revoke-all and POST {basePath}/account/delete. Each takes the standard Request and a context of
 // pieces the fetch handler already built, and answers a Response.
 //
-// The fetch handler (ARC-0010) matches the method and path, resolves the client address and, for the two POSTs,
+// The fetch handler (ARC-0010) matches the method and path, resolves the client address and, for the POSTs,
 // refuses a missing, null or unlisted Origin before it calls a route here; none of that is repeated in this module.
 //
 // Every route starts the same way. The Bearer access token is verified; no Authorization header, one that is not
@@ -39,7 +39,7 @@ import type { AccessTokenClaims, AccessTokenVerifier } from "../tokens/index.js"
 /** The storage operations the self-service routes call. */
 export type SelfServiceStorage = Pick<
   Storage,
-  "checkSession" | "getSelf" | "listSessions" | "revokeSession" | "deleteUserStart" | "hitRateLimit"
+  "checkSession" | "getSelf" | "listSessions" | "revokeSession" | "revokeAllSessions" | "deleteUserStart" | "hitRateLimit"
 >;
 
 /**
@@ -118,7 +118,15 @@ interface Caller {
   readonly session: SessionDoc;
 }
 
-const STORAGE_OPERATIONS = ["checkSession", "getSelf", "listSessions", "revokeSession", "deleteUserStart", "hitRateLimit"] as const;
+const STORAGE_OPERATIONS = [
+  "checkSession",
+  "getSelf",
+  "listSessions",
+  "revokeSession",
+  "revokeAllSessions",
+  "deleteUserStart",
+  "hitRateLimit",
+] as const;
 
 // RFC 6750 section 2.1: the scheme (any case), one or more spaces, then one b64token.
 const BEARER = /^bearer +([A-Za-z0-9\-._~+/]+=*)$/i;
@@ -389,6 +397,33 @@ export async function handleRevokeSession(request: Request, ctx: SelfServiceCont
     // Ended between the check and the revocation: the same answer as any session that is not live.
     if (revoked?.outcome !== "revoked") return refuse(c, "not_found");
     return success({ revoked: true }, target === caller.sessionId ? c.cookies.signedOut() : []);
+  });
+}
+
+/**
+ * POST {basePath}/sessions/revoke-all (review 10 section 19 ruling 1): ends every session of the caller at once, the
+ * current one included. The body is not read. After the token and checkSession, one self_service hit for the caller's
+ * session, then revokeAllSessions for the user id checkSession confirmed (the token's sub): one write of the user's
+ * revokedAllAt, which ends every session created at or before that instant, and one session_revoked event with no
+ * session id and reason revoke_all. No reverification is asked: ending sessions is protective, and ending them one by
+ * one needs none. 200 {revoked: true} with the signed-out cookies (session cleared, host-only refresh cookie expired,
+ * uat 0), the same lines sign-out sends. An outcome other than revoked (the user removed between the check and the
+ * write) is 401 session_ended. Other refusals: 401 unauthenticated, 401 session_ended, 429 rate_limited (self_service
+ * per session), 503 unavailable. The handler has already matched the method and path and passed the Origin check.
+ */
+export async function handleRevokeAllSessions(request: Request, ctx: SelfServiceContext): Promise<Response> {
+  const c = readContext(request, ctx, "handleRevokeAllSessions");
+  return guarded(c, async () => {
+    const claims = await verifyBearer(request, c);
+    if (claims === null) return refuse(c, "unauthenticated");
+    const caller = await checkCaller(c, claims);
+    if (caller === null) return refuse(c, "session_ended");
+    const limited = await countSelfService(c, caller);
+    if (limited !== null) return limited;
+
+    const revoked = await c.storage.revokeAllSessions(caller.userId);
+    if (revoked?.outcome !== "revoked") return refuse(c, "session_ended");
+    return success({ revoked: true }, c.cookies.signedOut());
   });
 }
 

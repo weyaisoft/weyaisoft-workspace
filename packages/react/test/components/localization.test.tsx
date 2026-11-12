@@ -57,7 +57,8 @@ describe("every visible string comes from the localization object", () => {
   it("with no localization the same states render English", async () => {
     const tab = await (STATES["UserProfile, loaded with three sessions, truncated"] as (typeof STATES)[string])(ENGLISH_DATA);
     expect(tab.container.textContent).toContain("Linked accounts");
-    expect(tab.container.textContent).toContain("This list may be incomplete.");
+    expect(tab.container.textContent).toContain("Showing your 100 most recent sessions");
+    expect(tab.container.textContent).toContain("Sign out everywhere");
     await tab.unmount();
   });
 

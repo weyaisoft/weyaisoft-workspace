@@ -1,6 +1,11 @@
 // trace: BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0029 BRN-0031 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 REQ-0028 REQ-0029 REQ-0067 REQ-0077 ARC-0018 ARC-0019 IMP-0019
-// UserProfile (ARC-0018, REQ-0028): the user's name and picture, linked accounts, live sessions with revoke, and delete
-// account behind a confirmation dialog. It works on a page of its own or inside UserButton's dialog.
+// UserProfile (ARC-0018, REQ-0028): the user's name and picture, linked accounts, live sessions with revoke and sign out
+// everywhere, and delete account behind a confirmation dialog. It works on a page of its own or inside UserButton's
+// dialog.
+//
+// Sign out everywhere: one click sends POST {basePath}/sessions/revoke-all through useSessions().revokeAll(), with no
+// confirmation, since it only ends sessions and signing in again undoes it. On 200 the provider signs the tab out and
+// the profile unmounts with the user; any other answer shows the error line and the tab stays signed in.
 //
 // Deleting: confirm sends POST {basePath}/account/delete. On 200 the server has deleted the account and cleared the
 // cookies, so a forced token refresh is refused and the provider signs the tab out through its own path; then the
@@ -73,6 +78,8 @@ function ProfileBody({ mayReturn }: { readonly mayReturn: boolean }): ReactNode 
   const sessionsId = useId();
   const [revoking, setRevoking] = useState<readonly string[]>([]);
   const [revokeFailed, setRevokeFailed] = useState(false);
+  const [revokingAll, setRevokingAll] = useState(false);
+  const [revokeAllFailed, setRevokeAllFailed] = useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [returned, setReturned] = useState(false);
   const [deleting, setDeleting] = useState(false);
@@ -132,6 +139,23 @@ function ProfileBody({ mayReturn }: { readonly mayReturn: boolean }): ReactNode 
       if (failed) setRevokeFailed(true);
     };
     sessions.revoke(id).then(
+      () => done(false),
+      () => done(true),
+    );
+  };
+
+  // Disabled while any revoke of this profile is in flight, its own included.
+  const revokeAllDisabled = revokingAll || revoking.length > 0;
+  const revokeAll = (): void => {
+    if (revokeAllDisabled) return;
+    setRevokingAll(true);
+    setRevokeAllFailed(false);
+    const done = (failed: boolean): void => {
+      if (!mounted.current) return;
+      setRevokingAll(false);
+      if (failed) setRevokeAllFailed(true);
+    };
+    sessions.revokeAll().then(
       () => done(false),
       () => done(true),
     );
@@ -261,6 +285,20 @@ function ProfileBody({ mayReturn }: { readonly mayReturn: boolean }): ReactNode 
         {revokeFailed ? (
           <p role="alert" className={part("message")}>
             {text.revokeFailed}
+          </p>
+        ) : null}
+        <button
+          type="button"
+          className={part("revokeButton")}
+          aria-disabled={revokeAllDisabled ? true : undefined}
+          aria-busy={revokingAll ? true : undefined}
+          onClick={revokeAll}
+        >
+          {revokingAll ? text.signingOutEverywhere : text.signOutEverywhere}
+        </button>
+        {revokeAllFailed ? (
+          <p role="alert" className={part("message")}>
+            {text.signOutEverywhereFailed}
           </p>
         ) : null}
         {sessions.failed ? <LoadFailed part={part} text={text} onRetry={sessions.reload} /> : null}
