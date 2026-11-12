@@ -280207,7 +280207,7 @@
           "review_note": "Starter mapping; inspect before recording content review."
         }
       ],
-      "reviewed_sha256": "562a11fc9cb9523d034bc844c3f4804bfef0012fe510b58be158bf7ac5ed585f"
+      "reviewed_sha256": "68fff7e966e0b901fab75ab689127fdbf3051b441a1e137a02585f73fa983bdc"
     },
     {
       "path": "CLAUDE.md",
@@ -280517,7 +280517,7 @@
           "review_note": "Starter mapping; inspect before recording content review."
         }
       ],
-      "reviewed_sha256": "95b0b40d443d51e02a071e26d9c8d12e5f38648fd7870f0cdcf0543b78c795c6"
+      "reviewed_sha256": "8dfdb1d1982c392d5cc0ca8350c3a60aef475ed4c6dcbc6cbfa4c9d8fade7e16"
     },
     {
       "path": "memory.json",

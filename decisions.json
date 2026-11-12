@@ -123,6 +123,20 @@
         "An admin surface reachable from a browser is new attack surface and gets the stricter review.",
         "The owner can redirect any of the three."
       ]
+    },
+    {
+      "id": "DEC-0011",
+      "date": "2026-11-12",
+      "status": "accepted",
+      "title": "After a merge, impact picks the tests; the full suite is for wide impact",
+      "context": "DEC-0002 wrote the spec author's development method into AGENTS.md, including \"The full suite, including the three-browser Playwright suite, runs after each merge and nightly\". The lead ran the full gate after every code merge on that sentence, small merges included. On 12 November 2026 the owner asked: \"full repo gate? tell me that wasnt for a small change and that your runnning only the tests that test the change\". Shown the sentence, he said: \"thos earent my rules i didnt put those there\". His own testing rule, which applies to all his projects, reads: \"Impact analysis picks the tests\" and \"Full suite only for wide impact (shared core, build or dependencies, schema or migrations, test infrastructure) or a project gate.\"",
+      "decision": "The owner's testing rule replaces that sentence of DEC-0002 and of AGENTS.md's development method. After a merge, the tests that cover what the merge changed are run. The full suite (pnpm check:repo, with the three-browser Playwright suite) runs only for wide impact: shared core, build or dependencies, schema or migrations, test infrastructure. What ran, and why the rest did not, is reported. The rest of DEC-0002 stands. The wording of the new sentence is the lead's, taken from the owner's rule.",
+      "consequences": [
+        "A small merge no longer gets the three-browser suite unless it changes what that suite covers or the harness it runs on.",
+        "docs/tested-versions.json gains an entry only when a full run passes, so it no longer has one per merge.",
+        "A task's own acceptance check that names pnpm check:repo on the default branch is unchanged: it is run when the task is closed.",
+        "No nightly run is scheduled; the sentence that named one is gone."
+      ]
     }
   ]
 }
