@@ -190,3 +190,26 @@ Owner: a small new task that depends on IMP-0010 and the ARC-0036 sweep. One fie
 > Every `expiresAt` outside a JWT is an integer count of milliseconds since the epoch, equal to the token's `exp × 1000` where it describes a token. JWT claims (`exp`, `iat`, `nbf`) stay in seconds. The token manager refreshes at `expiresAt − 30,000`.
 
 **Records the rulings touch.** ARC-0034 and IMP-0039 for the `refused` result, `createdAt` and the unit; ARC-0009 and IMP-0035 for the refused sign-in; ARC-0005, ARC-0008 and the storage outcome types for `IssuedSession.createdAt`; ARC-0032, REQ-0042 and REQ-0081 for the meaning of the number in uat; REQ-0015, ARC-0010, ARC-0021, IMP-0021, ARC-0017 and IMP-0018 for the unit.
+
+## 10. Addendum: how the handler is given storage and the connection address
+
+**Question.** The records give `createAuth(config, secrets, { logger })` returning `{ handler, api }` and `auth.handler(request)` as the one entry. Every built route function takes storage inside its context, and on Convex a storage adapter exists only per request, bound to the HTTP action's `ctx`. The connection address that `resolveClientAddress` needs when no proxy secret is set arrives per request too. The server API `createAuthApi(storage)` needs a storage that `createAuth` does not have on Convex. Asked of the spec's author on 12 November 2026, before the fetch handler (IMP-0013) is built.
+
+**Ruling 1, storage arrives only with the request.**
+
+```ts
+createAuth(config, secrets, extras?: { logger?: Logger; clock?: () => number }): { handler }
+
+auth.handler(
+  request: Request,
+  context: { storage: StorageAdapter; connectionAddress?: ConnectionAddress },
+): Promise<Response>
+```
+
+`createAuth` is called once and does only the setup that needs no storage: it refuses a config `validateConfig` did not return and an enabled provider without credentials, derives the keys, and builds the cookie jar and the token verifier. `context.storage` is required on every call and there is no fallback in `extras`; a host with one long-lived adapter passes it on each call. A caller who omits it gets a thrown `TypeError`. `connectionAddress` is read only when no proxy secret is set and ignored otherwise. On Convex, `registerRoutes` calls `auth.handler(request, { storage: <adapter over ctx and the component>, connectionAddress: convexClientAddress(metadata) })`. The pipeline's clock is `extras.clock`, `Date.now` by default; it must be the clock the storage adapter's transactions read, to within the token clock skew. The author's reason: two sources of storage mean a fallback branch, an overload and a question about which one won; one required argument removes all three, and the type makes a missing storage a compile error.
+
+**Ruling 2, `createAuth` never returns `api`.** The server API is always made explicitly: `createAuthApi(storage)` from core, or `createAuthApi(components.evoauth)` from the Convex package. The author's reason: one way to get the API on every host; a throwing `api` or an absent overload would put a trap in the type that only some hosts fall into.
+
+**Ruling 3, ARC-0010's order is unchanged, with two notes.** The wiring check (`context.storage` present) runs first, before the cache headers, and throws instead of answering, because it is a wiring fault and not a request. The "resolve the client address" step reads `context.connectionAddress` when no proxy secret is set and refuses as `resolveClientAddress` rules when it is missing. Storage is still never touched before the path match, the 404 and 405, and the Origin check.
+
+**Records the rulings touch.** ARC-0010, ARC-0004, ARC-0002 and IMP-0013 for `createAuth` returning `{ handler }`, the handler's second argument and `extras.clock`; ARC-0013 for the server API being made explicitly; ARC-0015 and IMP-0040 for the call `registerRoutes` makes; the tests of IMP-0013 (TST-0010, TST-0011, TST-0012, TST-0036, TST-0065) for the wiring check; the docs task for the entry point. The author's confidence is 94%.
