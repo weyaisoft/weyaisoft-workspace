@@ -344,40 +344,72 @@ function cursorId(cursor: string, prefix: string): string | null {
   return cursor.startsWith(prefix) ? fromBase64url(cursor.slice(prefix.length)) : null;
 }
 
-/** A user as the admin's user list shows them: five allow-listed fields, never metadata. */
-function userEntry(user: UserDoc): AdminUserEntry {
+/**
+ * A user as the admin's user list shows them, from allow-listed fields, never metadata: the five user fields, the
+ * primary account's login (the earliest linked, the rule namesOf uses; left out when there is no account or its login
+ * is empty) and the distinct provider ids of the accounts in linking order, never a provider user id or an email. One
+ * read of the user's accounts through accounts.by_userId, at most ADMIN_ACCOUNTS_LIMIT rows.
+ */
+async function userEntry(tx: Transaction, user: UserDoc): Promise<AdminUserEntry> {
+  const accounts = await tx.query("accounts", "by_userId", { eq: [user._id], limit: ADMIN_ACCOUNTS_LIMIT });
+  const login = accounts[0]?.login;
+  const providers: string[] = [];
+  for (const account of accounts) if (!providers.includes(account.provider)) providers.push(account.provider);
   return {
     id: user._id,
     displayName: user.displayName,
     avatarUrl: user.avatarUrl,
     createdAt: user.createdAt,
     bannedAt: user.bannedAt ?? null,
+    ...(login === undefined || login.length === 0 ? {} : { login }),
+    providers,
   };
+}
+
+/** The entries of a list of users, one accounts read each, in the order given. */
+async function userEntries(tx: Transaction, users: readonly UserDoc[]): Promise<AdminUserEntry[]> {
+  const entries: AdminUserEntry[] = [];
+  for (const user of users) entries.push(await userEntry(tx, user));
+  return entries;
 }
 
 function isListed(user: UserDoc | null): user is UserDoc {
   return user !== null && user.deletedAt === undefined;
 }
 
+type SearchField = NonNullable<AdminListUsersInput["search"]>["by"];
+
+/**
+ * The exact lookups of a search, one per field (ARC-0045): each finds the users whose field equals the text. By id, the
+ * user whose stored id is the text: get answers null for text that is not an id, and a row an adapter resolves from
+ * another spelling of the id is no match, since its stored id is not the text. The login and email fields, through
+ * accounts.by_loginLower and accounts.by_emailLower with the text lowercased, are added here beside it.
+ */
+const SEARCH_LOOKUPS: { readonly [Field in SearchField]: (tx: Transaction, text: string) => Promise<UserDoc[]> } = {
+  id: async (tx, text) => {
+    const row = await tx.get("users", text);
+    return row !== null && row._id === text ? [row] : [];
+  },
+};
+
 /** The input of adminListUsers, checked like any other argument: a fault in the calling code is a TypeError. */
 function requireListUsersInput(input: unknown): asserts input is AdminListUsersInput {
   if (input === null || typeof input !== "object") throw new TypeError("adminListUsers: input must be { search, banned, cursor }");
   const { search, banned, cursor } = input as Record<string, unknown>;
-  if (search !== null && (typeof search !== "string" || search.length === 0)) throw new TypeError("adminListUsers: search must be null or a non-empty string");
+  if (search !== null) {
+    const { by, text } = (typeof search === "object" ? search : {}) as Record<string, unknown>;
+    if (typeof by !== "string" || !Object.hasOwn(SEARCH_LOOKUPS, by) || typeof text !== "string" || text.length === 0) {
+      throw new TypeError(`adminListUsers: search must be null or { by, text }, by one of ${Object.keys(SEARCH_LOOKUPS).join(", ")} and text a non-empty string`);
+    }
+  }
   if (typeof banned !== "boolean") throw new TypeError("adminListUsers: banned must be true or false");
   if (cursor !== null && typeof cursor !== "string") throw new TypeError("adminListUsers: cursor must be null or a string");
 }
 
-/**
- * The exact search (ARC-0045): the users the text names, deduplicated, in the order found. Today that is the user
- * whose id equals the text: get answers null for text that is not an id, and a row an adapter resolves from another
- * spelling of the id is no match, since its stored id is not the text. The login and email lookups through
- * accounts.by_loginLower and accounts.by_emailLower, with the text lowercased, add their users to the same map.
- */
-async function searchUsers(tx: Transaction, text: string): Promise<Map<string, UserDoc>> {
+/** The exact search: the users the search's one field matches, deduplicated, in the order found. */
+async function searchUsers(tx: Transaction, search: NonNullable<AdminListUsersInput["search"]>): Promise<Map<string, UserDoc>> {
   const found = new Map<string, UserDoc>();
-  const byId = await tx.get("users", text);
-  if (byId !== null && byId._id === text) found.set(byId._id, byId);
+  for (const user of await SEARCH_LOOKUPS[search.by](tx, search.text)) if (!found.has(user._id)) found.set(user._id, user);
   return found;
 }
 
@@ -417,7 +449,7 @@ async function listPage(tx: Transaction, banned: boolean, cursor: string | null)
   if (rows.length > LIST_USERS_PAGE_LIMIT && last !== undefined) {
     nextCursor = banned ? `${BANNED_CURSOR_PREFIX}${last.bannedAt ?? 0}.${toBase64url(last._id)}` : makeCursor(last._id);
   }
-  return { outcome: "page", users: page.filter(isListed).map(userEntry), nextCursor };
+  return { outcome: "page", users: await userEntries(tx, page.filter(isListed)), nextCursor };
 }
 
 function bannedCursor(cursor: string): { readonly at: number; readonly id: string } | null {
@@ -435,10 +467,11 @@ function bannedCursor(cursor: string): { readonly at: number; readonly id: strin
 /**
  * The admin's user list (ARC-0045, REQ-0100). With no search: a page of at most LIST_USERS_PAGE_LIMIT users in
  * creation order, or of banned users when `banned` is true, with `nextCursor` (null when no user follows). With a
- * search: the exact matches, then, when `banned` is true, only the banned ones (search and filter combine by AND), at
- * most ADMIN_SEARCH_LIMIT with `truncated` true when more matched, and no cursor. A cursor this code did not write, or
- * one naming no user, is `invalid_cursor`. Users marked deleted are never listed. Each entry is {id, displayName,
- * avatarUrl, createdAt, bannedAt}, bannedAt null when not banned. Writes nothing.
+ * search: the users whose `search.by` field equals `search.text`, then, when `banned` is true, only the banned ones
+ * (search and filter combine by AND), at most ADMIN_SEARCH_LIMIT with `truncated` true when more matched, and no
+ * cursor. A cursor this code did not write, or one naming no user, is `invalid_cursor`. Users marked deleted are never
+ * listed. Each entry is {id, displayName, avatarUrl, createdAt, bannedAt, login?, providers} (userEntry), bannedAt null
+ * when not banned. Writes nothing.
  */
 export async function adminListUsers(tx: Transaction, input: AdminListUsersInput): Promise<AdminListUsersOutcome> {
   requireListUsersInput(input);
@@ -448,7 +481,7 @@ export async function adminListUsers(tx: Transaction, input: AdminListUsersInput
   const matches = [...(await searchUsers(tx, search)).values()].filter((user) => isListed(user) && (!banned || user.bannedAt !== undefined));
   return {
     outcome: "search",
-    users: matches.slice(0, ADMIN_SEARCH_LIMIT).map(userEntry),
+    users: await userEntries(tx, matches.slice(0, ADMIN_SEARCH_LIMIT)),
     truncated: matches.length > ADMIN_SEARCH_LIMIT,
   };
 }

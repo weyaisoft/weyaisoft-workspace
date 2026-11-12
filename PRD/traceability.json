@@ -6703,7 +6703,7 @@
           "review_note": "Marking IMP-0042 and IMP-0025"
         }
       ],
-      "reviewed_sha256": "f651885a312a3a30dc92bc08d378137b86f0c05b5726876aa9a613bf443c8533"
+      "reviewed_sha256": "746a899ae96a0a33fd6c08c583d8c65926c8632ec11ea6e51a562beb52ced31e"
     },
     {
       "path": "docs/server-api.md",
@@ -7057,7 +7057,7 @@
           "review_note": "Marking IMP-0042 and IMP-0025"
         }
       ],
-      "reviewed_sha256": "e160da98641bd83a763314c928edb1c97481580509b5d63fa8aa9c60140056a3"
+      "reviewed_sha256": "c95e9f8afa022b016dd6c01df42d2ada18992ff80d57f7d6575efa363cc22ab4"
     },
     {
       "path": "docs/spikes/convex.md",
@@ -12596,7 +12596,7 @@
           "review_note": "Marking after conformance check 4"
         }
       ],
-      "reviewed_sha256": "ab03fe70c2f2f05327c88eeb29bf7af79e5e115c745e55162598656d1ea320be",
+      "reviewed_sha256": "f6eb5f823e7a4434173931b74e98397a4ee6c95d1252bda02a0cbe10fd733d23",
       "generated_from": [
         "packages/convex/src/component/convex.config.ts",
         "packages/convex/src/component/schema.ts",
@@ -14377,7 +14377,7 @@
           "review_note": "Marking after conformance check 4"
         }
       ],
-      "reviewed_sha256": "6c746d04fb93d69457a4d9467fd91c30d593dadc50ac505d33cab14859bf2347"
+      "reviewed_sha256": "27b3d1cff94f0ebc7339b4d7596985752dec7eb44798a84e8ce3a82105db694f"
     },
     {
       "path": "packages/convex/src/component/schema.ts",
@@ -32093,7 +32093,7 @@
           "review_note": "Marking after conformance check 4"
         }
       ],
-      "reviewed_sha256": "6f7f32e00f08aa66c59a583b35cea7be30898fdf20b856dd70e2e97ae7f9f85e"
+      "reviewed_sha256": "28a525459960bae83296c046448a5a4c2d1220e86ab6da8227cf93bff3254279"
     },
     {
       "path": "packages/core/src/storage/flows/audit.ts",
@@ -35387,7 +35387,7 @@
           "review_note": "Marked implemented with evidence; contract unchanged."
         }
       ],
-      "reviewed_sha256": "6364478fe40b87aed002324c19ec49d64a15653d04978993bbbbefc06c5bc76f"
+      "reviewed_sha256": "3c4fc85eab2a86f5aca2d1caca2f01a33ed31e427b39ed4fa534768fff0aec7a"
     },
     {
       "path": "packages/core/src/storage/records.ts",
@@ -340789,7 +340789,7 @@
           "review_note": "Mapped when the file was added; reviewed against revision 1."
         }
       ],
-      "reviewed_sha256": "5ed5cfb77e372c1245eefa00bf4d37d1573e3035199417dce1d78678ec1d59f9"
+      "reviewed_sha256": "1c276abc5b3131e12ebfa4857223ca6263b86e83824aa24a788a26cfbb0229b1"
     },
     {
       "path": "packages/convex/test/component/admin.test.ts",
@@ -341128,7 +341128,7 @@
           "review_note": "Mapped when the file was added; reviewed against revision 1."
         }
       ],
-      "reviewed_sha256": "778cb8a2244cf116a9802558ba9b32e445d3c3168db72e6c5cd0118ad4f55584"
+      "reviewed_sha256": "0fa1cc342c1c0fa92b253a888e1efbf2c7a05e9810eff5ee5cabfaacb86b9b20"
     },
     {
       "path": "packages/core/src/admin/index.ts",
@@ -341502,7 +341502,7 @@
           "review_note": "Mapped when the file was added; reviewed against revision 1."
         }
       ],
-      "reviewed_sha256": "ac62e00b91e732539f6a8a87d94546c2ee1de8719841a36977264d59ad4ca947"
+      "reviewed_sha256": "aae93c730d1828702308af035c2cb58181497363bb4c9df04fa5acf8997fedde"
     },
     {
       "path": "packages/core/test/admin/reads.test.ts",
@@ -341841,7 +341841,7 @@
           "review_note": "Mapped when the file was added; reviewed against revision 1."
         }
       ],
-      "reviewed_sha256": "dc3e49312ae6c54c99b1f38c028d2e89357656961596e6abd861663c743a9933"
+      "reviewed_sha256": "00e9fae3f11da4ff984bc33d93b4395eecad478d2d9be696fd92d342b2c0f261"
     },
     {
       "path": "packages/core/test/admin/routes.test.ts",
@@ -342180,7 +342180,7 @@
           "review_note": "Mapped when the file was added; reviewed against revision 1."
         }
       ],
-      "reviewed_sha256": "2ac6647cc3d13e41fe9cd7763a40a19b9d107b9ca3f19a70135c58b44705a8ae"
+      "reviewed_sha256": "32bbcc6844363a6de9052af7bf1499e7f98c3890c8fa4116fd259f5df00ba188"
     },
     {
       "path": "packages/core/test/admin/support.ts",

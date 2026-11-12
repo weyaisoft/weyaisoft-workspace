@@ -4,7 +4,9 @@
 // long user agent; events written by users and by an admin. The list pages and the banned filter reach every user
 // once; the exact search by id finds a user and a prefix finds none, and combines with the banned filter by AND; user
 // detail, sessions and both event lists hold the allow-listed fields only; and no response holds anything on the
-// never-sent list. The search by login and by email joins this file with the email fields.
+// never-sent list. Each list entry carries the primary account's login, the providers once each in linking order and
+// isAdmin; a search needs searchBy, and only id is accepted. The search by login and by email joins this file with
+// the email fields.
 
 import { beforeAll, describe, expect, it } from "vitest";
 import { adminGetUser } from "../../src/storage/flows/admin.js";
@@ -95,11 +97,11 @@ describe("TST-0088 admin reads: bounded, allow-listed data with the users map", 
     expect(new Set(seen).size).toBe(USERS + 2);
   });
 
-  it("gives each listed user exactly {id, displayName, avatarUrl, createdAt, bannedAt}", async () => {
+  it("gives each listed user exactly {id, displayName, avatarUrl, createdAt, bannedAt, login, providers, isAdmin}", async () => {
     const { world, admin, banned } = fixture;
     const page = await getJson(world, admin, "/admin/users");
     for (const user of page.users as Record<string, unknown>[]) {
-      expect(Object.keys(user).sort()).toEqual(["avatarUrl", "bannedAt", "createdAt", "displayName", "id"]);
+      expect(Object.keys(user).sort()).toEqual(["avatarUrl", "bannedAt", "createdAt", "displayName", "id", "isAdmin", "login", "providers"]);
       expect(user.bannedAt === null).toBe(!banned.has(user.id as string));
     }
   });
@@ -123,13 +125,13 @@ describe("TST-0088 admin reads: bounded, allow-listed data with the users map", 
   it("finds a user by exact id, and nothing by a prefix of it", async () => {
     const { world, admin, crowd } = fixture;
     const user = crowd[10] as Person;
-    const found = await getJson(world, admin, `/admin/users?search=${encodeURIComponent(user.userId)}`);
+    const found = await getJson(world, admin, `/admin/users?search=${encodeURIComponent(user.userId)}&searchBy=id`);
     expect(Object.keys(found).sort()).toEqual(["truncated", "users"]);
     expect((found.users as { id: string }[]).map((entry) => entry.id)).toEqual([user.userId]);
     expect(found.truncated).toBe(false);
-    const prefix = await getJson(world, admin, `/admin/users?search=${encodeURIComponent(user.userId.slice(0, -1))}`);
+    const prefix = await getJson(world, admin, `/admin/users?search=${encodeURIComponent(user.userId.slice(0, -1))}&searchBy=id`);
     expect(prefix.users).toEqual([]);
-    const nobody = await getJson(world, admin, "/admin/users?search=nobody-at-all");
+    const nobody = await getJson(world, admin, "/admin/users?search=nobody-at-all&searchBy=id");
     expect(nobody).toEqual({ users: [], truncated: false });
   });
 
@@ -143,7 +145,7 @@ describe("TST-0088 admin reads: bounded, allow-listed data with the users map", 
       for (const path of ["/admin/user", "/admin/user/sessions", "/admin/events"]) {
         await expectRefusal(await world.send(`${path}?userId=${alias}`, { as: A }), 400, "invalid_request");
       }
-      expect(await getJson(world, A, `/admin/users?search=${alias}`)).toEqual({ users: [], truncated: false });
+      expect(await getJson(world, A, `/admin/users?search=${alias}&searchBy=id`)).toEqual({ users: [], truncated: false });
     }
   });
 
@@ -151,9 +153,9 @@ describe("TST-0088 admin reads: bounded, allow-listed data with the users map", 
     const { world, admin, crowd } = fixture;
     const bannedUser = crowd[11] as Person;
     const notBanned = crowd[12] as Person;
-    const both = await getJson(world, admin, `/admin/users?search=${encodeURIComponent(bannedUser.userId)}&banned=1`);
+    const both = await getJson(world, admin, `/admin/users?search=${encodeURIComponent(bannedUser.userId)}&searchBy=id&banned=1`);
     expect((both.users as { id: string }[]).map((entry) => entry.id)).toEqual([bannedUser.userId]);
-    const neither = await getJson(world, admin, `/admin/users?search=${encodeURIComponent(notBanned.userId)}&banned=1`);
+    const neither = await getJson(world, admin, `/admin/users?search=${encodeURIComponent(notBanned.userId)}&searchBy=id&banned=1`);
     expect(neither.users).toEqual([]);
   });
 
@@ -257,7 +259,7 @@ describe("TST-0088 admin reads: bounded, allow-listed data with the users map", 
     expect(Object.keys(after.users as object)).not.toContain(gone.userId);
     await expectRefusal(await world.send(`/admin/events?userId=${encodeURIComponent(gone.userId)}`, { as: admin }), 404, "not_found");
     await expectRefusal(await world.send(`/admin/user?userId=${encodeURIComponent(gone.userId)}`, { as: admin }), 404, "not_found");
-    const list = await getJson(world, admin, `/admin/users?search=${encodeURIComponent(gone.userId)}`);
+    const list = await getJson(world, admin, `/admin/users?search=${encodeURIComponent(gone.userId)}&searchBy=id`);
     expect(list.users).toEqual([]);
   });
 
@@ -293,5 +295,152 @@ describe("TST-0088 admin reads: bounded, allow-listed data with the users map", 
       for (const name of forbiddenNames) expect(text, name).not.toContain(`"${name}"`);
       for (const value of forbiddenValues) expect(text.includes(value)).toBe(false);
     }
+  });
+});
+
+/** Inserts a user with no account, then each account in turn, a second apart, so linking order is creation order. */
+async function userWithAccounts(world: World, label: string, accounts: readonly { provider: string; login: string }[]): Promise<string> {
+  const userId = await run(world, (tx) =>
+    tx.insert("users", {
+      displayName: `${label} name`,
+      avatarUrl: null,
+      createdAt: tx.now(),
+      updatedAt: tx.now(),
+      publicMetadata: {},
+      privateMetadata: { [PRIVATE_MARKER]: PRIVATE_MARKER },
+    }),
+  );
+  for (const [i, account] of accounts.entries()) {
+    world.clock.advance(SECOND);
+    await run(world, (tx) =>
+      tx.insert("accounts", { userId, provider: account.provider, providerUserId: `${label}-${i}-${PRIVATE_MARKER}`, login: account.login, linkedAt: tx.now() }),
+    );
+  }
+  return userId;
+}
+
+/** The entry of `userId` in a list response. */
+function entryOf(page: Record<string, unknown>, userId: string): Record<string, unknown> | undefined {
+  return (page.users as Record<string, unknown>[]).find((user) => user.id === userId);
+}
+
+describe("TST-0088 the admin user list's login, providers and isAdmin", () => {
+  it("carries login, providers and isAdmin on a plain page, a banned page and a search result", async () => {
+    const world = await createWorld();
+    const { A, C } = world.people;
+    await run(world, (tx) => flows.banUser(tx, C.userId, A.userId));
+    const bannedAt = world.adapter.dump("users").find((row) => row._id === C.userId)?.bannedAt;
+    const expected = {
+      id: C.userId,
+      displayName: "C name",
+      avatarUrl: "https://avatars.example.com/C.png",
+      createdAt: expect.any(Number),
+      bannedAt,
+      login: C.login,
+      providers: ["github"],
+      isAdmin: false,
+    };
+    const plain = await getJson(world, A, "/admin/users");
+    const banned = await getJson(world, A, "/admin/users?banned=1");
+    const search = await getJson(world, A, `/admin/users?search=${encodeURIComponent(C.userId)}&searchBy=id`);
+    const searchBanned = await getJson(world, A, `/admin/users?search=${encodeURIComponent(C.userId)}&searchBy=id&banned=1`);
+    for (const page of [plain, banned, search, searchBanned]) expect(entryOf(page, C.userId)).toEqual(expected);
+    expect(banned.users).toHaveLength(1);
+    expect(search.users).toHaveLength(1);
+  });
+
+  it("lists the providers of a user with two accounts at one provider and one at another once each, in linking order, with the first account's login", async () => {
+    const world = await createWorld();
+    const { A } = world.people;
+    const userId = await userWithAccounts(world, "multi", [
+      { provider: "gitlab", login: "first-login" },
+      { provider: "github", login: "second-login" },
+      { provider: "gitlab", login: "third-login" },
+    ]);
+    const search = await getJson(world, A, `/admin/users?search=${encodeURIComponent(userId)}&searchBy=id`);
+    expect(entryOf(search, userId)).toMatchObject({ login: "first-login", providers: ["gitlab", "github"] });
+    expect(entryOf(await getJson(world, A, "/admin/users"), userId)).toMatchObject({ login: "first-login", providers: ["gitlab", "github"] });
+  });
+
+  it("leaves login out for a user with no account and for one whose account has no login", async () => {
+    const world = await createWorld();
+    const { A } = world.people;
+    const none = await userWithAccounts(world, "none", []);
+    const empty = await userWithAccounts(world, "empty", [{ provider: "github", login: "" }]);
+    const page = await getJson(world, A, "/admin/users");
+    expect(entryOf(page, none)).not.toHaveProperty("login");
+    expect(entryOf(page, none)?.providers).toEqual([]);
+    expect(entryOf(page, empty)).not.toHaveProperty("login");
+    expect(entryOf(page, empty)?.providers).toEqual(["github"]);
+  });
+
+  it("sets isAdmin true for a listed admin and false otherwise, and never sends the admins list", async () => {
+    const world = await createWorld();
+    const { A, B, C, D } = world.people;
+    const response = await world.send("/admin/users", { as: A });
+    const text = await response.clone().text();
+    const page = (await response.json()) as Record<string, unknown>;
+    expect(Object.keys(page).sort()).toEqual(["nextCursor", "users"]);
+    expect(Object.fromEntries((page.users as { id: string; isAdmin: boolean }[]).map((user) => [user.id, user.isAdmin]))).toEqual({
+      [A.userId]: true,
+      [B.userId]: false,
+      [C.userId]: false,
+      [D.userId]: true,
+    });
+    for (const name of ["admins", "userIds"]) expect(text).not.toContain(`"${name}"`);
+    const found = await getJson(world, A, `/admin/users?search=${encodeURIComponent(D.userId)}&searchBy=id`);
+    expect(entryOf(found, D.userId)?.isAdmin).toBe(true);
+  });
+
+  for (const [name, query] of [
+    ["search without searchBy", "search=x"],
+    ["searchBy without search", "searchBy=id"],
+    ["searchBy=login", "search=x&searchBy=login"],
+    ["searchBy=email", "search=x%40example.com&searchBy=email"],
+    ["searchBy=x", "search=x&searchBy=x"],
+  ] as const) {
+    it(`refuses ${name} with 400 invalid_request and no storage read beyond the admin check`, async () => {
+      const world = await createWorld();
+      const { A } = world.people;
+      const before = world.calls.length;
+      await expectRefusal(await world.send(`/admin/users?${query}`, { as: A }), 400, "invalid_request");
+      expect(world.calls.slice(before).map((call) => call.operation)).toEqual(["checkSession", "hitRateLimit"]);
+    });
+  }
+
+  it("finds nobody by searchBy=id with a second spelling of a user's id", async () => {
+    const world = await createWorld();
+    const { A, C } = world.people;
+    resolveAliases(world, { "second-spelling-C": C.userId });
+    expect(await getJson(world, A, "/admin/users?search=second-spelling-C&searchBy=id")).toEqual({ users: [], truncated: false });
+    expect(entryOf(await getJson(world, A, `/admin/users?search=${encodeURIComponent(C.userId)}&searchBy=id`), C.userId)?.id).toBe(C.userId);
+  });
+
+  it("builds each list entry from an allow-list even when storage adds private fields to the row", async () => {
+    const world = await createWorld();
+    const { A, C } = world.people;
+    const extra = {
+      privateMetadata: { [PRIVATE_MARKER]: PRIVATE_MARKER },
+      providerUserId: `leak-${PRIVATE_MARKER}`,
+      email: `${PRIVATE_MARKER}@example.com`,
+      admins: [A.userId],
+      updatedAt: 1,
+    };
+    const entry = { id: C.userId, displayName: "C name", avatarUrl: null, createdAt: 1, bannedAt: null, login: C.login, providers: ["github"], ...extra };
+    for (const [outcome, path] of [
+      [{ outcome: "page", users: [entry], nextCursor: null }, "/admin/users"],
+      [{ outcome: "search", users: [entry], truncated: false }, `/admin/users?search=${encodeURIComponent(C.userId)}&searchBy=id`],
+    ] as const) {
+      world.replace("adminListUsers", async () => outcome);
+      const response = await world.send(path, { as: A });
+      const text = await response.clone().text();
+      const page = (await response.json()) as Record<string, unknown>;
+      expect(page.users).toEqual([
+        { id: C.userId, displayName: "C name", avatarUrl: null, createdAt: 1, bannedAt: null, login: C.login, providers: ["github"], isAdmin: false },
+      ]);
+      expect(text).not.toContain(PRIVATE_MARKER);
+      for (const name of Object.keys(extra)) expect(text).not.toContain(`"${name}"`);
+    }
+    world.replace("adminListUsers", undefined);
   });
 });
