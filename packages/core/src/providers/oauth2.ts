@@ -9,12 +9,10 @@
 // oauth_failed, carrying nothing an endpoint said. It sends no reauthentication parameter, so a reverification through
 // it proves control of the provider session only. It logs nothing and keeps no state between calls.
 
-import { PROVIDER_ID_PATTERN } from "../config/definition.js";
+import { basicAuthorization, optionChecks, readClaim } from "./options.js";
 import {
   USER_AGENT,
   bearerAccessToken,
-  checkEndpoint,
-  isRecord,
   oauthFailed,
   optionalText,
   readReauthenticate,
@@ -62,77 +60,9 @@ const OPTIONS = ["id", "label", "authorizationEndpoint", "tokenEndpoint", "useri
 const ENDPOINTS = ["authorizationEndpoint", "tokenEndpoint", "userinfoEndpoint"] as const;
 const PROFILE_FIELDS = ["providerUserId", "login", "name", "avatarUrl"] as const;
 const TOKEN_AUTH: readonly string[] = ["client_secret_basic", "client_secret_post"];
-/** RFC 6749 section 3.3: a scope token is one or more of %x21, %x23-5B and %x5D-7E, so it holds no space. */
-const SCOPE_TOKEN = /^[\x21\x23-\x5b\x5d-\x7e]+$/;
-const CLAIM_PATH = /^[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z_][A-Za-z0-9_]*)*$/;
-/** An option key is named in an error only when it looks like one; anything else is described, not printed. */
-const NAMEABLE_KEY = /^[A-Za-z][A-Za-z0-9]{0,63}$/;
 const MAX_PROVIDER_USER_ID_LENGTH = 255;
 
-const fault = (option: string, rule: string): TypeError => new TypeError(`oauth2(): ${option} ${rule}`);
-
-/** A plain object's own data members, read once; throws for anything else. */
-function readPlain(option: string, value: unknown, allowed: readonly string[]): Record<string, unknown> {
-  if (!isRecord(value)) throw fault(option, "must be an object");
-  const proto: unknown = Object.getPrototypeOf(value);
-  if (proto !== Object.prototype && proto !== null) throw fault(option, "must be a plain object");
-  const record = Object.create(null) as Record<string, unknown>;
-  for (const key of Object.keys(value)) {
-    if (!allowed.includes(key)) {
-      throw fault(option, NAMEABLE_KEY.test(key) ? `has ${key}, which is not an option` : "has a member that is not an option");
-    }
-    const descriptor = Object.getOwnPropertyDescriptor(value, key);
-    if (descriptor === undefined || !("value" in descriptor)) throw fault(`${option}.${key}`, "must be a data property");
-    record[key] = descriptor.value;
-  }
-  return record;
-}
-
-function hasControl(text: string): boolean {
-  for (let i = 0; i < text.length; i += 1) {
-    const unit = text.charCodeAt(i);
-    if (unit < 0x20 || unit === 0x7f) return true;
-  }
-  return false;
-}
-
-function endpointOption(option: string, value: unknown): string {
-  if (!checkEndpoint(value).ok) {
-    throw fault(option, "must be an absolute https URL, or http on a loopback host, with no user name, password, query or fragment");
-  }
-  return value as string;
-}
-
-function scopesOption(value: unknown): readonly string[] {
-  if (value === undefined) return [];
-  if (!Array.isArray(value)) throw fault("scopes", "must be a list of scope names");
-  const scopes: string[] = [];
-  for (let i = 0; i < value.length; i += 1) {
-    const scope: unknown = Object.prototype.hasOwnProperty.call(value, i) ? value[i] : undefined;
-    if (typeof scope !== "string" || !SCOPE_TOKEN.test(scope)) {
-      throw fault(`scopes[${i}]`, "must be a scope name: one or more printable characters with no space, quote or backslash");
-    }
-    scopes.push(scope);
-  }
-  return scopes;
-}
-
-function claimPath(option: string, value: unknown): readonly string[] {
-  if (typeof value !== "string" || !CLAIM_PATH.test(value)) {
-    throw fault(option, "must be a claim path: identifiers (a letter or _, then letters, digits or _) joined by dots");
-  }
-  return value.split(".");
-}
-
-/** The value at a claim path, read through own members only; undefined when any step is missing or not an object. */
-function readClaim(body: Record<string, unknown>, path: readonly string[]): unknown {
-  let node: unknown = body;
-  for (const segment of path) {
-    if (!isRecord(node) || !Object.prototype.hasOwnProperty.call(node, segment)) return undefined;
-    node = node[segment];
-  }
-  return node;
-}
+const checks = optionChecks("oauth2");
 
 /** providerUserId as core stores it: text of 1 to 255 characters as it is, a safe integer as decimal text, else undefined. */
 function providerUserIdOf(value: unknown): string | undefined {
@@ -141,31 +71,24 @@ function providerUserIdOf(value: unknown): string | undefined {
   return undefined;
 }
 
-/** application/x-www-form-urlencoded, which RFC 6749 section 2.3.1 applies to the client id and secret before Basic. */
-const formEncode = (value: string): string => new URLSearchParams([["", value]]).toString().slice(1);
-
 /** Builds a provider from configuration. Throws a TypeError naming the first bad option, never its value. */
 export function oauth2(options: OAuth2Options): OAuth2Provider {
-  const given = readPlain("options", options, OPTIONS);
-  const id = given["id"];
-  if (typeof id !== "string" || !PROVIDER_ID_PATTERN.test(id)) {
-    throw fault("id", "must be a lower-case letter followed by 1 to 31 lower-case letters or digits");
-  }
-  const label = given["label"];
-  if (typeof label !== "string" || label === "" || hasControl(label)) throw fault("label", "must be non-empty text with no control character");
-  const [authorizationEndpoint, tokenEndpoint, userinfoEndpoint] = ENDPOINTS.map((name) => endpointOption(name, given[name])) as [
+  const given = checks.readPlain("options", options, OPTIONS);
+  const id = checks.id(given["id"]);
+  const label = checks.label(given["label"]);
+  const [authorizationEndpoint, tokenEndpoint, userinfoEndpoint] = ENDPOINTS.map((name) => checks.endpoint(name, given[name])) as [
     string,
     string,
     string,
   ];
-  const scopes = scopesOption(given["scopes"]);
+  const scopes = checks.scopes(given["scopes"], []);
   const tokenAuth = given["tokenAuth"] ?? "client_secret_basic";
-  if (typeof tokenAuth !== "string" || !TOKEN_AUTH.includes(tokenAuth)) throw fault("tokenAuth", "must be client_secret_basic or client_secret_post");
-  const mapping = readPlain("profile", given["profile"], PROFILE_FIELDS);
-  if (mapping["providerUserId"] === undefined) throw fault("profile.providerUserId", "is required");
+  if (typeof tokenAuth !== "string" || !TOKEN_AUTH.includes(tokenAuth)) throw checks.fault("tokenAuth", "must be client_secret_basic or client_secret_post");
+  const mapping = checks.readPlain("profile", given["profile"], PROFILE_FIELDS);
+  if (mapping["providerUserId"] === undefined) throw checks.fault("profile.providerUserId", "is required");
   const paths: Partial<Record<(typeof PROFILE_FIELDS)[number], readonly string[]>> = {};
   for (const field of PROFILE_FIELDS) {
-    if (mapping[field] !== undefined) paths[field] = claimPath(`profile.${field}`, mapping[field]);
+    if (mapping[field] !== undefined) paths[field] = checks.claimPath(`profile.${field}`, mapping[field]);
   }
   const userIdPath = paths.providerUserId as readonly string[];
   const scope = scopes.join(" ");
@@ -205,7 +128,7 @@ export function oauth2(options: OAuth2Options): OAuth2Provider {
     };
     // The secret goes by exactly one method: the Authorization header, or the body, never both.
     if (basic) {
-      headers["Authorization"] = `Basic ${btoa(`${formEncode(clientId)}:${formEncode(clientSecret)}`)}`;
+      headers["Authorization"] = basicAuthorization(clientId, clientSecret);
     } else {
       form.set("client_id", clientId);
       form.set("client_secret", clientSecret);

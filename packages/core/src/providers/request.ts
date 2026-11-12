@@ -3,8 +3,10 @@
 // What the built-in providers share (ARC-0009, ARC-0040): the one request rule every provider request follows, the
 // endpoint URL rule, and the small argument and answer checks. A provider's endpoints are treated as hostile: a request
 // refuses redirects, so a secret or a token is never sent on to another address; it has one 10-second timeout that
-// covers the body read; only an HTTP 200 answer whose body is a JSON object is used; and every other outcome is the
-// same undefined, so nothing the endpoint said reaches a result, an error or a log line. Not exported from the package.
+// covers the body read; a body is read through a bounded reader that refuses more than 1 MiB, so an endpoint cannot
+// make core buffer an answer of any size; only an HTTP 200 answer whose body is a JSON object is used; and every other
+// outcome is the same undefined, so nothing the endpoint said reaches a result, an error or a log line. Not exported
+// from the package.
 
 import { AuthError } from "../errors/index.js";
 import type { ProviderFailure } from "./types.js";
@@ -13,6 +15,8 @@ import type { ProviderFailure } from "./types.js";
 export const USER_AGENT = "evo-auth";
 /** The longest a provider request may take, the body read included, so a provider that hangs cannot hold a callback open. */
 export const REQUEST_TIMEOUT_MS = 10_000;
+/** The largest response body a provider request reads, in bytes (1 MiB). A larger one is refused. */
+export const MAX_RESPONSE_BYTES = 1_048_576;
 
 const LOOPBACK_V4 = /^127\.\d{1,3}\.\d{1,3}\.\d{1,3}$/;
 
@@ -85,9 +89,48 @@ export function readReauthenticate(value: unknown): boolean {
   return value === true;
 }
 
+const CONTENT_LENGTH = /^[0-9]+$/;
+
+/**
+ * The response body as text, read through a bounded reader: undefined when the Content-Length header announces more
+ * than MAX_RESPONSE_BYTES, or when the body passes that many bytes while it is read. Either way the body is cancelled,
+ * so no more of it is read. A body that is not well-formed UTF-8 is decoded with replacement characters, as
+ * Response.text() does; the JSON parse that follows judges it.
+ */
+async function readBounded(response: Response): Promise<string | undefined> {
+  const declared = response.headers.get("content-length");
+  if (declared !== null && (!CONTENT_LENGTH.test(declared.trim()) || Number(declared.trim()) > MAX_RESPONSE_BYTES)) {
+    await response.body?.cancel();
+    return undefined;
+  }
+  const body = response.body;
+  if (body === null) return "";
+  const reader = body.getReader();
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    total += value.byteLength;
+    if (total > MAX_RESPONSE_BYTES) {
+      await reader.cancel();
+      return undefined;
+    }
+    chunks.push(value);
+  }
+  const bytes = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return new TextDecoder().decode(bytes);
+}
+
 /**
  * One request that must answer HTTP 200 with a JSON object. Returns that object, or undefined for anything else:
- * another status, a body that is not JSON or not an object, a redirect, a network error or the timeout.
+ * another status, a body over MAX_RESPONSE_BYTES, a body that is not JSON or not an object, a redirect, a network
+ * error or the timeout.
  */
 export async function requestJsonObject(url: string, init: RequestInit): Promise<Record<string, unknown> | undefined> {
   try {
@@ -96,7 +139,9 @@ export async function requestJsonObject(url: string, init: RequestInit): Promise
       await response.body?.cancel();
       return undefined;
     }
-    const body: unknown = JSON.parse(await response.text());
+    const text = await readBounded(response);
+    if (text === undefined) return undefined;
+    const body: unknown = JSON.parse(text);
     return isRecord(body) ? body : undefined;
   } catch {
     return undefined;

@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: MIT
 // trace: BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0029 BRN-0031 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 REQ-0013 REQ-0014 REQ-0016 REQ-0019 REQ-0052 REQ-0065 REQ-0075 REQ-0081 ARC-0009 ARC-0011 ARC-0014 ARC-0026 ARC-0032 ARC-0033 ARC-0035 ARC-0037 IMP-0035
-// GET {basePath}/{provider}/start (ARC-0009): makes the state and the PKCE verifier, seals the attempt into the oauth
-// cookie and sends the browser to the provider. A plain start stores nothing and counts toward no bucket; only a
-// refused redirect parameter touches storage, through the two redirect_fallback buckets and their event (ARC-0014).
+// GET {basePath}/{provider}/start (ARC-0009): makes the state, the PKCE verifier and the nonce (ARC-0042), seals the
+// attempt into the oauth cookie and sends the browser to the provider. A plain start stores nothing and counts toward
+// no bucket; only a refused redirect parameter touches storage, through the two redirect_fallback buckets and their
+// event (ARC-0014).
 // intent=reverify first runs reverify start's read on the refresh values whose MAC verifies (ARC-0037), and without
 // one makes no storage call at all. No decision reads Sec-Fetch-Mode, Accept, Accept-Language or User-Agent, and no
 // response echoes a request header or query value except the validated redirect target, sealed in the cookie. The
@@ -13,7 +14,8 @@
 import { recordRedirectFallback } from "../audit/index.js";
 import { type AuthConfig, isValidatedConfig } from "../config/validate.js";
 import type { AuthCookieJar } from "../cookies/index.js";
-import { codeChallengeS256, newCodeVerifier, newState } from "../crypto/random.js";
+import { base64urlEncode } from "../crypto/encoding.js";
+import { codeChallengeS256, newCodeVerifier, newState, randomBytes } from "../crypto/random.js";
 import { AuthError, renderAuthError } from "../errors/index.js";
 import type { Logger } from "../log/index.js";
 import type { PipelineContext } from "../pipeline/index.js";
@@ -233,9 +235,13 @@ export async function start(request: Request, ctx: OAuthRouteContext): Promise<R
 
     const state = newState();
     const codeVerifier = newCodeVerifier();
+    // The OpenID Connect nonce (ARC-0042): 32 random bytes, made at every start whatever the provider's kind, sealed
+    // beside the state and the verifier, and compared with the id_token's by an oidc() provider.
+    const nonce = base64urlEncode(randomBytes(32));
     const sealed = await sealFlow(flowContext(route), {
       state,
       codeVerifier,
+      nonce,
       provider: provider.id,
       redirect: target,
       intent,
@@ -246,6 +252,7 @@ export async function start(request: Request, ctx: OAuthRouteContext): Promise<R
       state,
       codeChallenge: await codeChallengeS256(codeVerifier),
       redirectUri: callbackUrl(config, provider),
+      nonce,
       reauthenticate: intent === "reverify",
     });
     if (location === null) {

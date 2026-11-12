@@ -43,7 +43,6 @@ const LEFT_OUT = [
   ["impersonation", /impersonat/i],
   ["satellite domain", /satellite/i],
   ["JWT template", /jwt-?template/i],
-  ["generic OAuth or OIDC provider", /oidc|genericoauth/i],
 ];
 
 // Each fixture: directory name, and the texts its failure must hold (null: it must pass). A fixture that fails for any

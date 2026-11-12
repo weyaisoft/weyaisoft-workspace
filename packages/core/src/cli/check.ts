@@ -6,7 +6,10 @@
 // --convex, with the Convex environment's EVO_AUTH_PUBLIC_KEYS (ARC-0007), and prints the callback URLs, the
 // client-address mode (ARC-0012) and the cookie mode. Every missing, weak or differing item is named and counted, and
 // any one makes the exit code 1. No value of any variable is ever printed: lines name variables, settings, files, kids
-// (public thumbprints) and URLs from the config, never what a secret holds.
+// (public thumbprints) and URLs from the config, never what a secret holds. For each oidc() provider it also reads the
+// issuer's discovery document and compares it with the config by name (ARC-0043): an endpoint that differs, a
+// token_endpoint_auth_methods_supported list without client_secret_basic (the one method oidc() uses) and a document
+// that cannot be read are each a problem. Nothing the document says is printed.
 //
 // The env file is read, never written. Its variables are the only environment check reads; the running process's own
 // environment is not consulted, so the report describes the file the deployments are set from.
@@ -25,6 +28,8 @@ import { type AuthConfig, checkConfig } from "../config/validate.js";
 import { type Es256PrivateJwk, importSigningKey, importVerifyKey, jwkThumbprintSync, signEs256, verifyEs256 } from "../crypto/ecdsa.js";
 import { base64urlDecode } from "../crypto/encoding.js";
 import { KeysError, PUBLIC_KEYS_VARIABLE, type PublicKeySet, buildJwks, isKeyLive, loadSigningKey, publicSetOf } from "../keys/index.js";
+import { type OidcSettings, oidcSettingsOf } from "../providers/oidc.js";
+import { USER_AGENT, requestJsonObject } from "../providers/request.js";
 import { type AuthSecrets, SecretsError, fromEnv, providerCredentialIssues } from "../secrets/index.js";
 
 const PROXY_SECRET_VARIABLE = "EVO_AUTH_PROXY_SECRET";
@@ -370,6 +375,53 @@ export async function comparePublicSets(report: Report, options: CompareOptions)
   return { published, convex };
 }
 
+/** Each member of the discovery document check compares, with the option of oidc() it must equal. */
+const DISCOVERY_MEMBERS = [
+  ["issuer", "issuer"],
+  ["authorization_endpoint", "authorizationEndpoint"],
+  ["token_endpoint", "tokenEndpoint"],
+  ["jwks_uri", "jwksUri"],
+  ["userinfo_endpoint", "userinfoEndpoint"],
+] as const satisfies readonly (readonly [string, keyof OidcSettings])[];
+
+/** The address of an issuer's discovery document (OpenID Connect Discovery section 4.1). */
+export function discoveryUrl(issuer: string): string {
+  return `${issuer.replace(/\/+$/, "")}/.well-known/openid-configuration`;
+}
+
+/**
+ * Compares an oidc() provider's settings with its issuer's discovery document (ARC-0043). The document is read under
+ * the provider request rule (no redirect followed, the 10-second timeout, the 1 MiB cap). Each member that differs
+ * from the configured value is a problem naming both; userinfo_endpoint only when the config sets one. A
+ * token_endpoint_auth_methods_supported list that is present without client_secret_basic is a problem; an absent one
+ * means client_secret_basic, the specification's default. Returns the problems, empty when the document matches.
+ */
+export async function compareDiscovery(providerId: string, settings: OidcSettings): Promise<Problem[]> {
+  const url = discoveryUrl(settings.issuer);
+  const subject = `the discovery document of provider ${providerId} (${url})`;
+  const document = await requestJsonObject(url, { method: "GET", headers: { Accept: "application/json", "User-Agent": USER_AGENT } });
+  if (document === undefined) {
+    return [{ subject, problem: "could not be read: it must answer HTTP 200 with a JSON object, with no redirect, within 10 seconds" }];
+  }
+  const problems: Problem[] = [];
+  for (const [member, option] of DISCOVERY_MEMBERS) {
+    const configured = settings[option];
+    if (configured === null) continue;
+    const listed = Object.hasOwn(document, member) ? document[member] : undefined;
+    if (listed !== configured) {
+      problems.push({ subject, problem: `${member} ${listed === undefined ? "is missing" : "differs from the config"}; the config's ${option} is ${configured}` });
+    }
+  }
+  const methods = Object.hasOwn(document, "token_endpoint_auth_methods_supported") ? document["token_endpoint_auth_methods_supported"] : undefined;
+  if (methods !== undefined && !(Array.isArray(methods) && methods.includes("client_secret_basic"))) {
+    problems.push({
+      subject,
+      problem: "token_endpoint_auth_methods_supported does not list client_secret_basic, the only method oidc() uses, so sign-in through this provider cannot work",
+    });
+  }
+  return problems;
+}
+
 /** When a key's removeAfter falls: an ISO 8601 date and time in this machine's time zone, with its offset. */
 export function whenRemoved(removeAfter: number): string {
   const at = new Date(removeAfter * 1000);
@@ -507,6 +559,19 @@ export async function check(io: CliIo, args: readonly string[]): Promise<number>
     await comparePublicSets(report, { localKids, localName: file.shown, config, convexCli: cli, cwd: io.cwd, hide, stagedKid, print: io.err });
   } else {
     report.note(`Not compared: ${PUBLIC_KEYS_VARIABLE} in ${file.shown} must be fixed first.`);
+  }
+
+  const oidcProviders = (config?.providers ?? []).flatMap((provider) => {
+    const settings = oidcSettingsOf(provider);
+    return settings === null ? [] : [{ id: provider.id, settings }];
+  });
+  if (oidcProviders.length > 0) {
+    report.heading("OpenID Connect discovery");
+    for (const { id, settings } of oidcProviders) {
+      const problems = await compareDiscovery(id, settings);
+      for (const problem of problems) report.problem(problem);
+      if (problems.length === 0) report.note(`The discovery document of provider ${id} (${discoveryUrl(settings.issuer)}) matches the config.`);
+    }
   }
 
   report.heading("Deployment");
