@@ -191,6 +191,26 @@ describe("fromEnv with a complete environment", () => {
     expect(base64urlEncode(secrets.masterSecret())).toBe(complete[MASTER]);
     expect(base64urlEncode(secrets.proxySecret()!)).toBe(complete[PROXY]);
   });
+
+  it("role proxy returns a fresh copy of the proxy secret on each call", () => {
+    const secrets = fromEnv(complete, "proxy");
+    const first = secrets.proxySecret();
+    const second = secrets.proxySecret();
+    expect(second).not.toBe(first);
+    expect(second).toEqual(first);
+    first.fill(0);
+    const third = secrets.proxySecret();
+    expect(third).toEqual(second);
+    expect(base64urlEncode(third)).toBe(complete[PROXY]);
+  });
+
+  it("providerCredentials(id) returns the same frozen object on every call", () => {
+    const secrets = fromEnv(complete, "auth");
+    const credentials = secrets.providerCredentials("github");
+    expect(credentials).not.toBeNull();
+    expect(secrets.providerCredentials("github")).toBe(credentials);
+    expect(Object.isFrozen(credentials)).toBe(true);
+  });
 });
 
 describe("the variables come from the config definition", () => {
@@ -282,6 +302,25 @@ describe("fromEnv refuses a missing or faulty variable by name, never by value",
   it("refuses an empty proxy secret in role auth rather than leaving proxy mode off, saying what to do", () => {
     const refusal = expectRefused(() => fromEnv(envWith({ [PROXY]: "" }), "auth"), [PROXY], complete);
     expect(refusal.issues[0]!.problem).toBe("is set but empty; remove it or give it a value");
+  });
+
+  // A required variable can only be given a value; one the role can do without may also be removed. The provider
+  // variables are optional as a pair: removing both leaves the provider out.
+  const GIVE = "is set but empty; give it a value";
+  const REMOVE_OR_GIVE = "is set but empty; remove it or give it a value";
+  it.each([
+    [MASTER, "auth", GIVE],
+    [SIGNING, "auth", GIVE],
+    [PUBLIC, "render", GIVE],
+    [PUBLIC, "auth", GIVE],
+    [PROXY, "proxy", GIVE],
+    [PROXY, "auth", REMOVE_OR_GIVE],
+    [GITHUB_ID, "auth", REMOVE_OR_GIVE],
+    [GITHUB_SECRET, "auth", REMOVE_OR_GIVE],
+  ] as const)("refuses %s set but empty in role %s, by name and saying what to do", (name, role, problem) => {
+    const refusal = expectRefused(() => fromEnv(envWith({ [name]: "" }), role as "auth"), [name], complete);
+    expect(refusal.issues).toEqual([{ variable: name, problem }]);
+    expect(refusal.message).toContain(`${name}: ${problem}`);
   });
 
   it("accepts a proxy secret of exactly 32 bytes in roles proxy and auth", () => {
@@ -507,6 +546,141 @@ describe("the secrets objects", () => {
     expect(Object.entries(secrets)).toEqual([]);
     expect(Reflect.ownKeys(secrets)).toEqual([]);
     expect(Object.keys(structuredClone(secrets) as object)).toEqual([]);
+  });
+
+  /**
+   * Everything reachable from a role object without calling a function: the object's own properties, each
+   * prototype's up to Object.prototype, and the static properties of each class reached through `constructor`. The
+   * walk allows only what it can see all the way through. It descends into plain objects (prototype Object.prototype
+   * or null), arrays, Maps (keys and values), Sets (members) and functions, with a visited set so cycles end. A
+   * function is never called; its own properties are walked like an object's, since anyone holding it can read them
+   * (a memoised method's cache, say). Nothing on a function is skipped by name: length and name are primitives and are
+   * checked like any other, and prototype is walked unless it is already being walked, as a class's own prototype is.
+   * Primitives are passed over, with strings checked for secret text. Every other value is reported as opaque with its
+   * kind, whatever it is (a Promise, a WeakMap or WeakRef, bytes, a CryptoKey, a class instance), because the walk
+   * cannot show what it holds. Accessors are reported at every depth. What no walk can see is a closure's captured
+   * variables, a bound function's bound arguments and an object's private fields: only the code that made them can
+   * read them, and that is where the secrets belong. Everything a holder of the role object can reach by property
+   * access is walked.
+   *
+   * For the next maintainer: a non-secret constant that is not plain data (a RegExp, say) placed on a role class or
+   * prototype fails this test by design; keep such constants at module scope.
+   */
+  function findExposed(root: object, secretTexts: readonly string[]): string[] {
+    const found: string[] = [];
+    const seen = new Set<unknown>();
+    const kindOf = (value: object): string => {
+      const tag = Object.prototype.toString.call(value).slice(8, -1);
+      if (tag !== "Object") return tag;
+      const owner: unknown = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(value) ?? {}, "constructor")?.value;
+      return typeof owner === "function" && owner.name !== "" ? owner.name : tag;
+    };
+    const visitValue = (value: unknown, path: string): void => {
+      if (typeof value === "string") {
+        if (secretTexts.some((text) => value.includes(text))) found.push(`${path} holds secret text`);
+        return;
+      }
+      if ((typeof value !== "object" && typeof value !== "function") || value === null || seen.has(value)) return;
+      seen.add(value);
+      const prototype: unknown = Object.getPrototypeOf(value);
+      if (typeof value === "function") {
+        visitOwn(value, path);
+      } else if (prototype === Object.prototype || prototype === null || (Array.isArray(value) && prototype === Array.prototype)) {
+        visitOwn(value, path);
+      } else if (prototype === Map.prototype) {
+        for (const [key, entry] of Map.prototype.entries.call(value as Map<unknown, unknown>)) {
+          visitValue(key, `${path} (Map key)`);
+          visitValue(entry, `${path} (Map value)`);
+        }
+        visitOwn(value, path);
+      } else if (prototype === Set.prototype) {
+        for (const member of Set.prototype.values.call(value as Set<unknown>)) visitValue(member, `${path} (Set member)`);
+        visitOwn(value, path);
+      } else {
+        found.push(`${path} holds an opaque value (${kindOf(value)})`);
+      }
+    };
+    const visitOwn = (target: object, path: string): void => {
+      for (const name of Reflect.ownKeys(target)) {
+        const descriptor = Object.getOwnPropertyDescriptor(target, name)!;
+        const at = `${path}.${String(name)}`;
+        if (descriptor.get !== undefined || descriptor.set !== undefined) found.push(`${at} is an accessor`);
+        else visitValue(descriptor.value, at);
+      }
+    };
+    let depth = 0;
+    for (let level: object | null = root; level !== null && level !== Object.prototype; level = Object.getPrototypeOf(level) as object | null) {
+      seen.add(level);
+      // The class first, so its statics are labelled as the class's rather than as this level's constructor.
+      const owner: unknown = Object.getOwnPropertyDescriptor(level, "constructor")?.value;
+      if (typeof owner === "function" && !seen.has(owner)) {
+        seen.add(owner);
+        visitOwn(owner, `class ${owner.name}`);
+      }
+      visitOwn(level, depth === 0 ? "object" : `prototype ${depth}`);
+      depth += 1;
+    }
+    return found;
+  }
+
+  it("reports an accessor, secret text and every value it cannot see through, wherever an object, prototype or class holds it", async () => {
+    const newKey = async (): Promise<CryptoKey> =>
+      (await crypto.subtle.generateKey({ name: "HMAC", hash: "SHA-256" }, false, ["sign"])) as CryptoKey;
+    const [deepKey, promisedKey, mapKey, memoKey] = await Promise.all([newKey(), newKey(), newKey(), newKey()]);
+    class Planted {
+      static cache = new Map<string, unknown>([["k", [{ deep: new Set([deepKey]) }]]]);
+      static byInstance = new WeakMap<object, unknown>();
+    }
+    const prototype = Planted.prototype as unknown as Record<string, unknown>;
+    prototype.store = { bytes: new Uint8Array(4) };
+    prototype.pending = Promise.resolve(promisedKey);
+    // A memoised helper: the function is never called, but its cache is a property anyone can read.
+    prototype.memoised = Object.assign(() => 0, { cache: new Map([["k", memoKey]]) });
+    const instance = new Planted();
+    Planted.byInstance.set(instance, complete[MASTER]);
+    const planted = Object.assign(instance, {
+      note: { text: `x${complete[MASTER]}x` },
+      ref: new WeakRef({ secret: complete[MASTER] }),
+      index: new Map([[mapKey, "public"]]),
+      [Symbol("planted")]: complete[MASTER],
+    }) as unknown as Record<string, unknown>;
+    Object.defineProperty(planted, "hidden", { get: () => 1 });
+    planted.loop = planted;
+    expect(findExposed(planted, [complete[MASTER]!]).sort()).toEqual([
+      "class Planted.byInstance holds an opaque value (WeakMap)",
+      "class Planted.cache (Map value).0.deep (Set member) holds an opaque value (CryptoKey)",
+      "object.Symbol(planted) holds secret text",
+      "object.hidden is an accessor",
+      "object.index (Map key) holds an opaque value (CryptoKey)",
+      "object.note.text holds secret text",
+      "object.ref holds an opaque value (WeakRef)",
+      "prototype 1.memoised.cache (Map value) holds an opaque value (CryptoKey)",
+      "prototype 1.pending holds an opaque value (Promise)",
+      "prototype 1.store.bytes holds an opaque value (Uint8Array)",
+    ]);
+  });
+
+  it("hold no accessor and no secret or key anywhere reachable from the object, its prototypes or its class, after first use", async () => {
+    const secretTexts = [complete[MASTER]!, complete[PROXY]!, complete[GITHUB_ID]!, complete[GITHUB_SECRET]!, active.privateJwk.d!];
+    for (const role of ["render", "proxy", "auth"] as const) {
+      const secrets: unknown = fromEnv(complete, role as "auth");
+      // Use every method first, so anything a method caches is there to be found.
+      if (isAuthSecrets(secrets)) {
+        await Promise.all([secrets.signingKey(), secrets.publicKeys()]);
+        secrets.masterSecret();
+        secrets.proxySecret();
+        secrets.providerCredentials("github");
+        secrets.publicJwks();
+      } else if (isRenderSecrets(secrets)) {
+        await secrets.publicKeys();
+        secrets.publicJwks();
+      } else if (isProxySecrets(secrets)) {
+        secrets.proxySecret();
+      } else {
+        throw new Error(`fromEnv returned no role object for ${role}`);
+      }
+      expect(findExposed(secrets, secretTexts), role).toEqual([]);
+    }
   });
 
   it("are refused by every other role's guard", () => {

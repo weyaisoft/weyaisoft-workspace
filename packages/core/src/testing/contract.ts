@@ -84,8 +84,15 @@ function macKey(): Promise<CryptoKey> {
   return refreshKey;
 }
 
+/** A sign-in profile with an avatar, so the cases that compare avatarUrl can tell a dropped value from null. */
 function profile(): SignInProfile {
-  return { provider: "github", providerUserId: `contract-${newNonce()}`, login: "contract-user", displayName: "Contract User", avatarUrl: null };
+  return {
+    provider: "github",
+    providerUserId: `contract-${newNonce()}`,
+    login: "contract-user",
+    displayName: "Contract User",
+    avatarUrl: "https://avatars.example.com/contract-user.png",
+  };
 }
 
 /** A candidate for the token {sid}.{generation}.{nonce}, made the only way one can be: by verifyRefresh. */
@@ -307,6 +314,20 @@ export function runStorageContract(
       same(seen, { now: 1_700_000_000_000, created: 1_700_000_000_000 }, "the time inside the operation");
       adapter.clock.advance(5_000);
       same(await adapter.transact(async (tx) => tx.now()), 1_700_000_005_000, "the time after the clock moves");
+    });
+
+    always("gives one operation one time throughout, even when the clock moves during it", async () => {
+      const adapter = createAdapter({});
+      adapter.clock.set(1_700_000_000_000);
+      const seen = await adapter.transact(async (tx) => {
+        const first = tx.now();
+        adapter.clock.advance(7_000);
+        const second = tx.now();
+        const id = await tx.insert("rateLimits", { key: "one-time", windowStart: 0, count: 1, expiresAt: 1 });
+        return { first, second, created: (await tx.get("rateLimits", id))?._creationTime };
+      });
+      same(seen, { first: 1_700_000_000_000, second: 1_700_000_000_000, created: 1_700_000_000_000 }, "the times inside one operation");
+      same(await adapter.transact(async (tx) => tx.now()), 1_700_000_007_000, "the time the next operation sees");
     });
 
     always("answers an index query by equality, range, order, limit and cursor", async () => {

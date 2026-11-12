@@ -8,6 +8,7 @@ export {
   type PublicKeyRecord,
   type PublicKeySet,
   SIGNING_KEY_VARIABLE,
+  isKeyLive,
   publicSetOf,
   readPublicSet,
   serializePublicSet,
