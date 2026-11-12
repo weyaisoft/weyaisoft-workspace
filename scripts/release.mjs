@@ -8,8 +8,9 @@
 //   pnpm run release --install-proof       the dry run, then an empty scratch project under temp/ installs the three tarballs
 //                                          by file path, `evo-auth init` there prints the install command, `evo-auth check`
 //                                          runs, and a copy of the tarballs with one byte changed is shown not to match the notes
-//   pnpm run release --self-test           every fixture under scripts/fixtures/release, the tamper check on generated files and
-//                                          the two refusals of the tag and upload step; no build, no network
+//   pnpm run release --self-test           every fixture under scripts/fixtures/release, a run of the real check-schema.mjs on a
+//                                          schema with breaks, the tamper check on generated files and the refusals of the tag
+//                                          and upload step; it needs `pnpm build` done, and no network
 //   pnpm run release --tag-and-upload      the publishing step alone. It refuses without --go-ahead and when no git remote is
 //                                          configured; the owner gives the go-ahead for each release, so nothing here passes it
 //   --cookie-record <folder>               where the recorded production-cookie run is read from
@@ -20,9 +21,10 @@
 // The CHANGELOG rule (REQ-0085). The entry of a release is the section headed `## [<version>]` or, while the release is
 // being prepared, `## [Unreleased]`, up to the next `## ` heading. A release is refused when the entry does not list
 // every breaking change with its upgrade steps. The breaking changes are two sets:
-//   - the component-table changes `pnpm check:schema` finds against the previous release's snapshot (a table or field
-//     gone, a field retyped, an optional field made required, a new required field): the script runs the check and takes
-//     each line it fails with, so a break cannot be left out by not writing it down;
+//   - the component-table changes `pnpm check:schema` finds against the previous release's snapshot: the script runs the
+//     check and takes each line it fails with, in the form the check prints, `<kind>: table <table>[, field <field>] ...`
+//     with kind table-removed, field-removed, validator-changed, became-required or new-required-field, so a break cannot
+//     be left out by not writing it down. A line of any other form refuses the release as unmatched;
 //   - every top-level list item the entry writes under its `### Breaking changes` heading.
 // A listed change is a top-level list item under `### Breaking changes`; a table-field break is listed when the item names
 // the table and the field. An item has its upgrade steps when its text holds `Upgrade:` followed by text, or an indented
@@ -145,12 +147,12 @@ function changelogFaults(text, version, schemaBreaks) {
   const faults = [];
   const named = new Set();
   for (const found of schemaBreaks) {
-    const match = /^table (\S+?)(?:,| is| was)(?: field (\S+))?/.exec(found);
-    if (match === null) {
+    const parsed = parseSchemaProblem(found);
+    if (parsed === null) {
       faults.push(`${label}: the schema check reports "${found}", which cannot be matched to a breaking change in the entry`);
       continue;
     }
-    const [, table, field] = match;
+    const { table, field } = parsed;
     const listed = items.find((item) => namesWord(item, table) && (field === undefined || namesWord(item, field)));
     if (listed === undefined) faults.push(`${label}: breaking change "${found}" is not listed under "### Breaking changes"`);
     else if (!hasUpgradeSteps(listed)) {
@@ -167,14 +169,35 @@ function changelogFaults(text, version, schemaBreaks) {
   return faults;
 }
 
-// The lines `node scripts/check-schema.mjs` fails the component with, as the text after "FAIL packages/convex component: ".
-function schemaBreaks() {
-  const result = spawnSync(process.execPath, [join(root, "scripts", "check-schema.mjs")], { cwd: root, encoding: "utf8", windowsHide: true });
+// The kinds of problem scripts/check-schema.mjs prints, each as `<kind>: table <table>` with `, field <field>` for every
+// kind but the first: `table-removed: table users is gone`, `field-removed: table users, field a is gone`,
+// `validator-changed: ...`, `became-required: ...` and `new-required-field: ...`. A line of any other form is not guessed at.
+const SCHEMA_KINDS = ["table-removed", "field-removed", "validator-changed", "became-required", "new-required-field"];
+
+// { table, field } of a problem line as check-schema prints it (field undefined for a removed table), or null.
+function parseSchemaProblem(line) {
+  const match = /^([a-z-]+): table ([^\s,]+)(?:, field (\S+))?/.exec(line);
+  if (match === null || !SCHEMA_KINDS.includes(match[1])) return null;
+  const [, kind, table, field] = match;
+  if ((kind === "table-removed") !== (field === undefined)) return null;
+  return { table, field };
+}
+
+// The problem lines in the output of check-schema.mjs, as the text after "FAIL packages/convex component: ".
+function schemaProblemsIn(output) {
+  return [...output.matchAll(/^ {2}FAIL packages\/convex component: (.+)$/gm)].map((match) => match[1]);
+}
+
+// Runs the check-schema script at `script` (its own folder tree is the repository it reads) and returns the problems it names.
+function runSchemaCheck(script) {
+  const result = spawnSync(process.execPath, [script], { cwd: dirname(dirname(script)), encoding: "utf8", windowsHide: true });
   if (result.error) fail(`the schema check could not be started: ${result.error.message}`);
-  const found = [...result.stdout.matchAll(/^ {2}FAIL packages\/convex component: (.+)$/gm)].map((match) => match[1]);
+  const found = schemaProblemsIn(result.stdout);
   if (result.status !== 0 && found.length === 0) fail(`the schema check failed without naming a table: ${(result.stderr || result.stdout).trim().split("\n").pop()}`);
   return found;
 }
+
+const schemaBreaks = () => runSchemaCheck(join(root, "scripts", "check-schema.mjs"));
 
 // ---- the production-cookie gate ----
 
@@ -367,15 +390,24 @@ function publishRefusal({ goAhead, remotes }) {
   return null;
 }
 
+// The faults that stop a tag: the CHANGELOG file is missing, the entry is still [Unreleased], or the versioned entry fails the
+// CHANGELOG rule. The heading is renamed between the dry run and the tag, so the rule runs again here on the entry as it now
+// is. `getSchemaBreaks` is called only when the entry is ready for the rule.
+function changelogForTag(path, version, getSchemaBreaks) {
+  if (!existsSync(path)) return [`CHANGELOG.md is missing (${relative(root, path) || path})`];
+  const text = readFileSync(path, "utf8");
+  const entry = entryFor(text, version);
+  if (entry.fault) return [entry.fault];
+  if (entry.heading !== version) return [`CHANGELOG.md entry is still [${entry.heading}]: rename its heading to [${version}] before the tag`];
+  return changelogFaults(text, version, getSchemaBreaks());
+}
+
 // The step itself. Nothing in this task calls it with the go-ahead.
 function tagAndUpload({ version, folder, cookieRecord }) {
   const remotes = git(["remote"]).stdout.split(/\r?\n/).filter(Boolean);
   const refusal = publishRefusal({ goAhead: true, remotes });
   if (refusal) fail(refusal);
-  const blocked = [...cookieGate(cookieRecord).faults, ...notesFaults(folder, version)];
-  const entry = entryFor(readFileSync(join(root, "CHANGELOG.md"), "utf8"), version);
-  if (entry.fault) blocked.push(entry.fault);
-  else if (entry.heading !== version) blocked.push(`CHANGELOG.md entry is still [${entry.heading}]: rename its heading to [${version}] before the tag`);
+  const blocked = [...cookieGate(cookieRecord).faults, ...notesFaults(folder, version), ...changelogForTag(join(root, "CHANGELOG.md"), version, schemaBreaks)];
   if (git(["status", "--porcelain"]).stdout.trim() !== "") blocked.push("the working tree has uncommitted changes");
   if (git(["tag", "-l", `v${version}`]).stdout.trim() !== "") blocked.push(`the tag v${version} already exists`);
   if (blocked.length > 0) fail(`tag and upload refused:\n${blocked.map((line) => `  ${line}`).join("\n")}`);
@@ -517,11 +549,13 @@ const CHANGELOG_FIXTURES = [
   ["breaking-with-upgrade-line", null],
   ["breaking-with-numbered-steps", null],
   ["schema-break-listed-with-steps", null],
-  ["schema-break-not-listed", 'breaking change "table users, field displayName is gone" is not listed under "### Breaking changes"'],
-  ["schema-break-names-table-only", 'breaking change "table sessions, field expiresAt changed its validator" is not listed under'],
-  ["schema-break-without-steps", 'breaking change "table users, field bannedAt was optional and is now required" is listed without upgrade steps'],
+  ["schema-new-required-field-listed", null],
+  ["schema-break-not-listed", 'breaking change "field-removed: table users, field displayName is gone" is not listed under "### Breaking changes"'],
+  ["schema-break-names-table-only", 'breaking change "validator-changed: table sessions, field expiresAt changed its validator from number to string" is not listed under'],
+  ["schema-break-without-steps", 'breaking change "became-required: table users, field bannedAt was optional and is now required" is listed without upgrade steps'],
   ["declared-break-without-steps", 'breaking change "Removed the createGetAuth option basePath." has no upgrade steps'],
-  ["schema-break-in-older-entry", 'breaking change "table accounts is gone" is not listed under'],
+  ["schema-break-in-older-entry", 'breaking change "table-removed: table accounts is gone" is not listed under'],
+  ["schema-break-unknown-form", "which cannot be matched to a breaking change in the entry"],
   ["no-entry-for-version", "has no entry for version 0.1.0"],
   ["two-entries-for-version", "more than one entry headed [0.1.0]"],
 ];
@@ -543,6 +577,38 @@ const COOKIE_FIXTURES = [
   ["wrong-browser", 'it records the browser "firefox", not chromium'],
   ["no-cases", "firefox-production.json is not a valid record: it holds no cases"],
 ];
+
+// The released snapshot of the component with one break of each kind cut into it, so that comparing the built component with
+// it makes check-schema.mjs print one problem of every kind: a table and a field the component no longer has, a field it
+// retyped, a field that was optional and is required now, and a required field the snapshot did not have.
+function snapshotWithBreaks() {
+  const snapshot = JSON.parse(readFileSync(join(root, "scripts", "fixtures", "schema", "released.json"), "utf8"));
+  const { tables } = snapshot;
+  tables.legacyTable = { fields: { name: { validator: "string", optional: false } }, indexes: {} };
+  tables.users.fields.legacyName = { validator: "string", optional: false };
+  tables.sessions.fields.createdAt.validator = "string";
+  tables.users.fields.updatedAt.optional = true;
+  delete tables.accounts.fields.login;
+  return snapshot;
+}
+
+// Runs a copy of check-schema.mjs against the built component and snapshotWithBreaks(), in a scratch tree that holds
+// only what the script reads, and returns the problem lines it prints.
+function realSchemaProblems() {
+  const built = join(root, "packages", "convex", "dist", "component", "schema.js");
+  if (!existsSync(built)) fail("the real schema check needs the built component: run `pnpm build` first (packages/convex/dist/component/schema.js is missing)");
+  const scratch = makeScratch("release-schema");
+  try {
+    mkdirSync(join(scratch, "scripts", "fixtures", "schema"), { recursive: true });
+    mkdirSync(join(scratch, "packages", "convex", "dist", "component"), { recursive: true });
+    copyFileSync(join(root, "scripts", "check-schema.mjs"), join(scratch, "scripts", "check-schema.mjs"));
+    writeFileSync(join(scratch, "scripts", "fixtures", "schema", "released.json"), `${JSON.stringify(snapshotWithBreaks(), null, 2)}\n`);
+    writeFileSync(join(scratch, "packages", "convex", "dist", "component", "schema.js"), `export { default } from ${JSON.stringify(pathToFileURL(built).href)};\n`);
+    return runSchemaCheck(join(scratch, "scripts", "check-schema.mjs"));
+  } finally {
+    removeScratch(scratch);
+  }
+}
 
 function selfTest() {
   let failed = false;
@@ -568,6 +634,22 @@ function selfTest() {
     const problems = existsSync(problemsFile) ? readFileSync(problemsFile, "utf8").split(/\r?\n/).filter(Boolean) : [];
     expectOutcome(`changelog/${name}`, changelogFaults(readFileSync(join(directory, "CHANGELOG.md"), "utf8"), "0.1.0", problems), expected);
   }
+
+  console.log("The real schema check on a schema with one break of each kind (check-schema.mjs run on a scratch copy; its output is the rule's input):");
+  const problems = realSchemaProblems();
+  const kinds = problems.map((problem) => problem.split(":")[0]);
+  report(
+    problems.length === SCHEMA_KINDS.length && SCHEMA_KINDS.every((kind) => kinds.includes(kind)),
+    `check-schema printed ${problems.length} problems, one of each kind: ${kinds.join(", ")}`,
+  );
+  for (const problem of problems) report(parseSchemaProblem(problem) !== null, `the rule reads "${problem}"`);
+  const schemaRun = (name) => readFileSync(join(fixtureRoot, "schema-run", name, "CHANGELOG.md"), "utf8");
+  expectOutcome("schema-run/listed (every break listed with steps)", changelogFaults(schemaRun("listed"), "0.1.0", problems), null);
+  expectOutcome(
+    "schema-run/unlisted (the accounts login break left out)",
+    changelogFaults(schemaRun("unlisted"), "0.1.0", problems),
+    'breaking change "new-required-field: table accounts, field login is new and required" is not listed under "### Breaking changes"',
+  );
 
   console.log("Production-cookie fixtures:");
   listed(join(fixtureRoot, "cookies"), COOKIE_FIXTURES);
@@ -598,6 +680,14 @@ function selfTest() {
   expectOutcome("with --go-ahead and no remote", [publishRefusal({ goAhead: true, remotes: [] })].filter(Boolean), "has no git remote configured");
   expectOutcome("with --go-ahead and a remote not named origin", [publishRefusal({ goAhead: true, remotes: ["backup"] })].filter(Boolean), "no remote named origin");
   expectOutcome("with --go-ahead and origin", [publishRefusal({ goAhead: true, remotes: ["origin"] })].filter(Boolean), null);
+  // The CHANGELOG check of the tag step, on the entry as it is when the tag is made.
+  const changelogOf = (name) => join(fixtureRoot, "changelog", name, "CHANGELOG.md");
+  const problemsOf = (name) => readFileSync(join(fixtureRoot, "changelog", name, "schema-problems.txt"), "utf8").split(/\r?\n/).filter(Boolean);
+  const neverRead = () => fail("the schema check was run for a CHANGELOG that is not ready for it");
+  expectOutcome("CHANGELOG.md missing", changelogForTag(join(fixtureRoot, "changelog", "no-such-fixture", "CHANGELOG.md"), "0.1.0", neverRead), "CHANGELOG.md is missing");
+  expectOutcome("entry still headed [Unreleased]", changelogForTag(changelogOf("unreleased-entry"), "0.1.0", neverRead), "entry is still [Unreleased]");
+  expectOutcome("versioned entry that omits a schema break", changelogForTag(changelogOf("schema-break-not-listed"), "0.1.0", () => problemsOf("schema-break-not-listed")), 'breaking change "field-removed: table users, field displayName is gone" is not listed under');
+  expectOutcome("versioned entry that lists the break with steps", changelogForTag(changelogOf("schema-break-listed-with-steps"), "0.1.0", () => problemsOf("schema-break-listed-with-steps")), null);
   if (failed) fail("the self-test found a fixture that did not behave as required");
   console.log("release self-test: every fixture behaved as required");
 }

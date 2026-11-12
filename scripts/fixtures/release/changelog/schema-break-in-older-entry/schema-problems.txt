@@ -1,1 +1,1 @@
-table accounts is gone
+table-removed: table accounts is gone

@@ -1,1 +1,1 @@
-table users, field bannedAt was optional and is now required
+became-required: table users, field bannedAt was optional and is now required
