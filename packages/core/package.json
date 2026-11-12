@@ -20,6 +20,9 @@
     }
   },
   "types": "./dist/index.d.ts",
+  "engines": {
+    "node": "^22.18.0 || >=23.6.0"
+  },
   "bin": {
     "evo-auth": "./dist/cli/bin.js"
   },
