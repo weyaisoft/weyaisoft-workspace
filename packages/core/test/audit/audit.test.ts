@@ -18,6 +18,7 @@ import {
   EVENT_SWEEP_IDLE_DELAY_MS,
   ensureEventSweep,
   recordEvent,
+  recordSessionEvent,
 } from "../../src/storage/flows/audit.js";
 import {
   AUTH_EVENT_TYPES,
@@ -47,8 +48,14 @@ function makeAdapter(retentionSeconds = DAY_SECONDS): MemoryAdapter {
   return createMemoryAdapter({ clock: createMemoryClock(), settings: { authEventsRetentionSeconds: retentionSeconds } });
 }
 
-/** Writes an event the way a flow does: the flow function recordEvent, run as one operation of its own. */
-function write(adapter: MemoryAdapter, event: AuthEventInput) {
+/**
+ * Writes an event the way a flow does, run as one operation of its own: the flow function recordEvent, or
+ * recordSessionEvent for an event holding sessionId, which writeSessionEvents gives it. Both share the checks and the row.
+ */
+function write(adapter: MemoryAdapter, event: AuthEventInput & { readonly sessionId?: string }) {
+  if (event !== null && typeof event === "object" && "sessionId" in event) {
+    return adapter.transact((tx) => recordSessionEvent(tx, event as AuthEventInput & { readonly sessionId: string }));
+  }
   return adapter.transact((tx) => flows.recordEvent(tx, event));
 }
 
@@ -140,7 +147,7 @@ describe("every event type is written once with only the allowed fields", () => 
   it("writes only the fields given: a bare event has type, at and expiresAt, and an undefined field counts as not given", async () => {
     const adapter = makeAdapter();
     await adapter.recordEvent({ type: "redirect_fallback" });
-    await write(adapter, { type: "sign_out", userId: undefined, sessionId: undefined, reason: undefined });
+    await write(adapter, { type: "sign_out", userId: undefined, reason: undefined });
     for (const row of adapter.dump("authEvents")) expect(Object.keys(row).sort()).toEqual(["_creationTime", "_id", "at", "expiresAt", "type"]);
   });
 

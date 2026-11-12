@@ -88,7 +88,7 @@ describe("deleteUserStart", () => {
     expect(userRow(adapter, userId).deletedAt).toBe(now);
     expect(liveSessions(adapter, userId)).toEqual([]);
     const ids = rowsOf(adapter, userId).sessions.map((session) => session.sessionId);
-    for (const sessionId of [ids[0]!, ids[25]!, ids[49]!]) expect(await adapter.checkSession(sessionId)).toEqual({ outcome: "not_live" });
+    for (const sessionId of [ids[0]!, ids[25]!, ids[49]!]) expect(await adapter.checkSession(sessionId)).toMatchObject({ outcome: "not_live" });
 
     // The events are written in this same operation, ids and reason only.
     expect(writesTo(calls, "authEvents")).toEqual([
@@ -223,7 +223,7 @@ describe("cleanupBatch", () => {
       // Between runs access is already ended.
       expect(liveSessions(adapter, userId)).toEqual([]);
       const remaining = rowsOf(adapter, userId).sessions[0];
-      if (remaining !== undefined) expect(await adapter.checkSession(remaining.sessionId)).toEqual({ outcome: "not_live" });
+      if (remaining !== undefined) expect(await adapter.checkSession(remaining.sessionId)).toMatchObject({ outcome: "not_live" });
       if (result.outcome === "done") break;
       // The user row keeps its profile until the last run.
       expect(userRow(adapter, userId).displayName).toBe(marked.displayName);

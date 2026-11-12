@@ -1,13 +1,14 @@
 // trace: BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0026 BRN-0027 BRN-0029 BRN-0031 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 REQ-0016 REQ-0021 ARC-0014 ARC-0036 IMP-0033
 // The flow family 'audit' (ARC-0014, ARC-0036): recordEvent writes one authEvents row inside the calling flow's own
 // transaction, so the event exists exactly when the change it records committed, and sweepAuthEvents removes expired
-// rows behind the cleanupJobs record `authevents_sweep`. The row holds only type, userId, sessionId, reason, at and
-// expiresAt: the writer refuses any other field, so a token, a token hash, a secret, an address or a redirect value
-// cannot be passed in. `at` is tx.now() and `expiresAt` is `at` plus the retention setting in force at that moment;
-// changing the setting rewrites no row already written. A wrong argument is a fault in the calling code, never
-// request input, so it throws a TypeError that names the field and never quotes a value, and nothing is written.
-// Nothing here logs. The redirect_fallback event is gated by its two rate-limit buckets in route code
-// (src/audit), because this file may not import the bucket helpers.
+// rows behind the cleanupJobs record `authevents_sweep`. recordEvent refuses an event that names a session;
+// recordSessionEvent writes those, is no flow or operation, and is called only by writeSessionEvents (purge.ts). The
+// row holds only type, userId, sessionId, reason, at and expiresAt: the writer refuses any other field, so a token, a
+// token hash, a secret, an address or a redirect value cannot be passed in. `at` is tx.now() and `expiresAt` is `at`
+// plus the retention setting in force at that moment; changing the setting rewrites no row already written. A wrong
+// argument is a fault in the calling code, never request input, so it throws a TypeError that names the field and never
+// quotes a value, and nothing is written. Nothing here logs. The redirect_fallback event is gated by its two rate-limit
+// buckets in route code (src/audit), because this file may not import the bucket helpers.
 
 import type { AuthEventInput, RecordEventOutcome, SweepOutcome } from "../operations.js";
 import { AUTH_EVENT_TYPES, REVOKE_REASONS, type AuthEventFields, type AuthEventType, type RevokeReason } from "../records.js";
@@ -68,10 +69,29 @@ function checkedFields(event: unknown): Pick<AuthEventFields, "type" | "userId" 
  * Writes one authEvents row: the checked fields, `at` from the transaction's clock and `expiresAt` as `at` plus
  * authEventsRetentionSeconds in milliseconds, then makes sure a sweep is pending. The caller never supplies `at` or
  * `expiresAt`. Call it inside the transaction of the change the event records; a later failure of that operation
- * discards the event with it.
+ * discards the event with it. An event that names a session is refused before anything is written: a sessionId
+ * property, own or inherited, whatever its value. Such an event is written by recordSessionEvent, with its session row.
  */
 export async function recordEvent(tx: Transaction, event: AuthEventInput): Promise<RecordEventOutcome> {
+  if (event !== null && typeof event === "object" && "sessionId" in event) {
+    throw new TypeError("recordEvent: sessionId may not be present; an event that names a session is written with its session row");
+  }
+  return writeEvent(tx, checkedFields(event));
+}
+
+/**
+ * Writes one authEvents row that names a session, with the same checks and row as recordEvent; sessionId must be a
+ * non-empty string. It is not a flow or an operation: writeSessionEvents calls it, in the operation that writes the
+ * session row's eventsUntil and purgeAt for the event.
+ */
+export async function recordSessionEvent(tx: Transaction, event: AuthEventInput & { readonly sessionId: string }): Promise<RecordEventOutcome> {
   const fields = checkedFields(event);
+  if (fields.sessionId === undefined) throw new TypeError("recordSessionEvent: sessionId must be a non-empty string");
+  return writeEvent(tx, fields);
+}
+
+/** Inserts the checked fields as one row with `at` and `expiresAt`, then makes sure a sweep is pending. */
+async function writeEvent(tx: Transaction, fields: ReturnType<typeof checkedFields>): Promise<RecordEventOutcome> {
   const at = tx.now();
   await tx.insert("authEvents", { ...fields, at, expiresAt: at + tx.settings.authEventsRetentionSeconds * 1000 });
   await ensureEventSweep(tx);

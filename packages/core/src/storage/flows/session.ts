@@ -3,9 +3,10 @@
 // classify their verified candidates with matchRefresh, once, and write only from the rows it hands back; the
 // session_refresh bucket is counted only after classification and only for a current or grace match, so a tripped
 // limit never hides a reuse. checkSession and listSessions apply sessionIsLive and write nothing. createSession is the
-// helper sign-in calls inside its own transaction. Every time is tx.now(); expiresAt is set once, at creation. No path
-// here clears revokedAt or revokes a session that is already revoked, nothing logs, and no error or event carries a
-// nonce hash, a token or a candidate.
+// helper sign-in calls inside its own transaction. Every time is tx.now(); expiresAt is set once, at creation, and
+// purgeAt with it. Revocation goes through writeRevocation (flows/purge.ts), which sets revokedAt and brings purgeAt
+// forward together. No path here clears revokedAt or revokes a session that is already revoked, nothing logs, and no
+// error or event carries a nonce hash, a token or a candidate.
 
 import type {
   CheckSessionOutcome,
@@ -18,8 +19,8 @@ import type {
 import type { SessionDoc, UserDoc } from "../records.js";
 import type { Transaction } from "../transaction.js";
 import type { VerifiedCandidate } from "../verified-candidate.js";
-import { recordEvent } from "./audit.js";
 import { matchRefresh, sessionIsLive } from "./match.js";
+import { ensureSessionSweep, purgeAfter, writeRevocation, writeSessionEvents } from "./purge.js";
 import { hitRateLimit } from "./ratelimit.js";
 
 /** The rate-limit bucket counted for each current or grace exchange of one session (ARC-0011). */
@@ -74,8 +75,11 @@ function requireCandidates(candidates: unknown, caller: string): asserts candida
 
 /**
  * Inserts a new session for sign-in (ARC-0008), inside the caller's transaction: createdAt and lastActiveAt now,
- * lastVerifiedAt unset, expiresAt createdAt plus session.lifetimeSeconds (never changed afterwards), generation 0 and
- * the first token's nonce hash as the only current one. A session id that already exists is refused with
+ * lastVerifiedAt unset, expiresAt createdAt plus session.lifetimeSeconds (never changed afterwards), purgeAt expiresAt
+ * plus authEvents.retentionSeconds, eventsUntil createdAt plus that retention (the expiresAt of the sign_in event that
+ * sign-in records for this session in the same operation, and later than any other event's, since none names the
+ * session before it exists), generation 0 and the first token's nonce hash as the only current one; then makes
+ * sure a session sweep is pending (ensureSessionSweep). A session id that already exists is refused with
  * `session_exists` before the insert, so the caller never meets the unique index's error. Records no event and counts
  * no bucket: those belong to sign-in. sessionId, userId and nonceHash must be non-empty strings and userAgent a string,
  * possibly empty; anything else is a TypeError naming the field. The user agent is stored as given, with no cut: the
@@ -92,16 +96,20 @@ export async function createSession(tx: Transaction, input: NewSession): Promise
   const [existing] = await tx.query("sessions", "by_sessionId", { eq: [sessionId], limit: 1 });
   if (existing !== undefined) return { outcome: "session_exists" };
   const now = tx.now();
+  const expiresAt = now + tx.settings.sessionLifetimeSeconds * 1000;
   const id = await tx.insert("sessions", {
     sessionId,
     userId,
     createdAt: now,
     lastActiveAt: now,
-    expiresAt: now + tx.settings.sessionLifetimeSeconds * 1000,
+    expiresAt,
+    purgeAt: purgeAfter(tx, expiresAt),
+    eventsUntil: purgeAfter(tx, now),
     userAgent,
     currentGeneration: 0,
     currentNonceHashes: [nonceHash],
   });
+  await ensureSessionSweep(tx);
   const session = await tx.get("sessions", id);
   if (session === null) throw new Error("createSession: the inserted session cannot be read back");
   return { outcome: "created", session };
@@ -121,14 +129,12 @@ function issued(session: SessionDoc, user: UserDoc, generation: number): IssuedS
 }
 
 /**
- * Revokes a live session as `reason` and records the revocation; for refresh_reuse also the refresh_reuse event. The
- * matcher hands over only live sessions for reuse or a match, so revokedAt is unset here and is never overwritten.
+ * Revokes a live session as `reason` through writeRevocation and records the revocation; for refresh_reuse also the
+ * refresh_reuse event. The matcher hands over only live sessions for reuse or a match, so revokedAt is unset here and
+ * is never overwritten.
  */
 export async function revokeLiveSession(tx: Transaction, session: SessionDoc, reason: "refresh_reuse" | "sign_out"): Promise<void> {
-  await tx.patch("sessions", session._id, { revokedAt: tx.now(), revokeReason: reason });
-  const ids = { userId: session.userId, sessionId: session.sessionId };
-  await recordEvent(tx, { type: reason, ...ids });
-  await recordEvent(tx, { type: "session_revoked", reason, ...ids });
+  await writeRevocation(tx, session, reason, [{ type: reason }, { type: "session_revoked", reason }]);
 }
 
 /**
@@ -182,8 +188,7 @@ export async function exchangeRefresh(
     return { outcome: "rotated", ...issued(session, user, generation) };
   }
 
-  await tx.patch("sessions", session._id, { currentNonceHashes: [...session.currentNonceHashes, newNonceHash] });
-  await recordEvent(tx, { type: "refresh_grace_reuse", userId: session.userId, sessionId: session.sessionId });
+  await writeSessionEvents(tx, session, [{ type: "refresh_grace_reuse" }], { currentNonceHashes: [...session.currentNonceHashes, newNonceHash] });
   return { outcome: "grace", ...issued(session, user, session.currentGeneration) };
 }
 
@@ -219,13 +224,16 @@ async function liveSession(tx: Transaction, sessionId: string): Promise<{ sessio
 
 /**
  * Applies sessionIsLive to the session a verified Bearer token names (ARC-0022): `live` with the user id and the row,
- * or `not_live` for a missing session and a non-live one alike. Writes nothing.
+ * or `not_live` for a missing session and a non-live one, the latter with the session's user id. The same reads either
+ * way: the session, then its user when the row exists. Writes nothing.
  */
 export async function checkSession(tx: Transaction, sessionId: string): Promise<CheckSessionOutcome> {
   requireNonEmptyString(sessionId, "checkSession", "sessionId");
-  const live = await liveSession(tx, sessionId);
-  if (live === null) return { outcome: "not_live" };
-  return { outcome: "live", userId: live.user._id, session: live.session };
+  const [session] = await tx.query("sessions", "by_sessionId", { eq: [sessionId], limit: 1 });
+  if (session === undefined) return { outcome: "not_live" };
+  const user = await tx.get("users", session.userId);
+  if (!sessionIsLive(user, session, tx.now())) return { outcome: "not_live", userId: session.userId };
+  return { outcome: "live", userId: session.userId, session };
 }
 
 /** A session as GET /sessions may show it (ARC-0022): no nonce hash, no revocation detail, no reverification time. */

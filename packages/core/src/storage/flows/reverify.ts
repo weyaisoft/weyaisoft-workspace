@@ -11,8 +11,8 @@
 import type { ProviderAccount, ReverifyOutcome, ReverifyStartOutcome } from "../operations.js";
 import type { Transaction } from "../transaction.js";
 import type { VerifiedCandidate } from "../verified-candidate.js";
-import { recordEvent } from "./audit.js";
 import { matchRefresh, sessionIsLive } from "./match.js";
+import { writeSessionEvents } from "./purge.js";
 import { revokeLiveSession } from "./session.js";
 
 // A wrong argument is a fault in the calling code, never request input, so it throws before anything is read and the
@@ -68,7 +68,8 @@ export async function reverifyStart(
  * sessionIsLive, then reads the provider account {provider, providerUserId} through by_provider_providerUserId, which
  * must exist and belong to the session's user. Only then lastVerifiedAt and lastActiveAt become tx.now() and
  * reverified is recorded with the user id and session id. Every other case is `refused` with nothing written, and the
- * outcome never says which check failed. No other field of the session changes; no session is created, replaced or
+ * outcome never says which check failed. No other field of the session changes, except that the event raises
+ * eventsUntil and, when needed, purgeAt; no session is created, replaced or
  * revoked; nothing is issued. This is the only code that sets lastVerifiedAt.
  */
 export async function reverify(tx: Transaction, sessionId: string, account: ProviderAccount): Promise<ReverifyOutcome> {
@@ -89,7 +90,6 @@ export async function reverify(tx: Transaction, sessionId: string, account: Prov
   const [linked] = await tx.query("accounts", "by_provider_providerUserId", { eq: [provider, providerUserId], limit: 1 });
   if (linked === undefined || linked.userId !== session.userId) return { outcome: "refused" };
 
-  await tx.patch("sessions", session._id, { lastVerifiedAt: now, lastActiveAt: now });
-  await recordEvent(tx, { type: "reverified", userId: session.userId, sessionId: session.sessionId });
+  await writeSessionEvents(tx, session, [{ type: "reverified" }], { lastVerifiedAt: now, lastActiveAt: now });
   return { outcome: "reverified" };
 }

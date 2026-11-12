@@ -145,6 +145,8 @@ export async function addSessions(adapter: MemoryAdapter, userId: string, count:
         createdAt: now,
         lastActiveAt: now,
         expiresAt: now + tx.settings.sessionLifetimeSeconds * SECOND,
+        purgeAt: now + (tx.settings.sessionLifetimeSeconds + tx.settings.authEventsRetentionSeconds) * SECOND,
+        eventsUntil: now + tx.settings.authEventsRetentionSeconds * SECOND,
         userAgent: "Test Browser/1.0",
         currentGeneration: 0,
         currentNonceHashes: [`test-hash-${sessionCounter}`],

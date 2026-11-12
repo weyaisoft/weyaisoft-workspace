@@ -1,7 +1,7 @@
 // trace: BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0029 BRN-0031 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 REQ-0034 REQ-0076 TST-0046
-// TST-0046, the revocation half: revokeSession sets the session's flag in one write, and revokeAllSessions ends every
-// session of a user with one user-row write whatever the number of sessions, reading no session row. Both are checked
-// by counting the transaction calls each operation makes.
+// TST-0046, the revocation half: revokeSession sets a live session's flag in one write and writes nothing for one that
+// is not live, and revokeAllSessions ends every session of a user with one user-row write whatever the number of
+// sessions, reading no session row. Both are checked by counting the transaction calls each operation makes.
 
 import { describe, expect, it } from "vitest";
 import { sessionIsLive } from "../../src/storage/flows/match.js";
@@ -44,12 +44,12 @@ describe("revokeSession", () => {
     const row = world.adapter.dump("sessions").find((session) => session.sessionId === browser.sessionId);
     if (row === undefined) throw new Error("test: the session row is gone");
     expect(sessionIsLive(user, row, world.adapter.clock.now())).toBe(false);
-    expect(await world.adapter.checkSession(browser.sessionId)).toEqual({ outcome: "not_live" });
+    expect(await world.adapter.checkSession(browser.sessionId)).toMatchObject({ outcome: "not_live" });
     const exchanged = await refreshBrowser(world, browser);
     expect(exchanged.outcome).toBe("session_ended");
   });
 
-  it("answers already_revoked to a second call, writes nothing and keeps the first reason", async () => {
+  it("answers already_ended to a second call, writes nothing and keeps the first reason", async () => {
     const world = await createWorld();
     const browser = await signIn(world);
     await world.adapter.revokeSession(browser.sessionId, "self");
@@ -59,7 +59,7 @@ describe("revokeSession", () => {
 
     const { result, calls } = await counted(world.adapter, (tx) => flows.revokeSession(tx, browser.sessionId, "admin"));
 
-    expect(result).toEqual({ outcome: "already_revoked" });
+    expect(result).toEqual({ outcome: "already_ended", userId: browser.userId });
     expect(snapshot(world.adapter)).toBe(before);
     expect(calls.filter((call) => call.kind !== "get" && call.kind !== "query")).toEqual([]);
     const row = world.adapter.dump("sessions").find((session) => session.sessionId === browser.sessionId);
@@ -76,24 +76,50 @@ describe("revokeSession", () => {
     expect(snapshot(adapter)).toBe(before);
   });
 
-  it("still marks a session that has expired", async () => {
-    const adapter = createFixture();
-    const userId = await addUser(adapter);
-    const [sessionId] = await addSessions(adapter, userId, 1);
-    adapter.clock.advance(adapter.dump("sessions")[0]!.expiresAt - adapter.clock.now() + 1);
-    expect(await adapter.revokeSession(sessionId!, "admin")).toEqual({ outcome: "revoked" });
-    expect(adapter.dump("sessions")[0]?.revokedAt).toBe(adapter.clock.now());
-  });
+  // A session that is not live by sessionIsLive's rule: nothing changes for anyone holding it, so nothing is written.
+  for (const reason of REVOKE_REASONS) {
+    it(`answers already_ended for an expired session with reason ${reason}: no flag, no purgeAt change, no event`, async () => {
+      const adapter = createFixture();
+      const userId = await addUser(adapter);
+      const [sessionId] = await addSessions(adapter, userId, 1);
+      adapter.clock.set(adapter.dump("sessions")[0]!.expiresAt);
+      const before = snapshot(adapter);
+      const { result, calls } = await counted(adapter, (tx) => flows.revokeSession(tx, sessionId!, reason));
+      expect(result).toEqual({ outcome: "already_ended", userId });
+      expect(snapshot(adapter)).toBe(before);
+      expect(calls.filter((call) => call.kind !== "get" && call.kind !== "query")).toEqual([]);
+    });
+  }
 
-  it("still marks a session whose user is banned or deleted", async () => {
+  it("answers already_ended, writing nothing, for a session whose user is banned, deleted, missing or revoked-all", async () => {
     const adapter = createFixture();
     const banned = await addUser(adapter, { bannedAt: 1 });
     const deleted = await addUser(adapter, { deletedAt: 1 });
+    const missing = await addUser(adapter);
+    const all = await addUser(adapter);
     const [bannedSession] = await addSessions(adapter, banned, 1);
     const [deletedSession] = await addSessions(adapter, deleted, 1);
-    expect(await adapter.revokeSession(bannedSession!, "ban")).toEqual({ outcome: "revoked" });
-    expect(await adapter.revokeSession(deletedSession!, "delete")).toEqual({ outcome: "revoked" });
-    expect(adapter.dump("sessions").map((session) => session.revokeReason)).toEqual(["ban", "delete"]);
+    const [missingSession] = await addSessions(adapter, missing, 1);
+    const [allSession] = await addSessions(adapter, all, 1);
+    await adapter.transact((tx) => tx.delete("users", missing));
+    // revokedAllAt equal to the session's createdAt ends it, as sessionIsLive reads it.
+    const createdAt = adapter.dump("sessions").find((session) => session.sessionId === allSession)!.createdAt;
+    await adapter.transact((tx) => tx.patch("users", all, { revokedAllAt: createdAt }));
+    const before = snapshot(adapter);
+    expect(await adapter.revokeSession(bannedSession!, "ban")).toEqual({ outcome: "already_ended", userId: banned });
+    expect(await adapter.revokeSession(deletedSession!, "delete")).toEqual({ outcome: "already_ended", userId: deleted });
+    expect(await adapter.revokeSession(missingSession!, "admin")).toEqual({ outcome: "already_ended", userId: missing });
+    expect(await adapter.revokeSession(allSession!, "self")).toEqual({ outcome: "already_ended", userId: all });
+    expect(snapshot(adapter)).toBe(before);
+  });
+
+  it("still revokes a session one millisecond before its expiresAt", async () => {
+    const adapter = createFixture();
+    const userId = await addUser(adapter);
+    const [sessionId] = await addSessions(adapter, userId, 1);
+    adapter.clock.set(adapter.dump("sessions")[0]!.expiresAt - 1);
+    expect(await adapter.revokeSession(sessionId!, "admin")).toEqual({ outcome: "revoked" });
+    expect(adapter.dump("sessions")[0]?.revokedAt).toBe(adapter.clock.now());
   });
 
   it("accepts every reason in REVOKE_REASONS", async () => {
@@ -128,7 +154,7 @@ describe("revokeSession", () => {
     expect(snapshot(adapter)).toBe(before);
   });
 
-  it("writes exactly one session row and reads no other session and no user", async () => {
+  it("writes exactly one session row, reads no other session and reads only the session's user", async () => {
     const adapter = createFixture();
     const userId = await addUser(adapter);
     const [sessionId] = await addSessions(adapter, userId, 5);
@@ -137,7 +163,7 @@ describe("revokeSession", () => {
       { kind: "query", table: "sessions", index: "by_sessionId", limit: 1, rows: 1 },
       { kind: "patch", table: "sessions" },
     ]);
-    expect(on(calls, "users")).toEqual([]);
+    expect(on(calls, "users")).toEqual([{ kind: "get", table: "users", rows: 1 }]);
     expect(on(calls, "accounts")).toEqual([]);
     expect(writesTo(calls, "authEvents")).toEqual([{ kind: "insert", table: "authEvents" }]);
     expect(calls.filter((call) => call.kind === "schedule" && call.job.operation === "cleanupBatch")).toEqual([]);
@@ -168,8 +194,8 @@ describe("revokeAllSessions", () => {
     expect(liveSessions(adapter, userId)).toEqual([]);
     expect(adapter.dump("sessions").filter((session) => session.revokedAt !== undefined)).toEqual([]);
     const ids = adapter.dump("sessions").filter((session) => session.userId === userId).map((session) => session.sessionId);
-    expect(await adapter.checkSession(ids[0]!)).toEqual({ outcome: "not_live" });
-    expect(await adapter.checkSession(ids[ids.length - 1]!)).toEqual({ outcome: "not_live" });
+    expect(await adapter.checkSession(ids[0]!)).toMatchObject({ outcome: "not_live" });
+    expect(await adapter.checkSession(ids[ids.length - 1]!)).toMatchObject({ outcome: "not_live" });
     expect(liveSessions(adapter, otherUser)).toHaveLength(2);
 
     const added = adapter.dump("authEvents").slice(eventsBefore);
@@ -185,7 +211,7 @@ describe("revokeAllSessions", () => {
     await adapter.revokeAllSessions(userId);
     adapter.clock.advance(1);
     const [fresh] = await addSessions(adapter, userId, 1);
-    expect(await adapter.checkSession(old!)).toEqual({ outcome: "not_live" });
+    expect(await adapter.checkSession(old!)).toMatchObject({ outcome: "not_live" });
     expect((await adapter.checkSession(fresh!)).outcome).toBe("live");
   });
 

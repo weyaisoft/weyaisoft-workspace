@@ -385,6 +385,10 @@ describe("the real package on a local Convex backend", () => {
         createdAt: now,
         lastActiveAt: now,
         expiresAt: now + 86_400_000,
+        // What createSession gives a row under the default retention of 90 days: the sign-in event's expiry, and
+        // the row's own expiry plus the retention.
+        eventsUntil: now + 7_776_000_000,
+        purgeAt: now + 86_400_000 + 7_776_000_000,
         userAgent: "seeded",
         currentGeneration: 0,
         currentNonceHashes: ["seeded"],

@@ -394,6 +394,8 @@ export function createMemoryAdapter(options: MemoryAdapterOptions = {}): MemoryA
               return flow.sweepRateLimits(tx);
             case "sweepAuthEvents":
               return flow.sweepAuthEvents(tx);
+            case "sweepSessions":
+              return flow.sweepSessions(tx);
           }
         });
         return next;

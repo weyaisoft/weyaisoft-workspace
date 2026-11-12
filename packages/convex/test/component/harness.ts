@@ -340,6 +340,7 @@ class Harness {
       cleanupBatch: (userId) => m("jobs.cleanupBatch")({ userId }),
       sweepRateLimits: () => m("jobs.sweepRateLimits")({}),
       sweepAuthEvents: () => m("jobs.sweepAuthEvents")({}),
+      sweepSessions: () => m("jobs.sweepSessions")({}),
       hitRateLimit: (key, limit, windowSeconds, peek) => m("mutations.hitRateLimit")({ key, limit, windowSeconds, peek }),
       recordEvent: (event) => m("mutations.recordEvent")({ event: { ...event } }),
       getUser: (userId) => q("getUser")({ userId }),

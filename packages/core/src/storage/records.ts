@@ -63,7 +63,10 @@ export interface AccountFields {
 /**
  * sessions. `sessionId` is 16 random bytes as 22 base64url characters, made by the caller before the row exists;
  * `currentNonceHashes` holds the usable tokens of `currentGeneration`, `previousNonceHash` the token that started
- * the last normal rotation and `previousUsedAt` when it was first used (ARC-0008).
+ * the last normal rotation and `previousUsedAt` when it was first used (ARC-0008). `purgeAt` is when the row may be
+ * deleted: expiresAt plus authEvents.retentionSeconds at creation, brought forward to revokedAt plus that retention on
+ * revocation (ARC-0036), and never earlier than `eventsUntil`, the latest expiresAt of any auth event that names the
+ * session, raised in the same write as each such event, so no event outlives the row it names.
  */
 export interface SessionFields {
   sessionId: string;
@@ -72,6 +75,8 @@ export interface SessionFields {
   lastActiveAt: number;
   lastVerifiedAt?: number | undefined;
   expiresAt: number;
+  purgeAt: number;
+  eventsUntil: number;
   revokedAt?: number | undefined;
   revokeReason?: RevokeReason | undefined;
   userAgent: string;
@@ -145,7 +150,7 @@ export const INDEXES = Object.freeze({
   sessions: Object.freeze({
     by_sessionId: ["sessionId"],
     by_userId: ["userId"],
-    by_expiresAt: ["expiresAt"],
+    by_purgeAt: ["purgeAt"],
     by_creationTime: ["_creationTime"],
   }),
   rateLimits: Object.freeze({ by_key: ["key"], by_expiresAt: ["expiresAt"], by_creationTime: ["_creationTime"] }),

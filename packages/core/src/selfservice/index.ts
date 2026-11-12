@@ -371,11 +371,15 @@ export async function handleSessions(request: Request, ctx: SelfServiceContext):
 /**
  * POST {basePath}/sessions/revoke with the JSON body {sessionId}: revokes one of the caller's own live sessions with
  * reason self. A body over 4,096 bytes, not a JSON object, with any other member, with sessionId repeated or written
- * with an escape sequence, or whose sessionId is not 22 base64url characters is 400 invalid_request before any storage call beyond the caller's own check. The target is
- * revoked only when checkSession finds it live and its user is the caller; a missing session, another user's and one
- * already ended all get the same 404 not_found, byte for byte, and nothing is revoked. 200 {revoked: true}; revoking
- * the caller's current session also carries the signed-out cookies (session cleared, host-only refresh cookie
- * expired, uat 0), as sign-out does. Other refusals: 401 unauthenticated, 401 session_ended, 429 rate_limited
+ * with an escape sequence, or whose sessionId is not 22 base64url characters is 400 invalid_request before any storage
+ * call beyond the caller's own check. One checkSession read of the target decides the rest. A missing session and
+ * another user's, live or ended, get the same 404 not_found, byte for byte, after that one read and nothing else, so
+ * neither the answer nor the work behind it shows another user's session state. One of the caller's own sessions that
+ * has already ended (revoked, expired, or ended by revoke-all) gets the same 200 {revoked: true} as a real revocation,
+ * after that same read, with nothing written, so a click on a stale list shows no error. Only the caller's own live
+ * session reaches revokeSession, with reason self. Revoking the caller's current session also carries the signed-out
+ * cookies (session cleared, host-only refresh cookie expired, uat 0), as sign-out does, whether it is revoked now or
+ * ended a moment earlier. Other refusals: 401 unauthenticated, 401 session_ended, 429 rate_limited
  * (self_service per session), 503 unavailable. The handler has already matched the method and path and passed the
  * Origin check.
  */
@@ -392,11 +396,17 @@ export async function handleRevokeSession(request: Request, ctx: SelfServiceCont
     if (limited !== null) return limited;
 
     const check = await c.storage.checkSession(target);
-    if (check?.outcome !== "live" || check.userId !== caller.userId) return refuse(c, "not_found");
+    const owner = check?.outcome === "live" || check?.outcome === "not_live" ? check.userId : undefined;
+    // Missing, or another user's whatever its state: the same refusal after the same single read.
+    if (owner === undefined || owner !== caller.userId) return refuse(c, "not_found");
+    const signedOut = target === caller.sessionId ? c.cookies.signedOut() : [];
+    // The caller's own session that has already ended: nothing to write, and the real revocation's answer.
+    if (check?.outcome !== "live") return success({ revoked: true }, signedOut);
     const revoked = await c.storage.revokeSession(target, "self");
-    // Ended between the check and the revocation: the same answer as any session that is not live.
-    if (revoked?.outcome !== "revoked") return refuse(c, "not_found");
-    return success({ revoked: true }, target === caller.sessionId ? c.cookies.signedOut() : []);
+    // Ended between the read and the revocation: still the caller's own session, so the same answer.
+    const done = revoked?.outcome === "revoked" || (revoked?.outcome === "already_ended" && revoked.userId === caller.userId);
+    if (!done) return refuse(c, "not_found");
+    return success({ revoked: true }, signedOut);
   });
 }
 

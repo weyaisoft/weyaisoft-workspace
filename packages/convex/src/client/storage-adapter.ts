@@ -11,8 +11,9 @@
 //
 // The ctx: every query operation runs with ctx.runQuery and every other operation with ctx.runMutation, so the adapter
 // needs a ctx that has both (an HTTP action's or an action's); a mutation operation asked of a query's ctx is refused
-// with a TypeError naming it. cleanupBatch, sweepRateLimits and sweepAuthEvents are the component's internal jobs,
-// which only its own flows schedule; the app cannot call them, so they reject with an error naming the operation.
+// with a TypeError naming it. cleanupBatch, sweepRateLimits, sweepAuthEvents and sweepSessions are the component's
+// internal jobs, which only its own flows schedule; the app cannot call them, so they reject with an error naming the
+// operation.
 
 import type { Storage, VerifiedCandidate } from "@evo-auth/core/storage";
 import { serverOperations, type Binding, type EvoAuthComponent } from "./component.js";
@@ -61,5 +62,6 @@ export function createStorageAdapter(component: EvoAuthComponent, binding: Bindi
     cleanupBatch: () => internalJob("cleanupBatch"),
     sweepRateLimits: () => internalJob("sweepRateLimits"),
     sweepAuthEvents: () => internalJob("sweepAuthEvents"),
+    sweepSessions: () => internalJob("sweepSessions"),
   } satisfies Storage);
 }

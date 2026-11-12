@@ -26,7 +26,7 @@ vi.mock("../../src/storage/flows/session.js", async () => {
     listSessions: notBuilt("listSessions"),
   };
 });
-// The three other flow files are mocked as well, so no assertion below depends on what a later task has built there.
+// The four other flow files are mocked as well, so no assertion below depends on what a later task has built there.
 vi.mock("../../src/storage/flows/reverify.js", async () => {
   const { notBuilt } = await import("../../src/storage/flows/not-built.js");
   return { reverify: async () => ({ outcome: "refused" }), reverifyStart: notBuilt("reverifyStart") };
@@ -37,6 +37,7 @@ vi.mock("../../src/storage/flows/revoke.js", () => ({
   deleteUserStart: async () => ({ outcome: "not_found" }),
   cleanupBatch: async () => ({ outcome: "done", deleted: 0 }),
 }));
+vi.mock("../../src/storage/flows/purge.js", () => ({ sweepSessions: async () => ({ outcome: "swept", deleted: 0, more: false }) }));
 vi.mock("../../src/storage/flows/admin.js", () => ({
   banUser: async () => ({ outcome: "not_found" }),
   unbanUser: async () => ({ outcome: "not_found" }),
@@ -62,7 +63,7 @@ function register(): { ran: string[]; skipped: string[]; pending: readonly strin
 
 describe("contract suite gate", () => {
   it("has the registry half built, as these tests assume", () => {
-    // All seven flow files are mocked above, so this holds whatever the real files contain.
+    // All eight flow files are mocked above, so this holds whatever the real files contain.
     for (const name of OPERATION_NAMES) {
       expect([name, isOperationBuilt(name)]).toEqual([name, !(STUBS as readonly string[]).includes(name)]);
     }

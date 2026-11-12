@@ -12,6 +12,8 @@ import type { CleanupBatchOutcome, DeleteUserStartOutcome, RevokeAllSessionsOutc
 import { REVOKE_REASONS, type RevokeReason, type UserDoc } from "../records.js";
 import type { Transaction } from "../transaction.js";
 import { recordEvent } from "./audit.js";
+import { sessionIsLive } from "./match.js";
+import { writeRevocation } from "./purge.js";
 
 /** The most rows one cleanupBatch run deletes (ARC-0036). */
 export const CLEANUP_BATCH_SIZE = 1000;
@@ -25,12 +27,15 @@ function requireNonEmptyString(value: unknown, caller: string, name: string): as
 }
 
 /**
- * Revokes one session as `reason` (ARC-0036). Reads the session through by_sessionId and nothing else. No row is
- * `not_found`. A session already revoked is `already_revoked` and nothing is written: the first revocation and its
- * reason stand. Otherwise it sets revokedAt to now and revokeReason, and records session_revoked with the user id,
- * the session id and the reason. The flag is set whatever else is true of the session: expired, or its user banned or
- * deleted. Schedules nothing: there are no refresh rows to remove. `sessionId` must be a non-empty string and
- * `reason` one of REVOKE_REASONS; anything else is a TypeError naming the argument, before any read.
+ * Revokes one live session as `reason` (ARC-0036). Reads the session through by_sessionId and then its user, for
+ * sessionIsLive. No row is `not_found`. A session that is not live (already revoked, at or past expiresAt, its user
+ * banned, deleted, missing or with revokedAllAt at or after the session's createdAt) is `already_ended` with the
+ * session's user id, and nothing is written: no flag, no purgeAt change, no event, since nothing changes for anyone
+ * holding it, and every event naming a session records a change to it while it was live. Liveness never comes back,
+ * so `already_ended` stays true. Otherwise it sets revokedAt to now and revokeReason and brings purgeAt forward
+ * (writeRevocation), and records session_revoked with the user id, the session id and the reason. Schedules nothing:
+ * there are no refresh rows to remove. `sessionId` must be a non-empty string and `reason` one of REVOKE_REASONS;
+ * anything else is a TypeError naming the argument, before any read.
  */
 export async function revokeSession(tx: Transaction, sessionId: string, reason: RevokeReason): Promise<RevokeSessionOutcome> {
   requireNonEmptyString(sessionId, "revokeSession", "sessionId");
@@ -38,9 +43,9 @@ export async function revokeSession(tx: Transaction, sessionId: string, reason: 
 
   const [session] = await tx.query("sessions", "by_sessionId", { eq: [sessionId], limit: 1 });
   if (session === undefined) return { outcome: "not_found" };
-  if (session.revokedAt !== undefined) return { outcome: "already_revoked" };
-  await tx.patch("sessions", session._id, { revokedAt: tx.now(), revokeReason: reason });
-  await recordEvent(tx, { type: "session_revoked", userId: session.userId, sessionId: session.sessionId, reason });
+  const user = await tx.get("users", session.userId);
+  if (!sessionIsLive(user, session, tx.now())) return { outcome: "already_ended", userId: session.userId };
+  await writeRevocation(tx, session, reason, [{ type: "session_revoked", reason }]);
   return { outcome: "revoked" };
 }
 

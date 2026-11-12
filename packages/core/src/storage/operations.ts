@@ -27,11 +27,13 @@ export interface ReplacedSession {
   readonly candidates: readonly VerifiedCandidate[];
 }
 
-/** An auth event as a flow gives it to recordEvent; `at` and `expiresAt` are set by the writer from the time and the retention setting. */
+/**
+ * An auth event as a flow gives it to recordEvent; `at` and `expiresAt` are set by the writer from the time and the
+ * retention setting. It has no sessionId: an event that names a session is written with its session row.
+ */
 export interface AuthEventInput {
   readonly type: AuthEventType;
   readonly userId?: string;
-  readonly sessionId?: string;
   readonly reason?: RevokeReason;
 }
 
@@ -94,9 +96,14 @@ export type ReverifyStartOutcome = { readonly outcome: "accepted" } | { readonly
 
 export type ReverifyOutcome = { readonly outcome: "reverified" } | { readonly outcome: "refused" };
 
+/**
+ * `revoked`: the session was live and is now revoked. `already_ended`: the session was not live (revoked, expired, or
+ * its user banned, deleted or revoked-all), so nothing was written; `userId` is the session's owner. `not_found`: no
+ * session row has that id.
+ */
 export type RevokeSessionOutcome =
   | { readonly outcome: "revoked" }
-  | { readonly outcome: "already_revoked" }
+  | { readonly outcome: "already_ended"; readonly userId: string }
   | { readonly outcome: "not_found" };
 
 export type RevokeAllSessionsOutcome = { readonly outcome: "revoked" } | { readonly outcome: "not_found" };
@@ -151,9 +158,14 @@ export type ListSessionsOutcome =
     }
   | { readonly outcome: "not_live" };
 
+/**
+ * `live` with the owner and the row; `not_live` for a missing session and a non-live one, with `userId` the owner when
+ * a row exists, so a caller can tell its own ended session from anyone else's in the same read. The owner is for that
+ * comparison only: no route returns or logs it.
+ */
 export type CheckSessionOutcome =
   | { readonly outcome: "live"; readonly userId: string; readonly session: SessionDoc }
-  | { readonly outcome: "not_live" };
+  | { readonly outcome: "not_live"; readonly userId?: string };
 
 /**
  * The flow functions, one per operation. The operations that act on a refresh value (completeSignIn for the replaced
@@ -195,6 +207,7 @@ export interface Operations {
   cleanupBatch(tx: Transaction, userId: string): Promise<CleanupBatchOutcome>;
   sweepRateLimits(tx: Transaction): Promise<SweepOutcome>;
   sweepAuthEvents(tx: Transaction): Promise<SweepOutcome>;
+  sweepSessions(tx: Transaction): Promise<SweepOutcome>;
   /** With `peek` true the bucket is read and nothing is counted or written. */
   hitRateLimit(tx: Transaction, key: string, limit: number, windowSeconds: number, peek?: boolean): Promise<HitRateLimitOutcome>;
   recordEvent(tx: Transaction, event: AuthEventInput): Promise<RecordEventOutcome>;
@@ -227,6 +240,7 @@ export const OPERATION_NAMES = Object.freeze([
   "cleanupBatch",
   "sweepRateLimits",
   "sweepAuthEvents",
+  "sweepSessions",
   "hitRateLimit",
   "recordEvent",
   "getUser",

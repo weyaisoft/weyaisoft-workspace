@@ -47,9 +47,11 @@ describe("reverify: the linked account", () => {
     expect(outcome).toStrictEqual({ outcome: "reverified" });
     const now = world.adapter.clock.now();
     const after = sessionRow(world, sessionId);
-    expect(after).toStrictEqual({ ...before, lastVerifiedAt: now, lastActiveAt: now });
+    // The reverified event names the session, so the row's eventsUntil is raised to that event's expiresAt.
+    const [recorded] = events(world).slice(eventsBefore);
+    expect(after).toStrictEqual({ ...before, lastVerifiedAt: now, lastActiveAt: now, eventsUntil: recorded?.expiresAt });
     const changed = Object.keys(after).filter((key) => JSON.stringify(after[key as keyof SessionDoc]) !== JSON.stringify(before[key as keyof SessionDoc]));
-    expect(changed.sort()).toEqual(["lastActiveAt", "lastVerifiedAt"]);
+    expect(changed.sort()).toEqual(["eventsUntil", "lastActiveAt", "lastVerifiedAt"]);
 
     const added = events(world).slice(eventsBefore);
     expect(added).toHaveLength(1);
