@@ -6,8 +6,24 @@
 import { describe, expect, it } from "vitest";
 
 import { newNonce, nonceHash } from "../../src/crypto/index.js";
+import type { ErrorCode } from "../../src/errors/index.js";
+import {
+  handleDeleteAccount,
+  handleMe,
+  handleRevokeSession,
+  handleSessions,
+  type SelfServiceContext,
+} from "../../src/selfservice/index.js";
 import { flows, type TableName, type Transaction } from "../../src/storage/index.js";
-import { ROUTES, call, createWorld, revokeBody, setLastVerifiedAt, signIn, type Signed, type World } from "./support.js";
+import {
+  Browser,
+  REFUSED_LOCATION,
+  cookieValue,
+  createWorld as createOAuthWorld,
+  signInThrough,
+  type World as OAuthWorld,
+} from "../oauth/support.js";
+import { ROUTES, SECOND, call, createWorld, request, revokeBody, setLastVerifiedAt, signIn, type Route, type Signed, type World } from "./support.js";
 
 /** POST {basePath}/token as the route runs it: verified candidates, then exchangeRefresh with a fresh nonce hash. */
 async function refresh(world: World, who: Signed): Promise<string> {
@@ -56,7 +72,104 @@ async function revokeAllWrites(world: World, userId: string): Promise<string[]> 
   return writes;
 }
 
+const HANDLERS = { me: handleMe, sessions: handleSessions, revoke: handleRevokeSession, delete: handleDeleteAccount } as const;
+
+/** A self-service context over the OAuth world's storage, keys and clock, as the fetch handler would build it. */
+function oauthCtx(w: OAuthWorld): SelfServiceContext {
+  return {
+    config: w.config,
+    verifier: w.verifier,
+    storage: w.storage,
+    cookies: w.cookies,
+    addressHash: w.addressHash,
+    clock: () => w.clock.now(),
+    logger: (_event: string, _code?: ErrorCode) => undefined,
+  };
+}
+
+/** One browser signed in through start, the fake GitHub and the callback: its access token and session id. */
+interface RouteSignIn {
+  readonly browser: Browser;
+  readonly response: Response;
+  readonly accessToken: string | undefined;
+  readonly sessionId: string | undefined;
+}
+
+async function signInByRoute(w: OAuthWorld): Promise<RouteSignIn> {
+  const { browser, response } = await signInThrough(w, new Browser());
+  const accessToken = cookieValue(response, w.cookies.names.session);
+  const uat = cookieValue(response, w.cookies.names.uat);
+  return { browser, response, accessToken, sessionId: uat?.split(".")[1] };
+}
+
+/** The status one route gives a token; revoke targets `target`. */
+async function routeStatus(w: OAuthWorld, route: Route, token: string, target: string): Promise<number> {
+  const response = await HANDLERS[route](request(route, { token, ...(route === "revoke" ? { body: revokeBody(target) } : {}) }), oauthCtx(w));
+  return response.status;
+}
+
+/** POST {basePath}/token for a route-signed-in browser: its uat and refresh cookies, verified, then exchangeRefresh. */
+async function refreshByRoute(w: OAuthWorld, browser: Browser): Promise<string> {
+  const { sessionId, candidates } = await w.cookies.verifiedCandidates(browser.header(), w.macKey);
+  if (sessionId === null) return "none";
+  return (await w.storage.exchangeRefresh(sessionId, candidates, await nonceHash(newNonce()))).outcome;
+}
+
 describe("TST-0005: ban, unban and revoke-all", () => {
+  it("through the sign-in route: a banned user's new sign-in is refused and creates no session; after unban a new sign-in works on all four routes while the old sessions stay refused", async () => {
+    const w = await createOAuthWorld();
+    const old = [await signInByRoute(w), await signInByRoute(w), await signInByRoute(w)];
+    for (const signed of old) {
+      expect(signed.response.status).toBe(303);
+      expect(signed.accessToken).toBeDefined();
+      expect(await routeStatus(w, "me", signed.accessToken as string, "")).toBe(200);
+    }
+    const [account] = w.adapter.dump("accounts");
+    const userId = account?.userId as string;
+    expect(new Set(w.adapter.dump("sessions").map((session) => session.userId))).toEqual(new Set([userId]));
+
+    expect((await w.adapter.banUser(userId)).outcome).toBe("banned");
+    const sessionsBefore = w.adapter.dump("sessions");
+    const signInsBefore = w.adapter.dump("authEvents").filter((event) => event.type === "sign_in").length;
+    const refused = await signInByRoute(w);
+    expect(refused.response.status).toBe(303);
+    expect(refused.response.headers.get("location")).toBe(REFUSED_LOCATION);
+    expect(refused.accessToken).toBeUndefined();
+    expect(w.calls.filter((made) => made.operation === "completeSignIn")).toHaveLength(4);
+    expect(w.adapter.dump("sessions")).toEqual(sessionsBefore);
+    expect(w.adapter.dump("authEvents").filter((event) => event.type === "sign_in")).toHaveLength(signInsBefore);
+
+    w.clock.advance(SECOND);
+    expect((await w.adapter.unbanUser(userId)).outcome).toBe("unbanned");
+    const fresh = await signInByRoute(w);
+    const second = await signInByRoute(w);
+    expect(fresh.response.headers.get("location")).not.toBe(REFUSED_LOCATION);
+    const token = fresh.accessToken as string;
+    const freshId = fresh.sessionId as string;
+    expect(w.adapter.dump("sessions").find((session) => session.sessionId === freshId)?.userId).toBe(userId);
+
+    for (const signed of old) {
+      expect(await refreshByRoute(w, signed.browser)).toBe("session_ended");
+      for (const route of ROUTES) expect(await routeStatus(w, route, signed.accessToken as string, signed.sessionId as string), route).toBe(401);
+    }
+
+    expect(await routeStatus(w, "me", token, "")).toBe(200);
+    const list = (await (await handleSessions(request("sessions", { token }), oauthCtx(w))).json()) as { sessions: { id: string; current: boolean }[] };
+    expect(list.sessions.map((session) => [session.id, session.current]).sort()).toEqual(
+      [
+        [freshId, true],
+        [second.sessionId, false],
+      ].sort(),
+    );
+    expect(await routeStatus(w, "revoke", token, second.sessionId as string)).toBe(200);
+    await w.adapter.transact(async (tx) => {
+      const [row] = await tx.query("sessions", "by_sessionId", { eq: [freshId], limit: 1 });
+      if (row !== undefined) await tx.patch("sessions", row._id, { lastVerifiedAt: tx.now() });
+    });
+    expect(await routeStatus(w, "delete", token, "")).toBe(200);
+  });
+
+
   it("before the ban every session works on refresh and the four routes' read paths", async () => {
     const world = await createWorld();
     const sessions = await threeSessions(world);
