@@ -41,6 +41,11 @@ export type ScheduledJob =
 export interface Transaction extends OperationContext {
   /** The time, in milliseconds since the epoch, for the whole operation. */
   now(): number;
+  /**
+   * The row of `table` with that id, or null. A read by id answers a row only when the row's id is the id asked for:
+   * text an adapter's own id parser would take as another spelling of the same id finds nothing, here and wherever
+   * an id is read (a query's `after`, patch and delete).
+   */
   get<T extends TableName>(table: T, id: string): Promise<Doc<T> | null>;
   query<T extends TableName>(table: T, index: IndexName<T>, range?: IndexRange): Promise<Doc<T>[]>;
   /**

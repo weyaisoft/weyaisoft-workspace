@@ -9,7 +9,9 @@
 // (public thumbprints) and URLs from the config, never what a secret holds. For each oidc() provider it also reads the
 // issuer's discovery document and compares it with the config by name (ARC-0043): an endpoint that differs, a
 // token_endpoint_auth_methods_supported list without client_secret_basic (the one method oidc() uses) and a document
-// that cannot be read are each a problem. Nothing the document says is printed.
+// that cannot be read are each a problem. A provider of kind oidc whose oidc() settings this command cannot find (the
+// config imported another copy of the package) is a problem too, named under the same heading, so no provider is
+// skipped without a word. Nothing the document says is printed.
 //
 // The env file is read, never written. Its variables are the only environment check reads; the running process's own
 // environment is not consulted, so the report describes the file the deployments are set from.
@@ -563,11 +565,19 @@ export async function check(io: CliIo, args: readonly string[]): Promise<number>
 
   const oidcProviders = (config?.providers ?? []).flatMap((provider) => {
     const settings = oidcSettingsOf(provider);
-    return settings === null ? [] : [{ id: provider.id, settings }];
+    return settings === null && provider.kind !== "oidc" ? [] : [{ id: provider.id, settings }];
   });
   if (oidcProviders.length > 0) {
     report.heading("OpenID Connect discovery");
     for (const { id, settings } of oidcProviders) {
+      if (settings === null) {
+        report.problem({
+          subject: `provider ${id}`,
+          problem:
+            "its discovery document was not compared: it is of kind oidc but this command cannot read its oidc() settings, which happens when evo-auth.config.ts imports another copy of @evo-auth/core than the one running evo-auth check",
+        });
+        continue;
+      }
       const problems = await compareDiscovery(id, settings);
       for (const problem of problems) report.problem(problem);
       if (problems.length === 0) report.note(`The discovery document of provider ${id} (${discoveryUrl(settings.issuer)}) matches the config.`);

@@ -40,8 +40,12 @@ afterEach(() => {
   jwks.serve(null);
 });
 
-/** The config: github() and one oidc() provider pointed at the fake, on a loopback publicUrl with cookies.devMode. */
-function configText(issuer: string): string {
+/**
+ * The config: github() and one oidc() provider pointed at the fake, on a loopback publicUrl with cookies.devMode. With
+ * `unreadable`, the oidc provider keeps kind oidc but its fetchProfile is a wrapper, so check cannot find its settings,
+ * as when the config imports another copy of the package.
+ */
+function configText(issuer: string, unreadable = false): string {
   return [
     `import { github, oidc, validateConfig } from ${JSON.stringify(SOURCE_INDEX)};`,
     "",
@@ -50,7 +54,7 @@ function configText(issuer: string): string {
     "  cookies: { devMode: true },",
     "  providers: [",
     "    github(),",
-    "    oidc({",
+    unreadable ? "    ((p) => ({ ...p, fetchProfile: (...a: Parameters<typeof p.fetchProfile>) => p.fetchProfile(...a) }))(oidc({" : "    oidc({",
     '      id: "acme",',
     '      label: "Acme ID",',
     `      issuer: ${JSON.stringify(issuer)},`,
@@ -58,7 +62,7 @@ function configText(issuer: string): string {
     `      tokenEndpoint: ${JSON.stringify(urls.tokenEndpoint)},`,
     `      jwksUri: ${JSON.stringify(urls.jwksUri)},`,
     `      userinfoEndpoint: ${JSON.stringify(urls.userinfoEndpoint)},`,
-    "    }),",
+    unreadable ? "    }))," : "    }),",
     "  ],",
     "});",
     "",
@@ -73,7 +77,7 @@ interface Ran {
 }
 
 /** A complete project for the config, with both providers' credentials, and check run in it. */
-async function check(issuer = urls.issuer): Promise<Ran> {
+async function check(issuer = urls.issuer, unreadable = false): Promise<Ran> {
   const { env, active } = await completeEnv();
   env["EVO_AUTH_ACME_CLIENT_ID"] = fake.clientId;
   env["EVO_AUTH_ACME_CLIENT_SECRET"] = fake.clientSecret;
@@ -83,7 +87,7 @@ async function check(issuer = urls.issuer): Promise<Ran> {
   const app = join(dir, "app");
   mkdirSync(app);
   gitProject(spawnSync, app);
-  writeFileSync(join(app, "evo-auth.config.ts"), configText(issuer));
+  writeFileSync(join(app, "evo-auth.config.ts"), configText(issuer, unreadable));
   writeFileSync(join(app, ".env.local"), envText(env));
   const out: string[] = [];
   const err: string[] = [];
@@ -133,6 +137,20 @@ describe("evo-auth check compares each oidc() provider with its discovery docume
     expect(result.code).toBe(1);
     expect(result.out).toContain(`problem: ${subject()}: issuer differs from the config; the config's issuer is ${urls.issuer}`);
     expect(result.out).toContain(`problem: ${subject()}: jwks_uri is missing; the config's jwksUri is ${urls.jwksUri}`);
+  });
+
+  it("names a provider of kind oidc whose settings it cannot read, as not compared, and exits 1", async () => {
+    const before = fake.requests.length;
+    const result = await check(urls.issuer, true);
+    expect(result.code).toBe(1);
+    const heading = result.out.indexOf("OpenID Connect discovery");
+    const line = result.out.indexOf("problem: provider acme: its discovery document was not compared:");
+    expect(heading).toBeGreaterThan(-1);
+    expect(line).toBeGreaterThan(heading);
+    expect(result.out).toContain("another copy of @evo-auth/core");
+    expect(result.out).not.toContain("matches the config.");
+    expect(result.out).toContain("check found 1 problem.");
+    expect(fake.requests.slice(before).map((request) => request.path)).not.toContain(new URL(urls.discoveryUrl).pathname);
   });
 
   it("reports a document it cannot read and exits 1", async () => {

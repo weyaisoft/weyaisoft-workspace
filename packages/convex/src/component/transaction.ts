@@ -6,7 +6,9 @@
 //
 // - Row ids. A core row id is the Convex document id, as a string, unchanged. Every id that arrives, as an argument or
 //   inside a cursor, is checked for its table with normalizeId before it is read: an id of another table, or text that
-//   is not an id, reads as a missing row (get returns null, a query cursor is refused), and is never read.
+//   is not an id, reads as a missing row (get returns null, a query cursor is refused), and is never read. Convex's
+//   normalizeId accepts more than one string form of one id; only the form the row's _id has is answered, so a second
+//   spelling also reads as a missing row, on get, a query cursor, patch and delete alike.
 // - Time. The time is read once, when the transaction is made, from Date.now(), which Convex fixes for the whole
 //   function. Convex stamps _creationTime itself.
 // - Settings and hooks arrive as the function's arguments. A hook is a function handle the app made; it runs with
@@ -212,9 +214,10 @@ class ConvexTransaction implements Transaction {
     return this.reader.normalizeId(table, id);
   }
 
+  /** The row whose _id is exactly `id`; null for any other text, including another spelling of the same id. */
   private async read(table: TableName, id: string): Promise<AnyRow | null> {
     const normal = this.normalize(table, id);
-    if (normal === null) return null;
+    if (normal === null || normal !== id) return null;
     return (await this.reader.get(normal as never)) as AnyRow | null;
   }
 
