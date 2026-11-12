@@ -3,7 +3,7 @@
 // the app's own table in the component's transaction; a throwing hook rolling back the component's and the hook's
 // writes; the scan of every argument the app sent the component for every secret and token the case saw; the five
 // storage settings against the config; a method outside a path's table answered by the handler's 405; the handler's
-// response headers arriving unchanged; and createAuth built once per isolate.
+// response headers arriving unchanged; and the setup built from the environment of the request, not at load.
 
 import { describe, expect, it } from "vitest";
 import { createAuth, fromEnv } from "@evo-auth/core";
@@ -16,6 +16,7 @@ import {
   appRows,
   componentRows,
   createWorld,
+  expectUnavailable,
   send,
   sessionIdOf,
   signIn,
@@ -262,13 +263,19 @@ describe("request metadata", () => {
   });
 });
 
-describe("createAuth per isolate", () => {
-  it("reads the environment and builds createAuth once, when registerRoutes runs, not on each request", async () => {
+describe("the setup on a request", () => {
+  it("is built from the environment of the request, not from the one registerRoutes saw, and serves while that environment stays", async () => {
     const world = await createWorld();
-    // Every EVO_AUTH_* variable is removed after registration; requests are still served by what registration built.
+    // Every EVO_AUTH_* variable is removed after registration and before the first request: nothing was built at load.
     useEnv({});
+    await expectUnavailable(await send(world, "/auth/.well-known/jwks.json"));
+    // Set again, with no new registration: the first request builds the setup and the ones after it are served by it.
+    useEnv(world.env.values);
     expect((await send(world, "/auth/.well-known/jwks.json")).status).toBe(200);
     const { response } = await signIn(world);
     expect(response.status).toBe(303);
+    // Removed after requests were served: the next request refuses, so no earlier setup outlives its environment.
+    useEnv({});
+    await expectUnavailable(await send(world, "/auth/.well-known/jwks.json"));
   });
 });

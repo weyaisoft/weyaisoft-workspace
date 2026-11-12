@@ -345,3 +345,27 @@ export async function expectRefusal(response: Response, status: number, code: st
   expect(response.status).toBe(status);
   expect(await response.clone().text()).toBe(JSON.stringify({ error: code }));
 }
+
+/** Every header of the handler's unavailable refusal, as Headers lists them. */
+export const UNAVAILABLE_HEADERS = Object.freeze([
+  ["cache-control", "private, no-store"],
+  ["content-type", "application/json"],
+  ["vary", "Cookie"],
+]);
+
+/** The unavailable refusal exactly: 503, these headers and no other (no Set-Cookie), and the body unless HEAD. */
+export async function expectUnavailable(response: Response, method = "GET"): Promise<void> {
+  expect(response.status).toBe(503);
+  expect([...response.headers]).toEqual(UNAVAILABLE_HEADERS);
+  expect(response.headers.getSetCookie()).toEqual([]);
+  if (method !== "HEAD") expect(await response.clone().text()).toBe(JSON.stringify({ error: "unavailable" }));
+}
+
+/** Every line console.warn receives from here on, its arguments joined by spaces; nothing is printed. */
+export function captureWarnings(): string[] {
+  const lines: string[] = [];
+  vi.spyOn(console, "warn").mockImplementation((...args: unknown[]) => {
+    lines.push(args.map(String).join(" "));
+  });
+  return lines;
+}
