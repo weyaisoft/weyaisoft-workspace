@@ -308,3 +308,18 @@ The author's rulings, which replace the matching parts of ruling 1 and of the fi
 - **E, the operator's order** is unchanged: set the variables, push, run `evo-auth check`.
 
 **Records these touch, beyond those above.** The core secrets task and its tests for the property read; IMP-0040 for no cache and the Convex-like environment as the tests' default; ARC-0025 and IMP-0041 for the facts about `process.env` and module state on Convex, replacing "push analysis has no environment". The author's confidence is 93%; the open item is the measured cost of the per-request setup.
+
+## 17. Addendum: what a published mount snippet passes as the client address, and widened unions
+
+**Question.** The review of the repository checks (IMP-0049) found two gaps. First, three of the mount snippets the docs will copy (Hono, Next, TanStack Start) call `auth.handler(request, { storage })` with no `connectionAddress`. Without `EVO_AUTH_PROXY_SECRET` the handler takes the address only from `connectionAddress` and answers 503 when it is missing, and with the proxy secret set a request that did not come through the proxy is refused, so those snippets refuse every request. Hono offers `getConnInfo(c).remote.address`, imported per runtime; the documentation of Next and of TanStack Start shows no connection address for a route handler. Second, `check:schema` failed a literal union that gains a member, and REQ-0085 names three compatible kinds of table change without mentioning unions; `authEvents.type` and the session's `revokeReason` are literal unions. Asked of the spec's author on 12 November 2026.
+
+**Ruling 1, every published snippet has either been run or type-checks against a real, documented API.**
+
+- Hono passes `{ source: "connection", address: getConnInfo(c).remote.address }`. The page names the one confirmed import, `@hono/node-server/conninfo` for Node, and for any other runtime says to import `getConnInfo` from that runtime's adapter with a link to Hono's conninfo helper page, printing no other path: that page lists scoped packages and notes that other versions used subpaths, so a printed path could be wrong for a reader's version. `remote.address` is optional in Hono's type, so the snippet passes it as it is and the handler's 503 covers a missing value.
+- Next is documented as a proxy mount only, with no direct handler snippet and no handler fixture.
+- TanStack Start: the example app's own route is the snippet, which makes it the one page backed by a test run.
+- The author's reason: an address source invented for Next would be a guess presented as instructions, and in a security path a wrong guess either trusts a header the client sets or merges all users into one bucket.
+
+**Ruling 2, a widened literal union is a compatible change.** A union that gains members and loses none passes `check:schema`; narrowing fails. The upgrade page lists it as a fourth compatible kind with the same rollback note as a new optional field: Convex refuses an older schema while rows hold the new value. Indexes stay uncompared: only the component's own code queries them and it ships with the schema, so a changed index loses no row and breaks no app query. The author's reason: existing rows stay valid, and failing it would make every new event type look like a breaking release.
+
+**Records the rulings touch.** REQ-0057 and the docs task for which mounts are handler mounts and which are proxy mounts; ARC-0025, IMP-0049 and TST-0069 for the fixtures; REQ-0085, ARC-0038 and TST-0071 for the fourth compatible kind. The author's confidence is 94%.
