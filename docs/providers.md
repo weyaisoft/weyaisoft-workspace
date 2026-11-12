@@ -1,11 +1,61 @@
 <!-- trace: BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0029 BRN-0031 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 BRN-0067 BRN-0068 BRN-0069 BRN-0070 BRN-0071 BRN-0072 BRN-0073 BRN-0074 BRN-0075 BRN-0076 BRN-0077 REQ-0092 REQ-0094 ARC-0040 ARC-0043 IMP-0057 -->
 # Sign-in providers
 
-A provider is the object in `providers` that knows how to talk to one sign-in service. `github()` makes one. You can also write your own, for a service EVO_AUTH does not ship, and list it beside `github()`. This page says what the object holds, what EVO_AUTH does around it, and where its client id and secret go.
+A provider is the object in `providers` that knows how to talk to one sign-in service. `github()` makes one for GitHub. `oauth2()` makes one from configuration for any service that speaks OAuth 2 with PKCE and has a user-info endpoint: see [oauth2()](#oauth2). For anything else you can write your own and list it beside them. This page says what the object holds, what EVO_AUTH does around it, and where its client id and secret go.
+
+## oauth2()
+
+`oauth2()` takes the service's three endpoints and a map from its user-info answer to the profile, and needs no code of yours.
+
+```ts mount=node
+import { oauth2, validateConfig } from "@evo-auth/core";
+
+export const acme = oauth2({
+  id: "acme",
+  label: "Acme",
+  authorizationEndpoint: "https://id.acme.example/oauth/authorize",
+  tokenEndpoint: "https://id.acme.example/oauth/token",
+  userinfoEndpoint: "https://id.acme.example/oauth/userinfo",
+  scopes: ["profile"],
+  profile: { providerUserId: "sub", login: "preferred_username", name: "name", avatarUrl: "picture" },
+});
+
+export default validateConfig({
+  publicUrl: "https://app.example.com/auth",
+  providers: [acme],
+});
+```
+
+Set its two variables, `EVO_AUTH_ACME_CLIENT_ID` and `EVO_AUTH_ACME_CLIENT_SECRET`, where the auth endpoints run (see [The client id and secret](#the-client-id-and-secret)), and register `https://app.example.com/auth/acme/callback` with the service.
+
+| Option | Required | What it is |
+| --- | --- | --- |
+| `id` | yes | See [The id](#the-id). |
+| `label` | yes | The text on the sign-in button. |
+| `authorizationEndpoint`, `tokenEndpoint`, `userinfoEndpoint` | yes | The service's three URLs, written out. Nothing is looked up at run time. |
+| `scopes` | no | A list of scope names, sent joined by spaces. Default: none, and then no `scope` parameter is sent. |
+| `tokenAuth` | no | How the client id and secret reach the token endpoint: `"client_secret_basic"` (the default), in an HTTP Basic header, or `"client_secret_post"`, in the request body. Only that one way is used. |
+| `profile` | yes | Where each profile field is in the user-info answer. |
+
+Each field of `profile` is a claim path: names joined by dots, such as `sub` or `data.user.id`, each name a letter or `_` followed by letters, digits or `_`. `providerUserId` is required. Its claim may be text of 1 to 255 characters, used as it is, or a whole number, written as decimal text; anything else ends the sign-in with `oauth_failed`. `login`, `name` and `avatarUrl` are optional, and a claim that is missing, empty or not text is left out.
+
+`oauth2()` checks its options when it is called, and throws a `TypeError` that names the option and never its value for:
+
+- an id outside [the id grammar](#the-id), or an empty label or one with a control character;
+- an endpoint that is not an absolute `https:` URL, or `http:` on a loopback host (`localhost`, `127.0.0.0/8` or `[::1]`), or one with a user name, password, query string or fragment;
+- a scope that is empty or holds a space, a quote or a backslash;
+- a claim path that is not names joined by dots, such as `a..b`, or no `providerUserId` path;
+- a `tokenAuth` other than the two above, or an option that does not exist.
+
+A loopback `http:` endpoint is for local development: `validateConfig` refuses it unless `cookies.devMode` is on.
+
+The authorize request carries `response_type=code`, `client_id`, `redirect_uri`, the scopes, `state` and the S256 code challenge. The token request is a form POST with `grant_type=authorization_code`, the code, `redirect_uri` and the code verifier, and accepts only a JSON answer with an `access_token` and a `token_type` of `bearer`. The user-info request is a GET with that token. Every request refuses redirects and is cut off after 10 seconds, and any failure, of the service or of the network, ends the sign-in with `oauth_failed` and nothing the service said.
+
+`oauth2()` sends no reauthentication prompt. Plain OAuth 2 has no standard parameter that makes the user sign in again, so when a user confirms who they are before a sensitive action, a service that remembers them sends them straight back. That reverification proves the user still controls their session at the service, not that they signed in again just now. See [the security model](security-model.md#the-twelve-limits).
 
 ## What a provider object is
 
-A provider is a plain object with exactly six members. Its type is `Provider`, exported from `@evo-auth/core`.
+A provider is a plain object with six members, and an optional seventh, `endpoints`. Its type is `Provider`, exported from `@evo-auth/core`.
 
 | Member | Type | What it is |
 | --- | --- | --- |
@@ -15,12 +65,13 @@ A provider is a plain object with exactly six members. Its type is `Provider`, e
 | `authorizationUrl` | `(input) => string` | Builds the URL the browser is sent to at the provider. Synchronous. |
 | `exchangeCode` | `(input) => Promise<result>` | Swaps the code from the callback for an access token. |
 | `fetchProfile` | `(tokens) => Promise<result>` | Reads who signed in, with that access token. |
+| `endpoints` | list of URL text, optional | The URLs the provider talks to. `oauth2()` sets it to its three endpoints. |
 
-`validateConfig` checks every provider, whichever way it was made: the id, the label, that `kind` is one of the two values, that the three functions are functions, and that no two providers share an id. Each refusal names the provider by its place in the list, and by its id once the id is valid. The object must be a plain object whose members are its own data properties: a class instance, a getter or any seventh member is refused. `validateConfig` copies the members into a new frozen object, so changing your object afterwards changes nothing.
+`validateConfig` checks every provider, whichever way it was made: the id, the label, that `kind` is one of the two values, that the three functions are functions, that no two providers share an id, and, when `endpoints` is there, that each one is an absolute `https:` URL, or `http:` on a loopback host only with `cookies.devMode`, with no user name, password, query string or fragment. Each refusal names the provider by its place in the list, and by its id once the id is valid. The object must be a plain object whose members are its own data properties: a class instance, a getter or any other member is refused. `validateConfig` copies the members into a new frozen object, so changing your object afterwards changes nothing.
 
 ## The three functions
 
-`authorizationUrl` receives `{ clientId, state, codeChallenge, redirectUri, reauthenticate }` and returns the authorize URL as absolute URL text. Put `state`, `codeChallenge` with `code_challenge_method=S256`, and `redirectUri` on it. `reauthenticate` is `true` when the user is confirming who they are before a sensitive action, such as deleting their account. Turn it into your provider's way of asking again, if it has one: `github()` adds `prompt=select_account`. If it has none, ignore it; the round trip then proves the user still controls the provider account, not that they typed a password just now.
+`authorizationUrl` receives `{ clientId, state, codeChallenge, redirectUri, reauthenticate }` and returns the authorize URL as absolute URL text. Put `state`, `codeChallenge` with `code_challenge_method=S256`, and `redirectUri` on it. `reauthenticate` is `true` when the user is confirming who they are before a sensitive action, such as deleting their account. Turn it into your provider's way of asking again, if it has one: `github()` adds `prompt=select_account`. If it has none, ignore it, as `oauth2()` does; the round trip then proves the user still controls the provider account, not that they typed a password just now.
 
 `exchangeCode` receives `{ code, codeVerifier, redirectUri, credentials }`, where `credentials` is `{ clientId, clientSecret }`, your provider's own pair. Send `redirectUri` and `codeVerifier` to the token endpoint. Return `{ ok: true, tokens: { accessToken } }`, or `{ ok: false, error }` with `error` set to `new AuthError("oauth_failed")`.
 
@@ -63,9 +114,9 @@ Set both where the auth endpoints run, and nowhere else. On Convex that is the d
 
 Only the auth role reads them: `fromEnv(env, "auth")` gives an object whose `providerCredentials(id)` reads the two variables the first time it is asked for that id. `createAuth` asks for every provider in `providers` and refuses to start when both variables of one are missing, naming both, or when only one is set or one is empty, naming that one. No value is ever printed. `evo-auth init` writes both variables, empty, into `.env.example` for each provider of the config it writes, and `evo-auth check` reports any that is missing by name.
 
-## Example
+## Example of your own provider
 
-A provider for a service that speaks OAuth 2 with PKCE and has a user-info endpoint. It sends the client credentials in the token request body, as this service asks.
+A provider written by hand, for a service that speaks OAuth 2 with PKCE and has a user-info endpoint. `oauth2()` covers this case without code; the example shows the shape a provider of your own takes. It sends the client credentials in the token request body, as this service asks.
 
 ```ts mount=node
 import { AuthError, validateConfig, type Provider } from "@evo-auth/core";

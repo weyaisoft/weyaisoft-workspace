@@ -1,10 +1,14 @@
 // trace: BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0029 BRN-0031 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 REQ-0035 REQ-0003 TST-0030
 // TST-0030, the fake GitHub: a full authorize, token and user round trip; a wrong verifier, a wrong secret and a
 // mismatched redirect_uri each refused; a reused code refused; and each failure switch. Every secret is generated here.
+// For the provider conformance suite (TST-0082): client authentication by HTTP Basic as well as in the body, refused
+// when both or neither are used; the record of each token request and of every request's path; the redirect and hang
+// switches; extra claims on /user; and the response_type an authorize request carried.
 
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import { codeChallengeS256, newCodeVerifier, newState } from "../src/crypto/random.js";
+import { REDIRECT_TARGET_PATH } from "./fake-github.js";
 import { type FakeGithub, type FakeGithubUrls, createFakeGithub } from "./index.js";
 
 const REDIRECT = "http://127.0.0.1:9/auth/callback";
@@ -246,5 +250,112 @@ describe("start and stop", () => {
     await github.stop();
     await github.stop();
     await expect(profileOf("x")).rejects.toThrow();
+  });
+});
+
+/** A token request authenticated by HTTP Basic, with the given body fields beside the flow's own. */
+function exchangeBasic(flow: Flow, id: string, secret: string, extra: Record<string, string> = {}): Promise<Response> {
+  const encode = (value: string): string => new URLSearchParams([["", value]]).toString().slice(1);
+  const body = new URLSearchParams({ grant_type: "authorization_code", code: flow.code, redirect_uri: REDIRECT, code_verifier: flow.verifier, ...extra });
+  return fetch(`${urls.loginBase}/login/oauth/access_token`, {
+    method: "POST",
+    headers: { "content-type": "application/x-www-form-urlencoded", accept: "application/json", authorization: `Basic ${btoa(`${encode(id)}:${encode(secret)}`)}` },
+    body,
+  });
+}
+
+const tokenError = async (response: Response): Promise<string | undefined> => ((await response.json()) as Record<string, string>).error;
+
+describe("client authentication", () => {
+  it("accepts the client id and secret in an HTTP Basic header, and records basic", async () => {
+    const { flow } = await authorize();
+    const response = await exchangeBasic(flow, github.clientId, github.clientSecret);
+    expect(await tokenError(response)).toBeUndefined();
+    expect(github.tokenRequests).toEqual([{ clientAuth: "basic", grantType: "authorization_code" }]);
+  });
+
+  it("records post for the pair in the body, with no grant_type when none was sent", async () => {
+    const { flow } = await authorize();
+    expect(await tokenError(await exchange(flow))).toBeUndefined();
+    expect(github.tokenRequests).toEqual([{ clientAuth: "post", grantType: null }]);
+  });
+
+  it("refuses a wrong secret in the Basic header", async () => {
+    const { flow } = await authorize();
+    expect(await tokenError(await exchangeBasic(flow, github.clientId, newState()))).toBe("incorrect_client_credentials");
+  });
+
+  it("refuses a request that authenticates both ways, even with the right pair in each", async () => {
+    const { flow } = await authorize();
+    const response = await exchangeBasic(flow, github.clientId, github.clientSecret, { client_id: github.clientId, client_secret: github.clientSecret });
+    expect(await tokenError(response)).toBe("incorrect_client_credentials");
+    expect(github.tokenRequests.map((request) => request.clientAuth)).toEqual(["both"]);
+  });
+
+  it("refuses a request that does not authenticate at all", async () => {
+    const { flow } = await authorize();
+    const body = new URLSearchParams({ client_id: github.clientId, code: flow.code, redirect_uri: REDIRECT, code_verifier: flow.verifier });
+    const response = await fetch(`${urls.loginBase}/login/oauth/access_token`, {
+      method: "POST",
+      headers: { "content-type": "application/x-www-form-urlencoded", accept: "application/json" },
+      body,
+    });
+    expect(await tokenError(response)).toBe("incorrect_client_credentials");
+    expect(github.tokenRequests.map((request) => request.clientAuth)).toEqual(["none"]);
+  });
+});
+
+describe("what the fake records and the switches the conformance suite uses", () => {
+  it("records the method and path of every request, and the response_type of an authorize request", async () => {
+    await authorize({ response_type: "code" });
+    await profileOf("not-a-token");
+    expect(github.requests).toEqual([
+      { method: "GET", path: "/login/oauth/authorize" },
+      { method: "GET", path: "/user" },
+    ]);
+    expect(github.authorizeRequests[0]?.responseType).toBe("code");
+  });
+
+  it("redirects the token request once to the redirect target, which answers a good token to a client that follows", async () => {
+    const { flow } = await authorize();
+    github.failNext("token", "redirect");
+    const response = await fetch(`${urls.loginBase}/login/oauth/access_token`, {
+      method: "POST",
+      headers: { "content-type": "application/x-www-form-urlencoded", accept: "application/json" },
+      body: new URLSearchParams({ client_id: github.clientId, client_secret: github.clientSecret, code: flow.code }),
+      redirect: "manual",
+    });
+    expect(response.status).toBe(307);
+    expect(response.headers.get("location")).toBe(REDIRECT_TARGET_PATH);
+    const followed = await fetch(`${urls.loginBase}${REDIRECT_TARGET_PATH}`, { method: "POST" });
+    const granted = (await followed.json()) as Record<string, string>;
+    expect((await profileOf(granted.access_token!)).status).toBe(200);
+  });
+
+  it("redirects the user request once to the redirect target, which answers the profile", async () => {
+    github.failNext("user", "redirect");
+    const response = await fetch(`${urls.apiBase}/user`, { redirect: "manual" });
+    expect(response.status).toBe(307);
+    expect(response.headers.get("location")).toBe(REDIRECT_TARGET_PATH);
+    expect(((await (await fetch(`${urls.apiBase}${REDIRECT_TARGET_PATH}`)).json()) as Record<string, unknown>).id).toBe(7);
+  });
+
+  it("leaves a token or user request unanswered with hang, until the client gives up", async () => {
+    github.failNext("user", "hang");
+    await expect(fetch(`${urls.apiBase}/user`, { signal: AbortSignal.timeout(100) })).rejects.toThrow();
+    github.failNext("token", "hang");
+    await expect(fetch(`${urls.loginBase}/login/oauth/access_token`, { method: "POST", body: "", signal: AbortSignal.timeout(100) })).rejects.toThrow();
+  });
+
+  it("lays extra claims over the profile, replacing the previous set, and clears them with an empty object", async () => {
+    const { flow } = await authorize();
+    const granted = (await (await exchange(flow)).json()) as Record<string, string>;
+    const base = { id: 7, login: "grace", name: null, avatar_url: "https://avatars.example.com/u/7" };
+    github.setExtraClaims({ id: "text-id", data: { nested: true } });
+    expect(await (await profileOf(granted.access_token!)).json()).toEqual({ ...base, id: "text-id", data: { nested: true } });
+    github.setExtraClaims({ other: 1 });
+    expect(await (await profileOf(granted.access_token!)).json()).toEqual({ ...base, other: 1 });
+    github.setExtraClaims({});
+    expect(await (await profileOf(granted.access_token!)).json()).toEqual(base);
   });
 });

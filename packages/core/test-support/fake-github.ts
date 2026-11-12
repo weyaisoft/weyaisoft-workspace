@@ -3,6 +3,10 @@
 // no child process. It serves what the GitHub provider calls: GET /login/oauth/authorize, POST /login/oauth/access_token
 // and GET /user. The token endpoint checks the client secret, the single-use code, the redirect_uri (it must equal the
 // authorize request's) and the PKCE verifier, and refuses in GitHub's shape: HTTP 200 with error and error_description.
+// The client may authenticate in the form body (client_secret_post, what GitHub's own provider does) or with HTTP Basic
+// (client_secret_basic), and must use exactly one of the two; the fake records which one each token request used, so
+// the provider conformance suite (ARC-0049) can run oauth2() against it either way. It also records the method and
+// path of every request it receives, and nothing else of them.
 // Test support only: nothing under src imports it and it is not shipped. It logs nothing, and no code or token it
 // issues appears in a response's error text.
 
@@ -47,6 +51,24 @@ export interface AuthorizeRequest {
   readonly prompt: string | null;
   /** The scope parameter, or null when the request had none. */
   readonly scope: string | null;
+  /** The response_type parameter, or null when the request had none. */
+  readonly responseType: string | null;
+}
+
+/** How a token request authenticated the client: in the form body, with HTTP Basic, with both, or with neither. */
+export type FakeClientAuth = "post" | "basic" | "both" | "none";
+
+/** What one token request carried, as the fake read it. Holds no secret, code or verifier. */
+export interface TokenRequest {
+  readonly clientAuth: FakeClientAuth;
+  /** The grant_type field, or null when the form had none. */
+  readonly grantType: string | null;
+}
+
+/** The method and path of one request the fake received. */
+export interface ReceivedRequest {
+  readonly method: string;
+  readonly path: string;
 }
 
 export type FakeGithubStep = "authorize" | "token" | "user";
@@ -55,10 +77,16 @@ export type FakeGithubStep = "authorize" | "token" | "user";
 export interface FakeGithubFailureKinds {
   /** Redirects to redirect_uri with error=access_denied and the state. */
   readonly authorize: "access_denied";
-  /** error: GitHub's refusal shape; server_error: HTTP 500; not_json: HTTP 200 with a body that is not JSON. */
-  readonly token: "error" | "server_error" | "not_json";
-  /** unauthorized: HTTP 401; server_error: HTTP 500; no_id: HTTP 200 with a profile that has no id. */
-  readonly user: "unauthorized" | "server_error" | "no_id";
+  /**
+   * error: GitHub's refusal shape; server_error: HTTP 500; not_json: HTTP 200 with a body that is not JSON; redirect: a
+   * 307 to REDIRECT_TARGET_PATH, which answers a good token; hang: no answer until the fake stops.
+   */
+  readonly token: "error" | "server_error" | "not_json" | "redirect" | "hang";
+  /**
+   * unauthorized: HTTP 401; server_error: HTTP 500; no_id: HTTP 200 with a profile that has no id; redirect: a 307 to
+   * REDIRECT_TARGET_PATH, which answers the profile; hang: no answer until the fake stops.
+   */
+  readonly user: "unauthorized" | "server_error" | "no_id" | "redirect" | "hang";
 }
 
 export interface FakeGithub {
@@ -78,8 +106,17 @@ export interface FakeGithub {
   failNext<S extends FakeGithubStep>(step: S, kind: FakeGithubFailureKinds[S]): void;
   /** Changes members of the profile GET /user returns from now on. */
   setProfile(profile: Partial<FakeGithubProfile>): void;
+  /**
+   * Members laid over the profile GET /user returns from now on, of any JSON value, so a test can send claims GitHub
+   * never sends (a nested object, an id that is text). Replaces the previous set; an empty object clears it.
+   */
+  setExtraClaims(claims: Readonly<Record<string, unknown>>): void;
   /** Every authorize request that passed validation, oldest first. */
   readonly authorizeRequests: readonly AuthorizeRequest[];
+  /** Every token request that reached the credential check, oldest first. */
+  readonly tokenRequests: readonly TokenRequest[];
+  /** The method and path of every request received, oldest first. */
+  readonly requests: readonly ReceivedRequest[];
 }
 
 interface StoredCode {
@@ -92,6 +129,8 @@ export const FAKE_GITHUB_CLIENT_ID = "fake-github-client-id";
 const AUTHORIZE_PATH = "/login/oauth/authorize";
 const TOKEN_PATH = "/login/oauth/access_token";
 const USER_PATH = "/user";
+/** Where the redirect failure switch sends a request: a path that answers as the endpoint would have. */
+export const REDIRECT_TARGET_PATH = "/redirected";
 const REQUIRED_AUTHORIZE = ["client_id", "redirect_uri", "state", "code_challenge", "code_challenge_method"] as const;
 
 const random = (bytes: number): string => base64urlEncode(randomBytes(bytes));
@@ -113,6 +152,21 @@ function send(response: ServerResponse, status: number, contentType: string, bod
 const sendJson = (response: ServerResponse, status: number, body: unknown): void =>
   send(response, status, "application/json; charset=utf-8", JSON.stringify(body));
 
+/** The client id and secret of an HTTP Basic header (RFC 6749 section 2.3.1: each form-encoded), or null. */
+function basicCredentials(header: string | undefined): { id: string; secret: string } | null {
+  if (header === undefined || !header.startsWith("Basic ")) return null;
+  let decoded: string;
+  try {
+    decoded = atob(header.slice("Basic ".length));
+  } catch {
+    return null;
+  }
+  const colon = decoded.indexOf(":");
+  if (colon < 0) return null;
+  const formDecode = (text: string): string => new URLSearchParams(`v=${text}`).get("v") ?? "";
+  return { id: formDecode(decoded.slice(0, colon)), secret: formDecode(decoded.slice(colon + 1)) };
+}
+
 /** Compares two strings in constant time through core's own comparison. */
 async function same(a: string | null, b: string): Promise<boolean> {
   return a !== null && (await timingSafeEqual(a, b));
@@ -123,6 +177,9 @@ export function createFakeGithub(options: FakeGithubOptions = {}): FakeGithub {
   const clientId = options.clientId ?? FAKE_GITHUB_CLIENT_ID;
   const clientSecret = options.clientSecret ?? random(32);
   let profile: FakeGithubProfile = { id: 4242, login: "ada", name: "Ada Lovelace", avatar_url: null, ...options.profile };
+  let extraClaims: Readonly<Record<string, unknown>> = {};
+  const tokenLog: TokenRequest[] = [];
+  const received: ReceivedRequest[] = [];
   const codes = new Map<string, StoredCode>();
   const tokens = new Set<string>();
   const requests: AuthorizeRequest[] = [];
@@ -163,6 +220,7 @@ export function createFakeGithub(options: FakeGithubOptions = {}): FakeGithub {
       codeChallengeMethod: method,
       prompt: params.get("prompt"),
       scope: params.get("scope"),
+      responseType: params.get("response_type"),
     };
     requests.push(request);
     if (takeFailure("authorize") !== undefined) {
@@ -190,6 +248,8 @@ export function createFakeGithub(options: FakeGithubOptions = {}): FakeGithub {
     if (failure === "server_error") return send(response, 500, "text/plain; charset=utf-8", "internal error");
     if (failure === "not_json") return send(response, 200, "text/html; charset=utf-8", "<html><body>not json</body></html>");
     if (failure === "error") return refuse("server_error", "the fake GitHub was told to fail this exchange");
+    if (failure === "redirect") return redirectAway(response);
+    if (failure === "hang") return;
 
     const form = new URLSearchParams(body);
     const stored = codes.get(form.get("code") ?? "");
@@ -197,9 +257,18 @@ export function createFakeGithub(options: FakeGithubOptions = {}): FakeGithub {
     const fresh = stored !== undefined && !stored.used;
     if (stored !== undefined) stored.used = true;
 
-    const idOk = await same(form.get("client_id"), clientId);
-    const secretOk = await same(form.get("client_secret"), clientSecret);
-    if (!idOk || !secretOk) return refuse("incorrect_client_credentials", "The client_id and/or client_secret passed are incorrect.");
+    // Exactly one client authentication method (RFC 6749 section 2.3): the body's pair or the Basic header.
+    const basic = basicCredentials(request.headers.authorization);
+    const inBody = form.has("client_secret");
+    const clientAuth: FakeClientAuth = basic !== null && inBody ? "both" : basic !== null ? "basic" : inBody ? "post" : "none";
+    tokenLog.push({ clientAuth, grantType: form.get("grant_type") });
+    const presentedId = basic !== null ? basic.id : form.get("client_id");
+    const presentedSecret = basic !== null ? basic.secret : form.get("client_secret");
+    const idOk = await same(presentedId, clientId);
+    const secretOk = await same(presentedSecret, clientSecret);
+    if (clientAuth === "both" || clientAuth === "none" || !idOk || !secretOk) {
+      return refuse("incorrect_client_credentials", "The client_id and/or client_secret passed are incorrect.");
+    }
     if (stored === undefined || !fresh) return refuse("bad_verification_code", "The code passed is incorrect or expired.");
     if (form.get("redirect_uri") !== stored.request.redirectUri) {
       return refuse("redirect_uri_mismatch", "The redirect_uri MUST match the authorize request's redirect_uri.");
@@ -214,22 +283,45 @@ export function createFakeGithub(options: FakeGithubOptions = {}): FakeGithub {
     reply(200, { access_token: accessToken, token_type: "bearer", scope: stored.request.scope ?? "" });
   }
 
+  /** A 307 to REDIRECT_TARGET_PATH, which keeps the method and body if the client follows it. */
+  function redirectAway(response: ServerResponse): void {
+    response.writeHead(307, { location: REDIRECT_TARGET_PATH, "cache-control": "no-store" });
+    response.end();
+  }
+
+  /** The /user answer: the profile with the extra claims laid over it. */
+  const userBody = (): Record<string, unknown> => ({ ...profile, ...extraClaims });
+
   function user(request: IncomingMessage, response: ServerResponse): void {
     const failure = takeFailure("user");
     if (failure === "unauthorized") return sendJson(response, 401, { message: "Bad credentials" });
     if (failure === "server_error") return send(response, 500, "text/plain; charset=utf-8", "internal error");
     if (failure === "no_id") {
-      const { id: _id, ...rest } = profile;
+      const { id: _id, ...rest } = userBody();
       return sendJson(response, 200, rest);
     }
+    if (failure === "redirect") return redirectAway(response);
+    if (failure === "hang") return;
     const header = String(request.headers.authorization ?? "");
     const presented = header.startsWith("Bearer ") ? header.slice("Bearer ".length) : "";
     if (!tokens.has(presented)) return sendJson(response, 401, { message: "Bad credentials" });
-    sendJson(response, 200, profile);
+    sendJson(response, 200, userBody());
+  }
+
+  /** The redirect target answers as the endpoint would have, so a client that followed the redirect would succeed. */
+  function redirected(request: IncomingMessage, response: ServerResponse): void {
+    if (request.method === "POST") {
+      const accessToken = `fake_access_${random(24)}`;
+      tokens.add(accessToken);
+      return sendJson(response, 200, { access_token: accessToken, token_type: "bearer", scope: "" });
+    }
+    sendJson(response, 200, userBody());
   }
 
   async function handle(request: IncomingMessage, response: ServerResponse): Promise<void> {
     const url = new URL(request.url ?? "/", "http://127.0.0.1");
+    received.push({ method: request.method ?? "", path: url.pathname });
+    if (url.pathname === REDIRECT_TARGET_PATH) return redirected(request, response);
     if (request.method === "GET" && url.pathname === AUTHORIZE_PATH) return authorize(url, response);
     if (request.method === "POST" && url.pathname === TOKEN_PATH) return token(request, response);
     if (request.method === "GET" && url.pathname === USER_PATH) return user(request, response);
@@ -285,8 +377,17 @@ export function createFakeGithub(options: FakeGithubOptions = {}): FakeGithub {
     setProfile(next) {
       profile = { ...profile, ...next };
     },
+    setExtraClaims(claims) {
+      extraClaims = { ...claims };
+    },
     get authorizeRequests() {
       return requests;
+    },
+    get tokenRequests() {
+      return tokenLog;
+    },
+    get requests() {
+      return received;
     },
   };
 }

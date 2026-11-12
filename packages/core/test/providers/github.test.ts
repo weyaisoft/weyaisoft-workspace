@@ -371,12 +371,13 @@ describe("secrets stay out of errors and results", () => {
   it("the module imports no storage, log or cookie module, and logs nothing", () => {
     const folder = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "src", "providers");
     const files = readdirSync(folder).filter((name) => name.endsWith(".ts"));
-    expect(files.sort()).toEqual(["github.ts", "index.ts", "types.ts"]);
+    expect(files.sort()).toEqual(["github.ts", "index.ts", "oauth2.ts", "request.ts", "types.ts"]);
     for (const name of files) {
       const text = readFileSync(join(folder, name), "utf8");
       const specifiers = [...text.matchAll(/(?:from|import)\s+["']([^"']+)["']/g)].map((match) => match[1] as string);
       for (const specifier of specifiers) {
-        expect(specifier, `${name} imports ${specifier}`).toMatch(/^\.\/|^\.\.\/(errors|secrets)\/index\.js$/);
+        // The configuration definition is a table of constants with no import of its own (oauth2() reads the id pattern).
+        expect(specifier, `${name} imports ${specifier}`).toMatch(/^\.\/|^\.\.\/(errors|secrets)\/index\.js$|^\.\.\/config\/definition\.js$/);
       }
       expect(text).not.toMatch(/\bconsole\b|\blog\w*\(/);
     }

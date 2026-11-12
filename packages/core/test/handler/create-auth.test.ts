@@ -121,7 +121,7 @@ describe("the keys derived from the master secret", () => {
 });
 
 describe("the package root", () => {
-  it("exports exactly the factories, validateConfig, isValidatedConfig, fromEnv, github, PAGE_HEADERS, the two public-key functions, the error table and class and the listUsers page bound at runtime", async () => {
+  it("exports exactly the factories, validateConfig, isValidatedConfig, fromEnv, github, oauth2, PAGE_HEADERS, the two public-key functions, the error table and class and the listUsers page bound at runtime", async () => {
     const root = await import("../../src/index.js");
     expect(Object.keys(root).sort()).toEqual(
       [
@@ -141,6 +141,7 @@ describe("the package root", () => {
         "ERROR_CODES",
         "AuthError",
         "github",
+        "oauth2",
       ].sort(),
     );
     expect(root.github).toBe(github);

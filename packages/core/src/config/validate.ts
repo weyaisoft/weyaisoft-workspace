@@ -13,6 +13,7 @@ import {
   type RateLimitBucket,
   type SettingDefinition,
 } from "./definition.js";
+import { checkEndpoint } from "../providers/request.js";
 import type { Provider } from "../providers/types.js";
 import { checkRedirectTarget } from "../redirect/target.js";
 
@@ -247,6 +248,27 @@ function checkString(setting: SettingDefinition, value: string): Problem {
 const INVALID: unique symbol = Symbol("invalid");
 
 const NOT_PLAIN_PROVIDER = "must be a plain object whose members are own data properties, such as a provider factory returns";
+const ENDPOINTS_RULE = "must be a list of absolute https URLs, or http URLs on a loopback host, with no user name, password, query or fragment";
+
+/**
+ * A provider's endpoints member (ARC-0040), when it has one: a new frozen list holding each URL, every one passing the
+ * endpoint rule. Undefined when the list or any item breaks the rule. Whether loopback http is allowed is checked once
+ * cookies.devMode is resolved.
+ */
+function copyEndpoints(value: unknown): readonly string[] | undefined {
+  const list = copyList(value);
+  if (list === undefined || !list.every((item) => checkEndpoint(item).ok)) return undefined;
+  return Object.freeze(list as string[]);
+}
+
+/** Whether a checked provider copy lists an http endpoint on a loopback host. */
+function hasLoopbackHttpEndpoint(provider: Record<string, unknown>): boolean {
+  const endpoints = provider["endpoints"];
+  return Array.isArray(endpoints) && endpoints.some((item) => {
+    const check = checkEndpoint(item);
+    return check.ok && check.loopbackHttp;
+  });
+}
 const PROVIDER_ID_RULE = "must be a lower-case letter followed by 1 to 31 lower-case letters or digits";
 
 /**
@@ -288,7 +310,6 @@ function checkProviders(value: unknown, issues: ConfigIssue[]): unknown {
       issues.push({ setting: at, problem: NOT_PLAIN_PROVIDER });
       return;
     }
-    copies.push(Object.freeze({ ...record }));
     const id = record["id"];
     const validId = typeof id === "string" && PROVIDER_ID_PATTERN.test(id);
     const named = validId ? ` (provider ${id})` : "";
@@ -313,6 +334,14 @@ function checkProviders(value: unknown, issues: ConfigIssue[]): unknown {
     for (const member of PROVIDER_FUNCTIONS) {
       if (typeof record[member] !== "function") refuse(`.${member}`, "must be a function");
     }
+    // The list is copied, so freezing the config never freezes the app's own array, and a later change to it changes nothing.
+    const copy: Record<string, unknown> = { ...record };
+    if (Object.prototype.hasOwnProperty.call(record, "endpoints")) {
+      const endpoints = copyEndpoints(record["endpoints"]);
+      if (endpoints === undefined) refuse(".endpoints", ENDPOINTS_RULE);
+      else copy["endpoints"] = endpoints;
+    }
+    copies.push(Object.freeze(copy));
   });
   return issues.length === before ? copies : INVALID;
 }
@@ -461,6 +490,18 @@ export function checkConfig(input: unknown): ConfigCheck {
         problem: "needs publicUrl to be http on a loopback host (localhost, 127.0.0.0/8 or [::1])",
       });
     }
+  }
+  // A provider endpoint over plain http on a loopback host is for local development only (REQ-0092).
+  const providers = resolved.get("providers");
+  if (devMode === false && Array.isArray(providers)) {
+    providers.forEach((provider: Record<string, unknown>, index) => {
+      if (hasLoopbackHttpEndpoint(provider)) {
+        issues.push({
+          setting: `providers[${index}].endpoints`,
+          problem: `uses http on a loopback host, which is allowed only with cookies.devMode (provider ${String(provider["id"])})`,
+        });
+      }
+    });
   }
   const redirectOrigins = resolved.get("allowedRedirectOrigins");
   if (Array.isArray(redirectOrigins)) {
