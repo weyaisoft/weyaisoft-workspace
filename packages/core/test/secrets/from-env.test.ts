@@ -552,11 +552,19 @@ describe("the secrets objects", () => {
    * Everything reachable from a role object without calling a function: the object's own properties, each
    * prototype's up to Object.prototype, and the static properties of each class reached through `constructor`. The
    * walk allows only what it can see all the way through. It descends into plain objects (prototype Object.prototype
-   * or null), arrays, Maps (keys and values) and Sets (members), with a visited set so cycles end. It passes over
-   * primitives, checking strings for secret text, and functions, which it never calls or enters: the secrets live in
-   * private fields and closures, which no walk can inspect, and that is where they belong. Every other value is
-   * reported as opaque with its kind, whatever it is (a Promise, a WeakMap or WeakRef, bytes, a CryptoKey, a class
-   * instance), because the walk cannot show what it holds. Accessors are reported at every depth.
+   * or null), arrays, Maps (keys and values), Sets (members) and functions, with a visited set so cycles end. A
+   * function is never called; its own properties are walked like an object's, since anyone holding it can read them
+   * (a memoised method's cache, say). Nothing on a function is skipped by name: length and name are primitives and are
+   * checked like any other, and prototype is walked unless it is already being walked, as a class's own prototype is.
+   * Primitives are passed over, with strings checked for secret text. Every other value is reported as opaque with its
+   * kind, whatever it is (a Promise, a WeakMap or WeakRef, bytes, a CryptoKey, a class instance), because the walk
+   * cannot show what it holds. Accessors are reported at every depth. What no walk can see is a closure's captured
+   * variables, a bound function's bound arguments and an object's private fields: only the code that made them can
+   * read them, and that is where the secrets belong. Everything a holder of the role object can reach by property
+   * access is walked.
+   *
+   * For the next maintainer: a non-secret constant that is not plain data (a RegExp, say) placed on a role class or
+   * prototype fails this test by design; keep such constants at module scope.
    */
   function findExposed(root: object, secretTexts: readonly string[]): string[] {
     const found: string[] = [];
@@ -572,10 +580,12 @@ describe("the secrets objects", () => {
         if (secretTexts.some((text) => value.includes(text))) found.push(`${path} holds secret text`);
         return;
       }
-      if (typeof value === "function" || typeof value !== "object" || value === null || seen.has(value)) return;
+      if ((typeof value !== "object" && typeof value !== "function") || value === null || seen.has(value)) return;
       seen.add(value);
       const prototype: unknown = Object.getPrototypeOf(value);
-      if (prototype === Object.prototype || prototype === null || (Array.isArray(value) && prototype === Array.prototype)) {
+      if (typeof value === "function") {
+        visitOwn(value, path);
+      } else if (prototype === Object.prototype || prototype === null || (Array.isArray(value) && prototype === Array.prototype)) {
         visitOwn(value, path);
       } else if (prototype === Map.prototype) {
         for (const [key, entry] of Map.prototype.entries.call(value as Map<unknown, unknown>)) {
@@ -601,12 +611,13 @@ describe("the secrets objects", () => {
     let depth = 0;
     for (let level: object | null = root; level !== null && level !== Object.prototype; level = Object.getPrototypeOf(level) as object | null) {
       seen.add(level);
-      visitOwn(level, depth === 0 ? "object" : `prototype ${depth}`);
+      // The class first, so its statics are labelled as the class's rather than as this level's constructor.
       const owner: unknown = Object.getOwnPropertyDescriptor(level, "constructor")?.value;
       if (typeof owner === "function" && !seen.has(owner)) {
         seen.add(owner);
         visitOwn(owner, `class ${owner.name}`);
       }
+      visitOwn(level, depth === 0 ? "object" : `prototype ${depth}`);
       depth += 1;
     }
     return found;
@@ -615,7 +626,7 @@ describe("the secrets objects", () => {
   it("reports an accessor, secret text and every value it cannot see through, wherever an object, prototype or class holds it", async () => {
     const newKey = async (): Promise<CryptoKey> =>
       (await crypto.subtle.generateKey({ name: "HMAC", hash: "SHA-256" }, false, ["sign"])) as CryptoKey;
-    const [deepKey, promisedKey, mapKey] = await Promise.all([newKey(), newKey(), newKey()]);
+    const [deepKey, promisedKey, mapKey, memoKey] = await Promise.all([newKey(), newKey(), newKey(), newKey()]);
     class Planted {
       static cache = new Map<string, unknown>([["k", [{ deep: new Set([deepKey]) }]]]);
       static byInstance = new WeakMap<object, unknown>();
@@ -623,6 +634,8 @@ describe("the secrets objects", () => {
     const prototype = Planted.prototype as unknown as Record<string, unknown>;
     prototype.store = { bytes: new Uint8Array(4) };
     prototype.pending = Promise.resolve(promisedKey);
+    // A memoised helper: the function is never called, but its cache is a property anyone can read.
+    prototype.memoised = Object.assign(() => 0, { cache: new Map([["k", memoKey]]) });
     const instance = new Planted();
     Planted.byInstance.set(instance, complete[MASTER]);
     const planted = Object.assign(instance, {
@@ -641,6 +654,7 @@ describe("the secrets objects", () => {
       "object.index (Map key) holds an opaque value (CryptoKey)",
       "object.note.text holds secret text",
       "object.ref holds an opaque value (WeakRef)",
+      "prototype 1.memoised.cache (Map value) holds an opaque value (CryptoKey)",
       "prototype 1.pending holds an opaque value (Promise)",
       "prototype 1.store.bytes holds an opaque value (Uint8Array)",
     ]);
