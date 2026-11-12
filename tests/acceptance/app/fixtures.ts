@@ -4,7 +4,7 @@
 // error, a Content-Security-Policy violation or a console error that is not one of the few the product causes on purpose.
 
 import { type Browser, type BrowserContext, type BrowserContextOptions, type Locator, type Page, type WebSocketRoute, test as base, expect } from "@playwright/test";
-import { AVATAR_URL, OIDC_AVATAR_URL, type Stack, startStack } from "./stack.js";
+import { AVATAR_URL, OIDC_AVATAR_URL, PORT_WAIT_LIMIT_MS, type Stack, startStack } from "./stack.js";
 
 export { expect };
 
@@ -91,7 +91,7 @@ export const test = base.extend<TestFixtures, WorkerFixtures>({
         await stack.stop();
       }
     },
-    { scope: "worker", timeout: 600_000 },
+    { scope: "worker", timeout: 600_000 + PORT_WAIT_LIMIT_MS },
   ],
 
   baseURL: async ({ stack }, use) => {
