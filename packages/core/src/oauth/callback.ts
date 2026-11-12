@@ -12,7 +12,7 @@
 // a guard, and a throw, a rejection or a result of the wrong shape is the same counted oauth_failed refusal as a
 // provider's own failure, logged by event name only. Only the documented members of a result are read, once each.
 
-import { cutName, keptPicture } from "../tokens/claims.js";
+import { cutName, isWellFormedText, keptPicture } from "../tokens/claims.js";
 import { AuthError } from "../errors/index.js";
 import { issueSession } from "../pipeline/index.js";
 import type { FetchProfileContext, Provider, ProviderProfile, ProviderTokens } from "../providers/index.js";
@@ -72,13 +72,32 @@ export function boundUserAgent(header: string | null): string {
  */
 export function boundedProfile(providerId: string, profile: ProviderProfile): SignInProfile {
   const login = cutName(profile.login ?? "");
+  const email = keptEmail(profile.email);
   return {
     provider: providerId,
     providerUserId: profile.providerUserId,
     login,
     displayName: profile.name === undefined ? login : cutName(profile.name),
     avatarUrl: keptPicture(profile.avatarUrl ?? null) ?? null,
+    ...(email === undefined ? {} : { email, emailVerified: profile.emailVerified === true }),
   };
+}
+
+/** The longest email core stores, in UTF-16 code units: the longest address RFC 5321's path allows (ARC-0044). */
+export const MAX_EMAIL_LENGTH = 254;
+
+/**
+ * A provider's email as core stores it (ARC-0044): kept only when it is non-empty, well-formed text of at most 254
+ * characters with no control character (U+0000 to U+001F and U+007F to U+009F); anything else is dropped, not stored
+ * and not an error. It is display data: no decision about identity or access reads it (REQ-0095).
+ */
+export function keptEmail(email: unknown): string | undefined {
+  if (!isWellFormedText(email) || email.length > MAX_EMAIL_LENGTH) return undefined;
+  for (let i = 0; i < email.length; i++) {
+    const code = email.charCodeAt(i);
+    if (code < 0x20 || (code >= 0x7f && code <= 0x9f)) return undefined;
+  }
+  return email;
 }
 
 const CALLBACK_STORAGE = ["completeSignIn", "revokeSession", "reverify", "hitRateLimit"] as const;
@@ -118,18 +137,26 @@ function readTokens(tokens: unknown): ProviderTokens | undefined {
 
 /**
  * The profile of a fetchProfile success: a fresh frozen copy, or undefined when providerUserId is not text of 1 to 255
- * characters or a present login, name or avatarUrl is not text. Other members are not read.
+ * characters or a present login, name or avatarUrl is not text. email is kept only as keptEmail keeps it and is
+ * otherwise dropped, never a refusal; emailVerified is true only for the boolean true. Other members are not read.
  */
 function readProfile(profile: unknown): ProviderProfile | undefined {
   if (!isObject(profile)) return undefined;
   const providerUserId = profile["providerUserId"];
   if (typeof providerUserId !== "string" || providerUserId === "" || providerUserId.length > MAX_PROVIDER_USER_ID_LENGTH) return undefined;
-  const copy: { providerUserId: string; login?: string; name?: string; avatarUrl?: string } = { providerUserId };
+  const copy: { providerUserId: string; login?: string; name?: string; avatarUrl?: string; email?: string; emailVerified?: boolean } = {
+    providerUserId,
+  };
   for (const key of ["login", "name", "avatarUrl"] as const) {
     const value = profile[key];
     if (value === undefined) continue;
     if (typeof value !== "string") return undefined;
     copy[key] = value;
+  }
+  const email = keptEmail(profile["email"]);
+  if (email !== undefined) {
+    copy.email = email;
+    copy.emailVerified = profile["emailVerified"] === true;
   }
   return Object.freeze(copy);
 }

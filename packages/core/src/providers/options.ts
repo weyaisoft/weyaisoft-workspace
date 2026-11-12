@@ -32,11 +32,22 @@ export interface OptionChecks {
   /** The scope list, or `fallback` when the option is absent. */
   scopes(value: unknown, fallback: readonly string[]): readonly string[];
   claimPath(option: string, value: unknown): readonly string[];
+  /**
+   * The claim path of emailVerified. The constant true is refused by name: a provider's blanket word that every email
+   * is verified is not taken (ARC-0040).
+   */
+  emailVerifiedPath(option: string, value: unknown): readonly string[];
 }
 
 /** The option checks for the factory called `caller`, as its errors name it: "oauth2" or "oidc". */
 export function optionChecks(caller: string): OptionChecks {
   const fault = (option: string, rule: string): TypeError => new TypeError(`${caller}(): ${option} ${rule}`);
+  const claimPath = (option: string, value: unknown): readonly string[] => {
+    if (typeof value !== "string" || !CLAIM_PATH.test(value)) {
+      throw fault(option, "must be a claim path: identifiers (a letter or _, then letters, digits or _) joined by dots");
+    }
+    return value.split(".");
+  };
   return {
     fault,
     readPlain(option, value, allowed) {
@@ -83,11 +94,10 @@ export function optionChecks(caller: string): OptionChecks {
       }
       return scopes;
     },
-    claimPath(option, value) {
-      if (typeof value !== "string" || !CLAIM_PATH.test(value)) {
-        throw fault(option, "must be a claim path: identifiers (a letter or _, then letters, digits or _) joined by dots");
-      }
-      return value.split(".");
+    claimPath,
+    emailVerifiedPath(option, value) {
+      if (value === true) throw fault(option, "must be a claim path, not the constant true");
+      return claimPath(option, value);
     },
   };
 }

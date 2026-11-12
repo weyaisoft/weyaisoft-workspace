@@ -20,6 +20,10 @@ export interface SignInProfile extends ProviderAccount {
   readonly login: string;
   readonly displayName: string;
   readonly avatarUrl: string | null;
+  /** Display data only, already bounded by the callback; absent when the provider gave none it kept. */
+  readonly email?: string;
+  /** True only when the provider gave the boolean true for this email; absent reads as false. */
+  readonly emailVerified?: boolean;
 }
 
 /** The session named in uat with the candidates the route handler verified (ARC-0032), for sign-in to replace. */

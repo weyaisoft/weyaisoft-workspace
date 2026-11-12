@@ -41,6 +41,11 @@ export interface AuthApiUser<PublicMeta extends Metadata = Metadata, PrivateMeta
   readonly revokedAllAt?: number;
   readonly publicMetadata: PublicMeta;
   readonly privateMetadata: PrivateMeta;
+  /**
+   * The email of the user's primary account, the earliest linked, or null when it has none. Display data only: no
+   * decision about identity or access reads it, and two users may show the same address (REQ-0095).
+   */
+  readonly email: string | null;
 }
 
 /**
@@ -134,6 +139,7 @@ function toAuthApiUser<PublicMeta extends Metadata, PrivateMeta extends Metadata
     // The stored objects were written through the typed setters below, so they have the app's shapes.
     publicMetadata: row.publicMetadata as PublicMeta,
     privateMetadata: row.privateMetadata as PrivateMeta,
+    email: row.email ?? null,
   };
 }
 
