@@ -259,8 +259,8 @@
         {
           "id": "ARC-0015",
           "relation": "implements",
-          "reviewed_revision": 13,
-          "review_note": "Read ARC-0015 r13: review 11 adds optional fields, indexes and the admin and linking flows to the component. This item is implemented and stays as built; the change is built by the review 11 tasks (IMP-0057 to IMP-0063), which name the files they change."
+          "reviewed_revision": 14,
+          "review_note": "Read ARC-0015 r14 (records pass 13): a read by id answers a row only when the normalised id equals the id asked for (BRN-0081 ruling 1, ac41679); no change needed here."
         },
         {
           "id": "ARC-0016",
@@ -2550,8 +2550,8 @@
         {
           "id": "ARC-0015",
           "relation": "implements",
-          "reviewed_revision": 13,
-          "review_note": "Read ARC-0015 r13: review 11 adds optional fields, indexes and the admin and linking flows to the component. This item is implemented and stays as built; the change is built by the review 11 tasks (IMP-0057 to IMP-0063), which name the files they change."
+          "reviewed_revision": 14,
+          "review_note": "Read ARC-0015 r14 (records pass 13): a read by id answers a row only when the normalised id equals the id asked for (BRN-0081 ruling 1, ac41679); no change needed here."
         },
         {
           "id": "IMP-0003",
@@ -3076,8 +3076,8 @@
         {
           "id": "REQ-0029",
           "relation": "implements",
-          "reviewed_revision": 6,
-          "review_note": "Read REQ-0029 r6 (records pass 11): the default tokens and the look of the three styled components follow the approved mockup, with control outlines at 3:1 and desktop-only design; the 320 px check stays as an overflow check. No change needed here: behaviour, parts, strings and the appearance option are unchanged, and the restyle is built and tested by IMP-0064 and TST-0096."
+          "reviewed_revision": 7,
+          "review_note": "Read REQ-0029 r7 (records pass 13): five colour values differ from the mockup, not one, as styles.css holds them (IMP-0064); no change needed here."
         },
         {
           "id": "REQ-0067",
@@ -4810,8 +4810,8 @@
         {
           "id": "ARC-0015",
           "relation": "implements",
-          "reviewed_revision": 13,
-          "review_note": "Read ARC-0015 r13: review 11 adds optional fields, indexes and the admin and linking flows to the component. This item is implemented and stays as built; the change is built by the review 11 tasks (IMP-0057 to IMP-0063), which name the files they change."
+          "reviewed_revision": 14,
+          "review_note": "Read ARC-0015 r14 (records pass 13): a read by id answers a row only when the normalised id equals the id asked for (BRN-0081 ruling 1, ac41679); no change needed here."
         },
         {
           "id": "REQ-0048",
@@ -6801,8 +6801,8 @@
         {
           "id": "ARC-0015",
           "relation": "implements",
-          "reviewed_revision": 13,
-          "review_note": "Read ARC-0015 r13: review 11 adds optional fields, indexes and the admin and linking flows to the component. This item is implemented and stays as built; the change is built by the review 11 tasks (IMP-0057 to IMP-0063), which name the files they change."
+          "reviewed_revision": 14,
+          "review_note": "Read ARC-0015 r14 (records pass 13): a read by id answers a row only when the normalised id equals the id asked for (BRN-0081 ruling 1, ac41679); no change needed here."
         },
         {
           "id": "ARC-0012",
@@ -8265,8 +8265,8 @@
         {
           "id": "ARC-0015",
           "relation": "implements",
-          "reviewed_revision": 13,
-          "review_note": "Read ARC-0015 r13: review 11 adds optional fields, indexes and the admin and linking flows to the component. This item is implemented and stays as built; the change is built by the review 11 tasks (IMP-0057 to IMP-0063), which name the files they change."
+          "reviewed_revision": 14,
+          "review_note": "Read ARC-0015 r14 (records pass 13): a read by id answers a row only when the normalised id equals the id asked for (BRN-0081 ruling 1, ac41679); no change needed here."
         }
       ],
       "history": [
@@ -10672,8 +10672,8 @@
         {
           "id": "REQ-0029",
           "relation": "verifies",
-          "reviewed_revision": 6,
-          "review_note": "Read REQ-0029 r6 (records pass 11): the default tokens and the look of the three styled components follow the approved mockup, with control outlines at 3:1 and desktop-only design; the 320 px check stays as an overflow check. No change needed here: behaviour, parts, strings and the appearance option are unchanged, and the restyle is built and tested by IMP-0064 and TST-0096."
+          "reviewed_revision": 7,
+          "review_note": "Read REQ-0029 r7 (records pass 13): five colour values differ from the mockup, not one, as styles.css holds them (IMP-0064); no change needed here."
         },
         {
           "id": "REQ-0067",
@@ -16928,8 +16928,8 @@
         {
           "id": "REQ-0029",
           "relation": "verifies",
-          "reviewed_revision": 6,
-          "review_note": "Read REQ-0029 r6 (records pass 11): the default tokens and the look of the three styled components follow the approved mockup, with control outlines at 3:1 and desktop-only design; the 320 px check stays as an overflow check. No change needed here: behaviour, parts, strings and the appearance option are unchanged, and the restyle is built and tested by IMP-0064 and TST-0096."
+          "reviewed_revision": 7,
+          "review_note": "Read REQ-0029 r7 (records pass 13): five colour values differ from the mockup, not one, as styles.css holds them (IMP-0064); no change needed here."
         },
         {
           "id": "IMP-0024",
@@ -19194,8 +19194,8 @@
         {
           "id": "ARC-0015",
           "relation": "implements",
-          "reviewed_revision": 13,
-          "review_note": "Read ARC-0015 r13: review 11 adds optional fields, indexes and the admin and linking flows to the component. This item is implemented and stays as built; the change is built by the review 11 tasks (IMP-0057 to IMP-0063), which name the files they change."
+          "reviewed_revision": 14,
+          "review_note": "Read ARC-0015 r14 (records pass 13): a read by id answers a row only when the normalised id equals the id asked for (BRN-0081 ruling 1, ac41679); no change needed here."
         },
         {
           "id": "IMP-0010",
@@ -20268,8 +20268,8 @@
         {
           "id": "ARC-0015",
           "relation": "implements",
-          "reviewed_revision": 13,
-          "review_note": "Read ARC-0015 r13: review 11 adds optional fields, indexes and the admin and linking flows to the component. This item is implemented and stays as built; the change is built by the review 11 tasks (IMP-0057 to IMP-0063), which name the files they change."
+          "reviewed_revision": 14,
+          "review_note": "Read ARC-0015 r14 (records pass 13): a read by id answers a row only when the normalised id equals the id asked for (BRN-0081 ruling 1, ac41679); no change needed here."
         },
         {
           "id": "ARC-0005",
@@ -20526,8 +20526,8 @@
         {
           "id": "ARC-0043",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read ARC-0043 r1: the naming rule in the definition, secrets, createAuth, init and check."
+          "reviewed_revision": 2,
+          "review_note": "Read ARC-0043 r2 (records pass 13): check compares and reports only providers oidc() marked, and reports a marked one whose settings it cannot read (BRN-0081 ruling 3, ac41679); no change needed here."
         },
         {
           "id": "IMP-0011",
@@ -20699,7 +20699,7 @@
       "revision": 3,
       "kind": "task",
       "title": "Review 11 step 3: oidc(), id_token checks and the fake OIDC provider",
-      "description": "Builds: oidc() of ARC-0040, ARC-0041, ARC-0042's nonce, the fake OIDC provider of ARC-0049, and check's discovery comparison of ARC-0043, including the refusal of a token_endpoint_auth_methods_supported list without client_secret_basic (review 11 A2, A3, A7, A8 and section D; build order step 3). The sealed attempt gains the nonce, made at every start and passed to authorizationUrl; ProviderTokens gains idToken; fetchProfile gets the context of ARC-0040, with reauthenticatedAfter set from the attempt's exp for a reverify callback; openFlow refuses an attempt without a nonce. oidc() sends prompt=login and max_age=0 when reauthenticate is true. The shared request module packages/core/src/providers/request.ts caps every provider response body at 1 MiB, for github(), oauth2() and oidc(), the JWKS fetch included; a larger body is the same failure as any other, oauth_failed (ARC-0009, BRN-0080 ruling 3). packages/core/test-support/fake-oidc.ts serves the discovery document, the JWKS, authorize, token and user-info endpoints and the switches of ARC-0049, and oidc() joins the conformance suite. Root export oidc; the export check stops refusing names that match oidc (its pattern for the generic provider goes, since REQ-0038 and REQ-0070 no longer leave it out) and its list gains oidc. The acceptance suite gains the case of goal 1 (TST-0085): the stack's copy of the example swaps shared/providers.ts for [githubForTesting(...), oidc({...})] pointing at the fake OIDC provider on loopback http with cookies.devMode, and nothing else of the example changes. docs/providers.md gains an oidc() example, the reauthentication limit when auth_time is absent and the check comparison; docs/security-model.md states the id_token checks and the limit. Owner's item (not a test, lead ruling): one real OIDC sign-in against a provider the owner already has an account with, before oidc() is called done (review 11 C); the lead proposed Google and asked the owner once, there is no answer, and it blocks nothing (BRN-0081 ruling 6). Depends on: IMP-0058, IMP-0034, IMP-0035, IMP-0036, IMP-0042 and IMP-0024. Paths it may change: packages/core/src/providers/**, packages/core/src/oauth/**, packages/core/src/cli/check.ts, packages/core/src/index.ts, packages/core/test/providers/**, packages/core/test/oauth/**, packages/core/test/oauth-state/**, packages/core/test/reverify/**, packages/core/test/cli-check/**, packages/core/test-support/fake-oidc.ts, packages/core/test-support/fake-oidc.test.ts, packages/core/test-support/index.ts, tests/acceptance/app/**, tests/acceptance/exports/**, docs/providers.md, docs/security-model.md, docs/command-line.md, and, as built and accepted at review, packages/core/test/handler/create-auth.test.ts and examples/tanstack-convex/test/auth-config.test.ts (each pins the root export list, which gained oidc). Done when: pnpm test:core test/providers test/oauth test/oauth-state test/reverify test/cli-check test-support passes (TST-0083, TST-0084), and after pnpm build, node tests/acceptance/exports/check-exports.mjs passes and pnpm test:browser --grep \"second provider\" passes in Chromium, Firefox and WebKit (TST-0085). Role: complex-coding. Review: security review (auth logic, tokens and secrets), covering only what this branch changes; the docs files it changes get an ordinary review. Tests it writes: TST-0083, TST-0084, TST-0085. As built (merged as d72a6fe, branch commit 1fe2610; records pass 13). oidc({id, label, issuer, authorizationEndpoint, tokenEndpoint, jwksUri, userinfoEndpoint?, scopes?, profile?}) in packages/core/src/providers/oidc.ts checks its options at the call and throws a TypeError naming the option, never its value; scopes default to openid, profile and email and must include openid; profile maps login, name, avatarUrl, email and emailVerified to claim paths (defaults preferred_username, name, picture, email and email_verified), providerUserId is always the id_token's sub, and a configured user-info endpoint's sub must equal it, its fields taking priority. The option checks oauth2() and oidc() share moved to packages/core/src/providers/options.ts. The client authenticates at the token endpoint by client_secret_basic only. packages/core/src/providers/id-token.ts checks the id_token in ARC-0041's order, the first failure ending it with the one oauth_failed: three base64url parts and JSON header and payload; alg from an allow-list of RS256 and ES256 read from the header and never from a key, so none, every HS* and anything else are refused before the JWKS is fetched; the JWKS fetched on every callback under the shared request rule and nothing kept between calls; the candidate keys those of the alg's key type, narrowed by kid when the header has one; iss exactly, aud containing the client id, and azp equal to the client id when there are several audiences; exp and iat with clockSkewSeconds; sub of 1 to 255 characters; the nonce compared with the sealed one in constant time; for a reverification, a present auth_time no earlier than the start minus the skew. The developer's choices where ARC-0041 left room, passed at review: a header with crit is refused; azp is checked whenever it is present, not only with several audiences; a key whose use is anything but sig is not used. The nonce is 32 random bytes in base64url, made at every start whatever the provider's kind and sealed in the attempt; openFlow refuses an attempt without one. A reverification through oidc() sends prompt=login and max_age=0, and a stale auth_time is refused with lastVerifiedAt unchanged. evo-auth check, under the heading OpenID Connect discovery, reads each oidc() provider's {issuer}/.well-known/openid-configuration and compares it with the configured issuer and endpoints by name; a difference, a token_endpoint_auth_methods_supported list without client_secret_basic, or a document it cannot read is a problem (exit 1); it finds oidc() providers through a registry inside the provider module keyed by the provider's fetchProfile, and nothing is discovered at run time. Every provider response, the JWKS included, is read through readBounded in packages/core/src/providers/request.ts: a Content-Length over 1 MiB (MAX_RESPONSE_BYTES) is refused, and a body that passes 1 MiB while it is read is cancelled and refused. packages/core/test-support/fake-oidc.ts serves the discovery document, a JWKS of two RS256 keys and one ES256 key, authorize, token (checking the client secret, the single-use code, the redirect_uri and the PKCE verifier) and user-info, with switches for each id_token fault of TST-0083 and for failures of the token, user-info and JWKS requests; tests/acceptance/app/second-provider.spec.ts runs the case of goal 1 in Chromium, Firefox and WebKit on the stack's copy of the example with [githubForTesting(...), oidc({...})]. Known gaps from the review, logged and not work: the content type of a provider's response is not checked; oauth2() accepts tokenAuth: null and treats it as the default, client_secret_basic. The rulings that a key shorter than 2048 bits is not used for RS256 and that evo-auth check names a provider it could not compare are being built in the hardening task (BRN-0081 rulings 2 and 3). The review of the whole branch passed with no findings.",
+      "description": "Builds: oidc() of ARC-0040, ARC-0041, ARC-0042's nonce, the fake OIDC provider of ARC-0049, and check's discovery comparison of ARC-0043, including the refusal of a token_endpoint_auth_methods_supported list without client_secret_basic (review 11 A2, A3, A7, A8 and section D; build order step 3). The sealed attempt gains the nonce, made at every start and passed to authorizationUrl; ProviderTokens gains idToken; fetchProfile gets the context of ARC-0040, with reauthenticatedAfter set from the attempt's exp for a reverify callback; openFlow refuses an attempt without a nonce. oidc() sends prompt=login and max_age=0 when reauthenticate is true. The shared request module packages/core/src/providers/request.ts caps every provider response body at 1 MiB, for github(), oauth2() and oidc(), the JWKS fetch included; a larger body is the same failure as any other, oauth_failed (ARC-0009, BRN-0080 ruling 3). packages/core/test-support/fake-oidc.ts serves the discovery document, the JWKS, authorize, token and user-info endpoints and the switches of ARC-0049, and oidc() joins the conformance suite. Root export oidc; the export check stops refusing names that match oidc (its pattern for the generic provider goes, since REQ-0038 and REQ-0070 no longer leave it out) and its list gains oidc. The acceptance suite gains the case of goal 1 (TST-0085): the stack's copy of the example swaps shared/providers.ts for [githubForTesting(...), oidc({...})] pointing at the fake OIDC provider on loopback http with cookies.devMode, and nothing else of the example changes. docs/providers.md gains an oidc() example, the reauthentication limit when auth_time is absent and the check comparison; docs/security-model.md states the id_token checks and the limit. Owner's item (not a test, lead ruling): one real OIDC sign-in against a provider the owner already has an account with, before oidc() is called done (review 11 C); the lead proposed Google and asked the owner once, there is no answer, and it blocks nothing (BRN-0081 ruling 6). Depends on: IMP-0058, IMP-0034, IMP-0035, IMP-0036, IMP-0042 and IMP-0024. Paths it may change: packages/core/src/providers/**, packages/core/src/oauth/**, packages/core/src/cli/check.ts, packages/core/src/index.ts, packages/core/test/providers/**, packages/core/test/oauth/**, packages/core/test/oauth-state/**, packages/core/test/reverify/**, packages/core/test/cli-check/**, packages/core/test-support/fake-oidc.ts, packages/core/test-support/fake-oidc.test.ts, packages/core/test-support/index.ts, tests/acceptance/app/**, tests/acceptance/exports/**, docs/providers.md, docs/security-model.md, docs/command-line.md, and, as built and accepted at review, packages/core/test/handler/create-auth.test.ts and examples/tanstack-convex/test/auth-config.test.ts (each pins the root export list, which gained oidc). Done when: pnpm test:core test/providers test/oauth test/oauth-state test/reverify test/cli-check test-support passes (TST-0083, TST-0084), and after pnpm build, node tests/acceptance/exports/check-exports.mjs passes and pnpm test:browser --grep \"second provider\" passes in Chromium, Firefox and WebKit (TST-0085). Role: complex-coding. Review: security review (auth logic, tokens and secrets), covering only what this branch changes; the docs files it changes get an ordinary review. Tests it writes: TST-0083, TST-0084, TST-0085. As built (merged as d72a6fe, branch commit 1fe2610; records pass 13). oidc({id, label, issuer, authorizationEndpoint, tokenEndpoint, jwksUri, userinfoEndpoint?, scopes?, profile?}) in packages/core/src/providers/oidc.ts checks its options at the call and throws a TypeError naming the option, never its value; scopes default to openid, profile and email and must include openid; profile maps login, name, avatarUrl, email and emailVerified to claim paths (defaults preferred_username, name, picture, email and email_verified), providerUserId is always the id_token's sub, and a configured user-info endpoint's sub must equal it, its fields taking priority. The option checks oauth2() and oidc() share moved to packages/core/src/providers/options.ts. The client authenticates at the token endpoint by client_secret_basic only. packages/core/src/providers/id-token.ts checks the id_token in ARC-0041's order, the first failure ending it with the one oauth_failed: three base64url parts and JSON header and payload; alg from an allow-list of RS256 and ES256 read from the header and never from a key, so none, every HS* and anything else are refused before the JWKS is fetched; the JWKS fetched on every callback under the shared request rule and nothing kept between calls; the candidate keys those of the alg's key type, narrowed by kid when the header has one; iss exactly, aud containing the client id, and azp equal to the client id when there are several audiences; exp and iat with clockSkewSeconds; sub of 1 to 255 characters; the nonce compared with the sealed one in constant time; for a reverification, a present auth_time no earlier than the start minus the skew. The developer's choices where ARC-0041 left room, passed at review: a header with crit is refused; azp is checked whenever it is present, not only with several audiences; a key whose use is anything but sig is not used. The nonce is 32 random bytes in base64url, made at every start whatever the provider's kind and sealed in the attempt; openFlow refuses an attempt without one. A reverification through oidc() sends prompt=login and max_age=0, and a stale auth_time is refused with lastVerifiedAt unchanged. evo-auth check, under the heading OpenID Connect discovery, reads each oidc() provider's {issuer}/.well-known/openid-configuration and compares it with the configured issuer and endpoints by name; a difference, a token_endpoint_auth_methods_supported list without client_secret_basic, or a document it cannot read is a problem (exit 1); it finds oidc() providers through a registry inside the provider module keyed by the provider's fetchProfile, and nothing is discovered at run time. Every provider response, the JWKS included, is read through readBounded in packages/core/src/providers/request.ts: a Content-Length over 1 MiB (MAX_RESPONSE_BYTES) is refused, and a body that passes 1 MiB while it is read is cancelled and refused. packages/core/test-support/fake-oidc.ts serves the discovery document, a JWKS of two RS256 keys and one ES256 key, authorize, token (checking the client secret, the single-use code, the redirect_uri and the PKCE verifier) and user-info, with switches for each id_token fault of TST-0083 and for failures of the token, user-info and JWKS requests; tests/acceptance/app/second-provider.spec.ts runs the case of goal 1 in Chromium, Firefox and WebKit on the stack's copy of the example with [githubForTesting(...), oidc({...})]. Known gaps from the review, logged and not work: the content type of a provider's response is not checked; oauth2() accepts tokenAuth: null and treats it as the default, client_secret_basic. After this task merged, the hardening task (merged as ac41679, BRN-0081 rulings 2 and 3) made id-token.ts skip an RSA key whose modulus, read from the JWK's n without importing it, is shorter than 2048 bits, added the fake's short_rsa_key and enc_key switches, and made oidc() mark each fetchProfile it makes with Symbol.for(\"evo-auth.oidc\") so evo-auth check reports, as a problem, a marked provider whose settings it cannot read; a provider without the mark is neither compared nor reported. The review of the whole branch passed with no findings.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0001",
@@ -20794,8 +20794,8 @@
         {
           "id": "ARC-0041",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read ARC-0041 r1: the id_token verifier."
+          "reviewed_revision": 2,
+          "review_note": "Read ARC-0041 r2 (records pass 13): the candidate keys as merged: a key naming another alg or a use other than sig is no candidate, and an RSA key shorter than 2048 bits is not used (BRN-0081 ruling 2, ac41679); this item is updated to match where it states the same thing."
         },
         {
           "id": "ARC-0042",
@@ -20806,8 +20806,8 @@
         {
           "id": "ARC-0043",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read ARC-0043 r1: check's comparison with the discovery document."
+          "reviewed_revision": 2,
+          "review_note": "Read ARC-0043 r2 (records pass 13): check compares and reports only providers oidc() marked, and reports a marked one whose settings it cannot read (BRN-0081 ruling 3, ac41679); this item is updated to match where it states the same thing."
         },
         {
           "id": "ARC-0049",
@@ -20864,7 +20864,7 @@
         },
         {
           "revision": 3,
-          "summary": "Records pass 13: describes what is merged (d72a6fe), so the lead can mark it implemented: oidc()'s options, the id_token checks as built, the nonce, reverification, check's comparison, the 1 MiB cap, the fake and the browser case, the two test files outside the listed paths, two known gaps, and the real sign-in as BRN-0081 ruling 6 has it."
+          "summary": "Records pass 13: describes what is merged (d72a6fe), so the lead can mark it implemented: oidc()'s options, the id_token checks as built, the nonce, reverification, check's comparison, the 1 MiB cap, the fake and the browser case, the two test files outside the listed paths, two known gaps, and the real sign-in as BRN-0081 ruling 6 has it. Records pass 13: the hardening merged as ac41679 (BRN-0081 rulings 1 to 3) is described here, since this item owns it."
         }
       ]
     },
@@ -21550,8 +21550,8 @@
         {
           "id": "REQ-0029",
           "relation": "implements",
-          "reviewed_revision": 6,
-          "review_note": "Read REQ-0029 r6: the default tokens and the look of the three styled components follow the approved mockup, control outlines at 3:1."
+          "reviewed_revision": 7,
+          "review_note": "Read REQ-0029 r7 (records pass 13): five colour values differ from the mockup, not one, as styles.css holds them (IMP-0064); no change needed here."
         },
         {
           "id": "ARC-0019",
@@ -23349,8 +23349,8 @@
         {
           "id": "REQ-0029",
           "relation": "verifies",
-          "reviewed_revision": 6,
-          "review_note": "Read REQ-0029 r6: contrast with the new default tokens, control outlines included; no hard-coded colour."
+          "reviewed_revision": 7,
+          "review_note": "Read REQ-0029 r7 (records pass 13): five colour values differ from the mockup, not one, as styles.css holds them (IMP-0064); no change needed here."
         },
         {
           "id": "IMP-0064",
