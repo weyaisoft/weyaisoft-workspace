@@ -388,3 +388,19 @@ The author's rulings, which replace the matching parts of ruling 1 and of the fi
 **Test.** One case runs rotate, activate, then the rollback by the printed command; another shows `activate` refusing the old kid once its `removeAfter` has passed.
 
 **Records the ruling touches.** ARC-0007, ARC-0023, IMP-0042 and TST-0052; IMP-0017 and TST-0033 where they describe what `keys rotate` prints. The author's confidence is 94%.
+
+## 23. Addendum: the example app's port stays 3000
+
+**Question (the lead, 12 November 2026).** The example's dev server, its `publicUrl`, the docs and the browser suite all use port 3000. The owner's machine rules briefly said dev servers stay off ports 3000 to 3100, so the lead asked which port the example should use.
+
+**Ruling.** The port stays 3000 everywhere, and nothing changes. Three reasons:
+
+- **The rule that prompted the question is gone.** The line was in the owner's rules when the lead read them and had been removed when the lead checked again the same day. Nothing the owner currently requires asks for a move.
+- **`evo-auth init`'s template must match a default app.** Its `publicUrl` is for the user's own app, and a TanStack Start app's dev server listens on port 3000 unless the user changes it. A template on another port would point a new user's handshake and OAuth callback at a port nothing listens on.
+- **The example demonstrates the quick start**, so it cannot differ from it.
+
+A taken port already fails loudly, because the example's Vite config sets `strictPort: true`; it has not happened to the gate.
+
+**If the port is ever moved:** one fixed value everywhere, with no environment variable and no second code path, and the author's choice is 3210. The places that bind the port or that a user copies the URL from are the example's Vite config and `publicUrl`, the `evo-auth init` template and its test, the docs that show the URL or the callback, the snippet fixtures, the browser suite's `APP_PORT`, and `scripts/housekeeping.py` if it finds servers by port. GitHub matches a `localhost` callback exactly, port included. Literal URLs in unit tests that bind nothing are left alone.
+
+**Records the ruling touches.** None.

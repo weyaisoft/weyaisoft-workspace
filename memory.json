@@ -138,16 +138,5 @@
       ]
     }
   ],
-  "active_tasks": [
-    {
-      "id": "TASK-0005",
-      "status": "open",
-      "outcome": "No dev server this repository starts on the owner's Windows PC listens on ports 3000 to 3100: the example app and the browser suite run on a port outside that range.",
-      "acceptance_check": "pnpm check:repo passes on the default branch with the example's dev server and the browser suite on a port outside 3000 to 3100, and the docs name the same port.",
-      "evidence": [],
-      "blockers": [
-        "Which port the example documents as its default is a design question for the spec's author (DEC-0001)."
-      ]
-    }
-  ]
+  "active_tasks": []
 }

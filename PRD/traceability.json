@@ -275814,7 +275814,7 @@
           "review_note": "Starter mapping; inspect before recording content review."
         }
       ],
-      "reviewed_sha256": "51aef88a215a546823b04568f83f6235aded182218f2af6e8f123da5269de5e9"
+      "reviewed_sha256": "a2574c78a1e252f7f0beadc50e08828bbc9de6d6945d676a607df9df8792e020"
     },
     {
       "path": "decisions.json",
@@ -275872,7 +275872,7 @@
           "review_note": "Starter mapping; inspect before recording content review."
         }
       ],
-      "reviewed_sha256": "78e2f414b933eaaffbf87e82a3c423544540c577213899ad83aab3c3557c2d64"
+      "reviewed_sha256": "a72188d88327f961ad6e19fac3b882d122baaf93facbca71075cf4cdfe072444"
     },
     {
       "path": "patterns.json",
@@ -291283,7 +291283,7 @@
           "review_note": "Mapped when the file was added; reviewed against revision 4."
         }
       ],
-      "reviewed_sha256": "272ec51928fb30eee0f306643477049bfa1ab6a8e5365ce35c0c528f0c0863af"
+      "reviewed_sha256": "806a3757e92c04bd00d06c189cd17576d70cf4b0ee1fec24bc90f2a20f823dc4"
     },
     {
       "path": "packages/core/src/secrets/bind.ts",

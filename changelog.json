@@ -884,6 +884,36 @@
         "Logged, not fixed: no gate type-checks the test folders; cookies.prefix has no length limit; stale comments in pipeline/issue.ts, storage/flows/admin.ts and storage/records.ts; the provider starts twice on the example's dev server (the source's comments say React runs the effect twice there; not checked); pnpm test leaves an empty temp/cli-test folder; a generated route file shows as modified after the example's build through line endings alone; the release script creates the local tag before the push, and its cookie gate prints the record's commit without comparing it with HEAD; the last step of revoke.spec.ts cannot fail on its own; no test fails if the spawn-time bound of the leftover check is dropped; refresh.spec.ts relies on a page round trip and a 120 ms pause for the traffic watcher to see a request; IMP-0024's three fixture folders under scripts/fixtures are outside its listed paths; the stale sentences in implemented or historical items that BRN-0066 lists.",
         "Owner's items: the go-ahead for each release and a git remote named origin to release to; what a public copy of the repository includes (the public check's script, AGENTS.md and the planning records name other projects, and one spike note holds drive-letter paths); the leftover worktree folders; the LICENSE copyright holder; a GitHub OAuth app."
       ]
+    },
+    {
+      "date": "2026-11-12",
+      "task_id": "TASK-0005",
+      "status": "partial",
+      "summary": "Withdrawn with no change to the product. The task was opened to move the example's dev server and the browser suite off port 3000 after the owner's machine rules said dev servers stay off ports 3000 to 3100. The rule was gone from the owner's rules when the lead checked again the same day, and the spec's author agreed the port stays 3000 (review 10 section 23).",
+      "changes": [
+        "Review 10 section 23 records the question, the ruling that the port stays 3000 everywhere, and the author's plan if it is ever moved: one fixed port, 3210, in the places the section lists.",
+        "Why 3000 stays: evo-auth init's template sets the publicUrl for the user's own app, and a TanStack Start app's dev server listens on port 3000 unless the user changes it; the example demonstrates the quick start and cannot differ from it. The author first ruled for 3210 and withdrew that when the lead pointed this out.",
+        "Lead error: the task was opened from a rule read once. A rule that changes what is built is checked against the live rule files before a task is opened on it."
+      ],
+      "verification": [
+        {
+          "check": "search of the owner's current rule files for the port rule, by the lead",
+          "result": "pass",
+          "details": "No line naming port 3000 is in the global rules file or the four owner skills. The line was in the owner-machine skill as loaded earlier the same day."
+        },
+        {
+          "check": "validate_traceability.py, validate_records.py --ready, pnpm check:docs",
+          "result": "pass",
+          "details": "Records and the design note only; no source file changed."
+        }
+      ],
+      "evidence": [
+        "the spec author's thread, runs 65 and 66",
+        ".design/evo-auth-spec-review-10.md"
+      ],
+      "remaining_work": [
+        "None for this task. If the port is ever moved, section 23 holds the plan."
+      ]
     }
   ]
 }
