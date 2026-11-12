@@ -33,7 +33,7 @@ import {
 installComponents();
 
 const rows = (root: ParentNode): HTMLElement[] => [...root.querySelectorAll<HTMLElement>(".evo-session-row")];
-const revokeButtons = (root: ParentNode): HTMLButtonElement[] => [...root.querySelectorAll<HTMLButtonElement>("button.evo-revoke-button")];
+const revokeButtons = (root: ParentNode): HTMLButtonElement[] => [...root.querySelectorAll<HTMLButtonElement>(".evo-session-row button.evo-revoke-button")];
 
 describe("UserProfile states", () => {
   it("renders nothing while the provider is loading and when signed out, and asks for nothing", async () => {
@@ -75,7 +75,7 @@ describe("UserProfile states", () => {
     const active = list[1]?.querySelector("time");
     expect(active?.getAttribute("datetime")).toBe(new Date(NOW - 3_600_000 * 2).toISOString());
     expect(active?.textContent).toBe(`Last active ${new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" }).format(NOW - 3_600_000 * 2)}`);
-    expect(tab.container.textContent).not.toContain("This list may be incomplete.");
+    expect(tab.container.textContent).not.toContain("Showing your 100 most recent sessions");
   });
 
   it("a revoke control on every other session and none on this one, each named for its device", async () => {
@@ -88,10 +88,10 @@ describe("UserProfile states", () => {
     ]);
   });
 
-  it("a truncated list says it may be incomplete", async () => {
+  it("a truncated list says it shows the 100 most recent sessions", async () => {
     loadedProfile(THREE_SESSIONS, true);
     const tab = await mount(UserProfile);
-    expect(byText(tab.container, ".evo-notice", "This list may be incomplete.")).toBeDefined();
+    expect(byText(tab.container, ".evo-notice", "Showing your 100 most recent sessions")).toBeDefined();
   });
 
   it("an account whose provider is not in the public config shows the provider id", async () => {
@@ -166,7 +166,7 @@ describe("UserProfile states", () => {
   it("every control is reached by Tab in a sensible order", async () => {
     loadedProfile();
     const tab = await mount(UserProfile);
-    expect(tabOrder(tab.container).map((element) => element.textContent)).toEqual(["Revoke", "Revoke", "Delete account"]);
+    expect(tabOrder(tab.container).map((element) => element.textContent)).toEqual(["Revoke", "Revoke", "Sign out everywhere", "Delete account"]);
   });
 
   it("goes when the user signs out", async () => {

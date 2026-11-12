@@ -476,6 +476,12 @@
   text-underline-offset: 2px;
 }
 
+/* Sign out everywhere: on its own row under the session list, its text lined up with the text above it. */
+:where(.evo-section > .evo-revoke-button) {
+  margin-block-start: var(--evo-space-2);
+  margin-inline-start: calc(-1 * var(--evo-space-1));
+}
+
 :where(.evo-revoke-button:hover, .evo-retry-button:hover, .evo-reverify-button:hover) {
   background: var(--evo-color-bg-subtle);
 }

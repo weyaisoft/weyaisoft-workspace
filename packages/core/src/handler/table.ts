@@ -8,7 +8,7 @@
 import type { ConfigProvider } from "../config/index.js";
 
 /** The routes, by the function each one runs. */
-export type RouteName = "start" | "callback" | "handshake" | "token" | "signout" | "me" | "sessions" | "revoke" | "delete" | "jwks";
+export type RouteName = "start" | "callback" | "handshake" | "token" | "signout" | "me" | "sessions" | "revoke" | "revokeAll" | "delete" | "jwks";
 
 /** One path of the table: the route it runs, its methods (the Allow header of a 405) and whether it reads a query. */
 export interface RouteEntry {
@@ -32,6 +32,7 @@ const FIXED: ReadonlyMap<string, RouteEntry> = new Map([
   ["/me", entry("me", GET, false)],
   ["/sessions", entry("sessions", GET, false)],
   ["/sessions/revoke", entry("revoke", POST, false)],
+  ["/sessions/revoke-all", entry("revokeAll", POST, false)],
   ["/account/delete", entry("delete", POST, false)],
   ["/.well-known/jwks.json", entry("jwks", GET, false)],
 ]);

@@ -30,6 +30,7 @@ const TABLE: readonly (readonly [path: string, allow: string])[] = [
   ["/me", "GET"],
   ["/sessions", "GET"],
   ["/sessions/revoke", "POST"],
+  ["/sessions/revoke-all", "POST"],
   ["/account/delete", "POST"],
   ["/.well-known/jwks.json", "GET"],
 ];
@@ -62,6 +63,9 @@ describe("404 for every near-miss path", () => {
     ["another letter case in a provider path", "/github/Start"],
     ["a query on a path that reads none", "/me?x=1"],
     ["a query on the token path", "/token?x=1"],
+    ["a query on the revoke-all path", "/sessions/revoke-all?userId=x"],
+    ["the revoke-all path with a trailing slash", "/sessions/revoke-all/"],
+    ["the revoke-all path in another letter case", "/sessions/Revoke-All"],
     ["a query on the JWKS path", "/.well-known/jwks.json?v=2"],
     ["basePath itself", ""],
     ["basePath with a trailing slash", "/"],
@@ -307,10 +311,10 @@ describe("each route's documented answer with nothing to check", () => {
     expect(rateLimitRows(world)).toBe(0);
   });
 
-  it("POST /sessions/revoke and POST /account/delete without a Bearer token: 401 unauthenticated, nothing written", async () => {
+  it("POST /sessions/revoke, POST /sessions/revoke-all and POST /account/delete without a Bearer token: 401 unauthenticated, nothing written", async () => {
     const world = await createWorld();
     const before = snapshot(world);
-    for (const path of ["/sessions/revoke", "/account/delete"]) {
+    for (const path of ["/sessions/revoke", "/sessions/revoke-all", "/account/delete"]) {
       await expectRefusal(await world.handle(request(world, path, { method: "POST", body: '{"sessionId":"x"}' })), 401, "unauthenticated");
     }
     expect(operations(world)).toEqual([]);

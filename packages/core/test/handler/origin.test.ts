@@ -7,7 +7,7 @@
 import { describe, expect, it } from "vitest";
 import { ORIGIN, type World, cookieHeader, createWorld, expectRefusal, operations, rateLimitRows, request, signInDirect, signInThrough } from "./support.js";
 
-const POST_ROUTES = ["/token", "/signout", "/sessions/revoke", "/account/delete"] as const;
+const POST_ROUTES = ["/token", "/signout", "/sessions/revoke", "/sessions/revoke-all", "/account/delete"] as const;
 
 /** The refused Origin values, each with how it differs from the one listed origin, https://app.example.com. */
 const REFUSED: readonly (readonly [what: string, headers: (headers: Headers) => void])[] = [
@@ -105,13 +105,16 @@ describe("only the listed origin passes", () => {
     expect(operations(world)).toEqual(["signOut"]);
   });
 
-  it("POST /sessions/revoke and POST /account/delete with the listed Origin reach their routes", async () => {
+  it("POST /sessions/revoke, POST /account/delete and POST /sessions/revoke-all with the listed Origin reach their routes", async () => {
     const world = await createWorld();
     const { bearer } = await signedIn(world);
     const revoke = await world.handle(request(world, "/sessions/revoke", { method: "POST", origin: ORIGIN, bearer, body: '{"sessionId":"AAAAAAAAAAAAAAAAAAAAAA"}' }));
     await expectRefusal(revoke, 404, "not_found");
     const remove = await world.handle(request(world, "/account/delete", { method: "POST", origin: ORIGIN, bearer }));
     await expectRefusal(remove, 403, "reverification_required");
+    const all = await world.handle(request(world, "/sessions/revoke-all", { method: "POST", origin: ORIGIN, bearer }));
+    expect(all.status).toBe(200);
+    expect(await all.json()).toEqual({ revoked: true });
   });
 
   it("an origin listed in allowedOrigins besides the default passes, and the default still does", async () => {

@@ -212,14 +212,14 @@ Every setting appears once, in the order the definition lists it.
 - Type: `integer`
 - Default: `30`
 - Limits: a whole number from 1 to 1000000
-- Description: Requests allowed per window. Self-service POSTs (session revoke, account delete) per session.
+- Description: Requests allowed per window. Self-service POSTs (session revoke, sign out everywhere, account delete) per session.
 
 #### `rateLimits.self_service.windowSeconds`
 
 - Type: `integer`
 - Default: `600`
 - Limits: a whole number from 1 to 86400 (1 day)
-- Description: Length of the fixed window in seconds. Self-service POSTs (session revoke, account delete) per session.
+- Description: Length of the fixed window in seconds. Self-service POSTs (session revoke, sign out everywhere, account delete) per session.
 
 ### `authEvents`
 
