@@ -11289,7 +11289,7 @@
           "review_note": "Mapped when the file was added; reviewed against revision 11."
         }
       ],
-      "reviewed_sha256": "fcbbff60f8a4f3e3feea16f951827def40ec310c1e6d73746e530fe870355508"
+      "reviewed_sha256": "90ab96d564e090dfd883856df4097e93376f0b2675410d72abc4c591b308505e"
     },
     {
       "path": "packages/core/src/cli/convex.ts",
@@ -12146,7 +12146,7 @@
           "review_note": "Mapped when the file was added; reviewed against revision 11."
         }
       ],
-      "reviewed_sha256": "63397f56fdecba35e15d45f9c75464f0ac2ea2bcd2239f264b035bd496e17fb1"
+      "reviewed_sha256": "efb2fd2d07f46cd21871eece9f4b7847eff33250dd3fb8a375ea80be785f15a3"
     },
     {
       "path": "packages/core/src/cli/keys.ts",
@@ -31764,7 +31764,7 @@
           "review_note": "Mapped when the file was added; reviewed against revision 10."
         }
       ],
-      "reviewed_sha256": "90a608957dbd4134dbb673b82e2415139c7f0e8bd2d1c26c4d000dd0b4e70c9c"
+      "reviewed_sha256": "b330de8153fab90d73b8a03463f527e35a2524bfb7904233eed8f2153d1a2ae4"
     },
     {
       "path": "packages/core/test/cli/skeleton.test.ts",

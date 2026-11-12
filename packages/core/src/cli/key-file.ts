@@ -96,6 +96,18 @@ function nameOnDisk(folder: string, typed: string): string {
 }
 
 /**
+ * Whether two repository paths name the same file on any file system git may meet: both are Unicode-normalised (NFC),
+ * then counted the same when their lower-cased or their upper-cased forms are equal. Comparing both cases errs
+ * towards matching, which is the safe side for a file that must not be tracked: lower-casing alone misses pairs such
+ * as the German sharp s and SS, and upper-casing alone misses pairs that only lower-casing joins.
+ */
+export function samePath(a: string, b: string): boolean {
+  const x = a.normalize("NFC");
+  const y = b.normalize("NFC");
+  return x.toLowerCase() === y.toLowerCase() || x.toUpperCase() === y.toUpperCase();
+}
+
+/**
  * Refuses unless the key file may be written, and returns where it really lands. The file's folder is resolved to its
  * real path (links and junctions followed) and an existing file to its name on disk, and the question "ignored, and
  * not tracked" goes to the repository that holds that real folder, about that real path: git runs with the real folder
@@ -103,11 +115,15 @@ function nameOnDisk(folder: string, typed: string): string {
  * the key to a file git would commit, while a project reached through a linked folder keeps working. The file itself
  * may not be a link or a folder.
  *
- * Tracked is asked of the index, so a tracked file deleted from disk and not yet committed is still found. Whether
- * letter case matters comes from the repository's own core.ignorecase (true where git found the file system
- * case-insensitive when the repository was made); when it is true, a tracked name that differs only in case counts as
- * this file. git check-ignore answers 0 for an ignored path, 1 for a path that is not ignored or is tracked, and 128
- * when the folder is in no repository.
+ * Tracked is answered from the whole index of that repository, so a tracked file deleted from disk and not yet
+ * committed is still found. The target's path from the repository's top (the folder's prefix as git reports it, plus
+ * the name) is compared in this tool with every index path, whole path against whole path, under samePath: no
+ * pathspec and no repository setting decides whether letter case matters. Being wrongly strict is the safe side, so on
+ * a case-sensitive repository a name that differs from a tracked one only in case or Unicode form is refused too.
+ *
+ * Every git answer must be complete and expected, or nothing is written: only check-ignore's "ignored" (0) allows a
+ * write, and a failed, stopped, oversized, unterminated or undecodable answer from rev-parse or ls-files refuses.
+ * The ignore rules are asked with check-ignore --no-index, so they are judged apart from the index.
  */
 export function guardKeyFile(cwd: string, file: TargetFile): TargetFile {
   const folder = realFolderOf(file.path);
@@ -131,24 +147,47 @@ export function guardKeyFile(cwd: string, file: TargetFile): TargetFile {
   const realPath = join(folder, name);
   const real: TargetFile = { path: realPath, shown: shownFrom(realCwd, realPath) };
 
-  const asked = runHidden("git", ["-C", folder, "check-ignore", "-q", "--", real.path], folder);
-  if (asked.errorCode !== null) {
+  const unreadable = new Refusal(
+    `git did not give a complete answer about ${real.shown}, so it cannot be confirmed that git will not commit it. Nothing was written; check that git works in this repository, then run the command again.`,
+  );
+
+  // Ignored: 0 is ignored, 1 is not ignored; anything else (128: the folder is in no repository) refuses. --no-index
+  // keeps the index out of this answer: check-ignore reads its argument as a pathspec, so without it a name such as
+  // .env[l] would match a tracked .envl and be reported as not ignored. Tracked is answered from the index below.
+  const asked = runHidden("git", ["-C", folder, "check-ignore", "-q", "--no-index", "--", real.path], folder);
+  if (asked.errorCode === "ENOENT") {
     throw new Refusal(
       "git could not be started. It is needed to confirm that the key file is ignored: install git and run the command again inside your project.",
     );
   }
+  if (asked.errorCode !== null) throw unreadable;
   if (asked.status !== 0 && asked.status !== 1) {
     throw new Refusal(
       `git cannot confirm that ${real.shown} is ignored: its folder is not in a git repository. Run the command inside your project's git repository and name an env file inside it that .gitignore lists.`,
     );
   }
-  const ignoreCase = runHidden("git", ["-C", folder, "config", "--bool", "core.ignorecase"], folder).stdout.trim() === "true";
-  const pathspec = `:(${ignoreCase ? "icase," : ""}literal)${name}`;
-  const listed = runHidden("git", ["-C", folder, "ls-files", "-z", "--", pathspec], folder);
-  const trackedName = listed.status === 0 ? listed.stdout.split("\0").find((path) => path !== "" && !path.includes("/")) : undefined;
-  if (trackedName !== undefined) {
+
+  // The folder's place in its repository: two lines, the way up to the top and the way down to the folder.
+  const located = runHidden("git", ["-C", folder, "rev-parse", "--show-cdup", "--show-prefix"], folder);
+  const lines = located.status === 0 && located.errorCode === null ? located.stdoutExact?.split("\n") : undefined;
+  if (lines?.length !== 3 || lines[2] !== "") throw unreadable;
+  const top = resolve(folder, lines[0]!);
+  const target = `${lines[1]!}${name}`;
+
+  // The whole index, as paths from the top: run from the top with no pathspec, each path ended by a NUL.
+  const listed = runHidden("git", ["-C", top, "ls-files", "-z"], top);
+  const listing = listed.status === 0 && listed.errorCode === null ? listed.stdoutExact : null;
+  if (listing === null || (listing !== "" && !listing.endsWith("\0"))) throw unreadable;
+  const tracked = listing.split("\0").find((path) => path !== "" && samePath(path, target));
+  if (tracked !== undefined) {
+    const trackedShown = shownFrom(realCwd, join(top, tracked));
+    if (tracked === target) {
+      throw new Refusal(
+        `${trackedShown} is tracked by git, so a key written to it could be committed. Remove it from the index with git rm --cached, make sure .gitignore lists it, then run the command again.`,
+      );
+    }
     throw new Refusal(
-      `${shownFrom(realCwd, join(folder, trackedName))} is tracked by git, so a key written to it could be committed. Remove it from the index with git rm --cached, make sure .gitignore lists it, then run the command again.`,
+      `${real.shown} would collide with ${trackedShown}, which git tracks; the two names differ only in letter case or Unicode form, so a key written to one can be committed as the other. Name an env file that differs by more than letter case, or remove the tracked file from the index with git rm --cached.`,
     );
   }
   if (asked.status === 0) return real;

@@ -3,16 +3,36 @@
 // so no path or value is ever parsed by a shell and no console window opens on Windows. Standard input carries the
 // given text and is then closed, so a child can never wait on a prompt. Secret values travel only on standard input,
 // never in the argument list, where any local user could read them from the process list.
+//
+// Output is collected up to MAX_CHILD_OUTPUT_BYTES per stream. A child that writes more is stopped and its result
+// carries the error code ENOBUFS, so a caller that needs the whole output can tell it was cut short.
 
 import { spawnSync } from "node:child_process";
+
+/** The most output read from one stream of a child: 256 MiB, far above any git index listing in practice. */
+export const MAX_CHILD_OUTPUT_BYTES = 256 * 1024 * 1024;
 
 export interface ChildResult {
   /** The exit status, or null when the program could not start or was stopped by a signal. */
   readonly status: number | null;
+  /** Standard output decoded as UTF-8, with any invalid byte replaced. */
   readonly stdout: string;
+  /** Standard output decoded as UTF-8, or null when it is not valid UTF-8 throughout. */
+  readonly stdoutExact: string | null;
   readonly stderr: string;
-  /** Set when the program could not be started (for example ENOENT when it is not installed). */
+  /** Set when the program could not be started, was stopped, or wrote more than the limit (ENOBUFS). */
   readonly errorCode: string | null;
+}
+
+const exact = new TextDecoder("utf-8", { fatal: true });
+const lenient = new TextDecoder("utf-8");
+
+function decodeExact(bytes: Uint8Array): string | null {
+  try {
+    return exact.decode(bytes);
+  } catch {
+    return null;
+  }
 }
 
 /** Runs `file` with `args` in `cwd`, hidden and without a shell, writing `input` (or nothing) to standard input. */
@@ -20,16 +40,20 @@ export function runHidden(file: string, args: readonly string[], cwd: string, in
   const result = spawnSync(file, [...args], {
     cwd,
     input,
-    encoding: "utf8",
     windowsHide: true,
     shell: false,
     stdio: ["pipe", "pipe", "pipe"],
+    maxBuffer: MAX_CHILD_OUTPUT_BYTES,
   });
   const error = result.error as (Error & { code?: unknown }) | undefined;
+  const stdout = result.stdout ?? new Uint8Array();
+  const stderr = result.stderr ?? new Uint8Array();
   return {
     status: result.status,
-    stdout: result.stdout ?? "",
-    stderr: result.stderr ?? "",
-    errorCode: error === undefined ? null : typeof error.code === "string" ? error.code : "failed to start",
+    stdout: lenient.decode(stdout),
+    stdoutExact: decodeExact(stdout),
+    stderr: lenient.decode(stderr),
+    errorCode:
+      error !== undefined ? (typeof error.code === "string" ? error.code : "failed to start") : result.signal !== null ? "stopped" : null,
   };
 }

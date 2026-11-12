@@ -5,7 +5,7 @@
 // Every child process and every file opened by the command line is recorded through pass-through mocks.
 import type * as ChildProcess from "node:child_process";
 import type * as Fs from "node:fs";
-import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, symlinkSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, statSync, symlinkSync, writeFileSync } from "node:fs";
 import { dirname, join, sep } from "node:path";
 import { parseEnv } from "node:util";
 
@@ -13,6 +13,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { REPO_ROOT, gitProject, newScratch, removeScratch, runQuiet, snapshot } from "./support.js";
 import { redactValues } from "../../src/cli/convex.js";
+import { samePath } from "../../src/cli/key-file.js";
 import { USAGE, main } from "../../src/cli/main.js";
 import { ENV_VARIABLES, PROVIDER_CREDENTIALS } from "../../src/config/definition.js";
 import { jwkThumbprintSync } from "../../src/crypto/ecdsa.js";
@@ -26,12 +27,21 @@ const recorded = vi.hoisted(() => ({
   opens: [] as { path: string; flags: unknown; mode: unknown }[],
   /** The next file step of this kind fails once, as a full disk or a locked file would make it. */
   failNext: "" as "" | "rename" | "write" | "sync",
+  /**
+   * When set, sees each child the command line starts and may answer in its place, as a broken or missing git would.
+   * Nothing on the machine changes: the real git and every setting stay as they are.
+   */
+  intercept: null as
+    | null
+    | ((file: string, args: string[], options: Record<string, unknown>, actual: typeof ChildProcess.spawnSync) => unknown),
 }));
 
 vi.mock("node:child_process", async (importOriginal) => {
   const actual = await importOriginal<typeof ChildProcess>();
   const spawnSync = (file: string, args: readonly string[], options: Record<string, unknown>) => {
     recorded.spawns.push({ file, args: [...args], options });
+    const answer = recorded.intercept?.(file, [...args], options, actual.spawnSync);
+    if (answer !== undefined) return answer;
     return actual.spawnSync(file, args, options);
   };
   return { ...actual, spawnSync };
@@ -529,17 +539,6 @@ describe("evo-auth keys generate", () => {
     expect(snapshot(app)).toEqual(before);
   });
 
-  it("refuses when a tracked file of another letter case is missing from disk but still in the index", async () => {
-    const app = trackingProject(".env.Local");
-    rmSync(join(app, ".env.Local"));
-    const before = snapshot(app);
-    const result = await run(app, "keys", "generate");
-    expect(result.code).toBe(1);
-    expect(result.err).toContain(".env.Local is tracked by git");
-    expect(snapshot(app)).toEqual(before);
-    expect(existsSync(join(app, ".env.local"))).toBe(false);
-  });
-
   it("writes into an existing ignored env file under its own letter case when the name is typed in another", async () => {
     const app = project([".env.local"]);
     writeFileSync(join(app, ".env.Local"), "OTHER=1\n");
@@ -551,15 +550,177 @@ describe("evo-auth keys generate", () => {
     readEnvFile(join(app, ".env.Local"));
   });
 
-  it("treats a differently-cased tracked name as a different file when the repository is case-sensitive", async () => {
-    // This file system cannot hold .env.Local and .env.local side by side, so the tracked file is removed from disk
-    // and the repository's core.ignorecase is set to false: what git then reports decides, and .env.local is free.
-    const app = trackingProject(".env.Local");
-    rmSync(join(app, ".env.Local"));
-    runQuiet(realChild.spawnSync, "git", ["config", "core.ignorecase", "false"], app);
+  for (const setting of ["true", "false", "unset"] as const) {
+    it(`refuses when a tracked .env.Local is missing from disk, with core.ignorecase ${setting}`, async () => {
+      const app = trackingProject(".env.Local");
+      rmSync(join(app, ".env.Local"));
+      const args = setting === "unset" ? ["config", "--unset", "core.ignorecase"] : ["config", "core.ignorecase", setting];
+      runQuiet(realChild.spawnSync, "git", args, app);
+      const before = snapshot(app);
+      const result = await run(app, "keys", "generate");
+      expect(result.code).toBe(1);
+      expect(result.err).toContain(".env.local would collide with .env.Local, which git tracks");
+      expect(snapshot(app)).toEqual(before);
+      expect(existsSync(join(app, ".env.local"))).toBe(false);
+    });
+  }
+
+  it("refuses a file in a folder renamed on disk only in letter case, for keys generate and init, on disk or deleted", async () => {
+    // Cfg/.env.local is committed, then the folder is renamed to cfg on disk; git keeps Cfg/.env.local in its index.
+    const app = trackingProject("Cfg/.env.local");
+    runQuiet(realChild.spawnSync, "git", ["-c", "user.name=test", "-c", "user.email=test@example.invalid", "commit", "-q", "-m", "tracked"], app);
+    renameSync(join(app, "Cfg"), join(app, "cfg"));
+    expect(readdirSync(app)).toContain("cfg");
+    const tracked = join("Cfg", ".env.local");
+    let before = snapshot(app);
+    for (const argv of [["keys", "generate"], ["init"]]) {
+      const result = await run(app, ...argv, "--file", join("cfg", ".env.local"));
+      expect(result.code).toBe(1);
+      expect(result.err).toContain(`would collide with ${tracked}, which git tracks`);
+      expect(snapshot(app)).toEqual(before);
+    }
+    rmSync(join(app, "cfg", ".env.local"));
+    before = snapshot(app);
+    const deleted = await run(app, "keys", "generate", "--file", join("cfg", ".env.local"));
+    expect(deleted.code).toBe(1);
+    expect(deleted.err).toContain(`would collide with ${tracked}, which git tracks`);
+    expect(snapshot(app)).toEqual(before);
+  });
+
+  it("refuses a file tracked at its real path when it is named through a linked folder", async () => {
+    const app = trackingProject("real/.env.local");
+    symlinkSync(join(app, "real"), join(app, "shared"), "junction");
+    const before = snapshot(app);
+    const result = await run(app, "keys", "generate", "--file", join("shared", ".env.local"));
+    expect(result.code).toBe(1);
+    expect(result.err).toContain(`${join("real", ".env.local")} is tracked by git`);
+    expect(snapshot(app)).toEqual(before);
+  });
+
+  it("refuses a name that differs from a tracked one only by Unicode normalisation", async () => {
+    // NTFS keeps names as written, so the decomposed and the composed spelling are two different names on disk.
+    const decomposed = "café.env";
+    const composed = "café.env";
+    const app = project(["*.env"]);
+    writeFileSync(join(app, decomposed), "OTHER=1\n");
+    runQuiet(realChild.spawnSync, "git", ["add", "-f", "--", decomposed], app);
+    const before = snapshot(app);
+    const result = await run(app, "keys", "generate", "--file", composed);
+    expect(result.code).toBe(1);
+    expect(result.err).toContain(`would collide with ${decomposed}, which git tracks`);
+    expect(snapshot(app)).toEqual(before);
+  });
+
+  it("refuses a name that differs from a tracked one only by letter case outside ASCII", async () => {
+    const app = project(["*.env"]);
+    writeFileSync(join(app, "Äpfel.env"), "OTHER=1\n");
+    runQuiet(realChild.spawnSync, "git", ["add", "-f", "--", "Äpfel.env"], app);
+    rmSync(join(app, "Äpfel.env"));
+    const before = snapshot(app);
+    const result = await run(app, "keys", "generate", "--file", "äpfel.env");
+    expect(result.code).toBe(1);
+    expect(result.err).toContain("would collide with Äpfel.env, which git tracks");
+    expect(snapshot(app)).toEqual(before);
+  });
+
+  it("compares whole paths under NFC and both letter cases", () => {
+    expect(samePath("Cfg/.env.local", "cfg/.ENV.LOCAL")).toBe(true);
+    expect(samePath("café.env", "cafÉ.ENV")).toBe(true);
+    expect(samePath("straße.env", "STRASSE.env")).toBe(true);
+    expect(samePath("sub/.env.local", ".env.local")).toBe(false);
+    expect(samePath(".envl", ".env[l]")).toBe(false);
+  });
+
+  it("accepts a root .env.local when only sub/.env.local is tracked", async () => {
+    const app = trackingProject("sub/.env.local");
     const result = await run(app, "keys", "generate");
     expect(result.code).toBe(0);
-    expect(Object.keys(readEnvFile(join(app, ".env.local"))).sort()).toEqual([PUBLIC, SIGNING].sort());
+    readEnvFile(join(app, ".env.local"));
+  });
+
+  it("accepts .env[l] beside a tracked .envl when .gitignore lists .env*", async () => {
+    // A glob would match .envl for .env[l]; the comparison is literal.
+    const app = project([".env*"]);
+    writeFileSync(join(app, ".envl"), "OTHER=1\n");
+    runQuiet(realChild.spawnSync, "git", ["add", "-f", "--", ".envl"], app);
+    const result = await run(app, "keys", "generate", "--file", ".env[l]");
+    expect(result.code).toBe(0);
+    readEnvFile(join(app, ".env[l]"));
+    expect(readFileSync(join(app, ".envl"), "utf8")).toBe("OTHER=1\n");
+  });
+
+  it("accepts ignored names with a space and with a leading dash", async () => {
+    const app = project([".env local", "-env.local"]);
+    for (const name of [".env local", "-env.local"]) {
+      const result = await run(app, "keys", "generate", "--file", name);
+      expect(result.code).toBe(0);
+      readEnvFile(join(app, name));
+    }
+  });
+
+  it("accepts an ignored file in a repository whose index lists more than Node's default output limit", async () => {
+    const app = project([".env.local"]);
+    const blob = realChild.spawnSync("git", ["hash-object", "-w", "--stdin"], { cwd: app, input: "x\n", encoding: "utf8", windowsHide: true, shell: false });
+    expect(blob.status).toBe(0);
+    const sha = blob.stdout.trim();
+    const lines = Array.from({ length: 30_000 }, (_, i) => `100644 ${sha}\tbulk/d${i % 100}/a-file-with-a-longer-name-${i}.txt\n`).join("");
+    const added = realChild.spawnSync("git", ["update-index", "--add", "--index-info"], { cwd: app, input: lines, windowsHide: true, shell: false });
+    expect(added.status).toBe(0);
+    const listing = realChild.spawnSync("git", ["ls-files", "-z"], { cwd: app, windowsHide: true, shell: false, maxBuffer: 64 * 1024 * 1024 });
+    expect(listing.stdout.length).toBeGreaterThan(1024 * 1024);
+    const result = await run(app, "keys", "generate");
+    expect(result.code).toBe(0);
+    readEnvFile(join(app, ".env.local"));
+  });
+
+  describe("fails closed when git does not answer in full", () => {
+    type Spawn = typeof ChildProcess.spawnSync;
+    const failures: [string, (file: string, args: string[], options: Record<string, unknown>, actual: Spawn) => unknown, string][] = [
+      ["git is missing", (file, args, options, actual) => actual("evo-auth-test-no-such-git", args, options), "git could not be started"],
+      [
+        "ls-files fails",
+        (_file, args) => (args.includes("ls-files") ? { status: 128, signal: null, stdout: Buffer.from(""), stderr: Buffer.from("fatal: index file corrupt\n") } : undefined),
+        "git did not give a complete answer",
+      ],
+      [
+        "the ls-files listing is cut short",
+        (file, args, options, actual) => {
+          if (!args.includes("ls-files")) return undefined;
+          const full = actual(file, args, options) as { stdout: Buffer };
+          return { ...full, stdout: full.stdout.subarray(0, full.stdout.length - 3) };
+        },
+        "git did not give a complete answer",
+      ],
+      [
+        "the ls-files listing is larger than the limit",
+        (_file, args) =>
+          args.includes("ls-files")
+            ? { status: null, signal: "SIGTERM", stdout: Buffer.from("sub/"), stderr: Buffer.from(""), error: Object.assign(new Error("spawnSync git ENOBUFS"), { code: "ENOBUFS" }) }
+            : undefined,
+        "git did not give a complete answer",
+      ],
+      [
+        "rev-parse fails",
+        (_file, args) => (args.includes("rev-parse") ? { status: 128, signal: null, stdout: Buffer.from(""), stderr: Buffer.from("fatal\n") } : undefined),
+        "git did not give a complete answer",
+      ],
+    ];
+    for (const [what, intercept, message] of failures) {
+      it(`refuses and writes nothing when ${what}`, async () => {
+        const app = trackingProject("sub/.env.local");
+        const before = snapshot(app);
+        recorded.intercept = intercept;
+        try {
+          const result = await run(app, "keys", "generate");
+          expect(result.code).toBe(1);
+          expect(result.err).toContain(message);
+          expect(result.out).toBe("");
+        } finally {
+          recorded.intercept = null;
+        }
+        expect(snapshot(app)).toEqual(before);
+      });
+    }
   });
 
   for (const step of ["rename", "write", "sync"] as const) {
