@@ -4,5 +4,5 @@
 import { createFileRoute } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/")({
-  component: () => <p>EVO_AUTH example</p>,
+  component: () => <p>Example app</p>,
 });
