@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 68,
+  "revision": 69,
   "document": "implementation_plan",
   "status": "accepted",
   "title": "Implementation Plan",
@@ -26699,8 +26699,8 @@
         {
           "id": "ARC-0062",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Read ARC-0062 r2: it now records the attempts column, the backoff, the event names, the 10-second look for other processes' jobs, and the lost-lease retake as the author's ruling and not built. The records now say what IMP-0074 built, checked against the source on master e154516; its contract is unchanged."
+          "reviewed_revision": 3,
+          "review_note": "Read ARC-0062 r3: review 13 section 20 is added (phase 3 waits for a project; the lease-retake ruling is withdrawn). Nothing this item states changes. No change needed here."
         },
         {
           "id": "IMP-0073",
@@ -26955,8 +26955,8 @@
         {
           "id": "ARC-0065",
           "relation": "implements",
-          "reviewed_revision": 3,
-          "review_note": "Read ARC-0065 r3: it now states start(), close() and the as-built createServer rules. The records now say what IMP-0076 built, checked against the source on master e154516; its contract is unchanged."
+          "reviewed_revision": 4,
+          "review_note": "Read ARC-0065 r4: review 13 section 20 is added (phase 3 waits for a project; the lease-retake ruling is withdrawn). Nothing this item states changes. No change needed here."
         },
         {
           "id": "IMP-0073",

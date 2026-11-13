@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0002",
-  "revision": 40,
+  "revision": 41,
   "document": "product_requirements",
   "status": "accepted",
   "title": "Product Requirements",
@@ -9264,8 +9264,8 @@
         {
           "id": "BRN-0095",
           "relation": "derives_from",
-          "reviewed_revision": 3,
-          "review_note": "Read BRN-0095 r3: it adds section 19 (start(), and the author's ruling that a lost lease is retaken, recorded as not built under the owner's edge-case rule). This requirement is unaffected by section 19."
+          "reviewed_revision": 4,
+          "review_note": "Read BRN-0095 r4: review 13 section 20 is added (phase 3 waits for a project; the lease-retake ruling is withdrawn). Nothing this item states changes. No change needed here."
         },
         {
           "id": "REQ-0038",
@@ -9347,8 +9347,8 @@
         {
           "id": "BRN-0095",
           "relation": "derives_from",
-          "reviewed_revision": 3,
-          "review_note": "Read BRN-0095 r3: it adds section 19 (start(), and the author's ruling that a lost lease is retaken, recorded as not built under the owner's edge-case rule). This requirement is unaffected by section 19."
+          "reviewed_revision": 4,
+          "review_note": "Read BRN-0095 r4: review 13 section 20 is added (phase 3 waits for a project; the lease-retake ruling is withdrawn). Nothing this item states changes. No change needed here."
         },
         {
           "id": "REQ-0115",
@@ -9425,8 +9425,8 @@
         {
           "id": "BRN-0095",
           "relation": "derives_from",
-          "reviewed_revision": 3,
-          "review_note": "Read BRN-0095 r3: it adds section 19 (start(), and the author's ruling that a lost lease is retaken, recorded as not built under the owner's edge-case rule). The requirement's lease rule (a second server on the file refuses to start) is unchanged; retaking a lost lease is not built."
+          "reviewed_revision": 4,
+          "review_note": "Read BRN-0095 r4: review 13 section 20 is added (phase 3 waits for a project; the lease-retake ruling is withdrawn). Nothing this item states changes. No change needed here."
         },
         {
           "id": "REQ-0115",
@@ -9508,8 +9508,8 @@
         {
           "id": "BRN-0095",
           "relation": "derives_from",
-          "reviewed_revision": 3,
-          "review_note": "Read BRN-0095 r3: it adds section 19 (start(), and the author's ruling that a lost lease is retaken, recorded as not built under the owner's edge-case rule). Section 19 does not touch it; this pass's changes to it come from the merged source."
+          "reviewed_revision": 4,
+          "review_note": "Read BRN-0095 r4: review 13 section 20 is added (phase 3 waits for a project; the lease-retake ruling is withdrawn). Nothing this item states changes. No change needed here."
         },
         {
           "id": "REQ-0115",
@@ -9600,8 +9600,8 @@
         {
           "id": "BRN-0095",
           "relation": "derives_from",
-          "reviewed_revision": 3,
-          "review_note": "Read BRN-0095 r3: it adds section 19 (start(), and the author's ruling that a lost lease is retaken, recorded as not built under the owner's edge-case rule). Section 19's start() is stated in this requirement's own revision 3."
+          "reviewed_revision": 4,
+          "review_note": "Read BRN-0095 r4: review 13 section 20 is added (phase 3 waits for a project; the lease-retake ruling is withdrawn). Nothing this item states changes. No change needed here."
         },
         {
           "id": "REQ-0115",
@@ -9694,8 +9694,8 @@
         {
           "id": "BRN-0095",
           "relation": "derives_from",
-          "reviewed_revision": 3,
-          "review_note": "Read BRN-0095 r3: it adds section 19 (start(), and the author's ruling that a lost lease is retaken, recorded as not built under the owner's edge-case rule). This requirement is unaffected by section 19."
+          "reviewed_revision": 4,
+          "review_note": "Read BRN-0095 r4: review 13 section 20 is added (phase 3 waits for a project; the lease-retake ruling is withdrawn). Nothing this item states changes. No change needed here."
         },
         {
           "id": "REQ-0105",
@@ -9780,8 +9780,8 @@
         {
           "id": "BRN-0095",
           "relation": "derives_from",
-          "reviewed_revision": 3,
-          "review_note": "Read BRN-0095 r3: it adds section 19 (start(), and the author's ruling that a lost lease is retaken, recorded as not built under the owner's edge-case rule). Section 19 does not touch it; this pass's changes to it come from the merged source."
+          "reviewed_revision": 4,
+          "review_note": "Read BRN-0095 r4: review 13 section 20 is added (phase 3 waits for a project; the lease-retake ruling is withdrawn). Nothing this item states changes. No change needed here."
         },
         {
           "id": "REQ-0115",
@@ -9870,8 +9870,8 @@
         {
           "id": "BRN-0095",
           "relation": "derives_from",
-          "reviewed_revision": 3,
-          "review_note": "Read BRN-0095 r3: it adds section 19 (start(), and the author's ruling that a lost lease is retaken, recorded as not built under the owner's edge-case rule). This requirement is unaffected by section 19."
+          "reviewed_revision": 4,
+          "review_note": "Read BRN-0095 r4: review 13 section 20 is added (phase 3 waits for a project; the lease-retake ruling is withdrawn). Nothing this item states changes. No change needed here."
         },
         {
           "id": "BRN-0096",
@@ -9974,8 +9974,8 @@
         {
           "id": "BRN-0095",
           "relation": "derives_from",
-          "reviewed_revision": 3,
-          "review_note": "Read BRN-0095 r3: it adds section 19 (start(), and the author's ruling that a lost lease is retaken, recorded as not built under the owner's edge-case rule). Section 19 does not touch it; this pass's change to it comes from the merged source."
+          "reviewed_revision": 4,
+          "review_note": "Read BRN-0095 r4: review 13 section 20 is added (phase 3 waits for a project; the lease-retake ruling is withdrawn). Nothing this item states changes. No change needed here."
         },
         {
           "id": "BRN-0096",
@@ -10069,8 +10069,8 @@
         {
           "id": "BRN-0095",
           "relation": "derives_from",
-          "reviewed_revision": 3,
-          "review_note": "Read BRN-0095 r3: it adds section 19 (start(), and the author's ruling that a lost lease is retaken, recorded as not built under the owner's edge-case rule). The goal's wording is unchanged apart from the Node 26 sentence."
+          "reviewed_revision": 4,
+          "review_note": "Read BRN-0095 r4: review 13 section 20 is added (phase 3 waits for a project; the lease-retake ruling is withdrawn). Nothing this item states changes. No change needed here."
         },
         {
           "id": "BRN-0096",

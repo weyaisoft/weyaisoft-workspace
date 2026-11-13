@@ -637,7 +637,7 @@
           "review_note": "Mapped when the file was added; reviewed against revision 4."
         }
       ],
-      "reviewed_sha256": "db95f662ac3bfbcf0b160ec51dd40e6de33f5c93aa0eae0f8a6301591052b066"
+      "reviewed_sha256": "27f320a2545c4fe58e50be7e9cb947fc6fdf2ecc9514388093241af82c8832bb"
     },
     {
       "path": ".design/evo-auth-spec-review-2.md",
@@ -2982,8 +2982,8 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 3,
-          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
+          "reviewed_revision": 4,
+          "review_note": "Review 13 section 20 (2026-11-13): the author's answers after phase 2"
         },
         {
           "id": "BRN-0096",
@@ -8361,8 +8361,8 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 3,
-          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: the guide was read against the current records and the built commands, and states the as-built facts they list"
+          "reviewed_revision": 4,
+          "review_note": "Review 13 section 20 (2026-11-13): the author's answers after phase 2"
         },
         {
           "id": "BRN-0096",
@@ -12930,8 +12930,8 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 3,
-          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
+          "reviewed_revision": 4,
+          "review_note": "Review 13 section 20 (2026-11-13): the author's answers after phase 2"
         },
         {
           "id": "BRN-0096",
@@ -13324,8 +13324,8 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 3,
-          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
+          "reviewed_revision": 4,
+          "review_note": "Review 13 section 20 (2026-11-13): the author's answers after phase 2"
         },
         {
           "id": "BRN-0096",
@@ -13718,8 +13718,8 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 3,
-          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
+          "reviewed_revision": 4,
+          "review_note": "Review 13 section 20 (2026-11-13): the author's answers after phase 2"
         },
         {
           "id": "BRN-0096",
@@ -14112,8 +14112,8 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 3,
-          "review_note": "Read BRN-0095 r3: records pass 22 adds what was built (createServer start(), how phase 2 was built and its known gaps, the webhook details as built); nothing this file does is affected."
+          "reviewed_revision": 4,
+          "review_note": "Review 13 section 20 (2026-11-13): the author's answers after phase 2"
         },
         {
           "id": "BRN-0096",
@@ -14506,8 +14506,8 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 3,
-          "review_note": "Read BRN-0095 r3: records pass 22 adds what was built (createServer start(), how phase 2 was built and its known gaps, the webhook details as built); nothing this file does is affected."
+          "reviewed_revision": 4,
+          "review_note": "Review 13 section 20 (2026-11-13): the author's answers after phase 2"
         },
         {
           "id": "BRN-0096",
@@ -14900,8 +14900,8 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 3,
-          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
+          "reviewed_revision": 4,
+          "review_note": "Review 13 section 20 (2026-11-13): the author's answers after phase 2"
         },
         {
           "id": "BRN-0096",
@@ -15294,8 +15294,8 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 3,
-          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
+          "reviewed_revision": 4,
+          "review_note": "Review 13 section 20 (2026-11-13): the author's answers after phase 2"
         },
         {
           "id": "BRN-0096",
@@ -15688,8 +15688,8 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 3,
-          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
+          "reviewed_revision": 4,
+          "review_note": "Review 13 section 20 (2026-11-13): the author's answers after phase 2"
         },
         {
           "id": "BRN-0096",
@@ -16082,8 +16082,8 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 3,
-          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
+          "reviewed_revision": 4,
+          "review_note": "Review 13 section 20 (2026-11-13): the author's answers after phase 2"
         },
         {
           "id": "BRN-0096",
@@ -16476,8 +16476,8 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 3,
-          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
+          "reviewed_revision": 4,
+          "review_note": "Review 13 section 20 (2026-11-13): the author's answers after phase 2"
         },
         {
           "id": "BRN-0096",
@@ -16870,8 +16870,8 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 3,
-          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
+          "reviewed_revision": 4,
+          "review_note": "Review 13 section 20 (2026-11-13): the author's answers after phase 2"
         },
         {
           "id": "BRN-0096",
@@ -17264,8 +17264,8 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 3,
-          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
+          "reviewed_revision": 4,
+          "review_note": "Review 13 section 20 (2026-11-13): the author's answers after phase 2"
         },
         {
           "id": "BRN-0096",
@@ -17658,8 +17658,8 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 3,
-          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
+          "reviewed_revision": 4,
+          "review_note": "Review 13 section 20 (2026-11-13): the author's answers after phase 2"
         },
         {
           "id": "BRN-0096",
@@ -18052,8 +18052,8 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 3,
-          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
+          "reviewed_revision": 4,
+          "review_note": "Review 13 section 20 (2026-11-13): the author's answers after phase 2"
         },
         {
           "id": "BRN-0096",
@@ -18446,8 +18446,8 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 3,
-          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
+          "reviewed_revision": 4,
+          "review_note": "Review 13 section 20 (2026-11-13): the author's answers after phase 2"
         },
         {
           "id": "BRN-0096",
@@ -18840,8 +18840,8 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 3,
-          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
+          "reviewed_revision": 4,
+          "review_note": "Review 13 section 20 (2026-11-13): the author's answers after phase 2"
         },
         {
           "id": "BRN-0096",
@@ -19234,8 +19234,8 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 3,
-          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
+          "reviewed_revision": 4,
+          "review_note": "Review 13 section 20 (2026-11-13): the author's answers after phase 2"
         },
         {
           "id": "BRN-0096",
@@ -19628,8 +19628,8 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 3,
-          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
+          "reviewed_revision": 4,
+          "review_note": "Review 13 section 20 (2026-11-13): the author's answers after phase 2"
         },
         {
           "id": "BRN-0096",
@@ -20022,8 +20022,8 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 3,
-          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
+          "reviewed_revision": 4,
+          "review_note": "Review 13 section 20 (2026-11-13): the author's answers after phase 2"
         },
         {
           "id": "BRN-0096",
@@ -20416,8 +20416,8 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 3,
-          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
+          "reviewed_revision": 4,
+          "review_note": "Review 13 section 20 (2026-11-13): the author's answers after phase 2"
         },
         {
           "id": "BRN-0096",
@@ -20822,8 +20822,8 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 3,
-          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
+          "reviewed_revision": 4,
+          "review_note": "Review 13 section 20 (2026-11-13): the author's answers after phase 2"
         },
         {
           "id": "BRN-0096",
@@ -21216,8 +21216,8 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 3,
-          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
+          "reviewed_revision": 4,
+          "review_note": "Review 13 section 20 (2026-11-13): the author's answers after phase 2"
         },
         {
           "id": "BRN-0096",
@@ -21610,8 +21610,8 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 3,
-          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
+          "reviewed_revision": 4,
+          "review_note": "Review 13 section 20 (2026-11-13): the author's answers after phase 2"
         },
         {
           "id": "BRN-0096",
@@ -22004,8 +22004,8 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 3,
-          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
+          "reviewed_revision": 4,
+          "review_note": "Review 13 section 20 (2026-11-13): the author's answers after phase 2"
         },
         {
           "id": "BRN-0096",
@@ -22398,8 +22398,8 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 3,
-          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
+          "reviewed_revision": 4,
+          "review_note": "Review 13 section 20 (2026-11-13): the author's answers after phase 2"
         },
         {
           "id": "BRN-0096",
@@ -22792,8 +22792,8 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 3,
-          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
+          "reviewed_revision": 4,
+          "review_note": "Review 13 section 20 (2026-11-13): the author's answers after phase 2"
         },
         {
           "id": "BRN-0096",
@@ -23186,8 +23186,8 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 3,
-          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
+          "reviewed_revision": 4,
+          "review_note": "Review 13 section 20 (2026-11-13): the author's answers after phase 2"
         },
         {
           "id": "BRN-0096",
@@ -23580,8 +23580,8 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 3,
-          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
+          "reviewed_revision": 4,
+          "review_note": "Review 13 section 20 (2026-11-13): the author's answers after phase 2"
         },
         {
           "id": "BRN-0096",
@@ -23974,8 +23974,8 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 3,
-          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
+          "reviewed_revision": 4,
+          "review_note": "Review 13 section 20 (2026-11-13): the author's answers after phase 2"
         },
         {
           "id": "BRN-0096",
@@ -24368,8 +24368,8 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 3,
-          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
+          "reviewed_revision": 4,
+          "review_note": "Review 13 section 20 (2026-11-13): the author's answers after phase 2"
         },
         {
           "id": "BRN-0096",
@@ -24762,8 +24762,8 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 3,
-          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
+          "reviewed_revision": 4,
+          "review_note": "Review 13 section 20 (2026-11-13): the author's answers after phase 2"
         },
         {
           "id": "BRN-0096",
@@ -25156,8 +25156,8 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 3,
-          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
+          "reviewed_revision": 4,
+          "review_note": "Review 13 section 20 (2026-11-13): the author's answers after phase 2"
         },
         {
           "id": "BRN-0096",
@@ -25560,8 +25560,8 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 3,
-          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
+          "reviewed_revision": 4,
+          "review_note": "Review 13 section 20 (2026-11-13): the author's answers after phase 2"
         },
         {
           "id": "BRN-0096",
@@ -25964,8 +25964,8 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 3,
-          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
+          "reviewed_revision": 4,
+          "review_note": "Review 13 section 20 (2026-11-13): the author's answers after phase 2"
         },
         {
           "id": "BRN-0096",
@@ -26358,8 +26358,8 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 3,
-          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
+          "reviewed_revision": 4,
+          "review_note": "Review 13 section 20 (2026-11-13): the author's answers after phase 2"
         },
         {
           "id": "BRN-0096",
@@ -113053,8 +113053,8 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 3,
-          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
+          "reviewed_revision": 4,
+          "review_note": "Review 13 section 20 (2026-11-13): the author's answers after phase 2"
         },
         {
           "id": "REQ-0006",
@@ -113442,8 +113442,8 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 3,
-          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
+          "reviewed_revision": 4,
+          "review_note": "Review 13 section 20 (2026-11-13): the author's answers after phase 2"
         },
         {
           "id": "REQ-0116",
@@ -113811,8 +113811,8 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 3,
-          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
+          "reviewed_revision": 4,
+          "review_note": "Review 13 section 20 (2026-11-13): the author's answers after phase 2"
         },
         {
           "id": "REQ-0116",
@@ -114180,8 +114180,8 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 3,
-          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
+          "reviewed_revision": 4,
+          "review_note": "Review 13 section 20 (2026-11-13): the author's answers after phase 2"
         },
         {
           "id": "REQ-0116",
@@ -114549,8 +114549,8 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 3,
-          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
+          "reviewed_revision": 4,
+          "review_note": "Review 13 section 20 (2026-11-13): the author's answers after phase 2"
         },
         {
           "id": "REQ-0116",
@@ -114918,8 +114918,8 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 3,
-          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
+          "reviewed_revision": 4,
+          "review_note": "Review 13 section 20 (2026-11-13): the author's answers after phase 2"
         },
         {
           "id": "REQ-0116",
@@ -115287,8 +115287,8 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 3,
-          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
+          "reviewed_revision": 4,
+          "review_note": "Review 13 section 20 (2026-11-13): the author's answers after phase 2"
         },
         {
           "id": "REQ-0006",
@@ -115327,8 +115327,8 @@
         },
         {
           "id": "ARC-0065",
-          "reviewed_revision": 3,
-          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
+          "reviewed_revision": 4,
+          "review_note": "Review 13 section 20 (2026-11-13): the author's answers after phase 2"
         },
         {
           "id": "IMP-0076",
@@ -115676,8 +115676,8 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 3,
-          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
+          "reviewed_revision": 4,
+          "review_note": "Review 13 section 20 (2026-11-13): the author's answers after phase 2"
         },
         {
           "id": "REQ-0115",
@@ -115696,8 +115696,8 @@
         },
         {
           "id": "ARC-0065",
-          "reviewed_revision": 3,
-          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
+          "reviewed_revision": 4,
+          "review_note": "Review 13 section 20 (2026-11-13): the author's answers after phase 2"
         },
         {
           "id": "IMP-0076",
@@ -116045,8 +116045,8 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 3,
-          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
+          "reviewed_revision": 4,
+          "review_note": "Review 13 section 20 (2026-11-13): the author's answers after phase 2"
         },
         {
           "id": "REQ-0115",
@@ -116065,8 +116065,8 @@
         },
         {
           "id": "ARC-0065",
-          "reviewed_revision": 3,
-          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
+          "reviewed_revision": 4,
+          "review_note": "Review 13 section 20 (2026-11-13): the author's answers after phase 2"
         },
         {
           "id": "IMP-0076",
@@ -116434,8 +116434,8 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 3,
-          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
+          "reviewed_revision": 4,
+          "review_note": "Review 13 section 20 (2026-11-13): the author's answers after phase 2"
         },
         {
           "id": "REQ-0115",
@@ -116454,8 +116454,8 @@
         },
         {
           "id": "ARC-0065",
-          "reviewed_revision": 3,
-          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
+          "reviewed_revision": 4,
+          "review_note": "Review 13 section 20 (2026-11-13): the author's answers after phase 2"
         },
         {
           "id": "IMP-0076",
@@ -116803,8 +116803,8 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 3,
-          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
+          "reviewed_revision": 4,
+          "review_note": "Review 13 section 20 (2026-11-13): the author's answers after phase 2"
         },
         {
           "id": "REQ-0006",
@@ -116843,8 +116843,8 @@
         },
         {
           "id": "ARC-0062",
-          "reviewed_revision": 2,
-          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
+          "reviewed_revision": 3,
+          "review_note": "Review 13 section 20 (2026-11-13): the author's answers after phase 2"
         },
         {
           "id": "ARC-0063",
@@ -116883,8 +116883,8 @@
         },
         {
           "id": "ARC-0065",
-          "reviewed_revision": 3,
-          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
+          "reviewed_revision": 4,
+          "review_note": "Review 13 section 20 (2026-11-13): the author's answers after phase 2"
         },
         {
           "id": "IMP-0076",
@@ -117252,8 +117252,8 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 3,
-          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
+          "reviewed_revision": 4,
+          "review_note": "Review 13 section 20 (2026-11-13): the author's answers after phase 2"
         },
         {
           "id": "REQ-0006",
@@ -117656,8 +117656,8 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 3,
-          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
+          "reviewed_revision": 4,
+          "review_note": "Review 13 section 20 (2026-11-13): the author's answers after phase 2"
         },
         {
           "id": "REQ-0006",
@@ -117696,8 +117696,8 @@
         },
         {
           "id": "ARC-0062",
-          "reviewed_revision": 2,
-          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
+          "reviewed_revision": 3,
+          "review_note": "Review 13 section 20 (2026-11-13): the author's answers after phase 2"
         },
         {
           "id": "IMP-0073",
@@ -118080,8 +118080,8 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 3,
-          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
+          "reviewed_revision": 4,
+          "review_note": "Review 13 section 20 (2026-11-13): the author's answers after phase 2"
         },
         {
           "id": "BRN-0096",
@@ -118474,8 +118474,8 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 3,
-          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
+          "reviewed_revision": 4,
+          "review_note": "Review 13 section 20 (2026-11-13): the author's answers after phase 2"
         },
         {
           "id": "BRN-0096",
@@ -118868,8 +118868,8 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 3,
-          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
+          "reviewed_revision": 4,
+          "review_note": "Review 13 section 20 (2026-11-13): the author's answers after phase 2"
         },
         {
           "id": "BRN-0096",
@@ -119262,8 +119262,8 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 3,
-          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
+          "reviewed_revision": 4,
+          "review_note": "Review 13 section 20 (2026-11-13): the author's answers after phase 2"
         },
         {
           "id": "BRN-0096",
@@ -119646,8 +119646,8 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 3,
-          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
+          "reviewed_revision": 4,
+          "review_note": "Review 13 section 20 (2026-11-13): the author's answers after phase 2"
         },
         {
           "id": "REQ-0119",
@@ -120000,8 +120000,8 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 3,
-          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
+          "reviewed_revision": 4,
+          "review_note": "Review 13 section 20 (2026-11-13): the author's answers after phase 2"
         },
         {
           "id": "REQ-0115",
@@ -120359,8 +120359,8 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 3,
-          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
+          "reviewed_revision": 4,
+          "review_note": "Review 13 section 20 (2026-11-13): the author's answers after phase 2"
         },
         {
           "id": "REQ-0115",
@@ -120718,8 +120718,8 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 3,
-          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
+          "reviewed_revision": 4,
+          "review_note": "Review 13 section 20 (2026-11-13): the author's answers after phase 2"
         },
         {
           "id": "REQ-0058",
@@ -121082,8 +121082,8 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 3,
-          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
+          "reviewed_revision": 4,
+          "review_note": "Review 13 section 20 (2026-11-13): the author's answers after phase 2"
         },
         {
           "id": "REQ-0115",
@@ -121441,8 +121441,8 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 3,
-          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
+          "reviewed_revision": 4,
+          "review_note": "Review 13 section 20 (2026-11-13): the author's answers after phase 2"
         },
         {
           "id": "REQ-0058",
@@ -121800,8 +121800,8 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 3,
-          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
+          "reviewed_revision": 4,
+          "review_note": "Review 13 section 20 (2026-11-13): the author's answers after phase 2"
         },
         {
           "id": "REQ-0058",
@@ -122179,8 +122179,8 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 3,
-          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
+          "reviewed_revision": 4,
+          "review_note": "Review 13 section 20 (2026-11-13): the author's answers after phase 2"
         },
         {
           "id": "REQ-0072",
@@ -122538,8 +122538,8 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 3,
-          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
+          "reviewed_revision": 4,
+          "review_note": "Review 13 section 20 (2026-11-13): the author's answers after phase 2"
         },
         {
           "id": "REQ-0072",
@@ -122907,8 +122907,8 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 3,
-          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
+          "reviewed_revision": 4,
+          "review_note": "Review 13 section 20 (2026-11-13): the author's answers after phase 2"
         },
         {
           "id": "REQ-0006",
@@ -123291,8 +123291,8 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 3,
-          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
+          "reviewed_revision": 4,
+          "review_note": "Review 13 section 20 (2026-11-13): the author's answers after phase 2"
         },
         {
           "id": "REQ-0006",
@@ -123680,8 +123680,8 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 3,
-          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
+          "reviewed_revision": 4,
+          "review_note": "Review 13 section 20 (2026-11-13): the author's answers after phase 2"
         },
         {
           "id": "REQ-0006",
@@ -124845,8 +124845,8 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 3,
-          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
+          "reviewed_revision": 4,
+          "review_note": "Review 13 section 20 (2026-11-13): the author's answers after phase 2"
         },
         {
           "id": "BRN-0096",
@@ -137186,8 +137186,8 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 3,
-          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
+          "reviewed_revision": 4,
+          "review_note": "Review 13 section 20 (2026-11-13): the author's answers after phase 2"
         },
         {
           "id": "BRN-0096",
@@ -137635,8 +137635,8 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 3,
-          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
+          "reviewed_revision": 4,
+          "review_note": "Review 13 section 20 (2026-11-13): the author's answers after phase 2"
         },
         {
           "id": "BRN-0096",
@@ -138084,8 +138084,8 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 3,
-          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
+          "reviewed_revision": 4,
+          "review_note": "Review 13 section 20 (2026-11-13): the author's answers after phase 2"
         },
         {
           "id": "BRN-0096",
@@ -138533,8 +138533,8 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 3,
-          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
+          "reviewed_revision": 4,
+          "review_note": "Review 13 section 20 (2026-11-13): the author's answers after phase 2"
         },
         {
           "id": "BRN-0096",
@@ -138982,8 +138982,8 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 3,
-          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
+          "reviewed_revision": 4,
+          "review_note": "Review 13 section 20 (2026-11-13): the author's answers after phase 2"
         },
         {
           "id": "BRN-0096",
@@ -139431,8 +139431,8 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 3,
-          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
+          "reviewed_revision": 4,
+          "review_note": "Review 13 section 20 (2026-11-13): the author's answers after phase 2"
         },
         {
           "id": "BRN-0096",
@@ -139880,8 +139880,8 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 3,
-          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
+          "reviewed_revision": 4,
+          "review_note": "Review 13 section 20 (2026-11-13): the author's answers after phase 2"
         },
         {
           "id": "BRN-0096",
@@ -320798,11 +320798,11 @@
         },
         {
           "id": "DOC-0003",
-          "reviewed_revision": 41,
-          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
+          "reviewed_revision": 42,
+          "review_note": "Review 13 section 20 (2026-11-13): the author's answers after phase 2"
         }
       ],
-      "reviewed_sha256": "2892cdca378bf4b5ee81ebcb53fbed31ec857c7e2383ed1a0353673d0637198c"
+      "reviewed_sha256": "f320acc4a4c07ad284f9e113ed41270046f4344f943769c9136d2fcf33e86628"
     },
     {
       "path": "PRD/brainstorm.json",
@@ -320832,11 +320832,11 @@
         },
         {
           "id": "DOC-0001",
-          "reviewed_revision": 37,
-          "review_note": "IMP-0079 and TST-0119 marked implemented on 2026-11-13; BRN-0096 r3 records the full run and the gate's 23 steps"
+          "reviewed_revision": 38,
+          "review_note": "Review 13 section 20 (2026-11-13): the author's answers after phase 2"
         }
       ],
-      "reviewed_sha256": "de77c37d0cbfa6b1d8de5502af86d4fad7992dc506f8c19917e20d7b49ac07c2"
+      "reviewed_sha256": "8a03a8200e46d29389cf4a9ace6e4621933b22344fb81faeb8e64679f3dffef5"
     },
     {
       "path": "PRD/implementation.json",
@@ -320866,11 +320866,11 @@
         },
         {
           "id": "DOC-0004",
-          "reviewed_revision": 68,
-          "review_note": "IMP-0079 and TST-0119 marked implemented on 2026-11-13; BRN-0096 r3 records the full run and the gate's 23 steps"
+          "reviewed_revision": 69,
+          "review_note": "Review 13 section 20 (2026-11-13): the author's answers after phase 2"
         }
       ],
-      "reviewed_sha256": "b36311b80ab030173096324a8f877ea2d96066d593f897db248ed0feec59c6b5"
+      "reviewed_sha256": "98dc473e2f66c3d5305ba1c30ec8bb5c5686282f15004581bb756d02dda3554b"
     },
     {
       "path": "PRD/prd.json",
@@ -320900,11 +320900,11 @@
         },
         {
           "id": "DOC-0002",
-          "reviewed_revision": 40,
-          "review_note": "IMP-0079 and TST-0119 marked implemented on 2026-11-13; BRN-0096 r3 records the full run and the gate's 23 steps"
+          "reviewed_revision": 41,
+          "review_note": "Review 13 section 20 (2026-11-13): the author's answers after phase 2"
         }
       ],
-      "reviewed_sha256": "7f64c0400ed6d32404e8fb1229ff71a079e8f60f812d24cfc4187c27015d5f2d"
+      "reviewed_sha256": "f1e1c14009979d088701c07eb7354bf8ba08901e1713cdc2461b19f10fe0f924"
     },
     {
       "path": "PRD/traceability.json",
@@ -328897,8 +328897,8 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 3,
-          "review_note": "Read BRN-0095 r3: records pass 22 adds what was built (createServer start(), how phase 2 was built and its known gaps, the webhook details as built); nothing this file does is affected."
+          "reviewed_revision": 4,
+          "review_note": "Review 13 section 20 (2026-11-13): the author's answers after phase 2"
         },
         {
           "id": "BRN-0096",
@@ -329316,8 +329316,8 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 3,
-          "review_note": "Read BRN-0095 r3: records pass 22 adds what was built (createServer start(), how phase 2 was built and its known gaps, the webhook details as built); nothing this file does is affected."
+          "reviewed_revision": 4,
+          "review_note": "Review 13 section 20 (2026-11-13): the author's answers after phase 2"
         },
         {
           "id": "BRN-0096",
@@ -329735,8 +329735,8 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 3,
-          "review_note": "Read BRN-0095 r3: records pass 22 adds what was built (createServer start(), how phase 2 was built and its known gaps, the webhook details as built); nothing this file does is affected."
+          "reviewed_revision": 4,
+          "review_note": "Review 13 section 20 (2026-11-13): the author's answers after phase 2"
         },
         {
           "id": "BRN-0096",
@@ -330154,8 +330154,8 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 3,
-          "review_note": "Read BRN-0095 r3: records pass 22 adds what was built (createServer start(), how phase 2 was built and its known gaps, the webhook details as built); nothing this file does is affected."
+          "reviewed_revision": 4,
+          "review_note": "Review 13 section 20 (2026-11-13): the author's answers after phase 2"
         },
         {
           "id": "BRN-0096",
@@ -330573,8 +330573,8 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 3,
-          "review_note": "Read BRN-0095 r3: records pass 22 adds what was built (createServer start(), how phase 2 was built and its known gaps, the webhook details as built); nothing this file does is affected."
+          "reviewed_revision": 4,
+          "review_note": "Review 13 section 20 (2026-11-13): the author's answers after phase 2"
         },
         {
           "id": "BRN-0096",
@@ -330992,8 +330992,8 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 3,
-          "review_note": "Read BRN-0095 r3: records pass 22 adds what was built (createServer start(), how phase 2 was built and its known gaps, the webhook details as built); nothing this file does is affected."
+          "reviewed_revision": 4,
+          "review_note": "Review 13 section 20 (2026-11-13): the author's answers after phase 2"
         },
         {
           "id": "BRN-0096",
@@ -402794,8 +402794,8 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 3,
-          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
+          "reviewed_revision": 4,
+          "review_note": "Review 13 section 20 (2026-11-13): the author's answers after phase 2"
         },
         {
           "id": "REQ-0024",
@@ -403158,8 +403158,8 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 3,
-          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
+          "reviewed_revision": 4,
+          "review_note": "Review 13 section 20 (2026-11-13): the author's answers after phase 2"
         },
         {
           "id": "REQ-0024",
@@ -403527,8 +403527,8 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 3,
-          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
+          "reviewed_revision": 4,
+          "review_note": "Review 13 section 20 (2026-11-13): the author's answers after phase 2"
         },
         {
           "id": "REQ-0118",
@@ -403881,8 +403881,8 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 3,
-          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
+          "reviewed_revision": 4,
+          "review_note": "Review 13 section 20 (2026-11-13): the author's answers after phase 2"
         },
         {
           "id": "REQ-0118",
@@ -404235,8 +404235,8 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 3,
-          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
+          "reviewed_revision": 4,
+          "review_note": "Review 13 section 20 (2026-11-13): the author's answers after phase 2"
         },
         {
           "id": "REQ-0118",
@@ -404594,8 +404594,8 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 3,
-          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
+          "reviewed_revision": 4,
+          "review_note": "Review 13 section 20 (2026-11-13): the author's answers after phase 2"
         },
         {
           "id": "REQ-0118",
@@ -404953,8 +404953,8 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 3,
-          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
+          "reviewed_revision": 4,
+          "review_note": "Review 13 section 20 (2026-11-13): the author's answers after phase 2"
         },
         {
           "id": "REQ-0118",
@@ -405312,8 +405312,8 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 3,
-          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
+          "reviewed_revision": 4,
+          "review_note": "Review 13 section 20 (2026-11-13): the author's answers after phase 2"
         },
         {
           "id": "REQ-0118",
@@ -405671,8 +405671,8 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 3,
-          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
+          "reviewed_revision": 4,
+          "review_note": "Review 13 section 20 (2026-11-13): the author's answers after phase 2"
         },
         {
           "id": "REQ-0117",
@@ -405686,8 +405686,8 @@
         },
         {
           "id": "ARC-0062",
-          "reviewed_revision": 2,
-          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
+          "reviewed_revision": 3,
+          "review_note": "Review 13 section 20 (2026-11-13): the author's answers after phase 2"
         },
         {
           "id": "IMP-0074",
@@ -406035,8 +406035,8 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 3,
-          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
+          "reviewed_revision": 4,
+          "review_note": "Review 13 section 20 (2026-11-13): the author's answers after phase 2"
         },
         {
           "id": "REQ-0117",
@@ -406389,8 +406389,8 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 3,
-          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
+          "reviewed_revision": 4,
+          "review_note": "Review 13 section 20 (2026-11-13): the author's answers after phase 2"
         },
         {
           "id": "REQ-0117",
@@ -406743,8 +406743,8 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 3,
-          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
+          "reviewed_revision": 4,
+          "review_note": "Review 13 section 20 (2026-11-13): the author's answers after phase 2"
         },
         {
           "id": "REQ-0117",
@@ -407097,8 +407097,8 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 3,
-          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
+          "reviewed_revision": 4,
+          "review_note": "Review 13 section 20 (2026-11-13): the author's answers after phase 2"
         },
         {
           "id": "REQ-0117",
@@ -407451,8 +407451,8 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 3,
-          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
+          "reviewed_revision": 4,
+          "review_note": "Review 13 section 20 (2026-11-13): the author's answers after phase 2"
         },
         {
           "id": "REQ-0116",
@@ -407810,8 +407810,8 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 3,
-          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
+          "reviewed_revision": 4,
+          "review_note": "Review 13 section 20 (2026-11-13): the author's answers after phase 2"
         },
         {
           "id": "REQ-0116",
@@ -408169,8 +408169,8 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 3,
-          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
+          "reviewed_revision": 4,
+          "review_note": "Review 13 section 20 (2026-11-13): the author's answers after phase 2"
         },
         {
           "id": "REQ-0116",
@@ -408528,8 +408528,8 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 3,
-          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
+          "reviewed_revision": 4,
+          "review_note": "Review 13 section 20 (2026-11-13): the author's answers after phase 2"
         },
         {
           "id": "REQ-0116",
@@ -408892,8 +408892,8 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 3,
-          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
+          "reviewed_revision": 4,
+          "review_note": "Review 13 section 20 (2026-11-13): the author's answers after phase 2"
         },
         {
           "id": "BRN-0096",
@@ -409276,8 +409276,8 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 3,
-          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
+          "reviewed_revision": 4,
+          "review_note": "Review 13 section 20 (2026-11-13): the author's answers after phase 2"
         },
         {
           "id": "REQ-0116",
@@ -409645,8 +409645,8 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 3,
-          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
+          "reviewed_revision": 4,
+          "review_note": "Review 13 section 20 (2026-11-13): the author's answers after phase 2"
         },
         {
           "id": "REQ-0116",
@@ -410014,8 +410014,8 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 3,
-          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
+          "reviewed_revision": 4,
+          "review_note": "Review 13 section 20 (2026-11-13): the author's answers after phase 2"
         },
         {
           "id": "REQ-0116",
@@ -410383,8 +410383,8 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 3,
-          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
+          "reviewed_revision": 4,
+          "review_note": "Review 13 section 20 (2026-11-13): the author's answers after phase 2"
         },
         {
           "id": "REQ-0116",
@@ -410752,8 +410752,8 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 3,
-          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
+          "reviewed_revision": 4,
+          "review_note": "Review 13 section 20 (2026-11-13): the author's answers after phase 2"
         },
         {
           "id": "REQ-0116",
@@ -411131,8 +411131,8 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 3,
-          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
+          "reviewed_revision": 4,
+          "review_note": "Review 13 section 20 (2026-11-13): the author's answers after phase 2"
         },
         {
           "id": "BRN-0096",
@@ -411525,8 +411525,8 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 3,
-          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
+          "reviewed_revision": 4,
+          "review_note": "Review 13 section 20 (2026-11-13): the author's answers after phase 2"
         },
         {
           "id": "BRN-0096",
@@ -411919,8 +411919,8 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 3,
-          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
+          "reviewed_revision": 4,
+          "review_note": "Review 13 section 20 (2026-11-13): the author's answers after phase 2"
         },
         {
           "id": "BRN-0096",
@@ -412313,8 +412313,8 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 3,
-          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
+          "reviewed_revision": 4,
+          "review_note": "Review 13 section 20 (2026-11-13): the author's answers after phase 2"
         },
         {
           "id": "BRN-0096",
@@ -412697,8 +412697,8 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 3,
-          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
+          "reviewed_revision": 4,
+          "review_note": "Review 13 section 20 (2026-11-13): the author's answers after phase 2"
         },
         {
           "id": "REQ-0024",
@@ -413071,8 +413071,8 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 3,
-          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
+          "reviewed_revision": 4,
+          "review_note": "Review 13 section 20 (2026-11-13): the author's answers after phase 2"
         },
         {
           "id": "REQ-0024",
@@ -413435,8 +413435,8 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 3,
-          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
+          "reviewed_revision": 4,
+          "review_note": "Review 13 section 20 (2026-11-13): the author's answers after phase 2"
         },
         {
           "id": "REQ-0024",
@@ -413799,8 +413799,8 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 3,
-          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
+          "reviewed_revision": 4,
+          "review_note": "Review 13 section 20 (2026-11-13): the author's answers after phase 2"
         },
         {
           "id": "REQ-0024",
@@ -414163,8 +414163,8 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 3,
-          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
+          "reviewed_revision": 4,
+          "review_note": "Review 13 section 20 (2026-11-13): the author's answers after phase 2"
         },
         {
           "id": "REQ-0024",
@@ -414527,8 +414527,8 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 3,
-          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
+          "reviewed_revision": 4,
+          "review_note": "Review 13 section 20 (2026-11-13): the author's answers after phase 2"
         },
         {
           "id": "REQ-0024",
@@ -414901,8 +414901,8 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 3,
-          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
+          "reviewed_revision": 4,
+          "review_note": "Review 13 section 20 (2026-11-13): the author's answers after phase 2"
         },
         {
           "id": "REQ-0024",
@@ -415275,8 +415275,8 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 3,
-          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
+          "reviewed_revision": 4,
+          "review_note": "Review 13 section 20 (2026-11-13): the author's answers after phase 2"
         },
         {
           "id": "REQ-0024",
@@ -415649,8 +415649,8 @@
         },
         {
           "id": "BRN-0095",
-          "reviewed_revision": 3,
-          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
+          "reviewed_revision": 4,
+          "review_note": "Review 13 section 20 (2026-11-13): the author's answers after phase 2"
         },
         {
           "id": "REQ-0024",
