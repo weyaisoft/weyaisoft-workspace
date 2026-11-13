@@ -325,15 +325,22 @@ describe("lastVerifiedAt: only reverify sets it", () => {
     expect(sessionRow(world, browser.sessionId).lastVerifiedAt).toBe(world.adapter.clock.now());
   });
 
-  it("is named in the code of no flow file other than reverify's", () => {
+  // Review 11 section F point 2 changes ARC-0037's rule: reverify.ts is still the only flow that sets lastVerifiedAt to
+  // a time; link.ts reads it (a link must still be inside the reverification window) and clears it after a completed
+  // link, so one reverification covers one link. The behaviour behind this is proved by test/oauth/linking.test.ts ("a
+  // completed link clears lastVerifiedAt, so a second link without a fresh reverification is refused") and by the
+  // storage contract case "linkAccount links an account ... and clears lastVerifiedAt" on both adapters.
+  it("is named in the code of reverify's and link's flow files only, and set to a value by reverify's alone (review 11 section F)", () => {
     const folder = new URL("../../src/storage/flows/", import.meta.url);
     const code = (file: string): string =>
       readFileSync(new URL(file, folder), "utf8")
         .replace(/\/\*[\s\S]*?\*\//g, "")
         .replace(/\/\/.*$/gm, "");
-    const writers = readdirSync(folder)
-      .filter((file) => file.endsWith(".ts"))
-      .filter((file) => code(file).includes("lastVerifiedAt"));
-    expect(writers).toEqual(["reverify.ts"]);
+    const files = readdirSync(folder).filter((file) => file.endsWith(".ts"));
+    expect(files.filter((file) => code(file).includes("lastVerifiedAt"))).toEqual(["link.ts", "reverify.ts"]);
+    // A write of a value: a property `lastVerifiedAt: <anything but undefined>`, the shorthand `{ lastVerifiedAt }`, or an
+    // assignment to `.lastVerifiedAt`. Clearing it (`lastVerifiedAt: undefined`) and reading it are not writes of a value.
+    const setsValue = /\blastVerifiedAt\s*:(?!\s*undefined\b)|[{,]\s*lastVerifiedAt\s*[,}]|\.lastVerifiedAt\s*=(?!=)/;
+    expect(files.filter((file) => setsValue.test(code(file)))).toEqual(["reverify.ts"]);
   });
 });
