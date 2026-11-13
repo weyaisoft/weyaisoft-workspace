@@ -8322,10 +8322,10 @@
     },
     {
       "id": "REQ-0106",
-      "revision": 1,
+      "revision": 2,
       "kind": "requirement",
       "title": "Hub: no per-app setup, and the list of sites that may use it",
-      "description": "An app needs no registration at the hub (review 12 section 3): its client id is its own origin (scheme, host and port), it is a public client with no client secret, and PKCE with S256 is required. The hub decides which apps may use it with one setting, hub.allowedClients: exact origins; single-label wildcards such as https://*.example.com, where the star stands for exactly one label; and http://localhost or http://127.0.0.1, which match any port. It is empty by default, which refuses every app. Reason: without the list any site could use the owner's GitHub and Google apps to sign people in and receive their identity. Which sites the owner's hub allows is his call (BRN-0084: the author suggests every subdomain of his domain plus localhost, which stands until he says otherwise). The redirect_uri must be on the client id's origin. A request whose client id is not a bare origin, is http on a host other than localhost or 127.0.0.1, or is not on the list, or whose redirect_uri is not on its origin, is refused on the hub: the person sees the hub's sign-in page with the error invalid_request, and nothing is sent to the requesting site. Check: with the list empty, start a sign-in from an app and see the refusal on the hub; add the app's origin and see the same sign-in complete; start one from an origin the list does not name and see the refusal on the hub, with no redirect to that origin.",
+      "description": "An app needs no registration at the hub (review 12 section 3): its client id is its own origin (scheme, host and port), it is a public client with no client secret, and PKCE with S256 is required. The hub decides which apps may use it with one setting, hub.allowedClients: exact origins; single-label wildcards such as https://*.example.com, where the star stands for exactly one label; and http://localhost or http://127.0.0.1, which match any port. It is empty by default, which refuses every app. Reason: without the list any site could use the owner's GitHub and Google apps to sign people in and receive their identity. Which sites the owner's hub allows is his call (BRN-0084: the author suggests every subdomain of his domain plus localhost, which stands until he says otherwise). The hub's own origin is always refused, whatever the list says (review 12 section 9). The redirect_uri must be on the client id's origin. A request whose client id is not a bare origin, is http on a host other than localhost or 127.0.0.1, or is not on the list, or whose redirect_uri is not on its origin, is refused on the hub: the person sees the hub's sign-in page with the error invalid_request, and nothing is sent to the requesting site. Check: with the list empty, start a sign-in from an app and see the refusal on the hub; add the app's origin and see the same sign-in complete; start one from an origin the list does not name and see the refusal on the hub, with no redirect to that origin.",
       "status": "draft",
       "origin_ids": [
         "BRN-0002",
@@ -8393,15 +8393,19 @@
         {
           "revision": 1,
           "summary": "Drafted from review 12 (.design/evo-auth-spec-review-12.md) in records pass 14, deriving from BRN-0082, BRN-0083 and BRN-0084. Draft: accepted when the owner confirms the lead's reading of \"so server plus fallback.\" (BRN-0082)."
+        },
+        {
+          "revision": 2,
+          "summary": "Records pass 14: review 12 section 9 (the author's rulings on the drafting's choices, master 11b2617): the hub's own origin is always refused. Still draft."
         }
       ]
     },
     {
       "id": "REQ-0107",
-      "revision": 1,
+      "revision": 2,
       "kind": "requirement",
       "title": "Hub: an app's one line, evoHub({ url }), with init --hub and check",
-      "description": "An app signs in through the hub with one line of config (review 12 section 3): providers: [evoHub({ url })], where url is the hub's publicUrl. evoHub() is a preset over oidc() (REQ-0092) that fills in the hub's fixed endpoint paths and its issuer from url, sets the client id to the app's own origin (from publicUrl), and exchanges the code with no client secret (tokenAuth \"none\", which only this preset may use); the id_token checks of REQ-0093 apply unchanged. It discovers nothing at run time and needs no provider variables in the app. The label on its sign-in button is the owner's call (BRN-0084: the author suggests \"Sign in with Evo\"); the preset takes a label as any provider does. evo-auth init --hub <url> writes that line into the config it generates. evo-auth check compares the hub's discovery document with the preset's settings, as for any oidc() provider, and prints the origin the hub must allow. Check: run evo-auth init --hub with the hub's address and see the evoHub line in the new config and no provider variables for it; run evo-auth check and see the hub's discovery document compared and a line naming the app's origin for hub.allowedClients.",
+      "description": "An app signs in through the hub with one line of config (review 12 section 3): providers: [evoHub({ url })], where url is the hub's publicUrl. evoHub() is a preset over oidc() (REQ-0092) that fills in the hub's fixed endpoint paths and its issuer from url, sets the client id to the app's own origin (from publicUrl), and exchanges the code with no client secret (tokenAuth \"none\", which only this preset may use); the id_token checks of REQ-0093 apply unchanged. It discovers nothing at run time and needs no provider variables in the app. The label on its sign-in button is the owner's call (BRN-0084: the author suggests \"Sign in with Evo\"); the preset takes a label as any provider does. evo-auth init --hub <url> writes that line into the config it generates. evo-auth check compares the hub's discovery document with the preset's settings, as for any oidc() provider, prints the origin the hub must allow, and says no client secret is needed (review 12 section 9 choice 10). Check: run evo-auth init --hub with the hub's address and see the evoHub line in the new config and no provider variables for it; run evo-auth check and see the hub's discovery document compared and a line naming the app's origin for hub.allowedClients.",
       "status": "draft",
       "origin_ids": [
         "BRN-0002",
@@ -8493,6 +8497,10 @@
         {
           "revision": 1,
           "summary": "Drafted from review 12 (.design/evo-auth-spec-review-12.md) in records pass 14, deriving from BRN-0082, BRN-0083 and BRN-0084. Draft: accepted when the owner confirms the lead's reading of \"so server plus fallback.\" (BRN-0082)."
+        },
+        {
+          "revision": 2,
+          "summary": "Records pass 14: review 12 section 9 (the author's rulings on the drafting's choices, master 11b2617): check says no client secret is needed (choice 10). Still draft."
         }
       ]
     },
@@ -8765,10 +8773,10 @@
     },
     {
       "id": "REQ-0112",
-      "revision": 1,
+      "revision": 2,
       "kind": "requirement",
       "title": "Hub: the security properties",
-      "description": "The hub's security properties, written down before it is built (review 12 section 7). An authorization code is single use, lives at most 60 seconds, is stored only as a hash, and is bound to the client id, the exact redirect_uri, the PKCE challenge and the nonce; a reused code is refused. Only response_type=code with the query response mode: no implicit flow, and plain PKCE is refused. client_id must be a bare origin, https except on loopback, and on hub.allowedClients. nonce is required and copied into the id_token, and auth_time is always present. The hub's pages send frame-ancestors 'none'. The chooser page names the requesting origin (REQ-0113). The authorize route is limited per address and the token route per client and address. prompt=login and max_age=0 rerun the upstream sign-in, so an app's reverification (REQ-0097) still means a fresh round trip at the hub's provider. id_tokens and the hub's own access tokens share the signing key and are kept apart by aud, and the access-token verifier also requires sid, which an id_token never carries. Check: run the hub refusal cases of the three-browser suite and see a client the list does not name, a redirect_uri that does not match, a code used twice, a wrong PKCE verifier and a missing nonce each refused, in Chromium, Firefox and WebKit.",
+      "description": "The hub's security properties, written down before it is built (review 12 section 7). An authorization code is single use, lives at most 60 seconds, is stored only as a hash, and is bound to the client id, the exact redirect_uri, the PKCE challenge and the nonce; a reused code is refused. Only response_type=code with the query response mode: no implicit flow, and plain PKCE is refused. client_id must be a bare origin, https except on loopback, and on hub.allowedClients, and is never the hub's own origin; hub mode refuses at config validation an appId that parses as an origin, so access tokens (aud appId) and id_tokens (aud a client origin) never share an audience (review 12 section 9). nonce is required and copied into the id_token, and auth_time is always present. The hub's pages send frame-ancestors 'none'. The chooser page names the requesting origin (REQ-0113). The authorize and token routes each count refusals only, per address, 20 per 600 s, and never count a success (review 12 section 9 choice 9). The token route refuses a request whose Origin is not the client's own origin and sends no CORS headers (choice 5). prompt=login and max_age=0 rerun the upstream sign-in, so an app's reverification (REQ-0097) still means a fresh round trip at the hub's provider. id_tokens and the hub's own access tokens share the signing key and are kept apart by aud, and the access-token verifier also requires sid, which an id_token never carries. Check: run the hub refusal cases of the three-browser suite and see a client the list does not name, a redirect_uri that does not match, a code used twice, a wrong PKCE verifier and a missing nonce each refused, in Chromium, Firefox and WebKit.",
       "status": "draft",
       "origin_ids": [
         "BRN-0002",
@@ -8854,15 +8862,19 @@
         {
           "revision": 1,
           "summary": "Drafted from review 12 (.design/evo-auth-spec-review-12.md) in records pass 14, deriving from BRN-0082, BRN-0083 and BRN-0084. Draft: accepted when the owner confirms the lead's reading of \"so server plus fallback.\" (BRN-0082)."
+        },
+        {
+          "revision": 2,
+          "summary": "Records pass 14: review 12 section 9 (the author's rulings on the drafting's choices, master 11b2617): the hub's own origin is always refused by the client rule, and hub mode refuses an appId that parses as an origin, so access tokens and id_tokens never share an audience; the two buckets count refusals only, per address, 20 per 600 s (choice 9); the token route's Origin rule (choice 5). Still draft."
         }
       ]
     },
     {
       "id": "REQ-0113",
-      "revision": 1,
+      "revision": 2,
       "kind": "requirement",
       "title": "Hub: the sign-in chooser page",
-      "description": "When the hub has more than one sign-in provider, its authorize step shows a plain sign-in chooser page: the requesting site's origin, so the person sees which site is asking, and one button per hub provider (review 12 sections 1 and 7). With one provider the hub goes straight to it, so with the suggested GitHub-only start the page is not shown. The page sends frame-ancestors 'none', is keyboard operable, meets WCAG 2.2 AA contrast with the default tokens (REQ-0029), and is built and tested for desktop width only, by the owner's UI rule. Its look needs the owner's approval of the mockup PRD/mockups/REQ-0113.html before it is built; the mockup field is set when that file exists. Check: with two providers on the hub, start a sign-in from an app and see the chooser naming the app's origin with a button for each; pick one and land back in the app signed in; with one provider, see no chooser.",
+      "description": "When the hub has more than one sign-in provider, its authorize step shows a plain sign-in chooser page: the requesting site's origin, so the person sees which site is asking, and one button per hub provider (review 12 sections 1 and 7). With one provider the hub goes straight to it, so with the suggested GitHub-only start the page is not shown. The page sends frame-ancestors 'none', is keyboard operable, meets WCAG 2.2 AA contrast with the default tokens (REQ-0029), and is built and tested for desktop width only, by the owner's UI rule. Its look needs the owner's approval of the mockup PRD/mockups/REQ-0113.html before it is built; the mockup field is set when that file exists. The page shows no name or logo supplied by the app, only the origin it validated, under a strict CSP. It has a Cancel link that returns to the app with error=access_denied and the request's state. Its refused-site state, in the same approved look, is what the hub shows for a refusal found before the redirect is validated. A user already signed in to the hub skips the chooser. Not in this version: a consent screen, since only the owner's own sites are allowed (review 12 section 9). Check: with two providers on the hub, start a sign-in from an app and see the chooser naming the app's origin with a button for each; pick one and land back in the app signed in; click Cancel and land back in the app with error=access_denied; start one from a site the hub does not list and see the refused-site state; sign in again while signed in to the hub and see no chooser; with one provider, see no chooser.",
       "status": "draft",
       "origin_ids": [
         "BRN-0002",
@@ -8919,6 +8931,10 @@
         {
           "revision": 1,
           "summary": "Drafted from review 12 (.design/evo-auth-spec-review-12.md) in records pass 14, deriving from BRN-0082, BRN-0083 and BRN-0084. Draft: accepted when the owner confirms the lead's reading of \"so server plus fallback.\" (BRN-0082)."
+        },
+        {
+          "revision": 2,
+          "summary": "Records pass 14: review 12 section 9 (the author's rulings on the drafting's choices, master 11b2617): the Cancel link, the refused-site state in the same look, no consent screen, a signed-in user skips the chooser, and no app-supplied name or logo (choice 11). Still draft."
         }
       ]
     },
@@ -9007,14 +9023,14 @@
         {
           "id": "REQ-0106",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0106 r1: part of the hub build."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0106 r2 (records pass 14, review 12 section 9): the hub's own origin is always refused; carried here where this item states the same thing."
         },
         {
           "id": "REQ-0107",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0107 r1: part of the hub build."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0107 r2 (records pass 14, review 12 section 9): check says no client secret is needed; carried here where this item states the same thing."
         },
         {
           "id": "REQ-0108",
@@ -9043,14 +9059,14 @@
         {
           "id": "REQ-0112",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0112 r1: part of the hub build."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0112 r2 (records pass 14, review 12 section 9): the hub's own origin, an appId that is not an origin, refusal-only buckets per address and the token route's Origin rule; carried here where this item states the same thing."
         },
         {
           "id": "REQ-0113",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0113 r1: part of the hub build."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0113 r2 (records pass 14, review 12 section 9): Cancel, the refused-site state, no consent screen, the signed-in skip, no app-supplied name or logo; carried here where this item states the same thing."
         }
       ],
       "evidence": [],
