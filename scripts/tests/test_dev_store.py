@@ -955,6 +955,7 @@ class ProcessCreationTimeTests(unittest.TestCase):
         kernel.OpenProcess.return_value = handle
         kernel.TerminateProcess.return_value = 1
         kernel.CloseHandle.return_value = 1
+        kernel.WaitForSingleObject.return_value = 0
 
         def times(opened, creation, *_):
             self.assertEqual(opened, handle)
@@ -971,7 +972,7 @@ class ProcessCreationTimeTests(unittest.TestCase):
                 mock.patch.object(ctypes, "WinDLL", return_value=kernel, create=True), \
                 mock.patch.object(os, "kill") as kill:
             self.assertEqual(dev_store.process_creation_time(4242, terminate_if=created), created)
-        kernel.OpenProcess.assert_called_once_with(0x1001, False, 4242)
+        kernel.OpenProcess.assert_called_once_with(0x101001, False, 4242)
         self.assertIs(kernel.OpenProcess.restype, wintypes.HANDLE)
         kernel.TerminateProcess.assert_called_once_with(handle, 1)
         kernel.CloseHandle.assert_called_once_with(handle)
@@ -1069,6 +1070,21 @@ class ProcessCreationTimeTests(unittest.TestCase):
         self.assertIs(type(first), int)
         self.assertGreater(first, 0)
         self.assertEqual(dev_store.process_creation_time(os.getpid()), first)
+
+    @unittest.skipUnless(sys.platform == "win32", "Windows creation-time API")
+    def test_windows_stop_returns_once_the_process_has_let_go_of_its_files(self):
+        # --reset deletes the store's database right after stopping its backend (clear).
+        with tempfile.TemporaryDirectory() as folder:
+            held = Path(folder) / "db.sqlite3"
+            held.write_bytes(b"store")
+            # The base interpreter: a venv's python.exe is a launcher whose own child would hold the file.
+            child = subprocess.Popen([getattr(sys, "_base_executable", sys.executable), "-c", "import sys, time; f = open(sys.argv[1], 'r+b'); print('open', flush=True); "
+                                      "time.sleep(600)", str(held)], stdout=subprocess.PIPE, creationflags=dev_store.HIDDEN)
+            with child:
+                child.stdout.readline()
+                created = dev_store.process_creation_time(child.pid)
+                dev_store.process_creation_time(child.pid, terminate_if=created)
+                held.unlink()
 
 
 class AppImageReplyTests(unittest.TestCase):

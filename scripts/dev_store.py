@@ -725,7 +725,10 @@ def process_creation_time(pid, *, terminate_if=None):
     kernel.TerminateProcess.restype = wintypes.BOOL
     kernel.CloseHandle.argtypes = [wintypes.HANDLE]
     kernel.CloseHandle.restype = wintypes.BOOL
-    access = 0x1000 | (0x0001 if terminate_if is not None else 0)  # QUERY_LIMITED_INFORMATION | TERMINATE
+    kernel.WaitForSingleObject.argtypes = [wintypes.HANDLE, wintypes.DWORD]
+    kernel.WaitForSingleObject.restype = wintypes.DWORD
+    # QUERY_LIMITED_INFORMATION | TERMINATE | SYNCHRONIZE
+    access = 0x1000 | (0x100001 if terminate_if is not None else 0)
     handle = kernel.OpenProcess(access, False, pid)
     if not handle:
         raise ctypes.WinError(ctypes.get_last_error())
@@ -738,6 +741,9 @@ def process_creation_time(pid, *, terminate_if=None):
         if terminate_if is not None and created == terminate_if:
             if not kernel.TerminateProcess(handle, 1):
                 raise StopFailed(f"stopping PID {pid} failed: {ctypes.WinError(ctypes.get_last_error())}")
+            # TerminateProcess only starts the end: a stopped backend has let go of its files (clear deletes them next).
+            if kernel.WaitForSingleObject(handle, 10000) != 0:
+                raise StopFailed(f"PID {pid} was told to stop but had not exited after 10 s")
         return created
     finally:
         kernel.CloseHandle(handle)
