@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0002",
-  "revision": 37,
+  "revision": 38,
   "document": "product_requirements",
   "status": "accepted",
   "title": "Product Requirements",
@@ -9798,10 +9798,10 @@
     },
     {
       "id": "REQ-0122",
-      "revision": 1,
+      "revision": 2,
       "kind": "requirement",
       "title": "Server: the second example app and its page of users received by webhook",
-      "description": "A second example app: TanStack Start with @evo-auth/server, mounting createAuthProxy towards the server, with its own node:sqlite users table fed by webhooks and a page listing that table (review 13 section 12). The page is a new screen in the look the owner has already approved: its mockup is made and shown to him, then built (BRN-0096 ruling 4); it is built for desktop width, by the owner's UI rule. Its mockup will be PRD/mockups/REQ-0122.html; the mockup field is set when that file exists and he has approved it. The three-browser suite runs a subset against this example in all three engines (REQ-0118, REQ-0120, REQ-0117). Check: start the example and its server, sign in, open the users page and see yourself listed with the name your provider gives; delete your account and see the row go.",
+      "description": "A second example app: TanStack Start with @evo-auth/server, mounting createAuthProxy towards the server, with its own node:sqlite users table fed by webhooks and a page listing that table (review 13 section 12). The page is a new screen in the look the owner has already approved: its mockup is made and shown to him, then built (BRN-0096 ruling 4); it is built for desktop width, by the owner's UI rule. Its mockup is PRD/mockups/REQ-0122.html, drawn in that look and shown to him on 13 November 2026. The page shows only what a webhook delivers: each user's picture or initials, name, email, a Banned badge, and when the app last heard about them, with the signed-in person marked \"You\", most recently updated first, and one line saying when the last webhook arrived and its type. A webhook's user carries no login and no verified mark for the email, so the page shows neither. It has no control that changes a user. The three-browser suite runs a subset against this example in all three engines (REQ-0118, REQ-0120, REQ-0117). Check: start the example and its server, sign in, open the users page and see yourself listed with the name your provider gives; delete your account and see the row go.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -9885,8 +9885,20 @@
         {
           "revision": 1,
           "summary": "Added in records pass 20 from .design/evo-auth-spec-review-13.md (master 06d9d50, section 17 at 6b0177d). The lead accepted it on the author's ruling in review 13 (DEC-0001), phase 2 being part of the build spec the owner asked to have built."
+        },
+        {
+          "revision": 2,
+          "summary": "The mockup exists (PRD/mockups/REQ-0122.html) and the mockup field names it; the approval note says it was shown and not asked about, under the owner's rule for screens in the approved look. The description now says what the page shows, and that it shows no login or verified mark because a webhook's user (AuthApiUser) carries neither."
         }
-      ]
+      ],
+      "mockup": {
+        "path": "PRD/mockups/REQ-0122.html",
+        "approval": {
+          "state": "approved",
+          "date": "2026-11-13",
+          "note": "Not put to the owner as a question. It is drawn in the look he approved for the admin page (design B, REQ-0091) and was shown to him on 13 November 2026; by his rule a screen in the approved look is shown and built, not asked about, so the lead recorded it as approved (DEC-0001). He has said nothing about this screen itself; if he does, this requirement and its mockup change."
+        }
+      }
     },
     {
       "id": "REQ-0123",
@@ -10095,8 +10107,8 @@
         {
           "id": "REQ-0122",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0122 r1: REQ-0122 is one of the behaviours this goal covers."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0122 r2: the mockup is named and the page's content is stated as the mockup shows it (no login, no verified mark). No change needed here."
         },
         {
           "id": "REQ-0123",
