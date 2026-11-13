@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0003",
-  "revision": 43,
+  "revision": 44,
   "document": "architecture",
   "status": "accepted",
   "title": "Architecture",
@@ -10146,8 +10146,8 @@
         {
           "id": "REQ-0133",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0133 r1: REQ-0133's admin read and removal."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0133 r2: the mockup field was set; the behaviour is unchanged. No change needed here."
         },
         {
           "id": "ARC-0010",
@@ -10272,8 +10272,8 @@
         {
           "id": "REQ-0133",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0133 r1: REQ-0133 is the admin block."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0133 r2: the mockup field was set; the behaviour is unchanged. No change needed here."
         },
         {
           "id": "REQ-0134",
@@ -10284,14 +10284,14 @@
         {
           "id": "REQ-0135",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0135 r1: REQ-0135 is the SignIn button."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0135 r2: the mockup field was set; the behaviour is unchanged. No change needed here."
         },
         {
           "id": "REQ-0136",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0136 r1: REQ-0136 is the profile section, the dialog and the hook."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0136 r2: the mockup field was set; the behaviour is unchanged. No change needed here."
         },
         {
           "id": "ARC-0018",
@@ -11749,8 +11749,8 @@
         {
           "id": "REQ-0136",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0136 r1: REQ-0136's usePasskeys is a React export."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0136 r2: the mockup field was set; the behaviour is unchanged. No change needed here."
         },
         {
           "id": "REQ-0149",

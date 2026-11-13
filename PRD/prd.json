@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0002",
-  "revision": 42,
+  "revision": 43,
   "document": "product_requirements",
   "status": "accepted",
   "title": "Product Requirements",
@@ -10873,7 +10873,7 @@
     },
     {
       "id": "REQ-0133",
-      "revision": 1,
+      "revision": 2,
       "kind": "requirement",
       "title": "Passkeys on the admin page: the admin sees a user's passkeys and can remove one",
       "description": "The admin page's user view lists the user's passkeys (name, when created, when last used, synced or this device only) and an app admin can remove one; the auth event records which admin did it (review 14 section 3). It is a new screen in the look the owner has already approved: its mockup is made and shown to him, then built (BRN-0099 ruling 4), for desktop width by the owner's UI rule. Its mockup will be PRD/mockups/REQ-0133.html; the mockup field is set when that file exists and has been shown to him. Check: open the admin page, open a user who has a passkey, see it listed, remove it and see it gone and the event naming you as the admin.",
@@ -10971,8 +10971,20 @@
         {
           "revision": 1,
           "summary": "Added in records pass 23 from .design/evo-auth-spec-review-14.md (master eba9580). The lead accepted it on the author's ruling in review 14 (DEC-0001) and the owner's direction (DEC-0012)."
+        },
+        {
+          "revision": 2,
+          "summary": "The mockup exists and the mockup field names it; the lead looked at its screenshots at desktop size in light and dark and showed them to the owner. The approval note says it was shown and not asked about, under the owner's rule for screens in the approved look."
         }
-      ]
+      ],
+      "mockup": {
+        "path": "PRD/mockups/REQ-0133.html",
+        "approval": {
+          "state": "approved",
+          "date": "2026-11-13",
+          "note": "Not put to the owner as a question. It is drawn in the look he approved for the admin page (design B, REQ-0091) and was shown to him on 13 November 2026; by his rule a screen in the approved look is shown and built, not asked about, so the lead recorded it as approved (DEC-0001). He has said nothing about this screen itself; if he does, this requirement and its mockup change."
+        }
+      }
     },
     {
       "id": "REQ-0134",
@@ -11069,7 +11081,7 @@
     },
     {
       "id": "REQ-0135",
-      "revision": 1,
+      "revision": 2,
       "kind": "requirement",
       "title": "Passkeys in SignIn: a Sign in with a passkey button",
       "description": "SignIn shows \"Sign in with a passkey\" when passkeys are on in the public config and the browser has PublicKeyCredential, and starts the passkey sign-in from it (review 14 section 3). It is a new screen in the look the owner has already approved: its mockup is made and shown to him, then built (BRN-0099 ruling 4), for desktop width by the owner's UI rule. Its mockup will be PRD/mockups/REQ-0135.html; the mockup field is set when that file exists and has been shown to him. Check: with passkeys on, open the sign-in page in a browser that supports passkeys and see the button beside the providers; with passkeys off, see no button.",
@@ -11160,12 +11172,24 @@
         {
           "revision": 1,
           "summary": "Added in records pass 23 from .design/evo-auth-spec-review-14.md (master eba9580). The lead accepted it on the author's ruling in review 14 (DEC-0001) and the owner's direction (DEC-0012)."
+        },
+        {
+          "revision": 2,
+          "summary": "The mockup exists and the mockup field names it; the lead looked at its screenshots at desktop size in light and dark and showed them to the owner. The approval note says it was shown and not asked about, under the owner's rule for screens in the approved look."
         }
-      ]
+      ],
+      "mockup": {
+        "path": "PRD/mockups/REQ-0135.html",
+        "approval": {
+          "state": "approved",
+          "date": "2026-11-13",
+          "note": "Not put to the owner as a question. It is drawn in the look he approved for the admin page (design B, REQ-0091) and was shown to him on 13 November 2026; by his rule a screen in the approved look is shown and built, not asked about, so the lead recorded it as approved (DEC-0001). He has said nothing about this screen itself; if he does, this requirement and its mockup change."
+        }
+      }
     },
     {
       "id": "REQ-0136",
-      "revision": 1,
+      "revision": 2,
       "kind": "requirement",
       "title": "Passkeys in UserProfile and the confirm-identity dialog, and usePasskeys()",
       "description": "UserProfile gains a Passkeys section: a list with each passkey's name, when it was created, when it was last used and whether it is synced or on this device only, with add, rename and remove (review 14 section 3). The confirm-identity dialog offers the passkey when the user has one. A usePasskeys() hook gives an app the same list and actions. Base64url is converted by hand, not with the parse*FromJSON helpers, which older Safari lacks. The mockup covers the Passkeys section and the dialog's passkey choice. It is a new screen in the look the owner has already approved: its mockup is made and shown to him, then built (BRN-0099 ruling 4), for desktop width by the owner's UI rule. Its mockup will be PRD/mockups/REQ-0136.html; the mockup field is set when that file exists and has been shown to him. Check: open the profile, add a passkey and see it listed as this device only or synced, rename it, then start a removal and see the dialog offer the passkey to confirm your identity.",
@@ -11268,8 +11292,20 @@
         {
           "revision": 1,
           "summary": "Added in records pass 23 from .design/evo-auth-spec-review-14.md (master eba9580). The lead accepted it on the author's ruling in review 14 (DEC-0001) and the owner's direction (DEC-0012)."
+        },
+        {
+          "revision": 2,
+          "summary": "The mockup exists and the mockup field names it; the lead looked at its screenshots at desktop size in light and dark and showed them to the owner. The approval note says it was shown and not asked about, under the owner's rule for screens in the approved look."
         }
-      ]
+      ],
+      "mockup": {
+        "path": "PRD/mockups/REQ-0136.html",
+        "approval": {
+          "state": "approved",
+          "date": "2026-11-13",
+          "note": "Not put to the owner as a question. It is drawn in the look he approved for the admin page (design B, REQ-0091) and was shown to him on 13 November 2026; by his rule a screen in the approved look is shown and built, not asked about, so the lead recorded it as approved (DEC-0001). He has said nothing about this screen itself; if he does, this requirement and its mockup change."
+        }
+      }
     },
     {
       "id": "REQ-0137",
