@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0002",
-  "revision": 39,
+  "revision": 40,
   "document": "product_requirements",
   "status": "accepted",
   "title": "Product Requirements",
@@ -9876,8 +9876,8 @@
         {
           "id": "BRN-0096",
           "relation": "derives_from",
-          "reviewed_revision": 2,
-          "review_note": "Read BRN-0096 r2: it adds rulings 5 (how phase 2 was built) and 6 (the gaps the reviews logged, no task opened). No ruling changes what the users page shows."
+          "reviewed_revision": 3,
+          "review_note": "Read BRN-0096 r3: ruling 5 now records the full run on 7f6bafe and the gate's 23 steps. Nothing this item states depends on the step count. No change needed here."
         },
         {
           "id": "REQ-0115",
@@ -9980,8 +9980,8 @@
         {
           "id": "BRN-0096",
           "relation": "derives_from",
-          "reviewed_revision": 2,
-          "review_note": "Read BRN-0096 r2: it adds rulings 5 (how phase 2 was built) and 6 (the gaps the reviews logged, no task opened). No ruling changes what this requirement says beyond the log stream."
+          "reviewed_revision": 3,
+          "review_note": "Read BRN-0096 r3: ruling 5 now records the full run on 7f6bafe and the gate's 23 steps. Nothing this item states depends on the step count. No change needed here."
         },
         {
           "id": "REQ-0115",
@@ -10075,8 +10075,8 @@
         {
           "id": "BRN-0096",
           "relation": "derives_from",
-          "reviewed_revision": 2,
-          "review_note": "Read BRN-0096 r2: it adds rulings 5 (how phase 2 was built) and 6 (the gaps the reviews logged, no task opened). Ruling 3 still makes the owner's check his own."
+          "reviewed_revision": 3,
+          "review_note": "Read BRN-0096 r3: ruling 5 now records the full run on 7f6bafe and the gate's 23 steps. Nothing this item states depends on the step count. No change needed here."
         },
         {
           "id": "REQ-0115",

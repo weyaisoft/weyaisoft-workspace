@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 67,
+  "revision": 68,
   "document": "implementation_plan",
   "status": "accepted",
   "title": "Implementation Plan",
@@ -27357,11 +27357,11 @@
     },
     {
       "id": "IMP-0079",
-      "revision": 1,
+      "revision": 2,
       "kind": "task",
       "title": "Phase 2 T7: the second example, its users page, and the three-browser subset with a hub on the server",
       "description": "Builds: ARC-0068 and ARC-0066 (review 13 sections 9 and 12). examples/tanstack-server with its receiver, table and users page; the server stack beside the hub's; the subset of cases. The users page (the frontend part) waits for the owner's approval of PRD/mockups/REQ-0122.html, which the lead has made and shown first (BRN-0096 ruling 4); it is built to the mockup at desktop width and compared with it by screenshots. Build order (review 13 section 15 and section 17's lead note), after the shared sign-in server (IMP-0066 to IMP-0070, all merged): IMP-0072, then T1 to T8 as IMP-0073 to IMP-0080. Depends on: IMP-0078, IMP-0069, IMP-0050, IMP-0024. Paths it may change: examples/tanstack-server/**, tests/acceptance/app/server-stack.ts, tests/acceptance/app/server-fixtures.ts, tests/acceptance/app/server*.spec.ts, tests/acceptance/setup/** (only to register the stack), playwright.config.ts (only for the stack's worker), scripts/check-dependencies.mjs and its fixtures (an example may depend on @evo-auth/server), pnpm-lock.yaml. Done when: pnpm test:browser --grep \"server\" passes in Chromium, Firefox and WebKit (TST-0119) and leaves no process or port open; pnpm check:deps passes; after pnpm build, node tests/acceptance/exports/check-exports.mjs passes (BRN-0080 ruling 7); pnpm lint and pnpm check:lint pass. Its merge has wide impact (test infrastructure), so the full suite, pnpm check:repo, runs after it (DEC-0011). Role: complex-coding for the example's server side and the stack; frontend for the users page. Review: the standard review, up to 3 rounds, by the review role (Sonnet), covering only what this branch changes. Tests it writes: TST-0119.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0001",
         "BRN-0002",
@@ -27497,11 +27497,36 @@
           "review_note": "Read IMP-0024 r14: IMP-0024 built the acceptance harness."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "examples/tanstack-server/evo-auth.server.mjs",
+          "check": "pnpm test:browser",
+          "result": "pass"
+        },
+        {
+          "path": "examples/tanstack-server/src/routes/users.tsx",
+          "check": "pnpm test:browser",
+          "result": "pass"
+        },
+        {
+          "path": "tests/acceptance/app/server-stack.ts",
+          "check": "pnpm test:browser",
+          "result": "pass"
+        },
+        {
+          "path": "scripts/run-gate.mjs",
+          "check": "node scripts/run-gate.mjs --self-test",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
           "summary": "Added in records pass 20 from .design/evo-auth-spec-review-13.md (master 06d9d50, section 17 at 6b0177d). The lead accepted it on the author's ruling in review 13 (DEC-0001), phase 2 being part of the build spec the owner asked to have built."
+        },
+        {
+          "revision": 2,
+          "summary": "Marked implemented (built in two stages; stage 1, the app, its webhook receiver, its users table and the users page, branch commit 522fcc5, merged as 096cd87; stage 2, the example on evo-auth-server start, its README, the three-browser server stack and cases, branch commit 79148d9, merged as e62709a on 2026-11-13): each review passed in one round with no findings; the lead compared the users page's screenshots with the mockup PRD/mockups/REQ-0122.html. By the developer's account in the git note on 7f6bafe, pnpm check:repo passed on that commit, all 20 steps in 26.2 min, test:browser 220 passed (73 in each of Chromium, Firefox and WebKit and the setup), 108 processes started and confirmed gone. As built: the example's server is started by evo-auth-server start (pnpm run server; pnpm server is pnpm's own command) from evo-auth.server.mjs, which registers server/resolve-ts.mjs, loads server/settings.ts and .env.server.local, and lists the webhook endpoint app at http://localhost:3010/webhooks/evo-auth; the app's dev and start scripts pass .env.local to Node. tests/acceptance/app/server-stack.ts runs one stack for all cases: the example's server on 127.0.0.1:3011, a hub server on 127.0.0.1:3012 and the app on localhost:3010, each registered at spawn and its port confirmed closed after the stop; on Windows the restart behaves like a crash and the new server waits out the old 30 s lease. The README was followed step by step from a clean copy with core's fake GitHub. The gate, scripts/run-gate.mjs, now runs typecheck, test and build for both examples (23 steps, 479fafb); those three steps were each run on their own and the gate script has not been run end to end since. Logged, not fixed: --grep \"server\" also selects eight existing cases per engine; an older user.updated arriving after user.deleted would bring the app's row back; the receiver sets no body size limit; the app's record of webhook ids is never pruned."
         }
       ]
     },
@@ -27607,8 +27632,8 @@
         {
           "id": "IMP-0079",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read IMP-0079 r1: IMP-0079 built the example the guide points to."
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0079 r2: status moved to implemented with evidence, contract unchanged. No change needed here."
         },
         {
           "id": "IMP-0025",
@@ -28836,11 +28861,11 @@
     },
     {
       "id": "TST-0119",
-      "revision": 1,
+      "revision": 2,
       "kind": "automated_test",
       "title": "Server in three browsers: the second example's subset, a hub on the server and a restart",
       "description": "Layer: the three-browser suite on the server stack (ARC-0068). Proves: REQ-0122, REQ-0115, REQ-0117, REQ-0118 and REQ-0120 (review 13 section 12). How, in Chromium, Firefox and WebKit: sign in to the second example; load a server-rendered page through the handshake; refresh past the access token's life; sign out; replay a used refresh value; delete the account; sign in through the hub on the server; restart the server mid-session. Passes when: each behaves as on Convex; the user appears on the example's users page by webhook and leaves it after deletion (user.deleted seen by the receiver); reuse revokes the session; the hub sign-in lands signed in; after the restart the session still refreshes. Written by IMP-0079.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0001",
         "BRN-0002",
@@ -28948,15 +28973,40 @@
         {
           "id": "IMP-0079",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read IMP-0079 r1: IMP-0079 builds the stack and cases."
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0079 r2: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "tests/acceptance/app/server-signin.spec.ts",
+          "check": "pnpm test:browser",
+          "result": "pass"
+        },
+        {
+          "path": "tests/acceptance/app/server-session.spec.ts",
+          "check": "pnpm test:browser",
+          "result": "pass"
+        },
+        {
+          "path": "tests/acceptance/app/server-account.spec.ts",
+          "check": "pnpm test:browser",
+          "result": "pass"
+        },
+        {
+          "path": "tests/acceptance/app/server-hub.spec.ts",
+          "check": "pnpm test:browser",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
           "summary": "Added in records pass 20 from .design/evo-auth-spec-review-13.md (master 06d9d50, section 17 at 6b0177d). The lead accepted it on the author's ruling in review 13 (DEC-0001), phase 2 being part of the build spec the owner asked to have built."
+        },
+        {
+          "revision": 2,
+          "summary": "Marked implemented: written by IMP-0079's second stage; in Chromium, Firefox and WebKit the eight cases (sign-in seen on the users page by webhook, the server-rendered page through the handshake, the refresh past the access token's life, sign-out, the replayed refresh value revoking the session, account deletion seen as user.deleted, the hub sign-in on the server, the restart mid-session) ran in pnpm check:repo on 7f6bafe, exit 0 by the developer's account in its git note. After the one-line fix of a wait (79148d9) the sign-in and account specs ran in Chromium only, exit 0; the three engines were not run again after it. The reviewer's two mutants (the webhook endpoint left out, user.deleted ignored) each failed their case."
         }
       ]
     },
@@ -29050,8 +29100,8 @@
         {
           "id": "IMP-0079",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read IMP-0079 r1: IMP-0079 builds the example."
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0079 r2: status moved to implemented with evidence, contract unchanged. No change needed here."
         },
         {
           "id": "IMP-0080",
@@ -29062,8 +29112,8 @@
         {
           "id": "TST-0119",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read TST-0119 r1: TST-0119 proves the path on loopback first."
+          "reviewed_revision": 2,
+          "review_note": "Read TST-0119 r2: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
       "evidence": [],

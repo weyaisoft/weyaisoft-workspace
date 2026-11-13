@@ -2987,8 +2987,8 @@
         },
         {
           "id": "BRN-0096",
-          "reviewed_revision": 2,
-          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
+          "reviewed_revision": 3,
+          "review_note": "IMP-0079 and TST-0119 marked implemented on 2026-11-13; BRN-0096 r3 records the full run and the gate's 23 steps"
         }
       ],
       "reviewed_sha256": "99075e670dced5d74045a25432b3869cdbba6695a2459e5d2435aec34d440b3f"
@@ -8366,8 +8366,8 @@
         },
         {
           "id": "BRN-0096",
-          "reviewed_revision": 2,
-          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: the guide was read against the current records and the built commands, and states the as-built facts they list"
+          "reviewed_revision": 3,
+          "review_note": "IMP-0079 and TST-0119 marked implemented on 2026-11-13; BRN-0096 r3 records the full run and the gate's 23 steps"
         },
         {
           "id": "REQ-0115",
@@ -12935,8 +12935,8 @@
         },
         {
           "id": "BRN-0096",
-          "reviewed_revision": 2,
-          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
+          "reviewed_revision": 3,
+          "review_note": "IMP-0079 and TST-0119 marked implemented on 2026-11-13; BRN-0096 r3 records the full run and the gate's 23 steps"
         },
         {
           "id": "REQ-0117",
@@ -12965,8 +12965,8 @@
         },
         {
           "id": "IMP-0079",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "IMP-0079 and TST-0119 marked implemented on 2026-11-13; BRN-0096 r3 records the full run and the gate's 23 steps"
         }
       ],
       "reviewed_sha256": "a35d6284a963d47770199f63fb9e6136537d8e80130c46862be66d4d3aa0b775"
@@ -13329,8 +13329,8 @@
         },
         {
           "id": "BRN-0096",
-          "reviewed_revision": 2,
-          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
+          "reviewed_revision": 3,
+          "review_note": "IMP-0079 and TST-0119 marked implemented on 2026-11-13; BRN-0096 r3 records the full run and the gate's 23 steps"
         },
         {
           "id": "REQ-0117",
@@ -13359,8 +13359,8 @@
         },
         {
           "id": "IMP-0079",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "IMP-0079 and TST-0119 marked implemented on 2026-11-13; BRN-0096 r3 records the full run and the gate's 23 steps"
         }
       ],
       "reviewed_sha256": "0d366181ed6d75d04a09d7bd3c7194e6a43775a67eb15ae6cf8017c7ad550fd3"
@@ -13723,8 +13723,8 @@
         },
         {
           "id": "BRN-0096",
-          "reviewed_revision": 2,
-          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
+          "reviewed_revision": 3,
+          "review_note": "IMP-0079 and TST-0119 marked implemented on 2026-11-13; BRN-0096 r3 records the full run and the gate's 23 steps"
         },
         {
           "id": "REQ-0117",
@@ -13753,8 +13753,8 @@
         },
         {
           "id": "IMP-0079",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "IMP-0079 and TST-0119 marked implemented on 2026-11-13; BRN-0096 r3 records the full run and the gate's 23 steps"
         }
       ],
       "reviewed_sha256": "dc99ec9f8d5c7417501bfecc920990dd14e0ae6695ae11225d6896d7134ffbd0"
@@ -14117,8 +14117,8 @@
         },
         {
           "id": "BRN-0096",
-          "reviewed_revision": 2,
-          "review_note": "Read BRN-0096 r2: records pass 22 adds what was built (createServer start(), how phase 2 was built and its known gaps, the webhook details as built); nothing this file does is affected."
+          "reviewed_revision": 3,
+          "review_note": "IMP-0079 and TST-0119 marked implemented on 2026-11-13; BRN-0096 r3 records the full run and the gate's 23 steps"
         },
         {
           "id": "REQ-0117",
@@ -14147,8 +14147,8 @@
         },
         {
           "id": "IMP-0079",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "IMP-0079 and TST-0119 marked implemented on 2026-11-13; BRN-0096 r3 records the full run and the gate's 23 steps"
         }
       ],
       "reviewed_sha256": "187085a75ab6fbdce76140f1f489eb1389993972dac77a0a0a2d55a9eddac5a9"
@@ -14511,8 +14511,8 @@
         },
         {
           "id": "BRN-0096",
-          "reviewed_revision": 2,
-          "review_note": "Read BRN-0096 r2: records pass 22 adds what was built (createServer start(), how phase 2 was built and its known gaps, the webhook details as built); nothing this file does is affected."
+          "reviewed_revision": 3,
+          "review_note": "IMP-0079 and TST-0119 marked implemented on 2026-11-13; BRN-0096 r3 records the full run and the gate's 23 steps"
         },
         {
           "id": "REQ-0117",
@@ -14541,8 +14541,8 @@
         },
         {
           "id": "IMP-0079",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "IMP-0079 and TST-0119 marked implemented on 2026-11-13; BRN-0096 r3 records the full run and the gate's 23 steps"
         }
       ],
       "reviewed_sha256": "3d34edc94e96acfcb9ce05dc643b5cb8cb2db8f6df1decba65aecaa85e79b294"
@@ -14905,8 +14905,8 @@
         },
         {
           "id": "BRN-0096",
-          "reviewed_revision": 2,
-          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
+          "reviewed_revision": 3,
+          "review_note": "IMP-0079 and TST-0119 marked implemented on 2026-11-13; BRN-0096 r3 records the full run and the gate's 23 steps"
         },
         {
           "id": "REQ-0117",
@@ -14935,8 +14935,8 @@
         },
         {
           "id": "IMP-0079",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "IMP-0079 and TST-0119 marked implemented on 2026-11-13; BRN-0096 r3 records the full run and the gate's 23 steps"
         }
       ],
       "reviewed_sha256": "5df8eaa50f7eb064a434a096f639b3b553ed1b1851e2a9dfdc48bf7e7eca9364"
@@ -15299,8 +15299,8 @@
         },
         {
           "id": "BRN-0096",
-          "reviewed_revision": 2,
-          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
+          "reviewed_revision": 3,
+          "review_note": "IMP-0079 and TST-0119 marked implemented on 2026-11-13; BRN-0096 r3 records the full run and the gate's 23 steps"
         },
         {
           "id": "REQ-0117",
@@ -15329,8 +15329,8 @@
         },
         {
           "id": "IMP-0079",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "IMP-0079 and TST-0119 marked implemented on 2026-11-13; BRN-0096 r3 records the full run and the gate's 23 steps"
         }
       ],
       "reviewed_sha256": "4a2f1f6249d51d85ab1f35df7744745d937f231230f5c2e57b896cc20442fa96"
@@ -15693,8 +15693,8 @@
         },
         {
           "id": "BRN-0096",
-          "reviewed_revision": 2,
-          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
+          "reviewed_revision": 3,
+          "review_note": "IMP-0079 and TST-0119 marked implemented on 2026-11-13; BRN-0096 r3 records the full run and the gate's 23 steps"
         },
         {
           "id": "REQ-0117",
@@ -15723,8 +15723,8 @@
         },
         {
           "id": "IMP-0079",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "IMP-0079 and TST-0119 marked implemented on 2026-11-13; BRN-0096 r3 records the full run and the gate's 23 steps"
         }
       ],
       "reviewed_sha256": "f8439d7e11661bb79c6f186731b9598e8cca598f4076dbe669dfa9e8390d7bd3"
@@ -16087,8 +16087,8 @@
         },
         {
           "id": "BRN-0096",
-          "reviewed_revision": 2,
-          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
+          "reviewed_revision": 3,
+          "review_note": "IMP-0079 and TST-0119 marked implemented on 2026-11-13; BRN-0096 r3 records the full run and the gate's 23 steps"
         },
         {
           "id": "REQ-0117",
@@ -16117,8 +16117,8 @@
         },
         {
           "id": "IMP-0079",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "IMP-0079 and TST-0119 marked implemented on 2026-11-13; BRN-0096 r3 records the full run and the gate's 23 steps"
         }
       ],
       "reviewed_sha256": "1ad5bc40e76ba61d455c91a7a78c69028c51553d51dd8f9dd0747cc2ef55eafc"
@@ -16481,8 +16481,8 @@
         },
         {
           "id": "BRN-0096",
-          "reviewed_revision": 2,
-          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
+          "reviewed_revision": 3,
+          "review_note": "IMP-0079 and TST-0119 marked implemented on 2026-11-13; BRN-0096 r3 records the full run and the gate's 23 steps"
         },
         {
           "id": "REQ-0117",
@@ -16511,8 +16511,8 @@
         },
         {
           "id": "IMP-0079",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "IMP-0079 and TST-0119 marked implemented on 2026-11-13; BRN-0096 r3 records the full run and the gate's 23 steps"
         }
       ],
       "reviewed_sha256": "c529e6eb08e0c3e12327ffd7027cb0c9d50326d57b14f54a6331d3b6f55f904a"
@@ -16875,8 +16875,8 @@
         },
         {
           "id": "BRN-0096",
-          "reviewed_revision": 2,
-          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
+          "reviewed_revision": 3,
+          "review_note": "IMP-0079 and TST-0119 marked implemented on 2026-11-13; BRN-0096 r3 records the full run and the gate's 23 steps"
         },
         {
           "id": "REQ-0117",
@@ -16905,8 +16905,8 @@
         },
         {
           "id": "IMP-0079",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "IMP-0079 and TST-0119 marked implemented on 2026-11-13; BRN-0096 r3 records the full run and the gate's 23 steps"
         }
       ],
       "reviewed_sha256": "9e99c86746540876316a5881a5cb22d95e486dd8c0cde2db2bbf48b4caeaa6db"
@@ -17269,8 +17269,8 @@
         },
         {
           "id": "BRN-0096",
-          "reviewed_revision": 2,
-          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
+          "reviewed_revision": 3,
+          "review_note": "IMP-0079 and TST-0119 marked implemented on 2026-11-13; BRN-0096 r3 records the full run and the gate's 23 steps"
         },
         {
           "id": "REQ-0117",
@@ -17299,8 +17299,8 @@
         },
         {
           "id": "IMP-0079",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "IMP-0079 and TST-0119 marked implemented on 2026-11-13; BRN-0096 r3 records the full run and the gate's 23 steps"
         }
       ],
       "reviewed_sha256": "a758eeca60b356216ad06e156c8437982ff7c175fa126dcc853e66c9201e6aa5"
@@ -17663,8 +17663,8 @@
         },
         {
           "id": "BRN-0096",
-          "reviewed_revision": 2,
-          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
+          "reviewed_revision": 3,
+          "review_note": "IMP-0079 and TST-0119 marked implemented on 2026-11-13; BRN-0096 r3 records the full run and the gate's 23 steps"
         },
         {
           "id": "REQ-0117",
@@ -17693,8 +17693,8 @@
         },
         {
           "id": "IMP-0079",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "IMP-0079 and TST-0119 marked implemented on 2026-11-13; BRN-0096 r3 records the full run and the gate's 23 steps"
         }
       ],
       "reviewed_sha256": "1c383228f8c470996e3db683554cb1faeb5da2fb9f5a653542f038779da29461"
@@ -18057,8 +18057,8 @@
         },
         {
           "id": "BRN-0096",
-          "reviewed_revision": 2,
-          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
+          "reviewed_revision": 3,
+          "review_note": "IMP-0079 and TST-0119 marked implemented on 2026-11-13; BRN-0096 r3 records the full run and the gate's 23 steps"
         },
         {
           "id": "REQ-0117",
@@ -18087,8 +18087,8 @@
         },
         {
           "id": "IMP-0079",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "IMP-0079 and TST-0119 marked implemented on 2026-11-13; BRN-0096 r3 records the full run and the gate's 23 steps"
         }
       ],
       "reviewed_sha256": "8ff1ada7dd33d2ec398e42cb893cb150efa4befeec6134e29c396748363c7270"
@@ -18451,8 +18451,8 @@
         },
         {
           "id": "BRN-0096",
-          "reviewed_revision": 2,
-          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
+          "reviewed_revision": 3,
+          "review_note": "IMP-0079 and TST-0119 marked implemented on 2026-11-13; BRN-0096 r3 records the full run and the gate's 23 steps"
         },
         {
           "id": "REQ-0117",
@@ -18481,8 +18481,8 @@
         },
         {
           "id": "IMP-0079",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "IMP-0079 and TST-0119 marked implemented on 2026-11-13; BRN-0096 r3 records the full run and the gate's 23 steps"
         }
       ],
       "reviewed_sha256": "00d201b32ef73ad140b4baac73b156664c4cffb7b1e7e0dc48d59879ec158b25"
@@ -18845,8 +18845,8 @@
         },
         {
           "id": "BRN-0096",
-          "reviewed_revision": 2,
-          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
+          "reviewed_revision": 3,
+          "review_note": "IMP-0079 and TST-0119 marked implemented on 2026-11-13; BRN-0096 r3 records the full run and the gate's 23 steps"
         },
         {
           "id": "REQ-0117",
@@ -18875,8 +18875,8 @@
         },
         {
           "id": "IMP-0079",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "IMP-0079 and TST-0119 marked implemented on 2026-11-13; BRN-0096 r3 records the full run and the gate's 23 steps"
         }
       ],
       "reviewed_sha256": "744ed30bfbda9a9222537520d3231d0f160246b4e3316ad2cbf8ffd4b6ee5dee"
@@ -19239,8 +19239,8 @@
         },
         {
           "id": "BRN-0096",
-          "reviewed_revision": 2,
-          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
+          "reviewed_revision": 3,
+          "review_note": "IMP-0079 and TST-0119 marked implemented on 2026-11-13; BRN-0096 r3 records the full run and the gate's 23 steps"
         },
         {
           "id": "REQ-0117",
@@ -19269,8 +19269,8 @@
         },
         {
           "id": "IMP-0079",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "IMP-0079 and TST-0119 marked implemented on 2026-11-13; BRN-0096 r3 records the full run and the gate's 23 steps"
         }
       ],
       "reviewed_sha256": "7ad7caaacd702dbb18f4a1e5f448cda527e5d79f0d0f6e0f42541708b2b990c9"
@@ -19633,8 +19633,8 @@
         },
         {
           "id": "BRN-0096",
-          "reviewed_revision": 2,
-          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
+          "reviewed_revision": 3,
+          "review_note": "IMP-0079 and TST-0119 marked implemented on 2026-11-13; BRN-0096 r3 records the full run and the gate's 23 steps"
         },
         {
           "id": "REQ-0117",
@@ -19663,8 +19663,8 @@
         },
         {
           "id": "IMP-0079",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "IMP-0079 and TST-0119 marked implemented on 2026-11-13; BRN-0096 r3 records the full run and the gate's 23 steps"
         }
       ],
       "reviewed_sha256": "b6e1cf0d86b399f118194724571ff2471c2cf47aba664b0c42d5da3730b2a228"
@@ -20027,8 +20027,8 @@
         },
         {
           "id": "BRN-0096",
-          "reviewed_revision": 2,
-          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
+          "reviewed_revision": 3,
+          "review_note": "IMP-0079 and TST-0119 marked implemented on 2026-11-13; BRN-0096 r3 records the full run and the gate's 23 steps"
         },
         {
           "id": "REQ-0117",
@@ -20057,8 +20057,8 @@
         },
         {
           "id": "IMP-0079",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "IMP-0079 and TST-0119 marked implemented on 2026-11-13; BRN-0096 r3 records the full run and the gate's 23 steps"
         }
       ],
       "reviewed_sha256": "0a3f46e2b92faf2dc3bed546a5bdf936fbca53b1cb3bcb9d5f799b46e1a1733f"
@@ -20421,8 +20421,8 @@
         },
         {
           "id": "BRN-0096",
-          "reviewed_revision": 2,
-          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
+          "reviewed_revision": 3,
+          "review_note": "IMP-0079 and TST-0119 marked implemented on 2026-11-13; BRN-0096 r3 records the full run and the gate's 23 steps"
         },
         {
           "id": "REQ-0117",
@@ -20451,8 +20451,8 @@
         },
         {
           "id": "IMP-0079",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "IMP-0079 and TST-0119 marked implemented on 2026-11-13; BRN-0096 r3 records the full run and the gate's 23 steps"
         }
       ],
       "reviewed_sha256": "e46cfcfd4f5d9ef59c7f772e40c328c9a24d38772be083733970fb2c45f98057",
@@ -20827,8 +20827,8 @@
         },
         {
           "id": "BRN-0096",
-          "reviewed_revision": 2,
-          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
+          "reviewed_revision": 3,
+          "review_note": "IMP-0079 and TST-0119 marked implemented on 2026-11-13; BRN-0096 r3 records the full run and the gate's 23 steps"
         },
         {
           "id": "REQ-0117",
@@ -20857,8 +20857,8 @@
         },
         {
           "id": "IMP-0079",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "IMP-0079 and TST-0119 marked implemented on 2026-11-13; BRN-0096 r3 records the full run and the gate's 23 steps"
         }
       ],
       "reviewed_sha256": "83e267c9c673e4b3209af64a91b62ec8bf4dfe32b5b7de7f34c009c94201cb39"
@@ -21221,8 +21221,8 @@
         },
         {
           "id": "BRN-0096",
-          "reviewed_revision": 2,
-          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
+          "reviewed_revision": 3,
+          "review_note": "IMP-0079 and TST-0119 marked implemented on 2026-11-13; BRN-0096 r3 records the full run and the gate's 23 steps"
         },
         {
           "id": "REQ-0117",
@@ -21251,8 +21251,8 @@
         },
         {
           "id": "IMP-0079",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "IMP-0079 and TST-0119 marked implemented on 2026-11-13; BRN-0096 r3 records the full run and the gate's 23 steps"
         }
       ],
       "reviewed_sha256": "7b5520725a80cdf1dead9aba73a7cd70179eb8f5d8ebb27835b58d29ed179358"
@@ -21615,8 +21615,8 @@
         },
         {
           "id": "BRN-0096",
-          "reviewed_revision": 2,
-          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
+          "reviewed_revision": 3,
+          "review_note": "IMP-0079 and TST-0119 marked implemented on 2026-11-13; BRN-0096 r3 records the full run and the gate's 23 steps"
         },
         {
           "id": "REQ-0117",
@@ -21645,8 +21645,8 @@
         },
         {
           "id": "IMP-0079",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "IMP-0079 and TST-0119 marked implemented on 2026-11-13; BRN-0096 r3 records the full run and the gate's 23 steps"
         }
       ],
       "reviewed_sha256": "dba1295b9d5b35bc5904ecd4cb2b6e4a293f38191808edaecd2eab5ac4af33fd"
@@ -22009,8 +22009,8 @@
         },
         {
           "id": "BRN-0096",
-          "reviewed_revision": 2,
-          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
+          "reviewed_revision": 3,
+          "review_note": "IMP-0079 and TST-0119 marked implemented on 2026-11-13; BRN-0096 r3 records the full run and the gate's 23 steps"
         },
         {
           "id": "REQ-0117",
@@ -22039,8 +22039,8 @@
         },
         {
           "id": "IMP-0079",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "IMP-0079 and TST-0119 marked implemented on 2026-11-13; BRN-0096 r3 records the full run and the gate's 23 steps"
         }
       ],
       "reviewed_sha256": "35eea1e39667ef4787e523141a943a30084dd21448edec739074a89b117ee035"
@@ -22403,8 +22403,8 @@
         },
         {
           "id": "BRN-0096",
-          "reviewed_revision": 2,
-          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
+          "reviewed_revision": 3,
+          "review_note": "IMP-0079 and TST-0119 marked implemented on 2026-11-13; BRN-0096 r3 records the full run and the gate's 23 steps"
         },
         {
           "id": "REQ-0117",
@@ -22433,8 +22433,8 @@
         },
         {
           "id": "IMP-0079",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "IMP-0079 and TST-0119 marked implemented on 2026-11-13; BRN-0096 r3 records the full run and the gate's 23 steps"
         }
       ],
       "reviewed_sha256": "9617d388be36ae3e69e3ffa47b26b06d6163d151e462623103ef0c551b844a48"
@@ -22797,8 +22797,8 @@
         },
         {
           "id": "BRN-0096",
-          "reviewed_revision": 2,
-          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
+          "reviewed_revision": 3,
+          "review_note": "IMP-0079 and TST-0119 marked implemented on 2026-11-13; BRN-0096 r3 records the full run and the gate's 23 steps"
         },
         {
           "id": "REQ-0117",
@@ -22827,8 +22827,8 @@
         },
         {
           "id": "IMP-0079",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "IMP-0079 and TST-0119 marked implemented on 2026-11-13; BRN-0096 r3 records the full run and the gate's 23 steps"
         }
       ],
       "reviewed_sha256": "6dcb0b618701091dfd7d7d2b19c0373bd0ad83837585a3837faf0948869a578e"
@@ -23191,8 +23191,8 @@
         },
         {
           "id": "BRN-0096",
-          "reviewed_revision": 2,
-          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
+          "reviewed_revision": 3,
+          "review_note": "IMP-0079 and TST-0119 marked implemented on 2026-11-13; BRN-0096 r3 records the full run and the gate's 23 steps"
         },
         {
           "id": "REQ-0117",
@@ -23221,8 +23221,8 @@
         },
         {
           "id": "IMP-0079",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "IMP-0079 and TST-0119 marked implemented on 2026-11-13; BRN-0096 r3 records the full run and the gate's 23 steps"
         }
       ],
       "reviewed_sha256": "d90459db680a592d1fdf0079ffb3ef4b1c607c343363da4309f3f862c93a4d1f"
@@ -23585,8 +23585,8 @@
         },
         {
           "id": "BRN-0096",
-          "reviewed_revision": 2,
-          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
+          "reviewed_revision": 3,
+          "review_note": "IMP-0079 and TST-0119 marked implemented on 2026-11-13; BRN-0096 r3 records the full run and the gate's 23 steps"
         },
         {
           "id": "REQ-0117",
@@ -23615,8 +23615,8 @@
         },
         {
           "id": "IMP-0079",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "IMP-0079 and TST-0119 marked implemented on 2026-11-13; BRN-0096 r3 records the full run and the gate's 23 steps"
         }
       ],
       "reviewed_sha256": "71951bf09b42b5a0152525efdffd4a236e53ee38a4c4452ed67a7e13d7afdcac"
@@ -23979,8 +23979,8 @@
         },
         {
           "id": "BRN-0096",
-          "reviewed_revision": 2,
-          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
+          "reviewed_revision": 3,
+          "review_note": "IMP-0079 and TST-0119 marked implemented on 2026-11-13; BRN-0096 r3 records the full run and the gate's 23 steps"
         },
         {
           "id": "REQ-0117",
@@ -24009,8 +24009,8 @@
         },
         {
           "id": "IMP-0079",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "IMP-0079 and TST-0119 marked implemented on 2026-11-13; BRN-0096 r3 records the full run and the gate's 23 steps"
         }
       ],
       "reviewed_sha256": "2e7f76a06d127a8334816f210dea8e7a6c975f23d33c01526826d334b0e8ca78"
@@ -24373,8 +24373,8 @@
         },
         {
           "id": "BRN-0096",
-          "reviewed_revision": 2,
-          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
+          "reviewed_revision": 3,
+          "review_note": "IMP-0079 and TST-0119 marked implemented on 2026-11-13; BRN-0096 r3 records the full run and the gate's 23 steps"
         },
         {
           "id": "REQ-0117",
@@ -24403,8 +24403,8 @@
         },
         {
           "id": "IMP-0079",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "IMP-0079 and TST-0119 marked implemented on 2026-11-13; BRN-0096 r3 records the full run and the gate's 23 steps"
         }
       ],
       "reviewed_sha256": "29c15ad03e2fd0dcc1d4513e684f98f254cacdee0afd4616a8205d1583a4b1fe"
@@ -24767,8 +24767,8 @@
         },
         {
           "id": "BRN-0096",
-          "reviewed_revision": 2,
-          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
+          "reviewed_revision": 3,
+          "review_note": "IMP-0079 and TST-0119 marked implemented on 2026-11-13; BRN-0096 r3 records the full run and the gate's 23 steps"
         },
         {
           "id": "REQ-0117",
@@ -24797,8 +24797,8 @@
         },
         {
           "id": "IMP-0079",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "IMP-0079 and TST-0119 marked implemented on 2026-11-13; BRN-0096 r3 records the full run and the gate's 23 steps"
         }
       ],
       "reviewed_sha256": "1a86af22caa6b0c2ed5cfcb656acb1761124f37232c7654b88fd2ac327e919db"
@@ -25161,8 +25161,8 @@
         },
         {
           "id": "BRN-0096",
-          "reviewed_revision": 2,
-          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
+          "reviewed_revision": 3,
+          "review_note": "IMP-0079 and TST-0119 marked implemented on 2026-11-13; BRN-0096 r3 records the full run and the gate's 23 steps"
         },
         {
           "id": "REQ-0115",
@@ -25196,13 +25196,13 @@
         },
         {
           "id": "IMP-0079",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "IMP-0079 and TST-0119 marked implemented on 2026-11-13; BRN-0096 r3 records the full run and the gate's 23 steps"
         },
         {
           "id": "TST-0119",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "IMP-0079 and TST-0119 marked implemented on 2026-11-13; BRN-0096 r3 records the full run and the gate's 23 steps"
         }
       ],
       "reviewed_sha256": "4c7b07631ea9b69f3885ae8e0e138c5c39f4ef10d2a12d4dc874b706e8dc5852"
@@ -25565,8 +25565,8 @@
         },
         {
           "id": "BRN-0096",
-          "reviewed_revision": 2,
-          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
+          "reviewed_revision": 3,
+          "review_note": "IMP-0079 and TST-0119 marked implemented on 2026-11-13; BRN-0096 r3 records the full run and the gate's 23 steps"
         },
         {
           "id": "REQ-0115",
@@ -25600,13 +25600,13 @@
         },
         {
           "id": "IMP-0079",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "IMP-0079 and TST-0119 marked implemented on 2026-11-13; BRN-0096 r3 records the full run and the gate's 23 steps"
         },
         {
           "id": "TST-0119",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "IMP-0079 and TST-0119 marked implemented on 2026-11-13; BRN-0096 r3 records the full run and the gate's 23 steps"
         }
       ],
       "reviewed_sha256": "194d0a08e1e7c46a287ac13f4fac39af8e54efa1e878c05a7c74ce792fbc64f7"
@@ -25969,8 +25969,8 @@
         },
         {
           "id": "BRN-0096",
-          "reviewed_revision": 2,
-          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
+          "reviewed_revision": 3,
+          "review_note": "IMP-0079 and TST-0119 marked implemented on 2026-11-13; BRN-0096 r3 records the full run and the gate's 23 steps"
         },
         {
           "id": "REQ-0117",
@@ -25999,8 +25999,8 @@
         },
         {
           "id": "IMP-0079",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "IMP-0079 and TST-0119 marked implemented on 2026-11-13; BRN-0096 r3 records the full run and the gate's 23 steps"
         }
       ],
       "reviewed_sha256": "a21a9250b84cdb54ebcb06a214e5d318135e7b074c8688eba06f52684524139a"
@@ -26363,8 +26363,8 @@
         },
         {
           "id": "BRN-0096",
-          "reviewed_revision": 2,
-          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
+          "reviewed_revision": 3,
+          "review_note": "IMP-0079 and TST-0119 marked implemented on 2026-11-13; BRN-0096 r3 records the full run and the gate's 23 steps"
         },
         {
           "id": "REQ-0117",
@@ -26393,8 +26393,8 @@
         },
         {
           "id": "IMP-0079",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "IMP-0079 and TST-0119 marked implemented on 2026-11-13; BRN-0096 r3 records the full run and the gate's 23 steps"
         }
       ],
       "reviewed_sha256": "e53aa07006a6ae5c2ffbfcfac9f322fdc14af6b5514b9389b706a551d9effd0f"
@@ -118085,8 +118085,8 @@
         },
         {
           "id": "BRN-0096",
-          "reviewed_revision": 2,
-          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
+          "reviewed_revision": 3,
+          "review_note": "IMP-0079 and TST-0119 marked implemented on 2026-11-13; BRN-0096 r3 records the full run and the gate's 23 steps"
         },
         {
           "id": "REQ-0116",
@@ -118479,8 +118479,8 @@
         },
         {
           "id": "BRN-0096",
-          "reviewed_revision": 2,
-          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
+          "reviewed_revision": 3,
+          "review_note": "IMP-0079 and TST-0119 marked implemented on 2026-11-13; BRN-0096 r3 records the full run and the gate's 23 steps"
         },
         {
           "id": "REQ-0116",
@@ -118873,8 +118873,8 @@
         },
         {
           "id": "BRN-0096",
-          "reviewed_revision": 2,
-          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
+          "reviewed_revision": 3,
+          "review_note": "IMP-0079 and TST-0119 marked implemented on 2026-11-13; BRN-0096 r3 records the full run and the gate's 23 steps"
         },
         {
           "id": "REQ-0116",
@@ -119267,8 +119267,8 @@
         },
         {
           "id": "BRN-0096",
-          "reviewed_revision": 2,
-          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
+          "reviewed_revision": 3,
+          "review_note": "IMP-0079 and TST-0119 marked implemented on 2026-11-13; BRN-0096 r3 records the full run and the gate's 23 steps"
         },
         {
           "id": "REQ-0116",
@@ -124850,8 +124850,8 @@
         },
         {
           "id": "BRN-0096",
-          "reviewed_revision": 2,
-          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
+          "reviewed_revision": 3,
+          "review_note": "IMP-0079 and TST-0119 marked implemented on 2026-11-13; BRN-0096 r3 records the full run and the gate's 23 steps"
         },
         {
           "id": "REQ-0004",
@@ -124925,8 +124925,8 @@
         },
         {
           "id": "IMP-0079",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "IMP-0079 and TST-0119 marked implemented on 2026-11-13; BRN-0096 r3 records the full run and the gate's 23 steps"
         },
         {
           "id": "TST-0021",
@@ -137191,8 +137191,8 @@
         },
         {
           "id": "BRN-0096",
-          "reviewed_revision": 2,
-          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
+          "reviewed_revision": 3,
+          "review_note": "IMP-0079 and TST-0119 marked implemented on 2026-11-13; BRN-0096 r3 records the full run and the gate's 23 steps"
         },
         {
           "id": "REQ-0004",
@@ -137266,8 +137266,8 @@
         },
         {
           "id": "IMP-0079",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "IMP-0079 and TST-0119 marked implemented on 2026-11-13; BRN-0096 r3 records the full run and the gate's 23 steps"
         },
         {
           "id": "TST-0021",
@@ -137640,8 +137640,8 @@
         },
         {
           "id": "BRN-0096",
-          "reviewed_revision": 2,
-          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
+          "reviewed_revision": 3,
+          "review_note": "IMP-0079 and TST-0119 marked implemented on 2026-11-13; BRN-0096 r3 records the full run and the gate's 23 steps"
         },
         {
           "id": "REQ-0004",
@@ -137715,8 +137715,8 @@
         },
         {
           "id": "IMP-0079",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "IMP-0079 and TST-0119 marked implemented on 2026-11-13; BRN-0096 r3 records the full run and the gate's 23 steps"
         },
         {
           "id": "TST-0021",
@@ -138089,8 +138089,8 @@
         },
         {
           "id": "BRN-0096",
-          "reviewed_revision": 2,
-          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
+          "reviewed_revision": 3,
+          "review_note": "IMP-0079 and TST-0119 marked implemented on 2026-11-13; BRN-0096 r3 records the full run and the gate's 23 steps"
         },
         {
           "id": "REQ-0004",
@@ -138164,8 +138164,8 @@
         },
         {
           "id": "IMP-0079",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "IMP-0079 and TST-0119 marked implemented on 2026-11-13; BRN-0096 r3 records the full run and the gate's 23 steps"
         },
         {
           "id": "TST-0021",
@@ -138538,8 +138538,8 @@
         },
         {
           "id": "BRN-0096",
-          "reviewed_revision": 2,
-          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
+          "reviewed_revision": 3,
+          "review_note": "IMP-0079 and TST-0119 marked implemented on 2026-11-13; BRN-0096 r3 records the full run and the gate's 23 steps"
         },
         {
           "id": "REQ-0004",
@@ -138613,8 +138613,8 @@
         },
         {
           "id": "IMP-0079",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "IMP-0079 and TST-0119 marked implemented on 2026-11-13; BRN-0096 r3 records the full run and the gate's 23 steps"
         },
         {
           "id": "TST-0021",
@@ -138987,8 +138987,8 @@
         },
         {
           "id": "BRN-0096",
-          "reviewed_revision": 2,
-          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
+          "reviewed_revision": 3,
+          "review_note": "IMP-0079 and TST-0119 marked implemented on 2026-11-13; BRN-0096 r3 records the full run and the gate's 23 steps"
         },
         {
           "id": "REQ-0004",
@@ -139062,8 +139062,8 @@
         },
         {
           "id": "IMP-0079",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "IMP-0079 and TST-0119 marked implemented on 2026-11-13; BRN-0096 r3 records the full run and the gate's 23 steps"
         },
         {
           "id": "TST-0021",
@@ -139436,8 +139436,8 @@
         },
         {
           "id": "BRN-0096",
-          "reviewed_revision": 2,
-          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
+          "reviewed_revision": 3,
+          "review_note": "IMP-0079 and TST-0119 marked implemented on 2026-11-13; BRN-0096 r3 records the full run and the gate's 23 steps"
         },
         {
           "id": "REQ-0004",
@@ -139511,8 +139511,8 @@
         },
         {
           "id": "IMP-0079",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "IMP-0079 and TST-0119 marked implemented on 2026-11-13; BRN-0096 r3 records the full run and the gate's 23 steps"
         },
         {
           "id": "TST-0021",
@@ -139885,8 +139885,8 @@
         },
         {
           "id": "BRN-0096",
-          "reviewed_revision": 2,
-          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
+          "reviewed_revision": 3,
+          "review_note": "IMP-0079 and TST-0119 marked implemented on 2026-11-13; BRN-0096 r3 records the full run and the gate's 23 steps"
         },
         {
           "id": "REQ-0004",
@@ -139960,8 +139960,8 @@
         },
         {
           "id": "IMP-0079",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "IMP-0079 and TST-0119 marked implemented on 2026-11-13; BRN-0096 r3 records the full run and the gate's 23 steps"
         },
         {
           "id": "TST-0021",
@@ -320832,11 +320832,11 @@
         },
         {
           "id": "DOC-0001",
-          "reviewed_revision": 36,
-          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
+          "reviewed_revision": 37,
+          "review_note": "IMP-0079 and TST-0119 marked implemented on 2026-11-13; BRN-0096 r3 records the full run and the gate's 23 steps"
         }
       ],
-      "reviewed_sha256": "b19d6fd2caf521c57a3fce87da07c026052e26411d941fb8a7e065252446bcf6"
+      "reviewed_sha256": "de77c37d0cbfa6b1d8de5502af86d4fad7992dc506f8c19917e20d7b49ac07c2"
     },
     {
       "path": "PRD/implementation.json",
@@ -320866,11 +320866,11 @@
         },
         {
           "id": "DOC-0004",
-          "reviewed_revision": 67,
-          "review_note": "IMP-0080 marked implemented on 2026-11-13"
+          "reviewed_revision": 68,
+          "review_note": "IMP-0079 and TST-0119 marked implemented on 2026-11-13; BRN-0096 r3 records the full run and the gate's 23 steps"
         }
       ],
-      "reviewed_sha256": "49f945329376f36df291b4d424497227d76ff92cb4914c56feaa515269e638ba"
+      "reviewed_sha256": "b36311b80ab030173096324a8f877ea2d96066d593f897db248ed0feec59c6b5"
     },
     {
       "path": "PRD/prd.json",
@@ -320900,11 +320900,11 @@
         },
         {
           "id": "DOC-0002",
-          "reviewed_revision": 39,
-          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
+          "reviewed_revision": 40,
+          "review_note": "IMP-0079 and TST-0119 marked implemented on 2026-11-13; BRN-0096 r3 records the full run and the gate's 23 steps"
         }
       ],
-      "reviewed_sha256": "f0f8eabd21882ccf4cd8f7b8980e1f14910a1647e103d13291feeb07965ede65"
+      "reviewed_sha256": "7f64c0400ed6d32404e8fb1229ff71a079e8f60f812d24cfc4187c27015d5f2d"
     },
     {
       "path": "PRD/traceability.json",
@@ -328902,8 +328902,8 @@
         },
         {
           "id": "BRN-0096",
-          "reviewed_revision": 2,
-          "review_note": "Read BRN-0096 r2: records pass 22 adds what was built (createServer start(), how phase 2 was built and its known gaps, the webhook details as built); nothing this file does is affected."
+          "reviewed_revision": 3,
+          "review_note": "IMP-0079 and TST-0119 marked implemented on 2026-11-13; BRN-0096 r3 records the full run and the gate's 23 steps"
         },
         {
           "id": "REQ-0115",
@@ -328952,13 +328952,13 @@
         },
         {
           "id": "IMP-0079",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "IMP-0079 and TST-0119 marked implemented on 2026-11-13; BRN-0096 r3 records the full run and the gate's 23 steps"
         },
         {
           "id": "TST-0119",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "IMP-0079 and TST-0119 marked implemented on 2026-11-13; BRN-0096 r3 records the full run and the gate's 23 steps"
         }
       ],
       "reviewed_sha256": "15dc6eb242769c60fe5720f6c242486421b7ad09327d302fedf0115c43fdabbb"
@@ -329321,8 +329321,8 @@
         },
         {
           "id": "BRN-0096",
-          "reviewed_revision": 2,
-          "review_note": "Read BRN-0096 r2: records pass 22 adds what was built (createServer start(), how phase 2 was built and its known gaps, the webhook details as built); nothing this file does is affected."
+          "reviewed_revision": 3,
+          "review_note": "IMP-0079 and TST-0119 marked implemented on 2026-11-13; BRN-0096 r3 records the full run and the gate's 23 steps"
         },
         {
           "id": "REQ-0115",
@@ -329371,13 +329371,13 @@
         },
         {
           "id": "IMP-0079",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "IMP-0079 and TST-0119 marked implemented on 2026-11-13; BRN-0096 r3 records the full run and the gate's 23 steps"
         },
         {
           "id": "TST-0119",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "IMP-0079 and TST-0119 marked implemented on 2026-11-13; BRN-0096 r3 records the full run and the gate's 23 steps"
         }
       ],
       "reviewed_sha256": "04a6d69b1ee5ba33be04ec3411d775a4a16ea4dc72faee8578d2cd5c99765626"
@@ -329740,8 +329740,8 @@
         },
         {
           "id": "BRN-0096",
-          "reviewed_revision": 2,
-          "review_note": "Read BRN-0096 r2: records pass 22 adds what was built (createServer start(), how phase 2 was built and its known gaps, the webhook details as built); nothing this file does is affected."
+          "reviewed_revision": 3,
+          "review_note": "IMP-0079 and TST-0119 marked implemented on 2026-11-13; BRN-0096 r3 records the full run and the gate's 23 steps"
         },
         {
           "id": "REQ-0115",
@@ -329790,13 +329790,13 @@
         },
         {
           "id": "IMP-0079",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "IMP-0079 and TST-0119 marked implemented on 2026-11-13; BRN-0096 r3 records the full run and the gate's 23 steps"
         },
         {
           "id": "TST-0119",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "IMP-0079 and TST-0119 marked implemented on 2026-11-13; BRN-0096 r3 records the full run and the gate's 23 steps"
         }
       ],
       "reviewed_sha256": "32f0334acc514517f777f6b7e1fb24dd63ea05f36830a75b4ae4c07cbe179ff3"
@@ -330159,8 +330159,8 @@
         },
         {
           "id": "BRN-0096",
-          "reviewed_revision": 2,
-          "review_note": "Read BRN-0096 r2: records pass 22 adds what was built (createServer start(), how phase 2 was built and its known gaps, the webhook details as built); nothing this file does is affected."
+          "reviewed_revision": 3,
+          "review_note": "IMP-0079 and TST-0119 marked implemented on 2026-11-13; BRN-0096 r3 records the full run and the gate's 23 steps"
         },
         {
           "id": "REQ-0115",
@@ -330209,13 +330209,13 @@
         },
         {
           "id": "IMP-0079",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "IMP-0079 and TST-0119 marked implemented on 2026-11-13; BRN-0096 r3 records the full run and the gate's 23 steps"
         },
         {
           "id": "TST-0119",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "IMP-0079 and TST-0119 marked implemented on 2026-11-13; BRN-0096 r3 records the full run and the gate's 23 steps"
         }
       ],
       "reviewed_sha256": "def7137efdce831418a8d198e2c488e3fb3784f00478e3b03c261fc8c65051cd"
@@ -330578,8 +330578,8 @@
         },
         {
           "id": "BRN-0096",
-          "reviewed_revision": 2,
-          "review_note": "Read BRN-0096 r2: records pass 22 adds what was built (createServer start(), how phase 2 was built and its known gaps, the webhook details as built); nothing this file does is affected."
+          "reviewed_revision": 3,
+          "review_note": "IMP-0079 and TST-0119 marked implemented on 2026-11-13; BRN-0096 r3 records the full run and the gate's 23 steps"
         },
         {
           "id": "REQ-0115",
@@ -330628,13 +330628,13 @@
         },
         {
           "id": "IMP-0079",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "IMP-0079 and TST-0119 marked implemented on 2026-11-13; BRN-0096 r3 records the full run and the gate's 23 steps"
         },
         {
           "id": "TST-0119",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "IMP-0079 and TST-0119 marked implemented on 2026-11-13; BRN-0096 r3 records the full run and the gate's 23 steps"
         }
       ],
       "reviewed_sha256": "eee7065fbd4590a9ef260cde3c065c7e133d9387a9ca4a417c9a6b835dcda234"
@@ -330997,8 +330997,8 @@
         },
         {
           "id": "BRN-0096",
-          "reviewed_revision": 2,
-          "review_note": "Read BRN-0096 r2: records pass 22 adds what was built (createServer start(), how phase 2 was built and its known gaps, the webhook details as built); nothing this file does is affected."
+          "reviewed_revision": 3,
+          "review_note": "IMP-0079 and TST-0119 marked implemented on 2026-11-13; BRN-0096 r3 records the full run and the gate's 23 steps"
         },
         {
           "id": "REQ-0115",
@@ -331047,13 +331047,13 @@
         },
         {
           "id": "IMP-0079",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "IMP-0079 and TST-0119 marked implemented on 2026-11-13; BRN-0096 r3 records the full run and the gate's 23 steps"
         },
         {
           "id": "TST-0119",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "IMP-0079 and TST-0119 marked implemented on 2026-11-13; BRN-0096 r3 records the full run and the gate's 23 steps"
         }
       ],
       "reviewed_sha256": "7d6f84d8f45593c880852e009d3e328d7cfadd67b44589b1fc42183d43d0702b"
@@ -408897,8 +408897,8 @@
         },
         {
           "id": "BRN-0096",
-          "reviewed_revision": 2,
-          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
+          "reviewed_revision": 3,
+          "review_note": "IMP-0079 and TST-0119 marked implemented on 2026-11-13; BRN-0096 r3 records the full run and the gate's 23 steps"
         },
         {
           "id": "REQ-0116",
@@ -411136,8 +411136,8 @@
         },
         {
           "id": "BRN-0096",
-          "reviewed_revision": 2,
-          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
+          "reviewed_revision": 3,
+          "review_note": "IMP-0079 and TST-0119 marked implemented on 2026-11-13; BRN-0096 r3 records the full run and the gate's 23 steps"
         },
         {
           "id": "REQ-0116",
@@ -411530,8 +411530,8 @@
         },
         {
           "id": "BRN-0096",
-          "reviewed_revision": 2,
-          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
+          "reviewed_revision": 3,
+          "review_note": "IMP-0079 and TST-0119 marked implemented on 2026-11-13; BRN-0096 r3 records the full run and the gate's 23 steps"
         },
         {
           "id": "REQ-0116",
@@ -411924,8 +411924,8 @@
         },
         {
           "id": "BRN-0096",
-          "reviewed_revision": 2,
-          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
+          "reviewed_revision": 3,
+          "review_note": "IMP-0079 and TST-0119 marked implemented on 2026-11-13; BRN-0096 r3 records the full run and the gate's 23 steps"
         },
         {
           "id": "REQ-0116",
@@ -412318,8 +412318,8 @@
         },
         {
           "id": "BRN-0096",
-          "reviewed_revision": 2,
-          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
+          "reviewed_revision": 3,
+          "review_note": "IMP-0079 and TST-0119 marked implemented on 2026-11-13; BRN-0096 r3 records the full run and the gate's 23 steps"
         },
         {
           "id": "REQ-0116",
