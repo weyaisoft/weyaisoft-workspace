@@ -5,7 +5,7 @@
 
 import { internalMutationGeneric as internalMutation } from "convex/server";
 import { v } from "convex/values";
-import { organizationDoc, userDoc } from "../../../src/component/validators.js";
+import { userDoc } from "../../../src/component/validators.js";
 import { runHook } from "../bridge.js";
 
 export const onUserCreated = internalMutation({
@@ -37,13 +37,5 @@ export const onSignIn = internalMutation({
   handler: async (ctx, event) => {
     await ctx.db.insert("hookLog", { hook: "onSignIn", userId: event.user._id });
     await runHook("onSignIn", event);
-  },
-});
-
-export const onInvitationCreated = internalMutation({
-  args: { organization: organizationDoc, role: v.string(), url: v.string(), invitedBy: v.string() },
-  handler: async (ctx, event) => {
-    await ctx.db.insert("hookLog", { hook: "onInvitationCreated", userId: event.invitedBy });
-    await runHook("onInvitationCreated", event);
   },
 });

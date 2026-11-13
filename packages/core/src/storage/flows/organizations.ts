@@ -19,13 +19,14 @@
 //   deletion is not stopped by it (cleanupBatch, revoke.ts).
 // - The member count (review 14 section 12 ruling 3). The organisation row's memberCount is the number of its
 //   memberships rows. Every membership is written by insertMembership and deleted by deleteMembership, which change the
-//   count in the same operation, so no path changes one without the other. A row written before the field existed has
-//   no count: memberCountOf works it out from the memberships, and the next membership change writes it.
+//   count in the same operation, so no path changes one without the other. The field is required on every adapter
+//   (review 14 section 13 ruling 4): no count is worked out when a row is read.
 // - Creation writes the organisation and the creator's membership in creatorRole in one operation. A member's
 //   creation follows organizations.creation and counts the organization_create bucket per user, once a creation
 //   succeeds; the server API's and an admin's do neither.
 // - Invitations (ARC-0084). A member who holds org:invitations:manage creates one for a role within their own; the row
-//   holds the SHA-256 of a 32-byte token, never the token, and onInvitationCreated receives the link. Whoever signed in
+//   holds the SHA-256 of a 32-byte token, never the token; neither the token nor the link is an argument here, and
+//   onInvitationCreated runs after the operation commits, outside storage (review 14 section 13 ruling 1). Whoever signed in
 //   accepts it once: the membership is added and the row deleted in the same operation. A sweep removes expired rows.
 // - Deletion removes the row at once, so every read here treats the organisation as gone, then removes its
 //   memberships and invitations in batches of at most ORGANIZATION_CLEANUP_BATCH_SIZE through organizationCleanupBatch,
@@ -35,8 +36,7 @@
 //   operation that issues a token reads it again with sessionOrganization, so a removal or a role change reaches the
 //   next token, and a membership that is gone clears it.
 //
-// Each event carries the organisation's id and the user it is about. No webhook fires; the one hook is
-// onInvitationCreated. Every time is
+// Each event carries the organisation's id and the user it is about. No webhook fires and no hook runs. Every time is
 // tx.now(). A wrong argument is a fault in the calling code, never request input, so it throws a TypeError naming the
 // argument, before anything is read; no message quotes a value. Nothing logs.
 
@@ -104,8 +104,6 @@ export const MEMBERS_PAGE_LIMIT = 100;
 export const MY_ORGANIZATIONS_LIMIT = 100;
 /** How many memberships the last-manager count reads at a time. */
 const MANAGER_SCAN_PAGE = 100;
-/** How many memberships a count worked out from the rows reads at a time. */
-const COUNT_SCAN_PAGE = 1000;
 
 /** The rate-limit bucket that counts a member's creations (ARC-0082). */
 export const ORGANIZATION_CREATE_BUCKET = "organization_create";
@@ -358,36 +356,14 @@ async function organizationEvent(tx: Transaction, type: AuthEventType, organizat
   await recordEvent(tx, { type, organizationId, ...(userId === undefined ? {} : { userId }) }, actor.kind === "admin" ? actor.userId : undefined);
 }
 
-/** The number of the organisation's memberships rows, read a page at a time. */
-async function countMemberships(tx: Transaction, organizationId: string): Promise<number> {
-  let count = 0;
-  let after: string | undefined;
-  for (;;) {
-    const range: IndexRange = after === undefined ? { eq: [organizationId], limit: COUNT_SCAN_PAGE } : { eq: [organizationId], limit: COUNT_SCAN_PAGE, after };
-    const rows = await tx.query("memberships", "by_organizationId", range);
-    count += rows.length;
-    if (rows.length < COUNT_SCAN_PAGE) return count;
-    after = (rows[rows.length - 1] as MembershipDoc)._id;
-  }
-}
-
-/** The organisation's member count: the stored field, or, on a row written before it existed, the rows counted. */
-export async function memberCountOf(tx: Transaction, row: OrganizationDoc): Promise<number> {
-  const stored: unknown = (row as { readonly memberCount?: unknown }).memberCount;
-  return typeof stored === "number" ? stored : countMemberships(tx, row._id);
-}
-
 /**
  * Writes the count after a membership of the organisation was inserted (+1) or deleted (-1) in this operation. An
- * organisation that is gone has no count to keep. A row with no stored count gets the rows counted, which already
- * include the change.
+ * organisation that is gone has no count to keep.
  */
 async function changeCount(tx: Transaction, organizationId: string, delta: 1 | -1): Promise<void> {
   const row = await tx.get("organizations", organizationId);
   if (row === null) return;
-  const stored: unknown = (row as { readonly memberCount?: unknown }).memberCount;
-  const memberCount = typeof stored === "number" ? stored + delta : await countMemberships(tx, row._id);
-  await tx.patch("organizations", row._id, { memberCount });
+  await tx.patch("organizations", row._id, { memberCount: row.memberCount + delta });
 }
 
 /** Inserts a membership and adds it to its organisation's count, in the same operation. */
@@ -403,7 +379,7 @@ export async function deleteMembership(tx: Transaction, membership: MembershipDo
   await changeCount(tx, membership.organizationId, -1);
 }
 
-async function view(tx: Transaction, row: OrganizationDoc, withPrivate: boolean): Promise<OrganizationView> {
+function view(row: OrganizationDoc, withPrivate: boolean): OrganizationView {
   return {
     id: row._id,
     name: row.name,
@@ -412,7 +388,7 @@ async function view(tx: Transaction, row: OrganizationDoc, withPrivate: boolean)
     createdBy: row.createdBy,
     createdAt: row.createdAt,
     updatedAt: row.updatedAt,
-    memberCount: await memberCountOf(tx, row),
+    memberCount: row.memberCount,
     publicMetadata: row.publicMetadata,
     ...(withPrivate ? { privateMetadata: row.privateMetadata } : {}),
   };
@@ -473,7 +449,7 @@ export async function createOrganization(
   await organizationEvent(tx, "organization_created", id, user._id, by);
   const row = await tx.get("organizations", id);
   if (row === null) throw new Error("createOrganization: the organisation row cannot be read back");
-  return { outcome: "created", organization: await view(tx, row, by.kind === "app") };
+  return { outcome: "created", organization: view(row, by.kind === "app") };
 }
 
 /** One organisation; a member's call needs only a live membership. privateMetadata only for the server API. */
@@ -489,7 +465,7 @@ export async function getOrganization(
   const p = policyFor(by, policy, caller);
   const row = await tx.get("organizations", id);
   if (row === null || typeof (await authorize(tx, by, row, null, p)) === "string") return NOT_FOUND;
-  return { outcome: "found", organization: await view(tx, row, by.kind === "app") };
+  return { outcome: "found", organization: view(row, by.kind === "app") };
 }
 
 function organizationsCursor(row: OrganizationDoc): string {
@@ -534,7 +510,7 @@ export async function listOrganizations(tx: Transaction, cursor: string | null, 
   const page = await organizationRows(tx, cursor, limit);
   if (page === null) throw fault(caller, "cursor", "the nextCursor of an earlier page, passed back unchanged");
   const organizations: OrganizationView[] = [];
-  for (const row of page.rows) organizations.push(await view(tx, row, true));
+  for (const row of page.rows) organizations.push(view(row, true));
   return { organizations, nextCursor: page.nextCursor };
 }
 
@@ -545,7 +521,7 @@ export async function adminListOrganizations(tx: Transaction, cursor: string | n
   if (page === null) return { outcome: "invalid_cursor" };
   const organizations: AdminOrganizationEntry[] = [];
   for (const row of page.rows) {
-    organizations.push({ id: row._id, name: row.name, slug: row.slug, imageUrl: row.imageUrl, createdAt: row.createdAt, memberCount: await memberCountOf(tx, row) });
+    organizations.push({ id: row._id, name: row.name, slug: row.slug, imageUrl: row.imageUrl, createdAt: row.createdAt, memberCount: row.memberCount });
   }
   return { outcome: "page", organizations, nextCursor: page.nextCursor };
 }
@@ -582,7 +558,7 @@ export async function updateOrganization(
   if (Object.keys(patch).length > 0) await tx.patch("organizations", row._id, { ...patch, updatedAt: tx.now() });
   const updated = await tx.get("organizations", row._id);
   if (updated === null) throw new Error("updateOrganization: the organisation row cannot be read back");
-  return { outcome: "updated", organization: await view(tx, updated, by.kind === "app") };
+  return { outcome: "updated", organization: view(updated, by.kind === "app") };
 }
 
 /**
@@ -843,7 +819,7 @@ export async function listMyOrganizations(tx: Transaction, userId: string, polic
   for (const membership of rows.slice(0, MY_ORGANIZATIONS_LIMIT)) {
     const organization = await tx.get("organizations", membership.organizationId);
     if (organization === null) continue;
-    organizations.push({ organization: await view(tx, organization, false), role: membership.role, permissions: permissionsOf(p, membership.role) });
+    organizations.push({ organization: view(organization, false), role: membership.role, permissions: permissionsOf(p, membership.role) });
   }
   return { outcome: "found", organizations, truncated: rows.length > MY_ORGANIZATIONS_LIMIT };
 }
@@ -950,15 +926,13 @@ export const INVITATION_SWEEP_IDLE_DELAY_MS = 600_000;
 const MANAGE_INVITATIONS = "org:invitations:manage";
 /** A SHA-256 in base64url: 32 bytes as 43 characters, no padding. */
 const TOKEN_HASH = /^[A-Za-z0-9_-]{43}$/;
-/** The longest link createInvitation passes to the hook: an invitationUrl of at most 2,048 characters and the token. */
-const MAX_INVITATION_URL_LENGTH = 4096;
 
-/** createInvitation's input, each member read once and checked. */
+/** createInvitation's input, each member read once and checked; any other member, a link among them, is refused. */
 function readInvitationInput(input: unknown, caller: string): CreateInvitationInput {
-  const rule = "{ organizationId, role, expiresInSeconds, invitedBy, tokenHash, url }";
+  const rule = "{ organizationId, role, expiresInSeconds, invitedBy, tokenHash }";
   if (!isPlainObject(input)) throw fault(caller, "input", rule);
   const keys = Object.keys(input).sort().join(",");
-  if (keys !== "expiresInSeconds,invitedBy,organizationId,role,tokenHash,url") throw fault(caller, "input", rule);
+  if (keys !== "expiresInSeconds,invitedBy,organizationId,role,tokenHash") throw fault(caller, "input", rule);
   const organizationId = requireNonEmptyString(member(input, "organizationId", caller, "input.organizationId"), caller, "input.organizationId");
   const role = requireRole(member(input, "role", caller, "input.role"), caller);
   const expiresInSeconds = member(input, "expiresInSeconds", caller, "input.expiresInSeconds");
@@ -968,9 +942,7 @@ function readInvitationInput(input: unknown, caller: string): CreateInvitationIn
   const invitedBy = requireNonEmptyString(member(input, "invitedBy", caller, "input.invitedBy"), caller, "input.invitedBy");
   const tokenHash = member(input, "tokenHash", caller, "input.tokenHash");
   if (typeof tokenHash !== "string" || !TOKEN_HASH.test(tokenHash)) throw fault(caller, "input.tokenHash", "a SHA-256 in base64url");
-  const url = member(input, "url", caller, "input.url");
-  if (typeof url !== "string" || url.length === 0 || url.length > MAX_INVITATION_URL_LENGTH) throw fault(caller, "input.url", "the invitation's link");
-  return { organizationId, role, expiresInSeconds, invitedBy, tokenHash, url };
+  return { organizationId, role, expiresInSeconds, invitedBy, tokenHash };
 }
 
 function invitationEntry(row: InvitationDoc): InvitationEntry {
@@ -1006,8 +978,9 @@ export async function ensureInvitationSweep(tx: Transaction): Promise<void> {
  *    lacks: `forbidden` (review 14 section 11 ruling 1). An app admin and the server API are exempt.
  * 4. invitedBy missing, banned or deleted: `user_not_found`.
  * 5. The row with the token's hash, expiring expiresInSeconds from now; the invitation sweep is made sure of;
- *    invitation_created is recorded with invitedBy (and an admin as actor); onInvitationCreated runs with the link.
- * The token and the link are in no row, event or answer; only the hook receives the link.
+ *    invitation_created is recorded with invitedBy (and an admin as actor). The answer carries the organisation's row
+ *    for onInvitationCreated, which the caller runs once this operation has committed (review 14 section 13 ruling 1).
+ * The operation never receives the token or the link, only the token's hash.
  */
 export async function createInvitation(
   tx: Transaction,
@@ -1035,8 +1008,11 @@ export async function createInvitation(
   const id = await tx.insert("invitations", fields);
   await ensureInvitationSweep(tx);
   await organizationEvent(tx, "invitation_created", row._id, inviter._id, by);
-  await tx.hooks.onInvitationCreated?.({ organization: row, role: given.role, url: given.url, invitedBy: inviter._id });
-  return { outcome: "created", invitation: { id, role: fields.role, invitedBy: fields.invitedBy, createdAt: fields.createdAt, expiresAt: fields.expiresAt } };
+  return {
+    outcome: "created",
+    invitation: { id, role: fields.role, invitedBy: fields.invitedBy, createdAt: fields.createdAt, expiresAt: fields.expiresAt },
+    organization: row,
+  };
 }
 
 /**
@@ -1146,7 +1122,7 @@ export async function acceptInvitation(tx: Transaction, userId: string, tokenHas
   await organizationEvent(tx, "invitation_accepted", organization._id, user._id, { kind: "member", userId: user._id });
   const joined = await tx.get("organizations", organization._id);
   if (joined === null) throw new Error("acceptInvitation: the organisation row cannot be read back");
-  return { outcome: "accepted", organization: await view(tx, joined, false), role: invitation.role };
+  return { outcome: "accepted", organization: view(joined, false), role: invitation.role };
 }
 
 /**

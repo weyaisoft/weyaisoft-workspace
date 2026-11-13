@@ -46,7 +46,7 @@
 //
 // Answers are built field by field: never privateMetadata, publicMetadata, createdBy or an email.
 
-import { invitationTokenHash, isInvitationToken, newInvitationLink } from "../api/invitation.js";
+import { deliverInvitation, invitationTokenHash, isInvitationToken, newInvitationLink } from "../api/invitation.js";
 import { type AuthConfig, isUserIdText } from "../config/index.js";
 import { organizationPolicy } from "../config/organizations.js";
 import type { Storage } from "../storage/index.js";
@@ -587,7 +587,8 @@ async function invitations(run: OrganizationRun, request: Request): Promise<Resp
  * POST {basePath}/organizations/invitations/create with { organizationId, role, expiresInSeconds? }: createInvitation as
  * the caller (org:invitations:manage, and a role holding no permission the caller's own role lacks), expiring after
  * expiresInSeconds (604,800 when left out; 1 to 2,592,000). 200 { invitation: { id, role, invitedBy, createdAt,
- * expiresAt }, url }: the link, given here once and never again. Refusals: 404 not_found, forbidden, role_above_own,
+ * expiresAt }, url }: the link, given here once and never again; onInvitationCreated runs with it once the operation has
+ * committed, and a hook that throws changes neither the invitation nor this answer. Refusals: 404 not_found, forbidden, role_above_own,
  * unknown_role.
  */
 async function createInvitation(run: OrganizationRun, request: Request): Promise<Response> {
@@ -602,11 +603,16 @@ async function createInvitation(run: OrganizationRun, request: Request): Promise
   const link = await newInvitationLink(run.c.config.organizations.invitationUrl as string);
   const created = await run.storage.createInvitation(
     { kind: "member", userId: caller.userId },
-    { organizationId, role: body.role, expiresInSeconds, invitedBy: caller.userId, tokenHash: link.tokenHash, url: link.url },
+    { organizationId, role: body.role, expiresInSeconds, invitedBy: caller.userId, tokenHash: link.tokenHash },
     run.policy,
   );
   switch (created?.outcome) {
     case "created":
+      await deliverInvitation(
+        run.c.onInvitationCreated,
+        { organization: created.organization, role: created.invitation.role, url: link.url, invitedBy: created.invitation.invitedBy },
+        run.c.logger,
+      );
       return success({ invitation: invitationView(created.invitation), url: link.url });
     case "not_found":
       return refuse(run.c, "not_found");

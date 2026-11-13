@@ -11,6 +11,7 @@ import { createCookies } from "../../src/cookies/index.js";
 import { createAuth } from "../../src/create-auth.js";
 import { deriveRefreshMacKey, newJti, newNonce, newSessionId, nonceHash, refreshToken } from "../../src/crypto/index.js";
 import type { ErrorCode } from "../../src/errors/index.js";
+import type { InvitationHook } from "../../src/api/invitation.js";
 import type { AuthHandler } from "../../src/handler/index.js";
 import { loadSigningKey } from "../../src/keys/index.js";
 import type { AuthSecrets, SigningKeyEntry } from "../../src/secrets/index.js";
@@ -66,6 +67,8 @@ export interface WorldOptions {
   readonly config?: Partial<AuthConfigInput>;
   /** Operations replaced in the recorded storage. */
   readonly replace?: Partial<Record<OperationName, (...args: unknown[]) => Promise<unknown>>>;
+  /** The app's onInvitationCreated, given to the handler on every request. */
+  readonly onInvitationCreated?: InvitationHook;
 }
 
 export interface World {
@@ -246,6 +249,7 @@ export async function createWorld(options: WorldOptions = {}): Promise<World> {
       const response = await auth.handler(new Request(`${BASE}${path}`, init), {
         storage,
         connectionAddress: { source: "connection", address: "203.0.113.9" },
+        ...(options.onInvitationCreated === undefined ? {} : { onInvitationCreated: options.onInvitationCreated }),
       });
       expectEveryResponseRules(response);
       // A copy whose body nobody reads, so a scan of every response can read them all afterwards.

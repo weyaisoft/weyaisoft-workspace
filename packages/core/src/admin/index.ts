@@ -56,7 +56,7 @@ import { type AuthConfig, isUserIdText, isValidatedConfig } from "../config/inde
 import { AuthError, type ErrorCode, renderAuthError } from "../errors/index.js";
 import type { Logger } from "../log/index.js";
 import { requireRecentVerification } from "../oauth/reverify.js";
-import { newInvitationLink } from "../api/invitation.js";
+import { deliverInvitation, type InvitationHook, newInvitationLink } from "../api/invitation.js";
 import { bucketKey } from "../ratelimit/index.js";
 import { organizationPolicy } from "../config/organizations.js";
 import {
@@ -157,6 +157,8 @@ export interface AdminContext {
   /** The time in milliseconds since the epoch: the clock the storage adapter's transactions read. */
   readonly clock: () => number;
   readonly logger: Logger;
+  /** The app's onInvitationCreated for this request, run after an invitation's operation has committed; optional. */
+  readonly onInvitationCreated?: InvitationHook | undefined;
 }
 
 /** The most bytes an admin POST reads from its body. */
@@ -208,6 +210,7 @@ interface Context {
   readonly storage: AdminStorage;
   readonly clock: () => number;
   readonly logger: Logger;
+  readonly onInvitationCreated: InvitationHook | undefined;
   /** organizationPolicy(config) while organisations are on, otherwise null. */
   readonly policy: OrganizationPolicy | null;
 }
@@ -237,6 +240,7 @@ function readContext(route: unknown, request: unknown, ctx: AdminContext): Conte
   const storage: unknown = ctx.storage;
   const clock: unknown = ctx.clock;
   const logger: unknown = ctx.logger;
+  const onInvitationCreated: unknown = ctx.onInvitationCreated;
   if (!isValidatedConfig(config)) throw fault("ctx.config", "the object validateConfig returned");
   if (verifier === null || typeof verifier !== "object") throw fault("ctx.verifier", "the verifier createAccessTokenVerifier returned");
   requireFunction((verifier as Record<string, unknown>).verifyAccessToken, "ctx.verifier.verifyAccessToken");
@@ -252,6 +256,7 @@ function readContext(route: unknown, request: unknown, ctx: AdminContext): Conte
   }
   requireFunction(clock, "ctx.clock");
   requireFunction(logger, "ctx.logger");
+  if (onInvitationCreated !== undefined) requireFunction(onInvitationCreated, "ctx.onInvitationCreated");
   return Object.freeze({
     config,
     admins: new Set(config.admins.userIds),
@@ -259,6 +264,7 @@ function readContext(route: unknown, request: unknown, ctx: AdminContext): Conte
     storage: storage as AdminStorage,
     clock: clock as () => number,
     logger: logger as Logger,
+    onInvitationCreated: onInvitationCreated as InvitationHook | undefined,
     policy: config.organizations.enabled ? organizationPolicy(config) : null,
   });
 }
@@ -892,7 +898,8 @@ async function organizationMember(c: Context, route: AdminRouteName, request: Re
 /**
  * POST /admin/organization/invitations/create with { organizationId, role, expiresInSeconds? }: createInvitation as the
  * admin, who is invitedBy and is exempt from the rule that nobody invites beyond their own role. 200 { invitation: { id,
- * role, invitedBy, createdAt, expiresAt }, url }, the link given once. Refusals: 404 not_found, unknown_role.
+ * role, invitedBy, createdAt, expiresAt }, url }, the link given once; onInvitationCreated runs with it after the
+ * commit, as on the member's route. Refusals: 404 not_found, unknown_role.
  *
  * POST /admin/organization/invitations/revoke with { organizationId, invitationId }: revokeInvitation as the admin.
  * 200 { done: true }; 404 not_found for no such organisation or invitation of it.
@@ -919,11 +926,16 @@ async function organizationInvitation(c: Context, route: AdminRouteName, request
   const link = await newInvitationLink(c.config.organizations.invitationUrl as string);
   const created = await storage.createInvitation(
     actor,
-    { organizationId: body.organizationId as string, role: body.role, expiresInSeconds, invitedBy: caller.userId, tokenHash: link.tokenHash, url: link.url },
+    { organizationId: body.organizationId as string, role: body.role, expiresInSeconds, invitedBy: caller.userId, tokenHash: link.tokenHash },
     policy,
   );
   switch (created?.outcome) {
     case "created":
+      await deliverInvitation(
+        c.onInvitationCreated,
+        { organization: created.organization, role: created.invitation.role, url: link.url, invitedBy: created.invitation.invitedBy },
+        c.logger,
+      );
       return success({ invitation: invitationView(created.invitation), url: link.url });
     case "not_found":
     case "user_not_found":

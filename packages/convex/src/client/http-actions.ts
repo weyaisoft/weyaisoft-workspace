@@ -40,6 +40,8 @@
 
 import { ROUTABLE_HTTP_METHODS, httpActionGeneric, type HttpRouter } from "convex/server";
 import { AuthError, createAuth, fromEnv, type Auth, type AuthConfig, type AuthSecrets } from "@evo-auth/core";
+import type { InvitationCreatedEvent } from "@evo-auth/core/storage";
+import type { Value } from "convex/values";
 import { convexClientAddress } from "./address.js";
 import { bindComponent, readOptions, requireComponent, storageSettings, type EvoAuthComponent, type EvoAuthOptions } from "./component.js";
 import { deploymentEnv } from "./env.js";
@@ -145,8 +147,23 @@ export function registerRoutes(http: HttpRouter, component: EvoAuthComponent, op
     const current = buildSetup(config);
     if (current === null) return unavailable();
     const storage = createStorageAdapter(component, bindComponent(ctx, settings, hooks, CALLER));
-    if (current.proxyMode) return current.auth.handler(request, { storage });
-    return current.auth.handler(request, { storage, connectionAddress: convexClientAddress(await ctx.meta.getRequestMetadata()) });
+    // onInvitationCreated runs here, in the HTTP action, after createInvitation's mutation has committed, so the link
+    // is never an argument of a component function (review 14 section 13 ruling 1).
+    const invitationHook = hooks.onInvitationCreated;
+    const onInvitationCreated =
+      invitationHook === undefined
+        ? undefined
+        : async (event: InvitationCreatedEvent): Promise<void> => {
+            await ctx.runAction(invitationHook, {
+              organization: event.organization as unknown as Value,
+              role: event.role,
+              url: event.url,
+              invitedBy: event.invitedBy,
+            });
+          };
+    const extra = onInvitationCreated === undefined ? {} : { onInvitationCreated };
+    if (current.proxyMode) return current.auth.handler(request, { storage, ...extra });
+    return current.auth.handler(request, { storage, ...extra, connectionAddress: convexClientAddress(await ctx.meta.getRequestMetadata()) });
   });
   for (const method of ROUTABLE_HTTP_METHODS) http.route({ pathPrefix, method, handler });
 }

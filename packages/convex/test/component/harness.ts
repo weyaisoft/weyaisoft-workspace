@@ -162,7 +162,7 @@ class Harness {
   private hookHandles(): Promise<HookHandles> {
     this.handles ??= this.t.query(async () => {
       const made: Record<string, string> = {};
-      for (const name of ["onUserCreated", "onUserUpdated", "onUserDeleted", "onSignIn", "onInvitationCreated"] as const) {
+      for (const name of ["onUserCreated", "onUserUpdated", "onUserDeleted", "onSignIn"] as const) {
         if (this.hooks[name] !== undefined) made[name] = await createFunctionHandle(internal.hooks[name] as Any);
       }
       return made;

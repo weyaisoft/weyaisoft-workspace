@@ -530,8 +530,8 @@ describe("TST-0129: a version 2 file holding users, sessions and a passkey", () 
   });
 });
 
-describe("a version 3 file whose organisation row was written before memberCount", () => {
-  it("reads a count worked out from the memberships, and the next membership change writes the exact count", async () => {
+describe("a version 3 file's organisation row", () => {
+  it("is read with its stored memberCount, which is required: no count is worked out from the memberships (review 14 section 13 ruling 4)", async () => {
     const path = freshPath();
     const adapter = open(path, {});
     const policy = {
@@ -545,18 +545,28 @@ describe("a version 3 file whose organisation row was written before memberCount
     const [orgId, joiner] = await adapter.transact(context(), async (tx) => {
       const owner = await tx.insert("users", user("Owner"));
       const other = await tx.insert("users", user("Joiner"));
-      // The row as this release's storage wrote it before the field: no memberCount in its JSON.
-      const old = { name: "Acme", slug: "acme", imageUrl: null, createdBy: owner, createdAt: 5, updatedAt: 5, publicMetadata: {}, privateMetadata: {} };
-      const id = await tx.insert("organizations", old as unknown as TableFields["organizations"]);
+      // A stored count that differs from the one membership row, so a count worked out when reading would show.
+      const fields: TableFields["organizations"] = {
+        name: "Acme",
+        slug: "acme",
+        imageUrl: null,
+        createdBy: owner,
+        createdAt: 5,
+        updatedAt: 5,
+        publicMetadata: {},
+        privateMetadata: {},
+        memberCount: 7,
+      };
+      const id = await tx.insert("organizations", fields);
       await tx.insert("memberships", { organizationId: id, userId: owner, role: "admin", createdAt: 5, updatedAt: 5 });
       return [id, other];
     });
     const read = () => adapter.transact(context(), (tx) => flows.getOrganization(tx, app, orgId, policy));
     const before = await read();
-    expect(before.outcome === "found" ? before.organization.memberCount : null).toBe(1);
+    expect(before.outcome === "found" ? before.organization.memberCount : null).toBe(7);
     expect(await adapter.transact(context(), (tx) => flows.addMember(tx, app, orgId, joiner, "member", policy))).toEqual({ outcome: "added" });
     const stored = await adapter.transact(context(), (tx) => tx.get("organizations", orgId));
-    expect(stored?.memberCount).toBe(2);
+    expect(stored?.memberCount).toBe(8);
   });
 });
 

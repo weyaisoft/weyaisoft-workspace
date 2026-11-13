@@ -1707,35 +1707,33 @@ export function runStorageContract(
       expiresInSeconds = 604_800,
     ): Promise<{ readonly token: string; readonly tokenHash: string; readonly url: string; readonly id: string; readonly expiresAt: number }> {
       const link = await newLink();
-      const created = await adapter.createInvitation(actor, { organizationId, role, expiresInSeconds, invitedBy, tokenHash: link.tokenHash, url: link.url }, policy);
+      const created = await adapter.createInvitation(actor, { organizationId, role, expiresInSeconds, invitedBy, tokenHash: link.tokenHash }, policy);
       check(created.outcome === "created", `createInvitation: expected created, got ${created.outcome}`);
       return { ...link, id: created.invitation.id, expiresAt: created.invitation.expiresAt };
     }
 
     contractCase(
-      "TST-0131: createInvitation stores only the token's hash, records invitation_created without the link, and gives onInvitationCreated the link",
+      "TST-0131: createInvitation stores only the token's hash, records invitation_created without the link, and answers the organisation row for onInvitationCreated",
       INVITE_FLOWS,
       async () => {
-        const calls: unknown[][] = [];
-        const adapter = createAdapter({
-          hooks: { onInvitationCreated: ({ organization, role, url, invitedBy }) => void calls.push([organization._id, organization.name, role, url, invitedBy]) },
-        });
+        const adapter = createAdapter({});
         const owner = await signIn(adapter);
         const id = await organizationFor(adapter, owner);
         const now = adapter.clock.now();
         const link = await newLink();
         const created = await adapter.createInvitation(
           memberOf(owner),
-          { organizationId: id, role: "member", expiresInSeconds: 604_800, invitedBy: owner.userId, tokenHash: link.tokenHash, url: link.url },
+          { organizationId: id, role: "member", expiresInSeconds: 604_800, invitedBy: owner.userId, tokenHash: link.tokenHash },
           orgPolicy(),
         );
         check(created.outcome === "created", `createInvitation: expected created, got ${created.outcome}`);
+        same(Object.keys(created).sort(), ["invitation", "organization", "outcome"], "the members of the answer");
         same(Object.keys(created.invitation).sort(), ["createdAt", "expiresAt", "id", "invitedBy", "role"], "the members of the created invitation");
+        same([created.organization._id, created.organization.name, created.organization.memberCount], [id, "Acme", 1], "the organisation row the hook will receive");
         same([created.invitation.role, created.invitation.invitedBy, created.invitation.expiresAt - created.invitation.createdAt], ["member", owner.userId, 604_800_000], "the default expiry");
         check(created.invitation.createdAt >= now, "createdAt is the operation's time");
         const stored = await rows(adapter, "invitations");
         same(stored.map((row) => [row.organizationId, row.role, row.tokenHash, row.invitedBy]), [[id, "member", link.tokenHash, owner.userId]], "the stored row");
-        same(calls, [[id, "Acme", "member", link.url, owner.userId]], "the hook's arguments");
         const events = (await rows(adapter, "authEvents")).filter((row) => row.type === "invitation_created");
         same(events.map((row) => [row.userId, row.organizationId, row.actorUserId]), [[owner.userId, id, undefined]], "the creation event");
         const tables = await everything(adapter);
@@ -1749,11 +1747,30 @@ export function runStorageContract(
         for (const expiresInSeconds of [2_592_001, 0, 1.5]) {
           const other = await newLink();
           await refused(
-            adapter.createInvitation(APP, { organizationId: id, role: "member", expiresInSeconds, invitedBy: owner.userId, tokenHash: other.tokenHash, url: other.url }, orgPolicy()),
+            adapter.createInvitation(APP, { organizationId: id, role: "member", expiresInSeconds, invitedBy: owner.userId, tokenHash: other.tokenHash }, orgPolicy()),
             `an expiry of ${expiresInSeconds} seconds`,
           );
         }
         same(await everything(adapter), snapshot, "the tables after the refused expiries");
+      },
+    );
+
+    contractCase(
+      "TST-0131: createInvitation's arguments hold no token and no link: an input carrying the link is refused and writes nothing (review 14 section 13 ruling 1)",
+      INVITE_FLOWS,
+      async () => {
+        const adapter = createAdapter({});
+        const owner = await signIn(adapter);
+        const id = await organizationFor(adapter, owner);
+        const link = await newLink();
+        const input = { organizationId: id, role: "member", expiresInSeconds: 60, invitedBy: owner.userId, tokenHash: link.tokenHash };
+        const snapshot = await everything(adapter);
+        await refused(adapter.createInvitation(APP, { ...input, url: link.url } as typeof input, orgPolicy()), "an input carrying the link");
+        await refused(adapter.createInvitation(APP, { ...input, token: link.token } as typeof input, orgPolicy()), "an input carrying the token");
+        same(await everything(adapter), snapshot, "the tables after the refusals");
+        same((await adapter.createInvitation(APP, input, orgPolicy())).outcome, "created", "the same input with the hash alone");
+        const tables = await everything(adapter);
+        check(!tables.includes(link.token), "no table holds the token");
       },
     );
 
@@ -1776,7 +1793,7 @@ export function runStorageContract(
         const outsider = await signIn(adapter);
         const attempt = async (actor: OrganizationActor, invitedBy: string, role: string) => {
           const link = await newLink();
-          return adapter.createInvitation(actor, { organizationId: id, role, expiresInSeconds: 60, invitedBy, tokenHash: link.tokenHash, url: link.url }, policy);
+          return adapter.createInvitation(actor, { organizationId: id, role, expiresInSeconds: 60, invitedBy, tokenHash: link.tokenHash }, policy);
         };
         const snapshot = await everything(adapter);
         same(await attempt(memberOf(inviter), inviter.userId, "admin"), { outcome: "forbidden" }, "an inviter inviting for a role above their own");

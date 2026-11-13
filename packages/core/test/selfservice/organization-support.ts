@@ -4,6 +4,7 @@
 // auth.handler.
 
 import { expect } from "vitest";
+import type { InvitationHook } from "../../src/api/invitation.js";
 import type { AuthConfigInput } from "../../src/config/index.js";
 import { organizationPolicy } from "../../src/config/organizations.js";
 import { flows } from "../../src/storage/index.js";
@@ -25,6 +26,7 @@ export interface OrganizationWorldOptions {
   readonly admins?: readonly string[];
   readonly organizations?: Partial<NonNullable<AuthConfigInput["organizations"]>>;
   readonly config?: Partial<AuthConfigInput>;
+  readonly onInvitationCreated?: InvitationHook;
 }
 
 /** A world with organisations on; people owner, manager, member, viewer, outsider and the app admin "admin". */
@@ -36,6 +38,7 @@ export function createOrganizationWorld(options: OrganizationWorldOptions = {}):
       organizations: { enabled: true, invitationUrl: "/join", roles: ROLES, ...options.organizations },
       ...options.config,
     },
+    ...(options.onInvitationCreated === undefined ? {} : { onInvitationCreated: options.onInvitationCreated }),
   });
 }
 

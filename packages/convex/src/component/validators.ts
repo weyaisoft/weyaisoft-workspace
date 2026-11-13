@@ -167,7 +167,7 @@ export const tableFields = {
 /** A user row as a hook receives it: the stored fields with the document id and creation time. */
 export const userDoc = v.object({ _id: v.string(), _creationTime: v.number(), ...tableFields.users });
 
-/** An organisation row as onInvitationCreated receives it: the stored fields with the document id and creation time. */
+/** An organisation row as createInvitation answers it and onInvitationCreated receives it: the stored fields with the document id and creation time. */
 export const organizationDoc = v.object({ _id: v.string(), _creationTime: v.number(), ...tableFields.organizations });
 
 const rateLimitSetting = v.object({ limit: v.number(), windowSeconds: v.number() });
@@ -189,9 +189,6 @@ export const hooks = v.object({
   onUserUpdated: v.optional(userEvent),
   onUserDeleted: v.optional(userEvent),
   onSignIn: v.optional(v.function({ fnType: "mutation", args: { user: userDoc, sessionId: v.string() } })),
-  onInvitationCreated: v.optional(
-    v.function({ fnType: "mutation", args: { organization: organizationDoc, role: v.string(), url: v.string(), invitedBy: v.string() } }),
-  ),
 });
 
 /** What every mutation receives besides its own arguments. */
@@ -281,8 +278,8 @@ export const organizationActor = v.union(
 export const organizationInput = v.object({ name: v.string(), slug: v.string(), imageUrl: v.union(v.string(), v.null()) });
 
 /**
- * createInvitation's input (ARC-0084): the token's hash, which the row keeps, and the link, which only
- * onInvitationCreated receives inside the mutation; the component stores and logs neither the token nor the link.
+ * createInvitation's input (ARC-0084): the token's hash, which the row keeps. Neither the token nor the link is ever an
+ * argument of a component function (review 14 section 13 ruling 1).
  */
 export const invitationInput = v.object({
   organizationId: v.string(),
@@ -290,7 +287,6 @@ export const invitationInput = v.object({
   expiresInSeconds: v.number(),
   invitedBy: v.string(),
   tokenHash: v.string(),
-  url: v.string(),
 });
 
 /** A profile change: one or more of the three fields, which the flow checks. */

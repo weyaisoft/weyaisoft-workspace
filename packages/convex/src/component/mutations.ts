@@ -268,8 +268,9 @@ export const setOrganizationPrivateMetadata = mutation({
     flows.setOrganizationPrivateMetadata(mutationTransaction(ctx, settings, hooks), organizationId, value),
 });
 
-// Invitations (ARC-0084). createInvitation receives the token's hash and the link; the row keeps the hash, and the link
-// goes only to onInvitationCreated. acceptInvitation takes the hash of the token, never the token.
+// Invitations (ARC-0084). createInvitation receives the token's hash, which the row keeps, and never the token or the
+// link; its answer carries the organisation row for onInvitationCreated, which the HTTP action runs after this mutation
+// commits. acceptInvitation takes the hash of the token, never the token.
 export const createInvitation = mutation({
   args: { ...operationContext, actor: organizationActor, input: invitationInput, policy: organizationPolicy },
   handler: (ctx, { settings, hooks, actor, input, policy }) => flows.createInvitation(mutationTransaction(ctx, settings, hooks), actor, input, policy),

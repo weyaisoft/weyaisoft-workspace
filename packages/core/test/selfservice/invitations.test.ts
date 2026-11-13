@@ -4,6 +4,7 @@
 // session, works once and refuses a member; the admin creates and revokes; the paths exist only with organisations on.
 
 import { describe, expect, it } from "vitest";
+import { invitationTokenHash } from "../../src/api/invitation.js";
 import { type Person, type World, createWorld, expectRefusal } from "../admin/support.js";
 import {
   addMembership,
@@ -47,6 +48,43 @@ async function expectNowhere(world: World, secret: string, creations: number): P
   for (const response of world.responses) if ((await response.clone().text()).includes(secret)) found += 1;
   expect(found).toBe(creations);
 }
+
+describe("onInvitationCreated (review 14 section 13 ruling 1)", () => {
+  it("runs after the operation has committed, with the organisation row, the role, the link and the inviter, on the member's and the admin's routes", async () => {
+    const seen: unknown[] = [];
+    const world: World = await createOrganizationWorld({
+      onInvitationCreated: async ({ organization, role, url, invitedBy }) => {
+        // Read from storage in a transaction of its own: the invitation is already there.
+        const preview = await world.storage.previewInvitation(await invitationTokenHash(tokenOf(url)));
+        seen.push([organization._id, organization.name, role, url, invitedBy, preview]);
+      },
+    });
+    const { owner, admin } = people(world);
+    const id = await standardOrganization(world);
+    const name = world.adapter.dump("organizations").find((row) => row._id === id)?.name;
+    const byMember = await create(world, owner, { organizationId: id, role: "member" });
+    const byAdmin = await create(world, admin, { organizationId: id, role: "admin" }, "/admin/organization/invitations/create");
+    expect(seen).toEqual([
+      [id, name, "member", byMember.url, owner.userId, { outcome: "found", organizationName: name, role: "member" }],
+      [id, name, "admin", byAdmin.url, admin.userId, { outcome: "found", organizationName: name, role: "admin" }],
+    ]);
+  });
+
+  it("that throws leaves the invitation and the answer intact, and logs invitation.hook_failed with no token or link", async () => {
+    const world = await createOrganizationWorld({
+      onInvitationCreated: ({ url }) => {
+        throw new Error(`delivery failed for ${url}`);
+      },
+    });
+    const { owner } = people(world);
+    const id = await standardOrganization(world);
+    const created = await create(world, owner, { organizationId: id, role: "member" });
+    expect(created.url).toMatch(/^\/join\?evo_invitation=[A-Za-z0-9_-]{43}$/);
+    expect(world.adapter.dump("invitations").map((row) => row._id)).toEqual([created.invitation.id]);
+    expect(world.logLines).toContainEqual(["invitation.hook_failed", undefined]);
+    await expectNowhere(world, tokenOf(created.url), 1);
+  });
+});
 
 describe("the invitation routes", () => {
   it("exist only while organizations.enabled is true", async () => {

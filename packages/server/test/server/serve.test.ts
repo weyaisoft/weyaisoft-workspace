@@ -69,16 +69,26 @@ describe("the server over HTTP", () => {
     expect((await again.send("/auth/token", { method: "POST" })).status).toBe(401);
   });
 
-  it("TST-0131: passes onInvitationCreated through to the operations, which give it the link a member creates; nothing logs the token", async () => {
+  it("TST-0131: runs onInvitationCreated with the link a member creates after the operation has committed; a hook that throws changes nothing but a log line; nothing logs the token", async () => {
     const setup = await makeSetup({ config: { organizations: { enabled: true, invitationUrl: "/join" } } });
     const links: string[] = [];
     const lines: string[] = [];
+    let port = 0;
+    let throwNext = false;
     const { server } = serverOver(setup, {
       trustedProxies: ["127.0.0.1"],
-      hooks: { onInvitationCreated: ({ url, organization, role }) => void links.push(`${organization.name} ${role} ${url}`) },
+      hooks: {
+        onInvitationCreated: async ({ url, organization, role }) => {
+          // A request of its own, so a transaction of its own: the invitation is already committed.
+          const token = url.slice(url.indexOf("=") + 1);
+          const preview = await new Browser(port).send("/auth/invitations/preview", { method: "POST", body: JSON.stringify({ token }) });
+          links.push(`${organization.name} ${role} ${url} ${preview.body}`);
+          if (throwNext) throw new Error(`delivery failed for ${url}`);
+        },
+      },
       logger: (event, code) => void lines.push(`${event} ${String(code)}`),
     });
-    const { port } = await server.listen();
+    ({ port } = await server.listen());
     const browser = new Browser(port);
     const started = await browser.send("/auth/github/start");
     await browser.send(setup.fake.authorize(started.headers["location"] as string));
@@ -90,10 +100,18 @@ describe("the server over HTTP", () => {
     const invited = await browser.send("/auth/organizations/invitations/create", { method: "POST", bearer, body: JSON.stringify({ organizationId, role: "member" }) });
     expect(invited.status).toBe(200);
     const { url } = JSON.parse(invited.body) as { url: string };
-    expect(links).toEqual([`Acme member ${url}`]);
+    const shown = JSON.stringify({ organizationName: "Acme", role: "member" });
+    expect(links).toEqual([`Acme member ${url} ${shown}`]);
     const token = url.slice(url.indexOf("=") + 1);
-    const preview = await new Browser(port).send("/auth/invitations/preview", { method: "POST", body: JSON.stringify({ token }) });
+
+    throwNext = true;
+    const failed = await browser.send("/auth/organizations/invitations/create", { method: "POST", bearer, body: JSON.stringify({ organizationId, role: "member" }) });
+    expect(failed.status).toBe(200);
+    const second = (JSON.parse(failed.body) as { url: string }).url;
+    const secondToken = second.slice(second.indexOf("=") + 1);
+    const preview = await new Browser(port).send("/auth/invitations/preview", { method: "POST", body: JSON.stringify({ token: secondToken }) });
     expect(JSON.parse(preview.body)).toEqual({ organizationName: "Acme", role: "member" });
-    for (const line of lines) expect(line).not.toContain(token);
+    expect(lines).toContain("invitation.hook_failed undefined");
+    for (const line of lines) for (const secret of [token, secondToken]) expect(line).not.toContain(secret);
   });
 });

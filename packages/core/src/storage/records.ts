@@ -241,8 +241,8 @@ export function isPasskeyName(value: unknown): value is string {
  * (isOrganizationName), `imageUrl` an https URL or null (isOrganizationImageUrl). `createdBy` is the user who created
  * it, kept after that user leaves or is deleted. publicMetadata and privateMetadata are set by the server API only.
  * `memberCount` is the number of the organisation's memberships rows, written in the same operation as every insert and
- * delete of one (review 14 section 12 ruling 3); a row written before the field existed has none, and the flows work the
- * count out from the memberships when they meet such a row.
+ * delete of one (review 14 section 12 ruling 3). It is required on every adapter, and no count is worked out from the
+ * memberships when a row is read (review 14 section 13 ruling 4).
  */
 export interface OrganizationFields {
   name: string;

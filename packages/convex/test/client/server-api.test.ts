@@ -95,7 +95,7 @@ describe("createAuthApi", () => {
     expect((await appRows(world, "appLog")).map((row) => row.entry)).toEqual(["a", "b", "c", "d", "e", "f", "g"]);
   });
 
-  it("TST-0131: createInvitation returns the link once, runs onInvitationCreated in the app's mutation, and revokeInvitation deletes the row", async () => {
+  it("TST-0131: createInvitation returns the link once to its caller and runs no hook, and revokeInvitation deletes the row", async () => {
     const world = await createWorld({ config: { organizations: { enabled: true, invitationUrl: "/join" } } });
     await signIn(world);
     control.api = createAuthApi(components.evoauth, { config: world.config, hooks: HOOKS });
@@ -110,16 +110,10 @@ describe("createAuthApi", () => {
     expect(invited.url).toMatch(/^\/join\?evo_invitation=[A-Za-z0-9_-]{43}$/);
     expect(invited.invitation).toMatchObject({ organizationId, role: "member", invitedBy: user.id });
     expect(invited.invitation.expiresAt - invited.invitation.createdAt).toBe(604_800_000);
-    expect((await appRows(world, "hookLog")).filter((row) => row.hook === "onInvitationCreated").map((row) => row.userId)).toEqual([user.id]);
+    expect((await appRows(world, "hookLog")).filter((row) => (row.hook as string).startsWith("onInvitationCreated"))).toEqual([]);
     const token = (invited.url as string).slice((invited.url as string).indexOf("=") + 1);
     const stored = (await world.t.run((ctx: Any) => ctx.db.system.query("_scheduled_functions").collect())) as unknown[];
     expect(JSON.stringify(stored)).not.toContain(token);
-
-    // A hook that throws discards the invitation with the app's own write.
-    control.throwIn = "onInvitationCreated";
-    await expect(write(world, "c", "createInvitation", [{ organizationId, role: "member", invitedBy: user.id }])).rejects.toThrow("the app's onInvitationCreated hook refused");
-    control.throwIn = null;
-    expect((await appRows(world, "appLog")).map((row) => row.entry)).toEqual(["a", "b"]);
 
     expect(await write(world, "d", "revokeInvitation", [organizationId, invited.invitation.id])).toEqual({ outcome: "revoked" });
     expect(await write(world, "e", "revokeInvitation", [organizationId, invited.invitation.id])).toEqual({ outcome: "not_found" });

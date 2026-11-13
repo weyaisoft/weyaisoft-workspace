@@ -98,9 +98,8 @@ describe("the server API's organisation methods", () => {
     expect(() => createAuthApi(adapter, { ...config() })).toThrow(new TypeError("createAuthApi: config must be the object validateConfig returns, or left out"));
   });
 
-  it("TST-0131: createInvitation returns the link once, gives it to onInvitationCreated, keeps only the hash; revokeInvitation deletes", async () => {
-    const seen: string[] = [];
-    const adapter = createFixture({ hooks: { onInvitationCreated: ({ url, role, invitedBy }) => void seen.push(`${role} ${invitedBy} ${url}`) } });
+  it("TST-0131: createInvitation returns the link once to its caller and keeps only the hash; revokeInvitation deletes", async () => {
+    const adapter = createFixture();
     const api = createAuthApi(adapter, config());
     const owner = await addUser(adapter);
     const created = await api.createOrganization({ name: "Acme", slug: "acme", createdBy: owner });
@@ -118,7 +117,6 @@ describe("the server API's organisation methods", () => {
       createdAt: invited.invitation.createdAt,
       expiresAt: invited.invitation.createdAt + 604_800_000,
     });
-    expect(seen).toEqual([`admin ${owner} ${invited.url}`]);
     const token = invited.url.slice(invited.url.indexOf("=") + 1);
     expect(JSON.stringify(adapter.dump("invitations"))).not.toContain(token);
     expect(JSON.stringify(adapter.dump("authEvents"))).not.toContain(token);
@@ -128,7 +126,6 @@ describe("the server API's organisation methods", () => {
     expect(await api.createInvitation({ organizationId: "organizations:missing", role: "member", invitedBy: owner })).toEqual({ outcome: "not_found" });
     await expect(api.createInvitation({ organizationId: id, role: "member", invitedBy: owner, expiresInSeconds: 2_592_001 })).rejects.toBeInstanceOf(TypeError);
     await expect(api.createInvitation({ organizationId: id, role: "member", invitedBy: owner, extra: 1 } as never)).rejects.toBeInstanceOf(TypeError);
-    expect(seen).toHaveLength(1);
 
     expect(await api.revokeInvitation(id, invited.invitation.id)).toEqual({ outcome: "revoked" });
     expect(await api.revokeInvitation(id, invited.invitation.id)).toEqual({ outcome: "not_found" });

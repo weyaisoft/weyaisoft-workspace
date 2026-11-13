@@ -9,9 +9,8 @@
 // What crosses the boundary: a verified candidate as a plain { generation, nonceHash }, since its brand does not
 // survive serialization; the provider profile, account and event copied member by member, so nothing else rides along;
 // hashes, ids, generations, the user agent, settings and hook handles, and a passkey's public key, counter, flags and
-// name, each copied member by member. Never a secret, a token or a raw address, with one exception: createInvitation
-// passes the invitation's link, which carries its token, to the component's mutation, the one place onInvitationCreated
-// runs; the component keeps only the token's hash and logs neither (ARC-0084).
+// name, each copied member by member. Never a secret, a token or a raw address: an invitation crosses as its token's
+// hash alone, and the link goes to onInvitationCreated in the HTTP action, after the mutation (ARC-0084).
 //
 // The ctx: every query operation runs with ctx.runQuery and every other operation with ctx.runMutation, so the adapter
 // needs a ctx that has both (an HTTP action's or an action's); a mutation operation asked of a query's ctx is refused

@@ -331,10 +331,8 @@ describe("the hook validators", () => {
     expect(evoOrganizationValidator).toBe(organizationDoc);
     expect(evoSessionIdValidator.isConvexValidator).toBe(true);
     const fields = componentHooks.fields as Record<string, Any>;
-    expect(Object.keys(fields).sort()).toEqual(["onInvitationCreated", "onSignIn", "onUserCreated", "onUserDeleted", "onUserUpdated"]);
-    const onInvitationCreated = fields["onInvitationCreated"].args;
-    expect(Object.keys(onInvitationCreated.fields).sort()).toEqual(["invitedBy", "organization", "role", "url"]);
-    expect(onInvitationCreated.fields.organization).toBe(evoOrganizationValidator);
+    // onInvitationCreated is not among them: it runs in the HTTP action, after the mutation, and never reaches the component.
+    expect(Object.keys(fields).sort()).toEqual(["onSignIn", "onUserCreated", "onUserDeleted", "onUserUpdated"]);
     const onSignIn = fields["onSignIn"].args;
     expect(Object.keys(onSignIn.fields).sort()).toEqual(["sessionId", "user"]);
     expect(onSignIn.fields.user).toBe(evoUserValidator);

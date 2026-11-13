@@ -63,6 +63,7 @@ import {
 import { ACTIVE_ORGANIZATION_STORAGE_OPERATIONS, handleSetActiveOrganization } from "../selfservice/active-organization.js";
 import { ORGANIZATION_STORAGE_OPERATIONS, type OrganizationRouteName, handleOrganizations } from "../selfservice/organizations.js";
 import { PASSKEY_STORAGE_OPERATIONS, type PasskeyRouteName, handlePasskeys } from "../selfservice/passkeys.js";
+import type { InvitationHook } from "../api/invitation.js";
 import type { Storage } from "../storage/index.js";
 import type { AccessTokenVerifier } from "../tokens/index.js";
 import { type RefreshRouteContext, signOutRoute, tokenRoute } from "./refresh.js";
@@ -76,6 +77,12 @@ import { type RouteEntry, matchPath } from "./table.js";
 export interface AuthHandlerContext {
   readonly storage: Storage;
   readonly connectionAddress?: ConnectionAddress;
+  /**
+   * The app's onInvitationCreated (ARC-0084), run by the member's and the admin's invitation routes once the operation
+   * has committed, outside storage (review 14 section 13 ruling 1): on Convex the HTTP action runs it, on the server the
+   * process does. A hook that throws is logged as invitation.hook_failed and changes nothing else.
+   */
+  readonly onInvitationCreated?: InvitationHook;
 }
 
 /** The one entry for the auth endpoints. */
@@ -142,6 +149,8 @@ function readWiring(request: unknown, context: unknown, operations: readonly (ke
       throw new TypeError(`auth.handler: context.storage.${name} must be a function`);
     }
   }
+  const hook: unknown = (context as { readonly onInvitationCreated?: unknown }).onInvitationCreated;
+  if (hook !== undefined && typeof hook !== "function") throw new TypeError("auth.handler: context.onInvitationCreated must be a function");
   return { storage: storage as Storage, context: context as AuthHandlerContext };
 }
 
@@ -192,7 +201,12 @@ export function createHandler(pieces: HandlerPieces): AuthHandler {
   const json = (error: AuthError): Response =>
     renderAuthError(error, { navigation: false, publicUrl: config.publicUrl, signInUrl: config.signInUrl });
 
-  async function serve(request: Request, storage: Storage, connectionAddress: ConnectionAddress | null): Promise<Response> {
+  async function serve(
+    request: Request,
+    storage: Storage,
+    connectionAddress: ConnectionAddress | null,
+    onInvitationCreated: InvitationHook | undefined,
+  ): Promise<Response> {
     const keys = await pieces.keys();
 
     const address = await resolveClientAddress(request, {
@@ -220,7 +234,7 @@ export function createHandler(pieces: HandlerPieces): AuthHandler {
       if (origin === null || origin === "null" || !allowedOrigins.has(origin)) return json(new AuthError("origin_refused"));
     }
 
-    return run(route, match.provider, request, storage, address.addressHash, keys);
+    return run(route, match.provider, request, storage, address.addressHash, keys, onInvitationCreated);
   }
 
   async function run(
@@ -230,15 +244,16 @@ export function createHandler(pieces: HandlerPieces): AuthHandler {
     storage: Storage,
     addressHash: string,
     keys: DerivedKeys,
+    onInvitationCreated: InvitationHook | undefined,
   ): Promise<Response> {
     const { cookies, clock } = pieces;
     const { macKey, flowKey } = keys;
     // One pipeline context per request; every route context below holds these same objects, so the handshake's
     // identity checks (config, cookies and macKey shared with the pipeline) hold by construction.
     const pipeline: PipelineContext = { config, secrets, storage, cookies, macKey, logger, clock };
-    const selfService = (): SelfServiceContext => ({ config, verifier: pieces.verifier, storage, cookies, addressHash, clock, logger });
+    const selfService = (): SelfServiceContext => ({ config, verifier: pieces.verifier, storage, cookies, addressHash, clock, logger, onInvitationCreated });
     const refresh = (): RefreshRouteContext => ({ config, cookies, macKey, logger, storage, pipeline });
-    const admin = (): AdminContext => ({ config, verifier: pieces.verifier, storage, clock, logger });
+    const admin = (): AdminContext => ({ config, verifier: pieces.verifier, storage, clock, logger, onInvitationCreated });
     const hub = (): HubRouteContext => ({ config, secrets, storage, cookies, macKey, logger, clock, addressHash });
 
     const passkeys = (name: PasskeyRouteName): Promise<Response> => handlePasskeys(name, request, { ...selfService(), storage, cookies, flowKey, pipeline });
@@ -316,7 +331,7 @@ export function createHandler(pieces: HandlerPieces): AuthHandler {
     try {
       // Read once, and only in connection-address mode: in proxy mode the member is ignored.
       const connectionAddress = pieces.proxySecret === null ? (wired.context.connectionAddress ?? null) : null;
-      response = await serve(request, wired.storage, connectionAddress);
+      response = await serve(request, wired.storage, connectionAddress, wired.context.onInvitationCreated);
     } catch {
       logger("handler.failed", "unavailable");
       response = json(new AuthError("unavailable"));

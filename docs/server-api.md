@@ -74,7 +74,7 @@ Creating, deleting, adding, removing and changing a role record the auth events 
 
 ### Invitations
 
-An invitation is a single-use link. Storage keeps only the SHA-256 of its token, so the link is shown once: in the answer that created it, and to `onInvitationCreated`, the hook an app uses to send it however it likes (an email of your own, a chat message). Whoever opens the link while signed in joins with the invitation's role, and the link then stops working. It is never tied to an email address. Expired invitations are removed by a sweep, at most 1,000 a run. Treat the link as a secret until it is accepted: do not log it.
+An invitation is a single-use link. Storage keeps only the SHA-256 of its token, so the link is shown once: in the answer that created it, and to `onInvitationCreated`, the hook an app uses to send it however it likes (an email of your own, a chat message). The server API's `createInvitation` runs no hook: it returns the link to you, to send yourself. Whoever opens the link while signed in joins with the invitation's role, and the link then stops working. It is never tied to an email address. Expired invitations are removed by a sweep, at most 1,000 a run. Treat the link as a secret until it is accepted: do not log it.
 
 ## Metadata
 
@@ -95,7 +95,7 @@ On Convex, a metadata key that starts with `$` or holds a non-ASCII character is
 
 ## Hooks
 
-A hook is one of your own internal mutations. The component calls it inside its own transaction, so a hook that throws discards every write of that operation, yours included.
+The user hooks and `onSignIn` are your own internal mutations. The component calls each inside its own transaction, so a hook that throws discards every write of that operation, yours included.
 
 | Hook | Receives |
 | --- | --- |
@@ -105,7 +105,9 @@ A hook is one of your own internal mutations. The component calls it inside its 
 | `onSignIn` | `{ user, sessionId }` |
 | `onInvitationCreated` | `{ organization, role, url, invitedBy }` |
 
-Pass them to `registerRoutes` and `createAuthApi` as references: `hooks: { onUserCreated: internal.hooks.onUserCreated }`. Use `internalMutation`, so no client can call them. Validate the arguments with the two validators `@evo-auth/convex` exports:
+Pass them to `registerRoutes` and `createAuthApi` as references: `hooks: { onUserCreated: internal.hooks.onUserCreated }`. Use `internalMutation`, so no client can call them.
+
+`onInvitationCreated` is different: it is one of your internal actions (`internalAction`), and it runs after the invitation has been saved, in the HTTP action that answers a member's or an admin's request, so it can call a mail service directly. The link never reaches the component. If it throws, the invitation still exists, the inviter still gets the link to copy, and `invitation.hook_failed` is logged. You cannot record "invitation sent" in the same transaction as the invitation. Validate the arguments with the two validators `@evo-auth/convex` exports:
 
 ```ts
 import { evoSessionIdValidator, evoUserValidator } from "@evo-auth/convex";
@@ -123,7 +125,7 @@ export const onSignIn = internalMutation({
 
 `evoUserValidator` is the component's stored user document, and `evoSessionIdValidator` is a string. For `onInvitationCreated`, `evoOrganizationValidator` is the stored organisation document; `role`, `url` and `invitedBy` are strings (`v.string()`). `url` is the invitation's link, which grants membership: send it, and do not log it.
 
-On the SQLite server, pass the same hooks as functions to `createServer({ hooks })`; `onInvitationCreated` receives `{ organization, role, url, invitedBy }` there too.
+On the SQLite server, pass the same hooks as functions to `createServer({ hooks })`; `onInvitationCreated` receives `{ organization, role, url, invitedBy }` there too, after the invitation's transaction has committed, with the same rule when it throws.
 
 ## Two copies of core
 

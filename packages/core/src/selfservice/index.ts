@@ -36,6 +36,7 @@
 // The passkey routes (ARC-0078) follow the same rules and live in ./passkeys.ts, which shares the pieces below; so do
 // the organisation routes (ARC-0085), in ./organizations.ts.
 
+import type { InvitationHook } from "../api/invitation.js";
 import { type AuthConfig, isValidatedConfig } from "../config/index.js";
 import type { AuthCookieJar } from "../cookies/index.js";
 import { AuthError, type ErrorCode, renderAuthError } from "../errors/index.js";
@@ -75,6 +76,8 @@ export interface SelfServiceContext {
   /** The time in milliseconds since the epoch: the clock the storage adapter's transactions read. */
   readonly clock: () => number;
   readonly logger: Logger;
+  /** The app's onInvitationCreated for this request, run after an invitation's operation has committed; optional. */
+  readonly onInvitationCreated?: InvitationHook | undefined;
 }
 
 /** The most bytes POST /sessions/revoke reads from its body; POST /account/unlink and the link start read as many. */
@@ -134,6 +137,7 @@ export interface Context {
   readonly addressHash: string;
   readonly clock: () => number;
   readonly logger: Logger;
+  readonly onInvitationCreated: InvitationHook | undefined;
 }
 
 /** The caller once checkSession has confirmed the token's session: ids and the session row, all from storage. */
@@ -181,6 +185,7 @@ export function readContext(request: unknown, ctx: SelfServiceContext, route: st
   const addressHash: unknown = ctx.addressHash;
   const clock: unknown = ctx.clock;
   const logger: unknown = ctx.logger;
+  const onInvitationCreated: unknown = ctx.onInvitationCreated;
 
   if (!isValidatedConfig(config)) throw fault(route, "ctx.config", "the object validateConfig returned");
   if (verifier === null || typeof verifier !== "object") throw fault(route, "ctx.verifier", "the verifier createAccessTokenVerifier returned");
@@ -192,6 +197,7 @@ export function readContext(request: unknown, ctx: SelfServiceContext, route: st
   if (typeof addressHash !== "string" || addressHash.length === 0) throw fault(route, "ctx.addressHash", "the addressHash of resolveClientAddress");
   requireFunction(clock, route, "ctx.clock");
   requireFunction(logger, route, "ctx.logger");
+  if (onInvitationCreated !== undefined) requireFunction(onInvitationCreated, route, "ctx.onInvitationCreated");
 
   return Object.freeze({
     config,
@@ -201,6 +207,7 @@ export function readContext(request: unknown, ctx: SelfServiceContext, route: st
     addressHash,
     clock: clock as () => number,
     logger: logger as Logger,
+    onInvitationCreated: onInvitationCreated as InvitationHook | undefined,
   });
 }
 

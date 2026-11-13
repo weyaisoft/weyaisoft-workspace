@@ -13,9 +13,9 @@
 //   function. Convex stamps _creationTime itself.
 // - Settings and hooks arrive as the function's arguments. A hook is a function handle the app made; it runs with
 //   ctx.runMutation inside this mutation and its error is not caught, so it discards this mutation's writes and those
-//   of the app mutation that called it. A hook receives exactly what core passes: {user} with the user row, onSignIn
-//   {user, sessionId}, and onInvitationCreated {organization, role, url, invitedBy} with the organisation row. An
-//   absent hook is not called.
+//   of the app mutation that called it. A hook receives exactly what core passes: {user} with the user row, and
+//   onSignIn {user, sessionId}. An absent hook is not called. onInvitationCreated is not one of them: the HTTP action
+//   runs it after createInvitation's mutation has committed, so the link never reaches the component (ARC-0084).
 // - Unique indexes. Convex has none, so an insert or patch that repeats the values of one of core's UNIQUE_INDEXES is
 //   refused here, read inside the same serializable mutation.
 // - Jobs. schedule maps a job to an internal function through a closed table, passing on this mutation's settings and
@@ -36,7 +36,6 @@ import {
   type IndexName,
   type IndexRange,
   type IndexValue,
-  type InvitationCreatedEvent,
   type Patch,
   type ScheduledJob,
   type StorageSettings,
@@ -55,7 +54,6 @@ export interface HookHandles {
   readonly onUserUpdated?: string | undefined;
   readonly onUserDeleted?: string | undefined;
   readonly onSignIn?: string | undefined;
-  readonly onInvitationCreated?: string | undefined;
 }
 
 /** What a mutation's transaction needs from its context. */
@@ -196,7 +194,6 @@ class ConvexTransaction implements Transaction {
       return hook === undefined ? undefined : (event: { readonly user: UserDoc }) => hook({ user: event.user as unknown as Value });
     };
     const signIn = run(this.handles.onSignIn);
-    const invitation = run(this.handles.onInvitationCreated);
     return {
       ...(this.handles.onUserCreated === undefined ? {} : { onUserCreated: user(this.handles.onUserCreated) }),
       ...(this.handles.onUserUpdated === undefined ? {} : { onUserUpdated: user(this.handles.onUserUpdated) }),
@@ -206,12 +203,6 @@ class ConvexTransaction implements Transaction {
         : {
             onSignIn: (event: { readonly user: UserDoc; readonly sessionId: string }) =>
               signIn({ user: event.user as unknown as Value, sessionId: event.sessionId }),
-          }),
-      ...(invitation === undefined
-        ? {}
-        : {
-            onInvitationCreated: (event: InvitationCreatedEvent) =>
-              invitation({ organization: event.organization as unknown as Value, role: event.role, url: event.url, invitedBy: event.invitedBy }),
           }),
     };
   }

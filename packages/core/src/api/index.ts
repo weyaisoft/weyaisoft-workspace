@@ -13,8 +13,9 @@
 // The organisation methods (ARC-0086) act as the app: they check no organisation role, but the last-manager rule
 // holds in the operation as for anyone (ARC-0082). They need the validated config, passed as createAuthApi's second
 // argument, for the roles, and organizations.enabled set; without either they refuse with a TypeError naming the setting.
-// createInvitation makes the token and its link here (newInvitationLink), passes storage only the token's hash and the
-// link for onInvitationCreated, and returns the link once; revokeInvitation deletes an invitation (ARC-0084).
+// createInvitation makes the token and its link here (newInvitationLink), passes storage only the token's hash, and
+// returns the link once to its caller, who delivers it; it runs no onInvitationCreated (review 14 section 13 ruling 1).
+// revokeInvitation deletes an invitation (ARC-0084).
 //
 // The metadata types: AuthApiUser, which the server API returns, carries publicMetadata and privateMetadata; PublicUser,
 // the user type for the React package, carries publicMetadata only, so privateMetadata is not reachable from it
@@ -227,8 +228,8 @@ export interface AuthApi<PublicMeta extends Metadata = Metadata, PrivateMeta ext
   /** Replaces the organisation's privateMetadata. */
   setOrganizationPrivateMetadata(organizationId: string, metadata: Metadata): Promise<SetMetadataOutcome>;
   /**
-   * Creates an invitation to the organisation with a role, from `invitedBy`, and returns its link once; no role is
-   * checked. onInvitationCreated runs with the link inside the operation.
+   * Creates an invitation to the organisation with a role, from `invitedBy`, and returns its link once, to deliver as
+   * the caller likes; no role is checked. Storage receives only the token's hash, and onInvitationCreated does not run.
    */
   createInvitation(input: CreateInvitationInput): Promise<CreateInvitationResult>;
   /** Revokes an open invitation of the organisation; `not_found` for no such organisation or invitation of it. */
@@ -443,7 +444,7 @@ export function createAuthApi<PublicMeta extends Metadata = Metadata, PrivateMet
       const rules = organizations("createInvitation");
       const given = invitationInput(input);
       const link = await newInvitationLink((config as AuthConfig).organizations.invitationUrl as string);
-      const result = await storage.createInvitation(APP, { ...given, tokenHash: link.tokenHash, url: link.url }, rules);
+      const result = await storage.createInvitation(APP, { ...given, tokenHash: link.tokenHash }, rules);
       if (result.outcome === "created") {
         const { id, role, invitedBy, createdAt, expiresAt } = result.invitation;
         return { outcome: "created", invitation: { id, organizationId: given.organizationId, role, invitedBy, createdAt, expiresAt }, url: link.url };

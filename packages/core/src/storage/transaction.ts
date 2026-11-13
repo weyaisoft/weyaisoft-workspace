@@ -73,15 +73,14 @@ export interface Hooks {
   readonly onUserUpdated?: Hook<{ readonly user: UserDoc }>;
   readonly onUserDeleted?: Hook<{ readonly user: UserDoc }>;
   readonly onSignIn?: Hook<{ readonly user: UserDoc; readonly sessionId: string }>;
-  /**
-   * After an invitation is created (ARC-0084), so the app can send its link however it likes: the organisation's stored
-   * row, the role key, the link itself (shown nowhere else but in the creator's answer) and the id of the user it is
-   * from. The link is a secret that grants membership: the hook must not log it.
-   */
-  readonly onInvitationCreated?: Hook<InvitationCreatedEvent>;
 }
 
-/** What onInvitationCreated receives. */
+/**
+ * What onInvitationCreated receives (ARC-0084, review 14 section 13 ruling 1): the organisation's stored row, the role
+ * key, the link itself and the id of the user it is from. Unlike the hooks above, it is not one of an operation's hooks:
+ * it runs after createInvitation's operation has committed, outside storage, so the link never crosses into storage.
+ * The link is a secret that grants membership: the hook must not log it.
+ */
 export interface InvitationCreatedEvent {
   readonly organization: OrganizationDoc;
   readonly role: string;
