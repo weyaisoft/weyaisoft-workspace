@@ -322,8 +322,9 @@ export function ImageView({ image: saved, locale = 'en-GB', appId, pageId, barRu
         if (program) reads.add(program)
         return input(capsule, port)
       }) }
-    // An input's value typed or picked in the preview is raised through enter, so it is cut off with raise.
-    return { ...barRuntime, draw: drawNothing, watch, raise: undefined, enter: undefined,
+    // An input's value typed or picked in the preview is raised through enter, a button's press through press and a
+    // switch's or value field's set through setVariable, so each is cut off with raise.
+    return { ...barRuntime, draw: drawNothing, watch, raise: undefined, enter: undefined, press: undefined, setVariable: undefined,
       status: status && ((program: string) => reads.has(program) ? status(program) : undefined),
       count: count && ((program: string) => reads.has(program) ? count(program) : undefined),
       input: input && ((capsule: string, port: string) => {
