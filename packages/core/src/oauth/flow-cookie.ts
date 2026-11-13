@@ -6,6 +6,10 @@
 // before any decoding or decryption, opens the value, checks the payload's shape, requires the sealed exp to equal the
 // clear one and compares the state in constant time. Every refusal is the same oauth_failed error, so an attempt sealed
 // without a nonce (by an earlier version, during a deploy) fails like an expired one.
+// The same cookie carries the hub's rerun (ARC-0051): a reverification the hub's authorize started for one request
+// seals that request's way back and the rerun's start time, first as a pending rerun (sealRerun) on the way to start,
+// then inside the reverify attempt (rerunStartedAt), then again as a pending rerun from the callback back to authorize.
+// A pending rerun is sealed under its own name, so it never opens as an attempt and an attempt never opens as one.
 // This module writes no cookie, reads no request, reads no clock or environment and touches no storage.
 
 import { timingSafeEqual } from "../crypto/digest.js";
@@ -47,9 +51,14 @@ export interface FlowAttemptInput {
   readonly redirect: string;
   readonly intent: FlowIntent;
   readonly sessionId?: string | null;
+  /**
+   * For a reverification the hub's authorize started: when that rerun started, in milliseconds since the epoch. Only
+   * for intent reverify; absent or null otherwise.
+   */
+  readonly rerunStartedAt?: number | null;
 }
 
-/** The opened attempt: the eight sealed members. sessionId is a string exactly when intent is reverify or link. */
+/** The opened attempt: the eight sealed members, and rerunStartedAt when the attempt carries a hub rerun. sessionId is a string exactly when intent is reverify or link. */
 export interface FlowAttempt {
   readonly state: string;
   readonly codeVerifier: string;
@@ -60,6 +69,8 @@ export interface FlowAttempt {
   readonly sessionId: string | null;
   /** When the attempt expires, in whole seconds since the epoch. */
   readonly exp: number;
+  /** When the hub's rerun this reverification serves started, in milliseconds; present only for such a rerun. */
+  readonly rerunStartedAt?: number;
 }
 
 /** openFlow's outcome: the attempt, or the one refusal (oauth_failed) whatever the cause. */
@@ -69,7 +80,8 @@ export type OpenFlowResult =
 
 const MEMBERS = ["state", "codeVerifier", "nonce", "provider", "redirect", "intent", "sessionId", "exp"] as const;
 const TEXT_MEMBERS = ["state", "codeVerifier", "nonce", "provider", "redirect"] as const;
-const INPUT_MEMBERS: ReadonlySet<string> = new Set(MEMBERS.filter((member) => member !== "exp"));
+const RERUN_MEMBER = "rerunStartedAt";
+const INPUT_MEMBERS: ReadonlySet<string> = new Set([...MEMBERS.filter((member) => member !== "exp"), RERUN_MEMBER]);
 
 // The clear exp: decimal digits only, no sign, no leading zero, no space, at most 15 digits.
 const CLEAR_EXP = /^(?:0|[1-9][0-9]{0,14})$/;
@@ -79,6 +91,11 @@ const LONE_SURROGATE = /[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[
 
 function isText(value: unknown): value is string {
   return typeof value === "string" && value.length > 0 && !LONE_SURROGATE.test(value);
+}
+
+/** A time in milliseconds since the epoch: a whole number from 0 to the largest safe integer. */
+function isTimeMs(value: unknown): value is number {
+  return typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
 }
 
 function isIntent(value: unknown): value is FlowIntent {
@@ -144,6 +161,11 @@ export async function sealFlow(ctx: FlowContext, attempt: FlowAttemptInput): Pro
     }
     sessionId = null;
   }
+  const rerunStartedAt = attempt.rerunStartedAt;
+  if (rerunStartedAt !== undefined && rerunStartedAt !== null) {
+    if (attempt.intent !== "reverify") throw new TypeError("sealFlow: attempt.rerunStartedAt is only set for reverify");
+    if (!isTimeMs(rerunStartedAt)) throw new TypeError("sealFlow: attempt.rerunStartedAt must be a time in whole milliseconds");
+  }
   const exp = nowSeconds(ctx) + FLOW_LIFETIME_SECONDS;
   const payload = JSON.stringify({
     state: attempt.state,
@@ -154,12 +176,13 @@ export async function sealFlow(ctx: FlowContext, attempt: FlowAttemptInput): Pro
     intent: attempt.intent,
     sessionId,
     exp,
+    ...(rerunStartedAt === undefined || rerunStartedAt === null ? {} : { rerunStartedAt }),
   });
   return `${exp}.${await seal(ctx.key, ctx.cookieName, payload)}`;
 }
 
-// The payload as sealFlow writes it: a plain object with exactly the eight members, each of its type. One without a
-// nonce is refused (ARC-0042).
+// The payload as sealFlow writes it: a plain object with exactly the eight members, each of its type, and for a
+// reverification optionally rerunStartedAt. One without a nonce is refused (ARC-0042).
 function readPayload(text: string): FlowAttempt | null {
   let parsed: unknown;
   try {
@@ -170,13 +193,16 @@ function readPayload(text: string): FlowAttempt | null {
   if (parsed === null || typeof parsed !== "object" || Object.getPrototypeOf(parsed) !== Object.prototype) return null;
   const record = parsed as Record<string, unknown>;
   const keys = Object.keys(record);
-  if (keys.length !== MEMBERS.length || !MEMBERS.every((member) => Object.hasOwn(record, member))) return null;
-  const { state, codeVerifier, nonce, provider, redirect, intent, sessionId, exp } = record;
+  const hasRerun = Object.hasOwn(record, RERUN_MEMBER);
+  if (keys.length !== MEMBERS.length + (hasRerun ? 1 : 0) || !MEMBERS.every((member) => Object.hasOwn(record, member))) return null;
+  const { state, codeVerifier, nonce, provider, redirect, intent, sessionId, exp, rerunStartedAt } = record;
   if (!isText(state) || !isText(codeVerifier) || !isText(nonce) || !isText(provider) || !isText(redirect)) return null;
   if (!isIntent(intent)) return null;
   if (namesSession(intent) ? !isText(sessionId) : sessionId !== null) return null;
   if (typeof exp !== "number" || !Number.isSafeInteger(exp)) return null;
-  return Object.freeze({ state, codeVerifier, nonce, provider, redirect, intent, sessionId: sessionId as string | null, exp });
+  if (hasRerun && (intent !== "reverify" || !isTimeMs(rerunStartedAt))) return null;
+  const attempt = { state, codeVerifier, nonce, provider, redirect, intent, sessionId: sessionId as string | null, exp };
+  return Object.freeze(hasRerun ? { ...attempt, rerunStartedAt: rerunStartedAt as number } : attempt);
 }
 
 // Returns the attempt, or null for every cause alike; the caller turns null into the one refusal.
@@ -210,4 +236,66 @@ export async function openFlow(ctx: FlowContext, value: unknown, queryState: unk
   const attempt = await openChecked(ctx, value, queryState);
   if (attempt === null) return Object.freeze({ ok: false, error: new AuthError("oauth_failed") });
   return Object.freeze({ ok: true, attempt });
+}
+
+/**
+ * A rerun the hub's authorize started and has not answered yet (ARC-0051): the way back to the authorize request that
+ * asked for it, which is that request rebuilt from its checked parameters, and when the rerun started, in milliseconds
+ * since the epoch.
+ */
+export interface PendingRerun {
+  readonly redirect: string;
+  readonly startedAt: number;
+}
+
+const RERUN_MEMBERS = ["redirect", "startedAt", "exp"] as const;
+
+/** The name a pending rerun is sealed under: the oauth cookie's name with a suffix, never the name an attempt uses. */
+function rerunName(ctx: FlowContext): string {
+  return `${ctx.cookieName}#rerun`;
+}
+
+/**
+ * Seals a pending rerun for the oauth cookie as {exp}.{IV and ciphertext in base64url}, under its own name, with exp
+ * the time in ctx rounded down to a second plus 600. A redirect that is not non-empty, well-formed text or a startedAt
+ * that is not whole milliseconds is a TypeError naming the member, never its value.
+ */
+export async function sealRerun(ctx: FlowContext, rerun: PendingRerun): Promise<string> {
+  requireContext(ctx, "sealRerun");
+  if (rerun === null || typeof rerun !== "object") throw new TypeError("sealRerun: the rerun must be an object");
+  if (!isText(rerun.redirect)) throw new TypeError("sealRerun: rerun.redirect must be non-empty, well-formed text");
+  if (!isTimeMs(rerun.startedAt)) throw new TypeError("sealRerun: rerun.startedAt must be a time in whole milliseconds");
+  const exp = nowSeconds(ctx) + FLOW_LIFETIME_SECONDS;
+  const payload = JSON.stringify({ redirect: rerun.redirect, startedAt: rerun.startedAt, exp });
+  return `${exp}.${await seal(ctx.key, rerunName(ctx), payload)}`;
+}
+
+/**
+ * Opens the oauth cookie's value as a pending rerun: the rerun, or null for every other value alike (absent, expired,
+ * malformed, tampered, sealed under another name or key, an attempt, or a payload of the wrong shape). The clear exp
+ * is judged before anything is decoded or decrypted.
+ */
+export async function openRerun(ctx: FlowContext, value: unknown): Promise<PendingRerun | null> {
+  requireContext(ctx, "openRerun");
+  if (typeof value !== "string") return null;
+  const dot = value.indexOf(".");
+  if (dot < 0) return null;
+  const clear = value.slice(0, dot);
+  if (!CLEAR_EXP.test(clear)) return null;
+  const clearExp = Number(clear);
+  if (nowSeconds(ctx) >= clearExp) return null;
+  const text = await open(ctx.key, rerunName(ctx), value.slice(dot + 1));
+  if (text === null) return null;
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(text);
+  } catch {
+    return null;
+  }
+  if (parsed === null || typeof parsed !== "object" || Object.getPrototypeOf(parsed) !== Object.prototype) return null;
+  const record = parsed as Record<string, unknown>;
+  if (Object.keys(record).length !== RERUN_MEMBERS.length || !RERUN_MEMBERS.every((member) => Object.hasOwn(record, member))) return null;
+  const { redirect, startedAt, exp } = record;
+  if (!isText(redirect) || !isTimeMs(startedAt) || exp !== clearExp) return null;
+  return Object.freeze({ redirect, startedAt });
 }

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // trace: BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0026 BRN-0027 BRN-0029 BRN-0031 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 REQ-0019 ARC-0011 ARC-0012 IMP-0012
-// What route code calls to use the rate limiter (ARC-0011): the storage key of a bucket, the two per-address helpers
-// and the hash of a provider account. The bucket names are the eleven of the configuration definition and the limits
+// What route code calls to use the rate limiter (ARC-0011): the storage key of a bucket, the two per-address helpers,
+// the hash of a provider account and the hash of a hub client and address. The bucket names are the eleven of the configuration definition and the limits
 // and windows come from the validated config's rateLimits, never from a table of their own. The helpers take the
 // storage adapter the routes hold (the `Storage` of @evo-auth/core/storage); the storage flows hash nothing, so the
 // subject of a key arrives here already hashed or as plain text the caller has (the client-address HMAC, a session
@@ -78,8 +78,22 @@ export async function accountSubject(provider: string, providerUserId: string): 
 }
 
 /**
+ * The subject of the hub's token bucket for a request whose client the client rule accepted (ARC-0011, ARC-0051): the
+ * SHA-256 of `<address HMAC>:<client id>` as base64url, so refusals are counted per client and address and one
+ * client's lockout never reaches another client behind the same address. The address HMAC is base64url and holds no
+ * colon, so the pair is unambiguous. A request the client rule refused has no client to name and is counted against
+ * the address HMAC alone. Both parts are non-empty strings or a TypeError is thrown.
+ */
+export async function clientAddressSubject(clientId: string, addressHmac: string): Promise<string> {
+  requireSubject(clientId, "clientAddressSubject", "clientId");
+  requireSubject(addressHmac, "clientAddressSubject", "addressHmac");
+  return base64urlEncode(await sha256(`${addressHmac}:${clientId}`));
+}
+
+/**
  * Peeks each listed per-address bucket for the address, in order, and returns the first refusal, or admits. Nothing
- * is counted or written. `addressHmac` is the `addressHash` of resolveClientAddress.
+ * is counted or written. `addressHmac` is the `addressHash` of resolveClientAddress, or for the token bucket of an
+ * accepted client the subject clientAddressSubject made from it.
  */
 export async function checkAddressBuckets(
   storage: RateLimitStorage,
@@ -102,7 +116,7 @@ export async function checkAddressBuckets(
 /**
  * Counts one hit on a per-address bucket for the address and returns whether it was admitted. The route calls it for
  * callback_refusal only when the request is refused after the sign-in cookie opened, and for authorize and token only
- * when the hub's route refuses the request; no helper counts a success.
+ * when the hub's route refuses the request; no helper counts a success. `addressHmac` is as for checkAddressBuckets.
  */
 export async function countRefusal(
   storage: RateLimitStorage,

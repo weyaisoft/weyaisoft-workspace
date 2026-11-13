@@ -6,10 +6,11 @@
 //
 // Both request routes decide the client first, with checkClient (ARC-0050), which is pure: no storage call is made for
 // a request whose client_id and redirect_uri the rule refuses, beyond the one hit its refusal counts. Each refusal
-// counts one hit on the route's per-address bucket (authorize or token, ARC-0011's callback_refusal pattern) and a
-// success never does; a request that finds the bucket tripped is refused as rate_limited and not counted again. The
-// answers are the ones ARC-0051 gives in its order: a tripped bucket comes before every other refusal, because a
-// refusal's own hit then answers rate_limited.
+// counts one hit on the route's bucket (ARC-0011's callback_refusal pattern): authorize per address; token per client
+// and address once the client rule accepted the client, and per address before that. A success never counts; a
+// request that finds the bucket tripped is refused as rate_limited and not counted again. The answers are the ones
+// ARC-0051 gives in its order: a tripped bucket comes before every other refusal, because a refusal's own hit then
+// answers rate_limited.
 //
 // A person with no live hub session signs in at the hub: with one provider straight at its start, with more than one
 // through the hub's sign-in page (ARC-0055). A refusal found before the redirect is validated is the refused-site page,
@@ -23,15 +24,17 @@
 
 import type { AuthConfig } from "../config/validate.js";
 import type { AuthCookieJar } from "../cookies/index.js";
-import { base64urlEncode, randomBytes, sha256, timingSafeEqual } from "../crypto/index.js";
+import { base64urlEncode, deriveOAuthFlowKey, randomBytes, sha256, timingSafeEqual } from "../crypto/index.js";
 import { AuthError, renderAuthError } from "../errors/index.js";
 import { KeysError, loadSigningKey } from "../keys/index.js";
 import type { Logger } from "../log/index.js";
+import { type FlowContext, type PendingRerun, openRerun, sealRerun } from "../oauth/flow-cookie.js";
 import { EVO_HUB_PATHS } from "../providers/oidc.js";
-import { type RateLimitStorage, checkAddressBuckets, countRefusal } from "../ratelimit/index.js";
+import { type RateLimitStorage, checkAddressBuckets, clientAddressSubject, countRefusal } from "../ratelimit/index.js";
 import { validateRedirect } from "../redirect/index.js";
 import { type AuthSecrets, SecretsError, type SigningKeyEntry } from "../secrets/index.js";
-import type { Storage } from "../storage/index.js";
+import { lastSignInAt } from "../storage/flows/reverify.js";
+import type { CheckSessionOutcome, Storage } from "../storage/index.js";
 import { checkClient } from "./clients.js";
 import { ID_TOKEN_LIFETIME_SECONDS, mintIdToken } from "./id-token.js";
 import { chooserPage, hubPagePolicy, refusedPage } from "./page.js";
@@ -44,10 +47,10 @@ export const HUB_PATHS = Object.freeze({
 });
 
 /**
- * Every storage operation the hub's routes call: the code store, the session read for a rerun, the user's accounts for
+ * Every storage operation the hub's routes call: the code store, the session reads for a rerun, the user's accounts for
  * the rerun's provider, and the buckets.
  */
-export const HUB_STORAGE_OPERATIONS = Object.freeze(["issueAuthCode", "redeemAuthCode", "reverifyStart", "getSelf", "hitRateLimit"] as const satisfies readonly (keyof Storage)[]);
+export const HUB_STORAGE_OPERATIONS = Object.freeze(["issueAuthCode", "redeemAuthCode", "reverifyStart", "checkSession", "getSelf", "hitRateLimit"] as const satisfies readonly (keyof Storage)[]);
 
 /** The headers every response of the three routes carries: the hub's pages are never framed (review 12 section 7). */
 export const HUB_RESPONSE_HEADERS: Readonly<Record<string, string>> = Object.freeze({
@@ -94,7 +97,7 @@ export interface HubRouteContext {
   readonly macKey: CryptoKey;
   readonly logger: Logger;
   readonly clock: () => number;
-  /** The client address's HMAC, the subject of the authorize and token buckets. */
+  /** The client address's HMAC: the subject of the authorize bucket, and with the client of the token bucket. */
   readonly addressHash: string;
 }
 
@@ -106,6 +109,8 @@ const BASE64URL_43 = /^[A-Za-z0-9_-]{43}$/;
 const MAX_STATE_OR_NONCE = 255;
 /** max_age: whole seconds, written as digits only. */
 const MAX_AGE = /^[0-9]{1,10}$/;
+/** A PKCE code_verifier: 43 to 128 unreserved characters (RFC 7636 section 4.1). */
+const CODE_VERIFIER = /^[A-Za-z0-9._~-]{43,128}$/;
 /** The largest token request body read, in bytes (ARC-0051). */
 export const MAX_TOKEN_BODY_BYTES = 4096;
 const FORM_TYPE = "application/x-www-form-urlencoded";
@@ -170,9 +175,12 @@ function tokenRefusal(config: AuthConfig, error: AuthError): Response {
   return rendered;
 }
 
-/** Counts one refusal on the route's bucket; the bucket's answer when the hit tipped it over, the refusal otherwise. */
-async function counted(ctx: HubRouteContext, bucket: "authorize" | "token", error: AuthError): Promise<AuthError> {
-  const hit = await countRefusal(ctx.storage, bucket, ctx.addressHash, ctx.config.rateLimits);
+/**
+ * Counts one refusal on the route's bucket for `subject` (the address, or for the token bucket of an accepted client
+ * the client and address); the bucket's answer when the hit tipped it over, the refusal otherwise.
+ */
+async function counted(ctx: HubRouteContext, bucket: "authorize" | "token", error: AuthError, subject: string = ctx.addressHash): Promise<AuthError> {
+  const hit = await countRefusal(ctx.storage, bucket, subject, ctx.config.rateLimits);
   if (hit.outcome === "rate_limited") return new AuthError("rate_limited", { retryAfterSeconds: hit.retryAfterSeconds });
   return error;
 }
@@ -191,13 +199,16 @@ interface AuthorizeRequest {
   readonly responseMode: string | undefined;
   /** prompt=login or max_age=0: the upstream sign-in runs again once before a code is issued. */
   readonly rerun: boolean;
+  /** prompt=none: no page is shown; where one would be needed the answer is login_required to redirect_uri. */
+  readonly silent: boolean;
 }
 
 /**
  * The parameters after the redirect was validated, or the state that is valid (or undefined) when one breaks the rules:
  * response_type=code; response_mode absent or query; code_challenge_method=S256 (plain is refused) and a code_challenge
  * of 43 base64url characters; state and nonce 1 to 255 printable ASCII characters; a scope holding openid; prompt and
- * max_age at most once, max_age whole seconds. Every named parameter at most once; any other parameter is ignored.
+ * max_age at most once, max_age whole seconds; prompt=none never beside login or with max_age=0. Every named parameter
+ * at most once; any other parameter, and any prompt value but login and none, is ignored.
  */
 function readAuthorize(
   params: URLSearchParams,
@@ -224,8 +235,13 @@ function readAuthorize(
   const maxAge = maxAges[0];
   if (maxAge !== undefined && !MAX_AGE.test(maxAge)) return refused;
 
-  const rerun = (prompts[0] ?? "").split(" ").includes("login") || (maxAge !== undefined && Number(maxAge) === 0);
-  return { ok: true, request: { clientId, redirectUri, state: validState, nonce, codeChallenge, scope, responseMode, rerun } };
+  const promptValues = (prompts[0] ?? "").split(" ");
+  const maxAgeZero = maxAge !== undefined && Number(maxAge) === 0;
+  const rerun = promptValues.includes("login") || maxAgeZero;
+  const silent = promptValues.includes("none");
+  // prompt=none forbids the page a rerun needs (OpenID Connect Core 3.1.2.1).
+  if (silent && rerun) return refused;
+  return { ok: true, request: { clientId, redirectUri, state: validState, nonce, codeChallenge, scope, responseMode, rerun, silent } };
 }
 
 /**
@@ -256,8 +272,31 @@ function clientUrl(redirectUri: string, values: Readonly<Record<string, string>>
   return url.href;
 }
 
-function toClient(redirectUri: string, values: Readonly<Record<string, string>>): Response {
-  return redirectTo(303, clientUrl(redirectUri, values));
+function toClient(redirectUri: string, values: Readonly<Record<string, string>>, setCookie: readonly string[] = []): Response {
+  return redirectTo(303, clientUrl(redirectUri, values), setCookie);
+}
+
+/** error=login_required with the state to redirect_uri: no code, not counted, with exactly the Set-Cookie lines given. */
+function loginRequired(ctx: HubRouteContext, authorize: AuthorizeRequest, setCookie: readonly string[] = []): Response {
+  ctx.logger("hub.login_required");
+  return toClient(authorize.redirectUri, { error: "login_required", state: authorize.state }, setCookie);
+}
+
+/** The oauth cookie's sealing context, with the key derived from the master secret as the start route's is. */
+async function flowContext(ctx: HubRouteContext): Promise<FlowContext> {
+  return { key: await deriveOAuthFlowKey(ctx.secrets.masterSecret()), cookieName: ctx.cookies.names.oauth, nowMs: ctx.clock() };
+}
+
+/**
+ * The rerun this request started, when the oauth cookie holds one sealed for exactly this way back: the path rebuilt
+ * from the request's checked parameters (client_id, redirect_uri, state, nonce, code_challenge, scope and
+ * response_mode), so another request, another client or another redirect never matches it. Null otherwise.
+ */
+async function pendingRerun(request: Request, ctx: HubRouteContext, back: string): Promise<PendingRerun | null> {
+  const value = ctx.cookies.read(request.headers.get("cookie")).oauth;
+  if (value === null) return null;
+  const pending = await openRerun(await flowContext(ctx), value);
+  return pending !== null && pending.redirect === back ? pending : null;
 }
 
 /**
@@ -268,9 +307,13 @@ function toClient(redirectUri: string, values: Readonly<Record<string, string>>)
  * the hub; then the hub's own session through the refresh values whose MAC verifies. With no live session (none,
  * ended, or its user banned or deleted) the person signs in at the hub with the authorize request as the redirect:
  * with one provider a 302 to its start, with more than one the hub's sign-in page (ARC-0055). With prompt=login or
- * max_age=0, a 302 to the hub's reverification at the provider of the user's primary account, with the same redirect;
- * otherwise a code bound to the request and a 303 to redirect_uri with code and state. A superseded refresh token
- * revokes the hub session and is refresh_reuse on the hub with the signed-out cookies.
+ * max_age=0, a 302 to the hub's reverification at the provider of the user's primary account, with the same redirect
+ * and the rerun sealed in the oauth cookie with its start time; no page is shown for a rerun. Otherwise a code bound
+ * to the request and a 303 to redirect_uri with code and state. Coming back with that sealed rerun, a code is issued
+ * only when the hub session's sign-in time is at or after the rerun's start, and otherwise the answer is
+ * login_required. With prompt=none, wherever the hub's sign-in (its page or a provider's start) would follow, the
+ * answer is login_required. A superseded refresh token revokes the hub session and is refresh_reuse on the hub with
+ * the signed-out cookies (login_required to redirect_uri with them for prompt=none).
  */
 export async function hubAuthorize(request: Request, ctx: HubRouteContext): Promise<Response> {
   const { config, storage, cookies, logger } = ctx;
@@ -327,19 +370,23 @@ export async function hubAuthorize(request: Request, ctx: HubRouteContext): Prom
     return hubPage(200, html);
   };
 
+  // Where the person must sign in at the hub: for prompt=none, which shows no page and starts no sign-in,
+  // login_required (OpenID Connect Core 3.1.2.1); otherwise the hub's sign-in.
+  const toSignIn = async (): Promise<Response> => (authorize.silent ? loginRequired(ctx, authorize) : signIn());
+
   const verified = await cookies.verifiedCandidates(request.headers.get("cookie"), ctx.macKey);
-  if (verified.sessionId === null || verified.candidates.length === 0) return signIn();
+  if (verified.sessionId === null || verified.candidates.length === 0) return toSignIn();
 
   if (authorize.rerun) {
     const started: { readonly outcome?: unknown } | null | undefined = await storage.reverifyStart(verified.sessionId, verified.candidates);
-    if (started?.outcome === "reuse") return refuseReuse(ctx);
-    if (started?.outcome !== "accepted") return signIn();
+    if (started?.outcome === "reuse") return refuseReuse(ctx, authorize);
+    if (started?.outcome !== "accepted") return toSignIn();
     // The rerun goes to the provider of the user's primary account, the earliest linked, chosen here and never offered
     // as a choice: the reverify callback then accepts only an account at that provider already linked to this
     // session's user (ARC-0037), so another provider or another person's account cannot satisfy it.
     const self: { readonly outcome?: unknown; readonly accounts?: readonly { readonly provider?: unknown }[] } | null | undefined =
       await storage.getSelf(verified.sessionId);
-    if (self?.outcome !== "found") return signIn();
+    if (self?.outcome !== "found") return toSignIn();
     const primary = self.accounts?.[0]?.provider;
     const provider = config.providers.find((candidate) => candidate.id === primary);
     if (provider === undefined) {
@@ -348,27 +395,65 @@ export async function hubAuthorize(request: Request, ctx: HubRouteContext): Prom
       logger("hub.authorize_refused", error.code);
       return shownOnHub(config, error);
     }
-    return redirectTo(302, startUrl(provider.id, true));
+    // That this request asked for a rerun, and when the rerun started, travel only sealed in the oauth cookie, bound
+    // to this request's way back; the way back itself carries neither.
+    const sealed = await sealRerun(await flowContext(ctx), { redirect: back, startedAt: ctx.clock() });
+    return redirectTo(302, startUrl(provider.id, true), [cookies.oauth(sealed)]);
+  }
+
+  // Back from a rerun this request started: a code only when the hub session's sign-in time (the later of its
+  // createdAt and lastVerifiedAt, the time a code carries as auth_time) is at or after the rerun's start. Both times
+  // are in milliseconds; the start is this route's clock and the sign-in time the storage's, with no allowance for
+  // skew: a real rerun puts a round trip to the provider between the two, and a disagreement larger than that refuses,
+  // which is the safe side. A refused rerun is login_required, not counted, and no code is made or stored.
+  const pending = authorize.rerun ? null : await pendingRerun(request, ctx, back);
+  if (pending !== null) {
+    const checked: CheckSessionOutcome | null | undefined = await storage.checkSession(verified.sessionId);
+    const moved = checked?.outcome === "live" && lastSignInAt(checked.session) >= pending.startedAt;
+    if (!moved) {
+      // The answer still goes through the refresh values: reuse revokes the session, no live match signs in again.
+      const matched: { readonly outcome?: unknown } | null | undefined = await storage.reverifyStart(verified.sessionId, verified.candidates);
+      if (matched?.outcome === "reuse") return refuseReuse(ctx, authorize);
+      if (matched?.outcome !== "accepted") return toSignIn();
+      return loginRequired(ctx, authorize, [cookies.clearOAuth()]);
+    }
   }
 
   // The code: 32 random bytes, of which only the SHA-256 is stored; the code itself goes only to redirect_uri.
   const code = base64urlEncode(randomBytes(32));
-  const issued: { readonly outcome?: unknown } | null | undefined = await storage.issueAuthCode(verified.sessionId, verified.candidates, {
-    codeHash: base64urlEncode(await sha256(code)),
+  const codeHash = base64urlEncode(await sha256(code));
+  const issued: { readonly outcome?: unknown; readonly authTime?: unknown } | null | undefined = await storage.issueAuthCode(verified.sessionId, verified.candidates, {
+    codeHash,
     clientId: authorize.clientId,
     redirectUri: authorize.redirectUri,
     codeChallenge: authorize.codeChallenge,
     nonce: authorize.nonce,
   });
-  if (issued?.outcome === "issued") return toClient(authorize.redirectUri, { code, state: authorize.state });
-  if (issued?.outcome === "reuse") return refuseReuse(ctx);
-  return signIn();
+  if (issued?.outcome === "issued") {
+    if (pending === null) return toClient(authorize.redirectUri, { code, state: authorize.state });
+    // The session changed between the read and the code (its lastVerifiedAt cleared by a link): the code is used up
+    // here, never sent, and the answer is the refused rerun's.
+    if (!(typeof issued.authTime === "number" && issued.authTime >= pending.startedAt)) {
+      await storage.redeemAuthCode(codeHash);
+      return loginRequired(ctx, authorize, [cookies.clearOAuth()]);
+    }
+    return toClient(authorize.redirectUri, { code, state: authorize.state }, [cookies.clearOAuth()]);
+  }
+  if (issued?.outcome === "reuse") return refuseReuse(ctx, authorize);
+  return toSignIn();
 }
 
-/** A superseded refresh token revoked the hub session: refresh_reuse on the hub with the signed-out cookies, counted. */
-async function refuseReuse(ctx: HubRouteContext): Promise<Response> {
+/**
+ * A superseded refresh token revoked the hub session: refresh_reuse on the hub with the signed-out cookies, counted.
+ * For prompt=none, which shows no page, the revoked session needs a sign-in, so redirect_uri gets login_required with
+ * the signed-out cookies, unless the count tipped the bucket.
+ */
+async function refuseReuse(ctx: HubRouteContext, authorize: AuthorizeRequest): Promise<Response> {
   const error = await counted(ctx, "authorize", new AuthError("refresh_reuse"));
   ctx.logger("hub.authorize_refused", error.code);
+  if (authorize.silent && error.code !== "rate_limited") {
+    return toClient(authorize.redirectUri, { error: "login_required", state: authorize.state }, ctx.cookies.signedOut());
+  }
   return shownOnHub(ctx.config, error, ctx.cookies.signedOut());
 }
 
@@ -444,7 +529,10 @@ async function readForm(request: Request): Promise<URLSearchParams | null> {
   }
 }
 
-/** The five parameters of a token request, each exactly once and non-empty, with grant_type=authorization_code. */
+/**
+ * The five parameters of a token request, each exactly once and non-empty, with grant_type=authorization_code and a
+ * code_verifier of RFC 7636's form, so a malformed verifier is refused here, before any code is redeemed.
+ */
 function readGrant(form: URLSearchParams): PresentedGrant | null {
   if (single(form, "grant_type") !== "authorization_code") return null;
   const code = single(form, "code");
@@ -452,14 +540,16 @@ function readGrant(form: URLSearchParams): PresentedGrant | null {
   const redirectUri = single(form, "redirect_uri");
   const codeVerifier = single(form, "code_verifier");
   if (!code || !clientId || !redirectUri || !codeVerifier) return null;
+  if (!CODE_VERIFIER.test(codeVerifier)) return null;
   return { code, clientId, redirectUri, codeVerifier };
 }
 
 /**
  * POST {basePath}/oidc/token (ARC-0051), called by an app's server. It reads no cookie and sends no CORS header. In
  * order: the body (application/x-www-form-urlencoded, at most 4,096 bytes, grant_type=authorization_code, code,
- * redirect_uri, client_id and code_verifier each once) and the client rule on client_id and redirect_uri, both pure;
- * the token bucket (tripped: 429 rate_limited); the Origin rule (no Origin header, as from a server, passes; any
+ * redirect_uri, client_id and code_verifier each once, the verifier 43 to 128 unreserved characters) and the client
+ * rule on client_id and redirect_uri, both pure, whose refusals count against the address alone; the token bucket of
+ * the client and address, which every later refusal counts against (tripped: 429 rate_limited); the Origin rule (no Origin header, as from a server, passes; any
  * other Origin than the client's own origin is 403 origin_refused); the signing key, so a misconfigured deployment
  * answers unavailable without using up a code; then redeemAuthCode, which removes the code whatever follows, and
  * grantMatches. Every refusal but rate_limited and unavailable counts one hit, and every refusal of the request's
@@ -468,8 +558,11 @@ function readGrant(form: URLSearchParams): PresentedGrant | null {
  */
 export async function hubToken(request: Request, ctx: HubRouteContext): Promise<Response> {
   const { config, storage, logger } = ctx;
+  // Refusals count against the address alone until the client rule accepted the client, so an unchecked client_id
+  // never names a bucket; from then on against the client and address (ARC-0011).
+  let subject = ctx.addressHash;
   const refuse = async (error: AuthError): Promise<Response> => {
-    const answered = await counted(ctx, "token", error);
+    const answered = await counted(ctx, "token", error, subject);
     logger("hub.token_refused", answered.code);
     return tokenRefusal(config, answered);
   };
@@ -479,8 +572,9 @@ export async function hubToken(request: Request, ctx: HubRouteContext): Promise<
   if (presented === null || !checkClient(config, presented.clientId, presented.redirectUri).ok) {
     return refuse(new AuthError("invalid_request"));
   }
+  subject = await clientAddressSubject(presented.clientId, ctx.addressHash);
 
-  const admitted = await checkAddressBuckets(storage, ["token"], ctx.addressHash, config.rateLimits);
+  const admitted = await checkAddressBuckets(storage, ["token"], subject, config.rateLimits);
   if (admitted.outcome === "rate_limited") {
     logger("hub.token_refused", "rate_limited");
     return tokenRefusal(config, new AuthError("rate_limited", { retryAfterSeconds: admitted.retryAfterSeconds }));

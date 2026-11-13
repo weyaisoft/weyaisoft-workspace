@@ -380,22 +380,61 @@ describe("TST-0103: a rerun with more than one provider", () => {
     expect(locationOf(toReverify).pathname).toBe(`${world.config.basePath}/gitlab/start`);
   });
 
-  it("is not satisfied by signing in as another account at that provider: auth_time stays the first sign-in", async () => {
+  it("a rerun refused upstream (an account at the primary account's provider not linked to the user) answers login_required and no code", async () => {
     const { world, gitlab } = await chooserWorld();
-    const signedInAt = world.clock.now();
     const browser = await signedInThrough(world, 1);
     world.clock.advance(120 * SECOND);
     const attempt = await newAttempt({ prompt: "login" });
     const toReverify = await sendHub(browser, authorizePath(attempt));
+    expect(locationOf(toReverify).pathname).toBe(`${world.config.basePath}/gitlab/start`);
     gitlab.setProfile({ id: 303, login: "mallory", name: "mallory" });
     const back = await signInThroughLink(browser, locationOf(toReverify));
     expect(back.status).toBe(303);
-    const answer = await follow(browser, back);
+    const answer = await sendHub(browser, locationOf(back).href);
+    expect(answer.status).toBe(303);
+    const location = locationOf(answer);
+    expect(location.origin + location.pathname).toBe(REDIRECT);
+    expect([...location.searchParams]).toEqual([
+      ["error", "login_required"],
+      ["state", attempt.state],
+    ]);
+    expect(world.adapter.dump("authCodes")).toEqual([]);
+    expect(world.adapter.dump("accounts").map((row) => row.providerUserId)).toEqual(["202"]);
+  });
+
+  it("a rerun that succeeds issues a code whose auth_time is at or after the rerun's start", async () => {
+    const { world } = await chooserWorld();
+    const browser = await signedInThrough(world, 1);
+    world.clock.advance(120 * SECOND);
+    const startedAt = world.clock.now();
+    const attempt = await newAttempt({ max_age: "0" });
+    const toReverify = await sendHub(browser, authorizePath(attempt));
+    // The rerun is sealed in the oauth cookie on the way to the primary account's provider, not in the URL.
+    expect(toReverify.headers.getSetCookie().some((line) => line.startsWith(`${world.cookies.names.oauth}=`))).toBe(true);
+    expect(locationOf(toReverify).searchParams.get("redirect")).not.toMatch(/prompt|max_age/);
+    world.clock.advance(5 * SECOND);
+    const back = await signInThroughLink(browser, locationOf(toReverify));
+    const answer = await sendHub(browser, locationOf(back).href);
     const code = locationOf(answer).searchParams.get("code") as string;
     const token = await exchange(world, goodForm(code, attempt));
     const { id_token: idToken } = (await token.json()) as { id_token: string };
-    expect(decodePayload(idToken)["auth_time"]).toBe(Math.floor(signedInAt / 1000));
-    expect(world.adapter.dump("accounts").map((row) => row.providerUserId)).toEqual(["202"]);
+    expect(decodePayload(idToken)["auth_time"]).toBeGreaterThanOrEqual(Math.floor(startedAt / 1000));
+  });
+
+  it("a rerun never shows the page, at any step", async () => {
+    const { world } = await chooserWorld();
+    const browser = await signedInThrough(world, 0);
+    const before = world.responses.length;
+    const attempt = await newAttempt({ prompt: "login" });
+    const toReverify = await sendHub(browser, authorizePath(attempt));
+    expect(toReverify.status).toBe(302);
+    expect(locationOf(toReverify).pathname).toBe(`${world.config.basePath}/github/start`);
+    const back = await signInThroughLink(browser, locationOf(toReverify));
+    const answer = await sendHub(browser, locationOf(back).href);
+    expect(locationOf(answer).searchParams.get("code")).toMatch(/^[A-Za-z0-9_-]{43}$/);
+    for (const response of world.responses.slice(before)) {
+      expect(response.headers.get("content-type")?.startsWith("text/html") ?? false).toBe(false);
+    }
   });
 
   it("is refused on the hub when the hub no longer lists the provider of the user's primary account", async () => {
@@ -444,6 +483,82 @@ describe("TST-0103: the hub's headers keep a route's policy only when it holds f
     it(`replaces ${what} with frame-ancestors 'none'`, () => {
       expect(holdsFrameAncestorsNone(policy)).toBe(false);
       expect(applied(policy)).toBe("frame-ancestors 'none'");
+    });
+  }
+});
+
+describe("TST-0103: prompt=none with more than one provider", () => {
+  /** The silent answer: a 303 to the validated redirect_uri with login_required and the state, and no page. */
+  function expectLoginRequired(response: Response, attempt: Attempt): void {
+    expect(response.status).toBe(303);
+    expect(response.headers.get("content-type")).toBeNull();
+    const location = locationOf(response);
+    expect(location.origin + location.pathname).toBe(REDIRECT);
+    expect([...location.searchParams]).toEqual([
+      ["error", "login_required"],
+      ["state", attempt.state],
+    ]);
+  }
+
+  it("with no hub session answers login_required and shows no page", async () => {
+    const { world } = await chooserWorld();
+    const attempt = await newAttempt({ prompt: "none" });
+    expectLoginRequired(await sendHub(new Browser(world), authorizePath(attempt)), attempt);
+    expect(world.adapter.dump("authCodes")).toEqual([]);
+  });
+
+  it("with a live hub session issues a code", async () => {
+    const { world } = await chooserWorld();
+    const browser = new Browser(world);
+    const { document } = await showPage(world, await newAttempt(), browser);
+    expect((await signInThroughLink(browser, providerLinks(document)[1] as URL)).status).toBe(303);
+    expect(await codeFor(browser, await newAttempt({ prompt: "none" }))).toMatch(/^[A-Za-z0-9_-]{43}$/);
+  });
+
+  it("with an ended hub session answers login_required and shows no page", async () => {
+    const { world } = await chooserWorld();
+    const browser = new Browser(world);
+    const { document } = await showPage(world, await newAttempt(), browser);
+    await signInThroughLink(browser, providerLinks(document)[0] as URL);
+    const [session] = world.adapter.dump("sessions");
+    expect((await world.storage.revokeSession(session?.sessionId as string, "self")).outcome).toBe("revoked");
+    const attempt = await newAttempt({ prompt: "none" });
+    expectLoginRequired(await sendHub(browser, authorizePath(attempt)), attempt);
+  });
+
+  it("with a banned hub user answers login_required and shows no page", async () => {
+    const { world } = await chooserWorld();
+    const browser = new Browser(world);
+    const { document } = await showPage(world, await newAttempt(), browser);
+    await signInThroughLink(browser, providerLinks(document)[0] as URL);
+    const [user] = world.adapter.dump("users");
+    expect((await world.storage.banUser(user?._id as string)).outcome).toBe("banned");
+    const attempt = await newAttempt({ prompt: "none" });
+    expectLoginRequired(await sendHub(browser, authorizePath(attempt)), attempt);
+  });
+
+  it("still shows the refused-site page for a client off the list", async () => {
+    const { world } = await chooserWorld();
+    const attempt = await newAttempt({ prompt: "none", client_id: "https://evil.example.org", redirect_uri: "https://evil.example.org/cb" });
+    await expectRefusedPage(world, await sendHub(new Browser(world), authorizePath(attempt)));
+  });
+});
+
+describe("TST-0103: a first sign-in through the page with prompt=login or max_age=0", () => {
+  for (const extra of [{ prompt: "login" }, { max_age: "0" }]) {
+    it(`with ${Object.keys(extra)[0]} is satisfied by that sign-in: a code at once, with no rerun`, async () => {
+      const { world } = await chooserWorld();
+      const browser = new Browser(world);
+      const attempt = await newAttempt(extra);
+      const { document } = await showPage(world, attempt, browser);
+      const back = await signInThroughLink(browser, providerLinks(document)[1] as URL);
+      expect(back.status).toBe(303);
+      const answer = await sendHub(browser, locationOf(back).href);
+      expect(answer.status).toBe(303);
+      const location = locationOf(answer);
+      expect(location.origin + location.pathname).toBe(REDIRECT);
+      expect(location.searchParams.get("code")).toMatch(/^[A-Za-z0-9_-]{43}$/);
+      expect((await exchange(world, goodForm(location.searchParams.get("code") as string, attempt))).status).toBe(200);
     });
   }
 });

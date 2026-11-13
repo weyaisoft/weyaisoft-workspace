@@ -7,12 +7,13 @@
 
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { RATE_LIMIT_BUCKETS, validateConfig, type RateLimitBucket } from "../../src/config/index.js";
-import { base64urlEncode } from "../../src/crypto/index.js";
+import { base64urlEncode, sha256 } from "../../src/crypto/index.js";
 import {
   ADDRESS_BUCKETS,
   accountSubject,
   bucketKey,
   checkAddressBuckets,
+  clientAddressSubject,
   countRefusal,
   type RateLimitSettings,
 } from "../../src/ratelimit/index.js";
@@ -554,7 +555,7 @@ describe("the helpers", () => {
   });
 
   it("callback_refusal ignores successes: no helper counts one into it, and only the per-address buckets are accepted", async () => {
-    expect(Object.keys(ratelimitModule).sort()).toEqual(["ADDRESS_BUCKETS", "accountSubject", "bucketKey", "checkAddressBuckets", "countRefusal"]);
+    expect(Object.keys(ratelimitModule).sort()).toEqual(["ADDRESS_BUCKETS", "accountSubject", "bucketKey", "checkAddressBuckets", "clientAddressSubject", "countRefusal"]);
     expect([...ADDRESS_BUCKETS]).toEqual(["redirect_fallback", "callback_refusal", "self_read", "authorize", "token"]);
     const adapter = makeAdapter();
     const rateLimits = settings();
@@ -563,6 +564,17 @@ describe("the helpers", () => {
       await expect(checkAddressBuckets(adapter, [bucket as never], "addr", rateLimits)).rejects.toThrow(TypeError);
     }
     expect(adapter.dump("rateLimits")).toEqual([]);
+  });
+
+  it("clientAddressSubject is the base64url SHA-256 of the address HMAC and the client id, one per pair, and names neither", async () => {
+    const subject = await clientAddressSubject("https://notes.example.net", "addrHmac");
+    expect(subject).toBe(base64urlEncode(await sha256("addrHmac:https://notes.example.net")));
+    expect(subject).toMatch(/^[A-Za-z0-9_-]{43}$/);
+    expect(await clientAddressSubject("https://tasks.example.net", "addrHmac")).not.toBe(subject);
+    expect(await clientAddressSubject("https://notes.example.net", "otherHmac")).not.toBe(subject);
+    for (const [clientId, address] of [["", "addrHmac"], ["https://notes.example.net", ""], [7, "addrHmac"]] as const) {
+      await expect(clientAddressSubject(clientId as string, address)).rejects.toThrow(TypeError);
+    }
   });
 
   // token is the hub's token route (ARC-0051), counting its refusals; the refresh exchange at {basePath}/token has none.

@@ -20,7 +20,7 @@ import type { FetchProfileContext, Provider, ProviderProfile, ProviderTokens } f
 import type { ProviderCredentials } from "../secrets/index.js";
 import { checkAddressBuckets, countRefusal } from "../ratelimit/index.js";
 import type { ReplacedSession, SignInProfile } from "../storage/index.js";
-import { FLOW_LIFETIME_SECONDS, type FlowAttempt, openFlow } from "./flow-cookie.js";
+import { FLOW_LIFETIME_SECONDS, type FlowAttempt, openFlow, sealRerun } from "./flow-cookie.js";
 import {
   type OAuthRouteContext,
   type RouteContext,
@@ -280,7 +280,13 @@ async function afterOpen(route: RouteContext, request: Request, params: URLSearc
       providerUserId: profile.providerUserId,
     });
     route.logger(outcome.outcome === "reverified" ? "oauth.reverified" : "oauth.reverify_refused");
-    return redirect(303, attempt.redirect, [cookies.clearOAuth()]);
+    // A rerun the hub's authorize started goes back to it still sealed, whatever the outcome: authorize decides from
+    // the hub session's sign-in time whether the rerun happened (ARC-0051).
+    const after =
+      attempt.rerunStartedAt === undefined
+        ? cookies.clearOAuth()
+        : cookies.oauth(await sealRerun(flowContext(route), { redirect: attempt.redirect, startedAt: attempt.rerunStartedAt }));
+    return redirect(303, attempt.redirect, [after]);
   }
 
   if (attempt.intent === "link") {
@@ -330,7 +336,7 @@ async function afterOpen(route: RouteContext, request: Request, params: URLSearc
 /**
  * The callback route. Success is a 303 to the sealed redirect with four Set-Cookie headers: the session, refresh and
  * uat cookies from the signing pipeline and the cleared oauth cookie. A reverification is a 303 to the sealed redirect
- * that clears only the oauth cookie; a link is the same with evo_linked=1 added to the redirect. Every refusal is a 303 to signInUrl with error=oauth_failed (rate_limited with
+ * that clears only the oauth cookie, or for a hub rerun sets it to the sealed pending rerun; a link is the same with evo_linked=1 added to the redirect. Every refusal is a 303 to signInUrl with error=oauth_failed (rate_limited with
  * Retry-After when a bucket refused, signing_failed or unavailable for a server-side failure) that clears only the
  * oauth cookie and sets no session cookie. Every response carries Cache-Control: no-store.
  */

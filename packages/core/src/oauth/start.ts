@@ -24,7 +24,7 @@ import type { AuthorizationUrlInput, Provider } from "../providers/index.js";
 import { validateRedirect } from "../redirect/index.js";
 import { type AuthSecrets, type ProviderCredentials, isAuthSecrets } from "../secrets/index.js";
 import type { Storage } from "../storage/index.js";
-import { type FlowContext, type FlowIntent, sealFlow } from "./flow-cookie.js";
+import { type FlowContext, type FlowIntent, openRerun, sealFlow } from "./flow-cookie.js";
 import { startReverification } from "./reverify.js";
 
 /**
@@ -206,7 +206,7 @@ export interface AttemptPieces {
  */
 export async function sealAttempt(
   pieces: AttemptPieces,
-  attempt: { readonly redirect: string; readonly intent: FlowIntent; readonly sessionId: string | null },
+  attempt: { readonly redirect: string; readonly intent: FlowIntent; readonly sessionId: string | null; readonly rerunStartedAt?: number | null },
 ): Promise<{ readonly sealed: string; readonly location: string } | null> {
   const { config, provider, credentials } = pieces;
   const state = newState();
@@ -222,6 +222,7 @@ export async function sealAttempt(
     redirect: attempt.redirect,
     intent: attempt.intent,
     sessionId: attempt.sessionId,
+    rerunStartedAt: attempt.rerunStartedAt ?? null,
   });
   const location = providerLocation(provider, {
     clientId: credentials.clientId,
@@ -293,9 +294,17 @@ export async function start(request: Request, ctx: OAuthRouteContext): Promise<R
       if (checked.fellBack && !reverify) await recordRedirectFallback(route.storage, route.addressHash, config.rateLimits);
     }
 
+    // A reverification the hub's authorize started finds that rerun sealed in the oauth cookie, for the same way back,
+    // and carries its start time through the attempt (ARC-0051). Nothing in the query can add or remove it.
+    let rerunStartedAt: number | null = null;
+    if (intent === "reverify") {
+      const pending = await openRerun(flowContext(route), cookies.read(request.headers.get("cookie")).oauth);
+      if (pending !== null && pending.redirect === target) rerunStartedAt = pending.startedAt;
+    }
+
     const attempt = await sealAttempt(
       { config, provider, credentials: route.credentials, flow: flowContext(route) },
-      { redirect: target, intent, sessionId },
+      { redirect: target, intent, sessionId, rerunStartedAt },
     );
     if (attempt === null) {
       logger("oauth.provider_failed", "oauth_failed");
