@@ -75,7 +75,8 @@ export interface Connection {
   all(sql: string, values: readonly Bindable[]): Row[];
   /** True while a transaction is open on this connection. */
   readonly inTransaction: boolean;
-  /** Drops the cached prepared statements, so each is prepared again against the current schema. */
+  // trace: REQ-0116 ARC-0061 IMP-0075
+  /** Drops the cached prepared statements, so each is prepared again against the current schema after a migration. */
   forgetStatements(): void;
   close(): void;
 }
