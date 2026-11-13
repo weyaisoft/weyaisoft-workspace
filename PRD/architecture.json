@@ -1225,10 +1225,10 @@
     },
     {
       "id": "ARC-0010",
-      "revision": 16,
+      "revision": 17,
       "kind": "interface",
       "title": "Fetch handler and route table",
-      "description": "auth.handler(request: Request, context: { storage: StorageAdapter; connectionAddress?: ConnectionAddress }): Promise<Response> is the one entry (review 10 section 10). Order for every request: the wiring check, context.storage present, runs first and rejects with a TypeError instead of answering, because a missing storage is a wiring fault, not a request; set Cache-Control: private, no-store and Vary: Cookie on the response being built (the JWKS route overrides it); resolve the client address (ARC-0012, which refuses in proxy mode without the secret, and without a proxy secret reads context.connectionAddress and refuses as unavailable when it is missing); match the path under basePath; refuse an unknown path (404 not_found) or a method not in the table (405 method_not_allowed, with an Allow header listing the path's methods); for every POST but the hub's token route compare Origin with allowedOrigins and refuse a missing, null or unlisted one (403) before reading the body or any cookie; the hub's token route, POST {basePath}/oidc/token, which an app's server calls in hub mode only, is exempt from that comparison and applies its own rule instead (ARC-0051; review 12 section 9 choice 5): after its body checks, the client rule and its bucket's peek, an Origin that is not the client's own origin is refused with 403 origin_refused and an absent one is allowed, and it sends no CORS headers; every other POST is unchanged (as built in packages/core/src/handler/index.ts, IMP-0067, merged as b30e833); then run the route, which counts its buckets as ARC-0011 says: a request carrying nothing to check, including one whose refresh values all fail the MAC check, and a request refused by the Origin check count toward no bucket, and the callback_refusal bucket counts only refusals after the oauth cookie opened, that is after openFlow returned the attempt, so a wrong query state never counts (finding N2). The handshake, POST /token, POST /signout and reverify start have no per-address bucket (review 8 ruling Q1): junk makes no storage call and counts nowhere; a candidate whose MAC verifies is always read and its outcome is acted on in full (a live match rotates under the per-session success limit (session_refresh), reuse revokes, any other refusal gets the generic refusal); nothing shared can be tripped, so a caller on the same public address cannot switch off reuse detection or block another user's refresh. There is no CORS: OPTIONS gets 405 method_not_allowed with the Allow header. Routes, as method path: auth, Origin check, buckets, result. GET /:provider/start?redirect=&intent=: none, no, no bucket for a plain start (only redirect_fallback_site, then redirect_fallback, when it refuses a redirect) and, with intent=reverify, no bucket either, and no storage call without a refresh candidate whose MAC verifies, 302 to the provider with the sealed oauth cookie; nothing is stored (ARC-0009). GET /:provider/callback: sealed oauth cookie and state, no, callback_refusal per address once the oauth cookie opened and sign_in_account per account (none without an oauth cookie), 303 to the sealed redirect with the three cookies set and the oauth cookie cleared (ARC-0034). GET /handshake?redirect=: a refresh value whose MAC verifies for the session in uat and which the matcher accepts (ARC-0032, ARC-0008), no, session_refresh only, none for junk only, 307 (ARC-0027); HEAD gets 405 method_not_allowed with Allow: GET and a prefetch gets the prefetch refusal of ARC-0027. POST /token: a refresh value whose MAC verifies for the session in uat and which the matcher accepts, yes, session_refresh only, none for junk only, 200 {accessToken, expiresAt} with the session, refresh and uat cookies, expiresAt being milliseconds since the epoch, exp x 1000 (ARC-0034, review 10 section 9 ruling 3). POST /signout: a refresh value whose MAC verifies for the session in uat if present, yes, no bucket, 200; signOut takes the session id and the verified candidates and revokes only on a live match (sign_out) or reuse (refresh_reuse) (ARC-0008) and otherwise revokes nothing; either way the session cookie is cleared, the product's own refresh cookie (host-only: Path={basePath}, no Domain) is expired and uat becomes 0 (ARC-0032). A valid MAC on a superseded generation is reuse at the handshake, POST {basePath}/token, sign-out, reverification start and sign-in alike, even beside a live token (review 7 ruling A), and the session is revoked as refresh_reuse; a value whose MAC fails is junk, makes no storage call, counts toward no bucket and revokes nothing (review 7 ruling B); junk still costs one HTTP action call, which is host-level abuse the product does not try to solve. GET /me and GET /sessions: Bearer plus storage check, no, self_read per address only with a Bearer token, 200 JSON (ARC-0022). POST /sessions/revoke, POST /sessions/revoke-all and POST /account/delete: Bearer plus storage check, yes, self_service per session, 200 JSON, revoke-all with the signed-out cookies (ARC-0022, ARC-0037, review 10 section 19 ruling 1). GET /.well-known/jwks.json: none, no, none, 200 with Cache-Control: public, max-age=300 (ARC-0007). There is no GET /session. Failures use the one refusal of ARC-0026: JSON {error: code} with 400, 401, 403, 404, 405, 429 or 503 for fetch and POST routes, each code with the status ARC-0026 pins for it, every 401 carrying WWW-Authenticate: Bearer realm=\"evo-auth\" and every 405 an Allow header; GET navigation routes redirect to signInUrl with error=code instead, never echoing input; the handshake's prefetch refusal is the one exception, since a prefetch is not a navigation, and it gets the 400 of ARC-0027. A terminal refresh failure (junk only, nothing matched, a newer generation, reuse, ended session) clears the session and refresh cookies and sets uat to 0; a transient one (rate limited, signing or storage failure) sets no cookie. Every 429, the marked handshake 307 included, carries Retry-After with the seconds until the bucket's window ends. Header constraint (review 10 section 7 ruling B, quoted): \"No endpoint decision reads Sec-Fetch-Mode, Accept, Accept-Language or User-Agent. User-Agent, where it is stored for the sessions list, is display text only. Behind the proxy, an absent Sec-Fetch-Dest or Sec-Fetch-Site means the browser sent none.\" No response echoes a request header, because the proxy relays the upstream's response as it is. Behind the first-party proxy (ARC-0016) the prefetch marker arrives as sent, so the handshake's prefetch refusal fires there unchanged. The handler uses only Fetch types. Mounts: Convex HTTP actions through registerRoutes (ARC-0015) and TanStack Start through the proxy route (ARC-0016) are built and tested in phase 1; Hono, Bun, Deno and Node (through a small adapter) are documented handler mounts, each passing the connection address its runtime documents (Hono: { source: \"connection\", address: getConnInfo(c).remote.address ?? null }), and Next is documented as a proxy mount only (review 10 section 17 ruling 1). On Convex, registerRoutes calls auth.handler(request, { storage: <adapter over ctx and the component>, connectionAddress: convexClientAddress(metadata) }) (ARC-0015). As built (lead rulings from the handler's review): createAuth derives its keys lazily behind one promise and retries after a failure; paths are matched exactly, as the WHATWG URL parser normalises them, so dot segments are resolved before the handler sees the URL and none leaves basePath; a query on a route that reads none is not_found; refusals before the path match are JSON, on navigation paths too; proxy_refused is not logged; a callback signing failure sets none of the session, refresh or uat cookies and still clears the oauth cookie; the log events are handler.client_address_unavailable, handler.failed, token.nothing_matched, token.failed, signout.refused and signout.failed. Storage is never touched before the path match, the 404 and 405, and the Origin check. Review 11 adds the admin routes under {basePath}/admin/, in the table only when admins.userIds is not empty, with their order of checks (ARC-0046), the self-service route POST {basePath}/account/unlink, and the link start, its own route POST {basePath}/{provider}/link beside start and callback (ARC-0048); a provider start with intent=link is refused with 400 invalid_request and sets no cookie (review 11 section F).",
+      "description": "auth.handler(request: Request, context: { storage: StorageAdapter; connectionAddress?: ConnectionAddress }): Promise<Response> is the one entry (review 10 section 10). Order for every request: the wiring check, context.storage present, runs first and rejects with a TypeError instead of answering, because a missing storage is a wiring fault, not a request; set Cache-Control: private, no-store and Vary: Cookie on the response being built (the JWKS route overrides it); resolve the client address (ARC-0012, which refuses in proxy mode without the secret, and without a proxy secret reads context.connectionAddress and refuses as unavailable when it is missing); match the path under basePath; refuse an unknown path (404 not_found) or a method not in the table (405 method_not_allowed, with an Allow header listing the path's methods); for every POST but the hub's token route compare Origin with allowedOrigins and refuse a missing, null or unlisted one (403) before reading the body or any cookie; the hub's token route, POST {basePath}/oidc/token, which an app's server calls in hub mode only, is exempt from that comparison and applies its own rule instead (ARC-0051; review 12 section 9 choice 5): after its body checks, the client rule and its bucket's peek, an Origin that is not the client's own origin is refused with 403 origin_refused and an absent one is allowed, and it sends no CORS headers; every other POST is unchanged (as built in packages/core/src/handler/index.ts, IMP-0067, merged as b30e833); then run the route, which counts its buckets as ARC-0011 says: a request carrying nothing to check, including one whose refresh values all fail the MAC check, and a request refused by the Origin check count toward no bucket, and the callback_refusal bucket counts only refusals after the oauth cookie opened, that is after openFlow returned the attempt, so a wrong query state never counts (finding N2). The handshake, POST /token, POST /signout and reverify start have no per-address bucket (review 8 ruling Q1): junk makes no storage call and counts nowhere; a candidate whose MAC verifies is always read and its outcome is acted on in full (a live match rotates under the per-session success limit (session_refresh), reuse revokes, any other refusal gets the generic refusal); nothing shared can be tripped, so a caller on the same public address cannot switch off reuse detection or block another user's refresh. There is no CORS: OPTIONS gets 405 method_not_allowed with the Allow header. Routes, as method path: auth, Origin check, buckets, result. GET /:provider/start?redirect=&intent=: none, no, no bucket for a plain start (only redirect_fallback_site, then redirect_fallback, when it refuses a redirect) and, with intent=reverify, no bucket either, and no storage call without a refresh candidate whose MAC verifies, 302 to the provider with the sealed oauth cookie; nothing is stored (ARC-0009). GET /:provider/callback: sealed oauth cookie and state, no, callback_refusal per address once the oauth cookie opened and sign_in_account per account (none without an oauth cookie), 303 to the sealed redirect with the three cookies set and the oauth cookie cleared (ARC-0034). GET /handshake?redirect=: a refresh value whose MAC verifies for the session in uat and which the matcher accepts (ARC-0032, ARC-0008), no, session_refresh only, none for junk only, 307 (ARC-0027); HEAD gets 405 method_not_allowed with Allow: GET and a prefetch gets the prefetch refusal of ARC-0027. POST /token: a refresh value whose MAC verifies for the session in uat and which the matcher accepts, yes, session_refresh only, none for junk only, 200 {accessToken, expiresAt} with the session, refresh and uat cookies, expiresAt being milliseconds since the epoch, exp x 1000 (ARC-0034, review 10 section 9 ruling 3). POST /signout: a refresh value whose MAC verifies for the session in uat if present, yes, no bucket, 200; signOut takes the session id and the verified candidates and revokes only on a live match (sign_out) or reuse (refresh_reuse) (ARC-0008) and otherwise revokes nothing; either way the session cookie is cleared, the product's own refresh cookie (host-only: Path={basePath}, no Domain) is expired and uat becomes 0 (ARC-0032). A valid MAC on a superseded generation is reuse at the handshake, POST {basePath}/token, sign-out, reverification start and sign-in alike, even beside a live token (review 7 ruling A), and the session is revoked as refresh_reuse; a value whose MAC fails is junk, makes no storage call, counts toward no bucket and revokes nothing (review 7 ruling B); junk still costs one HTTP action call, which is host-level abuse the product does not try to solve. GET /me and GET /sessions: Bearer plus storage check, no, self_read per address only with a Bearer token, 200 JSON (ARC-0022). POST /sessions/revoke, POST /sessions/revoke-all and POST /account/delete: Bearer plus storage check, yes, self_service per session, 200 JSON, revoke-all with the signed-out cookies (ARC-0022, ARC-0037, review 10 section 19 ruling 1). GET /.well-known/jwks.json: none, no, none, 200 with Cache-Control: public, max-age=300 (ARC-0007). There is no GET /session. Failures use the one refusal of ARC-0026: JSON {error: code} with 400, 401, 403, 404, 405, 429 or 503 for fetch and POST routes, each code with the status ARC-0026 pins for it, every 401 carrying WWW-Authenticate: Bearer realm=\"evo-auth\" and every 405 an Allow header; GET navigation routes redirect to signInUrl with error=code instead, never echoing input (one exception, below: the hub's refused-site page); the handshake's prefetch refusal is the one exception, since a prefetch is not a navigation, and it gets the 400 of ARC-0027. A terminal refresh failure (junk only, nothing matched, a newer generation, reuse, ended session) clears the session and refresh cookies and sets uat to 0; a transient one (rate limited, signing or storage failure) sets no cookie. Every 429, the marked handshake 307 included, carries Retry-After with the seconds until the bucket's window ends. Header constraint (review 10 section 7 ruling B, quoted): \"No endpoint decision reads Sec-Fetch-Mode, Accept, Accept-Language or User-Agent. User-Agent, where it is stored for the sessions list, is display text only. Behind the proxy, an absent Sec-Fetch-Dest or Sec-Fetch-Site means the browser sent none.\" No response echoes a request header, because the proxy relays the upstream's response as it is. Behind the first-party proxy (ARC-0016) the prefetch marker arrives as sent, so the handshake's prefetch refusal fires there unchanged. The handler uses only Fetch types. Mounts: Convex HTTP actions through registerRoutes (ARC-0015) and TanStack Start through the proxy route (ARC-0016) are built and tested in phase 1; Hono, Bun, Deno and Node (through a small adapter) are documented handler mounts, each passing the connection address its runtime documents (Hono: { source: \"connection\", address: getConnInfo(c).remote.address ?? null }), and Next is documented as a proxy mount only (review 10 section 17 ruling 1). On Convex, registerRoutes calls auth.handler(request, { storage: <adapter over ctx and the component>, connectionAddress: convexClientAddress(metadata) }) (ARC-0015). As built (lead rulings from the handler's review): createAuth derives its keys lazily behind one promise and retries after a failure; paths are matched exactly, as the WHATWG URL parser normalises them, so dot segments are resolved before the handler sees the URL and none leaves basePath; a query on a route that reads none is not_found; refusals before the path match are JSON, on navigation paths too; proxy_refused is not logged; a callback signing failure sets none of the session, refresh or uat cookies and still clears the oauth cookie; the log events are handler.client_address_unavailable, handler.failed, token.nothing_matched, token.failed, signout.refused and signout.failed. Storage is never touched before the path match, the 404 and 405, and the Origin check. Review 11 adds the admin routes under {basePath}/admin/, in the table only when admins.userIds is not empty, with their order of checks (ARC-0046), the self-service route POST {basePath}/account/unlink, and the link start, its own route POST {basePath}/{provider}/link beside start and callback (ARC-0048); a provider start with intent=link is refused with 400 invalid_request and sets no cookie (review 11 section F). The one exception for a GET navigation route, as built by IMP-0070 (merged as 5acbfdc): the hub's authorize route answers a refusal found before the redirect is validated with the refused-site page, status 400 with error code invalid_request (ARC-0051, ARC-0055); every other navigation refusal is unchanged.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -1342,8 +1342,8 @@
         {
           "id": "ARC-0026",
           "relation": "depends_on",
-          "reviewed_revision": 10,
-          "review_note": "Read ARC-0026 r10: review 11 gives the existence rule one exception, for listed admins on the admin routes. This item was changed in the same pass for review 11; its latest history entry says how."
+          "reviewed_revision": 11,
+          "review_note": "Read ARC-0026 r11: one exception to rendering a GET navigation refusal as a redirect to signInUrl, the hub's refused-site page (400, invalid_request) for a refusal before the redirect is validated; the codes and statuses are unchanged; this item, revised in this pass, states the same exception."
         },
         {
           "id": "ARC-0027",
@@ -1434,6 +1434,10 @@
         {
           "revision": 16,
           "summary": "Records pass 17, lead addition: the Origin check as built by IMP-0067 (b30e833): every POST but the hub's token route is compared with allowedOrigins as before; the token route is exempt and applies its own rule (an Origin other than the client's own is 403 origin_refused, an absent one is allowed, no CORS headers; review 12 section 9 choice 5, ARC-0051)."
+        },
+        {
+          "revision": 17,
+          "summary": "Records pass 19 (the lead's addition): the one exception to a GET navigation route's redirect to signInUrl, as IMP-0070 built it: the hub's authorize route answers a refusal before the redirect is validated with the refused-site page, a 400 (ARC-0055); every other navigation refusal is unchanged."
         }
       ],
       "evidence": []
@@ -2092,8 +2096,8 @@
         {
           "id": "ARC-0010",
           "relation": "depends_on",
-          "reviewed_revision": 16,
-          "review_note": "Read ARC-0010 r16: the hub's token route is exempt from the allowedOrigins comparison and applies its own Origin rule (ARC-0051); every other POST is unchanged; no change here."
+          "reviewed_revision": 17,
+          "review_note": "Read ARC-0010 r17: one exception to a GET navigation route's redirect to signInUrl, the hub's refused-site page (400) for a refusal before the redirect is validated; every other navigation refusal unchanged; nothing here concerns the hub's authorize route; no change here."
         },
         {
           "id": "ARC-0013",
@@ -2269,8 +2273,8 @@
         {
           "id": "ARC-0010",
           "relation": "depends_on",
-          "reviewed_revision": 16,
-          "review_note": "Read ARC-0010 r16: the hub's token route is exempt from the allowedOrigins comparison and applies its own Origin rule (ARC-0051); every other POST is unchanged; no change here."
+          "reviewed_revision": 17,
+          "review_note": "Read ARC-0010 r17: one exception to a GET navigation route's redirect to signInUrl, the hub's refused-site page (400) for a refusal before the redirect is validated; every other navigation refusal unchanged; nothing here concerns the hub's authorize route; no change here."
         },
         {
           "id": "ARC-0012",
@@ -2420,8 +2424,8 @@
         {
           "id": "ARC-0010",
           "relation": "depends_on",
-          "reviewed_revision": 16,
-          "review_note": "Read ARC-0010 r16: the hub's token route is exempt from the allowedOrigins comparison and applies its own Origin rule (ARC-0051); every other POST is unchanged; no change here."
+          "reviewed_revision": 17,
+          "review_note": "Read ARC-0010 r17: one exception to a GET navigation route's redirect to signInUrl, the hub's refused-site page (400) for a refusal before the redirect is validated; every other navigation refusal unchanged; nothing here concerns the hub's authorize route; no change here."
         },
         {
           "id": "ARC-0021",
@@ -3670,8 +3674,8 @@
         {
           "id": "ARC-0010",
           "relation": "depends_on",
-          "reviewed_revision": 16,
-          "review_note": "Read ARC-0010 r16: the hub's token route is exempt from the allowedOrigins comparison and applies its own Origin rule (ARC-0051); every other POST is unchanged; no change here."
+          "reviewed_revision": 17,
+          "review_note": "Read ARC-0010 r17: one exception to a GET navigation route's redirect to signInUrl, the hub's refused-site page (400) for a refusal before the redirect is validated; every other navigation refusal unchanged; nothing here concerns the hub's authorize route; no change here."
         },
         {
           "id": "ARC-0015",
@@ -3754,10 +3758,10 @@
     },
     {
       "id": "ARC-0026",
-      "revision": 10,
+      "revision": 11,
       "kind": "constraint",
       "title": "Logging and error policy",
-      "description": "Every failure on the auth surface is one AuthError with a reason code and an HTTP status, rendered as {error: code} or, for GET navigation routes, as a redirect to signInUrl with error=code. The fourteen codes are defined in one table in core, exported from the root as ERROR_CODES, a frozen tuple of rows {code, status, meaning, action} from which the ErrorCode type is derived, beside AuthError, which carries code: ErrorCode; instanceof AuthError relies on core being one installed copy (review 10 section 12 ruling 3); from which the error-code reference is generated (ARC-0039), each with its fixed HTTP status (review 9 ruling 3): invalid_request 400, origin_refused 403, proxy_refused 403, rate_limited 429, oauth_failed 400, invalid_refresh 401, session_ended 401, refresh_reuse 401, unauthenticated 401, not_found 404, method_not_allowed 405, reverification_required 403, signing_failed 503 and unavailable 503. method_not_allowed (review 9 ruling 2) answers a method the route table does not list for a known path, OPTIONS included because there is no CORS, and HEAD at the handshake; it carries an Allow header listing the route's methods (Allow: GET at the handshake). Every 401 carries WWW-Authenticate: Bearer realm=\"evo-auth\", as HTTP requires. An AuthError's status and headers come from the code table when it is rendered, not from the instance: retryAfterSeconds is required on rate_limited, allowed on no other code, and a whole number from 1 to 86,400, the longest bucket window, sent as Retry-After; allow is required on method_not_allowed only, a non-empty list of upper-case method names, sent as Allow. A forged or unknown code, or an allow or retryAfterSeconds that fails those rules, renders as unavailable (503, or for a GET navigation route the redirect to signInUrl with error=unavailable), so no 429 goes out without a valid Retry-After and no 405 without Allow. A refusal never echoes input and never says whether a user, account or session exists, with one scoped exception from review 11: an admin route may answer 404 not_found for a target user or session that does not exist once the caller has passed the admin check (ARC-0046); unknown or malformed input is refused, never guessed at. Logging goes through one injected logger (console by default), passed in the optional last argument of createAuth (the third), createAuthProxy (the fourth) and createGetAuth (the third, accepted for the same shape; getAuth has no log event today) and never placed in the config (ARC-0004, review 9 ruling 5, review 10 ruling 2), that takes an event name and a code only: never a token, cookie, header, secret, function argument, raw address or redirect value. An event name that is not lower-case snake_case words joined by dots, at most 64 characters, or a code outside the table, is replaced by log_event_rejected before it reaches the sink, and a sink that throws does not change the request's outcome. Convex functions are written so their arguments carry no secret (ARC-0015). Unexpected exceptions are caught at the handler, logged by name and returned as unavailable.",
+      "description": "Every failure on the auth surface is one AuthError with a reason code and an HTTP status, rendered as {error: code} or, for GET navigation routes, as a redirect to signInUrl with error=code. The fourteen codes are defined in one table in core, exported from the root as ERROR_CODES, a frozen tuple of rows {code, status, meaning, action} from which the ErrorCode type is derived, beside AuthError, which carries code: ErrorCode; instanceof AuthError relies on core being one installed copy (review 10 section 12 ruling 3); from which the error-code reference is generated (ARC-0039), each with its fixed HTTP status (review 9 ruling 3): invalid_request 400, origin_refused 403, proxy_refused 403, rate_limited 429, oauth_failed 400, invalid_refresh 401, session_ended 401, refresh_reuse 401, unauthenticated 401, not_found 404, method_not_allowed 405, reverification_required 403, signing_failed 503 and unavailable 503. method_not_allowed (review 9 ruling 2) answers a method the route table does not list for a known path, OPTIONS included because there is no CORS, and HEAD at the handshake; it carries an Allow header listing the route's methods (Allow: GET at the handshake). Every 401 carries WWW-Authenticate: Bearer realm=\"evo-auth\", as HTTP requires. An AuthError's status and headers come from the code table when it is rendered, not from the instance: retryAfterSeconds is required on rate_limited, allowed on no other code, and a whole number from 1 to 86,400, the longest bucket window, sent as Retry-After; allow is required on method_not_allowed only, a non-empty list of upper-case method names, sent as Allow. A forged or unknown code, or an allow or retryAfterSeconds that fails those rules, renders as unavailable (503, or for a GET navigation route the redirect to signInUrl with error=unavailable), so no 429 goes out without a valid Retry-After and no 405 without Allow. A refusal never echoes input and never says whether a user, account or session exists, with one scoped exception from review 11: an admin route may answer 404 not_found for a target user or session that does not exist once the caller has passed the admin check (ARC-0046); unknown or malformed input is refused, never guessed at. Logging goes through one injected logger (console by default), passed in the optional last argument of createAuth (the third), createAuthProxy (the fourth) and createGetAuth (the third, accepted for the same shape; getAuth has no log event today) and never placed in the config (ARC-0004, review 9 ruling 5, review 10 ruling 2), that takes an event name and a code only: never a token, cookie, header, secret, function argument, raw address or redirect value. An event name that is not lower-case snake_case words joined by dots, at most 64 characters, or a code outside the table, is replaced by log_event_rejected before it reaches the sink, and a sink that throws does not change the request's outcome. Convex functions are written so their arguments carry no secret (ARC-0015). Unexpected exceptions are caught at the handler, logged by name and returned as unavailable. The one exception for a GET navigation route, as built by IMP-0070 (merged as 5acbfdc): the hub's authorize route answers a refusal found before the redirect is validated with the refused-site page, status 400 with error code invalid_request (ARC-0051, ARC-0055); every other navigation refusal is unchanged.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -3850,6 +3854,10 @@
         {
           "revision": 10,
           "summary": "Review 11 C (BRN-0077): the rule that a refusal never says whether a user exists gains its one scoped exception, for callers who passed the admin check (ARC-0046)."
+        },
+        {
+          "revision": 11,
+          "summary": "Records pass 19 (the lead's addition): the one exception to a GET navigation route's redirect to signInUrl, as IMP-0070 built it: the hub's authorize route answers a refusal before the redirect is validated with the refused-site page, a 400 with invalid_request (ARC-0055); every other navigation refusal is unchanged."
         }
       ],
       "evidence": []
@@ -4227,8 +4235,8 @@
         {
           "id": "ARC-0010",
           "relation": "depends_on",
-          "reviewed_revision": 16,
-          "review_note": "Read ARC-0010 r16: the hub's token route is exempt from the allowedOrigins comparison and applies its own Origin rule (ARC-0051); every other POST is unchanged; no change here."
+          "reviewed_revision": 17,
+          "review_note": "Read ARC-0010 r17: one exception to a GET navigation route's redirect to signInUrl, the hub's refused-site page (400) for a refusal before the redirect is validated; every other navigation refusal unchanged; nothing here concerns the hub's authorize route; no change here."
         }
       ],
       "history": [
@@ -5522,8 +5530,8 @@
         {
           "id": "ARC-0026",
           "relation": "depends_on",
-          "reviewed_revision": 10,
-          "review_note": "Read ARC-0026 r10: review 11 gives the existence rule one exception, for listed admins on the admin routes. No change needed here: no error code is added, so the generated error reference is unchanged."
+          "reviewed_revision": 11,
+          "review_note": "Read ARC-0026 r11: one exception to rendering a GET navigation refusal as a redirect to signInUrl, the hub's refused-site page (400, invalid_request) for a refusal before the redirect is validated; the codes and statuses are unchanged; no change here."
         }
       ],
       "history": [
@@ -6327,8 +6335,8 @@
         {
           "id": "ARC-0010",
           "relation": "depends_on",
-          "reviewed_revision": 16,
-          "review_note": "Read ARC-0010 r16: the hub's token route is exempt from the allowedOrigins comparison and applies its own Origin rule (ARC-0051); every other POST is unchanged; no change here."
+          "reviewed_revision": 17,
+          "review_note": "Read ARC-0010 r17: one exception to a GET navigation route's redirect to signInUrl, the hub's refused-site page (400) for a refusal before the redirect is validated; every other navigation refusal unchanged; nothing here concerns the hub's authorize route; no change here."
         },
         {
           "id": "ARC-0011",
@@ -6339,8 +6347,8 @@
         {
           "id": "ARC-0026",
           "relation": "depends_on",
-          "reviewed_revision": 10,
-          "review_note": "Read ARC-0026 r10: the error policy and its admin exception."
+          "reviewed_revision": 11,
+          "review_note": "Read ARC-0026 r11: one exception to rendering a GET navigation refusal as a redirect to signInUrl, the hub's refused-site page (400, invalid_request) for a refusal before the redirect is validated; the codes and statuses are unchanged; no change here."
         },
         {
           "id": "ARC-0037",
@@ -6821,8 +6829,8 @@
         {
           "id": "REQ-0106",
           "relation": "implements",
-          "reviewed_revision": 4,
-          "review_note": "Read REQ-0106 r4: a wildcard covers only the hub's own parent domain, and check warns for every wildcard (review 12 section 10 points 1 and 4); carried in this item, revised in the same pass."
+          "reviewed_revision": 5,
+          "review_note": "Read REQ-0106 r5: a refused client now sees the hub's refused-site page (400, invalid_request, nothing of the request) and is never redirected, as IMP-0070 built it; the check brought in line; the client rule this item describes decides those refusals; no change beyond this pass's own revision."
         },
         {
           "id": "REQ-0105",
@@ -6957,8 +6965,8 @@
         {
           "id": "REQ-0106",
           "relation": "implements",
-          "reviewed_revision": 4,
-          "review_note": "Read REQ-0106 r4: a wildcard covers only the hub's own parent domain, and check warns for every wildcard (review 12 section 10 points 1 and 4); no change here."
+          "reviewed_revision": 5,
+          "review_note": "Read REQ-0106 r5: a refused client now sees the hub's refused-site page (400, invalid_request, nothing of the request) and is never redirected, as IMP-0070 built it; the check brought in line; this item, revised in this pass, gives that page as the answer."
         },
         {
           "id": "REQ-0111",
@@ -6981,8 +6989,8 @@
         {
           "id": "ARC-0010",
           "relation": "depends_on",
-          "reviewed_revision": 16,
-          "review_note": "Read ARC-0010 r16: the hub's token route is exempt from the allowedOrigins comparison and applies its own Origin rule (ARC-0051); every other POST is unchanged; no change here."
+          "reviewed_revision": 17,
+          "review_note": "Read ARC-0010 r17: one exception to a GET navigation route's redirect to signInUrl, the hub's refused-site page (400) for a refusal before the redirect is validated; every other navigation refusal unchanged; this item, revised in this pass, describes that page as the authorize route's answer."
         },
         {
           "id": "ARC-0011",
@@ -7005,8 +7013,8 @@
         {
           "id": "ARC-0026",
           "relation": "depends_on",
-          "reviewed_revision": 10,
-          "review_note": "Read ARC-0026 r10: the codes the routes answer."
+          "reviewed_revision": 11,
+          "review_note": "Read ARC-0026 r11: one exception to rendering a GET navigation refusal as a redirect to signInUrl, the hub's refused-site page (400, invalid_request) for a refusal before the redirect is validated; the codes and statuses are unchanged; this item, revised in this pass, gives that page."
         }
       ],
       "evidence": [],

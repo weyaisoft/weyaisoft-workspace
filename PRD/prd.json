@@ -8358,10 +8358,10 @@
     },
     {
       "id": "REQ-0106",
-      "revision": 4,
+      "revision": 5,
       "kind": "requirement",
       "title": "Hub: no per-app setup, and the list of sites that may use it",
-      "description": "An app needs no registration at the hub (review 12 section 3): its client id is its own origin (scheme, host and port), it is a public client with no client secret, and PKCE with S256 is required. The hub decides which apps may use it with one setting, hub.allowedClients: exact origins; a wildcard over the hub's own parent domain only, such as https://*.example.com for a hub at https://auth.example.com, where the star stands for exactly one label; and http://localhost or http://127.0.0.1, which match any port. It is empty by default, which refuses every app. A wildcard over any other domain, such as https://*.com, https://*.co.uk or https://*.convex.site, stops the hub from starting, and evo-auth check warns for every wildcard, naming the domain it covers, since a hub on a shared hosting name such as my-hub.vercel.app could otherwise let every app on that host use it (review 12 section 10 points 1 and 4). Reason: without the list any site could use the owner's GitHub and Google apps to sign people in and receive their identity. Which sites the owner's hub allows is his call (BRN-0084: the author suggests every subdomain of his domain plus localhost, which stands until he says otherwise). The hub's own origin is always refused, whatever the list says (review 12 section 9). The redirect_uri must be on the client id's origin. A request whose client id is not a bare origin, is http on a host other than localhost or 127.0.0.1, or is not on the list, or whose redirect_uri is not on its origin, is refused on the hub: the person sees the hub's sign-in page with the error invalid_request, and nothing is sent to the requesting site. Check: with the list empty, start a sign-in from an app and see the refusal on the hub; add the app's origin and see the same sign-in complete; start one from an origin the list does not name and see the refusal on the hub, with no redirect to that origin. Check (review 12 section 10): for a hub at https://auth.example.com, list https://*.com and see the hub refuse to start, naming hub.allowedClients and the entry's position but not the entry; list https://*.example.com instead, run evo-auth check and see a warning naming example.com, then see a sign-in from https://notes.example.com complete.",
+      "description": "An app needs no registration at the hub (review 12 section 3): its client id is its own origin (scheme, host and port), it is a public client with no client secret, and PKCE with S256 is required. The hub decides which apps may use it with one setting, hub.allowedClients: exact origins; a wildcard over the hub's own parent domain only, such as https://*.example.com for a hub at https://auth.example.com, where the star stands for exactly one label; and http://localhost or http://127.0.0.1, which match any port. It is empty by default, which refuses every app. A wildcard over any other domain, such as https://*.com, https://*.co.uk or https://*.convex.site, stops the hub from starting, and evo-auth check warns for every wildcard, naming the domain it covers, since a hub on a shared hosting name such as my-hub.vercel.app could otherwise let every app on that host use it (review 12 section 10 points 1 and 4). Reason: without the list any site could use the owner's GitHub and Google apps to sign people in and receive their identity. Which sites the owner's hub allows is his call (BRN-0084: the author suggests every subdomain of his domain plus localhost, which stands until he says otherwise). The hub's own origin is always refused, whatever the list says (review 12 section 9). The redirect_uri must be on the client id's origin. A request whose client id is not a bare origin, is http on a host other than localhost or 127.0.0.1, or is not on the list, or whose redirect_uri is not on its origin, is refused on the hub: the person sees the hub's refused-site page (status 400, the error code invalid_request, no link back and nothing of the request on it), is never redirected to the requesting site, and nothing is sent to it. Check: with the list empty, start a sign-in from an app and see the hub's refused-site page with the error code invalid_request; add the app's origin and see the same sign-in complete; start one from an origin the list does not name and see the refused-site page on the hub, with no redirect to that origin. Check (review 12 section 10): for a hub at https://auth.example.com, list https://*.com and see the hub refuse to start, naming hub.allowedClients and the entry's position but not the entry; list https://*.example.com instead, run evo-auth check and see a warning naming example.com, then see a sign-in from https://notes.example.com complete.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -8441,6 +8441,10 @@
         {
           "revision": 4,
           "summary": "Records pass 16: review 12 section 10 points 1 and 4. A wildcard covers only the hub's own parent domain; any other is refused at start-up; evo-auth check warns for every wildcard, for the shared-hosting case; with a check a person can follow."
+        },
+        {
+          "revision": 5,
+          "summary": "Records pass 19 (the lead's addition): a refused client sees the hub's refused-site page (400, invalid_request, no link back, nothing of the request) and is never redirected to the site, as IMP-0070 built it (5acbfdc, ARC-0055); the check a person can follow brought in line."
         }
       ]
     },
@@ -9131,8 +9135,8 @@
         {
           "id": "REQ-0106",
           "relation": "derives_from",
-          "reviewed_revision": 4,
-          "review_note": "Read REQ-0106 r4: a wildcard covers only the hub's own parent domain, and check warns for every wildcard (review 12 section 10 points 1 and 4); no change here."
+          "reviewed_revision": 5,
+          "review_note": "Read REQ-0106 r5: a refused client now sees the hub's refused-site page (400, invalid_request, nothing of the request) and is never redirected, as IMP-0070 built it; the check brought in line; the goal is unchanged; no change here."
         },
         {
           "id": "REQ-0107",

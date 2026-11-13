@@ -846,8 +846,8 @@
         {
           "id": "ARC-0026",
           "relation": "implements",
-          "reviewed_revision": 10,
-          "review_note": "Read ARC-0026 r10: review 11 gives the existence rule one exception, for listed admins on the admin routes. This item is implemented and stays as built; the change is built by the review 11 tasks (IMP-0057 to IMP-0063), which name the files they change."
+          "reviewed_revision": 11,
+          "review_note": "Read ARC-0026 r11: one exception to rendering a GET navigation refusal as a redirect to signInUrl, the hub's refused-site page (400, invalid_request) for a refusal before the redirect is validated; the codes and statuses are unchanged; this implemented item keeps its wording; no change here."
         },
         {
           "id": "IMP-0005",
@@ -1936,14 +1936,14 @@
         {
           "id": "ARC-0010",
           "relation": "implements",
-          "reviewed_revision": 16,
-          "review_note": "Read ARC-0010 r16: the hub's token route is exempt from the allowedOrigins comparison and applies its own Origin rule (ARC-0051); every other POST is unchanged; this implemented item is unchanged."
+          "reviewed_revision": 17,
+          "review_note": "Read ARC-0010 r17: one exception to a GET navigation route's redirect to signInUrl, the hub's refused-site page (400) for a refusal before the redirect is validated; every other navigation refusal unchanged; this implemented item keeps its wording; no change here."
         },
         {
           "id": "ARC-0026",
           "relation": "implements",
-          "reviewed_revision": 10,
-          "review_note": "Read ARC-0026 r10: review 11 gives the existence rule one exception, for listed admins on the admin routes. This item is implemented and stays as built; the change is built by the review 11 tasks (IMP-0057 to IMP-0063), which name the files they change."
+          "reviewed_revision": 11,
+          "review_note": "Read ARC-0026 r11: one exception to rendering a GET navigation refusal as a redirect to signInUrl, the hub's refused-site page (400, invalid_request) for a refusal before the redirect is validated; the codes and statuses are unchanged; this implemented item keeps its wording; no change here."
         },
         {
           "id": "IMP-0012",
@@ -4142,8 +4142,8 @@
         {
           "id": "ARC-0010",
           "relation": "implements",
-          "reviewed_revision": 16,
-          "review_note": "Read ARC-0010 r16: the hub's token route is exempt from the allowedOrigins comparison and applies its own Origin rule (ARC-0051); every other POST is unchanged; this implemented item is unchanged."
+          "reviewed_revision": 17,
+          "review_note": "Read ARC-0010 r17: one exception to a GET navigation route's redirect to signInUrl, the hub's refused-site page (400) for a refusal before the redirect is validated; every other navigation refusal unchanged; this implemented item keeps its wording; no change here."
         },
         {
           "id": "ARC-0012",
@@ -19442,8 +19442,8 @@
         {
           "id": "ARC-0026",
           "relation": "implements",
-          "reviewed_revision": 10,
-          "review_note": "Read ARC-0026 r10: review 11 gives the existence rule one exception, for listed admins on the admin routes. This item is implemented and stays as built; the change is built by the review 11 tasks (IMP-0057 to IMP-0063), which name the files they change."
+          "reviewed_revision": 11,
+          "review_note": "Read ARC-0026 r11: one exception to rendering a GET navigation refusal as a redirect to signInUrl, the hub's refused-site page (400, invalid_request) for a refusal before the redirect is validated; the codes and statuses are unchanged; this implemented item keeps its wording; no change here."
         },
         {
           "id": "ARC-0039",
@@ -19728,8 +19728,8 @@
         {
           "id": "ARC-0010",
           "relation": "implements",
-          "reviewed_revision": 16,
-          "review_note": "Read ARC-0010 r16: the hub's token route is exempt from the allowedOrigins comparison and applies its own Origin rule (ARC-0051); every other POST is unchanged; this implemented item is unchanged."
+          "reviewed_revision": 17,
+          "review_note": "Read ARC-0010 r17: one exception to a GET navigation route's redirect to signInUrl, the hub's refused-site page (400) for a refusal before the redirect is validated; every other navigation refusal unchanged; this implemented item keeps its wording; no change here."
         },
         {
           "id": "ARC-0011",
@@ -23953,8 +23953,8 @@
         {
           "id": "REQ-0106",
           "relation": "implements",
-          "reviewed_revision": 4,
-          "review_note": "Read REQ-0106 r4: a wildcard covers only the hub's own parent domain, and check warns for every wildcard (review 12 section 10 points 1 and 4); the parent-domain rule is what this task built."
+          "reviewed_revision": 5,
+          "review_note": "Read REQ-0106 r5: a refused client now sees the hub's refused-site page (400, invalid_request, nothing of the request) and is never redirected, as IMP-0070 built it; the check brought in line; this implemented item keeps its wording; no change here."
         },
         {
           "id": "REQ-0112",
@@ -24137,8 +24137,8 @@
         {
           "id": "REQ-0106",
           "relation": "implements",
-          "reviewed_revision": 4,
-          "review_note": "Read REQ-0106 r4: a wildcard covers only the hub's own parent domain, and check warns for every wildcard (review 12 section 10 points 1 and 4); the warning is this task's, revised in the same pass."
+          "reviewed_revision": 5,
+          "review_note": "Read REQ-0106 r5: a refused client now sees the hub's refused-site page (400, invalid_request, nothing of the request) and is never redirected, as IMP-0070 built it; the check brought in line; this implemented item keeps its wording; no change here."
         },
         {
           "id": "REQ-0111",
@@ -24430,10 +24430,10 @@
     },
     {
       "id": "IMP-0069",
-      "revision": 5,
+      "revision": 6,
       "kind": "task",
       "title": "Hub step 4: the hub in the three-browser suite, and the docs",
-      "description": "Builds: ARC-0056 (review 12 sections 7 and 8). The acceptance stack starts a real hub (a copy of the example with hub.enabled, an appId that is not an origin (ARC-0050), http://localhost in hub.allowedClients and the fake GitHub) on 127.0.0.1:3001 and an app on localhost:3000 whose providers are only evoHub({ url }), plus a copy listing evoHub() and github(); the cases of TST-0104 and TST-0105. docs/hub.md (new) says how to run a hub, list the sites that may use it (with the wildcard's remaining case said plainly: a hub on a shared hosting name such as my-hub.vercel.app, or at myhub.co.uk, could list a wildcard that lets every app on that host use it, so a wildcard is only for a domain you own; review 12 section 10 point 4), point an app at it with one line, move users over by linking, and what fallback is and is not; the example's CSP recipe for a hub sends frame-ancestors 'none'. Build order (review 12 section 8): after IMP-0063 (merged as 143b769) and IMP-0062 (the admin page; the author's order, not a code dependency, so not a link: the lead decides whether the hub starts before IMP-0062 merges, as IMP-0063 did), and before phase 2's server: IMP-0066 and IMP-0068 side by side, then IMP-0067, then IMP-0069, then IMP-0070 once the owner has approved the chooser's mockup. Depends on: IMP-0067, IMP-0068, IMP-0024, IMP-0050. Paths it may change: tests/acceptance/app/**, tests/acceptance/setup/**, examples/tanstack-convex/shared/**, docs/hub.md, README.md (its list of guides), docs/security-model.md, and docs/providers.md for its one sentence on a hub that is down (the lead's widening, review 12 section 10 point 10). Done when: pnpm test:browser --grep \"hub\" passes in Chromium, Firefox and WebKit (TST-0104, TST-0105), and pnpm check:docs passes. Role: complex-coding. Review: security review covering only what this branch changes, up to 5 rounds (it carries the refusal cases of review 12 section 7); the docs get an ordinary review. Tests it writes: TST-0104, TST-0105. As built (branch commits 1133aba and 54843d6, merged as 6db13b6): the stack of ARC-0056 in tests/acceptance/app/hub-stack.ts, with its fixtures in tests/acceptance/app/hub-fixtures.ts (the worker option hubApp and the helpers the cases share), and eleven hub cases in each engine: four in hub.spec.ts and five in hub-refusals.spec.ts on the hub-only stack, and two in hub-fallback.spec.ts on the copy that also lists github(); TST-0104 and TST-0105 say which case proves what. tests/acceptance/app/stack.ts only exports helpers the hub's stack reuses (the copy's entries and config file, the rule for variables a server must not inherit, the port check, the deploy and the Convex command line), with no change of behaviour. docs/hub.md (new) says what the merged code does, including that a hub has one provider until the sign-in page exists, that an exact origin must be https unless its host is localhost or 127.0.0.1, and what a person sees when the hub is down (review 12 section 10 point 10); README.md's list of guides gains it; docs/providers.md's sentence on a hub that is down takes point 10's wording. docs/security-model.md and examples/tanstack-convex/shared/** were not changed by this task: the example's own policy already sends frame-ancestors 'none' on every page, and the copies are made from the example. The security review passed 1133aba with no findings; the second app (section 10 point 12) and the corrected wording for a hub that is down (point 10) were then added as a fix on the same branch, 54843d6, which a second round, on the fix only, passed with no findings (one mutant of the new case caught). On 54843d6 pnpm test:browser --grep \"hub\" passed in three engines (40 passed) and the whole suite passed (121 passed), as its git note records. The full suite on the merge, 6db13b6, failed at two browser cases from the suite's browser guard, not from a case's own steps (BRN-0092); this item stays accepted until the lead marks it.",
+      "description": "Builds: ARC-0056 (review 12 sections 7 and 8). The acceptance stack starts a real hub (a copy of the example with hub.enabled, an appId that is not an origin (ARC-0050), http://localhost in hub.allowedClients and the fake GitHub) on 127.0.0.1:3001 and an app on localhost:3000 whose providers are only evoHub({ url }), plus a copy listing evoHub() and github(); the cases of TST-0104 and TST-0105. docs/hub.md (new) says how to run a hub, list the sites that may use it (with the wildcard's remaining case said plainly: a hub on a shared hosting name such as my-hub.vercel.app, or at myhub.co.uk, could list a wildcard that lets every app on that host use it, so a wildcard is only for a domain you own; review 12 section 10 point 4), point an app at it with one line, move users over by linking, and what fallback is and is not; the example's CSP recipe for a hub sends frame-ancestors 'none'. Build order (review 12 section 8): after IMP-0063 (merged as 143b769) and IMP-0062 (the admin page; the author's order, not a code dependency, so not a link: the lead decides whether the hub starts before IMP-0062 merges, as IMP-0063 did), and before phase 2's server: IMP-0066 and IMP-0068 side by side, then IMP-0067, then IMP-0069, then IMP-0070 once the owner has approved the chooser's mockup. Depends on: IMP-0067, IMP-0068, IMP-0024, IMP-0050. Paths it may change: tests/acceptance/app/**, tests/acceptance/setup/**, examples/tanstack-convex/shared/**, docs/hub.md, README.md (its list of guides), docs/security-model.md, and docs/providers.md for its one sentence on a hub that is down (the lead's widening, review 12 section 10 point 10). Done when: pnpm test:browser --grep \"hub\" passes in Chromium, Firefox and WebKit (TST-0104, TST-0105), and pnpm check:docs passes. Role: complex-coding. Review: security review covering only what this branch changes, up to 5 rounds (it carries the refusal cases of review 12 section 7); the docs get an ordinary review. Tests it writes: TST-0104, TST-0105. As built (branch commits 1133aba and 54843d6, merged as 6db13b6): the stack of ARC-0056 in tests/acceptance/app/hub-stack.ts, with its fixtures in tests/acceptance/app/hub-fixtures.ts (the worker option hubApp and the helpers the cases share), and eleven hub cases in each engine: four in hub.spec.ts and five in hub-refusals.spec.ts on the hub-only stack, and two in hub-fallback.spec.ts on the copy that also lists github(); TST-0104 and TST-0105 say which case proves what. tests/acceptance/app/stack.ts only exports helpers the hub's stack reuses (the copy's entries and config file, the rule for variables a server must not inherit, the port check, the deploy and the Convex command line), with no change of behaviour. docs/hub.md (new) says what the merged code does, including that a hub has one provider until the sign-in page exists (true at 6db13b6; IMP-0070, merged as 5acbfdc, later changed that passage and added the guide's section on the hub's sign-in page, so this sentence describes the guide as this task left it, not as it is now), that an exact origin must be https unless its host is localhost or 127.0.0.1, and what a person sees when the hub is down (review 12 section 10 point 10); README.md's list of guides gains it; docs/providers.md's sentence on a hub that is down takes point 10's wording. docs/security-model.md and examples/tanstack-convex/shared/** were not changed by this task: the example's own policy already sends frame-ancestors 'none' on every page, and the copies are made from the example. The security review passed 1133aba with no findings; the second app (section 10 point 12) and the corrected wording for a hub that is down (point 10) were then added as a fix on the same branch, 54843d6, which a second round, on the fix only, passed with no findings (one mutant of the new case caught). On 54843d6 pnpm test:browser --grep \"hub\" passed in three engines (40 passed) and the whole suite passed (121 passed), as its git note records. The full suite on the merge, 6db13b6, failed at two browser cases from the suite's browser guard, not from a case's own steps (BRN-0092); this item stays accepted until the lead marks it.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0001",
@@ -24574,6 +24574,10 @@
         {
           "revision": 5,
           "summary": "Records pass 18: as built at 6db13b6 (branch commits 1133aba and 54843d6): the stack, the fixtures and the eleven hub cases, stack.ts's exports, docs/hub.md, README.md and docs/providers.md, the two review rounds and the checks; its paths gain docs/providers.md for one sentence (the lead's widening). Status unchanged: the lead marks it once the full suite has run on the default branch."
+        },
+        {
+          "revision": 6,
+          "summary": "Records pass 19 (the lead's addition): one clause that IMP-0070 later changed docs/hub.md's passage on a hub's one provider and added its section on the sign-in page, so this as-built text describes the guide at 6db13b6. What this task built is not rewritten; status unchanged."
         }
       ]
     },
@@ -24674,8 +24678,8 @@
         {
           "id": "IMP-0069",
           "relation": "depends_on",
-          "reviewed_revision": 5,
-          "review_note": "Read IMP-0069 r5: as built at 6db13b6: the stack, the eleven hub cases, docs/hub.md, and docs/providers.md in its paths for one sentence; the page's two-provider hub is added through the stack's worker option; carried in this item, revised in the same pass."
+          "reviewed_revision": 6,
+          "review_note": "Read IMP-0069 r6: one clause that IMP-0070 later changed docs/hub.md's passage on a hub's one provider; what IMP-0069 built is unchanged; no change here."
         }
       ],
       "evidence": [],
@@ -24785,8 +24789,8 @@
         {
           "id": "REQ-0106",
           "relation": "verifies",
-          "reviewed_revision": 4,
-          "review_note": "Read REQ-0106 r4: a wildcard covers only the hub's own parent domain, and check warns for every wildcard (review 12 section 10 points 1 and 4); this item's wildcard cases cover the rule."
+          "reviewed_revision": 5,
+          "review_note": "Read REQ-0106 r5: a refused client now sees the hub's refused-site page (400, invalid_request, nothing of the request) and is never redirected, as IMP-0070 built it; the check brought in line; this implemented item keeps its wording; no change here."
         },
         {
           "id": "REQ-0112",
@@ -25041,8 +25045,8 @@
         {
           "id": "REQ-0106",
           "relation": "verifies",
-          "reviewed_revision": 4,
-          "review_note": "Read REQ-0106 r4: a wildcard covers only the hub's own parent domain, and check warns for every wildcard (review 12 section 10 points 1 and 4); this item gains the warning case in the same pass."
+          "reviewed_revision": 5,
+          "review_note": "Read REQ-0106 r5: a refused client now sees the hub's refused-site page (400, invalid_request, nothing of the request) and is never redirected, as IMP-0070 built it; the check brought in line; this implemented item keeps its wording; no change here."
         },
         {
           "id": "REQ-0111",
@@ -25598,8 +25602,8 @@
         {
           "id": "IMP-0069",
           "relation": "depends_on",
-          "reviewed_revision": 5,
-          "review_note": "Read IMP-0069 r5: as built at 6db13b6: the stack, the eleven hub cases, docs/hub.md, and docs/providers.md in its paths for one sentence; which case proves what carried in this item, revised in the same pass."
+          "reviewed_revision": 6,
+          "review_note": "Read IMP-0069 r6: one clause that IMP-0070 later changed docs/hub.md's passage on a hub's one provider; what IMP-0069 built is unchanged; no change here."
         }
       ],
       "evidence": [],
@@ -25703,14 +25707,14 @@
         {
           "id": "REQ-0106",
           "relation": "verifies",
-          "reviewed_revision": 4,
-          "review_note": "Read REQ-0106 r4: a wildcard covers only the hub's own parent domain, and check warns for every wildcard (review 12 section 10 points 1 and 4); no change here."
+          "reviewed_revision": 5,
+          "review_note": "Read REQ-0106 r5: a refused client now sees the hub's refused-site page (400, invalid_request, nothing of the request) and is never redirected, as IMP-0070 built it; the check brought in line; refusal case 1, revised in this pass, proves it in three engines."
         },
         {
           "id": "IMP-0069",
           "relation": "depends_on",
-          "reviewed_revision": 5,
-          "review_note": "Read IMP-0069 r5: as built at 6db13b6: the stack, the eleven hub cases, docs/hub.md, and docs/providers.md in its paths for one sentence; the refusals as driven carried in this item, revised in the same pass."
+          "reviewed_revision": 6,
+          "review_note": "Read IMP-0069 r6: one clause that IMP-0070 later changed docs/hub.md's passage on a hub's one provider; what IMP-0069 built is unchanged; no change here."
         }
       ],
       "evidence": [],
@@ -25818,8 +25822,8 @@
         {
           "id": "IMP-0069",
           "relation": "depends_on",
-          "reviewed_revision": 5,
-          "review_note": "Read IMP-0069 r5: as built at 6db13b6: the stack, the eleven hub cases, docs/hub.md, and docs/providers.md in its paths for one sentence; the suite IMP-0069 built is the proof the check names; carried in this item, revised in the same pass."
+          "reviewed_revision": 6,
+          "review_note": "Read IMP-0069 r6: one clause that IMP-0070 later changed docs/hub.md's passage on a hub's one provider; what IMP-0069 built is unchanged; no change here."
         },
         {
           "id": "TST-0104",
