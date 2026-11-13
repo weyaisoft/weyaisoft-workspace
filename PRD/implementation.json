@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 84,
+  "revision": 85,
   "document": "implementation_plan",
   "status": "accepted",
   "title": "Implementation Plan",
@@ -30690,11 +30690,11 @@
     },
     {
       "id": "IMP-0091",
-      "revision": 1,
+      "revision": 2,
       "kind": "task",
       "title": "Review 14 step 11: organisation webhooks and the endpoint's events list",
       "description": "Builds: ARC-0089 (review 14 sections 1 and 4). The events list on a webhook endpoint, the six organisation event types in the outbox writer through a slot in core, organization.deleted alone on an organisation's deletion, one organizationMembership.deleted per membership on a user's deletion, verifyWebhook accepting the new types, and evo-auth-server check showing each endpoint's list. Build order (review 14 section 5, BRN-0099): IMP-0081 to IMP-0092 in that order; IMP-0081, IMP-0082 and IMP-0083 do not depend on each other and are built at once (ruling 6). Depends on: IMP-0090. Paths it may change: packages/core/src/webhooks/**, packages/core/src/storage/flows/** (the slot and the calls that fire it), packages/core/test/webhooks/**, packages/core/test/storage/**, packages/server/src/webhooks/**, packages/server/src/server/**, packages/server/src/cli/**, packages/server/test/**, docs/server.md. Done when: pnpm test:core test/webhooks test/storage and pnpm test:server pass; after pnpm build, node tests/acceptance/exports/check-exports.mjs passes (BRN-0080 ruling 7). Checks are the export check and the tests that cover what it changes, never the whole workspace's tests (DEC-0011). Role: standard-coding. Review: the standard review, up to 3 rounds, by the review role in agents.json, covering only what this branch changes, security included. Tests it writes: TST-0132.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0001",
         "BRN-0002",
@@ -30791,11 +30791,26 @@
           "review_note": "Read IMP-0090 r2: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "packages/core/src/webhooks/index.ts",
+          "check": "pnpm test:core test/webhooks test/storage",
+          "result": "pass"
+        },
+        {
+          "path": "packages/server/src/webhooks/endpoints.ts",
+          "check": "pnpm test:server",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
           "summary": "Added in records pass 23 from .design/evo-auth-spec-review-14.md (master eba9580). The lead accepted it on the author's ruling in review 14 (DEC-0001) and the owner's direction (DEC-0012)."
+        },
+        {
+          "revision": 2,
+          "summary": "Marked implemented (branch head 2010ee9, merged on 2026-11-13): reviewed at normal size under the workflow skill. Reviewer A fixed one bug: the server example's webhook receiver no longer typechecked once verifyWebhook returned all nine events, so it now answers a non-user event 204 and leaves its users table alone, with a regression test. Reviewer B reviewed that fix commit and answered Clean. On the merged result, by the lead: pnpm test:core test/webhooks test/storage, 11 files and 221 tests passed; pnpm test:server, 21 files, 280 passed and 1 skipped (the 0600 file-mode test, which does not run on Windows); pnpm test:convex, 21 files and 289 passed; the server example's typecheck exit 0 and its tests, 2 files and 6 passed; pnpm check:docs, pnpm check:snippets and the export check, each exit 0. As built: a webhook endpoint takes an optional events list, each name known and none twice, an empty list refused; an endpoint without one receives only user.created, user.updated and user.deleted; the outbox writes a delivery row only for endpoints that take the event. Six new types through a slot in core: organization.created (after the creator's membership is written, before the membership event), organization.updated (name, slug, image or public metadata; not a change of the member count alone, and not private metadata), organization.deleted with data { id } and nothing after it; organizationMembership.created (the creator, addMember, an accepted invitation), organizationMembership.updated (a role change) and organizationMembership.deleted (a removal, a leaving, and one per membership when a user is deleted; not sent for a membership whose organisation is already gone). The organisation payload has id, name, slug, imageUrl, createdBy, createdAt, updatedAt, memberCount and publicMetadata; the membership payload organizationId, userId, role, createdAt and updatedAt. verifyWebhook returns the union of the nine events and refuses any other type. evo-auth-server check prints each endpoint's events. The webhook_deliveries table's check that allowed only the three user types is dropped, and the version 3 migration step rebuilds the table keeping every row; this is folded into SQLite schema version 3, not made a version 4, because version 3 is unreleased (the reasoning of review 14 section 13 ruling 4): a development file already at version 3 from before this change keeps the old check and must be recreated. Outside the task's listed paths: packages/core/src/storage/transaction.ts (the slot's event type), packages/core/src/index.ts (four type exports), packages/server/src/storage/schema.ts and migrations.ts, and the example receiver. Names let through the export check on core's main entry: WebhookEvent, WebhookOrganization, WebhookMembership and OrganizationChangeEvent. The lead corrected docs/server.md's line that the standalone server has no organisations. Not checked: no browser run; on Convex the slot is unset, so no organisation webhook leaves a Convex app."
         }
       ]
     },
@@ -32357,11 +32372,11 @@
     },
     {
       "id": "TST-0132",
-      "revision": 1,
+      "revision": 2,
       "kind": "automated_test",
       "title": "Organisations: webhook events and the events list",
       "description": "Layer: core's verifyWebhook and the server's outbox and delivery. Proves: REQ-0150 (ARC-0089). How: configure one endpoint without a list and one listing the organisation events; create, update and delete an organisation; add, change and remove members; accept an invitation; delete a user with two memberships; verify each delivery with verifyWebhook; give an endpoint an unknown or repeated event name. Passes when: the endpoint without a list gets only user events, the listing one gets exactly its types, an accepted invitation is organizationMembership.created, an organisation's deletion sends only organization.deleted, the user's deletion sends one organizationMembership.deleted per membership, and the bad list is refused. Written by IMP-0091.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0001",
         "BRN-0002",
@@ -32448,15 +32463,25 @@
         {
           "id": "IMP-0091",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read IMP-0091 r1: IMP-0091 writes or builds what this test runs against."
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0091 r2: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "packages/core/src/webhooks/index.ts",
+          "check": "pnpm test:core test/webhooks test/storage; pnpm test:server",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
           "summary": "Added in records pass 23 from .design/evo-auth-spec-review-14.md (master eba9580). The lead accepted it on the author's ruling in review 14 (DEC-0001) and the owner's direction (DEC-0012)."
+        },
+        {
+          "revision": 2,
+          "summary": "Marked implemented: written by IMP-0091 as organization-webhook-slot.test.ts in core, organizations.test.ts under the server's webhooks tests, and additions to the verify, events, check, options and migration tests; ran on the merged result by the lead, in the runs recorded on IMP-0091."
         }
       ]
     },
