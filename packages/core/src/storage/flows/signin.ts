@@ -17,6 +17,7 @@ import { matchRefresh } from "./match.js";
 import { writeRevocation, writeSessionEvents } from "./purge.js";
 import { hitRateLimit } from "./ratelimit.js";
 import { createSession, revokeLiveSession } from "./session.js";
+import { userUpdatedSlot } from "./webhook-slot.js";
 
 /** The rate-limit bucket counted for each admitted sign-in of one provider account (ARC-0011). */
 export const SIGN_IN_ACCOUNT_BUCKET = "sign_in_account";
@@ -236,7 +237,10 @@ export async function completeSignIn(
       });
     }
     user = userChanged ? await readUser(tx, known._id) : known;
-    if (userChanged || accountChanged) await tx.hooks.onUserUpdated?.({ user });
+    if (userChanged || accountChanged) {
+      await tx.hooks.onUserUpdated?.({ user });
+      await userUpdatedSlot(tx, "completeSignIn", user._id);
+    }
   }
 
   if (toReplace !== null) {
