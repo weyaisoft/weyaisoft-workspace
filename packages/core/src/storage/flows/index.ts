@@ -10,6 +10,7 @@ import * as admin from "./admin.js";
 import * as audit from "./audit.js";
 import * as hub from "./hub.js";
 import * as link from "./link.js";
+import * as passkey from "./passkey.js";
 import * as purge from "./purge.js";
 import * as ratelimit from "./ratelimit.js";
 import * as reverify from "./reverify.js";
@@ -25,7 +26,7 @@ export const FLOW_FAMILIES = Object.freeze({
   audit: Object.freeze(["recordEvent", "sweepAuthEvents"] as const),
   session: Object.freeze(["exchangeRefresh", "signOut", "checkSession", "listSessions"] as const),
   signin: Object.freeze(["completeSignIn"] as const),
-  reverify: Object.freeze(["reverify", "reverifyStart"] as const),
+  reverify: Object.freeze(["reverify", "reverifyStart", "reverifyWithPasskey"] as const),
   revoke: Object.freeze(["revokeSession", "revokeAllSessions", "deleteUserStart", "cleanupBatch"] as const),
   admin: Object.freeze([
     "banUser",
@@ -44,6 +45,7 @@ export const FLOW_FAMILIES = Object.freeze({
   purge: Object.freeze(["sweepSessions"] as const),
   link: Object.freeze(["linkAccount", "unlinkAccount"] as const),
   hub: Object.freeze(["issueAuthCode", "redeemAuthCode", "sweepAuthCodes"] as const),
+  passkey: Object.freeze(["listPasskeys", "getPasskeyByCredentialHash", "addPasskey", "passkeySignIn", "renamePasskey", "removePasskey"] as const),
 });
 
 export type FlowFamily = keyof typeof FLOW_FAMILIES;
@@ -64,6 +66,7 @@ export const flows: Operations = Object.freeze({
   completeSignIn: signin.completeSignIn,
   reverify: reverify.reverify,
   reverifyStart: reverify.reverifyStart,
+  reverifyWithPasskey: reverify.reverifyWithPasskey,
   revokeSession: revoke.revokeSession,
   revokeAllSessions: revoke.revokeAllSessions,
   deleteUserStart: revoke.deleteUserStart,
@@ -87,6 +90,12 @@ export const flows: Operations = Object.freeze({
   issueAuthCode: hub.issueAuthCode,
   redeemAuthCode: hub.redeemAuthCode,
   sweepAuthCodes: hub.sweepAuthCodes,
+  listPasskeys: passkey.listPasskeys,
+  getPasskeyByCredentialHash: passkey.getPasskeyByCredentialHash,
+  addPasskey: passkey.addPasskey,
+  passkeySignIn: passkey.passkeySignIn,
+  renamePasskey: passkey.renamePasskey,
+  removePasskey: passkey.removePasskey,
 });
 
 /** True when the operation's flow function is no longer a stub. */

@@ -95,8 +95,9 @@ export function accountDisplay(given: SignInProfile): AccountDisplay {
   };
 }
 
-function readCandidates(candidates: unknown): readonly VerifiedCandidate[] {
-  if (!Array.isArray(candidates)) throw fault("replaced.candidates", "a list of verified candidates");
+function readCandidates(candidates: unknown, caller: string): readonly VerifiedCandidate[] {
+  const refuse = (): TypeError => new TypeError(`${caller}: replaced.candidates must be a list of verified candidates`);
+  if (!Array.isArray(candidates)) throw refuse();
   for (const candidate of candidates as unknown[]) {
     const generation = (candidate as { generation?: unknown } | null)?.generation;
     const nonceHash = (candidate as { nonceHash?: unknown } | null)?.nonceHash;
@@ -107,24 +108,43 @@ function readCandidates(candidates: unknown): readonly VerifiedCandidate[] {
       typeof nonceHash !== "string" ||
       nonceHash.length === 0
     ) {
-      throw fault("replaced.candidates", "a list of verified candidates");
+      throw refuse();
     }
   }
   return candidates as readonly VerifiedCandidate[];
 }
 
-function readReplaced(replaced: unknown): ReplacedSession | null {
+/**
+ * A sign-in's `replaced` argument, each member read once: null, or the session named in uat with the candidates the
+ * route verified. Anything else is a TypeError naming the argument for `caller`. Shared by the two operations that
+ * start a session, completeSignIn and passkeySignIn.
+ */
+export function readReplaced(replaced: unknown, caller: string): ReplacedSession | null {
   if (replaced === null) return null;
-  if (typeof replaced !== "object") throw fault("replaced", "null or the session named in uat with its verified candidates");
+  if (typeof replaced !== "object") {
+    throw new TypeError(`${caller}: replaced must be null or the session named in uat with its verified candidates`);
+  }
   const source = replaced as Record<string, unknown>;
   const sessionId = source.sessionId;
   const candidates = source.candidates;
-  return { sessionId: requireNonEmptyString(sessionId, "replaced.sessionId"), candidates: readCandidates(candidates) };
+  if (typeof sessionId !== "string" || sessionId.length === 0) throw new TypeError(`${caller}: replaced.sessionId must be a non-empty string`);
+  return { sessionId, candidates: readCandidates(candidates, caller) };
 }
 
 /** Revokes the live session a new sign-in replaces through writeRevocation, and records session_revoked as replaced. */
 async function revokeReplaced(tx: Transaction, session: SessionDoc): Promise<void> {
   await writeRevocation(tx, session, "replaced", [{ type: "session_revoked", reason: "replaced" }]);
+}
+
+/**
+ * The session named in uat, ended by a new sign-in (REQ-0081): matchRefresh once on its verified candidates; reuse
+ * revokes it as refresh_reuse, a current or grace match revokes it as replaced, anything else revokes nothing.
+ */
+export async function endReplacedSession(tx: Transaction, toReplace: ReplacedSession | null): Promise<void> {
+  if (toReplace === null) return;
+  const match = await matchRefresh(tx, toReplace.sessionId, toReplace.candidates);
+  if (match.outcome === "reuse") await revokeLiveSession(tx, match.session, "refresh_reuse");
+  else if (match.outcome === "match") await revokeReplaced(tx, match.session);
 }
 
 async function readUser(tx: Transaction, userId: string): Promise<UserDoc> {
@@ -165,7 +185,7 @@ export async function completeSignIn(
   const given = readProfile(profile);
   const subject = requireNonEmptyString(accountSubject, "accountSubject");
   const agent = requireString(userAgent, "userAgent");
-  const toReplace = readReplaced(replaced);
+  const toReplace = readReplaced(replaced, "completeSignIn");
   const sessionId = requireNonEmptyString(newSessionId, "newSessionId");
   const nonceHash = requireNonEmptyString(newNonceHash, "newNonceHash");
 
@@ -243,11 +263,7 @@ export async function completeSignIn(
     }
   }
 
-  if (toReplace !== null) {
-    const match = await matchRefresh(tx, toReplace.sessionId, toReplace.candidates);
-    if (match.outcome === "reuse") await revokeLiveSession(tx, match.session, "refresh_reuse");
-    else if (match.outcome === "match") await revokeReplaced(tx, match.session);
-  }
+  await endReplacedSession(tx, toReplace);
 
   const created = await createSession(tx, { sessionId, userId: user._id, userAgent: agent, nonceHash });
   // The id was free at the start of this operation, which runs alone, so this means the adapter is broken. Throwing

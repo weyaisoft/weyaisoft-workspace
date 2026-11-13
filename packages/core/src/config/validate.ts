@@ -50,6 +50,7 @@ export interface AuthConfigInput {
   readonly authEvents?: { readonly retentionSeconds?: number };
   readonly admins?: { readonly userIds?: readonly string[] };
   readonly hub?: { readonly enabled?: boolean; readonly allowedClients?: readonly string[] };
+  readonly passkeys?: { readonly enabled?: boolean; readonly rpId?: string };
   readonly providers: readonly ConfigProvider[];
 }
 
@@ -73,6 +74,8 @@ export interface AuthConfig {
   readonly authEvents: { readonly retentionSeconds: number };
   readonly admins: { readonly userIds: readonly string[] };
   readonly hub: { readonly enabled: boolean; readonly allowedClients: readonly string[] };
+  /** Passkeys (ARC-0073): off by default; rpId is always set, to publicUrl's host name unless the config gave one. */
+  readonly passkeys: { readonly enabled: boolean; readonly rpId: string };
   readonly providers: readonly ConfigProvider[];
 }
 
@@ -255,9 +258,25 @@ function checkString(setting: SettingDefinition, value: string): Problem {
       return isUserIdText(value) ? undefined : "must be a user id of 1 to 64 printable ASCII characters (U+0021 to U+007E)";
     case "hubClient":
       return parseClientEntry(value) === undefined ? HUB_CLIENT_RULE : undefined;
+    case "rpId":
+      return isHostName(value) ? undefined : RP_ID_RULE;
     default:
       return undefined;
   }
+}
+
+/** A lower-case DNS name: labels of letters, digits and inner hyphens, at most 63 characters each, 253 in all. */
+const HOST_NAME = /^(?=.{1,253}$)[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)*$/;
+
+function isHostName(value: string): boolean {
+  return HOST_NAME.test(value);
+}
+
+const RP_ID_RULE = "must be a lower-case host name: labels of letters, digits and hyphens separated by dots, at most 253 characters";
+
+/** True when the host of a parsed URL is an IP address: an IPv6 literal or a dotted IPv4 address. */
+function isIpHost(hostname: string): boolean {
+  return hostname.startsWith("[") || /^\d{1,3}(\.\d{1,3}){3}$/.test(hostname);
 }
 
 /** One entry of hub.allowedClients in words (ARC-0050). */
@@ -489,6 +508,7 @@ export function checkConfig(input: unknown): ConfigCheck {
     else if (given.has(setting.name)) continue;
     else if (setting.default !== undefined) resolved.set(setting.name, setting.default);
     else if (setting.derivedDefault === "emptyList") resolved.set(setting.name, []);
+    else if (setting.derivedDefault === "publicUrlHostname" && publicUrl !== undefined) resolved.set(setting.name, publicUrl.hostname);
     else if (setting.derivedDefault !== undefined && publicUrl !== undefined) {
       resolved.set(
         setting.name,
@@ -565,6 +585,18 @@ export function checkConfig(input: unknown): ConfigCheck {
     const appId = resolved.get("appId");
     if (typeof appId === "string" && isUrlOrigin(appId)) {
       issues.push({ setting: "appId", problem: "must not be a URL origin while hub.enabled is true; set it to a name such as my-hub" });
+    }
+  }
+
+  // The relying party id (ARC-0073): publicUrl's host name or a parent domain of it, a suffix after a dot. A parent
+  // needs two labels or more, so a bare top-level name is never the id, and the host must be a name: a suffix of an IP
+  // address is no domain. A given id is checked whether or not passkeys are on, so turning them on later cannot fail.
+  const rpId = valid.get("passkeys.rpId");
+  if (publicUrl !== undefined && typeof rpId === "string") {
+    const host = publicUrl.hostname;
+    const parent = rpId !== host && host.endsWith(`.${rpId}`) && rpId.includes(".") && !isIpHost(host);
+    if (rpId !== host && !parent) {
+      issues.push({ setting: "passkeys.rpId", problem: "must equal the host name of publicUrl or be a parent domain of it with at least two labels" });
     }
   }
 

@@ -358,6 +358,21 @@ class Harness {
       adminGetUser: (userId) => q("adminGetUser")({ userId }),
       adminListSessions: (userId) => q("adminListSessions")({ userId }),
       adminListEvents: ({ userId, cursor }) => q("adminListEvents")({ userId, cursor }),
+      listPasskeys: (userId) => q("listPasskeys")({ userId }),
+      getPasskeyByCredentialHash: (credentialIdHash) => q("getPasskeyByCredentialHash")({ credentialIdHash }),
+      addPasskey: (sessionId, registration, maxAgeSeconds) =>
+        m("mutations.addPasskey")({ sessionId, registration: { ...registration, transports: [...registration.transports] }, maxAgeSeconds }),
+      passkeySignIn: (assertion, userAgent, replaced, newSessionId, newNonceHash) =>
+        m("mutations.passkeySignIn")({
+          assertion: { ...assertion },
+          userAgent,
+          replaced: replaced === null ? null : { sessionId: replaced.sessionId, candidates: plainCandidates(replaced.candidates) },
+          newSessionId,
+          newNonceHash,
+        }),
+      renamePasskey: (userId, passkeyId, name) => m("mutations.renamePasskey")({ userId, passkeyId, name }),
+      removePasskey: (remover, passkeyId) => m("mutations.removePasskey")({ remover: { ...remover }, passkeyId }),
+      reverifyWithPasskey: (sessionId, assertion) => m("mutations.reverifyWithPasskey")({ sessionId, assertion: { ...assertion } }),
     };
     return adapter;
   }

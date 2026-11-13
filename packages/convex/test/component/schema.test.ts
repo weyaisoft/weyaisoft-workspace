@@ -43,6 +43,21 @@ const REQ_0020: Record<string, readonly string[]> = {
   authEvents: ["type", "userId?", "sessionId?", "reason?", "actorUserId?", "provider?", "providerUserId?", "at", "expiresAt"],
   // The hub's one-time codes (ARC-0052): a new table.
   authCodes: ["codeHash", "clientId", "redirectUri", "codeChallenge", "nonce", "userId", "authTime", "expiresAt"],
+  // A user's passkeys (ARC-0076): a new table.
+  passkeys: [
+    "userId",
+    "credentialId",
+    "credentialIdHash",
+    "publicKey",
+    "algorithm",
+    "signCount",
+    "transports",
+    "backupEligible",
+    "backedUp",
+    "name",
+    "createdAt",
+    "lastUsedAt?",
+  ],
 };
 
 /** ARC-0005's indexes, with ARC-0045's admin indexes, the search's among them; every table also has Convex's own creation-time index. */
@@ -59,6 +74,7 @@ const ARC_0005_INDEXES: Record<string, Record<string, readonly string[]>> = {
   cleanupJobs: { by_key: ["key"] },
   authEvents: { by_at: ["at"], by_userId: ["userId"], by_userId_actorUserId: ["userId", "actorUserId"], by_expiresAt: ["expiresAt"] },
   authCodes: { by_codeHash: ["codeHash"], by_expiresAt: ["expiresAt"] },
+  passkeys: { by_userId: ["userId"], by_credentialIdHash: ["credentialIdHash"] },
 };
 
 function exported(table: string): { fields: string[]; indexes: Record<string, string[]> } {
@@ -129,10 +145,27 @@ describe("component boundary", () => {
         "unlinkAccount",
         "issueAuthCode",
         "redeemAuthCode",
+        "addPasskey",
+        "passkeySignIn",
+        "renamePasskey",
+        "removePasskey",
+        "reverifyWithPasskey",
       ].map((name) => [name, "public mutation" as const]),
     ),
     queries: Object.fromEntries(
-      ["getUser", "listUsers", "getSelf", "listSessions", "checkSession", "adminListUsers", "adminGetUser", "adminListSessions", "adminListEvents"].map(
+      [
+        "getUser",
+        "listUsers",
+        "getSelf",
+        "listSessions",
+        "checkSession",
+        "adminListUsers",
+        "adminGetUser",
+        "adminListSessions",
+        "adminListEvents",
+        "listPasskeys",
+        "getPasskeyByCredentialHash",
+      ].map(
         (name) => [name, "public query" as const],
       ),
     ),
@@ -287,8 +320,8 @@ describe("committed _generated files", () => {
         (expected[name] ??= {})[exportName] = [`${value.isMutation ? "mutation" : "query"} internal`, normal(typeOf(JSON.parse(value.exportArgs())))];
       }
     }
-    expect(Object.keys(expected.mutations ?? {}).length).toBe(18);
-    expect(Object.keys(expected.queries ?? {}).length).toBe(9);
+    expect(Object.keys(expected.mutations ?? {}).length).toBe(23);
+    expect(Object.keys(expected.queries ?? {}).length).toBe(11);
     expect(generatedFunctions()).toEqual(expected);
   });
 });

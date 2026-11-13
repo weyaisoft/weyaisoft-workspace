@@ -132,7 +132,7 @@ function isAnonymised(user: UserDoc): boolean {
  * nothing deleted or changed.
  *
  * Then at most CLEANUP_BATCH_SIZE deletes, in order: the user's sessions through sessions.by_userId, then accounts
- * through accounts.by_userId, then the auth events that name the user and carry no actorUserId, through
+ * through accounts.by_userId, then passkeys through passkeys.by_userId (ARC-0077), then the auth events that name the user and carry no actorUserId, through
  * authEvents.by_userId_actorUserId with userId equal and actorUserId absent. An event an admin wrote about the user
  * belongs to the admin: it stays until the event sweep removes it at its expiresAt, and since the query never returns
  * it, no run reads a kept row and the chain ends (ARC-0045). Each query asks for no more rows than the deletes left in
@@ -160,6 +160,11 @@ export async function cleanupBatch(tx: Transaction, userId: string): Promise<Cle
     const accounts = await tx.query("accounts", "by_userId", { eq: [user._id], limit: left });
     for (const row of accounts) await tx.delete("accounts", row._id);
     left -= accounts.length;
+  }
+  if (left > 0) {
+    const passkeys = await tx.query("passkeys", "by_userId", { eq: [user._id], limit: left });
+    for (const row of passkeys) await tx.delete("passkeys", row._id);
+    left -= passkeys.length;
   }
   if (left > 0) {
     // An absent field is an index value of its own that sorts before every other, so eq undefined reads exactly the

@@ -111,6 +111,21 @@ export const tableFields = {
     authTime: v.number(),
     expiresAt: v.number(),
   },
+  // A user's passkeys (ARC-0076): a new table, so a deployment written before it needs no backfill.
+  passkeys: {
+    userId: v.string(),
+    credentialId: v.string(),
+    credentialIdHash: v.string(),
+    publicKey: v.string(),
+    algorithm: v.number(),
+    signCount: v.number(),
+    transports: v.array(v.string()),
+    backupEligible: v.boolean(),
+    backedUp: v.boolean(),
+    name: v.string(),
+    createdAt: v.number(),
+    lastUsedAt: v.optional(v.number()),
+  },
 } as const;
 
 /** A user row as a hook receives it: the stored fields with the document id and creation time. */
@@ -170,6 +185,37 @@ export const authCodeGrant = v.object({
   nonce: v.string(),
 });
 
+/**
+ * A registration the HTTP action verified (ARC-0077): the credential id and its hash, the COSE key and algorithm, the
+ * counter, the transports, the backup flags and the name. The key is public; nothing here is a secret.
+ */
+export const passkeyRegistration = v.object({
+  credentialId: v.string(),
+  credentialIdHash: v.string(),
+  publicKey: v.string(),
+  algorithm: v.number(),
+  signCount: v.number(),
+  transports: v.array(v.string()),
+  backupEligible: v.boolean(),
+  backedUp: v.boolean(),
+  name: v.string(),
+});
+
+/** An assertion the HTTP action verified: the credential hash, the counter, the backup flags and the user handle. */
+export const passkeyAssertion = v.object({
+  credentialIdHash: v.string(),
+  signCount: v.number(),
+  backupEligible: v.boolean(),
+  backedUp: v.boolean(),
+  userHandle: v.union(v.string(), v.null()),
+});
+
+/** Who removes a passkey: the user's own session with the reverification window, or an admin naming the user. */
+export const passkeyRemover = v.union(
+  v.object({ sessionId: v.string(), maxAgeSeconds: v.number() }),
+  v.object({ userId: v.string(), actorUserId: v.string() }),
+);
+
 /** The session named in uat, with its verified candidates, for sign-in to replace. */
 export const replacedSession = v.object({ sessionId: v.string(), candidates: v.array(candidate) });
 
@@ -197,7 +243,9 @@ export type TablesAgreeWithCore = Assert<
           ? Agrees<FieldsOf<"cleanupJobs">, TableFields["cleanupJobs"]> extends true
             ? Agrees<FieldsOf<"authEvents">, TableFields["authEvents"]> extends true
               ? Agrees<FieldsOf<"authCodes">, TableFields["authCodes"]> extends true
-                ? Equal<keyof typeof tableFields, TableName>
+                ? Agrees<FieldsOf<"passkeys">, TableFields["passkeys"]> extends true
+                  ? Equal<keyof typeof tableFields, TableName>
+                  : false
                 : false
               : false
             : false

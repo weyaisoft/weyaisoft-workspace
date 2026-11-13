@@ -1,5 +1,5 @@
 // trace: BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0029 BRN-0031 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 REQ-0027 REQ-0043 REQ-0047 REQ-0090 ARC-0018 IMP-0018 TST-0017
-// TST-0017, the builder's half: publicConfig(config) gives the browser exactly six fields from a validated config,
+// TST-0017, the builder's half: publicConfig(config) gives the browser exactly seven fields from a validated config,
 // frozen at every level, derived through the cookie module's own name rules, and refuses anything validateConfig did
 // not return. The React package's half (core's type and output against React's own check) is in its test folder.
 
@@ -16,14 +16,14 @@ function make(extra: Record<string, unknown> = {}): AuthConfig {
   return validateConfig({ publicUrl: "https://app.example.com/auth", providers: [github()], ...extra });
 }
 
-const SIX = ["afterSignOutUrl", "basePath", "loopGuardParam", "providers", "signInUrl", "uatCookieName"];
+const SEVEN = ["afterSignOutUrl", "basePath", "loopGuardParam", "passkeys", "providers", "signInUrl", "uatCookieName"];
 
 describe("publicConfig", () => {
   it("is a root export of the package", () => {
     expect(root.publicConfig).toBe(publicConfig);
   });
 
-  it("gives the six fields for a default config", () => {
+  it("gives the seven fields for a default config", () => {
     expect(publicConfig(make())).toEqual({
       basePath: "/auth",
       signInUrl: "/sign-in",
@@ -31,7 +31,14 @@ describe("publicConfig", () => {
       uatCookieName: "__Host-evo_uat",
       loopGuardParam: "evo_hs",
       providers: [{ id: "github", label: "GitHub" }],
+      passkeys: false,
     });
+  });
+
+  it("says whether passkeys are on, and nothing of the relying party id (ARC-0073)", () => {
+    const result = publicConfig(make({ passkeys: { enabled: true, rpId: "example.com" } }));
+    expect(result.passkeys).toBe(true);
+    expect(JSON.stringify(result)).not.toContain("example.com");
   });
 
   it("follows a custom cookie prefix in both derived names", () => {
@@ -62,9 +69,9 @@ describe("publicConfig", () => {
     expect(result.signInUrl).toBe("https://id.example.com/sign-in");
   });
 
-  it("has exactly six keys, and exactly id and label on each provider", () => {
+  it("has exactly seven keys, and exactly id and label on each provider", () => {
     const result = publicConfig(make({ providers: [github(), { ...github(), id: "gitlab", label: "GitLab" }] }));
-    expect(Object.keys(result).sort()).toEqual(SIX);
+    expect(Object.keys(result).sort()).toEqual(SEVEN);
     for (const entry of result.providers) expect(Object.keys(entry).sort()).toEqual(["id", "label"]);
   });
 

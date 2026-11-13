@@ -8,7 +8,11 @@ import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { describe, expect, it } from "vitest";
 import { createSqliteStorage } from "../../src/storage/adapter.js";
+import { SCHEMA_VERSION } from "../../src/storage/schema.js";
 import { newFolder, optionsText, project, run } from "./support.js";
+
+/** A version only a newer release would write. */
+const NEWER = SCHEMA_VERSION + 1;
 
 /** The schema version stored in a database file. */
 function versionOf(path: string): number {
@@ -69,7 +73,7 @@ describe("evo-auth-server migrate", () => {
     const result = await run(dir, "migrate");
     expect(result.err).toBe("");
     expect(result.code).toBe(0);
-    expect(result.out).toBe("The database is already at the current schema version (1); nothing was changed.");
+    expect(result.out).toBe(`The database is already at the current schema version (${SCHEMA_VERSION}); nothing was changed.`);
     expect(readFileSync(database).equals(before)).toBe(true);
     expect(readdirSync(dir).filter((name) => name.endsWith(".bak"))).toEqual([]);
   });
@@ -85,14 +89,14 @@ describe("evo-auth-server migrate", () => {
 
   it("refuses a file a newer release wrote, naming both versions, and changes nothing", async () => {
     const { dir, database } = await project();
-    setVersion(database, 2);
+    setVersion(database, NEWER);
     const before = readFileSync(database);
     const result = await run(dir, "migrate");
     expect(result.code).toBe(1);
     expect(result.out).toBe("");
-    expect(result.err).toBe("migrate refused: the database file is at schema version 2; this version of @evo-auth/server reads version 1.");
+    expect(result.err).toBe(`migrate refused: the database file is at schema version ${NEWER}; this version of @evo-auth/server reads version ${SCHEMA_VERSION}.`);
     expect(readFileSync(database).equals(before)).toBe(true);
-    expect(versionOf(database)).toBe(2);
+    expect(versionOf(database)).toBe(NEWER);
   });
 
   it("refuses a path with no database file, and does not create one", async () => {
@@ -186,10 +190,10 @@ describe("evo-auth-server backup <dest>", () => {
 
   it("refuses a file a newer release wrote, naming both versions, and writes no copy", async () => {
     const { dir, database } = await project();
-    setVersion(database, 2);
+    setVersion(database, NEWER);
     const result = await run(dir, "backup", "copy.sqlite");
     expect(result.code).toBe(1);
-    expect(result.err).toBe("backup failed: the database file is at schema version 2; this version of @evo-auth/server reads version 1.");
+    expect(result.err).toBe(`backup failed: the database file is at schema version ${NEWER}; this version of @evo-auth/server reads version ${SCHEMA_VERSION}.`);
     expect(existsSync(join(dir, "copy.sqlite"))).toBe(false);
   });
 });

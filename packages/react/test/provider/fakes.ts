@@ -15,6 +15,7 @@ export const CONFIG: PublicConfig = Object.freeze({
   uatCookieName: "evo_uat",
   loopGuardParam: "evo_hs",
   providers: Object.freeze([Object.freeze({ id: "github", label: "GitHub" })]),
+  passkeys: false,
 });
 
 export const START = new Date("2026-11-12T12:00:00.000Z").getTime();

@@ -74,7 +74,10 @@ export function checkPublicConfig(value: unknown): PublicConfig {
   if (typeof uatCookieName !== "string" || !UAT_NAME.test(uatCookieName)) refuse("uatCookieName", "must be the uat cookie name, {prefix}_uat or __Host-{prefix}_uat");
   if (typeof loopGuardParam !== "string" || !MARKER.test(loopGuardParam)) refuse("loopGuardParam", "must be the marker parameter name, {prefix}_hs");
   const providers = checkProviders(value.providers);
-  return Object.freeze({ basePath, signInUrl, afterSignOutUrl, uatCookieName, loopGuardParam, providers });
+  // An older server sends no passkeys field, which reads as off (ARC-0070, ARC-0073).
+  const passkeys = value.passkeys;
+  if (passkeys !== undefined && typeof passkeys !== "boolean") refuse("passkeys", "must be true or false");
+  return Object.freeze({ basePath, signInUrl, afterSignOutUrl, uatCookieName, loopGuardParam, providers, passkeys: passkeys === true });
 }
 
 /** How the provider starts: from a held token, signed out, or (with no initialState) not yet known. */

@@ -105,7 +105,7 @@ export interface OperationContext {
    * (ARC-0064). It runs exactly once in each operation that writes a user's row or that user's accounts, other than
    * the one that creates the user and the ones that delete them, which have onUserCreated and onUserDeleted: a
    * sign-in that changes the user's name, picture or email or the account's login, email or emailVerified, a
-   * metadata change, ban, unban, revoke-all, link and unlink. It receives the event type and the user row as it is
+   * metadata change, ban, unban, revoke-all, link and unlink, and adding or removing a passkey (ARC-0077). It receives the event type and the user row as it is
    * after the operation's writes, and runs inside the operation like a hook: an error it throws is not caught and
    * discards the operation's writes.
    */

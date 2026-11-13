@@ -38,6 +38,8 @@ export const AUTH_EVENT_TYPES = Object.freeze([
   "redirect_fallback",
   "account_linked",
   "account_unlinked",
+  "passkey_added",
+  "passkey_removed",
 ] as const);
 export type AuthEventType = (typeof AUTH_EVENT_TYPES)[number];
 
@@ -165,6 +167,49 @@ export interface AuthCodeFields {
   expiresAt: number;
 }
 
+/**
+ * passkeys: one WebAuthn credential a signed-in user added (ARC-0076). `credentialId` is the credential id in
+ * base64url, as the browser gave it; `credentialIdHash` is the SHA-256 of that text in base64url, made by the caller
+ * because a flow never hashes, and is how a sign-in finds the row (by_credentialIdHash, unique). `publicKey` is the
+ * credential's COSE key in base64url and `algorithm` its COSE algorithm, -7 (ES256) or -257 (RS256). `signCount` is the
+ * highest signature counter seen; `transports` the strings the browser gave, stored and handed back unread;
+ * `backupEligible` and `backedUp` the authenticator's two backup flags from the latest ceremony. `name` is 1 to 64
+ * characters with no control character (isPasskeyName). `lastUsedAt` is set by each sign-in or reverification with it.
+ */
+export interface PasskeyFields {
+  userId: string;
+  credentialId: string;
+  credentialIdHash: string;
+  publicKey: string;
+  algorithm: number;
+  signCount: number;
+  transports: readonly string[];
+  backupEligible: boolean;
+  backedUp: boolean;
+  name: string;
+  createdAt: number;
+  lastUsedAt?: number | undefined;
+}
+
+/** The longest passkey name, in characters (code points). */
+export const MAX_PASSKEY_NAME_LENGTH = 64;
+
+/**
+ * True for a passkey name a flow stores (ARC-0076): 1 to 64 characters, counted as code points, none of them a control
+ * character (U+0000 to U+001F, U+007F to U+009F) and no unpaired surrogate.
+ */
+export function isPasskeyName(value: unknown): value is string {
+  if (typeof value !== "string" || value.length === 0) return false;
+  let count = 0;
+  for (const character of value) {
+    count += 1;
+    if (count > MAX_PASSKEY_NAME_LENGTH) return false;
+    const point = character.codePointAt(0) as number;
+    if (point < 0x20 || (point >= 0x7f && point <= 0x9f) || (point >= 0xd800 && point <= 0xdfff)) return false;
+  }
+  return true;
+}
+
 /** The tables and the fields of a row in each. */
 export interface TableFields {
   users: UserFields;
@@ -174,10 +219,11 @@ export interface TableFields {
   cleanupJobs: CleanupJobFields;
   authEvents: AuthEventFields;
   authCodes: AuthCodeFields;
+  passkeys: PasskeyFields;
 }
 export type TableName = keyof TableFields;
 
-export const TABLE_NAMES = Object.freeze(["users", "accounts", "sessions", "rateLimits", "cleanupJobs", "authEvents", "authCodes"] as const);
+export const TABLE_NAMES = Object.freeze(["users", "accounts", "sessions", "rateLimits", "cleanupJobs", "authEvents", "authCodes", "passkeys"] as const);
 
 /** A stored row: its fields, its document id and the time it was inserted. */
 export type Doc<T extends TableName> = Readonly<TableFields[T]> & {
@@ -192,6 +238,7 @@ export type RateLimitDoc = Doc<"rateLimits">;
 export type CleanupJobDoc = Doc<"cleanupJobs">;
 export type AuthEventDoc = Doc<"authEvents">;
 export type AuthCodeDoc = Doc<"authCodes">;
+export type PasskeyDoc = Doc<"passkeys">;
 
 /**
  * Index names and their fields, in order. `by_creationTime` is not a schema index: every table has it, ordered by
@@ -224,6 +271,7 @@ export const INDEXES = Object.freeze({
     by_creationTime: ["_creationTime"],
   }),
   authCodes: Object.freeze({ by_codeHash: ["codeHash"], by_expiresAt: ["expiresAt"], by_creationTime: ["_creationTime"] }),
+  passkeys: Object.freeze({ by_userId: ["userId"], by_credentialIdHash: ["credentialIdHash"], by_creationTime: ["_creationTime"] }),
 } as const);
 
 export type IndexName<T extends TableName> = keyof (typeof INDEXES)[T] & string;
@@ -233,4 +281,5 @@ export const UNIQUE_INDEXES = Object.freeze({
   accounts: Object.freeze(["by_provider_providerUserId"] as const),
   sessions: Object.freeze(["by_sessionId"] as const),
   authCodes: Object.freeze(["by_codeHash"] as const),
+  passkeys: Object.freeze(["by_credentialIdHash"] as const),
 } as const);

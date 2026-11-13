@@ -62,6 +62,9 @@ const GOOGLE: SignInProfile = { provider: "google", providerUserId: "g-1", login
 
 let counter = 0;
 
+/** The passkey each world's setup added, for the removal cases. */
+const passkeyIds = new WeakMap<object, string>();
+
 function recordingHooks(calls: string[]): Hooks {
   return {
     onUserCreated: () => void calls.push("onUserCreated"),
@@ -117,6 +120,29 @@ async function linked(world: World): Promise<void> {
   if (outcome.outcome !== "linked") throw new Error("test: link did not complete");
 }
 
+/** A registration as the register route hands it over; the hash is 43 base64url characters, as SHA-256 gives. */
+function registration(n: number) {
+  return {
+    credentialId: `credential-${n}`,
+    credentialIdHash: String(n).padStart(43, "c"),
+    publicKey: "pQECAyYgASFYIA",
+    algorithm: -7,
+    signCount: 0,
+    transports: ["internal"],
+    backupEligible: true,
+    backedUp: true,
+    name: "Passkey on Windows",
+  };
+}
+
+/** Adds a passkey for the world's user, with no slot set, and returns its id. */
+async function passkeyAdded(world: World): Promise<string> {
+  await reverified(world);
+  const outcome = await world.adapter.transact((tx) => flows.addPasskey(tx, world.sessionId, registration((counter += 1)), 600));
+  if (outcome.outcome !== "added") throw new Error("test: addPasskey did not complete");
+  return outcome.id;
+}
+
 /** The operations that fire the slot once: a setup with no slot, then the operation, and the app hooks it calls. */
 const FIRES: readonly {
   readonly name: string;
@@ -162,6 +188,30 @@ const FIRES: readonly {
   { name: "revokeAllSessions", run: (tx, w) => flows.revokeAllSessions(tx, w.userId), outcome: { outcome: "revoked" }, hooks: [] },
   { name: "linkAccount", setup: reverified, run: (tx, w) => flows.linkAccount(tx, w.sessionId, GOOGLE, 600), outcome: { outcome: "linked" }, hooks: [] },
   { name: "unlinkAccount", setup: linked, run: (tx, w) => flows.unlinkAccount(tx, w.userId, GOOGLE), outcome: { outcome: "unlinked" }, hooks: [] },
+  {
+    name: "addPasskey",
+    setup: reverified,
+    run: (tx, w) => flows.addPasskey(tx, w.sessionId, registration((counter += 1)), 600),
+    outcome: { outcome: "added", id: expect.any(String) },
+    hooks: [],
+  },
+  {
+    name: "removePasskey by the user",
+    setup: async (w) => {
+      passkeyIds.set(w, await passkeyAdded(w));
+      await reverified(w);
+    },
+    run: (tx, w) => flows.removePasskey(tx, { sessionId: w.sessionId, maxAgeSeconds: 600 }, passkeyIds.get(w) ?? ""),
+    outcome: { outcome: "removed" },
+    hooks: [],
+  },
+  {
+    name: "removePasskey by an admin",
+    setup: async (w) => void passkeyIds.set(w, await passkeyAdded(w)),
+    run: (tx, w) => flows.removePasskey(tx, { userId: w.userId, actorUserId: "users:admin" }, passkeyIds.get(w) ?? ""),
+    outcome: { outcome: "removed" },
+    hooks: [],
+  },
 ];
 
 describe("the webhook slot fires exactly once", () => {
@@ -273,6 +323,29 @@ describe("the webhook slot does not fire", () => {
     for (const run of unchanged) expect((await withRecordingSlot(world.adapter, run)).events).toEqual([]);
     await world.adapter.unbanUser(world.userId);
     expect((await withRecordingSlot(world.adapter, (tx) => flows.unbanUser(tx, world.userId))).events).toEqual([]);
+  });
+
+  it("for a passkey sign-in, a passkey reverification, a rename and the passkey reads, which write no user row", async () => {
+    const world = await createWorld();
+    const id = await passkeyAdded(world);
+    const added = registration(counter);
+    const assertion = { credentialIdHash: added.credentialIdHash, signCount: 0, backupEligible: true, backedUp: true, userHandle: world.userId };
+    const operations: [string, (tx: Transaction) => Promise<unknown>][] = [
+      ["passkeySignIn", (tx) => flows.passkeySignIn(tx, assertion, "Test Browser/1.0", null, "slot-passkey-session", "hash-passkey")],
+      ["reverifyWithPasskey", (tx) => flows.reverifyWithPasskey(tx, world.sessionId, assertion)],
+      ["renamePasskey", (tx) => flows.renamePasskey(tx, world.userId, id, "Work laptop")],
+      ["listPasskeys", (tx) => flows.listPasskeys(tx, world.userId)],
+      ["getPasskeyByCredentialHash", (tx) => flows.getPasskeyByCredentialHash(tx, added.credentialIdHash)],
+    ];
+    world.hookCalls.length = 0;
+    const results: Record<string, unknown> = {};
+    for (const [name, run] of operations) {
+      const { result, events } = await withRecordingSlot(world.adapter, run);
+      results[name] = (result as { outcome?: unknown } | null)?.outcome;
+      expect([name, events]).toEqual([name, []]);
+    }
+    expect(results).toMatchObject({ passkeySignIn: "signed_in", reverifyWithPasskey: "reverified", renamePasskey: "renamed" });
+    expect(world.hookCalls).toEqual(["onSignIn"]);
   });
 
   it("for session, refresh, reverification, hub, rate-limit, event, sweep and read operations", async () => {

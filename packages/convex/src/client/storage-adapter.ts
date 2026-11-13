@@ -8,7 +8,8 @@
 //
 // What crosses the boundary: a verified candidate as a plain { generation, nonceHash }, since its brand does not
 // survive serialization; the provider profile, account and event copied member by member, so nothing else rides along;
-// hashes, ids, generations, the user agent, settings and hook handles. Never a secret, a token or a raw address.
+// hashes, ids, generations, the user agent, settings and hook handles, and a passkey's public key, counter, flags and
+// name, each copied member by member. Never a secret, a token or a raw address.
 //
 // The ctx: every query operation runs with ctx.runQuery and every other operation with ctx.runMutation, so the adapter
 // needs a ctx that has both (an HTTP action's or an action's); a mutation operation asked of a query's ctx is refused
@@ -21,10 +22,24 @@
 // component's admin queries.
 
 import type { RevokeReason, Storage, VerifiedCandidate } from "@evo-auth/core/storage";
+
+/** A verified passkey assertion, as passkeySignIn and reverifyWithPasskey take it. */
+type PasskeyAssertion = Parameters<Storage["passkeySignIn"]>[0];
 import { serverOperations, type Binding, type EvoAuthComponent } from "./component.js";
 
 function plain(candidates: readonly VerifiedCandidate[]): { generation: number; nonceHash: string }[] {
   return candidates.map(({ generation, nonceHash }) => ({ generation, nonceHash }));
+}
+
+/** A verified assertion copied member by member, so nothing else rides along. */
+function plainAssertion(assertion: PasskeyAssertion): PasskeyAssertion {
+  return {
+    credentialIdHash: assertion.credentialIdHash,
+    signCount: assertion.signCount,
+    backupEligible: assertion.backupEligible,
+    backedUp: assertion.backedUp,
+    userHandle: assertion.userHandle,
+  };
 }
 
 /** The actor member of an admin write's arguments: present only when the admin route passed one. */
@@ -113,6 +128,40 @@ export function createStorageAdapter(component: EvoAuthComponent, binding: Bindi
     adminGetUser: (userId) => binding.query(queries.adminGetUser, { userId }),
     adminListSessions: (userId) => binding.query(queries.adminListSessions, { userId }),
     adminListEvents: ({ userId, cursor }) => binding.query(queries.adminListEvents, { userId, cursor }),
+    listPasskeys: (userId) => binding.query(queries.listPasskeys, { userId }),
+    getPasskeyByCredentialHash: (credentialIdHash) => binding.query(queries.getPasskeyByCredentialHash, { credentialIdHash }),
+    addPasskey: (sessionId, registration, maxAgeSeconds) =>
+      binding.mutate("addPasskey", mutations.addPasskey, {
+        sessionId,
+        registration: {
+          credentialId: registration.credentialId,
+          credentialIdHash: registration.credentialIdHash,
+          publicKey: registration.publicKey,
+          algorithm: registration.algorithm,
+          signCount: registration.signCount,
+          transports: [...registration.transports],
+          backupEligible: registration.backupEligible,
+          backedUp: registration.backedUp,
+          name: registration.name,
+        },
+        maxAgeSeconds,
+      }),
+    passkeySignIn: (assertion, userAgent, replaced, newSessionId, newNonceHash) =>
+      binding.mutate("passkeySignIn", mutations.passkeySignIn, {
+        assertion: plainAssertion(assertion),
+        userAgent,
+        replaced: replaced === null ? null : { sessionId: replaced.sessionId, candidates: plain(replaced.candidates) },
+        newSessionId,
+        newNonceHash,
+      }),
+    renamePasskey: (userId, passkeyId, name) => binding.mutate("renamePasskey", mutations.renamePasskey, { userId, passkeyId, name }),
+    removePasskey: (remover, passkeyId) =>
+      binding.mutate("removePasskey", mutations.removePasskey, {
+        remover: "sessionId" in remover ? { sessionId: remover.sessionId, maxAgeSeconds: remover.maxAgeSeconds } : { userId: remover.userId, actorUserId: remover.actorUserId },
+        passkeyId,
+      }),
+    reverifyWithPasskey: (sessionId, assertion) =>
+      binding.mutate("reverifyWithPasskey", mutations.reverifyWithPasskey, { sessionId, assertion: plainAssertion(assertion) }),
     cleanupBatch: () => internalJob("cleanupBatch"),
     sweepRateLimits: () => internalJob("sweepRateLimits"),
     sweepAuthEvents: () => internalJob("sweepAuthEvents"),

@@ -46,6 +46,8 @@ const EXPECTED_SETTINGS = [
   "admins.userIds",
   "hub.enabled",
   "hub.allowedClients",
+  "passkeys.enabled",
+  "passkeys.rpId",
   "providers",
 ];
 

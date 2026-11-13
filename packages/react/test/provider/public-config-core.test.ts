@@ -77,6 +77,13 @@ describe("core's publicConfig output through React's check", () => {
     expect(checked.providers).toEqual([{ id: "github", label: "GitHub" }]);
   });
 
+  it("carries passkeys through as the server set it", () => {
+    for (const enabled of [true, false]) {
+      const given = publicConfig(validateConfig({ publicUrl: "https://app.example.com/auth", providers: [github()], passkeys: { enabled } }));
+      expect(checkPublicConfig(given).passkeys).toBe(enabled);
+    }
+  });
+
   it("accepts the same output with one more field and returns it without that field", () => {
     const given = publicConfig(validateConfig({ publicUrl: "https://app.example.com/auth", providers: [github()] }));
     expect(checkPublicConfig({ ...given, publicUrl: "https://app.example.com/auth" })).toEqual(given);
