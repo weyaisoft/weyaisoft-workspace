@@ -5,3 +5,8 @@
 export { SignIn, type SignInProps } from "./signIn.js";
 export { UserButton, type UserButtonProps } from "./userButton.js";
 export { UserProfile, type UserProfileProps } from "./userProfile.js";
+export { AcceptInvitation, type AcceptInvitationProps } from "./organizations/acceptInvitation.js";
+export { CreateOrganization, type CreateOrganizationProps, type CreatedOrganizationSummary } from "./organizations/createOrganization.js";
+export { OrganizationProfile, type OrganizationProfileProps } from "./organizations/organizationProfile.js";
+export { OrganizationSwitcher, type OrganizationSwitcherProps } from "./organizations/organizationSwitcher.js";
+export { Protect, type ProtectProps } from "./organizations/protect.js";

@@ -11,7 +11,7 @@ import { Avatar } from "../components/avatar.js";
 import { formatMessage } from "../localization/index.js";
 import type { ListUser, Outcome, SearchBy, UsersPage } from "./api.js";
 import { Badge, Button, EmptyState, ProviderChip, Skeleton, StatusBadge } from "./bits.js";
-import { usePanel } from "./context.js";
+import { type PanelSection, usePanel } from "./context.js";
 import { day, isoOf } from "./format.js";
 import { AdminIcon, type AdminIconName } from "./icons.js";
 import type { AdminLocalizationKey } from "./strings.js";
@@ -36,20 +36,27 @@ const SCOPES: readonly { readonly by: SearchBy; readonly label: AdminLocalizatio
 
 const scopeOf = (by: SearchBy): (typeof SCOPES)[number] => SCOPES.find((scope) => scope.by === by) as (typeof SCOPES)[number];
 
-/** The section heading and the Users and Events switch, shared by every view of the panel. */
-export function PanelHeader({ section, onSection }: { readonly section: "users" | "events"; readonly onSection: (section: "users" | "events") => void }): ReactNode {
-  const { part, text } = usePanel();
+/** The section heading and the Users, Organisations and Events switch, shared by every view of the panel. */
+export function PanelHeader({ section, onSection }: { readonly section: PanelSection; readonly onSection: (section: PanelSection) => void }): ReactNode {
+  const { part, text, config } = usePanel();
+  const description = section === "events" ? text.adminEventsDescription : section === "organizations" ? text.adminOrganizationsDescription : text.adminUsersDescription;
   return (
     <div className={part("adminHeader")}>
       <div>
         <h1 className={part("adminTitle")}>{text.adminTitle}</h1>
-        <p className={part("adminDescription")}>{section === "events" ? text.adminEventsDescription : text.adminUsersDescription}</p>
+        <p className={part("adminDescription")}>{description}</p>
       </div>
       <div className={part("segmented")} role="group" aria-label={text.adminSectionLabel}>
         <button type="button" className={part("segment")} aria-pressed={section === "users"} onClick={() => onSection("users")}>
           <AdminIcon name="users" />
           {text.adminUsersSection}
         </button>
+        {config.organizations.enabled ? (
+          <button type="button" className={part("segment")} aria-pressed={section === "organizations"} onClick={() => onSection("organizations")}>
+            <AdminIcon name="building" />
+            {text.adminOrganizationsSection}
+          </button>
+        ) : null}
         <button type="button" className={part("segment")} aria-pressed={section === "events"} onClick={() => onSection("events")}>
           <AdminIcon name="activity" />
           {text.adminEventsSection}
@@ -350,7 +357,7 @@ function LoadingRows(): ReactNode {
 
 type Load = { readonly state: "loading" } | { readonly state: "done"; readonly page: UsersPage } | { readonly state: "failed"; readonly reason: "rate-limited" | "unavailable" | "failed" };
 
-export function UsersView({ query, onQuery, onSection }: { readonly query: UsersQuery; readonly onQuery: (next: UsersQuery) => void; readonly onSection: (section: "users" | "events") => void }): ReactNode {
+export function UsersView({ query, onQuery, onSection }: { readonly query: UsersQuery; readonly onQuery: (next: UsersQuery) => void; readonly onSection: (section: PanelSection) => void }): ReactNode {
   const { api, part, text, base, lost } = usePanel();
   const [load, setLoad] = useState<Load>({ state: "loading" });
   const [attempt, setAttempt] = useState(0);

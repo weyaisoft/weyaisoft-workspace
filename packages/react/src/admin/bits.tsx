@@ -86,14 +86,14 @@ export function CopyButton({ value, label, done, className }: { readonly value: 
   );
 }
 
-/** A user's full id in monospace, with its label and the copy control on the same row. */
-export function IdChip({ id }: { readonly id: string }): ReactNode {
+/** A full id in monospace, with its label and the copy control on the same row: a user's, or another's when labelled. */
+export function IdChip({ id, label, copyLabel }: { readonly id: string; readonly label?: string; readonly copyLabel?: string }): ReactNode {
   const { part, basePart, base } = usePanel();
   return (
     <span className={part("idChip")}>
-      <span data-evo-label="">{base.userIdLabel}</span>
+      <span data-evo-label="">{label ?? base.userIdLabel}</span>
       <span data-evo-mono="">{id}</span>
-      <CopyButton value={id} label={base.copyUserId} done={base.copiedUserId} className={`${part("copyButton")} ${basePart("copyButton")}`} />
+      <CopyButton value={id} label={copyLabel ?? base.copyUserId} done={base.copiedUserId} className={`${part("copyButton")} ${basePart("copyButton")}`} />
     </span>
   );
 }

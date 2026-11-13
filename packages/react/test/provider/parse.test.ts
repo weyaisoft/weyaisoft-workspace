@@ -27,11 +27,20 @@ describe("decodeAccessToken", () => {
       deadline: received + 300_000,
       name: "Zoë",
       picture: "https://img.example/a.png",
+      organization: null,
     });
   });
 
   it("falls back to an empty name and a null picture when they are not strings", () => {
     expect(decodeAccessToken(jwt({ sub: "u", sid: SID, iat: 1, exp: 1 }), 1_000, 0)).toMatchObject({ name: "", picture: null, deadline: 1_000 });
+  });
+
+  it("reads the active organisation from o as { id, slug, role }, and none from a malformed o", () => {
+    const base = { sub: "u", sid: SID, iat: 1, exp: 1 };
+    expect(decodeAccessToken(jwt({ ...base, o: { id: "org_1", slg: "harbour", rol: "admin" } }), 1_000, 0)?.organization).toEqual({ id: "org_1", slug: "harbour", role: "admin" });
+    for (const o of ["org_1", null, [], { id: "org_1", slg: "harbour" }, { id: "", slg: "harbour", rol: "admin" }, { id: 1, slg: "harbour", rol: "admin" }]) {
+      expect(decodeAccessToken(jwt({ ...base, o }), 1_000, 0)?.organization).toBeNull();
+    }
   });
 
   it.each([

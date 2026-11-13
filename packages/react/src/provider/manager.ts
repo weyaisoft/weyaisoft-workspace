@@ -22,14 +22,16 @@
 //   alone, since both are on the server's clock.
 // - A 401 is terminal: signed out, broadcast, never retried. A network error and every other status is transient:
 //   retried with backoff only while the current token is still valid (REQ-0090), never sooner than a Retry-After.
+// - POST {basePath}/organizations/active rotates the refresh token as POST {basePath}/token does, so it runs inside the
+//   same cross-tab lock, and the token it answers is adopted and broadcast like a refreshed one (ARC-0090, REQ-0141).
 // - Whenever the tab settles signed out it removes the reverification markers from the address, as it removes the
 //   loop-guard marker. A signed-in page's UserProfile or UserButton consumes them; left on a signed-out page they would
 //   open the delete confirmation for whoever signs in next in that tab.
 
 import { REVERIFY_MARKERS, searchWithoutMarker, uatSession } from "./browser.js";
 import type { Start } from "./config.js";
-import { type HeldToken, decodeAccessToken, readClaims, timeToken } from "./token.js";
-import type { AuthUser, GetTokenOptions, PublicConfig } from "./types.js";
+import { type HeldToken, type TokenOrganization, decodeAccessToken, readClaims, timeToken } from "./token.js";
+import type { AuthUser, GetTokenOptions, PublicConfig, SetActiveOutcome } from "./types.js";
 
 /** The Web Locks name every tab of the origin refreshes under. */
 export const LOCK_NAME = "evo-auth-refresh";
@@ -63,7 +65,10 @@ export interface AuthSnapshot {
   readonly user: AuthUser | null;
   /** True once a refresh answered with another user's token and the tab discarded it; stays true until a page load. */
   readonly identityChanged: boolean;
+  /** The active organisation from the held token's o claim; null when signed out or when none is active. */
+  readonly organization: TokenOrganization | null;
 }
+
 
 // Refresh this long before a token's deadline, and treat a token this close to it as due for refresh.
 const WINDOW_MS = 30_000;
@@ -83,6 +88,9 @@ const MAX_DELAY_MS = 2_147_483_647;
 type Outcome = { readonly retryAfter: number } | null;
 
 type Parsed = { readonly type: "token"; readonly token: HeldToken } | { readonly type: "signed-out"; readonly sessionId: string };
+
+const DONE: SetActiveOutcome = Object.freeze({ ok: true });
+const REFUSED: SetActiveOutcome = Object.freeze({ ok: false, error: "refused" });
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === "object" && !Array.isArray(value);
@@ -119,6 +127,11 @@ function webLocks(): LockManager | null {
   if (typeof navigator === "undefined") return null;
   const locks = (navigator as { readonly locks?: LockManager | null }).locks;
   return locks !== undefined && locks !== null && typeof locks.request === "function" ? locks : null;
+}
+
+function sameOrganization(a: TokenOrganization | null, b: TokenOrganization | null): boolean {
+  if (a === null || b === null) return a === b;
+  return a.id === b.id && a.slug === b.slug && a.role === b.role;
 }
 
 function sameUser(a: AuthUser | null, b: AuthUser | null): boolean {
@@ -285,6 +298,69 @@ export class TokenManager {
     this.#signOutLocally(sessionId, true);
     window.location.assign(this.config.afterSignOutUrl);
   };
+
+  /**
+   * POST {basePath}/organizations/active with { organizationId } (null for none), inside the refresh lock because it
+   * rotates the refresh token. On 200 the answered token is adopted and broadcast as a refreshed one is, so every tab of
+   * this session follows. A 401 (the access token expired on the way) gets one more attempt with a forced refresh.
+   */
+  setActiveOrganization = async (organizationId: string | null): Promise<SetActiveOutcome> => {
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const token = await this.getToken(attempt === 0 ? undefined : { force: true });
+      if (token === null || !this.#running) return REFUSED;
+      const epoch = this.#epoch;
+      const body = (): Promise<SetActiveOutcome | "unauthenticated"> => this.#postActive(token, organizationId, epoch);
+      const locks = webLocks();
+      let outcome: SetActiveOutcome | "unauthenticated";
+      try {
+        outcome = locks === null ? await body() : await locks.request(LOCK_NAME, body);
+      } catch {
+        return REFUSED;
+      }
+      if (outcome !== "unauthenticated") return outcome;
+    }
+    return REFUSED;
+  };
+
+  async #postActive(bearer: string, organizationId: string | null, epoch: number): Promise<SetActiveOutcome | "unauthenticated"> {
+    let response: Response;
+    try {
+      response = await fetch(`${this.config.basePath}/organizations/active`, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${bearer}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ organizationId }),
+        credentials: "same-origin",
+        cache: "no-store",
+      });
+    } catch {
+      return REFUSED;
+    }
+    const receivedAt = Date.now();
+    let body: unknown;
+    try {
+      body = await response.json();
+    } catch {
+      body = undefined;
+    }
+    if (epoch !== this.#epoch) return REFUSED;
+    const code = isRecord(body) ? body.error : undefined;
+    if (response.status === 401 && code === "unauthenticated") return "unauthenticated";
+    if (response.status === 404) return Object.freeze({ ok: false, error: "not_found" });
+    if (response.status === 429) return Object.freeze({ ok: false, error: "rate_limited" });
+    if (response.status !== 200) return REFUSED;
+    const claims = readClaims(isRecord(body) ? body.accessToken : undefined);
+    const held = this.#token;
+    if (claims === null || held === null) return REFUSED;
+    this.#offset = receivedAt - claims.iat * 1000;
+    const token = timeToken(claims, receivedAt, this.#offset);
+    if (token.sub !== held.sub) {
+      this.#discardOtherUser(held.sub);
+      return REFUSED;
+    }
+    this.#adopt(token);
+    this.#broadcast({ type: "token", accessToken: token.value });
+    return DONE;
+  }
 
   // ---- refresh -----------------------------------------------------------------------------------------------------
 
@@ -640,6 +716,7 @@ export class TokenManager {
         sessionId: token.sid,
         user,
         identityChanged: this.#identityChanged,
+        organization: token.organization,
       });
     }
     return Object.freeze({
@@ -649,6 +726,7 @@ export class TokenManager {
       sessionId: null,
       user: null,
       identityChanged: this.#identityChanged,
+      organization: null,
     });
   }
 
@@ -661,7 +739,8 @@ export class TokenManager {
       prev.userId === next.userId &&
       prev.sessionId === next.sessionId &&
       prev.identityChanged === next.identityChanged &&
-      sameUser(prev.user, next.user)
+      sameUser(prev.user, next.user) &&
+      sameOrganization(prev.organization, next.organization)
     ) {
       return;
     }

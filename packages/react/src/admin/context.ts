@@ -28,7 +28,12 @@ export interface PanelContextValue {
   lost(): void;
   openUser(userId: string): void;
   backToUsers(): void;
+  openOrganization(organizationId: string): void;
+  backToOrganizations(): void;
 }
+
+/** The panel's sections: Organisations is shown only while the server has organisations on. */
+export type PanelSection = "users" | "organizations" | "events";
 
 export const PanelContext = createContext<PanelContextValue | null>(null);
 PanelContext.displayName = "EvoAdminPanel";

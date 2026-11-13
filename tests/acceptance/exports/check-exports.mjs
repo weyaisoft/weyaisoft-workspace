@@ -99,6 +99,23 @@ const LEFT_OUT_EXCEPTIONS = {
   "@evo-auth/convex": {
     ".": new Set(["evoOrganizationValidator", "hasPermission"]),
   },
+  "@evo-auth/react": {
+    ".": new Set([
+      "useOrganization",
+      "useOrganizationList",
+      "UseOrganizationResult",
+      "UseOrganizationListResult",
+      "AcceptInvitation",
+      "CreateOrganization",
+      "OrganizationProfile",
+      "OrganizationSwitcher",
+      "AcceptInvitationProps",
+      "CreatedOrganizationSummary",
+      "CreateOrganizationProps",
+      "OrganizationProfileProps",
+      "OrganizationSwitcherProps",
+    ]),
+  },
 };
 
 function isLeftOutException(name, subpath, exported) {

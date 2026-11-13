@@ -19,8 +19,10 @@ export type {
 
 export { AuthLoading, RedirectToSignIn, SignedIn, SignedOut, SignInButton, SignOutButton } from "./controls/index.js";
 export type { GateProps, SignInButtonProps, SignOutButtonProps } from "./controls/index.js";
-export { RevokeError, useAuth, usePasskeys, useSessions, useUser } from "./hooks/index.js";
+export { RevokeError, useAuth, useOrganization, useOrganizationList, usePasskeys, useSessions, useUser } from "./hooks/index.js";
 export type {
+  UseOrganizationListResult,
+  UseOrganizationResult,
   PasskeyActionResult,
   SessionEntry,
   UseAuthResult,
@@ -33,6 +35,16 @@ export type {
 } from "./hooks/index.js";
 export { defaultLocalization } from "./localization/index.js";
 export type { LocalizationKey, ResolvedLocalization } from "./localization/index.js";
-export { SignIn, UserButton, UserProfile } from "./components/index.js";
-export type { SignInProps, UserButtonProps, UserProfileProps } from "./components/index.js";
+export { AcceptInvitation, CreateOrganization, OrganizationProfile, OrganizationSwitcher, Protect, SignIn, UserButton, UserProfile } from "./components/index.js";
+export type {
+  AcceptInvitationProps,
+  CreatedOrganizationSummary,
+  CreateOrganizationProps,
+  OrganizationProfileProps,
+  OrganizationSwitcherProps,
+  ProtectProps,
+  SignInProps,
+  UserButtonProps,
+  UserProfileProps,
+} from "./components/index.js";
 export type { AppearancePart } from "./appearance/index.js";
