@@ -12,3 +12,5 @@ app/demo-image.json text eol=lf
 app/cas-image.json text eol=lf
 # scripts/tzdata_table.py writes the zone rule table with LF, and its test compares the committed file byte for byte.
 capsuleer-schemas/tzdata/zones.json text eol=lf
+# The Convex CLI rewrites these on every deploy (scripts/dev_store.py) with LF; keep them LF so a start leaves the checkout clean.
+app/convex/_generated/** text eol=lf
