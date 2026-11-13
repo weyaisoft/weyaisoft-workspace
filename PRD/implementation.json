@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 72,
+  "revision": 73,
   "document": "implementation_plan",
   "status": "accepted",
   "title": "Implementation Plan",
@@ -29152,11 +29152,11 @@
     },
     {
       "id": "IMP-0081",
-      "revision": 1,
+      "revision": 2,
       "kind": "task",
       "title": "Review 14 step 1: the verifier ignores unknown claims, React ignores unknown public-config fields, and the isolation test",
       "description": "Builds: ARC-0070 and ARC-0071 (review 14 section 1). The version 1 verifier stops refusing claims it does not know and keeps checking every claim it knows; checkPublicConfig stops refusing unknown fields and provider-entry members and returns the known fields only; the isolation test of two createAuth instances in one process. Made before anything else (BRN-0099 ruling 1). Build order (review 14 section 5, BRN-0099): IMP-0081 to IMP-0092 in that order; IMP-0081, IMP-0082 and IMP-0083 do not depend on each other and are built at once (ruling 6). Depends on: nothing new; it changes the code IMP-0009 and IMP-0018 built. Paths it may change: packages/core/src/tokens/verify.ts, packages/core/test/tokens/**, packages/core/test/isolation/** (new), packages/react/src/provider/config.ts, packages/react/test/provider/**, docs/upgrading.md, docs/security-model.md. Done when: pnpm test:core test/tokens test/isolation and pnpm test:react test/provider pass, TST-0003's case of a claim outside the list now expecting acceptance with that claim left out of claims; after pnpm build, node tests/acceptance/exports/check-exports.mjs passes (BRN-0080 ruling 7). Checks are the export check and the tests that cover what it changes, never the whole workspace's tests (DEC-0011). Role: complex-coding. Review: the stricter review, up to 5 rounds, by an Opus role (decision in agents.json), covering only what this branch changes, security included. Tests it writes: TST-0121, TST-0122.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0001",
         "BRN-0002",
@@ -29264,11 +29264,26 @@
           "review_note": "Read IMP-0018 r11: IMP-0018 built checkPublicConfig, which this changes."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "packages/core/src/tokens/verify.ts",
+          "check": "pnpm test:core test/tokens test/isolation",
+          "result": "pass"
+        },
+        {
+          "path": "packages/react/src/provider/config.ts",
+          "check": "pnpm test:react test/provider",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
           "summary": "Added in records pass 23 from .design/evo-auth-spec-review-14.md (master eba9580). The lead accepted it on the author's ruling in review 14 (DEC-0001) and the owner's direction (DEC-0012)."
+        },
+        {
+          "revision": 2,
+          "summary": "Marked implemented (branch commit 89a4dec, merged on 2026-11-13): reviewer A reviewed the whole diff as security work under the workflow skill and answered Clean; the lead read the source and docs diff. On the merged result, by the lead: pnpm test:core test/tokens test/isolation, 4 files and 55 tests passed; pnpm test:react test/provider, 5 files and 173 tests passed; the export check after a build, exit 0. As built: the verifier's loop that refused unknown claims is gone and the returned claims are built from the known names only; the 4,096-character token limit still runs first; a payload member named __proto__ is now an unknown claim and is ignored; checkPublicConfig returns a frozen copy of the known fields. The branch's PRD/traceability.json was not taken (tracing is retired, DEC-0013). Nothing was listed as triage."
         }
       ]
     },
@@ -29931,8 +29946,8 @@
         {
           "id": "IMP-0081",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read IMP-0081 r1: IMP-0081 is built before this task."
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0081 r2: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
       "evidence": [],
@@ -30248,8 +30263,8 @@
         {
           "id": "IMP-0081",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read IMP-0081 r1: IMP-0081 is built before this task."
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0081 r2: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
       "evidence": [],
@@ -30419,8 +30434,8 @@
         {
           "id": "IMP-0081",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read IMP-0081 r1: IMP-0081 is built before this task."
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0081 r2: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
       "evidence": [],
@@ -30820,11 +30835,11 @@
     },
     {
       "id": "TST-0121",
-      "revision": 1,
+      "revision": 2,
       "kind": "automated_test",
       "title": "A newer token or public config is accepted by an older reader",
       "description": "Layer: core's verifier and React's provider. Proves: REQ-0125 (ARC-0070). How: verify tokens signed by the test signer with an extra claim of each JSON type, with every known claim also present; with a wrong iss, an array aud, v 2, a malformed name and an expired exp beside the extra claim; pass checkPublicConfig a config with an extra top-level field and a provider entry with an extra member, and one missing basePath. Passes when: the extra claim is accepted and absent from claims; each known fault keeps its failure; the extra fields are accepted and absent from the frozen result; the missing basePath is refused naming basePath. Written by IMP-0081.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0001",
         "BRN-0002",
@@ -30904,25 +30919,40 @@
         {
           "id": "IMP-0081",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read IMP-0081 r1: IMP-0081 writes or builds what this test runs against."
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0081 r2: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "packages/core/test/tokens/unknown-claims.test.ts",
+          "check": "pnpm test:core test/tokens",
+          "result": "pass"
+        },
+        {
+          "path": "packages/react/test/provider/unknown-fields.test.ts",
+          "check": "pnpm test:react test/provider",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
           "summary": "Added in records pass 23 from .design/evo-auth-spec-review-14.md (master eba9580). The lead accepted it on the author's ruling in review 14 (DEC-0001) and the owner's direction (DEC-0012)."
+        },
+        {
+          "revision": 2,
+          "summary": "Marked implemented: written by IMP-0081 as packages/core/test/tokens/unknown-claims.test.ts and packages/react/test/provider/unknown-fields.test.ts; both ran on the merged result by the lead, in the runs recorded on IMP-0081."
         }
       ]
     },
     {
       "id": "TST-0122",
-      "revision": 1,
+      "revision": 2,
       "kind": "automated_test",
       "title": "Two createAuth instances in one process share nothing",
       "description": "Layer: core on two in-memory adapters. Proves: REQ-0126 (ARC-0071). How: make two instances with different publicUrl, appId, secrets and storage; sign in on each; present one's session cookie, refresh value and access token to the other; fill one's rate-limit bucket; read both JWKS. Passes when: each foreign credential is refused, the other's bucket is untouched and each JWKS lists only its own keys. Written by IMP-0081.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0001",
         "BRN-0002",
@@ -31002,15 +31032,25 @@
         {
           "id": "IMP-0081",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read IMP-0081 r1: IMP-0081 writes or builds what this test runs against."
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0081 r2: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "packages/core/test/isolation/isolation.test.ts",
+          "check": "pnpm test:core test/isolation",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
           "summary": "Added in records pass 23 from .design/evo-auth-spec-review-14.md (master eba9580). The lead accepted it on the author's ruling in review 14 (DEC-0001) and the owner's direction (DEC-0012)."
+        },
+        {
+          "revision": 2,
+          "summary": "Marked implemented: written by IMP-0081 as packages/core/test/isolation/isolation.test.ts; two createAuth instances with their own config, secrets, signing keys and in-memory storage, the same cookie names and client address; ran on the merged result by the lead, in the run recorded on IMP-0081. No shared state was found."
         }
       ]
     },
