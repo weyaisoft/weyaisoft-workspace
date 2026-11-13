@@ -1,0 +1,286 @@
+// SPDX-License-Identifier: MIT
+// trace: REQ-0119 ARC-0065 IMP-0076
+// createServer (ARC-0065): core's Fetch handler over the SQLite storage, served on node:http, with the job runner.
+//
+// At the call, before anything is opened: the options are read once and checked, each refusal naming the setting and
+// never its value; the storage settings are derived from the validated config as the Convex client derives them, and
+// with the app's hooks make the context every operation runs with (ARC-0058); createAuth is built with the adapter's
+// clock. Outside cookies.devMode the server needs a way to know each request's client address: the proxy secret, so
+// core reads it from createAuthProxy's headers, or trustedProxies, so the glue reads it from X-Forwarded-For. Without
+// either it refuses to start, the rule the Convex client applies to the proxy secret.
+//
+// listen() takes the job runner's lease (or fails with the runner's message, binding nothing), then binds the port,
+// and resolves with the bound address. close() stops accepting connections, lets the requests in progress finish,
+// stops the runner, which releases the lease, and closes the storage; a request that reaches the server after close()
+// is answered unavailable.
+
+import { createServer as createHttpServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
+import { isIP } from "node:net";
+import { AuthError, createAuth, isValidatedConfig, type AuthConfig, type AuthSecrets, type Logger } from "@evo-auth/core";
+import type { Hooks, OperationContext, StorageSettings } from "@evo-auth/core/storage";
+import { createJobRunner, type JobRunner } from "../jobs/runner.js";
+import { adapterOf, type SqliteStorage } from "../storage/adapter.js";
+import { connectionAddress, normaliseIp, readTrustedProxies } from "./address.js";
+import { refuseTarget, toRequest, writeResponse } from "./glue.js";
+
+/** Where listen() binds. */
+export interface ListenOptions {
+  /** 127.0.0.1 when not given. A host that is not loopback is refused unless `public` is true. */
+  readonly host?: string;
+  /** Required. 0 lets the system choose a free port; listen() resolves with the one it chose. */
+  readonly port: number;
+  /** Allows a host that is not loopback. There is no TLS: a proxy in front (Caddy, nginx) terminates it. */
+  readonly public?: boolean;
+}
+
+export interface ServerOptions {
+  /** The object validateConfig returned. */
+  readonly config: AuthConfig;
+  /** The object fromEnv(env, "auth") returned. */
+  readonly secrets: AuthSecrets;
+  /** The storage createSqliteStorage returned. The server closes it in close(). */
+  readonly storage: SqliteStorage;
+  readonly listen: ListenOptions;
+  /** The IP addresses of the proxies whose X-Forwarded-For is believed. Empty unless set. */
+  readonly trustedProxies?: readonly string[];
+  /** The app's hooks; each runs inside the operation that triggered it. */
+  readonly hooks?: Hooks;
+  /** Receives event names and reason codes only. Console by default. */
+  readonly logger?: Logger;
+}
+
+/** What the app's own Node server saw of the connection, for an app that mounts the handler itself. */
+export interface HandlerConnection {
+  /** The peer address of the connection; trustedProxies applies to it as to the server's own connections. */
+  readonly remoteAddress?: string;
+}
+
+/** The Fetch function. Without a remoteAddress only the proxy secret gives the request a client address. */
+export type ServerHandler = (request: Request, connection?: HandlerConnection) => Promise<Response>;
+
+/** The address listen() bound. */
+export interface ListeningAddress {
+  readonly host: string;
+  readonly port: number;
+}
+
+export interface AuthServer {
+  readonly handler: ServerHandler;
+  /** Takes the job runner's lease, binds the port and resolves with the bound address. */
+  listen(): Promise<ListeningAddress>;
+  /** Stops accepting, lets the requests in progress finish, stops the runner and closes the storage. Safe to call twice. */
+  close(): Promise<void>;
+}
+
+const OPTION_KEYS: ReadonlySet<PropertyKey> = new Set(["config", "secrets", "storage", "listen", "trustedProxies", "hooks", "logger"]);
+const LISTEN_KEYS: ReadonlySet<PropertyKey> = new Set(["host", "port", "public"]);
+const HOOK_NAMES: ReadonlySet<PropertyKey> = new Set(["onUserCreated", "onUserUpdated", "onUserDeleted", "onSignIn"]);
+const DEFAULT_HOST = "127.0.0.1";
+
+/** The same line core's default logger writes, for the runner's events when no logger is given. */
+const consoleLogger: Logger = (event, code) => {
+  console.warn(code === undefined ? `[evo-auth] ${event}` : `[evo-auth] ${event} ${code}`);
+};
+
+/** True for localhost and for any address of the loopback range (127.0.0.0/8, ::1, and their IPv4-mapped forms). */
+function isLoopback(host: string): boolean {
+  if (host === "localhost") return true;
+  const address = normaliseIp(host);
+  if (address === null) return false;
+  return address === "::1" || (isIP(address) === 4 && address.startsWith("127."));
+}
+
+function readListen(value: unknown): { readonly host: string; readonly port: number } {
+  if (value === null || typeof value !== "object") throw new TypeError("createServer: listen must be { host?, port, public? }");
+  for (const key of Reflect.ownKeys(value)) {
+    if (!LISTEN_KEYS.has(key)) throw new TypeError(`createServer: listen may hold only host, port and public; ${String(key)} is not one of them`);
+  }
+  const { host = DEFAULT_HOST, port, public: open } = value as { readonly host?: unknown; readonly port?: unknown; readonly public?: unknown };
+  if (port === undefined) throw new TypeError("createServer: listen.port is required");
+  if (typeof port !== "number" || !Number.isInteger(port) || port < 0 || port > 65_535) throw new TypeError("createServer: listen.port must be a whole number from 0 to 65535");
+  if (typeof host !== "string" || host === "") throw new TypeError("createServer: listen.host must be a host name or IP address");
+  if (open !== undefined && typeof open !== "boolean") throw new TypeError("createServer: listen.public must be true or false");
+  if (open !== true && !isLoopback(host)) {
+    throw new TypeError("createServer: listen.host is not a loopback address; set listen.public to true to listen on it, with TLS terminated by a proxy in front");
+  }
+  return { host, port };
+}
+
+function readHooks(value: unknown): Hooks {
+  if (value === undefined) return Object.freeze({});
+  if (value === null || typeof value !== "object") throw new TypeError("createServer: hooks must be an object of functions");
+  const hooks: Record<string, unknown> = {};
+  for (const key of Reflect.ownKeys(value)) {
+    if (!HOOK_NAMES.has(key)) throw new TypeError(`createServer: hooks may hold only ${[...HOOK_NAMES].join(", ")}; ${String(key)} is not one of them`);
+    const hook: unknown = (value as Record<PropertyKey, unknown>)[key];
+    if (hook === undefined) continue;
+    if (typeof hook !== "function") throw new TypeError(`createServer: hooks.${String(key)} must be a function`);
+    hooks[key as string] = hook;
+  }
+  return Object.freeze(hooks) as Hooks;
+}
+
+/** The settings the flows read, each from the setting its StorageSettings doc names, as the Convex client derives them. */
+function storageSettings(config: AuthConfig): StorageSettings {
+  const { sign_in_account: signIn, session_refresh: refresh } = config.rateLimits;
+  return Object.freeze({
+    sessionLifetimeSeconds: config.session.lifetimeSeconds,
+    refreshReuseGraceSeconds: config.refresh.reuseGraceSeconds,
+    authEventsRetentionSeconds: config.authEvents.retentionSeconds,
+    signInAccountLimit: Object.freeze({ limit: signIn.limit, windowSeconds: signIn.windowSeconds }),
+    sessionRefreshLimit: Object.freeze({ limit: refresh.limit, windowSeconds: refresh.windowSeconds }),
+  });
+}
+
+/** Core's unavailable refusal, for a request that arrives once the server is closing: JSON, no Set-Cookie. */
+function unavailable(): Response {
+  const error = new AuthError("unavailable");
+  return new Response(JSON.stringify({ error: error.code }), {
+    status: error.status,
+    headers: { "Content-Type": "application/json", "Cache-Control": "private, no-store", Vary: "Cookie" },
+  });
+}
+
+function readConnection(value: unknown): string | undefined {
+  if (value === undefined) return undefined;
+  if (value === null || typeof value !== "object") throw new TypeError("server.handler: the second argument must be { remoteAddress? }");
+  const { remoteAddress } = value as { readonly remoteAddress?: unknown };
+  if (remoteAddress !== undefined && typeof remoteAddress !== "string") throw new TypeError("server.handler: remoteAddress must be the peer address as text");
+  return remoteAddress;
+}
+
+function bind(server: Server, host: string, port: number): Promise<ListeningAddress> {
+  return new Promise((resolve, reject) => {
+    const failed = (error: Error): void => reject(error);
+    server.once("error", failed);
+    server.listen({ host, port }, () => {
+      server.off("error", failed);
+      const bound = server.address();
+      resolve(Object.freeze({ host, port: typeof bound === "object" && bound !== null ? bound.port : port }));
+    });
+  });
+}
+
+/** Builds the server; nothing is bound until listen(). Every option is checked here. */
+export function createServer(options: ServerOptions): AuthServer {
+  if (options === null || typeof options !== "object") throw new TypeError("createServer: options must be { config, secrets, storage, listen, trustedProxies?, hooks?, logger? }");
+  for (const key of Reflect.ownKeys(options)) {
+    if (!OPTION_KEYS.has(key)) {
+      throw new TypeError(`createServer: options may hold only config, secrets, storage, listen, trustedProxies, hooks and logger; ${String(key)} is not one of them`);
+    }
+  }
+  const given = options as Partial<Record<keyof ServerOptions, unknown>>;
+  const { config, secrets } = given;
+  if (!isValidatedConfig(config)) throw new TypeError("createServer: config must be the object validateConfig returned");
+  const adapter = adapterOf(given.storage);
+  if (adapter === undefined) throw new TypeError("createServer: storage must be the storage createSqliteStorage returned");
+  const { host, port } = readListen(given.listen);
+  const trusted = readTrustedProxies(given.trustedProxies);
+  const hooks = readHooks(given.hooks);
+  if (given.logger !== undefined && typeof given.logger !== "function") throw new TypeError("createServer: logger must be a function");
+  const logger = (given.logger as Logger | undefined) ?? consoleLogger;
+
+  // createAuth refuses secrets that are not the auth-role object fromEnv made, naming EVO_AUTH_SECRET.
+  const auth = createAuth(config, secrets as AuthSecrets, { ...(given.logger === undefined ? {} : { logger }), clock: () => adapter.clock.now() });
+  const proxySecret = (secrets as AuthSecrets).proxySecret();
+  const proxyMode = proxySecret !== null;
+  proxySecret?.fill(0);
+  if (!proxyMode && trusted.size === 0 && !config.cookies.devMode) {
+    throw new TypeError(
+      "createServer: outside cookies.devMode, set EVO_AUTH_PROXY_SECRET (requests through createAuthProxy) or trustedProxies (requests through a proxy that sets X-Forwarded-For), so each request's client address is known",
+    );
+  }
+
+  // The context every operation runs with. The webhook writer (ARC-0064) sets its webhookSlot here.
+  const context: OperationContext = Object.freeze({ settings: storageSettings(config), hooks });
+  const storage = adapter.operations(context);
+  const origin = new URL(config.publicUrl).origin;
+
+  let closing: Promise<void> | undefined;
+  let listening: Promise<ListeningAddress> | undefined;
+  let httpServer: Server | undefined;
+  let runner: JobRunner | undefined;
+  const inProgress = new Set<Promise<unknown>>();
+
+  const handler: ServerHandler = (request, connection) => {
+    const remoteAddress = readConnection(connection);
+    if (closing !== undefined) return Promise.resolve(unavailable());
+    const address = proxyMode ? undefined : connectionAddress(request.headers, remoteAddress, trusted);
+    const answer = auth.handler(request, address === undefined ? { storage } : { storage, connectionAddress: address });
+    inProgress.add(answer);
+    void answer.then(
+      () => inProgress.delete(answer),
+      () => inProgress.delete(answer),
+    );
+    return answer;
+  };
+
+  async function serveNode(incoming: IncomingMessage, outgoing: ServerResponse): Promise<void> {
+    try {
+      const request = toRequest(incoming, origin);
+      if (request === null) {
+        refuseTarget(outgoing);
+        return;
+      }
+      const remoteAddress = incoming.socket.remoteAddress;
+      const response = await handler(request, remoteAddress === undefined ? {} : { remoteAddress });
+      // A connection is not kept open past a response written while the server is closing.
+      if (closing !== undefined) outgoing.shouldKeepAlive = false;
+      await writeResponse(response, outgoing);
+    } catch {
+      logger("server.request_failed");
+      if (!outgoing.headersSent) {
+        outgoing.statusCode = 500;
+        outgoing.end();
+      } else {
+        outgoing.destroy();
+      }
+    }
+  }
+
+  async function start(): Promise<ListeningAddress> {
+    const jobs = createJobRunner({ storage: adapter as NonNullable<typeof adapter>, context, logger });
+    await jobs.start();
+    runner = jobs;
+    // The webhook delivery loop (ARC-0064) starts here, once the lease is held, beside the runner.
+    const server = createHttpServer((incoming, outgoing) => void serveNode(incoming, outgoing));
+    try {
+      const bound = await bind(server, host, port);
+      httpServer = server;
+      return bound;
+    } catch (error) {
+      runner = undefined;
+      await jobs.stop();
+      throw error;
+    }
+  }
+
+  async function shutDown(): Promise<void> {
+    await listening?.catch(() => undefined);
+    const server = httpServer;
+    if (server !== undefined) {
+      await new Promise<void>((resolve) => {
+        server.close(() => resolve());
+        server.closeIdleConnections();
+      });
+    }
+    await Promise.allSettled([...inProgress]);
+    // The webhook delivery loop (ARC-0064) stops here, before the runner releases the lease.
+    await runner?.stop();
+    await (adapter as NonNullable<typeof adapter>).close();
+  }
+
+  return Object.freeze({
+    handler,
+    listen(): Promise<ListeningAddress> {
+      if (closing !== undefined) return Promise.reject(new Error("createServer: listen() was called after close()"));
+      if (listening !== undefined) return Promise.reject(new Error("createServer: listen() has already been called"));
+      listening = start();
+      return listening;
+    },
+    close(): Promise<void> {
+      closing ??= shutDown();
+      return closing;
+    },
+  });
+}

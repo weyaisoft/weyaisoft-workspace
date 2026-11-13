@@ -60,6 +60,8 @@ export interface PendingJob {
 
 /** The adapter with what the package's own modules and tests use beside the storage operations. */
 export interface SqliteAdapter extends SqliteStorage {
+  /** The clock each operation reads its time from. */
+  readonly clock: SqliteClock;
   /** Runs `fn` as one operation with this context: in turn with the others, all at once or not at all. */
   transact<R>(context: OperationContext, fn: (tx: Transaction) => Promise<R>): Promise<R>;
   /** The pending jobs, earliest due first. It reads the file directly, so it may be called only between operations. */
@@ -507,6 +509,7 @@ export function openSqliteStorage(options: SqliteStorageOptions): SqliteAdapter 
   const NEXT_JOB = `SELECT "id", "runAt", "job" FROM ${quoted(JOBS_TABLE)} ORDER BY "runAt", "seq"`;
 
   return Object.freeze({
+    clock,
     operations,
     transact,
     pendingJobs(): PendingJob[] {
@@ -543,8 +546,18 @@ export function openSqliteStorage(options: SqliteStorageOptions): SqliteAdapter 
   });
 }
 
+/** The adapter behind each storage createSqliteStorage returned, so the server can run the jobs and read the clock. */
+const adapters = new WeakMap<object, SqliteAdapter>();
+
+/** The adapter behind a storage createSqliteStorage returned, or undefined for anything else. */
+export function adapterOf(storage: unknown): SqliteAdapter | undefined {
+  return storage !== null && typeof storage === "object" ? adapters.get(storage) : undefined;
+}
+
 /** The SQLite storage over the database file at `path` (ARC-0058, ARC-0060). */
 export function createSqliteStorage(options: SqliteStorageOptions): SqliteStorage {
   const adapter = openSqliteStorage(options);
-  return Object.freeze({ operations: adapter.operations, close: adapter.close });
+  const storage: SqliteStorage = Object.freeze({ operations: adapter.operations, close: adapter.close });
+  adapters.set(storage, adapter);
+  return storage;
 }
