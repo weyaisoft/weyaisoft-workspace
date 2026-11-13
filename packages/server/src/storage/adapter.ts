@@ -412,6 +412,8 @@ export function runJob(tx: Transaction, job: ScheduledJob): Promise<unknown> {
       return flows.sweepSessions(tx);
     case "sweepAuthCodes":
       return flows.sweepAuthCodes(tx);
+    case "organizationCleanupBatch":
+      return flows.organizationCleanupBatch(tx, job.organizationId);
     default:
       throw new Error("the job names an operation that is not a job");
   }

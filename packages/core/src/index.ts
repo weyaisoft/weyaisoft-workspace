@@ -66,7 +66,16 @@ export { createAuthProxy } from "./proxy/index.js";
 export type { AuthProxy, AuthProxyExtras, AuthProxyOptions, ClientAddress } from "./proxy/index.js";
 
 export { LIST_USERS_PAGE_LIMIT, createAuthApi } from "./api/index.js";
-export type { AuthApi, AuthApiStorage, AuthApiUser, AuthUserPage, ListUsersOptions, PublicUser } from "./api/index.js";
+export type {
+  AuthApi,
+  AuthApiMembership,
+  AuthApiOrganization,
+  AuthApiStorage,
+  AuthApiUser,
+  AuthUserPage,
+  ListUsersOptions,
+  PublicUser,
+} from "./api/index.js";
 
 export type { Logger, LogSink } from "./log/index.js";
 export { AuthError, ERROR_CODES } from "./errors/index.js";

@@ -115,7 +115,7 @@ function jsonCopy(value: unknown, caller: string, ancestors: Set<object>): JsonV
 }
 
 /** A checked copy of a metadata argument: a plain JSON object, never an array or a primitive. */
-function metadataCopy(value: unknown, caller: string): Metadata {
+export function metadataCopy(value: unknown, caller: string): Metadata {
   if (value === null || typeof value !== "object" || Array.isArray(value)) throw metadataError(caller);
   return jsonCopy(value, caller, new Set()) as Metadata;
 }
@@ -219,7 +219,7 @@ export async function getUser(tx: Transaction, userId: string): Promise<UserDoc 
   return tx.get("users", userId);
 }
 
-function toBase64url(text: string): string {
+export function toBase64url(text: string): string {
   let binary = "";
   for (const byte of new TextEncoder().encode(text)) binary += String.fromCharCode(byte);
   return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
@@ -337,7 +337,7 @@ const BANNED_CURSOR_PREFIX = "banned.";
 const EVENTS_CURSOR_PREFIX = "events.";
 const BAN_TIME = /^(0|[1-9][0-9]{0,15})$/;
 
-function fromBase64url(body: string): string | null {
+export function fromBase64url(body: string): string | null {
   if (!BASE64URL.test(body)) return null;
   try {
     const binary = atob(body.replace(/-/g, "+").replace(/_/g, "/"));

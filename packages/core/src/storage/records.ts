@@ -40,8 +40,22 @@ export const AUTH_EVENT_TYPES = Object.freeze([
   "account_unlinked",
   "passkey_added",
   "passkey_removed",
+  "organization_created",
+  "organization_deleted",
+  "member_added",
+  "member_removed",
+  "member_role_changed",
 ] as const);
 export type AuthEventType = (typeof AUTH_EVENT_TYPES)[number];
+
+/** The auth events about an organisation (ARC-0087): each carries the organisation's id, and no other event does. */
+export const ORGANIZATION_EVENT_TYPES = Object.freeze([
+  "organization_created",
+  "organization_deleted",
+  "member_added",
+  "member_removed",
+  "member_role_changed",
+] as const satisfies readonly AuthEventType[]);
 
 /** users. The document id (`_id`) is the user's id. */
 export interface UserFields {
@@ -56,6 +70,8 @@ export interface UserFields {
   privateMetadata: Metadata;
   /** The email of the user's primary account, the earliest linked; display data only (ARC-0044). */
   email?: string | undefined;
+  /** The organisation the user's last session had active, where a new session starts (ARC-0081, ARC-0083). */
+  lastActiveOrganizationId?: string | undefined;
 }
 
 /**
@@ -114,6 +130,8 @@ export interface SessionFields {
   currentNonceHashes: readonly string[];
   previousNonceHash?: string | undefined;
   previousUsedAt?: number | undefined;
+  /** The session's active organisation, if any (ARC-0081, ARC-0083). */
+  activeOrganizationId?: string | undefined;
 }
 
 /** rateLimits: one fixed window per key. */
@@ -135,7 +153,8 @@ export interface CleanupJobFields {
  * set only on an event an admin route wrote: the admin who acted, beside `userId`, the user the event is about. Such a
  * row belongs to the actor, so deleting the user it names keeps it until it expires (ARC-0045). `provider` and
  * `providerUserId` are set only on account_linked and account_unlinked: the provider account that was linked or
- * unlinked, with the bounds of the account fields (ARC-0048).
+ * unlinked, with the bounds of the account fields (ARC-0048). `organizationId` is set on the organisation events, and
+ * only those (ORGANIZATION_EVENT_TYPES, ARC-0087).
  */
 export interface AuthEventFields {
   type: AuthEventType;
@@ -145,6 +164,7 @@ export interface AuthEventFields {
   actorUserId?: string | undefined;
   provider?: string | undefined;
   providerUserId?: string | undefined;
+  organizationId?: string | undefined;
   at: number;
   expiresAt: number;
 }
@@ -210,6 +230,110 @@ export function isPasskeyName(value: unknown): value is string {
   return true;
 }
 
+/**
+ * organizations: a group of an app's users (ARC-0081). `slug` is unique (isOrganizationSlug), `name` is display text
+ * (isOrganizationName), `imageUrl` an https URL or null (isOrganizationImageUrl). `createdBy` is the user who created
+ * it, kept after that user leaves or is deleted. publicMetadata and privateMetadata are set by the server API only.
+ */
+export interface OrganizationFields {
+  name: string;
+  slug: string;
+  imageUrl: string | null;
+  createdBy: string;
+  createdAt: number;
+  updatedAt: number;
+  publicMetadata: Metadata;
+  privateMetadata: Metadata;
+}
+
+/**
+ * memberships: one user in one organisation with one role (ARC-0081). `role` is a key of organizations.roles when it
+ * was written; a role that has since left the config holds no permissions (ARC-0082). One row per organisation and user.
+ */
+export interface MembershipFields {
+  organizationId: string;
+  userId: string;
+  role: string;
+  createdAt: number;
+  updatedAt: number;
+}
+
+/**
+ * invitations: a single-use link to join an organisation with a role (ARC-0081). `tokenHash` is the SHA-256 of the
+ * token in base64url, never the token. A row is deleted when it is accepted or revoked, and a sweep removes expired ones.
+ */
+export interface InvitationFields {
+  organizationId: string;
+  role: string;
+  tokenHash: string;
+  invitedBy: string;
+  createdAt: number;
+  expiresAt: number;
+}
+
+/** The longest organisation slug, in characters. */
+export const MAX_ORGANIZATION_SLUG_LENGTH = 40;
+/** The longest organisation name, in characters (code points). */
+export const MAX_ORGANIZATION_NAME_LENGTH = 64;
+/** The longest organisation image URL, in characters. */
+export const MAX_ORGANIZATION_IMAGE_URL_LENGTH = 2048;
+
+const ORGANIZATION_SLUG = /^[a-z0-9-]{1,40}$/;
+const VISIBLE_ASCII = /^[\x21-\x7e]+$/;
+
+/** True for an organisation slug (ARC-0081): 1 to 40 characters, each a lower-case letter a to z, a digit or -. */
+export function isOrganizationSlug(value: unknown): value is string {
+  return typeof value === "string" && ORGANIZATION_SLUG.test(value);
+}
+
+/** True for display text of 1 to `max` code points with no control character and no unpaired surrogate. */
+function isDisplayText(value: unknown, max: number): value is string {
+  if (typeof value !== "string" || value.length === 0) return false;
+  let count = 0;
+  for (const character of value) {
+    count += 1;
+    if (count > max) return false;
+    const point = character.codePointAt(0) as number;
+    if (point < 0x20 || (point >= 0x7f && point <= 0x9f) || (point >= 0xd800 && point <= 0xdfff)) return false;
+  }
+  return true;
+}
+
+/** True for an organisation name: 1 to 64 characters, counted as code points, with no control character. */
+export function isOrganizationName(value: unknown): value is string {
+  return isDisplayText(value, MAX_ORGANIZATION_NAME_LENGTH);
+}
+
+/**
+ * True for an organisation image URL: null, or an absolute https URL of at most 2,048 visible ASCII characters (U+0021
+ * to U+007E), so it can be shown as an image source and never runs as a script.
+ */
+export function isOrganizationImageUrl(value: unknown): value is string | null {
+  if (value === null) return true;
+  if (typeof value !== "string" || value.length > MAX_ORGANIZATION_IMAGE_URL_LENGTH || !VISIBLE_ASCII.test(value)) return false;
+  try {
+    return new URL(value).protocol === "https:";
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * The five system permissions core fixes (ARC-0082). A role in organizations.roles holds some of these and app
+ * permissions of the form feature:action; the operations check only these five.
+ */
+export const SYSTEM_PERMISSIONS = Object.freeze([
+  "org:profile:manage",
+  "org:profile:delete",
+  "org:memberships:read",
+  "org:memberships:manage",
+  "org:invitations:manage",
+] as const);
+export type SystemPermission = (typeof SYSTEM_PERMISSIONS)[number];
+
+/** A role key (ARC-0082): a lower-case letter, then lower-case letters, digits, - and _, at most 32 characters. */
+export const ROLE_KEY_PATTERN = /^[a-z][a-z0-9_-]{0,31}$/;
+
 /** The tables and the fields of a row in each. */
 export interface TableFields {
   users: UserFields;
@@ -220,10 +344,25 @@ export interface TableFields {
   authEvents: AuthEventFields;
   authCodes: AuthCodeFields;
   passkeys: PasskeyFields;
+  organizations: OrganizationFields;
+  memberships: MembershipFields;
+  invitations: InvitationFields;
 }
 export type TableName = keyof TableFields;
 
-export const TABLE_NAMES = Object.freeze(["users", "accounts", "sessions", "rateLimits", "cleanupJobs", "authEvents", "authCodes", "passkeys"] as const);
+export const TABLE_NAMES = Object.freeze([
+  "users",
+  "accounts",
+  "sessions",
+  "rateLimits",
+  "cleanupJobs",
+  "authEvents",
+  "authCodes",
+  "passkeys",
+  "organizations",
+  "memberships",
+  "invitations",
+] as const);
 
 /** A stored row: its fields, its document id and the time it was inserted. */
 export type Doc<T extends TableName> = Readonly<TableFields[T]> & {
@@ -239,6 +378,9 @@ export type CleanupJobDoc = Doc<"cleanupJobs">;
 export type AuthEventDoc = Doc<"authEvents">;
 export type AuthCodeDoc = Doc<"authCodes">;
 export type PasskeyDoc = Doc<"passkeys">;
+export type OrganizationDoc = Doc<"organizations">;
+export type MembershipDoc = Doc<"memberships">;
+export type InvitationDoc = Doc<"invitations">;
 
 /**
  * Index names and their fields, in order. `by_creationTime` is not a schema index: every table has it, ordered by
@@ -272,6 +414,19 @@ export const INDEXES = Object.freeze({
   }),
   authCodes: Object.freeze({ by_codeHash: ["codeHash"], by_expiresAt: ["expiresAt"], by_creationTime: ["_creationTime"] }),
   passkeys: Object.freeze({ by_userId: ["userId"], by_credentialIdHash: ["credentialIdHash"], by_creationTime: ["_creationTime"] }),
+  organizations: Object.freeze({ by_slug: ["slug"], by_creationTime: ["_creationTime"] }),
+  memberships: Object.freeze({
+    by_organizationId_userId: ["organizationId", "userId"],
+    by_userId: ["userId"],
+    by_organizationId: ["organizationId"],
+    by_creationTime: ["_creationTime"],
+  }),
+  invitations: Object.freeze({
+    by_tokenHash: ["tokenHash"],
+    by_organizationId: ["organizationId"],
+    by_expiresAt: ["expiresAt"],
+    by_creationTime: ["_creationTime"],
+  }),
 } as const);
 
 export type IndexName<T extends TableName> = keyof (typeof INDEXES)[T] & string;
@@ -282,4 +437,7 @@ export const UNIQUE_INDEXES = Object.freeze({
   sessions: Object.freeze(["by_sessionId"] as const),
   authCodes: Object.freeze(["by_codeHash"] as const),
   passkeys: Object.freeze(["by_credentialIdHash"] as const),
+  organizations: Object.freeze(["by_slug"] as const),
+  memberships: Object.freeze(["by_organizationId_userId"] as const),
+  invitations: Object.freeze(["by_tokenHash"] as const),
 } as const);

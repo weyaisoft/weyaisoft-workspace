@@ -4,11 +4,12 @@
 // transaction, so the event exists exactly when the change it records committed, and sweepAuthEvents removes expired
 // rows behind the cleanupJobs record `authevents_sweep`. recordEvent refuses an event that names a session;
 // recordSessionEvent writes those, is no flow or operation, and is called only by writeSessionEvents (purge.ts). The
-// row holds only type, userId, sessionId, reason, actorUserId, provider, providerUserId, at and expiresAt: the writer
+// row holds only type, userId, sessionId, reason, actorUserId, provider, providerUserId, organizationId, at and expiresAt: the writer
 // refuses any other field in the event, so a token, a token hash, a secret, an address or a redirect value cannot be
 // passed in. provider and providerUserId belong to account_linked and account_unlinked alone, which must carry both,
 // with the bounds of the account fields (ARC-0048). passkey_added and passkey_removed carry the user only, never a
-// credential id, key or counter (ARC-0077). actorUserId is a
+// credential id, key or counter (ARC-0077). The organisation events (ORGANIZATION_EVENT_TYPES) must carry
+// organizationId, and no other event may (ARC-0087). actorUserId is a
 // separate, optional argument that only the admin flows pass (ARC-0045): the admin who made the change. `at` is tx.now() and `expiresAt` is `at`
 // plus the retention setting in force at that moment; changing the setting rewrites no row already written. A wrong
 // argument is a fault in the calling code, never request input, so it throws a TypeError that names the field and never
@@ -16,7 +17,14 @@
 // buckets in route code (src/audit), because this file may not import the bucket helpers.
 
 import type { AuthEventInput, RecordEventOutcome, SweepOutcome } from "../operations.js";
-import { AUTH_EVENT_TYPES, REVOKE_REASONS, type AuthEventFields, type AuthEventType, type RevokeReason } from "../records.js";
+import {
+  AUTH_EVENT_TYPES,
+  ORGANIZATION_EVENT_TYPES,
+  REVOKE_REASONS,
+  type AuthEventFields,
+  type AuthEventType,
+  type RevokeReason,
+} from "../records.js";
 import type { Transaction } from "../transaction.js";
 
 /** The key of the singleton cleanupJobs record that holds the id of the pending event sweep job. */
@@ -28,8 +36,9 @@ export const EVENT_SWEEP_IDLE_DELAY_MS = 600_000;
 
 const EVENT_TYPES: ReadonlySet<string> = new Set(AUTH_EVENT_TYPES);
 const REASONS: ReadonlySet<string> = new Set(REVOKE_REASONS);
-const ALLOWED_FIELDS: ReadonlySet<string | symbol> = new Set(["type", "userId", "sessionId", "reason", "provider", "providerUserId"]);
+const ALLOWED_FIELDS: ReadonlySet<string | symbol> = new Set(["type", "userId", "sessionId", "reason", "provider", "providerUserId", "organizationId"]);
 const ACCOUNT_EVENTS: ReadonlySet<string> = new Set(["account_linked", "account_unlinked"]);
+const ORGANIZATION_EVENTS: ReadonlySet<string> = new Set(ORGANIZATION_EVENT_TYPES);
 /** The provider id grammar of ARC-0043, which an event's provider follows as an account's does (ARC-0048). */
 const PROVIDER_ID = /^[a-z][a-z0-9]{1,31}$/;
 /** The longest providerUserId an event holds, the account field's bound (ARC-0040, ARC-0048). */
@@ -44,12 +53,14 @@ function requireNonEmptyString(value: unknown, name: string): asserts value is s
  * locals, and the checks and the write use those copies, so a getter cannot answer differently the second time. A
  * property that is present but undefined counts as not given.
  */
-function checkedFields(event: unknown): Pick<AuthEventFields, "type" | "userId" | "sessionId" | "reason" | "provider" | "providerUserId"> {
+function checkedFields(
+  event: unknown,
+): Pick<AuthEventFields, "type" | "userId" | "sessionId" | "reason" | "provider" | "providerUserId" | "organizationId"> {
   if (event === null || typeof event !== "object") throw new TypeError("recordEvent: event must be an object");
   for (const key of Reflect.ownKeys(event)) {
     if (!ALLOWED_FIELDS.has(key)) {
       const named = typeof key === "symbol" ? "a symbol property" : `the property "${key}"`;
-      throw new TypeError(`recordEvent: event may hold only type, userId, sessionId, reason, provider and providerUserId, not ${named}`);
+      throw new TypeError(`recordEvent: event may hold only type, userId, sessionId, reason, provider, providerUserId and organizationId, not ${named}`);
     }
   }
   const source = event as Record<string, unknown>;
@@ -59,6 +70,7 @@ function checkedFields(event: unknown): Pick<AuthEventFields, "type" | "userId" 
   const reason = source.reason;
   const provider = source.provider;
   const providerUserId = source.providerUserId;
+  const organizationId = source.organizationId;
 
   if (typeof type !== "string" || !EVENT_TYPES.has(type)) throw new TypeError("recordEvent: type must be one of the auth event types");
   if (userId !== undefined) requireNonEmptyString(userId, "userId");
@@ -76,6 +88,8 @@ function checkedFields(event: unknown): Pick<AuthEventFields, "type" | "userId" 
   } else if (provider !== undefined || providerUserId !== undefined) {
     throw new TypeError("recordEvent: provider and providerUserId are allowed only on account_linked and account_unlinked");
   }
+  if (ORGANIZATION_EVENTS.has(type)) requireNonEmptyString(organizationId, "organizationId");
+  else if (organizationId !== undefined) throw new TypeError("recordEvent: organizationId is allowed only on the organisation events");
 
   return {
     type: type as AuthEventType,
@@ -84,6 +98,7 @@ function checkedFields(event: unknown): Pick<AuthEventFields, "type" | "userId" 
     ...(reason === undefined ? {} : { reason: reason as RevokeReason }),
     ...(provider === undefined ? {} : { provider: provider as string }),
     ...(providerUserId === undefined ? {} : { providerUserId: providerUserId as string }),
+    ...(organizationId === undefined ? {} : { organizationId: organizationId as string }),
   };
 }
 

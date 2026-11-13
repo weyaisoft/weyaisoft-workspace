@@ -53,6 +53,18 @@ export function storageDouble(): { storage: AuthApiStorage; calls: DoubleCall[] 
     setPublicMetadata: async (...args) => (record("setPublicMetadata", args), { outcome: "updated" }),
     setPrivateMetadata: async (...args) => (record("setPrivateMetadata", args), { outcome: "updated" }),
     deleteUserStart: async (...args) => (record("deleteUserStart", args), { outcome: "started" }),
+    // The organisation operations answer not_found or an empty page: these tests reach the user methods.
+    createOrganization: async (...args) => (record("createOrganization", args), { outcome: "user_not_found" }),
+    getOrganization: async (...args) => (record("getOrganization", args), { outcome: "not_found" }),
+    listOrganizations: async (...args) => (record("listOrganizations", args), { organizations: [], nextCursor: null }),
+    updateOrganization: async (...args) => (record("updateOrganization", args), { outcome: "not_found" }),
+    deleteOrganization: async (...args) => (record("deleteOrganization", args), { outcome: "not_found" }),
+    addMember: async (...args) => (record("addMember", args), { outcome: "not_found" }),
+    setMemberRole: async (...args) => (record("setMemberRole", args), { outcome: "not_found" }),
+    removeMember: async (...args) => (record("removeMember", args), { outcome: "not_found" }),
+    listMembers: async (...args) => (record("listMembers", args), { outcome: "not_found" }),
+    setOrganizationPublicMetadata: async (...args) => (record("setOrganizationPublicMetadata", args), { outcome: "not_found" }),
+    setOrganizationPrivateMetadata: async (...args) => (record("setOrganizationPrivateMetadata", args), { outcome: "not_found" }),
   };
   return { storage, calls };
 }

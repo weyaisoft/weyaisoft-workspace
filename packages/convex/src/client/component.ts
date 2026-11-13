@@ -17,7 +17,7 @@ import {
   type FunctionReturnType,
 } from "convex/server";
 import type { AuthApiStorage, AuthConfig } from "@evo-auth/core";
-import type { Hooks, StorageSettings } from "@evo-auth/core/storage";
+import type { Hooks, OrganizationActor, OrganizationPolicy, StorageSettings } from "@evo-auth/core/storage";
 import type { ComponentApi } from "../component/_generated/component.js";
 import { requireValidatedConfig } from "./validated.js";
 
@@ -163,8 +163,35 @@ export function bindComponent(ctx: ComponentCtx, settings: StorageSettings, hook
   });
 }
 
+/** An organisation actor copied member by member, so nothing else rides along. */
+export function plainActor(actor: OrganizationActor): OrganizationActor {
+  return actor.kind === "app" ? { kind: "app" } : { kind: actor.kind, userId: actor.userId };
+}
+
+/** The policy as a component function's validator takes it: plain, writable lists. */
+type PlainPolicy = {
+  roles: Record<string, string[]>;
+  creatorRole: string;
+  creation: "anyone" | "admins";
+  adminUserIds: string[];
+  createLimit: { limit: number; windowSeconds: number };
+};
+
+/** An organisation policy copied member by member: the roles' permission lists, the creation rule and the bucket. */
+export function plainPolicy(policy: OrganizationPolicy): PlainPolicy {
+  const roles: Record<string, string[]> = {};
+  for (const key of Object.keys(policy.roles)) roles[key] = [...(policy.roles[key] ?? [])];
+  return {
+    roles,
+    creatorRole: policy.creatorRole,
+    creation: policy.creation,
+    adminUserIds: [...policy.adminUserIds],
+    createLimit: { limit: policy.createLimit.limit, windowSeconds: policy.createLimit.windowSeconds },
+  };
+}
+
 /**
- * The server API's storage operations over a binding: exactly the nine AuthApiStorage names, each calling the component
+ * The server API's storage operations over a binding: exactly the AuthApiStorage names, each calling the component
  * function of the same name and returning its outcome unchanged.
  */
 export function serverOperations(component: EvoAuthComponent, binding: Binding): AuthApiStorage {
@@ -179,5 +206,40 @@ export function serverOperations(component: EvoAuthComponent, binding: Binding):
     setPublicMetadata: (userId, metadata) => binding.mutate("setPublicMetadata", mutations.setPublicMetadata, { userId, metadata }),
     setPrivateMetadata: (userId, metadata) => binding.mutate("setPrivateMetadata", mutations.setPrivateMetadata, { userId, metadata }),
     deleteUserStart: (userId) => binding.mutate("deleteUserStart", mutations.deleteUserStart, { userId }),
+    createOrganization: (actor, createdBy, input, policy) =>
+      binding.mutate("createOrganization", mutations.createOrganization, {
+        actor: plainActor(actor),
+        createdBy,
+        input: { name: input.name, slug: input.slug, imageUrl: input.imageUrl },
+        policy: plainPolicy(policy),
+      }),
+    getOrganization: (actor, organizationId, policy) =>
+      binding.query(queries.getOrganization, { actor: plainActor(actor), organizationId, policy: plainPolicy(policy) }),
+    listOrganizations: (cursor, limit) => binding.query(queries.listOrganizations, { cursor, limit }),
+    updateOrganization: (actor, organizationId, changes, policy) =>
+      binding.mutate("updateOrganization", mutations.updateOrganization, {
+        actor: plainActor(actor),
+        organizationId,
+        changes: {
+          ...(changes.name === undefined ? {} : { name: changes.name }),
+          ...(changes.slug === undefined ? {} : { slug: changes.slug }),
+          ...(changes.imageUrl === undefined ? {} : { imageUrl: changes.imageUrl }),
+        },
+        policy: plainPolicy(policy),
+      }),
+    deleteOrganization: (actor, organizationId, policy) =>
+      binding.mutate("deleteOrganization", mutations.deleteOrganization, { actor: plainActor(actor), organizationId, policy: plainPolicy(policy) }),
+    addMember: (actor, organizationId, userId, role, policy) =>
+      binding.mutate("addMember", mutations.addMember, { actor: plainActor(actor), organizationId, userId, role, policy: plainPolicy(policy) }),
+    setMemberRole: (actor, organizationId, userId, role, policy) =>
+      binding.mutate("setMemberRole", mutations.setMemberRole, { actor: plainActor(actor), organizationId, userId, role, policy: plainPolicy(policy) }),
+    removeMember: (actor, organizationId, userId, policy) =>
+      binding.mutate("removeMember", mutations.removeMember, { actor: plainActor(actor), organizationId, userId, policy: plainPolicy(policy) }),
+    listMembers: (actor, organizationId, cursor, policy) =>
+      binding.query(queries.listMembers, { actor: plainActor(actor), organizationId, cursor, policy: plainPolicy(policy) }),
+    setOrganizationPublicMetadata: (organizationId, metadata) =>
+      binding.mutate("setOrganizationPublicMetadata", mutations.setOrganizationPublicMetadata, { organizationId, metadata }),
+    setOrganizationPrivateMetadata: (organizationId, metadata) =>
+      binding.mutate("setOrganizationPrivateMetadata", mutations.setOrganizationPrivateMetadata, { organizationId, metadata }),
   } satisfies AuthApiStorage);
 }

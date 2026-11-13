@@ -24,10 +24,14 @@ import type { FunctionReference } from "convex/server";
 export type ComponentApi<Name extends string | undefined = string | undefined> =
   {
     mutations: {
-      addPasskey: FunctionReference<
+      addMember: FunctionReference<
         "mutation",
         "internal",
         {
+          actor:
+            | { kind: "member"; userId: string }
+            | { kind: "admin"; userId: string }
+            | { kind: "app" };
           hooks: {
             onSignIn?: import("convex/server").FunctionHandle_future<
               "mutation",
@@ -42,6 +46,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   deletedAt?: number;
                   displayName: string;
                   email?: string;
+                  lastActiveOrganizationId?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -62,6 +67,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   deletedAt?: number;
                   displayName: string;
                   email?: string;
+                  lastActiveOrganizationId?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -82,6 +88,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   deletedAt?: number;
                   displayName: string;
                   email?: string;
+                  lastActiveOrganizationId?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -102,6 +109,119 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   deletedAt?: number;
                   displayName: string;
                   email?: string;
+                  lastActiveOrganizationId?: string;
+                  privateMetadata: Record<string, any>;
+                  publicMetadata: Record<string, any>;
+                  revokedAllAt?: number;
+                  updatedAt: number;
+                };
+              },
+              any
+            >;
+          };
+          organizationId: string;
+          policy: {
+            adminUserIds: Array<string>;
+            createLimit: { limit: number; windowSeconds: number };
+            creation: "anyone" | "admins";
+            creatorRole: string;
+            roles: Record<string, Array<string>>;
+          };
+          role: string;
+          settings: {
+            authEventsRetentionSeconds: number;
+            refreshReuseGraceSeconds: number;
+            sessionLifetimeSeconds: number;
+            sessionRefreshLimit: { limit: number; windowSeconds: number };
+            signInAccountLimit: { limit: number; windowSeconds: number };
+          };
+          userId: string;
+        },
+        any,
+        Name
+      >;
+      addPasskey: FunctionReference<
+        "mutation",
+        "internal",
+        {
+          hooks: {
+            onSignIn?: import("convex/server").FunctionHandle_future<
+              "mutation",
+              {
+                sessionId: string;
+                user: {
+                  _creationTime: number;
+                  _id: string;
+                  avatarUrl: string | null;
+                  bannedAt?: number;
+                  createdAt: number;
+                  deletedAt?: number;
+                  displayName: string;
+                  email?: string;
+                  lastActiveOrganizationId?: string;
+                  privateMetadata: Record<string, any>;
+                  publicMetadata: Record<string, any>;
+                  revokedAllAt?: number;
+                  updatedAt: number;
+                };
+              },
+              any
+            >;
+            onUserCreated?: import("convex/server").FunctionHandle_future<
+              "mutation",
+              {
+                user: {
+                  _creationTime: number;
+                  _id: string;
+                  avatarUrl: string | null;
+                  bannedAt?: number;
+                  createdAt: number;
+                  deletedAt?: number;
+                  displayName: string;
+                  email?: string;
+                  lastActiveOrganizationId?: string;
+                  privateMetadata: Record<string, any>;
+                  publicMetadata: Record<string, any>;
+                  revokedAllAt?: number;
+                  updatedAt: number;
+                };
+              },
+              any
+            >;
+            onUserDeleted?: import("convex/server").FunctionHandle_future<
+              "mutation",
+              {
+                user: {
+                  _creationTime: number;
+                  _id: string;
+                  avatarUrl: string | null;
+                  bannedAt?: number;
+                  createdAt: number;
+                  deletedAt?: number;
+                  displayName: string;
+                  email?: string;
+                  lastActiveOrganizationId?: string;
+                  privateMetadata: Record<string, any>;
+                  publicMetadata: Record<string, any>;
+                  revokedAllAt?: number;
+                  updatedAt: number;
+                };
+              },
+              any
+            >;
+            onUserUpdated?: import("convex/server").FunctionHandle_future<
+              "mutation",
+              {
+                user: {
+                  _creationTime: number;
+                  _id: string;
+                  avatarUrl: string | null;
+                  bannedAt?: number;
+                  createdAt: number;
+                  deletedAt?: number;
+                  displayName: string;
+                  email?: string;
+                  lastActiveOrganizationId?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -154,6 +274,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   deletedAt?: number;
                   displayName: string;
                   email?: string;
+                  lastActiveOrganizationId?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -174,6 +295,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   deletedAt?: number;
                   displayName: string;
                   email?: string;
+                  lastActiveOrganizationId?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -194,6 +316,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   deletedAt?: number;
                   displayName: string;
                   email?: string;
+                  lastActiveOrganizationId?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -214,6 +337,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   deletedAt?: number;
                   displayName: string;
                   email?: string;
+                  lastActiveOrganizationId?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -254,6 +378,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   deletedAt?: number;
                   displayName: string;
                   email?: string;
+                  lastActiveOrganizationId?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -274,6 +399,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   deletedAt?: number;
                   displayName: string;
                   email?: string;
+                  lastActiveOrganizationId?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -294,6 +420,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   deletedAt?: number;
                   displayName: string;
                   email?: string;
+                  lastActiveOrganizationId?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -314,6 +441,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   deletedAt?: number;
                   displayName: string;
                   email?: string;
+                  lastActiveOrganizationId?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -350,11 +478,15 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
         any,
         Name
       >;
-      deleteUserStart: FunctionReference<
+      createOrganization: FunctionReference<
         "mutation",
         "internal",
         {
-          actorUserId?: string;
+          actor:
+            | { kind: "member"; userId: string }
+            | { kind: "admin"; userId: string }
+            | { kind: "app" };
+          createdBy: string;
           hooks: {
             onSignIn?: import("convex/server").FunctionHandle_future<
               "mutation",
@@ -369,6 +501,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   deletedAt?: number;
                   displayName: string;
                   email?: string;
+                  lastActiveOrganizationId?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -389,6 +522,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   deletedAt?: number;
                   displayName: string;
                   email?: string;
+                  lastActiveOrganizationId?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -409,6 +543,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   deletedAt?: number;
                   displayName: string;
                   email?: string;
+                  lastActiveOrganizationId?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -429,6 +564,232 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   deletedAt?: number;
                   displayName: string;
                   email?: string;
+                  lastActiveOrganizationId?: string;
+                  privateMetadata: Record<string, any>;
+                  publicMetadata: Record<string, any>;
+                  revokedAllAt?: number;
+                  updatedAt: number;
+                };
+              },
+              any
+            >;
+          };
+          input: { imageUrl: string | null; name: string; slug: string };
+          policy: {
+            adminUserIds: Array<string>;
+            createLimit: { limit: number; windowSeconds: number };
+            creation: "anyone" | "admins";
+            creatorRole: string;
+            roles: Record<string, Array<string>>;
+          };
+          settings: {
+            authEventsRetentionSeconds: number;
+            refreshReuseGraceSeconds: number;
+            sessionLifetimeSeconds: number;
+            sessionRefreshLimit: { limit: number; windowSeconds: number };
+            signInAccountLimit: { limit: number; windowSeconds: number };
+          };
+        },
+        any,
+        Name
+      >;
+      deleteOrganization: FunctionReference<
+        "mutation",
+        "internal",
+        {
+          actor:
+            | { kind: "member"; userId: string }
+            | { kind: "admin"; userId: string }
+            | { kind: "app" };
+          hooks: {
+            onSignIn?: import("convex/server").FunctionHandle_future<
+              "mutation",
+              {
+                sessionId: string;
+                user: {
+                  _creationTime: number;
+                  _id: string;
+                  avatarUrl: string | null;
+                  bannedAt?: number;
+                  createdAt: number;
+                  deletedAt?: number;
+                  displayName: string;
+                  email?: string;
+                  lastActiveOrganizationId?: string;
+                  privateMetadata: Record<string, any>;
+                  publicMetadata: Record<string, any>;
+                  revokedAllAt?: number;
+                  updatedAt: number;
+                };
+              },
+              any
+            >;
+            onUserCreated?: import("convex/server").FunctionHandle_future<
+              "mutation",
+              {
+                user: {
+                  _creationTime: number;
+                  _id: string;
+                  avatarUrl: string | null;
+                  bannedAt?: number;
+                  createdAt: number;
+                  deletedAt?: number;
+                  displayName: string;
+                  email?: string;
+                  lastActiveOrganizationId?: string;
+                  privateMetadata: Record<string, any>;
+                  publicMetadata: Record<string, any>;
+                  revokedAllAt?: number;
+                  updatedAt: number;
+                };
+              },
+              any
+            >;
+            onUserDeleted?: import("convex/server").FunctionHandle_future<
+              "mutation",
+              {
+                user: {
+                  _creationTime: number;
+                  _id: string;
+                  avatarUrl: string | null;
+                  bannedAt?: number;
+                  createdAt: number;
+                  deletedAt?: number;
+                  displayName: string;
+                  email?: string;
+                  lastActiveOrganizationId?: string;
+                  privateMetadata: Record<string, any>;
+                  publicMetadata: Record<string, any>;
+                  revokedAllAt?: number;
+                  updatedAt: number;
+                };
+              },
+              any
+            >;
+            onUserUpdated?: import("convex/server").FunctionHandle_future<
+              "mutation",
+              {
+                user: {
+                  _creationTime: number;
+                  _id: string;
+                  avatarUrl: string | null;
+                  bannedAt?: number;
+                  createdAt: number;
+                  deletedAt?: number;
+                  displayName: string;
+                  email?: string;
+                  lastActiveOrganizationId?: string;
+                  privateMetadata: Record<string, any>;
+                  publicMetadata: Record<string, any>;
+                  revokedAllAt?: number;
+                  updatedAt: number;
+                };
+              },
+              any
+            >;
+          };
+          organizationId: string;
+          policy: {
+            adminUserIds: Array<string>;
+            createLimit: { limit: number; windowSeconds: number };
+            creation: "anyone" | "admins";
+            creatorRole: string;
+            roles: Record<string, Array<string>>;
+          };
+          settings: {
+            authEventsRetentionSeconds: number;
+            refreshReuseGraceSeconds: number;
+            sessionLifetimeSeconds: number;
+            sessionRefreshLimit: { limit: number; windowSeconds: number };
+            signInAccountLimit: { limit: number; windowSeconds: number };
+          };
+        },
+        any,
+        Name
+      >;
+      deleteUserStart: FunctionReference<
+        "mutation",
+        "internal",
+        {
+          actorUserId?: string;
+          hooks: {
+            onSignIn?: import("convex/server").FunctionHandle_future<
+              "mutation",
+              {
+                sessionId: string;
+                user: {
+                  _creationTime: number;
+                  _id: string;
+                  avatarUrl: string | null;
+                  bannedAt?: number;
+                  createdAt: number;
+                  deletedAt?: number;
+                  displayName: string;
+                  email?: string;
+                  lastActiveOrganizationId?: string;
+                  privateMetadata: Record<string, any>;
+                  publicMetadata: Record<string, any>;
+                  revokedAllAt?: number;
+                  updatedAt: number;
+                };
+              },
+              any
+            >;
+            onUserCreated?: import("convex/server").FunctionHandle_future<
+              "mutation",
+              {
+                user: {
+                  _creationTime: number;
+                  _id: string;
+                  avatarUrl: string | null;
+                  bannedAt?: number;
+                  createdAt: number;
+                  deletedAt?: number;
+                  displayName: string;
+                  email?: string;
+                  lastActiveOrganizationId?: string;
+                  privateMetadata: Record<string, any>;
+                  publicMetadata: Record<string, any>;
+                  revokedAllAt?: number;
+                  updatedAt: number;
+                };
+              },
+              any
+            >;
+            onUserDeleted?: import("convex/server").FunctionHandle_future<
+              "mutation",
+              {
+                user: {
+                  _creationTime: number;
+                  _id: string;
+                  avatarUrl: string | null;
+                  bannedAt?: number;
+                  createdAt: number;
+                  deletedAt?: number;
+                  displayName: string;
+                  email?: string;
+                  lastActiveOrganizationId?: string;
+                  privateMetadata: Record<string, any>;
+                  publicMetadata: Record<string, any>;
+                  revokedAllAt?: number;
+                  updatedAt: number;
+                };
+              },
+              any
+            >;
+            onUserUpdated?: import("convex/server").FunctionHandle_future<
+              "mutation",
+              {
+                user: {
+                  _creationTime: number;
+                  _id: string;
+                  avatarUrl: string | null;
+                  bannedAt?: number;
+                  createdAt: number;
+                  deletedAt?: number;
+                  displayName: string;
+                  email?: string;
+                  lastActiveOrganizationId?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -469,6 +830,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   deletedAt?: number;
                   displayName: string;
                   email?: string;
+                  lastActiveOrganizationId?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -489,6 +851,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   deletedAt?: number;
                   displayName: string;
                   email?: string;
+                  lastActiveOrganizationId?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -509,6 +872,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   deletedAt?: number;
                   displayName: string;
                   email?: string;
+                  lastActiveOrganizationId?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -529,6 +893,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   deletedAt?: number;
                   displayName: string;
                   email?: string;
+                  lastActiveOrganizationId?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -569,6 +934,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   deletedAt?: number;
                   displayName: string;
                   email?: string;
+                  lastActiveOrganizationId?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -589,6 +955,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   deletedAt?: number;
                   displayName: string;
                   email?: string;
+                  lastActiveOrganizationId?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -609,6 +976,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   deletedAt?: number;
                   displayName: string;
                   email?: string;
+                  lastActiveOrganizationId?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -629,6 +997,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   deletedAt?: number;
                   displayName: string;
                   email?: string;
+                  lastActiveOrganizationId?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -679,6 +1048,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   deletedAt?: number;
                   displayName: string;
                   email?: string;
+                  lastActiveOrganizationId?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -699,6 +1069,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   deletedAt?: number;
                   displayName: string;
                   email?: string;
+                  lastActiveOrganizationId?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -719,6 +1090,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   deletedAt?: number;
                   displayName: string;
                   email?: string;
+                  lastActiveOrganizationId?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -739,6 +1111,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   deletedAt?: number;
                   displayName: string;
                   email?: string;
+                  lastActiveOrganizationId?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -756,6 +1129,117 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
             sessionRefreshLimit: { limit: number; windowSeconds: number };
             signInAccountLimit: { limit: number; windowSeconds: number };
           };
+        },
+        any,
+        Name
+      >;
+      leaveOrganization: FunctionReference<
+        "mutation",
+        "internal",
+        {
+          hooks: {
+            onSignIn?: import("convex/server").FunctionHandle_future<
+              "mutation",
+              {
+                sessionId: string;
+                user: {
+                  _creationTime: number;
+                  _id: string;
+                  avatarUrl: string | null;
+                  bannedAt?: number;
+                  createdAt: number;
+                  deletedAt?: number;
+                  displayName: string;
+                  email?: string;
+                  lastActiveOrganizationId?: string;
+                  privateMetadata: Record<string, any>;
+                  publicMetadata: Record<string, any>;
+                  revokedAllAt?: number;
+                  updatedAt: number;
+                };
+              },
+              any
+            >;
+            onUserCreated?: import("convex/server").FunctionHandle_future<
+              "mutation",
+              {
+                user: {
+                  _creationTime: number;
+                  _id: string;
+                  avatarUrl: string | null;
+                  bannedAt?: number;
+                  createdAt: number;
+                  deletedAt?: number;
+                  displayName: string;
+                  email?: string;
+                  lastActiveOrganizationId?: string;
+                  privateMetadata: Record<string, any>;
+                  publicMetadata: Record<string, any>;
+                  revokedAllAt?: number;
+                  updatedAt: number;
+                };
+              },
+              any
+            >;
+            onUserDeleted?: import("convex/server").FunctionHandle_future<
+              "mutation",
+              {
+                user: {
+                  _creationTime: number;
+                  _id: string;
+                  avatarUrl: string | null;
+                  bannedAt?: number;
+                  createdAt: number;
+                  deletedAt?: number;
+                  displayName: string;
+                  email?: string;
+                  lastActiveOrganizationId?: string;
+                  privateMetadata: Record<string, any>;
+                  publicMetadata: Record<string, any>;
+                  revokedAllAt?: number;
+                  updatedAt: number;
+                };
+              },
+              any
+            >;
+            onUserUpdated?: import("convex/server").FunctionHandle_future<
+              "mutation",
+              {
+                user: {
+                  _creationTime: number;
+                  _id: string;
+                  avatarUrl: string | null;
+                  bannedAt?: number;
+                  createdAt: number;
+                  deletedAt?: number;
+                  displayName: string;
+                  email?: string;
+                  lastActiveOrganizationId?: string;
+                  privateMetadata: Record<string, any>;
+                  publicMetadata: Record<string, any>;
+                  revokedAllAt?: number;
+                  updatedAt: number;
+                };
+              },
+              any
+            >;
+          };
+          organizationId: string;
+          policy: {
+            adminUserIds: Array<string>;
+            createLimit: { limit: number; windowSeconds: number };
+            creation: "anyone" | "admins";
+            creatorRole: string;
+            roles: Record<string, Array<string>>;
+          };
+          settings: {
+            authEventsRetentionSeconds: number;
+            refreshReuseGraceSeconds: number;
+            sessionLifetimeSeconds: number;
+            sessionRefreshLimit: { limit: number; windowSeconds: number };
+            signInAccountLimit: { limit: number; windowSeconds: number };
+          };
+          userId: string;
         },
         any,
         Name
@@ -778,6 +1262,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   deletedAt?: number;
                   displayName: string;
                   email?: string;
+                  lastActiveOrganizationId?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -798,6 +1283,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   deletedAt?: number;
                   displayName: string;
                   email?: string;
+                  lastActiveOrganizationId?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -818,6 +1304,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   deletedAt?: number;
                   displayName: string;
                   email?: string;
+                  lastActiveOrganizationId?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -838,6 +1325,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   deletedAt?: number;
                   displayName: string;
                   email?: string;
+                  lastActiveOrganizationId?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -894,6 +1382,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   deletedAt?: number;
                   displayName: string;
                   email?: string;
+                  lastActiveOrganizationId?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -914,6 +1403,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   deletedAt?: number;
                   displayName: string;
                   email?: string;
+                  lastActiveOrganizationId?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -934,6 +1424,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   deletedAt?: number;
                   displayName: string;
                   email?: string;
+                  lastActiveOrganizationId?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -954,6 +1445,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   deletedAt?: number;
                   displayName: string;
                   email?: string;
+                  lastActiveOrganizationId?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -1000,6 +1492,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   deletedAt?: number;
                   displayName: string;
                   email?: string;
+                  lastActiveOrganizationId?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -1020,6 +1513,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   deletedAt?: number;
                   displayName: string;
                   email?: string;
+                  lastActiveOrganizationId?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -1040,6 +1534,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   deletedAt?: number;
                   displayName: string;
                   email?: string;
+                  lastActiveOrganizationId?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -1060,6 +1555,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   deletedAt?: number;
                   displayName: string;
                   email?: string;
+                  lastActiveOrganizationId?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -1099,6 +1595,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   deletedAt?: number;
                   displayName: string;
                   email?: string;
+                  lastActiveOrganizationId?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -1119,6 +1616,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   deletedAt?: number;
                   displayName: string;
                   email?: string;
+                  lastActiveOrganizationId?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -1139,6 +1637,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   deletedAt?: number;
                   displayName: string;
                   email?: string;
+                  lastActiveOrganizationId?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -1159,6 +1658,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   deletedAt?: number;
                   displayName: string;
                   email?: string;
+                  lastActiveOrganizationId?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -1175,6 +1675,121 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
             sessionRefreshLimit: { limit: number; windowSeconds: number };
             signInAccountLimit: { limit: number; windowSeconds: number };
           };
+        },
+        any,
+        Name
+      >;
+      removeMember: FunctionReference<
+        "mutation",
+        "internal",
+        {
+          actor:
+            | { kind: "member"; userId: string }
+            | { kind: "admin"; userId: string }
+            | { kind: "app" };
+          hooks: {
+            onSignIn?: import("convex/server").FunctionHandle_future<
+              "mutation",
+              {
+                sessionId: string;
+                user: {
+                  _creationTime: number;
+                  _id: string;
+                  avatarUrl: string | null;
+                  bannedAt?: number;
+                  createdAt: number;
+                  deletedAt?: number;
+                  displayName: string;
+                  email?: string;
+                  lastActiveOrganizationId?: string;
+                  privateMetadata: Record<string, any>;
+                  publicMetadata: Record<string, any>;
+                  revokedAllAt?: number;
+                  updatedAt: number;
+                };
+              },
+              any
+            >;
+            onUserCreated?: import("convex/server").FunctionHandle_future<
+              "mutation",
+              {
+                user: {
+                  _creationTime: number;
+                  _id: string;
+                  avatarUrl: string | null;
+                  bannedAt?: number;
+                  createdAt: number;
+                  deletedAt?: number;
+                  displayName: string;
+                  email?: string;
+                  lastActiveOrganizationId?: string;
+                  privateMetadata: Record<string, any>;
+                  publicMetadata: Record<string, any>;
+                  revokedAllAt?: number;
+                  updatedAt: number;
+                };
+              },
+              any
+            >;
+            onUserDeleted?: import("convex/server").FunctionHandle_future<
+              "mutation",
+              {
+                user: {
+                  _creationTime: number;
+                  _id: string;
+                  avatarUrl: string | null;
+                  bannedAt?: number;
+                  createdAt: number;
+                  deletedAt?: number;
+                  displayName: string;
+                  email?: string;
+                  lastActiveOrganizationId?: string;
+                  privateMetadata: Record<string, any>;
+                  publicMetadata: Record<string, any>;
+                  revokedAllAt?: number;
+                  updatedAt: number;
+                };
+              },
+              any
+            >;
+            onUserUpdated?: import("convex/server").FunctionHandle_future<
+              "mutation",
+              {
+                user: {
+                  _creationTime: number;
+                  _id: string;
+                  avatarUrl: string | null;
+                  bannedAt?: number;
+                  createdAt: number;
+                  deletedAt?: number;
+                  displayName: string;
+                  email?: string;
+                  lastActiveOrganizationId?: string;
+                  privateMetadata: Record<string, any>;
+                  publicMetadata: Record<string, any>;
+                  revokedAllAt?: number;
+                  updatedAt: number;
+                };
+              },
+              any
+            >;
+          };
+          organizationId: string;
+          policy: {
+            adminUserIds: Array<string>;
+            createLimit: { limit: number; windowSeconds: number };
+            creation: "anyone" | "admins";
+            creatorRole: string;
+            roles: Record<string, Array<string>>;
+          };
+          settings: {
+            authEventsRetentionSeconds: number;
+            refreshReuseGraceSeconds: number;
+            sessionLifetimeSeconds: number;
+            sessionRefreshLimit: { limit: number; windowSeconds: number };
+            signInAccountLimit: { limit: number; windowSeconds: number };
+          };
+          userId: string;
         },
         any,
         Name
@@ -1197,6 +1812,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   deletedAt?: number;
                   displayName: string;
                   email?: string;
+                  lastActiveOrganizationId?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -1217,6 +1833,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   deletedAt?: number;
                   displayName: string;
                   email?: string;
+                  lastActiveOrganizationId?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -1237,6 +1854,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   deletedAt?: number;
                   displayName: string;
                   email?: string;
+                  lastActiveOrganizationId?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -1257,6 +1875,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   deletedAt?: number;
                   displayName: string;
                   email?: string;
+                  lastActiveOrganizationId?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -1299,6 +1918,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   deletedAt?: number;
                   displayName: string;
                   email?: string;
+                  lastActiveOrganizationId?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -1319,6 +1939,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   deletedAt?: number;
                   displayName: string;
                   email?: string;
+                  lastActiveOrganizationId?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -1339,6 +1960,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   deletedAt?: number;
                   displayName: string;
                   email?: string;
+                  lastActiveOrganizationId?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -1359,6 +1981,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   deletedAt?: number;
                   displayName: string;
                   email?: string;
+                  lastActiveOrganizationId?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -1401,6 +2024,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   deletedAt?: number;
                   displayName: string;
                   email?: string;
+                  lastActiveOrganizationId?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -1421,6 +2045,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   deletedAt?: number;
                   displayName: string;
                   email?: string;
+                  lastActiveOrganizationId?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -1441,6 +2066,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   deletedAt?: number;
                   displayName: string;
                   email?: string;
+                  lastActiveOrganizationId?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -1461,6 +2087,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   deletedAt?: number;
                   displayName: string;
                   email?: string;
+                  lastActiveOrganizationId?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -1501,6 +2128,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   deletedAt?: number;
                   displayName: string;
                   email?: string;
+                  lastActiveOrganizationId?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -1521,6 +2149,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   deletedAt?: number;
                   displayName: string;
                   email?: string;
+                  lastActiveOrganizationId?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -1541,6 +2170,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   deletedAt?: number;
                   displayName: string;
                   email?: string;
+                  lastActiveOrganizationId?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -1561,6 +2191,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   deletedAt?: number;
                   displayName: string;
                   email?: string;
+                  lastActiveOrganizationId?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -1607,6 +2238,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   deletedAt?: number;
                   displayName: string;
                   email?: string;
+                  lastActiveOrganizationId?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -1627,6 +2259,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   deletedAt?: number;
                   displayName: string;
                   email?: string;
+                  lastActiveOrganizationId?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -1647,6 +2280,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   deletedAt?: number;
                   displayName: string;
                   email?: string;
+                  lastActiveOrganizationId?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -1667,6 +2301,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   deletedAt?: number;
                   displayName: string;
                   email?: string;
+                  lastActiveOrganizationId?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -1707,6 +2342,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   deletedAt?: number;
                   displayName: string;
                   email?: string;
+                  lastActiveOrganizationId?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -1727,6 +2363,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   deletedAt?: number;
                   displayName: string;
                   email?: string;
+                  lastActiveOrganizationId?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -1747,6 +2384,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   deletedAt?: number;
                   displayName: string;
                   email?: string;
+                  lastActiveOrganizationId?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -1767,6 +2405,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   deletedAt?: number;
                   displayName: string;
                   email?: string;
+                  lastActiveOrganizationId?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -1807,6 +2446,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   deletedAt?: number;
                   displayName: string;
                   email?: string;
+                  lastActiveOrganizationId?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -1827,6 +2467,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   deletedAt?: number;
                   displayName: string;
                   email?: string;
+                  lastActiveOrganizationId?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -1847,6 +2488,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   deletedAt?: number;
                   displayName: string;
                   email?: string;
+                  lastActiveOrganizationId?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -1867,6 +2509,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   deletedAt?: number;
                   displayName: string;
                   email?: string;
+                  lastActiveOrganizationId?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -1898,10 +2541,14 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
         any,
         Name
       >;
-      setPrivateMetadata: FunctionReference<
+      setMemberRole: FunctionReference<
         "mutation",
         "internal",
         {
+          actor:
+            | { kind: "member"; userId: string }
+            | { kind: "admin"; userId: string }
+            | { kind: "app" };
           hooks: {
             onSignIn?: import("convex/server").FunctionHandle_future<
               "mutation",
@@ -1916,6 +2563,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   deletedAt?: number;
                   displayName: string;
                   email?: string;
+                  lastActiveOrganizationId?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -1936,6 +2584,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   deletedAt?: number;
                   displayName: string;
                   email?: string;
+                  lastActiveOrganizationId?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -1956,6 +2605,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   deletedAt?: number;
                   displayName: string;
                   email?: string;
+                  lastActiveOrganizationId?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -1976,6 +2626,327 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   deletedAt?: number;
                   displayName: string;
                   email?: string;
+                  lastActiveOrganizationId?: string;
+                  privateMetadata: Record<string, any>;
+                  publicMetadata: Record<string, any>;
+                  revokedAllAt?: number;
+                  updatedAt: number;
+                };
+              },
+              any
+            >;
+          };
+          organizationId: string;
+          policy: {
+            adminUserIds: Array<string>;
+            createLimit: { limit: number; windowSeconds: number };
+            creation: "anyone" | "admins";
+            creatorRole: string;
+            roles: Record<string, Array<string>>;
+          };
+          role: string;
+          settings: {
+            authEventsRetentionSeconds: number;
+            refreshReuseGraceSeconds: number;
+            sessionLifetimeSeconds: number;
+            sessionRefreshLimit: { limit: number; windowSeconds: number };
+            signInAccountLimit: { limit: number; windowSeconds: number };
+          };
+          userId: string;
+        },
+        any,
+        Name
+      >;
+      setOrganizationPrivateMetadata: FunctionReference<
+        "mutation",
+        "internal",
+        {
+          hooks: {
+            onSignIn?: import("convex/server").FunctionHandle_future<
+              "mutation",
+              {
+                sessionId: string;
+                user: {
+                  _creationTime: number;
+                  _id: string;
+                  avatarUrl: string | null;
+                  bannedAt?: number;
+                  createdAt: number;
+                  deletedAt?: number;
+                  displayName: string;
+                  email?: string;
+                  lastActiveOrganizationId?: string;
+                  privateMetadata: Record<string, any>;
+                  publicMetadata: Record<string, any>;
+                  revokedAllAt?: number;
+                  updatedAt: number;
+                };
+              },
+              any
+            >;
+            onUserCreated?: import("convex/server").FunctionHandle_future<
+              "mutation",
+              {
+                user: {
+                  _creationTime: number;
+                  _id: string;
+                  avatarUrl: string | null;
+                  bannedAt?: number;
+                  createdAt: number;
+                  deletedAt?: number;
+                  displayName: string;
+                  email?: string;
+                  lastActiveOrganizationId?: string;
+                  privateMetadata: Record<string, any>;
+                  publicMetadata: Record<string, any>;
+                  revokedAllAt?: number;
+                  updatedAt: number;
+                };
+              },
+              any
+            >;
+            onUserDeleted?: import("convex/server").FunctionHandle_future<
+              "mutation",
+              {
+                user: {
+                  _creationTime: number;
+                  _id: string;
+                  avatarUrl: string | null;
+                  bannedAt?: number;
+                  createdAt: number;
+                  deletedAt?: number;
+                  displayName: string;
+                  email?: string;
+                  lastActiveOrganizationId?: string;
+                  privateMetadata: Record<string, any>;
+                  publicMetadata: Record<string, any>;
+                  revokedAllAt?: number;
+                  updatedAt: number;
+                };
+              },
+              any
+            >;
+            onUserUpdated?: import("convex/server").FunctionHandle_future<
+              "mutation",
+              {
+                user: {
+                  _creationTime: number;
+                  _id: string;
+                  avatarUrl: string | null;
+                  bannedAt?: number;
+                  createdAt: number;
+                  deletedAt?: number;
+                  displayName: string;
+                  email?: string;
+                  lastActiveOrganizationId?: string;
+                  privateMetadata: Record<string, any>;
+                  publicMetadata: Record<string, any>;
+                  revokedAllAt?: number;
+                  updatedAt: number;
+                };
+              },
+              any
+            >;
+          };
+          metadata: Record<string, any>;
+          organizationId: string;
+          settings: {
+            authEventsRetentionSeconds: number;
+            refreshReuseGraceSeconds: number;
+            sessionLifetimeSeconds: number;
+            sessionRefreshLimit: { limit: number; windowSeconds: number };
+            signInAccountLimit: { limit: number; windowSeconds: number };
+          };
+        },
+        any,
+        Name
+      >;
+      setOrganizationPublicMetadata: FunctionReference<
+        "mutation",
+        "internal",
+        {
+          hooks: {
+            onSignIn?: import("convex/server").FunctionHandle_future<
+              "mutation",
+              {
+                sessionId: string;
+                user: {
+                  _creationTime: number;
+                  _id: string;
+                  avatarUrl: string | null;
+                  bannedAt?: number;
+                  createdAt: number;
+                  deletedAt?: number;
+                  displayName: string;
+                  email?: string;
+                  lastActiveOrganizationId?: string;
+                  privateMetadata: Record<string, any>;
+                  publicMetadata: Record<string, any>;
+                  revokedAllAt?: number;
+                  updatedAt: number;
+                };
+              },
+              any
+            >;
+            onUserCreated?: import("convex/server").FunctionHandle_future<
+              "mutation",
+              {
+                user: {
+                  _creationTime: number;
+                  _id: string;
+                  avatarUrl: string | null;
+                  bannedAt?: number;
+                  createdAt: number;
+                  deletedAt?: number;
+                  displayName: string;
+                  email?: string;
+                  lastActiveOrganizationId?: string;
+                  privateMetadata: Record<string, any>;
+                  publicMetadata: Record<string, any>;
+                  revokedAllAt?: number;
+                  updatedAt: number;
+                };
+              },
+              any
+            >;
+            onUserDeleted?: import("convex/server").FunctionHandle_future<
+              "mutation",
+              {
+                user: {
+                  _creationTime: number;
+                  _id: string;
+                  avatarUrl: string | null;
+                  bannedAt?: number;
+                  createdAt: number;
+                  deletedAt?: number;
+                  displayName: string;
+                  email?: string;
+                  lastActiveOrganizationId?: string;
+                  privateMetadata: Record<string, any>;
+                  publicMetadata: Record<string, any>;
+                  revokedAllAt?: number;
+                  updatedAt: number;
+                };
+              },
+              any
+            >;
+            onUserUpdated?: import("convex/server").FunctionHandle_future<
+              "mutation",
+              {
+                user: {
+                  _creationTime: number;
+                  _id: string;
+                  avatarUrl: string | null;
+                  bannedAt?: number;
+                  createdAt: number;
+                  deletedAt?: number;
+                  displayName: string;
+                  email?: string;
+                  lastActiveOrganizationId?: string;
+                  privateMetadata: Record<string, any>;
+                  publicMetadata: Record<string, any>;
+                  revokedAllAt?: number;
+                  updatedAt: number;
+                };
+              },
+              any
+            >;
+          };
+          metadata: Record<string, any>;
+          organizationId: string;
+          settings: {
+            authEventsRetentionSeconds: number;
+            refreshReuseGraceSeconds: number;
+            sessionLifetimeSeconds: number;
+            sessionRefreshLimit: { limit: number; windowSeconds: number };
+            signInAccountLimit: { limit: number; windowSeconds: number };
+          };
+        },
+        any,
+        Name
+      >;
+      setPrivateMetadata: FunctionReference<
+        "mutation",
+        "internal",
+        {
+          hooks: {
+            onSignIn?: import("convex/server").FunctionHandle_future<
+              "mutation",
+              {
+                sessionId: string;
+                user: {
+                  _creationTime: number;
+                  _id: string;
+                  avatarUrl: string | null;
+                  bannedAt?: number;
+                  createdAt: number;
+                  deletedAt?: number;
+                  displayName: string;
+                  email?: string;
+                  lastActiveOrganizationId?: string;
+                  privateMetadata: Record<string, any>;
+                  publicMetadata: Record<string, any>;
+                  revokedAllAt?: number;
+                  updatedAt: number;
+                };
+              },
+              any
+            >;
+            onUserCreated?: import("convex/server").FunctionHandle_future<
+              "mutation",
+              {
+                user: {
+                  _creationTime: number;
+                  _id: string;
+                  avatarUrl: string | null;
+                  bannedAt?: number;
+                  createdAt: number;
+                  deletedAt?: number;
+                  displayName: string;
+                  email?: string;
+                  lastActiveOrganizationId?: string;
+                  privateMetadata: Record<string, any>;
+                  publicMetadata: Record<string, any>;
+                  revokedAllAt?: number;
+                  updatedAt: number;
+                };
+              },
+              any
+            >;
+            onUserDeleted?: import("convex/server").FunctionHandle_future<
+              "mutation",
+              {
+                user: {
+                  _creationTime: number;
+                  _id: string;
+                  avatarUrl: string | null;
+                  bannedAt?: number;
+                  createdAt: number;
+                  deletedAt?: number;
+                  displayName: string;
+                  email?: string;
+                  lastActiveOrganizationId?: string;
+                  privateMetadata: Record<string, any>;
+                  publicMetadata: Record<string, any>;
+                  revokedAllAt?: number;
+                  updatedAt: number;
+                };
+              },
+              any
+            >;
+            onUserUpdated?: import("convex/server").FunctionHandle_future<
+              "mutation",
+              {
+                user: {
+                  _creationTime: number;
+                  _id: string;
+                  avatarUrl: string | null;
+                  bannedAt?: number;
+                  createdAt: number;
+                  deletedAt?: number;
+                  displayName: string;
+                  email?: string;
+                  lastActiveOrganizationId?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -2016,6 +2987,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   deletedAt?: number;
                   displayName: string;
                   email?: string;
+                  lastActiveOrganizationId?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -2036,6 +3008,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   deletedAt?: number;
                   displayName: string;
                   email?: string;
+                  lastActiveOrganizationId?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -2056,6 +3029,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   deletedAt?: number;
                   displayName: string;
                   email?: string;
+                  lastActiveOrganizationId?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -2076,6 +3050,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   deletedAt?: number;
                   displayName: string;
                   email?: string;
+                  lastActiveOrganizationId?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -2117,6 +3092,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   deletedAt?: number;
                   displayName: string;
                   email?: string;
+                  lastActiveOrganizationId?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -2137,6 +3113,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   deletedAt?: number;
                   displayName: string;
                   email?: string;
+                  lastActiveOrganizationId?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -2157,6 +3134,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   deletedAt?: number;
                   displayName: string;
                   email?: string;
+                  lastActiveOrganizationId?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -2177,6 +3155,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   deletedAt?: number;
                   displayName: string;
                   email?: string;
+                  lastActiveOrganizationId?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -2217,6 +3196,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   deletedAt?: number;
                   displayName: string;
                   email?: string;
+                  lastActiveOrganizationId?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -2237,6 +3217,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   deletedAt?: number;
                   displayName: string;
                   email?: string;
+                  lastActiveOrganizationId?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -2257,6 +3238,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   deletedAt?: number;
                   displayName: string;
                   email?: string;
+                  lastActiveOrganizationId?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -2277,6 +3259,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   deletedAt?: number;
                   displayName: string;
                   email?: string;
+                  lastActiveOrganizationId?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -2317,6 +3300,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   deletedAt?: number;
                   displayName: string;
                   email?: string;
+                  lastActiveOrganizationId?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -2337,6 +3321,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   deletedAt?: number;
                   displayName: string;
                   email?: string;
+                  lastActiveOrganizationId?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -2357,6 +3342,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   deletedAt?: number;
                   displayName: string;
                   email?: string;
+                  lastActiveOrganizationId?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -2377,6 +3363,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   deletedAt?: number;
                   displayName: string;
                   email?: string;
+                  lastActiveOrganizationId?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -2398,6 +3385,121 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
         any,
         Name
       >;
+      updateOrganization: FunctionReference<
+        "mutation",
+        "internal",
+        {
+          actor:
+            | { kind: "member"; userId: string }
+            | { kind: "admin"; userId: string }
+            | { kind: "app" };
+          changes: { imageUrl?: string | null; name?: string; slug?: string };
+          hooks: {
+            onSignIn?: import("convex/server").FunctionHandle_future<
+              "mutation",
+              {
+                sessionId: string;
+                user: {
+                  _creationTime: number;
+                  _id: string;
+                  avatarUrl: string | null;
+                  bannedAt?: number;
+                  createdAt: number;
+                  deletedAt?: number;
+                  displayName: string;
+                  email?: string;
+                  lastActiveOrganizationId?: string;
+                  privateMetadata: Record<string, any>;
+                  publicMetadata: Record<string, any>;
+                  revokedAllAt?: number;
+                  updatedAt: number;
+                };
+              },
+              any
+            >;
+            onUserCreated?: import("convex/server").FunctionHandle_future<
+              "mutation",
+              {
+                user: {
+                  _creationTime: number;
+                  _id: string;
+                  avatarUrl: string | null;
+                  bannedAt?: number;
+                  createdAt: number;
+                  deletedAt?: number;
+                  displayName: string;
+                  email?: string;
+                  lastActiveOrganizationId?: string;
+                  privateMetadata: Record<string, any>;
+                  publicMetadata: Record<string, any>;
+                  revokedAllAt?: number;
+                  updatedAt: number;
+                };
+              },
+              any
+            >;
+            onUserDeleted?: import("convex/server").FunctionHandle_future<
+              "mutation",
+              {
+                user: {
+                  _creationTime: number;
+                  _id: string;
+                  avatarUrl: string | null;
+                  bannedAt?: number;
+                  createdAt: number;
+                  deletedAt?: number;
+                  displayName: string;
+                  email?: string;
+                  lastActiveOrganizationId?: string;
+                  privateMetadata: Record<string, any>;
+                  publicMetadata: Record<string, any>;
+                  revokedAllAt?: number;
+                  updatedAt: number;
+                };
+              },
+              any
+            >;
+            onUserUpdated?: import("convex/server").FunctionHandle_future<
+              "mutation",
+              {
+                user: {
+                  _creationTime: number;
+                  _id: string;
+                  avatarUrl: string | null;
+                  bannedAt?: number;
+                  createdAt: number;
+                  deletedAt?: number;
+                  displayName: string;
+                  email?: string;
+                  lastActiveOrganizationId?: string;
+                  privateMetadata: Record<string, any>;
+                  publicMetadata: Record<string, any>;
+                  revokedAllAt?: number;
+                  updatedAt: number;
+                };
+              },
+              any
+            >;
+          };
+          organizationId: string;
+          policy: {
+            adminUserIds: Array<string>;
+            createLimit: { limit: number; windowSeconds: number };
+            creation: "anyone" | "admins";
+            creatorRole: string;
+            roles: Record<string, Array<string>>;
+          };
+          settings: {
+            authEventsRetentionSeconds: number;
+            refreshReuseGraceSeconds: number;
+            sessionLifetimeSeconds: number;
+            sessionRefreshLimit: { limit: number; windowSeconds: number };
+            signInAccountLimit: { limit: number; windowSeconds: number };
+          };
+        },
+        any,
+        Name
+      >;
     };
     queries: {
       adminGetUser: FunctionReference<
@@ -2411,6 +3513,13 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
         "query",
         "internal",
         { cursor: string | null; userId: string | null },
+        any,
+        Name
+      >;
+      adminListOrganizations: FunctionReference<
+        "query",
+        "internal",
+        { cursor: string | null },
         any,
         Name
       >;
@@ -2439,6 +3548,43 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
         any,
         Name
       >;
+      getMembership: FunctionReference<
+        "query",
+        "internal",
+        {
+          organizationId: string;
+          policy: {
+            adminUserIds: Array<string>;
+            createLimit: { limit: number; windowSeconds: number };
+            creation: "anyone" | "admins";
+            creatorRole: string;
+            roles: Record<string, Array<string>>;
+          };
+          userId: string;
+        },
+        any,
+        Name
+      >;
+      getOrganization: FunctionReference<
+        "query",
+        "internal",
+        {
+          actor:
+            | { kind: "member"; userId: string }
+            | { kind: "admin"; userId: string }
+            | { kind: "app" };
+          organizationId: string;
+          policy: {
+            adminUserIds: Array<string>;
+            createLimit: { limit: number; windowSeconds: number };
+            creation: "anyone" | "admins";
+            creatorRole: string;
+            roles: Record<string, Array<string>>;
+          };
+        },
+        any,
+        Name
+      >;
       getPasskeyByCredentialHash: FunctionReference<
         "query",
         "internal",
@@ -2457,6 +3603,50 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
         "query",
         "internal",
         { userId: string },
+        any,
+        Name
+      >;
+      listMembers: FunctionReference<
+        "query",
+        "internal",
+        {
+          actor:
+            | { kind: "member"; userId: string }
+            | { kind: "admin"; userId: string }
+            | { kind: "app" };
+          cursor: string | null;
+          organizationId: string;
+          policy: {
+            adminUserIds: Array<string>;
+            createLimit: { limit: number; windowSeconds: number };
+            creation: "anyone" | "admins";
+            creatorRole: string;
+            roles: Record<string, Array<string>>;
+          };
+        },
+        any,
+        Name
+      >;
+      listMyOrganizations: FunctionReference<
+        "query",
+        "internal",
+        {
+          policy: {
+            adminUserIds: Array<string>;
+            createLimit: { limit: number; windowSeconds: number };
+            creation: "anyone" | "admins";
+            creatorRole: string;
+            roles: Record<string, Array<string>>;
+          };
+          userId: string;
+        },
+        any,
+        Name
+      >;
+      listOrganizations: FunctionReference<
+        "query",
+        "internal",
+        { cursor: string | null; limit: number },
         any,
         Name
       >;

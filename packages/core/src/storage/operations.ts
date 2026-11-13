@@ -6,7 +6,7 @@
 // transaction first; `Storage` is what an adapter exposes, the same operations without it.
 
 import type { AccountFields, AuthEventType, Metadata, RevokeReason, SessionDoc, UserDoc } from "./records.js";
-import type { Transaction } from "./transaction.js";
+import type { RateLimitSetting, Transaction } from "./transaction.js";
 import type { VerifiedCandidate } from "./verified-candidate.js";
 
 /** A provider account: the pair a sign-in and a reverification identify an account by, never an email. */
@@ -43,6 +43,8 @@ export interface AuthEventInput {
   readonly reason?: RevokeReason;
   readonly provider?: string;
   readonly providerUserId?: string;
+  /** The organisation of an organisation event (ORGANIZATION_EVENT_TYPES), and only those. */
+  readonly organizationId?: string;
 }
 
 /** A session as a signed-in user may see it: no nonce hash, no revocation detail. */
@@ -454,6 +456,174 @@ export type RemovePasskeyOutcome =
   | { readonly outcome: "refused" };
 
 /**
+ * The organisation settings an organisation operation decides by (ARC-0082), built from the validated config by the
+ * caller, because the flows read no config: `roles` maps each role key of organizations.roles to the permissions it
+ * holds; `creatorRole`, `creation` and `adminUserIds` are organizations.creatorRole, organizations.creation and
+ * admins.userIds; `createLimit` is rateLimits.organization_create.
+ */
+export interface OrganizationPolicy {
+  readonly roles: { readonly [role: string]: readonly string[] };
+  readonly creatorRole: string;
+  readonly creation: "anyone" | "admins";
+  readonly adminUserIds: readonly string[];
+  readonly createLimit: RateLimitSetting;
+}
+
+/**
+ * Who calls an organisation operation (ARC-0082, ARC-0086). `member`: a signed-in user, by the id a route got from the
+ * caller's verified session; the operation checks from storage that the user is a live member whose role holds the
+ * permission the action needs. `admin`: an app admin, whom the admin route already checked against admins.userIds; no
+ * organisation role is checked and the admin is written on the event as actorUserId. `app`: the server API, which acts
+ * as the app and checks no role. The last-manager rule holds for all three.
+ */
+export type OrganizationActor =
+  | { readonly kind: "member"; readonly userId: string }
+  | { readonly kind: "admin"; readonly userId: string }
+  | { readonly kind: "app" };
+
+/** An organisation's profile as createOrganization takes it: isOrganizationName, isOrganizationSlug, isOrganizationImageUrl. */
+export interface OrganizationInput {
+  readonly name: string;
+  readonly slug: string;
+  readonly imageUrl: string | null;
+}
+
+/** updateOrganization's changes: one or more of the three profile fields, under createOrganization's rules. */
+export interface OrganizationChanges {
+  readonly name?: string;
+  readonly slug?: string;
+  readonly imageUrl?: string | null;
+}
+
+/**
+ * An organisation as an operation answers it. `privateMetadata` is present only for the server API (actor `app`, and
+ * listOrganizations); a member and an admin never see it, as with users (REQ-0068).
+ */
+export interface OrganizationView {
+  readonly id: string;
+  readonly name: string;
+  readonly slug: string;
+  readonly imageUrl: string | null;
+  readonly createdBy: string;
+  readonly createdAt: number;
+  readonly updatedAt: number;
+  readonly publicMetadata: Metadata;
+  readonly privateMetadata?: Metadata;
+}
+
+/**
+ * One membership as getMembership answers it: the role as stored and the permissions the policy gives it now, empty for
+ * a role no longer in organizations.roles.
+ */
+export interface MembershipView {
+  readonly organizationId: string;
+  readonly userId: string;
+  readonly role: string;
+  readonly permissions: readonly string[];
+  readonly createdAt: number;
+  readonly updatedAt: number;
+}
+
+/** One member as listMembers answers it: the membership and the user's name and picture. */
+export interface MemberEntry {
+  readonly userId: string;
+  readonly role: string;
+  readonly createdAt: number;
+  readonly updatedAt: number;
+  readonly displayName: string;
+  readonly avatarUrl: string | null;
+}
+
+/** One of the caller's organisations as listMyOrganizations answers it, with the caller's role and its permissions. */
+export interface MyOrganizationEntry {
+  readonly organization: OrganizationView;
+  readonly role: string;
+  readonly permissions: readonly string[];
+}
+
+/** One organisation as the admin's list shows it: the profile fields, no metadata. */
+export interface AdminOrganizationEntry {
+  readonly id: string;
+  readonly name: string;
+  readonly slug: string;
+  readonly imageUrl: string | null;
+  readonly createdAt: number;
+}
+
+/**
+ * createOrganization's answer. `created`: the row and the creator's membership with creatorRole are written. `slug_taken`:
+ * another organisation has the slug. `user_not_found`: the creator is missing, banned or deleted. `not_allowed`: a
+ * member's creation while organizations.creation is "admins" and the member is not in admins.userIds. `rate_limited`: the
+ * member's organization_create bucket is full. Only `created` writes.
+ */
+export type CreateOrganizationOutcome =
+  | { readonly outcome: "created"; readonly organization: OrganizationView }
+  | { readonly outcome: "slug_taken" }
+  | { readonly outcome: "user_not_found" }
+  | { readonly outcome: "not_allowed" }
+  | { readonly outcome: "rate_limited"; readonly retryAfterSeconds: number };
+
+/** `not_found`: no such organisation, or a member's call from someone who is not a live member of it. */
+export type GetOrganizationOutcome = { readonly outcome: "found"; readonly organization: OrganizationView } | { readonly outcome: "not_found" };
+
+/** `forbidden`: a member whose role lacks the permission the action needs. */
+export type UpdateOrganizationOutcome =
+  | { readonly outcome: "updated"; readonly organization: OrganizationView }
+  | { readonly outcome: "not_found" }
+  | { readonly outcome: "forbidden" }
+  | { readonly outcome: "slug_taken" };
+
+export type DeleteOrganizationOutcome = { readonly outcome: "deleted" } | { readonly outcome: "not_found" } | { readonly outcome: "forbidden" };
+
+/** `user_not_found`: the user to add is missing, banned or deleted. `unknown_role`: the role is not in organizations.roles. */
+export type AddMemberOutcome =
+  | { readonly outcome: "added" }
+  | { readonly outcome: "not_found" }
+  | { readonly outcome: "forbidden" }
+  | { readonly outcome: "user_not_found" }
+  | { readonly outcome: "already_member" }
+  | { readonly outcome: "unknown_role" };
+
+/** `last_manager`: the change would leave the organisation with no member whose role holds org:memberships:manage. */
+export type SetMemberRoleOutcome =
+  | { readonly outcome: "updated" }
+  | { readonly outcome: "not_found" }
+  | { readonly outcome: "forbidden" }
+  | { readonly outcome: "not_member" }
+  | { readonly outcome: "unknown_role" }
+  | { readonly outcome: "last_manager" };
+
+export type RemoveMemberOutcome =
+  | { readonly outcome: "removed" }
+  | { readonly outcome: "not_found" }
+  | { readonly outcome: "forbidden" }
+  | { readonly outcome: "not_member" }
+  | { readonly outcome: "last_manager" };
+
+/** `not_found`: no such organisation, or the user is not a live member of it. */
+export type LeaveOrganizationOutcome = { readonly outcome: "left" } | { readonly outcome: "not_found" } | { readonly outcome: "last_manager" };
+
+export type ListMembersOutcome =
+  | { readonly outcome: "page"; readonly members: readonly MemberEntry[]; readonly nextCursor: string | null }
+  | { readonly outcome: "not_found" }
+  | { readonly outcome: "forbidden" }
+  | { readonly outcome: "invalid_cursor" };
+
+/**
+ * listMyOrganizations' answer: at most 100 of the user's organisations, oldest membership first; `truncated` when more may
+ * exist. `not_found`: a missing or deleted user.
+ */
+export type ListMyOrganizationsOutcome =
+  | { readonly outcome: "found"; readonly organizations: readonly MyOrganizationEntry[]; readonly truncated: boolean }
+  | { readonly outcome: "not_found" };
+
+export type OrganizationPage = { readonly organizations: readonly OrganizationView[]; readonly nextCursor: string | null };
+
+export type AdminListOrganizationsOutcome =
+  | { readonly outcome: "page"; readonly organizations: readonly AdminOrganizationEntry[]; readonly nextCursor: string | null }
+  | { readonly outcome: "invalid_cursor" };
+
+/**
  * The flow functions, one per operation. The operations that act on a refresh value (completeSignIn for the replaced
  * session, exchangeRefresh, signOut and reverifyStart) take the session id with VerifiedCandidate values and never a
  * bare session id; the other revoking operations take ids server code got from a verified Bearer token, an admin call
@@ -558,6 +728,76 @@ export interface Operations {
   removePasskey(tx: Transaction, remover: PasskeyRemover, passkeyId: string): Promise<RemovePasskeyOutcome>;
   /** The passkey reverify route's change (ARC-0077): stamps the session as reverify does, with the session user's passkey. */
   reverifyWithPasskey(tx: Transaction, sessionId: string, assertion: PasskeyAssertion): Promise<ReverifyWithPasskeyOutcome>;
+  /**
+   * Creates an organisation with `createdBy` as its first member, in creatorRole (ARC-0082). A member's creation must
+   * name the member as `createdBy`, follows organizations.creation and counts the organization_create bucket.
+   */
+  createOrganization(
+    tx: Transaction,
+    actor: OrganizationActor,
+    createdBy: string,
+    input: OrganizationInput,
+    policy: OrganizationPolicy,
+  ): Promise<CreateOrganizationOutcome>;
+  /** One organisation; any live member may read it. */
+  getOrganization(tx: Transaction, actor: OrganizationActor, organizationId: string, policy: OrganizationPolicy): Promise<GetOrganizationOutcome>;
+  /** The server API's page of every organisation in creation order, privateMetadata included. */
+  listOrganizations(tx: Transaction, cursor: string | null, limit: number): Promise<OrganizationPage>;
+  /** Changes the profile; a member needs org:profile:manage. */
+  updateOrganization(
+    tx: Transaction,
+    actor: OrganizationActor,
+    organizationId: string,
+    changes: OrganizationChanges,
+    policy: OrganizationPolicy,
+  ): Promise<UpdateOrganizationOutcome>;
+  /** Deletes the row and schedules organizationCleanupBatch; a member needs org:profile:delete. */
+  deleteOrganization(tx: Transaction, actor: OrganizationActor, organizationId: string, policy: OrganizationPolicy): Promise<DeleteOrganizationOutcome>;
+  /** Adds an existing user with a role; a member needs org:memberships:manage. */
+  addMember(
+    tx: Transaction,
+    actor: OrganizationActor,
+    organizationId: string,
+    userId: string,
+    role: string,
+    policy: OrganizationPolicy,
+  ): Promise<AddMemberOutcome>;
+  /** Changes a member's role; a member needs org:memberships:manage. The last-manager rule holds. */
+  setMemberRole(
+    tx: Transaction,
+    actor: OrganizationActor,
+    organizationId: string,
+    userId: string,
+    role: string,
+    policy: OrganizationPolicy,
+  ): Promise<SetMemberRoleOutcome>;
+  /**
+   * Removes a member; a member needs org:memberships:manage to remove someone else, and removing yourself is leaving.
+   * The last-manager rule holds.
+   */
+  removeMember(tx: Transaction, actor: OrganizationActor, organizationId: string, userId: string, policy: OrganizationPolicy): Promise<RemoveMemberOutcome>;
+  /** The user leaves the organisation; needs no permission. The last-manager rule holds. */
+  leaveOrganization(tx: Transaction, userId: string, organizationId: string, policy: OrganizationPolicy): Promise<LeaveOrganizationOutcome>;
+  /** One page of an organisation's members, oldest first; a member needs org:memberships:read. */
+  listMembers(
+    tx: Transaction,
+    actor: OrganizationActor,
+    organizationId: string,
+    cursor: string | null,
+    policy: OrganizationPolicy,
+  ): Promise<ListMembersOutcome>;
+  /** The user's own organisations with their role in each. */
+  listMyOrganizations(tx: Transaction, userId: string, policy: OrganizationPolicy): Promise<ListMyOrganizationsOutcome>;
+  /** The user's membership of the organisation with its permissions now, or null. */
+  getMembership(tx: Transaction, organizationId: string, userId: string, policy: OrganizationPolicy): Promise<MembershipView | null>;
+  /** Replaces the organisation's publicMetadata (server API only). */
+  setOrganizationPublicMetadata(tx: Transaction, organizationId: string, metadata: Metadata): Promise<SetMetadataOutcome>;
+  /** Replaces the organisation's privateMetadata (server API only). */
+  setOrganizationPrivateMetadata(tx: Transaction, organizationId: string, metadata: Metadata): Promise<SetMetadataOutcome>;
+  /** The admin's page of organisations in creation order (ARC-0086). */
+  adminListOrganizations(tx: Transaction, cursor: string | null): Promise<AdminListOrganizationsOutcome>;
+  /** One batch of the cleanup after deleteOrganization: the organisation's memberships, then its invitations. */
+  organizationCleanupBatch(tx: Transaction, organizationId: string): Promise<CleanupBatchOutcome>;
 }
 
 export type OperationName = keyof Operations;
@@ -603,6 +843,22 @@ export const OPERATION_NAMES = Object.freeze([
   "renamePasskey",
   "removePasskey",
   "reverifyWithPasskey",
+  "createOrganization",
+  "getOrganization",
+  "listOrganizations",
+  "updateOrganization",
+  "deleteOrganization",
+  "addMember",
+  "setMemberRole",
+  "removeMember",
+  "leaveOrganization",
+  "listMembers",
+  "listMyOrganizations",
+  "getMembership",
+  "setOrganizationPublicMetadata",
+  "setOrganizationPrivateMetadata",
+  "adminListOrganizations",
+  "organizationCleanupBatch",
 ] as const satisfies readonly OperationName[]);
 
 // Compile-time check that OPERATION_NAMES lists every operation: this fails to compile if one is missing.

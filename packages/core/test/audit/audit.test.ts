@@ -116,11 +116,16 @@ afterEach(() => {
 });
 
 describe("every event type is written once with only the allowed fields", () => {
-  it("has the fourteen event types and the nine revoke reasons the records name", () => {
+  it("has the nineteen event types and the nine revoke reasons the records name", () => {
     expect([...AUTH_EVENT_TYPES].sort()).toEqual(
       [
         "account_linked",
         "account_unlinked",
+        "member_added",
+        "member_removed",
+        "member_role_changed",
+        "organization_created",
+        "organization_deleted",
         "passkey_added",
         "passkey_removed",
         "redirect_fallback",
@@ -139,8 +144,30 @@ describe("every event type is written once with only the allowed fields", () => 
   });
 
   const ACCOUNT_EVENTS: readonly string[] = ["account_linked", "account_unlinked"];
+  const ORGANIZATION_EVENTS: readonly string[] = ["organization_created", "organization_deleted", "member_added", "member_removed", "member_role_changed"];
 
-  it.each(AUTH_EVENT_TYPES.filter((type) => type !== "session_revoked" && !ACCOUNT_EVENTS.includes(type)))("%s: one row with type, userId, sessionId, at and expiresAt and nothing else", async (type) => {
+  it.each(ORGANIZATION_EVENTS)("%s: needs organizationId, and keeps it beside the user", async (type) => {
+    const adapter = makeAdapter();
+    await expect(adapter.transact((tx) => flows.recordEvent(tx, { type: type as never, userId: "user-1" }))).rejects.toThrow(
+      new TypeError("recordEvent: organizationId must be a non-empty string"),
+    );
+    await adapter.transact((tx) => flows.recordEvent(tx, { type: type as never, userId: "user-1", organizationId: "org-1" }));
+    const rows = adapter.dump("authEvents");
+    expect(rows).toHaveLength(1);
+    expect(Object.keys(rows[0]!).sort()).toEqual(["_creationTime", "_id", "at", "expiresAt", "organizationId", "type", "userId"]);
+  });
+
+  it("refuses organizationId on any other event", async () => {
+    const adapter = makeAdapter();
+    await expect(adapter.transact((tx) => flows.recordEvent(tx, { type: "sign_out", userId: "user-1", organizationId: "org-1" }))).rejects.toThrow(
+      new TypeError("recordEvent: organizationId is allowed only on the organisation events"),
+    );
+    expect(adapter.dump("authEvents")).toHaveLength(0);
+  });
+
+  it.each(
+    AUTH_EVENT_TYPES.filter((type) => type !== "session_revoked" && !ACCOUNT_EVENTS.includes(type) && !ORGANIZATION_EVENTS.includes(type)),
+  )("%s: one row with type, userId, sessionId, at and expiresAt and nothing else", async (type) => {
     const adapter = makeAdapter();
     const at = adapter.clock.now();
     expect(await write(adapter, { type, userId: "user-1", sessionId: "session-1" })).toEqual({ outcome: "recorded" });
