@@ -151,6 +151,20 @@
         "The owner has still not decided whether to open-source; the design assumes he may.",
         "Organisations and passkeys are auth logic and get the stricter review."
       ]
+    },
+    {
+      "id": "DEC-0013",
+      "date": "2026-11-13",
+      "status": "accepted",
+      "title": "The repository's rules follow the upgraded kit: review sized to risk, no tracing, no hand-kept tracking",
+      "context": "On 13 November 2026 the Fleet kit in this repository was upgraded (e7c4896). The upgrade retired requirement tracing and the hand-kept tracking records, removed the skills AGENTS.md linked to (repository-rules, turn-completion, housekeeping, prd-reviewer, prd-qa) and added the workflow, testing, debugging and audit skills; it never rewrites an existing AGENTS.md, so the rules file pointed at files that no longer exist and told agents to maintain a file map nothing reads. The workflow skill opens: \"Done means the owner can see and use it\", and says agents that treated records as the finish \"produced weeks of records and no features\".",
+      "decision": "The lead's choice, not the owner's words: AGENTS.md and CLAUDE.md are rewritten to the kit's light rules with this repository's own facts. Review follows the workflow skill (sized to risk, reviewers fix their own findings, at most 5 loops for security work), which replaces the one-reviewer method of DEC-0002. What stays from earlier decisions: no pull requests or CI while there is no remote, publishing only on the owner's go-ahead, the edge-case rule, tests scoped to the change (DEC-0011), design gaps to the spec's author (DEC-0001) and the model routing. PRD/traceability.json, trace comments, memory.json and changelog.json are no longer maintained; the planning records stay and are checked with validate_planning.py.",
+      "consequences": [
+        "A records pass is run only when a build task cannot be briefed from the design files; review 14 section 7 is briefed from the file and gets no pass of its own.",
+        "Triage findings go into the task's item when it is marked built, until a remote with issues exists.",
+        "The kit's adoption record stays in_progress until its hook checks are run on each seat.",
+        "The owner can redirect any of this."
+      ]
     }
   ]
 }
