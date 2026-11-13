@@ -12395,7 +12395,7 @@
           "review_note": "Mapped when the file was added; reviewed against revision 6."
         }
       ],
-      "reviewed_sha256": "a658495fe6bf0a432ae8ad1a312c5bdb0e560f4cba7ebc6d24261c623287fa05"
+      "reviewed_sha256": "bd95de394dcd46a5c2965d9db4feac341595f583c370de98ab45482140733450"
     },
     {
       "path": "packages/convex/package.json",
@@ -98866,13 +98866,13 @@
           "review_note": "Mapped when the file was added; reviewed against revision 2."
         }
       ],
-      "reviewed_sha256": null
+      "reviewed_sha256": "013f728ab0f1ed67cf94b879402920feb44c1fd31d489eda308333ed2ad920b3"
     },
     {
       "path": "packages/server/src/index.ts",
       "role": "implementation",
       "mode": "inline",
-      "reason": "Mapped from its trace comment (BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0029 BRN-0031 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 BRN-0067 BRN-0068 BRN-0069 BRN-0070 BRN-0071 BRN-0072 BRN-0073 BRN-0074 BRN-0075 BRN-0076 BRN-0077 BRN-0082 BRN-0083 BRN-0094 BRN-0095 REQ-0006 REQ-0058 REQ-0115 ARC-0058 IMP-0073).",
+      "reason": "Mapped from its trace comment (BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0029 BRN-0031 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 BRN-0067 BRN-0068 BRN-0069 BRN-0070 BRN-0071 BRN-0072 BRN-0073 BRN-0074 BRN-0075 BRN-0076 BRN-0077 BRN-0082 BRN-0083 BRN-0094 BRN-0095 REQ-0006 REQ-0058 REQ-0072 REQ-0115 ARC-0058 IMP-0073).",
       "references": [
         {
           "id": "BRN-0001",
@@ -99220,6 +99220,11 @@
           "review_note": "Mapped when the file was added; reviewed against revision 7."
         },
         {
+          "id": "REQ-0072",
+          "reviewed_revision": 6,
+          "review_note": "Mapped when the file was added; reviewed against revision 6."
+        },
+        {
           "id": "REQ-0115",
           "reviewed_revision": 1,
           "review_note": "Mapped when the file was added; reviewed against revision 1."
@@ -99235,7 +99240,7 @@
           "review_note": "Mapped when the file was added; reviewed against revision 2."
         }
       ],
-      "reviewed_sha256": null
+      "reviewed_sha256": "0500c7c00b4add714a03fc8510c31a4dc2138927b9f0ebe8e266423da42a2b28"
     },
     {
       "path": "packages/server/src/storage/adapter.ts",
@@ -99619,7 +99624,7 @@
           "review_note": "Mapped when the file was added; reviewed against revision 2."
         }
       ],
-      "reviewed_sha256": null
+      "reviewed_sha256": "1484a46f4ab8e2af9bca26a02f2c464e8bba7b59ac6ba8c1a63317e96af69fec"
     },
     {
       "path": "packages/server/src/storage/driver.ts",
@@ -100008,13 +100013,13 @@
           "review_note": "Mapped when the file was added; reviewed against revision 2."
         }
       ],
-      "reviewed_sha256": null
+      "reviewed_sha256": "dc259697fd5e840789493770bcec12bd872deaa1fc2d92869e65f5585db749c2"
     },
     {
       "path": "packages/server/src/storage/schema.ts",
       "role": "implementation",
       "mode": "inline",
-      "reason": "Mapped from its trace comment (BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0029 BRN-0031 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 BRN-0067 BRN-0068 BRN-0069 BRN-0070 BRN-0071 BRN-0072 BRN-0073 BRN-0074 BRN-0075 BRN-0076 BRN-0077 BRN-0082 BRN-0083 BRN-0094 BRN-0095 REQ-0006 REQ-0058 REQ-0115 ARC-0058 ARC-0060 IMP-0073).",
+      "reason": "Mapped from its trace comment (BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0029 BRN-0031 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 BRN-0067 BRN-0068 BRN-0069 BRN-0070 BRN-0071 BRN-0072 BRN-0073 BRN-0074 BRN-0075 BRN-0076 BRN-0077 BRN-0082 BRN-0083 BRN-0094 BRN-0095 REQ-0006 REQ-0058 REQ-0072 REQ-0115 ARC-0058 ARC-0060 IMP-0073).",
       "references": [
         {
           "id": "BRN-0001",
@@ -100362,6 +100367,11 @@
           "review_note": "Mapped when the file was added; reviewed against revision 7."
         },
         {
+          "id": "REQ-0072",
+          "reviewed_revision": 6,
+          "review_note": "Mapped when the file was added; reviewed against revision 6."
+        },
+        {
           "id": "REQ-0115",
           "reviewed_revision": 1,
           "review_note": "Mapped when the file was added; reviewed against revision 1."
@@ -100382,7 +100392,7 @@
           "review_note": "Mapped when the file was added; reviewed against revision 2."
         }
       ],
-      "reviewed_sha256": null
+      "reviewed_sha256": "44d92d462616d9601eb45fd1038001bbb27fd13b6d019e614234ab224c9b3b79"
     },
     {
       "path": "packages/server/test/storage/adapter.test.ts",
@@ -100746,7 +100756,7 @@
           "review_note": "Mapped when the file was added; reviewed against revision 2."
         }
       ],
-      "reviewed_sha256": null
+      "reviewed_sha256": "20fa3a21aa3500d99fc0c3365cebb7863dd4f7e3eb169fbe143630bd77f85bf8"
     },
     {
       "path": "packages/server/test/storage/busy.test.ts",
@@ -101105,7 +101115,7 @@
           "review_note": "Mapped when the file was added; reviewed against revision 2."
         }
       ],
-      "reviewed_sha256": null
+      "reviewed_sha256": "46d0920126c470ad76a6acb4924cd83c2201349c847f0931e20de13507afa4d3"
     },
     {
       "path": "packages/server/test/storage/contract.test.ts",
@@ -101464,7 +101474,7 @@
           "review_note": "Mapped when the file was added; reviewed against revision 1."
         }
       ],
-      "reviewed_sha256": null
+      "reviewed_sha256": "2b46e8d54b8b705f65d7a24001179cdac78bcf786437a32d6fabacc3b710cdbc"
     },
     {
       "path": "packages/server/test/storage/support.ts",
@@ -101843,7 +101853,7 @@
           "review_note": "Mapped when the file was added; reviewed against revision 1."
         }
       ],
-      "reviewed_sha256": null
+      "reviewed_sha256": "eb9653be78bb2e10b2bab868a1660a4e28363d41535b66b0e0f6a7e16a3f9c25"
     },
     {
       "path": "packages/server/test/storage/visibility.test.ts",
@@ -102202,7 +102212,7 @@
           "review_note": "Mapped when the file was added; reviewed against revision 1."
         }
       ],
-      "reviewed_sha256": null
+      "reviewed_sha256": "2d23e628c8385ce8f3711dd0e5ff5ffe4803205591790cda2eb48b17510480e9"
     },
     {
       "path": "packages/server/test/storage/world.ts",
@@ -102571,7 +102581,7 @@
           "review_note": "Mapped when the file was added; reviewed against revision 1."
         }
       ],
-      "reviewed_sha256": null
+      "reviewed_sha256": "52d160eff4ffa82ad05c52949cadf7acc45d0b7dad6a713d3b2621079cd6adfb"
     },
     {
       "path": "packages/server/test/throughput.mjs",
@@ -102955,7 +102965,7 @@
           "review_note": "Mapped when the file was added; reviewed against revision 2."
         }
       ],
-      "reviewed_sha256": null
+      "reviewed_sha256": "ad0e5afd62cb3a3bcf47f66a9ba20909dd637aac6502c4b9ef6112a25f17425d"
     },
     {
       "path": "packages/server/tsconfig.json",
@@ -103344,13 +103354,13 @@
           "review_note": "Mapped when the file was added; reviewed against revision 2."
         }
       ],
-      "reviewed_sha256": null
+      "reviewed_sha256": "211f8c526fe2d4517e13936bb919d7e50a57eb50d523d746f42daeb7c4273692"
     },
     {
       "path": "packages/server/vitest.config.ts",
       "role": "implementation",
       "mode": "inline",
-      "reason": "Mapped from its trace comment (BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0029 BRN-0031 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 BRN-0067 BRN-0068 BRN-0069 BRN-0070 BRN-0071 BRN-0072 BRN-0073 BRN-0074 BRN-0075 BRN-0076 BRN-0077 BRN-0082 BRN-0083 BRN-0094 BRN-0095 REQ-0006 REQ-0058 REQ-0115 ARC-0058 IMP-0073).",
+      "reason": "Mapped from its trace comment (BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0029 BRN-0031 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 BRN-0067 BRN-0068 BRN-0069 BRN-0070 BRN-0071 BRN-0072 BRN-0073 BRN-0074 BRN-0075 BRN-0076 BRN-0077 BRN-0082 BRN-0083 BRN-0094 BRN-0095 REQ-0006 REQ-0058 REQ-0072 REQ-0115 ARC-0058 IMP-0073).",
       "references": [
         {
           "id": "BRN-0001",
@@ -103698,6 +103708,11 @@
           "review_note": "Mapped when the file was added; reviewed against revision 7."
         },
         {
+          "id": "REQ-0072",
+          "reviewed_revision": 6,
+          "review_note": "Mapped when the file was added; reviewed against revision 6."
+        },
+        {
           "id": "REQ-0115",
           "reviewed_revision": 1,
           "review_note": "Mapped when the file was added; reviewed against revision 1."
@@ -103713,7 +103728,7 @@
           "review_note": "Mapped when the file was added; reviewed against revision 2."
         }
       ],
-      "reviewed_sha256": null
+      "reviewed_sha256": "36cc81b5ec21e933e0aae189ec9856b8a4e060a71fa2c39e36bb0c97f180b080"
     },
     {
       "path": "playwright.config.ts",
@@ -104241,7 +104256,7 @@
           "review_note": "Mapped when the file was added; reviewed against revision 6."
         }
       ],
-      "reviewed_sha256": "5afe578f0e58c09403088f4a928e29ec9d61a3b7f714b491b77502bc2c83c451",
+      "reviewed_sha256": "f2fc1c527da68fcf59036ef0a59eb54062bc37093ac17952ac7a4a5023924005",
       "generated_from": [
         "package.json",
         "pnpm-workspace.yaml",
@@ -104807,7 +104822,7 @@
           "review_note": "final three tasks marked implemented"
         }
       ],
-      "reviewed_sha256": "a28198f7e6c706eea1346209d7e476617f84f81650580d8fc2e385935b7ac3dc"
+      "reviewed_sha256": "b4b061c154341786a474fda488ee6a7360e9af83b0364afeb848a746585adbf2"
     },
     {
       "path": "scripts/check-docs-drift.mjs",
@@ -105629,7 +105644,7 @@
           "review_note": "Mapped when the file was added; reviewed against revision 5."
         }
       ],
-      "reviewed_sha256": "6881f62f4e93ea8431ab1685ef6dbd6f5ec7a0172396152b98a5757aeaa85441"
+      "reviewed_sha256": "6f3a2f0848e1d5be7186817294e6c9eed582c30b48bfca87305badeeb6549e94"
     },
     {
       "path": "scripts/check-public-files.mjs",
@@ -162635,7 +162650,7 @@
           "review_note": "Mapped when the file was added; reviewed against revision 11."
         }
       ],
-      "reviewed_sha256": null
+      "reviewed_sha256": "84851d1b7b2b8917d40624df3691ebc54dc206ffb4b7df7f779fc59232f02e10"
     },
     {
       "path": "scripts/fixtures/dependencies/server-no-core-peer/packages/core/package.json",
@@ -162954,7 +162969,7 @@
           "review_note": "Mapped when the file was added; reviewed against revision 11."
         }
       ],
-      "reviewed_sha256": null
+      "reviewed_sha256": "c52c362a6bf08e4f89c6a41129ea8a5202c73261d5cbdc83ed4772af2e47cc2d"
     },
     {
       "path": "scripts/fixtures/dependencies/server-no-core-peer/packages/server/package.json",
@@ -163273,7 +163288,7 @@
           "review_note": "Mapped when the file was added; reviewed against revision 11."
         }
       ],
-      "reviewed_sha256": null
+      "reviewed_sha256": "77d169d3b65b9c51fdea41497f18cdb2ab56f0e44c74ccac5968c57c44163621"
     },
     {
       "path": "scripts/fixtures/dependencies/server-no-core-peer/pnpm-lock.yaml",
@@ -163592,7 +163607,7 @@
           "review_note": "Mapped when the file was added; reviewed against revision 11."
         }
       ],
-      "reviewed_sha256": null
+      "reviewed_sha256": "e6274a20f6c11f55aeb8a90fb8524d953b298d44ce44a5b03ec25e6a3fdfac7d"
     },
     {
       "path": "scripts/fixtures/exports/compliant/packages/core/package.json",
@@ -235709,7 +235724,7 @@
           "review_note": "Mapped when the file was added; reviewed against revision 7."
         }
       ],
-      "reviewed_sha256": null
+      "reviewed_sha256": "911b5b45e20b3b0396b65fa9fce75e49d6e0e66bc917204f42f2752714ba5b21"
     },
     {
       "path": "scripts/fixtures/packed/missing-exports-target/package.json",
@@ -296055,7 +296070,7 @@
           "review_note": "final three tasks marked implemented"
         }
       ],
-      "reviewed_sha256": "8293292ce5eb4a8dc090e8d0cfcfaaebae15cfd9fb4079ecff1d842d1b360168"
+      "reviewed_sha256": "63ccae75b2f6ffe6bf0213aef198b334abbfd8d4048116c8616db89aad433bd3"
     },
     {
       "path": "scripts/run-gate.mjs",
@@ -296374,7 +296389,7 @@
           "review_note": "final three tasks marked implemented"
         }
       ],
-      "reviewed_sha256": "b46af1924dc3066f56d0b01f459c6052d0c69ea2a3b8950d31bd192b5e93b1ab"
+      "reviewed_sha256": "c65ac971f710dfe4e9c5ca086a46db6ca448f02eaa9783957c051d00b71f852e"
     },
     {
       "path": "scripts/tests/test_record_formats.py",
@@ -310072,7 +310087,7 @@
           "review_note": "final three tasks marked implemented"
         }
       ],
-      "reviewed_sha256": "d54267d2b03a066accb26acad77817eb9387813a7dd711923468b3c8d1dde225"
+      "reviewed_sha256": "c03bfa701014e854d446d10475443d5a051644f26fd39ddacd35c1bb7be47298"
     },
     {
       "path": "tests/acceptance/setup/certificate.ts",
@@ -312638,7 +312653,7 @@
           "review_note": "Mapped when the file was added; reviewed against revision 6."
         }
       ],
-      "reviewed_sha256": "4b947180a3fd21c75bb5bb64ac85d3c780ff2b030e3d939c6ede30c8af315913"
+      "reviewed_sha256": "8ca0615638d8fb4627dfe8d6542b1cb3afd245074a354f2e043da374de45c038"
     },
     {
       "path": "vitest.config.ts",
