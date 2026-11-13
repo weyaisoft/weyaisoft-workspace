@@ -8,6 +8,15 @@ import { main } from "./main.js";
 
 process.exitCode = await main(process.argv.slice(2), {
   cwd: process.cwd(),
+  env: process.env,
   out: (line) => process.stdout.write(`${line}\n`),
   err: (line) => process.stderr.write(`${line}\n`),
+  onStop(handler) {
+    process.on("SIGTERM", handler);
+    process.on("SIGINT", handler);
+    return () => {
+      process.off("SIGTERM", handler);
+      process.off("SIGINT", handler);
+    };
+  },
 });

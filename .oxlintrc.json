@@ -986,7 +986,8 @@
     {
       "files": [
         "**/packages/core/test/cli/**",
-        "**/packages/core/test/cli-check/**"
+        "**/packages/core/test/cli-check/**",
+        "**/packages/server/test/cli/**"
       ],
       "rules": {
         "no-restricted-imports": [

@@ -3,7 +3,8 @@
 // The webhook endpoints and their secrets (ARC-0064, REQ-0118). The endpoints are createServer's webhooks option, a
 // list of { id, url }; each endpoint's secret is read from the environment, EVO_AUTH_WEBHOOK_{ID}_SECRET, with
 // EVO_AUTH_WEBHOOK_{ID}_SECRET_PREVIOUS beside it during a rotation. readWebhookEndpoints is the one place both are
-// read, for the server and the command line alike.
+// read, for the server and the command line alike. A command that only writes delivery rows reads the endpoints without
+// their secrets, through readWebhookEndpointsUnsigned, which applies the same id and URL rules.
 //
 // The rules: an id follows the provider id pattern ^[a-z][a-z0-9]{1,31}$, is unique, and is upper-cased in its
 // variable names; a URL is https, or http when its host is localhost, 127.0.0.1 or [::1]; a secret is whsec_ and the
@@ -77,35 +78,60 @@ function allowedUrl(text: string): boolean {
   return url.protocol === "https:" || (url.protocol === "http:" && LOOPBACK_HOSTS.has(url.hostname));
 }
 
+/** The webhooks option as a list; left out, it is no endpoints. */
+function entriesOf(webhooks: unknown): readonly unknown[] {
+  if (webhooks === undefined) return [];
+  if (!Array.isArray(webhooks)) throw new TypeError("webhooks: the option must be a list of { id, url }");
+  return webhooks;
+}
+
+/** One entry of the option: its shape, its id and its URL. `seen` holds the ids of the entries before it. */
+function readEntry(entry: unknown, index: number, seen: Set<string>): WebhookEndpointInput {
+  const place = `webhooks[${index}]`;
+  if (entry === null || typeof entry !== "object" || Array.isArray(entry)) throw new TypeError(`${place}: an endpoint must be { id, url }`);
+  for (const key of Reflect.ownKeys(entry)) {
+    if (!ENDPOINT_KEYS.has(key)) throw new TypeError(`${place}: an endpoint may hold only id and url`);
+  }
+  const { id, url } = entry as { readonly id?: unknown; readonly url?: unknown };
+  if (typeof id !== "string" || !WEBHOOK_ID_PATTERN.test(id)) throw new TypeError(`${place}: the id must match ${WEBHOOK_ID_PATTERN.source}`);
+  if (seen.has(id)) throw new TypeError(`webhook endpoint ${id}: the id is listed more than once`);
+  seen.add(id);
+  if (typeof url !== "string" || !allowedUrl(url)) {
+    throw new TypeError(`webhook endpoint ${id}: the url must be https, or http on localhost, 127.0.0.1 or [::1]`);
+  }
+  return { id, url };
+}
+
+/** The endpoint with its signing keys, held in a member that is not enumerable. */
+function withKeys(input: WebhookEndpointInput, keys: readonly Uint8Array[]): WebhookEndpoint {
+  const endpoint = { id: input.id, url: input.url } as WebhookEndpoint;
+  Object.defineProperty(endpoint, "keys", { value: Object.freeze(keys), enumerable: false });
+  return Object.freeze(endpoint);
+}
+
 /**
  * Reads the webhooks option and the endpoints' secrets from `env` (the process environment unless given). Left out,
  * the option is no endpoints. Throws, before anything is sent or written, on the first endpoint or variable that
  * breaks a rule.
  */
 export function readWebhookEndpoints(webhooks: unknown, env: Readonly<Record<string, string | undefined>> = process.env): readonly WebhookEndpoint[] {
-  if (webhooks === undefined) return Object.freeze([]);
-  if (!Array.isArray(webhooks)) throw new TypeError("webhooks: the option must be a list of { id, url }");
   const seen = new Set<string>();
-  const endpoints: WebhookEndpoint[] = [];
-  webhooks.forEach((entry: unknown, index) => {
-    const place = `webhooks[${index}]`;
-    if (entry === null || typeof entry !== "object" || Array.isArray(entry)) throw new TypeError(`${place}: an endpoint must be { id, url }`);
-    for (const key of Reflect.ownKeys(entry)) {
-      if (!ENDPOINT_KEYS.has(key)) throw new TypeError(`${place}: an endpoint may hold only id and url`);
-    }
-    const { id, url } = entry as { readonly id?: unknown; readonly url?: unknown };
-    if (typeof id !== "string" || !WEBHOOK_ID_PATTERN.test(id)) throw new TypeError(`${place}: the id must match ${WEBHOOK_ID_PATTERN.source}`);
-    if (seen.has(id)) throw new TypeError(`webhook endpoint ${id}: the id is listed more than once`);
-    seen.add(id);
-    if (typeof url !== "string" || !allowedUrl(url)) {
-      throw new TypeError(`webhook endpoint ${id}: the url must be https, or http on localhost, 127.0.0.1 or [::1]`);
-    }
-    const names = webhookSecretVariables(id);
+  const endpoints = entriesOf(webhooks).map((entry, index) => {
+    const input = readEntry(entry, index, seen);
+    const names = webhookSecretVariables(input.id);
     const current = readSecret(env, names.secret, false) as Uint8Array;
     const previous = readSecret(env, names.previous, true);
-    const endpoint = { id, url } as WebhookEndpoint;
-    Object.defineProperty(endpoint, "keys", { value: Object.freeze(previous === null ? [current] : [current, previous]), enumerable: false });
-    endpoints.push(Object.freeze(endpoint));
+    return withKeys(input, previous === null ? [current] : [current, previous]);
   });
   return Object.freeze(endpoints);
+}
+
+/**
+ * The endpoints of the webhooks option with every id and URL checked as readWebhookEndpoints checks them, and no secret
+ * read, so each has an empty list of keys. It is for the command line, which writes the delivery rows a change calls for
+ * and never sends one: a secret is needed only to sign a delivery, which only the running server does.
+ */
+export function readWebhookEndpointsUnsigned(webhooks: unknown): readonly WebhookEndpoint[] {
+  const seen = new Set<string>();
+  return Object.freeze(entriesOf(webhooks).map((entry, index) => withKeys(readEntry(entry, index, seen), [])));
 }

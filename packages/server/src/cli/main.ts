@@ -4,14 +4,22 @@
 // command line does. Exit codes: 0 done, 1 refused or failed, 2 unknown command or option. Every command reads the
 // server options file (options.ts). Messages name files, members and options, never values.
 
+import { checkCommand } from "./check.js";
 import { backupCommand, migrateCommand } from "./database.js";
 import { Refusal } from "./refusal.js";
+import { startCommand } from "./start.js";
+import { usersCommand } from "./users.js";
+import { webhooksFailedCommand, webhooksRedeliverCommand } from "./webhooks.js";
 
 /** Where a command runs and where its output goes. Every line written is free of secret values. */
 export interface CliIo {
   readonly cwd: string;
+  /** The environment the secrets are read from: the process's own. */
+  readonly env: Readonly<Record<string, string | undefined>>;
   out(line: string): void;
   err(line: string): void;
+  /** Calls `handler` once the process is asked to stop (SIGTERM or SIGINT); returns the function that stops listening for it. */
+  onStop(handler: () => void): () => void;
 }
 
 export const EXIT_OK = 0;
@@ -39,6 +47,7 @@ Commands:
 Options (every command):
   --options <file>            The server options file. Default: evo-auth.server.mjs in this folder. evo-auth init
                               --server writes it.
+  --                          Ends the options: every word after it is an argument, for an id that starts with --.
 
 Commands that write to the database (users, webhooks redeliver) create their delivery rows but never deliver them: the
 running server sends them. No command except start runs jobs or takes the lease. No command prints a secret.
@@ -54,20 +63,25 @@ interface Parsed {
 
 /**
  * Reads the one option every command has, `--options <file>`, and the command's named positional arguments, in order.
- * Anything else, an option given twice, a missing or an extra argument is a usage error.
+ * Anything else, an option given twice, a missing or an extra argument is a usage error. Only a word that starts with
+ * two hyphens is an option: a user id is random base64url text and may start with one hyphen. After a lone `--` every
+ * word is an argument, for an id that starts with two.
  */
 function parseArguments(args: readonly string[], positionalNames: readonly string[] = []): Parsed {
   let optionsFile: string | undefined;
   const positionals: string[] = [];
+  let optionsEnded = false;
   for (let i = 0; i < args.length; i++) {
     const arg = args[i]!;
-    if (arg === "--options") {
+    if (!optionsEnded && arg === "--") {
+      optionsEnded = true;
+    } else if (!optionsEnded && arg === "--options") {
       if (optionsFile !== undefined) throw new UsageError("--options is given more than once.");
       const value = args[i + 1];
       if (value === undefined || value.startsWith("--")) throw new UsageError("--options needs a value.");
       optionsFile = value;
       i++;
-    } else if (arg.startsWith("-")) {
+    } else if (!optionsEnded && arg.startsWith("--")) {
       throw new UsageError(`${arg} is not an option of this command.`);
     } else if (positionals.length >= positionalNames.length) {
       throw new UsageError(`${arg} is not expected here.`);
@@ -80,11 +94,6 @@ function parseArguments(args: readonly string[], positionalNames: readonly strin
   return { optionsFile, positionals };
 }
 
-/** A command another stage of this command line adds: it is listed in the usage and refuses until it is built. */
-function notAvailable(name: string): never {
-  throw new Refusal(`${name} is not available in this build.`);
-}
-
 async function dispatch(io: CliIo, argv: readonly string[]): Promise<number> {
   const [command, ...rest] = argv;
   if (command === undefined) throw new UsageError("No command given.");
@@ -94,8 +103,8 @@ async function dispatch(io: CliIo, argv: readonly string[]): Promise<number> {
   }
   switch (command) {
     case "start":
-      parseArguments(rest);
-      return notAvailable("start");
+      await startCommand(io, parseArguments(rest).optionsFile);
+      return EXIT_OK;
     case "migrate":
       await migrateCommand(io, parseArguments(rest).optionsFile);
       return EXIT_OK;
@@ -105,23 +114,28 @@ async function dispatch(io: CliIo, argv: readonly string[]): Promise<number> {
       return EXIT_OK;
     }
     case "check":
-      parseArguments(rest);
-      return notAvailable("check");
+      return (await checkCommand(io, parseArguments(rest).optionsFile)) ? EXIT_OK : EXIT_REFUSED;
     case "users": {
       const [sub, ...args] = rest;
       if (sub !== "ban" && sub !== "unban" && sub !== "delete") {
         throw new UsageError(sub === undefined ? "users needs ban, unban or delete." : `users ${sub} is not a command.`);
       }
-      parseArguments(args, ["<id>"]);
-      return notAvailable(`users ${sub}`);
+      const { optionsFile, positionals } = parseArguments(args, ["<id>"]);
+      await usersCommand(io, sub, positionals[0]!, optionsFile);
+      return EXIT_OK;
     }
     case "webhooks": {
       const [sub, ...args] = rest;
       if (sub !== "failed" && sub !== "redeliver") {
         throw new UsageError(sub === undefined ? "webhooks needs failed or redeliver." : `webhooks ${sub} is not a command.`);
       }
-      parseArguments(args, sub === "redeliver" ? ["<id>"] : []);
-      return notAvailable(`webhooks ${sub}`);
+      if (sub === "failed") {
+        await webhooksFailedCommand(io, parseArguments(args).optionsFile);
+      } else {
+        const { optionsFile, positionals } = parseArguments(args, ["<id>"]);
+        await webhooksRedeliverCommand(io, positionals[0]!, optionsFile);
+      }
+      return EXIT_OK;
     }
     default:
       throw new UsageError(`${command} is not a command.`);
