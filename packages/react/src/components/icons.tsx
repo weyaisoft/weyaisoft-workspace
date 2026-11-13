@@ -14,6 +14,14 @@ const PATHS = {
   trash: ["M2.75 4.25h10.5", "M6.25 4.25v-1.5h3.5v1.5", "M4 4.25l.6 8.4a1.25 1.25 0 0 0 1.25 1.1h4.3a1.25 1.25 0 0 0 1.25-1.1l.6-8.4", "M6.75 7v4M9.25 7v4"],
   laptop: ["M4 3.25h8a1.25 1.25 0 0 1 1.25 1.25v4.5a1.25 1.25 0 0 1-1.25 1.25h-8a1.25 1.25 0 0 1-1.25-1.25v-4.5a1.25 1.25 0 0 1 1.25-1.25z", "M1.25 12.75h13.5"],
   phone: ["M6.25 1.75h3.5a1.75 1.75 0 0 1 1.75 1.75v9a1.75 1.75 0 0 1-1.75 1.75h-3.5a1.75 1.75 0 0 1-1.75-1.75v-9a1.75 1.75 0 0 1 1.75-1.75z", "M7.25 11.75h1.5"],
+  passkey: ["M6.25 2.5a2.75 2.75 0 1 0 0 5.5a2.75 2.75 0 1 0 0-5.5z", "M1.75 13.75a4.5 4.5 0 0 1 7.5-3.35", "M12 6.4a1.85 1.85 0 1 0 0 3.7a1.85 1.85 0 1 0 0-3.7z", "M12 10.1v4.15", "M12 12.6h1.4"],
+  plus: ["M8 3.25v9.5M3.25 8h9.5"],
+  spinner: ["M8 2.25a5.75 5.75 0 1 1-5.75 5.75"],
+  shieldCheck: ["M8 1.75l5 1.9v3.9c0 3.1-2.1 5.6-5 6.7-2.9-1.1-5-3.6-5-6.7v-3.9z", "M5.75 8.1l1.6 1.6 2.9-3.1"],
+  lock: ["M4.5 7h7a1.5 1.5 0 0 1 1.5 1.5v4a1.5 1.5 0 0 1-1.5 1.5h-7a1.5 1.5 0 0 1-1.5-1.5v-4a1.5 1.5 0 0 1 1.5-1.5z", "M5.25 7V5a2.75 2.75 0 0 1 5.5 0v2"],
+  checkCircle: ["M8 2.25a5.75 5.75 0 1 0 0 11.5a5.75 5.75 0 1 0 0-11.5z", "M5.5 8.25l1.75 1.75 3.25-3.5"],
+  info: ["M8 2.25a5.75 5.75 0 1 0 0 11.5a5.75 5.75 0 1 0 0-11.5z", "M8 7.5v3.25", "M8 5.25h.01"],
+  alertCircle: ["M8 2.25a5.75 5.75 0 1 0 0 11.5a5.75 5.75 0 1 0 0-11.5z", "M8 5v3.5", "M8 10.9h.01"],
 } as const;
 
 export type IconName = keyof typeof PATHS;
@@ -42,4 +50,13 @@ export function tileGlyph(label: string): string {
 export function ProviderTile({ index, label }: { readonly index: number; readonly label: string }): ReactNode {
   const tone = index < 0 ? 1 : (index % 3) + 1;
   return <span data-evo-tile={tone} data-evo-glyph={tileGlyph(label)} aria-hidden="true" />;
+}
+
+/** The tile that stands for a passkey as a way to sign in: an outlined square with the passkey icon, never a provider colour. */
+export function PasskeyTile(): ReactNode {
+  return (
+    <span data-evo-passkey-tile="" aria-hidden="true">
+      <Icon name="passkey" />
+    </span>
+  );
 }

@@ -18,6 +18,7 @@ const BEFORE = [
   "SignedOut",
   "defaultLocalization",
   "useAuth",
+  "usePasskeys",
   "useSessions",
   "useUser",
 ];

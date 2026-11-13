@@ -12,18 +12,26 @@
 // matches a stored entry that is unexpired and the signed-in admin's opens this user's page and the same confirmation,
 // which says the admin has confirmed, and sends nothing until it is clicked again; anything else is a plain visit, so
 // no link opens a confirmation and no address alone performs an action. Revoking sessions needs no reverification.
+//
+// Passkeys (ARC-0079, REQ-0133): while the server has passkeys on, the overview lists the user's passkeys in a card
+// between linked accounts and sessions, each with a remove control behind a confirmation. Like revoking a session, the
+// removal asks no reverification. The server refuses the user's last way to sign in, and the dialog then says so and
+// points to ban or delete (review 14 section 8). When ban, unban or delete is refused with
+// reverification_required and the signed-in admin has a passkey this browser can use, the confirmation offers "Use a
+// passkey" beside the provider (section 8); a passkey confirms in place and the action is sent again.
 
 import { type KeyboardEvent, type ReactNode, type RefObject, useCallback, useEffect, useId, useRef, useState } from "react";
 
 import { Avatar, avatarHue } from "../components/avatar.js";
 import { Dialog } from "../components/dialog.js";
-import { ProviderTile } from "../components/icons.js";
+import { IdentityChoices } from "../components/confirmIdentity.js";
+import { PasskeyTile, ProviderTile } from "../components/icons.js";
 import { forgetPending, readStoredPending, returnPathWith, reverifyProvider, reverifyUrl, storePending } from "../components/reverify.js";
 import { describeUserAgent } from "../components/userAgent.js";
 import { navigation } from "../controls/navigate.js";
-import type { UserAccount } from "../hooks/index.js";
+import type { PasskeyActionResult, UserAccount } from "../hooks/index.js";
 import { formatMessage } from "../localization/index.js";
-import type { AdminSession, Outcome, SessionList, UserDetail, WriteAction } from "./api.js";
+import type { AdminPasskey, AdminSession, Outcome, SessionList, UserDetail, WriteAction } from "./api.js";
 import { Badge, Button, EmptyState, IdChip, JsonView, ProviderChip, StatusBadge } from "./bits.js";
 import { labelOf, placeOf, usePanel } from "./context.js";
 import { EventList } from "./events.js";
@@ -32,6 +40,12 @@ import { AdminIcon } from "./icons.js";
 import { PanelHeader } from "./users.js";
 
 export type UserTab = "overview" | "sessions" | "events";
+
+/** Confirming the signed-in admin's identity with a passkey: offered when they have one this browser can use. */
+export interface PasskeyConfirm {
+  readonly offered: boolean;
+  readonly reverify: () => Promise<PasskeyActionResult>;
+}
 
 /** A confirmation the page should open once the user is loaded: one the admin came back to from reverification. */
 export interface PendingAction {
@@ -118,20 +132,26 @@ interface ConfirmProps {
   readonly liveSessions: number;
   readonly returned: boolean;
   readonly myAccounts: readonly UserAccount[] | undefined;
+  readonly passkeyConfirm: PasskeyConfirm;
   readonly returnFocus: RefObject<HTMLElement | null>;
   readonly onClose: () => void;
   readonly onDone: (action: WriteAction) => void;
 }
 
-function Confirm({ action, detail, liveSessions, returned, myAccounts, returnFocus, onClose, onDone }: ConfirmProps): ReactNode {
+function Confirm({ action, detail, liveSessions, returned, myAccounts, passkeyConfirm, returnFocus, onClose, onDone }: ConfirmProps): ReactNode {
   const { api, part, basePart, text, base, config, me, lost, backToUsers } = usePanel();
   const [sending, setSending] = useState(false);
   const [problem, setProblem] = useState<Problem | null>(null);
   const sendingRef = useRef(false);
   const mounted = useRef(true);
   const cancelRef = useRef<HTMLButtonElement>(null);
+  const [choosing, setChoosing] = useState(false);
+  const [waiting, setWaiting] = useState(false);
+  const [passkeyFailed, setPasskeyFailed] = useState(false);
   const name = detail.displayName;
   const provider = labelOf(config, reverifyProvider(myAccounts, config) ?? config.providers[0]?.id ?? "");
+  const providerId = reverifyProvider(myAccounts, config);
+  const providerChoice = providerId === null ? null : { label: labelOf(config, providerId), index: placeOf(config, providerId) };
 
   // Set again on each mount: React's development double mount runs the cleanup once before the real mount.
   useEffect(() => {
@@ -165,11 +185,30 @@ function Confirm({ action, detail, liveSessions, returned, myAccounts, returnFoc
     setSending(false);
     if (outcome.kind === "ok") onDone(action);
     else if (outcome.kind === "reverify") {
-      if (returned) setProblem("again");
+      if (passkeyConfirm.offered) setChoosing(true);
+      else if (returned) setProblem("again");
       else startReverification();
     } else if (outcome.kind === "signed-out") lost();
     else if (outcome.kind === "not-found") backToUsers();
     else setProblem(reasonOf(outcome.kind));
+  };
+
+  // "Use a passkey": on success the action is sent again at once.
+  const confirmWithPasskey = async (): Promise<void> => {
+    if (waiting) return;
+    setWaiting(true);
+    setPasskeyFailed(false);
+    const result = await passkeyConfirm.reverify();
+    if (!mounted.current) return;
+    setWaiting(false);
+    if (result.ok) {
+      setChoosing(false);
+      await confirm();
+    } else if (result.error !== "cancelled") setPasskeyFailed(true);
+  };
+
+  const close = (): void => {
+    if (!waiting) onClose();
   };
 
   const copy = {
@@ -196,25 +235,27 @@ function Confirm({ action, detail, liveSessions, returned, myAccounts, returnFoc
         </span>
       }
       title={formatMessage(c.title, { name })}
-      onClose={onClose}
+      onClose={close}
       returnFocus={returnFocus}
       initialFocus={cancelRef}
       footer={
         <>
-          <button ref={cancelRef} type="button" className={basePart("cancelButton")} onClick={onClose}>
+          <button ref={cancelRef} type="button" className={basePart("cancelButton")} onClick={close}>
             {base.cancel}
           </button>
-          <button
-            type="button"
-            className={basePart("confirmButton")}
-            data-evo-variant={action === "unban" ? "primary" : undefined}
-            aria-disabled={sending ? true : undefined}
-            aria-busy={sending ? true : undefined}
-            onClick={() => void confirm()}
-          >
-            <AdminIcon name={c.icon} />
-            {sending ? c.busy : c.ok}
-          </button>
+          {choosing ? null : (
+            <button
+              type="button"
+              className={basePart("confirmButton")}
+              data-evo-variant={action === "unban" ? "primary" : undefined}
+              aria-disabled={sending ? true : undefined}
+              aria-busy={sending ? true : undefined}
+              onClick={() => void confirm()}
+            >
+              <AdminIcon name={c.icon} />
+              {sending ? c.busy : c.ok}
+            </button>
+          )}
         </>
       }
     >
@@ -238,7 +279,17 @@ function Confirm({ action, detail, liveSessions, returned, myAccounts, returnFoc
           {text.deleteUserFinal}
         </p>
       ) : null}
-      {returned && problem === null ? (
+      {choosing ? (
+        <IdentityChoices
+          intro={base.confirmIdentityNeeded}
+          provider={providerChoice}
+          waiting={waiting}
+          failed={passkeyFailed}
+          onPasskey={() => void confirmWithPasskey()}
+          onProvider={() => !waiting && startReverification()}
+        />
+      ) : null}
+      {returned && problem === null && !choosing ? (
         <div className={part("banner")} data-evo-tone="info" role="status">
           <AdminIcon name="shieldCheck" />
           <div>{formatMessage(c.returnedText, { provider, name })}</div>
@@ -381,9 +432,188 @@ function SessionsCard({ detail, sessions, locked, onChanged }: { readonly detail
   );
 }
 
+// ---- passkeys ----------------------------------------------------------------------------------------------------------
+
+function RemovePasskey({ detail, passkey, returnFocus, onClose, onDone }: { readonly detail: UserDetail; readonly passkey: AdminPasskey; readonly returnFocus: RefObject<HTMLElement | null>; readonly onClose: () => void; readonly onDone: () => void }): ReactNode {
+  const { api, part, basePart, text, base, lost, backToUsers } = usePanel();
+  const [sending, setSending] = useState(false);
+  const [problem, setProblem] = useState<FailReason | "last-method" | null>(null);
+  const sendingRef = useRef(false);
+  const mounted = useRef(true);
+  const cancelRef = useRef<HTMLButtonElement>(null);
+  const name = detail.displayName;
+  const others = (detail.passkeys?.length ?? 1) - 1;
+  const kind = passkey.synced ? base.passkeySynced : base.passkeyDeviceOnly;
+
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
+
+  const confirm = async (): Promise<void> => {
+    if (sendingRef.current) return;
+    sendingRef.current = true;
+    setSending(true);
+    setProblem(null);
+    const outcome = await api.removePasskey(detail.id, passkey.id);
+    if (!mounted.current) return;
+    sendingRef.current = false;
+    setSending(false);
+    if (outcome.kind === "ok") onDone();
+    else if (outcome.kind === "last-method") setProblem("last-method");
+    else if (outcome.kind === "signed-out") lost();
+    else if (outcome.kind === "not-found") backToUsers();
+    else setProblem(reasonOf(outcome.kind));
+  };
+
+  const body = others <= 0 ? text.removeUserPasskeyBodyNone : others === 1 ? text.removeUserPasskeyBodyOne : text.removeUserPasskeyBodyMany;
+  return (
+    <Dialog
+      role="alertdialog"
+      icon={
+        <span data-evo-tone="danger">
+          <AdminIcon name="trash" size={18} />
+        </span>
+      }
+      title={formatMessage(text.removeUserPasskeyTitle, { name })}
+      onClose={onClose}
+      returnFocus={returnFocus}
+      initialFocus={cancelRef}
+      footer={
+        <>
+          <button ref={cancelRef} type="button" className={basePart("cancelButton")} onClick={onClose}>
+            {base.cancel}
+          </button>
+          <button type="button" className={basePart("confirmButton")} aria-disabled={sending ? true : undefined} aria-busy={sending ? true : undefined} onClick={() => void confirm()}>
+            <AdminIcon name="trash" />
+            {sending ? base.removingPasskey : base.removePasskeyConfirm}
+          </button>
+        </>
+      }
+    >
+      <p>{formatMessage(body, { name })}</p>
+      <div className={part("dialogUser")} data-evo-stack-pair="">
+        <div>
+          <Avatar name={name} picture={detail.avatarUrl} />
+          <div>
+            <span data-evo-name="">{name}</span>
+            <span data-evo-mono="">{detail.id}</span>
+          </div>
+        </div>
+        <div>
+          <PasskeyTile />
+          <div>
+            <span data-evo-name="">{passkey.name}</span>
+            <span data-evo-sub="">{formatMessage(base.passkeySummary, { kind, date: day(passkey.createdAt) })}</span>
+          </div>
+        </div>
+      </div>
+      {problem === "last-method" ? (
+        <p role="alert" className={part("adminMessage")}>
+          {formatMessage(text.removePasskeyLastMethod, { name })}
+        </p>
+      ) : problem !== null ? (
+        <ErrorLine reason={problem} />
+      ) : null}
+    </Dialog>
+  );
+}
+
+function PasskeysCard({ detail, passkeys, locked, onChanged }: { readonly detail: UserDetail; readonly passkeys: readonly AdminPasskey[]; readonly locked: boolean; readonly onChanged: () => void }): ReactNode {
+  const { part, text, base, notify } = usePanel();
+  const titleId = useId();
+  const [removing, setRemoving] = useState<AdminPasskey | null>(null);
+  const openerRef = useRef<HTMLElement | null>(null);
+  return (
+    <section className={part("adminCard")} aria-labelledby={titleId}>
+      <div className={part("cardHeader")}>
+        <h3 id={titleId} className={part("cardTitle")}>
+          <AdminIcon name="passkey" />
+          {base.passkeysTitle}
+        </h3>
+        <div data-evo-end="">
+          <span data-evo-sub="" data-evo-numeric="">
+            {passkeys.length}
+          </span>
+        </div>
+      </div>
+      {passkeys.length > 0 ? (
+        <ul data-evo-accounts="">
+          {passkeys.map((passkey) => {
+            const help = passkey.synced ? base.passkeySyncedHelp : base.passkeyDeviceOnlyHelp;
+            return (
+              <li key={passkey.id} className={part("account")} data-evo-passkey="">
+                <PasskeyTile />
+                <div>
+                  <div data-evo-account-top="">
+                    <b>{passkey.name}</b>
+                    <span className={part("badge")} data-evo-size="sm" title={help}>
+                      {passkey.synced ? base.passkeySynced : base.passkeyDeviceOnly}
+                      <span data-evo-visually-hidden="">. {help}</span>
+                    </span>
+                  </div>
+                  <div data-evo-account-line="" data-evo-numeric="">
+                    <AdminIcon name="calendar" size={13} />
+                    <time dateTime={isoOf(passkey.createdAt)}>{formatMessage(base.passkeyCreated, { date: day(passkey.createdAt) })}</time>
+                  </div>
+                  <div data-evo-account-line="" data-evo-numeric="">
+                    <AdminIcon name="clock" size={13} />
+                    {passkey.lastUsedAt === null ? (
+                      <span>{base.passkeyNeverUsed}</span>
+                    ) : (
+                      <time dateTime={isoOf(passkey.lastUsedAt)}>{formatMessage(base.passkeyLastUsed, { date: dayTime(passkey.lastUsedAt) })}</time>
+                    )}
+                  </div>
+                </div>
+                {locked ? null : (
+                  <button
+                    type="button"
+                    data-evo-icon-button=""
+                    aria-label={formatMessage(base.removePasskeyLabel, { name: passkey.name })}
+                    title={text.removePasskeyTooltip}
+                    onClick={(event) => {
+                      openerRef.current = event.currentTarget;
+                      setRemoving(passkey);
+                    }}
+                  >
+                    <AdminIcon name="trash" />
+                  </button>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      ) : (
+        <p data-evo-notice="" data-evo-card-pad="">
+          {text.passkeysEmpty}
+        </p>
+      )}
+      <div data-evo-card-footer="" data-evo-note="">
+        <AdminIcon name="info" size={13} />
+        <span>{formatMessage(text.passkeysNote, { name: detail.displayName })}</span>
+      </div>
+      {removing !== null && !locked ? (
+        <RemovePasskey
+          detail={detail}
+          passkey={removing}
+          returnFocus={openerRef}
+          onClose={() => setRemoving(null)}
+          onDone={() => {
+            setRemoving(null);
+            notify(text.toastPasskeyRemoved);
+            onChanged();
+          }}
+        />
+      ) : null}
+    </section>
+  );
+}
+
 // ---- the overview ------------------------------------------------------------------------------------------------------
 
-function Overview({ detail, sessions, onTab }: { readonly detail: UserDetail; readonly sessions: SessionList; readonly onTab: (tab: UserTab) => void }): ReactNode {
+function Overview({ detail, sessions, locked, onChanged, onTab }: { readonly detail: UserDetail; readonly sessions: SessionList; readonly locked: boolean; readonly onChanged: () => void; readonly onTab: (tab: UserTab) => void }): ReactNode {
   const { part, text, base, config } = usePanel();
   const ids = { details: useId(), metadata: useId(), accounts: useId(), sessions: useId() };
   const primary = detail.accounts[0];
@@ -517,6 +747,7 @@ function Overview({ detail, sessions, onTab }: { readonly detail: UserDetail; re
             ))}
           </ul>
         </section>
+        {detail.passkeys === undefined ? null : <PasskeysCard detail={detail} passkeys={detail.passkeys} locked={locked} onChanged={onChanged} />}
         <section className={part("adminCard")} aria-labelledby={ids.sessions}>
           <div className={part("cardHeader")}>
             <h3 id={ids.sessions} className={part("cardTitle")}>
@@ -570,6 +801,7 @@ interface UserViewProps {
   readonly pending: PendingAction | null;
   readonly onPendingSeen: () => void;
   readonly myAccounts: readonly UserAccount[] | undefined;
+  readonly passkeyConfirm: PasskeyConfirm;
 }
 
 const TABS: readonly { readonly tab: UserTab; readonly icon: "grid" | "laptop" | "activity" }[] = [
@@ -578,7 +810,7 @@ const TABS: readonly { readonly tab: UserTab; readonly icon: "grid" | "laptop" |
   { tab: "events", icon: "activity" },
 ];
 
-export function UserView({ userId, tab, onTab, onSection, pending, onPendingSeen, myAccounts }: UserViewProps): ReactNode {
+export function UserView({ userId, tab, onTab, onSection, pending, onPendingSeen, myAccounts, passkeyConfirm }: UserViewProps): ReactNode {
   const { api, part, text, base, me, notify, lost, backToUsers } = usePanel();
   const [load, setLoad] = useState<Load>({ state: "loading" });
   const [attempt, setAttempt] = useState(0);
@@ -801,7 +1033,7 @@ export function UserView({ userId, tab, onTab, onSection, pending, onPendingSeen
         </div>
       ) : null}
       <div id={panelId} role="tabpanel" aria-labelledby={tabIds[tab]} data-evo-tab-panel="">
-        {tab === "overview" ? <Overview detail={user} sessions={sessions} onTab={onTab} /> : null}
+        {tab === "overview" ? <Overview detail={user} sessions={sessions} locked={locked} onChanged={reload} onTab={onTab} /> : null}
         {tab === "sessions" ? <SessionsCard detail={user} sessions={sessions} locked={locked} onChanged={reload} /> : null}
         {tab === "events" ? (
           <section className={part("surface")} data-evo-clip="" aria-label={text.tabEvents}>
@@ -816,6 +1048,7 @@ export function UserView({ userId, tab, onTab, onSection, pending, onPendingSeen
           liveSessions={sessions.sessions.length}
           returned={dialog.returned}
           myAccounts={myAccounts}
+          passkeyConfirm={passkeyConfirm}
           returnFocus={dialog.action === "delete" ? deleteRef : banRef}
           onClose={() => setDialog(null)}
           onDone={done}

@@ -23,9 +23,11 @@ const DATA: StateData = {
   config: { ...CONFIG, providers: [{ id: "github", label: "Гитхаб" }, { id: "gitlab", label: "Гитлаб" }] },
   localization: MARKED,
   userId: "2026-1112-0042",
+  passkeyNames: ["Рабочий ноутбук", "Личный телефон"],
 };
 
-const ACCESSIBLE_ATTRIBUTES = ["aria-label", "aria-description", "aria-valuetext", "alt", "title", "placeholder"];
+// value: the text a field shows, such as the name offered for a new passkey.
+const ACCESSIBLE_ATTRIBUTES = ["aria-label", "aria-description", "aria-valuetext", "alt", "title", "placeholder", "value"];
 
 /** The text and accessible-name attributes of everything rendered. */
 function visible(root: HTMLElement): string[] {

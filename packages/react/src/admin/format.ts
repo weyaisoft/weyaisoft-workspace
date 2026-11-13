@@ -59,6 +59,8 @@ export const EVENT_KINDS: Readonly<Record<string, { readonly label: AdminLocaliz
   user_deleted: { label: "eventUserDeleted", icon: "trash", tone: "danger" },
   reverified: { label: "eventReverified", icon: "shieldCheck", tone: "violet" },
   redirect_fallback: { label: "eventRedirectFallback", icon: "redirect", tone: "info" },
+  passkey_added: { label: "eventPasskeyAdded", icon: "passkey", tone: "success" },
+  passkey_removed: { label: "eventPasskeyRemoved", icon: "passkey", tone: "warning" },
 });
 
 /** Each revoke reason's label key; a reason the panel does not know is shown as it is. */

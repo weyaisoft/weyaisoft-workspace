@@ -61,6 +61,15 @@ export const parts = Object.freeze({
   cancelButton: "evo-cancel-button",
   confirmButton: "evo-confirm-button",
   reverifyButton: "evo-reverify-button",
+  /** A passkey's row in UserProfile's Passkeys section. */
+  passkeyRow: "evo-passkey-row",
+  /** The row that names a new passkey or renames one. */
+  passkeyEdit: "evo-passkey-edit",
+  passkeyField: "evo-passkey-field",
+  /** Synced or This device only, beside a passkey's name. */
+  passkeyBadge: "evo-passkey-badge",
+  /** The Passkeys section with no passkey yet. */
+  passkeyEmpty: "evo-passkey-empty",
 });
 
 /** The name of a styled component's part: a key of appearance.classNames. */
