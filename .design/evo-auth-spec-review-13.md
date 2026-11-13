@@ -143,3 +143,36 @@ The author named two questions for the owner. Both have a default that follows f
 
 - **Where it runs.** The automated tests stay where the suite runs today: short-lived test processes on loopback, started and stopped by the suite, as the hub's test stack is. A server that stays up, and the owner's own check of section 15, run on the Ubuntu machine with Node 26 there. Whether Node 26 is installed on it is checked when the docs task reaches the service file.
 - **The shared sign-in server.** When a real shared sign-in server is deployed, it is this server on the Ubuntu machine, not a Convex deployment. No shared server is deployed today, so nothing moves.
+
+## 17. Additions after the driver spike (2026-11-13)
+
+A spike ran `node:sqlite` on the installed Node 26.3.0 (bundled SQLite 3.53.1). It confirmed the design works and raised four points; the author ruled on each. Where a ruling here differs from sections 2 to 5, this section wins.
+
+**What the spike measured, in short.** The only class exported is `DatabaseSync`; importing prints no warning. `undefined` and booleans throw when bound. A JS number binds as REAL: a `STRICT INTEGER` column converts it back, and a `STRICT TEXT` column given the number 5 stores `'5.0'`. An integer above 2^53 throws on read. NULL sorts first ascending and last descending. `order by …, _creationTime, _id` with random ids does not keep insertion order. A row-value comparison returns an empty page when the cursor row's indexed field is NULL. A unique refusal is errcode 2067; a writer that waits past `busy_timeout` gets errcode 5. `VACUUM INTO` needs a target that does not exist, runs only outside a transaction, and its copy is in delete journal mode with the same `user_version`. Through a one-at-a-time queue on an NVMe disk, a small read-and-write operation ran at about 450 a second with `synchronous=FULL` and between 7,900 and 32,000 a second with `NORMAL`. Killing the process mid-commit lost no committed row and corrupted nothing under either; power loss was not tested.
+
+**A. Tie-break: `seq`.** Section 3's `_creationTime, _id` tie-breaker was the author's mistake: random ids cannot keep insertion order, which the storage contract requires.
+- Each table gets `seq INTEGER PRIMARY KEY AUTOINCREMENT` and `_id TEXT UNIQUE`. Indexes are `(field…, _creationTime, seq)`.
+- `IndexRange.after` stays an `_id`, as the contract defines it. The adapter looks up that row's `seq` and index values to continue. `seq` never leaves the adapter.
+- `AUTOINCREMENT`, not a plain integer key, so a deleted highest row's number is never reused and order stays monotonic.
+- Not sortable ids: they would put creation time into every id, and still need a counter within the same millisecond.
+- Author's confidence: 92%.
+
+**B. `synchronous=FULL`, fixed, not a setting.**
+- A lost last commit is not harmless here. It can bring a revoked session back to life, undo a ban, or drop a revoke-all made after a compromise.
+- About 450 operations a second is ample, because sign-ins and refreshes are the only writes.
+- A setting would only invite turning safety off. Reconsider only with a measured need.
+- Author's confidence: 90%.
+
+**C. Paging over a missing field.** The adapter builds the NULL-aware conditions itself, with `IS ?` for equality on a missing field. A case is added to the shared storage contract that pages, in both directions, over rows whose indexed field is missing, so the Convex adapter is held to it too. This is an addition to the contract, and the author rules it in. The author's advice: write that case and run it against the Convex adapter before T1 is built; if Convex fails it, that is a defect in the merged adapter to fix, not something the new one works around. Author's confidence: 93%.
+
+**D. The driver facts change no ruling; refinements:**
+- **Engines** stays `>=26.3 <27`. Import with `sqlite.Database ?? sqlite.DatabaseSync`.
+- **Index columns** are typed from each field's declared type: `INTEGER` for times and counts, `TEXT` for strings, `INTEGER` 0/1 for booleans. A bad value then fails `STRICT` at the write. `setReadBigInts` is not enabled: no field goes above 2^53, so a read that throws means corruption and should fail.
+- **errcode 2067** maps to core's unique refusal.
+- **Migration:** run `VACUUM INTO <file>.pre-v<N>-<timestamp>.bak` first, outside any transaction. Then `BEGIN EXCLUSIVE`, recheck `user_version` inside it, and apply the steps. That closes the window where a command-line write lands between the backup and the migration.
+- **`backup`** refuses a target that already exists. The docs say a backup is restored only while the server is stopped. The server sets WAL again when it opens the restored file, so the copy being in delete journal mode does not matter.
+- Author's confidence: 90%.
+
+**Busy past `busy_timeout` (errcode 5):** core's existing `unavailable` 503, with `Retry-After: 1`, logged by event name. Author's confidence: 92%.
+
+Lead's note: the contract case of point C is its own small task ahead of T1 (it changes the shared contract suite and both existing adapters' runs), so the build order is that task, then T1 to T8.
