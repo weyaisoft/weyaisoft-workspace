@@ -396,3 +396,21 @@ The developer of the organisation routes (section 5 step 9, the routes half) rai
 4. **The config reference's text for `organizations.roles`** is corrected with the next core change to say both checks print the fingerprint (section 11 ruling 9). No objection.
 
 Author's rating: complexity low, confidence 80%.
+
+## 13. Rulings after invitations and the active organisation were built (2026-11-13)
+
+Invitations (section 5 step 10), the member count (section 12 ruling 3) and the active organisation with its claim (step 9) were built. The lead put four points to the author with the default "stands as built"; the author's reply, as given: point 1 changes, point 2 gets one change, point 3 stands, and point 4 stands except the member count's fallback.
+
+1. **The invitation hook runs after the commit, and only the hash crosses into storage.** As built, `createInvitation` ran `onInvitationCreated` inside the operation's transaction, so on Convex the link, which holds the token, was passed into the component mutation as an argument. Convex's log streams carry only the size of a function's arguments, but the problem is what the hook is for: an app delivering the link from inside a mutation cannot send anything there, so it would schedule an action with the URL as an argument, and scheduled functions keep their arguments, which would store the token in Convex's system tables; on SQLite a delivery call inside the transaction would hold the write lock while it waits on the network. The rule:
+   - The token is made and hashed in the HTTP action (Convex) or before the transaction (server). Only the hash crosses into the component mutation or the storage operation.
+   - `onInvitationCreated({ organization, role, url, invitedBy })` runs after the commit; on Convex that is in the HTTP action, which can call a mail service directly.
+   - If the hook throws, the invitation still exists and the response still returns the link for the inviter to copy; `invitation.hook_failed` is logged.
+   - The server API's `createInvitation` returns the URL to its caller.
+   - ARC-0084 is amended: this hook delivers after the commit, unlike the data hooks, which stay inside the transaction.
+
+   What is given up: an app cannot record "invitation sent" in the same transaction as the invitation. Confidence: 80%. Before any release.
+2. **`requireMembership(ctx, component, organizationId, permission, config)` stands with its fifth argument**, matching `getEvoIdentity(ctx, config)`, and `hasPermission` stands as one standalone function. One change: with organisations off it throws a configuration error naming `organizations.enabled`, not `forbidden`; that is a developer's mistake, and `forbidden` would send them looking at roles. Not a member, or a role lacking the permission, stay `forbidden`; no identity stays `unauthenticated`. Confidence: 75%.
+3. **The active organisation through a refresh rotation stands**: `POST /organizations/active` answers its new access token through a refresh-token rotation, a refresh cookie from another session is refused with nothing written, setting the active organisation records no event and fires no webhook, and a membership that is gone clears the session's field and leaves the user's last-organisation field, since a new session re-checks membership before using it. Confidence: 85%.
+4. **Invitation details stand, except one.** Accepting records `invitation_accepted` only, as long as the admin events view shows it as a join. A refused accept leaves the link usable; expired rows are left for the sweep, and accept still refuses an expired row by its expiry time; revoking needs `org:invitations:manage` and no role check, since it can only take power away. The list is at most 100 open invitations with a truncated flag; `POST /invitations/preview` counts one `self_read` hit per client address; `invitedBy` is the caller's own id for a member or an admin, and the server API names an existing live user. **Change:** SQLite schema version 3 is not released either, so `memberCount` is required there too and the read-time fallback is dropped. Confidence: 80%.
+
+Author's rating: complexity low, confidence 80%.
