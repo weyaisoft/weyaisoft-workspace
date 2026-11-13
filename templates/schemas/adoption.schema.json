@@ -24,7 +24,8 @@
     "status": {
       "enum": [
         "in_progress",
-        "verified"
+        "verified",
+        "not_needed"
       ]
     },
     "baseline": {

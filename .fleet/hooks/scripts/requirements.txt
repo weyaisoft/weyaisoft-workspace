@@ -1,6 +1,0 @@
-# trace: BRN-0001 REQ-0001 ARC-0001 IMP-0001
-# trace: BRN-0013 BRN-0018 BRN-0020 BRN-0021 REQ-0020 ARC-0009
-PyYAML==6.0.3
-jsonschema==4.26.0
-rfc3339-validator==0.1.4
-rfc3986-validator==0.1.1

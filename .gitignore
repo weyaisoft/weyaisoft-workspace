@@ -25,3 +25,6 @@ dist/
 .env.local
 /test-results/
 /playwright-report/
+/.fleet/codemap.md
+/.fleet/last-session.md
+/.fleet/sessions/

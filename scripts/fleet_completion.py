@@ -2,11 +2,11 @@
 claims without a test run this turn, no promised work left undone.
 
 It never asks for a review format. It blocks a given problem once; a repeated Stop, or any failure
-of this check itself, lets the turn end and is logged.
+of this check itself, lets the turn end and is logged. Every check appends one line to the Fleet event
+log (bootstrap/EVENTS.md): the outcome and reason codes, never the reply text.
 """
 
 import argparse
-from datetime import datetime, timezone
 import hashlib
 import json
 import os
@@ -15,6 +15,7 @@ import re
 import subprocess
 import sys
 import tempfile
+import time
 
 
 MARKER = 'Fleet completion check:'
@@ -208,20 +209,47 @@ def save(path, state):
             os.unlink(temporary)
 
 
-def log_check(path, root, outcome, reason=None):
-    """Append this Stop check to <state dir>/events/YYYY-MM.jsonl (no reply text). Never changes the answer."""
+_EVENTS = None
+
+
+def log_event(*args, **kwargs):
+    """Append one line to the Fleet event log (fleet_events.py beside this file, else the PC's installed copy under
+    ~/.fleet/memory). Never raises: a failure to log changes nothing."""
+    global _EVENTS
     try:
-        utc = datetime.now(timezone.utc).isoformat()
-        folder = path.parent / 'events'
-        folder.mkdir(parents=True, exist_ok=True)
-        with open(folder / (utc[:7] + '.jsonl'), 'a', encoding='utf-8') as stream:
-            stream.write(json.dumps({'utc': utc, 'root': str(root), 'session': path.stem[:24],
-                                     'outcome': outcome, 'reason_code': reason}) + '\n')
-    except OSError:
-        pass
+        if _EVENTS is None:
+            _EVENTS = sys.modules.get('fleet_events') or False
+            folders = (os.path.dirname(os.path.abspath(__file__)),
+                       os.environ.get('FLEET_MEMORY_HOME') or os.path.join(os.path.expanduser('~'), '.fleet', 'memory'))
+            for folder in folders if not _EVENTS else ():
+                candidate = os.path.join(folder, 'fleet_events.py')
+                if os.path.isfile(candidate):
+                    import importlib.util
+                    spec = importlib.util.spec_from_file_location('fleet_events', candidate)
+                    module = importlib.util.module_from_spec(spec)
+                    spec.loader.exec_module(module)
+                    _EVENTS = sys.modules['fleet_events'] = module
+                    break
+        return _EVENTS.record(*args, **kwargs) if _EVENTS else None
+    except Exception:
+        return None
+
+
+OUTCOMES = {'pass': ('allowed', None), 'block': ('blocked', 'Blocked the turn end once'),
+            'repeat': ('skipped', 'Already blocked for this turn; the answer stands'),
+            'error': ('failed', 'The check broke; the turn ended')}
+
+
+def log_check(event, root, outcome, reason=None, started=None):
+    """One event-log line for this Stop check: the outcome and its reason codes, never the reply text."""
+    decision, text = OUTCOMES[outcome]
+    codes = reason.split(',') if reason else []
+    log_event('completion-check', 'Stop', decision, codes[0] if codes else None, text, hook_input=event,
+              cwd=str(root), started=started, detail={'codes': codes} if len(codes) > 1 else None)
 
 
 def handle(root, event, directory=None):
+    started = time.perf_counter()
     kind = event.get('hook_event_name')
     path = state_path(root, event.get('session_id'), directory)
     try:
@@ -238,6 +266,12 @@ def handle(root, event, directory=None):
                 state['baseline'] = None  # Not a Git checkout: the uncommitted check is skipped.
             state['root'] = str(root)
             save(path, state)
+            log_event('completion-check', 'SessionStart', 'recorded', 'baseline',
+                      'Recorded the uncommitted files at session start', hook_input=event, cwd=str(root), started=started,
+                      detail={'files': len(state['baseline'] or {}), 'git': state['baseline'] is not None})
+        else:
+            log_event('completion-check', 'SessionStart', 'nothing', 'baseline-kept', hook_input=event, cwd=str(root),
+                      started=started)
         return {}
     if kind != 'Stop':
         raise ValueError('Unsupported completion event: ' + str(kind))
@@ -249,23 +283,23 @@ def handle(root, event, directory=None):
         # Without a transcript the turn's commands are unknown, so only the promise check runs.
         found = problems(root, calls, final, state.get('baseline'), written, known)
     except (OSError, ValueError, subprocess.SubprocessError) as error:
-        log_check(path, root, 'error', type(error).__name__)
+        log_check(event, root, 'error', type(error).__name__, started)
         return {}  # A broken check never holds the agent.
     if not found:
         state.pop('blocked', None)
         save(path, state)
-        log_check(path, root, 'pass')
+        log_check(event, root, 'pass', started=started)
         return {}
     codes = sorted(code for code, _ in found)
     blocked = state.get('blocked') if isinstance(state.get('blocked'), dict) else {}
     earlier = blocked.get('codes', []) if blocked.get('turn') == turn else []
     fresh = [(code, reason) for code, reason in found if code not in earlier]
     if event.get('stop_hook_active') or not fresh:
-        log_check(path, root, 'repeat', ','.join(codes))
+        log_check(event, root, 'repeat', ','.join(codes), started)
         return {}  # Raised once already; the agent's answer stands.
     state['blocked'] = {'turn': turn, 'codes': sorted(set(earlier) | set(codes))}
     save(path, state)
-    log_check(path, root, 'block', ','.join(code for code, _ in fresh))
+    log_check(event, root, 'block', ','.join(code for code, _ in fresh), started)
     return {'decision': 'block', 'reason': MARKER + ' ' + '; '.join(reason for _, reason in fresh) + '.'}
 
 
@@ -279,8 +313,10 @@ def main():
         event = json.load(sys.stdin)
         root = Path(event.get('cwd') or arguments.root).resolve()
         result = handle(root, event, arguments.state_dir)
-    except Exception:  # Fail open: a broken check never holds the agent.
+    except Exception as error:  # Fail open: a broken check never holds the agent.
         result = {}
+        log_event('completion-check', 'Stop', 'failed', 'hook-error', 'The check broke; the turn ended',
+                  detail={'errors': [type(error).__name__]})
     print(json.dumps(result, ensure_ascii=False))
     return 0
 

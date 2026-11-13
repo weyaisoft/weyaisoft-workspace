@@ -9,61 +9,111 @@
     "decisions": {
       "type": "array",
       "items": {
-        "type": "object",
-        "additionalProperties": false,
-        "properties": {
-          "id": {
-            "type": "string",
-            "minLength": 1
-          },
-          "date": {
-            "type": "string",
-            "format": "date"
-          },
-          "title": {
-            "type": "string",
-            "minLength": 1
-          },
-          "status": {
-            "enum": [
-              "proposed",
-              "accepted",
-              "superseded",
-              "retired"
-            ]
-          },
-          "context": {
-            "type": "string",
-            "minLength": 1
-          },
-          "decision": {
-            "type": "string",
-            "minLength": 1
-          },
-          "consequences": {
-            "type": "array",
-            "items": {
-              "type": "string",
-              "minLength": 1
-            }
-          },
-          "supersedes": {
-            "type": "array",
-            "items": {
-              "type": "string",
-              "minLength": 1
-            }
-          }
+        "if": {
+          "type": "object",
+          "required": [
+            "id"
+          ]
         },
-        "required": [
-          "id",
-          "date",
-          "title",
-          "status",
-          "context",
-          "decision",
-          "consequences"
-        ]
+        "then": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "An entry in the earlier decision format (it has an id), kept as written; new entries use date, text, why and files.",
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "date": {
+              "type": "string",
+              "format": "date"
+            },
+            "title": {
+              "type": "string",
+              "minLength": 1
+            },
+            "status": {
+              "enum": [
+                "proposed",
+                "accepted",
+                "superseded",
+                "retired"
+              ]
+            },
+            "context": {
+              "type": "string",
+              "minLength": 1
+            },
+            "decision": {
+              "type": "string",
+              "minLength": 1
+            },
+            "consequences": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "supersedes": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "required": [
+            "id",
+            "date",
+            "title",
+            "status",
+            "context",
+            "decision",
+            "consequences"
+          ]
+        },
+        "else": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "date": {
+              "type": "string",
+              "format": "date",
+              "description": "ISO calendar date, quoted in YAML."
+            },
+            "text": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The decision."
+            },
+            "why": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Why it was made."
+            },
+            "files": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "description": "Files it covers: paths or globs relative to the repository root, with forward slashes.",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "^[^/\\\\:][^\\\\:]*$",
+                "not": {
+                  "pattern": "(^|/)\\.\\.(/|$)"
+                }
+              }
+            }
+          },
+          "required": [
+            "date",
+            "text",
+            "why",
+            "files"
+          ]
+        }
       }
     }
   },

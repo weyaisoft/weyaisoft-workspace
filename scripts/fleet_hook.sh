@@ -1,8 +1,8 @@
 #!/bin/sh
 # Fleet hook launcher. Finds this seat's Python at run time; no machine paths are stored.
-# Usage: sh scripts/fleet_hook.sh session|tracking|completion|pre-commit|python [arguments...]
-# Python search order: $FLEET_PYTHON, the first line of .fleet/python (ignored, per seat),
-# temp/fleet-venv, temp/traceability-venv, then python3 or python on PATH.
+# Usage: sh scripts/fleet_hook.sh session|tracking|completion|hard-lines|prose|pre-commit|python [arguments...]
+# Python search order: $FLEET_PYTHON, the first line of .fleet/python (ignored, per seat; skipped when missing
+# or naming an interpreter that does not exist), the shared ~/.fleet/python, temp/fleet-venv, temp/traceability-venv, then python3 or python on PATH.
 set -u
 root=$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd) || exit 1
 cd "$root" || exit 1
@@ -23,6 +23,14 @@ find_python() {
       return 0
     fi
   fi
+  # The PC's shared interpreter (made by bootstrap/setup_pc.py), used when the seat file is missing or stale.
+  for candidate in "${HOME:-${USERPROFILE:-}}/.fleet/python/bin/python" \
+      "${HOME:-${USERPROFILE:-}}/.fleet/python/Scripts/python.exe"; do
+    if usable "$candidate"; then
+      printf '%s\n' "$candidate"
+      return 0
+    fi
+  done
   for candidate in temp/fleet-venv/bin/python temp/fleet-venv/Scripts/python.exe \
       temp/traceability-venv/bin/python temp/traceability-venv/Scripts/python.exe; do
     if usable "$candidate"; then
@@ -47,12 +55,41 @@ case $mode in
   session) set -- scripts/session_brief.py "$@" ;;
   tracking) set -- scripts/fleet_tracking.py "$@" ;;
   completion) set -- scripts/fleet_completion.py "$@" ;;
+  hard-lines) set -- scripts/fleet_hard_lines.py "$@" ;;
+  prose) set -- scripts/fleet_prose.py "$@" ;;
   pre-commit) set -- scripts/git_hooks.py pre-commit ;;
   python) ;;
   *)
-    echo 'Usage: sh scripts/fleet_hook.sh session|tracking|completion|pre-commit|python [arguments...]' >&2
+    echo 'Usage: sh scripts/fleet_hook.sh session|tracking|completion|hard-lines|prose|pre-commit|python [arguments...]' >&2
     exit 2 ;;
 esac
+
+event_failed() {
+  # One Fleet event log line for a launcher failure (bootstrap/EVENTS.md): hook, event (JSON), reason code, problem.
+  # Only FLEET_EVENTS in the environment is read here; the runtime itself also reads the project .env and master.env.
+  case ${FLEET_EVENTS:-} in [Oo][Ff][Ff]|0|[Ff][Aa][Ll][Ss][Ee]|[Nn][Oo]) return 0 ;; esac
+  folder=${FLEET_EVENTS_DIR:-${HOME:-.}/.fleet/events}
+  mkdir -p "$folder" 2>/dev/null || return 0
+  id=$(od -An -N8 -tx1 /dev/urandom 2>/dev/null | tr -d ' \n')
+  [ ${#id} -eq 16 ] || id=$(printf '%08x%08x' "$$" "$(date +%s)")
+  stamp=$(date +%Y-%m-%dT%H:%M:%S%z | sed 's/\([0-9][0-9]\)$/:\1/')
+  pc=$(printf '%s' "${COMPUTERNAME:-$(hostname 2>/dev/null)}" | tr 'A-Z' 'a-z' | tr -cd 'a-z0-9._-')
+  printf '{"v":1,"id":"%s","time":"%s","pc":"%s","host":null,"session":null,"agent":null,"project":null,"cwd":null,"hook":"%s","event":%s,"tool":null,"tool_use_id":null,"answers":null,"decision":"failed","reason_code":"%s","reason":"The launcher %s; it was allowed","duration_ms":null}\n' \
+    "$id" "$stamp" "${pc:-unknown}" "$1" "$2" "$3" "$4" >> "$folder/$(date +%Y-%m-%d).jsonl" 2>/dev/null
+  return 0
+}
+
+hard_lines_failed() {
+  # The hard-line hook fails open: a broken runtime must never stop the agent's work. It logs why.
+  event_failed hard-lines null "$1" "$2"
+  exit 0
+}
+
+prose_failed() {
+  # The prose check fails open: a broken runtime allows the reply. It logs why.
+  event_failed prose-check '"Stop"' "$1" "$2"
+  exit 0
+}
 
 completion_failed() {
   # The completion check fails open: a broken runtime must never hold the agent.
@@ -63,6 +100,8 @@ completion_failed() {
 
 if ! python=$(find_python); then
   [ "$mode" = completion ] && completion_failed 'found no usable Python (set FLEET_PYTHON or .fleet/python)'
+  [ "$mode" = hard-lines ] && hard_lines_failed no-python 'found no usable Python'
+  [ "$mode" = prose ] && prose_failed no-python 'found no usable Python'
   echo 'Fleet hook: no usable Python 3.9+ found. Set FLEET_PYTHON or write its path to .fleet/python.' >&2
   if [ "$mode" = pre-commit ]; then
     echo 'Secret scan refused: the commit was not scanned.' >&2
@@ -72,6 +111,19 @@ fi
 PYTHONUTF8=1
 PYTHONDONTWRITEBYTECODE=1
 export PYTHONUTF8 PYTHONDONTWRITEBYTECODE
+if [ "$mode" = hard-lines ]; then
+  output=$("$python" -B "$@") || hard_lines_failed runtime-failed 'found the runtime failing'
+  [ -n "$output" ] && printf '%s\n' "$output"
+  exit 0
+fi
+if [ "$mode" = prose ]; then
+  # Exit 2 with stderr sends the reply back; any other failure allows it.
+  "$python" -B "$@"
+  status=$?
+  [ "$status" -eq 2 ] && exit 2
+  [ "$status" -eq 0 ] || prose_failed runtime-failed 'found the runtime failing'
+  exit 0
+fi
 if [ "$mode" = completion ]; then
   output=$("$python" -B "$@") || completion_failed 'failed'
   printf '%s' "$output" | "$python" -c 'import json, sys; json.load(sys.stdin)' >/dev/null 2>&1 \

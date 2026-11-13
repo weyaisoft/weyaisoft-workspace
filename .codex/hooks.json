@@ -20,19 +20,6 @@
             "timeout": 15
           }
         ]
-      },
-      {
-        "matcher": "^compact$",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node \"$(git rev-parse --show-toplevel)/.fleet/hooks/scripts/memory_scout_hook.cjs\"",
-            "commandWindows": "& node \"$(git rev-parse --show-toplevel)/.fleet/hooks/scripts/memory_scout_hook.cjs\"",
-            "timeout": 22,
-            "statusMessage": "Restoring the last memory scout brief",
-            "additionalContextLimit": 7000
-          }
-        ]
       }
     ],
     "Stop": [
@@ -45,18 +32,49 @@
             "timeout": 15
           }
         ]
-      }
-    ],
-    "UserPromptSubmit": [
+      },
       {
         "hooks": [
           {
             "type": "command",
-            "command": "node \"$(git rev-parse --show-toplevel)/.fleet/hooks/scripts/memory_scout_hook.cjs\"",
-            "commandWindows": "& node \"$(git rev-parse --show-toplevel)/.fleet/hooks/scripts/memory_scout_hook.cjs\"",
-            "timeout": 22,
-            "statusMessage": "Finding relevant repository memories with Jev",
-            "additionalContextLimit": 7000
+            "command": "sh \"$(git rev-parse --show-toplevel)/scripts/fleet_hook.sh\" hard-lines",
+            "commandWindows": "powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File \"$(git rev-parse --show-toplevel)/scripts/fleet_hook.ps1\" hard-lines",
+            "timeout": 5
+          }
+        ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh \"$(git rev-parse --show-toplevel)/scripts/fleet_hook.sh\" prose",
+            "commandWindows": "powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File \"$(git rev-parse --show-toplevel)/scripts/fleet_hook.ps1\" prose",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Bash|apply_patch|Edit|Write|spawn_agent",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh \"$(git rev-parse --show-toplevel)/scripts/fleet_hook.sh\" hard-lines",
+            "commandWindows": "powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File \"$(git rev-parse --show-toplevel)/scripts/fleet_hook.ps1\" hard-lines",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "SessionEnd": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh \"$(git rev-parse --show-toplevel)/scripts/fleet_hook.sh\" python scripts/session_note.py",
+            "commandWindows": "powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File \"$(git rev-parse --show-toplevel)/scripts/fleet_hook.ps1\" python scripts/session_note.py",
+            "timeout": 3
           }
         ]
       }

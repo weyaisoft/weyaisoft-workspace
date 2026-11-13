@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-# trace: BRN-0001 REQ-0001 ARC-0001 IMP-0001
 """Render planning records as a readable spec, or read back one delivery task before its ticket.
 
   spec.py render           the whole spec, from the records (never hand-written)
@@ -14,15 +13,13 @@ import argparse
 from pathlib import Path
 import sys
 
-from validate_traceability import TraceError, read_records, read_yaml, resolve_record
+from validate_planning import RecordError, read_records
 
 
 def load(root):
     _, items, _ = read_records(root)
     items = {identity: item for identity, item in items.items() if item["kind"] != "method"}
-    memory = resolve_record(root / "memory.yaml")
-    name = read_yaml(memory).get("project", {}).get("name") if memory.is_file() else None
-    return items, name or root.name
+    return items, root.name
 
 
 def live(items, prefix=None, kinds=None):
@@ -120,7 +117,7 @@ def render(items, name):
 
 def ticket(items, identity):
     if identity not in items or not identity.startswith("IMP-"):
-        raise TraceError(f"{identity} is not a delivery task in the records")
+        raise RecordError(f"{identity} is not a delivery task in the records")
     task = items[identity]
     out, gaps = [f"# Ticket read-back: {heading(task)}", ""] + body(task) + [""], []
     served = [items[link["id"]] for link in task["links"] if link["relation"] == "implements" and link["id"] in items]
@@ -157,7 +154,7 @@ def main():
             text, failed = render(items, name), False
         else:
             text, failed = ticket(items, args.task)
-    except (TraceError, OSError, ValueError) as exc:
+    except (RecordError, OSError, ValueError) as exc:
         print(f"Spec failed: {exc}", file=sys.stderr)
         return 2
     sys.stdout.buffer.write(text.encode("utf-8"))

@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-# trace: BRN-0001 REQ-0001 ARC-0001 IMP-0001
 """Report, and on request tidy, what a project leaves lying around: scratch in temp/, finished Git branches and
 worktrees, Claude Code session scratch, and leftover or orphaned processes.
 
@@ -17,7 +16,9 @@ worktree, which --apply git judges), stale (unclaimed and untouched for --stale-
 
 Git: --apply git removes clean worktrees under temp/ whose branch is merged and whose temp/ entry is stale or
 expired, prunes worktrees whose folder is gone, then deletes local branches already merged into the remote default
-branch (never the current one, the default one or eval/* fixtures). Sessions: Claude Code keeps per-session scratch
+branch (never the current one, the default one or eval/* fixtures). The SessionStart brief (session_brief.py) runs
+this Git step by itself, through tidy_git(), and says in one line what it removed; nothing else here runs
+automatically. Sessions: Claude Code keeps per-session scratch
 (sub-agent transcripts, scratchpad) under %TEMP%/claude/<project>; --apply sessions removes session folders
 untouched for --stale-days. Processes (Windows): lists interpreters and tools running from this repository, and
 abandoned ones anywhere (a multiprocessing worker whose parent is dead, a bare interpreter on stdin whose launcher
@@ -45,7 +46,7 @@ import time
 HIDDEN = getattr(subprocess, "CREATE_NO_WINDOW", 0)  # never open a console window on Windows
 RETENTION = "retention.json"
 PROTECTED = {"README.md", RETENTION}
-RECORDS = ("memory.yaml", "decisions.yaml", "patterns.yaml", "changelog.yaml", "README.md", "AGENTS.md", "CLAUDE.md")
+RECORDS = ("decisions.yaml", "pitfalls.yaml", "README.md", "AGENTS.md", "CLAUDE.md")
 RECORD_GLOBS = ("PRD/*.yaml", "PRD/*.md")
 WATCHED = {"python.exe", "python3.exe", "pythonw.exe", "node.exe", "bash.exe", "git.exe", "codex.exe", "cmd.exe",
            "powershell.exe", "pwsh.exe", "llama-server.exe"}
@@ -227,19 +228,6 @@ def claim(root, target, until=None, always=False, reason=""):
 # ----------------------------------------------------------------------------- git
 
 def default_branch(root):
-    config = Path(root) / 'memory.yaml'
-    if config.is_file():
-        from validate_traceability import read_yaml
-        project = read_yaml(config).get('project', {})
-        repository = project.get('repository', {}) if isinstance(project, dict) else {}
-        name, remote = repository.get('default_branch'), repository.get('remote')
-        if name:
-            candidates = [f'refs/remotes/{remote}/{name}'] if remote else []
-            candidates.append(f'refs/heads/{name}')
-            for candidate in candidates:
-                if run(['git', 'rev-parse', '--verify', '--quiet', candidate], cwd=root).returncode == 0:
-                    return candidate, name
-            return None, None
     head = run(["git", "symbolic-ref", "--quiet", "refs/remotes/origin/HEAD"], cwd=root).stdout.strip()
     if head:
         return head.removeprefix("refs/remotes/"), head.rsplit("/", 1)[-1]
@@ -521,10 +509,12 @@ def print_report(report):
             print(f"  detached services left alone: {listed}")
 
 
-def apply(root, report, categories, quarantine=None):
+def apply(root, report, categories, quarantine=None, stop=None):
+    """`stop`, when given, is an event checked before each Git removal: once it is set, no further one starts."""
     root = Path(root)
     quarantine = Path(quarantine or quarantine_base(root))
     done = []
+    stopped = lambda: stop is not None and stop.is_set()
     if "temp" in categories:
         for r in report["temp"]:
             if r["status"] in ("stale", "expired"):
@@ -533,11 +523,17 @@ def apply(root, report, categories, quarantine=None):
         # Worktrees first: Git won't delete a branch a worktree still has checked out. The folder is quarantined
         # rather than passed to `git worktree remove`, which would delete its ignored files outright.
         for w in report["git"]["worktrees"]:
+            if stopped():
+                return done
             if w["status"] == "removable" and Path(w["path"]).exists():  # gone: it moved inside a removed parent
                 done.append(f"git: worktree {w['path']} -> {remove(w['path'], quarantine)}")
+        if stopped():
+            return done
         run(["git", "worktree", "prune"], cwd=root)
         done.append("git: pruned worktrees whose folders are gone")
         for b in report["git"]["branches"]:
+            if stopped():
+                return done
             if b["status"] == "merged":
                 ok = run(["git", "branch", "-d", b["name"]], cwd=root).returncode == 0
                 done.append(f"git: deleted merged branch {b['name']}" if ok else f"git: could not delete {b['name']}")
@@ -551,6 +547,22 @@ def apply(root, report, categories, quarantine=None):
             if s["status"] == "stale":
                 done.append(f"sessions: {s['path']} -> {remove(s['path'], quarantine)}")
     return done
+
+
+def tidy_git(root, stale_days=7, quarantine=None, stop=None):
+    """What `--apply git` does, run by the session brief at session start: the same classification and the same
+    apply(), without the report's other categories (no process scan). Returns what is gone afterwards, by name:
+    {"branches": [...], "worktrees": [...]}; a branch Git refused to delete (one a worktree has checked out) is not
+    listed. Once the `stop` event is set (the brief's time ran out), no further removal starts."""
+    root = Path(root)
+    worktrees = list_worktrees(root)
+    report = {"git": classify_git(root, classify_temp(root, stale_days, worktrees=worktrees[1:]), worktrees)}
+    done = apply(root, report, {"git"}, quarantine, stop)
+    registered = {wt["path"] for wt in list_worktrees(root)}
+    deleted = "git: deleted merged branch "
+    return {"branches": [line[len(deleted):] for line in done if line.startswith(deleted)],
+            "worktrees": [Path(w["path"]).name for w in report["git"]["worktrees"]
+                          if w["status"] in ("removable", "prunable") and w["path"] not in registered]}
 
 
 def main(argv=None):
