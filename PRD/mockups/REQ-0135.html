@@ -1,0 +1,706 @@
+<!doctype html>
+<!-- trace: REQ-0135 -->
+<!-- The built sign-in card with Sign in with a passkey beside the provider buttons, in the approved look ("Porcelain", design B). Static: no external file of any kind. -->
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup: sign-in card with a passkey button (REQ-0135)</title>
+<script>
+  // The theme is chosen before the first paint: the mock strip's choice, else the system's.
+  (function () {
+    var chosen = null;
+    try { chosen = localStorage.getItem('evo-mock-theme'); } catch (error) { chosen = null; }
+    var dark = chosen ? chosen === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+    document.documentElement.setAttribute('data-evo-theme', dark ? 'dark' : 'light');
+  })();
+</script>
+<style>
+  :root { --bg: #f7f7f5; --fg: #1d1d1b; --muted: #6b6b66; --line: #d9d9d4; --bar: #ffffff; --ok: #1f7a3d; --no: #a3271f; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #161615; --fg: #ececea; --muted: #9a9a94; --line: #34342f; --bar: #20201e; --ok: #5cc27d; --no: #f07a70; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.45 system-ui, sans-serif; }
+  main { padding: 16px 16px 72px; }
+  #review { position: fixed; right: 12px; bottom: 12px; left: 12px; max-width: 520px; margin-left: auto;
+            display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; padding: 6px 8px; background: var(--bar);
+            border: 1px solid var(--line); border-radius: 8px; font-size: 13px; }
+  #review b { white-space: nowrap; }
+  #review input { flex: 1 1 8em; min-width: 0; padding: 3px 6px; border: 1px solid var(--line); border-radius: 4px;
+                  background: transparent; color: var(--fg); font: inherit; }
+  #review a { cursor: pointer; text-decoration: none; white-space: nowrap; }
+  #review a[data-state=approved] { color: var(--ok); }
+  #review a[data-state=rejected] { color: var(--no); }
+  #review output { flex-basis: 100%; color: var(--muted); }
+  #review output:empty { display: none; }
+</style>
+<style>
+/* =====================================================================================================================
+   Tokens: the --evo-* variables with the names and values packages/react/src/styles.css declares, light then dark.
+   ===================================================================================================================== */
+:root {
+  /* neutral scale, warm porcelain */
+  --evo-color-neutral-0: #ffffff;
+  --evo-color-neutral-25: #fbfbfa;
+  --evo-color-neutral-50: #f7f6f4;
+  --evo-color-neutral-75: #f3f2ef;
+  --evo-color-neutral-100: #eeede9;
+  --evo-color-neutral-200: #e6e4df;
+  --evo-color-neutral-300: #d6d4cd;
+  --evo-color-neutral-400: #b0aea6;
+  --evo-color-neutral-500: #85837c;
+  --evo-color-neutral-600: #5f5d57;
+  --evo-color-neutral-700: #45443f;
+  --evo-color-neutral-800: #2c2b28;
+  --evo-color-neutral-900: #1b1a18;
+
+  /* roles: the names the product already uses, then the ones this page adds */
+  --evo-color-bg: var(--evo-color-neutral-0);
+  --evo-color-bg-subtle: var(--evo-color-neutral-50);
+  --evo-color-bg-hover: #f8f7f4;
+  --evo-color-bg-pressed: var(--evo-color-neutral-100);
+  --evo-color-canvas: var(--evo-color-neutral-75);
+  --evo-color-text: var(--evo-color-neutral-900);
+  --evo-color-text-muted: var(--evo-color-neutral-600);
+  --evo-color-text-subtle: #6b6963;
+  --evo-color-border: #8e8d88;
+  --evo-color-border-subtle: var(--evo-color-neutral-200);
+  --evo-color-border-strong: #82817b;
+
+  --evo-color-accent: #2f48c9;
+  --evo-color-accent-hover: #263cad;
+  --evo-color-accent-subtle: #eef1fd;
+  --evo-color-accent-border: #c8d1f7;
+  --evo-color-accent-text: #2a40b4;
+  --evo-color-on-accent: #ffffff;
+  --evo-color-focus: #2f48c9;
+  --evo-color-focus-ring: #7c8ad4;
+
+  --evo-color-danger: #b42318;
+  --evo-color-danger-solid: #c4302b;
+  --evo-color-danger-hover: #a92520;
+  --evo-color-danger-subtle: #fdeeed;
+  --evo-color-danger-border: #f3c4c0;
+  --evo-color-danger-outline: #dc5f57;
+  --evo-color-on-danger: #ffffff;
+
+  --evo-color-success: #17723f;
+  --evo-color-success-subtle: #eaf6ee;
+  --evo-color-success-border: #bfe2cc;
+  --evo-color-warning: #8f5400;
+  --evo-color-warning-subtle: #fdf4e3;
+  --evo-color-warning-border: #f0d6a3;
+  --evo-color-info: #0b6488;
+  --evo-color-info-subtle: #e8f4f9;
+  --evo-color-info-border: #b8dbea;
+  --evo-color-violet: #6a3fc0;
+  --evo-color-violet-subtle: #f3eefd;
+  --evo-color-violet-border: #dccdf6;
+
+  /* avatars: a hue derived from the name */
+  --evo-color-avatar-1-bg: #fde4e9;
+  --evo-color-avatar-1-fg: #9f1f3c;
+  --evo-color-avatar-2-bg: #fdecd0;
+  --evo-color-avatar-2-fg: #864f00;
+  --evo-color-avatar-3-bg: #dff3e3;
+  --evo-color-avatar-3-fg: #1f6b38;
+  --evo-color-avatar-4-bg: #d7f1ed;
+  --evo-color-avatar-4-fg: #0e665e;
+  --evo-color-avatar-5-bg: #ddebfb;
+  --evo-color-avatar-5-fg: #1c5a97;
+  --evo-color-avatar-6-bg: #e4e7fc;
+  --evo-color-avatar-6-fg: #3640a8;
+  --evo-color-avatar-7-bg: #eee5fb;
+  --evo-color-avatar-7-fg: #6534b0;
+  --evo-color-avatar-8-bg: #f9e1f3;
+  --evo-color-avatar-8-fg: #93277d;
+
+  /* provider tiles: simple glyphs, no brand marks */
+  --evo-color-tile-ink: #24292f;
+  --evo-color-tile-amber: #a35f08;
+  --evo-color-tile-teal: #0f7a70;
+  --evo-color-on-tile: #ffffff;
+
+  /* code */
+  --evo-color-code-bg: #f7f8fc;
+  --evo-color-code-border: #e4e7f1;
+  --evo-color-code-gutter: #73726d;
+  --evo-color-code-key: #2a40b4;
+  --evo-color-code-string: #17723f;
+  --evo-color-code-number: #9a4d00;
+  --evo-color-code-literal: #6a3fc0;
+  --evo-color-code-punct: #73716a;
+
+  /* surfaces that float */
+  --evo-color-scrim: rgba(27, 26, 24, 0.34);
+  --evo-color-toast-bg: #1b1a18;
+  --evo-color-toast-text: #f4f3ef;
+  --evo-color-skeleton: #eeede9;
+  --evo-color-skeleton-shine: #f8f7f5;
+
+  --evo-shadow-xs: 0 1px 2px rgba(27, 26, 24, 0.05);
+  --evo-shadow-sm: 0 1px 2px rgba(27, 26, 24, 0.04), 0 2px 8px -2px rgba(27, 26, 24, 0.06);
+  --evo-shadow-md: 0 1px 3px rgba(27, 26, 24, 0.05), 0 10px 28px -8px rgba(27, 26, 24, 0.10);
+  --evo-shadow-lg: 0 2px 6px rgba(27, 26, 24, 0.06), 0 28px 56px -14px rgba(27, 26, 24, 0.26);
+  --evo-shadow-inset: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  --evo-focus-ring: 0 0 0 2px var(--evo-color-bg), 0 0 0 4px var(--evo-color-focus-ring);
+
+  --evo-radius-xs: 4px;
+  --evo-radius-sm: 6px;
+  --evo-radius-control: 8px;
+  --evo-radius-md: 10px;
+  --evo-radius-lg: 14px;
+  --evo-radius-xl: 18px;
+  --evo-radius-full: 999px;
+
+  --evo-space-1: 4px;
+  --evo-space-2: 8px;
+  --evo-space-3: 12px;
+  --evo-space-4: 16px;
+  --evo-space-5: 24px;
+  --evo-space-6: 32px;
+  --evo-space-7: 40px;
+  --evo-space-8: 48px;
+
+  --evo-font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --evo-font-family-display: "Segoe UI Variable Display", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --evo-font-family-mono: "Cascadia Mono", "Cascadia Code", ui-monospace, "SF Mono", Consolas, monospace;
+  --evo-font-size-xs: 12px;
+  --evo-font-size-sm: 13px;
+  --evo-font-size-md: 14px;
+  --evo-font-size-lg: 16px;
+  --evo-font-size-xl: 20px;
+  --evo-font-size-2xl: 28px;
+  --evo-font-weight-normal: 400;
+  --evo-font-weight-medium: 500;
+  --evo-font-weight-bold: 600;
+  --evo-font-line-height: 1.45;
+
+  --evo-duration: 140ms;
+  --evo-ease: cubic-bezier(.2, .7, .3, 1);
+}
+:root[data-evo-theme="dark"] {
+  --evo-color-neutral-0: #1a1917;
+  --evo-color-neutral-25: #1d1c1a;
+  --evo-color-neutral-50: #201f1d;
+  --evo-color-neutral-75: #121110;
+  --evo-color-neutral-100: #262522;
+  --evo-color-neutral-200: #2e2d2a;
+  --evo-color-neutral-300: #3b3a36;
+  --evo-color-neutral-400: #57554f;
+  --evo-color-neutral-500: #85837b;
+  --evo-color-neutral-600: #aaa8a0;
+  --evo-color-neutral-700: #c9c7c0;
+  --evo-color-neutral-800: #e1dfd9;
+  --evo-color-neutral-900: #efeee9;
+  --evo-color-bg-hover: #201f1c;
+  --evo-color-text-subtle: #8f8d86;
+  --evo-color-border: #6c6a67;
+  --evo-color-border-subtle: #2b2a27;
+  --evo-color-border-strong: #797772;
+  --evo-color-accent: #8e9fff;
+  --evo-color-accent-hover: #a5b3ff;
+  --evo-color-accent-subtle: #1c2040;
+  --evo-color-accent-border: #333c72;
+  --evo-color-accent-text: #a8b6ff;
+  --evo-color-on-accent: #10132c;
+  --evo-color-focus: #8e9fff;
+  --evo-color-focus-ring: #6069a2;
+  --evo-color-danger: #ff8d86;
+  --evo-color-danger-solid: #c53b37;
+  --evo-color-danger-hover: #d0453e;
+  --evo-color-danger-subtle: #2b1615;
+  --evo-color-danger-border: #5a2826;
+  --evo-color-danger-outline: #b04a43;
+  --evo-color-on-danger: #ffffff;
+  --evo-color-success: #6fd39a;
+  --evo-color-success-subtle: #14261b;
+  --evo-color-success-border: #234a33;
+  --evo-color-warning: #f0b65a;
+  --evo-color-warning-subtle: #29200e;
+  --evo-color-warning-border: #54411b;
+  --evo-color-info: #72c6ea;
+  --evo-color-info-subtle: #10232d;
+  --evo-color-info-border: #1f4558;
+  --evo-color-violet: #c3a6ff;
+  --evo-color-violet-subtle: #211a34;
+  --evo-color-violet-border: #42336a;
+  --evo-color-avatar-1-bg: #3a1d26;
+  --evo-color-avatar-1-fg: #ffaec0;
+  --evo-color-avatar-2-bg: #382a12;
+  --evo-color-avatar-2-fg: #ffcf7c;
+  --evo-color-avatar-3-bg: #17301f;
+  --evo-color-avatar-3-fg: #93dfab;
+  --evo-color-avatar-4-bg: #122f2c;
+  --evo-color-avatar-4-fg: #83dbcf;
+  --evo-color-avatar-5-bg: #152a3f;
+  --evo-color-avatar-5-fg: #91c5ff;
+  --evo-color-avatar-6-bg: #1f2346;
+  --evo-color-avatar-6-fg: #adb5ff;
+  --evo-color-avatar-7-bg: #2a1f44;
+  --evo-color-avatar-7-fg: #ccb2ff;
+  --evo-color-avatar-8-bg: #381b34;
+  --evo-color-avatar-8-fg: #f6aae6;
+  --evo-color-tile-ink: #f0efe9;
+  --evo-color-tile-amber: #e39a36;
+  --evo-color-tile-teal: #2aa696;
+  --evo-color-on-tile: #141312;
+  --evo-color-code-bg: #16161b;
+  --evo-color-code-border: #2a2b35;
+  --evo-color-code-gutter: #81807b;
+  --evo-color-code-key: #a8b6ff;
+  --evo-color-code-string: #7fd6a4;
+  --evo-color-code-number: #f0b65a;
+  --evo-color-code-literal: #c3a6ff;
+  --evo-color-code-punct: #85837b;
+  --evo-color-scrim: rgba(0, 0, 0, 0.58);
+  --evo-color-toast-bg: #2b2a27;
+  --evo-color-toast-text: #efeee9;
+  --evo-color-skeleton: #252421;
+  --evo-color-skeleton-shine: #2f2e2a;
+  --evo-shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --evo-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.03);
+  --evo-shadow-md: 0 2px 4px rgba(0, 0, 0, 0.4), 0 12px 32px -8px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  --evo-shadow-lg: 0 2px 8px rgba(0, 0, 0, 0.5), 0 32px 64px -12px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  --evo-shadow-inset: inset 0 1px 0 rgba(255, 255, 255, 0.10);
+}
+
+/* =====================================================================================================================
+   Base
+   ===================================================================================================================== */
+html { color-scheme: light; }
+html[data-evo-theme="dark"] { color-scheme: dark; }
+body {
+  background: var(--evo-color-canvas);
+  color: var(--evo-color-text);
+  font-family: var(--evo-font-family);
+  font-size: var(--evo-font-size-md);
+  line-height: var(--evo-font-line-height);
+  -webkit-font-smoothing: antialiased;
+  min-width: 1280px;
+}
+main { padding: 0; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; background: none; border: 0; padding: 0; }
+h1, h2, h3, h4, p, dl, dd, ul, ol { margin: 0; }
+ul, ol { padding: 0; list-style: none; }
+.num { font-variant-numeric: tabular-nums; }
+.mono { font-family: var(--evo-font-family-mono); font-size: var(--evo-font-size-xs); }
+.muted { color: var(--evo-color-text-muted); }
+.subtle { color: var(--evo-color-text-subtle); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+:where(button, a, input, [tabindex]):focus-visible { outline: none; box-shadow: var(--evo-focus-ring); }
+
+.i { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.i-sm { width: 14px; height: 14px; }
+.i-lg { width: 20px; height: 20px; }
+.spin { animation: spin 900ms linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .spin { animation-duration: 2.4s; } }
+
+/* =====================================================================================================================
+   The host app's shell: its name, its pages, and the account control at the right, as the examples have it
+   ===================================================================================================================== */
+.site {
+  height: 56px; display: flex; align-items: center; gap: var(--evo-space-6); padding: 0 var(--evo-space-6);
+  background: var(--evo-color-bg); border-bottom: 1px solid var(--evo-color-border-subtle);
+  position: relative; z-index: 5;
+}
+.site-name { display: flex; align-items: center; gap: 10px; font-weight: var(--evo-font-weight-bold); font-size: var(--evo-font-size-md); letter-spacing: -0.01em; color: var(--evo-color-text); text-decoration: none; border-radius: var(--evo-radius-xs); }
+.site-mark { width: 24px; height: 24px; border-radius: 7px; background: var(--evo-color-text); color: var(--evo-color-bg); display: grid; place-items: center; }
+.site-nav { display: flex; gap: var(--evo-space-1); height: 100%; margin-left: calc(-1 * var(--evo-space-3)); }
+.site-nav a { display: flex; align-items: center; padding: 0 var(--evo-space-3); font-size: var(--evo-font-size-sm); color: var(--evo-color-text-muted); text-decoration: none; position: relative; border-radius: var(--evo-radius-sm); transition: color var(--evo-duration) var(--evo-ease); }
+.site-nav a:hover { color: var(--evo-color-text); }
+.site-nav a[aria-current="page"] { color: var(--evo-color-text); font-weight: var(--evo-font-weight-medium); }
+.site-nav a[aria-current="page"]::after { content: ""; position: absolute; left: 12px; right: 12px; bottom: -1px; height: 2px; border-radius: 2px; background: var(--evo-color-text); }
+.site-account { margin-left: auto; display: flex; align-items: center; position: relative; }
+
+/* UserButton, as built */
+.ub-trigger { border-radius: var(--evo-radius-full); padding: 2px; display: inline-flex; transition: box-shadow var(--evo-duration) var(--evo-ease); }
+.ub-trigger:hover { box-shadow: 0 0 0 3px var(--evo-color-bg-pressed); }
+
+/* =====================================================================================================================
+   Shared parts: buttons, avatars, badges, provider tiles, the passkey tile
+   ===================================================================================================================== */
+.btn {
+  height: 32px; padding: 0 12px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap;
+  border: 1px solid transparent; border-radius: var(--evo-radius-control);
+  font-size: var(--evo-font-size-sm); font-weight: var(--evo-font-weight-medium); line-height: 1; text-decoration: none;
+  transition: background-color var(--evo-duration) var(--evo-ease), border-color var(--evo-duration) var(--evo-ease), color var(--evo-duration) var(--evo-ease), box-shadow var(--evo-duration) var(--evo-ease);
+}
+.btn-sm { height: 28px; padding: 0 10px; }
+.btn-primary { background: var(--evo-color-accent); color: var(--evo-color-on-accent); box-shadow: var(--evo-shadow-inset), var(--evo-shadow-xs); }
+.btn-primary:hover { background: var(--evo-color-accent-hover); }
+.btn-secondary { background: var(--evo-color-bg); border-color: var(--evo-color-border); color: var(--evo-color-text); box-shadow: var(--evo-shadow-xs); }
+.btn-secondary:hover { background: var(--evo-color-bg-hover); border-color: var(--evo-color-border-strong); }
+.btn-secondary .i { color: var(--evo-color-text-muted); }
+.btn-quiet { color: var(--evo-color-text-muted); }
+.btn-quiet:hover { background: var(--evo-color-bg-pressed); color: var(--evo-color-text); }
+.btn-danger { background: var(--evo-color-danger-solid); color: var(--evo-color-on-danger); box-shadow: var(--evo-shadow-inset), var(--evo-shadow-xs); }
+.btn-danger:hover { background: var(--evo-color-danger-hover); }
+.btn-danger-soft { background: var(--evo-color-bg); border-color: var(--evo-color-danger-border); color: var(--evo-color-danger); box-shadow: var(--evo-shadow-xs); }
+.btn-danger-soft:hover { background: var(--evo-color-danger-subtle); }
+.btn-danger-quiet { color: var(--evo-color-text-muted); }
+.btn-danger-quiet:hover { background: var(--evo-color-danger-subtle); color: var(--evo-color-danger); }
+.btn[aria-disabled="true"] { opacity: .5; cursor: not-allowed; box-shadow: none; }
+.btn-quiet[aria-disabled="true"]:hover, .btn-danger-quiet[aria-disabled="true"]:hover { background: none; color: var(--evo-color-text-muted); }
+.icon-btn { width: 28px; height: 28px; display: inline-grid; place-items: center; border-radius: var(--evo-radius-control); color: var(--evo-color-text-muted); transition: background-color var(--evo-duration) var(--evo-ease), color var(--evo-duration) var(--evo-ease); }
+.icon-btn:hover { background: var(--evo-color-bg-pressed); color: var(--evo-color-text); }
+.link { color: var(--evo-color-accent-text); font-weight: var(--evo-font-weight-medium); text-decoration: none; border-radius: var(--evo-radius-xs); display: inline-flex; align-items: center; gap: 4px; font-size: var(--evo-font-size-sm); }
+.link:hover { color: var(--evo-color-accent-hover); }
+
+/* avatars: initials on the colour pair from the name */
+.av { flex: none; display: inline-grid; place-items: center; border-radius: var(--evo-radius-full); font-weight: var(--evo-font-weight-bold); letter-spacing: 0.01em; line-height: 1; box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 14%, transparent); user-select: none; }
+.av-20 { width: 20px; height: 20px; font-size: 9px; }
+.av-24 { width: 24px; height: 24px; font-size: 10px; }
+.av-32 { width: 32px; height: 32px; font-size: 12px; }
+.av-48 { width: 48px; height: 48px; font-size: 17px; }
+.av-72 { width: 72px; height: 72px; font-size: 26px; box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 16%, transparent), 0 0 0 4px var(--evo-color-bg), 0 0 0 5px var(--evo-color-border-subtle), var(--evo-shadow-md); }
+.av-c1 { background: var(--evo-color-avatar-1-bg); color: var(--evo-color-avatar-1-fg); }
+.av-c2 { background: var(--evo-color-avatar-2-bg); color: var(--evo-color-avatar-2-fg); }
+.av-c3 { background: var(--evo-color-avatar-3-bg); color: var(--evo-color-avatar-3-fg); }
+.av-c4 { background: var(--evo-color-avatar-4-bg); color: var(--evo-color-avatar-4-fg); }
+.av-c5 { background: var(--evo-color-avatar-5-bg); color: var(--evo-color-avatar-5-fg); }
+.av-c6 { background: var(--evo-color-avatar-6-bg); color: var(--evo-color-avatar-6-fg); }
+.av-c7 { background: var(--evo-color-avatar-7-bg); color: var(--evo-color-avatar-7-fg); }
+.av-c8 { background: var(--evo-color-avatar-8-bg); color: var(--evo-color-avatar-8-fg); }
+
+/* badges, as the admin page has them */
+.badge {
+  height: 22px; padding: 0 8px; display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; flex: none;
+  border: 1px solid var(--evo-color-border-subtle); border-radius: var(--evo-radius-full); background: var(--evo-color-bg-subtle);
+  font-size: var(--evo-font-size-xs); font-weight: var(--evo-font-weight-medium); color: var(--evo-color-text-muted); line-height: 1;
+}
+.badge .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.badge .i { width: 12px; height: 12px; stroke-width: 1.75; }
+.badge-sm { height: 20px; padding: 0 6px; }
+.badge-success { background: var(--evo-color-success-subtle); border-color: var(--evo-color-success-border); color: var(--evo-color-success); }
+.badge-danger { background: var(--evo-color-danger-subtle); border-color: var(--evo-color-danger-border); color: var(--evo-color-danger); }
+.badge-violet { background: var(--evo-color-violet-subtle); border-color: var(--evo-color-violet-border); color: var(--evo-color-violet); }
+.badge-accent { background: var(--evo-color-accent-subtle); border-color: var(--evo-color-accent-border); color: var(--evo-color-accent-text); }
+
+/* The two kinds of passkey. Same badge everywhere; the helper text rides on it as its description. */
+.kind { cursor: help; }
+.kind .i { color: var(--evo-color-text-subtle); }
+
+/* provider tiles: a glyph on one of three colours, by the provider's place in the config */
+.tile { width: 20px; height: 20px; flex: none; border-radius: var(--evo-radius-sm); display: inline-grid; place-items: center; color: var(--evo-color-on-tile); font-size: 11px; font-weight: var(--evo-font-weight-bold); line-height: 1; }
+.tile-lg { width: 32px; height: 32px; border-radius: 9px; font-size: var(--evo-font-size-md); }
+.tile-1 { background: var(--evo-color-tile-ink); }
+.tile-2 { background: var(--evo-color-tile-amber); }
+.tile-3 { background: var(--evo-color-tile-teal); }
+
+/* The passkey's tile: the same size and corner as a provider's, drawn as an outline so it never borrows a provider's
+   colour. It marks a way to sign in, on the card, in the profile and on the admin page. */
+.tile-pk { background: var(--evo-color-bg); color: var(--evo-color-text); box-shadow: inset 0 0 0 1.25px var(--evo-color-border-strong); }
+.tile-pk .i { width: 14px; height: 14px; stroke-width: 1.6; }
+.tile-pk.tile-lg { background: var(--evo-color-bg-subtle); box-shadow: inset 0 0 0 1px var(--evo-color-border-subtle); color: var(--evo-color-text-muted); }
+.tile-pk.tile-lg .i { width: 18px; height: 18px; stroke-width: 1.5; }
+
+/* =====================================================================================================================
+   The built components, as packages/react/src/styles.css draws them
+   ===================================================================================================================== */
+.evo-card { width: 100%; max-width: 384px; padding: var(--evo-space-6); border: 1px solid var(--evo-color-border-subtle); border-radius: var(--evo-radius-lg); background: var(--evo-color-bg); box-shadow: var(--evo-shadow-md); }
+.evo-title { font-family: var(--evo-font-family-display); font-size: var(--evo-font-size-xl); font-weight: var(--evo-font-weight-bold); line-height: 28px; letter-spacing: -0.01em; margin-bottom: var(--evo-space-5); }
+.evo-provider-list { display: grid; gap: var(--evo-space-2); }
+.evo-provider-button { display: flex; align-items: center; gap: var(--evo-space-3); width: 100%; min-height: 40px; padding: var(--evo-space-1) var(--evo-space-3); border: 1px solid var(--evo-color-border); border-radius: var(--evo-radius-control); background: var(--evo-color-bg); box-shadow: var(--evo-shadow-xs); font-size: var(--evo-font-size-md); font-weight: var(--evo-font-weight-medium); text-align: left; transition: background-color var(--evo-duration) var(--evo-ease), border-color var(--evo-duration) var(--evo-ease), opacity var(--evo-duration) var(--evo-ease); }
+.evo-provider-button > span:not(.tile) { flex: 1 1 auto; min-width: 0; }
+.evo-provider-button > .i { color: var(--evo-color-text-subtle); transition: transform var(--evo-duration) var(--evo-ease), color var(--evo-duration) var(--evo-ease); }
+.evo-provider-button:hover { border-color: var(--evo-color-border-strong); background: var(--evo-color-bg-hover); }
+.evo-provider-button:hover > .i { color: var(--evo-color-text); transform: translateX(2px); }
+.evo-provider-button[aria-disabled="true"] { opacity: .5; cursor: default; box-shadow: none; }
+.evo-provider-button[aria-disabled="true"]:hover { border-color: var(--evo-color-border); background: var(--evo-color-bg); }
+.evo-provider-button[aria-disabled="true"]:hover > .i { color: var(--evo-color-text-subtle); transform: none; }
+.evo-provider-button[aria-busy="true"] { opacity: 1; cursor: progress; border-color: var(--evo-color-border-strong); background: var(--evo-color-bg-hover); }
+.evo-provider-button[aria-busy="true"] > .i { color: var(--evo-color-text-muted); }
+
+.evo-message { display: flex; gap: 8px; align-items: flex-start; color: var(--evo-color-danger); font-size: var(--evo-font-size-sm); }
+.evo-message .i { margin-top: 2px; width: 14px; height: 14px; }
+.evo-notice { color: var(--evo-color-text-muted); font-size: var(--evo-font-size-sm); }
+.evo-reverify-button { display: inline; color: var(--evo-color-accent-text); font-size: inherit; font-weight: var(--evo-font-weight-medium); text-decoration: underline; text-underline-offset: 2px; border-radius: var(--evo-radius-xs); }
+
+/* =====================================================================================================================
+   Confirmation dialog: the built alertdialog layout (icon beside the title, 460 px, no header rule), shared by the
+   profile's and the admin page's confirmations
+   ===================================================================================================================== */
+.scrim { position: fixed; inset: 0; background: var(--evo-color-scrim); backdrop-filter: blur(2px); display: grid; place-items: center; z-index: 60; animation: fade 160ms var(--evo-ease); }
+.dlg { position: relative; width: 460px; background: var(--evo-color-bg); border: 1px solid var(--evo-color-border-subtle); border-radius: var(--evo-radius-xl); box-shadow: var(--evo-shadow-lg); animation: rise 200ms var(--evo-ease); }
+.dlg-b { padding: var(--evo-space-5) var(--evo-space-5) 0; display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: var(--evo-space-4); }
+.dlg-icon { width: 40px; height: 40px; border-radius: var(--evo-radius-full); display: grid; place-items: center; border: 1px solid; }
+.dlg-icon .i { width: 18px; height: 18px; }
+.dlg-danger { background: var(--evo-color-danger-subtle); border-color: var(--evo-color-danger-border); color: var(--evo-color-danger); }
+.dlg-accent { background: var(--evo-color-accent-subtle); border-color: var(--evo-color-accent-border); color: var(--evo-color-accent-text); }
+.dlg h2 { font-size: var(--evo-font-size-lg); font-weight: var(--evo-font-weight-bold); line-height: 24px; margin-top: 8px; padding-right: 28px; overflow-wrap: anywhere; }
+.dlg p { color: var(--evo-color-text-muted); margin-top: 6px; }
+.dlg-f { display: flex; justify-content: flex-end; gap: var(--evo-space-2); padding: var(--evo-space-5); margin-top: var(--evo-space-1); }
+.dlg-x { position: absolute; top: 12px; right: 12px; }
+.dlg .card-mini { margin-top: var(--evo-space-4); display: flex; align-items: center; gap: var(--evo-space-3); padding: 10px 12px; border-radius: var(--evo-radius-md); background: var(--evo-color-bg-subtle); border: 1px solid var(--evo-color-border-subtle); min-width: 0; }
+.dlg .card-mini .t { min-width: 0; display: grid; gap: 1px; }
+.dlg .card-mini b { font-weight: var(--evo-font-weight-medium); overflow-wrap: anywhere; }
+.dlg .card-mini .s { font-size: var(--evo-font-size-sm); color: var(--evo-color-text-subtle); }
+.consequence { margin-top: var(--evo-space-3); display: flex; gap: 8px; align-items: flex-start; font-size: var(--evo-font-size-sm); font-weight: var(--evo-font-weight-medium); }
+.consequence .i { width: 14px; height: 14px; margin-top: 2px; }
+.consequence.danger { color: var(--evo-color-danger); }
+.consequence.warning { color: var(--evo-color-warning); }
+.banner { display: flex; gap: var(--evo-space-3); align-items: flex-start; padding: 12px var(--evo-space-4); border-radius: var(--evo-radius-md); border: 1px solid; font-size: var(--evo-font-size-sm); }
+.banner > .i { margin-top: 1px; }
+.banner-info { background: var(--evo-color-accent-subtle); border-color: var(--evo-color-accent-border); color: var(--evo-color-text); }
+.banner-info > .i { color: var(--evo-color-accent-text); }
+.dlg .banner { margin-top: var(--evo-space-4); }
+@keyframes fade { from { opacity: 0; } }
+@keyframes rise { from { opacity: 0; transform: translateY(6px) scale(.985); } }
+
+/* toast */
+.toast { position: fixed; left: 24px; bottom: 24px; z-index: 70; display: flex; align-items: center; gap: 10px; height: 40px; padding: 0 14px 0 12px; border-radius: var(--evo-radius-md); background: var(--evo-color-toast-bg); color: var(--evo-color-toast-text); font-size: var(--evo-font-size-sm); box-shadow: var(--evo-shadow-lg); animation: rise 200ms var(--evo-ease); }
+.toast .i { color: var(--evo-color-success); }
+html[data-evo-theme="dark"] .toast .i { color: var(--evo-color-success); }
+
+/* =====================================================================================================================
+   Mock-only chrome: the state strip. Not part of the design; its own --mock-* names.
+   ===================================================================================================================== */
+:root { --mock-bg: #0f0f0e; --mock-bg-2: #151513; --mock-fg: #d9d7d0; --mock-dim: #8b8981; --mock-line: #34332f; --mock-hot: #f5c84c; --mock-ink: #1b1a18; --mock-pressed-dim: #555350; }
+body { padding-top: 44px; }
+.mockbar { position: fixed; inset: 0 0 auto 0; height: 44px; z-index: 100; display: flex; align-items: center; gap: 4px; padding: 0 12px; background: repeating-linear-gradient(135deg, var(--mock-bg) 0 12px, var(--mock-bg-2) 12px 24px); border-bottom: 1px dashed var(--mock-hot); font-family: var(--evo-font-family); font-size: 12px; color: var(--mock-fg); overflow-x: auto; }
+.mockbar .tag { flex: none; padding: 3px 7px; border-radius: 4px; background: var(--mock-hot); color: var(--mock-ink); font-family: var(--evo-font-family-mono); font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; margin-right: 4px; }
+.mockbar button { flex: none; height: 26px; padding: 0 7px; border-radius: 5px; border: 1px solid var(--mock-line); color: var(--mock-fg); font-family: inherit; font-size: 12px; background: transparent; }
+.mockbar button b { font-family: var(--evo-font-family-mono); font-size: 11px; color: var(--mock-dim); margin-right: 3px; }
+.mockbar button[aria-pressed="true"] b { color: var(--mock-pressed-dim); }
+.mockbar button:hover { border-color: var(--mock-dim); }
+.mockbar button[aria-pressed="true"] { background: var(--mock-fg); color: var(--mock-bg); border-color: var(--mock-fg); }
+.mockbar .sep { flex: none; width: 1px; height: 20px; background: var(--mock-line); margin: 0 4px; }
+.mockbar .end { margin-left: auto; display: flex; gap: 6px; align-items: center; }
+.mockbar button:focus-visible { box-shadow: 0 0 0 2px var(--mock-hot); }
+/* The review bar follows the system's scheme, not the mock's theme: keep its text on its own colours. */
+#review { color: var(--fg); font-family: system-ui, sans-serif; z-index: 110; }
+
+/* =====================================================================================================================
+   The sign-in page: the built card, where the examples put it
+   ===================================================================================================================== */
+.site-account .btn { height: 32px; }
+.signin-wrap { display: grid; justify-items: center; padding-top: 96px; }
+
+/* The refusal: the product's error treatment on a card (the shared sign-in page's), one generic sentence. */
+.refusal {
+  display: grid; grid-template-columns: 16px minmax(0, 1fr); gap: 10px; align-items: start;
+  margin: calc(-1 * var(--evo-space-2)) 0 var(--evo-space-4); padding: 10px var(--evo-space-3);
+  background: var(--evo-color-danger-subtle); border: 1px solid var(--evo-color-danger-border); border-radius: var(--evo-radius-control);
+  color: var(--evo-color-text); font-size: var(--evo-font-size-sm); line-height: 20px;
+}
+.refusal .i { margin-top: 2px; color: var(--evo-color-danger); }
+
+/* While the browser shows its own passkey prompt: one quiet line under the buttons. */
+.wait-note { display: grid; grid-template-columns: 16px minmax(0, 1fr); gap: 10px; align-items: start; margin-top: var(--evo-space-4); padding-top: var(--evo-space-4); border-top: 1px solid var(--evo-color-border-subtle); font-size: var(--evo-font-size-sm); line-height: 20px; color: var(--evo-color-text-muted); }
+.wait-note .i { margin-top: 2px; color: var(--evo-color-text-subtle); }
+
+</style>
+</head>
+<body data-requirement="REQ-0135">
+
+<!-- Icons: one set, drawn here, 16 px, 1.5 stroke, the same set as the approved admin mockup and the built components.
+     "passkey" is the one new glyph: a person with a key, used wherever a passkey stands for a way to sign in. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-passkey" viewBox="0 0 16 16"><circle cx="6.25" cy="5.25" r="2.75"/><path d="M1.75 13.75a4.5 4.5 0 0 1 7.5-3.35"/><circle cx="12" cy="8.25" r="1.85"/><path d="M12 10.1v4.15"/><path d="M12 12.6h1.4"/></symbol>
+    <symbol id="i-chevron-right" viewBox="0 0 16 16"><path d="M6.25 3.75 10.5 8l-4.25 4.25"/></symbol>
+    <symbol id="i-chevron-left" viewBox="0 0 16 16"><path d="M9.75 3.75 5.5 8l4.25 4.25"/></symbol>
+    <symbol id="i-chevron-down" viewBox="0 0 16 16"><path d="M4 6.25 8 10.25l4-4"/></symbol>
+    <symbol id="i-user" viewBox="0 0 16 16"><circle cx="8" cy="5.25" r="2.75"/><path d="M2.75 13.75a5.25 5.25 0 0 1 10.5 0"/></symbol>
+    <symbol id="i-users" viewBox="0 0 16 16"><circle cx="6" cy="5.5" r="2.5"/><path d="M1.75 13.25a4.25 4.25 0 0 1 8.5 0"/><path d="M10.5 3.2a2.4 2.4 0 0 1 0 4.6"/><path d="M12 9.3a4.2 4.2 0 0 1 2.25 3.95"/></symbol>
+    <symbol id="i-activity" viewBox="0 0 16 16"><path d="M1.75 8.5h2.5l1.9-5 3.7 9 1.9-4h2.5"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 16 16"><rect x="2.25" y="2.25" width="4.5" height="4.5" rx="1"/><rect x="9.25" y="2.25" width="4.5" height="4.5" rx="1"/><rect x="2.25" y="9.25" width="4.5" height="4.5" rx="1"/><rect x="9.25" y="9.25" width="4.5" height="4.5" rx="1"/></symbol>
+    <symbol id="i-log-in" viewBox="0 0 16 16"><path d="M9.75 2.25h2.5a1.5 1.5 0 0 1 1.5 1.5v8.5a1.5 1.5 0 0 1-1.5 1.5h-2.5"/><path d="M2.25 8h7.5"/><path d="M6.75 4.75 10 8l-3.25 3.25"/></symbol>
+    <symbol id="i-log-out" viewBox="0 0 16 16"><path d="M6.25 2.25h-2.5a1.5 1.5 0 0 0-1.5 1.5v8.5a1.5 1.5 0 0 0 1.5 1.5h2.5"/><path d="M6.5 8h7.25"/><path d="M10.5 4.75 13.75 8l-3.25 3.25"/></symbol>
+    <symbol id="i-x" viewBox="0 0 16 16"><path d="M4.25 4.25l7.5 7.5M11.75 4.25l-7.5 7.5"/></symbol>
+    <symbol id="i-x-circle" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.75"/><path d="M6 6l4 4M10 6l-4 4"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 16 16"><path d="M2.75 4.25h10.5"/><path d="M6.25 4.25v-1.5h3.5v1.5"/><path d="M4 4.25l.6 8.4a1.25 1.25 0 0 0 1.25 1.1h4.3a1.25 1.25 0 0 0 1.25-1.1l.6-8.4"/><path d="M6.75 7v4M9.25 7v4"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 16 16"><path d="M8 3.25v9.5M3.25 8h9.5"/></symbol>
+    <symbol id="i-check" viewBox="0 0 16 16"><path d="M3.25 8.5 6.5 11.5l6.25-7"/></symbol>
+    <symbol id="i-check-circle" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.75"/><path d="M5.5 8.25l1.75 1.75 3.25-3.5"/></symbol>
+    <symbol id="i-alert-circle" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.75"/><path d="M8 5v3.5"/><path d="M8 10.9h.01"/></symbol>
+    <symbol id="i-info" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.75"/><path d="M8 7.5v3.25"/><path d="M8 5.25h.01"/></symbol>
+    <symbol id="i-laptop" viewBox="0 0 16 16"><rect x="2.75" y="3.25" width="10.5" height="7" rx="1.25"/><path d="M1.25 12.75h13.5"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 16 16"><rect x="4.5" y="1.75" width="7" height="12.5" rx="1.75"/><path d="M7.25 11.75h1.5"/></symbol>
+    <symbol id="i-link" viewBox="0 0 16 16"><path d="M6.9 9.1a2.6 2.6 0 0 0 3.7 0l2.1-2.1a2.6 2.6 0 0 0-3.7-3.7l-.7.7"/><path d="M9.1 6.9a2.6 2.6 0 0 0-3.7 0L3.3 9a2.6 2.6 0 0 0 3.7 3.7l.7-.7"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 16 16"><rect x="2.25" y="3" width="11.5" height="10.75" rx="1.5"/><path d="M2.25 6.5h11.5M5.25 1.75v2.5M10.75 1.75v2.5"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.75"/><path d="M8 4.75V8l2.25 1.5"/></symbol>
+    <symbol id="i-mail" viewBox="0 0 16 16"><rect x="1.75" y="3.25" width="12.5" height="9.5" rx="1.5"/><path d="M2.25 4.25 8 8.5l5.75-4.25"/></symbol>
+    <symbol id="i-shield-check" viewBox="0 0 16 16"><path d="M8 1.75l5 1.9v3.9c0 3.1-2.1 5.6-5 6.7-2.9-1.1-5-3.6-5-6.7v-3.9z"/><path d="M5.75 8.1l1.6 1.6 2.9-3.1"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 16 16"><path d="M8 1.75l5 1.9v3.9c0 3.1-2.1 5.6-5 6.7-2.9-1.1-5-3.6-5-6.7v-3.9z"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 16 16"><rect x="3" y="7" width="10" height="7" rx="1.5"/><path d="M5.25 7V5a2.75 2.75 0 0 1 5.5 0v2"/></symbol>
+    <symbol id="i-ban" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.75"/><path d="M3.95 3.95l8.1 8.1"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 16 16"><rect x="5.25" y="5.25" width="8.5" height="8.5" rx="1.75"/><path d="M10.75 5.25v-1.5a1.5 1.5 0 0 0-1.5-1.5h-5.5a1.5 1.5 0 0 0-1.5 1.5v5.5a1.5 1.5 0 0 0 1.5 1.5h1.5"/></symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 16 16"><path d="M3 8h10M9 4l4 4-4 4"/></symbol>
+    <symbol id="i-wave" viewBox="0 0 16 16"><path d="M2 9.5c1.5 0 1.5-1.5 3-1.5s1.5 1.5 3 1.5 1.5-1.5 3-1.5 1.5 1.5 3 1.5"/><path d="M2 6c1.5 0 1.5-1.5 3-1.5S6.5 6 8 6s1.5-1.5 3-1.5S12.5 6 14 6"/><path d="M2 13c1.5 0 1.5-1.5 3-1.5S6.5 13 8 13s1.5-1.5 3-1.5 1.5 1.5 3 1.5"/></symbol>
+    <symbol id="i-braces" viewBox="0 0 16 16"><path d="M5.5 2.5c-1.4 0-2 .7-2 2v1.6c0 .9-.5 1.5-1.5 1.9 1 .4 1.5 1 1.5 1.9v1.6c0 1.3.6 2 2 2"/><path d="M10.5 2.5c1.4 0 2 .7 2 2v1.6c0 .9.5 1.5 1.5 1.9-1 .4-1.5 1-1.5 1.9v1.6c0 1.3-.6 2-2 2"/></symbol>
+    <symbol id="i-spinner" viewBox="0 0 16 16"><path d="M8 2.25a5.75 5.75 0 1 1-5.75 5.75"/></symbol>
+  </defs>
+</svg>
+
+<nav class="mockbar" aria-label="Mock states (not part of the design)" id="mockbar"></nav>
+
+<main>
+  <header class="site" id="site"></header>
+  <div class="page" id="app"></div>
+</main>
+<div id="layer"></div>
+
+<div id="review" aria-label="Review this mockup">
+  <b id="requirement"></b>
+  <input id="note" placeholder="Comment (optional)" aria-label="Comment">
+  <a data-state="approved" role="button" tabindex="0">✓ Approve</a>
+  <a data-state="rejected" role="button" tabindex="0">✕ Reject</a>
+  <output id="status" aria-live="polite"></output>
+</div>
+<script>
+  // Builds a one-line answer for the chat; the agent records it in the requirement's mockup.approval.
+  const requirement = document.body.dataset.requirement;
+  document.getElementById('requirement').textContent = requirement;
+  const status = document.getElementById('status');
+  async function answer(state) {
+    const note = document.getElementById('note').value.trim();
+    const text = requirement + ' mockup ' + state + (note ? ': ' + note : '');
+    try { await navigator.clipboard.writeText(text); status.textContent = 'Copied, paste in chat'; }
+    catch { status.textContent = text; }
+  }
+  for (const link of document.querySelectorAll('#review a')) {
+    link.addEventListener('click', () => answer(link.dataset.state));
+    link.addEventListener('keydown', event => { if (event.key === 'Enter' || event.key === ' ') answer(link.dataset.state); });
+  }
+</script>
+
+<script>
+/* ===================================================================================================================
+   Shared formatting and small parts. Fictional people, made-up ids, example.com addresses. Times are UK local time,
+   written as the built components write them in an en-GB browser.
+   =================================================================================================================== */
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const day = s => { const [y, m, d] = s.slice(0, 10).split('-'); return `${+d} ${MONTHS[m - 1]} ${y}`; };
+const time = s => s.slice(11, 16);
+const dayTime = s => `${day(s)}, ${time(s)}`;
+const ic = (name, cls = '') => `<svg class="i ${cls}" aria-hidden="true"><use href="#i-${name}"/></svg>`;
+const initials = n => { const w = n.trim().split(/\s+/); return ((w[0] || '')[0] + (w.length > 1 ? w[w.length - 1][0] : '')).toUpperCase(); };
+const hue = n => { let h = 0; for (const c of n) h = (h * 31 + c.codePointAt(0)) >>> 0; return (h % 8) + 1; };
+const avatar = (name, size) => `<span class="av av-${size} av-c${hue(name)}" aria-hidden="true">${esc(initials(name))}</span>`;
+const tile = (p, lg = '') => `<span class="tile tile-${p.tone} ${lg}" aria-hidden="true">${p.glyph}</span>`;
+const pkTile = (lg = '') => `<span class="tile tile-pk ${lg}" aria-hidden="true">${ic('passkey')}</span>`;
+
+// The two kinds of passkey, with the one helper line each, the same in every passkey mockup.
+const KIND = {
+  synced: { label: 'Synced', help: 'Works on every device signed in to the same password manager.' },
+  device: { label: 'This device only', help: 'Works only on the device it was made on.' },
+};
+const kindBadge = k => `<span class="badge badge-sm kind" title="${KIND[k].help}">${KIND[k].label}<span class="sr">. ${KIND[k].help}</span></span>`;
+const usedText = p => p.used ? `Last used ${dayTime(p.used)}` : 'Never used';
+
+/* ===================================================================================================================
+   The mock's frame: the state strip, the theme, and one click handler. Each page supplies STATES, views and onAct.
+   =================================================================================================================== */
+let S = {};
+function mockbar() {
+  const theme = document.documentElement.dataset.evoTheme;
+  return `<span class="tag">Mock states</span>${STATES.map(([n, l]) =>
+    `<button type="button" data-mock="${n}" aria-pressed="${S.n === n}" title="State ${n}"><b>${n}</b>${l}</button>`).join('')}
+    <div class="end"><span class="sep"></span><button type="button" data-theme="light" aria-pressed="${theme === 'light'}">Light</button><button type="button" data-theme="dark" aria-pressed="${theme === 'dark'}">Dark</button></div>`;
+}
+function render() {
+  document.getElementById('mockbar').innerHTML = mockbar();
+  document.getElementById('site').innerHTML = site();
+  document.getElementById('app').innerHTML = view();
+  document.getElementById('layer').innerHTML = layer();
+  const focus = document.querySelector('[data-autofocus]');
+  if (focus) { focus.focus({ preventScroll: true }); if (focus.select) focus.select(); }
+}
+function go(n) { const st = STATES.find(s => s[0] === n); S = Object.assign({ n }, JSON.parse(JSON.stringify(st[2]))); render(); }
+function setTheme(t) { document.documentElement.dataset.evoTheme = t; try { localStorage.setItem('evo-mock-theme', t); } catch (e) { /* the mock works without storage */ } render(); }
+let toastTimer;
+function toast(t) { S.toast = t; render(); clearTimeout(toastTimer); toastTimer = setTimeout(() => { S.toast = null; render(); }, 3600); }
+const toastHtml = () => S.toast ? `<div class="toast" role="status">${ic('check-circle')}${esc(S.toast)}</div>` : '';
+
+document.addEventListener('click', (ev) => {
+  const t = ev.target.closest('[data-mock],[data-theme],[data-act]');
+  if (!t) return;
+  const d = t.dataset;
+  if (d.mock) { go(d.mock); return; }
+  if (d.theme) { setTheme(d.theme); return; }
+  if (d.act === 'scrim' && ev.target !== t) return;
+  if (t.getAttribute('aria-disabled') === 'true') return;
+  ev.preventDefault();
+  onAct(d.act, t);
+});
+document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') onAct('escape', null); });
+window.mockGo = go;
+window.mockTheme = (t) => { document.documentElement.dataset.evoTheme = t; render(); };
+
+/* ===================================================================================================================
+   The sign-in card. The passkey button sits in the providers' list as one more way in: the same button, the same
+   height, tile and chevron. It shows only when the app has passkeys on and the browser can use one.
+   =================================================================================================================== */
+const APP = 'Fernhill';
+const PROVIDERS = [
+  { id: 'github', label: 'GitHub', glyph: 'G', tone: 1 },
+  { id: 'lumen', label: 'Lumen ID', glyph: 'L', tone: 2 },
+];
+
+const STATES = [
+  ['1', 'Two providers', { providers: 2, passkeys: true }],
+  ['2', 'One provider', { providers: 1, passkeys: true }],
+  ['3', 'No passkey button', { providers: 2, passkeys: false }],
+  ['4', 'Waiting for the browser', { providers: 2, passkeys: true, waiting: true }],
+  ['5', 'Refused', { providers: 2, passkeys: true, refused: true }],
+];
+
+function site() {
+  return `
+    <a class="site-name" href="#" onclick="return false">${APP}</a>
+    <nav class="site-nav" aria-label="Pages">
+      <a href="#" onclick="return false">Home</a><a href="#" onclick="return false">Notes</a><a href="#" onclick="return false">Profile</a>
+    </nav>
+    <div class="site-account"><a class="btn btn-secondary btn-sm" href="#" onclick="return false">Sign in</a></div>`;
+}
+
+function providerButton(p) {
+  const held = S.waiting ? ' aria-disabled="true"' : '';
+  return `<li><button type="button" class="evo-provider-button" data-act="provider"${held}>${tile(p)}<span>Sign in with ${p.label}</span>${ic('chevron-right', 'i-sm')}</button></li>`;
+}
+function passkeyButton() {
+  if (S.waiting) {
+    return `<li><button type="button" class="evo-provider-button" aria-busy="true" aria-disabled="true">${pkTile()}<span>Waiting for your passkey…</span>${ic('spinner', 'i-sm spin')}</button></li>`;
+  }
+  return `<li><button type="button" class="evo-provider-button" data-act="passkey">${pkTile()}<span>Sign in with a passkey</span>${ic('chevron-right', 'i-sm')}</button></li>`;
+}
+
+function view() {
+  const providers = PROVIDERS.slice(0, S.providers);
+  return `<div class="signin-wrap">
+    <section class="evo-card" role="group" aria-labelledby="h-signin">
+      <h2 class="evo-title" id="h-signin">Sign in</h2>
+      ${S.refused ? `<p class="refusal" role="alert">${ic('alert-circle')}<span>Couldn't sign you in with a passkey. Try again, or use another way to sign in.</span></p>` : ''}
+      <ul class="evo-provider-list">
+        ${providers.map(providerButton).join('')}
+        ${S.passkeys ? passkeyButton() : ''}
+      </ul>
+      ${S.waiting ? `<p class="wait-note" role="status">${ic('info')}<span>Your browser is asking for your passkey. Use your fingerprint, face or screen lock to continue.</span></p>` : ''}
+    </section>
+  </div>`;
+}
+
+const layer = () => '';
+
+// Clicking through: the passkey button waits for the browser; a click reached that way ends in the refusal, so both
+// following states can be seen without the strip.
+let waitTimer;
+function onAct(act) {
+  if (act === 'passkey') {
+    S.waiting = true; S.refused = false; render();
+    clearTimeout(waitTimer);
+    waitTimer = setTimeout(() => { if (S.waiting) { S.waiting = false; S.refused = true; render(); } }, 2600);
+  }
+}
+
+go('1');
+
+</script>
+</body>
+</html>
