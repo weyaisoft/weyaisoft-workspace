@@ -3,7 +3,7 @@
 // the project's first test and stopped after its last; every browser context the tests make fails its test on a page
 // error, a Content-Security-Policy violation or a console error that is not one of the few the product causes on purpose.
 
-import { type Browser, type BrowserContext, type BrowserContextOptions, type Locator, type Page, type WebSocketRoute, test as base, expect } from "@playwright/test";
+import { type Browser, type BrowserContext, type BrowserContextOptions, type Locator, type Page, type Request, type WebSocketRoute, test as base, expect } from "@playwright/test";
 import { AVATAR_URL, OIDC_AVATAR_URL, PORT_WAIT_LIMIT_MS, type Stack, startStack } from "./stack.js";
 
 export { expect };
@@ -21,12 +21,56 @@ function expectedConsoleLine(text: string, url: string): boolean {
   return /ERR_ABORTED|NS_BINDING_ABORTED|NS_ERROR_ABORT|\baborted\b|\bcancell?ed\b/i.test(text);
 }
 
+// How each engine names a request that ended before any answer because the page navigated away (or stopped).
+const CUT_SHORT = /^(?:net::ERR_ABORTED|NS_BINDING_ABORTED|Load request cancelled)$/;
+
+/** Whether a URL is on one of the stack's loopback hosts (the app, the hub, a second app, a Convex backend). */
+function onLoopback(url: string): boolean {
+  try {
+    const { protocol, hostname } = new URL(url);
+    return /^(?:https?|wss?):$/.test(protocol) && (hostname === "localhost" || hostname === "127.0.0.1");
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * The page errors an engine reports when a navigation cuts a load short, told from the real failures with the same words
+ * (tests/acceptance/app/guard.spec.ts shows both):
+ * - Firefox, a dynamic import whose module, or a module it imports, was still loading: "TypeError: error loading
+ *   dynamically imported module: <url>". A module that is missing, answers an error or has its connection reset gets
+ *   the same words, so the line is expected only when the request for that very module ended cut short, before any
+ *   answer (cutShort).
+ * - WebKit, a fetch a page starts once it is navigating away: "Fetch API cannot load <url> due to access control
+ *   checks.". A cross-origin request the server does not allow gets the same line, and also "Origin <origin> is not
+ *   allowed by Access-Control-Allow-Origin. …" as a console error, which stays a problem.
+ * Firefox's console error "The connection to <ws url> was interrupted while the page was loading." is not one of them:
+ * a navigation causes it when the server answers the socket's close with a reset, and a server that resets an open
+ * socket causes the same line, with nothing else the engine reports to tell the two apart.
+ */
+function navigationAbort(text: string, cutShort: ReadonlySet<string>): boolean {
+  const imported = /^TypeError: error loading dynamically imported module: (\S+)$/.exec(text)?.[1];
+  if (imported !== undefined) return onLoopback(imported) && cutShort.has(imported);
+  const fetched = /^Fetch API cannot load (\S+) due to access control checks\.$/.exec(text)?.[1];
+  return fetched !== undefined && onLoopback(fetched);
+}
+
+/**
+ * The text of a page error as the engine wrote it. Playwright's WebKit driver turns a console line WebKit writes as a
+ * script error into a page error by splitting it at its first colon and dropping the character after it; when that colon
+ * is a URL's, the name ends with the scheme and the message holds the rest of the URL, so the line is put back together.
+ */
+function pageErrorText(error: Error): string {
+  if (/\b(?:https?|wss?)$/.test(error.name) && error.message.startsWith("/")) return `${error.name}:/${error.message}`;
+  return error.name === "" ? error.message : `${error.name}: ${error.message}`;
+}
+
 /** What the browser reported during one test, in the order it happened. */
 export interface Guard {
   readonly problems: string[];
   /** Console lines a test causes itself (by answering a request with an error) and names here, so they are not problems. */
   readonly allowed: RegExp[];
-  /** Every console error line the browser wrote that the product causes on purpose, for the report. */
+  /** Every console error line the browser wrote that the product causes on purpose, and every page error a navigation caused, for the report. */
   readonly expected: string[];
 }
 
@@ -43,7 +87,19 @@ export async function instrument(context: BrowserContext): Promise<Guard> {
     guard.problems.push(`${kind}: ${detail}`);
   });
   await context.addInitScript(CSP_LISTENER);
-  context.on("weberror", (error) => guard.problems.push(`page error: ${error.error().message}`));
+  // The URLs whose latest request ended cut short (each engine reports that before the page error it causes).
+  const cutShort = new Set<string>();
+  const answered = new WeakSet<Request>();
+  context.on("request", (request) => cutShort.delete(request.url()));
+  context.on("response", (response) => answered.add(response.request()));
+  context.on("requestfailed", (request) => {
+    if (!answered.has(request) && CUT_SHORT.test(request.failure()?.errorText ?? "")) cutShort.add(request.url());
+  });
+  context.on("weberror", (error) => {
+    const text = pageErrorText(error.error());
+    if (navigationAbort(text, cutShort)) guard.expected.push(`page error: ${text}`);
+    else guard.problems.push(`page error: ${text}`);
+  });
   context.on("console", (message) => {
     if (message.type() !== "error") return;
     const location = message.location().url;
