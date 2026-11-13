@@ -294,6 +294,61 @@ export type AdminListEventsOutcome =
   | { readonly outcome: "invalid_cursor" };
 
 /**
+ * What an authorize request binds a hub code to (ARC-0052): the SHA-256 of the code in base64url, made by the caller,
+ * because a flow never hashes, and the client id, the exact redirect_uri, the PKCE challenge and the nonce, each
+ * already checked by the hub's route.
+ */
+export interface AuthCodeGrant {
+  readonly codeHash: string;
+  readonly clientId: string;
+  readonly redirectUri: string;
+  readonly codeChallenge: string;
+  readonly nonce: string;
+}
+
+/**
+ * issueAuthCode's answer. `issued`: the row was written for the session's user; `authTime` is the later of the
+ * session's createdAt and lastVerifiedAt and `expiresAt` the issue time plus 60 seconds, both in milliseconds since the
+ * epoch. `reuse`: a superseded refresh token was presented, so the session was revoked and no code was written.
+ * `refused`: no live session matched, and nothing was written.
+ */
+export type IssueAuthCodeOutcome =
+  | { readonly outcome: "issued"; readonly userId: string; readonly authTime: number; readonly expiresAt: number }
+  | { readonly outcome: "reuse" }
+  | { readonly outcome: "refused" };
+
+/**
+ * The hub user's claims a redeemed code carries (ARC-0053): the user's displayName and avatarUrl, the primary account's
+ * login (the earliest linked; absent with no account or an empty login), and the user's email with the primary
+ * account's emailVerified, both absent when the user has no email.
+ */
+export interface AuthCodeUser {
+  readonly displayName: string;
+  readonly avatarUrl: string | null;
+  readonly login?: string;
+  readonly email?: string;
+  readonly emailVerified?: boolean;
+}
+
+/**
+ * redeemAuthCode's answer. `redeemed` carries the fields the code was bound to, the user it was issued for and the
+ * user's claims, for the caller to compare and mint from. `refused` is the one answer for an unknown, already redeemed
+ * or expired code and for a code whose user is gone, banned or deleted, so none can be told apart.
+ */
+export type RedeemAuthCodeOutcome =
+  | {
+      readonly outcome: "redeemed";
+      readonly clientId: string;
+      readonly redirectUri: string;
+      readonly codeChallenge: string;
+      readonly nonce: string;
+      readonly userId: string;
+      readonly authTime: number;
+      readonly user: AuthCodeUser;
+    }
+  | { readonly outcome: "refused" };
+
+/**
  * The flow functions, one per operation. The operations that act on a refresh value (completeSignIn for the replaced
  * session, exchangeRefresh, signOut and reverifyStart) take the session id with VerifiedCandidate values and never a
  * bare session id; the other revoking operations take ids server code got from a verified Bearer token, an admin call
@@ -363,6 +418,14 @@ export interface Operations {
   adminListSessions(tx: Transaction, userId: string): Promise<AdminSessionList | null>;
   /** One page of a user's events or the site's, newest first, with the names on the page. */
   adminListEvents(tx: Transaction, input: AdminListEventsInput): Promise<AdminListEventsOutcome>;
+  /**
+   * The hub's authorize step (ARC-0052): reads the session named in uat with reverify start's rules (ARC-0037) and,
+   * for a live session, writes one code row bound to `grant`.
+   */
+  issueAuthCode(tx: Transaction, sessionId: string, candidates: readonly VerifiedCandidate[], grant: AuthCodeGrant): Promise<IssueAuthCodeOutcome>;
+  /** The hub's token step (ARC-0052): reads the code row by its hash and deletes it in the same operation, whatever follows. */
+  redeemAuthCode(tx: Transaction, codeHash: string): Promise<RedeemAuthCodeOutcome>;
+  sweepAuthCodes(tx: Transaction): Promise<SweepOutcome>;
 }
 
 export type OperationName = keyof Operations;
@@ -398,6 +461,9 @@ export const OPERATION_NAMES = Object.freeze([
   "adminListEvents",
   "linkAccount",
   "unlinkAccount",
+  "issueAuthCode",
+  "redeemAuthCode",
+  "sweepAuthCodes",
 ] as const satisfies readonly OperationName[]);
 
 // Compile-time check that OPERATION_NAMES lists every operation: this fails to compile if one is missing.

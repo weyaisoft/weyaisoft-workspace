@@ -14,6 +14,7 @@ import {
   type RateLimitBucket,
   type SettingDefinition,
 } from "./definition.js";
+import { hubWildcardDomain, parseClientEntry } from "../hub/clients.js";
 import { checkEndpoint } from "../providers/request.js";
 import type { Provider } from "../providers/types.js";
 import { checkRedirectTarget } from "../redirect/target.js";
@@ -48,6 +49,7 @@ export interface AuthConfigInput {
   readonly rateLimits?: { readonly [B in RateLimitBucket]?: RateLimitInput };
   readonly authEvents?: { readonly retentionSeconds?: number };
   readonly admins?: { readonly userIds?: readonly string[] };
+  readonly hub?: { readonly enabled?: boolean; readonly allowedClients?: readonly string[] };
   readonly providers: readonly ConfigProvider[];
 }
 
@@ -70,6 +72,7 @@ export interface AuthConfig {
   readonly rateLimits: { readonly [B in RateLimitBucket]: { readonly limit: number; readonly windowSeconds: number } };
   readonly authEvents: { readonly retentionSeconds: number };
   readonly admins: { readonly userIds: readonly string[] };
+  readonly hub: { readonly enabled: boolean; readonly allowedClients: readonly string[] };
   readonly providers: readonly ConfigProvider[];
 }
 
@@ -149,6 +152,12 @@ function parseUrl(value: string): URL | undefined {
   } catch {
     return undefined;
   }
+}
+
+/** True when the text parses as a URL with an origin of scheme, host and port, such as http or https gives. */
+function isUrlOrigin(value: string): boolean {
+  const url = parseUrl(value);
+  return url !== undefined && url.origin !== "null";
 }
 
 function isLoopbackHost(hostname: string): boolean {
@@ -244,10 +253,20 @@ function checkString(setting: SettingDefinition, value: string): Problem {
       return checkOrigin(value);
     case "userId":
       return isUserIdText(value) ? undefined : "must be a user id of 1 to 64 printable ASCII characters (U+0021 to U+007E)";
+    case "hubClient":
+      return parseClientEntry(value) === undefined ? HUB_CLIENT_RULE : undefined;
     default:
       return undefined;
   }
 }
+
+/** One entry of hub.allowedClients in words (ARC-0050). */
+const HUB_CLIENT_RULE =
+  "must be an exact https origin (scheme, host and port only, as a URL parser writes it back), an exact http origin on localhost or 127.0.0.1, https://*.<domain> with the star as the whole first label and no port, or exactly http://localhost or http://127.0.0.1";
+
+/** Where a wildcard entry may point, in words that quote no setting's value. */
+const HUB_WILDCARD_RULE =
+  "may use a wildcard only over the hub's own parent domain, the host of publicUrl without its first label, and only when publicUrl is https on a host whose parent has two labels or more (for a hub at https://auth.example.com, https://*.example.com); list any other site as an exact origin";
 
 /** What checkLeaf returns for a value it refused. */
 const INVALID: unique symbol = Symbol("invalid");
@@ -518,6 +537,32 @@ export function checkConfig(input: unknown): ConfigCheck {
           issues.push({ setting: name, problem: "is an absolute URL whose origin is not in allowedRedirectOrigins" });
         }
       }
+    }
+  }
+
+  // A wildcard client may cover only the hub's own parent domain (ARC-0050): the host of publicUrl without its first
+  // label, and only for an https hub whose host has a parent of two labels or more. Any other site is listed exactly.
+  const allowedClients = resolved.get("hub.allowedClients");
+  if (publicUrl !== undefined && Array.isArray(allowedClients)) {
+    const own = hubWildcardDomain(publicUrl.href);
+    allowedClients.forEach((text: unknown, index) => {
+      const entry = parseClientEntry(text);
+      if (entry?.kind === "wildcard" && entry.domain !== own) {
+        issues.push({ setting: `hub.allowedClients[${index}]`, problem: HUB_WILDCARD_RULE });
+      }
+    });
+  }
+
+  // Hub mode (ARC-0050). Until the hub's sign-in chooser page exists it serves exactly one provider. Its appId, the
+  // audience of its own access tokens, must not be an origin, because the id_tokens it gives apps carry a client's
+  // origin as their audience, and the two must never meet; appId defaults to the origin of publicUrl, so a hub sets it.
+  if (resolved.get("hub.enabled") === true) {
+    if (Array.isArray(providers) && providers.length > 1) {
+      issues.push({ setting: "hub.enabled", problem: "allows exactly one provider in providers until the hub's sign-in chooser page exists" });
+    }
+    const appId = resolved.get("appId");
+    if (typeof appId === "string" && isUrlOrigin(appId)) {
+      issues.push({ setting: "appId", problem: "must not be a URL origin while hub.enabled is true; set it to a name such as my-hub" });
     }
   }
 

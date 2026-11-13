@@ -147,6 +147,24 @@ export interface AuthEventFields {
   expiresAt: number;
 }
 
+/**
+ * authCodes: one authorization code of the hub (ARC-0052). The code itself is 32 random bytes in base64url, given only
+ * to the browser in the redirect; the row holds its SHA-256 in base64url as `codeHash`, never the code. The code is
+ * bound to the client id, the exact redirect_uri, the PKCE challenge and the nonce of the authorize request that made
+ * it; `authTime` is when the user last signed in at the hub, the later of the session's createdAt and lastVerifiedAt.
+ * `expiresAt` is the issue time plus 60 seconds. A row is used once: redemption deletes it.
+ */
+export interface AuthCodeFields {
+  codeHash: string;
+  clientId: string;
+  redirectUri: string;
+  codeChallenge: string;
+  nonce: string;
+  userId: string;
+  authTime: number;
+  expiresAt: number;
+}
+
 /** The tables and the fields of a row in each. */
 export interface TableFields {
   users: UserFields;
@@ -155,10 +173,11 @@ export interface TableFields {
   rateLimits: RateLimitFields;
   cleanupJobs: CleanupJobFields;
   authEvents: AuthEventFields;
+  authCodes: AuthCodeFields;
 }
 export type TableName = keyof TableFields;
 
-export const TABLE_NAMES = Object.freeze(["users", "accounts", "sessions", "rateLimits", "cleanupJobs", "authEvents"] as const);
+export const TABLE_NAMES = Object.freeze(["users", "accounts", "sessions", "rateLimits", "cleanupJobs", "authEvents", "authCodes"] as const);
 
 /** A stored row: its fields, its document id and the time it was inserted. */
 export type Doc<T extends TableName> = Readonly<TableFields[T]> & {
@@ -172,6 +191,7 @@ export type SessionDoc = Doc<"sessions">;
 export type RateLimitDoc = Doc<"rateLimits">;
 export type CleanupJobDoc = Doc<"cleanupJobs">;
 export type AuthEventDoc = Doc<"authEvents">;
+export type AuthCodeDoc = Doc<"authCodes">;
 
 /**
  * Index names and their fields, in order. `by_creationTime` is not a schema index: every table has it, ordered by
@@ -203,6 +223,7 @@ export const INDEXES = Object.freeze({
     by_expiresAt: ["expiresAt"],
     by_creationTime: ["_creationTime"],
   }),
+  authCodes: Object.freeze({ by_codeHash: ["codeHash"], by_expiresAt: ["expiresAt"], by_creationTime: ["_creationTime"] }),
 } as const);
 
 export type IndexName<T extends TableName> = keyof (typeof INDEXES)[T] & string;
@@ -211,4 +232,5 @@ export type IndexName<T extends TableName> = keyof (typeof INDEXES)[T] & string;
 export const UNIQUE_INDEXES = Object.freeze({
   accounts: Object.freeze(["by_provider_providerUserId"] as const),
   sessions: Object.freeze(["by_sessionId"] as const),
+  authCodes: Object.freeze(["by_codeHash"] as const),
 } as const);

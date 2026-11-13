@@ -3,8 +3,8 @@
 // The convex storage adapter (ARC-0015): core's Storage over one Convex ctx and the component. Each operation calls the
 // component function of the same name with the storage settings and hook handles, and returns its outcome unchanged;
 // nothing is caught. It is internal to this package: only registerRoutes' HTTP actions build one, and no package entry
-// exports it, because four of its operations (completeSignIn, exchangeRefresh, signOut and reverifyStart) take refresh
-// candidates on trust from a caller that verified their MAC (ARC-0015 condition 2).
+// exports it, because five of its operations (completeSignIn, exchangeRefresh, signOut, reverifyStart and issueAuthCode)
+// take refresh candidates on trust from a caller that verified their MAC (ARC-0015 condition 2).
 //
 // What crosses the boundary: a verified candidate as a plain { generation, nonceHash }, since its brand does not
 // survive serialization; the provider profile, account and event copied member by member, so nothing else rides along;
@@ -12,7 +12,7 @@
 //
 // The ctx: every query operation runs with ctx.runQuery and every other operation with ctx.runMutation, so the adapter
 // needs a ctx that has both (an HTTP action's or an action's); a mutation operation asked of a query's ctx is refused
-// with a TypeError naming it. cleanupBatch, sweepRateLimits, sweepAuthEvents and sweepSessions are the component's
+// with a TypeError naming it. cleanupBatch, sweepRateLimits, sweepAuthEvents, sweepSessions and sweepAuthCodes are the component's
 // internal jobs, which only its own flows schedule; the app cannot call them, so they reject with an error naming the
 // operation.
 //
@@ -63,6 +63,19 @@ export function createStorageAdapter(component: EvoAuthComponent, binding: Bindi
     signOut: (sessionId, candidates) => binding.mutate("signOut", mutations.signOut, { sessionId, candidates: plain(candidates) }),
     reverifyStart: (sessionId, candidates) =>
       binding.mutate("reverifyStart", mutations.reverifyStart, { sessionId, candidates: plain(candidates) }),
+    issueAuthCode: (sessionId, candidates, grant) =>
+      binding.mutate("issueAuthCode", mutations.issueAuthCode, {
+        sessionId,
+        candidates: plain(candidates),
+        grant: {
+          codeHash: grant.codeHash,
+          clientId: grant.clientId,
+          redirectUri: grant.redirectUri,
+          codeChallenge: grant.codeChallenge,
+          nonce: grant.nonce,
+        },
+      }),
+    redeemAuthCode: (codeHash) => binding.mutate("redeemAuthCode", mutations.redeemAuthCode, { codeHash }),
     reverify: (sessionId, account) =>
       binding.mutate("reverify", mutations.reverify, { sessionId, account: { provider: account.provider, providerUserId: account.providerUserId } }),
     linkAccount: (sessionId, profile, maxAgeSeconds) =>
@@ -104,5 +117,6 @@ export function createStorageAdapter(component: EvoAuthComponent, binding: Bindi
     sweepRateLimits: () => internalJob("sweepRateLimits"),
     sweepAuthEvents: () => internalJob("sweepAuthEvents"),
     sweepSessions: () => internalJob("sweepSessions"),
+    sweepAuthCodes: () => internalJob("sweepAuthCodes"),
   } satisfies Storage);
 }

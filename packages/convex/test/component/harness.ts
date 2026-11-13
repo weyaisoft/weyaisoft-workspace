@@ -343,6 +343,10 @@ class Harness {
       sweepRateLimits: () => m("jobs.sweepRateLimits")({}),
       sweepAuthEvents: () => m("jobs.sweepAuthEvents")({}),
       sweepSessions: () => m("jobs.sweepSessions")({}),
+      sweepAuthCodes: () => m("jobs.sweepAuthCodes")({}),
+      issueAuthCode: (sessionId, candidates, grant) =>
+        m("mutations.issueAuthCode")({ sessionId, candidates: plainCandidates(candidates), grant: { ...grant } }),
+      redeemAuthCode: (codeHash) => m("mutations.redeemAuthCode")({ codeHash }),
       hitRateLimit: (key, limit, windowSeconds, peek) => m("mutations.hitRateLimit")({ key, limit, windowSeconds, peek }),
       recordEvent: (event) => m("mutations.recordEvent")({ event: { ...event } }),
       getUser: (userId) => q("getUser")({ userId }),

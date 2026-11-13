@@ -10,6 +10,7 @@
 // candidate or a provider value.
 
 import type { ProviderAccount, ReverifyOutcome, ReverifyStartOutcome } from "../operations.js";
+import type { SessionDoc } from "../records.js";
 import type { Transaction } from "../transaction.js";
 import type { VerifiedCandidate } from "../verified-candidate.js";
 import { matchRefresh, sessionIsLive } from "./match.js";
@@ -22,7 +23,7 @@ function requireNonEmptyString(value: unknown, caller: string, name: string): as
   if (typeof value !== "string" || value.length === 0) throw new TypeError(`${caller}: ${name} must be a non-empty string`);
 }
 
-function requireCandidates(candidates: unknown, caller: string): asserts candidates is readonly VerifiedCandidate[] {
+export function requireCandidates(candidates: unknown, caller: string): asserts candidates is readonly VerifiedCandidate[] {
   if (!Array.isArray(candidates)) throw new TypeError(`${caller}: candidates must be a list of verified candidates`);
   for (const candidate of candidates as unknown[]) {
     const generation = (candidate as { generation?: unknown } | null)?.generation;
@@ -37,6 +38,14 @@ function requireCandidates(candidates: unknown, caller: string): asserts candida
       throw new TypeError(`${caller}: candidates must be a list of verified candidates`);
     }
   }
+}
+
+/**
+ * When the session's user last signed in at a provider: the later of the session's createdAt and its lastVerifiedAt,
+ * which only reverify sets. The hub's codes carry it as authTime (ARC-0052).
+ */
+export function lastSignInAt(session: SessionDoc): number {
+  return Math.max(session.createdAt, session.lastVerifiedAt ?? session.createdAt);
 }
 
 /**

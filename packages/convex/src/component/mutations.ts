@@ -14,6 +14,7 @@ import { flows, type VerifiedCandidate } from "@evo-auth/core/storage";
 import { mutation } from "./_generated/server.js";
 import { mutationTransaction } from "./transaction.js";
 import {
+  authCodeGrant,
   candidate,
   metadata,
   operationContext,
@@ -136,4 +137,17 @@ export const hitRateLimit = mutation({
   args: { ...operationContext, key: v.string(), limit: v.number(), windowSeconds: v.number(), peek: v.optional(v.boolean()) },
   handler: (ctx, { settings, hooks, key, limit, windowSeconds, peek }) =>
     flows.hitRateLimit(mutationTransaction(ctx, settings, hooks), key, limit, windowSeconds, peek),
+});
+
+// The hub's code store (ARC-0052). issueAuthCode takes refresh candidates, so the app passes it caller input only from
+// its HTTP actions, as for reverifyStart; redeemAuthCode takes the hash of a code, never the code.
+export const issueAuthCode = mutation({
+  args: { ...operationContext, sessionId: v.string(), candidates: v.array(candidate), grant: authCodeGrant },
+  handler: (ctx, { settings, hooks, sessionId, candidates, grant }) =>
+    flows.issueAuthCode(mutationTransaction(ctx, settings, hooks), sessionId, verified(candidates), grant),
+});
+
+export const redeemAuthCode = mutation({
+  args: { ...operationContext, codeHash: v.string() },
+  handler: (ctx, { settings, hooks, codeHash }) => flows.redeemAuthCode(mutationTransaction(ctx, settings, hooks), codeHash),
 });

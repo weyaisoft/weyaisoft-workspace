@@ -5,10 +5,25 @@
 // environment through fromEnv and answers with results, never with a key or a secret.
 
 import { httpAction } from "./_generated/server.js";
+import { components } from "./_generated/api.js";
 import { fromEnv, type SecretsEnv } from "@evo-auth/core";
-import { deriveOAuthFlowKey, deriveRefreshMacKey, newJti, open, refreshMac, seal } from "../../../../../core/dist/crypto/index.js";
+import {
+  base64urlEncode,
+  deriveOAuthFlowKey,
+  deriveRefreshMacKey,
+  newJti,
+  newNonce,
+  newSessionId,
+  nonceHash,
+  open,
+  refreshMac,
+  seal,
+  signEs256,
+} from "../../../../../core/dist/crypto/index.js";
+import { accountSubject } from "../../../../../core/dist/ratelimit/index.js";
 import { createAccessTokenSigner } from "../../../../../core/dist/tokens/sign.js";
-import { devConfig } from "../shared/configs.js";
+import { storageSettings } from "../../../../dist/client/component.js";
+import { HUB_CLIENT, devConfig, hubConfig } from "../shared/configs.js";
 import { ecdsaAttempts } from "./probes.js";
 
 declare const process: { readonly env: SecretsEnv };
@@ -111,3 +126,66 @@ export const stateProbe = httpAction(async () => {
 });
 
 export const envKeysProbe = httpAction(async () => json({ keys: Object.keys(process.env) }));
+
+const hubSigner = createAccessTokenSigner(hubConfig);
+
+const encodeJson = (value: object): string => base64urlEncode(new TextEncoder().encode(JSON.stringify(value)));
+
+/**
+ * TST-0107: signs in a user on the hub's own deployment through the component, as a sign-in callback does, so the session
+ * is live; then, with the deployment's signing key, signs that session's access token and two tokens shaped as the
+ * hub's id_token (ARC-0053: iss the hub's publicUrl, sub the user, aud one string, iat, exp at most 300 s later, nonce,
+ * auth_time and name, no sid), one with aud a client's origin, as the hub gives an app, and one with aud the hub's own
+ * appId, the control that shows what the audience alone decides. It answers with the tokens and the session's state.
+ */
+export const hubTokensProbe = httpAction(async (ctx) => {
+  const sessionId = newSessionId();
+  const profile = { provider: "github", providerUserId: `hub-${newNonce()}`, login: "hub-user", displayName: "Hub User", avatarUrl: null };
+  const signedIn = (await ctx.runMutation(components.evoauth.mutations.completeSignIn, {
+    settings: storageSettings(hubConfig),
+    hooks: {},
+    profile,
+    accountSubject: await accountSubject(profile.provider, profile.providerUserId),
+    userAgent: "local-backend",
+    replaced: null,
+    newSessionId: sessionId,
+    newNonceHash: await nonceHash(newNonce()),
+  })) as { outcome: string; userId: string; expiresAt: number; createdAt: number };
+  if (signedIn.outcome !== "signed_in") return json({ error: `sign-in answered ${signedIn.outcome}` }, 500);
+  const live = (await ctx.runQuery(components.evoauth.queries.checkSession, { sessionId })) as { outcome: string };
+
+  const signingKey = await fromEnv(process.env, "auth").signingKey();
+  const now = Date.now();
+  const { accessToken } = await hubSigner.signAccessToken(signingKey, {
+    userId: signedIn.userId,
+    sessionId,
+    displayName: profile.displayName,
+    avatarUrl: profile.avatarUrl,
+    expiresAt: signedIn.expiresAt,
+    jti: newJti(),
+    issuedAtMs: now,
+  });
+  const iat = Math.floor(now / 1000);
+  const idToken = async (aud: string): Promise<string> => {
+    const claims = {
+      iss: hubConfig.publicUrl,
+      sub: signedIn.userId,
+      aud,
+      iat,
+      exp: iat + 300,
+      nonce: newNonce(),
+      auth_time: Math.floor(signedIn.createdAt / 1000),
+      name: profile.displayName,
+    };
+    const input = `${encodeJson({ alg: "ES256", typ: "JWT", kid: signingKey.kid })}.${encodeJson(claims)}`;
+    return `${input}.${base64urlEncode(await signEs256(signingKey.key, input))}`;
+  };
+  return json({
+    userId: signedIn.userId,
+    sessionId,
+    live: live.outcome,
+    accessToken,
+    idToken: await idToken(HUB_CLIENT),
+    idTokenForAppId: await idToken(hubConfig.appId),
+  });
+});

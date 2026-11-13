@@ -13,6 +13,7 @@ import type {
   AdminListUsersOutcome,
   AdminSessionList,
   AdminUserView,
+  AuthCodeGrant,
   BanUserOutcome,
   CheckSessionOutcome,
   CleanupBatchOutcome,
@@ -21,11 +22,13 @@ import type {
   ExchangeRefreshOutcome,
   GetSelfOutcome,
   HitRateLimitOutcome,
+  IssueAuthCodeOutcome,
   LinkAccountOutcome,
   ListSessionsOutcome,
   Metadata,
   ProviderAccount,
   RecordEventOutcome,
+  RedeemAuthCodeOutcome,
   ReplacedSession,
   ReverifyOutcome,
   ReverifyStartOutcome,
@@ -109,6 +112,9 @@ export type Signatures = [
   Expect<Equal<Storage["adminListEvents"], (input: AdminListEventsInput) => Promise<AdminListEventsOutcome>>>,
   Expect<Equal<Storage["linkAccount"], (sessionId: string, profile: SignInProfile, maxAgeSeconds: number) => Promise<LinkAccountOutcome>>>,
   Expect<Equal<Storage["unlinkAccount"], (userId: string, account: ProviderAccount) => Promise<UnlinkAccountOutcome>>>,
+  Expect<Equal<Storage["issueAuthCode"], (sessionId: string, candidates: Candidates, grant: AuthCodeGrant) => Promise<IssueAuthCodeOutcome>>>,
+  Expect<Equal<Storage["redeemAuthCode"], (codeHash: string) => Promise<RedeemAuthCodeOutcome>>>,
+  Expect<Equal<Storage["sweepAuthCodes"], () => Promise<SweepOutcome>>>,
 ];
 
 // The in-memory adapter is a Storage, with every operation.
@@ -132,6 +138,9 @@ void exchange([plain]);
 
 // @ts-expect-error a bare session id is not a refresh value
 void adapter.signOut("s", "s");
+
+// @ts-expect-error nor are plain candidates for a hub code
+void adapter.issueAuthCode("s", [plain], { codeHash: "h", clientId: "c", redirectUri: "r", codeChallenge: "x", nonce: "n" });
 
 // @ts-expect-error the storage operation records only redirect_fallback; sign_in comes only from the sign-in flow
 void adapter.recordEvent({ type: "sign_in" });

@@ -7,7 +7,19 @@
 // A candidate is always made by verifyRefresh with a key the suite generates; the suite never casts a value into
 // VerifiedCandidate.
 
-import { deriveRefreshMacKey, newNonce, newSessionId, nonceHash, randomBytes, refreshToken, verifyRefresh } from "../crypto/index.js";
+import {
+  base64urlEncode,
+  codeChallengeS256,
+  deriveRefreshMacKey,
+  newCodeVerifier,
+  newNonce,
+  newSessionId,
+  nonceHash,
+  randomBytes,
+  refreshToken,
+  sha256,
+  verifyRefresh,
+} from "../crypto/index.js";
 import { accountSubject } from "../ratelimit/index.js";
 import {
   FLOW_FAMILIES,
@@ -16,6 +28,7 @@ import {
   flows,
   isNotBuiltError,
   isOperationBuilt,
+  type AuthCodeGrant,
   type Doc,
   type Hooks,
   type OperationName,
@@ -175,7 +188,54 @@ const PROBES: Readonly<Partial<Record<OperationName, Probe>>> = {
   adminListEvents: (a) => a.adminListEvents({ userId: null, cursor: null }),
   linkAccount: (a) => a.linkAccount(newSessionId(), profile(), 600),
   unlinkAccount: (a) => a.unlinkAccount("users:0", { provider: "github", providerUserId: newNonce() }),
+  issueAuthCode: async (a) => a.issueAuthCode(newSessionId(), [], (await newCode()).grant),
+  redeemAuthCode: async (a) => a.redeemAuthCode((await newCode()).grant.codeHash),
+  sweepAuthCodes: (a) => a.sweepAuthCodes(),
 };
+
+/** A client the code cases bind codes to, and a redirect_uri on its origin with a path and a query. */
+const CODE_CLIENT = "https://app.example.com";
+const CODE_REDIRECT = "https://app.example.com/auth/evo/callback?from=contract";
+
+/** A hub code as the authorize route makes one: 32 random bytes, the SHA-256 of which is all a row may hold. */
+async function newCode(): Promise<{ readonly code: string; readonly grant: AuthCodeGrant }> {
+  const code = base64urlEncode(randomBytes(32));
+  return {
+    code,
+    grant: {
+      codeHash: base64urlEncode(await sha256(code)),
+      clientId: CODE_CLIENT,
+      redirectUri: CODE_REDIRECT,
+      codeChallenge: await codeChallengeS256(newCodeVerifier()),
+      nonce: newNonce(),
+    },
+  };
+}
+
+/** An authCodes row with every field, for the cases that write rows directly; `expiresAt` decides the sweep. */
+function codeRow(codeHash: string, expiresAt: number) {
+  return {
+    codeHash,
+    clientId: CODE_CLIENT,
+    redirectUri: CODE_REDIRECT,
+    codeChallenge: "c".repeat(43),
+    nonce: "n",
+    userId: "users:1",
+    authTime: 1,
+    expiresAt,
+  };
+}
+
+/** A value with every object's keys in sorted order, so outcomes compare whatever order an adapter hands back. */
+function sortedKeys(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(sortedKeys);
+  if (value === null || typeof value !== "object") return value;
+  return Object.fromEntries(
+    Object.keys(value)
+      .sort()
+      .map((key) => [key, sortedKeys((value as Record<string, unknown>)[key])]),
+  );
+}
 
 /** A sweep's outcome as its members in a fixed order, since an adapter may hand back an object with its keys reordered. */
 function swept(result: SweepOutcome): [string, number, boolean] {
@@ -256,6 +316,7 @@ export function runStorageContract(
         rateLimits: await tx.insert("rateLimits", { key: "id-rule", windowStart: 0, count: 1, expiresAt: now + 1 }),
         cleanupJobs: await tx.insert("cleanupJobs", { key: "id-rule", jobId: "job" }),
         authEvents: await tx.insert("authEvents", { type: "redirect_fallback", at: now, expiresAt: now + 1 }),
+        authCodes: await tx.insert("authCodes", codeRow("i".repeat(43), now + 1)),
       }));
       same(Object.keys(inserted).sort(), [...TABLE_NAMES].sort(), "the tables the suite inserted into");
       for (const table of TABLE_NAMES) {
@@ -930,6 +991,209 @@ export function runStorageContract(
       same(adapter.jobs.list().length, 1, "the jobs after a full batch");
       await adapter.jobs.runNext();
       same((await rows(adapter, "sessions")).length, 0, "the sessions after the successor ran");
+      same((await guard()).length, 0, "the guard once the table is empty");
+      same(adapter.jobs.list().length, 0, "the jobs once the table is empty");
+    });
+
+    // The hub's code store (ARC-0052, REQ-0112, TST-0099).
+    const ISSUE_FLOWS: readonly OperationName[] = [...SIGN_IN_FLOWS, "issueAuthCode"];
+    const REDEEM_FLOWS: readonly OperationName[] = [...ISSUE_FLOWS, "redeemAuthCode"];
+
+    /** Issues a code for a signed-in session, through its current refresh token, and checks it was issued. */
+    async function issued(adapter: StorageContractAdapter, signed: SignedIn) {
+      const made = await newCode();
+      const outcome = await adapter.issueAuthCode(signed.sessionId, [await candidate(signed.sessionId, 0, signed.nonce)], made.grant);
+      same(outcome.outcome, "issued", "issueAuthCode for a live session");
+      return { ...made, outcome };
+    }
+
+    const REFUSED_REDEMPTION = JSON.stringify({ outcome: "refused" });
+
+    contractCase("TST-0099: issueAuthCode writes one row for a live session, holding the code's SHA-256 and never the code", ISSUE_FLOWS, async () => {
+      const adapter = createAdapter({});
+      const signed = await signIn(adapter);
+      const sessionsBefore = await rows(adapter, "sessions");
+      const createdAt = sessionsBefore[0]?.createdAt;
+      const now = adapter.clock.now() + 1_000;
+      adapter.clock.set(now);
+      const { code, grant, outcome } = await issued(adapter, signed);
+      same(sortedKeys(outcome), sortedKeys({ outcome: "issued", userId: signed.userId, authTime: createdAt, expiresAt: now + 60_000 }), "the issued outcome");
+      const codes = await rows(adapter, "authCodes");
+      same(codes.length, 1, "code rows after one issue");
+      const fields = Object.fromEntries(Object.entries(codes[0] ?? {}).filter(([key]) => !key.startsWith("_")));
+      same(sortedKeys(fields), sortedKeys({ ...grant, userId: signed.userId, authTime: createdAt, expiresAt: now + 60_000 }), "the code row");
+      same(fields["codeHash"], base64urlEncode(await sha256(code)), "codeHash is the SHA-256 of the code in base64url");
+      const stored = JSON.stringify(await Promise.all(TABLE_NAMES.map((table) => rows(adapter, table))));
+      check(!stored.includes(code), "a stored row holds the code itself");
+      same(JSON.stringify(await rows(adapter, "sessions")), JSON.stringify(sessionsBefore), "the session rows after issuing a code");
+    });
+
+    contractCase(
+      "TST-0099: issueAuthCode refuses an ended session, a banned user's session, no candidate and an unknown session, writing no code",
+      [...ISSUE_FLOWS, "signOut", "banUser"],
+      async () => {
+        const adapter = createAdapter({});
+        const ended = await signIn(adapter);
+        same((await adapter.signOut(ended.sessionId, [await candidate(ended.sessionId, 0, ended.nonce)])).outcome, "signed_out", "the sign-out");
+        const endedIssue = await adapter.issueAuthCode(ended.sessionId, [await candidate(ended.sessionId, 0, ended.nonce)], (await newCode()).grant);
+        same(endedIssue, { outcome: "refused" }, "a code for an ended session");
+        const banned = await signIn(adapter);
+        same((await adapter.banUser(banned.userId)).outcome, "banned", "the ban");
+        const bannedIssue = await adapter.issueAuthCode(banned.sessionId, [await candidate(banned.sessionId, 0, banned.nonce)], (await newCode()).grant);
+        same(bannedIssue, { outcome: "refused" }, "a code for a banned user's session");
+        const live = await signIn(adapter);
+        same(await adapter.issueAuthCode(live.sessionId, [], (await newCode()).grant), { outcome: "refused" }, "a code with no candidate");
+        const unknown = await adapter.issueAuthCode(newSessionId(), [await candidate(live.sessionId, 0, live.nonce)], (await newCode()).grant);
+        same(unknown, { outcome: "refused" }, "a code for an unknown session");
+        same((await rows(adapter, "authCodes")).length, 0, "code rows after the refusals");
+      },
+    );
+
+    contractCase("TST-0099: issueAuthCode on a superseded refresh token revokes the session and writes no code", [...EXCHANGE_FLOWS, "issueAuthCode"], async () => {
+      const adapter = createAdapter({ settings: { refreshReuseGraceSeconds: GRACE_SECONDS } });
+      const { sessionId, nonce } = await signIn(adapter);
+      const old = await candidate(sessionId, 0, nonce);
+      same((await adapter.exchangeRefresh(sessionId, [old], await nonceHash(newNonce()))).outcome, "rotated", "the exchange");
+      adapter.clock.advance((GRACE_SECONDS + 1) * 1_000);
+      same(await adapter.issueAuthCode(sessionId, [old], (await newCode()).grant), { outcome: "reuse" }, "a code for a superseded token");
+      const [session] = await rows(adapter, "sessions");
+      same([typeof session?.revokedAt, session?.revokeReason], ["number", "refresh_reuse"], "the session after the reuse");
+      same((await rows(adapter, "authCodes")).length, 0, "code rows after the reuse");
+    });
+
+    contractCase("TST-0099: a code's authTime is the later of the session's createdAt and lastVerifiedAt", [...ISSUE_FLOWS, "reverify"], async () => {
+      const adapter = createAdapter({});
+      const who = profile();
+      const signed = await signIn(adapter, who);
+      adapter.clock.advance(5_000);
+      same((await adapter.reverify(signed.sessionId, { provider: who.provider, providerUserId: who.providerUserId })).outcome, "reverified", "the reverification");
+      const verifiedAt = adapter.clock.now();
+      adapter.clock.advance(1_000);
+      const { outcome } = await issued(adapter, signed);
+      same(outcome.outcome === "issued" ? outcome.authTime : null, verifiedAt, "authTime after a reverification");
+      same((await rows(adapter, "authCodes"))[0]?.authTime, verifiedAt, "the row's authTime");
+    });
+
+    contractCase(
+      "TST-0099: redeemAuthCode returns the bound fields and the user's claims and removes the row, and a second redemption is refused",
+      REDEEM_FLOWS,
+      async () => {
+        const adapter = createAdapter({});
+        const who = { ...profile(), email: "contract@example.com", emailVerified: true };
+        const signed = await signIn(adapter, who);
+        const createdAt = (await rows(adapter, "sessions"))[0]?.createdAt;
+        const { grant } = await issued(adapter, signed);
+        const first = await adapter.redeemAuthCode(grant.codeHash);
+        const expected = {
+          outcome: "redeemed",
+          clientId: CODE_CLIENT,
+          redirectUri: CODE_REDIRECT,
+          codeChallenge: grant.codeChallenge,
+          nonce: grant.nonce,
+          userId: signed.userId,
+          authTime: createdAt,
+          user: { displayName: who.displayName, avatarUrl: who.avatarUrl, login: who.login, email: who.email, emailVerified: true },
+        };
+        same(sortedKeys(first), sortedKeys(expected), "the first redemption");
+        same((await rows(adapter, "authCodes")).length, 0, "code rows after the first redemption");
+        same(JSON.stringify(await adapter.redeemAuthCode(grant.codeHash)), REFUSED_REDEMPTION, "the second redemption");
+      },
+    );
+
+    contractCase("TST-0099: a redeemed code of a user with no email carries no email and no emailVerified", REDEEM_FLOWS, async () => {
+      const adapter = createAdapter({});
+      const who = profile();
+      const { grant } = await issued(adapter, await signIn(adapter, who));
+      const redeemed = await adapter.redeemAuthCode(grant.codeHash);
+      const claims = redeemed.outcome === "redeemed" ? sortedKeys(redeemed.user) : null;
+      same(claims, sortedKeys({ displayName: who.displayName, avatarUrl: who.avatarUrl, login: who.login }), "the claims");
+    });
+
+    contractCase("TST-0099: two redemptions of one code in flight give one redeemed and one refused", REDEEM_FLOWS, async () => {
+      const adapter = createAdapter({});
+      const { grant } = await issued(adapter, await signIn(adapter));
+      const outcomes = await Promise.all([adapter.redeemAuthCode(grant.codeHash), adapter.redeemAuthCode(grant.codeHash)]);
+      same(outcomes.map((outcome) => outcome.outcome).sort(), ["redeemed", "refused"], "the two redemptions");
+    });
+
+    contractCase("TST-0099: a code redeemed 60 seconds after issue is refused and used up, and one just before is redeemed", REDEEM_FLOWS, async () => {
+      const adapter = createAdapter({});
+      const signed = await signIn(adapter);
+      const issuedAt = adapter.clock.now() + 1_000;
+      adapter.clock.set(issuedAt);
+      const late = await issued(adapter, signed);
+      adapter.clock.set(issuedAt);
+      const early = await issued(adapter, signed);
+      adapter.clock.set(issuedAt + 59_999);
+      same((await adapter.redeemAuthCode(early.grant.codeHash)).outcome, "redeemed", "a redemption 59.999 seconds after issue");
+      adapter.clock.set(issuedAt + 60_000);
+      same(JSON.stringify(await adapter.redeemAuthCode(late.grant.codeHash)), REFUSED_REDEMPTION, "a redemption 60 seconds after issue");
+      same((await rows(adapter, "authCodes")).length, 0, "code rows after the expired redemption");
+    });
+
+    contractCase(
+      "TST-0099: an unknown code and a code whose user was since deleted or banned get the one refusal",
+      [...REDEEM_FLOWS, "deleteUserStart", "banUser"],
+      async () => {
+        const adapter = createAdapter({});
+        const deleted = await signIn(adapter);
+        const deletedCode = await issued(adapter, deleted);
+        same((await adapter.deleteUserStart(deleted.userId)).outcome, "started", "the deletion");
+        const banned = await signIn(adapter);
+        const bannedCode = await issued(adapter, banned);
+        same((await adapter.banUser(banned.userId)).outcome, "banned", "the ban");
+        const answers = [
+          await adapter.redeemAuthCode(deletedCode.grant.codeHash),
+          await adapter.redeemAuthCode(bannedCode.grant.codeHash),
+          await adapter.redeemAuthCode((await newCode()).grant.codeHash),
+          await adapter.redeemAuthCode("not a code hash"),
+        ];
+        same(answers.map((answer) => JSON.stringify(answer)), Array(4).fill(REFUSED_REDEMPTION), "the refusals");
+        same((await rows(adapter, "authCodes")).length, 0, "code rows after the refused redemptions");
+      },
+    );
+
+    always("TST-0099: keeps the unique index of a code hash", async () => {
+      const adapter = createAdapter({});
+      const now = adapter.clock.now();
+      const hash = "h".repeat(43);
+      await adapter.transact((tx) => tx.insert("authCodes", codeRow(hash, now + 1)));
+      await refused(adapter.transact((tx) => tx.insert("authCodes", { ...codeRow(hash, now + 2), clientId: "https://other.example.com" })), "a second code row with the same hash");
+      same((await rows(adapter, "authCodes")).map((row) => row.clientId), [CODE_CLIENT], "code rows after the refused insert");
+    });
+
+    contractCase("TST-0099: issueAuthCode starts one code sweep, and the sweep deletes expired rows and keeps the rest", [...ISSUE_FLOWS, "sweepAuthCodes"], async () => {
+      const adapter = createAdapter({});
+      const signed = await signIn(adapter);
+      const guard = async () => (await rows(adapter, "cleanupJobs")).filter((row) => row.key === "authcodes_sweep");
+      const now = adapter.clock.now() + 1_000;
+      adapter.clock.set(now);
+      await issued(adapter, signed);
+      adapter.clock.set(now);
+      await issued(adapter, signed);
+      same((await guard()).length, 1, "the code sweep's guard after two issues");
+      await adapter.transact(async (tx) => {
+        await tx.insert("authCodes", codeRow("p".repeat(43), now - 1));
+        await tx.insert("authCodes", codeRow("q".repeat(43), now + 60_001));
+      });
+      adapter.clock.set(now + 60_000);
+      same(swept(await adapter.sweepAuthCodes()), ["swept", 3, false], "the sweep at the issued codes' expiry");
+      same((await rows(adapter, "authCodes")).map((row) => row.codeHash), ["q".repeat(43)], "the row left after the sweep");
+      same((await guard()).length, 1, "the guard while a row remains");
+    });
+
+    contractCase("TST-0099: sweepAuthCodes deletes at most 1,000 rows a run, continues its chain and clears its guard on an empty table", ["sweepAuthCodes"], async () => {
+      const adapter = createAdapter({});
+      const now = adapter.clock.now();
+      await adapter.transact(async (tx) => {
+        for (let i = 0; i < 1_001; i += 1) await tx.insert("authCodes", codeRow(String(i).padStart(43, "0"), now));
+      });
+      same(swept(await adapter.sweepAuthCodes()), ["swept", 1_000, true], "the run over a full batch");
+      const guard = async () => (await rows(adapter, "cleanupJobs")).filter((row) => row.key === "authcodes_sweep");
+      same((await guard()).length, 1, "the guard after a full batch");
+      same(adapter.jobs.list().length, 1, "the jobs after a full batch");
+      await adapter.jobs.runNext();
+      same((await rows(adapter, "authCodes")).length, 0, "the code rows after the successor ran");
       same((await guard()).length, 0, "the guard once the table is empty");
       same(adapter.jobs.list().length, 0, "the jobs once the table is empty");
     });
