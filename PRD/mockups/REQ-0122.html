@@ -1,0 +1,682 @@
+<!doctype html>
+<!-- trace: REQ-0122 -->
+<!-- The second example app's users page: the app's own copy of its users, filled by signed webhooks from the sign-in
+     server, in the approved look ("Porcelain", design B). Static: no external file of any kind. Every value a row shows
+     is a field of AuthApiUser, the user a webhook's data.user carries, or the event's own time and type. -->
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup: example app users page (REQ-0122)</title>
+<script>
+  // The theme is chosen before the first paint: the mock strip's choice, else the system's.
+  (function () {
+    var chosen = null;
+    try { chosen = localStorage.getItem('evo-mock-theme'); } catch (error) { chosen = null; }
+    var dark = chosen ? chosen === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+    document.documentElement.setAttribute('data-evo-theme', dark ? 'dark' : 'light');
+  })();
+</script>
+<style>
+  :root { --bg: #f7f7f5; --fg: #1d1d1b; --muted: #6b6b66; --line: #d9d9d4; --bar: #ffffff; --ok: #1f7a3d; --no: #a3271f; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #161615; --fg: #ececea; --muted: #9a9a94; --line: #34342f; --bar: #20201e; --ok: #5cc27d; --no: #f07a70; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.45 system-ui, sans-serif; }
+  main { padding: 16px 16px 72px; }
+  #review { position: fixed; right: 12px; bottom: 12px; left: 12px; max-width: 520px; margin-left: auto;
+            display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; padding: 6px 8px; background: var(--bar);
+            border: 1px solid var(--line); border-radius: 8px; font-size: 13px; }
+  #review b { white-space: nowrap; }
+  #review input { flex: 1 1 8em; min-width: 0; padding: 3px 6px; border: 1px solid var(--line); border-radius: 4px;
+                  background: transparent; color: var(--fg); font: inherit; }
+  #review a { cursor: pointer; text-decoration: none; white-space: nowrap; }
+  #review a[data-state=approved] { color: var(--ok); }
+  #review a[data-state=rejected] { color: var(--no); }
+  #review output { flex-basis: 100%; color: var(--muted); }
+  #review output:empty { display: none; }
+</style>
+<style>
+/* =====================================================================================================================
+   Tokens: the --evo-* variables of packages/react/src/styles.css as built, same names and values, light then dark.
+   ===================================================================================================================== */
+:root {
+  --evo-color-neutral-0: #ffffff;
+  --evo-color-neutral-25: #fbfbfa;
+  --evo-color-neutral-50: #f7f6f4;
+  --evo-color-neutral-75: #f3f2ef;
+  --evo-color-neutral-100: #eeede9;
+  --evo-color-neutral-200: #e6e4df;
+  --evo-color-neutral-300: #d6d4cd;
+  --evo-color-neutral-400: #b0aea6;
+  --evo-color-neutral-500: #85837c;
+  --evo-color-neutral-600: #5f5d57;
+  --evo-color-neutral-700: #45443f;
+  --evo-color-neutral-800: #2c2b28;
+  --evo-color-neutral-900: #1b1a18;
+
+  --evo-color-bg: var(--evo-color-neutral-0);
+  --evo-color-bg-subtle: var(--evo-color-neutral-50);
+  --evo-color-bg-hover: #f8f7f4;
+  --evo-color-bg-pressed: var(--evo-color-neutral-100);
+  --evo-color-canvas: var(--evo-color-neutral-75);
+  --evo-color-text: var(--evo-color-neutral-900);
+  --evo-color-text-muted: var(--evo-color-neutral-600);
+  --evo-color-text-subtle: #6b6963;
+  --evo-color-border: #8e8d88;
+  --evo-color-border-subtle: var(--evo-color-neutral-200);
+  --evo-color-border-strong: #82817b;
+
+  --evo-color-accent: #2f48c9;
+  --evo-color-accent-hover: #263cad;
+  --evo-color-accent-subtle: #eef1fd;
+  --evo-color-accent-border: #c8d1f7;
+  --evo-color-accent-text: #2a40b4;
+  --evo-color-on-accent: #ffffff;
+  --evo-color-focus: #2f48c9;
+  --evo-color-focus-ring: #7c8ad4;
+
+  --evo-color-danger: #b42318;
+  --evo-color-danger-solid: #c4302b;
+  --evo-color-danger-hover: #a92520;
+  --evo-color-danger-subtle: #fdeeed;
+  --evo-color-danger-border: #f3c4c0;
+  --evo-color-danger-outline: #dc5f57;
+  --evo-color-on-danger: #ffffff;
+
+  --evo-color-success: #17723f;
+  --evo-color-success-subtle: #eaf6ee;
+  --evo-color-success-border: #bfe2cc;
+  --evo-color-warning: #8f5400;
+  --evo-color-warning-subtle: #fdf4e3;
+  --evo-color-warning-border: #f0d6a3;
+  --evo-color-info: #0b6488;
+  --evo-color-info-subtle: #e8f4f9;
+  --evo-color-info-border: #b8dbea;
+  --evo-color-violet: #6a3fc0;
+  --evo-color-violet-subtle: #f3eefd;
+  --evo-color-violet-border: #dccdf6;
+
+  --evo-color-avatar-1-bg: #fde4e9; --evo-color-avatar-1-fg: #9f1f3c;
+  --evo-color-avatar-2-bg: #fdecd0; --evo-color-avatar-2-fg: #864f00;
+  --evo-color-avatar-3-bg: #dff3e3; --evo-color-avatar-3-fg: #1f6b38;
+  --evo-color-avatar-4-bg: #d7f1ed; --evo-color-avatar-4-fg: #0e665e;
+  --evo-color-avatar-5-bg: #ddebfb; --evo-color-avatar-5-fg: #1c5a97;
+  --evo-color-avatar-6-bg: #e4e7fc; --evo-color-avatar-6-fg: #3640a8;
+  --evo-color-avatar-7-bg: #eee5fb; --evo-color-avatar-7-fg: #6534b0;
+  --evo-color-avatar-8-bg: #f9e1f3; --evo-color-avatar-8-fg: #93277d;
+
+  --evo-color-tile-ink: #24292f;
+  --evo-color-tile-amber: #a35f08;
+  --evo-color-tile-teal: #0f7a70;
+  --evo-color-on-tile: #ffffff;
+
+  --evo-color-code-bg: #f7f8fc;
+  --evo-color-code-border: #e4e7f1;
+  --evo-color-code-gutter: #73726d;
+  --evo-color-code-key: #2a40b4;
+  --evo-color-code-string: #17723f;
+  --evo-color-code-number: #9a4d00;
+  --evo-color-code-literal: #6a3fc0;
+  --evo-color-code-punct: #73716a;
+
+  --evo-color-scrim: rgba(27, 26, 24, 0.34);
+  --evo-color-toast-bg: #1b1a18;
+  --evo-color-toast-text: #f4f3ef;
+  --evo-color-skeleton: #eeede9;
+  --evo-color-skeleton-shine: #f8f7f5;
+
+  --evo-shadow-xs: 0 1px 2px rgba(27, 26, 24, 0.05);
+  --evo-shadow-sm: 0 1px 2px rgba(27, 26, 24, 0.04), 0 2px 8px -2px rgba(27, 26, 24, 0.06);
+  --evo-shadow-md: 0 1px 3px rgba(27, 26, 24, 0.05), 0 10px 28px -8px rgba(27, 26, 24, 0.10);
+  --evo-shadow-lg: 0 2px 6px rgba(27, 26, 24, 0.06), 0 28px 56px -14px rgba(27, 26, 24, 0.26);
+  --evo-shadow-inset: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  --evo-focus-ring: 0 0 0 2px var(--evo-color-bg), 0 0 0 4px var(--evo-color-focus-ring);
+
+  --evo-radius-xs: 4px;
+  --evo-radius-sm: 6px;
+  --evo-radius-control: 8px;
+  --evo-radius-md: 10px;
+  --evo-radius-lg: 14px;
+  --evo-radius-xl: 18px;
+  --evo-radius-full: 999px;
+
+  --evo-space-1: 4px;
+  --evo-space-2: 8px;
+  --evo-space-3: 12px;
+  --evo-space-4: 16px;
+  --evo-space-5: 24px;
+  --evo-space-6: 32px;
+  --evo-space-7: 40px;
+  --evo-space-8: 48px;
+
+  --evo-font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --evo-font-family-display: "Segoe UI Variable Display", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --evo-font-family-mono: "Cascadia Mono", "Cascadia Code", ui-monospace, "SF Mono", Consolas, monospace;
+  --evo-font-size-xs: 12px;
+  --evo-font-size-sm: 13px;
+  --evo-font-size-md: 14px;
+  --evo-font-size-lg: 16px;
+  --evo-font-size-xl: 20px;
+  --evo-font-size-2xl: 28px;
+  --evo-font-weight-normal: 400;
+  --evo-font-weight-medium: 500;
+  --evo-font-weight-bold: 600;
+  --evo-font-line-height: 1.45;
+
+  --evo-duration: 140ms;
+  --evo-ease: cubic-bezier(.2, .7, .3, 1);
+}
+
+:root[data-evo-theme="dark"] {
+  --evo-color-neutral-0: #1a1917;
+  --evo-color-neutral-25: #1d1c1a;
+  --evo-color-neutral-50: #201f1d;
+  --evo-color-neutral-75: #121110;
+  --evo-color-neutral-100: #262522;
+  --evo-color-neutral-200: #2e2d2a;
+  --evo-color-neutral-300: #3b3a36;
+  --evo-color-neutral-400: #57554f;
+  --evo-color-neutral-500: #85837b;
+  --evo-color-neutral-600: #aaa8a0;
+  --evo-color-neutral-700: #c9c7c0;
+  --evo-color-neutral-800: #e1dfd9;
+  --evo-color-neutral-900: #efeee9;
+  --evo-color-bg-hover: #201f1c;
+  --evo-color-text-subtle: #8f8d86;
+  --evo-color-border: #6c6a67;
+  --evo-color-border-subtle: #2b2a27;
+  --evo-color-border-strong: #797772;
+  --evo-color-accent: #8e9fff;
+  --evo-color-accent-hover: #a5b3ff;
+  --evo-color-accent-subtle: #1c2040;
+  --evo-color-accent-border: #333c72;
+  --evo-color-accent-text: #a8b6ff;
+  --evo-color-on-accent: #10132c;
+  --evo-color-focus: #8e9fff;
+  --evo-color-focus-ring: #6069a2;
+  --evo-color-danger: #ff8d86;
+  --evo-color-danger-solid: #c53b37;
+  --evo-color-danger-hover: #d0453e;
+  --evo-color-danger-subtle: #2b1615;
+  --evo-color-danger-border: #5a2826;
+  --evo-color-danger-outline: #b04a43;
+  --evo-color-on-danger: #ffffff;
+  --evo-color-success: #6fd39a;
+  --evo-color-success-subtle: #14261b;
+  --evo-color-success-border: #234a33;
+  --evo-color-warning: #f0b65a;
+  --evo-color-warning-subtle: #29200e;
+  --evo-color-warning-border: #54411b;
+  --evo-color-info: #72c6ea;
+  --evo-color-info-subtle: #10232d;
+  --evo-color-info-border: #1f4558;
+  --evo-color-violet: #c3a6ff;
+  --evo-color-violet-subtle: #211a34;
+  --evo-color-violet-border: #42336a;
+  --evo-color-avatar-1-bg: #3a1d26; --evo-color-avatar-1-fg: #ffaec0;
+  --evo-color-avatar-2-bg: #382a12; --evo-color-avatar-2-fg: #ffcf7c;
+  --evo-color-avatar-3-bg: #17301f; --evo-color-avatar-3-fg: #93dfab;
+  --evo-color-avatar-4-bg: #122f2c; --evo-color-avatar-4-fg: #83dbcf;
+  --evo-color-avatar-5-bg: #152a3f; --evo-color-avatar-5-fg: #91c5ff;
+  --evo-color-avatar-6-bg: #1f2346; --evo-color-avatar-6-fg: #adb5ff;
+  --evo-color-avatar-7-bg: #2a1f44; --evo-color-avatar-7-fg: #ccb2ff;
+  --evo-color-avatar-8-bg: #381b34; --evo-color-avatar-8-fg: #f6aae6;
+  --evo-color-tile-ink: #f0efe9;
+  --evo-color-tile-amber: #e39a36;
+  --evo-color-tile-teal: #2aa696;
+  --evo-color-on-tile: #141312;
+  --evo-color-code-bg: #16161b;
+  --evo-color-code-border: #2a2b35;
+  --evo-color-code-gutter: #81807b;
+  --evo-color-code-key: #a8b6ff;
+  --evo-color-code-string: #7fd6a4;
+  --evo-color-code-number: #f0b65a;
+  --evo-color-code-literal: #c3a6ff;
+  --evo-color-code-punct: #85837b;
+  --evo-color-scrim: rgba(0, 0, 0, 0.58);
+  --evo-color-toast-bg: #2b2a27;
+  --evo-color-toast-text: #efeee9;
+  --evo-color-skeleton: #252421;
+  --evo-color-skeleton-shine: #2f2e2a;
+  --evo-shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --evo-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.03);
+  --evo-shadow-md: 0 2px 4px rgba(0, 0, 0, 0.4), 0 12px 32px -8px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  --evo-shadow-lg: 0 2px 8px rgba(0, 0, 0, 0.5), 0 32px 64px -12px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  --evo-shadow-inset: inset 0 1px 0 rgba(255, 255, 255, 0.10);
+}
+
+/* =====================================================================================================================
+   Base
+   ===================================================================================================================== */
+html { color-scheme: light; }
+html[data-evo-theme="dark"] { color-scheme: dark; }
+body {
+  background: var(--evo-color-canvas);
+  color: var(--evo-color-text);
+  font-family: var(--evo-font-family);
+  font-size: var(--evo-font-size-md);
+  line-height: var(--evo-font-line-height);
+  -webkit-font-smoothing: antialiased;
+  min-width: 1280px;
+}
+main { padding: 0; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; background: none; border: 0; padding: 0; }
+h1, h2, h3, p, ul, ol { margin: 0; }
+ul, ol { padding: 0; list-style: none; }
+.num { font-variant-numeric: tabular-nums; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+:where(button, a, [tabindex]):focus-visible { outline: none; box-shadow: var(--evo-focus-ring); }
+
+.i { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.i-sm { width: 14px; height: 14px; }
+.i-lg { width: 20px; height: 20px; }
+
+/* =====================================================================================================================
+   The example app's shell: its name, its pages, and the account control at the right, as the first example has it
+   ===================================================================================================================== */
+.site {
+  height: 56px; display: flex; align-items: center; gap: var(--evo-space-6); padding: 0 var(--evo-space-6);
+  background: var(--evo-color-bg); border-bottom: 1px solid var(--evo-color-border-subtle);
+  position: relative; z-index: 5;
+}
+.site-name { font-weight: var(--evo-font-weight-bold); font-size: var(--evo-font-size-md); letter-spacing: -0.01em; color: var(--evo-color-text); text-decoration: none; border-radius: var(--evo-radius-xs); }
+.site-nav { display: flex; gap: var(--evo-space-1); height: 100%; margin-left: calc(-1 * var(--evo-space-3)); }
+.site-nav a { display: flex; align-items: center; padding: 0 var(--evo-space-3); font-size: var(--evo-font-size-sm); color: var(--evo-color-text-muted); text-decoration: none; position: relative; border-radius: var(--evo-radius-sm); transition: color var(--evo-duration) var(--evo-ease); }
+.site-nav a:hover { color: var(--evo-color-text); }
+.site-nav a[aria-current="page"] { color: var(--evo-color-text); font-weight: var(--evo-font-weight-medium); }
+.site-nav a[aria-current="page"]::after { content: ""; position: absolute; left: 12px; right: 12px; bottom: -1px; height: 2px; border-radius: 2px; background: var(--evo-color-text); }
+.site-account { margin-left: auto; display: flex; align-items: center; position: relative; }
+
+/* UserButton, as built */
+.ub-trigger { border-radius: var(--evo-radius-full); padding: 2px; display: inline-flex; transition: box-shadow var(--evo-duration) var(--evo-ease); }
+.ub-trigger:hover { box-shadow: 0 0 0 3px var(--evo-color-bg-pressed); }
+.ub-trigger[aria-expanded="true"] { box-shadow: 0 0 0 3px var(--evo-color-accent-subtle), 0 0 0 4px var(--evo-color-accent-border); }
+.menu {
+  position: absolute; top: calc(100% + 8px); right: 0; width: 224px; padding: var(--evo-space-1);
+  background: var(--evo-color-bg); border: 1px solid var(--evo-color-border-subtle); border-radius: var(--evo-radius-md);
+  box-shadow: var(--evo-shadow-lg); z-index: 30;
+}
+.menu-item {
+  width: 100%; min-height: 32px; display: flex; align-items: center; gap: 10px; padding: 0 10px; border-radius: var(--evo-radius-sm);
+  font-size: var(--evo-font-size-sm); color: var(--evo-color-text); text-align: left; transition: background-color var(--evo-duration) var(--evo-ease);
+}
+.menu-item .i { color: var(--evo-color-text-muted); }
+.menu-item:hover { background: var(--evo-color-bg-pressed); }
+
+/* buttons */
+.btn {
+  height: 32px; padding: 0 12px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap;
+  border: 1px solid transparent; border-radius: var(--evo-radius-control);
+  font-size: var(--evo-font-size-sm); font-weight: var(--evo-font-weight-medium); line-height: 1;
+  transition: background-color var(--evo-duration) var(--evo-ease), border-color var(--evo-duration) var(--evo-ease), color var(--evo-duration) var(--evo-ease), box-shadow var(--evo-duration) var(--evo-ease);
+}
+.btn-sm { height: 28px; padding: 0 10px; }
+.btn-secondary { background: var(--evo-color-bg); border-color: var(--evo-color-border); color: var(--evo-color-text); box-shadow: var(--evo-shadow-xs); }
+.btn-secondary:hover { background: var(--evo-color-bg-hover); border-color: var(--evo-color-border-strong); }
+.btn-secondary .i { color: var(--evo-color-text-muted); }
+.btn-quiet { color: var(--evo-color-text-muted); }
+.btn-quiet:hover { background: var(--evo-color-bg-pressed); color: var(--evo-color-text); }
+
+/* =====================================================================================================================
+   Page
+   ===================================================================================================================== */
+.page { max-width: 1184px; margin: 0 auto; padding: var(--evo-space-6) 0 128px; }
+.page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--evo-space-6); margin-bottom: var(--evo-space-5); }
+.page-title { font-family: var(--evo-font-family-display); font-size: var(--evo-font-size-2xl); line-height: 36px; font-weight: var(--evo-font-weight-bold); letter-spacing: -0.015em; }
+.page-desc { margin-top: var(--evo-space-1); color: var(--evo-color-text-muted); font-size: var(--evo-font-size-md); }
+
+.surface { background: var(--evo-color-bg); border: 1px solid var(--evo-color-border-subtle); border-radius: var(--evo-radius-lg); box-shadow: var(--evo-shadow-sm); overflow: hidden; }
+
+/* The feed's status: when the last webhook arrived and its type. The one piece of plumbing the page shows. */
+.feed {
+  flex: none; height: 32px; display: inline-flex; align-items: center; gap: 10px; padding: 0 12px 0 11px;
+  border: 1px solid var(--evo-color-border-subtle); border-radius: var(--evo-radius-full); background: var(--evo-color-bg);
+  font-size: var(--evo-font-size-sm); color: var(--evo-color-text-muted); white-space: nowrap;
+}
+.feed .pip { width: 8px; height: 8px; border-radius: 50%; background: var(--evo-color-success); box-shadow: 0 0 0 3px var(--evo-color-success-subtle); }
+.feed .pip-none { background: var(--evo-color-neutral-400); box-shadow: 0 0 0 3px var(--evo-color-bg-pressed); }
+.feed .type { font-family: var(--evo-font-family-mono); font-size: var(--evo-font-size-xs); color: var(--evo-color-text); padding: 2px 6px; border-radius: var(--evo-radius-xs); background: var(--evo-color-bg-subtle); border: 1px solid var(--evo-color-border-subtle); }
+.feed .at { color: var(--evo-color-text); font-variant-numeric: tabular-nums; }
+.feed.is-fresh { border-color: var(--evo-color-accent-border); background: var(--evo-color-accent-subtle); color: var(--evo-color-text-muted); }
+.feed.is-fresh .pip { background: var(--evo-color-accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--evo-color-accent) 22%, transparent); }
+.feed.is-fresh .type { background: var(--evo-color-bg); border-color: var(--evo-color-accent-border); }
+
+/* avatars: initials on the colour pair from the name, or the picture */
+.av { flex: none; width: 32px; height: 32px; display: inline-grid; place-items: center; overflow: hidden; border-radius: var(--evo-radius-full); font-size: var(--evo-font-size-xs); font-weight: var(--evo-font-weight-bold); letter-spacing: 0.01em; line-height: 1; user-select: none; box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 14%, transparent); }
+.av img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.av-pic { box-shadow: none; position: relative; }
+.av-pic::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px rgba(27, 26, 24, 0.10); }
+.av-c1 { background: var(--evo-color-avatar-1-bg); color: var(--evo-color-avatar-1-fg); }
+.av-c2 { background: var(--evo-color-avatar-2-bg); color: var(--evo-color-avatar-2-fg); }
+.av-c3 { background: var(--evo-color-avatar-3-bg); color: var(--evo-color-avatar-3-fg); }
+.av-c4 { background: var(--evo-color-avatar-4-bg); color: var(--evo-color-avatar-4-fg); }
+.av-c5 { background: var(--evo-color-avatar-5-bg); color: var(--evo-color-avatar-5-fg); }
+.av-c6 { background: var(--evo-color-avatar-6-bg); color: var(--evo-color-avatar-6-fg); }
+.av-c7 { background: var(--evo-color-avatar-7-bg); color: var(--evo-color-avatar-7-fg); }
+.av-c8 { background: var(--evo-color-avatar-8-bg); color: var(--evo-color-avatar-8-fg); }
+
+/* badges, as the admin page has them */
+.badge {
+  height: 22px; padding: 0 8px; display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; flex: none;
+  border: 1px solid var(--evo-color-border-subtle); border-radius: var(--evo-radius-full); background: var(--evo-color-bg-subtle);
+  font-size: var(--evo-font-size-xs); font-weight: var(--evo-font-weight-medium); color: var(--evo-color-text-muted); line-height: 1;
+}
+.badge .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.badge-sm { height: 20px; padding: 0 6px; }
+.badge-danger { background: var(--evo-color-danger-subtle); border-color: var(--evo-color-danger-border); color: var(--evo-color-danger); }
+.badge-accent { background: var(--evo-color-accent-subtle); border-color: var(--evo-color-accent-border); color: var(--evo-color-accent-text); }
+
+/* the table, at the admin page's density */
+.table { width: 100%; border-collapse: separate; border-spacing: 0; table-layout: fixed; }
+.table th { height: 40px; padding: 0 var(--evo-space-4); text-align: left; font-size: var(--evo-font-size-xs); font-weight: var(--evo-font-weight-medium); color: var(--evo-color-text-subtle); background: var(--evo-color-bg-subtle); border-bottom: 1px solid var(--evo-color-border-subtle); white-space: nowrap; }
+.table td { height: 64px; padding: 0 var(--evo-space-4); border-bottom: 1px solid var(--evo-color-border-subtle); vertical-align: middle; font-size: var(--evo-font-size-md); }
+.table tr > :first-child { padding-left: var(--evo-space-5); }
+.table tr > :last-child { padding-right: var(--evo-space-5); }
+.table tbody tr:last-child td { border-bottom: 0; }
+.who { display: flex; align-items: center; gap: var(--evo-space-3); min-width: 0; }
+.who-name { display: flex; align-items: center; gap: 6px; min-width: 0; font-weight: var(--evo-font-weight-medium); white-space: nowrap; }
+.who-name .n { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.cell-muted { color: var(--evo-color-text-muted); }
+.trunc { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.none { color: var(--evo-color-text-subtle); }
+.when { color: var(--evo-color-text-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.when-note { display: flex; align-items: center; gap: 6px; margin-top: 2px; font-size: var(--evo-font-size-xs); font-weight: var(--evo-font-weight-medium); color: var(--evo-color-accent-text); }
+.when-note .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--evo-color-accent); }
+.table tbody tr.is-fresh td { background: color-mix(in srgb, var(--evo-color-accent-subtle) 62%, var(--evo-color-bg)); }
+.table tbody tr.is-fresh td:first-child { box-shadow: inset 2px 0 0 var(--evo-color-accent); }
+.table tbody tr.is-fresh .when { color: var(--evo-color-text); }
+
+.foot { display: flex; align-items: center; gap: var(--evo-space-3); height: 56px; padding: 0 var(--evo-space-4) 0 var(--evo-space-5); border-top: 1px solid var(--evo-color-border-subtle); background: var(--evo-color-bg); font-size: var(--evo-font-size-sm); color: var(--evo-color-text-subtle); }
+.foot .grow { flex: 1; }
+.foot .i { color: var(--evo-color-text-subtle); }
+.foot .btn .i { color: currentColor; }
+
+/* the empty state, the admin page's pattern, with what to check if it stays empty */
+.empty { display: grid; justify-items: center; text-align: center; gap: var(--evo-space-2); padding: 64px var(--evo-space-5) 56px; }
+.empty .halo { width: 48px; height: 48px; border-radius: var(--evo-radius-full); display: grid; place-items: center; background: var(--evo-color-bg-subtle); border: 1px solid var(--evo-color-border-subtle); color: var(--evo-color-text-muted); margin-bottom: var(--evo-space-2); box-shadow: 0 0 0 6px color-mix(in srgb, var(--evo-color-bg-subtle) 60%, transparent); }
+.empty h2 { font-size: var(--evo-font-size-lg); font-weight: var(--evo-font-weight-bold); }
+.empty p { color: var(--evo-color-text-muted); max-width: 540px; }
+.checks { margin-top: var(--evo-space-5); width: 100%; max-width: 520px; text-align: left; border: 1px solid var(--evo-color-border-subtle); border-radius: var(--evo-radius-md); background: var(--evo-color-bg-subtle); }
+.checks h3 { padding: 12px var(--evo-space-4) 0; font-size: var(--evo-font-size-sm); font-weight: var(--evo-font-weight-bold); color: var(--evo-color-text); }
+.checks ul { padding: 6px var(--evo-space-4) 12px; display: grid; }
+.checks li { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: var(--evo-space-3); align-items: center; padding: 8px 0; font-size: var(--evo-font-size-sm); color: var(--evo-color-text-muted); }
+.checks li + li { border-top: 1px solid var(--evo-color-border-subtle); }
+.checks .tile { width: 28px; height: 28px; border-radius: var(--evo-radius-control); background: var(--evo-color-bg); border: 1px solid var(--evo-color-border-subtle); display: grid; place-items: center; color: var(--evo-color-text-muted); }
+.checks b { color: var(--evo-color-text); font-weight: var(--evo-font-weight-medium); }
+
+/* signed out: the built sign-in card, where the first example puts it */
+.site-account .btn { height: 32px; text-decoration: none; }
+.signin-wrap { display: grid; justify-items: center; padding-top: 96px; }
+.evo-card { width: 100%; max-width: 384px; padding: var(--evo-space-6); border: 1px solid var(--evo-color-border-subtle); border-radius: var(--evo-radius-lg); background: var(--evo-color-bg); box-shadow: var(--evo-shadow-md); }
+.evo-title { font-family: var(--evo-font-family-display); font-size: var(--evo-font-size-xl); font-weight: var(--evo-font-weight-bold); line-height: 28px; letter-spacing: -0.01em; margin-bottom: var(--evo-space-5); }
+.evo-provider-list { display: grid; gap: var(--evo-space-2); }
+.evo-provider-button { display: flex; align-items: center; gap: var(--evo-space-3); width: 100%; min-height: 40px; padding: var(--evo-space-1) var(--evo-space-3); border: 1px solid var(--evo-color-border); border-radius: var(--evo-radius-control); background: var(--evo-color-bg); box-shadow: var(--evo-shadow-xs); font-size: var(--evo-font-size-md); font-weight: var(--evo-font-weight-medium); text-align: left; transition: background-color var(--evo-duration) var(--evo-ease), border-color var(--evo-duration) var(--evo-ease); }
+.evo-provider-button > span:not(.tile) { flex: 1 1 auto; min-width: 0; }
+.evo-provider-button .i { color: var(--evo-color-text-subtle); transition: transform var(--evo-duration) var(--evo-ease), color var(--evo-duration) var(--evo-ease); }
+.evo-provider-button:hover { border-color: var(--evo-color-border-strong); background: var(--evo-color-bg-hover); }
+.evo-provider-button:hover .i { color: var(--evo-color-text); transform: translateX(2px); }
+.tile { width: 20px; height: 20px; flex: none; border-radius: var(--evo-radius-sm); display: inline-grid; place-items: center; color: var(--evo-color-on-tile); font-size: 11px; font-weight: var(--evo-font-weight-bold); line-height: 1; }
+.tile-1 { background: var(--evo-color-tile-ink); }
+.tile-2 { background: var(--evo-color-tile-amber); }
+
+/* =====================================================================================================================
+   Mock-only chrome: the state strip. Not part of the design; its own --mock-* names.
+   ===================================================================================================================== */
+:root { --mock-bg: #0f0f0e; --mock-bg-2: #151513; --mock-fg: #d9d7d0; --mock-dim: #8b8981; --mock-line: #34332f; --mock-hot: #f5c84c; --mock-ink: #1b1a18; --mock-pressed-dim: #555350; }
+body { padding-top: 44px; }
+.mockbar { position: fixed; inset: 0 0 auto 0; height: 44px; z-index: 100; display: flex; align-items: center; gap: 4px; padding: 0 12px; background: repeating-linear-gradient(135deg, var(--mock-bg) 0 12px, var(--mock-bg-2) 12px 24px); border-bottom: 1px dashed var(--mock-hot); font-family: var(--evo-font-family); font-size: 12px; color: var(--mock-fg); }
+.mockbar .tag { flex: none; padding: 3px 7px; border-radius: 4px; background: var(--mock-hot); color: var(--mock-ink); font-family: var(--evo-font-family-mono); font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; margin-right: 4px; }
+.mockbar button { flex: none; height: 26px; padding: 0 7px; border-radius: 5px; border: 1px solid var(--mock-line); color: var(--mock-fg); font-family: inherit; font-size: 12px; background: transparent; }
+.mockbar button b { font-family: var(--evo-font-family-mono); font-size: 11px; color: var(--mock-dim); margin-right: 3px; }
+.mockbar button[aria-pressed="true"] b { color: var(--mock-pressed-dim); }
+.mockbar button:hover { border-color: var(--mock-dim); }
+.mockbar button[aria-pressed="true"] { background: var(--mock-fg); color: var(--mock-bg); border-color: var(--mock-fg); }
+.mockbar .sep { flex: none; width: 1px; height: 20px; background: var(--mock-line); margin: 0 4px; }
+.mockbar .end { margin-left: auto; display: flex; gap: 6px; align-items: center; }
+.mockbar button:focus-visible { box-shadow: 0 0 0 2px var(--mock-hot); }
+</style>
+</head>
+<body data-requirement="REQ-0122">
+
+<!-- Icons: one set, drawn here, 16 px, 1.5 stroke, the same set as the approved admin mockup. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-chevron-right" viewBox="0 0 16 16"><path d="M6.25 3.75 10.5 8l-4.25 4.25"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 16 16"><path d="M13.25 8a5.25 5.25 0 0 1-9.35 3.3"/><path d="M2.75 8a5.25 5.25 0 0 1 9.35-3.3"/><path d="M12.5 2v2.75H9.75"/><path d="M3.5 14v-2.75h2.75"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.75"/><path d="M8 4.75V8l2.25 1.5"/></symbol>
+    <symbol id="i-user" viewBox="0 0 16 16"><circle cx="8" cy="5.25" r="2.75"/><path d="M2.75 13.75a5.25 5.25 0 0 1 10.5 0"/></symbol>
+    <symbol id="i-log-out" viewBox="0 0 16 16"><path d="M6.25 2.25h-2.5a1.5 1.5 0 0 0-1.5 1.5v8.5a1.5 1.5 0 0 0 1.5 1.5h2.5"/><path d="M6.5 8h7.25"/><path d="M10.5 4.75 13.75 8l-3.25 3.25"/></symbol>
+    <symbol id="i-link" viewBox="0 0 16 16"><path d="M6.9 9.1a2.6 2.6 0 0 0 3.7 0l2.1-2.1a2.6 2.6 0 0 0-3.7-3.7l-.7.7"/><path d="M9.1 6.9a2.6 2.6 0 0 0-3.7 0L3.3 9a2.6 2.6 0 0 0 3.7 3.7l.7-.7"/></symbol>
+    <symbol id="i-key" viewBox="0 0 16 16"><circle cx="5.25" cy="10.75" r="2.75"/><path d="M7.2 8.8l5.55-5.55"/><path d="M10.75 5.25l1.75 1.75"/><path d="M12.75 3.25l1 1"/></symbol>
+    <symbol id="i-database" viewBox="0 0 16 16"><ellipse cx="8" cy="3.75" rx="5.25" ry="1.75"/><path d="M2.75 3.75v8.5c0 .97 2.35 1.75 5.25 1.75s5.25-.78 5.25-1.75v-8.5"/><path d="M2.75 8c0 .97 2.35 1.75 5.25 1.75s5.25-.78 5.25-1.75"/></symbol>
+    <symbol id="i-inbox" viewBox="0 0 16 16"><path d="M2.25 9h3l1 1.75h3.5l1-1.75h3"/><path d="M4.1 3.25h7.8l2.35 5.75v3.25a1.5 1.5 0 0 1-1.5 1.5H3.25a1.5 1.5 0 0 1-1.5-1.5V9z"/></symbol>
+  </defs>
+</svg>
+
+<nav class="mockbar" aria-label="Mock states (not part of the design)" id="mockbar"></nav>
+
+<main>
+  <header class="site" id="site"></header>
+  <div class="page" id="app"></div>
+</main>
+
+<div id="review" aria-label="Review this mockup">
+  <b id="requirement"></b>
+  <input id="note" placeholder="Comment (optional)" aria-label="Comment">
+  <a data-state="approved" role="button" tabindex="0">✓ Approve</a>
+  <a data-state="rejected" role="button" tabindex="0">✕ Reject</a>
+  <output id="status" aria-live="polite"></output>
+</div>
+<script>
+  // Builds a one-line answer for the chat; the agent records it in the requirement's mockup.approval.
+  const requirement = document.body.dataset.requirement;
+  document.getElementById('requirement').textContent = requirement;
+  const status = document.getElementById('status');
+  async function answer(state) {
+    const note = document.getElementById('note').value.trim();
+    const text = requirement + ' mockup ' + state + (note ? ': ' + note : '');
+    try { await navigator.clipboard.writeText(text); status.textContent = 'Copied, paste in chat'; }
+    catch { status.textContent = text; }
+  }
+  for (const link of document.querySelectorAll('#review a')) {
+    link.addEventListener('click', () => answer(link.dataset.state));
+    link.addEventListener('keydown', event => { if (event.key === 'Enter' || event.key === ' ') answer(link.dataset.state); });
+  }
+</script>
+
+<script>
+/* ===================================================================================================================
+   Data. A row holds what a webhook's data.user carries (AuthApiUser: displayName, avatarUrl, email, bannedAt, ...)
+   plus the time of the event that last wrote it. Fictional people, example.com addresses.
+   =================================================================================================================== */
+const APP = 'Fernhill';
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+// Pictures stand in for avatarUrl: drawn here as small inline images, since the mock loads no outside file.
+const PICS = {
+  maren:  { bg: ['#c9d8ee', '#9fb6d9'], skin: '#e9c2a6', hair: '#5a3b2a', cloth: '#2f4a6e', long: true },
+  ines:   { bg: ['#f1dccb', '#e2b99c'], skin: '#8d5a3b', hair: '#1f1612', cloth: '#7a3b2e', long: false, bun: true },
+  priya:  { bg: ['#d5e6d5', '#a9c9ad'], skin: '#b07a55', hair: '#2a1a14', cloth: '#3e6b4f', long: true },
+  joonho: { bg: ['#e4dff0', '#c3b8de'], skin: '#e3bf9b', hair: '#1c1b22', cloth: '#45405e', long: false },
+};
+const USERS = {
+  maren:   { name: 'Maren Holloway', email: 'maren.holloway@example.com', pic: 'maren', at: '2026-11-13T14:02' },
+  tobias:  { name: 'Tobias Ferrante', email: 'tobias@example.com', at: '2026-11-13T11:47' },
+  ines:    { name: 'Ines Okafor', email: 'ines.okafor@example.com', pic: 'ines', at: '2026-11-12T16:20' },
+  callum:  { name: 'Callum Reyes', email: 'callum.reyes@example.com', banned: true, at: '2026-11-12T09:15' },
+  anastasia: { name: 'Anastasia Wilhelmina Kowalczyk-Brennan', email: 'anastasia.wilhelmina.kowalczyk-brennan@research-partners.example.com', at: '2026-11-10T18:33' },
+  priya:   { name: 'Priya Raman', email: null, pic: 'priya', at: '2026-11-07T08:52' },
+  joonho:  { name: 'Joon-ho Park', email: 'joonho.park@example.com', pic: 'joonho', at: '2026-11-02T13:05' },
+};
+const ME = 'maren';
+
+const STATES = [
+  ['1', 'Users', {
+    view: 'list', keys: ['maren', 'tobias', 'ines', 'callum', 'anastasia', 'priya', 'joonho'],
+    feed: { type: 'user.updated', at: '14:02:11' } }],
+  ['2', 'Just signed in', {
+    view: 'list', keys: ['maren'], fresh: 'maren', freshNote: 'Just added', patch: { maren: { at: '2026-11-13T14:02' } },
+    feed: { type: 'user.created', at: '14:02:11', fresh: true } }],
+  ['3', 'No users yet', { view: 'empty' }],
+  ['4', 'Row just changed', {
+    view: 'list', keys: ['tobias', 'maren', 'ines', 'callum', 'anastasia', 'priya', 'joonho'], fresh: 'tobias', freshNote: 'Just updated',
+    patch: { tobias: { banned: true, at: '2026-11-13T14:06' } },
+    feed: { type: 'user.updated', at: '14:06:38', fresh: true } }],
+  ['5', 'Signed out', { view: 'signedout' }],
+];
+
+/* ===================================================================================================================
+   Formatting and small parts
+   =================================================================================================================== */
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const dayTime = s => { const [y, m, d] = s.slice(0, 10).split('-'); return `${+d} ${MONTHS[m - 1]} ${y}, ${s.slice(11, 16)}`; };
+const ic = (name, cls = '') => `<svg class="i ${cls}" aria-hidden="true"><use href="#i-${name}"/></svg>`;
+const initials = n => { const w = n.trim().split(/\s+/); return ((w[0] || '')[0] + (w.length > 1 ? w[w.length - 1][0] : '')).toUpperCase(); };
+const hue = n => { let h = 0; for (const c of n) h = (h * 31 + c.codePointAt(0)) >>> 0; return (h % 8) + 1; };
+
+function picture(p) {
+  const hair = p.long
+    ? `<path d='M19 30c0-10 5.5-17 13-17s13 7 13 17v13c-2.5-2.5-4-7-4-12-4 0-13-2-17-8-1.5 5-2.5 12-5 16z' fill='${p.hair}'/>`
+    : `<path d='M20.5 26c0-8 5-13.5 11.5-13.5S43.5 18 43.5 26c-3-3.5-7-5.5-11.5-5.5S23.5 22.5 20.5 26z' fill='${p.hair}'/>${p.bun ? `<circle cx='32' cy='11.5' r='5' fill='${p.hair}'/>` : ''}`;
+  const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='${p.bg[0]}'/><stop offset='1' stop-color='${p.bg[1]}'/></linearGradient></defs><rect width='64' height='64' fill='url(#g)'/><path d='M9 64c2-12.5 11.5-19 23-19s21 6.5 23 19z' fill='${p.cloth}'/><rect x='27' y='35' width='10' height='12' rx='4.5' fill='${p.skin}'/><ellipse cx='32' cy='28' rx='10.5' ry='12' fill='${p.skin}'/>${hair}</svg>`;
+  return 'data:image/svg+xml,' + encodeURIComponent(svg);
+}
+function avatar(u) {
+  if (u.pic) return `<span class="av av-pic" aria-hidden="true"><img src="${picture(PICS[u.pic])}" alt=""></span>`;
+  return `<span class="av av-c${hue(u.name)}" aria-hidden="true">${esc(initials(u.name))}</span>`;
+}
+
+/* ===================================================================================================================
+   Views
+   =================================================================================================================== */
+let S = { n: '1', menu: false };
+const state = () => STATES.find(s => s[0] === S.n)[2];
+const user = (key) => Object.assign({}, USERS[key], (state().patch || {})[key] || {});
+
+function site() {
+  const st = state(), signedIn = st.view !== 'signedout', me = USERS[ME];
+  return `
+    <a class="site-name" href="#" onclick="return false">${APP}</a>
+    <nav class="site-nav" aria-label="Pages">
+      <a href="#" onclick="return false">Home</a><a href="#" ${signedIn ? 'aria-current="page"' : ''} onclick="return false">Users</a><a href="#" onclick="return false">Profile</a>
+    </nav>
+    <div class="site-account">
+      ${signedIn
+        ? `<button type="button" class="ub-trigger" data-act="menu" aria-haspopup="menu" aria-expanded="${S.menu}" aria-label="Account menu for ${esc(me.name)}">${avatar(me)}</button>
+           ${S.menu ? `<ul class="menu" role="menu" aria-label="Account menu for ${esc(me.name)}">
+             <li role="none"><button type="button" role="menuitem" class="menu-item">${ic('user')}Profile</button></li>
+             <li role="none"><button type="button" role="menuitem" class="menu-item">${ic('log-out')}Sign out</button></li>
+           </ul>` : ''}`
+        : `<a class="btn btn-secondary btn-sm" href="#" onclick="return false">Sign in</a>`}
+    </div>`;
+}
+
+function feed(f) {
+  if (!f) return `<div class="feed" role="status"><span class="pip pip-none" aria-hidden="true"></span>No webhook received yet</div>`;
+  return `<div class="feed ${f.fresh ? 'is-fresh' : ''}" role="status"><span class="pip" aria-hidden="true"></span>Last update<span class="type">${f.type}</span><span class="at">${f.at}</span></div>`;
+}
+
+function head(f) {
+  return `<div class="page-head">
+    <div>
+      <h1 class="page-title">Users</h1>
+      <p class="page-desc">The users this app knows about, kept in its own database and updated by signed webhooks from the sign-in server.</p>
+    </div>
+    ${feed(f)}
+  </div>`;
+}
+
+function row(key, st) {
+  const u = user(key), fresh = st.fresh === key;
+  return `<tr class="${fresh ? 'is-fresh' : ''}">
+    <td><div class="who">${avatar(u)}<div class="who-name"><span class="n" title="${esc(u.name)}">${esc(u.name)}</span>${key === ME ? '<span class="badge badge-accent badge-sm">You</span>' : ''}${u.banned ? '<span class="badge badge-danger badge-sm"><span class="dot"></span>Banned</span>' : ''}</div></div></td>
+    <td class="trunc ${u.email ? 'cell-muted' : ''}" ${u.email ? `title="${esc(u.email)}"` : ''}>${u.email ? esc(u.email) : '<span class="none">No email</span>'}</td>
+    <td><div class="when">${dayTime(u.at)}</div>${fresh ? `<div class="when-note"><span class="dot" aria-hidden="true"></span>${st.freshNote}</div>` : ''}</td>
+  </tr>`;
+}
+
+function listView() {
+  const st = state(), n = st.keys.length;
+  return `${head(st.feed)}
+  <section class="surface" aria-label="Users in this app's database">
+    <table class="table">
+      <colgroup><col style="width:36%"><col style="width:40%"><col style="width:24%"></colgroup>
+      <thead><tr><th>User</th><th>Email</th><th>Last update</th></tr></thead>
+      <tbody>${st.keys.map(k => row(k, st)).join('')}</tbody>
+    </table>
+    <div class="foot">
+      ${ic('database', 'i-sm')}<span>${n === 1 ? '1 user' : n + ' users'}, most recently updated first</span>
+      <div class="grow"></div>
+      <button type="button" class="btn btn-quiet btn-sm">${ic('refresh', 'i-sm')}Refresh</button>
+    </div>
+  </section>`;
+}
+
+function emptyView() {
+  return `${head(null)}
+  <section class="surface" aria-label="Users in this app's database">
+    <div class="empty">
+      <div class="halo">${ic('inbox', 'i-lg')}</div>
+      <h2>No users yet</h2>
+      <p>No webhook has arrived. The sign-in server sends one when a user is created, changed or deleted, so the first one usually comes when someone signs in.</p>
+      <div class="checks">
+        <h3>Still empty after a new user signs in? Check that:</h3>
+        <ul>
+          <li><span class="tile">${ic('link', 'i-sm')}</span><span><b>The sign-in server sends to this app.</b> The webhook address set on the server must point at this app.</span></li>
+          <li><span class="tile">${ic('key', 'i-sm')}</span><span><b>Both sides use the same secret.</b> This app refuses any webhook it can't verify with its secret.</span></li>
+        </ul>
+      </div>
+    </div>
+    <div class="foot">
+      ${ic('database', 'i-sm')}<span>0 users</span>
+      <div class="grow"></div>
+      <button type="button" class="btn btn-quiet btn-sm">${ic('refresh', 'i-sm')}Refresh</button>
+    </div>
+  </section>`;
+}
+
+function signedOutView() {
+  return `<div class="signin-wrap">
+    <section class="evo-card" aria-labelledby="h-signin">
+      <h2 class="evo-title" id="h-signin">Sign in</h2>
+      <ul class="evo-provider-list">
+        <li><button type="button" class="evo-provider-button"><span class="tile tile-1" aria-hidden="true">G</span><span>Sign in with GitHub</span>${ic('chevron-right', 'i-sm')}</button></li>
+        <li><button type="button" class="evo-provider-button"><span class="tile tile-2" aria-hidden="true">L</span><span>Sign in with Lumen ID</span>${ic('chevron-right', 'i-sm')}</button></li>
+      </ul>
+    </section>
+  </div>`;
+}
+
+/* ===================================================================================================================
+   Render and events
+   =================================================================================================================== */
+function render() {
+  const theme = document.documentElement.dataset.evoTheme;
+  document.getElementById('mockbar').innerHTML = `<span class="tag">Mock states</span>${STATES.map(([n, l]) =>
+    `<button type="button" data-state="${n}" aria-pressed="${S.n === n}" title="State ${n}"><b>${n}</b>${l}</button>`).join('')}
+    <div class="end"><span class="sep"></span><button type="button" data-theme="light" aria-pressed="${theme === 'light'}">Light</button><button type="button" data-theme="dark" aria-pressed="${theme === 'dark'}">Dark</button></div>`;
+  document.getElementById('site').innerHTML = site();
+  const v = { list: listView, empty: emptyView, signedout: signedOutView }[state().view];
+  document.getElementById('app').innerHTML = v();
+}
+function go(n) { S = { n, menu: false }; render(); }
+function setTheme(t) { document.documentElement.dataset.evoTheme = t; try { localStorage.setItem('evo-mock-theme', t); } catch (e) { /* the mock works without storage */ } render(); }
+
+document.addEventListener('click', (ev) => {
+  const t = ev.target.closest('[data-state],[data-theme],[data-act]');
+  if (!t) { if (S.menu) { S.menu = false; render(); } return; }
+  const d = t.dataset;
+  if (d.state) { go(d.state); return; }
+  if (d.theme) { setTheme(d.theme); return; }
+  if (d.act === 'menu') { S.menu = !S.menu; render(); }
+});
+document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && S.menu) { S.menu = false; render(); } });
+window.mockGo = go;
+window.mockTheme = (t) => { document.documentElement.dataset.evoTheme = t; render(); };
+go('1');
+</script>
+</body>
+</html>
