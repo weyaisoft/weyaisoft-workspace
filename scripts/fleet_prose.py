@@ -9,18 +9,17 @@ banned_phrase_scan.mask_ignored_spans.
 A block exits 2 with the matched phrases and advice on stderr; Claude Code and Codex both feed that back to
 the agent as the continuation. Like the completion and hard-line checks it blocks at most once per turn: a
 Stop that a hook already continued (stop_hook_active) is allowed. No model is called. Any failure allows
-the reply and is logged to ~/.fleet/prose/events/YYYY-MM.jsonl (outcome and pattern ids only, never the reply).
+the reply. Every check appends one line to the Fleet event log (bootstrap/EVENTS.md): the outcome and pattern
+ids only, never the reply.
 """
 
-from datetime import datetime, timezone
 import json
 import os
-from pathlib import Path
 import re
 import sys
+import time
 
 
-LOG_ENV = 'FLEET_PROSE_DIR'
 APOSTROPHE = "['’]"
 # (id, pattern, advice). Case-insensitive. Keep each one something a careful writer almost never does on purpose.
 # Single stock words (delve, tapestry) are left out: replies that discuss slop list them unquoted.
@@ -89,30 +88,62 @@ def message(found):
     return '\n'.join(lines) + '\n'
 
 
-def log(event, outcome, codes=()):
+_EVENTS = None
+
+
+def log_event(*args, **kwargs):
+    """Append one line to the Fleet event log (fleet_events.py beside this file, else the PC's installed copy under
+    ~/.fleet/memory). Never raises: a failure to log changes nothing."""
+    global _EVENTS
     try:
-        utc = datetime.now(timezone.utc).isoformat()
-        folder = Path(os.environ.get(LOG_ENV) or Path.home() / '.fleet' / 'prose') / 'events'
-        folder.mkdir(parents=True, exist_ok=True)
-        with open(folder / (utc[:7] + '.jsonl'), 'a', encoding='utf-8') as stream:
-            stream.write(json.dumps({'utc': utc, 'root': str(event.get('cwd') or ''), 'outcome': outcome,
-                                     'patterns': list(codes)}) + '\n')
-    except OSError:
-        pass
+        if _EVENTS is None:
+            _EVENTS = sys.modules.get('fleet_events') or False
+            folders = (os.path.dirname(os.path.abspath(__file__)),
+                       os.environ.get('FLEET_MEMORY_HOME') or os.path.join(os.path.expanduser('~'), '.fleet', 'memory'))
+            for folder in folders if not _EVENTS else ():
+                candidate = os.path.join(folder, 'fleet_events.py')
+                if os.path.isfile(candidate):
+                    import importlib.util
+                    spec = importlib.util.spec_from_file_location('fleet_events', candidate)
+                    module = importlib.util.module_from_spec(spec)
+                    spec.loader.exec_module(module)
+                    _EVENTS = sys.modules['fleet_events'] = module
+                    break
+        return _EVENTS.record(*args, **kwargs) if _EVENTS else None
+    except Exception:
+        return None
+
+
+OUTCOMES = {'pass': ('allowed', None, None), 'block': ('blocked', None, 'Sent the reply back once for AI-writing tells'),
+            'skip': ('skipped', 'already-continued', 'A stop hook already continued this turn'),
+            'empty': ('nothing', 'no-reply', None), 'error': ('failed', 'hook-error', 'The check broke; the reply stands')}
+
+
+def log(event, outcome, codes=(), started=None):
+    """One event-log line for this check: the outcome and pattern ids, never the reply."""
+    decision, code, reason = OUTCOMES[outcome]
+    codes = list(codes)
+    log_event('prose-check', 'Stop', decision, (codes[0] if codes and outcome == 'block' else code), reason,
+              hook_input=event, started=started, detail={'patterns': codes} if codes else None)
 
 
 def check(event):
     """(exit code, stderr text) for one hook event."""
-    if event.get('hook_event_name') != 'Stop' or event.get('stop_hook_active'):
+    started = time.perf_counter()
+    if event.get('hook_event_name') != 'Stop':
+        return 0, ''
+    if event.get('stop_hook_active'):
+        log(event, 'skip', started=started)
         return 0, ''
     reply = event.get('last_assistant_message')
     if not isinstance(reply, str) or not reply.strip():
+        log(event, 'empty', started=started)
         return 0, ''
     found = findings(reply)
     if not found:
-        log(event, 'pass')
+        log(event, 'pass', started=started)
         return 0, ''
-    log(event, 'block', [code for code, _, _ in found])
+    log(event, 'block', [code for code, _, _ in found], started)
     return 2, message(found)
 
 
@@ -126,7 +157,8 @@ def main():
             raise ValueError('The event is not a JSON object')
         code, text = check(event)
     except Exception as error:  # Fail open: a broken check never holds the agent.
-        log(event if isinstance(event, dict) else {}, 'error', [type(error).__name__])
+        log_event('prose-check', 'Stop', 'failed', 'hook-error', OUTCOMES['error'][2],
+                  hook_input=event if isinstance(event, dict) else {}, detail={'errors': [type(error).__name__]})
         return 0
     if text:
         if hasattr(sys.stderr, 'reconfigure'):

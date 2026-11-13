@@ -6,12 +6,13 @@
   "python_search": [
     "FLEET_PYTHON",
     ".fleet/python",
+    "~/.fleet/python",
     "temp/fleet-venv",
     "temp/traceability-venv",
     "python3",
     "python"
   ],
-  "source": "D:\\Projects\\fleet-source",
+  "source": "C:\\Users\\owner\\.fleet\\kit",
   "adoption": "not_needed",
   "rules": "light",
   "rules_sha256": {
@@ -27,11 +28,11 @@
     ".claude/skills/debugging/SKILL.md": "311aa230d81eb1185051426326bcb45831ece02f84c2019b6752e08b366ca68b",
     ".claude/skills/testing/SKILL.md": "7c0e68d489d423cdf6b36e727dede377f41e776878574d7931ab0371762e56b3",
     ".claude/skills/workflow/SKILL.md": "1e5ba3d639155f874e25b5dc2d98fd7313ecd6ba3d80bc6e6224eeaccb0c23c1",
-    "scripts/fleet_completion.py": "c39981c405d8bea390de7da52dbe4579ae7db30003cb3ad225429fd4fe69afc0",
-    "scripts/fleet_hard_lines.py": "94c874ac63f3fc842ed93385b5a6e6e23886d7388a0832e0839dbe10e1c30c2f",
-    "scripts/fleet_prose.py": "840db0079e99b00da2ef481df1cc78e13af5246b7b2c7f5e15d877c259754efc",
-    "scripts/fleet_hook.sh": "eae3ec7df3d913ba09a08e2143dfef7fe0f81d255f985d4fa5568a34904e618b",
-    "scripts/fleet_hook.ps1": "37dbd0ae55582db0b29a84dd8a4d64e4cc5916e29b4a278b24e64c5372d8fb77",
+    "scripts/fleet_completion.py": "bc998225ce1eb83dd16363495aac94fdbbb2ee1ccb78c553bfb7fec740b7967d",
+    "scripts/fleet_hard_lines.py": "fc166796f0a8eb6e869c2cb1927ab46224bc4d0f200fb66556b021038c884deb",
+    "scripts/fleet_prose.py": "799d36b743f97e76528759bf3124b8ed803501d7a44d756015bb62dc9a9a1022",
+    "scripts/fleet_hook.sh": "52999e505bc3da45079e3b03d58a697aa2e827eb55a42a45d7b74dc39274eb26",
+    "scripts/fleet_hook.ps1": "14df0f35d30fc17fa14ead2caf87fffbe392e4535af9b827ece5040fb61adda0",
     ".githooks/pre-commit": "6a284848d1adf2e9768de981baaa9d8449b39ebcb86c776c7f6b366b76079b73"
   }
 }

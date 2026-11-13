@@ -8,5 +8,11 @@
   "unresolved_conflicts": [],
   "integrations": [],
   "checks": [],
-  "history": []
+  "history": [
+    {
+      "date": "2026-11-13",
+      "version": "1.1.0",
+      "summary": "Applied the Fleet hook upgrade: removed the Stop-time tracking review; the completion check now looks only at outcomes (open promises, test claims without a test run, unmentioned uncommitted changes). Preserved existing records and unrelated hook handlers. Added the Stop-time prose check (scripts/fleet_prose.py) for both hosts."
+    }
+  ]
 }
