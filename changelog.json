@@ -1103,6 +1103,58 @@
         "Logged from the admin page's reviews, not fixed: a stored pending entry can be left behind on sign-out or a discarded render; newNonce throws where crypto is missing; a right-to-left override in a display name can reorder a dialog title; missing tests for a list on screen when a later request answers 404, repeated parameters, a marker in the fragment and a corrupt expiresAt; older() in the events view sets state without checking the component is mounted; one lint warning in test/admin/reverify.test.tsx.",
         "The owner's items are unchanged: whether to open-source, the release go-ahead and a git remote, the licence holder, a GitHub OAuth app, one real OpenID Connect sign-in, and where the shared server is hosted."
       ]
+    },
+    {
+      "date": "2026-11-13",
+      "task_id": "TASK-0008",
+      "status": "partial",
+      "summary": "The shared sign-in server's groundwork is built, reviewed, merged and verified: hub mode with the rule for which sites may use it and the one-time code store (IMP-0066), and the app side, the evoHub() preset (IMP-0068). The profile's pending actions were closed against crafted links (IMP-0071). The routes that make the server sign people in (IMP-0067) are being built; nothing yet signs anyone in through a hub.",
+      "changes": [
+        "IMP-0071 merged as 99e4a20: UserProfile's pending delete, link and unlink are stored in the tab's sessionStorage beside a random nonce, on the profile page and in UserButton's menu, as the admin page's are; a link someone else made opens no confirmation; the Connected line names GET /me's most recently linked account (review 11 section G points 4 and 5).",
+        "IMP-0066 merged as 8fce2b0: hub.enabled and hub.allowedClients (both off or empty by default), checkClient, the authCodes table with issueAuthCode, redeemAuthCode and its sweep on both adapters, and the local-backend test TST-0107, which passed: a token shaped as the hub's id_token and signed with the deployment's own key is refused by that deployment.",
+        "IMP-0068 merged as 430b39a: evoHub({ url }), a public client with PKCE and no client secret, reachable only through the preset; evo-auth init --hub and what evo-auth check says. Its developer stopped before coding because createAuth required credentials for every provider; the lead widened the paths.",
+        "The spec author's rulings of 13 November, recorded as review 12 section 10 (776e31f, d5a7cb9): a wildcard in hub.allowedClients only over the hub's own parent domain, with its remaining case (a hub on a shared hosting name) stated in the docs and warned about by evo-auth check; one spelling per origin; a code may outlive its hub session by at most 60 s; check treats a hub that does not answer as an oidc() provider.",
+        "Records pass 16 merged as dace316: the three tasks as built, BRN-0087 (the lead's rulings) and BRN-0088 (the author's), ARC-0040, REQ-0092 and ARC-0043 corrected, and IMP-0067's contract brought in line with its brief. IMP-0071, IMP-0066 and IMP-0068 with TST-0108, TST-0098, TST-0099, TST-0107 and TST-0102 marked implemented. The records hold 437 items.",
+        "Lead error: a question to the spec's author named the profile's link marker connect.{provider}; the source says link.{provider}. The records agent caught it and section G point 5 was corrected.",
+        "Each merged change's worktree and branch were removed and its agents' processes stopped at its merge."
+      ],
+      "verification": [
+        {
+          "check": "pnpm check:repo on the default branch at 430b39a, by the lead",
+          "result": "pass",
+          "details": "All 19 steps in 9.4 min; test:browser 88 passed in Chromium, Firefox and WebKit. It covers IMP-0066, IMP-0068 and IMP-0071. In the git note on 430b39a; the run is in docs/tested-versions.json (4be5243)."
+        },
+        {
+          "check": "per merge, by the lead on the merged result",
+          "result": "pass",
+          "details": "99e4a20: build, test:react components, hooks and admin (906), exports, docs, lint. 8fce2b0: build, test:core hub, config and storage (479), test:convex component and client (233), check:schema, exports, docs, snippets, lint. 430b39a: build, test:core providers, secrets, cli, cli-check, handler, config and hub (1316 passed, 1 skipped), exports, docs, snippets, lint. In the git note on each merge."
+        },
+        {
+          "check": "security review of each whole branch by a reviewer agent",
+          "result": "pass",
+          "details": "IMP-0071: one round, no findings. IMP-0066: round 1 no findings, round 2 on the wildcard rule. IMP-0068: round 1 no findings, round 2 on the two changes the lead asked for. In the git notes on 4508b6a, 1daa761, 60bc770, 1103db5 and 440899a."
+        },
+        {
+          "check": "records pass 16 and the marking: item-by-item diff against the previous records, validate_traceability.py, validate_records.py --ready, pnpm check:docs",
+          "result": "pass",
+          "details": "In the git note on dace316 and on this commit. Records only."
+        }
+      ],
+      "evidence": [
+        "git notes on 99e4a20, 8fce2b0 and 430b39a",
+        "docs/tested-versions.json",
+        ".design/evo-auth-spec-review-12.md",
+        ".design/evo-auth-spec-review-11.md",
+        "packages/core/src/hub/clients.ts",
+        "packages/core/src/providers/oidc.ts",
+        "PRD/implementation.json"
+      ],
+      "remaining_work": [
+        "IMP-0067 (the authorize, token and discovery routes, id_token minting, the trailing-dot refusals and the check warning for wildcards) is being built; then the strictest security review, up to 5 rounds.",
+        "Then IMP-0069 (the three-browser suite with a real hub on 127.0.0.1:3001, docs/hub.md) and IMP-0070 (the sign-in page, to the mockup the owner approved), and TASK-0008's acceptance check.",
+        "Logged, not fixed (BRN-0087): a crafted evo_linked=1 shows a true Connected line for the most recently linked account, however old; a client_id with a literal star host passes under a wildcard entry; with a hub on localhost, 127.0.0.1 on the same port is accepted as a client; EvoHubOptions is not a root export; two copies of @evo-auth/core in one app fail closed.",
+        "The owner's items are unchanged: whether to open-source, the release go-ahead and a git remote, the licence holder, a GitHub OAuth app, one real OpenID Connect sign-in, and where the shared server is hosted (on a domain he owns, for the wildcard to be safe)."
+      ]
     }
   ]
 }

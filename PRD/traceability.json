@@ -88642,13 +88642,13 @@
         },
         {
           "id": "IMP-0071",
-          "reviewed_revision": 2,
-          "review_note": "Records pass 16 (e546c6a): IMP-0071, IMP-0066 and IMP-0068 as built; review 11 section G point 5 and review 12 section 10"
+          "reviewed_revision": 3,
+          "review_note": "IMP-0071, IMP-0066, IMP-0068 and their tests marked implemented (full suite exit 0 on 430b39a)"
         },
         {
           "id": "TST-0108",
-          "reviewed_revision": 2,
-          "review_note": "Records pass 16 (e546c6a): IMP-0071, IMP-0066 and IMP-0068 as built; review 11 section G point 5 and review 12 section 10"
+          "reviewed_revision": 3,
+          "review_note": "IMP-0071, IMP-0066, IMP-0068 and their tests marked implemented (full suite exit 0 on 430b39a)"
         }
       ],
       "reviewed_sha256": "c37eb7f6764d6c97d46e59141b5347205063b9be544790e2047a7e927dd578ca"
@@ -289774,11 +289774,11 @@
         },
         {
           "id": "DOC-0004",
-          "reviewed_revision": 49,
-          "review_note": "Records pass 16 (e546c6a): IMP-0071, IMP-0066 and IMP-0068 as built; review 11 section G point 5 and review 12 section 10"
+          "reviewed_revision": 50,
+          "review_note": "IMP-0071, IMP-0066, IMP-0068 and their tests marked implemented (full suite exit 0 on 430b39a)"
         }
       ],
-      "reviewed_sha256": "5123b7654c62df3ccb1f437ad1443013a7c257763d629c7fdb5b842409c40b96"
+      "reviewed_sha256": "2e70f2106520a52a442cc0d884d4131c8dabb629ea12245c028f06295fcea1f5"
     },
     {
       "path": "PRD/prd.json",
@@ -289870,7 +289870,7 @@
           "review_note": "Starter mapping; inspect before recording content review."
         }
       ],
-      "reviewed_sha256": "ac6e7a07bf5e55337ac12d23d2bfda998e7effe4c222936f4ad6d15906addfe6"
+      "reviewed_sha256": "27acbaca9bb88df27c1ba52aa6ec0c07bcef7c77847f386da7be52093d9a5e35"
     },
     {
       "path": "decisions.json",
@@ -289928,7 +289928,7 @@
           "review_note": "Starter mapping; inspect before recording content review."
         }
       ],
-      "reviewed_sha256": "060f9cbd917540740c80ed055b49e506b98126d994f9c6957ca90d682bb68679"
+      "reviewed_sha256": "ce8dec21b4248e615614173ff15b58ba3f1a6491c04311c9d6dc5cf986cd7af3"
     },
     {
       "path": "patterns.json",
@@ -359235,8 +359235,8 @@
         },
         {
           "id": "IMP-0066",
-          "reviewed_revision": 4,
-          "review_note": "Records pass 16 (e546c6a): IMP-0071, IMP-0066 and IMP-0068 as built; review 11 section G point 5 and review 12 section 10"
+          "reviewed_revision": 5,
+          "review_note": "IMP-0071, IMP-0066, IMP-0068 and their tests marked implemented (full suite exit 0 on 430b39a)"
         }
       ],
       "reviewed_sha256": "00532aeeea2d5fd73a0fa11ba628a06d2e86df8c2c0d45b3057eb55b16e2de10"
@@ -359599,8 +359599,8 @@
         },
         {
           "id": "IMP-0066",
-          "reviewed_revision": 4,
-          "review_note": "Records pass 16 (e546c6a): IMP-0071, IMP-0066 and IMP-0068 as built; review 11 section G point 5 and review 12 section 10"
+          "reviewed_revision": 5,
+          "review_note": "IMP-0071, IMP-0066, IMP-0068 and their tests marked implemented (full suite exit 0 on 430b39a)"
         }
       ],
       "reviewed_sha256": "eef3a8f573a5b5451996ff180181184021b42fedc1176caaf83887ee68eb80ca"
@@ -359963,8 +359963,8 @@
         },
         {
           "id": "IMP-0066",
-          "reviewed_revision": 4,
-          "review_note": "Records pass 16 (e546c6a): IMP-0071, IMP-0066 and IMP-0068 as built; review 11 section G point 5 and review 12 section 10"
+          "reviewed_revision": 5,
+          "review_note": "IMP-0071, IMP-0066, IMP-0068 and their tests marked implemented (full suite exit 0 on 430b39a)"
         }
       ],
       "reviewed_sha256": "b9e30494142f8df05a40b2576159b1558d5eb33ada0f4fd8db113e53c9bd2b5e"
@@ -360317,8 +360317,8 @@
         },
         {
           "id": "TST-0098",
-          "reviewed_revision": 4,
-          "review_note": "Records pass 16 (e546c6a): IMP-0071, IMP-0066 and IMP-0068 as built; review 11 section G point 5 and review 12 section 10"
+          "reviewed_revision": 5,
+          "review_note": "IMP-0071, IMP-0066, IMP-0068 and their tests marked implemented (full suite exit 0 on 430b39a)"
         }
       ],
       "reviewed_sha256": "dc355d510a054fadf5e4a38ec6016b4f83fbada939847b982bdee093f417c346"
@@ -360671,8 +360671,8 @@
         },
         {
           "id": "TST-0098",
-          "reviewed_revision": 4,
-          "review_note": "Records pass 16 (e546c6a): IMP-0071, IMP-0066 and IMP-0068 as built; review 11 section G point 5 and review 12 section 10"
+          "reviewed_revision": 5,
+          "review_note": "IMP-0071, IMP-0066, IMP-0068 and their tests marked implemented (full suite exit 0 on 430b39a)"
         }
       ],
       "reviewed_sha256": "2bff0ce2426cc5ea0828a8382e855c46c89f4a21c8907320ffb4b6c7d8f97609"
@@ -361025,8 +361025,8 @@
         },
         {
           "id": "TST-0102",
-          "reviewed_revision": 4,
-          "review_note": "Records pass 16 (e546c6a): IMP-0071, IMP-0066 and IMP-0068 as built; review 11 section G point 5 and review 12 section 10"
+          "reviewed_revision": 5,
+          "review_note": "IMP-0071, IMP-0066, IMP-0068 and their tests marked implemented (full suite exit 0 on 430b39a)"
         }
       ],
       "reviewed_sha256": "d89429e0ab17d2466126a82b2cf6e38c649e033f1b1bc21a72d3abe7170ec30d"
@@ -361379,8 +361379,8 @@
         },
         {
           "id": "TST-0102",
-          "reviewed_revision": 4,
-          "review_note": "Records pass 16 (e546c6a): IMP-0071, IMP-0066 and IMP-0068 as built; review 11 section G point 5 and review 12 section 10"
+          "reviewed_revision": 5,
+          "review_note": "IMP-0071, IMP-0066, IMP-0068 and their tests marked implemented (full suite exit 0 on 430b39a)"
         }
       ],
       "reviewed_sha256": "a68b9f6f43c9ec2acc9f8b573b7145f17f08333a19e3e81440f5407f5f8fa9c0"
@@ -361738,8 +361738,8 @@
         },
         {
           "id": "TST-0102",
-          "reviewed_revision": 4,
-          "review_note": "Records pass 16 (e546c6a): IMP-0071, IMP-0066 and IMP-0068 as built; review 11 section G point 5 and review 12 section 10"
+          "reviewed_revision": 5,
+          "review_note": "IMP-0071, IMP-0066, IMP-0068 and their tests marked implemented (full suite exit 0 on 430b39a)"
         }
       ],
       "reviewed_sha256": "1064baf462dffdb6dd3e60ba3dffd090b298881ccd560d3b159f2d51d0a87bf4"
@@ -362092,8 +362092,8 @@
         },
         {
           "id": "TST-0102",
-          "reviewed_revision": 4,
-          "review_note": "Records pass 16 (e546c6a): IMP-0071, IMP-0066 and IMP-0068 as built; review 11 section G point 5 and review 12 section 10"
+          "reviewed_revision": 5,
+          "review_note": "IMP-0071, IMP-0066, IMP-0068 and their tests marked implemented (full suite exit 0 on 430b39a)"
         }
       ],
       "reviewed_sha256": "f3f1fcd45e7d1449d4741825dea618ccdc0adb14ddc3aa05679fe192c567631f"
@@ -362446,8 +362446,8 @@
         },
         {
           "id": "TST-0102",
-          "reviewed_revision": 4,
-          "review_note": "Records pass 16 (e546c6a): IMP-0071, IMP-0066 and IMP-0068 as built; review 11 section G point 5 and review 12 section 10"
+          "reviewed_revision": 5,
+          "review_note": "IMP-0071, IMP-0066, IMP-0068 and their tests marked implemented (full suite exit 0 on 430b39a)"
         }
       ],
       "reviewed_sha256": "c6edacba7a8626bb1a26cdb03ba342ff87b59b4a57e43cba68e8dc385ee2c851"
