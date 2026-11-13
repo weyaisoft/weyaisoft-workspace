@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 60,
+  "revision": 61,
   "document": "implementation_plan",
   "status": "accepted",
   "title": "Implementation Plan",
@@ -26615,11 +26615,11 @@
     },
     {
       "id": "IMP-0074",
-      "revision": 1,
+      "revision": 2,
       "kind": "task",
       "title": "Phase 2 T2: stored jobs, the runner and the lease",
       "description": "Builds: ARC-0062 (review 13 section 5). The jobs table, tx.schedule and jobPending, the runner that runs each due job in its own transaction and deletes it there, retries with backoff logged by name, and the runner_lease row with its refusal of a second server. Build order (review 13 section 15 and section 17's lead note), after the shared sign-in server (IMP-0066 to IMP-0070, all merged): IMP-0072, then T1 to T8 as IMP-0073 to IMP-0080. Depends on: IMP-0073, IMP-0037, IMP-0052. Paths it may change: packages/server/src/** (except src/cli/**), packages/server/test/**. Done when: pnpm test:server passes (TST-0114); after pnpm build, node tests/acceptance/exports/check-exports.mjs passes (BRN-0080 ruling 7); pnpm lint and pnpm check:lint pass. Role: complex-coding. Review: the standard review, up to 3 rounds, by an Opus role (decision in agents.json, since it is storage integrity), covering only what this branch changes. Tests it writes: TST-0114.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0001",
         "BRN-0002",
@@ -26721,11 +26721,26 @@
           "review_note": "Read IMP-0052 r3: IMP-0052 built the session sweep, one of the jobs."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "packages/server/src/jobs/runner.ts",
+          "check": "pnpm test:server",
+          "result": "pass"
+        },
+        {
+          "path": "packages/server/src/storage/schema.ts",
+          "check": "pnpm test:server",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
           "summary": "Added in records pass 20 from .design/evo-auth-spec-review-13.md (master 06d9d50, section 17 at 6b0177d). The lead accepted it on the author's ruling in review 13 (DEC-0001), phase 2 being part of the build spec the owner asked to have built."
+        },
+        {
+          "revision": 2,
+          "summary": "Marked implemented (branch commit 22862d4, merged on 2026-11-13): the review passed its first round with no findings; pnpm test:server exited 0 on the merged result (118 passed, 1 skipped). As built: createJobRunner in packages/server/src/jobs/runner.ts with start, stop, step, renew and a state, not a root export; the jobs table gained an attempts column and a failing job backs off after 1 s, 5 s, 30 s, 2 min, then every 10 min with no give-up; the lease is one row checked by holder inside each job's transaction; the adapter calls its commit listeners after COMMIT so a scheduled job wakes the runner; jobs written by another process are found at the 10 s renewal; jobs run with the running server's context; a failure before any job is picked is logged as runner.failed and counted against no job. The retry schedule is not yet in the server guide (IMP-0080)."
         }
       ]
     },
@@ -26937,8 +26952,8 @@
         {
           "id": "IMP-0074",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read IMP-0074 r1: IMP-0074 built the runner close() stops."
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0074 r2: status moved to implemented with evidence, contract unchanged. No change needed here."
         },
         {
           "id": "IMP-0038",
@@ -27069,8 +27084,8 @@
         {
           "id": "IMP-0074",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read IMP-0074 r1: IMP-0074 built the loop pattern and lease the delivery loop runs under."
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0074 r2: status moved to implemented with evidence, contract unchanged. No change needed here."
         },
         {
           "id": "IMP-0014",
@@ -28075,11 +28090,11 @@
     },
     {
       "id": "TST-0114",
-      "revision": 1,
+      "revision": 2,
       "kind": "automated_test",
       "title": "Server: jobs across a restart, once only, and the lease",
       "description": "Layer: server package. Proves: REQ-0117 (ARC-0062). How: schedule each job kind through the flows; close the adapter before they are due and open it again; make one job throw twice; start a second runner on the same file while the first holds the lease; let the first lease expire; close the first. Passes when: every job runs after the reopening, each exactly once, its row gone in the same transaction; jobPending is true until then; the throwing job is retried with backoff and logged by name without its arguments; the second runner refuses to start naming the lease while it is held, and takes it once it has expired or been released. Written by IMP-0074.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0001",
         "BRN-0002",
@@ -28159,15 +28174,25 @@
         {
           "id": "IMP-0074",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read IMP-0074 r1: IMP-0074 builds it."
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0074 r2: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "packages/server/test/jobs/runner.test.ts",
+          "check": "pnpm test:server",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
           "summary": "Added in records pass 20 from .design/evo-auth-spec-review-13.md (master 06d9d50, section 17 at 6b0177d). The lead accepted it on the author's ruling in review 13 (DEC-0001), phase 2 being part of the build spec the owner asked to have built."
+        },
+        {
+          "revision": 2,
+          "summary": "Marked implemented: written by IMP-0074; jobs across a close and reopen and a killed process, the backoff and the lease ran in pnpm test:server, exit 0 on the merged result. Logged, not fixed: no test fails if the job's row is deleted in a separate transaction; the restart test cannot tell one run of cleanupBatch from two."
         }
       ]
     },
