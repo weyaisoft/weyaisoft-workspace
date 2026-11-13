@@ -86,11 +86,15 @@ export interface SigningKeyEntry {
 /** One provider's OAuth credentials. */
 export interface ProviderCredentials {
   readonly clientId: string;
-  /**
-   * The client secret, read from EVO_AUTH_{ID}_CLIENT_SECRET. Absent only for a provider evoHub() made, which is a
-   * public client and exchanges a code without one (ARC-0054).
-   */
-  readonly clientSecret?: string;
+  readonly clientSecret: string;
+}
+
+/**
+ * What a provider evoHub() made is given (ARC-0054): the origin of the app's publicUrl as its client id, and no
+ * secret, since it is a public client. Internal to this module and exported from no entry point.
+ */
+interface HubClientCredentials {
+  readonly clientId: string;
 }
 
 /** Imports the shape-checked public set; a key that fails to import rejects naming the variable. */
@@ -248,16 +252,16 @@ class AuthSecrets {
   #signingKey: Promise<SigningKeyEntry> | undefined;
   readonly #credentials = new Map<string, CredentialsOutcome>();
   /** The ids of the providers evoHub() made, each with its credentials: the app's origin and no secret. */
-  readonly #hubClients: ReadonlyMap<string, ProviderCredentials>;
+  readonly #hubClients: ReadonlyMap<string, HubClientCredentials>;
 
-  constructor(token: symbol, values: AuthValues, hubClients: ReadonlyMap<string, ProviderCredentials> = new Map()) {
+  constructor(token: symbol, values: AuthValues, hubClients: ReadonlyMap<string, HubClientCredentials> = new Map()) {
     refuseForeignConstruction(token);
     this.#values = values;
     this.#hubClients = hubClients;
   }
 
   /** A new auth object over the same values that answers the given hub providers' ids. Only this module can call it. */
-  static withHubClients(token: symbol, source: AuthSecrets, hubClients: ReadonlyMap<string, ProviderCredentials>): AuthSecrets {
+  static withHubClients(token: symbol, source: AuthSecrets, hubClients: ReadonlyMap<string, HubClientCredentials>): AuthSecrets {
     refuseForeignConstruction(token);
     return new AuthSecrets(token, source.#values, hubClients);
   }
@@ -299,7 +303,11 @@ class AuthSecrets {
    */
   providerCredentials(id: string): ProviderCredentials | null {
     const hub = this.#hubClients.get(id);
-    if (hub !== undefined) return hub;
+    // The one place credentials without a secret leave as ProviderCredentials, the type the routes carry to
+    // exchangeCode. #hubClients holds only ids bindHubClients found isEvoHubProvider true for, and refuses an id that
+    // another provider in the same list also has, so the route asking for this id has the preset, whose exchange never
+    // reads a secret. No other object is answered this way, and no secret is made up.
+    if (hub !== undefined) return hub as ProviderCredentials;
     let outcome = this.#credentials.get(id);
     if (outcome === undefined && !this.#credentials.has(id)) {
       try {
@@ -347,10 +355,19 @@ export type { AuthSecrets, ProxySecrets, RenderSecrets };
  */
 export function bindHubClients(secrets: AuthSecrets, providers: readonly unknown[], publicUrl: string): AuthSecrets {
   if (!AuthSecrets.is(secrets)) throw new TypeError("bindHubClients: secrets must be the auth-role object from fromEnv");
-  const hubClients = new Map<string, ProviderCredentials>();
+  const hubClients = new Map<string, HubClientCredentials>();
+  const otherIds = new Set<unknown>();
   for (const provider of providers) {
-    if (!isEvoHubProvider(provider)) continue;
+    if (!isEvoHubProvider(provider)) {
+      otherIds.add((provider as { readonly id?: unknown } | null)?.id);
+      continue;
+    }
     hubClients.set((provider as { readonly id: string }).id, Object.freeze({ clientId: new URL(publicUrl).origin }));
+  }
+  // validateConfig already refuses two providers with one id; this keeps the answer above to the preset alone even
+  // for a list it did not check.
+  for (const id of hubClients.keys()) {
+    if (otherIds.has(id)) throw new TypeError("bindHubClients: a provider evoHub() made shares its id with another provider");
   }
   return hubClients.size === 0 ? secrets : frozen(AuthSecrets.withHubClients(TOKEN, secrets, hubClients));
 }

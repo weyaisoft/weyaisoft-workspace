@@ -29,7 +29,7 @@ export type ProfileFailure = "unauthorized" | "server_error" | "no_id" | "redire
 export interface ConformanceHarness {
   readonly provider: Provider;
   /** The client id and secret the fake accepts; a public client's has no secret. */
-  readonly credentials: ProviderCredentials;
+  readonly credentials: { readonly clientId: string; readonly clientSecret?: string };
   /** The path of the fake's token endpoint, the one address the secret may go to. */
   readonly tokenPath: string;
   /** The path a redirect failure points at; a request there means a redirect was followed. */
@@ -154,7 +154,8 @@ export function runProviderConformance(entry: ConformanceEntry): void {
         code,
         codeVerifier: verifier,
         redirectUri: overrides.redirectUri ?? REDIRECT_URI,
-        credentials: clientSecret === undefined ? { clientId } : { clientId, clientSecret },
+        // A public client is given its client id alone, as the handler gives the evoHub() preset.
+        credentials: clientSecret === undefined ? ({ clientId } as ProviderCredentials) : { clientId, clientSecret },
       });
     }
 

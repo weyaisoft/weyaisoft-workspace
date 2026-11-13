@@ -93,6 +93,13 @@ describe("an evoHub provider's credentials", () => {
     }
   });
 
+  it("refuses a list in which another provider shares the preset's id, so only the preset is answered without a secret", async () => {
+    const { secrets } = await createTestConfig();
+    expect(() => bindHubClients(secrets, [evoHub({ url: HUB }), appWrittenEvo], PUBLIC_URL)).toThrow(
+      new TypeError("bindHubClients: a provider evoHub() made shares its id with another provider"),
+    );
+  });
+
   it("refuses an object that is not the auth-role secrets", async () => {
     const { env } = await createTestConfig();
     expect(() => bindHubClients(fromEnv(env, "render") as never, [evoHub({ url: HUB })], PUBLIC_URL)).toThrow(TypeError);

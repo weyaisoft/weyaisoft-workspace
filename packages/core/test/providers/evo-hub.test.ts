@@ -160,7 +160,7 @@ describe('oidc() refuses tokenAuth "none" from app code', () => {
     const dressed = oidc(hubOptions);
     expect(isEvoHubProvider(dressed)).toBe(false);
     const fetchSpy = vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response("{}", { status: 400 }));
-    await dressed.exchangeCode({ code: "c", codeVerifier: "v", redirectUri: `${PUBLIC_URL}/evo/callback`, credentials: { clientId: APP_ORIGIN } }).then(
+    await dressed.exchangeCode({ code: "c", codeVerifier: "v", redirectUri: `${PUBLIC_URL}/evo/callback`, credentials: { clientId: APP_ORIGIN } as never }).then(
       () => {
         throw new Error("expected the missing secret to be refused");
       },

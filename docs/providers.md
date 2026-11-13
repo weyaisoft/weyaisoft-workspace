@@ -165,7 +165,7 @@ A provider is a plain object with six members, and an optional seventh, `endpoin
 
 `authorizationUrl` receives `{ clientId, state, codeChallenge, redirectUri, nonce, reauthenticate }` and returns the authorize URL as absolute URL text. Put `state`, `codeChallenge` with `code_challenge_method=S256`, and `redirectUri` on it. `nonce` is the attempt's OpenID Connect nonce: an OpenID Connect provider sends it, and any other ignores it. `reauthenticate` is `true` when the user is confirming who they are before a sensitive action, such as deleting their account. Turn it into your provider's way of asking again, if it has one: `github()` adds `prompt=select_account`, `oidc()` adds `prompt=login` and `max_age=0`. If it has none, ignore it, as `oauth2()` does; the round trip then proves the user still controls the provider account, not that they typed a password just now.
 
-`exchangeCode` receives `{ code, codeVerifier, redirectUri, credentials }`, where `credentials` is `{ clientId, clientSecret }`, your provider's own pair. `clientSecret` is left out only for a provider `evoHub()` made, so a provider of your own always has one. Send `redirectUri` and `codeVerifier` to the token endpoint. Return `{ ok: true, tokens: { accessToken } }`, with `idToken` beside `accessToken` when the service gave one, or `{ ok: false, error }` with `error` set to `new AuthError("oauth_failed")`.
+`exchangeCode` receives `{ code, codeVerifier, redirectUri, credentials }`, where `credentials` is `{ clientId, clientSecret }`, your provider's own pair. Send `redirectUri` and `codeVerifier` to the token endpoint. Return `{ ok: true, tokens: { accessToken } }`, with `idToken` beside `accessToken` when the service gave one, or `{ ok: false, error }` with `error` set to `new AuthError("oauth_failed")`.
 
 `fetchProfile` receives those tokens and a context, `{ clientId, nonce, nowSeconds, clockSkewSeconds, reauthenticatedAfter }`: what an OpenID Connect provider needs to check the id_token. `nonce` is the one sealed at the start, `nowSeconds` the current time in seconds, and `reauthenticatedAfter` the time in seconds the confirmation before a sensitive action started, or `null` for a plain sign-in. A provider that is not OpenID Connect ignores the context. Return `{ ok: true, profile }` or the same failure. `profile` is:
 
@@ -252,8 +252,6 @@ export const acme: Provider = {
     return url.href;
   },
   async exchangeCode({ code, codeVerifier, redirectUri, credentials }) {
-    // Only a provider evoHub() made is given no secret.
-    if (credentials.clientSecret === undefined) return failed;
     const body = await jsonObject(TOKEN_URL, {
       method: "POST",
       headers: { Accept: "application/json", "Content-Type": "application/x-www-form-urlencoded" },

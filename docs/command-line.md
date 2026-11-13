@@ -35,11 +35,12 @@ Name the file with `--file`, not with Node's `--env-file`. Node loads a file nam
 ## `evo-auth init`
 
 ```
-evo-auth init [--from <where>] [--file <file>]
+evo-auth init [--from <where>] [--file <file>] [--hub <url>]
 ```
 
 - `--from <where>`: where the tarballs are. An `http` or `https` URL prefix (no user name, password, query or fragment), or a folder. The default is the current folder.
 - `--file <file>`: the env file for the master secret. The default is `.env.local`.
+- `--hub <url>`: `Sign in through the shared sign-in server at <url>, its publicUrl: the config lists evoHub({ url }) instead of github(), and .env.example has no provider variable.` `<url>` is the server's own `publicUrl`: an `https` URL, or `http` on a loopback host (`localhost`, `127.0.0.0/8` or `[::1]`) for development, made of its origin followed by its `basePath`, such as `https://auth.example.com/auth`. It must have that path, with no trailing slash, no user name, password, query or fragment, and be written as a URL parser writes it back (lower-case scheme and host, no default port, no `.` or `..` segment). See [evoHub()](providers.md#evohub-the-shared-sign-in-server).
 
 It checks everything first, and refuses, changing nothing, when:
 
@@ -47,12 +48,13 @@ It checks everything first, and refuses, changing nothing, when:
 - The env file already assigns `EVO_AUTH_SECRET`. Remove that line to generate a new one.
 - Git does not confirm the env file is ignored.
 - `--from` is neither a URL prefix nor an existing folder.
+- `--hub` is not a `publicUrl` of the form above. The refusal says which rule it breaks and does not repeat the URL.
 
 Otherwise it writes:
 
 - `EVO_AUTH_SECRET` to the env file: 32 random bytes as base64url.
-- `evo-auth.config.ts`: a skeleton that default-exports `validateConfig({ publicUrl: "http://localhost:3000/auth", cookies: { devMode: true }, providers: [github()] })`. It is valid for local development. It enables GitHub, so the auth side refuses to start until the GitHub client id and secret are set. For production, set an https `publicUrl` and remove `cookies.devMode`.
-- `.env.example`: every `EVO_AUTH_*` name from the config definition. The required ones are empty assignments. Each provider of the skeleton gets both of its variables, `EVO_AUTH_{ID}_CLIENT_ID` and `EVO_AUTH_{ID}_CLIENT_SECRET` with its id in upper case, as empty assignments: `EVO_AUTH_GITHUB_CLIENT_ID` and `EVO_AUTH_GITHUB_CLIENT_SECRET` for `github()`. The optional one, `EVO_AUTH_PROXY_SECRET`, is commented out, so a copied template with its optional lines untouched still starts: a variable that is set but empty is refused. `EVO_AUTH_STAGED_SIGNING_KEY` is left out, because the command line writes it. If you add a provider to the config, add its two variables yourself; see [Sign-in providers](providers.md).
+- `evo-auth.config.ts`: a skeleton that default-exports `validateConfig({ publicUrl: "http://localhost:3000/auth", cookies: { devMode: true }, providers: [github()] })`. It is valid for local development. It enables GitHub, so the auth side refuses to start until the GitHub client id and secret are set. For production, set an https `publicUrl` and remove `cookies.devMode`. With `--hub <url>` the skeleton lists `providers: [evoHub({ url: "<url>" })]` instead of `github()`, and it needs no provider variable: this app's origin is its client id, and it has no client secret. `evo-auth check` then prints the origin to add to the server's `hub.allowedClients` and says that no client secret is needed.
+- `.env.example`: every `EVO_AUTH_*` name from the config definition. The required ones are empty assignments. Each provider of the skeleton gets both of its variables, `EVO_AUTH_{ID}_CLIENT_ID` and `EVO_AUTH_{ID}_CLIENT_SECRET` with its id in upper case, as empty assignments: `EVO_AUTH_GITHUB_CLIENT_ID` and `EVO_AUTH_GITHUB_CLIENT_SECRET` for `github()`. The optional one, `EVO_AUTH_PROXY_SECRET`, is commented out, so a copied template with its optional lines untouched still starts: a variable that is set but empty is refused. `EVO_AUTH_STAGED_SIGNING_KEY` is left out, because the command line writes it. With `--hub <url>` no provider variable is written: the `evoHub()` provider has none, so the file holds only the `EVO_AUTH_*` names that are not a provider's. If you add a provider to the config, add its two variables yourself; see [Sign-in providers](providers.md).
 
 It then prints the install command:
 
