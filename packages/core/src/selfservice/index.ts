@@ -32,6 +32,8 @@
 // Responses are JSON with Cache-Control: private, no-store. No response echoes a request header or body value, and
 // failures are the one refusal of ARC-0026. Nothing logs a token, a session id or a profile value: only event names
 // and reason codes.
+//
+// The passkey routes (ARC-0078) follow the same rules and live in ./passkeys.ts, which shares the pieces below.
 
 import { type AuthConfig, isValidatedConfig } from "../config/index.js";
 import type { AuthCookieJar } from "../cookies/index.js";
@@ -122,7 +124,8 @@ export interface SessionsBody {
   readonly truncated: boolean;
 }
 
-interface Context {
+/** A route's context once readContext has checked it. */
+export interface Context {
   readonly config: AuthConfig;
   readonly verifier: AccessTokenVerifier;
   readonly storage: SelfServiceStorage;
@@ -133,7 +136,7 @@ interface Context {
 }
 
 /** The caller once checkSession has confirmed the token's session: ids and the session row, all from storage. */
-interface Caller {
+export interface Caller {
   readonly sessionId: string;
   readonly userId: string;
   readonly session: SessionDoc;
@@ -163,8 +166,11 @@ function requireFunction(value: unknown, route: string, member: string): void {
   if (typeof value !== "function") throw fault(route, member, "a function");
 }
 
-/** Reads the request and each member of ctx once and checks them; a fault in the calling code is a TypeError. */
-function readContext(request: unknown, ctx: SelfServiceContext, route: string): Context {
+/**
+ * Reads the request and each member of ctx once and checks them; a fault in the calling code is a TypeError.
+ * `operations` are the storage operations the route needs besides the ones every self-service route has.
+ */
+export function readContext(request: unknown, ctx: SelfServiceContext, route: string, operations: readonly string[] = []): Context {
   if (!(request instanceof Request)) throw fault(route, "request", "a Request");
   if (ctx === null || typeof ctx !== "object") throw fault(route, "ctx", "an object");
   const config: unknown = ctx.config;
@@ -179,7 +185,7 @@ function readContext(request: unknown, ctx: SelfServiceContext, route: string): 
   if (verifier === null || typeof verifier !== "object") throw fault(route, "ctx.verifier", "the verifier createAccessTokenVerifier returned");
   requireFunction((verifier as Record<string, unknown>).verifyAccessToken, route, "ctx.verifier.verifyAccessToken");
   if (storage === null || typeof storage !== "object") throw fault(route, "ctx.storage", "the storage adapter");
-  for (const name of STORAGE_OPERATIONS) requireFunction((storage as Record<string, unknown>)[name], route, `ctx.storage.${name}`);
+  for (const name of [...STORAGE_OPERATIONS, ...operations]) requireFunction((storage as Record<string, unknown>)[name], route, `ctx.storage.${name}`);
   if (cookies === null || typeof cookies !== "object") throw fault(route, "ctx.cookies", "the jar createCookies returned");
   requireFunction((cookies as Record<string, unknown>).signedOut, route, "ctx.cookies.signedOut");
   if (typeof addressHash !== "string" || addressHash.length === 0) throw fault(route, "ctx.addressHash", "the addressHash of resolveClientAddress");
@@ -198,14 +204,14 @@ function readContext(request: unknown, ctx: SelfServiceContext, route: string): 
 }
 
 /** A 200 JSON response with the given Set-Cookie headers. */
-function success(body: unknown, setCookies: readonly string[] = []): Response {
+export function success(body: unknown, setCookies: readonly string[] = []): Response {
   const headers = new Headers({ "Content-Type": "application/json", "Cache-Control": SELF_SERVICE_CACHE_CONTROL });
   for (const cookie of setCookies) headers.append("Set-Cookie", cookie);
   return new Response(JSON.stringify(body), { status: 200, headers });
 }
 
 /** The one refusal for `code`, logged by its code alone. Two refusals with the same code are identical, byte for byte. */
-function refuse(c: Context, code: ErrorCode, retryAfterSeconds?: number): Response {
+export function refuse(c: Context, code: ErrorCode, retryAfterSeconds?: number): Response {
   c.logger(code === "unavailable" ? "self_service.failed" : "self_service.refused", code);
   const error = code === "rate_limited" ? new AuthError(code, { retryAfterSeconds }) : new AuthError(code);
   const response = renderAuthError(error, { navigation: false, publicUrl: c.config.publicUrl, signInUrl: c.config.signInUrl });
@@ -217,7 +223,7 @@ function refuse(c: Context, code: ErrorCode, retryAfterSeconds?: number): Respon
  * Runs a route body. A throw past the context check (a storage failure, a hook's error, a public key that will not
  * import, a clock fault) is a server error: 503 unavailable, never a refusal that blames the request.
  */
-async function guarded(c: Context, body: () => Promise<Response>): Promise<Response> {
+export async function guarded(c: Context, body: () => Promise<Response>): Promise<Response> {
   try {
     return await body();
   } catch {
@@ -226,7 +232,7 @@ async function guarded(c: Context, body: () => Promise<Response>): Promise<Respo
 }
 
 /** The verified claims of the request's Bearer token, or null for no header, a malformed one or a token that fails. */
-async function verifyBearer(request: Request, c: Context): Promise<AccessTokenClaims | null> {
+export async function verifyBearer(request: Request, c: Context): Promise<AccessTokenClaims | null> {
   const header = request.headers.get("Authorization");
   if (header === null) return null;
   const match = BEARER.exec(header);
@@ -239,7 +245,7 @@ async function verifyBearer(request: Request, c: Context): Promise<AccessTokenCl
  * checkSession for the token's sid: the caller when the session is live and belongs to the token's sub, otherwise
  * null. An outcome the interface does not name is refused, never accepted.
  */
-async function checkCaller(c: Context, claims: AccessTokenClaims): Promise<Caller | null> {
+export async function checkCaller(c: Context, claims: AccessTokenClaims): Promise<Caller | null> {
   const outcome = await c.storage.checkSession(claims.sid);
   if (outcome?.outcome !== "live") return null;
   if (outcome.userId !== claims.sub || outcome.session?.sessionId !== claims.sid) return null;
@@ -247,7 +253,7 @@ async function checkCaller(c: Context, claims: AccessTokenClaims): Promise<Calle
 }
 
 /** One self_service hit for the caller's session: null when admitted, otherwise the rate_limited refusal. */
-async function countSelfService(c: Context, caller: Caller): Promise<Response | null> {
+export async function countSelfService(c: Context, caller: Caller): Promise<Response | null> {
   const { limit, windowSeconds } = c.config.rateLimits.self_service;
   const answer = await c.storage.hitRateLimit(bucketKey("self_service", caller.sessionId), limit, windowSeconds);
   if (answer?.outcome === "rate_limited") return refuse(c, "rate_limited", answer.retryAfterSeconds);
@@ -256,7 +262,7 @@ async function countSelfService(c: Context, caller: Caller): Promise<Response | 
 }
 
 /** One self_read hit for the client address: null when admitted, otherwise the rate_limited refusal. */
-async function countSelfRead(c: Context): Promise<Response | null> {
+export async function countSelfRead(c: Context): Promise<Response | null> {
   const answer = await countRefusal(c.storage, "self_read", c.addressHash, c.config.rateLimits);
   return answer.outcome === "rate_limited" ? refuse(c, "rate_limited", answer.retryAfterSeconds) : null;
 }
@@ -271,9 +277,12 @@ function cutUserAgent(userAgent: string): string {
 
 /**
  * The text and the parsed object of a POST body, or null. The body is read as a stream and abandoned once it passes
- * MAX_REVOKE_BODY_BYTES; it must be strict UTF-8 JSON holding an object.
+ * `maxBytes` (MAX_REVOKE_BODY_BYTES unless the route says otherwise); it must be strict UTF-8 JSON holding an object.
  */
-async function readJsonObject(request: Request): Promise<{ readonly text: string; readonly record: Record<string, unknown> } | null> {
+export async function readJsonObject(
+  request: Request,
+  maxBytes: number = MAX_REVOKE_BODY_BYTES,
+): Promise<{ readonly text: string; readonly record: Record<string, unknown> } | null> {
   const stream = request.body;
   if (stream === null) return null;
   const reader = stream.getReader();
@@ -287,7 +296,7 @@ async function readJsonObject(request: Request): Promise<{ readonly text: string
       return null;
     }
     total += value.byteLength;
-    if (total > MAX_REVOKE_BODY_BYTES) {
+    if (total > maxBytes) {
       await reader.cancel().catch(() => undefined);
       return null;
     }
@@ -340,12 +349,12 @@ function withoutJsonWhitespace(text: string): string {
 }
 
 /** True when the body's text is the parsed object written once, in its own member order (withoutJsonWhitespace). */
-function writtenOnce(body: { readonly text: string; readonly record: Record<string, unknown> }): boolean {
+export function writtenOnce(body: { readonly text: string; readonly record: Record<string, unknown> }): boolean {
   return withoutJsonWhitespace(body.text) === JSON.stringify(body.record);
 }
 
 /** True when the object's members are exactly `names`, in any order. */
-function hasExactly(record: Record<string, unknown>, names: readonly string[]): boolean {
+export function hasExactly(record: Record<string, unknown>, names: readonly string[]): boolean {
   const members = Object.keys(record);
   return members.length === names.length && names.every((name) => members.includes(name));
 }
@@ -521,7 +530,7 @@ export async function handleRevokeAllSessions(request: Request, ctx: SelfService
  * except that a stamp ahead of it by no more than clockSkewSeconds is taken as `now` itself, since the storage clock
  * that wrote it may run slightly ahead; a stamp further ahead is refused.
  */
-function recentlyVerified(c: Context, caller: Caller, route: string): boolean {
+export function recentlyVerified(c: Context, caller: Caller, route: string): boolean {
   const clockNow: unknown = c.clock();
   if (typeof clockNow !== "number" || !Number.isFinite(clockNow)) throw new TypeError(`${route}: ctx.clock must return milliseconds`);
   const stamp: unknown = caller.session.lastVerifiedAt;

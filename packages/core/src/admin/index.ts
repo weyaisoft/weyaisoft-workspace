@@ -2,7 +2,9 @@
 // trace: BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0029 BRN-0031 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 BRN-0067 BRN-0068 BRN-0069 BRN-0070 BRN-0071 BRN-0072 BRN-0073 BRN-0074 BRN-0075 BRN-0076 BRN-0077 REQ-0098 REQ-0099 REQ-0100 REQ-0101 REQ-0102 ARC-0026 ARC-0037 ARC-0045 ARC-0046 IMP-0061
 // The admin routes of ARC-0046 (REQ-0098 to REQ-0102), served by the auth handler under {basePath}/admin/:
 // GET /admin/users, GET /admin/user, GET /admin/user/sessions and GET /admin/events, and POST /admin/user/ban,
-// /admin/user/unban, /admin/user/delete, /admin/sessions/revoke and /admin/sessions/revoke-all.
+// /admin/user/unban, /admin/user/delete, /admin/sessions/revoke and /admin/sessions/revoke-all. With passkeys on
+// (ARC-0078), GET /admin/user's answer also lists the user's passkeys and POST /admin/user/passkeys/remove removes one,
+// a write like the session revokes: no reverification, the admin recorded as actor.
 //
 // The fetch handler puts these paths in its route table only when admins.userIds is not empty, so with no admins every
 // method on them is the handler's own 404; it matches the method (405 with Allow) and, for a POST, refuses a missing,
@@ -42,11 +44,12 @@ import { AuthError, type ErrorCode, renderAuthError } from "../errors/index.js";
 import type { Logger } from "../log/index.js";
 import { requireRecentVerification } from "../oauth/reverify.js";
 import { bucketKey } from "../ratelimit/index.js";
+import { passkeyView } from "../selfservice/passkeys.js";
 import type { AdminEventEntry, AdminListUsersInput, AdminUserEntry, AdminUserView, SessionDoc, Storage } from "../storage/index.js";
 import { isId22 } from "../tokens/claims.js";
 import type { AccessTokenClaims, AccessTokenVerifier } from "../tokens/index.js";
 
-/** The nine admin routes, by the function each one runs. */
+/** The admin routes, by the function each one runs: nine, and the passkey removal while passkeys are on. */
 export const ADMIN_ROUTES = Object.freeze([
   "adminUsers",
   "adminUser",
@@ -57,6 +60,7 @@ export const ADMIN_ROUTES = Object.freeze([
   "adminDelete",
   "adminRevoke",
   "adminRevokeAll",
+  "adminRemovePasskey",
 ] as const);
 
 export type AdminRouteName = (typeof ADMIN_ROUTES)[number];
@@ -76,7 +80,11 @@ export const ADMIN_STORAGE_OPERATIONS = Object.freeze([
   "revokeAllSessions",
 ] as const satisfies readonly (keyof Storage)[]);
 
-export type AdminStorage = Pick<Storage, (typeof ADMIN_STORAGE_OPERATIONS)[number]>;
+/** The storage operations the admin routes call besides those while passkeys are on. */
+export const ADMIN_PASSKEY_STORAGE_OPERATIONS = Object.freeze(["listPasskeys", "removePasskey"] as const satisfies readonly (keyof Storage)[]);
+
+export type AdminStorage = Pick<Storage, (typeof ADMIN_STORAGE_OPERATIONS)[number]> &
+  Partial<Pick<Storage, (typeof ADMIN_PASSKEY_STORAGE_OPERATIONS)[number]>>;
 
 /** What an admin route is given besides the request: pieces the fetch handler built. */
 export interface AdminContext {
@@ -99,7 +107,7 @@ export const MAX_CURSOR_LENGTH = 512;
 /** The Cache-Control value of every admin response. */
 export const ADMIN_CACHE_CONTROL = "private, no-store";
 
-const POST_ROUTES: ReadonlySet<AdminRouteName> = new Set(["adminBan", "adminUnban", "adminDelete", "adminRevoke", "adminRevokeAll"]);
+const POST_ROUTES: ReadonlySet<AdminRouteName> = new Set(["adminBan", "adminUnban", "adminDelete", "adminRevoke", "adminRevokeAll", "adminRemovePasskey"]);
 const ROUTE_NAMES: ReadonlySet<string> = new Set(ADMIN_ROUTES);
 
 // RFC 6750 section 2.1: the scheme (any case), one or more spaces, then one b64token.
@@ -146,6 +154,9 @@ function readContext(route: unknown, request: unknown, ctx: AdminContext): Conte
   requireFunction((verifier as Record<string, unknown>).verifyAccessToken, "ctx.verifier.verifyAccessToken");
   if (storage === null || typeof storage !== "object") throw fault("ctx.storage", "the storage adapter");
   for (const name of ADMIN_STORAGE_OPERATIONS) requireFunction((storage as Record<string, unknown>)[name], `ctx.storage.${name}`);
+  if (config.passkeys.enabled) {
+    for (const name of ADMIN_PASSKEY_STORAGE_OPERATIONS) requireFunction((storage as Record<string, unknown>)[name], `ctx.storage.${name}`);
+  }
   requireFunction(clock, "ctx.clock");
   requireFunction(logger, "ctx.logger");
   return Object.freeze({
@@ -294,17 +305,18 @@ function parseEventsQuery(url: URL): EventsQuery | null {
   return { userId, cursor };
 }
 
-type WriteBody = { readonly userId: string; readonly sessionId: string | null };
+type WriteBody = { readonly userId: string; readonly second: string | null };
 
 /**
  * The JSON body of an admin POST, or null. The body is read as a stream and abandoned once it passes
- * MAX_ADMIN_BODY_BYTES; it must be strict UTF-8 JSON holding an object with exactly the members `members` names: userId,
- * a user id of 1 to 64 printable ASCII characters, and for the single revoke sessionId, 22 base64url characters. Each
+ * MAX_ADMIN_BODY_BYTES; it must be strict UTF-8 JSON holding an object with exactly these members: userId, a user id of
+ * 1 to 64 printable ASCII characters, and the route's `second` member when it has one: for the single revoke
+ * sessionId, 22 base64url characters, and for the passkey removal passkeyId, a row id of the user id's grammar. Each
  * is written once; whitespace between JSON tokens is allowed. JSON.parse keeps the last of a repeated key, so with
  * JSON's whitespace removed the text must be exactly the parsed object written again: a repeated key is refused rather
  * than guessed at.
  */
-async function readBody(request: Request, withSession: boolean): Promise<WriteBody | null> {
+async function readBody(request: Request, second: "sessionId" | "passkeyId" | null): Promise<WriteBody | null> {
   const stream = request.body;
   if (stream === null) return null;
   const reader = stream.getReader();
@@ -340,15 +352,16 @@ async function readBody(request: Request, withSession: boolean): Promise<WriteBo
   }
   if (parsed === null || typeof parsed !== "object" || Array.isArray(parsed)) return null;
   const members = Object.keys(parsed).sort();
-  const expected = withSession ? ["sessionId", "userId"] : ["userId"];
+  const expected = second === null ? ["userId"] : [second, "userId"].sort();
   if (members.length !== expected.length || members.some((member, i) => member !== expected[i])) return null;
   const record = parsed as Record<string, unknown>;
   const userId = record.userId;
-  const sessionId = withSession ? record.sessionId : null;
+  const secondValue = second === null ? null : record[second];
   if (!isUserIdText(userId)) return null;
-  if (withSession && !isId22(sessionId)) return null;
+  if (second === "sessionId" && !isId22(secondValue)) return null;
+  if (second === "passkeyId" && !isUserIdText(secondValue)) return null;
   if (text.replace(/[\t\n\r ]/g, "") !== JSON.stringify(parsed)) return null;
-  return { userId, sessionId: sessionId as string | null };
+  return { userId, second: secondValue as string | null };
 }
 
 // ---- responses, built from allow-lists ----
@@ -425,6 +438,13 @@ async function user(c: Context, url: URL): Promise<Response> {
   const view = await resolveUser(c, userId);
   if (view instanceof Response) return view;
   const { user: found, accounts } = view;
+  // With passkeys on, the user's passkeys as the user sees them, the same five fields, never a key or a counter.
+  let passkeys: { readonly passkeys: ReturnType<typeof passkeyView>[] } | null = null;
+  if (c.config.passkeys.enabled) {
+    const entries = await (c.storage.listPasskeys as Storage["listPasskeys"])(found.id);
+    if (entries === null) return refuse(c, "not_found");
+    passkeys = { passkeys: entries.map(passkeyView) };
+  }
   return success({
     user: {
       id: found.id,
@@ -443,6 +463,7 @@ async function user(c: Context, url: URL): Promise<Response> {
       linkedAt: account.linkedAt,
     })),
     isAdmin: c.admins.has(found.id),
+    ...passkeys,
   });
 }
 
@@ -502,7 +523,7 @@ function recentlyVerified(c: Context, caller: Caller): boolean {
 }
 
 async function write(c: Context, route: AdminRouteName, request: Request, caller: Caller): Promise<Response> {
-  const body = await readBody(request, route === "adminRevoke");
+  const body = await readBody(request, route === "adminRevoke" ? "sessionId" : route === "adminRemovePasskey" ? "passkeyId" : null);
   if (body === null) return refuse(c, "invalid_request");
   // The target, before any reverification: never the caller (they use their own self-service routes) and never a
   // listed admin. The request's text is compared first, with no storage call; then the id storage resolved it to, so a
@@ -515,7 +536,7 @@ async function write(c: Context, route: AdminRouteName, request: Request, caller
   const actor = caller.userId;
 
   if (route === "adminRevoke") {
-    const sessionId = body.sessionId as string;
+    const sessionId = body.second as string;
     const check = await c.storage.checkSession(sessionId);
     // The session's stored owner must be the stored target, so a session of the caller or of another admin is never
     // reached, whatever spelling named the user.
@@ -530,6 +551,21 @@ async function write(c: Context, route: AdminRouteName, request: Request, caller
   if (route === "adminRevokeAll") {
     const revoked = await c.storage.revokeAllSessions(target, actor);
     return revoked?.outcome === "revoked" ? success(DONE) : refuse(c, "not_found");
+  }
+  if (route === "adminRemovePasskey") {
+    // Like a session revoke, protective and asking no reverification; the user's last way to sign in stays, by the
+    // same rule as the user's own removal (review 14 section 8), and is 400 invalid_request.
+    const removed = await (c.storage.removePasskey as Storage["removePasskey"])({ userId: target, actorUserId: actor }, body.second as string);
+    switch (removed?.outcome) {
+      case "removed":
+        return success(DONE);
+      case "last_method":
+        return refuse(c, "invalid_request");
+      case "not_found":
+        return refuse(c, "not_found");
+      default:
+        throw new Error("removePasskey gave an outcome the storage interface does not name");
+    }
   }
 
   if (!recentlyVerified(c, caller)) return refuse(c, "reverification_required");
@@ -550,7 +586,8 @@ async function write(c: Context, route: AdminRouteName, request: Request, caller
 
 /**
  * Runs one admin route. The handler has already matched the path and method and, for a POST, passed the Origin check.
- * Answers: the reads 200 with their bodies ({users, nextCursor} or {users, truncated}; {user, accounts, isAdmin};
+ * Answers: the reads 200 with their bodies ({users, nextCursor} or {users, truncated}; {user, accounts, isAdmin}, with
+ * passkeys while they are on;
  * {sessions, truncated}; {events, users, nextCursor}), the writes 200 {done: true}; 404 not_found for a failed admin
  * check, a missing target user or a session that is not the target's; 400 invalid_request for malformed input or a
  * write on the caller or another admin; 403 reverification_required; 429 rate_limited; 503 unavailable for a throw.

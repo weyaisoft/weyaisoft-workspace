@@ -277,6 +277,20 @@ Every setting appears once, in the order the definition lists it.
 - Limits: a whole number from 1 to 86400 (1 day)
 - Description: Length in seconds of the fixed window of the `token` bucket; `rateLimits.token.limit` says what the bucket counts.
 
+#### `rateLimits.passkey_signin.limit`
+
+- Type: `integer`
+- Default: `20`
+- Limits: a whole number from 1 to 1000000
+- Description: Requests allowed per window in the `passkey_signin` bucket. Passkey sign-in completions (`POST {basePath}/passkeys/signin/verify`) per client address, each one counted before the passkey is checked, so a run of guesses from one address is stopped; only while `passkeys.enabled` is true.
+
+#### `rateLimits.passkey_signin.windowSeconds`
+
+- Type: `integer`
+- Default: `600`
+- Limits: a whole number from 1 to 86400 (1 day)
+- Description: Length in seconds of the fixed window of the `passkey_signin` bucket; `rateLimits.passkey_signin.limit` says what the bucket counts.
+
 ### `authEvents`
 
 #### `authEvents.retentionSeconds`

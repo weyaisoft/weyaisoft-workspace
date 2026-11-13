@@ -2,17 +2,20 @@
 // trace: BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0026 BRN-0027 BRN-0029 BRN-0031 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 REQ-0008 REQ-0010 REQ-0042 REQ-0052 REQ-0081 ARC-0032 IMP-0031
 // The cookie writer and reader of ARC-0032: the one module that builds every Set-Cookie header and reads every
 // auth cookie. Names, basePath and the development cookie mode come only from the validated config, whose
-// validator already limits basePath and the prefix to characters that are safe inside a cookie attribute.
+// validator already limits basePath and the prefix to characters that are safe inside a cookie attribute. The passkey
+// cookie (ARC-0075) holds one ceremony's sealed challenge under its own name, so it never stands in for the oauth one.
 
 import type { AuthConfig } from "../config/index.js";
 import { type VerifiedCandidate, verifyRefresh } from "../crypto/refresh.js";
 
-/** The four cookie names, from cookies.prefix and the development cookie mode. */
+/** The five cookie names, from cookies.prefix and the development cookie mode. */
 export interface CookieNames {
   readonly session: string;
   readonly refresh: string;
   readonly uat: string;
   readonly oauth: string;
+  /** The passkey ceremony's sealed challenge (ARC-0075). */
+  readonly passkey: string;
 }
 
 /** What sign-in, the handshake and POST {basePath}/token write: session, refresh and uat together. */
@@ -32,13 +35,14 @@ export interface SignedInCookieValues {
 }
 
 /**
- * The auth cookies of one Cookie header. session, uat and oauth are null when absent or when their name appears
- * more than once byte for byte; refresh holds every refresh value in header order.
+ * The auth cookies of one Cookie header. session, uat, oauth and passkey are null when absent or when their name
+ * appears more than once byte for byte; refresh holds every refresh value in header order.
  */
 export interface ReadCookies {
   readonly session: string | null;
   readonly uat: string | null;
   readonly oauth: string | null;
+  readonly passkey: string | null;
   readonly refresh: readonly string[];
 }
 
@@ -78,6 +82,10 @@ export interface AuthCookieJar {
   oauth(sealedAttempt: string): string;
   /** The cleared oauth cookie. */
   clearOAuth(): string;
+  /** The passkey cookie holding one ceremony's sealed challenge, Max-Age 120 (ARC-0075). */
+  passkey(sealedChallenge: string): string;
+  /** The cleared passkey cookie. */
+  clearPasskey(): string;
   /** Reads the auth cookies of a Cookie header (null or absent: no cookies). */
   read(header: string | null | undefined): ReadCookies;
   /** The refresh values carrying the session id in uat, with no storage lookup (REQ-0081 H1, H2). */
@@ -113,6 +121,8 @@ interface CookieSpec {
 }
 
 const OAUTH_MAX_AGE = 600;
+/** The passkey cookie's life: the challenge's own, PASSKEY_CHALLENGE_LIFETIME_SECONDS in the passkeys module. */
+const PASSKEY_MAX_AGE = 120;
 
 // RFC 6265 cookie-octet: visible ASCII except double quote, comma, semicolon and backslash. Anything else in a
 // value is refused rather than encoded, so a bug upstream cannot add an attribute.
@@ -183,12 +193,14 @@ export function createCookies(config: AuthConfig): AuthCookieJar {
     refresh: `${securePrefix}${prefix}_refresh`,
     uat: `${host}${prefix}_uat`,
     oauth: `${host}${prefix}_oauth`,
+    passkey: `${host}${prefix}_passkey`,
   });
 
   const session: CookieSpec = { name: names.session, path: "/", httpOnly: true };
   const refresh: CookieSpec = { name: names.refresh, path: config.basePath, httpOnly: true };
   const uat: CookieSpec = { name: names.uat, path: "/", httpOnly: false };
   const oauthSpec: CookieSpec = { name: names.oauth, path: "/", httpOnly: true };
+  const passkeySpec: CookieSpec = { name: names.passkey, path: "/", httpOnly: true };
 
   // Values reaching here are checked or built by this module; clearing writes an empty value.
   function write(spec: CookieSpec, value: string, maxAge: number): string {
@@ -229,7 +241,7 @@ export function createCookies(config: AuthConfig): AuthCookieJar {
         const value = trimSpaceTab(pair.slice(eq + 1));
         if (name === names.refresh) {
           refreshValues.push(value);
-        } else if (name === names.session || name === names.uat || name === names.oauth) {
+        } else if (name === names.session || name === names.uat || name === names.oauth || name === names.passkey) {
           counts.set(name, (counts.get(name) ?? 0) + 1);
           values.set(name, value);
         }
@@ -240,6 +252,7 @@ export function createCookies(config: AuthConfig): AuthCookieJar {
       session: single(names.session),
       uat: single(names.uat),
       oauth: single(names.oauth),
+      passkey: single(names.passkey),
       refresh: Object.freeze(refreshValues),
     });
   }
@@ -276,6 +289,8 @@ export function createCookies(config: AuthConfig): AuthCookieJar {
       Object.freeze([clear(session), clear(refresh), write(uat, SIGNED_OUT, config.session.lifetimeSeconds)]),
     oauth: (sealedAttempt: string): string => write(oauthSpec, requireValue(sealedAttempt, "the sealed attempt"), OAUTH_MAX_AGE),
     clearOAuth: (): string => clear(oauthSpec),
+    passkey: (sealedChallenge: string): string => write(passkeySpec, requireValue(sealedChallenge, "the sealed challenge"), PASSKEY_MAX_AGE),
+    clearPasskey: (): string => clear(passkeySpec),
     read,
     refreshCandidates,
     verifiedCandidates,

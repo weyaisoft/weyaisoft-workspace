@@ -287,6 +287,11 @@ describe("the Cookie header", () => {
     expect(record.rawHeaders.filter(([n]) => n === "cookie")).toEqual([["cookie", `${names.session}=abc`]]);
   });
 
+  it("forwards the passkey ceremony's cookie, which carries its challenge", async () => {
+    const record = await echoed(new Request(`${APP}/auth/echo`, { headers: { Cookie: `app_session=1; ${names.passkey}=120.sealed` } }));
+    expect(record.rawHeaders.filter(([n]) => n === "cookie")).toEqual([["cookie", `${names.passkey}=120.sealed`]]);
+  });
+
   it("sends no Cookie header when there is no evo cookie", async () => {
     const record = await echoed(new Request(`${APP}/auth/echo`, { headers: { Cookie: "app_session=1; theme=dark" } }));
     expect(record.rawHeaders.map(([n]) => n)).not.toContain("cookie");

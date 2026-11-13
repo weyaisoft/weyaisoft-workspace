@@ -5,7 +5,7 @@ This page is for a developer or security reviewer deciding whether EVO_AUTH fits
 
 ## The cookies
 
-Sign-in uses three long-lived cookies, all first-party to your app, and one short-lived cookie for the sign-in in progress. Names are shown with the default prefix `evo`. With `cookies.devMode` on (http on localhost only) the `__Host-` and `__Secure-` prefixes and the `Secure` flag are dropped.
+Sign-in uses three long-lived cookies, all first-party to your app, one short-lived cookie for the sign-in in progress and, with passkeys on, one for the passkey ceremony in progress. Names are shown with the default prefix `evo`. With `cookies.devMode` on (http on localhost only) the `__Host-` and `__Secure-` prefixes and the `Secure` flag are dropped.
 
 | Cookie | Name | Holds | Script can read it | Path |
 | --- | --- | --- | --- | --- |
@@ -13,6 +13,7 @@ Sign-in uses three long-lived cookies, all first-party to your app, and one shor
 | Refresh | `__Secure-evo_refresh` | The refresh token `{sid}.{gen}.{nonce}.{mac}`. | No (`HttpOnly`) | `{basePath}` only |
 | uat | `__Host-evo_uat` | `{signedInSeconds}.{sessionId}`, or `0` when signed out. Says whether a session exists, so a page knows to try the handshake. | Yes | `/` |
 | Sign-in (sealed) | `__Host-evo_oauth` | The sign-in attempt in progress (its state, PKCE verifier and OpenID Connect nonce among it), sealed with a key derived from `EVO_AUTH_SECRET`. Lives 600 seconds and is cleared when the sign-in finishes. | No | `/` |
+| Passkey (sealed) | `__Host-evo_passkey` | One passkey ceremony's challenge, its purpose (add, sign in or confirm) and, to add or confirm, the session id, sealed under its own name so it never opens as the sign-in cookie. Lives 120 seconds and is cleared by the ceremony's verify request, whatever its outcome. | No | `/` |
 
 An access token is verified with the public keys alone: the ES256 signature, then `iss`, `aud`, `v`, the type and limits of every other claim, and `nbf` and `exp`. A claim the verifier does not know is ignored and never returned to your code, and every claim it knows is checked as before, so a newer server can add a claim without older apps refusing its tokens.
 
@@ -59,7 +60,7 @@ Revoking a session, banning a user, signing out everywhere and deleting an accou
 
 ## The admin routes
 
-The nine routes under `{basePath}/admin/` are reachable from a browser, so they are checked on the server, in this order, on every request: the path (with `admins.userIds` empty the paths do not exist at all), the method, the Origin check for a POST, the Bearer access token, whether the token's user is in `admins.userIds`, whether the session is live in storage (not banned, not deleted, not revoked), the `admin_read` or `admin_write` bucket, the input, the target, and last, for ban, unban and delete, the recent confirmation with the provider.
+The routes under `{basePath}/admin/` (nine, and with passkeys on a tenth that removes a user's passkey) are reachable from a browser, so they are checked on the server, in this order, on every request: the path (with `admins.userIds` empty the paths do not exist at all), the method, the Origin check for a POST, the Bearer access token, whether the token's user is in `admins.userIds`, whether the session is live in storage (not banned, not deleted, not revoked), the `admin_read` or `admin_write` bucket, the input, the target, and last, for ban, unban and delete, the recent confirmation with the provider.
 
 - **A failed admin check looks like a missing path.** A missing or bad token, a user who is not listed, and a listed user whose session has ended all get the same `404 not_found` as a path that does not exist, with the same body and headers. The method and the Origin are checked first, so while `admins.userIds` lists anyone a wrong method is `405` and a POST from another origin is `403`, which shows only that the deployment lists admins. The token and list checks make no storage call; the session check makes one read whatever the reason. Admin status is never read from a token and never comes from app code: the list is in the config, and changing it needs a deploy.
 - **An admin cannot act on themselves or on another admin.** Such a write is `400 invalid_request`, decided before any confirmation with the provider, so an admin is never sent to the provider for an action that will be refused.
@@ -75,6 +76,18 @@ Linking attaches the account the browser is signed in to at the provider when th
 - **What the link start checks.** `POST {basePath}/{provider}/link` needs the Origin check, the Bearer access token, a live session and a confirmation with the provider within `reverification.maxAgeSeconds`, and counts toward `self_service`. The `GET` start refuses `intent=link` with `400 invalid_request` and sets no cookie.
 - **What the callback checks.** The usual state, PKCE and, for `oidc()`, id_token and nonce checks; then the session sealed in the attempt must still be live, its user neither banned nor deleted, and its confirmation still recent. An account another user holds, and a second account at a provider the user already has one at, are refused with `oauth_failed` and change nothing. A completed link writes only the account row and `account_linked`, never creates, switches or rotates a session, and clears the confirmation, so each link needs its own.
 - **Unlinking** is a self-service POST behind the same confirmation. The last account cannot be removed. Linking and unlinking each record an event with the user, the provider and the provider's account id, and no session id.
+
+## Passkeys
+
+With `passkeys.enabled` on, a signed-in user can add a passkey and then sign in or confirm their identity with it. The routes under `{basePath}/passkeys` follow the self-service rules: the Origin check on every POST, and for every route but sign-in the Bearer access token and a live session. With passkeys off the paths do not exist.
+
+- **The challenge lives only in the browser's cookie.** Each ceremony's 32 random bytes go out in the options and are kept only in the sealed passkey cookie, bound to the ceremony and, to add or confirm, to the session. An options request writes nothing to storage. A verify request refuses a missing, expired or foreign cookie, and clears it whatever the outcome, so a challenge is used once. A replay needs the victim's `HttpOnly` cookie and the signed response together, within 120 seconds; once the passkey's signature counter is above 0, a replayed response is refused by the counter rule as well.
+- **Verification comes before storage.** The browser's response is checked against the origin of `publicUrl` exactly and against `passkeys.rpId`, with user verification required, before any storage write. Registration asks for attestation `none`, so it trusts the authenticator for no claim about its make; the credential id inside the signed authenticator data must equal the one the browser reports, and an id longer than 1,023 bytes is refused.
+- **A passkey sign-in finds the user by the credential alone.** The credential id's SHA-256 is looked up; the user handle must be present and must be that passkey's owner, and never picks the user by itself. A banned or deleted user is refused. Every failed passkey check answers the same `400 invalid_request`, whatever the cause, and the log names the cause by a code only, never a credential id, key, counter, challenge or user id.
+- **The counter rule.** Once a passkey's stored counter is above 0, a returned counter that is not greater, 0 included, is refused as a sign the authenticator may have been cloned. A synced passkey reports 0 every time and passes.
+- **Adding a passkey uses up a recent confirmation**, exactly as linking an account does, and removing one needs a recent confirmation without using it up. A user holds at most 20 passkeys. The last way to sign in, accounts and passkeys counted together, cannot be removed by the user or by an admin; an admin removal is recorded with the admin as actor.
+- **Every passkey sign-in completion counts toward `passkey_signin`**, per client address, before the passkey is looked at.
+- **`passkeys.rpId`** may name a parent domain of `publicUrl`'s host. There is no public-suffix check: a wrong value fails safe, because the browser refuses the ceremony.
 
 ## Pending actions and the way back from the provider
 
@@ -105,7 +118,7 @@ Each directive is explained on the [TanStack Start guide](tanstack-start.md#the-
 4. **All code deployed to your Convex deployment can read the signing key and the master secret.** Treat every dependency and every function there as trusted.
 5. **A client that retries after the grace window has passed is treated as a thief.** Its session is revoked. With the window at 0, any lost response does this.
 6. **The confirm click before account deletion guards against a stray link, not against injected script.** Any script holding the access token can send the delete.
-7. **Users who share one client address can use up each other's buckets.** The per-address buckets are `callback_refusal`, `self_read` (the bucket of `GET {basePath}/me` and `GET {basePath}/sessions`) and, in hub mode, `authorize`, which counts refusals only. In hub mode the `token` bucket also counts refusals only, per client and address, so on one address it is shared only among requests that name the same app.
+7. **Users who share one client address can use up each other's buckets.** The per-address buckets are `callback_refusal`, `self_read` (the bucket of `GET {basePath}/me`, `GET {basePath}/sessions` and `GET {basePath}/passkeys`), with passkeys on `passkey_signin`, which counts every passkey sign-in completion, and, in hub mode, `authorize`, which counts refusals only. In hub mode the `token` bucket also counts refusals only, per client and address, so on one address it is shared only among requests that name the same app.
 8. **Anyone holding the master secret can forge a refresh token for a known session id and force that session's revocation.** A session id is not secret. The nonce is stored hashed, so the master secret together with a copy of the database still yields no usable token.
 9. **Changing `basePath` to a path nested under the old one signs each user out once.** The browser then sends both refresh values, and a valid old one is reuse.
 10. **A database restore from a backup signs users out.** A user holding a grace sibling issued after the backup is revoked as `refresh_reuse` instead, because that token carries the restored row's current generation with a nonce the row does not hold.
