@@ -76,6 +76,43 @@ importers:
         specifier: 8.3.8
         version: 8.3.8(@types/node@26.6.6)(esbuild@0.27.0)(jiti@2.7.0)
 
+  examples/tanstack-server:
+    dependencies:
+      '@evo-auth/core':
+        specifier: workspace:*
+        version: link:../../packages/core
+      '@evo-auth/react':
+        specifier: workspace:*
+        version: link:../../packages/react
+      '@evo-auth/server':
+        specifier: workspace:*
+        version: link:../../packages/server
+      '@tanstack/react-router':
+        specifier: 1.170.46
+        version: 1.170.46(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@tanstack/react-start':
+        specifier: 1.169.5
+        version: 1.169.5(esbuild@0.27.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(rolldown@1.2.19)(vite@8.3.8(@types/node@26.6.6)(esbuild@0.27.0)(jiti@2.7.0))
+      react:
+        specifier: 19.3.1
+        version: 19.3.1
+      react-dom:
+        specifier: 19.3.1
+        version: 19.3.1(react@19.3.1)
+    devDependencies:
+      '@types/react':
+        specifier: 19.3.0
+        version: 19.3.0
+      '@types/react-dom':
+        specifier: 19.3.0
+        version: 19.3.0(@types/react@19.3.0)
+      '@vitejs/plugin-react':
+        specifier: 6.3.0
+        version: 6.3.0(vite@8.3.8(@types/node@26.6.6)(esbuild@0.27.0)(jiti@2.7.0))
+      vite:
+        specifier: 8.3.8
+        version: 8.3.8(@types/node@26.6.6)(esbuild@0.27.0)(jiti@2.7.0)
+
   packages/convex:
     devDependencies:
       '@evo-auth/core':

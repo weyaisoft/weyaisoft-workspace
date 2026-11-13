@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": [
+          "src/styles/app.css"
+        ],
+        "createdAt": "2026-11-13T12:22:44.885Z",
+        "reason": "Approved mockup PRD/mockups/REQ-0122.html draws the fresh row's 2px inset accent bar (.table tbody tr.is-fresh td:first-child); recorded approved in REQ-0122 by the lead (DEC-0001); build-as-drawn rule"
+      }
+    ]
+  }
+}
