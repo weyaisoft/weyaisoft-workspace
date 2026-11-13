@@ -18,7 +18,7 @@ export async function usersCommand(io: CliIo, action: UsersAction, id: string, o
   const loaded = await loadServerOptions(io.cwd, optionsFile);
   const adapter = openExistingDatabase(loaded, `users ${action}`);
   try {
-    const api = createAuthApi(adapter.operations(operationContext(io, loaded, adapter)));
+    const api = createAuthApi(adapter.operations(operationContext(loaded, adapter)));
     const notFound = new Refusal(`No user has the id ${id}.`);
     switch (action) {
       case "ban": {

@@ -9,10 +9,10 @@
 import { existsSync } from "node:fs";
 import { basename } from "node:path";
 import { isValidatedConfig, type AuthConfig } from "@evo-auth/core";
-import type { Hooks, OperationContext, StorageSettings } from "@evo-auth/core/storage";
+import type { Hooks, OperationContext } from "@evo-auth/core/storage";
+import { storageSettings } from "../server/create-server.js";
 import { openSqliteStorage, type SqliteAdapter } from "../storage/adapter.js";
-import { createWebhooks, readWebhookEndpoints } from "../webhooks/index.js";
-import type { CliIo } from "./main.js";
+import { createWebhooks, readWebhookEndpointsUnsigned } from "../webhooks/index.js";
 import type { LoadedOptions } from "./options.js";
 import { Refusal } from "./refusal.js";
 
@@ -47,29 +47,18 @@ export function openExistingDatabase(loaded: LoadedOptions, command: string): Sq
   }
 }
 
-/** The settings the flows read, each from the setting its StorageSettings doc names, as the server derives them. */
-function storageSettings(config: AuthConfig): StorageSettings {
-  const { sign_in_account: signIn, session_refresh: refresh } = config.rateLimits;
-  return Object.freeze({
-    sessionLifetimeSeconds: config.session.lifetimeSeconds,
-    refreshReuseGraceSeconds: config.refresh.reuseGraceSeconds,
-    authEventsRetentionSeconds: config.authEvents.retentionSeconds,
-    signInAccountLimit: Object.freeze({ limit: signIn.limit, windowSeconds: signIn.windowSeconds }),
-    sessionRefreshLimit: Object.freeze({ limit: refresh.limit, windowSeconds: refresh.windowSeconds }),
-  });
-}
-
 /**
- * The context the server's operations run with, for a command that changes users: a missing or malformed webhook secret
- * refuses it, naming the variable, as it refuses the server.
+ * The context the server's operations run with, for a command that changes users. Each webhook endpoint's id and URL are
+ * checked as the server checks them, so the delivery rows are written for the same endpoints. No secret is read: a
+ * secret is needed to sign a delivery, which only the running server does.
  */
-export function operationContext(io: CliIo, loaded: LoadedOptions, adapter: SqliteAdapter): OperationContext {
+export function operationContext(loaded: LoadedOptions, adapter: SqliteAdapter): OperationContext {
   const config = validatedConfig(loaded);
   let webhooks: ReturnType<typeof createWebhooks>;
   try {
     webhooks = createWebhooks({
       storage: adapter,
-      endpoints: readWebhookEndpoints(loaded.options.webhooks, io.env),
+      endpoints: readWebhookEndpointsUnsigned(loaded.options.webhooks),
       hooks: (loaded.options.hooks ?? {}) as Hooks,
       logger: () => undefined,
     });

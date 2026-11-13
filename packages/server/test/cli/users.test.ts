@@ -1,8 +1,8 @@
 // trace: BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0029 BRN-0031 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 BRN-0067 BRN-0068 BRN-0069 BRN-0070 BRN-0071 BRN-0072 BRN-0073 BRN-0074 BRN-0075 BRN-0076 BRN-0077 BRN-0078 BRN-0079 BRN-0082 BRN-0083 BRN-0094 BRN-0095 BRN-0096 REQ-0116 REQ-0121 REQ-0123 ARC-0061 ARC-0067 IMP-0078 TST-0118
 // TST-0118 (users): users ban, unban and delete run core's own operation on the database the options name, with the
-// server's operation context, so a ban writes its user.updated delivery row for each endpoint and sends nothing. No
-// command takes the lease, runs a job or starts the delivery loop; each works while a server holds the lease and while
-// none runs. An unknown id prints that and exits 1.
+// server's operation context, so a ban writes its user.updated delivery row for each endpoint, without needing the
+// endpoint's secret, and sends nothing. No command takes the lease, runs a job or starts the delivery loop; each works
+// while a server holds the lease and while none runs. An unknown id prints that and exits 1.
 
 import { existsSync } from "node:fs";
 import { join } from "node:path";
@@ -118,12 +118,15 @@ describe("evo-auth-server users", () => {
     expect(await running.finished).toBe(0);
   });
 
-  it("refuses a webhook endpoint with no secret, naming the variable, and changes nothing", async () => {
+  it("needs no webhook secret: an endpoint with none in the environment still gets its user.updated row", async () => {
     const live = await liveProject({ webhooks: [{ id: "app", url: "http://127.0.0.1:9/hook" }], withoutSecret: ["app"] });
+    expect(live.env["EVO_AUTH_WEBHOOK_APP_SECRET"]).toBeUndefined();
     const id = await seedUser(live);
     const result = await runWith(live.dir, { env: live.env }, "users", "ban", id);
-    expect(result).toEqual({ code: 1, out: "", err: "webhooks: EVO_AUTH_WEBHOOK_APP_SECRET is not set; each webhook endpoint needs its secret." });
-    expect((await userRow(live, id)).bannedAt).toBeNull();
+    expect(result.code).toBe(0);
+    expect(result.err).toBe("");
+    expect((await userRow(live, id)).bannedAt).not.toBeNull();
+    expect(deliveries(live)).toEqual([{ endpointId: "app", type: "user.updated", state: "pending", attempts: 0 }]);
   });
 
   it("refuses a path with no database file, and does not create one", async () => {

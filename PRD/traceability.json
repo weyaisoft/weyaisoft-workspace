@@ -4052,7 +4052,7 @@
           "review_note": "Marking IMP-0042 and IMP-0025"
         }
       ],
-      "reviewed_sha256": "16dfdec972d4c6f0e5373564002dd8052fab28240e087da4d16fcc37e22aab70"
+      "reviewed_sha256": "2954022fdc9ebacd3f970771966baa38f90c66028ebc0c718e1db587fad2e4ec"
     },
     {
       "path": "docs/configuration.md",
@@ -99604,7 +99604,7 @@
           "review_note": "Mapped when the file was added; reviewed against revision 2."
         }
       ],
-      "reviewed_sha256": "be1a3fe3ee4c0a96595a7650234f0135fcd970f0892855255f2e50c0e3ac08d9"
+      "reviewed_sha256": "c6c11d4d9b7e37236318bc002fd267e72860dd9859ecb3f250fcde3acd2331a3"
     },
     {
       "path": "packages/server/src/cli/start.ts",
@@ -100342,7 +100342,7 @@
           "review_note": "Mapped when the file was added; reviewed against revision 2."
         }
       ],
-      "reviewed_sha256": "68e9baf5c96c714b9b51689f605d7c9b0364e8dcb2ad60f6c3f97ea86cdc7d4d"
+      "reviewed_sha256": "46f834a1c81f883aeab0f30353ba14bad1f991c3b744ff42058f46e7fb281079"
     },
     {
       "path": "packages/server/src/cli/webhooks.ts",
@@ -101858,7 +101858,7 @@
           "review_note": "IMP-0077, TST-0115 and TST-0116 marked implemented on 2026-11-13"
         }
       ],
-      "reviewed_sha256": "b82624162fea868ed143e656b2aa14b96a02e11c4be558e55950d6715ce0d8df"
+      "reviewed_sha256": "021e66b34d2303d3245ca3f9c9af2a16a9f908e8008b44dbd4b5b27501f897a2"
     },
     {
       "path": "packages/server/src/server/glue.ts",
@@ -104676,7 +104676,7 @@
           "review_note": "Mapped when the file was added; reviewed against revision 2."
         }
       ],
-      "reviewed_sha256": "6e1203246c3dc1a07bed4716b2e2a79e7fd8935198efd7b1a228784e782cbdd1"
+      "reviewed_sha256": "b54ba57b556a5f88bb7a9cc02f953d55a05ac20e6407887020956305f1cccc6b"
     },
     {
       "path": "packages/server/test/cli/webhooks.test.ts",
@@ -393440,7 +393440,7 @@
           "review_note": "IMP-0077, TST-0115 and TST-0116 marked implemented on 2026-11-13"
         }
       ],
-      "reviewed_sha256": "2e36c15f372409f847aa0cf8865196a45c76aceec3b38d78b1a668c796a2d246"
+      "reviewed_sha256": "bacfba47a3d27484c00ce7f2bef9c207da07fe3bf9434933b1a7b157b4ab8220"
     },
     {
       "path": "packages/server/src/webhooks/index.ts",
@@ -393804,7 +393804,7 @@
           "review_note": "IMP-0077, TST-0115 and TST-0116 marked implemented on 2026-11-13"
         }
       ],
-      "reviewed_sha256": "115e0635e600b3fa9bf8888bac70ed1cec189d2557cb5fbfbb0de96abc390066"
+      "reviewed_sha256": "20a55d9ee506b588f3f32d8686f29f275b08c38c687d31550a125e41f02ba074"
     },
     {
       "path": "packages/server/src/webhooks/outbox.ts",

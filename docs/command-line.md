@@ -10,7 +10,7 @@ evo-auth --help
 
 | Command | What it does |
 | --- | --- |
-| `init` | Writes `evo-auth.config.ts` and `.env.example`, writes a new `EVO_AUTH_SECRET` to the env file, and prints the command that installs the release tarballs. |
+| `init` | Writes `evo-auth.config.ts` and `.env.example`, writes a new `EVO_AUTH_SECRET` to the env file, and prints the command that installs the release tarballs. With `--server` it also writes the server options file. |
 | `keys generate` | Makes a signing key and writes `EVO_AUTH_SIGNING_KEY` and `EVO_AUTH_PUBLIC_KEYS` to the env file. |
 | `keys rotate` | Stages a new signing key. Signing does not change. |
 | `keys activate <kid>` | Moves signing to the staged key, after you type `yes`. Also the rollback. |
@@ -35,12 +35,14 @@ Name the file with `--file`, not with Node's `--env-file`. Node loads a file nam
 ## `evo-auth init`
 
 ```
-evo-auth init [--from <where>] [--file <file>] [--hub <url>]
+evo-auth init [--from <where>] [--file <file>] [--hub <url>] [--server]
 ```
 
 - `--from <where>`: where the tarballs are. An `http` or `https` URL prefix (no user name, password, query or fragment), or a folder. The default is the current folder.
 - `--file <file>`: the env file for the master secret. The default is `.env.local`.
 - `--hub <url>`: `Sign in through the shared sign-in server at <url>, its publicUrl: the config lists evoHub({ url }) instead of github(), and .env.example has no provider variable.` `<url>` is the server's own `publicUrl`: an `https` URL, or `http` on a loopback host (`localhost`, `127.0.0.0/8` or `[::1]`) for development, made of its origin followed by its `basePath`, such as `https://auth.example.com/auth`. It must have that path, with no trailing slash, no user name, password, query or fragment, and be written as a URL parser writes it back (lower-case scheme and host, no default port, no `.` or `..` segment). See [evoHub()](providers.md#evohub-the-shared-sign-in-server).
+
+- `--server`: a project that runs `@evo-auth/server`. It also writes `evo-auth.server.mjs`, the options file every `evo-auth-server` command reads (see [`evo-auth-server`](#evo-auth-server)), and the install command it prints is for the server package. It cannot be combined with `--convex`, which a server project has no use for. An existing `evo-auth.server.mjs` is refused like the other files.
 
 It checks everything first, and refuses, changing nothing, when:
 
@@ -206,7 +208,7 @@ evo-auth-server --help
 | `webhooks failed` | Lists the webhook deliveries that gave up: id, endpoint, event type, when first tried (UTC) and attempts. |
 | `webhooks redeliver <id>` | Makes a failed delivery due again, with the same id. A delivery that is unknown, or not failed, is refused. |
 
-A user id may start with a hyphen; an id that starts with two hyphens follows a lone `--`, as in `evo-auth-server users ban -- --abc`. Only `start` takes the lease or runs jobs and deliveries. The `users` and `webhooks redeliver` commands write their rows and never send them: the running server's delivery loop and job runner do that.
+A user id may start with a hyphen; an id that starts with two hyphens follows a lone `--`, as in `evo-auth-server users ban -- --abc`. Only `start` takes the lease or runs jobs and deliveries. The `users` and `webhooks redeliver` commands write their rows and never send them: the running server's delivery loop and job runner do that. A `users` command checks each webhook endpoint's id and URL but needs no webhook secret, because only the running server signs; `start` and `check` do read the secrets.
 
 **Exit codes:** `0` done, `1` refused or failed (for `check`, something is missing or wrong), `2` unknown command or option. No command prints a secret.
 
