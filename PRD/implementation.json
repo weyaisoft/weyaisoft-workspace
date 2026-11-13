@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 48,
+  "revision": 49,
   "document": "implementation_plan",
   "status": "accepted",
   "title": "Implementation Plan",
@@ -20508,8 +20508,8 @@
         {
           "id": "REQ-0092",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0092 r2: a provider has six required members and an optional seventh, endpoints, which validateConfig checks. Carried here in this pass."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0092 r3: oidc()'s tokenAuth with \"none\" made only by the evoHub() preset, and check expecting none for the preset; it is implemented and keeps its wording, the exception being IMP-0068's."
         },
         {
           "id": "REQ-0094",
@@ -20520,14 +20520,14 @@
         {
           "id": "ARC-0040",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Read ARC-0040 r2: six required members and an optional seventh, endpoints; the shared request module and the 1 MiB cap; the token-answer rule; the profile mapping through own members. Carried here in this pass."
+          "reviewed_revision": 3,
+          "review_note": "Read ARC-0040 r3: oidc() gains tokenAuth, \"basic\" only from an app, \"none\" reachable only through evoHub() (ARC-0054); it is implemented and keeps its wording, the exception being IMP-0068's."
         },
         {
           "id": "ARC-0043",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Read ARC-0043 r2 (records pass 13): check compares and reports only providers oidc() marked, and reports a marked one whose settings it cannot read (BRN-0081 ruling 3, ac41679); no change needed here."
+          "reviewed_revision": 3,
+          "review_note": "Read ARC-0043 r3: createAuth and check skip the naming rule for a provider the evoHub() preset made, and check expects none for it; it is implemented and keeps its wording, the exception being IMP-0068's."
         },
         {
           "id": "IMP-0011",
@@ -20669,14 +20669,14 @@
         {
           "id": "REQ-0092",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0092 r2: a provider has six required members and an optional seventh, endpoints, which validateConfig checks. Carried here in this pass."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0092 r3: oidc()'s tokenAuth with \"none\" made only by the evoHub() preset, and check expecting none for the preset; it is implemented and keeps its wording, the exception being IMP-0068's."
         },
         {
           "id": "ARC-0040",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Read ARC-0040 r2: six required members and an optional seventh, endpoints; the shared request module and the 1 MiB cap; the token-answer rule; the profile mapping through own members. Carried here in this pass."
+          "reviewed_revision": 3,
+          "review_note": "Read ARC-0040 r3: oidc() gains tokenAuth, \"basic\" only from an app, \"none\" reachable only through evoHub() (ARC-0054); it is implemented and keeps its wording, the exception being IMP-0068's."
         },
         {
           "id": "ARC-0049",
@@ -20800,8 +20800,8 @@
         {
           "id": "REQ-0092",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0092 r2: a provider has six required members and an optional seventh, endpoints, which validateConfig checks. Carried here in this pass."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0092 r3: oidc()'s tokenAuth with \"none\" made only by the evoHub() preset, and check expecting none for the preset; it is implemented and keeps its wording, the exception being IMP-0068's."
         },
         {
           "id": "REQ-0093",
@@ -20818,8 +20818,8 @@
         {
           "id": "ARC-0040",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Read ARC-0040 r2: six required members and an optional seventh, endpoints; the shared request module and the 1 MiB cap; the token-answer rule; the profile mapping through own members. Carried here in this pass."
+          "reviewed_revision": 3,
+          "review_note": "Read ARC-0040 r3: oidc() gains tokenAuth, \"basic\" only from an app, \"none\" reachable only through evoHub() (ARC-0054); it is implemented and keeps its wording, the exception being IMP-0068's."
         },
         {
           "id": "ARC-0041",
@@ -20836,8 +20836,8 @@
         {
           "id": "ARC-0043",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Read ARC-0043 r2 (records pass 13): check compares and reports only providers oidc() marked, and reports a marked one whose settings it cannot read (BRN-0081 ruling 3, ac41679); this item is updated to match where it states the same thing."
+          "reviewed_revision": 3,
+          "review_note": "Read ARC-0043 r3: createAuth and check skip the naming rule for a provider the evoHub() preset made, and check expects none for it; it is implemented and keeps its wording, the exception being IMP-0068's."
         },
         {
           "id": "ARC-0049",
@@ -21001,8 +21001,8 @@
         {
           "id": "ARC-0040",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Read ARC-0040 r2: six required members and an optional seventh, endpoints; the shared request module and the 1 MiB cap; the token-answer rule; the profile mapping through own members. Carried here in this pass."
+          "reviewed_revision": 3,
+          "review_note": "Read ARC-0040 r3: oidc() gains tokenAuth, \"basic\" only from an app, \"none\" reachable only through evoHub() (ARC-0054); it is implemented and keeps its wording, the exception being IMP-0068's."
         },
         {
           "id": "IMP-0059",
@@ -21946,8 +21946,8 @@
         {
           "id": "REQ-0092",
           "relation": "verifies",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0092 r2: a provider has six required members and an optional seventh, endpoints, which validateConfig checks. Carried here in this pass."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0092 r3: oidc()'s tokenAuth with \"none\" made only by the evoHub() preset, and check expecting none for the preset; it is implemented and keeps its wording, the exception being IMP-0068's."
         },
         {
           "id": "REQ-0094",
@@ -22070,8 +22070,8 @@
         {
           "id": "REQ-0092",
           "relation": "verifies",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0092 r2: a provider has six required members and an optional seventh, endpoints, which validateConfig checks. Carried here in this pass."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0092 r3: oidc()'s tokenAuth with \"none\" made only by the evoHub() preset, and check expecting none for the preset; it is implemented and keeps its wording, the exception being IMP-0068's."
         },
         {
           "id": "IMP-0058",
@@ -22194,8 +22194,8 @@
         {
           "id": "REQ-0092",
           "relation": "verifies",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0092 r2: a provider has six required members and an optional seventh, endpoints, which validateConfig checks. Carried here in this pass."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0092 r3: oidc()'s tokenAuth with \"none\" made only by the evoHub() preset, and check expecting none for the preset; it is implemented and keeps its wording, the exception being IMP-0068's."
         },
         {
           "id": "IMP-0059",
@@ -22435,8 +22435,8 @@
         {
           "id": "REQ-0092",
           "relation": "verifies",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0092 r2: a provider has six required members and an optional seventh, endpoints, which validateConfig checks. No change needed here."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0092 r3: oidc()'s tokenAuth with \"none\" made only by the evoHub() preset, and check expecting none for the preset; it is implemented and keeps its wording, the exception being IMP-0068's."
         },
         {
           "id": "IMP-0059",

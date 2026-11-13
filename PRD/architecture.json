@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0003",
-  "revision": 32,
+  "revision": 33,
   "document": "architecture",
   "status": "accepted",
   "title": "Architecture",
@@ -5544,10 +5544,10 @@
     },
     {
       "id": "ARC-0040",
-      "revision": 2,
+      "revision": 3,
       "kind": "component",
       "title": "Provider module: oauth2(), oidc(), the public Provider type and the conformance rule",
-      "description": "In packages/core/src/providers (review 11 A1, A2, A5, A7). Public type: @evo-auth/core exports the type Provider (and the input and result types it names) from packages/core/src/providers/types.ts; ARC-0009's shape stays, with these changes (chosen by the records pass, so that one shape serves all three kinds): kind is \"oauth2\" or \"oidc\"; authorizationUrl takes {clientId, state, codeChallenge, redirectUri, nonce, reauthenticate}, where reauthenticate (true for the reverify and link intents) replaces prompt?: \"select_account\" and each provider turns it into its own parameters (github() select_account, oidc() prompt=login and max_age=0, oauth2() nothing), and nonce is ignored by a provider that is not OIDC; ProviderTokens is {accessToken, idToken?}; fetchProfile(tokens, context) takes context {clientId, nonce, nowSeconds, clockSkewSeconds, reauthenticatedAfter}, reauthenticatedAfter being the reverify start in seconds or null; ProviderProfile gains email? and emailVerified? (ARC-0044). Factories, each in its own file (oauth2.ts, oidc.ts), return a frozen provider object with the options of review 11 A2. oauth2({id, label, authorizationEndpoint, tokenEndpoint, userinfoEndpoint, scopes?, tokenAuth?, profile}): authorize with response_type=code, client_id, redirect_uri, scope (space-joined, left out when empty; scopes default empty, chosen by the records pass), state, code_challenge and code_challenge_method=S256; token exchange as a form POST with grant_type=authorization_code, code, redirect_uri and code_verifier, the client credentials by HTTP Basic (client_secret_basic, the default) or in the body (client_secret_post), Accept: application/json, requiring a JSON object with no error member, a non-empty access_token and a token_type of bearer in any case (as built by IMP-0058); profile by GET userinfoEndpoint with the bearer token, each field read through its claim path (identifiers joined by dots); each claim path is read through own members only, so a path through __proto__ or constructor finds nothing; providerUserId must be text of 1 to 255 characters, used as it is, or a safe integer (zero and negative included), written as decimal text; login, name and avatarUrl are kept only when non-empty text. oidc({id, label, issuer, authorizationEndpoint, tokenEndpoint, jwksUri, userinfoEndpoint?, scopes?, profile?}): the same authorize parameters plus nonce, scopes default openid profile email and must include openid; client_secret_basic only (chosen by the records pass: A2 gives oidc no tokenAuth option); the token response must carry an id_token, checked by ARC-0041; providerUserId is the id_token's sub; the other fields default to the claims preferred_username (login), name, picture (avatarUrl), email and email_verified, overridable through profile; with userinfoEndpoint set, the user-info response's sub must equal the id_token's and its fields take priority over the id_token's (Clerk's order, BRN-0071). Checks are in two places (review 11 section D). The factory refuses its own options at the call, with a TypeError naming the option and never its value, an id outside the grammar of ARC-0043, an endpoint that is not an absolute https: URL or http: URL on a loopback host, or that carries a user name, password, fragment or query, a scope containing whitespace, an oidc scope list without openid, a claim path that is not identifiers joined by dots, and emailVerified mapped to the constant true; the provider object carries a frozen data member endpoints, the list of its URLs, and validateConfig (ARC-0004) checks every provider's generic shape, whichever way it was made, because an app's own object never passes through a factory: the id grammar of ARC-0043, the label rules (required non-empty text with no control character), the six required members (id, kind \"oauth2\" or \"oidc\", label, and the functions authorizationUrl, exchangeCode and fetchProfile) with their types, the optional seventh, endpoints, and duplicate ids, naming the provider, and it refuses any other member; it also refuses a loopback http: endpoint in a provider's endpoints list unless cookies.devMode is on. Every request a factory makes goes through the shared module packages/core/src/providers/request.ts, which github() also uses (IMP-0058), and follows ARC-0009's rules, the 1 MiB response cap included (BRN-0080 ruling 3): redirect: \"error\", the one 10-second timeout, an explicit User-Agent, the client secret sent only to the token endpoint, and every provider or network failure the one oauth_failed carrying no code, verifier, secret, token or response text. Conformance rule: github(), oauth2() and oidc() each pass the one provider conformance suite of ARC-0049. A provider object of the app's own is trusted app code: it gets the input above and its own credentials (providerCredentials(id)) and nothing else, no storage, cookie, session, master secret or other provider's credentials; core makes state, the PKCE verifier and challenge and the nonce, seals the attempt, completes sign-in and makes the session whatever it does; a function of it that throws, returns a promise that rejects, or returns a value of the wrong shape is caught by core and becomes oauth_failed, logged by event name only; its profile is bounded and filtered by the callback as every profile is (ARC-0009). Validation of a custom object is ARC-0004's rule (own data properties, functions kept by reference) plus the generic shape above.",
+      "description": "In packages/core/src/providers (review 11 A1, A2, A5, A7). Public type: @evo-auth/core exports the type Provider (and the input and result types it names) from packages/core/src/providers/types.ts; ARC-0009's shape stays, with these changes (chosen by the records pass, so that one shape serves all three kinds): kind is \"oauth2\" or \"oidc\"; authorizationUrl takes {clientId, state, codeChallenge, redirectUri, nonce, reauthenticate}, where reauthenticate (true for the reverify and link intents) replaces prompt?: \"select_account\" and each provider turns it into its own parameters (github() select_account, oidc() prompt=login and max_age=0, oauth2() nothing), and nonce is ignored by a provider that is not OIDC; ProviderTokens is {accessToken, idToken?}; fetchProfile(tokens, context) takes context {clientId, nonce, nowSeconds, clockSkewSeconds, reauthenticatedAfter}, reauthenticatedAfter being the reverify start in seconds or null; ProviderProfile gains email? and emailVerified? (ARC-0044). Factories, each in its own file (oauth2.ts, oidc.ts), return a frozen provider object with the options of review 11 A2. oauth2({id, label, authorizationEndpoint, tokenEndpoint, userinfoEndpoint, scopes?, tokenAuth?, profile}): authorize with response_type=code, client_id, redirect_uri, scope (space-joined, left out when empty; scopes default empty, chosen by the records pass), state, code_challenge and code_challenge_method=S256; token exchange as a form POST with grant_type=authorization_code, code, redirect_uri and code_verifier, the client credentials by HTTP Basic (client_secret_basic, the default) or in the body (client_secret_post), Accept: application/json, requiring a JSON object with no error member, a non-empty access_token and a token_type of bearer in any case (as built by IMP-0058); profile by GET userinfoEndpoint with the bearer token, each field read through its claim path (identifiers joined by dots); each claim path is read through own members only, so a path through __proto__ or constructor finds nothing; providerUserId must be text of 1 to 255 characters, used as it is, or a safe integer (zero and negative included), written as decimal text; login, name and avatarUrl are kept only when non-empty text. oidc({id, label, issuer, authorizationEndpoint, tokenEndpoint, jwksUri, userinfoEndpoint?, scopes?, profile?, tokenAuth?}): the same authorize parameters plus nonce, scopes default openid profile email and must include openid; tokenAuth takes only \"basic\" from an app, client_secret_basic, the default, and any other value, \"none\" included, is refused with a TypeError naming tokenAuth; \"none\", a public client's exchange with client_id in the body and no secret, is reachable only through the evoHub() preset (ARC-0054; review 12 section 3 changed what was A2's oidc with no tokenAuth option, as built by IMP-0068); the token response must carry an id_token, checked by ARC-0041; providerUserId is the id_token's sub; the other fields default to the claims preferred_username (login), name, picture (avatarUrl), email and email_verified, overridable through profile; with userinfoEndpoint set, the user-info response's sub must equal the id_token's and its fields take priority over the id_token's (Clerk's order, BRN-0071). Checks are in two places (review 11 section D). The factory refuses its own options at the call, with a TypeError naming the option and never its value, an id outside the grammar of ARC-0043, an endpoint that is not an absolute https: URL or http: URL on a loopback host, or that carries a user name, password, fragment or query, a scope containing whitespace, an oidc scope list without openid, a claim path that is not identifiers joined by dots, and emailVerified mapped to the constant true; the provider object carries a frozen data member endpoints, the list of its URLs, and validateConfig (ARC-0004) checks every provider's generic shape, whichever way it was made, because an app's own object never passes through a factory: the id grammar of ARC-0043, the label rules (required non-empty text with no control character), the six required members (id, kind \"oauth2\" or \"oidc\", label, and the functions authorizationUrl, exchangeCode and fetchProfile) with their types, the optional seventh, endpoints, and duplicate ids, naming the provider, and it refuses any other member; it also refuses a loopback http: endpoint in a provider's endpoints list unless cookies.devMode is on. Every request a factory makes goes through the shared module packages/core/src/providers/request.ts, which github() also uses (IMP-0058), and follows ARC-0009's rules, the 1 MiB response cap included (BRN-0080 ruling 3): redirect: \"error\", the one 10-second timeout, an explicit User-Agent, the client secret sent only to the token endpoint, and every provider or network failure the one oauth_failed carrying no code, verifier, secret, token or response text. Conformance rule: github(), oauth2() and oidc() each pass the one provider conformance suite of ARC-0049. A provider object of the app's own is trusted app code: it gets the input above and its own credentials (providerCredentials(id)) and nothing else, no storage, cookie, session, master secret or other provider's credentials; core makes state, the PKCE verifier and challenge and the nonce, seals the attempt, completes sign-in and makes the session whatever it does; a function of it that throws, returns a promise that rejects, or returns a value of the wrong shape is caught by core and becomes oauth_failed, logged by event name only; its profile is bounded and filtered by the callback as every profile is (ARC-0009). Validation of a custom object is ARC-0004's rule (own data properties, functions kept by reference) plus the generic shape above.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -5612,8 +5612,8 @@
         {
           "id": "REQ-0092",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0092 r2: a provider has six required members and an optional seventh, endpoints, which validateConfig checks. Carried here in this pass."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0092 r3: oidc()'s tokenAuth with \"none\" made only by the evoHub() preset, and check expecting none for the preset; no change here."
         },
         {
           "id": "REQ-0095",
@@ -5649,6 +5649,10 @@
         {
           "revision": 2,
           "summary": "Records pass 12 (IMP-0058 as built, BRN-0080 ruling 3): a provider has six required members and an optional seventh, endpoints; the shared request module; the token-answer rule; the profile mapping through own members, with zero and negative safe integers accepted."
+        },
+        {
+          "revision": 3,
+          "summary": "Records pass 16 (lead addition): oidc() has a tokenAuth option whose only value an app may pass is \"basic\"; \"none\" is refused from app code and reachable only through the evoHub() preset (ARC-0054). Replaces the sentence saying A2 gives oidc no tokenAuth option; review 12 section 3 changed it, built by IMP-0068 (packages/core/src/providers/oidc.ts)."
         }
       ]
     },
@@ -5734,8 +5738,8 @@
         {
           "id": "ARC-0040",
           "relation": "depends_on",
-          "reviewed_revision": 2,
-          "review_note": "Read ARC-0040 r2: six required members and an optional seventh, endpoints; the shared request module and the 1 MiB cap; the token-answer rule; the profile mapping through own members. No change needed here."
+          "reviewed_revision": 3,
+          "review_note": "Read ARC-0040 r3: oidc() gains tokenAuth, \"basic\" only from an app, \"none\" reachable only through evoHub() (ARC-0054); no change here."
         },
         {
           "id": "ARC-0003",
@@ -5862,10 +5866,10 @@
     },
     {
       "id": "ARC-0043",
-      "revision": 2,
+      "revision": 3,
       "kind": "interface",
       "title": "Credential naming rule: definition, secrets, createAuth, init and check",
-      "description": "Review 11 A4. packages/core/src/config/definition.ts drops PROVIDER_CREDENTIALS and exports PROVIDER_ID_PATTERN, ^[a-z][a-z0-9]{1,31}$, and providerCredentialNames(id), which returns {clientId: \"EVO_AUTH_\" + ID + \"_CLIENT_ID\", clientSecret: \"EVO_AUTH_\" + ID + \"_CLIENT_SECRET\"} with the id upper-cased and throws a TypeError for an id outside the pattern; neither is a root export. The definition table has one row for each of the two patterns, EVO_AUTH_{ID}_CLIENT_ID and EVO_AUTH_{ID}_CLIENT_SECRET, role auth, with doc text saying the id is the provider's id in upper case, and the generated reference shows the pattern once (ARC-0039). Secrets (ARC-0031): only the auth role's object has providerCredentials(id); it derives the two names, reads each by property read on the env object fromEnv was given, the first time it is asked for that id within one createAuth instance, which is built per request (Convex keeps no module state), and from then on, within that instance, returns the same frozen {clientId, clientSecret} for that id; nothing is cached across requests (review 11 section D); it returns null when both are unset and throws a SecretsError naming the one that is missing when only one is set, and an empty value is refused as fromEnv refuses one (chosen by the records pass: fromEnv has no config, so it cannot know the ids at load time, and it must not enumerate the environment, REQ-0056). createAuth asks for every configured provider's credentials at creation and refuses, naming both variables and neither value, a provider whose credentials are null. evo-auth init writes both variables, empty, into .env.example for each provider of the config skeleton it writes (github() today). evo-auth check derives the names for each configured provider and reports any missing one by name; for each provider oidc() made (each fetchProfile oidc() makes carries the mark Symbol.for(\"evo-auth.oidc\"), and its settings are found through the provider module) it also fetches {issuer}/.well-known/openid-configuration and reports, by name, an issuer, authorization_endpoint, token_endpoint, jwks_uri or userinfo_endpoint that differs from the configured value, reports a document whose token_endpoint_auth_methods_supported is present without client_secret_basic, the only method oidc() uses (review 11 section D), and reports a document it cannot read; a provider that carries the mark but whose settings this copy cannot read (another copy of the package's oidc() made it) is reported as not compared; each is a problem that makes check exit 1. A provider the app wrote itself, of any kind, and an oidc() provider whose fetchProfile was replaced carry no mark and are neither compared nor reported (BRN-0081 ruling 3, merged as ac41679). The command line still holds no deployment credentials.",
+      "description": "Review 11 A4. packages/core/src/config/definition.ts drops PROVIDER_CREDENTIALS and exports PROVIDER_ID_PATTERN, ^[a-z][a-z0-9]{1,31}$, and providerCredentialNames(id), which returns {clientId: \"EVO_AUTH_\" + ID + \"_CLIENT_ID\", clientSecret: \"EVO_AUTH_\" + ID + \"_CLIENT_SECRET\"} with the id upper-cased and throws a TypeError for an id outside the pattern; neither is a root export. The definition table has one row for each of the two patterns, EVO_AUTH_{ID}_CLIENT_ID and EVO_AUTH_{ID}_CLIENT_SECRET, role auth, with doc text saying the id is the provider's id in upper case, and the generated reference shows the pattern once (ARC-0039). Secrets (ARC-0031): only the auth role's object has providerCredentials(id); it derives the two names, reads each by property read on the env object fromEnv was given, the first time it is asked for that id within one createAuth instance, which is built per request (Convex keeps no module state), and from then on, within that instance, returns the same frozen {clientId, clientSecret} for that id; nothing is cached across requests (review 11 section D); it returns null when both are unset and throws a SecretsError naming the one that is missing when only one is set, and an empty value is refused as fromEnv refuses one (chosen by the records pass: fromEnv has no config, so it cannot know the ids at load time, and it must not enumerate the environment, REQ-0056). createAuth asks for every configured provider's credentials at creation, except a provider the evoHub() preset made (isEvoHubProvider: the identity of one evoHub() call, ARC-0054), which has none to ask for since its client id is the origin of the app's publicUrl and it has no secret; it refuses, naming both variables and neither value, a provider whose credentials are null. evo-auth init writes both variables, empty, into .env.example for each provider of the config skeleton it writes (github(); none with --hub, whose skeleton lists only the preset). evo-auth check derives the names for each configured provider but the preset, which the naming rule skips in the same way, and reports any missing one by name; for each provider oidc() made (each fetchProfile oidc() makes carries the mark Symbol.for(\"evo-auth.oidc\"), and its settings are found through the provider module) it also fetches {issuer}/.well-known/openid-configuration and reports, by name, an issuer, authorization_endpoint, token_endpoint, jwks_uri or userinfo_endpoint that differs from the configured value, reports a document whose token_endpoint_auth_methods_supported is present without client_secret_basic, the only method oidc() uses (review 11 section D), or, for the preset, a list that is absent or lacks none (ARC-0054), and reports a document it cannot read; a provider that carries the mark but whose settings this copy cannot read (another copy of the package's oidc() made it) is reported as not compared; each is a problem that makes check exit 1. A provider the app wrote itself, of any kind, and an oidc() provider whose fetchProfile was replaced carry no mark and are neither compared nor reported (BRN-0081 ruling 3, merged as ac41679). The command line still holds no deployment credentials.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -5934,8 +5938,8 @@
         {
           "id": "REQ-0092",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0092 r2: a provider has six required members and an optional seventh, endpoints, which validateConfig checks. No change needed here."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0092 r3: oidc()'s tokenAuth with \"none\" made only by the evoHub() preset, and check expecting none for the preset; no change here."
         },
         {
           "id": "ARC-0004",
@@ -5965,6 +5969,10 @@
         {
           "revision": 2,
           "summary": "Records pass 13: which providers check compares, and the problem for one it cannot read, as merged (BRN-0081 ruling 3, ac41679)."
+        },
+        {
+          "revision": 3,
+          "summary": "Records pass 16 (lead addition): in line with IMP-0068 as built: createAuth and evo-auth check skip the naming rule for a provider the evoHub() preset made (decided by isEvoHubProvider, ARC-0054), whose client id is the origin of publicUrl; init --hub writes no provider variable; check expects none among the preset's token methods."
         }
       ]
     },
@@ -6050,8 +6058,8 @@
         {
           "id": "ARC-0040",
           "relation": "depends_on",
-          "reviewed_revision": 2,
-          "review_note": "Read ARC-0040 r2: six required members and an optional seventh, endpoints; the shared request module and the 1 MiB cap; the token-answer rule; the profile mapping through own members. No change needed here."
+          "reviewed_revision": 3,
+          "review_note": "Read ARC-0040 r3: oidc() gains tokenAuth, \"basic\" only from an app, \"none\" reachable only through evoHub() (ARC-0054); no change here."
         }
       ],
       "evidence": [],
@@ -6682,8 +6690,8 @@
         {
           "id": "REQ-0092",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0092 r2: a provider has six required members and an optional seventh, endpoints, which validateConfig checks. No change needed here."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0092 r3: oidc()'s tokenAuth with \"none\" made only by the evoHub() preset, and check expecting none for the preset; no change here."
         },
         {
           "id": "REQ-0093",
@@ -6700,8 +6708,8 @@
         {
           "id": "ARC-0040",
           "relation": "depends_on",
-          "reviewed_revision": 2,
-          "review_note": "Read ARC-0040 r2: six required members and an optional seventh, endpoints; the shared request module and the 1 MiB cap; the token-answer rule; the profile mapping through own members. No change needed here."
+          "reviewed_revision": 3,
+          "review_note": "Read ARC-0040 r3: oidc() gains tokenAuth, \"basic\" only from an app, \"none\" reachable only through evoHub() (ARC-0054); no change here."
         }
       ],
       "evidence": [],
@@ -7331,8 +7339,8 @@
         {
           "id": "ARC-0040",
           "relation": "depends_on",
-          "reviewed_revision": 2,
-          "review_note": "Read ARC-0040 r2: oidc(), which the preset is made from."
+          "reviewed_revision": 3,
+          "review_note": "Read ARC-0040 r3: oidc() gains tokenAuth, \"basic\" only from an app, \"none\" reachable only through evoHub() (ARC-0054); the sentence this item owns, now also stated there."
         },
         {
           "id": "ARC-0041",
@@ -7343,8 +7351,8 @@
         {
           "id": "ARC-0043",
           "relation": "depends_on",
-          "reviewed_revision": 2,
-          "review_note": "Read ARC-0043 r2: the naming rule it is exempt from."
+          "reviewed_revision": 3,
+          "review_note": "Read ARC-0043 r3: createAuth and check skip the naming rule for a provider the evoHub() preset made, and check expects none for it; the exception this item owns, now also stated there."
         },
         {
           "id": "ARC-0023",
