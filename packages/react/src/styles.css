@@ -1149,6 +1149,7 @@
 
 :where(.evo-profile-header > div) {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--evo-space-1);
   min-width: 0;
 }
