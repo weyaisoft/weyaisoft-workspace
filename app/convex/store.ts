@@ -1,0 +1,133 @@
+// trace: BRN-0007 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0021 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0030 BRN-0038 BRN-0039 REQ-0024 REQ-0025 REQ-0026 ARC-0014 IMP-0010
+// trace: BRN-0008 BRN-0009 BRN-0017 BRN-0020 BRN-0022 BRN-0026 BRN-0028 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 REQ-0022
+// trace: REQ-0044 REQ-0045 REQ-0046 ARC-0021 IMP-0025
+// The capsule store's entry points: each Fork reducer is a mutation and each procedure a query, with the same arguments
+// and outcomes (crates/capsule-store/src/lib.rs documents each). Every one but the three plain row reads runs the store
+// module (wasm.ts) on the rows it needs (tables.ts), so the compiler alone decides whether a change set is sound. A
+// refusal throws a ConvexError whose data is the store's reason (a compiler report's JSON for a refused change set), and
+// Convex keeps none of the call's writes. The scheduled jobs (checkpoint, image emit, audit) run as run_job.
+import { ConvexError, v } from 'convex/values'
+import { internalMutation, internalQuery, mutation, query, type MutationCtx, type QueryCtx } from './_generated/server'
+import { applyWrites, ownerTables, readTables, type Kind, type Run } from './tables'
+import { storeCall } from './wasm'
+import { internal } from './_generated/api'
+
+const optional = v.union(v.string(), v.null())
+
+interface Done { result: unknown; writes: Record<string, unknown>[]; tables?: Record<string, unknown> }
+
+// One store call on this transaction's rows, at its time, without its writes: a refusal throws a ConvexError.
+async function callStore(ctx: QueryCtx | MutationCtx, op: string, args: Record<string, unknown>,
+  options: { profile?: string; echo?: boolean }): Promise<Done> {
+  const tables = await readTables(ctx.db, op, options.profile)
+  const reply = storeCall({ op, args, tables, now_ms: Date.now(), echo: options.echo === true })
+  // The module's linear memory after the call, for the limits scripts/cas.py sets (ISOLATE_MAX_ARRAY_BUFFER_TOTAL_SIZE).
+  console.log(`STORE_CALL ${JSON.stringify({ op, memory: reply.memory, refused: reply.status === 'refused' })}`)
+  if (reply.status === 'refused') throw new ConvexError(reply.reason)
+  return JSON.parse(reply.payload) as Done
+}
+// One store call and its writes. A query's call never writes; a write call makes its writes in this transaction.
+export async function runStore(ctx: QueryCtx | MutationCtx, op: string, args: Record<string, unknown>,
+  options: { profile?: string; running?: Run; echo?: boolean } = {}): Promise<Done> {
+  const done = await callStore(ctx, op, args, options)
+  if (done.writes.length) {
+    if (!('scheduler' in ctx)) throw new Error(`The store's ${op} read wrote rows`)
+    await applyWrites((ctx as MutationCtx).db, (ctx as MutationCtx).scheduler, done.writes, options.running)
+  }
+  return done
+}
+const write = async (ctx: MutationCtx, op: string, args: Record<string, unknown>, profile?: string) => { await runStore(ctx, op, args, { profile }) }
+const read = async (ctx: QueryCtx, op: string, args: Record<string, unknown>, profile?: string) => (await runStore(ctx, op, args, { profile })).result
+
+// Writes.
+export const apply_change_set = mutation({ args: { name: v.string(), change_set: v.string() }, handler: (ctx, args) => write(ctx, 'apply_change_set', args) })
+export const apply_command = mutation({ args: { name: v.string(), change_set: v.string(), profile: v.string(), requests: v.string() },
+  handler: (ctx, args) => write(ctx, 'apply_command', args) })
+export const undo_change_set = mutation({ args: { revision: v.number(), profile: v.string() }, handler: (ctx, args) => write(ctx, 'undo_change_set', args) })
+export const rollback_capsules = mutation({ args: { revision: v.number(), capsules: v.array(v.string()), change_set: v.string() },
+  handler: (ctx, args) => write(ctx, 'rollback_capsules', args) })
+export const record_live_state = mutation({
+  args: { profile: v.string(), capsule: v.string(), record: v.string(), retention: v.string(), fresh: v.boolean() },
+  handler: (ctx, args) => write(ctx, 'record_live_state', args, args.profile) })
+export const settle_request = mutation({ args: { id: v.number(), profile: v.string(), state: v.string(), reason: v.string() },
+  handler: (ctx, args) => write(ctx, 'settle_request', args, args.profile) })
+// The load and the core adoption take nothing a client could use against the world: a load is refused once the world is
+// sealed, and adoption writes only what this build ships (lib.rs). scripts/dev_store.py calls them.
+export const load_world_batch = mutation({ args: { batch: v.string(), finish: v.boolean() }, handler: (ctx, args) => write(ctx, 'load_world_batch', args) })
+export const adopt_shipped_core = mutation({ args: {}, handler: async ctx => (await runStore(ctx, 'adopt_shipped_core', {})).result as string })
+
+// Reads.
+export const rollback_plan = query({ args: { revision: v.number(), capsules: v.array(v.string()), change_set: v.string() },
+  handler: (ctx, args) => read(ctx, 'rollback_plan', args) })
+export const history = query({ args: { limit: v.number(), person: optional }, handler: (ctx, args) => read(ctx, 'history', args) })
+export const setting_values = query({ args: { capsule: optional, person: optional }, handler: (ctx, args) => read(ctx, 'setting_values', args) })
+export const setting_values_as_of = query({ args: { revision: v.number(), capsule: optional, person: optional },
+  handler: (ctx, args) => read(ctx, 'setting_values_as_of', args) })
+export const setting_values_as_of_time = query({ args: { time_ms: v.number(), capsule: optional, person: optional },
+  handler: (ctx, args) => read(ctx, 'setting_values_as_of_time', args) })
+export const image_as_of = query({ args: { revision: v.number(), person: optional }, handler: (ctx, args) => read(ctx, 'image_as_of', args) })
+export const person_state = query({ args: { profile: optional, capsule: optional }, handler: (ctx, args) => read(ctx, 'person_state', args) })
+export const lasting = query({ args: { profile: optional }, handler: (ctx, args) => read(ctx, 'lasting', args) })
+export const live_history_as_of = query({ args: { capsule: v.string(), time_ms: v.number(), profile: v.string() },
+  handler: (ctx, args) => read(ctx, 'live_history_as_of', args, args.profile) })
+export const effect_requests = query({ args: { profile: v.string(), since_ms: v.number() },
+  handler: (ctx, args) => read(ctx, 'effect_requests', args, args.profile) })
+export const client_world = query({ args: { profile: optional }, handler: (ctx, args) => read(ctx, 'client_world', args) })
+
+// The three reads that are one row as kept (lib.rs app_image, world_revision and store_audit return the row): read here.
+const row = async (ctx: QueryCtx, op: 'image' | 'notification' | 'audit') => (await readTables(ctx.db, op === 'image' ? 'app_image'
+  : op === 'notification' ? 'read_world_revision' : 'read_store_audit'))[op] ?? null
+export const app_image = query({ args: {}, handler: ctx => row(ctx, 'image') })
+export const read_world_revision = query({ args: {}, handler: ctx => row(ctx, 'notification') })
+export const read_store_audit = query({ args: {}, handler: ctx => row(ctx, 'audit') })
+
+// The scheduled jobs (module.rs's scheduled reducers), run after the commit that scheduled them, one per run, oldest
+// first (tables.ts schedule). A run the store refuses, or whose store call fails, is logged with its reason and writes
+// nothing; its job ends, so the next commit that needs one schedules it again. A run that fails otherwise (it loses its
+// transaction to other commits on every retry, or its writes break a Convex limit) keeps its job, and kick_jobs runs the
+// queue again.
+const JOBS: Record<Kind, string> = { checkpoint: 'persist_checked_state', image: 'emit_app_image', audit: 'audit_store' }
+const FAILED: Record<Kind, string> = { image: 'APP_IMAGE_EMIT_FAILED', checkpoint: 'CHECKPOINT_FAILED', audit: 'STORE_AUDIT_FAILED' }
+export const run_jobs = internalMutation({
+  args: {},
+  handler: async ctx => {
+    const row = await ctx.db.query('job').first()
+    if (!row) return
+    const run: Run = { job: row._id, kind: row.kind as Kind, again: false }
+    let done: Done | undefined
+    try {
+      done = await callStore(ctx, JOBS[run.kind], {}, {})
+    } catch (error) {
+      const revision = (await ctx.db.query('world').first())?.revision ?? 0
+      const reason = error instanceof ConvexError ? error.data : (error as Error).message
+      console.error(`${FAILED[run.kind]} ${JSON.stringify({ revision, error: reason })}`)
+    }
+    if (done) {
+      await applyWrites(ctx.db, ctx.scheduler, done.writes, run)
+      const audit = done.writes.find(w => 'commit_audit' in w)?.commit_audit as { status: string; revision: number; refusals: string } | undefined
+      if (audit?.status === 'failed') console.error(`STORE_AUDIT_FAILED ${JSON.stringify({ revision: audit.revision, refusals: audit.refusals })}`)
+    }
+    // A run that asked for its kind again goes to the back of the queue.
+    await ctx.db.delete(row._id)
+    if (run.again) await ctx.db.insert('job', { kind: run.kind })
+    if (await ctx.db.query('job').first()) await ctx.scheduler.runAfter(0, internal.store.run_jobs, {})
+  },
+})
+
+// Runs the queue again when jobs wait with no runner scheduled or running (a run that failed leaves them so). The cron
+// (crons.ts) calls it every minute, and scripts/dev_store.py with the admin key each time it starts the store. Runners
+// are scheduled one after another, so a live one is among the newest scheduled functions.
+export const kick_jobs = internalMutation({
+  args: {},
+  handler: async ctx => {
+    if (!await ctx.db.query('job').first()) return false
+    const runners = await ctx.db.system.query('_scheduled_functions').order('desc').take(100)
+    if (runners.some(f => f.name.endsWith('run_jobs') && (f.state.kind === 'pending' || f.state.kind === 'inProgress'))) return false
+    await ctx.scheduler.runAfter(0, internal.store.run_jobs, {})
+    return true
+  },
+})
+
+// The world's own rows as the store keeps them, for scripts/dev_store.py's CAS refresh: internal, so only a caller with
+// the admin key reads them (they hold every person's saved values).
+export const owner_tables = internalQuery({ args: {}, handler: ctx => ownerTables(ctx.db) })

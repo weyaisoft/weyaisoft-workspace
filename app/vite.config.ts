@@ -15,6 +15,13 @@ const timers = ['src/float-move.test.tsx', 'src/fold-device.test.tsx',
   'src/bar-size.test.tsx', 'src/command-line.test.tsx', 'src/shown.test.tsx', 'src/live-history.test.tsx']
 // Leave room for the shared 10 s async assertions and real waits, even when the machine is loaded.
 const unitTestTimeout = 60000
+// The store's Convex functions (convex/) run in Convex's edge runtime; their tests use convex-test.
+const convex = ['convex/**/*.test.ts']
+// A .wasm import gives a compiled WebAssembly.Module, as Convex's bundler does (convex/wasm.ts).
+const wasmModule = { name: 'wasm-module', enforce: 'pre' as const,
+  load: (id: string) => id.endsWith('.wasm')
+    ? `import { readFileSync } from 'node:fs'
+export default new WebAssembly.Module(readFileSync(${JSON.stringify(id)}))` : undefined }
 
 export default defineConfig({
   plugins: [react(), registryCheck()],
@@ -25,7 +32,7 @@ export default defineConfig({
     maxWorkers: 2,
     projects: [
       { extends: true, test: { name: 'unit', testTimeout: unitTestTimeout,
-        exclude: [...configDefaults.exclude, ...browsers, ...timers], sequence: { groupOrder: 0 } } },
+        exclude: [...configDefaults.exclude, ...browsers, ...timers, ...convex], sequence: { groupOrder: 0 } } },
       { extends: true, test: { name: 'timers', include: timers, testTimeout: unitTestTimeout,
         pool: 'forks', poolOptions: { forks: { singleFork: true } }, sequence: { groupOrder: 1 } } },
       // Browser files keep their parallelism. On Windows in three full loaded runs every failure was afterAll's
@@ -38,6 +45,9 @@ export default defineConfig({
         setupFiles: ['./test-setup.mjs', './browser-test-setup.mjs'],
         hookTimeout: 60000, expect: { poll: { timeout: 60000 } },
         pool: 'forks', sequence: { groupOrder: 2 } } },
+      // The store module takes about a second a call on the CAS world.
+      { plugins: [wasmModule], test: { name: 'convex', include: convex, environment: 'edge-runtime', testTimeout: 120000,
+        server: { deps: { inline: ['convex-test'] } }, sequence: { groupOrder: 3 } } },
     ],
   },
 })

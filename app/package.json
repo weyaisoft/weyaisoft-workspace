@@ -8,20 +8,22 @@
     "dev": "vite --configLoader runner",
     "prebuild": "cargo build -p capsule-runtime-wasm -p capsule-compiler-wasm --target wasm32-unknown-unknown --release --offline",
     "build": "tsc -b && vite build --configLoader runner",
-    "pretest": "cargo build -p capsule-runtime-wasm -p capsule-compiler-wasm --target wasm32-unknown-unknown --release --offline",
+    "pretest": "cargo build -p capsule-runtime-wasm -p capsule-compiler-wasm -p capsule-store --target wasm32-unknown-unknown --release --offline",
     "test": "vitest run --configLoader runner"
   },
   "dependencies": {
+    "convex": "1.48.0",
     "react": "^18.3.1",
-    "react-dom": "^18.3.1",
-    "spacetimedb": "2.7.0"
+    "react-dom": "^18.3.1"
   },
   "devDependencies": {
+    "@edge-runtime/vm": "5.0.0",
     "@testing-library/jest-dom": "^6.6.3",
     "@testing-library/react": "^16.2.0",
     "@types/react": "^18.3.18",
     "@types/react-dom": "^18.3.5",
     "@vitejs/plugin-react": "^5.0.2",
+    "convex-test": "0.0.66",
     "jsdom": "^26.0.0",
     "playwright-core": "1.64.1",
     "typescript": "~5.6.2",

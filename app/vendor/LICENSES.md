@@ -1,7 +1,7 @@
 <!-- trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0028 BRN-0030 BRN-0038 BRN-0039 REQ-0023 REQ-0036 ARC-0012 IMP-0012 -->
 # Licences of the vendored npm packages
 
-app/vendor/npm holds the tarballs app/package-lock.json pins, fetched from https://registry.npmjs.org on 2026-10-28, for offline installs. Each package keeps its own licence inside its tarball. Only the Windows x64 and Linux x64 (glibc) builds of esbuild and Rollup are included.
+app/vendor/npm holds the tarballs app/package-lock.json pins, fetched from https://registry.npmjs.org on 2026-10-28 (convex, convex-test, @edge-runtime/primitives, @edge-runtime/vm, esbuild 0.27.0 and ws 8.21.0 on 2026-11-13), for offline installs. Each package keeps its own licence inside its tarball. Only the Windows x64 and Linux x64 (glibc) builds of esbuild and Rollup are included.
 
 | Package | Version | Licence |
 |---|---|---|
@@ -32,8 +32,12 @@ app/vendor/npm holds the tarballs app/package-lock.json pins, fetched from https
 | @csstools/css-color-parser | 3.1.0 | MIT |
 | @csstools/css-parser-algorithms | 3.0.5 | MIT |
 | @csstools/css-tokenizer | 3.0.4 | MIT |
+| @edge-runtime/primitives | 6.0.0 | MIT |
+| @edge-runtime/vm | 5.0.0 | MIT |
 | @esbuild/linux-x64 | 0.28.2 | MIT |
+| @esbuild/linux-x64 | 0.27.0 | MIT |
 | @esbuild/win32-x64 | 0.28.2 | MIT |
+| @esbuild/win32-x64 | 0.27.0 | MIT |
 | @jridgewell/gen-mapping | 0.3.13 | MIT |
 | @jridgewell/remapping | 2.3.5 | MIT |
 | @jridgewell/resolve-uri | 3.1.2 | MIT |
@@ -72,7 +76,6 @@ app/vendor/npm holds the tarballs app/package-lock.json pins, fetched from https
 | ansi-styles | 5.2.0 | MIT |
 | aria-query | 5.3.0 | Apache-2.0 |
 | assertion-error | 2.0.1 | MIT |
-| base64-js | 1.5.1 | MIT |
 | baseline-browser-mapping | 2.11.34 | Apache-2.0 |
 | browserslist | 4.29.5 | MIT |
 | cac | 6.7.14 | MIT |
@@ -80,6 +83,8 @@ app/vendor/npm holds the tarballs app/package-lock.json pins, fetched from https
 | chai | 5.3.3 | MIT |
 | check-error | 2.1.3 | MIT |
 | convert-source-map | 2.0.0 | MIT |
+| convex | 1.48.0 | Apache-2.0 |
+| convex-test | 0.0.66 | Apache-2.0 |
 | css.escape | 1.5.1 | MIT |
 | cssstyle | 4.6.0 | MIT |
 | csstype | 3.2.3 | MIT |
@@ -93,6 +98,7 @@ app/vendor/npm holds the tarballs app/package-lock.json pins, fetched from https
 | electron-to-chromium | 1.5.467 | ISC |
 | entities | 6.0.1 | BSD-2-Clause |
 | es-module-lexer | 1.7.0 | MIT |
+| esbuild | 0.27.0 | MIT |
 | esbuild | 0.28.2 | MIT |
 | escalade | 3.2.0 | MIT |
 | estree-walker | 3.0.3 | MIT |
@@ -100,7 +106,6 @@ app/vendor/npm holds the tarballs app/package-lock.json pins, fetched from https
 | fdir | 6.5.0 | MIT |
 | fsevents | 2.3.3 | MIT |
 | gensync | 1.0.0-beta.2 | MIT |
-| headers-polyfill | 4.0.3 | MIT |
 | html-encoding-sniffer | 4.0.0 | MIT |
 | http-proxy-agent | 7.0.2 | MIT |
 | https-proxy-agent | 7.0.6 | MIT |
@@ -123,7 +128,6 @@ app/vendor/npm holds the tarballs app/package-lock.json pins, fetched from https
 | nanoid | 3.3.20 | MIT |
 | node-releases | 2.0.60 | MIT |
 | nwsapi | 2.2.28 | MIT |
-| object-inspect | 1.13.4 | MIT |
 | parse5 | 7.3.0 | MIT |
 | pathe | 2.0.3 | MIT |
 | pathval | 2.0.1 | MIT |
@@ -134,7 +138,6 @@ app/vendor/npm holds the tarballs app/package-lock.json pins, fetched from https
 | prettier | 3.9.10 | MIT |
 | pretty-format | 27.5.1 | MIT |
 | punycode | 2.3.1 | MIT |
-| pure-rand | 7.0.1 | MIT |
 | react | 18.3.1 | MIT |
 | react-dom | 18.3.1 | MIT |
 | react-is | 17.0.2 | MIT |
@@ -142,16 +145,13 @@ app/vendor/npm holds the tarballs app/package-lock.json pins, fetched from https
 | redent | 3.0.0 | MIT |
 | rollup | 4.66.0 | MIT |
 | rrweb-cssom | 0.8.0 | MIT |
-| safe-stable-stringify | 2.5.0 | MIT |
 | safer-buffer | 2.1.2 | MIT |
 | saxes | 6.0.0 | ISC |
 | scheduler | 0.23.2 | MIT |
 | semver | 6.3.1 | ISC |
 | siginfo | 2.0.0 | ISC |
 | source-map-js | 1.2.2 | BSD-3-Clause |
-| spacetimedb | 2.7.0 | ISC |
 | stackback | 0.0.2 | MIT |
-| statuses | 2.0.2 | MIT |
 | std-env | 3.10.0 | MIT |
 | strip-indent | 3.0.0 | MIT |
 | strip-literal | 3.1.0 | MIT |
@@ -168,7 +168,6 @@ app/vendor/npm holds the tarballs app/package-lock.json pins, fetched from https
 | tr46 | 5.1.1 | MIT |
 | typescript | 5.6.3 | Apache-2.0 |
 | update-browserslist-db | 1.3.4 | MIT |
-| url-polyfill | 1.1.14 | MIT |
 | vite | 7.3.7 | MIT |
 | vite-node | 3.2.4 | MIT |
 | vitest | 3.2.4 | MIT |
@@ -178,6 +177,7 @@ app/vendor/npm holds the tarballs app/package-lock.json pins, fetched from https
 | whatwg-mimetype | 4.0.0 | MIT |
 | whatwg-url | 14.2.0 | MIT |
 | why-is-node-running | 2.3.0 | MIT |
+| ws | 8.21.0 | MIT |
 | ws | 8.22.0 | MIT |
 | xml-name-validator | 5.0.0 | Apache-2.0 |
 | xmlchars | 2.2.0 | MIT |
