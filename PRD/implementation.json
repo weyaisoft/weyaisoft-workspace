@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 57,
+  "revision": 58,
   "document": "implementation_plan",
   "status": "accepted",
   "title": "Implementation Plan",
@@ -27284,8 +27284,8 @@
         {
           "id": "REQ-0122",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0122 r1: REQ-0122 is the second example and its page."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0122 r2: the mockup is named and the page's content is stated as the mockup shows it (no login, no verified mark). No change needed here."
         },
         {
           "id": "REQ-0118",
@@ -28583,8 +28583,8 @@
         {
           "id": "REQ-0122",
           "relation": "verifies",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0122 r1: REQ-0122's example and page."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0122 r2: the mockup is named and the page's content is stated as the mockup shows it (no login, no verified mark). No change needed here."
         },
         {
           "id": "REQ-0115",

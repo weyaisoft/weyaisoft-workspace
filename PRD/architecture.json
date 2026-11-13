@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0003",
-  "revision": 38,
+  "revision": 39,
   "document": "architecture",
   "status": "accepted",
   "title": "Architecture",
@@ -8922,8 +8922,8 @@
         {
           "id": "REQ-0122",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0122 r1: REQ-0122 is the second example and its page."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0122 r2: the mockup is named and the page's content is stated as the mockup shows it (no login, no verified mark). No change needed here."
         },
         {
           "id": "REQ-0118",
