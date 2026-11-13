@@ -321020,7 +321020,7 @@
           "review_note": "Starter mapping; inspect before recording content review."
         }
       ],
-      "reviewed_sha256": "b84b4147289d307275495dcf3da9bc1d243fc9ea9bea089b231ed4a57133a1b5"
+      "reviewed_sha256": "819223571bc9ee44ec810be5609362cd5dd5340f8d8eb4d90f78ad3dbfbf1238"
     },
     {
       "path": "patterns.json",
