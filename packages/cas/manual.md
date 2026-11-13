@@ -320,6 +320,13 @@
 - Intent: Brand, title and page tabs for CAS.
 - Description: The top bar holds the app title and one tab for each page.
 
+### cas.header.tally
+
+- Type: tab
+- Title: Door
+- Intent: Brand, title and page tabs for CAS.
+- Description: The top bar holds the app title and one tab for each page.
+
 ### cas.header.title
 
 - Type: text
@@ -444,49 +451,49 @@
 - Type: bar
 - Title: Navigation
 - Intent: Find the six CAS pages.
-- Description: The left bar lists Home, Settings, Help, Gallery, Map, History and Wholesale.
+- Description: The left bar lists Home, Settings, Help, Gallery, Map, History, Wholesale and Door.
 
 ### cas.navigation.gallery
 
 - Type: tab
 - Title: Gallery
 - Intent: Find the six CAS pages.
-- Description: The left bar lists Home, Settings, Help, Gallery, Map, History and Wholesale.
+- Description: The left bar lists Home, Settings, Help, Gallery, Map, History, Wholesale and Door.
 
 ### cas.navigation.help
 
 - Type: tab
 - Title: Help
 - Intent: Find the six CAS pages.
-- Description: The left bar lists Home, Settings, Help, Gallery, Map, History and Wholesale.
+- Description: The left bar lists Home, Settings, Help, Gallery, Map, History, Wholesale and Door.
 
 ### cas.navigation.history
 
 - Type: tab
 - Title: History
 - Intent: Find the six CAS pages.
-- Description: The left bar lists Home, Settings, Help, Gallery, Map, History and Wholesale.
+- Description: The left bar lists Home, Settings, Help, Gallery, Map, History, Wholesale and Door.
 
 ### cas.navigation.home
 
 - Type: tab
 - Title: Home
 - Intent: Find the six CAS pages.
-- Description: The left bar lists Home, Settings, Help, Gallery, Map, History and Wholesale.
+- Description: The left bar lists Home, Settings, Help, Gallery, Map, History, Wholesale and Door.
 
 ### cas.navigation.map
 
 - Type: tab
 - Title: Map
 - Intent: Find the six CAS pages.
-- Description: The left bar lists Home, Settings, Help, Gallery, Map, History and Wholesale.
+- Description: The left bar lists Home, Settings, Help, Gallery, Map, History, Wholesale and Door.
 
 ### cas.navigation.settings
 
 - Type: tab
 - Title: Settings
 - Intent: Find the six CAS pages.
-- Description: The left bar lists Home, Settings, Help, Gallery, Map, History and Wholesale.
+- Description: The left bar lists Home, Settings, Help, Gallery, Map, History, Wholesale and Door.
 
 ### cas.navigation.tally
 
@@ -500,7 +507,7 @@
 - Type: tab
 - Title: Wholesale
 - Intent: Find the six CAS pages.
-- Description: The left bar lists Home, Settings, Help, Gallery, Map, History and Wholesale.
+- Description: The left bar lists Home, Settings, Help, Gallery, Map, History, Wholesale and Door.
 
 ### cas.pages.home
 
