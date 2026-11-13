@@ -16,6 +16,7 @@ import type { Transaction } from "../transaction.js";
 import { recordEvent } from "./audit.js";
 import { sessionIsLive } from "./match.js";
 import { writeRevocation } from "./purge.js";
+import { userUpdatedSlot } from "./webhook-slot.js";
 
 /** The most rows one cleanupBatch run deletes (ARC-0036). */
 export const CLEANUP_BATCH_SIZE = 1000;
@@ -78,6 +79,7 @@ export async function revokeAllSessions(tx: Transaction, userId: string, actorUs
   const now = tx.now();
   await tx.patch("users", user._id, { revokedAllAt: now, updatedAt: now });
   await recordEvent(tx, { type: "session_revoked", userId: user._id, reason: "revoke_all" }, actorUserId);
+  await userUpdatedSlot(tx, "revokeAllSessions", user._id);
   return { outcome: "revoked" };
 }
 

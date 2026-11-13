@@ -60,9 +60,12 @@
         "SecretsEnv",
         "SecretsError",
         "SecretsIssue",
+        "SignedDeliveryInput",
         "SignedInState",
         "SignedOutState",
+        "UserChangeEvent",
         "VerifyAccessTokenResult",
+        "WebhookError",
         "createAccessTokenVerifier",
         "createAuth",
         "createAuthApi",
@@ -77,7 +80,8 @@
         "oidc",
         "publicConfig",
         "publicSetOf",
-        "validateConfig"
+        "validateConfig",
+        "verifyWebhook"
       ],
       "./storage": [
         "AUTH_EVENT_TYPES",

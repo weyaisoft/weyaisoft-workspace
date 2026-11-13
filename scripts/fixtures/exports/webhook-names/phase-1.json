@@ -1,0 +1,17 @@
+{
+  "format": 1,
+  "packages": {
+    "@evo-auth/core": {
+      ".": [
+        "VerifyWebhookOptions",
+        "WebhookError",
+        "createAuth",
+        "verifyWebhook",
+        "webhookEndpoint"
+      ],
+      "./testing": [
+        "verifyWebhook"
+      ]
+    }
+  }
+}

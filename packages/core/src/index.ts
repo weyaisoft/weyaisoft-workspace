@@ -5,7 +5,8 @@
 // bound, publicConfig(), which gives the browser its six config fields, github(), which takes no options, oauth2() and
 // oidc(), which make a provider from configuration, evoHub(), the preset for the shared sign-in server (ARC-0054), and
 // the public Provider type with the input and result types it names,
-// so an app can write a provider of its own (ARC-0040).
+// so an app can write a provider of its own (ARC-0040), and verifyWebhook with WebhookError, which a receiver of
+// signed webhooks checks a delivery with (ARC-0064).
 // No route function, no secret helper, no client-address recipe, nothing host-specific and nothing from the
 // rate limiter is exported here; route code inside core imports those by path.
 
@@ -68,3 +69,6 @@ export type { AuthApi, AuthApiStorage, AuthApiUser, AuthUserPage, ListUsersOptio
 export type { Logger, LogSink } from "./log/index.js";
 export { AuthError, ERROR_CODES } from "./errors/index.js";
 export type { ErrorCode } from "./errors/index.js";
+
+export { WebhookError, verifyWebhook } from "./webhooks/index.js";
+export type { SignedDeliveryInput, UserChangeEvent } from "./webhooks/index.js";
