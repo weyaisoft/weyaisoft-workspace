@@ -395,7 +395,8 @@ describe("TST-0003: the table of bad tokens", () => {
       const text = readFileSync(new URL(file, dir), "utf8");
       expect(text).not.toMatch(/\bfetch\b|XMLHttpRequest|WebSocket|EventSource|sendBeacon|import\(/);
       for (const [, from] of text.matchAll(/from "([^"]+)"/g)) {
-        expect(from).toMatch(/^\.\/(claims|sign|verify)\.js$|^\.\.\/(crypto|keys|config|secrets)\/[a-z-]+\.js$/);
+        // storage/records.js holds the organisation slug and role key rules the o claim follows, and imports nothing.
+        expect(from).toMatch(/^\.\/(claims|sign|verify)\.js$|^\.\.\/(crypto|keys|config|secrets)\/[a-z-]+\.js$|^\.\.\/storage\/records\.js$/);
       }
     }
   });
@@ -602,4 +603,78 @@ describe("TST-0003 and REQ-0010: the size limits", () => {
     expect(worstCookie).toBeLessThan(4096);
     console.info(`worst custom claims ${worstCustom} bytes; worst session Set-Cookie ${worstCookie} bytes`);
   });
+
+  it("TST-0130: holds both bounds with the worst o as well: an id of 64, a slug of 40, a role key of 32 and a user id of 64", async () => {
+    const organization = { id: "~".repeat(64), slug: "s".repeat(40), role: "r".repeat(32) };
+    const picture = `https://e.example/${"~".repeat(512 - 18)}`;
+    const userId = "u".repeat(64);
+    let worstCustom = 0;
+    let worstCookie = 0;
+    for (const name of ["中".repeat(400), '"'.repeat(400), "\\".repeat(400), "\u{10FFFF}".repeat(400)]) {
+      const { accessToken } = await signer.signAccessToken(signingKey, input({ sessionId, userId, displayName: name, avatarUrl: picture, organization }));
+      const payload = decodePart(accessToken, 1);
+      expect(await verify(accessToken)).toEqual({ ok: true, claims: payload });
+      expect(payload.o).toEqual({ id: organization.id, slg: organization.slug, rol: organization.role });
+      const custom = customBytes(payload) + utf8(`,"o":${JSON.stringify(payload.o)}`).length;
+      worstCustom = Math.max(worstCustom, custom);
+      worstCookie = Math.max(worstCookie, sessionCookieBytes(accessToken));
+    }
+    // The 957 bytes of the worst name and picture, and 168 for the worst o with its comma and name.
+    expect(worstCustom).toBe(1125);
+    expect(worstCustom).toBeLessThanOrEqual(1200);
+    expect(worstCookie).toBeLessThan(4096);
+    console.info(`with o: worst custom claims ${worstCustom} bytes; worst session Set-Cookie ${worstCookie} bytes`);
+  });
 });
+
+describe("TST-0130: the organisation claim o", () => {
+  const organization = { id: "organizations:42", slug: "acme-research", role: "member" };
+  const o = { id: "organizations:42", slg: "acme-research", rol: "member" };
+
+  it("is written after the fixed claims when the input carries an organisation, and returned by the verifier", async () => {
+    const { accessToken, claims: issued } = await signer.signAccessToken(signingKey, input({ organization }));
+    const payload = decodePart(accessToken, 1);
+    expect(Object.keys(payload)).toEqual([...CLAIM_NAMES, "o"]);
+    expect(payload.o).toEqual(o);
+    expect(issued.o).toEqual(o);
+    expect(payload.v).toBe(1);
+    expect(await verify(accessToken)).toEqual({ ok: true, claims: payload });
+    for (const none of [null, undefined]) {
+      const plain = decodePart((await signer.signAccessToken(signingKey, input({ organization: none }))).accessToken, 1);
+      expect(Object.keys(plain)).toEqual([...CLAIM_NAMES]);
+    }
+  });
+
+  it("refuses a token whose o is anything but exactly three strings within their rules", async () => {
+    const bad: unknown[] = [
+      null,
+      "organizations:42",
+      42,
+      [o.id, o.slg, o.rol],
+      {},
+      { id: o.id, slg: o.slg },
+      { ...o, perms: ["docs:edit"] },
+      { ...o, id: 42 },
+      { ...o, id: "" },
+      { ...o, id: "x".repeat(65) },
+      { ...o, id: 'a"b' },
+      { ...o, slg: "Acme" },
+      { ...o, slg: "s".repeat(41) },
+      { ...o, rol: "Admin" },
+      { ...o, rol: "r".repeat(33) },
+      { ...o, rol: null },
+    ];
+    for (const value of bad) await expectFailure(await forge(goodHeader(), claims({ o: value })), "malformed");
+    expect(await verify(await forge(goodHeader(), claims({ o })))).toMatchObject({ ok: true, claims: { o } });
+  });
+
+  it("refuses an organisation input outside the rules, by member name and never by value", async () => {
+    for (const given of [{ ...organization, slug: "Bad Slug Marker" }, { ...organization, role: "" }, { ...organization, id: "x".repeat(65) }, "marker"]) {
+      const error = await signer.signAccessToken(signingKey, input({ organization: given as never })).catch((e: Error) => e);
+      expect(error).toBeInstanceOf(TypeError);
+      expect((error as Error).message).toMatch(/input\.organization/);
+      expect((error as Error).message).not.toMatch(/Marker|marker|xxxx/);
+    }
+  });
+});
+

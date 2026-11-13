@@ -14,8 +14,9 @@
 //     domain or JWT template, even when it is on the list; the exceptions are the two receiver names of signed webhooks,
 //     verifyWebhook and WebhookError, on @evo-auth/core's main entry only (ARC-0064), the nine passkey record and
 //     answer types listed in LEFT_OUT_EXCEPTIONS, on @evo-auth/core's ./storage entry only (ARC-0076, ARC-0077), and
-//     the organisation names listed there: AuthApiOrganization on the main entry and the record, input and answer types
-//     the adapters need on ./storage (ARC-0081, ARC-0086, ARC-0087), and usePasskeys with its three types, on
+//     the organisation names listed there: AuthApiOrganization, AuthOrganization and hasPermission on the main entry, the
+//     record, input and answer types the adapters need on ./storage (ARC-0081, ARC-0086, ARC-0087, ARC-0088),
+//     hasPermission on @evo-auth/convex's main entry (ARC-0088), and usePasskeys with its three types, on
 //     @evo-auth/react's main entry only (ARC-0079);
 //   - the declarations an entry point reaches use RegExp as the type of a member or a parameter, which phase 1 takes nowhere
 //     in its options (RegExp redirect origins are left out, REQ-0070).
@@ -53,10 +54,12 @@ const LEFT_OUT = [
 // The names a left-out pattern does not refuse, by package and entry point: exactly these, and nowhere else. On
 // @evo-auth/core's ./storage, the passkey and organisation record and answer types the adapters need, which the Convex
 // component's declarations name (ARC-0076, ARC-0077, ARC-0081, ARC-0087); on its main entry, the server API's
-// organisation row (ARC-0086). On @evo-auth/react's main entry, usePasskeys and its types (ARC-0079).
+// organisation row (ARC-0086), and the active organisation's type and hasPermission (ARC-0088); on @evo-auth/convex's
+// main entry, hasPermission, re-exported from core so there is one implementation (ARC-0088). On @evo-auth/react's main
+// entry, usePasskeys and its types (ARC-0079).
 const LEFT_OUT_EXCEPTIONS = {
   "@evo-auth/core": {
-    ".": new Set(["verifyWebhook", "WebhookError", "AuthApiOrganization"]),
+    ".": new Set(["verifyWebhook", "WebhookError", "AuthApiOrganization", "AuthOrganization", "hasPermission"]),
     "./storage": new Set([
       "PasskeyDoc",
       "PasskeyFields",
@@ -80,9 +83,13 @@ const LEFT_OUT_EXCEPTIONS = {
       "OrganizationFields",
       "OrganizationPage",
       "OrganizationPolicy",
+      "SetActiveOrganizationOutcome",
       "SetMemberRoleOutcome",
       "UpdateOrganizationOutcome",
     ]),
+  },
+  "@evo-auth/convex": {
+    ".": new Set(["hasPermission"]),
   },
   "@evo-auth/react": {
     ".": new Set(["usePasskeys", "UsePasskeysResult", "UserPasskey", "PasskeyActionResult"]),

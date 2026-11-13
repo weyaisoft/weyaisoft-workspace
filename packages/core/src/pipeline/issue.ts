@@ -335,7 +335,7 @@ function wholeSecondsLeft(msLeft: number): number {
  */
 export async function issueSession(ctx: PipelineContext, op: IssueOperation): Promise<IssueResult> {
   const operation = readOperation(op);
-  const { secrets, storage, cookies, macKey, logger, clock, refreshToken, signer } = readContext(ctx, operation.kind);
+  const { config, secrets, storage, cookies, macKey, logger, clock, refreshToken, signer } = readContext(ctx, operation.kind);
 
   // (1) Preflight: before any state changes. A missing or malformed key, or one whose recomputed kid is not in the
   // public set, is signing_failed with no storage call (ARC-0007, ARC-0034).
@@ -444,6 +444,8 @@ export async function issueSession(ctx: PipelineContext, op: IssueOperation): Pr
       expiresAt,
       jti,
       issuedAtMs: now,
+      // The active organisation the commit read from storage (ARC-0083); none while organisations are off.
+      organization: config.organizations.enabled ? (issued.organization ?? null) : null,
     });
     // The signer's result is checked before any cookie is built: a non-empty token, and an exp in whole seconds after
     // the issue second and no later than the session's expiry. Anything else is a failed sign.

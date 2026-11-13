@@ -389,6 +389,7 @@ class Harness {
       listMembers: (actor, organizationId, cursor, policy) => q("listMembers")({ actor: plain(actor), organizationId, cursor, policy: plain(policy) }),
       listMyOrganizations: (userId, policy) => q("listMyOrganizations")({ userId, policy: plain(policy) }),
       getMembership: (organizationId, userId, policy) => q("getMembership")({ organizationId, userId, policy: plain(policy) }),
+      setActiveOrganization: (sessionId, organizationId) => m("mutations.setActiveOrganization")({ sessionId, organizationId }),
       setOrganizationPublicMetadata: (organizationId, metadata) => m("mutations.setOrganizationPublicMetadata")({ organizationId, metadata }),
       setOrganizationPrivateMetadata: (organizationId, metadata) => m("mutations.setOrganizationPrivateMetadata")({ organizationId, metadata }),
       adminListOrganizations: (cursor) => q("adminListOrganizations")({ cursor }),

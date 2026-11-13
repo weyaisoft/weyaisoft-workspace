@@ -767,3 +767,32 @@ Observed: every attempt without the admin key failed and wrote nothing. Inferred
 - Other convex or backend versions than those above.
 
 Process clean-up and downloads: `convex dev` and one probe task were stopped through the task runner. That left `sh.exe` (the wrapper), the CLI's `node.exe`, `convex-local-backend.exe` and `esbuild.exe` running, as in both earlier runs. Each one came from `./cx.sh dev` or had its executable under this run's scratch folder. I stopped all four by PID. A further listing found no process referencing the scratch folder or the worktree, and nothing listening on 3210 or 3211. Then the scratch folder was deleted, with `node_modules`, the backend binary and the local dashboard. convex 1.49.0 and its dependencies came from the npm registry. The CLI fetched the backend `precompiled-2026-10-22-1447815` and the local dashboard (not opened) from github.com/convex/convex-backend/releases. While downloading, the CLI said it was staging in the system temp folder, which the wrapper does not redirect. An empty folder `.tmpTuQFGr` there was created two seconds before the deployment came up. It is probably the CLI's, but that was not confirmed, so it was left in place.
+
+## Addendum 3: the organisation claim `o` (2026-11-13)
+
+Two facts measured before the organisation claim was built (ARC-0083, ARC-0088).
+
+### How `getUserIdentity()` hands over a claim whose value is an object
+
+**Answer: as dotted keys.** A token carrying `o: { id, slg, rol }`, signed by core's signer and accepted through the data-URI JWKS, arrived as three top-level members `o.id`, `o.slg` and `o.rol`, with no `o` member. This matches Convex's custom-JWT documentation, whose example reads `identity["properties.id"]`. So the token keeps `o` as an object; `getEvoIdentity` reads the dotted keys and also accepts an `o` object.
+
+**How established.** Run on the pinned local backend (`precompiled-2026-10-22-1447815`, convex 1.49.0) through `pnpm test:local-backend`, 127.0.0.1 only, with no account or login. The query returned `ctx.auth.getUserIdentity()` unchanged:
+
+```
+{"issuer":"http://localhost:3000/auth","name":"Ada Lovelace","o.id":"k57a0b1c2d3e4f5a6b7c8d9e0f1a2b3c","o.rol":"member",
+ "o.slg":"acme-research","picture":"https://example.com/ada.png","sid":"UD1FwFBLYMTtQzdJZdWYtw",
+ "subject":"local-backend-user","tokenIdentifier":"http://localhost:3000/auth|local-backend-user","v":1}
+```
+
+The case TST-0130 in `test/local-backend/local-backend.check.ts` keeps checking this form on every run, and reads `getEvoIdentity`, `hasPermission` and `requireMembership` before and after a removal.
+
+### The size of the custom claims and the session cookie with `o`
+
+Measured by core's signer with the worst case of every claim: a name of 128 units of the costliest JSON, a 512-character picture, an organisation id of 64 characters, a slug of 40 and a role key of 32, and a user id of 64 (`packages/core/test/tokens/access-token.test.ts`).
+
+| | Custom claims (bound 1,200 bytes) | Session `Set-Cookie` header (bound 4,096 bytes) |
+|---|---|---|
+| Without `o` (15-character user id) | 957 bytes | 1,776 bytes |
+| With the worst `o` and a 64-character user id | 1,125 bytes | 2,065 bytes |
+
+The worst `o` adds 168 bytes, its comma and name included. The design's estimate was 167, giving 1,124.

@@ -4,11 +4,12 @@
 // throwaway deployment listens on 127.0.0.1 for one run; no product code has functions like these.
 
 import { mutation, query, type MutationCtx } from "./_generated/server.js";
-import { v } from "convex/values";
+import { ConvexError, v } from "convex/values";
 import { components } from "./_generated/api.js";
-import { createAuthApi, getEvoIdentity } from "../../../../dist/client/index.js";
-import { importSigningKey, signEs256 } from "../../../../../core/dist/crypto/index.js";
-import { CLEANUP_BATCH, devConfig, hubConfig } from "../shared/configs.js";
+import { createAuthApi, getEvoIdentity, hasPermission, requireMembership } from "../../../../dist/client/index.js";
+import { storageSettings } from "../../../../dist/client/component.js";
+import { importSigningKey, newSessionId, signEs256 } from "../../../../../core/dist/crypto/index.js";
+import { CLEANUP_BATCH, devConfig, hubConfig, orgConfig } from "../shared/configs.js";
 
 declare const process: { readonly env: Readonly<Record<string, string | undefined>> };
 
@@ -41,6 +42,9 @@ export const cryptoInQuery = query({ args: {}, handler: () => ecdsaAttempts() })
 export const cryptoInMutation = mutation({ args: {}, handler: () => ecdsaAttempts() });
 
 export const whoami = query({ args: {}, handler: (ctx) => getEvoIdentity(ctx, devConfig) });
+
+/** The identity exactly as ctx.auth hands it over, every member included: how a claim whose value is an object arrives. */
+export const rawIdentity = query({ args: {}, handler: (ctx) => ctx.auth.getUserIdentity() });
 
 /**
  * What a function on the hub's own deployment sees of the caller (TST-0107): the identity Convex verified, as its issuer,
@@ -139,4 +143,57 @@ export const deleteSeededUser = mutation({
 export const seededUser = query({
   args: { userId: v.string() },
   handler: (ctx, { userId }) => authApi(ctx).getUser(userId),
+});
+
+const orgApi = createAuthApi(components.evoauth, { config: orgConfig });
+
+/**
+ * TST-0130: two users signed in through the component (an owner and a member), an organisation the owner created and
+ * the member added with the role member, all under orgConfig. Answers the member's id and the organisation's.
+ */
+export const organizationFixture = mutation({
+  args: {},
+  handler: async (ctx) => {
+    const signInAs = async (providerUserId: string, displayName: string): Promise<string> => {
+      const signedIn = (await ctx.runMutation(components.evoauth.mutations.completeSignIn, {
+        settings: storageSettings(orgConfig),
+        hooks: {},
+        profile: { provider: "github", providerUserId, login: providerUserId, displayName, avatarUrl: null },
+        accountSubject: `${providerUserId}-subject`,
+        userAgent: "local-backend",
+        replaced: null,
+        newSessionId: newSessionId(),
+        newNonceHash: newSessionId(),
+      })) as { outcome: string; userId: string };
+      if (signedIn.outcome !== "signed_in") throw new Error(`sign-in answered ${signedIn.outcome}`);
+      return signedIn.userId;
+    };
+    const ownerId = await signInAs(`owner-${newSessionId()}`, "Owner");
+    const memberId = await signInAs(`member-${newSessionId()}`, "Ada Lovelace");
+    const created = await orgApi(ctx).createOrganization({ name: "Acme Research", slug: "acme-research", createdBy: ownerId });
+    if (created.outcome !== "created") throw new Error(`createOrganization answered ${created.outcome}`);
+    const added = await orgApi(ctx).addMember(created.organization.id, memberId, "member");
+    if (added.outcome !== "added") throw new Error(`addMember answered ${added.outcome}`);
+    return { memberId, organizationId: created.organization.id };
+  },
+});
+
+export const removeFixtureMember = mutation({
+  args: { organizationId: v.string(), userId: v.string() },
+  handler: (ctx, { organizationId, userId }) => orgApi(ctx).removeMember(organizationId, userId),
+});
+
+/** The caller's organisation from the claim, hasPermission for docs:read, and requireMembership's answer, under orgConfig. */
+export const organizationWhoami = query({
+  args: { organizationId: v.string() },
+  handler: async (ctx, { organizationId }) => {
+    const identity = await getEvoIdentity(ctx, orgConfig);
+    let required: unknown;
+    try {
+      required = { membership: await requireMembership(ctx, components.evoauth, organizationId, "docs:read", orgConfig) };
+    } catch (error) {
+      required = error instanceof ConvexError ? { refused: (error.data as { code: string }).code } : refusal(error);
+    }
+    return { organization: identity?.organization ?? null, canRead: hasPermission(identity, "docs:read"), required };
+  },
 });
