@@ -1,0 +1,400 @@
+// trace: BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0029 BRN-0031 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 BRN-0067 BRN-0068 BRN-0069 BRN-0070 BRN-0071 BRN-0072 BRN-0073 BRN-0074 BRN-0075 BRN-0076 BRN-0077 BRN-0082 BRN-0083 BRN-0084 REQ-0105 REQ-0106 REQ-0107 REQ-0108 REQ-0109 REQ-0110 REQ-0111 REQ-0112 ARC-0025 ARC-0050 ARC-0054 ARC-0056 TST-0104 TST-0105
+// The stack the shared sign-in server's acceptance cases run against (ARC-0056): a real hub and a real app, each a
+// scratch copy of the example with its own local Convex backend, both hidden and on the loopback address only. No new
+// fake: the hub signs people in with the fake GitHub, and the app's own github() in the fallback copy is a second
+// instance of the same fake.
+//
+//   the hub   the example in hub mode on 127.0.0.1:3001 (so its cookies are separate from the app's): publicUrl
+//             http://127.0.0.1:3001/auth, an appId that is not an origin, http://localhost in hub.allowedClients, and
+//             the fake GitHub as its one provider. Its copy differs from the example in shared/auth-config.ts and
+//             shared/providers.ts only; the dev server is the example's own, given --port 3001.
+//   the app   the example on localhost:3000, whose providers are evoHub({ url }) alone, with no provider variable on
+//             its deployment ("hub-only"), or evoHub() beside githubForTesting() ("hub-and-github"), for the migration
+//             and fallback cases. Its copy differs from the example in shared/providers.ts only.
+//
+// Every long-lived process is registered when it starts and stopped through its own handle, as stack.ts does: each
+// dev server through the harness registry of tests/acceptance/setup/processes.ts, each backend through its run's
+// registry and entered in the run's registry too, so the run's teardown confirms it is gone. A part that does not start
+// fails the start with a message naming that part, after everything already started is stopped. Throwaway values are
+// made in memory and reach a child only through its environment or its standard input.
+
+import { randomBytes } from "node:crypto";
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, rmdirSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { checkLoopbackOnly } from "../../../packages/convex/test/local-backend/harness/bind-check.js";
+import { Run } from "../../../packages/convex/test/local-backend/harness/backend.js";
+import { newRunEnvironment, secretValues } from "../../../packages/convex/test/local-backend/harness/environment.js";
+import { type FakeGithub, createFakeGithub } from "../../../packages/core/test-support/fake-github.js";
+import { type ManagedServer, type StartOptions, recordStarted, startServer } from "../setup/processes.js";
+import {
+  APP_ENTRIES,
+  APP_ORIGIN,
+  APP_PORT,
+  AVATAR_URL,
+  CONFIG_FILE,
+  EXAMPLE_DIR,
+  INHERITED,
+  SWAPPED_FILE,
+  VITE_BIN,
+  deployCopy,
+  differingFiles,
+  refuses,
+  startWhenPortFree,
+} from "./stack.js";
+
+/** The hub's address: 127.0.0.1, so its cookies never meet the app's on localhost. */
+export const HUB_PORT = 3001;
+export const HUB_ORIGIN = `http://127.0.0.1:${HUB_PORT}`;
+/** The hub's publicUrl, which is the url an app gives evoHub(). */
+export const HUB_URL = `${HUB_ORIGIN}/auth`;
+/** The hub's appId: a name, never an origin, as hub mode requires (ARC-0050). */
+export const HUB_APP_ID = "evo-hub-acceptance";
+/** The sites the hub lets sign in through it: localhost on any port, the app among them. */
+export const HUB_ALLOWED_CLIENTS = ["http://localhost"] as const;
+/** The app's provider id and button label for the hub: evoHub()'s defaults. */
+export const HUB_PROVIDER = { id: "evo", label: "Evo" } as const;
+/** The app's callback for the hub provider, the redirect_uri it sends the hub and repeats at the token endpoint. */
+export const APP_HUB_CALLBACK = `${APP_ORIGIN}/auth/${HUB_PROVIDER.id}/callback`;
+
+/** Which copy of the app runs on port 3000. */
+export type HubAppKind = "hub-only" | "hub-and-github";
+
+/** The example's text the hub's copy rewrites in shared/auth-config.ts, and what it becomes. */
+const EXAMPLE_PUBLIC_URL = 'publicUrl: "http://localhost:3000/auth",';
+const HUB_SETTINGS = [
+  `publicUrl: ${JSON.stringify(HUB_URL)},`,
+  `  appId: ${JSON.stringify(HUB_APP_ID)},`,
+  `  hub: { enabled: true, allowedClients: ${JSON.stringify(HUB_ALLOWED_CLIENTS)} },`,
+].join("\n");
+
+/**
+ * The hub's providers, one source line each, written into the hub copy's shared/providers.ts. The hub has the fake
+ * GitHub only: hub mode refuses a second provider until its sign-in chooser page exists. A case that gives the hub a
+ * second provider adds its line here (and its fake and variables in startHubStackOnce, beside the hub's GitHub).
+ */
+function hubProviderLines(github: { readonly loginBase: string; readonly apiBase: string }): readonly string[] {
+  return [`githubForTesting({ loginBase: ${JSON.stringify(github.loginBase)}, apiBase: ${JSON.stringify(github.apiBase)} }),`];
+}
+
+function providersModule(imports: readonly string[], lines: readonly string[]): string {
+  return [...imports, "", "export const providers = [", ...lines.map((line) => `  ${line}`), "];", ""].join("\n");
+}
+
+/** A scratch copy of the example, under its ignored dist folder, with these files written; refused if anything else differs. */
+function makeCopy(prefix: string, files: Readonly<Record<string, string>>): { readonly path: string; remove(): void } {
+  const base = join(EXAMPLE_DIR, "dist");
+  mkdirSync(base, { recursive: true });
+  const path = mkdtempSync(join(base, prefix));
+  const remove = (): void => {
+    // A server that has just been stopped can hold its files for a moment, so a refused delete is tried again.
+    rmSync(path, { recursive: true, force: true, maxRetries: 30, retryDelay: 500 });
+    try {
+      rmdirSync(base);
+    } catch {
+      // Another run's folder, or the example's own build, is still in it.
+    }
+  };
+  for (const entry of APP_ENTRIES) cpSync(join(EXAMPLE_DIR, entry), join(path, entry), { recursive: true });
+  for (const [file, text] of Object.entries(files)) writeFileSync(join(path, file), text);
+  const differing = differingFiles(EXAMPLE_DIR, path);
+  const expected = Object.keys(files).sort();
+  if (differing.join() !== expected.join()) {
+    remove();
+    throw new Error(`the ${prefix} copy of the example must differ from it in ${expected.join(", ")} only; it differs in: ${differing.join(", ") || "nothing"}`);
+  }
+  return { path, remove };
+}
+
+/** The hub's copy: hub mode in the config module, the fake GitHub in the providers module. */
+function hubFiles(github: { readonly loginBase: string; readonly apiBase: string }): Record<string, string> {
+  const example = readFileSync(join(EXAMPLE_DIR, CONFIG_FILE), "utf8");
+  if (!example.includes(EXAMPLE_PUBLIC_URL)) throw new Error(`the example's ${CONFIG_FILE} no longer holds ${EXAMPLE_PUBLIC_URL}`);
+  return {
+    [CONFIG_FILE]: example.replace(EXAMPLE_PUBLIC_URL, HUB_SETTINGS),
+    [SWAPPED_FILE]: providersModule(['import { githubForTesting } from "@evo-auth/core/testing";'], hubProviderLines(github)),
+  };
+}
+
+/** The app's copy: evoHub({ url }) alone, or beside the app's own fake GitHub. */
+function appFiles(kind: HubAppKind, github: { readonly loginBase: string; readonly apiBase: string } | undefined): Record<string, string> {
+  const hubLine = `evoHub({ url: ${JSON.stringify(HUB_URL)} }),`;
+  if (kind === "hub-only") return { [SWAPPED_FILE]: providersModule(['import { evoHub } from "@evo-auth/core";'], [hubLine]) };
+  if (github === undefined) throw new Error("the hub-and-github app needs its own fake GitHub");
+  return {
+    [SWAPPED_FILE]: providersModule(
+      ['import { evoHub } from "@evo-auth/core";', 'import { githubForTesting } from "@evo-auth/core/testing";'],
+      [hubLine, `githubForTesting({ loginBase: ${JSON.stringify(github.loginBase)}, apiBase: ${JSON.stringify(github.apiBase)} }),`],
+    ),
+  };
+}
+
+/** One site of the stack: its backend, its copy and its dev server, as far as they have started. */
+interface Site {
+  readonly name: "hub" | "app";
+  readonly port: number;
+  run: Run | undefined;
+  copy: { readonly path: string; remove(): void } | undefined;
+  server: ManagedServer | undefined;
+  /** Whether a dev server of this site has reached ready since the last confirmed stop, so its port must close. */
+  serverReady: boolean;
+  /** How to start its dev server again, once the site is set up. */
+  serverOptions: StartOptions | undefined;
+  backendPort: number;
+  sitePort: number;
+}
+
+function newSite(name: "hub" | "app", port: number): Site {
+  return { name, port, run: undefined, copy: undefined, server: undefined, serverReady: false, serverOptions: undefined, backendPort: 0, sitePort: 0 };
+}
+
+/** What the hub's cases use of a running stack. Nothing here carries a secret. */
+export interface HubStack {
+  readonly appKind: HubAppKind;
+  /** http://localhost:3000. */
+  readonly origin: string;
+  /** http://127.0.0.1:3001. */
+  readonly hubOrigin: string;
+  /** The fake GitHub the hub signs people in with. */
+  readonly hubGithub: FakeGithub;
+  /** The app's own fake GitHub, in the hub-and-github copy only. */
+  readonly appGithub: FakeGithub | undefined;
+  /** Seconds each part of the start took, for the report. */
+  readonly timings: Readonly<Record<string, number>>;
+  /** What the non-loopback bind check tried. */
+  readonly bindCheck: string;
+  /** What the hub's and the app's deployments have logged (their functions' console lines), scrubbed. */
+  hubLog(): string;
+  appLog(): string;
+  /** What the two dev servers have written, scrubbed. */
+  serverOutput(): string;
+  /** Stops the hub's server, so nothing answers on 127.0.0.1:3001, and confirms the port is closed. Its deployment keeps its data. */
+  stopHub(): Promise<void>;
+  /** Starts the hub's server again after stopHub; does nothing while it runs. */
+  startHub(): Promise<void>;
+  /** Stops everything this stack started, confirms each process is gone and its ports are closed, and removes its folders. */
+  stop(): Promise<void>;
+}
+
+/**
+ * Starts the stack. Everything slow (the backends, their variables, the deployments) is done first; each dev server is
+ * then started as soon as its port is free, waiting while another run holds it and trying again when another run takes
+ * it between the check and the bind, so the gap another run can fall into is the server's own start. It stops nothing
+ * it did not start. On any failure it stops what it started before it throws, naming the part that failed.
+ */
+export async function startHubStack(appKind: HubAppKind): Promise<HubStack> {
+  return startHubStackOnce(appKind);
+}
+
+/** The environment a dev server gets: this process's, without anything of evo-auth, Vite, Convex or the runner, plus these. */
+function serverEnvironment(values: Readonly<Record<string, string>>): NodeJS.ProcessEnv {
+  const env: NodeJS.ProcessEnv = {};
+  for (const [name, value] of Object.entries(process.env)) if (!INHERITED.test(name)) env[name] = value;
+  return Object.assign(env, { NO_COLOR: "1" }, values);
+}
+
+async function startHubStackOnce(appKind: HubAppKind): Promise<HubStack> {
+  const timings: Record<string, number> = {};
+  const hub = newSite("hub", HUB_PORT);
+  const app = newSite("app", APP_PORT);
+  const sites = [hub, app] as const;
+  const hubGithub = createFakeGithub({ profile: { id: 4242, login: "ada", name: "Ada Lovelace", avatar_url: AVATAR_URL } });
+  const appGithub = appKind === "hub-and-github" ? createFakeGithub({ profile: { id: 4343, login: "lin", name: "Lin Ma", avatar_url: AVATAR_URL } }) : undefined;
+  const fakePorts: [string, number][] = [];
+  let stopped = false;
+
+  const scrub = (text: string): string => sites.reduce((clean, site) => (site.run === undefined ? clean : site.run.scrub(clean)), text);
+
+  async function stopServer(site: Site): Promise<void> {
+    const server = site.server;
+    site.server = undefined;
+    if (server !== undefined) await server.stop();
+    if (site.serverReady) {
+      if (!(await refuses(site.port))) throw new Error(`port ${site.port} still accepts connections after the ${site.name} server stopped`);
+      site.serverReady = false;
+    }
+  }
+
+  async function stop(): Promise<void> {
+    if (stopped) return;
+    stopped = true;
+    const problems: string[] = [];
+    const attempt = async (what: string, action: () => Promise<void> | void): Promise<void> => {
+      try {
+        await action();
+      } catch (error) {
+        problems.push(`${what}: ${scrub(error instanceof Error ? error.message : String(error))}`);
+      }
+    };
+    for (const site of sites) await attempt(`${site.name} dev server`, () => stopServer(site));
+    for (const site of sites) {
+      const run = site.run;
+      if (run === undefined) continue;
+      await attempt(`${site.name} convex backend`, () => run.registry.stop("backend"));
+      await attempt(`${site.name} process check`, async () => {
+        const left = await run.registry.leftovers();
+        if (left.length > 0) throw new Error(`still running: ${left.join("; ")}`);
+      });
+    }
+    await attempt("hub's fake GitHub", () => hubGithub.stop());
+    if (appGithub !== undefined) await attempt("app's fake GitHub", () => appGithub.stop());
+    for (const site of sites) if (site.copy !== undefined) await attempt(`${site.name} example copy`, () => site.copy?.remove());
+    for (const site of sites) if (site.run !== undefined) await attempt(`${site.name} run folder`, () => site.run?.removeFolder());
+    const ports: [string, number][] = [...sites.flatMap((site): [string, number][] => [[`${site.name} convex backend`, site.backendPort], [`${site.name} convex site proxy`, site.sitePort]]), ...fakePorts];
+    for (const [name, port] of ports) {
+      if (port !== 0) await attempt(`${name} port ${port}`, async () => {
+        if (!(await refuses(port))) throw new Error("still accepts connections after the stop");
+      });
+    }
+    if (problems.length > 0) throw new Error(`the hub stack did not stop cleanly:\n${problems.join("\n")}`);
+  }
+
+  // A worker that exits before its fixture's teardown ends what it started, through the handles, and removes its folders.
+  const onExit = (): void => {
+    for (const site of sites) {
+      site.server?.kill();
+      site.run?.registry.killAllNow();
+      try {
+        site.run?.removeFolder();
+      } catch {
+        // Reported by the next run's leftover check; nothing can be awaited here.
+      }
+      try {
+        site.copy?.remove();
+      } catch {
+        // Same.
+      }
+    }
+  };
+  process.once("exit", onExit);
+
+  /** Runs one named part of the start; a failure is thrown with the part's name in front. */
+  async function part<T>(name: string, action: () => Promise<T>): Promise<T> {
+    const began = Date.now();
+    try {
+      return await action();
+    } catch (error) {
+      throw new Error(`${name} did not start: ${error instanceof Error ? error.message : String(error)}`);
+    } finally {
+      timings[name] = Math.round((Date.now() - began) / 100) / 10;
+    }
+  }
+
+  /** The backend, its variables, the copy and its deployment, and how to start its dev server. */
+  async function startSite(site: Site, label: string, variables: Record<string, string>, files: Record<string, string>, devArgs: readonly string[]): Promise<void> {
+    const run = new Run();
+    site.run = run;
+    await part(`${label} convex backend`, async () => {
+      const backend = await run.startBackend();
+      site.backendPort = Number(new URL(run.cloudUrl).port);
+      site.sitePort = Number(new URL(run.siteUrl).port);
+      recordStarted(`${label} convex backend`, [{ pid: backend.pid, ppid: 0, name: "convex-local-backend.exe", created: backend.created, image: backend.image, commandLine: "" }]);
+    });
+    await part(`${label} deployment`, async () => {
+      for (const value of Object.values(variables)) run.keepSecret(value);
+      for (const [name, value] of Object.entries(variables)) await run.setEnv(name, value);
+      site.copy = makeCopy(`${site.name}-`, files);
+      await deployCopy(run, site.copy.path);
+    });
+    // The app server holds the public key set and a proxy secret, made here in memory and given only to this child.
+    const proxySecret = run.keepSecret(randomBytes(32).toString("base64url"));
+    site.serverOptions = {
+      role: `${label} dev server`,
+      command: process.execPath,
+      args: [VITE_BIN, "dev", ...devArgs],
+      cwd: site.copy?.path,
+      env: serverEnvironment({
+        EVO_AUTH_PROXY_SECRET: proxySecret,
+        EVO_AUTH_PUBLIC_KEYS: variables["EVO_AUTH_PUBLIC_KEYS"] ?? "",
+        VITE_CONVEX_URL: run.cloudUrl,
+        VITE_CONVEX_SITE_URL: run.siteUrl,
+      }),
+      ready: { line: new RegExp(`http://127\\.0\\.0\\.1:${site.port}/`) },
+      readyTimeoutMs: 120_000,
+    };
+  }
+
+  /** Starts the site's dev server once its port is free (see startHubStack). */
+  async function serveSite(site: Site, label: string): Promise<void> {
+    await part(`${label} dev server`, () => startWhenPortFree(() => startSiteServer(site), { port: site.port }));
+  }
+
+  async function startSiteServer(site: Site): Promise<void> {
+    if (site.server !== undefined) return;
+    const options = site.serverOptions;
+    if (options === undefined) throw new Error(`the ${site.name} has not been set up`);
+    site.server = await startServer(options);
+    site.serverReady = true;
+  }
+
+  try {
+    const hubUrls = await part("hub's fake GitHub", () => hubGithub.start());
+    fakePorts.push(["hub's fake GitHub", Number(new URL(hubUrls.loginBase).port)]);
+    const appUrls = appGithub === undefined ? undefined : await part("app's fake GitHub", () => appGithub.start());
+    if (appUrls !== undefined) fakePorts.push(["app's fake GitHub", Number(new URL(appUrls.loginBase).port)]);
+
+    // The hub: its deployment holds its own keys and the fake GitHub's credentials.
+    const hubEnvironment = await newRunEnvironment();
+    const hubVariables: Record<string, string> = {
+      ...hubEnvironment.variables,
+      EVO_AUTH_GITHUB_CLIENT_ID: hubGithub.clientId,
+      EVO_AUTH_GITHUB_CLIENT_SECRET: hubGithub.clientSecret,
+    };
+    await startSite(hub, "hub", hubVariables, hubFiles(hubUrls), ["--port", String(HUB_PORT)]);
+    for (const value of secretValues(hubEnvironment)) hub.run?.keepSecret(value);
+
+    // The app: its own keys; the hub provider needs no variable, so the hub-only copy has none for any provider.
+    const appEnvironment = await newRunEnvironment();
+    const appBase = Object.fromEntries(Object.entries(appEnvironment.variables).filter(([name]) => !name.startsWith("EVO_AUTH_GITHUB_")));
+    const appVariables: Record<string, string> =
+      appGithub === undefined ? appBase : { ...appBase, EVO_AUTH_GITHUB_CLIENT_ID: appGithub.clientId, EVO_AUTH_GITHUB_CLIENT_SECRET: appGithub.clientSecret };
+    await startSite(app, "app", appVariables, appFiles(appKind, appUrls), []);
+    for (const value of secretValues(appEnvironment)) app.run?.keepSecret(value);
+
+    await serveSite(hub, "hub");
+    await serveSite(app, "app");
+
+    const ports = [APP_PORT, HUB_PORT, ...sites.flatMap((site) => [site.backendPort, site.sitePort]), ...fakePorts.map(([, port]) => port)];
+    const bind = await checkLoopbackOnly(ports);
+    const bindCheck =
+      bind.addresses.length === 0
+        ? "this machine has no non-loopback address, so there was nothing to try"
+        : `${bind.lines.length} connections to ${bind.addresses.length} non-loopback addresses on the stack's ${ports.length} ports were all refused`;
+
+    const hubRun = hub.run as Run;
+    const appRun = app.run as Run;
+    return {
+      appKind,
+      origin: APP_ORIGIN,
+      hubOrigin: HUB_ORIGIN,
+      hubGithub,
+      appGithub,
+      timings,
+      bindCheck,
+      hubLog: () => scrub(hubRun.log()),
+      appLog: () => scrub(appRun.log()),
+      serverOutput: () => sites.map((site) => `--- ${site.name} dev server\n${scrub(site.server?.output() ?? "(not running)")}`).join("\n"),
+      stopHub: () => stopServer(hub),
+      async startHub() {
+        // Running already (a case that failed before its stop): nothing to wait for.
+        if (hub.server !== undefined) return;
+        await startWhenPortFree(() => startSiteServer(hub), { port: HUB_PORT });
+      },
+      async stop() {
+        try {
+          await stop();
+        } finally {
+          process.off("exit", onExit);
+        }
+      },
+    };
+  } catch (error) {
+    let cleanup = "";
+    try {
+      await stop();
+    } catch (failure) {
+      cleanup = `\n${failure instanceof Error ? failure.message : String(failure)}`;
+    }
+    process.off("exit", onExit);
+    throw new Error(`${scrub(error instanceof Error ? error.message : String(error))}${cleanup}`);
+  }
+}
