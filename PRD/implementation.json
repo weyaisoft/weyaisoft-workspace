@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 73,
+  "revision": 74,
   "document": "implementation_plan",
   "status": "accepted",
   "title": "Implementation Plan",
@@ -29289,11 +29289,11 @@
     },
     {
       "id": "IMP-0082",
-      "revision": 1,
+      "revision": 2,
       "kind": "task",
       "title": "Review 14 step 2: the google() preset",
       "description": "Builds: ARC-0072 and google's place in ARC-0091 (review 14 section 2). google({ hostedDomain? }) on oidc() with its four rules, the internal issuer list and select_account prompt reached only through the builder's mark, the fake OIDC provider set to Google's issuer forms and hd for the tests, and the docs. First checks Google's documented prompt values and records what it found (BRN-0099 ruling 5). Build order (review 14 section 5, BRN-0099): IMP-0081 to IMP-0092 in that order; IMP-0081, IMP-0082 and IMP-0083 do not depend on each other and are built at once (ruling 6). Depends on: nothing new; it builds on IMP-0059's oidc(). Paths it may change: packages/core/src/providers/**, packages/core/src/index.ts, packages/core/src/testing/** (the fake OIDC provider only), packages/core/test/providers/**, tests/acceptance/exports/phase-1-exports.json, docs/providers.md, docs/security-model.md, examples/tanstack-convex/** (only to list google() when its variables are set, for the owner's check). Done when: pnpm test:core test/providers passes; after pnpm build, node tests/acceptance/exports/check-exports.mjs passes (BRN-0080 ruling 7). Checks are the export check and the tests that cover what it changes, never the whole workspace's tests (DEC-0011). Role: complex-coding. Review: the stricter review, up to 5 rounds, by an Opus role (decision in agents.json), covering only what this branch changes, security included. Tests it writes: TST-0123. The owner's check TST-0135 is his own and blocks nothing.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0001",
         "BRN-0002",
@@ -29396,11 +29396,26 @@
           "review_note": "Read IMP-0059 r4: IMP-0059 built oidc(), which google() is made from."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "packages/core/src/providers/google.ts",
+          "check": "pnpm test:core test/providers test/hub",
+          "result": "pass"
+        },
+        {
+          "path": "examples/tanstack-convex/shared/providers.ts",
+          "check": "vitest run test/convex-source.test.ts test/auth-config.test.ts in the example",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
           "summary": "Added in records pass 23 from .design/evo-auth-spec-review-14.md (master eba9580). The lead accepted it on the author's ruling in review 14 (DEC-0001) and the owner's direction (DEC-0012)."
+        },
+        {
+          "revision": 2,
+          "summary": "Marked implemented (branch commit 6715795, merged on 2026-11-13): reviewer A reviewed the whole diff as security work under the workflow skill and answered Clean; the lead read the source diff. On the merged result, by the lead: pnpm test:core test/providers test/hub, 15 files and 522 tests passed; the example's test/convex-source.test.ts and test/auth-config.test.ts, 12 tests passed; the export check after a build, pnpm check:docs and pnpm check:snippets, each exit 0. The developer read Google's OpenID Connect reference and discovery document that day: prompt lists only none, consent and select_account; max_age is not mentioned; auth_time is sent only when asked for through the claims parameter; the issuer is https://accounts.google.com or accounts.google.com; id_tokens are signed with RS256; the page does not say whether the client secret is required with PKCE, and the design's statement that it is was kept. As built: google(options?: { hostedDomain? }) is on core's root; its rules pass through oidcPreset(), which is exported from oidc.ts only; hostedDomain must be a lower-case domain name; hd is sent on every authorize request; there is no user-info call; the fake OIDC provider is under packages/core/test-support and was not changed. The example lists google() when EVO_AUTH_GOOGLE_CLIENT_ID is set where the config is built, not when both variables are (the lead accepted the developer's choice: the client secret stays on the Convex deployment only, as docs/providers.md requires). The branch's PRD/traceability.json was not taken (DEC-0013). Nothing was listed as triage. Not exercised: a real Google sign-in, which is the owner's check TST-0135."
         }
       ]
     },
@@ -31056,11 +31071,11 @@
     },
     {
       "id": "TST-0123",
-      "revision": 1,
+      "revision": 2,
       "kind": "automated_test",
       "title": "google(): the preset's four rules",
       "description": "Layer: core against the fake OIDC provider. Proves: REQ-0127 (ARC-0072). How: sign in through google() with the fake set to iss https://accounts.google.com, then accounts.google.com, then another issuer; start a reverification; set hostedDomain and answer with the matching hd, another hd and none; check the login mapped from email; try to reach the second issuer or the select_account prompt through oidc() options or a copied provider. Passes when: both Google issuers sign in and the other is oauth_failed; the reverification URL carries prompt=select_account and no max_age; only the matching hd passes; login is the email; nothing but google() reaches its internal settings. Written by IMP-0082.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0001",
         "BRN-0002",
@@ -31147,15 +31162,25 @@
         {
           "id": "IMP-0082",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read IMP-0082 r1: IMP-0082 writes or builds what this test runs against."
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0082 r2: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "packages/core/test/providers/google.test.ts",
+          "check": "pnpm test:core test/providers",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
           "summary": "Added in records pass 23 from .design/evo-auth-spec-review-14.md (master eba9580). The lead accepted it on the author's ruling in review 14 (DEC-0001) and the owner's direction (DEC-0012)."
+        },
+        {
+          "revision": 2,
+          "summary": "Marked implemented: written by IMP-0082 as packages/core/test/providers/google.test.ts (29 cases); ran on the merged result by the lead, in the run recorded on IMP-0082. By the developer's account, removing the hd check failed 6 cases and removing the second issuer failed 1."
         }
       ]
     },
@@ -32588,8 +32613,8 @@
         {
           "id": "IMP-0082",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read IMP-0082 r1: IMP-0082 writes or builds what this test runs against."
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0082 r2: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
       "evidence": [],
