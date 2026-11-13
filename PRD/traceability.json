@@ -8670,6 +8670,380 @@
       "reviewed_sha256": "9afb592bc4306ffe1a1b8bb03286c4dd2fdd9a6be404bafc0c81674ce555696c"
     },
     {
+      "path": "docs/spikes/webauthn.md",
+      "role": "support",
+      "mode": "inline",
+      "reason": "Mapped from its trace comment (BRN-0002 BRN-0003 BRN-0097 BRN-0098 BRN-0099 REQ-0128 REQ-0129 IMP-0083).",
+      "references": [
+        {
+          "id": "BRN-0002",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "BRN-0003",
+          "reviewed_revision": 4,
+          "review_note": "Mapped when the file was added; reviewed against revision 4."
+        },
+        {
+          "id": "BRN-0097",
+          "reviewed_revision": 1,
+          "review_note": "Mapped when the file was added; reviewed against revision 1."
+        },
+        {
+          "id": "BRN-0098",
+          "reviewed_revision": 1,
+          "review_note": "Mapped when the file was added; reviewed against revision 1."
+        },
+        {
+          "id": "BRN-0099",
+          "reviewed_revision": 1,
+          "review_note": "Mapped when the file was added; reviewed against revision 1."
+        },
+        {
+          "id": "REQ-0128",
+          "reviewed_revision": 1,
+          "review_note": "Mapped when the file was added; reviewed against revision 1."
+        },
+        {
+          "id": "REQ-0129",
+          "reviewed_revision": 1,
+          "review_note": "Mapped when the file was added; reviewed against revision 1."
+        },
+        {
+          "id": "IMP-0083",
+          "reviewed_revision": 2,
+          "review_note": "IMP-0083 marked implemented with the spike's result; contract unchanged."
+        },
+        {
+          "id": "BRN-0004",
+          "reviewed_revision": 3,
+          "review_note": "Added at the merge of the records pass after the first builds: a cited item now derives from or serves this item."
+        },
+        {
+          "id": "BRN-0005",
+          "reviewed_revision": 3,
+          "review_note": "Added at the merge of the records pass after the first builds: a cited item now derives from or serves this item."
+        },
+        {
+          "id": "BRN-0007",
+          "reviewed_revision": 4,
+          "review_note": "Added at the merge of the records pass after the first builds: a cited item now derives from or serves this item."
+        },
+        {
+          "id": "BRN-0008",
+          "reviewed_revision": 7,
+          "review_note": "Added at the merge of the records pass after the first builds: a cited item now derives from or serves this item."
+        },
+        {
+          "id": "BRN-0009",
+          "reviewed_revision": 6,
+          "review_note": "Added at the merge of the records pass after the first builds: a cited item now derives from or serves this item."
+        },
+        {
+          "id": "BRN-0010",
+          "reviewed_revision": 9,
+          "review_note": "Added at the merge of the records pass after the first builds: a cited item now derives from or serves this item."
+        },
+        {
+          "id": "BRN-0011",
+          "reviewed_revision": 7,
+          "review_note": "Added at the merge of the records pass after the first builds: a cited item now derives from or serves this item."
+        },
+        {
+          "id": "BRN-0012",
+          "reviewed_revision": 7,
+          "review_note": "Added at the merge of the records pass after the first builds: a cited item now derives from or serves this item."
+        },
+        {
+          "id": "BRN-0013",
+          "reviewed_revision": 5,
+          "review_note": "Added at the merge of the records pass after the first builds: a cited item now derives from or serves this item."
+        },
+        {
+          "id": "BRN-0014",
+          "reviewed_revision": 5,
+          "review_note": "Added at the merge of the records pass after the first builds: a cited item now derives from or serves this item."
+        },
+        {
+          "id": "BRN-0015",
+          "reviewed_revision": 5,
+          "review_note": "Added at the merge of the records pass after the first builds: a cited item now derives from or serves this item."
+        },
+        {
+          "id": "BRN-0016",
+          "reviewed_revision": 6,
+          "review_note": "Added at the merge of the records pass after the first builds: a cited item now derives from or serves this item."
+        },
+        {
+          "id": "BRN-0017",
+          "reviewed_revision": 6,
+          "review_note": "Added at the merge of the records pass after the first builds: a cited item now derives from or serves this item."
+        },
+        {
+          "id": "BRN-0019",
+          "reviewed_revision": 4,
+          "review_note": "Added at the merge of the records pass after the first builds: a cited item now derives from or serves this item."
+        },
+        {
+          "id": "BRN-0020",
+          "reviewed_revision": 5,
+          "review_note": "Added at the merge of the records pass after the first builds: a cited item now derives from or serves this item."
+        },
+        {
+          "id": "BRN-0021",
+          "reviewed_revision": 3,
+          "review_note": "Added at the merge of the records pass after the first builds: a cited item now derives from or serves this item."
+        },
+        {
+          "id": "BRN-0022",
+          "reviewed_revision": 5,
+          "review_note": "Added at the merge of the records pass after the first builds: a cited item now derives from or serves this item."
+        },
+        {
+          "id": "BRN-0023",
+          "reviewed_revision": 5,
+          "review_note": "Added at the merge of the records pass after the first builds: a cited item now derives from or serves this item."
+        },
+        {
+          "id": "BRN-0024",
+          "reviewed_revision": 6,
+          "review_note": "Added at the merge of the records pass after the first builds: a cited item now derives from or serves this item."
+        },
+        {
+          "id": "BRN-0025",
+          "reviewed_revision": 6,
+          "review_note": "Added at the merge of the records pass after the first builds: a cited item now derives from or serves this item."
+        },
+        {
+          "id": "BRN-0026",
+          "reviewed_revision": 6,
+          "review_note": "Added at the merge of the records pass after the first builds: a cited item now derives from or serves this item."
+        },
+        {
+          "id": "BRN-0027",
+          "reviewed_revision": 4,
+          "review_note": "Added at the merge of the records pass after the first builds: a cited item now derives from or serves this item."
+        },
+        {
+          "id": "BRN-0028",
+          "reviewed_revision": 6,
+          "review_note": "Added at the merge of the records pass after the first builds: a cited item now derives from or serves this item."
+        },
+        {
+          "id": "BRN-0029",
+          "reviewed_revision": 5,
+          "review_note": "Added at the merge of the records pass after the first builds: a cited item now derives from or serves this item."
+        },
+        {
+          "id": "BRN-0032",
+          "reviewed_revision": 6,
+          "review_note": "Added at the merge of the records pass after the first builds: a cited item now derives from or serves this item."
+        },
+        {
+          "id": "BRN-0033",
+          "reviewed_revision": 6,
+          "review_note": "Added at the merge of the records pass after the first builds: a cited item now derives from or serves this item."
+        },
+        {
+          "id": "BRN-0034",
+          "reviewed_revision": 5,
+          "review_note": "Added at the merge of the records pass after the first builds: a cited item now derives from or serves this item."
+        },
+        {
+          "id": "BRN-0035",
+          "reviewed_revision": 3,
+          "review_note": "Added at the merge of the records pass after the first builds: a cited item now derives from or serves this item."
+        },
+        {
+          "id": "BRN-0036",
+          "reviewed_revision": 3,
+          "review_note": "Added at the merge of the records pass after the first builds: a cited item now derives from or serves this item."
+        },
+        {
+          "id": "BRN-0037",
+          "reviewed_revision": 3,
+          "review_note": "Added at the merge of the records pass after the first builds: a cited item now derives from or serves this item."
+        },
+        {
+          "id": "BRN-0038",
+          "reviewed_revision": 3,
+          "review_note": "Added at the merge of the records pass after the first builds: a cited item now derives from or serves this item."
+        },
+        {
+          "id": "BRN-0039",
+          "reviewed_revision": 4,
+          "review_note": "Added at the merge of the records pass after the first builds: a cited item now derives from or serves this item."
+        },
+        {
+          "id": "BRN-0040",
+          "reviewed_revision": 3,
+          "review_note": "Added at the merge of the records pass after the first builds: a cited item now derives from or serves this item."
+        },
+        {
+          "id": "BRN-0041",
+          "reviewed_revision": 4,
+          "review_note": "Added at the merge of the records pass after the first builds: a cited item now derives from or serves this item."
+        },
+        {
+          "id": "BRN-0042",
+          "reviewed_revision": 3,
+          "review_note": "Added at the merge of the records pass after the first builds: a cited item now derives from or serves this item."
+        },
+        {
+          "id": "BRN-0043",
+          "reviewed_revision": 5,
+          "review_note": "Added at the merge of the records pass after the first builds: a cited item now derives from or serves this item."
+        },
+        {
+          "id": "BRN-0045",
+          "reviewed_revision": 3,
+          "review_note": "Added at the merge of the records pass after the first builds: a cited item now derives from or serves this item."
+        },
+        {
+          "id": "BRN-0046",
+          "reviewed_revision": 6,
+          "review_note": "Added at the merge of the records pass after the first builds: a cited item now derives from or serves this item."
+        },
+        {
+          "id": "BRN-0047",
+          "reviewed_revision": 3,
+          "review_note": "Added at the merge of the records pass after the first builds: a cited item now derives from or serves this item."
+        },
+        {
+          "id": "BRN-0048",
+          "reviewed_revision": 7,
+          "review_note": "Added at the merge of the records pass after the first builds: a cited item now derives from or serves this item."
+        },
+        {
+          "id": "BRN-0049",
+          "reviewed_revision": 3,
+          "review_note": "Added at the merge of the records pass after the first builds: a cited item now derives from or serves this item."
+        },
+        {
+          "id": "BRN-0050",
+          "reviewed_revision": 6,
+          "review_note": "Added at the merge of the records pass after the first builds: a cited item now derives from or serves this item."
+        },
+        {
+          "id": "BRN-0051",
+          "reviewed_revision": 4,
+          "review_note": "Added at the merge of the records pass after the first builds: a cited item now derives from or serves this item."
+        },
+        {
+          "id": "BRN-0052",
+          "reviewed_revision": 4,
+          "review_note": "Added at the merge of the records pass after the first builds: a cited item now derives from or serves this item."
+        },
+        {
+          "id": "BRN-0053",
+          "reviewed_revision": 4,
+          "review_note": "Added at the merge of the records pass after the first builds: a cited item now derives from or serves this item."
+        },
+        {
+          "id": "BRN-0054",
+          "reviewed_revision": 3,
+          "review_note": "Added at the merge of the records pass after the first builds: a cited item now derives from or serves this item."
+        },
+        {
+          "id": "BRN-0055",
+          "reviewed_revision": 3,
+          "review_note": "Added at the merge of the records pass after the first builds: a cited item now derives from or serves this item."
+        },
+        {
+          "id": "BRN-0067",
+          "reviewed_revision": 1,
+          "review_note": "Added at the merge of the records pass after the first builds: a cited item now derives from or serves this item."
+        },
+        {
+          "id": "BRN-0068",
+          "reviewed_revision": 1,
+          "review_note": "Added at the merge of the records pass after the first builds: a cited item now derives from or serves this item."
+        },
+        {
+          "id": "BRN-0069",
+          "reviewed_revision": 1,
+          "review_note": "Added at the merge of the records pass after the first builds: a cited item now derives from or serves this item."
+        },
+        {
+          "id": "BRN-0070",
+          "reviewed_revision": 1,
+          "review_note": "Added at the merge of the records pass after the first builds: a cited item now derives from or serves this item."
+        },
+        {
+          "id": "BRN-0071",
+          "reviewed_revision": 1,
+          "review_note": "Added at the merge of the records pass after the first builds: a cited item now derives from or serves this item."
+        },
+        {
+          "id": "BRN-0072",
+          "reviewed_revision": 1,
+          "review_note": "Added at the merge of the records pass after the first builds: a cited item now derives from or serves this item."
+        },
+        {
+          "id": "BRN-0073",
+          "reviewed_revision": 1,
+          "review_note": "Added at the merge of the records pass after the first builds: a cited item now derives from or serves this item."
+        },
+        {
+          "id": "BRN-0074",
+          "reviewed_revision": 1,
+          "review_note": "Added at the merge of the records pass after the first builds: a cited item now derives from or serves this item."
+        },
+        {
+          "id": "BRN-0075",
+          "reviewed_revision": 1,
+          "review_note": "Added at the merge of the records pass after the first builds: a cited item now derives from or serves this item."
+        },
+        {
+          "id": "BRN-0076",
+          "reviewed_revision": 1,
+          "review_note": "Added at the merge of the records pass after the first builds: a cited item now derives from or serves this item."
+        },
+        {
+          "id": "BRN-0077",
+          "reviewed_revision": 1,
+          "review_note": "Added at the merge of the records pass after the first builds: a cited item now derives from or serves this item."
+        },
+        {
+          "id": "BRN-0082",
+          "reviewed_revision": 1,
+          "review_note": "Added at the merge of the records pass after the first builds: a cited item now derives from or serves this item."
+        },
+        {
+          "id": "BRN-0083",
+          "reviewed_revision": 1,
+          "review_note": "Added at the merge of the records pass after the first builds: a cited item now derives from or serves this item."
+        },
+        {
+          "id": "BRN-0094",
+          "reviewed_revision": 1,
+          "review_note": "Added at the merge of the records pass after the first builds: a cited item now derives from or serves this item."
+        },
+        {
+          "id": "BRN-0095",
+          "reviewed_revision": 4,
+          "review_note": "Added at the merge of the records pass after the first builds: a cited item now derives from or serves this item."
+        },
+        {
+          "id": "BRN-0078",
+          "reviewed_revision": 1,
+          "review_note": "Added at the merge of the records pass after the first builds: a cited item now derives from or serves this item."
+        },
+        {
+          "id": "BRN-0079",
+          "reviewed_revision": 1,
+          "review_note": "Added at the merge of the records pass after the first builds: a cited item now derives from or serves this item."
+        },
+        {
+          "id": "BRN-0096",
+          "reviewed_revision": 3,
+          "review_note": "Added at the merge of the records pass after the first builds: a cited item now derives from or serves this item."
+        }
+      ],
+      "reviewed_sha256": "c07142750b2db44954b97f9daf6cd754fe3b53b43d631b23c9d97ad51518a6bb"
+    },
+    {
       "path": "docs/supported-versions.md",
       "role": "implementation",
       "mode": "inline",
@@ -320895,11 +321269,11 @@
         },
         {
           "id": "DOC-0004",
-          "reviewed_revision": 71,
-          "review_note": "Records pass 23 (review 14): the cited items gained sentences about passkeys, organisations, Google and the tolerant verifier; nothing this file does changes."
+          "reviewed_revision": 72,
+          "review_note": "IMP-0083 marked implemented with the spike's result; contract unchanged."
         }
       ],
-      "reviewed_sha256": "66287e3c01d688245da1283b7183379d25e2abcad89f1546056ad7e5fe655e2b"
+      "reviewed_sha256": "51023bc37169b4755df7ba22e7d204df0927635bdb3133ddb3e3307f78eefe73"
     },
     {
       "path": "PRD/prd.json",

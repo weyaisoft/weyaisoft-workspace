@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 71,
+  "revision": 72,
   "document": "implementation_plan",
   "status": "accepted",
   "title": "Implementation Plan",
@@ -29391,11 +29391,11 @@
     },
     {
       "id": "IMP-0083",
-      "revision": 1,
+      "revision": 2,
       "kind": "spike",
       "title": "Review 14 step 3: spike: RSA and ECDSA verify in the Convex runtime, and Playwright's virtual authenticator in three engines",
       "description": "Settles the two unproven facts of ARC-0074 and ARC-0080 (review 14 section 5 step 3). Run by the lead beside records pass 23 (BRN-0099 ruling 2). Asks: (1) does WebCrypto verify an RSASSA-PKCS1-v1_5 SHA-256 signature and an ECDSA P-256 SHA-256 signature, from real passkey credentials, inside a Convex HTTP action on the local backend; (2) does @playwright/test 1.65.0's browserContext.credentials register and assert a passkey, with a chosen signCount, in Chromium, Firefox and WebKit as the suite runs them. Build order (review 14 section 5, BRN-0099): IMP-0081 to IMP-0092 in that order; IMP-0081, IMP-0082 and IMP-0083 do not depend on each other and are built at once (ruling 6). Depends on: nothing. Paths it may change: docs/spikes/webauthn.md (new) and throwaway probes under temp/. Done when: both questions have an answer with its evidence in docs/spikes/webauthn.md, and the lead records the result in IMP-0085's item when that task is briefed. Role: the lead (BRN-0099 ruling 2). Review: none; it changes no product code.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0002",
         "BRN-0003",
@@ -29490,11 +29490,21 @@
           "review_note": "Read ARC-0080 r1: ARC-0080 marks the virtual authenticator unproven."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "docs/spikes/webauthn.md",
+          "check": "the spike agent's scripts on the local Convex backend and in three browsers, by its account",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
           "summary": "Added in records pass 23 from .design/evo-auth-spec-review-14.md (master eba9580). The lead accepted it on the author's ruling in review 14 (DEC-0001) and the owner's direction (DEC-0012)."
+        },
+        {
+          "revision": 2,
+          "summary": "Marked implemented: the spike was run on 13 November 2026 by a spike agent (Sonnet 5.5) in its own worktree at master eba9580, beside records pass 23, and its report is docs/spikes/webauthn.md, written by the lead from the agent's account; the lead did not run the scripts again. Both questions hold. (1) In a Convex HTTP action on the pinned local backend, WebCrypto verifies ECDSA P-256 SHA-256 from a JWK with a raw r||s signature and RSASSA-PKCS1-v1_5 SHA-256 from a JWK holding only kty, n and e, and computes SHA-256; a DER signature passed as raw gives false with no error. (2) @playwright/test 1.65.0's browserContext.credentials registers and asserts a passkey headless in Chromium, Firefox and WebKit, with a chosen signCount. Its limits: it replaces navigator.credentials in the page with its own JavaScript; a page registration is always ES256; the flags are always user present and user verified and never backup-eligible or backed-up; it accepts a registration for another rp.id; WebKit's Windows build has no parse*FromJSON, no toJSON and no native navigator.credentials. The page's last section lists what IMP-0085 to IMP-0087 do because of this. The agent committed nothing; its worktree and branch were removed and its process stopped."
         }
       ]
     },
@@ -29751,8 +29761,8 @@
         {
           "id": "IMP-0083",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read IMP-0083 r1: IMP-0083 is built before this task."
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0083 r2: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
       "evidence": [],
