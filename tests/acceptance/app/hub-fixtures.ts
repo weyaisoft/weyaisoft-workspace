@@ -5,6 +5,7 @@
 // worker of their own, so port 3000 is never wanted by two stacks at once. Every browser context fails its case on a
 // page error, a Content-Security-Policy violation or an unexpected console error, as in fixtures.ts.
 
+import { createHash, randomBytes } from "node:crypto";
 import { type BrowserContext, type BrowserContextOptions, type Page, test as base, expect } from "@playwright/test";
 import { type FakeUser, type Guard, clickWhenHydrated, instrument, settle } from "./fixtures.js";
 import { HUB_ORIGIN, HUB_PROVIDER, HUB_URL, type HubAppKind, type HubStack, startHubStack } from "./hub-stack.js";
@@ -30,7 +31,7 @@ async function warmUp(browser: import("@playwright/test").Browser, hub: HubStack
   try {
     const page = await context.newPage();
     for (let pass = 0; pass < 2; pass++) {
-      for (const origin of [hub.hubOrigin, hub.origin]) {
+      for (const origin of [hub.hubOrigin, hub.origin, ...(hub.secondOrigin === undefined ? [] : [hub.secondOrigin])]) {
         for (const path of ["/", "/sign-in", "/protected", "/profile"]) {
           await page.goto(`${origin}${path}`, { waitUntil: "networkidle", timeout: 120_000 });
         }
@@ -110,14 +111,15 @@ export async function expectSignedIn(page: Page, user: FakeUser): Promise<void> 
 }
 
 /**
- * Signs the page in to the app through the hub: the app's sign-in card, its hub button, then whatever the hub needs
- * (its own GitHub sign-in when it has no session for this browser). The hub's GitHub answers as user.
+ * Signs the page in to an app through the hub: the app's sign-in card, its hub button, then whatever the hub needs
+ * (its own GitHub sign-in when it has no session for this browser). The hub's GitHub answers as user. The app is the
+ * one on port 3000 unless origin names another.
  */
-export async function signInThroughHub(page: Page, hub: HubStack, user: FakeUser, to = "/"): Promise<void> {
+export async function signInThroughHub(page: Page, hub: HubStack, user: FakeUser, to = "/", origin = hub.origin): Promise<void> {
   answerAs(hub.hubGithub, user);
-  await page.goto(`${hub.origin}/sign-in?redirect=${encodeURIComponent(to)}`);
+  await page.goto(`${origin}/sign-in?redirect=${encodeURIComponent(to)}`);
   await clickWhenHydrated(page.getByRole("button", { name: HUB_BUTTON }));
-  await page.waitForURL((url) => url.origin === hub.origin && url.pathname === to, { timeout: 60_000 });
+  await page.waitForURL((url) => url.origin === origin && url.pathname === to, { timeout: 60_000 });
   await expectSignedIn(page, user);
 }
 
@@ -191,4 +193,37 @@ export async function appStart(context: BrowserContext): Promise<URL> {
   const authorize = new URL(response.headers()["location"] ?? "");
   expect(`${authorize.origin}${authorize.pathname}`).toBe(`${HUB_URL}/oidc/authorize`);
   return authorize;
+}
+
+/**
+ * The claims of an id_token the hub issues for a client origin, asked as that client would ask, by the test's own HTTP
+ * client with the browser's cookies (its hub session): an authorize request with the client's callback and a fresh PKCE
+ * pair, then the token request for the code. The code goes nowhere else.
+ */
+export async function idTokenClaimsFor(context: BrowserContext, clientOrigin: string): Promise<Record<string, unknown>> {
+  const verifier = randomBytes(32).toString("base64url");
+  const authorize = new URL(`${HUB_URL}/oidc/authorize`);
+  const redirectUri = `${clientOrigin}/auth/${HUB_PROVIDER.id}/callback`;
+  for (const [name, value] of Object.entries({
+    response_type: "code",
+    client_id: clientOrigin,
+    redirect_uri: redirectUri,
+    scope: "openid profile email",
+    state: randomBytes(16).toString("base64url"),
+    nonce: randomBytes(16).toString("base64url"),
+    code_challenge: createHash("sha256").update(verifier).digest("base64url"),
+    code_challenge_method: "S256",
+  })) {
+    authorize.searchParams.set(name, value);
+  }
+  const code = (await hubAnswer(context, authorize)).searchParams.get("code");
+  if (code === null) throw new Error("the hub issued no code");
+  const response = await fetch(`${HUB_URL}/oidc/token`, {
+    method: "POST",
+    headers: { "content-type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({ grant_type: "authorization_code", code, redirect_uri: redirectUri, client_id: clientOrigin, code_verifier: verifier }).toString(),
+  });
+  expect(response.status, "the hub answers the token request").toBe(200);
+  const idToken = ((await response.json()) as { id_token: string }).id_token;
+  return JSON.parse(Buffer.from(idToken.split(".")[1] ?? "", "base64url").toString("utf8")) as Record<string, unknown>;
 }

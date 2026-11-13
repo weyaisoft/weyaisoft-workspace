@@ -36,7 +36,7 @@ Set the hub's variables as for any app ([Variables](convex.md#variables)), inclu
 
 An app needs no registration at the hub. Its client id is its own origin (scheme, host and port), it has no client secret, and it must use PKCE. The hub decides which apps may use it with `hub.allowedClients`, whose entries are each one of:
 
-- an exact origin, such as `https://notes.example.org`, written as a browser writes it back (no path, no trailing slash, no default port);
+- an exact origin, such as `https://notes.example.org`, written as a browser writes it back (no path, no trailing slash, no default port). It must be https unless its host is `localhost` or `127.0.0.1`;
 - `http://localhost` or `http://127.0.0.1`, which match that host on any port, for apps you run on your own machine;
 - a wildcard over the hub's own parent domain only: for a hub at `https://auth.example.com`, `https://*.example.com` matches `https://notes.example.com` and `https://todo.example.com`, but not `https://example.com` or `https://a.b.example.com`. A wildcard over any other domain (`https://*.com`, `https://*.co.uk`, `https://*.convex.site`) stops the hub from starting.
 

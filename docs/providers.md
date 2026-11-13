@@ -139,7 +139,7 @@ export default validateConfig({
 });
 ```
 
-`github()` here needs its own two variables, as always. When the server is down, its button ends the sign-in with `oauth_failed` and the GitHub button still works. Nothing switches between them on its own: there is no health check, no automatic failover and no copy of the server's users in the app.
+`github()` here needs its own two variables, as always. When the server cannot be reached, the browser cannot open its sign-in address and no session is made; when it fails during the exchange, the sign-in ends with `oauth_failed`. Either way the GitHub button still works. Nothing switches between them on its own: there is no health check, no automatic failover and no copy of the server's users in the app.
 
 ### Moving existing users over
 

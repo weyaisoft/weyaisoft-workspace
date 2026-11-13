@@ -5584,7 +5584,7 @@
           "review_note": "Mapped when the file was added; reviewed against revision 4."
         }
       ],
-      "reviewed_sha256": "772eb77aae3ccb47ad28dbc33eeb2c5d2badfe2ad98ec2b3526b7e749a080280"
+      "reviewed_sha256": "df1e68bdf68a326fdcf397cb7fdf6e5e44f6e6f8b01815b58d2441b09c966ab4"
     },
     {
       "path": "docs/providers.md",
@@ -5933,7 +5933,7 @@
           "review_note": "Marked implemented"
         }
       ],
-      "reviewed_sha256": "94a77caee6d92ce7b1b89969f8d092bd47fe6d91f2a449c63e3abfa22d48680b"
+      "reviewed_sha256": "6acd0521600b041ad684768e209853db1b774fe76422d4788f782590a8f16098"
     },
     {
       "path": "docs/proxy-and-client-address.md",
@@ -294269,7 +294269,7 @@
           "review_note": "Mapped when the file was added; reviewed against revision 2."
         }
       ],
-      "reviewed_sha256": "e47e5d75681fe84b604a5b4ccc3833760bc0b3c0553d10590f57f15736b23e89"
+      "reviewed_sha256": "137097a7694facb0767730759c4d7160ab209e16f968686eeca68ad020806d0f"
     },
     {
       "path": "tests/acceptance/app/hub-refusals.spec.ts",
@@ -295052,7 +295052,7 @@
           "review_note": "Mapped when the file was added; reviewed against revision 2."
         }
       ],
-      "reviewed_sha256": "1595b32a199b89945932073bf6e772270bfc86bc535643723d5dad82950f9557"
+      "reviewed_sha256": "58f6c3b257b81101b58e41e26e34285b00f3b4df4a2e6c0a553509656b3a81ce"
     },
     {
       "path": "tests/acceptance/app/hub.spec.ts",
@@ -295441,7 +295441,7 @@
           "review_note": "Mapped when the file was added; reviewed against revision 2."
         }
       ],
-      "reviewed_sha256": "9aeed3d08f9f022a65d50eb3f4f0fab6b15ea13f4879bb5effdf8651d718caae"
+      "reviewed_sha256": "570e389f9971ce337fa7fa267ee269cecfec240a4db7fa98482f53989cadeff1"
     },
     {
       "path": "tests/acceptance/app/linking.spec.ts",

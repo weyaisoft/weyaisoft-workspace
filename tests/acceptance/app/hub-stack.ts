@@ -11,6 +11,11 @@
 //   the app   the example on localhost:3000, whose providers are evoHub({ url }) alone, with no provider variable on
 //             its deployment ("hub-only"), or evoHub() beside githubForTesting() ("hub-and-github"), for the migration
 //             and fallback cases. Its copy differs from the example in shared/providers.ts only.
+//   the second app   with "hub-only" only: another copy whose only provider is evoHub({ url }), on localhost:3002 with
+//             its own backend and no provider variable, so one hub user can sign in to two apps on two origins. Cookies
+//             are told apart by host, not by port, so this copy also sets cookies.prefix ("evotwo"): its cookies never
+//             share a name with the first app's on localhost. Its copy differs in shared/auth-config.ts (publicUrl and
+//             the prefix) and shared/providers.ts.
 //
 // Every long-lived process is registered when it starts and stopped through its own handle, as stack.ts does: each
 // dev server through the harness registry of tests/acceptance/setup/processes.ts, each backend through its run's
@@ -56,11 +61,17 @@ export const HUB_PROVIDER = { id: "evo", label: "Evo" } as const;
 /** The app's callback for the hub provider, the redirect_uri it sends the hub and repeats at the token endpoint. */
 export const APP_HUB_CALLBACK = `${APP_ORIGIN}/auth/${HUB_PROVIDER.id}/callback`;
 
+/** The second app (hub-only stacks): its port, origin and cookie prefix. */
+export const SECOND_APP_PORT = 3002;
+export const SECOND_APP_ORIGIN = `http://localhost:${SECOND_APP_PORT}`;
+export const SECOND_APP_COOKIE_PREFIX = "evotwo";
+
 /** Which copy of the app runs on port 3000. */
 export type HubAppKind = "hub-only" | "hub-and-github";
 
 /** The example's text the hub's copy rewrites in shared/auth-config.ts, and what it becomes. */
 const EXAMPLE_PUBLIC_URL = 'publicUrl: "http://localhost:3000/auth",';
+const EXAMPLE_COOKIES = "cookies: { devMode: true },";
 const HUB_SETTINGS = [
   `publicUrl: ${JSON.stringify(HUB_URL)},`,
   `  appId: ${JSON.stringify(HUB_APP_ID)},`,
@@ -115,6 +126,18 @@ function hubFiles(github: { readonly loginBase: string; readonly apiBase: string
   };
 }
 
+/** The second app's copy: its own publicUrl and cookie prefix, and evoHub({ url }) alone. */
+function secondAppFiles(): Record<string, string> {
+  const example = readFileSync(join(EXAMPLE_DIR, CONFIG_FILE), "utf8");
+  for (const text of [EXAMPLE_PUBLIC_URL, EXAMPLE_COOKIES]) {
+    if (!example.includes(text)) throw new Error(`the example's ${CONFIG_FILE} no longer holds ${text}`);
+  }
+  const config = example
+    .replace(EXAMPLE_PUBLIC_URL, `publicUrl: ${JSON.stringify(`${SECOND_APP_ORIGIN}/auth`)},`)
+    .replace(EXAMPLE_COOKIES, `cookies: { prefix: ${JSON.stringify(SECOND_APP_COOKIE_PREFIX)}, devMode: true },`);
+  return { [CONFIG_FILE]: config, ...appFiles("hub-only", undefined) };
+}
+
 /** The app's copy: evoHub({ url }) alone, or beside the app's own fake GitHub. */
 function appFiles(kind: HubAppKind, github: { readonly loginBase: string; readonly apiBase: string } | undefined): Record<string, string> {
   const hubLine = `evoHub({ url: ${JSON.stringify(HUB_URL)} }),`;
@@ -130,7 +153,7 @@ function appFiles(kind: HubAppKind, github: { readonly loginBase: string; readon
 
 /** One site of the stack: its backend, its copy and its dev server, as far as they have started. */
 interface Site {
-  readonly name: "hub" | "app";
+  readonly name: "hub" | "app" | "second app";
   readonly port: number;
   run: Run | undefined;
   copy: { readonly path: string; remove(): void } | undefined;
@@ -143,7 +166,7 @@ interface Site {
   sitePort: number;
 }
 
-function newSite(name: "hub" | "app", port: number): Site {
+function newSite(name: Site["name"], port: number): Site {
   return { name, port, run: undefined, copy: undefined, server: undefined, serverReady: false, serverOptions: undefined, backendPort: 0, sitePort: 0 };
 }
 
@@ -154,6 +177,8 @@ export interface HubStack {
   readonly origin: string;
   /** http://127.0.0.1:3001. */
   readonly hubOrigin: string;
+  /** http://localhost:3002, the second app, in a hub-only stack; undefined otherwise. */
+  readonly secondOrigin: string | undefined;
   /** The fake GitHub the hub signs people in with. */
   readonly hubGithub: FakeGithub;
   /** The app's own fake GitHub, in the hub-and-github copy only. */
@@ -165,7 +190,7 @@ export interface HubStack {
   /** What the hub's and the app's deployments have logged (their functions' console lines), scrubbed. */
   hubLog(): string;
   appLog(): string;
-  /** What the two dev servers have written, scrubbed. */
+  /** What the dev servers have written, scrubbed. */
   serverOutput(): string;
   /** Stops the hub's server, so nothing answers on 127.0.0.1:3001, and confirms the port is closed. Its deployment keeps its data. */
   stopHub(): Promise<void>;
@@ -196,7 +221,8 @@ async function startHubStackOnce(appKind: HubAppKind): Promise<HubStack> {
   const timings: Record<string, number> = {};
   const hub = newSite("hub", HUB_PORT);
   const app = newSite("app", APP_PORT);
-  const sites = [hub, app] as const;
+  const second = appKind === "hub-only" ? newSite("second app", SECOND_APP_PORT) : undefined;
+  const sites: readonly Site[] = second === undefined ? [hub, app] : [hub, app, second];
   const hubGithub = createFakeGithub({ profile: { id: 4242, login: "ada", name: "Ada Lovelace", avatar_url: AVATAR_URL } });
   const appGithub = appKind === "hub-and-github" ? createFakeGithub({ profile: { id: 4343, login: "lin", name: "Lin Ma", avatar_url: AVATAR_URL } }) : undefined;
   const fakePorts: [string, number][] = [];
@@ -292,7 +318,7 @@ async function startHubStackOnce(appKind: HubAppKind): Promise<HubStack> {
     await part(`${label} deployment`, async () => {
       for (const value of Object.values(variables)) run.keepSecret(value);
       for (const [name, value] of Object.entries(variables)) await run.setEnv(name, value);
-      site.copy = makeCopy(`${site.name}-`, files);
+      site.copy = makeCopy(`${site.name.replace(" ", "-")}-`, files);
       await deployCopy(run, site.copy.path);
     });
     // The app server holds the public key set and a proxy secret, made here in memory and given only to this child.
@@ -333,27 +359,44 @@ async function startHubStackOnce(appKind: HubAppKind): Promise<HubStack> {
     if (appUrls !== undefined) fakePorts.push(["app's fake GitHub", Number(new URL(appUrls.loginBase).port)]);
 
     // The hub: its deployment holds its own keys and the fake GitHub's credentials.
-    const hubEnvironment = await newRunEnvironment();
-    const hubVariables: Record<string, string> = {
-      ...hubEnvironment.variables,
-      EVO_AUTH_GITHUB_CLIENT_ID: hubGithub.clientId,
-      EVO_AUTH_GITHUB_CLIENT_SECRET: hubGithub.clientSecret,
-    };
-    await startSite(hub, "hub", hubVariables, hubFiles(hubUrls), ["--port", String(HUB_PORT)]);
-    for (const value of secretValues(hubEnvironment)) hub.run?.keepSecret(value);
+    // Each site's keys and copy files are made inside a named step, so a failure there names the site as well.
+    const withoutGithub = (variables: Record<string, string>): Record<string, string> =>
+      Object.fromEntries(Object.entries(variables).filter(([name]) => !name.startsWith("EVO_AUTH_GITHUB_")));
+
+    // The hub: its deployment holds its own keys and the fake GitHub's credentials.
+    const hubSetup = await part("hub keys and files", async () => {
+      const environment = await newRunEnvironment();
+      const variables = { ...environment.variables, EVO_AUTH_GITHUB_CLIENT_ID: hubGithub.clientId, EVO_AUTH_GITHUB_CLIENT_SECRET: hubGithub.clientSecret };
+      return { environment, variables, files: hubFiles(hubUrls) };
+    });
+    await startSite(hub, "hub", hubSetup.variables, hubSetup.files, ["--port", String(HUB_PORT)]);
+    for (const value of secretValues(hubSetup.environment)) hub.run?.keepSecret(value);
 
     // The app: its own keys; the hub provider needs no variable, so the hub-only copy has none for any provider.
-    const appEnvironment = await newRunEnvironment();
-    const appBase = Object.fromEntries(Object.entries(appEnvironment.variables).filter(([name]) => !name.startsWith("EVO_AUTH_GITHUB_")));
-    const appVariables: Record<string, string> =
-      appGithub === undefined ? appBase : { ...appBase, EVO_AUTH_GITHUB_CLIENT_ID: appGithub.clientId, EVO_AUTH_GITHUB_CLIENT_SECRET: appGithub.clientSecret };
-    await startSite(app, "app", appVariables, appFiles(appKind, appUrls), []);
-    for (const value of secretValues(appEnvironment)) app.run?.keepSecret(value);
+    const appSetup = await part("app keys and files", async () => {
+      const environment = await newRunEnvironment();
+      const base = withoutGithub(environment.variables);
+      const variables = appGithub === undefined ? base : { ...base, EVO_AUTH_GITHUB_CLIENT_ID: appGithub.clientId, EVO_AUTH_GITHUB_CLIENT_SECRET: appGithub.clientSecret };
+      return { environment, variables, files: appFiles(appKind, appUrls) };
+    });
+    await startSite(app, "app", appSetup.variables, appSetup.files, []);
+    for (const value of secretValues(appSetup.environment)) app.run?.keepSecret(value);
+
+    // The second app: its own keys, and no provider variable.
+    if (second !== undefined) {
+      const secondSetup = await part("second app keys and files", async () => {
+        const environment = await newRunEnvironment();
+        return { environment, variables: withoutGithub(environment.variables), files: secondAppFiles() };
+      });
+      await startSite(second, "second app", secondSetup.variables, secondSetup.files, ["--port", String(SECOND_APP_PORT)]);
+      for (const value of secretValues(secondSetup.environment)) second.run?.keepSecret(value);
+    }
 
     await serveSite(hub, "hub");
     await serveSite(app, "app");
+    if (second !== undefined) await serveSite(second, "second app");
 
-    const ports = [APP_PORT, HUB_PORT, ...sites.flatMap((site) => [site.backendPort, site.sitePort]), ...fakePorts.map(([, port]) => port)];
+    const ports = [...sites.map((site) => site.port), ...sites.flatMap((site) => [site.backendPort, site.sitePort]), ...fakePorts.map(([, port]) => port)];
     const bind = await checkLoopbackOnly(ports);
     const bindCheck =
       bind.addresses.length === 0
@@ -366,6 +409,7 @@ async function startHubStackOnce(appKind: HubAppKind): Promise<HubStack> {
       appKind,
       origin: APP_ORIGIN,
       hubOrigin: HUB_ORIGIN,
+      secondOrigin: second === undefined ? undefined : SECOND_APP_ORIGIN,
       hubGithub,
       appGithub,
       timings,

@@ -3,11 +3,12 @@
 // localhost:3000 whose only provider is evoHub({ url }) and whose deployment has no provider variable. The hub answers
 // its discovery document; a person signs in to the app through the hub and lands with the app's own cookies on the
 // app's own origin, the account's providerUserId being the hub user's id; signing in again does not ask the hub's
-// GitHub; and signing out on the hub leaves the app signed in.
+// GitHub; a second app, on localhost:3002, signs the same hub user in without asking the hub's GitHub again, with its
+// own cookies and its own user; and signing out on the hub leaves the app signed in.
 
 import { COOKIES, expect, fakeUser, fetchAccessToken, settle } from "./fixtures.js";
-import { HUB_BUTTON, cookiesOn, expectSignedIn, meOf, signInThroughHub, signOutHere, test, tokenStatus } from "./hub-fixtures.js";
-import { HUB_ORIGIN, HUB_PROVIDER, HUB_URL } from "./hub-stack.js";
+import { HUB_BUTTON, cookiesOn, expectSignedIn, idTokenClaimsFor, meOf, signInThroughHub, signOutHere, test, tokenStatus } from "./hub-fixtures.js";
+import { HUB_ORIGIN, HUB_PROVIDER, HUB_URL, SECOND_APP_COOKIE_PREFIX, SECOND_APP_ORIGIN } from "./hub-stack.js";
 
 test.use({ hubApp: "hub-only" });
 
@@ -74,6 +75,55 @@ test.describe("hub: the path a person takes", () => {
     await signInThroughHub(page, hub, user);
     expect(hub.hubGithub.authorizeRequests.length).toBe(before);
     expect((await meOf(page)).user.id).toBe(appMe.user.id);
+  });
+
+  test("a second app on another origin signs the same hub user in without asking GitHub again", async ({ page, context, hub }) => {
+    test.setTimeout(180_000);
+    const user = fakeUser(8103);
+    expect(hub.secondOrigin).toBe(SECOND_APP_ORIGIN);
+
+    // The first app, through the hub and its GitHub.
+    const asked = hub.hubGithub.authorizeRequests.length;
+    await signInThroughHub(page, hub, user);
+    expect(hub.hubGithub.authorizeRequests.length).toBe(asked + 1);
+    const firstMe = await meOf(page);
+    const hubPage = await context.newPage();
+    await hubPage.goto(`${HUB_ORIGIN}/`);
+    await expectSignedIn(hubPage, user);
+    const hubUserId = (await meOf(hubPage)).user.id;
+    await hubPage.close();
+
+    // The second app: its card lists only the hub's button, and its sign-in does not reach the hub's GitHub.
+    const second = await context.newPage();
+    await second.goto(`${SECOND_APP_ORIGIN}/sign-in?redirect=%2F`);
+    await expect(second.getByRole("button", { name: /^Sign in with / })).toHaveCount(1);
+    await settle(second);
+    const before = hub.hubGithub.authorizeRequests.length;
+    await signInThroughHub(second, hub, user, "/", SECOND_APP_ORIGIN);
+    expect(hub.hubGithub.authorizeRequests.length).toBe(before);
+
+    // The same hub user: both apps' accounts carry the hub user's id. Each app has its own user and its own session.
+    const secondMe = await meOf(second);
+    expect(secondMe.accounts).toEqual([expect.objectContaining({ provider: HUB_PROVIDER.id, providerUserId: hubUserId, login: user.login })]);
+    expect(firstMe.accounts.map((account) => account.providerUserId)).toEqual([hubUserId]);
+    expect(secondMe.user.id).not.toBe(firstMe.user.id);
+
+    // The second app's own cookies, named by its own prefix, beside the first app's, which still work.
+    const cookies = await cookiesOn(context, "localhost");
+    for (const name of ["session", "refresh", "uat"]) {
+      expect(cookies.has(`${SECOND_APP_COOKIE_PREFIX}_${name}`), `${SECOND_APP_COOKIE_PREFIX}_${name}`).toBe(true);
+      expect(cookies.has(`evo_${name}`), `evo_${name}`).toBe(true);
+    }
+    expect(await tokenStatus(page)).toBe(200);
+    expect((await meOf(page)).user.id).toBe(firstMe.user.id);
+
+    // What the hub gives the second app's origin: an id_token whose audience is that origin and whose subject is the hub
+    // user, asked for by the test as that client would ask, with this browser's hub session.
+    const claims = await idTokenClaimsFor(context, SECOND_APP_ORIGIN);
+    expect(claims["aud"]).toBe(SECOND_APP_ORIGIN);
+    expect(claims["sub"]).toBe(hubUserId);
+    expect(claims["iss"]).toBe(HUB_URL);
+    await second.close();
   });
 
   test("signing out on the hub ends only the hub's session; the app stays signed in", async ({ page, context, hub }) => {
