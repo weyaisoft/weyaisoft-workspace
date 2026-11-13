@@ -608,7 +608,7 @@
           "review_note": "Mapped when the file was added; reviewed against revision 4."
         }
       ],
-      "reviewed_sha256": "f7055606eed0e1bcf497e0492c328f470bb80bfba06e386aedac4f3ec3b416e5"
+      "reviewed_sha256": "352690bca2267da4612184411a8a6fae87f16be407df4e5baf79547cf810e5d1"
     },
     {
       "path": ".design/evo-auth-spec-review-2.md",
