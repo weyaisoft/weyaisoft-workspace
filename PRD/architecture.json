@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0003",
-  "revision": 37,
+  "revision": 38,
   "document": "architecture",
   "status": "accepted",
   "title": "Architecture",
@@ -7800,10 +7800,10 @@
     },
     {
       "id": "ARC-0058",
-      "revision": 1,
+      "revision": 2,
       "kind": "component",
       "title": "@evo-auth/server: the package, its exports and what it must not contain",
-      "description": "Review 13 section 1. packages/server is @evo-auth/server. Its root exports createSqliteStorage({ path, clock? }), the adapter (ARC-0060), and createServer({ config, secrets, storage, listen, trustedProxies?, webhooks?, hooks?, logger? }), which returns { handler, listen(), close() } (ARC-0065), with the option and result types their signatures name; its bin entry is evo-auth-server (ARC-0067). It contains no flow, token, cookie, matcher or route logic: only the adapter, migrations (ARC-0061), the job runner (ARC-0062), the webhook outbox and its delivery (ARC-0064), the HTTP glue (ARC-0065) and the command line; every flow is core's, reached through core's package entries (@evo-auth/core and @evo-auth/core/storage), as the Convex package reaches it. @evo-auth/core is a peer dependency, as for the other adapters (ARC-0028); the package has no runtime dependency, node:sqlite being built in (section 2), and development dependencies stay the approved list (ARC-0002). Its source may use node: modules; core's library rules (ARC-0002) are unchanged and core imports nothing from it. The workspace lists it where it lists the other packages: the root tsconfig.json references, the root package.json (a test:server script beside test:core, and check:packed's package list), scripts/check-packed-manifest.mjs, scripts/release.mjs and scripts/check-dependencies.mjs (so it ships as a release tarball, REQ-0063), and the export list tests/acceptance/exports/phase-1-exports.json. Core's operations each run with StorageSettings and Hooks (packages/core/src/storage/transaction.ts:86-100), which review 13's createSqliteStorage({ path, clock? }) does not take; chosen by the records pass: createServer derives the settings from the validated config, as packages/convex/src/client/component.ts:104 does, and gives them and the hooks (the app's and the webhook writer, ARC-0064) to the adapter; the command line does the same from the server options (ARC-0067).",
+      "description": "Review 13 section 1. packages/server is @evo-auth/server. Its root exports createSqliteStorage({ path, clock? }), the adapter (ARC-0060), and createServer({ config, secrets, storage, listen, trustedProxies?, webhooks?, hooks?, logger? }), which returns { handler, listen(), close() } (ARC-0065), with the option and result types their signatures name; its bin entry is evo-auth-server (ARC-0067). It contains no flow, token, cookie, matcher or route logic: only the adapter, migrations (ARC-0061), the job runner (ARC-0062), the webhook outbox and its delivery (ARC-0064), the HTTP glue (ARC-0065) and the command line; every flow is core's, reached through core's package entries (@evo-auth/core and @evo-auth/core/storage), as the Convex package reaches it. @evo-auth/core is a peer dependency, as for the other adapters (ARC-0028); the package has no runtime dependency, node:sqlite being built in (section 2), and development dependencies stay the approved list (ARC-0002). Its source may use node: modules; core's library rules (ARC-0002) are unchanged and core imports nothing from it. The workspace lists it where it lists the other packages: the root tsconfig.json references, the root package.json (a test:server script beside test:core, and check:packed's package list), scripts/check-packed-manifest.mjs, scripts/release.mjs and scripts/check-dependencies.mjs (so it ships as a release tarball, REQ-0063), and the export list tests/acceptance/exports/phase-1-exports.json. Core's operations each run with StorageSettings and Hooks (packages/core/src/storage/transaction.ts:86-100), which review 13's createSqliteStorage({ path, clock? }) does not take; accepted by the author in review 13 section 18: createSqliteStorage takes no storage settings or hooks, and createServer derives the settings from the validated config, as packages/convex/src/client/component.ts:104 does, and gives them and the hooks (the app's and the webhook writer, ARC-0064) to the adapter; the command line does the same from the server options (ARC-0067).",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -7891,6 +7891,10 @@
         {
           "revision": 1,
           "summary": "Added in records pass 20 from .design/evo-auth-spec-review-13.md (master 06d9d50, section 17 at 6b0177d). The lead accepted it on the author's ruling in review 13 (DEC-0001), phase 2 being part of the build spec the owner asked to have built."
+        },
+        {
+          "revision": 2,
+          "summary": "Records pass 21 from .design/evo-auth-spec-review-13.md section 18 (master 2c8edec): the records pass's choice that createSqliteStorage takes no storage settings or hooks and createServer supplies them per operation marked as accepted by the author."
         }
       ]
     },
@@ -7966,8 +7970,8 @@
         {
           "id": "ARC-0058",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read ARC-0058 r1: ARC-0058 is the package this module belongs to."
+          "reviewed_revision": 2,
+          "review_note": "Read ARC-0058 r2: the pass 20 choice that createSqliteStorage takes no settings or hooks and createServer supplies them is now marked as accepted by the author; nothing this item says is affected, so it needs no change. Earlier note: ARC-0058 is the package this module belongs to."
         }
       ],
       "evidence": [],
@@ -7980,10 +7984,10 @@
     },
     {
       "id": "ARC-0060",
-      "revision": 1,
+      "revision": 2,
       "kind": "data_model",
       "title": "Server: the SQLite storage adapter, its tables, queue and paging",
-      "description": "Review 13 section 3 as changed by section 17 A, B, C and D. Connection: one per process, WAL, busy_timeout 5000 ms and synchronous=FULL, fixed and not a setting: a lost last commit can bring a revoked session back, undo a ban or drop a revoke-all made after a compromise, and about 450 operations a second is ample since sign-ins and refreshes are the only writes; it is reconsidered only with a measured need. Transactions: every operation runs as BEGIN IMMEDIATE ... COMMIT through an in-process queue, one at a time, because core's flows await between reads and the driver is synchronous; never a deferred BEGIN followed by a write. A throw, a hook's included, rolls back; an operation resolves only after COMMIT returns (ARC-0063). Ids are 16 random bytes as 22 base64url characters, inside the 64-character bound; _creationTime is milliseconds; a read by id matches the stored id exactly. Tables are generated from core's TABLE_NAMES, INDEXES and UNIQUE_INDEXES (packages/core/src/storage/records.ts), with no hand-kept list: each table is STRICT with seq INTEGER PRIMARY KEY AUTOINCREMENT, _id TEXT UNIQUE, _creationTime INTEGER, doc TEXT (the row as JSON) and one column per indexed field written beside the JSON, typed from the field's declared type: INTEGER for times and counts, INTEGER 0 or 1 for booleans, TEXT for strings, so a bad value fails STRICT at the write. Each INDEXES entry is an SQL index over (field..., _creationTime, seq); by_creationTime is (_creationTime, seq); each UNIQUE_INDEXES entry is also a unique SQL index over its fields. AUTOINCREMENT, so a deleted highest row's number is never reused and order stays monotonic; seq never leaves the adapter. Queries: IndexRange.eq gives the leading fields, compared with IS ? so equality with undefined finds exactly the rows without the field; lt, lte, gt and gte bound the next field and leave a missing field out; order asc or desc; limit; after stays an _id, as the contract defines it: the adapter looks up that row's seq and index values and continues with NULL-aware conditions it builds itself, never a row-value comparison, which the spike measured returning an empty page when the cursor row's field is NULL. A missing field sorts first ascending and last descending. Refusals: errcode 2067 is answered as core's unique refusal, the Error the in-memory adapter throws (\"<table>: the unique index <index> already holds those values\", packages/core/src/testing/memory-adapter.ts:271). A writer that waits past busy_timeout (errcode 5) is answered as core's unavailable 503 with Retry-After: 1 and logged by an event name. Core today renders Retry-After only for rate_limited (packages/core/src/errors/index.ts:118) and answers every storage throw as unavailable without it, logging handler.failed (packages/core/src/handler/index.ts:269-270); chosen by the records pass: T1 changes core's errors module and handler so that a busy refusal from storage alone gives unavailable with Retry-After: 1 and its own event name, and every other throw is answered as today. Contract: the adapter passes runStorageContract unchanged, ARC-0057's case included; a contract change for it needs a ruling. Throughput: the spike measured about 450 small read-and-write operations a second with FULL on an NVMe disk on the lead's machine; T1 measures and records its own figure; neither is a pass mark (BRN-0096 ruling 2). The server's own tables (jobs, runner_lease, webhook_deliveries; ARC-0062, ARC-0064) live in the same file and are not core tables.",
+      "description": "Review 13 section 3 as changed by section 17 A, B, C and D. Connection: one per process, WAL, busy_timeout 5000 ms and synchronous=FULL, fixed and not a setting: a lost last commit can bring a revoked session back, undo a ban or drop a revoke-all made after a compromise, and about 450 operations a second is ample since sign-ins and refreshes are the only writes; it is reconsidered only with a measured need. Transactions: every operation runs as BEGIN IMMEDIATE ... COMMIT through an in-process queue, one at a time, because core's flows await between reads and the driver is synchronous; never a deferred BEGIN followed by a write. A throw, a hook's included, rolls back; an operation resolves only after COMMIT returns (ARC-0063). Ids are 16 random bytes as 22 base64url characters, inside the 64-character bound; _creationTime is milliseconds; a read by id matches the stored id exactly. Tables are generated from core's TABLE_NAMES, INDEXES and UNIQUE_INDEXES (packages/core/src/storage/records.ts), with no hand-kept list: each table is STRICT with seq INTEGER PRIMARY KEY AUTOINCREMENT, _id TEXT UNIQUE, _creationTime INTEGER, doc TEXT (the row as JSON) and one column per indexed field written beside the JSON, typed from the field's declared type: INTEGER for times and counts, INTEGER 0 or 1 for booleans, TEXT for strings, so a bad value fails STRICT at the write. Each INDEXES entry is an SQL index over (field..., _creationTime, seq); by_creationTime is (_creationTime, seq); each UNIQUE_INDEXES entry is also a unique SQL index over its fields. AUTOINCREMENT, so a deleted highest row's number is never reused and order stays monotonic; seq never leaves the adapter. Queries: IndexRange.eq gives the leading fields, compared with IS ? so equality with undefined finds exactly the rows without the field; lt, lte, gt and gte bound the next field and leave a missing field out; order asc or desc; limit; after stays an _id, as the contract defines it: the adapter looks up that row's seq and index values and continues with NULL-aware conditions it builds itself, never a row-value comparison, which the spike measured returning an empty page when the cursor row's field is NULL. A missing field sorts first ascending and last descending. Refusals: errcode 2067 is answered as core's unique refusal, the Error the in-memory adapter throws (\"<table>: the unique index <index> already holds those values\", packages/core/src/testing/memory-adapter.ts:271). A writer that waits past busy_timeout (errcode 5) gets no refusal of its own: it is answered like any other storage throw, as core's unavailable 503 without Retry-After, logged as handler.failed (core renders Retry-After only for rate_limited, packages/core/src/errors/index.ts:118, and answers every storage throw as unavailable, logging handler.failed, packages/core/src/handler/index.ts:269-270). There is no change to core for it. It only happens when a command-line write overlaps a request, which is rare and not worth a special case. Section 17's \"Retry-After: 1\" for this case was the author's mistake, corrected in review 13 section 18 point 2. Contract: the adapter passes runStorageContract unchanged, ARC-0057's case included; a contract change for it needs a ruling. Throughput: the spike measured about 450 small read-and-write operations a second with FULL on an NVMe disk on the lead's machine; T1 measures and records its own figure; neither is a pass mark (BRN-0096 ruling 2). The server's own tables (jobs, runner_lease, webhook_deliveries; ARC-0062, ARC-0064) live in the same file and are not core tables.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -8078,6 +8082,10 @@
         {
           "revision": 1,
           "summary": "Added in records pass 20 from .design/evo-auth-spec-review-13.md (master 06d9d50, section 17 at 6b0177d). The lead accepted it on the author's ruling in review 13 (DEC-0001), phase 2 being part of the build spec the owner asked to have built."
+        },
+        {
+          "revision": 2,
+          "summary": "Records pass 21 from .design/evo-auth-spec-review-13.md section 18 (master 2c8edec): a busy database (errcode 5) is answered as plain unavailable, logged as handler.failed, with no Retry-After and no core change (point 2); the records pass's earlier plan to change core's errors module and handler is dropped. Section 17's Retry-After: 1 was the author's mistake, corrected in section 18."
         }
       ]
     },
@@ -8154,8 +8162,8 @@
         {
           "id": "ARC-0060",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read ARC-0060 r1: ARC-0060 is the adapter and tables the migrations change."
+          "reviewed_revision": 2,
+          "review_note": "Read ARC-0060 r2: a writer past busy_timeout (errcode 5) is answered as plain unavailable, logged as handler.failed, with no Retry-After and no core change; nothing this item says is affected, so it needs no change. Earlier note: ARC-0060 is the adapter and tables the migrations change."
         }
       ],
       "evidence": [],
@@ -8247,8 +8255,8 @@
         {
           "id": "ARC-0060",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read ARC-0060 r1: ARC-0060 is the adapter whose transactions the jobs run in."
+          "reviewed_revision": 2,
+          "review_note": "Read ARC-0060 r2: a writer past busy_timeout (errcode 5) is answered as plain unavailable, logged as handler.failed, with no Retry-After and no core change; nothing this item says is affected, so it needs no change. Earlier note: ARC-0060 is the adapter whose transactions the jobs run in."
         },
         {
           "id": "ARC-0036",
@@ -8358,8 +8366,8 @@
         {
           "id": "ARC-0060",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read ARC-0060 r1: ARC-0060 is the adapter whose operations resolve after COMMIT."
+          "reviewed_revision": 2,
+          "review_note": "Read ARC-0060 r2: a writer past busy_timeout (errcode 5) is answered as plain unavailable, logged as handler.failed, with no Retry-After and no core change; nothing this item says is affected, so it needs no change. Earlier note: ARC-0060 is the adapter whose operations resolve after COMMIT."
         }
       ],
       "evidence": [],
@@ -8372,10 +8380,10 @@
     },
     {
       "id": "ARC-0064",
-      "revision": 1,
+      "revision": 2,
       "kind": "component",
       "title": "Server: signed webhooks, the outbox, delivery, and verifyWebhook in core",
-      "description": "Review 13 section 7. Endpoints: createServer's webhooks: [{ id, url }], not core's config. Chosen by the records pass: an id follows core's provider id pattern ^[a-z][a-z0-9]{1,31}$ and is upper-cased in its variable names, as ARC-0043 does for providers, and ids are unique; a URL is https, or http when its host is localhost, 127.0.0.1 or [::1]; anything else refuses start, naming the endpoint. Secrets: EVO_AUTH_WEBHOOK_{ID}_SECRET, whsec_ plus 32 random bytes in base64, and the optional EVO_AUTH_WEBHOOK_{ID}_SECRET_PREVIOUS during a rotation; chosen by the records pass: the server package reads them from the environment at createServer and at command-line start, and refuses start naming the variable, never its value, when one is missing or malformed. Outbox: webhooks are a built-in hook that, inside the operation's transaction, writes one webhook_deliveries row per endpoint (its id, the endpoint, the event type, the body, the first attempt's time, the next attempt's time, the attempt count and the state pending, delivered or failed), so a change and its deliveries commit together or not at all, and a throw by an app's hook discards both. Events and payload: user.created, user.updated and user.deleted, no session events; the body is { \"type\", \"timestamp\" (milliseconds), \"data\": { \"user\": <AuthApiUser> } }, the server API's view of the user (packages/core/src/api/index.ts:33, privateMetadata included, server to server only), and for user.deleted \"data\": { \"id\" }; receivers keep the row with the highest user.updatedAt. Contradiction with the source: review 13 counts ban and unban as user.updated, but banUser and unbanUser call no hook (packages/core/src/storage/flows/admin.ts:140-172), as ARC-0013 and TST-0016 state. Chosen by the records pass, the reading that keeps every accepted behaviour, for the author's confirmation before T5: core's storage gains an internal slot for the webhook writer, set only by the server package, called wherever the user hooks are called and also by banUser and unbanUser after their write; the app's onUserUpdated keeps ARC-0013's rule. Link and unlink change a user's display email with no hook (link.ts:123 and 154, BRN-0085) and send nothing. Delivery: a loop in the server process, never in a command, sends due rows: POST, the stored body, Content-Type application/json, webhook-id (the row's id, the same on every retry), webhook-timestamp (seconds, at sending) and webhook-signature: v1,<base64 HMAC-SHA256 over \"{id}.{timestamp}.{body}\"> keyed with the bytes the secret's base64 after whsec_ decodes to, as Standard Webhooks specifies, with a second v1 signature from the previous secret, space-separated, during a rotation. Timeout 10 seconds; no redirect followed, so a 3xx is a failed attempt; any 2xx is delivered. Retries after 5 s, 30 s, 2 min, 10 min, 30 min, 1 h, 3 h and 6 h, then every 6 h; once 72 hours have passed since the first attempt the row is marked failed and kept. Each attempt's result is written in its own transaction through the queue; a delivery sent but not recorded before a crash is sent again, which at-least-once allows and the webhook-id lets a receiver drop. There is no ordering promise. Receiver: verifyWebhook({ secrets, headers, body, now? }) and WebhookError are root exports of @evo-auth/core, in a new folder packages/core/src/webhooks/, using Web Crypto only (ARC-0002's library rules): it refuses missing headers, a timestamp more than 5 minutes from now either way and a signature that matches no listed secret, compares in constant time, accepts any listed secret, and throws WebhookError; chosen by the records pass: on success it returns the parsed body. The root list is widened by these two names and the types verifyWebhook's signature names (ARC-0002); tests/acceptance/exports/phase-1-exports.json gains them, and the export check's refusal of any name matching /webhook/i (tests/acceptance/exports/check-exports.mjs:32, TST-0063) is narrowed to let exactly these names through, its fixtures still failing on any other. In-process hooks: createServer({ hooks }) passes the app's hooks, which run inside the operation's transaction with the contract they have on Convex (REQ-0024).",
+      "description": "Review 13 section 7. Endpoints: createServer's webhooks: [{ id, url }], not core's config. Accepted by the author in review 13 section 18: an id follows core's provider id pattern ^[a-z][a-z0-9]{1,31}$ and is upper-cased in its variable names, as ARC-0043 does for providers, and ids are unique; a URL is https, or http when its host is localhost, 127.0.0.1 or [::1]; anything else refuses start, naming the endpoint. Secrets: EVO_AUTH_WEBHOOK_{ID}_SECRET, whsec_ plus 32 random bytes in base64, and the optional EVO_AUTH_WEBHOOK_{ID}_SECRET_PREVIOUS during a rotation; accepted by the author in review 13 section 18: the server package reads them from the environment at createServer and at command-line start, and refuses start naming the variable, never its value, when one is missing or malformed. Outbox: webhooks are a built-in hook that, inside the operation's transaction, writes one webhook_deliveries row per endpoint (its id, the endpoint, the event type, the body, the first attempt's time, the next attempt's time, the attempt count and the state pending, delivered or failed), so a change and its deliveries commit together or not at all, and a throw by an app's hook discards both. Events and payload: user.created, user.updated and user.deleted, no session events; the body is { \"type\", \"timestamp\" (milliseconds), \"data\": { \"user\": <AuthApiUser> } }, the server API's view of the user (packages/core/src/api/index.ts:33, privateMetadata included, server to server only), and for user.deleted \"data\": { \"id\" }; receivers keep the row with the highest user.updatedAt. Which changes send user.updated, one rule (review 13 section 18 points 1 and 4, the author's ruling): core's storage gains an internal webhook slot, set only by the server package, that fires on every operation that writes a user's row or accounts, except creation and deletion, which have their own events. So name and metadata changes, ban, unban, link and unlink each send user.updated. banUser and unbanUser call no app hook (packages/core/src/storage/flows/admin.ts:140-172) and link and unlink change a user's display email with no hook (link.ts:123 and 154, BRN-0085); the slot sits beside the hooks and does not change them. The app's own onUserUpdated keeps ARC-0013's rule (ban and unban do not fire it; link and unlink fire no hook), so nothing changes on Convex and TST-0016 still holds. Delivery: a loop in the server process, never in a command, sends due rows: POST, the stored body, Content-Type application/json, webhook-id (the row's id, the same on every retry), webhook-timestamp (seconds, at sending) and webhook-signature: v1,<base64 HMAC-SHA256 over \"{id}.{timestamp}.{body}\"> keyed with the bytes the secret's base64 after whsec_ decodes to, as Standard Webhooks specifies, with a second v1 signature from the previous secret, space-separated, during a rotation. Timeout 10 seconds; no redirect followed, so a 3xx is a failed attempt; any 2xx is delivered. Retries after 5 s, 30 s, 2 min, 10 min, 30 min, 1 h, 3 h and 6 h, then every 6 h; once 72 hours have passed since the first attempt the row is marked failed and kept. Each attempt's result is written in its own transaction through the queue; a delivery sent but not recorded before a crash is sent again, which at-least-once allows and the webhook-id lets a receiver drop. There is no ordering promise. Command-line writes create delivery rows but never deliver them: the running server's runner sends them, so the lease rule stays the only way delivery happens (section 18). Receiver: verifyWebhook({ secrets, headers, body, now? }) and WebhookError are root exports of @evo-auth/core, in a new folder packages/core/src/webhooks/, using Web Crypto only (ARC-0002's library rules): it refuses missing headers, a timestamp more than 5 minutes from now either way and a signature that matches no listed secret, compares in constant time, accepts any listed secret, and throws WebhookError; it checks the signature over the raw body bytes before parsing, and returns the parsed event only after that passes (the records pass's choice that it returns the parsed body, with this order, accepted by the author in review 13 section 18). The root list is widened by these two names and the types verifyWebhook's signature names (ARC-0002); tests/acceptance/exports/phase-1-exports.json gains them, and the export check's refusal of any name matching /webhook/i (tests/acceptance/exports/check-exports.mjs:32, TST-0063) is narrowed to let exactly these names through, its fixtures still failing on any other. In-process hooks: createServer({ hooks }) passes the app's hooks, which run inside the operation's transaction with the contract they have on Convex (REQ-0024).",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -8445,8 +8453,8 @@
         {
           "id": "REQ-0118",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0118 r1: REQ-0118 is the webhook behaviour this builds."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0118 r2: user.updated now also covers ban, unban, link and unlink (onUserUpdated unchanged), and verifyWebhook checks the signature over the raw body bytes before parsing; this item was revised in the same pass for its own changes (see its history). Earlier note: REQ-0118 is the webhook behaviour this builds."
         },
         {
           "id": "REQ-0024",
@@ -8457,8 +8465,8 @@
         {
           "id": "ARC-0060",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read ARC-0060 r1: ARC-0060 is the adapter whose transactions hold the outbox rows."
+          "reviewed_revision": 2,
+          "review_note": "Read ARC-0060 r2: a writer past busy_timeout (errcode 5) is answered as plain unavailable, logged as handler.failed, with no Retry-After and no core change; this item was revised in the same pass for its own changes (see its history). Earlier note: ARC-0060 is the adapter whose transactions hold the outbox rows."
         },
         {
           "id": "ARC-0013",
@@ -8478,15 +8486,19 @@
         {
           "revision": 1,
           "summary": "Added in records pass 20 from .design/evo-auth-spec-review-13.md (master 06d9d50, section 17 at 6b0177d). The lead accepted it on the author's ruling in review 13 (DEC-0001), phase 2 being part of the build spec the owner asked to have built."
+        },
+        {
+          "revision": 2,
+          "summary": "Records pass 21 from .design/evo-auth-spec-review-13.md section 18 (master 2c8edec): one rule for which changes send user.updated (ban, unban, link and unlink included; onUserUpdated unchanged) replaces the records pass's ban-and-unban reading and its sentence that link and unlink send nothing; command-line writes create delivery rows but never deliver them; verifyWebhook checks the signature over the raw body bytes before parsing; the records pass's choices on endpoint ids, URLs, secrets and the return value marked as accepted by the author. The export check's wording (exactly the two names, any other name matching /webhook/i still refused) already said what point 3 says and is unchanged."
         }
       ]
     },
     {
       "id": "ARC-0065",
-      "revision": 1,
+      "revision": 2,
       "kind": "interface",
       "title": "Server: createServer, the HTTP glue, the listen rules and the client address",
-      "description": "Review 13 section 8. createServer({ config, secrets, storage, listen, trustedProxies?, webhooks?, hooks?, logger? }) calls core's createAuth(config, secrets, { logger, clock }) with the adapter's clock and returns { handler, listen(), close() }. listen is { host?, port, public? }: host 127.0.0.1 when not given, port required, a host that is not loopback refused unless public is true; no TLS (Caddy or nginx in front). listen() serves the handler on node:http: the glue turns a Node request into a Fetch Request and the Response back, and holds no flow logic. The body is streamed to core, whose routes each cap what they read at 4096 bytes (MAX_REVOKE_BODY_BYTES selfservice/index.ts:78, MAX_ADMIN_BODY_BYTES admin/index.ts:94, MAX_TOKEN_BODY_BYTES hub/routes.ts:115); review 13 speaks of core's body cap, and in the source these three are it. Client address, in this order: with EVO_AUTH_PROXY_SECRET set, core takes the address only from createAuthProxy's X-Evo-Proxy-Secret and X-Evo-Client-IP headers and ignores the connection (ARC-0012); otherwise the glue passes core connectionAddress { source: \"connection\", address }, the socket's peer address, or the rightmost X-Forwarded-For entry only when the peer is in trustedProxies; trustedProxies is a list of exact IP literals (chosen by the records pass), empty unless set. Outside cookies.devMode, createServer refuses unless the proxy secret or trustedProxies is set, the rule packages/convex/src/client/http-actions.ts:114 applies to the proxy secret. handler is the Fetch function for an app that mounts it in its own Node server; chosen by the records pass: it takes (request, { remoteAddress }?), the peer address the app's server saw, to which the same trustedProxies rule applies, and without it only the proxy secret gives an address. A busy database answers unavailable with Retry-After: 1 (ARC-0060). close() stops accepting requests, finishes the operation in progress, stops the runner and the delivery loop, releases the lease and closes the database.",
+      "description": "Review 13 section 8. createServer({ config, secrets, storage, listen, trustedProxies?, webhooks?, hooks?, logger? }) calls core's createAuth(config, secrets, { logger, clock }) with the adapter's clock and returns { handler, listen(), close() }. listen is { host?, port, public? }: host 127.0.0.1 when not given, port required, a host that is not loopback refused unless public is true; no TLS (Caddy or nginx in front). listen() serves the handler on node:http: the glue turns a Node request into a Fetch Request and the Response back, and holds no flow logic. The body is streamed to core, whose routes each cap what they read at 4096 bytes (MAX_REVOKE_BODY_BYTES selfservice/index.ts:78, MAX_ADMIN_BODY_BYTES admin/index.ts:94, MAX_TOKEN_BODY_BYTES hub/routes.ts:115); review 13 speaks of core's body cap, and in the source these three are it. Client address, in this order: with EVO_AUTH_PROXY_SECRET set, core takes the address only from createAuthProxy's X-Evo-Proxy-Secret and X-Evo-Client-IP headers and ignores the connection (ARC-0012); otherwise the glue passes core connectionAddress { source: \"connection\", address }, the socket's peer address, or the rightmost X-Forwarded-For entry only when the peer is in trustedProxies; trustedProxies is a list of exact IP literals (accepted by the author in review 13 section 18), empty unless set; its entries and the peer address are compared as normalised IP literals, so ::ffff:127.0.0.1 and 127.0.0.1 cannot disagree. Outside cookies.devMode, createServer refuses unless the proxy secret or trustedProxies is set, the rule packages/convex/src/client/http-actions.ts:114 applies to the proxy secret. handler is the Fetch function for an app that mounts it in its own Node server; accepted by the author in review 13 section 18: it takes (request, { remoteAddress }?), the peer address the app's server saw, to which the same trustedProxies rule applies, and without it only the proxy secret gives an address. A busy database is answered like any other storage failure, unavailable without Retry-After (ARC-0060). close() stops accepting requests, finishes the operation in progress, stops the runner and the delivery loop, releases the lease and closes the database.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -8558,8 +8570,8 @@
         {
           "id": "REQ-0119",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0119 r1: REQ-0119 is the listening and address behaviour this builds."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0119 r2: trustedProxies entries and the peer address are compared as normalised IP literals, and a busy database is plain unavailable without Retry-After; this item was revised in the same pass for its own changes (see its history). Earlier note: REQ-0119 is the listening and address behaviour this builds."
         },
         {
           "id": "REQ-0115",
@@ -8582,8 +8594,8 @@
         {
           "id": "ARC-0060",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read ARC-0060 r1: ARC-0060 is the adapter createServer runs on."
+          "reviewed_revision": 2,
+          "review_note": "Read ARC-0060 r2: a writer past busy_timeout (errcode 5) is answered as plain unavailable, logged as handler.failed, with no Retry-After and no core change; this item was revised in the same pass for its own changes (see its history). Earlier note: ARC-0060 is the adapter createServer runs on."
         }
       ],
       "evidence": [],
@@ -8591,6 +8603,10 @@
         {
           "revision": 1,
           "summary": "Added in records pass 20 from .design/evo-auth-spec-review-13.md (master 06d9d50, section 17 at 6b0177d). The lead accepted it on the author's ruling in review 13 (DEC-0001), phase 2 being part of the build spec the owner asked to have built."
+        },
+        {
+          "revision": 2,
+          "summary": "Records pass 21 from .design/evo-auth-spec-review-13.md section 18 (master 2c8edec): trustedProxies entries and the peer address compared as normalised IP literals; a busy database is plain unavailable with no Retry-After; the records pass's choices (exact IP literals, handler's remoteAddress) marked as accepted by the author."
         }
       ]
     },
@@ -8684,14 +8700,14 @@
         {
           "id": "ARC-0060",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read ARC-0060 r1: ARC-0060 is the adapter that holds the code table."
+          "reviewed_revision": 2,
+          "review_note": "Read ARC-0060 r2: a writer past busy_timeout (errcode 5) is answered as plain unavailable, logged as handler.failed, with no Retry-After and no core change; nothing this item says is affected, so it needs no change. Earlier note: ARC-0060 is the adapter that holds the code table."
         },
         {
           "id": "ARC-0065",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read ARC-0065 r1: ARC-0065 is the host and address rules a hub on the server uses."
+          "reviewed_revision": 2,
+          "review_note": "Read ARC-0065 r2: trustedProxies entries and the peer address are compared as normalised IP literals, and a busy database is plain unavailable; nothing this item says is affected, so it needs no change. Earlier note: ARC-0065 is the host and address rules a hub on the server uses."
         }
       ],
       "evidence": [],
@@ -8704,10 +8720,10 @@
     },
     {
       "id": "ARC-0067",
-      "revision": 1,
+      "revision": 2,
       "kind": "component",
       "title": "Server: the evo-auth-server command line, and evo-auth init --server",
-      "description": "Review 13 sections 10 and 11. packages/server's bin entry evo-auth-server, its code under the package's src/cli and reachable only from the bin, as core's command line is (ARC-0023): start (createServer, listen(), and on SIGTERM close() and exit, REQ-0123); migrate (ARC-0061); backup <dest> (ARC-0061); check, which reports the file's schema version, the lease's holder and expiry, each webhook URL against ARC-0064's rule and whether each needed secret is present, by name and never by value; users ban <id>, users unban <id> and users delete <id>, which open the database and act through core's createAuthApi; webhooks failed, which lists failed deliveries; and webhooks redeliver <id>, which makes a failed delivery due again with the same id. Commands write through SQLite, never run jobs or deliveries and never take the lease. Chosen by the records pass: a command opens the database with the same server options as start, so the app's hooks and the webhook writer run for its changes and a ban from the command line writes its user.updated deliveries, which the running server sends. The server options are one file that evo-auth init --server writes and every command reads; its name and form are T6's, stated in the server guide. Core's evo-auth keeps init, keys and check; init gains --server (packages/core/src/cli/init.ts and main.ts); --convex has no meaning for a server project.",
+      "description": "Review 13 sections 10 and 11. packages/server's bin entry evo-auth-server, its code under the package's src/cli and reachable only from the bin, as core's command line is (ARC-0023): start (createServer, listen(), and on SIGTERM close() and exit, REQ-0123); migrate (ARC-0061); backup <dest> (ARC-0061); check, which reports the file's schema version, the lease's holder and expiry, each webhook URL against ARC-0064's rule and whether each needed secret is present, by name and never by value; users ban <id>, users unban <id> and users delete <id>, which open the database and act through core's createAuthApi; webhooks failed, which lists failed deliveries; and webhooks redeliver <id>, which makes a failed delivery due again with the same id. Commands write through SQLite, never run jobs or deliveries and never take the lease. Accepted by the author in review 13 section 18: a command opens the database with the same server options as start, so the app's hooks and the webhook writer run for its changes and a ban from the command line writes its user.updated delivery rows but never delivers them: the running server's runner sends them, so the lease rule stays the only way delivery happens. The server options are one file that evo-auth init --server writes and every command reads; its name and form are T6's, stated in the server guide. Core's evo-auth keeps init, keys and check; init gains --server (packages/core/src/cli/init.ts and main.ts); --convex has no meaning for a server project.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -8807,8 +8823,8 @@
         {
           "id": "ARC-0064",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read ARC-0064 r1: ARC-0064 is the outbox the webhooks commands read."
+          "reviewed_revision": 2,
+          "review_note": "Read ARC-0064 r2: one rule for user.updated (ban, unban, link and unlink included), command-line writes create delivery rows but never deliver them, and verifyWebhook checks the signature before parsing; this item was revised in the same pass for its own changes (see its history). Earlier note: ARC-0064 is the outbox the webhooks commands read."
         }
       ],
       "evidence": [],
@@ -8816,6 +8832,10 @@
         {
           "revision": 1,
           "summary": "Added in records pass 20 from .design/evo-auth-spec-review-13.md (master 06d9d50, section 17 at 6b0177d). The lead accepted it on the author's ruling in review 13 (DEC-0001), phase 2 being part of the build spec the owner asked to have built."
+        },
+        {
+          "revision": 2,
+          "summary": "Records pass 21 from .design/evo-auth-spec-review-13.md section 18 (master 2c8edec): a command-line write creates delivery rows and never delivers them (the running server's runner does); the records pass's choice that commands open the database with the server options marked as accepted by the author."
         }
       ]
     },
@@ -8908,8 +8928,8 @@
         {
           "id": "REQ-0118",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0118 r1: REQ-0118's webhooks fill the example's table."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0118 r2: user.updated now also covers ban, unban, link and unlink (onUserUpdated unchanged), and verifyWebhook checks the signature over the raw body bytes before parsing; nothing this item says is affected, so it needs no change. Earlier note: REQ-0118's webhooks fill the example's table."
         },
         {
           "id": "REQ-0120",
@@ -8938,8 +8958,8 @@
         {
           "id": "ARC-0065",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read ARC-0065 r1: ARC-0065 is the server the stack starts."
+          "reviewed_revision": 2,
+          "review_note": "Read ARC-0065 r2: trustedProxies entries and the peer address are compared as normalised IP literals, and a busy database is plain unavailable; nothing this item says is affected, so it needs no change. Earlier note: ARC-0065 is the server the stack starts."
         }
       ],
       "evidence": [],
@@ -9036,14 +9056,14 @@
         {
           "id": "ARC-0065",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read ARC-0065 r1: ARC-0065 is the host whose close() SIGTERM calls."
+          "reviewed_revision": 2,
+          "review_note": "Read ARC-0065 r2: trustedProxies entries and the peer address are compared as normalised IP literals, and a busy database is plain unavailable; nothing this item says is affected, so it needs no change. Earlier note: ARC-0065 is the host whose close() SIGTERM calls."
         },
         {
           "id": "ARC-0067",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read ARC-0067 r1: ARC-0067 is the command line the unit and timer run."
+          "reviewed_revision": 2,
+          "review_note": "Read ARC-0067 r2: a command-line write creates delivery rows but never delivers them, and the options choice is marked as accepted by the author; nothing this item says is affected, so it needs no change. Earlier note: ARC-0067 is the command line the unit and timer run."
         }
       ],
       "evidence": [],

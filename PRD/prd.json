@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0002",
-  "revision": 36,
+  "revision": 37,
   "document": "product_requirements",
   "status": "accepted",
   "title": "Product Requirements",
@@ -9264,8 +9264,8 @@
         {
           "id": "BRN-0095",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Read BRN-0095 r1: BRN-0095 is review 13 with section 17; this requirement states the behaviour of the sections it cites."
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0095 r2: section 18 added: ban, unban, link and unlink send user.updated, a busy database is plain unavailable with no core change, the pass 20 choices are accepted and three refinements are added; nothing this item says is affected, so it needs no change. Earlier note: BRN-0095 is review 13 with section 17; this requirement states the behaviour of the sections it cites."
         },
         {
           "id": "REQ-0038",
@@ -9347,8 +9347,8 @@
         {
           "id": "BRN-0095",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Read BRN-0095 r1: BRN-0095 is review 13 with section 17; this requirement states the behaviour of the sections it cites."
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0095 r2: section 18 added: ban, unban, link and unlink send user.updated, a busy database is plain unavailable with no core change, the pass 20 choices are accepted and three refinements are added; nothing this item says is affected, so it needs no change. Earlier note: BRN-0095 is review 13 with section 17; this requirement states the behaviour of the sections it cites."
         },
         {
           "id": "REQ-0115",
@@ -9425,8 +9425,8 @@
         {
           "id": "BRN-0095",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Read BRN-0095 r1: BRN-0095 is review 13 with section 17; this requirement states the behaviour of the sections it cites."
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0095 r2: section 18 added: ban, unban, link and unlink send user.updated, a busy database is plain unavailable with no core change, the pass 20 choices are accepted and three refinements are added; nothing this item says is affected, so it needs no change. Earlier note: BRN-0095 is review 13 with section 17; this requirement states the behaviour of the sections it cites."
         },
         {
           "id": "REQ-0115",
@@ -9451,10 +9451,10 @@
     },
     {
       "id": "REQ-0118",
-      "revision": 1,
+      "revision": 2,
       "kind": "requirement",
       "title": "Server: signed webhooks for apps whose database is elsewhere, and in-process hooks kept",
-      "description": "An app whose database is elsewhere learns of user changes through signed webhooks in the Standard Webhooks format (https://www.standardwebhooks.com/), so existing receiver libraries work (review 13 section 7). Events: user.created; user.updated, which includes ban, unban and metadata changes; user.deleted. No session events. Payload: { \"type\", \"timestamp\" (milliseconds), \"data\": { \"user\": <AuthApiUser> } }, and for user.deleted \"data\": { \"id\" }; a receiver keeps the row with the highest user.updatedAt. Headers: webhook-id (the delivery's id, the same on every retry), webhook-timestamp (seconds) and webhook-signature: v1,<base64 HMAC-SHA256 of \"{id}.{timestamp}.{body}\">. Each endpoint has its own secret, whsec_ plus 32 random bytes in base64, from EVO_AUTH_WEBHOOK_{ID}_SECRET; during a rotation EVO_AUTH_WEBHOOK_{ID}_SECRET_PREVIOUS adds a second signature to the same header. Endpoints are listed on createServer as webhooks: [{ id, url }], not in core's config; a URL must be https, or http on loopback; every endpoint gets every event. A change and its deliveries commit together or not at all. Delivery is at least once: POST with a 10-second timeout, no redirect followed, any 2xx counts as delivered; retries after 5 s, 30 s, 2 min, 10 min, 30 min, 1 h, 3 h and 6 h, then every 6 h; 72 hours after the first attempt the delivery is marked failed and kept, and the command line lists it and can send it again (REQ-0121). There is no ordering promise. A receiver checks a delivery with verifyWebhook({ secrets, headers, body, now? }) from @evo-auth/core, which uses only Web Crypto so it works in any backend, refuses a timestamp more than 5 minutes off, compares in constant time, accepts any listed secret, and throws WebhookError. In-process hooks stay for an app in the same process: createServer({ hooks }) runs them inside the operation's transaction with the contract they have on Convex (REQ-0024). Check: in the second example, sign in for the first time and see yourself in the app's own user list; change your name at the provider, sign in again and see the change; stop the app's receiver, change the name again, start the receiver and see the change arrive; delete your account and see the row go; send the receiver a delivery with a wrong signature, or a timestamp ten minutes old, and see it refused.",
+      "description": "An app whose database is elsewhere learns of user changes through signed webhooks in the Standard Webhooks format (https://www.standardwebhooks.com/), so existing receiver libraries work (review 13 section 7). Events: user.created; user.updated, which fires for every change to a user's row or accounts other than creation and deletion, so name and metadata changes, ban, unban, link and unlink each send it (review 13 section 18 points 1 and 4); user.deleted. No session events. Payload: { \"type\", \"timestamp\" (milliseconds), \"data\": { \"user\": <AuthApiUser> } }, and for user.deleted \"data\": { \"id\" }; a receiver keeps the row with the highest user.updatedAt. Headers: webhook-id (the delivery's id, the same on every retry), webhook-timestamp (seconds) and webhook-signature: v1,<base64 HMAC-SHA256 of \"{id}.{timestamp}.{body}\">. Each endpoint has its own secret, whsec_ plus 32 random bytes in base64, from EVO_AUTH_WEBHOOK_{ID}_SECRET; during a rotation EVO_AUTH_WEBHOOK_{ID}_SECRET_PREVIOUS adds a second signature to the same header. Endpoints are listed on createServer as webhooks: [{ id, url }], not in core's config; a URL must be https, or http on loopback; every endpoint gets every event. A change and its deliveries commit together or not at all. Delivery is at least once: POST with a 10-second timeout, no redirect followed, any 2xx counts as delivered; retries after 5 s, 30 s, 2 min, 10 min, 30 min, 1 h, 3 h and 6 h, then every 6 h; 72 hours after the first attempt the delivery is marked failed and kept, and the command line lists it and can send it again (REQ-0121). There is no ordering promise. A receiver checks a delivery with verifyWebhook({ secrets, headers, body, now? }) from @evo-auth/core, which uses only Web Crypto so it works in any backend, refuses a timestamp more than 5 minutes off, compares in constant time, accepts any listed secret, and throws WebhookError; it checks the signature over the raw body bytes before parsing and returns the parsed event only after that passes (section 18). In-process hooks stay for an app in the same process: createServer({ hooks }) runs them inside the operation's transaction with the contract they have on Convex (REQ-0024); the app's own onUserUpdated keeps its narrower rule (ban and unban do not fire it, link and unlink fire no hook), so nothing changes on Convex. Check: in the second example, sign in for the first time and see yourself in the app's own user list; change your name at the provider, sign in again and see the change; stop the app's receiver, change the name again, start the receiver and see the change arrive; ban, unban, link a second account and unlink it, and see exactly one change arrive for each; delete your account and see the row go; send the receiver a delivery with a wrong signature, or a timestamp ten minutes old, and see it refused.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -9508,8 +9508,8 @@
         {
           "id": "BRN-0095",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Read BRN-0095 r1: BRN-0095 is review 13 with section 17; this requirement states the behaviour of the sections it cites."
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0095 r2: section 18 added: ban, unban, link and unlink send user.updated, a busy database is plain unavailable with no core change, the pass 20 choices are accepted and three refinements are added; this item was revised in the same pass for its own changes (see its history). Earlier note: BRN-0095 is review 13 with section 17; this requirement states the behaviour of the sections it cites."
         },
         {
           "id": "REQ-0115",
@@ -9529,15 +9529,19 @@
         {
           "revision": 1,
           "summary": "Added in records pass 20 from .design/evo-auth-spec-review-13.md (master 06d9d50, section 17 at 6b0177d). The lead accepted it on the author's ruling in review 13 (DEC-0001), phase 2 being part of the build spec the owner asked to have built."
+        },
+        {
+          "revision": 2,
+          "summary": "Records pass 21 from .design/evo-auth-spec-review-13.md section 18 (master 2c8edec): one rule for which changes send user.updated (every operation that writes a user's row or accounts, except creation and deletion; ban, unban, link and unlink included; onUserUpdated unchanged) from section 18 points 1 and 4, and the raw-bytes-before-parsing refinement of verifyWebhook; the author's rulings."
         }
       ]
     },
     {
       "id": "REQ-0119",
-      "revision": 1,
+      "revision": 2,
       "kind": "requirement",
       "title": "Server: listening and the client address",
-      "description": "The server listens on 127.0.0.1 unless told otherwise, and the port must be given; a host that is not loopback is refused unless listen.public is true. It has no TLS of its own: Caddy or nginx in front terminates TLS (review 13 section 8). The client address: a request through createAuthProxy carries it in the proxy-secret headers, as today; otherwise it is the connection's address, or the rightmost X-Forwarded-For entry only when the connection comes from an address in trustedProxies, which is empty unless set. Outside development mode (cookies.devMode) at least one of the proxy secret or trustedProxies must be set, or the server refuses to start, the rule the Convex adapter already applies to the proxy secret. A request that meets a busy database is answered unavailable (503) with Retry-After: 1 (section 17). Check: start the server on host 0.0.0.0 without listen.public and see it refuse, naming listen.public; start it without a port and see it refuse; start it without devMode and with neither the proxy secret nor trustedProxies and see it refuse, naming both; behind a proxy listed in trustedProxies, see the sign-in limit count the address the proxy put last in X-Forwarded-For, and from an address not listed see the header ignored.",
+      "description": "The server listens on 127.0.0.1 unless told otherwise, and the port must be given; a host that is not loopback is refused unless listen.public is true. It has no TLS of its own: Caddy or nginx in front terminates TLS (review 13 section 8). The client address: a request through createAuthProxy carries it in the proxy-secret headers, as today; otherwise it is the connection's address, or the rightmost X-Forwarded-For entry only when the connection comes from an address in trustedProxies, which is empty unless set; the entries and the connection's address are compared as normalised IP literals, so ::ffff:127.0.0.1 and 127.0.0.1 cannot disagree (review 13 section 18). Outside development mode (cookies.devMode) at least one of the proxy secret or trustedProxies must be set, or the server refuses to start, the rule the Convex adapter already applies to the proxy secret. A request that meets a busy database is answered like any other storage failure, unavailable (503) without Retry-After (section 18 point 2, which corrects section 17). Check: start the server on host 0.0.0.0 without listen.public and see it refuse, naming listen.public; start it without a port and see it refuse; start it without devMode and with neither the proxy secret nor trustedProxies and see it refuse, naming both; behind a proxy listed in trustedProxies, see the sign-in limit count the address the proxy put last in X-Forwarded-For, from an address not listed see the header ignored, and with 127.0.0.1 listed see a peer shown as ::ffff:127.0.0.1 treated as listed.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -9592,8 +9596,8 @@
         {
           "id": "BRN-0095",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Read BRN-0095 r1: BRN-0095 is review 13 with section 17; this requirement states the behaviour of the sections it cites."
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0095 r2: section 18 added: ban, unban, link and unlink send user.updated, a busy database is plain unavailable with no core change, the pass 20 choices are accepted and three refinements are added; this item was revised in the same pass for its own changes (see its history). Earlier note: BRN-0095 is review 13 with section 17; this requirement states the behaviour of the sections it cites."
         },
         {
           "id": "REQ-0115",
@@ -9613,6 +9617,10 @@
         {
           "revision": 1,
           "summary": "Added in records pass 20 from .design/evo-auth-spec-review-13.md (master 06d9d50, section 17 at 6b0177d). The lead accepted it on the author's ruling in review 13 (DEC-0001), phase 2 being part of the build spec the owner asked to have built."
+        },
+        {
+          "revision": 2,
+          "summary": "Records pass 21 from .design/evo-auth-spec-review-13.md section 18 (master 2c8edec): a busy database is plain unavailable with no Retry-After (point 2); trustedProxies entries and the peer address compared as normalised IP literals (the first refinement); the author's rulings."
         }
       ]
     },
@@ -9678,8 +9686,8 @@
         {
           "id": "BRN-0095",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Read BRN-0095 r1: BRN-0095 is review 13 with section 17; this requirement states the behaviour of the sections it cites."
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0095 r2: section 18 added: ban, unban, link and unlink send user.updated, a busy database is plain unavailable with no core change, the pass 20 choices are accepted and three refinements are added; nothing this item says is affected, so it needs no change. Earlier note: BRN-0095 is review 13 with section 17; this requirement states the behaviour of the sections it cites."
         },
         {
           "id": "REQ-0105",
@@ -9764,8 +9772,8 @@
         {
           "id": "BRN-0095",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Read BRN-0095 r1: BRN-0095 is review 13 with section 17; this requirement states the behaviour of the sections it cites."
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0095 r2: section 18 added: ban, unban, link and unlink send user.updated, a busy database is plain unavailable with no core change, the pass 20 choices are accepted and three refinements are added; nothing this item says is affected, so it needs no change. Earlier note: BRN-0095 is review 13 with section 17; this requirement states the behaviour of the sections it cites."
         },
         {
           "id": "REQ-0115",
@@ -9850,8 +9858,8 @@
         {
           "id": "BRN-0095",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Read BRN-0095 r1: BRN-0095 is review 13 with section 17; this requirement states the behaviour of the sections it cites."
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0095 r2: section 18 added: ban, unban, link and unlink send user.updated, a busy database is plain unavailable with no core change, the pass 20 choices are accepted and three refinements are added; nothing this item says is affected, so it needs no change. Earlier note: BRN-0095 is review 13 with section 17; this requirement states the behaviour of the sections it cites."
         },
         {
           "id": "BRN-0096",
@@ -9868,8 +9876,8 @@
         {
           "id": "REQ-0118",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0118 r1: REQ-0118 is the webhooks that fill the example's users table."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0118 r2: user.updated now also covers ban, unban, link and unlink (onUserUpdated unchanged), and verifyWebhook checks the signature over the raw body bytes before parsing; nothing this item says is affected, so it needs no change. Earlier note: REQ-0118 is the webhooks that fill the example's users table."
         }
       ],
       "evidence": [],
@@ -9942,8 +9950,8 @@
         {
           "id": "BRN-0095",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Read BRN-0095 r1: BRN-0095 is review 13 with section 17; this requirement states the behaviour of the sections it cites."
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0095 r2: section 18 added: ban, unban, link and unlink send user.updated, a busy database is plain unavailable with no core change, the pass 20 choices are accepted and three refinements are added; nothing this item says is affected, so it needs no change. Earlier note: BRN-0095 is review 13 with section 17; this requirement states the behaviour of the sections it cites."
         },
         {
           "id": "BRN-0096",
@@ -10033,8 +10041,8 @@
         {
           "id": "BRN-0095",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Read BRN-0095 r1: BRN-0095 is review 13 with section 17; this requirement states the behaviour of the sections it cites."
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0095 r2: section 18 added: ban, unban, link and unlink send user.updated, a busy database is plain unavailable with no core change, the pass 20 choices are accepted and three refinements are added; nothing this item says is affected, so it needs no change. Earlier note: BRN-0095 is review 13 with section 17; this requirement states the behaviour of the sections it cites."
         },
         {
           "id": "BRN-0096",
@@ -10063,14 +10071,14 @@
         {
           "id": "REQ-0118",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0118 r1: REQ-0118 is one of the behaviours this goal covers."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0118 r2: user.updated now also covers ban, unban, link and unlink (onUserUpdated unchanged), and verifyWebhook checks the signature over the raw body bytes before parsing; nothing this item says is affected, so it needs no change. Earlier note: REQ-0118 is one of the behaviours this goal covers."
         },
         {
           "id": "REQ-0119",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0119 r1: REQ-0119 is one of the behaviours this goal covers."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0119 r2: trustedProxies entries and the peer address are compared as normalised IP literals, and a busy database is plain unavailable without Retry-After; nothing this item says is affected, so it needs no change. Earlier note: REQ-0119 is one of the behaviours this goal covers."
         },
         {
           "id": "REQ-0120",

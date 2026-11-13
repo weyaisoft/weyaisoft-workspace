@@ -290518,11 +290518,11 @@
         },
         {
           "id": "DOC-0003",
-          "reviewed_revision": 37,
-          "review_note": "Read the item's new revision from records pass 20 (phase 2 planned by new items; root export list gains verifyWebhook and WebhookError): this file is unchanged by it."
+          "reviewed_revision": 38,
+          "review_note": "Read the item's new revision from records pass 21 (review 13 section 18): this file is unchanged by it."
         }
       ],
-      "reviewed_sha256": "6d493e22945dd01ac9479818c696ec1d083279f6911500a2d77e79059060c3ff"
+      "reviewed_sha256": "ee874ddb91998067bc09a9ac3af13b212e0433538bfac04cc7b4bce505d5e48c"
     },
     {
       "path": "PRD/brainstorm.json",
@@ -290552,11 +290552,11 @@
         },
         {
           "id": "DOC-0001",
-          "reviewed_revision": 34,
-          "review_note": "Read the item's new revision from records pass 20 (phase 2 planned by new items; root export list gains verifyWebhook and WebhookError): this file is unchanged by it."
+          "reviewed_revision": 35,
+          "review_note": "Read the item's new revision from records pass 21 (review 13 section 18): this file is unchanged by it."
         }
       ],
-      "reviewed_sha256": "47aa6829b7bca8523c28194726f52d847e34aafd640ed05c39abab8d34297672"
+      "reviewed_sha256": "5415cfb18dbca4bb263bb0dc1cdb7b8074a2aa6b090717e30c0df971e991dfa0"
     },
     {
       "path": "PRD/implementation.json",
@@ -290586,11 +290586,11 @@
         },
         {
           "id": "DOC-0004",
-          "reviewed_revision": 56,
-          "review_note": "Read the item's new revision from records pass 20 (phase 2 planned by new items; root export list gains verifyWebhook and WebhookError): this file is unchanged by it."
+          "reviewed_revision": 57,
+          "review_note": "Read the item's new revision from records pass 21 (review 13 section 18): this file is unchanged by it."
         }
       ],
-      "reviewed_sha256": "52829f4a2c31b609d5e40c5bec065d8b4643fe9adbb3011dbb1284c77925b2b5"
+      "reviewed_sha256": "96f799b7729baaf44ab2ca3cb96c45fcb8daef8aea73ba055a9ee9f368dabffd"
     },
     {
       "path": "PRD/prd.json",
@@ -290620,11 +290620,11 @@
         },
         {
           "id": "DOC-0002",
-          "reviewed_revision": 36,
-          "review_note": "Read the item's new revision from records pass 20 (phase 2 planned by new items; root export list gains verifyWebhook and WebhookError): this file is unchanged by it."
+          "reviewed_revision": 37,
+          "review_note": "Read the item's new revision from records pass 21 (review 13 section 18): this file is unchanged by it."
         }
       ],
-      "reviewed_sha256": "3c0877500ee9270036cc06b1aca5d6f3f063dca44717ed68c5d19ff05f2565ff"
+      "reviewed_sha256": "b1b6eb9b48973cca5928c895b10e11c64ba725c6965019a30ece5dd97019873f"
     },
     {
       "path": "PRD/traceability.json",

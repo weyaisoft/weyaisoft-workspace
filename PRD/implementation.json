@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 56,
+  "revision": 57,
   "document": "implementation_plan",
   "status": "accepted",
   "title": "Implementation Plan",
@@ -26400,10 +26400,10 @@
     },
     {
       "id": "IMP-0073",
-      "revision": 1,
+      "revision": 2,
       "kind": "task",
       "title": "Phase 2 T1: @evo-auth/server's SQLite adapter, schema generation and queue",
-      "description": "Builds: ARC-0058, ARC-0059, ARC-0060 and ARC-0063 (review 13 sections 1, 2, 3 and 6 with section 17 A to D). The package and its place in the workspace; the driver module; createSqliteStorage with the generated STRICT tables, seq and the typed index columns, WAL, busy_timeout 5000 ms, synchronous=FULL, the BEGIN IMMEDIATE queue, NULL-aware paging, the unique refusal on errcode 2067 and the busy refusal on errcode 5 with core's change so that answers unavailable with Retry-After: 1; the test that a commit is visible from a second connection before a token exists. Build order (review 13 section 15 and section 17's lead note), after the shared sign-in server (IMP-0066 to IMP-0070, all merged): IMP-0072, then T1 to T8 as IMP-0073 to IMP-0080. Depends on: IMP-0072, IMP-0008, IMP-0013, IMP-0039, IMP-0005, IMP-0027, IMP-0024. Paths it may change: packages/server/** (except src/cli/**), the root tsconfig.json, the root package.json (test:server and check:packed's list), pnpm-lock.yaml, .oxlintrc.json (only to cover the new package), scripts/check-packed-manifest.mjs, scripts/release.mjs, scripts/check-dependencies.mjs and the fixture folders those three read (only to add the package), tests/acceptance/exports/phase-1-exports.json, packages/core/src/errors/**, packages/core/src/handler/**, packages/core/test/errors/**, packages/core/test/handler/**, docs/reference/** (if the error reference changes). Done when: pnpm test:server passes (TST-0110, TST-0111, TST-0112), runStorageContract running unchanged against the SQLite adapter with TST-0109's case; pnpm test:core test/errors test/handler pass; the adapter matches the facts the driver spike recorded on Node 26.3.0 (review 13 section 17, BRN-0096 ruling 1), and the report says how each is met (the class imported as Database ?? DatabaseSync, undefined bound as null, booleans as 0 and 1, setReadBigInts left off) without measuring them again; the report records the adapter's own measured operations-per-second figure, the disk and the synchronous mode, as a measurement with no threshold (BRN-0096 ruling 2); pnpm check:deps and pnpm check:packed pass; pnpm docs:generate then pnpm check:docs pass if the reference changed; after pnpm build, node tests/acceptance/exports/check-exports.mjs passes (BRN-0080 ruling 7); pnpm lint and pnpm check:lint pass. Its merge has wide impact (build, dependencies and shared core), so the full suite, pnpm check:repo, runs after it (DEC-0011). Role: complex-coding. Review: the stricter security review (data integrity, review 13 section 15), up to 5 rounds, by an Opus role (decision in agents.json), covering only what this branch changes; the docs files it changes get an ordinary review. Tests it writes: TST-0110, TST-0111, TST-0112.",
+      "description": "Builds: ARC-0058, ARC-0059, ARC-0060 and ARC-0063 (review 13 sections 1, 2, 3 and 6 with section 17 A to D). The package and its place in the workspace; the driver module; createSqliteStorage with the generated STRICT tables, seq and the typed index columns, WAL, busy_timeout 5000 ms, synchronous=FULL, the BEGIN IMMEDIATE queue, NULL-aware paging, the unique refusal on errcode 2067 and a writer that waits past busy_timeout (errcode 5) left to be answered as plain unavailable like any other storage throw, with no change to core (ARC-0060); the test that a commit is visible from a second connection before a token exists. Build order (review 13 section 15 and section 17's lead note), after the shared sign-in server (IMP-0066 to IMP-0070, all merged): IMP-0072, then T1 to T8 as IMP-0073 to IMP-0080. Depends on: IMP-0072, IMP-0008, IMP-0013, IMP-0039, IMP-0005, IMP-0027, IMP-0024. Paths it may change: packages/server/** (except src/cli/**), the root tsconfig.json, the root package.json (test:server and check:packed's list), pnpm-lock.yaml, .oxlintrc.json (only to cover the new package), scripts/check-packed-manifest.mjs, scripts/release.mjs, scripts/check-dependencies.mjs and the fixture folders those three read (only to add the package), tests/acceptance/exports/phase-1-exports.json. Done when: pnpm test:server passes (TST-0110, TST-0111, TST-0112), runStorageContract running unchanged against the SQLite adapter with TST-0109's case; the adapter matches the facts the driver spike recorded on Node 26.3.0 (review 13 section 17, BRN-0096 ruling 1), and the report says how each is met (the class imported as Database ?? DatabaseSync, undefined bound as null, booleans as 0 and 1, setReadBigInts left off) without measuring them again; the report records the adapter's own measured operations-per-second figure, the disk and the synchronous mode, as a measurement with no threshold (BRN-0096 ruling 2); pnpm check:deps and pnpm check:packed pass; after pnpm build, node tests/acceptance/exports/check-exports.mjs passes (BRN-0080 ruling 7); pnpm lint and pnpm check:lint pass. Its merge has wide impact (build and dependencies), so the full suite, pnpm check:repo, runs after it (DEC-0011). Role: complex-coding. Review: the stricter security review (data integrity, review 13 section 15), up to 5 rounds, by an Opus role (decision in agents.json), covering only what this branch changes; the docs files it changes get an ordinary review. Tests it writes: TST-0110, TST-0111, TST-0112.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0001",
@@ -26502,8 +26502,8 @@
         {
           "id": "ARC-0058",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read ARC-0058 r1: ARC-0058 is the package."
+          "reviewed_revision": 2,
+          "review_note": "Read ARC-0058 r2: the pass 20 choice that createSqliteStorage takes no settings or hooks and createServer supplies them is now marked as accepted by the author; this item was revised in the same pass for its own changes (see its history). Earlier note: ARC-0058 is the package."
         },
         {
           "id": "ARC-0059",
@@ -26514,8 +26514,8 @@
         {
           "id": "ARC-0060",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read ARC-0060 r1: ARC-0060 is the adapter."
+          "reviewed_revision": 2,
+          "review_note": "Read ARC-0060 r2: a writer past busy_timeout (errcode 5) is answered as plain unavailable, logged as handler.failed, with no Retry-After and no core change; this item was revised in the same pass for its own changes (see its history). Earlier note: ARC-0060 is the adapter."
         },
         {
           "id": "ARC-0063",
@@ -26571,6 +26571,10 @@
         {
           "revision": 1,
           "summary": "Added in records pass 20 from .design/evo-auth-spec-review-13.md (master 06d9d50, section 17 at 6b0177d). The lead accepted it on the author's ruling in review 13 (DEC-0001), phase 2 being part of the build spec the owner asked to have built."
+        },
+        {
+          "revision": 2,
+          "summary": "Records pass 21 from .design/evo-auth-spec-review-13.md section 18 (master 2c8edec): a busy database needs no core change (point 2): the core change to errors and handler is removed from the build text, the paths that existed only for it (packages/core/src/errors/**, packages/core/src/handler/**, packages/core/test/errors/**, packages/core/test/handler/**, docs/reference/**) and the done-when lines that tested it (the core errors and handler tests, the docs generation check); the wide-impact line now names build and dependencies only. The depends-on list is unchanged."
         }
       ]
     },
@@ -26666,8 +26670,8 @@
         {
           "id": "IMP-0073",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read IMP-0073 r1: IMP-0073 built the adapter the jobs run in."
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0073 r2: the core change for a busy database, its paths and its done-when lines are removed; a busy writer is plain unavailable; nothing this item says is affected, so it needs no change. Earlier note: IMP-0073 built the adapter the jobs run in."
         },
         {
           "id": "IMP-0037",
@@ -26782,8 +26786,8 @@
         {
           "id": "IMP-0073",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read IMP-0073 r1: IMP-0073 built the adapter and tables the migrations change."
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0073 r2: the core change for a busy database, its paths and its done-when lines are removed; a busy writer is plain unavailable; nothing this item says is affected, so it needs no change. Earlier note: IMP-0073 built the adapter and tables the migrations change."
         }
       ],
       "evidence": [],
@@ -26796,10 +26800,10 @@
     },
     {
       "id": "IMP-0076",
-      "revision": 1,
+      "revision": 2,
       "kind": "task",
       "title": "Phase 2 T4: createServer, the HTTP glue, the listen rules and the client address",
-      "description": "Builds: ARC-0065 (review 13 section 8). createServer and its result, the Node-to-Fetch glue, the listen rules, the client-address order with trustedProxies, the start refusal outside devMode, and close(). Build order (review 13 section 15 and section 17's lead note), after the shared sign-in server (IMP-0066 to IMP-0070, all merged): IMP-0072, then T1 to T8 as IMP-0073 to IMP-0080. Depends on: IMP-0073, IMP-0074, IMP-0038, IMP-0044. Paths it may change: packages/server/src/** (except src/cli/**), packages/server/test/**, tests/acceptance/exports/phase-1-exports.json. Done when: pnpm test:server passes (TST-0117); after pnpm build, node tests/acceptance/exports/check-exports.mjs passes (BRN-0080 ruling 7); pnpm lint and pnpm check:lint pass. Role: complex-coding. Review: the stricter security review (the client address that rate limits key on, and the public listener), up to 5 rounds, by an Opus role (decision in agents.json), covering only what this branch changes; the docs files it changes get an ordinary review. Tests it writes: TST-0117.",
+      "description": "Builds: ARC-0065 (review 13 section 8). createServer and its result, the Node-to-Fetch glue, the listen rules, the client-address order with trustedProxies (its entries and the peer address compared as normalised IP literals, so ::ffff:127.0.0.1 and 127.0.0.1 cannot disagree), the start refusal outside devMode, and close(). Build order (review 13 section 15 and section 17's lead note), after the shared sign-in server (IMP-0066 to IMP-0070, all merged): IMP-0072, then T1 to T8 as IMP-0073 to IMP-0080. Depends on: IMP-0073, IMP-0074, IMP-0038, IMP-0044. Paths it may change: packages/server/src/** (except src/cli/**), packages/server/test/**, tests/acceptance/exports/phase-1-exports.json. Done when: pnpm test:server passes (TST-0117); after pnpm build, node tests/acceptance/exports/check-exports.mjs passes (BRN-0080 ruling 7); pnpm lint and pnpm check:lint pass. Role: complex-coding. Review: the stricter security review (the client address that rate limits key on, and the public listener), up to 5 rounds, by an Opus role (decision in agents.json), covering only what this branch changes; the docs files it changes get an ordinary review. Tests it writes: TST-0117.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0001",
@@ -26874,8 +26878,8 @@
         {
           "id": "REQ-0119",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0119 r1: REQ-0119 is the behaviour this builds."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0119 r2: trustedProxies entries and the peer address are compared as normalised IP literals, and a busy database is plain unavailable without Retry-After; this item was revised in the same pass for its own changes (see its history). Earlier note: REQ-0119 is the behaviour this builds."
         },
         {
           "id": "REQ-0115",
@@ -26886,14 +26890,14 @@
         {
           "id": "ARC-0065",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read ARC-0065 r1: ARC-0065 is createServer and the glue."
+          "reviewed_revision": 2,
+          "review_note": "Read ARC-0065 r2: trustedProxies entries and the peer address are compared as normalised IP literals, and a busy database is plain unavailable; this item was revised in the same pass for its own changes (see its history). Earlier note: ARC-0065 is createServer and the glue."
         },
         {
           "id": "IMP-0073",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read IMP-0073 r1: IMP-0073 built the adapter."
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0073 r2: the core change for a busy database, its paths and its done-when lines are removed; a busy writer is plain unavailable; this item was revised in the same pass for its own changes (see its history). Earlier note: IMP-0073 built the adapter."
         },
         {
           "id": "IMP-0074",
@@ -26919,15 +26923,19 @@
         {
           "revision": 1,
           "summary": "Added in records pass 20 from .design/evo-auth-spec-review-13.md (master 06d9d50, section 17 at 6b0177d). The lead accepted it on the author's ruling in review 13 (DEC-0001), phase 2 being part of the build spec the owner asked to have built."
+        },
+        {
+          "revision": 2,
+          "summary": "Records pass 21 from .design/evo-auth-spec-review-13.md section 18 (master 2c8edec): trustedProxies entries and the peer address compared as normalised IP literals (the first refinement), tested by TST-0117; the author's ruling."
         }
       ]
     },
     {
       "id": "IMP-0077",
-      "revision": 1,
+      "revision": 2,
       "kind": "task",
       "title": "Phase 2 T5: signed webhooks: the outbox, delivery, and verifyWebhook in core",
-      "description": "Builds: ARC-0064 (review 13 section 7). The endpoint and secret rules, the webhook writer inside the operation's transaction, the webhook_deliveries table, the delivery loop with its schedule and give-up, verifyWebhook and WebhookError on core's root, the widened root list and export check, and in-process hooks on createServer. Before it starts, the author confirms ARC-0064's chosen reading for ban and unban (it contradicts nothing accepted, but review 13 did not say how). Build order (review 13 section 15 and section 17's lead note), after the shared sign-in server (IMP-0066 to IMP-0070, all merged): IMP-0072, then T1 to T8 as IMP-0073 to IMP-0080. Depends on: IMP-0076, IMP-0074, IMP-0014, IMP-0024. Paths it may change: packages/server/src/** (except src/cli/**), packages/server/test/**, packages/core/src/webhooks/**, packages/core/src/index.ts, packages/core/src/storage/**, packages/core/test/webhooks/**, packages/core/test/storage/**, tests/acceptance/exports/phase-1-exports.json, tests/acceptance/exports/check-exports.mjs, scripts/fixtures/exports/**. Done when: pnpm test:server passes (TST-0115, TST-0116); pnpm test:core test/webhooks test/storage and pnpm test:convex test/component pass; the export check passes with the two new names and its fixtures fail as before; after pnpm build, node tests/acceptance/exports/check-exports.mjs passes (BRN-0080 ruling 7); pnpm lint and pnpm check:lint pass. Its merge has wide impact (shared core: the root export list and the storage flows), so the full suite, pnpm check:repo, runs after it (DEC-0011). Role: complex-coding. Review: the stricter security review (signing, secrets and delivery correctness), up to 5 rounds, by an Opus role (decision in agents.json), covering only what this branch changes; the docs files it changes get an ordinary review. Tests it writes: TST-0115, TST-0116.",
+      "description": "Builds: ARC-0064 (review 13 section 7). The endpoint and secret rules, the webhook writer, an internal slot in core that fires on every operation that writes a user's row or accounts except creation and deletion (so ban, unban, link and unlink each send user.updated, and the app's onUserUpdated keeps its rule), inside the operation's transaction, the webhook_deliveries table, the delivery loop (run only by the running server, never by a command) with its schedule and give-up, verifyWebhook (signature checked over the raw body bytes before parsing) and WebhookError on core's root, the widened root list and export check, and in-process hooks on createServer. Build order (review 13 section 15 and section 17's lead note), after the shared sign-in server (IMP-0066 to IMP-0070, all merged): IMP-0072, then T1 to T8 as IMP-0073 to IMP-0080. Depends on: IMP-0076, IMP-0074, IMP-0014, IMP-0024. Paths it may change: packages/server/src/** (except src/cli/**), packages/server/test/**, packages/core/src/webhooks/**, packages/core/src/index.ts, packages/core/src/storage/**, packages/core/test/webhooks/**, packages/core/test/storage/**, tests/acceptance/exports/phase-1-exports.json, tests/acceptance/exports/check-exports.mjs, scripts/fixtures/exports/**. Done when: pnpm test:server passes (TST-0115, which includes the author's test that ban, unban, link and unlink each produce exactly one user.updated delivery while the app's onUserUpdated stays silent for ban and unban, and TST-0116); pnpm test:core test/webhooks test/storage and pnpm test:convex test/component pass; the export check passes with the two new names and its fixtures fail as before; after pnpm build, node tests/acceptance/exports/check-exports.mjs passes (BRN-0080 ruling 7); pnpm lint and pnpm check:lint pass. Its merge has wide impact (shared core: the root export list and the storage flows), so the full suite, pnpm check:repo, runs after it (DEC-0011). Role: complex-coding. Review: the stricter security review (signing, secrets and delivery correctness), up to 5 rounds, by an Opus role (decision in agents.json), covering only what this branch changes; the docs files it changes get an ordinary review. Tests it writes: TST-0115, TST-0116.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0001",
@@ -27002,8 +27010,8 @@
         {
           "id": "REQ-0118",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0118 r1: REQ-0118 is the behaviour this builds."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0118 r2: user.updated now also covers ban, unban, link and unlink (onUserUpdated unchanged), and verifyWebhook checks the signature over the raw body bytes before parsing; this item was revised in the same pass for its own changes (see its history). Earlier note: REQ-0118 is the behaviour this builds."
         },
         {
           "id": "REQ-0024",
@@ -27014,14 +27022,14 @@
         {
           "id": "ARC-0064",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read ARC-0064 r1: ARC-0064 is the webhooks design."
+          "reviewed_revision": 2,
+          "review_note": "Read ARC-0064 r2: one rule for user.updated (ban, unban, link and unlink included), command-line writes create delivery rows but never deliver them, and verifyWebhook checks the signature before parsing; this item was revised in the same pass for its own changes (see its history). Earlier note: ARC-0064 is the webhooks design."
         },
         {
           "id": "IMP-0076",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read IMP-0076 r1: IMP-0076 built createServer, which takes webhooks and hooks."
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0076 r2: trustedProxies entries and the peer address are compared as normalised IP literals; this item was revised in the same pass for its own changes (see its history). Earlier note: IMP-0076 built createServer, which takes webhooks and hooks."
         },
         {
           "id": "IMP-0074",
@@ -27047,15 +27055,19 @@
         {
           "revision": 1,
           "summary": "Added in records pass 20 from .design/evo-auth-spec-review-13.md (master 06d9d50, section 17 at 6b0177d). The lead accepted it on the author's ruling in review 13 (DEC-0001), phase 2 being part of the build spec the owner asked to have built."
+        },
+        {
+          "revision": 2,
+          "summary": "Records pass 21 from .design/evo-auth-spec-review-13.md section 18 (master 2c8edec): the sentence that the author confirms the ban and unban reading before the task starts is removed, because the author has ruled (points 1 and 4); the build text says the webhook slot fires on every operation that writes a user's row or accounts except creation and deletion, deliveries are sent only by the running server, and verifyWebhook checks the signature before parsing; the done-when carries the author's test. The export check's wording is unchanged: its fixtures still refuse any other name matching /webhook/i, as point 3 says."
         }
       ]
     },
     {
       "id": "IMP-0078",
-      "revision": 1,
+      "revision": 2,
       "kind": "task",
       "title": "Phase 2 T6: the evo-auth-server command line, and evo-auth init --server",
-      "description": "Builds: ARC-0067 (review 13 sections 10 and 11). The bin entry and its commands, the server options file, SIGTERM in start, and core's init --server. Build order (review 13 section 15 and section 17's lead note), after the shared sign-in server (IMP-0066 to IMP-0070, all merged): IMP-0072, then T1 to T8 as IMP-0073 to IMP-0080. Depends on: IMP-0075, IMP-0076, IMP-0077, IMP-0017, IMP-0042. Paths it may change: packages/server/src/cli/**, packages/server/package.json (the bin entry), packages/server/test/cli/**, packages/core/src/cli/**, packages/core/test/cli/**, docs/command-line.md. Done when: pnpm test:server test/cli and pnpm test:core test/cli pass (TST-0118); pnpm check:packed passes; after pnpm build, node tests/acceptance/exports/check-exports.mjs passes (BRN-0080 ruling 7); pnpm lint and pnpm check:lint pass. Role: standard-coding. Review: the standard review, up to 3 rounds, by the review role (Sonnet), covering only what this branch changes. Tests it writes: TST-0118.",
+      "description": "Builds: ARC-0067 (review 13 sections 10 and 11). The bin entry and its commands, the server options file, SIGTERM in start, and core's init --server. Commands write through SQLite and create delivery rows (a ban writes its user.updated rows) but never deliver them; the running server's runner sends them. Build order (review 13 section 15 and section 17's lead note), after the shared sign-in server (IMP-0066 to IMP-0070, all merged): IMP-0072, then T1 to T8 as IMP-0073 to IMP-0080. Depends on: IMP-0075, IMP-0076, IMP-0077, IMP-0017, IMP-0042. Paths it may change: packages/server/src/cli/**, packages/server/package.json (the bin entry), packages/server/test/cli/**, packages/core/src/cli/**, packages/core/test/cli/**, docs/command-line.md. Done when: pnpm test:server test/cli and pnpm test:core test/cli pass (TST-0118); pnpm check:packed passes; after pnpm build, node tests/acceptance/exports/check-exports.mjs passes (BRN-0080 ruling 7); pnpm lint and pnpm check:lint pass. Role: standard-coding. Review: the standard review, up to 3 rounds, by the review role (Sonnet), covering only what this branch changes. Tests it writes: TST-0118.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0001",
@@ -27142,8 +27154,8 @@
         {
           "id": "ARC-0067",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read ARC-0067 r1: ARC-0067 is the command line design."
+          "reviewed_revision": 2,
+          "review_note": "Read ARC-0067 r2: a command-line write creates delivery rows but never delivers them, and the options choice is marked as accepted by the author; this item was revised in the same pass for its own changes (see its history). Earlier note: ARC-0067 is the command line design."
         },
         {
           "id": "IMP-0075",
@@ -27154,14 +27166,14 @@
         {
           "id": "IMP-0076",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read IMP-0076 r1: IMP-0076 built createServer, which start runs."
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0076 r2: trustedProxies entries and the peer address are compared as normalised IP literals; this item was revised in the same pass for its own changes (see its history). Earlier note: IMP-0076 built createServer, which start runs."
         },
         {
           "id": "IMP-0077",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read IMP-0077 r1: IMP-0077 built the outbox the webhooks commands read."
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0077 r2: the author-confirmation sentence is removed, the webhook slot fires for ban, unban, link and unlink, and the done-when carries the author's test; this item was revised in the same pass for its own changes (see its history). Earlier note: IMP-0077 built the outbox the webhooks commands read."
         },
         {
           "id": "IMP-0017",
@@ -27181,6 +27193,10 @@
         {
           "revision": 1,
           "summary": "Added in records pass 20 from .design/evo-auth-spec-review-13.md (master 06d9d50, section 17 at 6b0177d). The lead accepted it on the author's ruling in review 13 (DEC-0001), phase 2 being part of the build spec the owner asked to have built."
+        },
+        {
+          "revision": 2,
+          "summary": "Records pass 21 from .design/evo-auth-spec-review-13.md section 18 (master 2c8edec): command-line writes create delivery rows but never deliver them (the third refinement), tested by TST-0118; the author's ruling."
         }
       ]
     },
@@ -27274,8 +27290,8 @@
         {
           "id": "REQ-0118",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0118 r1: REQ-0118's webhooks are received here."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0118 r2: user.updated now also covers ban, unban, link and unlink (onUserUpdated unchanged), and verifyWebhook checks the signature over the raw body bytes before parsing; nothing this item says is affected, so it needs no change. Earlier note: REQ-0118's webhooks are received here."
         },
         {
           "id": "REQ-0120",
@@ -27304,8 +27320,8 @@
         {
           "id": "IMP-0078",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read IMP-0078 r1: IMP-0078 built the command line the stack starts the server with."
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0078 r2: commands create delivery rows but never deliver them; nothing this item says is affected, so it needs no change. Earlier note: IMP-0078 built the command line the stack starts the server with."
         },
         {
           "id": "IMP-0069",
@@ -27430,8 +27446,8 @@
         {
           "id": "IMP-0078",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read IMP-0078 r1: IMP-0078 built the commands the guide documents."
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0078 r2: commands create delivery rows but never deliver them; nothing this item says is affected, so it needs no change. Earlier note: IMP-0078 built the commands the guide documents."
         },
         {
           "id": "IMP-0079",
@@ -27644,8 +27660,8 @@
         {
           "id": "IMP-0073",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read IMP-0073 r1: IMP-0073 builds the adapter."
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0073 r2: the core change for a busy database, its paths and its done-when lines are removed; a busy writer is plain unavailable; nothing this item says is affected, so it needs no change. Earlier note: IMP-0073 builds the adapter."
         },
         {
           "id": "TST-0109",
@@ -27664,10 +27680,10 @@
     },
     {
       "id": "TST-0111",
-      "revision": 1,
+      "revision": 2,
       "kind": "automated_test",
       "title": "Server: rollback on a throw, the unique refusal, a busy writer, and the driver facts",
-      "description": "Layer: server package, and core's handler for the busy answer. Proves: REQ-0115 and REQ-0119 (ARC-0059, ARC-0060). How: run an operation whose flow throws after a write, and one whose hook throws; insert a row repeating a unique index; hold BEGIN IMMEDIATE on a second connection past busy_timeout while a request needs a write; read back fields that were undefined and boolean and an index column given a wrong type; check the table definitions and the pragmas. Passes when: nothing of a thrown operation is left, the hook's case included; the duplicate is refused with the in-memory adapter's unique error; the busy request answers unavailable (503) with Retry-After: 1 and logs its event name, while any other storage throw still answers unavailable without Retry-After; undefined reads back missing and booleans as booleans; the wrong type fails at the write; every table is STRICT with seq and _id UNIQUE; journal_mode is wal, synchronous FULL and busy_timeout 5000. Written by IMP-0073.",
+      "description": "Layer: server package, through core's handler. Proves: REQ-0115 and REQ-0119 (ARC-0059, ARC-0060). How: run an operation whose flow throws after a write, and one whose hook throws; insert a row repeating a unique index; hold BEGIN IMMEDIATE on a second connection past busy_timeout while a request needs a write; read back fields that were undefined and boolean and an index column given a wrong type; check the table definitions and the pragmas. Passes when: nothing of a thrown operation is left, the hook's case included; the duplicate is refused with the in-memory adapter's unique error; the busy request answers unavailable (503) without Retry-After and logs handler.failed, exactly as any other storage throw does; undefined reads back missing and booleans as booleans; the wrong type fails at the write; every table is STRICT with seq and _id UNIQUE; journal_mode is wal, synchronous FULL and busy_timeout 5000. Written by IMP-0073.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0001",
@@ -27748,14 +27764,14 @@
         {
           "id": "REQ-0119",
           "relation": "verifies",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0119 r1: REQ-0119's busy answer."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0119 r2: trustedProxies entries and the peer address are compared as normalised IP literals, and a busy database is plain unavailable without Retry-After; this item was revised in the same pass for its own changes (see its history). Earlier note: REQ-0119's busy answer."
         },
         {
           "id": "IMP-0073",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read IMP-0073 r1: IMP-0073 builds the adapter and the busy answer."
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0073 r2: the core change for a busy database, its paths and its done-when lines are removed; a busy writer is plain unavailable; this item was revised in the same pass for its own changes (see its history). Earlier note: IMP-0073 builds the adapter and the busy answer."
         }
       ],
       "evidence": [],
@@ -27763,6 +27779,10 @@
         {
           "revision": 1,
           "summary": "Added in records pass 20 from .design/evo-auth-spec-review-13.md (master 06d9d50, section 17 at 6b0177d). The lead accepted it on the author's ruling in review 13 (DEC-0001), phase 2 being part of the build spec the owner asked to have built."
+        },
+        {
+          "revision": 2,
+          "summary": "Records pass 21 from .design/evo-auth-spec-review-13.md section 18 (master 2c8edec): the busy request is plain unavailable with no Retry-After, logged as handler.failed, like any storage throw (point 2); no core test is involved."
         }
       ]
     },
@@ -27858,8 +27878,8 @@
         {
           "id": "IMP-0073",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read IMP-0073 r1: IMP-0073 writes the test."
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0073 r2: the core change for a busy database, its paths and its done-when lines are removed; a busy writer is plain unavailable; nothing this item says is affected, so it needs no change. Earlier note: IMP-0073 writes the test."
         }
       ],
       "evidence": [],
@@ -28068,10 +28088,10 @@
     },
     {
       "id": "TST-0115",
-      "revision": 1,
+      "revision": 2,
       "kind": "automated_test",
       "title": "Server: webhook events, payload, headers, signature, secrets, and verifyWebhook's refusals",
-      "description": "Layer: server package and core. Proves: REQ-0118 (ARC-0064). How: with two endpoints, create a user, change their name, ban, unban, set metadata and delete; make an app hook throw in one operation; sign with a current and a previous secret; start with an endpoint id outside the pattern, a URL on http to a non-loopback host, a missing and a malformed secret; call verifyWebhook with a valid delivery, a timestamp 6 minutes old and 6 minutes ahead, a changed body, a wrong secret, missing headers, and a list holding the right secret second. Passes when: each change writes one row per endpoint in its own transaction (user.created, user.updated for the name, ban, unban and metadata, user.deleted with data { id }), and the throwing operation writes none; the body and headers are exactly ARC-0064's, and the signature matches an independent Standard Webhooks computation, with two v1 signatures during a rotation; each bad start is refused naming the endpoint or the variable and never a value; verifyWebhook accepts the valid delivery and the second-listed secret and throws WebhookError for every other case. Written by IMP-0077.",
+      "description": "Layer: server package and core. Proves: REQ-0118 (ARC-0064). How: with two endpoints, with an app onUserUpdated hook that records its calls, create a user, change their name, ban, unban, link a second account, unlink it, set metadata and delete; make an app hook throw in one operation; sign with a current and a previous secret; start with an endpoint id outside the pattern, a URL on http to a non-loopback host, a missing and a malformed secret; call verifyWebhook with a valid delivery, a timestamp 6 minutes old and 6 minutes ahead, a changed body, a wrong signature over a body that is not valid JSON, a wrong secret, missing headers, and a list holding the right secret second. Passes when: each change writes one row per endpoint in its own transaction (user.created, user.updated for the name, ban, unban, link, unlink and metadata, user.deleted with data { id }); ban, unban, link and unlink each produce exactly one user.updated delivery per endpoint, while the app's onUserUpdated records no call for ban or unban (the author's test, review 13 section 18), and the throwing operation writes none; the body and headers are exactly ARC-0064's, and the signature matches an independent Standard Webhooks computation, with two v1 signatures during a rotation; each bad start is refused naming the endpoint or the variable and never a value; verifyWebhook accepts the valid delivery, returning the parsed event, and the second-listed secret, and throws WebhookError for every other case, the wrong signature over a body that is not valid JSON being refused as a signature failure before any parsing. Written by IMP-0077.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0001",
@@ -28146,14 +28166,14 @@
         {
           "id": "REQ-0118",
           "relation": "verifies",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0118 r1: REQ-0118 is the behaviour."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0118 r2: user.updated now also covers ban, unban, link and unlink (onUserUpdated unchanged), and verifyWebhook checks the signature over the raw body bytes before parsing; this item was revised in the same pass for its own changes (see its history). Earlier note: REQ-0118 is the behaviour."
         },
         {
           "id": "IMP-0077",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read IMP-0077 r1: IMP-0077 builds it."
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0077 r2: the author-confirmation sentence is removed, the webhook slot fires for ban, unban, link and unlink, and the done-when carries the author's test; this item was revised in the same pass for its own changes (see its history). Earlier note: IMP-0077 builds it."
         }
       ],
       "evidence": [],
@@ -28161,6 +28181,10 @@
         {
           "revision": 1,
           "summary": "Added in records pass 20 from .design/evo-auth-spec-review-13.md (master 06d9d50, section 17 at 6b0177d). The lead accepted it on the author's ruling in review 13 (DEC-0001), phase 2 being part of the build spec the owner asked to have built."
+        },
+        {
+          "revision": 2,
+          "summary": "Records pass 21 from .design/evo-auth-spec-review-13.md section 18 (master 2c8edec): the author's test that ban, unban, link and unlink each produce exactly one user.updated delivery while onUserUpdated stays silent for ban and unban; link and unlink join the events checked; verifyWebhook is shown to check the signature before parsing and to return the parsed event only for a valid delivery."
         }
       ]
     },
@@ -28244,14 +28268,14 @@
         {
           "id": "REQ-0118",
           "relation": "verifies",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0118 r1: REQ-0118 is the behaviour."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0118 r2: user.updated now also covers ban, unban, link and unlink (onUserUpdated unchanged), and verifyWebhook checks the signature over the raw body bytes before parsing; nothing this item says is affected, so it needs no change. Earlier note: REQ-0118 is the behaviour."
         },
         {
           "id": "IMP-0077",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read IMP-0077 r1: IMP-0077 builds it."
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0077 r2: the author-confirmation sentence is removed, the webhook slot fires for ban, unban, link and unlink, and the done-when carries the author's test; nothing this item says is affected, so it needs no change. Earlier note: IMP-0077 builds it."
         }
       ],
       "evidence": [],
@@ -28264,10 +28288,10 @@
     },
     {
       "id": "TST-0117",
-      "revision": 1,
+      "revision": 2,
       "kind": "automated_test",
       "title": "Server: listen rules, the client address and close()",
-      "description": "Layer: server package. Proves: REQ-0119 (ARC-0065). How: call createServer with no port, a non-loopback host with and without listen.public, and without devMode with neither the proxy secret nor trustedProxies; send requests from a listed and an unlisted peer with X-Forwarded-For holding several entries, with the proxy secret set and not, and through handler(request, { remoteAddress }); call close() during an operation. Passes when: each bad start is refused naming the setting; the address used is the proxy's header when the secret is set, the rightmost X-Forwarded-For entry only from a listed peer, and the socket's otherwise; close() lets the operation finish, accepts nothing new and releases the lease. Written by IMP-0076.",
+      "description": "Layer: server package. Proves: REQ-0119 (ARC-0065). How: call createServer with no port, a non-loopback host with and without listen.public, and without devMode with neither the proxy secret nor trustedProxies; send requests from a listed and an unlisted peer, and from a peer shown as ::ffff:127.0.0.1 with 127.0.0.1 listed and the other way round, with X-Forwarded-For holding several entries, with the proxy secret set and not, and through handler(request, { remoteAddress }); call close() during an operation. Passes when: each bad start is refused naming the setting; the address used is the proxy's header when the secret is set, the rightmost X-Forwarded-For entry only from a listed peer (the two forms of the same loopback address counting as one), and the socket's otherwise; close() lets the operation finish, accepts nothing new and releases the lease. Written by IMP-0076.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0001",
@@ -28342,14 +28366,14 @@
         {
           "id": "REQ-0119",
           "relation": "verifies",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0119 r1: REQ-0119 is the behaviour."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0119 r2: trustedProxies entries and the peer address are compared as normalised IP literals, and a busy database is plain unavailable without Retry-After; this item was revised in the same pass for its own changes (see its history). Earlier note: REQ-0119 is the behaviour."
         },
         {
           "id": "IMP-0076",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read IMP-0076 r1: IMP-0076 builds it."
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0076 r2: trustedProxies entries and the peer address are compared as normalised IP literals; this item was revised in the same pass for its own changes (see its history). Earlier note: IMP-0076 builds it."
         }
       ],
       "evidence": [],
@@ -28357,15 +28381,19 @@
         {
           "revision": 1,
           "summary": "Added in records pass 20 from .design/evo-auth-spec-review-13.md (master 06d9d50, section 17 at 6b0177d). The lead accepted it on the author's ruling in review 13 (DEC-0001), phase 2 being part of the build spec the owner asked to have built."
+        },
+        {
+          "revision": 2,
+          "summary": "Records pass 21 from .design/evo-auth-spec-review-13.md section 18 (master 2c8edec): trustedProxies entries and the peer address compared as normalised IP literals: a peer shown as ::ffff:127.0.0.1 and one shown as 127.0.0.1 count as the same address."
         }
       ]
     },
     {
       "id": "TST-0118",
-      "revision": 1,
+      "revision": 2,
       "kind": "automated_test",
       "title": "Server: the evo-auth-server commands and evo-auth init --server",
-      "description": "Layer: server package and core's command line. Proves: REQ-0121 and REQ-0123 (ARC-0067). How: run each command against a test file: start then SIGTERM during a request; migrate; backup; check with a good setup, a missing webhook secret and a bad URL; users ban, unban and delete while a server holds the lease; webhooks failed and redeliver; and evo-auth init --server in an empty folder. Passes when: start answers, then on SIGTERM finishes the request, releases the lease and exits 0; check reports the version, the lease and each URL, and names the missing variable without a value; the users commands change the user, write their deliveries, run no job and take no lease; the webhooks commands list and requeue; init --server writes the server options. Written by IMP-0078.",
+      "description": "Layer: server package and core's command line. Proves: REQ-0121 and REQ-0123 (ARC-0067). How: run each command against a test file: start then SIGTERM during a request; migrate; backup; check with a good setup, a missing webhook secret and a bad URL; users ban, unban and delete while a server holds the lease; webhooks failed and redeliver; and evo-auth init --server in an empty folder. Passes when: start answers, then on SIGTERM finishes the request, releases the lease and exits 0; check reports the version, the lease and each URL, and names the missing variable without a value; the users commands change the user, write their delivery rows but send none (the running server's runner sends them), run no job and take no lease; the webhooks commands list and requeue; init --server writes the server options. Written by IMP-0078.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0001",
@@ -28455,8 +28483,8 @@
         {
           "id": "IMP-0078",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read IMP-0078 r1: IMP-0078 builds it."
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0078 r2: commands create delivery rows but never deliver them; this item was revised in the same pass for its own changes (see its history). Earlier note: IMP-0078 builds it."
         }
       ],
       "evidence": [],
@@ -28464,6 +28492,10 @@
         {
           "revision": 1,
           "summary": "Added in records pass 20 from .design/evo-auth-spec-review-13.md (master 06d9d50, section 17 at 6b0177d). The lead accepted it on the author's ruling in review 13 (DEC-0001), phase 2 being part of the build spec the owner asked to have built."
+        },
+        {
+          "revision": 2,
+          "summary": "Records pass 21 from .design/evo-auth-spec-review-13.md section 18 (master 2c8edec): command-line writes create delivery rows but never deliver them."
         }
       ]
     },
@@ -28569,8 +28601,8 @@
         {
           "id": "REQ-0118",
           "relation": "verifies",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0118 r1: REQ-0118's webhooks seen by the app."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0118 r2: user.updated now also covers ban, unban, link and unlink (onUserUpdated unchanged), and verifyWebhook checks the signature over the raw body bytes before parsing; nothing this item says is affected, so it needs no change. Earlier note: REQ-0118's webhooks seen by the app."
         },
         {
           "id": "REQ-0120",
