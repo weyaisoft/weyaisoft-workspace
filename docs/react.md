@@ -16,7 +16,7 @@ Exports: `@evo-auth/react` (everything below), `@evo-auth/react/convex` (`Convex
 | Prop | What it is |
 | --- | --- |
 | `initialState` | What `getAuth` returned for this request. Leave it out for a page rendered only in the browser. A `handshake` state is treated as signed out. |
-| `publicConfig` | The object `publicConfig(config)` from `@evo-auth/core` returns, built on the server and passed as data. Exactly six fields: `basePath`, `signInUrl`, `afterSignOutUrl`, `uatCookieName`, `loopGuardParam` and `providers` (`{ id, label }` each). |
+| `publicConfig` | The object `publicConfig(config)` from `@evo-auth/core` returns, built on the server and passed as data. Its fields: `basePath`, `signInUrl`, `afterSignOutUrl`, `uatCookieName`, `loopGuardParam`, `providers` (`{ id, label }` each) and `passkeys` (`true` while the server has passkeys on). A field the package does not know is ignored. |
 | `appearance` | `{ classNames?, variables? }`. See [Look](#look). |
 | `localization` | Text overrides. See [Strings](#strings). |
 
@@ -65,6 +65,16 @@ Returns `{ isLoaded, failed, sessions, truncated, reload, revoke, revokeAll }`. 
 - Both reject with a `RevokeError` (with `status` and `code`) unless the server answered 200, and then change nothing.
 - `truncated` is `true` when the server says the list may be incomplete. The components then show "Showing your 100 most recent sessions".
 
+### `usePasskeys()`
+
+Returns `{ isLoaded, failed, passkeys, reload, add, rename, remove, reverify }` for the signed-in user. While `publicConfig.passkeys` is `false` it loads nothing, `passkeys` is empty and every action resolves `{ ok: false, error: "refused" }` without a request. See [Passkeys](passkeys.md).
+
+- `passkeys`, oldest first: `{ id, name, createdAt, lastUsedAt, synced }` each, from `GET {basePath}/passkeys`. `lastUsedAt` is `null` until first used; `synced` is `true` for a passkey a password manager syncs between devices and `false` for one on a single device.
+- `add(name)` runs the browser's prompt and adds the passkey with that name. On success it resolves `{ ok: true, id }`.
+- `rename(id, name)`, `remove(id)` and `reverify()` (confirming the user's identity with one of their passkeys) resolve `{ ok: true }`.
+- Every action resolves `{ ok: false, error }` instead of rejecting. `error` is `cancelled` (the person closed the browser's prompt or it timed out, and nothing was sent), `already_registered` (this device already holds a passkey for the account), `browser_failed`, `reverification_required`, `passkey_name`, `passkey_exists`, `passkey_limit` or `refused` (any other answer, or none).
+- Adding and removing need a recent confirmation of identity. Without one they resolve `reverification_required`: call `reverify()`, or send the user through the provider as `UserProfile` does, and try again. Adding uses the confirmation up; removing does not.
+
 > **Call `reload()` from a user action**, such as a click on a Retry button. Never call it from an effect that runs on every render, and never because `failed` is `true`: that would retry a failing request in a loop. `reload()` does nothing when signed out or while a load is in flight, and it is the same function on every render.
 
 ## Buttons and gates
@@ -83,9 +93,9 @@ Start sign-in with `SignInButton` or a link, never with a form: a content securi
 
 | Component | What it does |
 | --- | --- |
-| `SignIn` | A card with one button per provider. Takes `redirect?`. Renders nothing while loading or signed in. |
+| `SignIn` | A card with one button per provider, and "Sign in with a passkey" while passkeys are on and the browser can use one. Takes `redirect?`. Renders nothing while loading or signed in. |
 | `UserButton` | The avatar as a menu button with the profile and sign out. Takes no props. |
-| `UserProfile` | The user's own id with a copy button, linked accounts with Disconnect, Connect for each other configured provider, sessions with Revoke, a "Sign out everywhere" button that is always shown, and account deletion. Takes no props and renders nothing when signed out, so give the page its own signed-out content. |
+| `UserProfile` | The user's own id with a copy button, linked accounts with Disconnect, Connect for each other configured provider, while passkeys are on a Passkeys section with add, rename and remove, sessions with Revoke, a "Sign out everywhere" button that is always shown, and account deletion. Takes no props and renders nothing when signed out, so give the page its own signed-out content. |
 
 Import the stylesheet from your own origin, as a link or an import, so a strict `style-src 'self'` allows it:
 
@@ -95,14 +105,16 @@ import "@evo-auth/react/styles.css";
 
 Account deletion asks for a recent confirmation with the provider (`reverification.maxAgeSeconds`, ten minutes by default). If it is too old, the dialog sends the user to the provider and back, then asks once more.
 
-Before it leaves for the provider, for a delete, a Connect or a Disconnect, the profile keeps only the user's id, the action (`delete`, `link.{provider}` or `unlink.{provider}`), a random nonce and an expiry ten minutes on in this tab's `sessionStorage`, under the key `evo-auth:profile-pending`, and the address back carries only the nonce, as `evo_reverified=profile-{nonce}`. The confirmation and its "You confirmed with {provider}" line reopen only when that nonce matches the entry this tab stored, the entry has not expired, it is the signed-in user's, and the profile still offers that action; the entry and the nonce are removed either way. So a link cannot open the profile's confirmations, on its own page or in `UserButton`'s menu: someone else's link, an old one, or one opened in another tab is a plain visit. When the browser refuses `sessionStorage`, the round trip still happens and nothing reopens; clicking the action again goes through, since the confirmation is fresh.
+Before it leaves for the provider, for a delete, a Connect, a Disconnect, or adding or removing a passkey, the profile keeps only the user's id, the action (`delete`, `link.{provider}`, `unlink.{provider}`, `passkey-add` or `passkey-remove.{id}`), a random nonce and an expiry ten minutes on in this tab's `sessionStorage`, under the key `evo-auth:profile-pending`, and the address back carries only the nonce, as `evo_reverified=profile-{nonce}`. The confirmation and its "You confirmed with {provider}" line reopen only when that nonce matches the entry this tab stored, the entry has not expired, it is the signed-in user's, and the profile still offers that action; the entry and the nonce are removed either way. So a link cannot open the profile's confirmations, on its own page or in `UserButton`'s menu: someone else's link, an old one, or one opened in another tab is a plain visit. When the browser refuses `sessionStorage`, the round trip still happens and nothing reopens; clicking the action again goes through, since the confirmation is fresh.
 
 ### Connecting and disconnecting accounts
 
 A user can hold one account at each configured provider and sign in with any of them. `UserProfile` lists a Connect button for each configured provider the user has no account at, and a Disconnect button on each account while another one remains. Accounts are only ever joined this way: two sign-ins with the same email through two providers make two users.
 
 - **Connect** opens a confirmation. Its confirm sends `POST {basePath}/{provider}/link` with `{ "redirect": "<this page>" }` and the access token. When the last confirmation with the provider is too old, the answer is `403 reverification_required` and the browser goes to the provider and back, as for deletion; the confirmation then opens again and nothing is sent until the user confirms once more. With a recent confirmation the answer is `200 { "url": "..." }`, and the browser goes to that provider page to choose the account. On the way back the page's address carries `evo_linked=1`, and the profile says "Connected {login} on {provider}" for the account `GET /me` lists with the latest `linkedAt`, never one the address names, so a wrong account can be disconnected at once. Each completed link uses up the confirmation, so a second link asks for a new one.
-- **Disconnect** opens a confirmation. Its confirm sends `POST {basePath}/account/unlink` with `{ "provider": "...", "providerUserId": "..." }`, behind the same recent confirmation. The last account cannot be disconnected.
+- **Disconnect** opens a confirmation. Its confirm sends `POST {basePath}/account/unlink` with `{ "provider": "...", "providerUserId": "..." }`, behind the same recent confirmation. The last way to sign in cannot be disconnected; while passkeys are on, a passkey counts as a way in.
+
+While passkeys are on, every one of these confirmations (deleting, Connect, Disconnect, adding or removing a passkey) offers "Use a passkey" beside "Continue with {provider}" when the user has a passkey this browser can use. A passkey confirms in place, with no round trip, and the action is sent again at once.
 
 ## The admin page
 
@@ -121,11 +133,12 @@ Mount it inside `AuthProvider` on a page of its own. It calls the [admin routes]
 - the users, newest first, 100 a page, with an exact search by user id, login or email and a filter for banned users;
 - a user's details, linked accounts, public metadata (read-only), live sessions with Revoke and "Revoke all sessions", and events;
 - Ban, Unban and Delete user, each behind a confirmation;
+- while passkeys are on, the user's passkeys, each with a remove control behind a confirmation;
 - the events of the whole app, with each user and admin by name.
 
 The server decides who is an admin. For anyone not in `admins.userIds`, signed out, or with the list empty, the routes answer 404 and the panel shows only "Not available". The panel offers no Ban, Unban, Delete or Revoke for your own account or another admin's; the server refuses those anyway.
 
-Ban, unban and delete ask for a recent confirmation with the provider, as account deletion does: the first time, the browser goes to the provider and back, the confirmation opens again, and nothing is sent until you confirm once more. Before it leaves, the page keeps only your user id, the action, the target user's id, a random nonce and an expiry ten minutes on in this tab's `sessionStorage`, and the address back carries only the nonce. The confirmation reopens only when that nonce matches the entry this tab stored, the entry has not expired and it is yours; the entry and the nonce are removed either way. So a link cannot open a confirmation: someone else's link, an old one, or one opened in another tab is a plain visit to the page. When the browser refuses `sessionStorage`, the round trip still happens and nothing reopens; click the action again and it goes through, since your confirmation is fresh. Revoking sessions needs no confirmation with the provider.
+Ban, unban and delete ask for a recent confirmation with the provider, as account deletion does: the first time, the browser goes to the provider and back, the confirmation opens again, and nothing is sent until you confirm once more. Before it leaves, the page keeps only your user id, the action, the target user's id, a random nonce and an expiry ten minutes on in this tab's `sessionStorage`, and the address back carries only the nonce. The confirmation reopens only when that nonce matches the entry this tab stored, the entry has not expired and it is yours; the entry and the nonce are removed either way. So a link cannot open a confirmation: someone else's link, an old one, or one opened in another tab is a plain visit to the page. When the browser refuses `sessionStorage`, the round trip still happens and nothing reopens; click the action again and it goes through, since your confirmation is fresh. Revoking sessions needs no confirmation with the provider, and neither does removing a passkey. The server refuses to remove a user's last way to sign in, and the dialog says to ban or delete the user instead. While passkeys are on and you have a passkey this browser can use, the ban, unban and delete confirmations offer it beside the provider.
 
 To give yourself access, see [Admins](configuration.md#admins): copy the id `UserProfile` shows under your name into `admins.userIds` and deploy.
 
@@ -224,6 +237,63 @@ Every word the components show comes from `defaultLocalization`. Override any of
 | `unlinkReturned` | You confirmed with {provider}. Confirm once more to disconnect {login}. |
 | `unlinkFailed` | Could not disconnect the account. Try again. |
 | `accountActionUnavailable` | This can't be done from this page. |
+| `noLinkedAccounts` | No linked accounts |
+| `signInWithPasskey` | Sign in with a passkey |
+| `passkeyWaiting` | Waiting for your passkey… |
+| `passkeyWaitNote` | Your browser is asking for your passkey. Use your fingerprint, face or screen lock to continue. |
+| `passkeySignInFailed` | Couldn't sign you in with a passkey. Try again, or use another way to sign in. |
+| `passkeysTitle` | Passkeys |
+| `passkeysEmptyTitle` | No passkeys yet |
+| `passkeysEmptyBody` | A passkey lets you sign in with your fingerprint, face or screen lock. |
+| `addPasskey` | Add a passkey |
+| `passkeySynced` | Synced |
+| `passkeySyncedHelp` | Works on every device signed in to the same password manager. |
+| `passkeyDeviceOnly` | This device only |
+| `passkeyDeviceOnlyHelp` | Works only on the device it was made on. |
+| `passkeyCreated` | Added {date} |
+| `passkeyLastUsed` | Last used {date} |
+| `passkeyNeverUsed` | Never used |
+| `passkeyJustAdded` | Just added |
+| `renamePasskey` | Rename |
+| `renamePasskeyLabel` | Rename {name} |
+| `removePasskey` | Remove |
+| `removePasskeyLabel` | Remove {name} |
+| `renamePasskeyField` | Rename this passkey |
+| `passkeyNameHint` | Only you see this name. |
+| `passkeyNameCount` | {count} / {max} |
+| `savePasskeyName` | Save |
+| `savingPasskeyName` | Saving… |
+| `namePasskeyField` | Name your new passkey |
+| `passkeyCreateHint` | Next, your browser asks you to create the passkey. |
+| `createPasskey` | Continue |
+| `passkeyConfirmedWith` | Confirmed with {provider} |
+| `passkeyConfirmedWithPasskey` | Confirmed with a passkey |
+| `passkeyDefaultName` | Passkey on {system} |
+| `passkeyDefaultNameUnknown` | Passkey |
+| `passkeyAddedLine` | Passkey added. You can sign in with it now. |
+| `passkeyRenamedLine` | Passkey renamed. |
+| `passkeyRemovedLine` | Passkey removed. |
+| `passkeyOnlyWay` | You can't remove your only way to sign in. Add another passkey or connect an account first. |
+| `addPasskeyTitle` | Add a passkey |
+| `addPasskeyBodyChoices` | Confirm it's you first. Then your browser asks you to create the new passkey. |
+| `addPasskeyBodyProvider` | First you confirm it's you with {provider}. Then your browser asks you to create the passkey. |
+| `confirmIdentityNeeded` | Confirm it's you to continue. |
+| `confirmWith` | Confirm with |
+| `usePasskey` | Use a passkey |
+| `passkeyReverifyFailed` | Couldn't confirm it's you with a passkey. Try again. |
+| `removePasskeyTitle` | Remove “{name}”? |
+| `removePasskeyBody` | This passkey will stop working for sign-in. Your device may still list it until you delete it there. |
+| `passkeySummary` | {kind}, added {date} |
+| `removePasskeyConfirm` | Remove passkey |
+| `removingPasskey` | Removing… |
+| `removePasskeyReturned` | You confirmed with {provider}. Confirm once more to remove this passkey. |
+| `passkeyAddFailed` | Couldn't add the passkey. Try again. |
+| `passkeyAlreadyOnDevice` | This device already has a passkey for your account. |
+| `passkeyNameRefused` | Give the passkey a name of up to 64 characters, with no line breaks. |
+| `passkeyExistsRefused` | This passkey is already registered to an account. |
+| `passkeyLimitRefused` | You already have 20 passkeys. Remove one before adding another. |
+| `passkeyRenameFailed` | Couldn't rename the passkey. Try again. |
+| `passkeyRemoveFailed` | Couldn't remove the passkey. Try again. |
 
 A `{name}` in braces is a value the component fills in. A name with no value stays as written.
 
@@ -239,7 +309,7 @@ A key that names a provider the public config does not list is never read.
 
 ### Admin page strings
 
-`AdminPanel`'s own strings are overridden the same way, in the provider's `localization` or the panel's. It also uses `cancel`, `close`, `retry`, `loading`, `accountsTitle`, `accountLinked`, `sessionsTitle`, `sessionDevice`, `sessionUnknown`, `revokeSession`, `revokeSessionLabel`, `revoking`, `revokingSessionLabel`, `deleteReverifyAgain`, `reverifyStart`, `userIdLabel`, `copyUserId` and `copiedUserId` from the table above. Its keys and their English text are in `packages/react/src/admin/strings.ts`, for example `adminTitle` (Admin), `searchPlaceholderLogin` (Exact login, such as adalovelace), `notAvailableTitle` (Not available), `banTitle` (Ban {name}?) and `banReturned` (You confirmed with {provider}. Confirm once more to ban {name}.).
+`AdminPanel`'s own strings are overridden the same way, in the provider's `localization` or the panel's. It also uses `cancel`, `close`, `retry`, `loading`, `accountsTitle`, `accountLinked`, `sessionsTitle`, `sessionDevice`, `sessionUnknown`, `revokeSession`, `revokeSessionLabel`, `revoking`, `revokingSessionLabel`, `deleteReverifyAgain`, `reverifyStart`, `userIdLabel`, `copyUserId`, `copiedUserId` and, for passkeys, `passkeysTitle`, `passkeySynced`, `passkeySyncedHelp`, `passkeyDeviceOnly`, `passkeyDeviceOnlyHelp`, `passkeyCreated`, `passkeyLastUsed`, `passkeyNeverUsed`, `removePasskeyLabel`, `passkeySummary`, `removePasskeyConfirm`, `removingPasskey`, `confirmIdentityNeeded`, `confirmWith`, `usePasskey`, `passkeyWaiting` and `passkeyReverifyFailed` from the table above. Its keys and their English text are in `packages/react/src/admin/strings.ts`, for example `adminTitle` (Admin), `searchPlaceholderLogin` (Exact login, such as adalovelace), `notAvailableTitle` (Not available), `banTitle` (Ban {name}?) and `banReturned` (You confirmed with {provider}. Confirm once more to ban {name}.).
 
 ## With Convex
 

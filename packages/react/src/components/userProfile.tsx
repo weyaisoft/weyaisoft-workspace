@@ -30,20 +30,28 @@
 // confirmation and sends nothing until the user confirms again. Back from a link with evo_linked=1, the profile says
 // which account was connected, so a wrong one can be disconnected at once: the account GET /me lists with the latest
 // linkedAt, never one the address names, so a crafted address cannot choose the account that line names.
+//
+// Passkeys (ARC-0079, REQ-0136): with passkeys on in the public config the profile shows its Passkeys section
+// (passkeysSection.tsx). For every confirmed action alike (deleting, connecting, disconnecting, adding or removing a
+// passkey), a reverification_required answer offers "Use a passkey" beside the provider when the user has a passkey
+// this browser can use; the passkey confirms in place and the action is sent again. Without one, nothing changes.
 
-import { type ReactNode, useContext, useEffect, useId, useRef, useState } from "react";
+import { type ReactNode, useCallback, useContext, useEffect, useId, useRef, useState } from "react";
 
 import { ROOT_CLASS, type PartClass, usePartClass, useVariablesRef } from "../appearance/index.js";
 import { navigation } from "../controls/navigate.js";
-import { type SessionEntry, useSessions, useUser } from "../hooks/index.js";
+import { type SessionEntry, usePasskeys, useSessions, useUser } from "../hooks/index.js";
 import { authedRequest, isRecord } from "../hooks/request.js";
 import { type ResolvedLocalization, formatMessage, useLocalization } from "../localization/index.js";
+import { passkeysSupported } from "../passkeys/webauthn.js";
 import { useAuthContext } from "../provider/index.js";
 import { Avatar } from "./avatar.js";
+import { IdentityChoices } from "./confirmIdentity.js";
 import { Dialog } from "./dialog.js";
 import { ProfileHostContext } from "./host.js";
 import { Icon, ProviderTile } from "./icons.js";
 import { useIdentity } from "./identity.js";
+import { PasskeysSection, type PasskeysSectionProps } from "./passkeysSection.js";
 import { type ProfileAction, connectPath, forgetPending, isProfileMarker, readMarkers, readProfileReturn, rememberProfileAction } from "./reverify.js";
 import { PROFILE_PENDING_KEY, removeMarkers, returnPathWith, reverifyProvider, reverifyUrl } from "./reverify.js";
 import { Moment } from "./time.js";
@@ -196,6 +204,18 @@ function ProfileBody({ userId, mayReturn }: { readonly userId: string; readonly 
   const actionCancelRef = useRef<HTMLButtonElement | null>(null);
   const connectId = useId();
   const user = userResult.user;
+  const passkeys = usePasskeys();
+  const [supported, setSupported] = useState(false);
+  // A passkey action the profile came back to from the provider: the Passkeys section opens it.
+  const [passkeyReturn, setPasskeyReturn] = useState<PasskeysSectionProps["returned"]>(null);
+  // The confirm-identity choices shown in the delete or the account dialog, and the passkey prompt in it.
+  const [choosing, setChoosing] = useState(false);
+  const [passkeyWaiting, setPasskeyWaiting] = useState(false);
+  const [passkeyFailed, setPasskeyFailed] = useState(false);
+  const passkeyOffered = publicConfig.passkeys && supported && passkeys.passkeys.length > 0;
+  const clearPasskeyReturn = useCallback(() => setPasskeyReturn(null), []);
+  // A passkey is a way to sign in like an account: an account can be disconnected while another way remains.
+  const passkeyCount = publicConfig.passkeys ? passkeys.passkeys.length : 0;
 
   useEffect(() => {
     latestAccounts.current = accounts;
@@ -203,6 +223,7 @@ function ProfileBody({ userId, mayReturn }: { readonly userId: string; readonly 
 
   useEffect(() => {
     mounted.current = true;
+    setSupported(passkeysSupported());
     return () => {
       mounted.current = false;
     };
@@ -228,20 +249,23 @@ function ProfileBody({ userId, mayReturn }: { readonly userId: string; readonly 
     if (back?.kind === "delete") {
       setReturned(true);
       setConfirmOpen(true);
+    } else if (back?.kind === "passkey-add" || back?.kind === "passkey-remove") {
+      setPasskeyReturn(back);
     } else if (back !== null) setAwaiting(back);
   }, [mayReturn, inMenu, hostReturned, userId]);
 
   // A returned connect or disconnect opens only when the profile offers it now: the provider is still configured, and
   // the user holds no account there (connect), or holds one there and another besides (disconnect).
   useEffect(() => {
-    if (awaiting === null || accounts === undefined) return;
+    // With passkeys on, a passkey counts as a way in, so the list must have answered too.
+    if (awaiting === null || accounts === undefined || (publicConfig.passkeys && !passkeys.isLoaded)) return;
     setAwaiting(null);
     const configured = publicConfig.providers.some((provider) => provider.id === awaiting.provider);
     const held = accounts.some((account) => account.provider === awaiting.provider);
-    if (!configured || (awaiting.kind === "link" ? held : !held || accounts.length < 2)) return;
+    if (!configured || (awaiting.kind === "link" ? held : !held || accounts.length + passkeyCount < 2)) return;
     setAction(awaiting);
     setActionReturned(true);
-  }, [awaiting, accounts, publicConfig]);
+  }, [awaiting, accounts, publicConfig, passkeys.isLoaded, passkeyCount]);
 
   if (user === null) return null;
 
@@ -259,6 +283,29 @@ function ProfileBody({ userId, mayReturn }: { readonly userId: string; readonly 
       : action.kind === "link"
         ? formatMessage(text.connectConfirmTitle, { provider: labelOf(action.provider) })
         : formatMessage(text.unlinkConfirmTitle, { login: actionAccount?.login ?? "", provider: labelOf(action.provider) });
+
+  const reverifyId = reverifyProvider(accounts, publicConfig);
+  const providerChoice = reverifyId === null ? null : { label: labelOf(reverifyId), index: placeOf(reverifyId) };
+
+  const resetChoices = (): void => {
+    setChoosing(false);
+    setPasskeyWaiting(false);
+    setPasskeyFailed(false);
+  };
+
+  // "Use a passkey" in the delete or the account dialog: on success the action is sent again at once.
+  const confirmWithPasskey = async (retry: () => Promise<void>): Promise<void> => {
+    if (passkeyWaiting) return;
+    setPasskeyWaiting(true);
+    setPasskeyFailed(false);
+    const result = await passkeys.reverify();
+    if (!mounted.current) return;
+    setPasskeyWaiting(false);
+    if (result.ok) {
+      setChoosing(false);
+      await retry();
+    } else if (result.error !== "cancelled") setPasskeyFailed(true);
+  };
 
   const revoke = (id: string): void => {
     if (revoking.includes(id)) return;
@@ -329,12 +376,15 @@ function ProfileBody({ userId, mayReturn }: { readonly userId: string; readonly 
     actionOpenerRef.current = opener;
     setActionReturned(false);
     setActionProblem(null);
+    resetChoices();
     setAction(next);
   };
 
   const closeAction = (): void => {
+    if (passkeyWaiting) return;
     setAction(null);
     setActionProblem(null);
+    resetChoices();
   };
 
   const confirmAction = async (): Promise<void> => {
@@ -399,7 +449,8 @@ function ProfileBody({ userId, mayReturn }: { readonly userId: string; readonly 
     setActionBusy(false);
     const code = answer !== null && isRecord(answer.body) ? answer.body.error : undefined;
     if (answer !== null && answer.status === 403 && code === "reverification_required") {
-      if (actionReturned) setActionProblem("again");
+      if (passkeyOffered) setChoosing(true);
+      else if (actionReturned) setActionProblem("again");
       else startAccountReverification(pending);
       return;
     }
@@ -408,12 +459,15 @@ function ProfileBody({ userId, mayReturn }: { readonly userId: string; readonly 
 
   const openConfirm = (): void => {
     setProblem(null);
+    resetChoices();
     setConfirmOpen(true);
   };
 
   const closeConfirm = (): void => {
+    if (passkeyWaiting) return;
     setConfirmOpen(false);
     setProblem(null);
+    resetChoices();
   };
 
   const confirmDelete = async (): Promise<void> => {
@@ -444,7 +498,8 @@ function ProfileBody({ userId, mayReturn }: { readonly userId: string; readonly 
     setDeleting(false);
     const code = answer !== null && isRecord(answer.body) ? answer.body.error : undefined;
     if (answer !== null && answer.status === 403 && code === "reverification_required") {
-      if (returned) setProblem("again");
+      if (passkeyOffered) setChoosing(true);
+      else if (returned) setProblem("again");
       else startReverification();
       return;
     }
@@ -497,6 +552,11 @@ function ProfileBody({ userId, mayReturn }: { readonly userId: string; readonly 
         </h3>
         {accounts !== undefined ? (
           <ul className={part("list")} aria-labelledby={accountsId}>
+            {accounts.length === 0 ? (
+              <li className={part("notice")} data-evo-quiet-row="">
+                {text.noLinkedAccounts}
+              </li>
+            ) : null}
             {accounts.map((account) => (
               <li key={`${account.provider}\n${account.login}`} className={part("accountRow")}>
                 <ProviderTile index={placeOf(account.provider)} label={labelOf(account.provider)} />
@@ -505,7 +565,7 @@ function ProfileBody({ userId, mayReturn }: { readonly userId: string; readonly 
                   <span className={part("rowText")}>{account.login}</span>
                 </div>
                 <Moment className={part("meta")} at={account.linkedAt} text={text.accountLinked} />
-                {accounts.length > 1 ? (
+                {accounts.length + passkeyCount > 1 ? (
                   <button
                     type="button"
                     className={part("revokeButton")}
@@ -553,6 +613,25 @@ function ProfileBody({ userId, mayReturn }: { readonly userId: string; readonly 
             ))}
           </ul>
         </div>
+      ) : null}
+
+      {publicConfig.passkeys ? (
+        <PasskeysSection
+          passkeys={passkeys}
+          supported={supported}
+          accountCount={accounts?.length}
+          provider={providerChoice}
+          returned={passkeyReturn}
+          onReturnSeen={clearPasskeyReturn}
+          startProviderReverification={(pending) => {
+            const url = reverifyFor(pending);
+            if (url === null) return false;
+            navigation.assign(url);
+            return true;
+          }}
+          getToken={getToken}
+          basePath={basePath}
+        />
       ) : null}
 
       <div className={part("section")}>
@@ -613,15 +692,27 @@ function ProfileBody({ userId, mayReturn }: { readonly userId: string; readonly 
               <button ref={cancelRef} type="button" className={part("cancelButton")} onClick={closeConfirm}>
                 {text.cancel}
               </button>
-              <button type="button" className={part("confirmButton")} aria-disabled={deleting ? true : undefined} aria-busy={deleting ? true : undefined} onClick={() => void confirmDelete()}>
-                <Icon name="trash" />
-                {deleting ? text.deleting : text.deleteConfirm}
-              </button>
+              {choosing ? null : (
+                <button type="button" className={part("confirmButton")} aria-disabled={deleting ? true : undefined} aria-busy={deleting ? true : undefined} onClick={() => void confirmDelete()}>
+                  <Icon name="trash" />
+                  {deleting ? text.deleting : text.deleteConfirm}
+                </button>
+              )}
             </>
           }
         >
           <p>{text.deleteConfirmBody}</p>
-          {returned && problem === null ? <p className={part("notice")}>{formatMessage(text.deleteReturned, { provider: reverifyLabel })}</p> : null}
+          {returned && problem === null && !choosing ? <p className={part("notice")}>{formatMessage(text.deleteReturned, { provider: reverifyLabel })}</p> : null}
+          {choosing ? (
+            <IdentityChoices
+              intro={text.confirmIdentityNeeded}
+              provider={providerChoice}
+              waiting={passkeyWaiting}
+              failed={passkeyFailed}
+              onPasskey={() => void confirmWithPasskey(confirmDelete)}
+              onProvider={() => !passkeyWaiting && startReverification()}
+            />
+          ) : null}
           {problem === "failed" ? (
             <p role="alert" className={part("message")}>
               {text.deleteFailed}
@@ -655,20 +746,32 @@ function ProfileBody({ userId, mayReturn }: { readonly userId: string; readonly 
               <button ref={actionCancelRef} type="button" className={part("cancelButton")} onClick={closeAction}>
                 {text.cancel}
               </button>
-              <button
-                type="button"
-                className={part("confirmButton")}
-                aria-disabled={actionBusy ? true : undefined}
-                aria-busy={actionBusy ? true : undefined}
-                onClick={() => void confirmAction()}
-              >
-                {actionBusy ? (action.kind === "link" ? text.connecting : text.unlinking) : action.kind === "link" ? formatMessage(text.connectConfirm, { provider: labelOf(action.provider) }) : text.unlinkConfirm}
-              </button>
+              {choosing ? null : (
+                <button
+                  type="button"
+                  className={part("confirmButton")}
+                  aria-disabled={actionBusy ? true : undefined}
+                  aria-busy={actionBusy ? true : undefined}
+                  onClick={() => void confirmAction()}
+                >
+                  {actionBusy ? (action.kind === "link" ? text.connecting : text.unlinking) : action.kind === "link" ? formatMessage(text.connectConfirm, { provider: labelOf(action.provider) }) : text.unlinkConfirm}
+                </button>
+              )}
             </>
           }
         >
           <p>{action.kind === "link" ? formatMessage(text.connectConfirmBody, { provider: labelOf(action.provider) }) : text.unlinkConfirmBody}</p>
-          {actionReturned && actionProblem === null ? (
+          {choosing ? (
+            <IdentityChoices
+              intro={text.confirmIdentityNeeded}
+              provider={providerChoice}
+              waiting={passkeyWaiting}
+              failed={passkeyFailed}
+              onPasskey={() => void confirmWithPasskey(confirmAction)}
+              onProvider={() => !passkeyWaiting && startAccountReverification(action)}
+            />
+          ) : null}
+          {actionReturned && actionProblem === null && !choosing ? (
             <p className={part("notice")}>
               {action.kind === "link"
                 ? formatMessage(text.connectReturned, { provider: reverifyLabel, target: labelOf(action.provider) })

@@ -19,7 +19,9 @@
 // client's own origin, or none) after its body and client checks, instead of the allowedOrigins check.
 //
 // With passkeys on (ARC-0078) the table also holds the passkey paths, which are self-service routes in every respect,
-// and the storage wiring check adds the passkey operations.
+// and the storage wiring check adds the passkey operations. With organisations on (ARC-0085) the table also holds the
+// organisation paths, self-service routes in the same way, and, when admins are listed, the admin's organisation paths
+// (ARC-0086); the wiring check adds their operations.
 //
 // No decision here reads Sec-Fetch-Mode, Accept, Accept-Language or User-Agent; the handler itself reads only the
 // Origin header (and resolveClientAddress the proxy's two headers). Only Fetch types are used.
@@ -29,7 +31,14 @@
 // which answers that provider with the origin of publicUrl as its client id and no secret.
 
 import { type ConnectionAddress, resolveClientAddress } from "../address/index.js";
-import { ADMIN_PASSKEY_STORAGE_OPERATIONS, ADMIN_STORAGE_OPERATIONS, type AdminContext, type AdminRouteName, handleAdmin } from "../admin/index.js";
+import {
+  ADMIN_ORGANIZATION_STORAGE_OPERATIONS,
+  ADMIN_PASSKEY_STORAGE_OPERATIONS,
+  ADMIN_STORAGE_OPERATIONS,
+  type AdminContext,
+  type AdminRouteName,
+  handleAdmin,
+} from "../admin/index.js";
 import type { AuthConfig } from "../config/index.js";
 import type { AuthCookieJar } from "../cookies/index.js";
 import { AuthError, renderAuthError } from "../errors/index.js";
@@ -52,6 +61,7 @@ import {
   type SelfServiceContext,
 } from "../selfservice/index.js";
 import { ACTIVE_ORGANIZATION_STORAGE_OPERATIONS, handleSetActiveOrganization } from "../selfservice/active-organization.js";
+import { ORGANIZATION_STORAGE_OPERATIONS, type OrganizationRouteName, handleOrganizations } from "../selfservice/organizations.js";
 import { PASSKEY_STORAGE_OPERATIONS, type PasskeyRouteName, handlePasskeys } from "../selfservice/passkeys.js";
 import type { Storage } from "../storage/index.js";
 import type { AccessTokenVerifier } from "../tokens/index.js";
@@ -170,6 +180,8 @@ export function createHandler(pieces: HandlerPieces): AuthHandler {
       ...(passkeyRoutes ? PASSKEY_STORAGE_OPERATIONS : []),
       ...(adminRoutes && passkeyRoutes ? ADMIN_PASSKEY_STORAGE_OPERATIONS : []),
       ...(organizationRoutes ? ACTIVE_ORGANIZATION_STORAGE_OPERATIONS : []),
+      ...(organizationRoutes ? ORGANIZATION_STORAGE_OPERATIONS : []),
+      ...(adminRoutes && organizationRoutes ? ADMIN_ORGANIZATION_STORAGE_OPERATIONS : []),
     ]),
   ];
   // The full paths whose every response carries the hub's headers.
@@ -277,6 +289,15 @@ export function createHandler(pieces: HandlerPieces): AuthHandler {
       case "passkeyRename":
       case "passkeyRemove":
         return passkeys(route.name);
+      case "organizations":
+      case "organizationDetail":
+      case "organizationUpdate":
+      case "organizationDelete":
+      case "organizationMembers":
+      case "organizationSetRole":
+      case "organizationRemoveMember":
+      case "organizationLeave":
+        return handleOrganizations(route.name satisfies OrganizationRouteName, request, selfService());
       case "organizationActive":
         return handleSetActiveOrganization(request, { ...selfService(), storage, cookies, pipeline });
       default:

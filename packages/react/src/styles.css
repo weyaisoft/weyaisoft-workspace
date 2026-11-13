@@ -792,13 +792,14 @@
   padding: var(--evo-space-5);
 }
 
-/* The confirmation of a destructive action: narrower, with its icon beside the title and no rule under the header. */
-:where(.evo-dialog[role="alertdialog"]) {
+/* The confirmation of a destructive action, and any other compact dialog: narrower, with its icon beside the title and
+   no rule under the header. */
+:where(.evo-dialog[role="alertdialog"], .evo-dialog[data-evo-compact]) {
   width: min(460px, calc(100vw - 2 * var(--evo-space-4)));
   border-radius: var(--evo-radius-xl);
 }
 
-:where(.evo-dialog[role="alertdialog"] .evo-dialog-header) {
+:where(.evo-dialog[role="alertdialog"] .evo-dialog-header, .evo-dialog[data-evo-compact] .evo-dialog-header) {
   justify-content: flex-start;
   gap: var(--evo-space-4);
   min-height: 0;
@@ -807,11 +808,11 @@
   border-block-end: 0;
 }
 
-:where(.evo-dialog[role="alertdialog"] .evo-dialog-title) {
+:where(.evo-dialog[role="alertdialog"] .evo-dialog-title, .evo-dialog[data-evo-compact] .evo-dialog-title) {
   margin-block-start: var(--evo-space-2);
 }
 
-:where(.evo-dialog[role="alertdialog"] .evo-dialog-close) {
+:where(.evo-dialog[role="alertdialog"] .evo-dialog-close, .evo-dialog[data-evo-compact] .evo-dialog-close) {
   position: absolute;
   inset-block-start: var(--evo-space-3);
   inset-inline-end: var(--evo-space-3);
@@ -829,7 +830,7 @@
   color: var(--evo-color-danger);
 }
 
-:where(.evo-dialog[role="alertdialog"] .evo-dialog-body) {
+:where(.evo-dialog[role="alertdialog"] .evo-dialog-body, .evo-dialog[data-evo-compact] .evo-dialog-body) {
   padding: 0 var(--evo-space-5) 0 calc(var(--evo-space-5) + 40px + var(--evo-space-4));
   color: var(--evo-color-text-muted);
 }
@@ -838,7 +839,7 @@
   margin-block-start: var(--evo-space-3);
 }
 
-:where(.evo-dialog[role="alertdialog"] .evo-dialog-footer) {
+:where(.evo-dialog[role="alertdialog"] .evo-dialog-footer, .evo-dialog[data-evo-compact] .evo-dialog-footer) {
   margin-block-start: var(--evo-space-1);
 }
 
@@ -2844,6 +2845,12 @@
   color: var(--evo-color-success);
 }
 
+:where(.evo-dialog-header > [data-evo-dialog-icon]:has(> [data-evo-tone="accent"])) {
+  border-color: var(--evo-color-accent-border);
+  background: var(--evo-color-accent-subtle);
+  color: var(--evo-color-accent-text);
+}
+
 :where(.evo-dialog-header > [data-evo-dialog-icon] > span) {
   display: grid;
   place-items: center;
@@ -2952,6 +2959,461 @@
     background-color var(--evo-duration) var(--evo-ease),
     color var(--evo-duration) var(--evo-ease),
     box-shadow var(--evo-duration) var(--evo-ease);
+}
+
+/* ---- passkeys ---------------------------------------------------------------------------------------------------- */
+
+/* The passkey's tile: the size and corner of a provider's, drawn as an outline so it never borrows a provider's colour. */
+:where(.evo-root [data-evo-passkey-tile]) {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  border-radius: var(--evo-radius-sm);
+  background: var(--evo-color-bg);
+  box-shadow: inset 0 0 0 1.25px var(--evo-color-border-strong);
+  color: var(--evo-color-text);
+}
+
+:where(.evo-root [data-evo-passkey-tile] > svg[data-evo-icon]) {
+  width: 14px;
+  height: 14px;
+  stroke-width: 1.6;
+}
+
+/* In a row, a dialog's summary or the admin page: the large tile. */
+:where(.evo-passkey-row > [data-evo-passkey-tile], .evo-passkey-edit > [data-evo-passkey-tile], .evo-root [data-evo-passkey-card] > [data-evo-passkey-tile], .evo-admin-account > [data-evo-passkey-tile], .evo-admin-dialog-user > div > [data-evo-passkey-tile]) {
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  background: var(--evo-color-bg-subtle);
+  box-shadow: inset 0 0 0 1px var(--evo-color-border-subtle);
+  color: var(--evo-color-text-muted);
+}
+
+:where(.evo-passkey-row > [data-evo-passkey-tile] > svg[data-evo-icon], .evo-passkey-edit > [data-evo-passkey-tile] > svg[data-evo-icon], .evo-root [data-evo-passkey-card] > [data-evo-passkey-tile] > svg[data-evo-icon], .evo-admin-account > [data-evo-passkey-tile] > svg[data-evo-icon], .evo-admin-dialog-user > div > [data-evo-passkey-tile] > svg[data-evo-icon]) {
+  width: 18px;
+  height: 18px;
+  stroke-width: 1.5;
+}
+
+:where(.evo-root svg[data-evo-icon="spinner"]) {
+  animation: evo-spin 900ms linear infinite;
+}
+
+@keyframes evo-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+:where(.evo-root [data-evo-visually-hidden]) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* SignIn's refusal: one generic sentence on the card, above the buttons. */
+:where(.evo-card > [data-evo-refusal]) {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr);
+  gap: 10px;
+  align-items: start;
+  margin: calc(-1 * var(--evo-space-2)) 0 var(--evo-space-4);
+  padding: 10px var(--evo-space-3);
+  border: 1px solid var(--evo-color-danger-border);
+  border-radius: var(--evo-radius-control);
+  background: var(--evo-color-danger-subtle);
+  color: var(--evo-color-text);
+  line-height: 20px;
+}
+
+:where(.evo-card > [data-evo-refusal] > svg[data-evo-icon], .evo-card > [data-evo-wait-note] > svg[data-evo-icon]) {
+  margin-block-start: 2px;
+}
+
+:where(.evo-card > [data-evo-refusal] > svg[data-evo-icon]) {
+  color: var(--evo-color-danger);
+}
+
+/* While the browser shows its own passkey prompt: one quiet line under the buttons. */
+:where(.evo-card > [data-evo-wait-note]) {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr);
+  gap: 10px;
+  align-items: start;
+  margin-block-start: var(--evo-space-4);
+  padding-block-start: var(--evo-space-4);
+  border-block-start: 1px solid var(--evo-color-border-subtle);
+  line-height: 20px;
+}
+
+:where(.evo-card > [data-evo-wait-note] > svg[data-evo-icon]) {
+  color: var(--evo-color-text-subtle);
+}
+
+/* The confirm-identity choices in a dialog: the sign-in card's own buttons, so a passkey and the provider stand level. */
+:where(.evo-dialog-body [data-evo-choices]) {
+  margin-block-start: var(--evo-space-3);
+}
+
+:where(.evo-dialog-body [data-evo-choices]:first-child) {
+  margin-block-start: 0;
+}
+
+:where(.evo-dialog-body [data-evo-choices-label]) {
+  margin-block: var(--evo-space-4) var(--evo-space-2);
+  color: var(--evo-color-text-muted);
+  font-size: var(--evo-font-size-xs);
+  font-weight: var(--evo-font-weight-bold);
+  letter-spacing: 0.02em;
+}
+
+/* A passkey's row: the tile, its name and kind, its two dates under them, and Rename and Remove. */
+:where(.evo-passkey-row) {
+  display: flex;
+  align-items: center;
+  gap: var(--evo-space-3);
+  min-height: 64px;
+  padding: var(--evo-space-3) var(--evo-space-2) var(--evo-space-3) var(--evo-space-4);
+}
+
+:where(.evo-passkey-row > div:not([data-evo-passkey-actions])) {
+  display: grid;
+  flex: 1 1 auto;
+  gap: 3px;
+  min-width: 0;
+}
+
+:where(.evo-root [data-evo-passkey-name]) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px var(--evo-space-2);
+  min-width: 0;
+}
+
+:where(.evo-root [data-evo-passkey-dates]) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px var(--evo-space-4);
+  color: var(--evo-color-text-subtle);
+  font-size: var(--evo-font-size-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+:where(.evo-root [data-evo-passkey-actions]) {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 2px;
+}
+
+:where(.evo-passkey-row[data-evo-fresh], .evo-passkey-edit[data-evo-fresh]) {
+  background: color-mix(in srgb, var(--evo-color-accent-subtle) 62%, var(--evo-color-bg));
+  box-shadow: inset 2px 0 0 var(--evo-color-accent);
+}
+
+:where(.evo-list > li[data-evo-fresh]:last-child) {
+  border-radius: 0 0 calc(var(--evo-radius-md) - 1px) calc(var(--evo-radius-md) - 1px);
+}
+
+:where(.evo-root [data-evo-fresh-note]) {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--evo-color-accent-text);
+  font-size: var(--evo-font-size-xs);
+  font-weight: var(--evo-font-weight-medium);
+}
+
+:where(.evo-root [data-evo-fresh-note] > [data-evo-dot]) {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--evo-color-accent);
+}
+
+/* Synced or This device only: a small neutral badge whose help text rides on it. */
+:where(.evo-passkey-badge) {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  height: 20px;
+  padding: 0 6px;
+  border: 1px solid var(--evo-color-border-subtle);
+  border-radius: var(--evo-radius-full);
+  background: var(--evo-color-bg-subtle);
+  color: var(--evo-color-text-muted);
+  font-size: var(--evo-font-size-xs);
+  font-weight: var(--evo-font-weight-medium);
+  line-height: 1;
+  white-space: nowrap;
+  cursor: help;
+}
+
+/* No passkey yet: a quiet panel with the icon, a sentence and Add a passkey. */
+:where(.evo-passkey-empty) {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) auto;
+  gap: var(--evo-space-4);
+  align-items: center;
+  padding: var(--evo-space-4);
+  border-radius: calc(var(--evo-radius-md) - 1px);
+  background: color-mix(in srgb, var(--evo-color-bg-subtle) 70%, var(--evo-color-bg));
+}
+
+:where(.evo-passkey-empty > [data-evo-halo]) {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--evo-color-border-subtle);
+  border-radius: var(--evo-radius-full);
+  background: var(--evo-color-bg);
+  box-shadow: 0 0 0 4px var(--evo-color-bg-subtle);
+  color: var(--evo-color-text-muted);
+}
+
+:where(.evo-passkey-empty b) {
+  display: block;
+  margin-block-end: 2px;
+  font-weight: var(--evo-font-weight-medium);
+}
+
+:where(.evo-passkey-empty p) {
+  max-width: 44ch;
+  color: var(--evo-color-text-muted);
+  font-size: var(--evo-font-size-sm);
+}
+
+/* Add a passkey: a compact secondary button, under the list or in the empty panel. */
+:where(.evo-passkey-empty > .evo-revoke-button, .evo-section > .evo-revoke-button[data-evo-add]) {
+  border: 1px solid var(--evo-color-border);
+  background: var(--evo-color-bg);
+  box-shadow: var(--evo-shadow-xs);
+  color: var(--evo-color-text);
+}
+
+:where(.evo-passkey-empty > .evo-revoke-button:not([aria-disabled="true"]):hover) {
+  border-color: var(--evo-color-border-strong);
+  background: var(--evo-color-bg-hover);
+}
+
+/* Naming and renaming: a field on the row, Continue or Save, and Cancel. */
+:where(.evo-passkey-edit) {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr);
+  gap: var(--evo-space-3);
+  padding: var(--evo-space-3) var(--evo-space-4);
+}
+
+:where(.evo-passkey-edit label) {
+  display: block;
+  margin-block-end: 6px;
+  font-size: var(--evo-font-size-sm);
+  font-weight: var(--evo-font-weight-medium);
+  line-height: 20px;
+}
+
+:where(.evo-root [data-evo-edit-head]) {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--evo-space-3);
+}
+
+:where(.evo-root [data-evo-confirmed]) {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--evo-color-success);
+  font-size: var(--evo-font-size-xs);
+  font-weight: var(--evo-font-weight-medium);
+  white-space: nowrap;
+}
+
+:where(.evo-root [data-evo-edit-line]) {
+  display: flex;
+  align-items: center;
+  gap: var(--evo-space-2);
+}
+
+:where(.evo-root [data-evo-edit-hint]) {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--evo-space-3);
+  margin-block-start: 6px;
+  color: var(--evo-color-text-subtle);
+  font-size: var(--evo-font-size-xs);
+}
+
+:where(.evo-root [data-evo-edit-hint] > [data-evo-count]) {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+:where(.evo-passkey-field) {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 32px;
+  margin: 0;
+  padding: 0 10px;
+  border: 1px solid var(--evo-color-border);
+  border-radius: var(--evo-radius-control);
+  background: var(--evo-color-bg);
+  box-shadow: var(--evo-shadow-xs);
+  color: var(--evo-color-text);
+  font: inherit;
+  font-size: var(--evo-font-size-md);
+  transition:
+    border-color var(--evo-duration) var(--evo-ease),
+    box-shadow var(--evo-duration) var(--evo-ease);
+}
+
+:where(.evo-passkey-field:hover) {
+  border-color: var(--evo-color-border-strong);
+}
+
+:where(.evo-passkey-field:focus, .evo-passkey-field:focus-visible) {
+  outline: none;
+  border-color: var(--evo-color-accent);
+  box-shadow: var(--evo-focus-ring);
+}
+
+/* The lines under the list: added, renamed, removed, and the only way to sign in. */
+:where(.evo-section > [data-evo-line]) {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--evo-space-2);
+}
+
+:where(.evo-section > [data-evo-line] > svg[data-evo-icon]) {
+  margin-block-start: 3px;
+  color: var(--evo-color-text-subtle);
+}
+
+:where(.evo-section > [data-evo-line="ok"] > svg[data-evo-icon]) {
+  color: var(--evo-color-success);
+}
+
+/* A list with nothing in it, such as no linked accounts for someone who signs in with a passkey. */
+:where(.evo-list > [data-evo-quiet-row]) {
+  padding: var(--evo-space-4);
+}
+
+/* The passkey a removal is about, inside its dialog. */
+:where(.evo-root [data-evo-passkey-card]) {
+  display: flex;
+  align-items: center;
+  gap: var(--evo-space-3);
+  min-width: 0;
+  margin-block-start: var(--evo-space-4);
+  padding: 10px var(--evo-space-3);
+  border: 1px solid var(--evo-color-border-subtle);
+  border-radius: var(--evo-radius-md);
+  background: var(--evo-color-bg-subtle);
+}
+
+:where(.evo-root [data-evo-passkey-card] > div) {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+
+:where(.evo-root [data-evo-passkey-card] b) {
+  font-weight: var(--evo-font-weight-medium);
+  overflow-wrap: anywhere;
+}
+
+:where(.evo-root [data-evo-passkey-card] time) {
+  color: var(--evo-color-text-subtle);
+  font-size: var(--evo-font-size-sm);
+}
+
+/* AdminPanel: the Passkeys card, in the pattern of Linked accounts, with one compact remove control per row. */
+:where(.evo-admin-account[data-evo-passkey]) {
+  grid-template-columns: 32px minmax(0, 1fr) 28px;
+  align-items: start;
+}
+
+:where(.evo-admin-account[data-evo-passkey] [data-evo-account-top] > b) {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+:where(.evo-admin-account[data-evo-passkey] [data-evo-account-top]) {
+  flex-wrap: wrap;
+  row-gap: 4px;
+}
+
+:where(.evo-admin [data-evo-icon-button]) {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  margin-block-start: 2px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--evo-radius-control);
+  background: none;
+  color: var(--evo-color-text-subtle);
+}
+
+:where(.evo-admin [data-evo-icon-button]:hover) {
+  background: var(--evo-color-danger-subtle);
+  color: var(--evo-color-danger);
+}
+
+:where(.evo-admin [data-evo-card-footer][data-evo-note]) {
+  gap: var(--evo-space-2);
+  height: auto;
+  min-height: 44px;
+  padding-block: 10px;
+  border-radius: 0 0 var(--evo-radius-lg) var(--evo-radius-lg);
+  background: color-mix(in srgb, var(--evo-color-bg-subtle) 60%, var(--evo-color-bg));
+  color: var(--evo-color-text-subtle);
+  font-size: var(--evo-font-size-xs);
+}
+
+:where(.evo-admin [data-evo-notice][data-evo-card-pad]) {
+  margin: 0;
+  padding: var(--evo-space-4) var(--evo-space-5);
+}
+
+/* The removal's dialog: the user and the passkey stacked in one panel. */
+:where(.evo-admin-dialog-user[data-evo-stack-pair]) {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+  padding: 0;
+}
+
+:where(.evo-admin-dialog-user[data-evo-stack-pair] > div) {
+  flex-direction: row;
+  align-items: center;
+  gap: var(--evo-space-3);
+  padding: 10px var(--evo-space-3);
+}
+
+:where(.evo-admin-dialog-user[data-evo-stack-pair] > div + div) {
+  border-block-start: 1px solid var(--evo-color-border-subtle);
+}
+
+:where(.evo-admin-dialog-user[data-evo-stack-pair] > div > div) {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+:where(.evo-admin-dialog-user[data-evo-stack-pair] [data-evo-sub]) {
+  color: var(--evo-color-text-subtle);
+  font-size: var(--evo-font-size-sm);
 }
 
 /* ---- busy, disabled and focus ---------------------------------------------------------------------------------- */

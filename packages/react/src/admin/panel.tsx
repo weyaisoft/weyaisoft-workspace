@@ -17,7 +17,8 @@ import { type ReactNode, useCallback, useEffect, useId, useMemo, useRef, useStat
 import { ROOT_CLASS, AppearanceScopeContext, useAppearance, usePartClass, useVariablesRef } from "../appearance/index.js";
 import { useIdentity } from "../components/identity.js";
 import { readMarkers, removeMarkers } from "../components/reverify.js";
-import { useUser } from "../hooks/index.js";
+import { usePasskeys, useUser } from "../hooks/index.js";
+import { passkeysSupported } from "../passkeys/webauthn.js";
 import { LocalizationScopeContext, mergeStrings, useLocalization, useLocalizationOverride } from "../localization/index.js";
 import { type Appearance, type Localization, useAuthContext } from "../provider/index.js";
 import { adminApi } from "./api.js";
@@ -119,6 +120,14 @@ function PanelBody({ me, mayReturn }: { readonly me: string; readonly mayReturn:
   const base = useLocalization();
   const text = useAdminText();
   const myAccounts = useUser().user?.accounts;
+  // The signed-in admin's own passkeys: a confirmation offers one when there is one this browser can use.
+  const myPasskeys = usePasskeys();
+  const [supported, setSupported] = useState(false);
+  useEffect(() => setSupported(passkeysSupported()), []);
+  const passkeyConfirm = useMemo(
+    () => ({ offered: publicConfig.passkeys && supported && myPasskeys.passkeys.length > 0, reverify: myPasskeys.reverify }),
+    [publicConfig.passkeys, supported, myPasskeys.passkeys.length, myPasskeys.reverify],
+  );
   // Back from reverification: the panel's marker carries only a nonce. It opens that user's confirmation only when the
   // nonce matches the pending action this tab stored before it left, unexpired and this admin's, and only for the first
   // identity this panel knew; any other marker is a plain visit. It is read before the first render, so no list loads
@@ -191,6 +200,7 @@ function PanelBody({ me, mayReturn }: { readonly me: string; readonly mayReturn:
           pending={pending}
           onPendingSeen={onPendingSeen}
           myAccounts={myAccounts}
+          passkeyConfirm={passkeyConfirm}
         />
       ) : null}
       <div role="status" data-evo-toast-region="">

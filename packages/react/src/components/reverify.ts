@@ -11,7 +11,8 @@
 // the nonce. Back on the page, the confirmation opens only when the marker's nonce matches the stored entry exactly, the
 // entry has not expired and it is the signed-in user's; the entry is deleted once read and the marker removed, matched or
 // not. A link someone else made therefore matches nothing and opens nothing. UserProfile's values are profile-{nonce}
-// (deleting the account, or connecting or disconnecting the account at a provider) and AdminPanel's are admin-{nonce}
+// (deleting the account, connecting or disconnecting the account at a provider, or adding or removing a passkey) and
+// AdminPanel's are admin-{nonce}
 // (ban, unban and delete of another user), so each screen opens only its own confirmation.
 //
 // A link's own return carries evo_connect={provider}, which the profile adds to the redirect it gives the link start,
@@ -219,17 +220,43 @@ const PROFILE_MARKER = /^profile-([A-Za-z0-9_-]{22})$/;
 /** The fields of the profile's stored entry, exactly. */
 const PROFILE_ENTRY_KEYS = ["action", "expiresAt", "me", "nonce"];
 
-/** A pending action of the profile: deleting the account, or connecting or disconnecting the account at a provider. */
-export type ProfileAction = { readonly kind: "delete" } | { readonly kind: "link" | "unlink"; readonly provider: string };
+/**
+ * A pending action of the profile: deleting the account, connecting or disconnecting the account at a provider, adding
+ * a passkey, or removing one by its id.
+ */
+export type ProfileAction =
+  | { readonly kind: "delete" }
+  | { readonly kind: "link" | "unlink"; readonly provider: string }
+  | { readonly kind: "passkey-add" }
+  | { readonly kind: "passkey-remove"; readonly id: string };
 
-/** The action as stored: delete, link.{provider} or unlink.{provider}. */
+/** The action as stored: delete, link.{provider}, unlink.{provider}, passkey-add or passkey-remove.{id}. */
 function actionName(action: ProfileAction): string {
-  return action.kind === "delete" ? "delete" : `${action.kind}.${action.provider}`;
+  switch (action.kind) {
+    case "delete":
+    case "passkey-add":
+      return action.kind;
+    case "passkey-remove":
+      return `passkey-remove.${action.id}`;
+    default:
+      return `${action.kind}.${action.provider}`;
+  }
 }
 
-/** The action a stored name stands for, or null for any other value. The provider id is checked by the caller. */
+/** A passkey's id as the routes take one: 1 to 64 printable ASCII characters. */
+const PASSKEY_ID = /^[\x21-\x7e]{1,64}$/;
+
+/**
+ * The action a stored name stands for, or null for any other value. The provider id and the passkey id are checked by
+ * the caller against what the profile lists.
+ */
 function actionOf(name: unknown): ProfileAction | null {
   if (name === "delete") return { kind: "delete" };
+  if (name === "passkey-add") return { kind: "passkey-add" };
+  if (typeof name === "string" && name.startsWith("passkey-remove.")) {
+    const id = name.slice("passkey-remove.".length);
+    return PASSKEY_ID.test(id) ? { kind: "passkey-remove", id } : null;
+  }
   if (typeof name !== "string") return null;
   const dot = name.indexOf(".");
   const kind = name.slice(0, dot);

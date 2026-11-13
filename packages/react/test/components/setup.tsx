@@ -8,6 +8,7 @@ import { type MockInstance, afterEach, beforeEach, expect, vi } from "vitest";
 import { PROFILE_PENDING_KEY } from "../../src/components/reverify.js";
 import { navigation } from "../../src/controls/navigate.js";
 import type { AuthContextValue, PublicConfig } from "../../src/provider/index.js";
+import { removePasskeys, resetWebAuthn } from "./webauthn.js";
 import { CONFIG, type Mounted, SID_1, SID_2, SID_3, installEnvironment, makeContext, mountWith, settle } from "../hooks/harness.js";
 
 export { CONFIG, SID_1, SID_2, SID_3, makeContext, mountWith, settle };
@@ -195,8 +196,10 @@ export function installComponents(): void {
     api.current = new Api();
     vi.stubGlobal("fetch", api.current.fetch);
     assign = vi.spyOn(navigation, "assign").mockImplementation(() => undefined);
+    resetWebAuthn();
   });
   afterEach(() => {
+    removePasskeys();
     expect(api.current.unexpected).toEqual([]);
   });
 }

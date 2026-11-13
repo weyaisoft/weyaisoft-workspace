@@ -29,11 +29,11 @@ export interface IdentityResource<T> {
 
 /**
  * GET {basePath}{path} once per user and session, parsed by parse, which returns null for a body that does not have the
- * documented shape.
+ * documented shape. With enabled false nothing is loaded, as when signed out.
  */
-export function useIdentityResource<T>(path: string, parse: (body: unknown, userId: string) => T | null): IdentityResource<T> {
+export function useIdentityResource<T>(path: string, parse: (body: unknown, userId: string) => T | null, enabled = true): IdentityResource<T> {
   const { isSignedIn, userId, sessionId, getToken, publicConfig } = useAuthContext();
-  const key = isSignedIn && userId !== null && sessionId !== null ? `${userId}\n${sessionId}` : null;
+  const key = enabled && isSignedIn &&userId !== null && sessionId !== null ? `${userId}\n${sessionId}` : null;
   const [version, setVersion] = useState(0);
   const [held, setHeld] = useState<{ readonly key: string; readonly value: T } | null>(null);
   // The latest load that has ended, and whether it brought data. `failed` reads it only for the load now current.

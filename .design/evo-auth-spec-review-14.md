@@ -385,3 +385,14 @@ The developer of organisation storage (section 5 step 8) made choices where sect
 10. **Only deleting an organisation needs a recent reverification**, on the member's route and the admin route alike. Removing another member and changing roles do not: both are reversible, and the last-manager rule prevents the damaging case. Confidence: 80%.
 
 Author's rating: complexity low, confidence 82%.
+
+## 12. Rulings after the organisation routes were built (2026-11-13)
+
+The developer of the organisation routes (section 5 step 9, the routes half) raised four points. The lead gave a default for each; the author's reply, as given: three stand and point 3 changes.
+
+1. **One refusal shape, and no 403 code.** Every refusal a screen must tell apart is 400 `invalid_request` with a `reason` member, the shape the passkey routes use: `forbidden`, `role_above_own`, `unknown_role`, `not_member`, `last_manager`, `slug_taken`, `creation_not_allowed`, `already_member`. A non-member gets the generic 404. Screens hide the actions a member's permissions rule out, which come from `GET /organizations/detail`, so `forbidden` appears only when a permission changed while the page was open. Confidence: 80%.
+2. **The browser learns about organisations from publicConfig**, built in step 12 with the screens: `organizations: { enabled, roles: [{ key, label }] }`, with no permission lists. Role keys and labels are product wording an app ships on its pages anyway, so signed-out visitors seeing them is fine; the config reference says plainly that labels are public. The tolerant reader of section 1 means the new field breaks no older React package. Confidence: 80%.
+3. **The member count is exact, kept on the organisation's row.** A `memberCount` field on the organisation row is written in the same transaction as every membership insert and delete, the batches that delete a user's memberships included. Both adapters run each operation in one transaction, so the count cannot drift while every path updates it; a contract case checks the count equals the membership rows after each operation. The admin list then shows exact counts with no extra reads on Convex. Organisation storage is not released, so the field needs no migration now; added after a release it would need one and a backfill. Member lists carry `createdAt` as the join date. It lands in the storage flows before the admin list of step 12 is briefed. Confidence: 80%.
+4. **The config reference's text for `organizations.roles`** is corrected with the next core change to say both checks print the fingerprint (section 11 ruling 9). No objection.
+
+Author's rating: complexity low, confidence 80%.
