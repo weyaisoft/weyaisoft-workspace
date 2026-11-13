@@ -64,7 +64,7 @@ told it of, which it holds open between checks:
   moves the held world on by it: status 0 with the new revision as text, 1 with the report when the held world doesn't
   accept it (a check-only set never moves it), 2 when it can't be taken (the held world is dropped).
 
-With no held world, `capc_try` and `capc_advance` are malformed requests. `fork/capsule-store/tests/client_world.rs`
+With no held world, `capc_try` and `capc_advance` are malformed requests. `crates/capsule-store/tests/client_world.rs`
 checks that the held world gives the store's own verdicts, before and after following its saves.
 
 ## The compiler change

@@ -889,7 +889,7 @@ at N:
 3. Record version N+1 and the SHA-256 of the new catalogue's canonical JSON in the ledger's `versions`. The hash is
    `sha256` in `scripts/tests/test_setting_catalogue_versions.py`.
 4. Add `catalogue/setting-migration-<N+1>.json`, the step from N, with at least one step. Every baseline finds it by
-   name (`capsule_compiler::setting_migrations`, `fork/capsule-store/build.rs` and `dev_store.setting_migrations`), so
+   name (`capsule_compiler::setting_migrations`, `crates/capsule-store/build.rs` and `dev_store.setting_migrations`), so
    nothing lists it by hand.
 5. Rebuild what the catalogue feeds (the CAS and demo images, the matrix, the generated types and the app-image fixtures'
    `built_against`), and move the version numbers in the catalogue change examples and tests on by one.
