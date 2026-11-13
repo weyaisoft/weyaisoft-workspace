@@ -338,9 +338,11 @@ describe("back from reverification", () => {
   });
 
   it("readMarkers reads the markers as URLSearchParams does and keeps other parameters as written", () => {
-    expect(readMarkers("?a=1&evo_reverified=delete&b=%20&evo_profile=menu&evo_reverified=x")).toEqual({ reverified: "delete", profile: "menu", rest: "?a=1&b=%20" });
-    expect(readMarkers("")).toEqual({ reverified: null, profile: null, rest: "" });
-    expect(readMarkers("?evo_reverified")).toEqual({ reverified: "", profile: null, rest: "" });
-    expect(readMarkers("?x=%E0%A4%A&evo_reverified=delete")).toEqual({ reverified: "delete", profile: null, rest: "?x=%E0%A4%A" });
+    const none = { connect: null, linked: null };
+    expect(readMarkers("?a=1&evo_reverified=delete&b=%20&evo_profile=menu&evo_reverified=x")).toEqual({ reverified: "delete", profile: "menu", ...none, rest: "?a=1&b=%20" });
+    expect(readMarkers("")).toEqual({ reverified: null, profile: null, ...none, rest: "" });
+    expect(readMarkers("?evo_reverified")).toEqual({ reverified: "", profile: null, ...none, rest: "" });
+    expect(readMarkers("?x=%E0%A4%A&evo_reverified=delete")).toEqual({ reverified: "delete", profile: null, ...none, rest: "?x=%E0%A4%A" });
+    expect(readMarkers("?evo_connect=gitlab&a=1&evo_linked=1")).toEqual({ reverified: null, profile: null, connect: "gitlab", linked: "1", rest: "?a=1" });
   });
 });

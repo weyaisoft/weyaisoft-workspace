@@ -299,6 +299,43 @@ describe("TST-0088 admin reads: bounded, allow-listed data with the users map", 
   });
 });
 
+describe("TST-0093 the admin's event list and the link events", () => {
+  it("carries provider and providerUserId on account_linked and account_unlinked, and nothing a row holds beyond the allow-list", async () => {
+    const world = await createWorld({ people: ["A", "B"], admins: ["A"] });
+    const admin = world.people.A as Person;
+    const user = world.people.B as Person;
+    await run(world, (tx) => flows.recordEvent(tx, { type: "account_linked", userId: user.userId, provider: "other", providerUserId: "other-501" }));
+    world.clock.advance(SECOND);
+    await run(world, (tx) => flows.recordEvent(tx, { type: "account_unlinked", userId: user.userId, provider: "other", providerUserId: "other-501" }));
+    const page = await getJson(world, admin, `/admin/events?userId=${encodeURIComponent(user.userId)}`);
+    const shown = (page.events as Record<string, unknown>[]).filter((event) => event.type === "account_linked" || event.type === "account_unlinked");
+    expect(shown.map((event) => Object.keys(event).sort())).toEqual([
+      ["at", "provider", "providerUserId", "type", "userId"],
+      ["at", "provider", "providerUserId", "type", "userId"],
+    ]);
+    expect(shown.map((event) => [event.type, event.provider, event.providerUserId])).toEqual([
+      ["account_unlinked", "other", "other-501"],
+      ["account_linked", "other", "other-501"],
+    ]);
+
+    // A private field storage adds to an event row, as a later field might be, still does not leave the route.
+    world.replace("adminListEvents", async () => ({
+      outcome: "page",
+      events: [{ type: "account_linked", at: 1, userId: user.userId, provider: "other", providerUserId: "other-501", privateNote: PRIVATE_MARKER, expiresAt: 2 }],
+      users: [],
+      nextCursor: null,
+    }));
+    try {
+      const leaky = await getJson(world, admin, "/admin/events");
+      expect(Object.keys((leaky.events as object[])[0] as object).sort()).toEqual(["at", "provider", "providerUserId", "type", "userId"]);
+      expect(JSON.stringify(leaky)).not.toContain(PRIVATE_MARKER);
+      expect(JSON.stringify(leaky)).not.toContain("expiresAt");
+    } finally {
+      world.replace("adminListEvents", undefined);
+    }
+  });
+});
+
 /** Inserts a user with no account, then each account in turn, a second apart, so linking order is creation order. */
 async function userWithAccounts(world: World, label: string, accounts: readonly { provider: string; login: string }[]): Promise<string> {
   const userId = await run(world, (tx) =>

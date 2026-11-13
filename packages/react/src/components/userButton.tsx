@@ -16,6 +16,7 @@ import { ProfileHostContext } from "./host.js";
 import { Icon, type IconName } from "./icons.js";
 import { useIdentity } from "./identity.js";
 import { readMarkers, removeMarkers } from "./reverify.js";
+import { accountAction } from "./reverify.js";
 import { UserProfile } from "./userProfile.js";
 
 /** UserButton takes no props; its look comes from the provider's appearance and its text from the localization. */
@@ -72,6 +73,12 @@ function UserButtonBody({ mayReturn }: { readonly mayReturn: boolean }): ReactNo
     if (!mayReturn || checkedReturn.current) return;
     checkedReturn.current = true;
     const markers = readMarkers(window.location.search);
+    // Back from a connect or disconnect started in this menu's dialog, or from a completed link: reopen the dialog, whose
+    // profile reads those markers, acts on them and removes them from the address (ARC-0048).
+    if (markers.profile === "menu" && (accountAction(markers.reverified) !== null || markers.linked === "1")) {
+      setProfile({ returned: false });
+      return;
+    }
     if (markers.reverified !== "delete" || markers.profile !== "menu") return;
     removeMarkers();
     setProfile({ returned: true });

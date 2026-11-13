@@ -116,9 +116,11 @@ afterEach(() => {
 });
 
 describe("every event type is written once with only the allowed fields", () => {
-  it("has the ten event types and the nine revoke reasons the records name", () => {
+  it("has the twelve event types and the nine revoke reasons the records name", () => {
     expect([...AUTH_EVENT_TYPES].sort()).toEqual(
       [
+        "account_linked",
+        "account_unlinked",
         "redirect_fallback",
         "refresh_grace_reuse",
         "refresh_reuse",
@@ -134,7 +136,9 @@ describe("every event type is written once with only the allowed fields", () => 
     expect([...REVOKE_REASONS].sort()).toEqual(["admin", "ban", "delete", "refresh_reuse", "replaced", "revoke_all", "self", "sign_failed", "sign_out"].sort());
   });
 
-  it.each(AUTH_EVENT_TYPES.filter((type) => type !== "session_revoked"))("%s: one row with type, userId, sessionId, at and expiresAt and nothing else", async (type) => {
+  const ACCOUNT_EVENTS: readonly string[] = ["account_linked", "account_unlinked"];
+
+  it.each(AUTH_EVENT_TYPES.filter((type) => type !== "session_revoked" && !ACCOUNT_EVENTS.includes(type)))("%s: one row with type, userId, sessionId, at and expiresAt and nothing else", async (type) => {
     const adapter = makeAdapter();
     const at = adapter.clock.now();
     expect(await write(adapter, { type, userId: "user-1", sessionId: "session-1" })).toEqual({ outcome: "recorded" });

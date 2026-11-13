@@ -5,7 +5,8 @@
 // no bucket; only a refused redirect parameter touches storage, through the two redirect_fallback buckets and their
 // event (ARC-0014).
 // intent=reverify first runs reverify start's read on the refresh values whose MAC verifies (ARC-0037), and without
-// one makes no storage call at all. No decision reads Sec-Fetch-Mode, Accept, Accept-Language or User-Agent, and no
+// one makes no storage call at all. intent=link is refused with 400 invalid_request and no cookie: a link starts only
+// with the same-origin POST {basePath}/{provider}/link (ARC-0048), which seals its attempt through sealAttempt below. No decision reads Sec-Fetch-Mode, Accept, Accept-Language or User-Agent, and no
 // response echoes a request header or query value except the validated redirect target, sealed in the cookie. The
 // provider's authorizationUrl may be an app's own code (ARC-0040): a throw or a result that is not absolute URL text
 // is the generic oauth_failed, logged by event name only. This file also holds the context both OAuth routes take and
@@ -156,8 +157,13 @@ export function requireRequest(request: unknown, route: string): asserts request
 
 const START_STORAGE = ["reverifyStart", "hitRateLimit", "recordEvent"] as const;
 
+/** True when the query asks for a link: a GET never starts one (ARC-0048). */
+function asksForLink(params: URLSearchParams): boolean {
+  return params.getAll("intent").includes("link");
+}
+
 /** The intent of a start: absent or signin is a plain sign-in, reverify a reverification; anything else is refused. */
-function readIntent(params: URLSearchParams): FlowIntent | null {
+function readIntent(params: URLSearchParams): Extract<FlowIntent, "signin" | "reverify"> | null {
   const values = params.getAll("intent");
   if (values.length === 0) return "signin";
   if (values.length > 1) return null;
@@ -169,7 +175,7 @@ function readIntent(params: URLSearchParams): FlowIntent | null {
  * text that parses as an absolute URL. The parsed form is what goes into the Location header, so nothing the provider
  * returned reaches the response unparsed.
  */
-function providerLocation(provider: Provider, input: AuthorizationUrlInput): string | null {
+export function providerLocation(provider: Provider, input: AuthorizationUrlInput): string | null {
   try {
     const location: unknown = provider.authorizationUrl(input);
     if (typeof location !== "string") {
@@ -183,13 +189,59 @@ function providerLocation(provider: Provider, input: AuthorizationUrlInput): str
   }
 }
 
+/** What sealAttempt needs besides the attempt's own members: nothing from the request. */
+export interface AttemptPieces {
+  readonly config: AuthConfig;
+  readonly provider: Provider;
+  readonly credentials: ProviderCredentials;
+  /** The sealing context at the current time: flowContext for a route, or the same three members. */
+  readonly flow: FlowContext;
+}
+
+/**
+ * Makes one attempt's state, PKCE verifier and nonce, seals them with the redirect, the intent and the session id
+ * into the oauth cookie's value, and asks the provider for its authorize URL; the provider is asked to reauthenticate
+ * for every intent but signin (ARC-0040). Returns the sealed value and the parsed URL, or null when the provider's
+ * authorizationUrl fails. The start route and the link start (ARC-0048) both seal through here.
+ */
+export async function sealAttempt(
+  pieces: AttemptPieces,
+  attempt: { readonly redirect: string; readonly intent: FlowIntent; readonly sessionId: string | null },
+): Promise<{ readonly sealed: string; readonly location: string } | null> {
+  const { config, provider, credentials } = pieces;
+  const state = newState();
+  const codeVerifier = newCodeVerifier();
+  // The OpenID Connect nonce (ARC-0042): 32 random bytes, made at every start whatever the provider's kind, sealed
+  // beside the state and the verifier, and compared with the id_token's by an oidc() provider.
+  const nonce = base64urlEncode(randomBytes(32));
+  const sealed = await sealFlow(pieces.flow, {
+    state,
+    codeVerifier,
+    nonce,
+    provider: provider.id,
+    redirect: attempt.redirect,
+    intent: attempt.intent,
+    sessionId: attempt.sessionId,
+  });
+  const location = providerLocation(provider, {
+    clientId: credentials.clientId,
+    state,
+    codeChallenge: await codeChallengeS256(codeVerifier),
+    redirectUri: callbackUrl(config, provider),
+    nonce,
+    reauthenticate: attempt.intent !== "signin",
+  });
+  return location === null ? null : { sealed, location };
+}
+
 /**
  * The start route. Answers 302 to the provider's authorize URL with the oauth cookie; for intent=reverify the provider
  * is asked to reauthenticate (github() adds prompt=select_account) and the cookie seals intent reverify with the
  * session id reverifyStart accepted. A provider whose authorizationUrl fails gets oauth_failed with no cookie set.
  * A reverification refused (no valid candidate, or no live match) gets the generic oauth_failed refusal with no cookie
  * set or cleared; one whose token was a reused one revoked the session and gets refresh_reuse with the signed-out
- * cookies. An intent other than signin or reverify is invalid_request. A storage failure is unavailable with no cookie.
+ * cookies. intent=link is 400 invalid_request as an API answer with no cookie (ARC-0048); any other intent but signin
+ * or reverify is invalid_request rendered as a navigation. A storage failure is unavailable with no cookie.
  * The redirect parameter is validated only when present; an absent one seals afterSignInUrl and touches no bucket. A
  * reverify start takes a relative redirect only, and a refused one falls back with no bucket and no event.
  */
@@ -199,6 +251,14 @@ export async function start(request: Request, ctx: OAuthRouteContext): Promise<R
   const { config, cookies, logger, provider } = route;
   const params = new URL(request.url).searchParams;
 
+  if (asksForLink(params)) {
+    // A link is started only by the same-origin POST; this answer is the API refusal, not a navigation, and sets no
+    // cookie (ARC-0048).
+    logger("oauth.start_refused", "invalid_request");
+    const rendered = renderAuthError(new AuthError("invalid_request"), { navigation: false, publicUrl: config.publicUrl, signInUrl: config.signInUrl });
+    rendered.headers.set("Cache-Control", NO_STORE);
+    return rendered;
+  }
   const intent = readIntent(params);
   if (intent === null) {
     logger("oauth.start_refused", "invalid_request");
@@ -233,33 +293,15 @@ export async function start(request: Request, ctx: OAuthRouteContext): Promise<R
       if (checked.fellBack && !reverify) await recordRedirectFallback(route.storage, route.addressHash, config.rateLimits);
     }
 
-    const state = newState();
-    const codeVerifier = newCodeVerifier();
-    // The OpenID Connect nonce (ARC-0042): 32 random bytes, made at every start whatever the provider's kind, sealed
-    // beside the state and the verifier, and compared with the id_token's by an oidc() provider.
-    const nonce = base64urlEncode(randomBytes(32));
-    const sealed = await sealFlow(flowContext(route), {
-      state,
-      codeVerifier,
-      nonce,
-      provider: provider.id,
-      redirect: target,
-      intent,
-      sessionId,
-    });
-    const location = providerLocation(provider, {
-      clientId: route.credentials.clientId,
-      state,
-      codeChallenge: await codeChallengeS256(codeVerifier),
-      redirectUri: callbackUrl(config, provider),
-      nonce,
-      reauthenticate: intent === "reverify",
-    });
-    if (location === null) {
+    const attempt = await sealAttempt(
+      { config, provider, credentials: route.credentials, flow: flowContext(route) },
+      { redirect: target, intent, sessionId },
+    );
+    if (attempt === null) {
       logger("oauth.provider_failed", "oauth_failed");
       return refusal(route, new AuthError("oauth_failed"), []);
     }
-    return redirect(302, location, [cookies.oauth(sealed)]);
+    return redirect(302, attempt.location, [cookies.oauth(attempt.sealed)]);
   } catch {
     logger("oauth.start_failed", "unavailable");
     return refusal(route, new AuthError("unavailable"), []);

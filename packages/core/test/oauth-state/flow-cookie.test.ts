@@ -102,6 +102,13 @@ describe("TST-0048 sealed sign-in cookie", () => {
     expect(result).toEqual({ ok: true, attempt: { ...attempt, exp: START_S + 600 } });
   });
 
+  it("round trip of a link carries intent link and sessionId (ARC-0042)", async () => {
+    const attempt: FlowAttemptInput = { ...reverify(), intent: "link" };
+    const value = await sealFlow(ctx, attempt);
+    const result = await openFlow(ctx, value, attempt.state);
+    expect(result).toEqual({ ok: true, attempt: { ...attempt, exp: START_S + 600 } });
+  });
+
   it("each seal uses a fresh IV, so the same attempt never seals to the same value", async () => {
     const attempt = signIn();
     expect(await sealFlow(ctx, attempt)).not.toBe(await sealFlow(ctx, attempt));
@@ -241,6 +248,9 @@ describe("TST-0048 sealed sign-in cookie", () => {
       { ...good, sessionId: newSessionId() },
       { ...good, intent: "reverify", sessionId: null },
       { ...good, intent: "reverify", sessionId: "" },
+      { ...good, intent: "link", sessionId: null },
+      { ...good, intent: "link", sessionId: "" },
+      { ...good, intent: "Link" },
       { ...good, exp: START_S + 600.5 },
       { ...good, exp: String(START_S + 600) },
       `{"__proto__":{"x":1},${JSON.stringify(good).slice(1, -1).replace(/,"exp":\d+/, "")}}`,
@@ -308,6 +318,8 @@ describe("TST-0048 sealed sign-in cookie", () => {
       { ...signIn(), sessionId: newSessionId() },
       { ...reverify(), sessionId: null },
       { ...reverify(), sessionId: undefined },
+      { ...reverify(), intent: "link", sessionId: null },
+      { ...reverify(), intent: "link", sessionId: undefined },
     ];
     for (const attempt of bad) {
       await expect(sealFlow(ctx, attempt as FlowAttemptInput)).rejects.toThrow(TypeError);

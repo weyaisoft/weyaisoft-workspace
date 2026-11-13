@@ -85,6 +85,17 @@ export const reverify = mutation({
     flows.reverify(mutationTransaction(ctx, settings, hooks), sessionId, account),
 });
 
+export const linkAccount = mutation({
+  args: { ...operationContext, sessionId: v.string(), profile: signInProfile, maxAgeSeconds: v.number() },
+  handler: (ctx, { settings, hooks, sessionId, profile, maxAgeSeconds }) =>
+    flows.linkAccount(mutationTransaction(ctx, settings, hooks), sessionId, profile, maxAgeSeconds),
+});
+
+export const unlinkAccount = mutation({
+  args: { ...operationContext, userId: v.string(), account: providerAccount },
+  handler: (ctx, { settings, hooks, userId, account }) => flows.unlinkAccount(mutationTransaction(ctx, settings, hooks), userId, account),
+});
+
 export const banUser = mutation({
   args: { ...operationContext, userId: v.string(), actorUserId: v.optional(v.string()) },
   handler: (ctx, { settings, hooks, userId, actorUserId }) => flows.banUser(mutationTransaction(ctx, settings, hooks), userId, actorUserId),

@@ -70,8 +70,8 @@ function readProfile(profile: unknown): SignInProfile {
   };
 }
 
-/** The account's display fields as this sign-in writes them. */
-interface AccountDisplay {
+/** The account's display fields as a sign-in or a link writes them. */
+export interface AccountDisplay {
   readonly login: string;
   readonly loginLower: string;
   readonly email: string | undefined;
@@ -80,11 +80,11 @@ interface AccountDisplay {
 }
 
 /**
- * The account fields a sign-in writes, from the profile alone. The lowercase forms are made here, beside the values
- * they come from, and nowhere else. emailVerified is true only for the boolean true and only with an email to vouch
+ * The account fields a sign-in or a link writes, from the profile alone. The lowercase forms are made here, beside the
+ * values they come from, and nowhere else. emailVerified is true only for the boolean true and only with an email to vouch
  * for. Nothing here is read to decide who the user is: that is (provider, providerUserId) alone (REQ-0014, REQ-0095).
  */
-function accountDisplay(given: SignInProfile): AccountDisplay {
+export function accountDisplay(given: SignInProfile): AccountDisplay {
   return {
     login: given.login,
     loginLower: searchForm(given.login),

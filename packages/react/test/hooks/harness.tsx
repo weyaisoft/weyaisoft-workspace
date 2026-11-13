@@ -204,7 +204,7 @@ export async function mountProvided(ui: () => ReactNode, props: Partial<AuthProv
 export function meBody(sub = "user_a", plan = "free", sid = SID_1): unknown {
   return {
     user: { id: sub, displayName: `Name of ${sub}`, avatarUrl: null, publicMetadata: { plan }, createdAt: 1_700_000_000_000 },
-    accounts: [{ provider: "github", login: `${sub}-login`, linkedAt: 1_700_000_100_000 }],
+    accounts: [{ provider: "github", providerUserId: `${sub}-id`, login: `${sub}-login`, linkedAt: 1_700_000_100_000 }],
     session: { id: sid, expiresAt: 1_800_000_000_000 },
   };
 }

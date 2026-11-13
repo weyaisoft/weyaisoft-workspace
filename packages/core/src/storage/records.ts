@@ -36,6 +36,8 @@ export const AUTH_EVENT_TYPES = Object.freeze([
   "user_deleted",
   "reverified",
   "redirect_fallback",
+  "account_linked",
+  "account_unlinked",
 ] as const);
 export type AuthEventType = (typeof AUTH_EVENT_TYPES)[number];
 
@@ -129,7 +131,9 @@ export interface CleanupJobFields {
 /**
  * authEvents: an audit row; `expiresAt` is `at` plus the retention setting when the row is written. `actorUserId` is
  * set only on an event an admin route wrote: the admin who acted, beside `userId`, the user the event is about. Such a
- * row belongs to the actor, so deleting the user it names keeps it until it expires (ARC-0045).
+ * row belongs to the actor, so deleting the user it names keeps it until it expires (ARC-0045). `provider` and
+ * `providerUserId` are set only on account_linked and account_unlinked: the provider account that was linked or
+ * unlinked, with the bounds of the account fields (ARC-0048).
  */
 export interface AuthEventFields {
   type: AuthEventType;
@@ -137,6 +141,8 @@ export interface AuthEventFields {
   sessionId?: string | undefined;
   reason?: RevokeReason | undefined;
   actorUserId?: string | undefined;
+  provider?: string | undefined;
+  providerUserId?: string | undefined;
   at: number;
   expiresAt: number;
 }

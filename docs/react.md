@@ -54,7 +54,7 @@ Render it inside `AuthProvider`.
 
 ### `useUser()`
 
-Returns `{ isLoaded, failed, reload, user }`. `user` has `id`, `name` and `picture` from the access token, present from the first render. `publicMetadata`, `accounts` (`{ provider, login, linkedAt }`) and `createdAt` come from `GET {basePath}/me` and are `undefined` until it answers.
+Returns `{ isLoaded, failed, reload, user }`. `user` has `id`, `name` and `picture` from the access token, present from the first render. `publicMetadata`, `accounts` (`{ provider, providerUserId, login, linkedAt }`) and `createdAt` come from `GET {basePath}/me` and are `undefined` until it answers. `providerUserId` is the account's id at the provider, which names the account to disconnect.
 
 ### `useSessions()`
 
@@ -85,7 +85,7 @@ Start sign-in with `SignInButton` or a link, never with a form: a content securi
 | --- | --- |
 | `SignIn` | A card with one button per provider. Takes `redirect?`. Renders nothing while loading or signed in. |
 | `UserButton` | The avatar as a menu button with the profile and sign out. Takes no props. |
-| `UserProfile` | Linked accounts, sessions with Revoke, a "Sign out everywhere" button that is always shown, and account deletion. Takes no props and renders nothing when signed out, so give the page its own signed-out content. |
+| `UserProfile` | Linked accounts with Disconnect, Connect for each other configured provider, sessions with Revoke, a "Sign out everywhere" button that is always shown, and account deletion. Takes no props and renders nothing when signed out, so give the page its own signed-out content. |
 
 Import the stylesheet from your own origin, as a link or an import, so a strict `style-src 'self'` allows it:
 
@@ -94,6 +94,13 @@ import "@evo-auth/react/styles.css";
 ```
 
 Account deletion asks for a recent confirmation with the provider (`reverification.maxAgeSeconds`, ten minutes by default). If it is too old, the dialog sends the user to the provider and back, then asks once more.
+
+### Connecting and disconnecting accounts
+
+A user can hold one account at each configured provider and sign in with any of them. `UserProfile` lists a Connect button for each configured provider the user has no account at, and a Disconnect button on each account while another one remains. Accounts are only ever joined this way: two sign-ins with the same email through two providers make two users.
+
+- **Connect** opens a confirmation. Its confirm sends `POST {basePath}/{provider}/link` with `{ "redirect": "<this page>" }` and the access token. When the last confirmation with the provider is too old, the answer is `403 reverification_required` and the browser goes to the provider and back, as for deletion; the confirmation then opens again and nothing is sent until the user confirms once more. With a recent confirmation the answer is `200 { "url": "..." }`, and the browser goes to that provider page to choose the account. On the way back the page's address carries `evo_linked=1`, and the profile says "Connected {login} on {provider}", so a wrong account can be disconnected at once. Each completed link uses up the confirmation, so a second link asks for a new one.
+- **Disconnect** opens a confirmation. Its confirm sends `POST {basePath}/account/unlink` with `{ "provider": "...", "providerUserId": "..." }`, behind the same recent confirmation. The last account cannot be disconnected.
 
 ## Look
 
@@ -166,6 +173,25 @@ Every word the components show comes from `defaultLocalization`. Override any of
 | `deleteReverifyAgain` | {provider} needs to confirm it's you again. |
 | `reverifyStart` | Continue with {provider} |
 | `deleteUnavailable` | Your account can't be deleted from this page. |
+| `connectTitle` | Connect another account |
+| `connectAccount` | Connect |
+| `connectAccountLabel` | Connect a {provider} account |
+| `connectConfirmTitle` | Connect a {provider} account? |
+| `connectConfirmBody` | You will go to {provider} to choose the account. After that you can sign in with either account. |
+| `connectConfirm` | Continue to {provider} |
+| `connecting` | Connecting… |
+| `connectReturned` | You confirmed with {provider}. Confirm once more to connect a {target} account. |
+| `connectFailed` | Could not connect the account. Try again. |
+| `accountConnected` | Connected {login} on {provider} |
+| `unlinkAccount` | Disconnect |
+| `unlinkAccountLabel` | Disconnect {login} on {provider} |
+| `unlinkConfirmTitle` | Disconnect {login} on {provider}? |
+| `unlinkConfirmBody` | You will no longer be able to sign in with this account. You can connect it again later. |
+| `unlinkConfirm` | Disconnect |
+| `unlinking` | Disconnecting… |
+| `unlinkReturned` | You confirmed with {provider}. Confirm once more to disconnect {login}. |
+| `unlinkFailed` | Could not disconnect the account. Try again. |
+| `accountActionUnavailable` | This can't be done from this page. |
 
 A `{name}` in braces is a value the component fills in. A name with no value stays as written.
 

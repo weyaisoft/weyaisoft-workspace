@@ -237,6 +237,14 @@ export default validateConfig({
 
 With this config, set `EVO_AUTH_ACME_CLIENT_ID` and `EVO_AUTH_ACME_CLIENT_SECRET` on the auth side, and register `https://app.example.com/auth/acme/callback` with the service.
 
+## Linking a second provider to a user
+
+A sign-in through a provider account that no user holds makes a new user, even when another user has the same email. A signed-in user adds another provider's account to their own user with Connect in `UserProfile` (see [React components](react.md#connecting-and-disconnecting-accounts)); after that, signing in through either account reaches the same user. Each user can hold one account per provider.
+
+The link starts with `POST {basePath}/{provider}/link`, which needs the access token, passes the Origin check and needs a recent confirmation with the provider. It answers `200 { "url": "..." }`, the provider's authorize address, and sets the sign-in cookie with the link sealed in it. The provider is asked to reauthenticate as for a reverification: `oidc()` sends `prompt=login` and `max_age=0`, `github()` asks the user to choose the account, and `oauth2()` sends nothing, so with an `oauth2()` provider the account linked is whichever one is signed in at the provider in that browser. The callback links the account only when the session that started the link is still live and its confirmation still recent, and refuses with `oauth_failed`, changing nothing, when another user holds the account or the user already holds an account at that provider. A completed link writes the account row and an `account_linked` event, changes no session, sets no session cookie, and returns to the page with `evo_linked=1`.
+
+`POST {basePath}/account/unlink` with `{ "provider": "...", "providerUserId": "..." }` removes one of the user's accounts while another remains and records `account_unlinked`.
+
 ## See also
 
 - [Configuration](configuration.md)

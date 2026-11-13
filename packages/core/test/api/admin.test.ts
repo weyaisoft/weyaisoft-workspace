@@ -468,7 +468,7 @@ describe("getSelf", () => {
     expect(result).toEqual({
       outcome: "found",
       user: { id: user._id, displayName: user.displayName, avatarUrl: user.avatarUrl, createdAt: user.createdAt, publicMetadata: { plan: "pro" } },
-      accounts: [{ provider: account.provider, login: account.login, linkedAt: account.linkedAt }],
+      accounts: [{ provider: account.provider, providerUserId: account.providerUserId, login: account.login, linkedAt: account.linkedAt }],
       session: {
         sessionId: session.sessionId,
         createdAt: session.createdAt,
@@ -488,7 +488,6 @@ describe("getSelf", () => {
     const text = JSON.stringify(result);
     expect(text).not.toContain("privateMetadata");
     expect(text).not.toContain("server-only-marker");
-    expect(text).not.toContain("providerUserId");
     expect(text).not.toContain("NonceHash");
     if (result.outcome !== "found") throw new Error("test: expected found");
     expect(Object.keys(result.user).sort()).toEqual(["avatarUrl", "createdAt", "displayName", "id", "publicMetadata"]);

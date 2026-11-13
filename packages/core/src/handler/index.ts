@@ -30,10 +30,12 @@ import type { OAuth2Provider } from "../providers/index.js";
 import type { AuthSecrets } from "../secrets/index.js";
 import {
   handleDeleteAccount,
+  handleLinkStart,
   handleMe,
   handleRevokeAllSessions,
   handleRevokeSession,
   handleSessions,
+  handleUnlinkAccount,
   type SelfServiceContext,
 } from "../selfservice/index.js";
 import type { Storage } from "../storage/index.js";
@@ -95,6 +97,8 @@ export const HANDLER_STORAGE_OPERATIONS = Object.freeze([
   "getSelf",
   "listSessions",
   "checkSession",
+  "linkAccount",
+  "unlinkAccount",
 ] as const satisfies readonly (keyof Storage)[]);
 
 const PRIVATE_NO_STORE = "private, no-store";
@@ -210,6 +214,10 @@ export function createHandler(pieces: HandlerPieces): AuthHandler {
         return handleRevokeAllSessions(request, selfService());
       case "delete":
         return handleDeleteAccount(request, selfService());
+      case "unlink":
+        return handleUnlinkAccount(request, selfService());
+      case "link":
+        return handleLinkStart(request, { ...selfService(), provider: provider as OAuth2Provider, secrets: pieces.secrets, flowKey, cookies });
       case "jwks": {
         const response = new Response(pieces.jwks, { status: 200, headers: { "Content-Type": "application/json" } });
         publicResponses.add(response);

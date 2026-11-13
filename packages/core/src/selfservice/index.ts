@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: MIT
 // trace: BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0029 BRN-0031 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 REQ-0023 REQ-0044 REQ-0065 REQ-0068 ARC-0022 ARC-0037 IMP-0015
 // The self-service routes of ARC-0022 (REQ-0044): GET {basePath}/me, GET {basePath}/sessions, POST
-// {basePath}/sessions/revoke, POST {basePath}/sessions/revoke-all and POST {basePath}/account/delete. Each takes the standard Request and a context of
-// pieces the fetch handler already built, and answers a Response.
+// {basePath}/sessions/revoke, POST {basePath}/sessions/revoke-all, POST {basePath}/account/delete and POST
+// {basePath}/account/unlink, and the link start POST {basePath}/{provider}/link (ARC-0048, review 11 section F), which
+// follows the same rules. Each takes the standard Request and a context of pieces the fetch handler already built, and
+// answers a Response.
 //
 // The fetch handler (ARC-0010) matches the method and path, resolves the client address and, for the POSTs,
 // refuses a missing, null or unlisted Origin before it calls a route here; none of that is repeated in this module.
@@ -20,8 +22,12 @@
 // and touches no bucket, like refresh values whose MAC fails, and a token that verifies is limited before the storage
 // read it causes. The POSTs count one self_service hit per session only after checkSession has confirmed the session
 // is live and the token's own, so a forged or ended token cannot spend a live session's bucket, and only after every
-// check that needs no storage (the revoke body, the delete's reverification), so a request refused there writes
-// nothing at all; the hit comes before the route's own storage work.
+// check that needs no storage (the body, the reverification of delete, unlink and the link start), so a request
+// refused there writes nothing at all; the hit comes before the route's own storage work.
+//
+// The link start is a same-origin POST so that another site cannot begin a link: the Origin check in front of it and
+// the Bearer token are the product's one cross-site defence, and nothing depends on Fetch Metadata. It answers 200
+// {url} with the sealed oauth cookie rather than a redirect, because fetch would follow a cross-origin redirect itself.
 //
 // Responses are JSON with Cache-Control: private, no-store. No response echoes a request header or body value, and
 // failures are the one refusal of ARC-0026. Nothing logs a token, a session id or a profile value: only event names
@@ -32,6 +38,10 @@ import type { AuthCookieJar } from "../cookies/index.js";
 import { AuthError, type ErrorCode, renderAuthError } from "../errors/index.js";
 import type { Logger } from "../log/index.js";
 import { requireRecentVerification } from "../oauth/reverify.js";
+import { sealAttempt } from "../oauth/start.js";
+import type { Provider } from "../providers/index.js";
+import { validateRedirect } from "../redirect/index.js";
+import { type AuthSecrets, isAuthSecrets } from "../secrets/index.js";
 import { bucketKey, countRefusal } from "../ratelimit/index.js";
 import type { SessionDoc, Storage } from "../storage/index.js";
 import { isId22 } from "../tokens/claims.js";
@@ -40,7 +50,7 @@ import type { AccessTokenClaims, AccessTokenVerifier } from "../tokens/index.js"
 /** The storage operations the self-service routes call. */
 export type SelfServiceStorage = Pick<
   Storage,
-  "checkSession" | "getSelf" | "listSessions" | "revokeSession" | "revokeAllSessions" | "deleteUserStart" | "hitRateLimit"
+  "checkSession" | "getSelf" | "listSessions" | "revokeSession" | "revokeAllSessions" | "deleteUserStart" | "unlinkAccount" | "hitRateLimit"
 >;
 
 /**
@@ -64,8 +74,13 @@ export interface SelfServiceContext {
   readonly logger: Logger;
 }
 
-/** The most bytes POST /sessions/revoke reads from its body. */
+/** The most bytes POST /sessions/revoke reads from its body; POST /account/unlink and the link start read as many. */
 export const MAX_REVOKE_BODY_BYTES = 4096;
+
+/** The provider id grammar of ARC-0043, which an unlink body's provider must follow. */
+const PROVIDER_ID = /^[a-z][a-z0-9]{1,31}$/;
+/** The longest providerUserId an unlink body may name, the account field's bound (ARC-0040). */
+const MAX_PROVIDER_USER_ID_LENGTH = 255;
 
 /** The longest user agent GET /sessions returns, in UTF-16 code units. */
 export const MAX_USER_AGENT_LENGTH = 256;
@@ -82,7 +97,12 @@ export interface MeBody {
     readonly publicMetadata: unknown;
     readonly createdAt: number;
   };
-  readonly accounts: readonly { readonly provider: string; readonly login: string; readonly linkedAt: number }[];
+  readonly accounts: readonly {
+    readonly provider: string;
+    readonly providerUserId: string;
+    readonly login: string;
+    readonly linkedAt: number;
+  }[];
   readonly session: { readonly id: string; readonly expiresAt: number };
 }
 
@@ -126,6 +146,7 @@ const STORAGE_OPERATIONS = [
   "revokeSession",
   "revokeAllSessions",
   "deleteUserStart",
+  "unlinkAccount",
   "hitRateLimit",
 ] as const;
 
@@ -249,11 +270,10 @@ function cutUserAgent(userAgent: string): string {
 }
 
 /**
- * The sessionId of POST /sessions/revoke's body, or null. The body is read as a stream and abandoned once it passes
- * MAX_REVOKE_BODY_BYTES; it must be strict UTF-8 JSON holding an object whose only member is sessionId, a session id
- * of 22 base64url characters, written once and with no escape sequence. Whitespace between JSON tokens is allowed.
+ * The text and the parsed object of a POST body, or null. The body is read as a stream and abandoned once it passes
+ * MAX_REVOKE_BODY_BYTES; it must be strict UTF-8 JSON holding an object.
  */
-async function readRevokeBody(request: Request): Promise<string | null> {
+async function readJsonObject(request: Request): Promise<{ readonly text: string; readonly record: Record<string, unknown> } | null> {
   const stream = request.body;
   if (stream === null) return null;
   const reader = stream.getReader();
@@ -288,9 +308,60 @@ async function readRevokeBody(request: Request): Promise<string | null> {
     return null;
   }
   if (parsed === null || typeof parsed !== "object" || Array.isArray(parsed)) return null;
-  const members = Object.keys(parsed);
+  return { text, record: parsed as Record<string, unknown> };
+}
+
+/**
+ * The text with JSON's whitespace between tokens removed and every string left exactly as written. JSON.parse keeps
+ * the last of a repeated key, so a body is accepted only when this equals the parsed object written again: a repeated
+ * key, or an escape sequence JSON.stringify would not write, is refused rather than guessed at.
+ */
+function withoutJsonWhitespace(text: string): string {
+  let out = "";
+  let inString = false;
+  for (let i = 0; i < text.length; i++) {
+    const char = text[i] as string;
+    if (inString) {
+      out += char;
+      if (char === "\\") {
+        out += text[i + 1] ?? "";
+        i++;
+      } else if (char === '"') {
+        inString = false;
+      }
+    } else if (char === '"') {
+      inString = true;
+      out += char;
+    } else if (char !== " " && char !== "\t" && char !== "\n" && char !== "\r") {
+      out += char;
+    }
+  }
+  return out;
+}
+
+/** True when the body's text is the parsed object written once, in its own member order (withoutJsonWhitespace). */
+function writtenOnce(body: { readonly text: string; readonly record: Record<string, unknown> }): boolean {
+  return withoutJsonWhitespace(body.text) === JSON.stringify(body.record);
+}
+
+/** True when the object's members are exactly `names`, in any order. */
+function hasExactly(record: Record<string, unknown>, names: readonly string[]): boolean {
+  const members = Object.keys(record);
+  return members.length === names.length && names.every((name) => members.includes(name));
+}
+
+/**
+ * The sessionId of POST /sessions/revoke's body, or null. The body is read as readJsonObject reads it; it must hold an
+ * object whose only member is sessionId, a session id of 22 base64url characters, written once and with no escape
+ * sequence. Whitespace between JSON tokens is allowed.
+ */
+async function readRevokeBody(request: Request): Promise<string | null> {
+  const body = await readJsonObject(request);
+  if (body === null) return null;
+  const { text, record } = body;
+  const members = Object.keys(record);
   if (members.length !== 1 || members[0] !== "sessionId") return null;
-  const sessionId: unknown = (parsed as Record<string, unknown>).sessionId;
+  const sessionId: unknown = record.sessionId;
   if (!isId22(sessionId)) return null;
   // JSON.parse keeps the last of a repeated key, so {"sessionId":X,"sessionId":Y} would read as Y while anything in
   // front of this code that reads the first sees X. The key and a valid value hold no whitespace and need no escape,
@@ -301,8 +372,9 @@ async function readRevokeBody(request: Request): Promise<string | null> {
 
 /**
  * GET {basePath}/me: the caller's user, linked accounts and session, built field by field from getSelf. 200
- * {user: {id, displayName, avatarUrl, publicMetadata, createdAt}, accounts: [{provider, login, linkedAt}], session:
- * {id, expiresAt}}, times in milliseconds since the epoch; privateMetadata is never read into the body. Refusals: 401
+ * {user: {id, displayName, avatarUrl, publicMetadata, createdAt}, accounts: [{provider, providerUserId, login,
+ * linkedAt}], session: {id, expiresAt}}, times in milliseconds since the epoch; privateMetadata, an email and anything
+ * of an auth event are never read into the body. Refusals: 401
  * unauthenticated, 429 rate_limited (self_read per address, with Retry-After), 401 session_ended, 503 unavailable.
  * The handler has already matched the method and path.
  */
@@ -329,7 +401,12 @@ export async function handleMe(request: Request, ctx: SelfServiceContext): Promi
         publicMetadata: user.publicMetadata,
         createdAt: user.createdAt,
       },
-      accounts: accounts.map((account) => ({ provider: account.provider, login: account.login, linkedAt: account.linkedAt })),
+      accounts: accounts.map((account) => ({
+        provider: account.provider,
+        providerUserId: account.providerUserId,
+        login: account.login,
+        linkedAt: account.linkedAt,
+      })),
       session: { id: session.sessionId, expiresAt: session.expiresAt },
     };
     return success(body);
@@ -439,11 +516,23 @@ export async function handleRevokeAllSessions(request: Request, ctx: SelfService
 }
 
 /**
+ * True when the caller's session was reverified recently (ARC-0037). The check reads lastVerifiedAt from the session
+ * row checkSession returned in this request, with reverification.maxAgeSeconds as configured. `now` is ctx.clock(),
+ * except that a stamp ahead of it by no more than clockSkewSeconds is taken as `now` itself, since the storage clock
+ * that wrote it may run slightly ahead; a stamp further ahead is refused.
+ */
+function recentlyVerified(c: Context, caller: Caller, route: string): boolean {
+  const clockNow: unknown = c.clock();
+  if (typeof clockNow !== "number" || !Number.isFinite(clockNow)) throw new TypeError(`${route}: ctx.clock must return milliseconds`);
+  const stamp: unknown = caller.session.lastVerifiedAt;
+  const skewMs = c.config.clockSkewSeconds * 1000;
+  const now = typeof stamp === "number" && stamp > clockNow && stamp - clockNow <= skewMs ? stamp : clockNow;
+  return requireRecentVerification(caller.session, now, c.config.reverification.maxAgeSeconds).ok;
+}
+
+/**
  * POST {basePath}/account/delete: deletes the caller's account when the session's last reverification is recent
- * (ARC-0037). The check reads lastVerifiedAt from the session row checkSession returned in this request, with
- * reverification.maxAgeSeconds as configured. `now` is ctx.clock(), except that a stamp ahead of it by no more than
- * clockSkewSeconds is taken as `now` itself, since the storage clock that wrote it may run slightly ahead; a stamp
- * further ahead is refused. Without a recent reverification it is 403 reverification_required and nothing is written.
+ * (ARC-0037, recentlyVerified). Without a recent reverification it is 403 reverification_required and nothing is written.
  * Otherwise deleteUserStart (flag first, cleanup scheduled) and 200 {deleted: true} with the signed-out cookies. Other
  * refusals: 401 unauthenticated, 401 session_ended, 429 rate_limited (self_service per session), 503 unavailable.
  * The body is not read. The handler has already matched the method and path and passed the Origin check.
@@ -456,13 +545,7 @@ export async function handleDeleteAccount(request: Request, ctx: SelfServiceCont
     const caller = await checkCaller(c, claims);
     if (caller === null) return refuse(c, "session_ended");
 
-    const clockNow: unknown = c.clock();
-    if (typeof clockNow !== "number" || !Number.isFinite(clockNow)) throw new TypeError("handleDeleteAccount: ctx.clock must return milliseconds");
-    const stamp: unknown = caller.session.lastVerifiedAt;
-    const skewMs = c.config.clockSkewSeconds * 1000;
-    const now = typeof stamp === "number" && stamp > clockNow && stamp - clockNow <= skewMs ? stamp : clockNow;
-    const recent = requireRecentVerification(caller.session, now, c.config.reverification.maxAgeSeconds);
-    if (!recent.ok) return refuse(c, "reverification_required");
+    if (!recentlyVerified(c, caller, "handleDeleteAccount")) return refuse(c, "reverification_required");
     const limited = await countSelfService(c, caller);
     if (limited !== null) return limited;
 
@@ -471,5 +554,131 @@ export async function handleDeleteAccount(request: Request, ctx: SelfServiceCont
     // this session with it, so the answer is the same as for the request that started it.
     if (deleted?.outcome === "started" || deleted?.outcome === "already_deleted") return success({ deleted: true }, c.cookies.signedOut());
     return refuse(c, "session_ended");
+  });
+}
+
+/** The provider account an unlink body names. */
+interface UnlinkTarget {
+  readonly provider: string;
+  readonly providerUserId: string;
+}
+
+/**
+ * POST /account/unlink's body, or null: an object with exactly the members provider, a provider id, and
+ * providerUserId, text of 1 to 255 characters, each written once, read as readJsonObject reads it.
+ */
+async function readUnlinkBody(request: Request): Promise<UnlinkTarget | null> {
+  const body = await readJsonObject(request);
+  if (body === null || !hasExactly(body.record, ["provider", "providerUserId"]) || !writtenOnce(body)) return null;
+  const { provider, providerUserId } = body.record;
+  if (typeof provider !== "string" || !PROVIDER_ID.test(provider)) return null;
+  if (typeof providerUserId !== "string" || providerUserId.length === 0 || providerUserId.length > MAX_PROVIDER_USER_ID_LENGTH) return null;
+  return { provider, providerUserId };
+}
+
+/**
+ * POST {basePath}/account/unlink with the JSON body {provider, providerUserId} (ARC-0048): removes one of the caller's
+ * linked accounts while another remains. The token and checkSession, then the body (400 invalid_request), then a recent
+ * reverification (403 reverification_required, nothing written), then one self_service hit, then unlinkAccount for the
+ * user id checkSession confirmed. An account that does not exist and another user's get the same 404 not_found; the
+ * caller's last account is 400 invalid_request; otherwise the row is deleted, users.email follows the earliest-linked
+ * account that remains, account_unlinked is recorded, and the answer is 200 {done: true}. Unlinking does not use up the
+ * reverification. Other refusals: 401 unauthenticated, 401 session_ended, 429 rate_limited (self_service per session),
+ * 503 unavailable. The handler has already matched the method and path and passed the Origin check.
+ */
+export async function handleUnlinkAccount(request: Request, ctx: SelfServiceContext): Promise<Response> {
+  const c = readContext(request, ctx, "handleUnlinkAccount");
+  return guarded(c, async () => {
+    const claims = await verifyBearer(request, c);
+    if (claims === null) return refuse(c, "unauthenticated");
+    const caller = await checkCaller(c, claims);
+    if (caller === null) return refuse(c, "session_ended");
+    const target = await readUnlinkBody(request);
+    if (target === null) return refuse(c, "invalid_request");
+    if (!recentlyVerified(c, caller, "handleUnlinkAccount")) return refuse(c, "reverification_required");
+    const limited = await countSelfService(c, caller);
+    if (limited !== null) return limited;
+
+    const result = await c.storage.unlinkAccount(caller.userId, target);
+    switch (result?.outcome) {
+      case "unlinked":
+        return success({ done: true });
+      case "not_found":
+        return refuse(c, "not_found");
+      case "last_account":
+        return refuse(c, "invalid_request");
+      default:
+        throw new Error("unlinkAccount gave an outcome the storage interface does not name");
+    }
+  });
+}
+
+/** What the link start takes besides a self-service route's context: the route's provider and the sealing pieces. */
+export interface LinkStartContext extends SelfServiceContext {
+  /** The route's provider: one of config.providers, the very object the config holds. */
+  readonly provider: Provider;
+  /** The auth-role secrets, whose providerCredentials gives the route's client id. */
+  readonly secrets: AuthSecrets;
+  /** The oauth cookie's sealing key: deriveOAuthFlowKey(secrets.masterSecret()). */
+  readonly flowKey: CryptoKey;
+  /** createCookies(config); the link start uses signedOut, oauth and names. */
+  readonly cookies: Pick<AuthCookieJar, "signedOut" | "oauth" | "names">;
+}
+
+/** The redirect of the link start's body, or null: an object whose only member is redirect, text written once. */
+async function readLinkBody(request: Request): Promise<string | null> {
+  const body = await readJsonObject(request);
+  if (body === null || !hasExactly(body.record, ["redirect"]) || !writtenOnce(body)) return null;
+  const { redirect } = body.record;
+  return typeof redirect === "string" ? redirect : null;
+}
+
+/**
+ * POST {basePath}/{provider}/link with the JSON body {redirect} (ARC-0048, review 11 section F): starts a link of an
+ * account at the route's provider to the caller's user. The token and checkSession (401), then the body (400
+ * invalid_request), then a recent reverification (403 reverification_required, nothing written), then one self_service
+ * hit (429). The redirect must be a relative path, as for a reverification; another value falls back to afterSignInUrl
+ * with no bucket and no event. Then one attempt is sealed with intent link and the caller's session id, the provider
+ * asked to reauthenticate, and the answer is 200 {url}, the provider's authorize URL, with the oauth cookie. Starting a
+ * link does not use up the reverification; completing one does (linkAccount). A provider whose authorizationUrl fails
+ * is oauth_failed with no cookie. The handler has already matched the method and path and passed the Origin check.
+ */
+export async function handleLinkStart(request: Request, ctx: LinkStartContext): Promise<Response> {
+  const c = readContext(request, ctx, "handleLinkStart");
+  const provider: unknown = ctx.provider;
+  const secrets: unknown = ctx.secrets;
+  const flowKey: unknown = ctx.flowKey;
+  const cookies = c.cookies as LinkStartContext["cookies"];
+  if (!c.config.providers.some((listed) => listed === provider)) throw fault("handleLinkStart", "ctx.provider", "one of the config's providers");
+  if (!isAuthSecrets(secrets)) throw fault("handleLinkStart", "ctx.secrets", "the auth-role object from fromEnv");
+  if (!(flowKey instanceof CryptoKey) || flowKey.algorithm.name !== "AES-GCM") throw fault("handleLinkStart", "ctx.flowKey", "the key from deriveOAuthFlowKey");
+  requireFunction((cookies as Record<string, unknown>).oauth, "handleLinkStart", "ctx.cookies.oauth");
+  const oauthCookieName: unknown = (cookies.names as { readonly oauth?: unknown } | undefined)?.oauth;
+  if (typeof oauthCookieName !== "string" || oauthCookieName.length === 0) throw fault("handleLinkStart", "ctx.cookies.names", "the jar's cookie names");
+  const routeProvider = provider as Provider;
+  const credentials = secrets.providerCredentials(routeProvider.id);
+  if (credentials === null) throw fault("handleLinkStart", "ctx.secrets", "holding credentials for the route's provider");
+
+  return guarded(c, async () => {
+    const claims = await verifyBearer(request, c);
+    if (claims === null) return refuse(c, "unauthenticated");
+    const caller = await checkCaller(c, claims);
+    if (caller === null) return refuse(c, "session_ended");
+    const given = await readLinkBody(request);
+    if (given === null) return refuse(c, "invalid_request");
+    if (!recentlyVerified(c, caller, "handleLinkStart")) return refuse(c, "reverification_required");
+    const limited = await countSelfService(c, caller);
+    if (limited !== null) return limited;
+
+    const { target } = validateRedirect(given, { config: c.config, relativeOnly: true });
+    const attempt = await sealAttempt(
+      { config: c.config, provider: routeProvider, credentials, flow: { key: flowKey, cookieName: oauthCookieName, nowMs: c.clock() } },
+      { redirect: target, intent: "link", sessionId: caller.sessionId },
+    );
+    if (attempt === null) {
+      c.logger("oauth.provider_failed", "oauth_failed");
+      return refuse(c, "oauth_failed");
+    }
+    return success({ url: attempt.location }, [cookies.oauth(attempt.sealed)]);
   });
 }
