@@ -1936,8 +1936,8 @@
         {
           "id": "ARC-0010",
           "relation": "implements",
-          "reviewed_revision": 15,
-          "review_note": "Read ARC-0010 r15 (records pass 14): the link start is its own route, POST {basePath}/{provider}/link, and a provider start with intent=link is 400 invalid_request (review 11 section F). No change needed here."
+          "reviewed_revision": 16,
+          "review_note": "Read ARC-0010 r16: the hub's token route is exempt from the allowedOrigins comparison and applies its own Origin rule (ARC-0051); every other POST is unchanged; this implemented item is unchanged."
         },
         {
           "id": "ARC-0026",
@@ -4142,8 +4142,8 @@
         {
           "id": "ARC-0010",
           "relation": "implements",
-          "reviewed_revision": 15,
-          "review_note": "Read ARC-0010 r15 (records pass 14): the link start is its own route, POST {basePath}/{provider}/link, and a provider start with intent=link is 400 invalid_request (review 11 section F). No change needed here."
+          "reviewed_revision": 16,
+          "review_note": "Read ARC-0010 r16: the hub's token route is exempt from the allowedOrigins comparison and applies its own Origin rule (ARC-0051); every other POST is unchanged; this implemented item is unchanged."
         },
         {
           "id": "ARC-0012",
@@ -19728,8 +19728,8 @@
         {
           "id": "ARC-0010",
           "relation": "implements",
-          "reviewed_revision": 15,
-          "review_note": "Read ARC-0010 r15 (records pass 14): the link start is its own route, POST {basePath}/{provider}/link, and a provider start with intent=link is 400 invalid_request (review 11 section F). No change needed here."
+          "reviewed_revision": 16,
+          "review_note": "Read ARC-0010 r16: the hub's token route is exempt from the allowedOrigins comparison and applies its own Origin rule (ARC-0051); every other POST is unchanged; this implemented item is unchanged."
         },
         {
           "id": "ARC-0011",
@@ -20830,8 +20830,8 @@
         {
           "id": "ARC-0042",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Read ARC-0042 r2 (records pass 14): the link intent is sealed only by the POST link start, and reauthenticatedAfter is set for link as for reverify; the nonce is unchanged. No change needed here."
+          "reviewed_revision": 3,
+          "review_note": "Read ARC-0042 r3: the optional rerunStartedAt, only for a reverify attempt (review 12 section 10 point 6); the other members are unchanged; this implemented item is unchanged."
         },
         {
           "id": "ARC-0043",
@@ -21544,8 +21544,8 @@
         {
           "id": "ARC-0042",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Read ARC-0042 r2 (records pass 14): the link intent sealed only by the POST link start; carried here."
+          "reviewed_revision": 3,
+          "review_note": "Read ARC-0042 r3: the optional rerunStartedAt, only for a reverify attempt (review 12 section 10 point 6); the other members are unchanged; this implemented item is unchanged."
         },
         {
           "id": "IMP-0062",
