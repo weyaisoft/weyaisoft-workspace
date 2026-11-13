@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0002",
-  "revision": 26,
+  "revision": 27,
   "document": "product_requirements",
   "status": "accepted",
   "title": "Product Requirements",
@@ -4783,10 +4783,10 @@
     },
     {
       "id": "REQ-0065",
-      "revision": 6,
+      "revision": 7,
       "kind": "requirement",
       "title": "Reverification before account deletion",
-      "description": "POST {basePath}/account/delete succeeds only when the session's lastVerifiedAt is set and within reverification.maxAgeSeconds (default 600); a new session starts with it unset, so a session fresh from sign-in is refused (review 4 ruling 2). Otherwise it returns 403 reverification_required; the UI sends the user through the provider again with intent reverify and then asks for one more confirm click before it retries (REQ-0028). Reverification start verifies the MAC of each refresh value naming the session in uat and passes the valid ones to one named storage operation (REQ-0081); it accepts a current-generation token whose nonce hash the row holds, or the previous one inside the grace window; any valid superseded token is reuse and revokes the session, even beside a live one (REQ-0009, review 7 ruling A); with no valid candidate it refuses and makes no storage call. It rotates and issues nothing. It sends prompt=select_account to GitHub, so the round trip is not completely silent. The callback refuses a GitHub account that is not linked to the session's user and leaves the session untouched. On success it stamps lastVerifiedAt on the existing session and neither replaces nor revokes it (REQ-0007); only this callback sets lastVerifiedAt, and only when its authorize request carried prompt=select_account. Review 3 calls the stamp reverifiedAt; the records keep the name lastVerifiedAt. The check reads the session row, not a token claim: Clerk's fva claim changes every minute, and Convex had to strip it to stop queries re-running. Review 1 applies reverification to account deletion and names no other action; review 11 also puts behind it Connect account and unlinking (REQ-0096) and the admin ban, unban and delete (REQ-0099), each with the same flow (REQ-0028). Reverification is only as strong as the user's GitHub session. A script on the app origin can still navigate the browser to reverification; the account picker then needs a real click on github.com, so this limits script injection but does not defeat it (REQ-0082). Check: at reverify start, a superseded token with a valid MAC outside the grace window revokes the session, and junk alone makes no storage call; a callback with an unlinked GitHub account changes nothing; a successful reverification keeps the session id and updates lastVerifiedAt; the authorize URL carries prompt=select_account; a session fresh from sign-in is refused by account deletion with reverification_required. Review 11 A7: the prompt is the provider's own (prompt=select_account for github(), prompt=login with max_age=0 for oidc(), none for oauth2(), REQ-0097), and the sealed intent reverify, not a particular prompt value, is what allows lastVerifiedAt to be set; the callback refuses a provider account that is not linked to the session's user, whichever provider it is.",
+      "description": "POST {basePath}/account/delete succeeds only when the session's lastVerifiedAt is set and within reverification.maxAgeSeconds (default 600); a new session starts with it unset, so a session fresh from sign-in is refused (review 4 ruling 2). Otherwise it returns 403 reverification_required; the UI sends the user through the provider again with intent reverify and then asks for one more confirm click before it retries (REQ-0028). Reverification start verifies the MAC of each refresh value naming the session in uat and passes the valid ones to one named storage operation (REQ-0081); it accepts a current-generation token whose nonce hash the row holds, or the previous one inside the grace window; any valid superseded token is reuse and revokes the session, even beside a live one (REQ-0009, review 7 ruling A); with no valid candidate it refuses and makes no storage call. It rotates and issues nothing. It sends prompt=select_account to GitHub, so the round trip is not completely silent. The callback refuses a GitHub account that is not linked to the session's user and leaves the session untouched. On success it stamps lastVerifiedAt on the existing session and neither replaces nor revokes it (REQ-0007); only this callback sets lastVerifiedAt to a time, and only when its authorize request carried prompt=select_account; a completed link (REQ-0096) clears it, so one reverification covers one link (review 11 section F point 2). Review 3 calls the stamp reverifiedAt; the records keep the name lastVerifiedAt. The check reads the session row, not a token claim: Clerk's fva claim changes every minute, and Convex had to strip it to stop queries re-running. Review 1 applies reverification to account deletion and names no other action; review 11 also puts behind it Connect account and unlinking (REQ-0096) and the admin ban, unban and delete (REQ-0099), each with the same flow (REQ-0028). Reverification is only as strong as the user's GitHub session. A script on the app origin can still navigate the browser to reverification; the account picker then needs a real click on github.com, so this limits script injection but does not defeat it (REQ-0082). Check: at reverify start, a superseded token with a valid MAC outside the grace window revokes the session, and junk alone makes no storage call; a callback with an unlinked GitHub account changes nothing; a successful reverification keeps the session id and updates lastVerifiedAt; the authorize URL carries prompt=select_account; a session fresh from sign-in is refused by account deletion with reverification_required. Review 11 A7: the prompt is the provider's own (prompt=select_account for github(), prompt=login with max_age=0 for oidc(), none for oauth2(), REQ-0097), and the sealed intent reverify, not a particular prompt value, is what allows lastVerifiedAt to be set; the callback refuses a provider account that is not linked to the session's user, whichever provider it is.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -4886,6 +4886,10 @@
         {
           "revision": 6,
           "summary": "Review 11 A6, A7, B3 and addendum B8 (BRN-0074 to BRN-0076): reverification also guards linking, unlinking and the admin ban, unban and delete, and each provider kind sends its own reauthentication prompt (REQ-0097)."
+        },
+        {
+          "revision": 7,
+          "summary": "Records pass 14, lead addition: review 11 section F point 2. Only the reverify callback sets lastVerifiedAt to a time; a completed link clears it, as merged in 143b769 (packages/core/src/storage/flows/link.ts)."
         }
       ],
       "evidence": []
@@ -7346,10 +7350,10 @@
     },
     {
       "id": "REQ-0096",
-      "revision": 1,
+      "revision": 2,
       "kind": "requirement",
       "title": "Two providers, one person: separate users and explicit linking only",
-      "description": "A sign-in through a provider account that is not linked to any user creates a new user, even when another user has the same email (review 11 A6). Linking is explicit only: a signed-in user chooses Connect account in UserProfile and picks a provider; this is behind reverification (REQ-0065) and goes through the provider with the sealed-cookie intent link carrying the session id. The callback links the provider account to the session's user, and is refused, changing nothing, when that provider account already belongs to another user. A signed-in user may unlink an account while at least one other account remains. Linking records the event account_linked and unlinking account_unlinked, each naming the user, the provider and providerUserId, with no session id (review 11 section D). Unlinking the last remaining account is refused. Linking never uses an email. Check: two sign-ins with the same email through two providers make two users; Connect account without fresh verification asks for reverification first; a link to a provider account owned by another user is refused and changes nothing; after a link, signing in through either account reaches the same user; unlinking the last account is refused; each link and unlink records its event with the user, the provider and providerUserId and no session id.",
+      "description": "A sign-in through a provider account that is not linked to any user creates a new user, even when another user has the same email (review 11 A6). Linking is explicit only: a signed-in user chooses Connect in UserProfile and picks a provider; this is behind reverification (REQ-0065). The link starts with a same-origin POST, POST {basePath}/{provider}/link, behind the Origin check, the Bearer access token, a live session, a reverification within the window and the self_service bucket; it answers 200 with the provider's authorize URL and the sealed sign-in cookie carrying intent link and the session id. A GET start with intent=link is refused with 400 invalid_request (review 11 section F). Reason, from section F: with a GET start, another site could navigate a freshly reverified user's browser to it and attach the account that browser is signed in to at the provider, possibly the attacker's; another site can neither send the Bearer token nor pass the Origin check. The callback links the provider account to the sealed session's user only while that session is live, its user neither banned nor deleted, and the reverification still recent; it is refused, changing nothing, when that provider account belongs to another user or the user already holds another account at that provider (one account per provider per user); the same account again changes nothing. A link creates, switches and rotates no session, and a completed link uses up the reverification, so a second link needs a fresh one. oauth2() providers may be linked: the return carries evo_linked=1 and UserProfile names the connected account, so a wrong one can be disconnected at once. A signed-in user may unlink an account while at least one other account remains. Linking records the event account_linked and unlinking account_unlinked, each naming the user, the provider and providerUserId, with no session id (review 11 section D). Unlinking the last remaining account is refused. Linking never uses an email. Check: two sign-ins with the same email through two providers make two users; Connect without fresh verification asks for reverification first; a POST link start from another origin or without the access token is refused and a GET start with intent=link is 400; a link to a provider account owned by another user, or a second account at a provider the user already has one at, is refused and changes nothing; after a link, signing in through either account reaches the same user and a second link asks for reverification again; after a link the profile shows which account was connected; unlinking the last account is refused; each link and unlink records its event with the user, the provider and providerUserId and no session id.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -7406,8 +7410,8 @@
         {
           "id": "REQ-0065",
           "relation": "derives_from",
-          "reviewed_revision": 6,
-          "review_note": "Read REQ-0065 r6: linking and unlinking sit behind the reverification of REQ-0065."
+          "reviewed_revision": 7,
+          "review_note": "Read REQ-0065 r7 (records pass 14): only the reverify callback sets lastVerifiedAt to a time, and a completed link clears it (review 11 section F point 2). No change needed here."
         }
       ],
       "evidence": [],
@@ -7415,6 +7419,10 @@
         {
           "revision": 1,
           "summary": "Added for review 11 (records pass 10); the lead accepted it on the spec author's rulings in review 11 under DEC-0010, as IMP-0004 did for phase 1."
+        },
+        {
+          "revision": 2,
+          "summary": "Records pass 14: review 11 section F (the link start is a same-origin POST; the GET start refuses intent=link; a completed link uses up the reverification; one account per provider per user; oauth2() providers linked with evo_linked=1 and the Connected line), with its reason and checks."
         }
       ]
     },
@@ -7486,8 +7494,8 @@
         {
           "id": "REQ-0065",
           "relation": "derives_from",
-          "reviewed_revision": 6,
-          "review_note": "Read REQ-0065 r6: extends REQ-0065's reverification to the new provider kinds."
+          "reviewed_revision": 7,
+          "review_note": "Read REQ-0065 r7 (records pass 14): only the reverify callback sets lastVerifiedAt to a time, and a completed link clears it (review 11 section F point 2). No change needed here."
         },
         {
           "id": "REQ-0093",
@@ -7634,8 +7642,8 @@
         {
           "id": "REQ-0065",
           "relation": "derives_from",
-          "reviewed_revision": 6,
-          "review_note": "Read REQ-0065 r6: ban, unban and delete use the reverification of REQ-0065."
+          "reviewed_revision": 7,
+          "review_note": "Read REQ-0065 r7 (records pass 14): only the reverify callback sets lastVerifiedAt to a time, and a completed link clears it (review 11 section F point 2). No change needed here."
         },
         {
           "id": "REQ-0017",
@@ -7662,10 +7670,10 @@
     },
     {
       "id": "REQ-0100",
-      "revision": 2,
+      "revision": 3,
       "kind": "requirement",
       "title": "What an admin can read",
-      "description": "The admin reads (review 11 B4, addendum B8). Users: pages of at most LIST_USERS_PAGE_LIMIT (100), each entry {id, displayName, avatarUrl, email?, createdAt, bannedAt, login?, providers, isAdmin}, with nextCursor: login is the primary account's login (the earliest-linked account, the rule the events users map uses; absent when the user has no account or the account has no login), providers the distinct provider ids of the user's accounts in linking order (two accounts at one provider list its id once), and isAdmin is computed in the route from admins.userIds, whose list never leaves the server (review 11 section E); the same entry serves the plain list, the banned list and a search. An exact search names its one field with searchBy, which is required whenever search is given: id matches the stored user id exactly, and login and email match through indexed equality on the lowercase forms of the accounts' login and email, the term put in the same form, so letter case does not matter (review 11 section D); only that field is matched and there is no path that matches all three; a search without searchBy, a searchBy without a search, or any other value of searchBy is 400 invalid_request (review 11 section E); there is no prefix or partial match, and a search takes no cursor; and a filter for banned users, which combines with the search by AND, so it applies to the search's results too. User detail: the server API's view of the user without privateMetadata (id, displayName, avatarUrl, email, createdAt, bannedAt and publicMetadata), the linked accounts {provider, login, email, emailVerified, linkedAt}, and isAdmin. A user's sessions: live only, at most 100, each {sessionId, createdAt, expiresAt, userAgent}, with truncated as GET /sessions gives it. Events, per user (those whose userId is the user) and site-wide, newest first, 100 per page with nextCursor, each {type, at, userId?, sessionId?, reason?, actorUserId?}, and provider and providerUserId on account_linked and account_unlinked (added with linking, REQ-0096); each events response also carries users: { [id]: { displayName, login? } } for every user id and actor id on that page, where login is that user's primary account's login; a deleted user is absent from the map, and the map holds nothing else. Private metadata is never shown. (The entry fields of the user list, userId on events and the cursor form are chosen by the records pass; the userId field is what B8 names.) Check: a page holds at most 100 users and its cursor reaches the rest; an exact id, login or email, named by searchBy, finds the user, a login or email in other letter case finds it too, a prefix of it finds nothing, and a search without searchBy, a searchBy without a search or another searchBy value is 400 invalid_request; each list entry carries login (when there is one), providers and isAdmin, and email when the user has one; search plus the banned filter returns only banned matches; user detail has no privateMetadata key; sessions lists only live ones; a site-wide events page names its users and actors in users, a deleted user is absent from it, and no entry of users has a field other than displayName and login.",
+      "description": "The admin reads (review 11 B4, addendum B8). Users: pages of at most LIST_USERS_PAGE_LIMIT (100), each entry {id, displayName, avatarUrl, email?, createdAt, bannedAt, login?, providers, isAdmin}, with nextCursor: login is the primary account's login (the earliest-linked account, the rule the events users map uses; absent when the user has no account or the account has no login), providers the distinct provider ids of the user's accounts in linking order (each id once: a sign-in or a link can no longer give a user two accounts at one provider, since linking allows one account per provider per user (REQ-0096), but the storage interface itself does not refuse such a row, so a row written outside the flows still lists its provider once), and isAdmin is computed in the route from admins.userIds, whose list never leaves the server (review 11 section E); the same entry serves the plain list, the banned list and a search. An exact search names its one field with searchBy, which is required whenever search is given: id matches the stored user id exactly, and login and email match through indexed equality on the lowercase forms of the accounts' login and email, the term put in the same form, so letter case does not matter (review 11 section D); only that field is matched and there is no path that matches all three; a search without searchBy, a searchBy without a search, or any other value of searchBy is 400 invalid_request (review 11 section E); there is no prefix or partial match, and a search takes no cursor; and a filter for banned users, which combines with the search by AND, so it applies to the search's results too. User detail: the server API's view of the user without privateMetadata (id, displayName, avatarUrl, email, createdAt, bannedAt and publicMetadata), the linked accounts {provider, login, email, emailVerified, linkedAt}, and isAdmin. A user's sessions: live only, at most 100, each {sessionId, createdAt, expiresAt, userAgent}, with truncated as GET /sessions gives it. Events, per user (those whose userId is the user) and site-wide, newest first, 100 per page with nextCursor, each {type, at, userId?, sessionId?, reason?, actorUserId?}, and provider and providerUserId on account_linked and account_unlinked (added with linking, REQ-0096); each events response also carries users: { [id]: { displayName, login? } } for every user id and actor id on that page, where login is that user's primary account's login; a deleted user is absent from the map, and the map holds nothing else. Private metadata is never shown. (The entry fields of the user list, userId on events and the cursor form are chosen by the records pass; the userId field is what B8 names.) Check: a page holds at most 100 users and its cursor reaches the rest; an exact id, login or email, named by searchBy, finds the user, a login or email in other letter case finds it too, a prefix of it finds nothing, and a search without searchBy, a searchBy without a search or another searchBy value is 400 invalid_request; each list entry carries login (when there is one), providers and isAdmin, and email when the user has one; search plus the banned filter returns only banned matches; user detail has no privateMetadata key; sessions lists only live ones; a site-wide events page names its users and actors in users, a deleted user is absent from it, and no entry of users has a field other than displayName and login.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -7751,6 +7759,10 @@
         {
           "revision": 2,
           "summary": "Records pass 13: the spec author's rulings on the admin list (review 11 section E): each user list entry carries login?, providers and isAdmin, and searchBy (id, login or email) is required with every search, exactly one field matched."
+        },
+        {
+          "revision": 3,
+          "summary": "Records pass 14: the remark about two accounts at one provider now says that linking allows one account per provider per user (review 11 section F) and that the distinct rule still covers a row the storage interface accepts outside the flows (packages/core/src/storage/flows/admin.ts userEntry, as merged)."
         }
       ]
     },
@@ -7992,8 +8004,8 @@
         {
           "id": "REQ-0100",
           "relation": "derives_from",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0100 r2 (records pass 13): each user list entry carries login?, providers and isAdmin, and searchBy (id, login or email) is required with every search, exactly one field matched, 400 otherwise (review 11 section E); no change needed here."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0100 r3 (records pass 14): the remark on two accounts at one provider now says linking allows one per provider and the distinct rule still covers a row written outside the flows; the list entry is unchanged. No change needed here."
         },
         {
           "id": "REQ-0101",
@@ -8203,8 +8215,8 @@
         {
           "id": "REQ-0100",
           "relation": "derives_from",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0100 r2 (records pass 13): each user list entry carries login?, providers and isAdmin, and searchBy (id, login or email) is required with every search, exactly one field matched, 400 otherwise (review 11 section E); no change needed here."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0100 r3 (records pass 14): the remark on two accounts at one provider now says linking allows one per provider and the distinct rule still covers a row written outside the flows; the list entry is unchanged. No change needed here."
         },
         {
           "id": "REQ-0101",
@@ -8224,6 +8236,844 @@
         {
           "revision": 1,
           "summary": "Added for review 11 (records pass 10); the lead accepted it on the spec author's rulings in review 11 under DEC-0010, as IMP-0004 did for phase 1."
+        }
+      ]
+    },
+    {
+      "id": "REQ-0105",
+      "revision": 1,
+      "kind": "requirement",
+      "title": "The shared sign-in server (hub): an OpenID provider apps sign in through, keeping their own sessions and users",
+      "description": "An Evo Auth deployment can run in hub mode (review 12 sections 1 and 2): it is then also a small OpenID Connect provider that the owner's other Evo Auth apps sign in through. It is the existing app shape, a Start app plus Convex behind the proxy, with hub mode switched on. It signs people in with its own providers through the existing sign-in, sessions and cookies, and answers an app's authorization request with a code that the app's server exchanges for an id_token. An app that signs in through the hub keeps its own users, sessions, cookies and access tokens, exactly as with any other provider: nothing of the hub's session crosses to the app and no cross-site cookie is used, so the app can still run on its own (REQ-0110). Beside the existing JWKS the hub has three routes, GET {basePath}/oidc/authorize, POST {basePath}/oidc/token and GET {basePath}/.well-known/openid-configuration, and no user-info endpoint: the claims travel in the id_token. Which providers the hub starts with and where it is hosted are the owner's calls (BRN-0084: the author suggests GitHub only at first, Google once a Google sign-in app exists on his account, and a subdomain of a domain he owns, raised when the hub is ready to deploy). Phase 2's standalone Node and SQLite server is not needed for the hub and stays after it. The hub is neither OIDC enterprise SSO nor a satellite-domain setup (REQ-0040, REQ-0070): it is one Evo Auth deployment that the owner's own apps list as an oidc() provider. Check: with the hub running, open its {basePath}/.well-known/openid-configuration and see its issuer, the authorize and token endpoints and the JWKS address; sign in to an app through the hub and see the app's own session cookies on the app's origin and the hub's cookies only on the hub's origin.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0022",
+        "BRN-0034",
+        "BRN-0039",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0084"
+      ],
+      "links": [
+        {
+          "id": "BRN-0082",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0082 r1: the owner's idea, a shared sign-in server with a fallback."
+        },
+        {
+          "id": "BRN-0083",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0083 r1: review 12, the spec author's design of the hub; section 1 and 2 is what this states."
+        },
+        {
+          "id": "BRN-0084",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0084 r1: the providers at first and the hosting are the owner's calls; kept as his."
+        },
+        {
+          "id": "REQ-0092",
+          "relation": "derives_from",
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0092 r2: an app lists the hub as one more provider by configuration."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Drafted from review 12 (.design/evo-auth-spec-review-12.md) in records pass 14, deriving from BRN-0082, BRN-0083 and BRN-0084. Draft: accepted when the owner confirms the lead's reading of \"so server plus fallback.\" (BRN-0082)."
+        }
+      ]
+    },
+    {
+      "id": "REQ-0106",
+      "revision": 2,
+      "kind": "requirement",
+      "title": "Hub: no per-app setup, and the list of sites that may use it",
+      "description": "An app needs no registration at the hub (review 12 section 3): its client id is its own origin (scheme, host and port), it is a public client with no client secret, and PKCE with S256 is required. The hub decides which apps may use it with one setting, hub.allowedClients: exact origins; single-label wildcards such as https://*.example.com, where the star stands for exactly one label; and http://localhost or http://127.0.0.1, which match any port. It is empty by default, which refuses every app. Reason: without the list any site could use the owner's GitHub and Google apps to sign people in and receive their identity. Which sites the owner's hub allows is his call (BRN-0084: the author suggests every subdomain of his domain plus localhost, which stands until he says otherwise). The hub's own origin is always refused, whatever the list says (review 12 section 9). The redirect_uri must be on the client id's origin. A request whose client id is not a bare origin, is http on a host other than localhost or 127.0.0.1, or is not on the list, or whose redirect_uri is not on its origin, is refused on the hub: the person sees the hub's sign-in page with the error invalid_request, and nothing is sent to the requesting site. Check: with the list empty, start a sign-in from an app and see the refusal on the hub; add the app's origin and see the same sign-in complete; start one from an origin the list does not name and see the refusal on the hub, with no redirect to that origin.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0020",
+        "BRN-0022",
+        "BRN-0037",
+        "BRN-0039",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0084"
+      ],
+      "links": [
+        {
+          "id": "BRN-0083",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0083 r1: review 12, the spec author's design of the hub; section 3 is what this states."
+        },
+        {
+          "id": "BRN-0084",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0084 r1: which sites may use the hub is the owner's call; the default is not fixed here."
+        },
+        {
+          "id": "REQ-0016",
+          "relation": "derives_from",
+          "reviewed_revision": 6,
+          "review_note": "Read REQ-0016 r6: the redirect rule the hub keeps for its own redirects."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Drafted from review 12 (.design/evo-auth-spec-review-12.md) in records pass 14, deriving from BRN-0082, BRN-0083 and BRN-0084. Draft: accepted when the owner confirms the lead's reading of \"so server plus fallback.\" (BRN-0082)."
+        },
+        {
+          "revision": 2,
+          "summary": "Records pass 14: review 12 section 9 (the author's rulings on the drafting's choices, master 11b2617): the hub's own origin is always refused. Still draft."
+        }
+      ]
+    },
+    {
+      "id": "REQ-0107",
+      "revision": 2,
+      "kind": "requirement",
+      "title": "Hub: an app's one line, evoHub({ url }), with init --hub and check",
+      "description": "An app signs in through the hub with one line of config (review 12 section 3): providers: [evoHub({ url })], where url is the hub's publicUrl. evoHub() is a preset over oidc() (REQ-0092) that fills in the hub's fixed endpoint paths and its issuer from url, sets the client id to the app's own origin (from publicUrl), and exchanges the code with no client secret (tokenAuth \"none\", which only this preset may use); the id_token checks of REQ-0093 apply unchanged. It discovers nothing at run time and needs no provider variables in the app. The label on its sign-in button is the owner's call (BRN-0084: the author suggests \"Sign in with Evo\"); the preset takes a label as any provider does. evo-auth init --hub <url> writes that line into the config it generates. evo-auth check compares the hub's discovery document with the preset's settings, as for any oidc() provider, prints the origin the hub must allow, and says no client secret is needed (review 12 section 9 choice 10). Check: run evo-auth init --hub with the hub's address and see the evoHub line in the new config and no provider variables for it; run evo-auth check and see the hub's discovery document compared and a line naming the app's origin for hub.allowedClients.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0022",
+        "BRN-0026",
+        "BRN-0033",
+        "BRN-0034",
+        "BRN-0035",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0084"
+      ],
+      "links": [
+        {
+          "id": "BRN-0083",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0083 r1: review 12, the spec author's design of the hub; section 3 is what this states."
+        },
+        {
+          "id": "BRN-0084",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0084 r1: the button label is the owner's call; the default is not fixed here."
+        },
+        {
+          "id": "REQ-0093",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0093 r1: the id_token checks the preset keeps."
+        },
+        {
+          "id": "REQ-0094",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0094 r1: the credential naming rule, which the preset does not need, since it has no variables."
+        },
+        {
+          "id": "REQ-0060",
+          "relation": "derives_from",
+          "reviewed_revision": 7,
+          "review_note": "Read REQ-0060 r7: init and check, which gain --hub and the hub comparison."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Drafted from review 12 (.design/evo-auth-spec-review-12.md) in records pass 14, deriving from BRN-0082, BRN-0083 and BRN-0084. Draft: accepted when the owner confirms the lead's reading of \"so server plus fallback.\" (BRN-0082)."
+        },
+        {
+          "revision": 2,
+          "summary": "Records pass 14: review 12 section 9 (the author's rulings on the drafting's choices, master 11b2617): check says no client secret is needed (choice 10). Still draft."
+        }
+      ]
+    },
+    {
+      "id": "REQ-0108",
+      "revision": 1,
+      "kind": "requirement",
+      "title": "Hub: one subject across apps, and what an app receives",
+      "description": "Every app that signs in through the hub receives the same subject for one person: the hub's user id (review 12 section 4). The id_token also carries name, preferred_username (the login), picture, email and email_verified from the hub's user and its primary account, under the display-only rules of REQ-0095: an app stores them as it stores any provider's profile and decides nothing by them. Not in this version: per-app pairwise subjects, logged as a later option for other people's hubs. Check: sign in to two apps through the hub as one person and see the same providerUserId, the hub's user id, in each app's GET /me accounts, and the person's name and login in each app's profile.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0022",
+        "BRN-0034",
+        "BRN-0039",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0082",
+        "BRN-0083"
+      ],
+      "links": [
+        {
+          "id": "BRN-0083",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0083 r1: review 12, the spec author's design of the hub; section 4 is what this states."
+        },
+        {
+          "id": "REQ-0095",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0095 r1: email is display data only; the hub's claims follow it."
+        },
+        {
+          "id": "REQ-0014",
+          "relation": "derives_from",
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0014 r3: an app keys the account by provider and providerUserId, here the hub's user id."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Drafted from review 12 (.design/evo-auth-spec-review-12.md) in records pass 14, deriving from BRN-0082, BRN-0083 and BRN-0084. Draft: accepted when the owner confirms the lead's reading of \"so server plus fallback.\" (BRN-0082)."
+        }
+      ]
+    },
+    {
+      "id": "REQ-0109",
+      "revision": 1,
+      "kind": "requirement",
+      "title": "Hub: an existing app's users move over through explicit linking, never by email",
+      "description": "An existing app's users are keyed by the provider they signed in with, so a first sign-in through the hub creates a new user in the app (review 12 section 4). A user moves over through explicit linking (REQ-0096): sign in the old way, Connect the hub account in UserProfile, and after that the old provider can be removed from the app. Nothing links, merges or picks a user by email. Check: in an app that lists github() and evoHub(), sign in with GitHub, Connect the hub account from the profile, sign out, sign in through the hub and land in the same user; sign in through the hub as a person who has not linked and see a new user, even with the same email.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0020",
+        "BRN-0022",
+        "BRN-0025",
+        "BRN-0038",
+        "BRN-0039",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0082",
+        "BRN-0083"
+      ],
+      "links": [
+        {
+          "id": "BRN-0083",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0083 r1: review 12, the spec author's design of the hub; section 4 is what this states."
+        },
+        {
+          "id": "REQ-0096",
+          "relation": "derives_from",
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0096 r2: explicit linking, the migration path, as section F has it."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Drafted from review 12 (.design/evo-auth-spec-review-12.md) in records pass 14, deriving from BRN-0082, BRN-0083 and BRN-0084. Draft: accepted when the owner confirms the lead's reading of \"so server plus fallback.\" (BRN-0082)."
+        }
+      ]
+    },
+    {
+      "id": "REQ-0110",
+      "revision": 1,
+      "kind": "requirement",
+      "title": "Hub: fallback is configuration only",
+      "description": "Fallback is configuration only (review 12 section 5): an app either runs on its own with its own providers, as today, or lists evoHub() beside its own github(), shown as two buttons. When the hub is down, its button fails with the generic oauth_failed and the other button still works. Not built, by design: automatic failover, health checks, switching providers at run time, caching hub users, and syncing users between the hub and an app. Check: in an app that lists evoHub() and github(), stop the hub, click the hub's button and see the sign-in refused with oauth_failed; click GitHub and sign in.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0014",
+        "BRN-0017",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0082",
+        "BRN-0083"
+      ],
+      "links": [
+        {
+          "id": "BRN-0083",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0083 r1: review 12, the spec author's design of the hub; section 5 is what this states."
+        },
+        {
+          "id": "BRN-0082",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0082 r1: \"server plus fallback\"; fallback as the lead read it."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Drafted from review 12 (.design/evo-auth-spec-review-12.md) in records pass 14, deriving from BRN-0082, BRN-0083 and BRN-0084. Draft: accepted when the owner confirms the lead's reading of \"so server plus fallback.\" (BRN-0082)."
+        }
+      ]
+    },
+    {
+      "id": "REQ-0111",
+      "revision": 1,
+      "kind": "requirement",
+      "title": "Hub: a banned user is refused, and hub sign-out ends only the hub session",
+      "description": "A banned hub user is refused at the hub's authorize step, which stops new sign-ins through the hub to every app (review 12 section 6). Signing out on the hub ends only the hub's own session; every app session is untouched, including the existing app sessions of a banned or deleted hub user. Not in this version: back-channel logout and propagating a deletion from the hub to apps, logged as later work. Check: ban a user on the hub and see their next sign-in to an app through the hub refused on the hub; sign out on the hub and see an app's session still signed in.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0020",
+        "BRN-0022",
+        "BRN-0039",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0045",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0082",
+        "BRN-0083"
+      ],
+      "links": [
+        {
+          "id": "BRN-0083",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0083 r1: review 12, the spec author's design of the hub; section 6 is what this states."
+        },
+        {
+          "id": "REQ-0034",
+          "relation": "derives_from",
+          "reviewed_revision": 4,
+          "review_note": "Read REQ-0034 r4: a ban takes effect quickly on the hub, as everywhere."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Drafted from review 12 (.design/evo-auth-spec-review-12.md) in records pass 14, deriving from BRN-0082, BRN-0083 and BRN-0084. Draft: accepted when the owner confirms the lead's reading of \"so server plus fallback.\" (BRN-0082)."
+        }
+      ]
+    },
+    {
+      "id": "REQ-0112",
+      "revision": 2,
+      "kind": "requirement",
+      "title": "Hub: the security properties",
+      "description": "The hub's security properties, written down before it is built (review 12 section 7). An authorization code is single use, lives at most 60 seconds, is stored only as a hash, and is bound to the client id, the exact redirect_uri, the PKCE challenge and the nonce; a reused code is refused. Only response_type=code with the query response mode: no implicit flow, and plain PKCE is refused. client_id must be a bare origin, https except on loopback, and on hub.allowedClients, and is never the hub's own origin; hub mode refuses at config validation an appId that parses as an origin, so access tokens (aud appId) and id_tokens (aud a client origin) never share an audience (review 12 section 9). nonce is required and copied into the id_token, and auth_time is always present. The hub's pages send frame-ancestors 'none'. The chooser page names the requesting origin (REQ-0113). The authorize and token routes each count refusals only, per address, 20 per 600 s, and never count a success (review 12 section 9 choice 9). The token route refuses a request whose Origin is not the client's own origin and sends no CORS headers (choice 5). prompt=login and max_age=0 rerun the upstream sign-in, so an app's reverification (REQ-0097) still means a fresh round trip at the hub's provider. id_tokens and the hub's own access tokens share the signing key and are kept apart by aud, and the access-token verifier also requires sid, which an id_token never carries. Check: run the hub refusal cases of the three-browser suite and see a client the list does not name, a redirect_uri that does not match, a code used twice, a wrong PKCE verifier and a missing nonce each refused, in Chromium, Firefox and WebKit.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0022",
+        "BRN-0025",
+        "BRN-0026",
+        "BRN-0033",
+        "BRN-0034",
+        "BRN-0035",
+        "BRN-0038",
+        "BRN-0039",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0082",
+        "BRN-0083"
+      ],
+      "links": [
+        {
+          "id": "BRN-0083",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0083 r1: review 12, the spec author's design of the hub; section 7 is what this states."
+        },
+        {
+          "id": "REQ-0097",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0097 r1: reverification through the hub keeps its meaning."
+        },
+        {
+          "id": "REQ-0019",
+          "relation": "derives_from",
+          "reviewed_revision": 11,
+          "review_note": "Read REQ-0019 r11: the two hub buckets join the rate limits."
+        },
+        {
+          "id": "REQ-0010",
+          "relation": "derives_from",
+          "reviewed_revision": 8,
+          "review_note": "Read REQ-0010 r8: the hub's access tokens, which id_tokens must never pass for."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Drafted from review 12 (.design/evo-auth-spec-review-12.md) in records pass 14, deriving from BRN-0082, BRN-0083 and BRN-0084. Draft: accepted when the owner confirms the lead's reading of \"so server plus fallback.\" (BRN-0082)."
+        },
+        {
+          "revision": 2,
+          "summary": "Records pass 14: review 12 section 9 (the author's rulings on the drafting's choices, master 11b2617): the hub's own origin is always refused by the client rule, and hub mode refuses an appId that parses as an origin, so access tokens and id_tokens never share an audience; the two buckets count refusals only, per address, 20 per 600 s (choice 9); the token route's Origin rule (choice 5). Still draft."
+        }
+      ]
+    },
+    {
+      "id": "REQ-0113",
+      "revision": 2,
+      "kind": "requirement",
+      "title": "Hub: the sign-in chooser page",
+      "description": "When the hub has more than one sign-in provider, its authorize step shows a plain sign-in chooser page: the requesting site's origin, so the person sees which site is asking, and one button per hub provider (review 12 sections 1 and 7). With one provider the hub goes straight to it, so with the suggested GitHub-only start the page is not shown. The page sends frame-ancestors 'none', is keyboard operable, meets WCAG 2.2 AA contrast with the default tokens (REQ-0029), and is built and tested for desktop width only, by the owner's UI rule. Its look needs the owner's approval of the mockup PRD/mockups/REQ-0113.html before it is built; the mockup field is set when that file exists. The page shows no name or logo supplied by the app, only the origin it validated, under a strict CSP. It has a Cancel link that returns to the app with error=access_denied and the request's state. Its refused-site state, in the same approved look, is what the hub shows for a refusal found before the redirect is validated. A user already signed in to the hub skips the chooser. Not in this version: a consent screen, since only the owner's own sites are allowed (review 12 section 9). Check: with two providers on the hub, start a sign-in from an app and see the chooser naming the app's origin with a button for each; pick one and land back in the app signed in; click Cancel and land back in the app with error=access_denied; start one from a site the hub does not list and see the refused-site state; sign in again while signed in to the hub and see no chooser; with one provider, see no chooser.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0020",
+        "BRN-0022",
+        "BRN-0039",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0045",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0082",
+        "BRN-0083"
+      ],
+      "links": [
+        {
+          "id": "BRN-0083",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0083 r1: review 12, the spec author's design of the hub; section 1 and 7 is what this states."
+        },
+        {
+          "id": "REQ-0029",
+          "relation": "derives_from",
+          "reviewed_revision": 7,
+          "review_note": "Read REQ-0029 r7: contrast, keyboard use and CSP for the page."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Drafted from review 12 (.design/evo-auth-spec-review-12.md) in records pass 14, deriving from BRN-0082, BRN-0083 and BRN-0084. Draft: accepted when the owner confirms the lead's reading of \"so server plus fallback.\" (BRN-0082)."
+        },
+        {
+          "revision": 2,
+          "summary": "Records pass 14: review 12 section 9 (the author's rulings on the drafting's choices, master 11b2617): the Cancel link, the refused-site state in the same look, no consent screen, a signed-in user skips the chooser, and no app-supplied name or logo (choice 11). Still draft."
+        }
+      ]
+    },
+    {
+      "id": "REQ-0114",
+      "revision": 1,
+      "kind": "goal",
+      "title": "Goal of the hub build: the owner's apps sign in through one shared server, with a fallback",
+      "description": "Review 12 section 8, after explicit linking (REQ-0096) and before phase 2's server: the owner starts the hub, an app whose config lists only evoHub({ url }) and has no provider variables signs people in through it, a second app does the same without asking for GitHub again, and an app that also lists its own github() still signs in when the hub is stopped. It covers REQ-0105 to REQ-0113. The owner checks it with TST-0106.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0022",
+        "BRN-0025",
+        "BRN-0026",
+        "BRN-0033",
+        "BRN-0034",
+        "BRN-0035",
+        "BRN-0037",
+        "BRN-0038",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0084"
+      ],
+      "links": [
+        {
+          "id": "BRN-0083",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0083 r1: review 12, the spec author's design of the hub; section 8 is what this states."
+        },
+        {
+          "id": "BRN-0082",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0082 r1: the owner's idea this goal delivers."
+        },
+        {
+          "id": "REQ-0105",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0105 r1: part of the hub build."
+        },
+        {
+          "id": "REQ-0106",
+          "relation": "derives_from",
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0106 r2 (records pass 14, review 12 section 9): the hub's own origin is always refused; carried here where this item states the same thing."
+        },
+        {
+          "id": "REQ-0107",
+          "relation": "derives_from",
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0107 r2 (records pass 14, review 12 section 9): check says no client secret is needed; carried here where this item states the same thing."
+        },
+        {
+          "id": "REQ-0108",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0108 r1: part of the hub build."
+        },
+        {
+          "id": "REQ-0109",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0109 r1: part of the hub build."
+        },
+        {
+          "id": "REQ-0110",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0110 r1: part of the hub build."
+        },
+        {
+          "id": "REQ-0111",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0111 r1: part of the hub build."
+        },
+        {
+          "id": "REQ-0112",
+          "relation": "derives_from",
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0112 r2 (records pass 14, review 12 section 9): the hub's own origin, an appId that is not an origin, refusal-only buckets per address and the token route's Origin rule; carried here where this item states the same thing."
+        },
+        {
+          "id": "REQ-0113",
+          "relation": "derives_from",
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0113 r2 (records pass 14, review 12 section 9): Cancel, the refused-site state, no consent screen, the signed-in skip, no app-supplied name or logo; carried here where this item states the same thing."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Drafted from review 12 (.design/evo-auth-spec-review-12.md) in records pass 14, deriving from BRN-0082, BRN-0083 and BRN-0084. Draft: accepted when the owner confirms the lead's reading of \"so server plus fallback.\" (BRN-0082)."
         }
       ]
     }

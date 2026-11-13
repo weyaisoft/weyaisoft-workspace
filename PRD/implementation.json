@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 41,
+  "revision": 42,
   "document": "implementation_plan",
   "status": "accepted",
   "title": "Implementation Plan",
@@ -1936,8 +1936,8 @@
         {
           "id": "ARC-0010",
           "relation": "implements",
-          "reviewed_revision": 14,
-          "review_note": "Read ARC-0010 r14: review 11 adds the admin routes, POST /account/unlink and intent=link to the route table. This item is implemented and stays as built; the change is built by the review 11 tasks (IMP-0057 to IMP-0063), which name the files they change."
+          "reviewed_revision": 15,
+          "review_note": "Read ARC-0010 r15 (records pass 14): the link start is its own route, POST {basePath}/{provider}/link, and a provider start with intent=link is 400 invalid_request (review 11 section F). No change needed here."
         },
         {
           "id": "ARC-0026",
@@ -4142,8 +4142,8 @@
         {
           "id": "ARC-0010",
           "relation": "implements",
-          "reviewed_revision": 14,
-          "review_note": "Read ARC-0010 r14: review 11 adds the admin routes, POST /account/unlink and intent=link to the route table. This item is implemented and stays as built; the change is built by the review 11 tasks (IMP-0057 to IMP-0063), which name the files they change."
+          "reviewed_revision": 15,
+          "review_note": "Read ARC-0010 r15 (records pass 14): the link start is its own route, POST {basePath}/{provider}/link, and a provider start with intent=link is 400 invalid_request (review 11 section F). No change needed here."
         },
         {
           "id": "ARC-0012",
@@ -6084,8 +6084,8 @@
         {
           "id": "REQ-0065",
           "relation": "implements",
-          "reviewed_revision": 6,
-          "review_note": "Read REQ-0065 r6: review 11 puts linking, unlinking and the admin ban, unban and delete behind reverification and gives each provider kind its own prompt. This item is implemented and stays as built; the change is built by the review 11 tasks (IMP-0057 to IMP-0063), which name the files they change."
+          "reviewed_revision": 7,
+          "review_note": "Read REQ-0065 r7 (records pass 14): only the reverify callback sets lastVerifiedAt to a time, and a completed link clears it (review 11 section F point 2). No change needed here."
         },
         {
           "id": "REQ-0007",
@@ -6096,8 +6096,8 @@
         {
           "id": "ARC-0037",
           "relation": "implements",
-          "reviewed_revision": 9,
-          "review_note": "Read ARC-0037 r9: review 11 extends reverification to linking, unlinking and the admin actions, with each provider's own prompt. This item is implemented and stays as built; the change is built by the review 11 tasks (IMP-0057 to IMP-0063), which name the files they change."
+          "reviewed_revision": 10,
+          "review_note": "Read ARC-0037 r10 (records pass 14): only reverification sets lastVerifiedAt to a time, and a completed link reads it and clears it (review 11 section F point 2). No change needed here."
         },
         {
           "id": "IMP-0010",
@@ -11915,8 +11915,8 @@
         {
           "id": "REQ-0065",
           "relation": "verifies",
-          "reviewed_revision": 6,
-          "review_note": "Read REQ-0065 r6: review 11 puts linking, unlinking and the admin ban, unban and delete behind reverification and gives each provider kind its own prompt. This item is implemented and stays as built; the change is built by the review 11 tasks (IMP-0057 to IMP-0063), which name the files they change."
+          "reviewed_revision": 7,
+          "review_note": "Read REQ-0065 r7 (records pass 14): only the reverify callback sets lastVerifiedAt to a time, and a completed link clears it (review 11 section F point 2). No change needed here."
         }
       ],
       "history": [
@@ -13235,8 +13235,8 @@
         {
           "id": "REQ-0065",
           "relation": "verifies",
-          "reviewed_revision": 6,
-          "review_note": "Read REQ-0065 r6: review 11 puts linking, unlinking and the admin ban, unban and delete behind reverification and gives each provider kind its own prompt. This item is implemented and stays as built; the change is built by the review 11 tasks (IMP-0057 to IMP-0063), which name the files they change."
+          "reviewed_revision": 7,
+          "review_note": "Read REQ-0065 r7 (records pass 14): only the reverify callback sets lastVerifiedAt to a time, and a completed link clears it (review 11 section F point 2). No change needed here."
         },
         {
           "id": "REQ-0055",
@@ -14460,8 +14460,8 @@
         {
           "id": "REQ-0065",
           "relation": "verifies",
-          "reviewed_revision": 6,
-          "review_note": "Read REQ-0065 r6: review 11 puts linking, unlinking and the admin ban, unban and delete behind reverification and gives each provider kind its own prompt. This item is implemented and stays as built; the change is built by the review 11 tasks (IMP-0057 to IMP-0063), which name the files they change."
+          "reviewed_revision": 7,
+          "review_note": "Read REQ-0065 r7 (records pass 14): only the reverify callback sets lastVerifiedAt to a time, and a completed link clears it (review 11 section F point 2). No change needed here."
         },
         {
           "id": "REQ-0007",
@@ -19728,8 +19728,8 @@
         {
           "id": "ARC-0010",
           "relation": "implements",
-          "reviewed_revision": 14,
-          "review_note": "Read ARC-0010 r14: review 11 adds the admin routes, POST /account/unlink and intent=link to the route table. This item is implemented and stays as built; the change is built by the review 11 tasks (IMP-0057 to IMP-0063), which name the files they change."
+          "reviewed_revision": 15,
+          "review_note": "Read ARC-0010 r15 (records pass 14): the link start is its own route, POST {basePath}/{provider}/link, and a provider start with intent=link is 400 invalid_request (review 11 section F). No change needed here."
         },
         {
           "id": "ARC-0011",
@@ -20830,8 +20830,8 @@
         {
           "id": "ARC-0042",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read ARC-0042 r1: the nonce in the sealed attempt."
+          "reviewed_revision": 2,
+          "review_note": "Read ARC-0042 r2 (records pass 14): the link intent is sealed only by the POST link start, and reauthenticatedAfter is set for link as for reverify; the nonce is unchanged. No change needed here."
         },
         {
           "id": "ARC-0043",
@@ -21154,8 +21154,8 @@
         {
           "id": "REQ-0100",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0100 r2 (records pass 13): each user list entry carries login?, providers and isAdmin, and searchBy (id, login or email) is required with every search, exactly one field matched, 400 otherwise (review 11 section E); this item is updated to match where it states the same thing."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0100 r3 (records pass 14): the remark on two accounts at one provider now says linking allows one per provider and the distinct rule still covers a row written outside the flows; the list entry is unchanged. No change needed here."
         },
         {
           "id": "REQ-0101",
@@ -21423,10 +21423,10 @@
     },
     {
       "id": "IMP-0063",
-      "revision": 2,
+      "revision": 3,
       "kind": "task",
       "title": "Review 11 step 7: explicit account linking and unlinking",
-      "description": "Builds: ARC-0048 and ARC-0042's link intent (review 11 A6; build order step 7). Core: GET {basePath}/{provider}/start?intent=link (the session read as at reverify start, a fresh lastVerifiedAt required, intent link sealed with the session id, reauthenticate true); the callback's link branch with the storage operation linkAccount; POST {basePath}/account/unlink, a self-service route behind reverification, refusing another user's or a missing account with 404 and the last account with 400, recomputing users.email; GET /me's accounts gain providerUserId. A link that inserts an account records account_linked and an unlink account_unlinked, each with userId, provider and providerUserId and no sessionId: the two types join the event types, authEvents gains provider? and providerUserId? in records.ts, the in-memory adapter and the Convex component, the two fields take the bounds of the account fields (provider the provider id grammar, providerUserId 1 to 255 characters), the admin events entries carry them when present, and nothing GET /me returns carries them (review 11 section D); CHANGELOG.md's upgrade note lists the new event types and fields. Convex: the component runs linkAccount and the unlink operation. React: UserProfile lists each configured provider with Connect account (reverification flow, confirm click, then the link start) and each account with an unlink button when more than one remains, with overridable strings. docs/react.md and docs/providers.md describe linking; docs/security-model.md says linking never uses an email and why. Depends on: IMP-0062, IMP-0059, IMP-0060, IMP-0015 and IMP-0036. Paths it may change: packages/core/src/oauth/**, packages/core/src/storage/**, packages/core/src/selfservice/**, packages/core/src/handler/**, packages/core/src/audit/**, packages/core/src/admin/**, packages/core/src/testing/**, packages/convex/src/component/**, packages/convex/src/client/**, packages/react/src/components/userProfile.tsx, packages/react/src/components/reverify.ts, packages/react/src/hooks/**, packages/react/src/localization/**, packages/core/test/oauth/**, packages/core/test/oauth-state/**, packages/core/test/selfservice/**, packages/core/test/handler/**, packages/core/test/storage/**, packages/core/test/audit/**, packages/core/test/admin/**, packages/convex/test/component/**, packages/react/test/components/**, packages/react/test/hooks/**, docs/react.md, docs/providers.md, docs/security-model.md, CHANGELOG.md, tests/acceptance/exports/phase-1-exports.json (when it adds a public name, BRN-0080 ruling 7). Done when: pnpm test:core test/oauth test/oauth-state test/selfservice test/handler test/storage test/audit test/admin, pnpm test:convex test/component and pnpm test:react test/components test/hooks pass (TST-0093), and after pnpm build, node tests/acceptance/exports/check-exports.mjs passes (BRN-0080 ruling 7). Role: complex-coding. Review: security review (auth logic, tokens, sessions and admin authorisation), covering only what this branch changes; the docs files it changes get an ordinary review. Tests it writes: TST-0093.",
+      "description": "Builds: ARC-0048 and ARC-0042's link intent (review 11 A6; build order step 7). Core (review 11 section F replaced the GET link start this task first described): POST {basePath}/{provider}/link behind the Origin check, the Bearer token, checkSession, the body {redirect}, a fresh lastVerifiedAt and the self_service bucket, answering 200 {url} with the sealed oauth cookie (intent link, the session id, reauthenticate true); the GET start with intent=link is 400 invalid_request with no cookie; the callback's link branch with the storage operation linkAccount; POST {basePath}/account/unlink, a self-service route behind reverification, refusing another user's or a missing account with 404 and the last account with 400, recomputing users.email; GET /me's accounts gain providerUserId. A link that inserts an account records account_linked and an unlink account_unlinked, each with userId, provider and providerUserId and no sessionId: the two types join the event types, authEvents gains provider? and providerUserId? in records.ts, the in-memory adapter and the Convex component, the two fields take the bounds of the account fields (provider the provider id grammar, providerUserId 1 to 255 characters), the admin events entries carry them when present, and nothing GET /me returns carries them (review 11 section D); CHANGELOG.md's upgrade note lists the new event types and fields. Convex: the component runs linkAccount and the unlink operation. React: UserProfile lists each configured provider with Connect account (reverification flow, confirm click, then the link start) and each account with an unlink button when more than one remains, with overridable strings. docs/react.md and docs/providers.md describe linking; docs/security-model.md says linking never uses an email and why. Depends on: IMP-0062 (an order, not a code dependency: the lead let this task run beside IMP-0062 and it merged first, with its edits to userProfile.tsx additive), IMP-0059, IMP-0060, IMP-0015 and IMP-0036. Paths it may change: packages/core/src/oauth/**, packages/core/src/storage/**, packages/core/src/selfservice/**, packages/core/src/handler/**, packages/core/src/audit/**, packages/core/src/admin/**, packages/core/src/testing/**, packages/convex/src/component/**, packages/convex/src/client/**, packages/react/src/components/userProfile.tsx, packages/react/src/components/reverify.ts, packages/react/src/components/userButton.tsx, packages/react/src/hooks/**, packages/react/src/localization/**, packages/core/test/oauth/**, packages/core/test/oauth-state/**, packages/core/test/selfservice/**, packages/core/test/handler/**, packages/core/test/storage/**, packages/core/test/audit/**, packages/core/test/admin/**, packages/core/test/api/**, packages/core/test/reverify/**, packages/convex/test/component/**, packages/react/test/components/**, packages/react/test/hooks/**, docs/react.md, docs/providers.md, docs/security-model.md, CHANGELOG.md, tests/acceptance/app/linking.spec.ts, tests/acceptance/exports/phase-1-exports.json (when it adds a public name, BRN-0080 ruling 7). Done when: pnpm test:core test/oauth test/oauth-state test/selfservice test/handler test/storage test/audit test/admin test/reverify test/api, pnpm test:convex test/component test/client and pnpm test:react test/components test/hooks pass (TST-0093), pnpm check:schema reports the component compatible, tests/acceptance/app/linking.spec.ts passes in Chromium, Firefox and WebKit, and after pnpm build, node tests/acceptance/exports/check-exports.mjs passes (BRN-0080 ruling 7). Role: complex-coding. Review: security review (auth logic, tokens, sessions and admin authorisation), covering only what this branch changes; the docs files it changes get an ordinary review. Tests it writes: TST-0093. As built (merge 143b769, records pass 14): packages/core/src/storage/flows/link.ts holds linkAccount (reads the session by sessions.by_sessionId and its user, checks sessionIsLive and lastVerifiedAt within maxAgeSeconds, reads the account by accounts.by_provider_providerUserId and the user's accounts by accounts.by_userId, at most LINK_ACCOUNTS_LIMIT 100; inserts the account row with the email fields, sets users.email when it is the only account, records account_linked and clears lastVerifiedAt) and unlinkAccount (reads the user, the account by accounts.by_provider_providerUserId and at most two of the user's accounts; deletes the row, recomputes users.email from the earliest-linked remaining account and records account_unlinked), in the new flow family link; the outcome types LinkAccountOutcome and UnlinkAccountOutcome are exported from @evo-auth/core/storage and added to the export list. The link POST and unlink check in the order token, session, body, reverification, then the bucket (kept by the security review; ARC-0048). recordEvent requires provider and providerUserId on account_linked and account_unlinked and refuses them on every other event; the admin events entries carry them in both allow-lists (packages/core/src/admin/index.ts and storage/flows/admin.ts); GET /me's accounts carry providerUserId. The callback returns a link with evo_linked=1. The Convex component gains the mutations linkAccount and unlinkAccount, the two optional authEvents fields in its validators, and the matching entries in packages/convex/src/component/_generated/component.ts, edited by hand as earlier tasks did, with the adapter in packages/convex/src/client/storage-adapter.ts. UserProfile has Connect and Disconnect with their confirmations and the reverification round trip (markers evo_reverified=link.<provider> or unlink.<provider>, evo_connect and evo_linked), the Connected line with an initials avatar (BRN-0085 ruling 2), and UserButton reopens its dialog on the profile after a link or unlink round trip (BRN-0085 ruling 3); 19 strings join the localization. Link and unlink fire no hooks (BRN-0085 ruling 4). docs/security-model.md carries section F's paragraph; docs/react.md, docs/providers.md and the CHANGELOG.md upgrade note describe linking. The lead opened packages/core/test/api/** (the getSelf pins gain providerUserId), packages/core/test/reverify/** (the source test now expects link.ts beside reverify.ts, section F point 2), userButton.tsx and tests/acceptance/app/linking.spec.ts. Security review PASS with no findings; its known gaps are in BRN-0085.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0001",
@@ -21497,8 +21497,8 @@
         {
           "id": "REQ-0096",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0096 r1: explicit linking and unlinking."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0096 r2 (records pass 14): section F; carried here."
         },
         {
           "id": "REQ-0044",
@@ -21509,14 +21509,14 @@
         {
           "id": "ARC-0048",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Read ARC-0048 r2: the events' provider and providerUserId take the account fields' bounds, show in the admin's event list and never in GET /me. Carried here in this pass."
+          "reviewed_revision": 3,
+          "review_note": "Read ARC-0048 r3 (records pass 14): the POST link start, the kept order of checks, the cleared lastVerifiedAt and the React side as built; carried here."
         },
         {
           "id": "ARC-0042",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read ARC-0042 r1: the link intent in the sealed attempt."
+          "reviewed_revision": 2,
+          "review_note": "Read ARC-0042 r2 (records pass 14): the link intent sealed only by the POST link start; carried here."
         },
         {
           "id": "IMP-0062",
@@ -21558,6 +21558,10 @@
         {
           "revision": 2,
           "summary": "Records pass 12: the events' provider and providerUserId bounds, their place in the admin's event list and their absence from GET /me (review 11 section D); the export check in its checks and the export list in its paths (BRN-0080 ruling 7)."
+        },
+        {
+          "revision": 3,
+          "summary": "Records pass 14: review 11 section F (the POST link start in place of the GET start) and the task as built and merged in 143b769, with the paths the lead opened (packages/core/test/api/**, packages/core/test/reverify/**, userButton.tsx, tests/acceptance/app/linking.spec.ts); status unchanged."
         }
       ]
     },
@@ -21756,8 +21760,8 @@
         {
           "id": "REQ-0100",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0100 r2 (records pass 13): each user list entry carries login?, providers and isAdmin, and searchBy (id, login or email) is required with every search, exactly one field matched, 400 otherwise (review 11 section E); this item is updated to match where it states the same thing."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0100 r3 (records pass 14): the remark on two accounts at one provider now says linking allows one per provider and the distinct rule still covers a row written outside the flows; the list entry is unchanged. No change needed here."
         },
         {
           "id": "REQ-0102",
@@ -22728,8 +22732,8 @@
         {
           "id": "REQ-0100",
           "relation": "verifies",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0100 r2 (records pass 13): each user list entry carries login?, providers and isAdmin, and searchBy (id, login or email) is required with every search, exactly one field matched, 400 otherwise (review 11 section E); this item is updated to match where it states the same thing."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0100 r3 (records pass 14): the remark on two accounts at one provider now says linking allows one per provider and the distinct rule still covers a row written outside the flows; the list entry is unchanged. No change needed here."
         },
         {
           "id": "REQ-0102",
@@ -22959,8 +22963,8 @@
         {
           "id": "REQ-0100",
           "relation": "verifies",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0100 r2 (records pass 13): each user list entry carries login?, providers and isAdmin, and searchBy (id, login or email) is required with every search, exactly one field matched, 400 otherwise (review 11 section E); this item is updated to match where it states the same thing."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0100 r3 (records pass 14): the remark on two accounts at one provider now says linking allows one per provider and the distinct rule still covers a row written outside the flows; the list entry is unchanged. No change needed here."
         },
         {
           "id": "REQ-0101",
@@ -23229,10 +23233,10 @@
     },
     {
       "id": "TST-0093",
-      "revision": 2,
+      "revision": 3,
       "kind": "automated_test",
       "title": "Explicit linking and unlinking; never by email",
-      "description": "Layer: core on the in-memory adapter, the Convex component under convex-test, and React under jsdom. Proves: REQ-0096. How: sign in through two providers with the same verified email; with fresh verification, link a second provider account to user A; try to link an account owned by user B; start a link without fresh verification and with no refresh candidate; sign in through each linked account; unlink one of two accounts and then the last; unlink B's account from A; in React, click Connect account and Unlink with the server answering 403 and then 200. Passes when: the two sign-ins make two users; each link that adds an account records account_linked and each unlink account_unlinked, with the user, the provider and providerUserId and no session id, and the link to an account A already holds records nothing; the admin events read shows both events with provider and providerUserId; the link adds the account to A and changes no session or cookie but the oauth cookie; the link to B's account is oauth_failed and changes nothing; the start without fresh verification is refused with reverification_required and the one without a candidate makes no storage call; both accounts reach A; unlinking one works and recomputes the display email, the last is 400 and B's account is 404; GET /me's accounts carry providerUserId; each event's provider matches the provider id grammar and its providerUserId is the account's, 1 to 255 characters, and nothing GET /me returns carries an event's provider or providerUserId; UserProfile runs reverification and the confirm click before the link start and before an unlink. Written by IMP-0063.",
+      "description": "Layer: core on the in-memory adapter, the Convex component under convex-test, and React under jsdom. Proves: REQ-0096. How: sign in through two providers with the same verified email; with fresh verification, link a second provider account to user A; try to link an account owned by user B; start a link without fresh verification and with no Bearer token; sign in through each linked account; unlink one of two accounts and then the last; unlink B's account from A; in React, click Connect account and Unlink with the server answering 403 and then 200. Passes when: the two sign-ins make two users; each link that adds an account records account_linked and each unlink account_unlinked, with the user, the provider and providerUserId and no session id, and the link to an account A already holds records nothing; the admin events read shows both events with provider and providerUserId; the link adds the account to A and changes no session or cookie but the oauth cookie; the link to B's account is oauth_failed and changes nothing; the start without fresh verification is refused with reverification_required and the one without a Bearer token makes no storage call; both accounts reach A; unlinking one works and recomputes the display email, the last is 400 and B's account is 404; GET /me's accounts carry providerUserId; each event's provider matches the provider id grammar and its providerUserId is the account's, 1 to 255 characters, and nothing GET /me returns carries an event's provider or providerUserId; UserProfile runs reverification and the confirm click before the link start and before an unlink. Written by IMP-0063. Review 11 section F adds: the POST link start from another Origin or with none is 403 origin_refused with no storage call and no cookie, and the GET start with intent=link is 400 invalid_request with no cookie, even right after a reverification; a completed link clears lastVerifiedAt, so a second link is refused; a second account at a provider the user already holds one at is oauth_failed and changes nothing; the return carries evo_linked=1. As built (records pass 14): packages/core/test/oauth/linking.test.ts (the core cases, also a link callback whose session has ended or whose user was since banned, a replayed link attempt, two links on one reverification, a non-relative redirect falling back, and an unknown provider 404); the storage contract's linking cases in packages/core/src/testing/contract.ts, run on the in-memory adapter and on the Convex component under convex-test; packages/core/test/admin/reads.test.ts and packages/core/test/audit/audit.test.ts (the two event fields through the allow-lists, and the writer's rule); packages/core/test/oauth-state/flow-cookie.test.ts (the link intent); packages/react/test/components/linking.test.tsx (Connect and Disconnect, their confirmations and round trips, the Connected line, a url that is not http or https, UserButton's dialog reopening); and the three-browser case tests/acceptance/app/linking.spec.ts (reverify, the GET start with intent=link answering 400 with no cookie, then a link of the fake OIDC provider through Connect, the Connected line, and account_linked stored with the provider and no session id), which passed in Chromium and WebKit on 24791df and in Firefox on 7c64f40.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0001",
@@ -23303,14 +23307,14 @@
         {
           "id": "REQ-0096",
           "relation": "verifies",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0096 r1: explicit linking only."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0096 r2 (records pass 14): section F; its checks are proved here."
         },
         {
           "id": "IMP-0063",
           "relation": "depends_on",
-          "reviewed_revision": 2,
-          "review_note": "Read IMP-0063 r2: the events' provider and providerUserId bounds and their absence from GET /me, and the export check (BRN-0080 ruling 7). Carried here in this pass."
+          "reviewed_revision": 3,
+          "review_note": "Read IMP-0063 r3 (records pass 14): the task as built; carried here."
         }
       ],
       "evidence": [],
@@ -23322,6 +23326,10 @@
         {
           "revision": 2,
           "summary": "Records pass 12: the check of the events' provider and providerUserId bounds and their absence from GET /me (review 11 section D)."
+        },
+        {
+          "revision": 3,
+          "summary": "Records pass 14: review 11 section F and the tests as built in 143b769; \"no refresh candidate makes no storage call\" becomes \"no Bearer token makes no storage call\"; status unchanged."
         }
       ]
     },
@@ -23722,8 +23730,8 @@
         {
           "id": "REQ-0100",
           "relation": "verifies",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0100 r2 (records pass 13): each user list entry carries login?, providers and isAdmin, and searchBy (id, login or email) is required with every search, exactly one field matched, 400 otherwise (review 11 section E); this item is updated to match where it states the same thing."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0100 r3 (records pass 14): the remark on two accounts at one provider now says linking allows one per provider and the distinct rule still covers a row written outside the flows; the list entry is unchanged. No change needed here."
         },
         {
           "id": "IMP-0065",
@@ -23756,6 +23764,1783 @@
         {
           "revision": 3,
           "summary": "Marked implemented: written by IMP-0065; its files ran in test:core and test:convex, steps 11 and 12 of the gate on 5ddb646."
+        }
+      ]
+    },
+    {
+      "id": "IMP-0066",
+      "revision": 2,
+      "kind": "task",
+      "title": "Hub step 1: hub mode, the client rule and the code store",
+      "description": "Builds: ARC-0050 and ARC-0052 (review 12 sections 2, 3 and 7). The settings hub.enabled and hub.allowedClients in the definition table with their validation, and the refusal of hub mode with more than one provider until IMP-0070; checkClient in packages/core/src/hub/, which always refuses the hub's own origin, and hub mode's refusal of an appId that parses as an origin (review 12 section 9); the authCodes table in records.ts, the in-memory adapter and the Convex component's schema, with issueAuthCode, redeemAuthCode and the guarded sweep sweepAuthCodes in a new flow family, the component's mutations, the storage adapter's entries and the hand-edited generated list as earlier tasks did; the storage contract's cases for the table on both adapters. CHANGELOG.md's upgrade note names the new table. The generated configuration reference gains the two settings. A test on the local backend (TST-0107): the hub's fixture deployment signs, with its signing key in an HTTP action, a token shaped as ARC-0053's id_token (aud a client origin, no sid) and sends it to the same deployment as a Bearer token, which must refuse it; it is written here, in the first hub task, because it is the one property that depends on how Convex behaves (section 9); IMP-0067 makes it use mintIdToken. Build order (review 12 section 8): after IMP-0063 (merged as 143b769) and IMP-0062 (the admin page; the author's order, not a code dependency, so not a link: the lead decides whether the hub starts before IMP-0062 merges, as IMP-0063 did), and before phase 2's server: IMP-0066 and IMP-0068 side by side, then IMP-0067, then IMP-0069, then IMP-0070 once the owner has approved the chooser's mockup. Depends on: IMP-0063, IMP-0007, IMP-0008, IMP-0016, IMP-0052, IMP-0041. Paths it may change: packages/core/src/hub/**, packages/core/src/config/**, packages/core/src/storage/**, packages/core/src/testing/**, packages/convex/src/component/**, packages/convex/src/client/**, packages/core/test/hub/**, packages/core/test/config/**, packages/core/test/storage/**, packages/convex/test/component/**, packages/convex/test/client/**, packages/convex/test/local-backend/**, docs/reference/**, docs/configuration.md, CHANGELOG.md, tests/acceptance/exports/phase-1-exports.json (when it adds a public name). Done when: pnpm test:core test/hub test/config test/storage and pnpm test:convex test/component pass (TST-0098, TST-0099); pnpm test:local-backend passes (TST-0107) and leaves no backend process running; pnpm check:schema reports the component compatible; pnpm docs:generate then pnpm check:docs pass; after pnpm build, node tests/acceptance/exports/check-exports.mjs passes (BRN-0080 ruling 7). Role: complex-coding. Review: the stricter security review (auth logic, tokens and the hub's new security surface, review 12 section 8), up to 5 rounds, covering only what this branch changes; the docs files it changes get an ordinary review. Tests it writes: TST-0098, TST-0099, TST-0107.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0001",
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0019",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0022",
+        "BRN-0023",
+        "BRN-0024",
+        "BRN-0025",
+        "BRN-0026",
+        "BRN-0027",
+        "BRN-0028",
+        "BRN-0029",
+        "BRN-0031",
+        "BRN-0032",
+        "BRN-0033",
+        "BRN-0034",
+        "BRN-0035",
+        "BRN-0036",
+        "BRN-0037",
+        "BRN-0038",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0044",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0084"
+      ],
+      "links": [
+        {
+          "id": "REQ-0106",
+          "relation": "implements",
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0106 r2 (records pass 14, review 12 section 9): the hub's own origin is always refused; carried here where this item states the same thing."
+        },
+        {
+          "id": "REQ-0112",
+          "relation": "implements",
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0112 r2 (records pass 14, review 12 section 9): the hub's own origin, an appId that is not an origin, refusal-only buckets per address and the token route's Origin rule; carried here where this item states the same thing."
+        },
+        {
+          "id": "REQ-0105",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0105 r1: hub mode."
+        },
+        {
+          "id": "ARC-0050",
+          "relation": "implements",
+          "reviewed_revision": 2,
+          "review_note": "Read ARC-0050 r2 (records pass 14, review 12 section 9): the hub's own origin refused and the appId rule; carried here where this item states the same thing."
+        },
+        {
+          "id": "ARC-0052",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read ARC-0052 r1: the authCodes table and its operations."
+        },
+        {
+          "id": "IMP-0063",
+          "relation": "depends_on",
+          "reviewed_revision": 3,
+          "review_note": "Read IMP-0063 r3: explicit linking, merged first in the author's order."
+        },
+        {
+          "id": "IMP-0007",
+          "relation": "depends_on",
+          "reviewed_revision": 12,
+          "review_note": "Read IMP-0007 r12: the definition table and validator."
+        },
+        {
+          "id": "IMP-0008",
+          "relation": "depends_on",
+          "reviewed_revision": 12,
+          "review_note": "Read IMP-0008 r12: the storage interface and the in-memory adapter."
+        },
+        {
+          "id": "IMP-0016",
+          "relation": "depends_on",
+          "reviewed_revision": 15,
+          "review_note": "Read IMP-0016 r15: the Convex component."
+        },
+        {
+          "id": "IMP-0052",
+          "relation": "depends_on",
+          "reviewed_revision": 3,
+          "review_note": "Read IMP-0052 r3: the guarded sweep pattern the code sweep follows."
+        },
+        {
+          "id": "IMP-0041",
+          "relation": "depends_on",
+          "reviewed_revision": 15,
+          "review_note": "Read IMP-0041 r15: the local-backend suite TST-0107 joins."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Drafted from review 12 (.design/evo-auth-spec-review-12.md) in records pass 14, deriving from BRN-0082, BRN-0083 and BRN-0084. Draft: accepted when the owner confirms the lead's reading of \"so server plus fallback.\" (BRN-0082)."
+        },
+        {
+          "revision": 2,
+          "summary": "Records pass 14: review 12 section 9 (master 11b2617): the client rule refuses the hub's own origin, hub mode refuses an appId that is an origin, and the local-backend test TST-0107 is written here; depends on IMP-0041. Still draft."
+        }
+      ]
+    },
+    {
+      "id": "IMP-0067",
+      "revision": 2,
+      "kind": "task",
+      "title": "Hub step 2: the authorize, token and discovery routes, and id_token minting",
+      "description": "Builds: ARC-0051 and ARC-0053 (review 12 sections 1, 6 and 7). The three routes in the handler's route table in hub mode, with their checks in the order ARC-0051 gives, the redirects shown on the hub against those sent to redirect_uri, the rerun for prompt=login and max_age=0, and Content-Security-Policy: frame-ancestors 'none' on every response; the buckets authorize and token with their settings; mintIdToken with its claims; the access-token verifier refusing a token without sid if it does not already; the Convex app-side routes serving the three paths. docs/security-model.md gains the hub's properties (REQ-0112). TST-0107's token is minted by mintIdToken from this task on (review 12 section 9). Build order (review 12 section 8): after IMP-0063 (merged as 143b769) and IMP-0062 (the admin page; the author's order, not a code dependency, so not a link: the lead decides whether the hub starts before IMP-0062 merges, as IMP-0063 did), and before phase 2's server: IMP-0066 and IMP-0068 side by side, then IMP-0067, then IMP-0069, then IMP-0070 once the owner has approved the chooser's mockup. Depends on: IMP-0066, IMP-0059, IMP-0036, IMP-0013, IMP-0009, IMP-0040. Paths it may change: packages/core/src/hub/**, packages/core/src/handler/**, packages/core/src/config/**, packages/core/src/ratelimit/**, packages/core/src/tokens/**, packages/core/src/oauth/**, packages/core/src/storage/**, packages/convex/src/client/**, packages/core/test/hub/**, packages/core/test/handler/**, packages/core/test/ratelimit/**, packages/core/test/tokens/**, packages/convex/test/client/**, packages/convex/test/local-backend/**, docs/reference/**, docs/security-model.md, tests/acceptance/exports/phase-1-exports.json (when it adds a public name). Done when: pnpm test:core test/hub test/handler test/ratelimit test/tokens and pnpm test:convex test/client pass (TST-0100, TST-0101); pnpm test:local-backend passes (TST-0107); pnpm docs:generate then pnpm check:docs pass; after pnpm build, node tests/acceptance/exports/check-exports.mjs passes (BRN-0080 ruling 7). Role: complex-coding. Review: the stricter security review (auth logic, tokens and the hub's new security surface, review 12 section 8), up to 5 rounds, covering only what this branch changes; the docs files it changes get an ordinary review. Tests it writes: TST-0100, TST-0101.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0001",
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0019",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0022",
+        "BRN-0023",
+        "BRN-0024",
+        "BRN-0025",
+        "BRN-0026",
+        "BRN-0027",
+        "BRN-0028",
+        "BRN-0029",
+        "BRN-0031",
+        "BRN-0032",
+        "BRN-0033",
+        "BRN-0034",
+        "BRN-0035",
+        "BRN-0036",
+        "BRN-0037",
+        "BRN-0038",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0044",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0084"
+      ],
+      "links": [
+        {
+          "id": "REQ-0105",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0105 r1: the three routes."
+        },
+        {
+          "id": "REQ-0106",
+          "relation": "implements",
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0106 r2 (records pass 14, review 12 section 9): the hub's own origin is always refused; carried here where this item states the same thing."
+        },
+        {
+          "id": "REQ-0111",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0111 r1: bans and sign-out."
+        },
+        {
+          "id": "REQ-0112",
+          "relation": "implements",
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0112 r2 (records pass 14, review 12 section 9): the hub's own origin, an appId that is not an origin, refusal-only buckets per address and the token route's Origin rule; carried here where this item states the same thing."
+        },
+        {
+          "id": "REQ-0108",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0108 r1: the claims an app receives."
+        },
+        {
+          "id": "ARC-0051",
+          "relation": "implements",
+          "reviewed_revision": 2,
+          "review_note": "Read ARC-0051 r2 (records pass 14, review 12 section 9): refusal-only buckets, the token route's Origin rule, the access_token not a JWT, auth_time and the refused-site state; carried here where this item states the same thing."
+        },
+        {
+          "id": "ARC-0053",
+          "relation": "implements",
+          "reviewed_revision": 2,
+          "review_note": "Read ARC-0053 r2 (records pass 14, review 12 section 9): disjoint audiences and the local-backend test; carried here where this item states the same thing."
+        },
+        {
+          "id": "IMP-0066",
+          "relation": "depends_on",
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0066 r2 (records pass 14, review 12 section 9): the client rule's own-origin refusal, the appId rule and TST-0107; carried here where this item states the same thing."
+        },
+        {
+          "id": "IMP-0059",
+          "relation": "depends_on",
+          "reviewed_revision": 4,
+          "review_note": "Read IMP-0059 r4: oidc(), the app side the routes must satisfy."
+        },
+        {
+          "id": "IMP-0036",
+          "relation": "depends_on",
+          "reviewed_revision": 15,
+          "review_note": "Read IMP-0036 r15: the reverification the rerun uses."
+        },
+        {
+          "id": "IMP-0013",
+          "relation": "depends_on",
+          "reviewed_revision": 16,
+          "review_note": "Read IMP-0013 r16: the handler and route table."
+        },
+        {
+          "id": "IMP-0009",
+          "relation": "depends_on",
+          "reviewed_revision": 14,
+          "review_note": "Read IMP-0009 r14: the access-token service and verifier."
+        },
+        {
+          "id": "IMP-0040",
+          "relation": "depends_on",
+          "reviewed_revision": 13,
+          "review_note": "Read IMP-0040 r13: the Convex app-side routes."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Drafted from review 12 (.design/evo-auth-spec-review-12.md) in records pass 14, deriving from BRN-0082, BRN-0083 and BRN-0084. Draft: accepted when the owner confirms the lead's reading of \"so server plus fallback.\" (BRN-0082)."
+        },
+        {
+          "revision": 2,
+          "summary": "Records pass 14: review 12 section 9 (master 11b2617): TST-0107 uses mintIdToken from this task on. Still draft."
+        }
+      ]
+    },
+    {
+      "id": "IMP-0068",
+      "revision": 2,
+      "kind": "task",
+      "title": "Hub step 3: the app side, evoHub(), tokenAuth \"none\", init --hub and check",
+      "description": "Builds: ARC-0054 (review 12 sections 3 to 5). oidc()'s tokenAuth option with \"none\" refused from app code; the evoHub() preset and its root export; the credentials the handler gives an evoHub provider and its exemption from the naming rule in fromEnv and check; evo-auth init --hub <url>; check's comparison of the hub's discovery document the line naming the origin the hub must allow, and the line saying no client secret is needed (section 9 choice 10); the preset in the provider conformance suite against the fake OIDC provider set to tokenAuth none. docs/providers.md gains evoHub(), fallback by listing it beside github(), and moving users over by linking. It can be built beside IMP-0066 and IMP-0067: it needs only oidc(). Build order (review 12 section 8): after IMP-0063 (merged as 143b769) and IMP-0062 (the admin page; the author's order, not a code dependency, so not a link: the lead decides whether the hub starts before IMP-0062 merges, as IMP-0063 did), and before phase 2's server: IMP-0066 and IMP-0068 side by side, then IMP-0067, then IMP-0069, then IMP-0070 once the owner has approved the chooser's mockup. Depends on: IMP-0059, IMP-0057, IMP-0042, IMP-0017. Paths it may change: packages/core/src/providers/**, packages/core/src/secrets/**, packages/core/src/handler/**, packages/core/src/cli/**, packages/core/src/index.ts, packages/core/test-support/**, packages/core/test/providers/**, packages/core/test/secrets/**, packages/core/test/cli/**, docs/providers.md, tests/acceptance/exports/phase-1-exports.json. Done when: pnpm test:core test/providers test/secrets test/cli pass (TST-0102); after pnpm build, node tests/acceptance/exports/check-exports.mjs passes (BRN-0080 ruling 7). Role: complex-coding. Review: security review (auth logic: a token exchange without a client secret), up to 5 rounds by the development method, covering only what this branch changes; the docs files it changes get an ordinary review. Tests it writes: TST-0102.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0001",
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0019",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0022",
+        "BRN-0023",
+        "BRN-0024",
+        "BRN-0025",
+        "BRN-0026",
+        "BRN-0027",
+        "BRN-0028",
+        "BRN-0029",
+        "BRN-0031",
+        "BRN-0032",
+        "BRN-0033",
+        "BRN-0034",
+        "BRN-0035",
+        "BRN-0036",
+        "BRN-0037",
+        "BRN-0038",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0044",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0084"
+      ],
+      "links": [
+        {
+          "id": "REQ-0107",
+          "relation": "implements",
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0107 r2 (records pass 14, review 12 section 9): check says no client secret is needed; carried here where this item states the same thing."
+        },
+        {
+          "id": "REQ-0110",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0110 r1: fallback by configuration."
+        },
+        {
+          "id": "REQ-0109",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0109 r1: the hub account links like any provider."
+        },
+        {
+          "id": "ARC-0054",
+          "relation": "implements",
+          "reviewed_revision": 2,
+          "review_note": "Read ARC-0054 r2 (records pass 14, review 12 section 9): check says no client secret is needed; carried here where this item states the same thing."
+        },
+        {
+          "id": "IMP-0059",
+          "relation": "depends_on",
+          "reviewed_revision": 4,
+          "review_note": "Read IMP-0059 r4: oidc(), which the preset is made from."
+        },
+        {
+          "id": "IMP-0057",
+          "relation": "depends_on",
+          "reviewed_revision": 3,
+          "review_note": "Read IMP-0057 r3: the credential naming rule."
+        },
+        {
+          "id": "IMP-0042",
+          "relation": "depends_on",
+          "reviewed_revision": 18,
+          "review_note": "Read IMP-0042 r18: evo-auth check."
+        },
+        {
+          "id": "IMP-0017",
+          "relation": "depends_on",
+          "reviewed_revision": 14,
+          "review_note": "Read IMP-0017 r14: evo-auth init."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Drafted from review 12 (.design/evo-auth-spec-review-12.md) in records pass 14, deriving from BRN-0082, BRN-0083 and BRN-0084. Draft: accepted when the owner confirms the lead's reading of \"so server plus fallback.\" (BRN-0082)."
+        },
+        {
+          "revision": 2,
+          "summary": "Records pass 14: review 12 section 9 (master 11b2617): check says no client secret is needed (choice 10). Still draft."
+        }
+      ]
+    },
+    {
+      "id": "IMP-0069",
+      "revision": 2,
+      "kind": "task",
+      "title": "Hub step 4: the hub in the three-browser suite, and the docs",
+      "description": "Builds: ARC-0056 (review 12 sections 7 and 8). The acceptance stack starts a real hub (a copy of the example with hub.enabled, an appId that is not an origin (ARC-0050), http://localhost in hub.allowedClients and the fake GitHub) on 127.0.0.1:3001 and an app on localhost:3000 whose providers are only evoHub({ url }), plus a copy listing evoHub() and github(); the cases of TST-0104 and TST-0105. docs/hub.md (new) says how to run a hub, list the sites that may use it, point an app at it with one line, move users over by linking, and what fallback is and is not; the example's CSP recipe for a hub sends frame-ancestors 'none'. Build order (review 12 section 8): after IMP-0063 (merged as 143b769) and IMP-0062 (the admin page; the author's order, not a code dependency, so not a link: the lead decides whether the hub starts before IMP-0062 merges, as IMP-0063 did), and before phase 2's server: IMP-0066 and IMP-0068 side by side, then IMP-0067, then IMP-0069, then IMP-0070 once the owner has approved the chooser's mockup. Depends on: IMP-0067, IMP-0068, IMP-0024, IMP-0050. Paths it may change: tests/acceptance/app/**, tests/acceptance/setup/**, examples/tanstack-convex/shared/**, docs/hub.md, README.md (its list of guides), docs/security-model.md. Done when: pnpm test:browser --grep \"hub\" passes in Chromium, Firefox and WebKit (TST-0104, TST-0105), and pnpm check:docs passes. Role: complex-coding. Review: security review covering only what this branch changes, up to 5 rounds (it carries the refusal cases of review 12 section 7); the docs get an ordinary review. Tests it writes: TST-0104, TST-0105.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0001",
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0019",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0022",
+        "BRN-0023",
+        "BRN-0024",
+        "BRN-0025",
+        "BRN-0026",
+        "BRN-0027",
+        "BRN-0028",
+        "BRN-0029",
+        "BRN-0031",
+        "BRN-0032",
+        "BRN-0033",
+        "BRN-0034",
+        "BRN-0035",
+        "BRN-0036",
+        "BRN-0037",
+        "BRN-0038",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0044",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0084"
+      ],
+      "links": [
+        {
+          "id": "REQ-0105",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0105 r1: a real hub beside an app."
+        },
+        {
+          "id": "REQ-0110",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0110 r1: the fallback case."
+        },
+        {
+          "id": "REQ-0112",
+          "relation": "implements",
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0112 r2 (records pass 14, review 12 section 9): the hub's own origin, an appId that is not an origin, refusal-only buckets per address and the token route's Origin rule; carried here where this item states the same thing."
+        },
+        {
+          "id": "ARC-0056",
+          "relation": "implements",
+          "reviewed_revision": 2,
+          "review_note": "Read ARC-0056 r2 (records pass 14, review 12 section 9): the hub's copy sets an appId that is not an origin; carried here where this item states the same thing."
+        },
+        {
+          "id": "IMP-0067",
+          "relation": "depends_on",
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0067 r2 (records pass 14, review 12 section 9): TST-0107 uses mintIdToken; carried here where this item states the same thing."
+        },
+        {
+          "id": "IMP-0068",
+          "relation": "depends_on",
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0068 r2 (records pass 14, review 12 section 9): check says no client secret is needed; carried here where this item states the same thing."
+        },
+        {
+          "id": "IMP-0024",
+          "relation": "depends_on",
+          "reviewed_revision": 14,
+          "review_note": "Read IMP-0024 r14: the acceptance harness."
+        },
+        {
+          "id": "IMP-0050",
+          "relation": "depends_on",
+          "reviewed_revision": 11,
+          "review_note": "Read IMP-0050 r11: the browser harness."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Drafted from review 12 (.design/evo-auth-spec-review-12.md) in records pass 14, deriving from BRN-0082, BRN-0083 and BRN-0084. Draft: accepted when the owner confirms the lead's reading of \"so server plus fallback.\" (BRN-0082)."
+        },
+        {
+          "revision": 2,
+          "summary": "Records pass 14: review 12 section 9 (master 11b2617): the hub's copy sets an appId that is not an origin. Still draft."
+        }
+      ]
+    },
+    {
+      "id": "IMP-0070",
+      "revision": 2,
+      "kind": "task",
+      "title": "Hub step 5: the sign-in chooser page",
+      "description": "Builds: ARC-0055 (review 12 sections 1 and 7). Waits for the owner's approval of the mockup PRD/mockups/REQ-0113.html; built to it on the approved tokens. The chooser rendered by core at authorize when the hub has more than one provider, and the removal of IMP-0066's refusal of hub mode with more than one provider. The page also has a Cancel link back to the app with error=access_denied and the request's state, the refused-site state in the same approved look (from this task on, what a refusal before the redirect is validated shows), no consent screen and no name or logo supplied by the app; a user already signed in to the hub skips it (review 12 section 9). The acceptance stack's hub gains the fake OIDC provider as a second provider for its case. Build order (review 12 section 8): after IMP-0063 (merged as 143b769) and IMP-0062 (the admin page; the author's order, not a code dependency, so not a link: the lead decides whether the hub starts before IMP-0062 merges, as IMP-0063 did), and before phase 2's server: IMP-0066 and IMP-0068 side by side, then IMP-0067, then IMP-0069, then IMP-0070 once the owner has approved the chooser's mockup. Depends on: IMP-0067, IMP-0069; the owner's approval of REQ-0113's mockup. Paths it may change: packages/core/src/hub/**, packages/core/src/config/**, packages/core/test/hub/**, packages/core/test/config/**, tests/acceptance/app/**, docs/hub.md. Done when: pnpm test:core test/hub test/config passes (TST-0103); pnpm test:browser --grep \"chooser\" passes in Chromium, Firefox and WebKit; and screenshots of the page at desktop width, taken in a real browser, match the approved mockup with no overflow or clipped text. Role: frontend. Review: security review covering only what this branch changes (the page carries the authorize request in its links), up to 5 rounds. Tests it writes: TST-0103.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0001",
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0019",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0022",
+        "BRN-0023",
+        "BRN-0024",
+        "BRN-0025",
+        "BRN-0026",
+        "BRN-0027",
+        "BRN-0028",
+        "BRN-0029",
+        "BRN-0031",
+        "BRN-0032",
+        "BRN-0033",
+        "BRN-0034",
+        "BRN-0035",
+        "BRN-0036",
+        "BRN-0037",
+        "BRN-0038",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0044",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0084"
+      ],
+      "links": [
+        {
+          "id": "REQ-0113",
+          "relation": "implements",
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0113 r2 (records pass 14, review 12 section 9): Cancel, the refused-site state, no consent screen, the signed-in skip, no app-supplied name or logo; carried here where this item states the same thing."
+        },
+        {
+          "id": "ARC-0055",
+          "relation": "implements",
+          "reviewed_revision": 2,
+          "review_note": "Read ARC-0055 r2 (records pass 14, review 12 section 9): Cancel, the refused-site state, no consent screen, the signed-in skip, no app-supplied name or logo; carried here where this item states the same thing."
+        },
+        {
+          "id": "IMP-0067",
+          "relation": "depends_on",
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0067 r2 (records pass 14, review 12 section 9): TST-0107 uses mintIdToken; carried here where this item states the same thing."
+        },
+        {
+          "id": "IMP-0069",
+          "relation": "depends_on",
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0069 r2 (records pass 14, review 12 section 9): the hub's copy sets an appId that is not an origin; carried here where this item states the same thing."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Drafted from review 12 (.design/evo-auth-spec-review-12.md) in records pass 14, deriving from BRN-0082, BRN-0083 and BRN-0084. Draft: accepted when the owner confirms the lead's reading of \"so server plus fallback.\" (BRN-0082)."
+        },
+        {
+          "revision": 2,
+          "summary": "Records pass 14: review 12 section 9 (master 11b2617): the Cancel link, the refused-site state, no consent screen, a signed-in user skips the page, no app-supplied name or logo. Still draft."
+        }
+      ]
+    },
+    {
+      "id": "TST-0098",
+      "revision": 2,
+      "kind": "automated_test",
+      "title": "Hub config and the client rule",
+      "description": "Layer: core. Proves: REQ-0106 and REQ-0112. How: validate hub.allowedClients with an exact origin, a wildcard, the two loopback entries, and entries with a path, a trailing slash, a second star, a star not the whole first label, a port on a wildcard and http for another host; validate hub.enabled with two providers; call checkClient with client ids on and off the list, a client id with a path, http on a host other than loopback, a wildcard match one and two labels deep and at the bare domain, loopback on two ports, and redirect_uris on and off the client's origin, with a fragment, with user information and of 2,049 characters; and with the list empty. Passes when: the good entries are accepted and each bad one refused naming hub.allowedClients and its position, never the value; two providers in hub mode are refused; each client id and redirect_uri is accepted or refused as ARC-0050 says, the wildcard matching exactly one label, loopback matching any port, and the empty list refusing everything. Also (review 12 section 9): checkClient with the hub's own origin listed exactly and matched by a wildcard, and validateConfig in hub mode with an appId that parses as an origin and with one that does not; passes also when the hub's own origin is refused in both cases and the origin appId is refused naming appId while the other is accepted. Written by IMP-0066.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0001",
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0019",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0022",
+        "BRN-0023",
+        "BRN-0024",
+        "BRN-0025",
+        "BRN-0026",
+        "BRN-0027",
+        "BRN-0028",
+        "BRN-0029",
+        "BRN-0031",
+        "BRN-0032",
+        "BRN-0033",
+        "BRN-0034",
+        "BRN-0035",
+        "BRN-0036",
+        "BRN-0037",
+        "BRN-0038",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0044",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0084"
+      ],
+      "links": [
+        {
+          "id": "REQ-0106",
+          "relation": "verifies",
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0106 r2 (records pass 14, review 12 section 9): the hub's own origin is always refused; carried here where this item states the same thing."
+        },
+        {
+          "id": "REQ-0112",
+          "relation": "verifies",
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0112 r2 (records pass 14, review 12 section 9): the hub's own origin, an appId that is not an origin, refusal-only buckets per address and the token route's Origin rule; carried here where this item states the same thing."
+        },
+        {
+          "id": "IMP-0066",
+          "relation": "depends_on",
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0066 r2 (records pass 14, review 12 section 9): the client rule's own-origin refusal, the appId rule and TST-0107; carried here where this item states the same thing."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Drafted from review 12 (.design/evo-auth-spec-review-12.md) in records pass 14, deriving from BRN-0082, BRN-0083 and BRN-0084. Draft: accepted when the owner confirms the lead's reading of \"so server plus fallback.\" (BRN-0082)."
+        },
+        {
+          "revision": 2,
+          "summary": "Records pass 14: review 12 section 9 (master 11b2617): the hub's own origin and the appId rule. Still draft."
+        }
+      ]
+    },
+    {
+      "id": "TST-0099",
+      "revision": 1,
+      "kind": "automated_test",
+      "title": "Hub code store on both adapters",
+      "description": "Layer: the storage contract, on the in-memory adapter and the Convex component under convex-test. Proves: REQ-0112. How: issue a code for a live session, for an ended one and for a banned user's; read every authCodes row; redeem a code, redeem it again, redeem one after 60 seconds, redeem one whose user was since deleted; run the sweep with expired and unexpired rows; run pnpm check:schema. Passes when: a live session gets a code and an ended or banned one none; no row holds the code itself, only its SHA-256, with the client id, redirect_uri, challenge, nonce, user and authTime; the first redemption returns the bound fields and removes the row, the second and the expired one are refused, as is the deleted user's; the sweep removes expired rows and keeps the rest, at most 1,000 a run; the schema is compatible. Written by IMP-0066.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0001",
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0019",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0022",
+        "BRN-0023",
+        "BRN-0024",
+        "BRN-0025",
+        "BRN-0026",
+        "BRN-0027",
+        "BRN-0028",
+        "BRN-0029",
+        "BRN-0031",
+        "BRN-0032",
+        "BRN-0033",
+        "BRN-0034",
+        "BRN-0035",
+        "BRN-0036",
+        "BRN-0037",
+        "BRN-0038",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0044",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0084"
+      ],
+      "links": [
+        {
+          "id": "REQ-0112",
+          "relation": "verifies",
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0112 r2 (records pass 14, review 12 section 9): the hub's own origin, an appId that is not an origin, refusal-only buckets per address and the token route's Origin rule; carried here where this item states the same thing."
+        },
+        {
+          "id": "IMP-0066",
+          "relation": "depends_on",
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0066 r2 (records pass 14, review 12 section 9): the client rule's own-origin refusal, the appId rule and TST-0107; carried here where this item states the same thing."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Drafted from review 12 (.design/evo-auth-spec-review-12.md) in records pass 14, deriving from BRN-0082, BRN-0083 and BRN-0084. Draft: accepted when the owner confirms the lead's reading of \"so server plus fallback.\" (BRN-0082)."
+        }
+      ]
+    },
+    {
+      "id": "TST-0100",
+      "revision": 2,
+      "kind": "automated_test",
+      "title": "Hub routes: authorize, token and discovery",
+      "description": "Layer: core on the in-memory adapter, with the fake GitHub. Proves: REQ-0105, REQ-0106, REQ-0111 and REQ-0112. How: with hub mode off, call the three paths; read the discovery document; send authorize with a client off the list, a redirect_uri off its origin, response_type token, response_mode fragment, plain PKCE, no nonce, no state and no openid scope; with no hub session, with one, with a banned user's, and with prompt=login and max_age=0; exchange the code with the right inputs, then again, with a wrong verifier, another redirect_uri, another client id, and after 61 seconds; sign out on the hub; send refused requests from one address to each route, and many successful exchanges from one address; send a token request with an Origin that is not the client's and one with none. Passes when: hub mode off answers 404; the discovery document lists the endpoints, code, query, S256 and none; refusals before the redirect is validated are a 303 to the hub's signInUrl and never to redirect_uri, and the later ones a 303 to redirect_uri with error=invalid_request and the state; with no session the hub's sign-in starts with the authorize request as its redirect, and a banned user's sign-in is refused on the hub; prompt=login and max_age=0 go through reverification once and come back without looping; a good exchange returns 200 with an id_token and no-store, and each refused one 400 invalid_request with the code used up; sign-out leaves no hub session and calls nothing else; after 20 refusals from one address in 600 s the next request to that route is 429 with Retry-After, and successes never count; the token request with another Origin is 403 origin_refused and the one with none is served, with no CORS header on any; the access_token is not a JWT and token_type is Bearer; after the rerun auth_time is the time of the fresh upstream sign-in (review 12 section 9); every response carries frame-ancestors 'none'. Written by IMP-0067.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0001",
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0019",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0022",
+        "BRN-0023",
+        "BRN-0024",
+        "BRN-0025",
+        "BRN-0026",
+        "BRN-0027",
+        "BRN-0028",
+        "BRN-0029",
+        "BRN-0031",
+        "BRN-0032",
+        "BRN-0033",
+        "BRN-0034",
+        "BRN-0035",
+        "BRN-0036",
+        "BRN-0037",
+        "BRN-0038",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0044",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0084"
+      ],
+      "links": [
+        {
+          "id": "REQ-0105",
+          "relation": "verifies",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0105 r1: the three routes."
+        },
+        {
+          "id": "REQ-0106",
+          "relation": "verifies",
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0106 r2 (records pass 14, review 12 section 9): the hub's own origin is always refused; carried here where this item states the same thing."
+        },
+        {
+          "id": "REQ-0111",
+          "relation": "verifies",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0111 r1: bans and sign-out."
+        },
+        {
+          "id": "REQ-0112",
+          "relation": "verifies",
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0112 r2 (records pass 14, review 12 section 9): the hub's own origin, an appId that is not an origin, refusal-only buckets per address and the token route's Origin rule; carried here where this item states the same thing."
+        },
+        {
+          "id": "IMP-0067",
+          "relation": "depends_on",
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0067 r2 (records pass 14, review 12 section 9): TST-0107 uses mintIdToken; carried here where this item states the same thing."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Drafted from review 12 (.design/evo-auth-spec-review-12.md) in records pass 14, deriving from BRN-0082, BRN-0083 and BRN-0084. Draft: accepted when the owner confirms the lead's reading of \"so server plus fallback.\" (BRN-0082)."
+        },
+        {
+          "revision": 2,
+          "summary": "Records pass 14: review 12 section 9 (master 11b2617): the refusal-only buckets (choice 9), the token route's Origin rule (choice 5), the access_token (choice 6) and auth_time (choice 4). Still draft."
+        }
+      ]
+    },
+    {
+      "id": "TST-0101",
+      "revision": 2,
+      "kind": "automated_test",
+      "title": "Hub id_tokens: claims, and never an access token",
+      "description": "Layer: core. Proves: REQ-0108 and REQ-0112. How: mint an id_token for users with and without login, picture and email; verify it with the hub's JWKS and with oidc()'s id_token checks; give it to the access-token verifier. Passes when: it carries exactly iss, sub (the hub user id), aud (the client id), iat, exp at most 300 s later, nonce, auth_time, name and, when present, preferred_username, picture, email and email_verified, and no sid; oidc()'s checks accept it; the access-token verifier refuses it in every case. Written by IMP-0067.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0001",
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0019",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0022",
+        "BRN-0023",
+        "BRN-0024",
+        "BRN-0025",
+        "BRN-0026",
+        "BRN-0027",
+        "BRN-0028",
+        "BRN-0029",
+        "BRN-0031",
+        "BRN-0032",
+        "BRN-0033",
+        "BRN-0034",
+        "BRN-0035",
+        "BRN-0036",
+        "BRN-0037",
+        "BRN-0038",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0044",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0084"
+      ],
+      "links": [
+        {
+          "id": "REQ-0108",
+          "relation": "verifies",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0108 r1: one subject and the claims."
+        },
+        {
+          "id": "REQ-0112",
+          "relation": "verifies",
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0112 r2 (records pass 14, review 12 section 9): the hub's own origin, an appId that is not an origin, refusal-only buckets per address and the token route's Origin rule; carried here where this item states the same thing."
+        },
+        {
+          "id": "IMP-0067",
+          "relation": "depends_on",
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0067 r2 (records pass 14, review 12 section 9): TST-0107 uses mintIdToken; carried here where this item states the same thing."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Drafted from review 12 (.design/evo-auth-spec-review-12.md) in records pass 14, deriving from BRN-0082, BRN-0083 and BRN-0084. Draft: accepted when the owner confirms the lead's reading of \"so server plus fallback.\" (BRN-0082)."
+        },
+        {
+          "revision": 2,
+          "summary": "Records pass 14: review 12 section 9 (master 11b2617): a client origin can no longer equal appId (ARC-0050), so that case goes. Still draft."
+        }
+      ]
+    },
+    {
+      "id": "TST-0102",
+      "revision": 2,
+      "kind": "automated_test",
+      "title": "Hub: evoHub(), tokenAuth \"none\", init --hub and check",
+      "description": "Layer: core, with the fake OIDC provider set to accept tokenAuth none. Proves: REQ-0107. How: make evoHub({ url }) and read its settings; run the conformance suite on it; pass tokenAuth \"none\" to oidc() from app code; load secrets with an evoHub provider and no EVO_AUTH_EVO_* variable; run evo-auth init --hub <url>; run evo-auth check against a matching and a mismatching discovery document. Passes when: the endpoints, issuer and client id (the app's origin) are as ARC-0054 says and nothing is fetched at start; the exchange sends client_id in the body and no Authorization header; oidc() refuses tokenAuth \"none\" from app code; fromEnv asks no variable for it; init writes the evoHub line and no provider variables; check passes the match, fails the mismatch, prints the origin for hub.allowedClients and says no client secret is needed. Written by IMP-0068.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0001",
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0019",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0022",
+        "BRN-0023",
+        "BRN-0024",
+        "BRN-0025",
+        "BRN-0026",
+        "BRN-0027",
+        "BRN-0028",
+        "BRN-0029",
+        "BRN-0031",
+        "BRN-0032",
+        "BRN-0033",
+        "BRN-0034",
+        "BRN-0035",
+        "BRN-0036",
+        "BRN-0037",
+        "BRN-0038",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0044",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0084"
+      ],
+      "links": [
+        {
+          "id": "REQ-0107",
+          "relation": "verifies",
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0107 r2 (records pass 14, review 12 section 9): check says no client secret is needed; carried here where this item states the same thing."
+        },
+        {
+          "id": "IMP-0068",
+          "relation": "depends_on",
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0068 r2 (records pass 14, review 12 section 9): check says no client secret is needed; carried here where this item states the same thing."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Drafted from review 12 (.design/evo-auth-spec-review-12.md) in records pass 14, deriving from BRN-0082, BRN-0083 and BRN-0084. Draft: accepted when the owner confirms the lead's reading of \"so server plus fallback.\" (BRN-0082)."
+        },
+        {
+          "revision": 2,
+          "summary": "Records pass 14: review 12 section 9 (master 11b2617): check says no client secret is needed (choice 10). Still draft."
+        }
+      ]
+    },
+    {
+      "id": "TST-0103",
+      "revision": 2,
+      "kind": "automated_test",
+      "title": "Hub: the sign-in chooser page",
+      "description": "Layer: core, and the three-browser suite. Proves: REQ-0113. How: send authorize to a hub with one provider and to one with two, with no hub session, from an allowed client; read the page; follow each link; click Cancel; send authorize from a site the hub does not list; send it again while signed in to the hub; take screenshots at desktop width of the chooser and the refused-site state. Passes when: with one provider there is no page and the provider's start follows; with two the page names the client's origin, escaped, links each provider's start with the authorize request as its redirect, carries frame-ancestors 'none', default-src 'none' and no script, and each link leads to a signed-in app in Chromium, Firefox and WebKit; the screenshots match the approved mockup. Cancel lands on the app's redirect_uri with error=access_denied and the state; the refused site gets the refused-site state with no input echoed; a user signed in to the hub gets no chooser; no consent step follows a pick; the page shows no name or logo supplied by the app (review 12 section 9). Written by IMP-0070.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0001",
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0019",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0022",
+        "BRN-0023",
+        "BRN-0024",
+        "BRN-0025",
+        "BRN-0026",
+        "BRN-0027",
+        "BRN-0028",
+        "BRN-0029",
+        "BRN-0031",
+        "BRN-0032",
+        "BRN-0033",
+        "BRN-0034",
+        "BRN-0035",
+        "BRN-0036",
+        "BRN-0037",
+        "BRN-0038",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0044",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0084"
+      ],
+      "links": [
+        {
+          "id": "REQ-0113",
+          "relation": "verifies",
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0113 r2 (records pass 14, review 12 section 9): Cancel, the refused-site state, no consent screen, the signed-in skip, no app-supplied name or logo; carried here where this item states the same thing."
+        },
+        {
+          "id": "IMP-0070",
+          "relation": "depends_on",
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0070 r2 (records pass 14, review 12 section 9): the chooser additions of section 9; carried here where this item states the same thing."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Drafted from review 12 (.design/evo-auth-spec-review-12.md) in records pass 14, deriving from BRN-0082, BRN-0083 and BRN-0084. Draft: accepted when the owner confirms the lead's reading of \"so server plus fallback.\" (BRN-0082)."
+        },
+        {
+          "revision": 2,
+          "summary": "Records pass 14: review 12 section 9 (master 11b2617): Cancel, the refused-site state, the signed-in skip, no consent step, no app-supplied name or logo. Still draft."
+        }
+      ]
+    },
+    {
+      "id": "TST-0104",
+      "revision": 1,
+      "kind": "automated_test",
+      "title": "Hub in three browsers: sign in through the hub, a second sign-in, migration, fallback and sign-out",
+      "description": "Layer: the three-browser suite, with a real hub on 127.0.0.1:3001 and an app on localhost:3000 (ARC-0056). Proves: REQ-0105, REQ-0107, REQ-0108, REQ-0109, REQ-0110 and REQ-0111 (review 12 section 8's acceptance check). How: sign in to the app, whose only provider is evoHub(), through the hub and the fake GitHub; sign out of the app and sign in again; in the copy that lists evoHub() and github(), sign in with GitHub, connect the hub account from the profile, sign out and sign in through the hub; sign out on the hub; stop the hub and use both buttons. Passes when: the app lands signed in with its own cookies on its own origin and the account's providerUserId is the hub user's id; the second sign-in completes without the fake GitHub being asked again; the linked user is the same user through either button; after hub sign-out the app is still signed in; with the hub stopped its button is refused with oauth_failed and GitHub signs in. Written by IMP-0069.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0001",
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0019",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0022",
+        "BRN-0023",
+        "BRN-0024",
+        "BRN-0025",
+        "BRN-0026",
+        "BRN-0027",
+        "BRN-0028",
+        "BRN-0029",
+        "BRN-0031",
+        "BRN-0032",
+        "BRN-0033",
+        "BRN-0034",
+        "BRN-0035",
+        "BRN-0036",
+        "BRN-0037",
+        "BRN-0038",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0044",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0084"
+      ],
+      "links": [
+        {
+          "id": "REQ-0105",
+          "relation": "verifies",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0105 r1: a sign-in through a real hub."
+        },
+        {
+          "id": "REQ-0107",
+          "relation": "verifies",
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0107 r2 (records pass 14, review 12 section 9): check says no client secret is needed; carried here where this item states the same thing."
+        },
+        {
+          "id": "REQ-0108",
+          "relation": "verifies",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0108 r1: the subject."
+        },
+        {
+          "id": "REQ-0109",
+          "relation": "verifies",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0109 r1: migration through linking."
+        },
+        {
+          "id": "REQ-0110",
+          "relation": "verifies",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0110 r1: fallback."
+        },
+        {
+          "id": "REQ-0111",
+          "relation": "verifies",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0111 r1: hub sign-out."
+        },
+        {
+          "id": "IMP-0069",
+          "relation": "depends_on",
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0069 r2 (records pass 14, review 12 section 9): the hub's copy sets an appId that is not an origin; carried here where this item states the same thing."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Drafted from review 12 (.design/evo-auth-spec-review-12.md) in records pass 14, deriving from BRN-0082, BRN-0083 and BRN-0084. Draft: accepted when the owner confirms the lead's reading of \"so server plus fallback.\" (BRN-0082)."
+        }
+      ]
+    },
+    {
+      "id": "TST-0105",
+      "revision": 1,
+      "kind": "automated_test",
+      "title": "Hub in three browsers: the five refusal cases",
+      "description": "Layer: the three-browser suite, against the real hub (ARC-0056). Proves: REQ-0112 and REQ-0106 (review 12 section 7). How: start a sign-in from an origin the hub does not list; send authorize with a redirect_uri the token request does not repeat; redeem a code twice; redeem one with a wrong PKCE verifier; send authorize without a nonce. Passes when: the unlisted origin is refused on the hub with no redirect to it; the mismatched redirect, the reused code and the wrong verifier are refused at the token endpoint and the app shows oauth_failed with no session; the missing nonce is refused before any code is issued; each in Chromium, Firefox and WebKit. Written by IMP-0069.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0001",
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0019",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0022",
+        "BRN-0023",
+        "BRN-0024",
+        "BRN-0025",
+        "BRN-0026",
+        "BRN-0027",
+        "BRN-0028",
+        "BRN-0029",
+        "BRN-0031",
+        "BRN-0032",
+        "BRN-0033",
+        "BRN-0034",
+        "BRN-0035",
+        "BRN-0036",
+        "BRN-0037",
+        "BRN-0038",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0044",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0084"
+      ],
+      "links": [
+        {
+          "id": "REQ-0112",
+          "relation": "verifies",
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0112 r2 (records pass 14, review 12 section 9): the hub's own origin, an appId that is not an origin, refusal-only buckets per address and the token route's Origin rule; carried here where this item states the same thing."
+        },
+        {
+          "id": "REQ-0106",
+          "relation": "verifies",
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0106 r2 (records pass 14, review 12 section 9): the hub's own origin is always refused; carried here where this item states the same thing."
+        },
+        {
+          "id": "IMP-0069",
+          "relation": "depends_on",
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0069 r2 (records pass 14, review 12 section 9): the hub's copy sets an appId that is not an origin; carried here where this item states the same thing."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Drafted from review 12 (.design/evo-auth-spec-review-12.md) in records pass 14, deriving from BRN-0082, BRN-0083 and BRN-0084. Draft: accepted when the owner confirms the lead's reading of \"so server plus fallback.\" (BRN-0082)."
+        }
+      ]
+    },
+    {
+      "id": "TST-0106",
+      "revision": 1,
+      "kind": "user_check",
+      "title": "Owner's check of the hub goal: sign in through one shared server, with a fallback",
+      "description": "The owner's check of REQ-0114 (review 12 section 8), run once IMP-0069 is merged. It uses the fake GitHub on loopback, so it needs no account; where the real hub is hosted is asked when it is ready to deploy (BRN-0084).",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0001",
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0019",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0022",
+        "BRN-0023",
+        "BRN-0024",
+        "BRN-0025",
+        "BRN-0026",
+        "BRN-0027",
+        "BRN-0028",
+        "BRN-0029",
+        "BRN-0031",
+        "BRN-0032",
+        "BRN-0033",
+        "BRN-0034",
+        "BRN-0035",
+        "BRN-0036",
+        "BRN-0037",
+        "BRN-0038",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0044",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0084"
+      ],
+      "links": [
+        {
+          "id": "REQ-0114",
+          "relation": "verifies",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0114 r1: the owner follows the hub goal."
+        },
+        {
+          "id": "IMP-0069",
+          "relation": "depends_on",
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0069 r2 (records pass 14, review 12 section 9): the hub's copy sets an appId that is not an origin; carried here where this item states the same thing."
+        },
+        {
+          "id": "TST-0104",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Read TST-0104 r1: the automated form of the same steps."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Drafted from review 12 (.design/evo-auth-spec-review-12.md) in records pass 14, deriving from BRN-0082, BRN-0083 and BRN-0084. Draft: accepted when the owner confirms the lead's reading of \"so server plus fallback.\" (BRN-0082)."
+        }
+      ],
+      "steps": [
+        "Start the hub: the example in hub mode with the fake GitHub, as docs/hub.md says. Open its /auth/.well-known/openid-configuration and see the issuer and the authorize and token endpoints.",
+        "Start a new copy of the example whose config lists only evoHub({ url }) and that has no GitHub variables. Click Sign in, pick GitHub on the hub, and land back in the app signed in.",
+        "Start a second app the same way and click Sign in. See it signed in without being asked for GitHub again.",
+        "Stop the hub. In an app that also lists its own github(), click the hub's button and see the sign-in refused; click GitHub and see it sign in."
+      ]
+    },
+    {
+      "id": "TST-0107",
+      "revision": 1,
+      "kind": "automated_test",
+      "title": "Hub: the hub's own Convex deployment refuses an id_token as a Bearer token",
+      "description": "Layer: the local Convex backend (packages/convex/test/local-backend). Proves: REQ-0112 (review 12 section 9, the hub's own origin). How: deploy the hub's fixture with hub mode on and an appId that is not an origin; in an HTTP action, sign with the hub's signing key a token shaped as an id_token (aud a client origin, no sid; from IMP-0067 on, minted by mintIdToken); send it to the same deployment as a Bearer token on a function that reads the identity. Passes when: the deployment refuses it and the function sees no identity, while an access token of a live session on the same deployment is accepted; no backend process is left running. Written by IMP-0066.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0001",
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0019",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0022",
+        "BRN-0023",
+        "BRN-0024",
+        "BRN-0025",
+        "BRN-0026",
+        "BRN-0027",
+        "BRN-0028",
+        "BRN-0029",
+        "BRN-0031",
+        "BRN-0032",
+        "BRN-0033",
+        "BRN-0034",
+        "BRN-0035",
+        "BRN-0036",
+        "BRN-0037",
+        "BRN-0038",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0044",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0084"
+      ],
+      "evidence": [],
+      "links": [
+        {
+          "id": "REQ-0112",
+          "relation": "verifies",
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0112 r2: id_tokens and access tokens never share an audience."
+        },
+        {
+          "id": "IMP-0066",
+          "relation": "depends_on",
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0066 r2: the task that writes this test."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Drafted from review 12 section 9 (master 11b2617) in records pass 14. Draft: accepted when the owner confirms the lead's reading of \"so server plus fallback.\" (BRN-0082)."
         }
       ]
     }

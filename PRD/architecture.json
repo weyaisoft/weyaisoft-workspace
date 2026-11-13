@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0003",
-  "revision": 27,
+  "revision": 28,
   "document": "architecture",
   "status": "accepted",
   "title": "Architecture",
@@ -1221,10 +1221,10 @@
     },
     {
       "id": "ARC-0010",
-      "revision": 14,
+      "revision": 15,
       "kind": "interface",
       "title": "Fetch handler and route table",
-      "description": "auth.handler(request: Request, context: { storage: StorageAdapter; connectionAddress?: ConnectionAddress }): Promise<Response> is the one entry (review 10 section 10). Order for every request: the wiring check, context.storage present, runs first and rejects with a TypeError instead of answering, because a missing storage is a wiring fault, not a request; set Cache-Control: private, no-store and Vary: Cookie on the response being built (the JWKS route overrides it); resolve the client address (ARC-0012, which refuses in proxy mode without the secret, and without a proxy secret reads context.connectionAddress and refuses as unavailable when it is missing); match the path under basePath; refuse an unknown path (404 not_found) or a method not in the table (405 method_not_allowed, with an Allow header listing the path's methods); for every POST compare Origin with allowedOrigins and refuse a missing, null or unlisted one (403) before reading the body or any cookie; then run the route, which counts its buckets as ARC-0011 says: a request carrying nothing to check, including one whose refresh values all fail the MAC check, and a request refused by the Origin check count toward no bucket, and the callback_refusal bucket counts only refusals after the oauth cookie opened, that is after openFlow returned the attempt, so a wrong query state never counts (finding N2). The handshake, POST /token, POST /signout and reverify start have no per-address bucket (review 8 ruling Q1): junk makes no storage call and counts nowhere; a candidate whose MAC verifies is always read and its outcome is acted on in full (a live match rotates under the per-session success limit (session_refresh), reuse revokes, any other refusal gets the generic refusal); nothing shared can be tripped, so a caller on the same public address cannot switch off reuse detection or block another user's refresh. There is no CORS: OPTIONS gets 405 method_not_allowed with the Allow header. Routes, as method path: auth, Origin check, buckets, result. GET /:provider/start?redirect=&intent=: none, no, no bucket for a plain start (only redirect_fallback_site, then redirect_fallback, when it refuses a redirect) and, with intent=reverify, no bucket either, and no storage call without a refresh candidate whose MAC verifies, 302 to the provider with the sealed oauth cookie; nothing is stored (ARC-0009). GET /:provider/callback: sealed oauth cookie and state, no, callback_refusal per address once the oauth cookie opened and sign_in_account per account (none without an oauth cookie), 303 to the sealed redirect with the three cookies set and the oauth cookie cleared (ARC-0034). GET /handshake?redirect=: a refresh value whose MAC verifies for the session in uat and which the matcher accepts (ARC-0032, ARC-0008), no, session_refresh only, none for junk only, 307 (ARC-0027); HEAD gets 405 method_not_allowed with Allow: GET and a prefetch gets the prefetch refusal of ARC-0027. POST /token: a refresh value whose MAC verifies for the session in uat and which the matcher accepts, yes, session_refresh only, none for junk only, 200 {accessToken, expiresAt} with the session, refresh and uat cookies, expiresAt being milliseconds since the epoch, exp x 1000 (ARC-0034, review 10 section 9 ruling 3). POST /signout: a refresh value whose MAC verifies for the session in uat if present, yes, no bucket, 200; signOut takes the session id and the verified candidates and revokes only on a live match (sign_out) or reuse (refresh_reuse) (ARC-0008) and otherwise revokes nothing; either way the session cookie is cleared, the product's own refresh cookie (host-only: Path={basePath}, no Domain) is expired and uat becomes 0 (ARC-0032). A valid MAC on a superseded generation is reuse at the handshake, POST {basePath}/token, sign-out, reverification start and sign-in alike, even beside a live token (review 7 ruling A), and the session is revoked as refresh_reuse; a value whose MAC fails is junk, makes no storage call, counts toward no bucket and revokes nothing (review 7 ruling B); junk still costs one HTTP action call, which is host-level abuse the product does not try to solve. GET /me and GET /sessions: Bearer plus storage check, no, self_read per address only with a Bearer token, 200 JSON (ARC-0022). POST /sessions/revoke, POST /sessions/revoke-all and POST /account/delete: Bearer plus storage check, yes, self_service per session, 200 JSON, revoke-all with the signed-out cookies (ARC-0022, ARC-0037, review 10 section 19 ruling 1). GET /.well-known/jwks.json: none, no, none, 200 with Cache-Control: public, max-age=300 (ARC-0007). There is no GET /session. Failures use the one refusal of ARC-0026: JSON {error: code} with 400, 401, 403, 404, 405, 429 or 503 for fetch and POST routes, each code with the status ARC-0026 pins for it, every 401 carrying WWW-Authenticate: Bearer realm=\"evo-auth\" and every 405 an Allow header; GET navigation routes redirect to signInUrl with error=code instead, never echoing input; the handshake's prefetch refusal is the one exception, since a prefetch is not a navigation, and it gets the 400 of ARC-0027. A terminal refresh failure (junk only, nothing matched, a newer generation, reuse, ended session) clears the session and refresh cookies and sets uat to 0; a transient one (rate limited, signing or storage failure) sets no cookie. Every 429, the marked handshake 307 included, carries Retry-After with the seconds until the bucket's window ends. Header constraint (review 10 section 7 ruling B, quoted): \"No endpoint decision reads Sec-Fetch-Mode, Accept, Accept-Language or User-Agent. User-Agent, where it is stored for the sessions list, is display text only. Behind the proxy, an absent Sec-Fetch-Dest or Sec-Fetch-Site means the browser sent none.\" No response echoes a request header, because the proxy relays the upstream's response as it is. Behind the first-party proxy (ARC-0016) the prefetch marker arrives as sent, so the handshake's prefetch refusal fires there unchanged. The handler uses only Fetch types. Mounts: Convex HTTP actions through registerRoutes (ARC-0015) and TanStack Start through the proxy route (ARC-0016) are built and tested in phase 1; Hono, Bun, Deno and Node (through a small adapter) are documented handler mounts, each passing the connection address its runtime documents (Hono: { source: \"connection\", address: getConnInfo(c).remote.address ?? null }), and Next is documented as a proxy mount only (review 10 section 17 ruling 1). On Convex, registerRoutes calls auth.handler(request, { storage: <adapter over ctx and the component>, connectionAddress: convexClientAddress(metadata) }) (ARC-0015). As built (lead rulings from the handler's review): createAuth derives its keys lazily behind one promise and retries after a failure; paths are matched exactly, as the WHATWG URL parser normalises them, so dot segments are resolved before the handler sees the URL and none leaves basePath; a query on a route that reads none is not_found; refusals before the path match are JSON, on navigation paths too; proxy_refused is not logged; a callback signing failure sets none of the session, refresh or uat cookies and still clears the oauth cookie; the log events are handler.client_address_unavailable, handler.failed, token.nothing_matched, token.failed, signout.refused and signout.failed. Storage is never touched before the path match, the 404 and 405, and the Origin check. Review 11 adds the admin routes under {basePath}/admin/, in the table only when admins.userIds is not empty, with their order of checks (ARC-0046), the self-service route POST {basePath}/account/unlink and intent=link at a provider start (ARC-0048).",
+      "description": "auth.handler(request: Request, context: { storage: StorageAdapter; connectionAddress?: ConnectionAddress }): Promise<Response> is the one entry (review 10 section 10). Order for every request: the wiring check, context.storage present, runs first and rejects with a TypeError instead of answering, because a missing storage is a wiring fault, not a request; set Cache-Control: private, no-store and Vary: Cookie on the response being built (the JWKS route overrides it); resolve the client address (ARC-0012, which refuses in proxy mode without the secret, and without a proxy secret reads context.connectionAddress and refuses as unavailable when it is missing); match the path under basePath; refuse an unknown path (404 not_found) or a method not in the table (405 method_not_allowed, with an Allow header listing the path's methods); for every POST compare Origin with allowedOrigins and refuse a missing, null or unlisted one (403) before reading the body or any cookie; then run the route, which counts its buckets as ARC-0011 says: a request carrying nothing to check, including one whose refresh values all fail the MAC check, and a request refused by the Origin check count toward no bucket, and the callback_refusal bucket counts only refusals after the oauth cookie opened, that is after openFlow returned the attempt, so a wrong query state never counts (finding N2). The handshake, POST /token, POST /signout and reverify start have no per-address bucket (review 8 ruling Q1): junk makes no storage call and counts nowhere; a candidate whose MAC verifies is always read and its outcome is acted on in full (a live match rotates under the per-session success limit (session_refresh), reuse revokes, any other refusal gets the generic refusal); nothing shared can be tripped, so a caller on the same public address cannot switch off reuse detection or block another user's refresh. There is no CORS: OPTIONS gets 405 method_not_allowed with the Allow header. Routes, as method path: auth, Origin check, buckets, result. GET /:provider/start?redirect=&intent=: none, no, no bucket for a plain start (only redirect_fallback_site, then redirect_fallback, when it refuses a redirect) and, with intent=reverify, no bucket either, and no storage call without a refresh candidate whose MAC verifies, 302 to the provider with the sealed oauth cookie; nothing is stored (ARC-0009). GET /:provider/callback: sealed oauth cookie and state, no, callback_refusal per address once the oauth cookie opened and sign_in_account per account (none without an oauth cookie), 303 to the sealed redirect with the three cookies set and the oauth cookie cleared (ARC-0034). GET /handshake?redirect=: a refresh value whose MAC verifies for the session in uat and which the matcher accepts (ARC-0032, ARC-0008), no, session_refresh only, none for junk only, 307 (ARC-0027); HEAD gets 405 method_not_allowed with Allow: GET and a prefetch gets the prefetch refusal of ARC-0027. POST /token: a refresh value whose MAC verifies for the session in uat and which the matcher accepts, yes, session_refresh only, none for junk only, 200 {accessToken, expiresAt} with the session, refresh and uat cookies, expiresAt being milliseconds since the epoch, exp x 1000 (ARC-0034, review 10 section 9 ruling 3). POST /signout: a refresh value whose MAC verifies for the session in uat if present, yes, no bucket, 200; signOut takes the session id and the verified candidates and revokes only on a live match (sign_out) or reuse (refresh_reuse) (ARC-0008) and otherwise revokes nothing; either way the session cookie is cleared, the product's own refresh cookie (host-only: Path={basePath}, no Domain) is expired and uat becomes 0 (ARC-0032). A valid MAC on a superseded generation is reuse at the handshake, POST {basePath}/token, sign-out, reverification start and sign-in alike, even beside a live token (review 7 ruling A), and the session is revoked as refresh_reuse; a value whose MAC fails is junk, makes no storage call, counts toward no bucket and revokes nothing (review 7 ruling B); junk still costs one HTTP action call, which is host-level abuse the product does not try to solve. GET /me and GET /sessions: Bearer plus storage check, no, self_read per address only with a Bearer token, 200 JSON (ARC-0022). POST /sessions/revoke, POST /sessions/revoke-all and POST /account/delete: Bearer plus storage check, yes, self_service per session, 200 JSON, revoke-all with the signed-out cookies (ARC-0022, ARC-0037, review 10 section 19 ruling 1). GET /.well-known/jwks.json: none, no, none, 200 with Cache-Control: public, max-age=300 (ARC-0007). There is no GET /session. Failures use the one refusal of ARC-0026: JSON {error: code} with 400, 401, 403, 404, 405, 429 or 503 for fetch and POST routes, each code with the status ARC-0026 pins for it, every 401 carrying WWW-Authenticate: Bearer realm=\"evo-auth\" and every 405 an Allow header; GET navigation routes redirect to signInUrl with error=code instead, never echoing input; the handshake's prefetch refusal is the one exception, since a prefetch is not a navigation, and it gets the 400 of ARC-0027. A terminal refresh failure (junk only, nothing matched, a newer generation, reuse, ended session) clears the session and refresh cookies and sets uat to 0; a transient one (rate limited, signing or storage failure) sets no cookie. Every 429, the marked handshake 307 included, carries Retry-After with the seconds until the bucket's window ends. Header constraint (review 10 section 7 ruling B, quoted): \"No endpoint decision reads Sec-Fetch-Mode, Accept, Accept-Language or User-Agent. User-Agent, where it is stored for the sessions list, is display text only. Behind the proxy, an absent Sec-Fetch-Dest or Sec-Fetch-Site means the browser sent none.\" No response echoes a request header, because the proxy relays the upstream's response as it is. Behind the first-party proxy (ARC-0016) the prefetch marker arrives as sent, so the handshake's prefetch refusal fires there unchanged. The handler uses only Fetch types. Mounts: Convex HTTP actions through registerRoutes (ARC-0015) and TanStack Start through the proxy route (ARC-0016) are built and tested in phase 1; Hono, Bun, Deno and Node (through a small adapter) are documented handler mounts, each passing the connection address its runtime documents (Hono: { source: \"connection\", address: getConnInfo(c).remote.address ?? null }), and Next is documented as a proxy mount only (review 10 section 17 ruling 1). On Convex, registerRoutes calls auth.handler(request, { storage: <adapter over ctx and the component>, connectionAddress: convexClientAddress(metadata) }) (ARC-0015). As built (lead rulings from the handler's review): createAuth derives its keys lazily behind one promise and retries after a failure; paths are matched exactly, as the WHATWG URL parser normalises them, so dot segments are resolved before the handler sees the URL and none leaves basePath; a query on a route that reads none is not_found; refusals before the path match are JSON, on navigation paths too; proxy_refused is not logged; a callback signing failure sets none of the session, refresh or uat cookies and still clears the oauth cookie; the log events are handler.client_address_unavailable, handler.failed, token.nothing_matched, token.failed, signout.refused and signout.failed. Storage is never touched before the path match, the 404 and 405, and the Origin check. Review 11 adds the admin routes under {basePath}/admin/, in the table only when admins.userIds is not empty, with their order of checks (ARC-0046), the self-service route POST {basePath}/account/unlink, and the link start, its own route POST {basePath}/{provider}/link beside start and callback (ARC-0048); a provider start with intent=link is refused with 400 invalid_request and sets no cookie (review 11 section F).",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -1422,6 +1422,10 @@
         {
           "revision": 14,
           "summary": "Review 11 (BRN-0074, BRN-0075): the route table gains the admin routes (ARC-0046), POST /account/unlink and intent=link at start (ARC-0048)."
+        },
+        {
+          "revision": 15,
+          "summary": "Records pass 14, lead addition: review 11 section F. The link start is its own route, POST {basePath}/{provider}/link, and a provider start with intent=link is 400 invalid_request, as merged in 143b769 (packages/core/src/handler/table.ts, packages/core/src/oauth/start.ts)."
         }
       ],
       "evidence": []
@@ -2076,8 +2080,8 @@
         {
           "id": "ARC-0010",
           "relation": "depends_on",
-          "reviewed_revision": 14,
-          "review_note": "Read ARC-0010 r14: review 11 adds the admin routes, POST /account/unlink and intent=link to the route table. This item was changed in the same pass for review 11; its latest history entry says how."
+          "reviewed_revision": 15,
+          "review_note": "Read ARC-0010 r15 (records pass 14): the link start is its own route, POST {basePath}/{provider}/link, and a provider start with intent=link is 400 invalid_request (review 11 section F). No change needed here."
         },
         {
           "id": "ARC-0013",
@@ -2253,8 +2257,8 @@
         {
           "id": "ARC-0010",
           "relation": "depends_on",
-          "reviewed_revision": 14,
-          "review_note": "Read ARC-0010 r14: review 11 adds the admin routes, POST /account/unlink and intent=link to the route table. No change needed here: the proxy forwards every path under basePath, the new routes included."
+          "reviewed_revision": 15,
+          "review_note": "Read ARC-0010 r15 (records pass 14): the link start is its own route, POST {basePath}/{provider}/link, and a provider start with intent=link is 400 invalid_request (review 11 section F). No change needed here."
         },
         {
           "id": "ARC-0012",
@@ -2404,8 +2408,8 @@
         {
           "id": "ARC-0010",
           "relation": "depends_on",
-          "reviewed_revision": 14,
-          "review_note": "Read ARC-0010 r14: review 11 adds the admin routes, POST /account/unlink and intent=link to the route table. No change needed here: the provider's token handling is the same for the new routes."
+          "reviewed_revision": 15,
+          "review_note": "Read ARC-0010 r15 (records pass 14): the link start is its own route, POST {basePath}/{provider}/link, and a provider start with intent=link is 400 invalid_request (review 11 section F). No change needed here."
         },
         {
           "id": "ARC-0021",
@@ -2555,8 +2559,8 @@
         {
           "id": "ARC-0037",
           "relation": "depends_on",
-          "reviewed_revision": 9,
-          "review_note": "Read ARC-0037 r9: review 11 extends reverification to linking, unlinking and the admin actions, with each provider's own prompt. This item was changed in the same pass for review 11; its latest history entry says how."
+          "reviewed_revision": 10,
+          "review_note": "Read ARC-0037 r10 (records pass 14): only reverification sets lastVerifiedAt to a time, and a completed link reads it and clears it (review 11 section F point 2). No change needed here."
         }
       ],
       "history": [
@@ -3106,8 +3110,8 @@
         {
           "id": "ARC-0037",
           "relation": "depends_on",
-          "reviewed_revision": 9,
-          "review_note": "Read ARC-0037 r9: review 11 extends reverification to linking, unlinking and the admin actions, with each provider's own prompt. This item was changed in the same pass for review 11; its latest history entry says how."
+          "reviewed_revision": 10,
+          "review_note": "Read ARC-0037 r10 (records pass 14): only reverification sets lastVerifiedAt to a time, and a completed link reads it and clears it (review 11 section F point 2). No change needed here."
         }
       ],
       "history": [
@@ -3646,8 +3650,8 @@
         {
           "id": "ARC-0010",
           "relation": "depends_on",
-          "reviewed_revision": 14,
-          "review_note": "Read ARC-0010 r14: review 11 adds the admin routes, POST /account/unlink and intent=link to the route table. No change needed here: the test layers stay; the new routes' tests are TST-0087 to TST-0089 and TST-0093."
+          "reviewed_revision": 15,
+          "review_note": "Read ARC-0010 r15 (records pass 14): the link start is its own route, POST {basePath}/{provider}/link, and a provider start with intent=link is 400 invalid_request (review 11 section F). No change needed here."
         },
         {
           "id": "ARC-0015",
@@ -4199,8 +4203,8 @@
         {
           "id": "ARC-0010",
           "relation": "depends_on",
-          "reviewed_revision": 14,
-          "review_note": "Read ARC-0010 r14: review 11 adds the admin routes, POST /account/unlink and intent=link to the route table. This item was changed in the same pass for review 11; its latest history entry says how."
+          "reviewed_revision": 15,
+          "review_note": "Read ARC-0010 r15 (records pass 14): the link start is its own route, POST {basePath}/{provider}/link, and a provider start with intent=link is 400 invalid_request (review 11 section F). No change needed here."
         }
       ],
       "history": [
@@ -5131,10 +5135,10 @@
     },
     {
       "id": "ARC-0037",
-      "revision": 9,
+      "revision": 10,
       "kind": "component",
       "title": "Reverification",
-      "description": "POST {basePath}/account/delete succeeds only when the session's lastVerifiedAt is set and now minus it is within reverification.maxAgeSeconds (default 600), read from the session row, never from a token claim, so no claim changes and Convex queries do not re-run. Otherwise it returns 403 reverification_required and changes nothing. Reverifying: the UI navigates to GET {basePath}/{provider}/start?intent=reverify&redirect=<relative path>. start runs the reverifyStart operation (ARC-0005, ARC-0008) with the session id in uat and the candidates whose MAC the handler verified (ARC-0032); with no valid candidate start makes no storage call and refuses (review 7 ruling B). It accepts a current-generation token whose nonce hash the row holds, or the previous one inside the grace window, for the session named in uat; any valid superseded token is reuse and revokes the session, even beside a live one (ARC-0008, review 7 ruling A), and with no live session it refuses. This read rotates and issues nothing. start seals intent reverify and the sessionId into the oauth cookie (ARC-0035; a plain start seals intent signin with a null sessionId) and adds prompt=select_account to the authorize URL, so the round trip is not completely silent. The callback runs the normal state and PKCE checks, then the reverify operation: the provider account must be one already linked to that session's user, or the callback refuses and the session is untouched; the session must still be live; then lastVerifiedAt and lastActiveAt become now and reverified is recorded. This is the only place lastVerifiedAt is set, and the sealed intent reverify shows the authorize request carried prompt=select_account; a new session starts with it unset (ARC-0008), so a session fresh from sign-in is refused (review 4 ruling 2). The session is neither replaced nor revoked, no session is created, no token is issued and only the oauth cookie is cleared before the redirect to the sealed path. Any mismatch refuses with no change. The UI then asks for one more confirm click before it retries the delete (ARC-0018). Reverification guards account deletion and, from review 11, Connect account, unlinking (ARC-0048) and the admin ban, unban and delete (ARC-0046), each through this same flow and confirm click; review 1 named deletion only; deleteUser from server code is not gated. With GitHub, a user who has already authorised the app and is signed in to GitHub is sent straight back after choosing the account, so reverification proves control of the GitHub session rather than fresh entry of a password; the security model says so. A script on the app origin can still navigate the browser to reverification; the account picker then needs a real click on github.com, so this limits script injection but does not defeat it, and the security model says that too. Review 11 A7: the provider is asked to reauthenticate in its own way (github() prompt=select_account, oidc() prompt=login and max_age=0, oauth2() nothing, ARC-0040), the sealed intent reverify is what allows lastVerifiedAt to be set, and for oidc() an auth_time earlier than the start minus the skew is refused (ARC-0041); with oauth2(), and with oidc() when auth_time is absent, the round trip proves control of the provider session only, and the security model says so.",
+      "description": "POST {basePath}/account/delete succeeds only when the session's lastVerifiedAt is set and now minus it is within reverification.maxAgeSeconds (default 600), read from the session row, never from a token claim, so no claim changes and Convex queries do not re-run. Otherwise it returns 403 reverification_required and changes nothing. Reverifying: the UI navigates to GET {basePath}/{provider}/start?intent=reverify&redirect=<relative path>. start runs the reverifyStart operation (ARC-0005, ARC-0008) with the session id in uat and the candidates whose MAC the handler verified (ARC-0032); with no valid candidate start makes no storage call and refuses (review 7 ruling B). It accepts a current-generation token whose nonce hash the row holds, or the previous one inside the grace window, for the session named in uat; any valid superseded token is reuse and revokes the session, even beside a live one (ARC-0008, review 7 ruling A), and with no live session it refuses. This read rotates and issues nothing. start seals intent reverify and the sessionId into the oauth cookie (ARC-0035; a plain start seals intent signin with a null sessionId) and adds prompt=select_account to the authorize URL, so the round trip is not completely silent. The callback runs the normal state and PKCE checks, then the reverify operation: the provider account must be one already linked to that session's user, or the callback refuses and the session is untouched; the session must still be live; then lastVerifiedAt and lastActiveAt become now and reverified is recorded. Only this flow sets lastVerifiedAt to a time, and the sealed intent reverify shows the authorize request carried prompt=select_account; the link flow (linkAccount, ARC-0048) reads it and clears it after a completed link, so one reverification covers one link (review 11 section F point 2), and nothing else writes it; a new session starts with it unset (ARC-0008), so a session fresh from sign-in is refused (review 4 ruling 2). The session is neither replaced nor revoked, no session is created, no token is issued and only the oauth cookie is cleared before the redirect to the sealed path. Any mismatch refuses with no change. The UI then asks for one more confirm click before it retries the delete (ARC-0018). Reverification guards account deletion and, from review 11, Connect account, unlinking (ARC-0048) and the admin ban, unban and delete (ARC-0046), each through this same flow and confirm click; review 1 named deletion only; deleteUser from server code is not gated. With GitHub, a user who has already authorised the app and is signed in to GitHub is sent straight back after choosing the account, so reverification proves control of the GitHub session rather than fresh entry of a password; the security model says so. A script on the app origin can still navigate the browser to reverification; the account picker then needs a real click on github.com, so this limits script injection but does not defeat it, and the security model says that too. Review 11 A7: the provider is asked to reauthenticate in its own way (github() prompt=select_account, oidc() prompt=login and max_age=0, oauth2() nothing, ARC-0040), the sealed intent reverify is what allows lastVerifiedAt to be set, and for oidc() an auth_time earlier than the start minus the skew is refused (ARC-0041); with oauth2(), and with oidc() when auth_time is absent, the round trip proves control of the provider session only, and the security model says so.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -5187,8 +5191,8 @@
         {
           "id": "REQ-0065",
           "relation": "implements",
-          "reviewed_revision": 6,
-          "review_note": "Read REQ-0065 r6: review 11 puts linking, unlinking and the admin ban, unban and delete behind reverification and gives each provider kind its own prompt. This item was changed in the same pass for review 11; its latest history entry says how."
+          "reviewed_revision": 7,
+          "review_note": "Read REQ-0065 r7 (records pass 14): only the reverify callback sets lastVerifiedAt to a time, and a completed link clears it (review 11 section F point 2). No change needed here."
         },
         {
           "id": "REQ-0007",
@@ -5251,6 +5255,10 @@
         {
           "revision": 9,
           "summary": "Review 11 A6, A7, B3 and addendum B8 (BRN-0074 to BRN-0076): reverification also guards linking, unlinking and the admin ban, unban and delete, and the prompt is each provider's own (ARC-0040), with oidc()'s auth_time check (ARC-0041)."
+        },
+        {
+          "revision": 10,
+          "summary": "Records pass 14: review 11 section F point 2. lastVerifiedAt is set to a time only by this flow; the link flow reads it and clears it after a completed link (as merged in 143b769, packages/core/src/storage/flows/link.ts)."
         }
       ],
       "evidence": []
@@ -5742,10 +5750,10 @@
     },
     {
       "id": "ARC-0042",
-      "revision": 1,
+      "revision": 2,
       "kind": "data_model",
       "title": "Sealed sign-in cookie: the nonce and the link intent",
-      "description": "ARC-0035's sealed attempt gains two things (review 11 A3, A6). nonce: 32 random bytes in base64url (43 characters; the length is chosen by the records pass), made at every start beside state and codeVerifier, sent in the authorize request by oidc() and ignored by the other kinds, and compared by ARC-0041 with the id_token's nonce. intent: signin, reverify or link; link carries the session id, as reverify does, and is sealed by a start with intent=link (ARC-0048). The attempt is {state, codeVerifier, nonce, provider, redirect, intent, sessionId, exp}. openFlow refuses, with the same generic refusal, an attempt without a nonce or with an unknown intent, so a cookie sealed by an earlier version during a deploy fails like an expired one. The reverify start time the callback passes as reauthenticatedAfter is exp minus FLOW_LIFETIME_SECONDS. The attempt with the nonce and a 300-character redirect is measured again and must stay under the 4,096-byte cookie limit (TST-0048 measured 763 bytes without it).",
+      "description": "ARC-0035's sealed attempt gains two things (review 11 A3, A6). nonce: 32 random bytes in base64url (43 characters; the length is chosen by the records pass), made at every start beside state and codeVerifier, sent in the authorize request by oidc() and ignored by the other kinds, and compared by ARC-0041 with the id_token's nonce. intent: signin, reverify or link; link carries the session id, as reverify does, and is sealed only by the same-origin POST {basePath}/{provider}/link (ARC-0048, review 11 section F); the GET start refuses intent=link with 400 invalid_request and seals nothing. The GET start and the link start seal through one function, sealAttempt in packages/core/src/oauth/start.ts, which makes the state, verifier and nonce and asks the provider to reauthenticate for every intent but signin. sealFlow refuses, and openFlow reads as no attempt, a sessionId missing for reverify or link or present for signin. The attempt is {state, codeVerifier, nonce, provider, redirect, intent, sessionId, exp}. openFlow refuses, with the same generic refusal, an attempt without a nonce or with an unknown intent, so a cookie sealed by an earlier version during a deploy fails like an expired one. For reverify and link, both of which asked the provider to reauthenticate, the callback passes exp minus FLOW_LIFETIME_SECONDS as reauthenticatedAfter; a sign-in passes null. The attempt with the nonce and a 300-character redirect is measured again and must stay under the 4,096-byte cookie limit (TST-0048 measured 763 bytes without it).",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -5816,8 +5824,8 @@
         {
           "id": "REQ-0096",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0096 r1: the link intent carrying the session id."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0096 r2 (records pass 14): the link intent is sealed by the POST link start only; carried here."
         },
         {
           "id": "REQ-0075",
@@ -5837,6 +5845,10 @@
         {
           "revision": 1,
           "summary": "Added for review 11 (records pass 10); the lead accepted it on the spec author's rulings in review 11 under DEC-0010, as IMP-0004 did for phase 1."
+        },
+        {
+          "revision": 2,
+          "summary": "Records pass 14: review 11 section F. The link intent is sealed only by the POST link start; the GET start refuses intent=link; reauthenticatedAfter is set for link as for reverify (as merged in 143b769)."
         }
       ]
     },
@@ -6112,8 +6124,8 @@
         {
           "id": "REQ-0100",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0100 r2 (records pass 13): each user list entry carries login?, providers and isAdmin, and searchBy (id, login or email) is required with every search, exactly one field matched, 400 otherwise (review 11 section E); this item is updated to match where it states the same thing."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0100 r3 (records pass 14): the remark on two accounts at one provider now says linking allows one per provider and the distinct rule still covers a row written outside the flows; the list entry is unchanged. No change needed here."
         },
         {
           "id": "REQ-0101",
@@ -6265,14 +6277,14 @@
         {
           "id": "REQ-0100",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0100 r2 (records pass 13): each user list entry carries login?, providers and isAdmin, and searchBy (id, login or email) is required with every search, exactly one field matched, 400 otherwise (review 11 section E); this item is updated to match where it states the same thing."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0100 r3 (records pass 14): the remark on two accounts at one provider now says linking allows one per provider and the distinct rule still covers a row written outside the flows; the list entry is unchanged. No change needed here."
         },
         {
           "id": "ARC-0010",
           "relation": "depends_on",
-          "reviewed_revision": 14,
-          "review_note": "Read ARC-0010 r14: the route table and handler."
+          "reviewed_revision": 15,
+          "review_note": "Read ARC-0010 r15 (records pass 14): the link start is its own route, POST {basePath}/{provider}/link, and a provider start with intent=link is 400 invalid_request (review 11 section F). No change needed here."
         },
         {
           "id": "ARC-0011",
@@ -6289,8 +6301,8 @@
         {
           "id": "ARC-0037",
           "relation": "depends_on",
-          "reviewed_revision": 9,
-          "review_note": "Read ARC-0037 r9: the reverification check for ban, unban and delete."
+          "reviewed_revision": 10,
+          "review_note": "Read ARC-0037 r10 (records pass 14): only reverification sets lastVerifiedAt to a time, and a completed link reads it and clears it (review 11 section F point 2). No change needed here."
         },
         {
           "id": "ARC-0045",
@@ -6450,10 +6462,10 @@
     },
     {
       "id": "ARC-0048",
-      "revision": 2,
+      "revision": 3,
       "kind": "component",
       "title": "Explicit account linking and unlinking",
-      "description": "Review 11 A6. Connect account: UserProfile lists the configured providers (publicConfig providers) with a Connect button each; the click first runs the reverification flow of REQ-0028 with the provider of the user's primary account, and on return a confirm click navigates to GET {basePath}/{provider}/start?intent=link&redirect=<relative path> for the chosen provider (two round trips, chosen by the records pass, so that linking sits behind reverification as A6 says). Start with intent=link: like a reverify start (ARC-0037) it reads the session named in uat through the refresh candidates whose MAC verifies, makes no storage call without one and touches no bucket; it also refuses unless the session's lastVerifiedAt is within reverification.maxAgeSeconds (303 to signInUrl with error=reverification_required); it takes a relative redirect only, seals intent link with the session id (ARC-0042) and asks the provider to reauthenticate (ARC-0040), so the user can choose another account. Callback with intent link: the usual state, PKCE and, for oidc(), id_token and nonce checks, the exchange and the profile, then one storage operation, linkAccount(tx, sessionId, provider, profile): the session must be live, its user not banned or deleted, and lastVerifiedAt still within the window; an account with that provider and providerUserId belonging to another user is refused (the generic oauth_failed, counted toward callback_refusal, nothing written); one already belonging to this user changes nothing and succeeds; otherwise an account row is inserted for the user with login and the email fields (ARC-0044). No session is created or changed and only the oauth cookie is cleared before the 303 to the sealed redirect; sign_in_account is not counted. Unlink: POST {basePath}/account/unlink with body {provider, providerUserId} (chosen by the records pass), a self-service route (ARC-0022): the Origin check, the Bearer token, checkSession, one self_service hit, then reverification within the window (403 reverification_required, chosen by the records pass as the safer reading), then an account that is not the caller's, or does not exist, is 404 not_found, and the caller's last account is 400 invalid_request; otherwise the account row is deleted and users.email is recomputed from the earliest linked remaining account; 200 {done: true}. GET /me's accounts entries gain providerUserId, so UserProfile can name the account to unlink (chosen by the records pass). A link that inserts an account records account_linked and an unlink records account_unlinked, in the same operation as the change, each with userId, provider and providerUserId and no sessionId (review 11 section D); a link to an account the user already holds changes nothing and records nothing (chosen by the records pass). The two types join the event types, and authEvents gains provider? and providerUserId?, which the event row has no field for today (chosen by the records pass); the admin events entries carry provider and providerUserId when present. The two fields take the bounds of the account fields: provider the provider id grammar of ARC-0043, ^[a-z][a-z0-9]{1,31}$, and providerUserId 1 to 255 characters; the admin's event list shows them when present, and they are never in anything GET /me returns (review 11 section D, the four further choices). Nothing reads an email to link.",
+      "description": "Review 11 A6 as section F changed it (.design/evo-auth-spec-review-11.md section F wins over A6), as merged in 143b769 (IMP-0063). The hole the POST closes (section F): the link start was a GET, so within the reverification window another site could navigate the browser to it, the SameSite=Lax refresh cookie would ride on that top-level GET, every check would pass, and the account the browser was signed in to at the provider, possibly an attacker's, would be attached to the user. Link start: POST {basePath}/{provider}/link with the JSON body {redirect} (exactly that member, written once, read as the other self-service bodies are, at most 4,096 bytes), a self-service route (ARC-0022) with the protections of the other self-service POSTs: the handler's Origin check first (403 origin_refused, no storage call), then the Bearer access token (401 unauthenticated, no storage call), checkSession's live-session read (401 session_ended), the body (400 invalid_request), lastVerifiedAt within reverification.maxAgeSeconds (403 reverification_required, nothing written), then one self_service hit (429 rate_limited). This order (token, session, body, reverification, then the bucket, as account deletion has it) was kept by the security review of IMP-0063; this item first put the bucket before reverification, and the review found that the order lets a caller do nothing unbounded and learn nothing, since every check before the bucket needs a verified token of a live session. The redirect must be relative, as for reverification; another value falls back to afterSignInUrl with no bucket and no event. It then seals one attempt with intent link and the caller's session id (ARC-0042) and asks the provider to reauthenticate (ARC-0040), and answers 200 {url}, the provider's authorize URL, with Set-Cookie for the sealed oauth cookie; a provider whose authorizationUrl fails is oauth_failed with no cookie. It is not a 303, because fetch would follow a cross-origin redirect itself and fail on CORS. Starting a link does not use up the reverification. GET {basePath}/{provider}/start with intent=link is 400 invalid_request as an API answer, with no cookie; sign-in and reverify keep the GET start. Callback with intent link (packages/core/src/oauth/callback.ts): the usual state, PKCE and, for oidc(), id_token, nonce and auth_time checks (reauthenticatedAfter set as for reverify), the exchange and the bounded profile, then one storage operation, linkAccount(tx, sessionId, profile, maxAgeSeconds) in packages/core/src/storage/flows/link.ts, with the sealed session id only, never one from the query or uat. It reads the session through sessions.by_sessionId and its user, and refuses unless sessionIsLive holds (not revoked, expired, banned, deleted or revoked-all) and lastVerifiedAt is set and tx.now() minus it is from 0 to maxAgeSeconds; it reads the account through accounts.by_provider_providerUserId: another user's is refused, the session's user's own is unchanged (no write, no event); it reads the user's accounts through accounts.by_userId (at most LINK_ACCOUNTS_LIMIT, 100) and refuses a second account at this provider (one account per provider per user); otherwise it inserts the account row with login and the email fields (ARC-0044), sets users.email when the new account is the user's only one, records account_linked, and clears the session's lastVerifiedAt, so another link needs another reverification (section F point 2). A refusal is the counted oauth_failed (callback_refusal) and writes nothing. Linked and unchanged both clear the oauth cookie only and 303 to the sealed redirect with evo_linked=1 added (any earlier evo_linked removed, the fragment kept). No session is created, switched, rotated or revoked, no session cookie is set, no bucket but callback_refusal is counted and no hook runs. oauth2() providers may be linked with no extra step (section F point 3): the return's evo_linked=1 lets UserProfile say which account was connected. Unlink: POST {basePath}/account/unlink with body {provider, providerUserId} (exactly those members, written once; provider the provider id grammar, providerUserId 1 to 255 characters), a self-service route: the Origin check, the Bearer token, checkSession, the body (400 invalid_request), reverification within the window (403 reverification_required), one self_service hit, then unlinkAccount(tx, userId, account): a missing or deleted user, and an account that does not exist or is another user's, are the same 404 not_found; the caller's last account is 400 invalid_request; otherwise the row is deleted, users.email becomes the email of the earliest-linked account that remains (or is removed), and account_unlinked is recorded; 200 {done: true}. Unlinking does not use up the reverification and does not end sessions signed in through the removed account. Both operations run in one transaction each, in the in-memory adapter and as the Convex component's mutations linkAccount and unlinkAccount; nothing in either reads an email, a login or a lowercase form to decide anything. Events: account_linked and account_unlinked join the event types (twelve in all); authEvents gains provider? and providerUserId?, which the writer (recordEvent, ARC-0014) requires on those two events and refuses on every other, with the bounds of the account fields (provider ^[a-z][a-z0-9]{1,31}$, providerUserId 1 to 255 characters), and no sessionId; the admin events entries carry the two fields when present, each named in both allow-lists, and nothing GET /me returns carries an event's fields. GET /me's accounts are {provider, providerUserId, login, linkedAt}, so UserProfile can name the account to unlink; no email reaches /me. React (ARC-0018): UserProfile offers Connect for each configured provider the user holds no account at and Disconnect on each account while another remains. Connect opens a confirmation; its confirm sends the link start with fetch and {redirect: this page with evo_connect=<provider>}; a 403 reverification_required goes through the reverification round trip with evo_reverified=link.<provider>, whose return reopens the confirmation and sends nothing until another click; a 200 whose url is http or https is followed with location.assign. Back with evo_linked=1 and evo_connect naming a configured provider, the profile shows \"Connected <login> on <provider label>\" with an initials avatar, read from GET /me's account at that provider, and removes the markers. Disconnect runs the same confirmation and round trip with evo_reverified=unlink.<provider>. Inside UserButton's dialog the markers carry evo_profile=menu and UserButton reopens the dialog on the profile after a link or unlink round trip. Linking never uses an email.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -6519,8 +6531,8 @@
         {
           "id": "REQ-0096",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0096 r1: separate users and explicit linking only."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0096 r2 (records pass 14): section F, the POST link start and its reason, one account per provider, the reverification used up by a link; carried here."
         },
         {
           "id": "REQ-0044",
@@ -6531,14 +6543,14 @@
         {
           "id": "ARC-0042",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read ARC-0042 r1: the link intent in the sealed cookie."
+          "reviewed_revision": 2,
+          "review_note": "Read ARC-0042 r2 (records pass 14): the link intent is sealed only by the POST link start through sealAttempt, and reauthenticatedAfter is set for link; carried here."
         },
         {
           "id": "ARC-0037",
           "relation": "depends_on",
-          "reviewed_revision": 9,
-          "review_note": "Read ARC-0037 r9: linking and unlinking sit behind reverification."
+          "reviewed_revision": 10,
+          "review_note": "Read ARC-0037 r10 (records pass 14): only reverification sets lastVerifiedAt to a time; the link flow reads it and clears it after a completed link (section F point 2); carried here."
         },
         {
           "id": "ARC-0022",
@@ -6574,6 +6586,10 @@
         {
           "revision": 2,
           "summary": "Records pass 12: the events' provider and providerUserId take the account fields' bounds, show in the admin's event list when present and never in GET /me (review 11 section D, owed since records pass 11)."
+        },
+        {
+          "revision": 3,
+          "summary": "Records pass 14: review 11 section F and the merged source (IMP-0063, 143b769): the POST link start in place of the GET, the GET start refusing intent=link, the kept order of checks (bucket after reverification), the cleared lastVerifiedAt, one account per provider per user, oauth2() providers linked with evo_linked=1, the callback's refusals, the events writer's rule and the React side as built."
         }
       ]
     },
@@ -6677,6 +6693,865 @@
         {
           "revision": 1,
           "summary": "Added for review 11 (records pass 10); the lead accepted it on the spec author's rulings in review 11 under DEC-0010, as IMP-0004 did for phase 1."
+        }
+      ]
+    },
+    {
+      "id": "ARC-0050",
+      "revision": 2,
+      "kind": "component",
+      "title": "Hub mode, its config and the client rule",
+      "description": "Review 12 sections 2, 3 and 7. Two settings join the definition table (ARC-0004): hub.enabled, a boolean, default false (the switch review 12 calls hub mode; section 9 choice 1), and hub.allowedClients, a list of text, default empty, which refuses every client. Each entry is one of: an exact origin written as the URL parser writes it back (http or https, a host, a port only when not the default, nothing after it); https://*.<domain>, where the star is the whole first label and stands for exactly one label, so https://*.example.com matches https://a.example.com and not https://example.com or https://a.b.example.com; or exactly http://localhost or http://127.0.0.1, which match that host on any port. Any other entry, and an http entry for another host, is refused by validateConfig naming hub.allowedClients and its position, never the value. While the chooser page (ARC-0055) is not built, validateConfig also refuses hub.enabled with more than one provider; IMP-0070 removes that refusal (review 12 section 9 choice 1). With hub.enabled false the three hub routes are missing routes (404 not_found). The client rule, one function in packages/core/src/hub/ (checkClient), decides each authorize and token request before any storage call: client_id must be a bare origin, equal to the origin the URL parser gives for it (no path, query, fragment or user information), https unless its host is localhost or 127.0.0.1, and matched by an entry of hub.allowedClients; redirect_uri must parse as an absolute URL with no fragment and no user information, at most 2,048 characters, whose origin equals client_id. checkClient always refuses the hub's own origin, the origin of its publicUrl, whatever hub.allowedClients says. In hub mode validateConfig refuses an appId that parses as an origin, naming appId; since appId defaults to the origin of publicUrl (ARC-0004), a hub sets appId to a value that is not an origin. Together these keep access tokens (aud appId) and id_tokens (aud a client origin) from ever sharing an audience: refusing the hub's origin covers the one route known, and disjoint audiences cover any route not thought of (review 12 section 9). Nothing a refusal says quotes either value. Which origins the owner's hub lists is his call (BRN-0084).",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0022",
+        "BRN-0023",
+        "BRN-0024",
+        "BRN-0025",
+        "BRN-0026",
+        "BRN-0027",
+        "BRN-0029",
+        "BRN-0033",
+        "BRN-0034",
+        "BRN-0035",
+        "BRN-0036",
+        "BRN-0037",
+        "BRN-0038",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0084"
+      ],
+      "links": [
+        {
+          "id": "REQ-0106",
+          "relation": "implements",
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0106 r2 (records pass 14, review 12 section 9): the hub's own origin is always refused; carried here where this item states the same thing."
+        },
+        {
+          "id": "REQ-0105",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0105 r1: hub mode switched on in an existing deployment."
+        },
+        {
+          "id": "REQ-0112",
+          "relation": "implements",
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0112 r2 (records pass 14, review 12 section 9): the hub's own origin, an appId that is not an origin, refusal-only buckets per address and the token route's Origin rule; carried here where this item states the same thing."
+        },
+        {
+          "id": "ARC-0004",
+          "relation": "depends_on",
+          "reviewed_revision": 14,
+          "review_note": "Read ARC-0004 r14: the definition table the two settings join."
+        },
+        {
+          "id": "ARC-0033",
+          "relation": "depends_on",
+          "reviewed_revision": 9,
+          "review_note": "Read ARC-0033 r9: the redirect rule beside which the client rule sits."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Drafted from review 12 (.design/evo-auth-spec-review-12.md) in records pass 14, deriving from BRN-0082, BRN-0083 and BRN-0084. Draft: accepted when the owner confirms the lead's reading of \"so server plus fallback.\" (BRN-0082)."
+        },
+        {
+          "revision": 2,
+          "summary": "Records pass 14: review 12 section 9 (the author's rulings on the drafting's choices, master 11b2617): the hub's own origin is always refused by the client rule, and hub mode refuses an appId that parses as an origin, so access tokens and id_tokens never share an audience; choice 1 cited. Still draft."
+        }
+      ]
+    },
+    {
+      "id": "ARC-0051",
+      "revision": 2,
+      "kind": "interface",
+      "title": "Hub routes: authorize, token and discovery",
+      "description": "Review 12 sections 1, 6 and 7. Three routes join the route table (ARC-0010) in hub mode only. GET {basePath}/oidc/authorize, a navigation: query response_type=code, client_id, redirect_uri, state, nonce, code_challenge, code_challenge_method=S256, a scope holding openid, and optionally prompt and max_age, each at most once. First the bucket authorize is checked for the client address, in the callback_refusal pattern (ARC-0011): a tripped bucket is rate_limited shown on the hub, every refusal below counts one hit, and a success never counts (review 12 section 9 choice 9). Then, in order: client_id and redirect_uri by the client rule (ARC-0050); a refusal there is shown on the hub, a 303 to the hub's signInUrl with error=invalid_request, never a redirect to redirect_uri, and the hub's error page never echoes any input (section 9 choice 2); once the chooser page is built (ARC-0055, IMP-0070) this is that page's refused-site state, in the same approved look. Then, with the redirect validated, a response_type other than code, a response_mode other than query, a code_challenge_method other than S256 (plain refused) or a code_challenge that is not 43 base64url characters, a missing nonce or state or one that is not 1 to 255 printable ASCII characters, or a scope without openid, is a 303 to redirect_uri with error=invalid_request and the state when it is valid (the error form of OpenID Connect; section 9 choices 2 and 3). Then the hub's own session is read as the reverify start reads it (ARC-0037): the refresh candidates whose MAC verifies and the session named in uat, the current generation or the previous one in the grace window, a superseded one being reuse that revokes; nothing rotates and nothing is issued. With no live session (none, ended, or its user banned or deleted) the person signs in at the hub: with one provider a 302 to {basePath}/{provider}/start with the authorize request as the relative redirect, with more than one the chooser page (ARC-0055); the authorize request must pass the redirect rule as a relative path (ARC-0033, at most 2,048 characters) or it is refused on the hub. This is how a banned hub user is refused at authorize: the hub's sign-in refuses them (review 12 section 6). With a live session and prompt=login or max_age=0, the hub's reverification runs first, a 302 to {basePath}/{provider}/start?intent=reverify for the provider of the user's primary account, with the authorize request minus prompt and max_age as the redirect, so the upstream sign-in reruns once and does not loop; auth_time is the time of that fresh upstream sign-in, and the app's own auth_time check (ARC-0041) decides freshness (section 9 choice 4). Another max_age is accepted, and auth_time lets the app judge it. Otherwise issueAuthCode (ARC-0052) and a 303 to redirect_uri with code and state in the query. POST {basePath}/oidc/token, called by the app's server, not a browser: an application/x-www-form-urlencoded body of at most 4,096 bytes with grant_type=authorization_code, code, redirect_uri, client_id and code_verifier, each once. It reads no cookie. Checks in order: the bucket token for the client address, in the callback_refusal pattern as for authorize; the body; the client rule on client_id; the Origin rule: a request with no Origin header, as from the app's server, skips the Origin check, and one whose Origin is not the client's own origin is refused with 403 origin_refused; it sends no CORS headers (section 9 choice 5); then redeemAuthCode (ARC-0052), which removes the code at its first use whatever follows; the stored client id and redirect_uri must equal the request's exactly and the base64url SHA-256 of code_verifier must equal the stored challenge. Any other refusal is 400 invalid_request ({error}), and each refusal counts one hit; a tripped bucket is 429 rate_limited with Retry-After. Success is 200 {access_token, token_type: \"Bearer\", id_token, expires_in} with Cache-Control: no-store; id_token as ARC-0053 mints it; access_token is 32 random bytes in base64url, not a JWT, that the hub never stores and accepts nowhere, there because a token response must carry one (ARC-0009; section 9 choice 6). GET {basePath}/.well-known/openid-configuration: issuer (the hub's publicUrl), authorization_endpoint, token_endpoint, jwks_uri (the existing JWKS route), response_types_supported [code], response_modes_supported [query], grant_types_supported [authorization_code], subject_types_supported [public], id_token_signing_alg_values_supported (the signing key's algorithm), code_challenge_methods_supported [S256], token_endpoint_auth_methods_supported [none], scopes_supported [openid, profile, email] and the claims of ARC-0053. No user-info endpoint. Buckets: authorize and token, each per address, counting refusals only, the settings rateLimits.authorize and rateLimits.token (ARC-0011; default 20 per 600 s each, section 9 choice 9). Every response of the three routes carries Content-Security-Policy: frame-ancestors 'none' (the hub's pages, review 12 section 7). No new error code: invalid_request, rate_limited, not_found, method_not_allowed and unavailable as ARC-0026 gives them. Hub sign-out is the existing sign-out and ends only the hub's session; nothing tells an app.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0022",
+        "BRN-0023",
+        "BRN-0024",
+        "BRN-0025",
+        "BRN-0026",
+        "BRN-0027",
+        "BRN-0028",
+        "BRN-0029",
+        "BRN-0033",
+        "BRN-0034",
+        "BRN-0035",
+        "BRN-0036",
+        "BRN-0037",
+        "BRN-0038",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0084"
+      ],
+      "links": [
+        {
+          "id": "REQ-0105",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0105 r1: the three routes."
+        },
+        {
+          "id": "REQ-0106",
+          "relation": "implements",
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0106 r2 (records pass 14, review 12 section 9): the hub's own origin is always refused; carried here where this item states the same thing."
+        },
+        {
+          "id": "REQ-0111",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0111 r1: a banned user is refused at authorize; sign-out ends only the hub session."
+        },
+        {
+          "id": "REQ-0112",
+          "relation": "implements",
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0112 r2 (records pass 14, review 12 section 9): the hub's own origin, an appId that is not an origin, refusal-only buckets per address and the token route's Origin rule; carried here where this item states the same thing."
+        },
+        {
+          "id": "ARC-0050",
+          "relation": "depends_on",
+          "reviewed_revision": 2,
+          "review_note": "Read ARC-0050 r2 (records pass 14, review 12 section 9): the hub's own origin refused and the appId rule; carried here where this item states the same thing."
+        },
+        {
+          "id": "ARC-0010",
+          "relation": "depends_on",
+          "reviewed_revision": 15,
+          "review_note": "Read ARC-0010 r15 (records pass 14): the link start is its own route, POST {basePath}/{provider}/link, and a provider start with intent=link is 400 invalid_request (review 11 section F). No change needed here."
+        },
+        {
+          "id": "ARC-0011",
+          "relation": "depends_on",
+          "reviewed_revision": 15,
+          "review_note": "Read ARC-0011 r15: the two buckets join the limiter."
+        },
+        {
+          "id": "ARC-0037",
+          "relation": "depends_on",
+          "reviewed_revision": 10,
+          "review_note": "Read ARC-0037 r10: the session read authorize shares with the reverify start, and the rerun."
+        },
+        {
+          "id": "ARC-0033",
+          "relation": "depends_on",
+          "reviewed_revision": 9,
+          "review_note": "Read ARC-0033 r9: the authorize request as a relative redirect."
+        },
+        {
+          "id": "ARC-0026",
+          "relation": "depends_on",
+          "reviewed_revision": 10,
+          "review_note": "Read ARC-0026 r10: the codes the routes answer."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Drafted from review 12 (.design/evo-auth-spec-review-12.md) in records pass 14, deriving from BRN-0082, BRN-0083 and BRN-0084. Draft: accepted when the owner confirms the lead's reading of \"so server plus fallback.\" (BRN-0082)."
+        },
+        {
+          "revision": 2,
+          "summary": "Records pass 14: review 12 section 9 (the author's rulings on the drafting's choices, master 11b2617): the buckets count refusals only, per address, 20 per 600 s (choice 9); the token route's Origin rule (choice 5); the access_token not a JWT (choice 6); auth_time (choice 4); the refused-site state once the chooser exists; choices 2 and 3 cited. Still draft."
+        }
+      ]
+    },
+    {
+      "id": "ARC-0052",
+      "revision": 1,
+      "kind": "data_model",
+      "title": "Hub: the authCodes table and its operations",
+      "description": "Review 12 sections 1 and 7. A table authCodes in packages/core/src/storage/records.ts, the in-memory adapter and the Convex component's schema alike: codeHash, clientId, redirectUri, codeChallenge, nonce, userId, authTime, expiresAt; indexes by_codeHash (unique) and by_expiresAt. The code itself is 32 random bytes in base64url, given only to the browser in the redirect; the row holds its SHA-256 in base64url, never the code. expiresAt is the issue time plus 60 seconds. Operations (ARC-0005), each one transaction: issueAuthCode(tx, sessionId, candidates, client), which reads the session with the reverify start's rules (ARC-0037) and, for a live session, inserts the row with authTime, the later of the session's createdAt and lastVerifiedAt, and returns it; redeemAuthCode(tx, codeHash), which reads the row through by_codeHash and deletes it in the same operation whatever the caller then decides, so a code is used once, and returns the bound fields and the user's claims (ARC-0053), or refused for a missing or expired row or a user marked deleted or banned (the safer reading, chosen by the records pass). sweepAuthCodes is a guarded sweep in ARC-0036's pattern under the cleanupJobs record authcodes_sweep: at most 1,000 rows whose expiresAt has passed per run. A new table and optional fields only, so pnpm check:schema reports the component compatible. Account deletion does not search the table: a code lives 60 seconds and redemption refuses a deleted user.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0019",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0022",
+        "BRN-0023",
+        "BRN-0024",
+        "BRN-0025",
+        "BRN-0026",
+        "BRN-0027",
+        "BRN-0028",
+        "BRN-0029",
+        "BRN-0032",
+        "BRN-0033",
+        "BRN-0034",
+        "BRN-0035",
+        "BRN-0036",
+        "BRN-0037",
+        "BRN-0038",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0084"
+      ],
+      "links": [
+        {
+          "id": "REQ-0112",
+          "relation": "implements",
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0112 r2 (records pass 14, review 12 section 9): the hub's own origin, an appId that is not an origin, refusal-only buckets per address and the token route's Origin rule; carried here where this item states the same thing."
+        },
+        {
+          "id": "REQ-0105",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0105 r1: the code the token route exchanges."
+        },
+        {
+          "id": "ARC-0005",
+          "relation": "depends_on",
+          "reviewed_revision": 14,
+          "review_note": "Read ARC-0005 r14: the storage interface the operations join."
+        },
+        {
+          "id": "ARC-0036",
+          "relation": "depends_on",
+          "reviewed_revision": 14,
+          "review_note": "Read ARC-0036 r14: the sweep pattern."
+        },
+        {
+          "id": "ARC-0015",
+          "relation": "depends_on",
+          "reviewed_revision": 14,
+          "review_note": "Read ARC-0015 r14: the Convex component that holds the table."
+        },
+        {
+          "id": "ARC-0037",
+          "relation": "depends_on",
+          "reviewed_revision": 10,
+          "review_note": "Read ARC-0037 r10: the session read at issue."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Drafted from review 12 (.design/evo-auth-spec-review-12.md) in records pass 14, deriving from BRN-0082, BRN-0083 and BRN-0084. Draft: accepted when the owner confirms the lead's reading of \"so server plus fallback.\" (BRN-0082)."
+        }
+      ]
+    },
+    {
+      "id": "ARC-0053",
+      "revision": 2,
+      "kind": "component",
+      "title": "Hub: id_token minting, and keeping id_tokens apart from access tokens",
+      "description": "Review 12 sections 1 and 4. mintIdToken in packages/core/src/hub/ signs with the active signing key (EVO_AUTH_SIGNING_KEY, ARC-0007) as the access-token service does, in an action on Convex (REQ-0072), with kid the key's thumbprint; the existing JWKS publishes it. Claims, and only these: iss, the hub's publicUrl; sub, the hub user's id, the one subject across apps; aud, the client id as one string; iat; exp, iat plus 300 seconds at most; nonce, copied from the code; auth_time, the code's authTime in seconds; name, the user's displayName; preferred_username, the primary account's login, left out when empty; picture, the avatar URL, left out when there is none; email and email_verified, the user's email and the primary account's emailVerified, left out with no email (display data only, REQ-0095). No sid. id_tokens and the hub's own access tokens share the signing key and are kept apart by aud: an access token's is appId, which in hub mode is never an origin, and an id_token's is a client's origin, never the hub's own (ARC-0050), so the two audiences never meet; the access-token verifier (ARC-0006) also requires sid, which an id_token never carries. A test on the local backend shows the hub's own Convex deployment refusing an id_token as a Bearer token (TST-0107; review 12 section 9).",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0019",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0022",
+        "BRN-0023",
+        "BRN-0024",
+        "BRN-0025",
+        "BRN-0026",
+        "BRN-0027",
+        "BRN-0028",
+        "BRN-0029",
+        "BRN-0032",
+        "BRN-0033",
+        "BRN-0034",
+        "BRN-0035",
+        "BRN-0036",
+        "BRN-0037",
+        "BRN-0038",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0084"
+      ],
+      "links": [
+        {
+          "id": "REQ-0108",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0108 r1: one subject and the claims an app receives."
+        },
+        {
+          "id": "REQ-0112",
+          "relation": "implements",
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0112 r2 (records pass 14, review 12 section 9): the hub's own origin, an appId that is not an origin, refusal-only buckets per address and the token route's Origin rule; carried here where this item states the same thing."
+        },
+        {
+          "id": "REQ-0105",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0105 r1: the id_token the token route returns."
+        },
+        {
+          "id": "ARC-0007",
+          "relation": "depends_on",
+          "reviewed_revision": 15,
+          "review_note": "Read ARC-0007 r15: the signing key and the JWKS."
+        },
+        {
+          "id": "ARC-0006",
+          "relation": "depends_on",
+          "reviewed_revision": 12,
+          "review_note": "Read ARC-0006 r12: the access tokens id_tokens are kept apart from."
+        },
+        {
+          "id": "ARC-0044",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Read ARC-0044 r1: the display email and its flag."
+        },
+        {
+          "id": "ARC-0052",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Read ARC-0052 r1: the code row the claims come from."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Drafted from review 12 (.design/evo-auth-spec-review-12.md) in records pass 14, deriving from BRN-0082, BRN-0083 and BRN-0084. Draft: accepted when the owner confirms the lead's reading of \"so server plus fallback.\" (BRN-0082)."
+        },
+        {
+          "revision": 2,
+          "summary": "Records pass 14: review 12 section 9 (the author's rulings on the drafting's choices, master 11b2617): audiences kept disjoint (the hub's own origin is always refused by the client rule, and hub mode refuses an appId that parses as an origin, so access tokens and id_tokens never share an audience), and the local-backend test. Still draft."
+        }
+      ]
+    },
+    {
+      "id": "ARC-0054",
+      "revision": 2,
+      "kind": "component",
+      "title": "Hub: the app's evoHub() preset, tokenAuth \"none\", init --hub and check",
+      "description": "Review 12 sections 3 to 5. evoHub({ url, id?, label? }) in packages/core/src/providers/, a root export of core, is a preset over oidc() (ARC-0040): url is the hub's publicUrl (absolute, https except on loopback, in the URL parser's form; review 12's example shows a bare origin, and the records pass reads it as publicUrl, since a publicUrl always carries basePath); issuer is url; the endpoints are url plus /oidc/authorize, /oidc/token and /.well-known/jwks.json; no user-info endpoint; scopes openid, profile and email. id defaults to evo (review 12 section 9 choice 10); label is the owner's call (BRN-0084). Nothing is discovered at run time. oidc() gains tokenAuth: \"basic\" (the default, client_secret_basic as today) or \"none\", which sends client_id in the body and no Authorization header; oidc() refuses \"none\" when an app passes it, and only evoHub() can set it (the preset is marked as oidc() marks its fetchProfile, BRN-0081 ruling 3). The client id is the origin of the app's own publicUrl: the credential naming rule (ARC-0043) does not apply to an evoHub provider, fromEnv and check ask no EVO_AUTH_{ID}_* variable for it, and the handler gives it the credentials {clientId: the origin of publicUrl} (review 12 section 9 choice 10). Every id_token check of ARC-0041 applies unchanged, with the hub's ES256 key. A hub that is down fails like any provider, the generic oauth_failed, and a github() beside it still works (review 12 section 5); a hub account links to an existing user through ARC-0048 like any provider's. evo-auth init --hub <url> writes providers: [evoHub({ url })] into the config it generates and no provider variables; evo-auth check compares the hub's discovery document with the preset's settings, expecting none among token_endpoint_auth_methods_supported in place of client_secret_basic, prints the origin the hub must list in hub.allowedClients, and says no client secret is needed (section 9 choice 10).",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0022",
+        "BRN-0023",
+        "BRN-0024",
+        "BRN-0025",
+        "BRN-0026",
+        "BRN-0027",
+        "BRN-0028",
+        "BRN-0029",
+        "BRN-0033",
+        "BRN-0034",
+        "BRN-0035",
+        "BRN-0036",
+        "BRN-0037",
+        "BRN-0038",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0084"
+      ],
+      "links": [
+        {
+          "id": "REQ-0107",
+          "relation": "implements",
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0107 r2 (records pass 14, review 12 section 9): check says no client secret is needed; carried here where this item states the same thing."
+        },
+        {
+          "id": "REQ-0110",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0110 r1: fallback is a second provider in the list."
+        },
+        {
+          "id": "REQ-0109",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0109 r1: the hub account links like any provider account."
+        },
+        {
+          "id": "ARC-0040",
+          "relation": "depends_on",
+          "reviewed_revision": 2,
+          "review_note": "Read ARC-0040 r2: oidc(), which the preset is made from."
+        },
+        {
+          "id": "ARC-0041",
+          "relation": "depends_on",
+          "reviewed_revision": 2,
+          "review_note": "Read ARC-0041 r2: the id_token checks it keeps."
+        },
+        {
+          "id": "ARC-0043",
+          "relation": "depends_on",
+          "reviewed_revision": 2,
+          "review_note": "Read ARC-0043 r2: the naming rule it is exempt from."
+        },
+        {
+          "id": "ARC-0023",
+          "relation": "depends_on",
+          "reviewed_revision": 17,
+          "review_note": "Read ARC-0023 r17: init and check."
+        },
+        {
+          "id": "ARC-0048",
+          "relation": "depends_on",
+          "reviewed_revision": 3,
+          "review_note": "Read ARC-0048 r3: linking, the migration path."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Drafted from review 12 (.design/evo-auth-spec-review-12.md) in records pass 14, deriving from BRN-0082, BRN-0083 and BRN-0084. Draft: accepted when the owner confirms the lead's reading of \"so server plus fallback.\" (BRN-0082)."
+        },
+        {
+          "revision": 2,
+          "summary": "Records pass 14: review 12 section 9 (the author's rulings on the drafting's choices, master 11b2617): check says no client secret is needed; the url, id and client id cited to choice 10. Still draft."
+        }
+      ]
+    },
+    {
+      "id": "ARC-0055",
+      "revision": 2,
+      "kind": "component",
+      "title": "Hub: the sign-in chooser page",
+      "description": "Review 12 sections 1 and 7. Rendered by core at GET {basePath}/oidc/authorize when the hub has more than one provider and no live session, as a small HTML document with no script, not by the app's React components, so the origin it names is the one the client rule validated in the same request (review 12 section 9 choice 11). It names the requesting origin, escaped, and has one link per hub provider to {basePath}/{provider}/start with the authorize request as the relative redirect, labelled with the provider's label. It sends Content-Security-Policy with default-src 'none', frame-ancestors 'none' and its styles under a fresh nonce (REQ-0077), and Cache-Control: no-store. It shows no name or logo supplied by the app, only the origin it validated. It has a Cancel link to redirect_uri with error=access_denied and the request's state. Its refused-site state, in the same approved look, is what authorize shows for a refusal found before the redirect is validated (ARC-0051), with error invalid_request and no input echoed. There is no consent screen in this version, since only the owner's own sites are allowed, and a user already signed in to the hub skips the page (review 12 section 9). Its look follows the owner's approved mockup PRD/mockups/REQ-0113.html, on the approved tokens; English strings; desktop only.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0022",
+        "BRN-0023",
+        "BRN-0024",
+        "BRN-0025",
+        "BRN-0026",
+        "BRN-0027",
+        "BRN-0028",
+        "BRN-0029",
+        "BRN-0033",
+        "BRN-0034",
+        "BRN-0035",
+        "BRN-0036",
+        "BRN-0037",
+        "BRN-0038",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0084"
+      ],
+      "links": [
+        {
+          "id": "REQ-0113",
+          "relation": "implements",
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0113 r2 (records pass 14, review 12 section 9): Cancel, the refused-site state, no consent screen, the signed-in skip, no app-supplied name or logo; carried here where this item states the same thing."
+        },
+        {
+          "id": "REQ-0112",
+          "relation": "implements",
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0112 r2 (records pass 14, review 12 section 9): the hub's own origin, an appId that is not an origin, refusal-only buckets per address and the token route's Origin rule; carried here where this item states the same thing."
+        },
+        {
+          "id": "ARC-0051",
+          "relation": "depends_on",
+          "reviewed_revision": 2,
+          "review_note": "Read ARC-0051 r2 (records pass 14, review 12 section 9): refusal-only buckets, the token route's Origin rule, the access_token not a JWT, auth_time and the refused-site state; carried here where this item states the same thing."
+        },
+        {
+          "id": "ARC-0019",
+          "relation": "depends_on",
+          "reviewed_revision": 12,
+          "review_note": "Read ARC-0019 r12: appearance, accessibility and CSP."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Drafted from review 12 (.design/evo-auth-spec-review-12.md) in records pass 14, deriving from BRN-0082, BRN-0083 and BRN-0084. Draft: accepted when the owner confirms the lead's reading of \"so server plus fallback.\" (BRN-0082)."
+        },
+        {
+          "revision": 2,
+          "summary": "Records pass 14: review 12 section 9 (the author's rulings on the drafting's choices, master 11b2617): the Cancel link, the refused-site state, no consent screen, a signed-in user skips it, no app-supplied name or logo, and the strict CSP (choice 11). Still draft."
+        }
+      ]
+    },
+    {
+      "id": "ARC-0056",
+      "revision": 2,
+      "kind": "constraint",
+      "title": "Hub: the test setup, a real hub beside an app",
+      "description": "Review 12 section 7. No new fake. The three-browser suite runs a real hub, the example in hub mode with the fake GitHub behind it, on 127.0.0.1:3001, so its cookies are separate from the app's, and an app on localhost:3000, a copy of the example whose providers are only evoHub({ url }) pointing at the hub; a further copy lists evoHub() and github() for the fallback and migration cases. Each runs with cookies.devMode on loopback and its own local Convex backend from the existing harness (ARC-0025); the hub's copy lists http://localhost in hub.allowedClients and sets an appId that is not an origin, as hub mode requires (ARC-0050, review 12 section 9). Port 3000 is bound only by the suite, as today.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0019",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0022",
+        "BRN-0023",
+        "BRN-0024",
+        "BRN-0025",
+        "BRN-0026",
+        "BRN-0027",
+        "BRN-0028",
+        "BRN-0029",
+        "BRN-0032",
+        "BRN-0033",
+        "BRN-0034",
+        "BRN-0035",
+        "BRN-0036",
+        "BRN-0037",
+        "BRN-0038",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0084"
+      ],
+      "links": [
+        {
+          "id": "REQ-0112",
+          "relation": "implements",
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0112 r2 (records pass 14, review 12 section 9): the hub's own origin, an appId that is not an origin, refusal-only buckets per address and the token route's Origin rule; carried here where this item states the same thing."
+        },
+        {
+          "id": "REQ-0105",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0105 r1: a real hub and a real app."
+        },
+        {
+          "id": "REQ-0110",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0110 r1: the fallback case."
+        },
+        {
+          "id": "ARC-0025",
+          "relation": "depends_on",
+          "reviewed_revision": 13,
+          "review_note": "Read ARC-0025 r13: the test infrastructure."
+        },
+        {
+          "id": "ARC-0024",
+          "relation": "depends_on",
+          "reviewed_revision": 14,
+          "review_note": "Read ARC-0024 r14: the example the hub and the apps are copies of."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Drafted from review 12 (.design/evo-auth-spec-review-12.md) in records pass 14, deriving from BRN-0082, BRN-0083 and BRN-0084. Draft: accepted when the owner confirms the lead's reading of \"so server plus fallback.\" (BRN-0082)."
+        },
+        {
+          "revision": 2,
+          "summary": "Records pass 14: review 12 section 9 (the author's rulings on the drafting's choices, master 11b2617): the hub's copy sets an appId that is not an origin. Still draft."
         }
       ]
     }
