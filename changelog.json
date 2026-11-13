@@ -1052,6 +1052,57 @@
         "Logged from the linking review, not fixed: a crafted address can make the profile show a true but stale Connected line; unlinking does not revoke sessions signed in through the removed account; no test puts a sign-in or reverify seal through the link branch; the two link races are tested in sequence only.",
         "The owner's items are unchanged: whether to open-source, the release go-ahead and a git remote, the licence holder, a GitHub OAuth app, and one real OpenID Connect sign-in."
       ]
+    },
+    {
+      "date": "2026-11-13",
+      "task_id": "TASK-0007",
+      "status": "verified",
+      "summary": "The admin page is done: an app mounts AdminPanel from @evo-auth/react/admin, and an administrator sees users and their sessions and can ban, unban, revoke and delete, built to the mockup the owner approved. It is merged, verified by the full suite on the default branch and marked implemented. The owner also approved the shared sign-in server's page, and its drafts are accepted.",
+      "changes": [
+        "AdminPanel merged as bb66482 (IMP-0062). The lead compared the built page's screenshots with the approved mockup before review; the differences were data only.",
+        "The security review failed its first round on one finding: the pending ban, unban or delete and its target travelled only in the address, so a link sent to an administrator opened the confirmation for a user they never chose, with a banner saying they had just confirmed. The spec's author ruled the fix (review 11 section G, c9485bd and 44c7404): the pending action is stored in the tab's sessionStorage beside a random nonce and the marker carries only the nonce. The fix passed the second round with no findings.",
+        "The branch took master in before merging (0e22b51), with both the linking and the admin behaviour kept whole; the lead read the one shared file's resolution.",
+        "Records pass 15 merged as 539f279: the admin page as built, BRN-0086 for the lead's rulings, and IMP-0071 with TST-0108 for moving the profile's delete, link and unlink to the same stored entry (section G points 4 and 5). IMP-0062, TST-0091 and TST-0092 marked implemented. The records hold 435 items.",
+        "Owner, 13 November, on the shared sign-in server's page (PRD/mockups/REQ-0113.html): \"chooser mockup?\", \"do i need to pick one?\", then \"ah ok do it then not even a fucking quersiton\". REQ-0113's mockup is approved and the drafts REQ-0105 to REQ-0114, ARC-0050 to ARC-0056, IMP-0066 to IMP-0070 and TST-0098 to TST-0107 are accepted. TASK-0008 is in progress; IMP-0066 and IMP-0068 are being built.",
+        "Lead error: the page was put to the owner as an approval question under an internal name, with two screenshots that read as a choice of two. A screen in the look he already approved is shown and built."
+      ],
+      "verification": [
+        {
+          "check": "pnpm check:repo on the default branch at bb66482, by the lead",
+          "result": "pass",
+          "details": "All 19 steps in 8.9 min; test:browser 88 passed in Chromium, Firefox and WebKit. Output in the git note on bb66482; the run is in docs/tested-versions.json (44c7404)."
+        },
+        {
+          "check": "TASK-0007's acceptance check: the owner has approved the mockup; in the three-browser suite an administrator bans a user and revokes a session from the admin page and a non-administrator is refused; pnpm check:repo passes on the default branch",
+          "result": "pass",
+          "details": "The mockup was approved on 2026-11-12 (REQ-0091). tests/acceptance/app/admin.spec.ts ran in the three engines inside the run above; the security review confirmed it covers what TST-0092 asks."
+        },
+        {
+          "check": "security review of the whole admin page branch by a reviewer agent",
+          "result": "pass",
+          "details": "Two rounds: FAIL on one finding, then PASS on the fix. In the git notes on b96c8c0 and 8c0f5ce."
+        },
+        {
+          "check": "records pass 15, the acceptance and the marking: item-by-item diff against the previous records, validate_traceability.py, validate_records.py --ready, pnpm check:docs",
+          "result": "pass",
+          "details": "In the git note on 539f279 and on this commit. Records only."
+        }
+      ],
+      "evidence": [
+        "git notes on bb66482, 0e22b51, 8c0f5ce, b96c8c0 and 539f279",
+        "docs/tested-versions.json",
+        ".design/evo-auth-spec-review-11.md",
+        "tests/acceptance/app/admin.spec.ts",
+        "PRD/mockups/REQ-0091.html",
+        "PRD/mockups/REQ-0113.html",
+        "PRD/implementation.json"
+      ],
+      "remaining_work": [
+        "IMP-0071: the profile's delete, link and unlink still travel in the address; a crafted link plus one click inside the reverification window can delete the visitor's own account. The task is accepted and is built next, with the stricter security review.",
+        "TASK-0008: IMP-0066 and IMP-0068 are being built; then IMP-0067, IMP-0069 and IMP-0070, each with a security review.",
+        "Logged from the admin page's reviews, not fixed: a stored pending entry can be left behind on sign-out or a discarded render; newNonce throws where crypto is missing; a right-to-left override in a display name can reorder a dialog title; missing tests for a list on screen when a later request answers 404, repeated parameters, a marker in the fragment and a corrupt expiresAt; older() in the events view sets state without checking the component is mounted; one lint warning in test/admin/reverify.test.tsx.",
+        "The owner's items are unchanged: whether to open-source, the release go-ahead and a git remote, the licence holder, a GitHub OAuth app, one real OpenID Connect sign-in, and where the shared server is hosted."
+      ]
     }
   ]
 }

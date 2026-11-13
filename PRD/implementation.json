@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 45,
+  "revision": 47,
   "document": "implementation_plan",
   "status": "accepted",
   "title": "Implementation Plan",
@@ -21263,11 +21263,11 @@
     },
     {
       "id": "IMP-0062",
-      "revision": 5,
+      "revision": 6,
       "kind": "task",
       "title": "Review 11 step 6: AdminPanel",
       "description": "Builds: ARC-0047 (review 11 B1, B7, addendum B8 3; build order step 6). The owner approved the mockup PRD/mockups/REQ-0091.html on 12 November 2026 (design B; REQ-0091 r2, DEC-0010); the page is built to it, on the token set IMP-0064 puts in the package stylesheet. The user list's search box has the mockup's chooser for user id, login and email and always sends searchBy with search; each row shows the avatar and name with an Admin badge from isAdmin, the login, a chip per provider id in providers, the email, the creation date and the status (review 11 section E). The entry @evo-auth/react/admin (packages/react/package.json export \"./admin\", built to dist/admin) exports AdminPanel and its props type; the panel's views, its use of the response's users map, its not-available state on 404, no write control on itself or another admin, and ban, unban and delete through UserProfile's reverification flow and a fresh confirm click, with the pending action and its target carried as review 11 section G rules (ARC-0047): an entry stored in this tab's sessionStorage, the return marker carrying only its nonce. Strings join the overridable localization, styles the package stylesheet, with the existing CSS variables and class-name slots; desktop only. UserProfile shows the signed-in user's own id. A control's only edge meets 3:1 against its surroundings: the mockup's soft danger button, whose edge is --evo-color-danger-border alone at about 1.5:1 in light, takes an outline that does (BRN-0080 ruling 5, REQ-0029). The example app gains a page, examples/tanstack-convex/src/routes/admin.tsx, mounting AdminPanel, and its shared config sets admins.userIds to an empty list with a comment saying where an operator puts their id. The acceptance suite gains the case of goal 2 (TST-0092), with the stack's copy listing the signed-in test user as an admin; IMP-0065 is merged (54ae233) and this task merges only after it (BRN-0081 ruling 4), so the case finds the second user by searching their login. The export check's list gains the admin entry. docs/react.md describes AdminPanel, and docs/react.md and docs/configuration.md show how an operator adds their own id to admins.userIds: sign in, copy the id UserProfile shows, add it to admins.userIds in the shared config module, and deploy (review 11 section D). Depends on: IMP-0061, IMP-0065 (merges after it, BRN-0081 ruling 4), IMP-0019, IMP-0043, IMP-0046, IMP-0024 and IMP-0064 (the approved look's tokens); the owner's approval of REQ-0091's mockup is given. Paths it may change: packages/react/src/admin/**, packages/react/src/components/userProfile.tsx, packages/react/src/components/reverify.ts, packages/react/src/localization/**, packages/react/src/appearance/**, packages/react/src/styles.css, packages/react/package.json, packages/react/tsconfig.json, packages/react/test/admin/**, packages/react/test/components/**, packages/react/test/hooks/localization.test.tsx, examples/tanstack-convex/src/routes/admin.tsx, examples/tanstack-convex/src/routeTree.gen.ts (generated), examples/tanstack-convex/shared/auth-config.ts, examples/tanstack-convex/src/components/header.tsx, examples/tanstack-convex/src/styles/app.css, tests/acceptance/app/**, tests/acceptance/exports/**, docs/react.md, docs/configuration.md. Done when: pnpm test:react test/admin test/components passes (TST-0091); pnpm build and pnpm check:packed pass and show the admin entry in the packed manifest; node tests/acceptance/exports/check-exports.mjs passes; pnpm test:browser --grep \"admin\" passes in Chromium, Firefox and WebKit (TST-0092); and screenshots of every view at desktop width, taken in a real browser against the fake GitHub, match the approved mockup with no overflow or clipped text. Role: frontend. Review: security review (auth logic, tokens, sessions and admin authorisation), covering only what this branch changes; the docs files it changes get an ordinary review. Tests it writes: TST-0091, TST-0092. As built (records pass 15; stage 2 at b96c8c0, review round 1 FAIL with one finding, the fix 8c0f5ce under review 11 section G with round 2 PASS, master merged into the branch as 0e22b51, merged as bb66482). The entry: packages/react/package.json exports \"./admin\" (types dist/admin/index.d.ts, default dist/admin/index.js) from packages/react/src/admin/index.ts, which exports AdminPanel and AdminPanelProps and nothing else; tests/acceptance/exports/phase-1-exports.json lists those two under \"./admin\". The panel's files under packages/react/src/admin: panel.tsx (AdminPanel, the not-available state, the views and the return from reverification), users.tsx (the list, the search with its chooser, the banned filter, and paging with previous pages kept as a list of cursors), user.tsx (one user's page with its Overview, Sessions and Events tabs, the write controls and the confirm dialogs), events.tsx (one user's or the site's events, grouped by day, 100 a page with Older), api.ts (the requests), bits.tsx, format.ts, icons.tsx, parts.ts (the panel's class-name parts), context.ts and strings.ts (the admin strings, merged over the same overrides as the main localization). AdminPanel takes appearance and localization, merged over AuthProvider's, and keeps its per-user state in an inner component keyed by the signed-in user's id, so a change of user in the tab discards what the previous one saw. Requests: each goes through the hooks' authedRequest with a token from getToken(), only in the Authorization header, to {basePath}/admin/...; each body is read field by field into the shapes the panel shows and kept only in component state; no token and no response is written to storage, a log or an error. The search always sends searchBy with search (the chooser starts on login) and sends no cursor with a search; an empty box sends neither. Not available: a 404 to the list or the site-wide events, or no token, puts the panel in the not-available state until the page loads again; a 404 on one user's reads goes back to the list. The lock: no Ban, Unban, Delete, Revoke or Revoke all is rendered for the signed-in admin or for a user whose detail says isAdmin, compared by the ids the server returned. Confirm dialogs: ban, unban and delete each open an alertdialog naming the user from the detail the server returned, with focus on Cancel and returned afterwards; the confirm click sends the action; on 403 reverification_required the panel stores {me, action, userId} with a nonce and expiresAt under the sessionStorage key evo-auth:admin-pending, and the browser goes to {basePath}/{provider}/start?intent=reverify with a relative redirect whose marker is evo_reverified=admin-<nonce>; on return a matching entry opens that user's page and the same dialog with the \"You confirmed with ...\" banner, and nothing is sent until confirm is clicked again; a second 403 shows a control to start reverification again and never navigates by itself; a ban of a user already banned or an unban of one who is not opens nothing. The entry is read before the first render and deleted with the marker once the page is mounted, matched or not; reading and deleting are separate calls because React's development mode renders twice. A marker that is not the panel's (one not starting admin-, or one with evo_profile) is left for its owner. Only the first identity the panel knew may act on a marker. The shared helpers in packages/react/src/components/reverify.ts: newNonce, storePending, readStoredPending, forgetPending and takePending, with PENDING_LIFETIME_MS (600,000) and NONCE_PATTERN, each taking the key and the entry's fields; the panel uses storePending, readStoredPending and forgetPending, with returnPathWith, reverifyProvider and reverifyUrl; takePending (read, then delete) is exported for UserProfile's change (IMP-0071). Events and the users map: each event shows its user and actor by displayName from the response's users map; a user the map lacks is shown as a shortened id (its first six and last four characters, whole when it has twelve or fewer) with a Deleted badge, and an actor the map lacks as a shortened id. Errors: 429 and 503 show the error line, any other failed load the failed state with Retry, which loads again. The stylesheet gains the panel's styles and one token, --evo-color-danger-outline, in each of its four theme blocks, as the soft danger button's only edge; the contrast tests (packages/react/test/admin/entry.test.ts, packages/react/test/components/source.test.ts) require it to meet 3:1 against --evo-color-bg and --evo-color-danger-subtle. UserProfile shows the signed-in user's id under the name in small monospace text with a copy control that writes it to the clipboard and says Copied (parts profileId and copyButton; strings userIdLabel, copyUserId and copiedUserId), tested in packages/react/test/components/profileId.test.tsx. The example: src/routes/admin.tsx mounts AdminPanel and is the only page importing @evo-auth/react/admin; the header gains an Admin link; src/styles/app.css widens the content column for the panel and keeps the pages' heading rule off the panel's heading; shared/auth-config.ts sets admins: { userIds: [] } with a comment giving an operator's steps. The browser case is tests/acceptance/app/admin.spec.ts (TST-0092); the stack's listAdmins (tests/acceptance/app/stack.ts) rewrites admins.userIds in the stack's copy of shared/auth-config.ts and deploys the copy again, an empty list putting the example's file back, so the example a user installs keeps an empty list; fixtures.ts accepts the admin routes' 404 console lines. docs/react.md has \"The admin page\" (what is stored before reverification, and that a link cannot open a confirmation) and \"Admin page strings\"; docs/configuration.md \"Admins\" gives an operator's steps. Paths: examples/tanstack-convex/src/components/header.tsx, examples/tanstack-convex/src/styles/app.css and packages/react/test/hooks/localization.test.tsx were opened by the lead and are added above; every other path the branch changed is in the list. The hole section G closed: a link an ordinary user sent an administrator opened the confirmation for a user the administrator never chose, and inside the reverification window one click carried it out; such a link now opens nothing. Known gaps, logged and not work: BRN-0086.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0001",
         "BRN-0002",
@@ -21401,7 +21401,28 @@
           "review_note": "Read IMP-0065 r3: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "packages/react/src/admin/panel.tsx",
+          "check": "pnpm check:repo",
+          "result": "pass"
+        },
+        {
+          "path": "packages/react/src/admin/user.tsx",
+          "check": "pnpm check:repo",
+          "result": "pass"
+        },
+        {
+          "path": "packages/react/src/components/reverify.ts",
+          "check": "pnpm check:repo",
+          "result": "pass"
+        },
+        {
+          "path": "tests/acceptance/app/admin.spec.ts",
+          "check": "pnpm test:browser",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
@@ -21422,6 +21443,10 @@
         {
           "revision": 5,
           "summary": "Records pass 15: review 11 section G (the spec author's ruling of 13 November 2026, from the security review's round 1 finding) replaces carrying the pending action as UserProfile carries its pending delete; the paths the lead opened (the example's header and stylesheet, the hooks' localization test) are added; and the task is described as built and merged (bb66482)."
+        },
+        {
+          "revision": 6,
+          "summary": "Marked implemented (merged as bb66482): the security review failed its first round on one finding (a pending action carried only in the address) and passed its second on the fix under review 11 section G, then described from the merged source by records pass 15 (539f279); pnpm check:repo passed all nineteen steps on the default branch at bb66482, recorded in docs/tested-versions.json."
         }
       ]
     },
@@ -21525,8 +21550,8 @@
         {
           "id": "IMP-0062",
           "relation": "depends_on",
-          "reviewed_revision": 5,
-          "review_note": "Read IMP-0062 r5 (records pass 15): section G and the admin page as built (bb66482); the shared helpers in reverify.ts are additive to this task's code, and IMP-0071 moves this task's markers onto them."
+          "reviewed_revision": 6,
+          "review_note": "Read IMP-0062 r6: status moved to implemented with evidence, contract unchanged. No change needed here."
         },
         {
           "id": "IMP-0059",
@@ -23041,11 +23066,11 @@
     },
     {
       "id": "TST-0091",
-      "revision": 2,
+      "revision": 3,
       "kind": "automated_test",
       "title": "AdminPanel: views, reverification, not-available state, keyboard and contrast",
       "description": "Layer: React under jsdom. Proves: REQ-0091, REQ-0102 and UserProfile showing the user id (REQ-0098). How: render AdminPanel against a stubbed fetch answering the admin routes: list, page forward and back, search, filter, open a user, revoke one and all sessions, ban, unban and delete with the server answering 403 reverification_required and then 200, and with 429 and 503; render it with every route answering 404; render it with the signed-in admin and another admin in the list; follow the events views with a users map that lacks one id; drive everything by keyboard; render with a partial localization and an appearance override; render UserProfile; import @evo-auth/react's main entry and check what it reaches. Passes when: each view shows the response's data and nothing else; on 403 the browser is sent to the provider start with intent reverify and a relative redirect, and on return the confirm step for that action and user shows and nothing is sent until it is clicked; 429 and 503 show an error line; 404 shows only the not-available state; no write control shows for itself or another admin; events show names from users, and a user missing from it as a shortened id with a Deleted badge; focus returns after each dialog; no style attribute and the contrast calculation passes with the default tokens; overrides apply; UserProfile shows the user id; the main entry does not reach packages/react/src/admin. Written by IMP-0062. Review 11 section G adds (the fix of review round 1): a well-formed nonce marker with no stored entry opens no dialog, no user page and no banner, and leaves the address; a marker whose nonce differs from the stored entry's, and a stored entry another admin made, open nothing and the entry is gone; an expired entry, an entry that does not parse or has another shape, and an entry with an action the panel does not write open nothing; the old marker shape admin-delete:<userId> opens nothing and leaves the address; when sessionStorage refuses the entry, reverification still starts and the return opens nothing; the address sent for reverification carries only the nonce, no action and no user id; a matching entry opens the confirmation for that action and user with the banner, the entry and the marker are gone afterwards, and nothing is sent until confirm is clicked. As built (records pass 15, bb66482): packages/react/test/admin/entry.test.ts (the entry and package.json's \"./admin\", the main and convex entries not reaching the admin code, the contrast pairs), panel.test.tsx (the list, a user's page, errors, the not-available state, events, keyboard, markup and overrides), reverify.test.tsx (the round trip and section G's cases), server.test.tsx (rendering on the server), strict.test.tsx (React's development double render) and fixtures.ts, and packages/react/test/components/profileId.test.tsx (UserProfile's id line and its copy control). Undone and caught, as the developer recorded: the not-available state shown with nothing else, the fresh confirm click, the write controls hidden for another admin, the main entry not reaching the admin code, and, for section G, the nonce comparison, the me comparison and deleting the entry after reading. pnpm test:react test/admin passed with 108 tests on 8c0f5ce, and the whole React suite with 1038 on 0e22b51 (git notes).",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0001",
         "BRN-0002",
@@ -23133,11 +23158,27 @@
         {
           "id": "IMP-0062",
           "relation": "depends_on",
-          "reviewed_revision": 5,
-          "review_note": "Read IMP-0062 r5 (records pass 15): section G and the build as merged (bb66482); this test carries section G's cases and its files in r2."
+          "reviewed_revision": 6,
+          "review_note": "Read IMP-0062 r6: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "packages/react/test/admin/panel.test.tsx",
+          "check": "pnpm test:react",
+          "result": "pass"
+        },
+        {
+          "path": "packages/react/test/admin/reverify.test.tsx",
+          "check": "pnpm test:react",
+          "result": "pass"
+        },
+        {
+          "path": "packages/react/test/admin/entry.test.ts",
+          "check": "pnpm test:react",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
@@ -23146,16 +23187,20 @@
         {
           "revision": 2,
           "summary": "Records pass 15: review 11 section G's cases (a link alone opens nothing, the stored entry is bound, used once and refused storage opens nothing), a missing user in the events shown by a shortened id with a Deleted badge, and the test files as merged (bb66482)."
+        },
+        {
+          "revision": 3,
+          "summary": "Marked implemented: written by IMP-0062; its files ran in test:react inside the gate on bb66482."
         }
       ]
     },
     {
       "id": "TST-0092",
-      "revision": 3,
+      "revision": 4,
       "kind": "automated_test",
       "title": "Acceptance: an administrator manages users from the admin page, in three browsers",
       "description": "Layer: browser acceptance (Chromium, Firefox, WebKit) on the example app at desktop width, against the fake GitHub. Proves: goal 2 (REQ-0104) and the page (REQ-0091). How: the stack's copy lists the test admin in admins.userIds; sign in a second user in another context; as the admin open the admin page, search the second user by login, open them, revoke one session, ban them (through reverification and the confirm click), unban, and delete; view the site-wide events; then open the page as the second user and with the list empty. Passes when: each action takes effect (the revoked context loses access within a token lifetime, the banned user cannot sign in, the deleted user is gone); the events show the admin as actor by name; the second user and the empty-list copy see the not-available state. Written by IMP-0062. As built (records pass 15, bb66482): tests/acceptance/app/admin.spec.ts. The admin reads their own id from the profile page and, with the list still empty, sees the not-available state; the stack's listAdmins lists the id in the copy's admins.userIds and deploys the copy again; the second user is signed in in two contexts; the admin chooses Login in the search chooser and finds them; revoking one session makes that context lose access at its next refresh; the ban goes through the real reverification round trip and a second click, after which the banned user's sign-in does not finish; then unban and delete, after which a login search finds no user; the site-wide events name the admin as actor of the ban, unban and deletion, and the deleted user's event shows the short id marked Deleted; a signed-in user who is not listed, and the admin once listAdmins has put the empty list back, see only the not-available state. It passed in Chromium, Firefox and WebKit on b96c8c0, 8c0f5ce and 0e22b51 (git notes).",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0001",
         "BRN-0002",
@@ -23237,8 +23282,8 @@
         {
           "id": "IMP-0062",
           "relation": "depends_on",
-          "reviewed_revision": 5,
-          "review_note": "Read IMP-0062 r5 (records pass 15): the stack's listAdmins and the case as merged (bb66482); this test is described as built in r3."
+          "reviewed_revision": 6,
+          "review_note": "Read IMP-0062 r6: status moved to implemented with evidence, contract unchanged. No change needed here."
         },
         {
           "id": "IMP-0024",
@@ -23247,7 +23292,13 @@
           "review_note": "Read IMP-0024 r14: runs on the acceptance stack."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "tests/acceptance/app/admin.spec.ts",
+          "check": "pnpm test:browser",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
@@ -23260,6 +23311,10 @@
         {
           "revision": 3,
           "summary": "Records pass 15: the search is by login (IMP-0065 merged first), and the case is described as merged (bb66482)."
+        },
+        {
+          "revision": 4,
+          "summary": "Marked implemented: written by IMP-0062; the admin case ran in Chromium, Firefox and WebKit in test:browser inside the gate on bb66482."
         }
       ]
     },
@@ -23572,8 +23627,8 @@
         {
           "id": "IMP-0062",
           "relation": "depends_on",
-          "reviewed_revision": 5,
-          "review_note": "Read IMP-0062 r5 (records pass 15): the admin page as merged (bb66482), with section G's binding of the pending action; the owner's check is unchanged."
+          "reviewed_revision": 6,
+          "review_note": "Read IMP-0062 r6: status moved to implemented with evidence, contract unchanged. No change needed here."
         },
         {
           "id": "IMP-0061",
@@ -23821,11 +23876,11 @@
     },
     {
       "id": "IMP-0066",
-      "revision": 2,
+      "revision": 3,
       "kind": "task",
       "title": "Hub step 1: hub mode, the client rule and the code store",
       "description": "Builds: ARC-0050 and ARC-0052 (review 12 sections 2, 3 and 7). The settings hub.enabled and hub.allowedClients in the definition table with their validation, and the refusal of hub mode with more than one provider until IMP-0070; checkClient in packages/core/src/hub/, which always refuses the hub's own origin, and hub mode's refusal of an appId that parses as an origin (review 12 section 9); the authCodes table in records.ts, the in-memory adapter and the Convex component's schema, with issueAuthCode, redeemAuthCode and the guarded sweep sweepAuthCodes in a new flow family, the component's mutations, the storage adapter's entries and the hand-edited generated list as earlier tasks did; the storage contract's cases for the table on both adapters. CHANGELOG.md's upgrade note names the new table. The generated configuration reference gains the two settings. A test on the local backend (TST-0107): the hub's fixture deployment signs, with its signing key in an HTTP action, a token shaped as ARC-0053's id_token (aud a client origin, no sid) and sends it to the same deployment as a Bearer token, which must refuse it; it is written here, in the first hub task, because it is the one property that depends on how Convex behaves (section 9); IMP-0067 makes it use mintIdToken. Build order (review 12 section 8): after IMP-0063 (merged as 143b769) and IMP-0062 (the admin page; the author's order, not a code dependency, so not a link: the lead decides whether the hub starts before IMP-0062 merges, as IMP-0063 did), and before phase 2's server: IMP-0066 and IMP-0068 side by side, then IMP-0067, then IMP-0069, then IMP-0070 once the owner has approved the chooser's mockup. Depends on: IMP-0063, IMP-0007, IMP-0008, IMP-0016, IMP-0052, IMP-0041. Paths it may change: packages/core/src/hub/**, packages/core/src/config/**, packages/core/src/storage/**, packages/core/src/testing/**, packages/convex/src/component/**, packages/convex/src/client/**, packages/core/test/hub/**, packages/core/test/config/**, packages/core/test/storage/**, packages/convex/test/component/**, packages/convex/test/client/**, packages/convex/test/local-backend/**, docs/reference/**, docs/configuration.md, CHANGELOG.md, tests/acceptance/exports/phase-1-exports.json (when it adds a public name). Done when: pnpm test:core test/hub test/config test/storage and pnpm test:convex test/component pass (TST-0098, TST-0099); pnpm test:local-backend passes (TST-0107) and leaves no backend process running; pnpm check:schema reports the component compatible; pnpm docs:generate then pnpm check:docs pass; after pnpm build, node tests/acceptance/exports/check-exports.mjs passes (BRN-0080 ruling 7). Role: complex-coding. Review: the stricter security review (auth logic, tokens and the hub's new security surface, review 12 section 8), up to 5 rounds, covering only what this branch changes; the docs files it changes get an ordinary review. Tests it writes: TST-0098, TST-0099, TST-0107.",
-      "status": "draft",
+      "status": "accepted",
       "origin_ids": [
         "BRN-0001",
         "BRN-0002",
@@ -23898,32 +23953,32 @@
         {
           "id": "REQ-0106",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0106 r2 (records pass 14, review 12 section 9): the hub's own origin is always refused; carried here where this item states the same thing."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0106 r3: status moved from draft to accepted on the owner's approval; the contract is unchanged. No change needed here."
         },
         {
           "id": "REQ-0112",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0112 r2 (records pass 14, review 12 section 9): the hub's own origin, an appId that is not an origin, refusal-only buckets per address and the token route's Origin rule; carried here where this item states the same thing."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0112 r3: status moved from draft to accepted on the owner's approval; the contract is unchanged. No change needed here."
         },
         {
           "id": "REQ-0105",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0105 r1: hub mode."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0105 r2: status moved from draft to accepted on the owner's approval; the contract is unchanged. No change needed here."
         },
         {
           "id": "ARC-0050",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Read ARC-0050 r2 (records pass 14, review 12 section 9): the hub's own origin refused and the appId rule; carried here where this item states the same thing."
+          "reviewed_revision": 3,
+          "review_note": "Read ARC-0050 r3: status moved from draft to accepted on the owner's approval; the contract is unchanged. No change needed here."
         },
         {
           "id": "ARC-0052",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read ARC-0052 r1: the authCodes table and its operations."
+          "reviewed_revision": 2,
+          "review_note": "Read ARC-0052 r2: status moved from draft to accepted on the owner's approval; the contract is unchanged. No change needed here."
         },
         {
           "id": "IMP-0063",
@@ -23971,16 +24026,20 @@
         {
           "revision": 2,
           "summary": "Records pass 14: review 12 section 9 (master 11b2617): the client rule refuses the hub's own origin, hub mode refuses an appId that is an origin, and the local-backend test TST-0107 is written here; depends on IMP-0041. Still draft."
+        },
+        {
+          "revision": 3,
+          "summary": "Accepted on 2026-11-13: the owner approved the shared sign-in page's mockup and said to build it (\"ah ok do it then\"), having been shown the lead's reading of \"so server plus fallback.\" (BRN-0082) and raised nothing against it. Status draft to accepted; the contract is unchanged."
         }
       ]
     },
     {
       "id": "IMP-0067",
-      "revision": 2,
+      "revision": 3,
       "kind": "task",
       "title": "Hub step 2: the authorize, token and discovery routes, and id_token minting",
       "description": "Builds: ARC-0051 and ARC-0053 (review 12 sections 1, 6 and 7). The three routes in the handler's route table in hub mode, with their checks in the order ARC-0051 gives, the redirects shown on the hub against those sent to redirect_uri, the rerun for prompt=login and max_age=0, and Content-Security-Policy: frame-ancestors 'none' on every response; the buckets authorize and token with their settings; mintIdToken with its claims; the access-token verifier refusing a token without sid if it does not already; the Convex app-side routes serving the three paths. docs/security-model.md gains the hub's properties (REQ-0112). TST-0107's token is minted by mintIdToken from this task on (review 12 section 9). Build order (review 12 section 8): after IMP-0063 (merged as 143b769) and IMP-0062 (the admin page; the author's order, not a code dependency, so not a link: the lead decides whether the hub starts before IMP-0062 merges, as IMP-0063 did), and before phase 2's server: IMP-0066 and IMP-0068 side by side, then IMP-0067, then IMP-0069, then IMP-0070 once the owner has approved the chooser's mockup. Depends on: IMP-0066, IMP-0059, IMP-0036, IMP-0013, IMP-0009, IMP-0040. Paths it may change: packages/core/src/hub/**, packages/core/src/handler/**, packages/core/src/config/**, packages/core/src/ratelimit/**, packages/core/src/tokens/**, packages/core/src/oauth/**, packages/core/src/storage/**, packages/convex/src/client/**, packages/core/test/hub/**, packages/core/test/handler/**, packages/core/test/ratelimit/**, packages/core/test/tokens/**, packages/convex/test/client/**, packages/convex/test/local-backend/**, docs/reference/**, docs/security-model.md, tests/acceptance/exports/phase-1-exports.json (when it adds a public name). Done when: pnpm test:core test/hub test/handler test/ratelimit test/tokens and pnpm test:convex test/client pass (TST-0100, TST-0101); pnpm test:local-backend passes (TST-0107); pnpm docs:generate then pnpm check:docs pass; after pnpm build, node tests/acceptance/exports/check-exports.mjs passes (BRN-0080 ruling 7). Role: complex-coding. Review: the stricter security review (auth logic, tokens and the hub's new security surface, review 12 section 8), up to 5 rounds, covering only what this branch changes; the docs files it changes get an ordinary review. Tests it writes: TST-0100, TST-0101.",
-      "status": "draft",
+      "status": "accepted",
       "origin_ids": [
         "BRN-0001",
         "BRN-0002",
@@ -24053,50 +24112,50 @@
         {
           "id": "REQ-0105",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0105 r1: the three routes."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0105 r2: status moved from draft to accepted on the owner's approval; the contract is unchanged. No change needed here."
         },
         {
           "id": "REQ-0106",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0106 r2 (records pass 14, review 12 section 9): the hub's own origin is always refused; carried here where this item states the same thing."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0106 r3: status moved from draft to accepted on the owner's approval; the contract is unchanged. No change needed here."
         },
         {
           "id": "REQ-0111",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0111 r1: bans and sign-out."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0111 r2: status moved from draft to accepted on the owner's approval; the contract is unchanged. No change needed here."
         },
         {
           "id": "REQ-0112",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0112 r2 (records pass 14, review 12 section 9): the hub's own origin, an appId that is not an origin, refusal-only buckets per address and the token route's Origin rule; carried here where this item states the same thing."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0112 r3: status moved from draft to accepted on the owner's approval; the contract is unchanged. No change needed here."
         },
         {
           "id": "REQ-0108",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0108 r1: the claims an app receives."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0108 r2: status moved from draft to accepted on the owner's approval; the contract is unchanged. No change needed here."
         },
         {
           "id": "ARC-0051",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Read ARC-0051 r2 (records pass 14, review 12 section 9): refusal-only buckets, the token route's Origin rule, the access_token not a JWT, auth_time and the refused-site state; carried here where this item states the same thing."
+          "reviewed_revision": 3,
+          "review_note": "Read ARC-0051 r3: status moved from draft to accepted on the owner's approval; the contract is unchanged. No change needed here."
         },
         {
           "id": "ARC-0053",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Read ARC-0053 r2 (records pass 14, review 12 section 9): disjoint audiences and the local-backend test; carried here where this item states the same thing."
+          "reviewed_revision": 3,
+          "review_note": "Read ARC-0053 r3: status moved from draft to accepted on the owner's approval; the contract is unchanged. No change needed here."
         },
         {
           "id": "IMP-0066",
           "relation": "depends_on",
-          "reviewed_revision": 2,
-          "review_note": "Read IMP-0066 r2 (records pass 14, review 12 section 9): the client rule's own-origin refusal, the appId rule and TST-0107; carried here where this item states the same thing."
+          "reviewed_revision": 3,
+          "review_note": "Read IMP-0066 r3: status moved from draft to accepted on the owner's approval; the contract is unchanged. No change needed here."
         },
         {
           "id": "IMP-0059",
@@ -24138,16 +24197,20 @@
         {
           "revision": 2,
           "summary": "Records pass 14: review 12 section 9 (master 11b2617): TST-0107 uses mintIdToken from this task on. Still draft."
+        },
+        {
+          "revision": 3,
+          "summary": "Accepted on 2026-11-13: the owner approved the shared sign-in page's mockup and said to build it (\"ah ok do it then\"), having been shown the lead's reading of \"so server plus fallback.\" (BRN-0082) and raised nothing against it. Status draft to accepted; the contract is unchanged."
         }
       ]
     },
     {
       "id": "IMP-0068",
-      "revision": 2,
+      "revision": 3,
       "kind": "task",
       "title": "Hub step 3: the app side, evoHub(), tokenAuth \"none\", init --hub and check",
       "description": "Builds: ARC-0054 (review 12 sections 3 to 5). oidc()'s tokenAuth option with \"none\" refused from app code; the evoHub() preset and its root export; the credentials the handler gives an evoHub provider and its exemption from the naming rule in fromEnv and check; evo-auth init --hub <url>; check's comparison of the hub's discovery document the line naming the origin the hub must allow, and the line saying no client secret is needed (section 9 choice 10); the preset in the provider conformance suite against the fake OIDC provider set to tokenAuth none. docs/providers.md gains evoHub(), fallback by listing it beside github(), and moving users over by linking. It can be built beside IMP-0066 and IMP-0067: it needs only oidc(). Build order (review 12 section 8): after IMP-0063 (merged as 143b769) and IMP-0062 (the admin page; the author's order, not a code dependency, so not a link: the lead decides whether the hub starts before IMP-0062 merges, as IMP-0063 did), and before phase 2's server: IMP-0066 and IMP-0068 side by side, then IMP-0067, then IMP-0069, then IMP-0070 once the owner has approved the chooser's mockup. Depends on: IMP-0059, IMP-0057, IMP-0042, IMP-0017. Paths it may change: packages/core/src/providers/**, packages/core/src/secrets/**, packages/core/src/handler/**, packages/core/src/cli/**, packages/core/src/index.ts, packages/core/test-support/**, packages/core/test/providers/**, packages/core/test/secrets/**, packages/core/test/cli/**, docs/providers.md, tests/acceptance/exports/phase-1-exports.json. Done when: pnpm test:core test/providers test/secrets test/cli pass (TST-0102); after pnpm build, node tests/acceptance/exports/check-exports.mjs passes (BRN-0080 ruling 7). Role: complex-coding. Review: security review (auth logic: a token exchange without a client secret), up to 5 rounds by the development method, covering only what this branch changes; the docs files it changes get an ordinary review. Tests it writes: TST-0102.",
-      "status": "draft",
+      "status": "accepted",
       "origin_ids": [
         "BRN-0001",
         "BRN-0002",
@@ -24220,26 +24283,26 @@
         {
           "id": "REQ-0107",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0107 r2 (records pass 14, review 12 section 9): check says no client secret is needed; carried here where this item states the same thing."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0107 r3: status moved from draft to accepted on the owner's approval; the contract is unchanged. No change needed here."
         },
         {
           "id": "REQ-0110",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0110 r1: fallback by configuration."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0110 r2: status moved from draft to accepted on the owner's approval; the contract is unchanged. No change needed here."
         },
         {
           "id": "REQ-0109",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0109 r1: the hub account links like any provider."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0109 r2: status moved from draft to accepted on the owner's approval; the contract is unchanged. No change needed here."
         },
         {
           "id": "ARC-0054",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Read ARC-0054 r2 (records pass 14, review 12 section 9): check says no client secret is needed; carried here where this item states the same thing."
+          "reviewed_revision": 3,
+          "review_note": "Read ARC-0054 r3: status moved from draft to accepted on the owner's approval; the contract is unchanged. No change needed here."
         },
         {
           "id": "IMP-0059",
@@ -24275,16 +24338,20 @@
         {
           "revision": 2,
           "summary": "Records pass 14: review 12 section 9 (master 11b2617): check says no client secret is needed (choice 10). Still draft."
+        },
+        {
+          "revision": 3,
+          "summary": "Accepted on 2026-11-13: the owner approved the shared sign-in page's mockup and said to build it (\"ah ok do it then\"), having been shown the lead's reading of \"so server plus fallback.\" (BRN-0082) and raised nothing against it. Status draft to accepted; the contract is unchanged."
         }
       ]
     },
     {
       "id": "IMP-0069",
-      "revision": 2,
+      "revision": 3,
       "kind": "task",
       "title": "Hub step 4: the hub in the three-browser suite, and the docs",
       "description": "Builds: ARC-0056 (review 12 sections 7 and 8). The acceptance stack starts a real hub (a copy of the example with hub.enabled, an appId that is not an origin (ARC-0050), http://localhost in hub.allowedClients and the fake GitHub) on 127.0.0.1:3001 and an app on localhost:3000 whose providers are only evoHub({ url }), plus a copy listing evoHub() and github(); the cases of TST-0104 and TST-0105. docs/hub.md (new) says how to run a hub, list the sites that may use it, point an app at it with one line, move users over by linking, and what fallback is and is not; the example's CSP recipe for a hub sends frame-ancestors 'none'. Build order (review 12 section 8): after IMP-0063 (merged as 143b769) and IMP-0062 (the admin page; the author's order, not a code dependency, so not a link: the lead decides whether the hub starts before IMP-0062 merges, as IMP-0063 did), and before phase 2's server: IMP-0066 and IMP-0068 side by side, then IMP-0067, then IMP-0069, then IMP-0070 once the owner has approved the chooser's mockup. Depends on: IMP-0067, IMP-0068, IMP-0024, IMP-0050. Paths it may change: tests/acceptance/app/**, tests/acceptance/setup/**, examples/tanstack-convex/shared/**, docs/hub.md, README.md (its list of guides), docs/security-model.md. Done when: pnpm test:browser --grep \"hub\" passes in Chromium, Firefox and WebKit (TST-0104, TST-0105), and pnpm check:docs passes. Role: complex-coding. Review: security review covering only what this branch changes, up to 5 rounds (it carries the refusal cases of review 12 section 7); the docs get an ordinary review. Tests it writes: TST-0104, TST-0105.",
-      "status": "draft",
+      "status": "accepted",
       "origin_ids": [
         "BRN-0001",
         "BRN-0002",
@@ -24357,38 +24424,38 @@
         {
           "id": "REQ-0105",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0105 r1: a real hub beside an app."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0105 r2: status moved from draft to accepted on the owner's approval; the contract is unchanged. No change needed here."
         },
         {
           "id": "REQ-0110",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0110 r1: the fallback case."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0110 r2: status moved from draft to accepted on the owner's approval; the contract is unchanged. No change needed here."
         },
         {
           "id": "REQ-0112",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0112 r2 (records pass 14, review 12 section 9): the hub's own origin, an appId that is not an origin, refusal-only buckets per address and the token route's Origin rule; carried here where this item states the same thing."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0112 r3: status moved from draft to accepted on the owner's approval; the contract is unchanged. No change needed here."
         },
         {
           "id": "ARC-0056",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Read ARC-0056 r2 (records pass 14, review 12 section 9): the hub's copy sets an appId that is not an origin; carried here where this item states the same thing."
+          "reviewed_revision": 3,
+          "review_note": "Read ARC-0056 r3: status moved from draft to accepted on the owner's approval; the contract is unchanged. No change needed here."
         },
         {
           "id": "IMP-0067",
           "relation": "depends_on",
-          "reviewed_revision": 2,
-          "review_note": "Read IMP-0067 r2 (records pass 14, review 12 section 9): TST-0107 uses mintIdToken; carried here where this item states the same thing."
+          "reviewed_revision": 3,
+          "review_note": "Read IMP-0067 r3: status moved from draft to accepted on the owner's approval; the contract is unchanged. No change needed here."
         },
         {
           "id": "IMP-0068",
           "relation": "depends_on",
-          "reviewed_revision": 2,
-          "review_note": "Read IMP-0068 r2 (records pass 14, review 12 section 9): check says no client secret is needed; carried here where this item states the same thing."
+          "reviewed_revision": 3,
+          "review_note": "Read IMP-0068 r3: status moved from draft to accepted on the owner's approval; the contract is unchanged. No change needed here."
         },
         {
           "id": "IMP-0024",
@@ -24412,16 +24479,20 @@
         {
           "revision": 2,
           "summary": "Records pass 14: review 12 section 9 (master 11b2617): the hub's copy sets an appId that is not an origin. Still draft."
+        },
+        {
+          "revision": 3,
+          "summary": "Accepted on 2026-11-13: the owner approved the shared sign-in page's mockup and said to build it (\"ah ok do it then\"), having been shown the lead's reading of \"so server plus fallback.\" (BRN-0082) and raised nothing against it. Status draft to accepted; the contract is unchanged."
         }
       ]
     },
     {
       "id": "IMP-0070",
-      "revision": 2,
+      "revision": 3,
       "kind": "task",
       "title": "Hub step 5: the sign-in chooser page",
       "description": "Builds: ARC-0055 (review 12 sections 1 and 7). Waits for the owner's approval of the mockup PRD/mockups/REQ-0113.html; built to it on the approved tokens. The chooser rendered by core at authorize when the hub has more than one provider, and the removal of IMP-0066's refusal of hub mode with more than one provider. The page also has a Cancel link back to the app with error=access_denied and the request's state, the refused-site state in the same approved look (from this task on, what a refusal before the redirect is validated shows), no consent screen and no name or logo supplied by the app; a user already signed in to the hub skips it (review 12 section 9). The acceptance stack's hub gains the fake OIDC provider as a second provider for its case. Build order (review 12 section 8): after IMP-0063 (merged as 143b769) and IMP-0062 (the admin page; the author's order, not a code dependency, so not a link: the lead decides whether the hub starts before IMP-0062 merges, as IMP-0063 did), and before phase 2's server: IMP-0066 and IMP-0068 side by side, then IMP-0067, then IMP-0069, then IMP-0070 once the owner has approved the chooser's mockup. Depends on: IMP-0067, IMP-0069; the owner's approval of REQ-0113's mockup. Paths it may change: packages/core/src/hub/**, packages/core/src/config/**, packages/core/test/hub/**, packages/core/test/config/**, tests/acceptance/app/**, docs/hub.md. Done when: pnpm test:core test/hub test/config passes (TST-0103); pnpm test:browser --grep \"chooser\" passes in Chromium, Firefox and WebKit; and screenshots of the page at desktop width, taken in a real browser, match the approved mockup with no overflow or clipped text. Role: frontend. Review: security review covering only what this branch changes (the page carries the authorize request in its links), up to 5 rounds. Tests it writes: TST-0103.",
-      "status": "draft",
+      "status": "accepted",
       "origin_ids": [
         "BRN-0001",
         "BRN-0002",
@@ -24494,26 +24565,26 @@
         {
           "id": "REQ-0113",
           "relation": "implements",
-          "reviewed_revision": 3,
-          "review_note": "Read REQ-0113 r3: its mockup exists and awaits the owner's approval; the contract is unchanged. No change needed here."
+          "reviewed_revision": 4,
+          "review_note": "Read REQ-0113 r4: status moved from draft to accepted on the owner's approval; the contract is unchanged. No change needed here."
         },
         {
           "id": "ARC-0055",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Read ARC-0055 r2 (records pass 14, review 12 section 9): Cancel, the refused-site state, no consent screen, the signed-in skip, no app-supplied name or logo; carried here where this item states the same thing."
+          "reviewed_revision": 3,
+          "review_note": "Read ARC-0055 r3: status moved from draft to accepted on the owner's approval; the contract is unchanged. No change needed here."
         },
         {
           "id": "IMP-0067",
           "relation": "depends_on",
-          "reviewed_revision": 2,
-          "review_note": "Read IMP-0067 r2 (records pass 14, review 12 section 9): TST-0107 uses mintIdToken; carried here where this item states the same thing."
+          "reviewed_revision": 3,
+          "review_note": "Read IMP-0067 r3: status moved from draft to accepted on the owner's approval; the contract is unchanged. No change needed here."
         },
         {
           "id": "IMP-0069",
           "relation": "depends_on",
-          "reviewed_revision": 2,
-          "review_note": "Read IMP-0069 r2 (records pass 14, review 12 section 9): the hub's copy sets an appId that is not an origin; carried here where this item states the same thing."
+          "reviewed_revision": 3,
+          "review_note": "Read IMP-0069 r3: status moved from draft to accepted on the owner's approval; the contract is unchanged. No change needed here."
         }
       ],
       "evidence": [],
@@ -24525,16 +24596,20 @@
         {
           "revision": 2,
           "summary": "Records pass 14: review 12 section 9 (master 11b2617): the Cancel link, the refused-site state, no consent screen, a signed-in user skips the page, no app-supplied name or logo. Still draft."
+        },
+        {
+          "revision": 3,
+          "summary": "Accepted on 2026-11-13: the owner approved the shared sign-in page's mockup and said to build it (\"ah ok do it then\"), having been shown the lead's reading of \"so server plus fallback.\" (BRN-0082) and raised nothing against it. Status draft to accepted; the contract is unchanged."
         }
       ]
     },
     {
       "id": "TST-0098",
-      "revision": 2,
+      "revision": 3,
       "kind": "automated_test",
       "title": "Hub config and the client rule",
       "description": "Layer: core. Proves: REQ-0106 and REQ-0112. How: validate hub.allowedClients with an exact origin, a wildcard, the two loopback entries, and entries with a path, a trailing slash, a second star, a star not the whole first label, a port on a wildcard and http for another host; validate hub.enabled with two providers; call checkClient with client ids on and off the list, a client id with a path, http on a host other than loopback, a wildcard match one and two labels deep and at the bare domain, loopback on two ports, and redirect_uris on and off the client's origin, with a fragment, with user information and of 2,049 characters; and with the list empty. Passes when: the good entries are accepted and each bad one refused naming hub.allowedClients and its position, never the value; two providers in hub mode are refused; each client id and redirect_uri is accepted or refused as ARC-0050 says, the wildcard matching exactly one label, loopback matching any port, and the empty list refusing everything. Also (review 12 section 9): checkClient with the hub's own origin listed exactly and matched by a wildcard, and validateConfig in hub mode with an appId that parses as an origin and with one that does not; passes also when the hub's own origin is refused in both cases and the origin appId is refused naming appId while the other is accepted. Written by IMP-0066.",
-      "status": "draft",
+      "status": "accepted",
       "origin_ids": [
         "BRN-0001",
         "BRN-0002",
@@ -24607,20 +24682,20 @@
         {
           "id": "REQ-0106",
           "relation": "verifies",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0106 r2 (records pass 14, review 12 section 9): the hub's own origin is always refused; carried here where this item states the same thing."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0106 r3: status moved from draft to accepted on the owner's approval; the contract is unchanged. No change needed here."
         },
         {
           "id": "REQ-0112",
           "relation": "verifies",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0112 r2 (records pass 14, review 12 section 9): the hub's own origin, an appId that is not an origin, refusal-only buckets per address and the token route's Origin rule; carried here where this item states the same thing."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0112 r3: status moved from draft to accepted on the owner's approval; the contract is unchanged. No change needed here."
         },
         {
           "id": "IMP-0066",
           "relation": "depends_on",
-          "reviewed_revision": 2,
-          "review_note": "Read IMP-0066 r2 (records pass 14, review 12 section 9): the client rule's own-origin refusal, the appId rule and TST-0107; carried here where this item states the same thing."
+          "reviewed_revision": 3,
+          "review_note": "Read IMP-0066 r3: status moved from draft to accepted on the owner's approval; the contract is unchanged. No change needed here."
         }
       ],
       "evidence": [],
@@ -24632,16 +24707,20 @@
         {
           "revision": 2,
           "summary": "Records pass 14: review 12 section 9 (master 11b2617): the hub's own origin and the appId rule. Still draft."
+        },
+        {
+          "revision": 3,
+          "summary": "Accepted on 2026-11-13: the owner approved the shared sign-in page's mockup and said to build it (\"ah ok do it then\"), having been shown the lead's reading of \"so server plus fallback.\" (BRN-0082) and raised nothing against it. Status draft to accepted; the contract is unchanged."
         }
       ]
     },
     {
       "id": "TST-0099",
-      "revision": 1,
+      "revision": 2,
       "kind": "automated_test",
       "title": "Hub code store on both adapters",
       "description": "Layer: the storage contract, on the in-memory adapter and the Convex component under convex-test. Proves: REQ-0112. How: issue a code for a live session, for an ended one and for a banned user's; read every authCodes row; redeem a code, redeem it again, redeem one after 60 seconds, redeem one whose user was since deleted; run the sweep with expired and unexpired rows; run pnpm check:schema. Passes when: a live session gets a code and an ended or banned one none; no row holds the code itself, only its SHA-256, with the client id, redirect_uri, challenge, nonce, user and authTime; the first redemption returns the bound fields and removes the row, the second and the expired one are refused, as is the deleted user's; the sweep removes expired rows and keeps the rest, at most 1,000 a run; the schema is compatible. Written by IMP-0066.",
-      "status": "draft",
+      "status": "accepted",
       "origin_ids": [
         "BRN-0001",
         "BRN-0002",
@@ -24714,14 +24793,14 @@
         {
           "id": "REQ-0112",
           "relation": "verifies",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0112 r2 (records pass 14, review 12 section 9): the hub's own origin, an appId that is not an origin, refusal-only buckets per address and the token route's Origin rule; carried here where this item states the same thing."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0112 r3: status moved from draft to accepted on the owner's approval; the contract is unchanged. No change needed here."
         },
         {
           "id": "IMP-0066",
           "relation": "depends_on",
-          "reviewed_revision": 2,
-          "review_note": "Read IMP-0066 r2 (records pass 14, review 12 section 9): the client rule's own-origin refusal, the appId rule and TST-0107; carried here where this item states the same thing."
+          "reviewed_revision": 3,
+          "review_note": "Read IMP-0066 r3: status moved from draft to accepted on the owner's approval; the contract is unchanged. No change needed here."
         }
       ],
       "evidence": [],
@@ -24729,16 +24808,20 @@
         {
           "revision": 1,
           "summary": "Drafted from review 12 (.design/evo-auth-spec-review-12.md) in records pass 14, deriving from BRN-0082, BRN-0083 and BRN-0084. Draft: accepted when the owner confirms the lead's reading of \"so server plus fallback.\" (BRN-0082)."
+        },
+        {
+          "revision": 2,
+          "summary": "Accepted on 2026-11-13: the owner approved the shared sign-in page's mockup and said to build it (\"ah ok do it then\"), having been shown the lead's reading of \"so server plus fallback.\" (BRN-0082) and raised nothing against it. Status draft to accepted; the contract is unchanged."
         }
       ]
     },
     {
       "id": "TST-0100",
-      "revision": 2,
+      "revision": 3,
       "kind": "automated_test",
       "title": "Hub routes: authorize, token and discovery",
       "description": "Layer: core on the in-memory adapter, with the fake GitHub. Proves: REQ-0105, REQ-0106, REQ-0111 and REQ-0112. How: with hub mode off, call the three paths; read the discovery document; send authorize with a client off the list, a redirect_uri off its origin, response_type token, response_mode fragment, plain PKCE, no nonce, no state and no openid scope; with no hub session, with one, with a banned user's, and with prompt=login and max_age=0; exchange the code with the right inputs, then again, with a wrong verifier, another redirect_uri, another client id, and after 61 seconds; sign out on the hub; send refused requests from one address to each route, and many successful exchanges from one address; send a token request with an Origin that is not the client's and one with none. Passes when: hub mode off answers 404; the discovery document lists the endpoints, code, query, S256 and none; refusals before the redirect is validated are a 303 to the hub's signInUrl and never to redirect_uri, and the later ones a 303 to redirect_uri with error=invalid_request and the state; with no session the hub's sign-in starts with the authorize request as its redirect, and a banned user's sign-in is refused on the hub; prompt=login and max_age=0 go through reverification once and come back without looping; a good exchange returns 200 with an id_token and no-store, and each refused one 400 invalid_request with the code used up; sign-out leaves no hub session and calls nothing else; after 20 refusals from one address in 600 s the next request to that route is 429 with Retry-After, and successes never count; the token request with another Origin is 403 origin_refused and the one with none is served, with no CORS header on any; the access_token is not a JWT and token_type is Bearer; after the rerun auth_time is the time of the fresh upstream sign-in (review 12 section 9); every response carries frame-ancestors 'none'. Written by IMP-0067.",
-      "status": "draft",
+      "status": "accepted",
       "origin_ids": [
         "BRN-0001",
         "BRN-0002",
@@ -24811,32 +24894,32 @@
         {
           "id": "REQ-0105",
           "relation": "verifies",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0105 r1: the three routes."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0105 r2: status moved from draft to accepted on the owner's approval; the contract is unchanged. No change needed here."
         },
         {
           "id": "REQ-0106",
           "relation": "verifies",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0106 r2 (records pass 14, review 12 section 9): the hub's own origin is always refused; carried here where this item states the same thing."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0106 r3: status moved from draft to accepted on the owner's approval; the contract is unchanged. No change needed here."
         },
         {
           "id": "REQ-0111",
           "relation": "verifies",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0111 r1: bans and sign-out."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0111 r2: status moved from draft to accepted on the owner's approval; the contract is unchanged. No change needed here."
         },
         {
           "id": "REQ-0112",
           "relation": "verifies",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0112 r2 (records pass 14, review 12 section 9): the hub's own origin, an appId that is not an origin, refusal-only buckets per address and the token route's Origin rule; carried here where this item states the same thing."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0112 r3: status moved from draft to accepted on the owner's approval; the contract is unchanged. No change needed here."
         },
         {
           "id": "IMP-0067",
           "relation": "depends_on",
-          "reviewed_revision": 2,
-          "review_note": "Read IMP-0067 r2 (records pass 14, review 12 section 9): TST-0107 uses mintIdToken; carried here where this item states the same thing."
+          "reviewed_revision": 3,
+          "review_note": "Read IMP-0067 r3: status moved from draft to accepted on the owner's approval; the contract is unchanged. No change needed here."
         }
       ],
       "evidence": [],
@@ -24848,16 +24931,20 @@
         {
           "revision": 2,
           "summary": "Records pass 14: review 12 section 9 (master 11b2617): the refusal-only buckets (choice 9), the token route's Origin rule (choice 5), the access_token (choice 6) and auth_time (choice 4). Still draft."
+        },
+        {
+          "revision": 3,
+          "summary": "Accepted on 2026-11-13: the owner approved the shared sign-in page's mockup and said to build it (\"ah ok do it then\"), having been shown the lead's reading of \"so server plus fallback.\" (BRN-0082) and raised nothing against it. Status draft to accepted; the contract is unchanged."
         }
       ]
     },
     {
       "id": "TST-0101",
-      "revision": 2,
+      "revision": 3,
       "kind": "automated_test",
       "title": "Hub id_tokens: claims, and never an access token",
       "description": "Layer: core. Proves: REQ-0108 and REQ-0112. How: mint an id_token for users with and without login, picture and email; verify it with the hub's JWKS and with oidc()'s id_token checks; give it to the access-token verifier. Passes when: it carries exactly iss, sub (the hub user id), aud (the client id), iat, exp at most 300 s later, nonce, auth_time, name and, when present, preferred_username, picture, email and email_verified, and no sid; oidc()'s checks accept it; the access-token verifier refuses it in every case. Written by IMP-0067.",
-      "status": "draft",
+      "status": "accepted",
       "origin_ids": [
         "BRN-0001",
         "BRN-0002",
@@ -24930,20 +25017,20 @@
         {
           "id": "REQ-0108",
           "relation": "verifies",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0108 r1: one subject and the claims."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0108 r2: status moved from draft to accepted on the owner's approval; the contract is unchanged. No change needed here."
         },
         {
           "id": "REQ-0112",
           "relation": "verifies",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0112 r2 (records pass 14, review 12 section 9): the hub's own origin, an appId that is not an origin, refusal-only buckets per address and the token route's Origin rule; carried here where this item states the same thing."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0112 r3: status moved from draft to accepted on the owner's approval; the contract is unchanged. No change needed here."
         },
         {
           "id": "IMP-0067",
           "relation": "depends_on",
-          "reviewed_revision": 2,
-          "review_note": "Read IMP-0067 r2 (records pass 14, review 12 section 9): TST-0107 uses mintIdToken; carried here where this item states the same thing."
+          "reviewed_revision": 3,
+          "review_note": "Read IMP-0067 r3: status moved from draft to accepted on the owner's approval; the contract is unchanged. No change needed here."
         }
       ],
       "evidence": [],
@@ -24955,16 +25042,20 @@
         {
           "revision": 2,
           "summary": "Records pass 14: review 12 section 9 (master 11b2617): a client origin can no longer equal appId (ARC-0050), so that case goes. Still draft."
+        },
+        {
+          "revision": 3,
+          "summary": "Accepted on 2026-11-13: the owner approved the shared sign-in page's mockup and said to build it (\"ah ok do it then\"), having been shown the lead's reading of \"so server plus fallback.\" (BRN-0082) and raised nothing against it. Status draft to accepted; the contract is unchanged."
         }
       ]
     },
     {
       "id": "TST-0102",
-      "revision": 2,
+      "revision": 3,
       "kind": "automated_test",
       "title": "Hub: evoHub(), tokenAuth \"none\", init --hub and check",
       "description": "Layer: core, with the fake OIDC provider set to accept tokenAuth none. Proves: REQ-0107. How: make evoHub({ url }) and read its settings; run the conformance suite on it; pass tokenAuth \"none\" to oidc() from app code; load secrets with an evoHub provider and no EVO_AUTH_EVO_* variable; run evo-auth init --hub <url>; run evo-auth check against a matching and a mismatching discovery document. Passes when: the endpoints, issuer and client id (the app's origin) are as ARC-0054 says and nothing is fetched at start; the exchange sends client_id in the body and no Authorization header; oidc() refuses tokenAuth \"none\" from app code; fromEnv asks no variable for it; init writes the evoHub line and no provider variables; check passes the match, fails the mismatch, prints the origin for hub.allowedClients and says no client secret is needed. Written by IMP-0068.",
-      "status": "draft",
+      "status": "accepted",
       "origin_ids": [
         "BRN-0001",
         "BRN-0002",
@@ -25037,14 +25128,14 @@
         {
           "id": "REQ-0107",
           "relation": "verifies",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0107 r2 (records pass 14, review 12 section 9): check says no client secret is needed; carried here where this item states the same thing."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0107 r3: status moved from draft to accepted on the owner's approval; the contract is unchanged. No change needed here."
         },
         {
           "id": "IMP-0068",
           "relation": "depends_on",
-          "reviewed_revision": 2,
-          "review_note": "Read IMP-0068 r2 (records pass 14, review 12 section 9): check says no client secret is needed; carried here where this item states the same thing."
+          "reviewed_revision": 3,
+          "review_note": "Read IMP-0068 r3: status moved from draft to accepted on the owner's approval; the contract is unchanged. No change needed here."
         }
       ],
       "evidence": [],
@@ -25056,16 +25147,20 @@
         {
           "revision": 2,
           "summary": "Records pass 14: review 12 section 9 (master 11b2617): check says no client secret is needed (choice 10). Still draft."
+        },
+        {
+          "revision": 3,
+          "summary": "Accepted on 2026-11-13: the owner approved the shared sign-in page's mockup and said to build it (\"ah ok do it then\"), having been shown the lead's reading of \"so server plus fallback.\" (BRN-0082) and raised nothing against it. Status draft to accepted; the contract is unchanged."
         }
       ]
     },
     {
       "id": "TST-0103",
-      "revision": 2,
+      "revision": 3,
       "kind": "automated_test",
       "title": "Hub: the sign-in chooser page",
       "description": "Layer: core, and the three-browser suite. Proves: REQ-0113. How: send authorize to a hub with one provider and to one with two, with no hub session, from an allowed client; read the page; follow each link; click Cancel; send authorize from a site the hub does not list; send it again while signed in to the hub; take screenshots at desktop width of the chooser and the refused-site state. Passes when: with one provider there is no page and the provider's start follows; with two the page names the client's origin, escaped, links each provider's start with the authorize request as its redirect, carries frame-ancestors 'none', default-src 'none' and no script, and each link leads to a signed-in app in Chromium, Firefox and WebKit; the screenshots match the approved mockup. Cancel lands on the app's redirect_uri with error=access_denied and the state; the refused site gets the refused-site state with no input echoed; a user signed in to the hub gets no chooser; no consent step follows a pick; the page shows no name or logo supplied by the app (review 12 section 9). Written by IMP-0070.",
-      "status": "draft",
+      "status": "accepted",
       "origin_ids": [
         "BRN-0001",
         "BRN-0002",
@@ -25138,14 +25233,14 @@
         {
           "id": "REQ-0113",
           "relation": "verifies",
-          "reviewed_revision": 3,
-          "review_note": "Read REQ-0113 r3: its mockup exists and awaits the owner's approval; the contract is unchanged. No change needed here."
+          "reviewed_revision": 4,
+          "review_note": "Read REQ-0113 r4: status moved from draft to accepted on the owner's approval; the contract is unchanged. No change needed here."
         },
         {
           "id": "IMP-0070",
           "relation": "depends_on",
-          "reviewed_revision": 2,
-          "review_note": "Read IMP-0070 r2 (records pass 14, review 12 section 9): the chooser additions of section 9; carried here where this item states the same thing."
+          "reviewed_revision": 3,
+          "review_note": "Read IMP-0070 r3: status moved from draft to accepted on the owner's approval; the contract is unchanged. No change needed here."
         }
       ],
       "evidence": [],
@@ -25157,16 +25252,20 @@
         {
           "revision": 2,
           "summary": "Records pass 14: review 12 section 9 (master 11b2617): Cancel, the refused-site state, the signed-in skip, no consent step, no app-supplied name or logo. Still draft."
+        },
+        {
+          "revision": 3,
+          "summary": "Accepted on 2026-11-13: the owner approved the shared sign-in page's mockup and said to build it (\"ah ok do it then\"), having been shown the lead's reading of \"so server plus fallback.\" (BRN-0082) and raised nothing against it. Status draft to accepted; the contract is unchanged."
         }
       ]
     },
     {
       "id": "TST-0104",
-      "revision": 1,
+      "revision": 2,
       "kind": "automated_test",
       "title": "Hub in three browsers: sign in through the hub, a second sign-in, migration, fallback and sign-out",
       "description": "Layer: the three-browser suite, with a real hub on 127.0.0.1:3001 and an app on localhost:3000 (ARC-0056). Proves: REQ-0105, REQ-0107, REQ-0108, REQ-0109, REQ-0110 and REQ-0111 (review 12 section 8's acceptance check). How: sign in to the app, whose only provider is evoHub(), through the hub and the fake GitHub; sign out of the app and sign in again; in the copy that lists evoHub() and github(), sign in with GitHub, connect the hub account from the profile, sign out and sign in through the hub; sign out on the hub; stop the hub and use both buttons. Passes when: the app lands signed in with its own cookies on its own origin and the account's providerUserId is the hub user's id; the second sign-in completes without the fake GitHub being asked again; the linked user is the same user through either button; after hub sign-out the app is still signed in; with the hub stopped its button is refused with oauth_failed and GitHub signs in. Written by IMP-0069.",
-      "status": "draft",
+      "status": "accepted",
       "origin_ids": [
         "BRN-0001",
         "BRN-0002",
@@ -25239,44 +25338,44 @@
         {
           "id": "REQ-0105",
           "relation": "verifies",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0105 r1: a sign-in through a real hub."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0105 r2: status moved from draft to accepted on the owner's approval; the contract is unchanged. No change needed here."
         },
         {
           "id": "REQ-0107",
           "relation": "verifies",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0107 r2 (records pass 14, review 12 section 9): check says no client secret is needed; carried here where this item states the same thing."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0107 r3: status moved from draft to accepted on the owner's approval; the contract is unchanged. No change needed here."
         },
         {
           "id": "REQ-0108",
           "relation": "verifies",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0108 r1: the subject."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0108 r2: status moved from draft to accepted on the owner's approval; the contract is unchanged. No change needed here."
         },
         {
           "id": "REQ-0109",
           "relation": "verifies",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0109 r1: migration through linking."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0109 r2: status moved from draft to accepted on the owner's approval; the contract is unchanged. No change needed here."
         },
         {
           "id": "REQ-0110",
           "relation": "verifies",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0110 r1: fallback."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0110 r2: status moved from draft to accepted on the owner's approval; the contract is unchanged. No change needed here."
         },
         {
           "id": "REQ-0111",
           "relation": "verifies",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0111 r1: hub sign-out."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0111 r2: status moved from draft to accepted on the owner's approval; the contract is unchanged. No change needed here."
         },
         {
           "id": "IMP-0069",
           "relation": "depends_on",
-          "reviewed_revision": 2,
-          "review_note": "Read IMP-0069 r2 (records pass 14, review 12 section 9): the hub's copy sets an appId that is not an origin; carried here where this item states the same thing."
+          "reviewed_revision": 3,
+          "review_note": "Read IMP-0069 r3: status moved from draft to accepted on the owner's approval; the contract is unchanged. No change needed here."
         }
       ],
       "evidence": [],
@@ -25284,16 +25383,20 @@
         {
           "revision": 1,
           "summary": "Drafted from review 12 (.design/evo-auth-spec-review-12.md) in records pass 14, deriving from BRN-0082, BRN-0083 and BRN-0084. Draft: accepted when the owner confirms the lead's reading of \"so server plus fallback.\" (BRN-0082)."
+        },
+        {
+          "revision": 2,
+          "summary": "Accepted on 2026-11-13: the owner approved the shared sign-in page's mockup and said to build it (\"ah ok do it then\"), having been shown the lead's reading of \"so server plus fallback.\" (BRN-0082) and raised nothing against it. Status draft to accepted; the contract is unchanged."
         }
       ]
     },
     {
       "id": "TST-0105",
-      "revision": 1,
+      "revision": 2,
       "kind": "automated_test",
       "title": "Hub in three browsers: the five refusal cases",
       "description": "Layer: the three-browser suite, against the real hub (ARC-0056). Proves: REQ-0112 and REQ-0106 (review 12 section 7). How: start a sign-in from an origin the hub does not list; send authorize with a redirect_uri the token request does not repeat; redeem a code twice; redeem one with a wrong PKCE verifier; send authorize without a nonce. Passes when: the unlisted origin is refused on the hub with no redirect to it; the mismatched redirect, the reused code and the wrong verifier are refused at the token endpoint and the app shows oauth_failed with no session; the missing nonce is refused before any code is issued; each in Chromium, Firefox and WebKit. Written by IMP-0069.",
-      "status": "draft",
+      "status": "accepted",
       "origin_ids": [
         "BRN-0001",
         "BRN-0002",
@@ -25366,20 +25469,20 @@
         {
           "id": "REQ-0112",
           "relation": "verifies",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0112 r2 (records pass 14, review 12 section 9): the hub's own origin, an appId that is not an origin, refusal-only buckets per address and the token route's Origin rule; carried here where this item states the same thing."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0112 r3: status moved from draft to accepted on the owner's approval; the contract is unchanged. No change needed here."
         },
         {
           "id": "REQ-0106",
           "relation": "verifies",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0106 r2 (records pass 14, review 12 section 9): the hub's own origin is always refused; carried here where this item states the same thing."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0106 r3: status moved from draft to accepted on the owner's approval; the contract is unchanged. No change needed here."
         },
         {
           "id": "IMP-0069",
           "relation": "depends_on",
-          "reviewed_revision": 2,
-          "review_note": "Read IMP-0069 r2 (records pass 14, review 12 section 9): the hub's copy sets an appId that is not an origin; carried here where this item states the same thing."
+          "reviewed_revision": 3,
+          "review_note": "Read IMP-0069 r3: status moved from draft to accepted on the owner's approval; the contract is unchanged. No change needed here."
         }
       ],
       "evidence": [],
@@ -25387,16 +25490,20 @@
         {
           "revision": 1,
           "summary": "Drafted from review 12 (.design/evo-auth-spec-review-12.md) in records pass 14, deriving from BRN-0082, BRN-0083 and BRN-0084. Draft: accepted when the owner confirms the lead's reading of \"so server plus fallback.\" (BRN-0082)."
+        },
+        {
+          "revision": 2,
+          "summary": "Accepted on 2026-11-13: the owner approved the shared sign-in page's mockup and said to build it (\"ah ok do it then\"), having been shown the lead's reading of \"so server plus fallback.\" (BRN-0082) and raised nothing against it. Status draft to accepted; the contract is unchanged."
         }
       ]
     },
     {
       "id": "TST-0106",
-      "revision": 1,
+      "revision": 2,
       "kind": "user_check",
       "title": "Owner's check of the hub goal: sign in through one shared server, with a fallback",
       "description": "The owner's check of REQ-0114 (review 12 section 8), run once IMP-0069 is merged. It uses the fake GitHub on loopback, so it needs no account; where the real hub is hosted is asked when it is ready to deploy (BRN-0084).",
-      "status": "draft",
+      "status": "accepted",
       "origin_ids": [
         "BRN-0001",
         "BRN-0002",
@@ -25469,20 +25576,20 @@
         {
           "id": "REQ-0114",
           "relation": "verifies",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0114 r1: the owner follows the hub goal."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0114 r2: status moved from draft to accepted on the owner's approval; the contract is unchanged. No change needed here."
         },
         {
           "id": "IMP-0069",
           "relation": "depends_on",
-          "reviewed_revision": 2,
-          "review_note": "Read IMP-0069 r2 (records pass 14, review 12 section 9): the hub's copy sets an appId that is not an origin; carried here where this item states the same thing."
+          "reviewed_revision": 3,
+          "review_note": "Read IMP-0069 r3: status moved from draft to accepted on the owner's approval; the contract is unchanged. No change needed here."
         },
         {
           "id": "TST-0104",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read TST-0104 r1: the automated form of the same steps."
+          "reviewed_revision": 2,
+          "review_note": "Read TST-0104 r2: status moved from draft to accepted on the owner's approval; the contract is unchanged. No change needed here."
         }
       ],
       "evidence": [],
@@ -25490,6 +25597,10 @@
         {
           "revision": 1,
           "summary": "Drafted from review 12 (.design/evo-auth-spec-review-12.md) in records pass 14, deriving from BRN-0082, BRN-0083 and BRN-0084. Draft: accepted when the owner confirms the lead's reading of \"so server plus fallback.\" (BRN-0082)."
+        },
+        {
+          "revision": 2,
+          "summary": "Accepted on 2026-11-13: the owner approved the shared sign-in page's mockup and said to build it (\"ah ok do it then\"), having been shown the lead's reading of \"so server plus fallback.\" (BRN-0082) and raised nothing against it. Status draft to accepted; the contract is unchanged."
         }
       ],
       "steps": [
@@ -25501,11 +25612,11 @@
     },
     {
       "id": "TST-0107",
-      "revision": 1,
+      "revision": 2,
       "kind": "automated_test",
       "title": "Hub: the hub's own Convex deployment refuses an id_token as a Bearer token",
       "description": "Layer: the local Convex backend (packages/convex/test/local-backend). Proves: REQ-0112 (review 12 section 9, the hub's own origin). How: deploy the hub's fixture with hub mode on and an appId that is not an origin; in an HTTP action, sign with the hub's signing key a token shaped as an id_token (aud a client origin, no sid; from IMP-0067 on, minted by mintIdToken); send it to the same deployment as a Bearer token on a function that reads the identity. Passes when: the deployment refuses it and the function sees no identity, while an access token of a live session on the same deployment is accepted; no backend process is left running. Written by IMP-0066.",
-      "status": "draft",
+      "status": "accepted",
       "origin_ids": [
         "BRN-0001",
         "BRN-0002",
@@ -25579,20 +25690,24 @@
         {
           "id": "REQ-0112",
           "relation": "verifies",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0112 r2: id_tokens and access tokens never share an audience."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0112 r3: status moved from draft to accepted on the owner's approval; the contract is unchanged. No change needed here."
         },
         {
           "id": "IMP-0066",
           "relation": "depends_on",
-          "reviewed_revision": 2,
-          "review_note": "Read IMP-0066 r2: the task that writes this test."
+          "reviewed_revision": 3,
+          "review_note": "Read IMP-0066 r3: status moved from draft to accepted on the owner's approval; the contract is unchanged. No change needed here."
         }
       ],
       "history": [
         {
           "revision": 1,
           "summary": "Drafted from review 12 section 9 (master 11b2617) in records pass 14. Draft: accepted when the owner confirms the lead's reading of \"so server plus fallback.\" (BRN-0082)."
+        },
+        {
+          "revision": 2,
+          "summary": "Accepted on 2026-11-13: the owner approved the shared sign-in page's mockup and said to build it (\"ah ok do it then\"), having been shown the lead's reading of \"so server plus fallback.\" (BRN-0082) and raised nothing against it. Status draft to accepted; the contract is unchanged."
         }
       ]
     },
@@ -25684,8 +25799,8 @@
         {
           "id": "IMP-0062",
           "relation": "depends_on",
-          "reviewed_revision": 5,
-          "review_note": "Read IMP-0062 r5: the shared helpers in reverify.ts as merged (bb66482), takePending exported for this task."
+          "reviewed_revision": 6,
+          "review_note": "Read IMP-0062 r6: status moved to implemented with evidence, contract unchanged. No change needed here."
         },
         {
           "id": "IMP-0063",

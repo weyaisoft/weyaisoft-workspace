@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0003",
-  "revision": 30,
+  "revision": 31,
   "document": "architecture",
   "status": "accepted",
   "title": "Architecture",
@@ -6706,11 +6706,11 @@
     },
     {
       "id": "ARC-0050",
-      "revision": 2,
+      "revision": 3,
       "kind": "component",
       "title": "Hub mode, its config and the client rule",
       "description": "Review 12 sections 2, 3 and 7. Two settings join the definition table (ARC-0004): hub.enabled, a boolean, default false (the switch review 12 calls hub mode; section 9 choice 1), and hub.allowedClients, a list of text, default empty, which refuses every client. Each entry is one of: an exact origin written as the URL parser writes it back (http or https, a host, a port only when not the default, nothing after it); https://*.<domain>, where the star is the whole first label and stands for exactly one label, so https://*.example.com matches https://a.example.com and not https://example.com or https://a.b.example.com; or exactly http://localhost or http://127.0.0.1, which match that host on any port. Any other entry, and an http entry for another host, is refused by validateConfig naming hub.allowedClients and its position, never the value. While the chooser page (ARC-0055) is not built, validateConfig also refuses hub.enabled with more than one provider; IMP-0070 removes that refusal (review 12 section 9 choice 1). With hub.enabled false the three hub routes are missing routes (404 not_found). The client rule, one function in packages/core/src/hub/ (checkClient), decides each authorize and token request before any storage call: client_id must be a bare origin, equal to the origin the URL parser gives for it (no path, query, fragment or user information), https unless its host is localhost or 127.0.0.1, and matched by an entry of hub.allowedClients; redirect_uri must parse as an absolute URL with no fragment and no user information, at most 2,048 characters, whose origin equals client_id. checkClient always refuses the hub's own origin, the origin of its publicUrl, whatever hub.allowedClients says. In hub mode validateConfig refuses an appId that parses as an origin, naming appId; since appId defaults to the origin of publicUrl (ARC-0004), a hub sets appId to a value that is not an origin. Together these keep access tokens (aud appId) and id_tokens (aud a client origin) from ever sharing an audience: refusing the hub's origin covers the one route known, and disjoint audiences cover any route not thought of (review 12 section 9). Nothing a refusal says quotes either value. Which origins the owner's hub lists is his call (BRN-0084).",
-      "status": "draft",
+      "status": "accepted",
       "origin_ids": [
         "BRN-0002",
         "BRN-0003",
@@ -6777,20 +6777,20 @@
         {
           "id": "REQ-0106",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0106 r2 (records pass 14, review 12 section 9): the hub's own origin is always refused; carried here where this item states the same thing."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0106 r3: status moved from draft to accepted on the owner's approval; the contract is unchanged. No change needed here."
         },
         {
           "id": "REQ-0105",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0105 r1: hub mode switched on in an existing deployment."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0105 r2: status moved from draft to accepted on the owner's approval; the contract is unchanged. No change needed here."
         },
         {
           "id": "REQ-0112",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0112 r2 (records pass 14, review 12 section 9): the hub's own origin, an appId that is not an origin, refusal-only buckets per address and the token route's Origin rule; carried here where this item states the same thing."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0112 r3: status moved from draft to accepted on the owner's approval; the contract is unchanged. No change needed here."
         },
         {
           "id": "ARC-0004",
@@ -6814,16 +6814,20 @@
         {
           "revision": 2,
           "summary": "Records pass 14: review 12 section 9 (the author's rulings on the drafting's choices, master 11b2617): the hub's own origin is always refused by the client rule, and hub mode refuses an appId that parses as an origin, so access tokens and id_tokens never share an audience; choice 1 cited. Still draft."
+        },
+        {
+          "revision": 3,
+          "summary": "Accepted on 2026-11-13: the owner approved the shared sign-in page's mockup and said to build it (\"ah ok do it then\"), having been shown the lead's reading of \"so server plus fallback.\" (BRN-0082) and raised nothing against it. Status draft to accepted; the contract is unchanged."
         }
       ]
     },
     {
       "id": "ARC-0051",
-      "revision": 2,
+      "revision": 3,
       "kind": "interface",
       "title": "Hub routes: authorize, token and discovery",
       "description": "Review 12 sections 1, 6 and 7. Three routes join the route table (ARC-0010) in hub mode only. GET {basePath}/oidc/authorize, a navigation: query response_type=code, client_id, redirect_uri, state, nonce, code_challenge, code_challenge_method=S256, a scope holding openid, and optionally prompt and max_age, each at most once. First the bucket authorize is checked for the client address, in the callback_refusal pattern (ARC-0011): a tripped bucket is rate_limited shown on the hub, every refusal below counts one hit, and a success never counts (review 12 section 9 choice 9). Then, in order: client_id and redirect_uri by the client rule (ARC-0050); a refusal there is shown on the hub, a 303 to the hub's signInUrl with error=invalid_request, never a redirect to redirect_uri, and the hub's error page never echoes any input (section 9 choice 2); once the chooser page is built (ARC-0055, IMP-0070) this is that page's refused-site state, in the same approved look. Then, with the redirect validated, a response_type other than code, a response_mode other than query, a code_challenge_method other than S256 (plain refused) or a code_challenge that is not 43 base64url characters, a missing nonce or state or one that is not 1 to 255 printable ASCII characters, or a scope without openid, is a 303 to redirect_uri with error=invalid_request and the state when it is valid (the error form of OpenID Connect; section 9 choices 2 and 3). Then the hub's own session is read as the reverify start reads it (ARC-0037): the refresh candidates whose MAC verifies and the session named in uat, the current generation or the previous one in the grace window, a superseded one being reuse that revokes; nothing rotates and nothing is issued. With no live session (none, ended, or its user banned or deleted) the person signs in at the hub: with one provider a 302 to {basePath}/{provider}/start with the authorize request as the relative redirect, with more than one the chooser page (ARC-0055); the authorize request must pass the redirect rule as a relative path (ARC-0033, at most 2,048 characters) or it is refused on the hub. This is how a banned hub user is refused at authorize: the hub's sign-in refuses them (review 12 section 6). With a live session and prompt=login or max_age=0, the hub's reverification runs first, a 302 to {basePath}/{provider}/start?intent=reverify for the provider of the user's primary account, with the authorize request minus prompt and max_age as the redirect, so the upstream sign-in reruns once and does not loop; auth_time is the time of that fresh upstream sign-in, and the app's own auth_time check (ARC-0041) decides freshness (section 9 choice 4). Another max_age is accepted, and auth_time lets the app judge it. Otherwise issueAuthCode (ARC-0052) and a 303 to redirect_uri with code and state in the query. POST {basePath}/oidc/token, called by the app's server, not a browser: an application/x-www-form-urlencoded body of at most 4,096 bytes with grant_type=authorization_code, code, redirect_uri, client_id and code_verifier, each once. It reads no cookie. Checks in order: the bucket token for the client address, in the callback_refusal pattern as for authorize; the body; the client rule on client_id; the Origin rule: a request with no Origin header, as from the app's server, skips the Origin check, and one whose Origin is not the client's own origin is refused with 403 origin_refused; it sends no CORS headers (section 9 choice 5); then redeemAuthCode (ARC-0052), which removes the code at its first use whatever follows; the stored client id and redirect_uri must equal the request's exactly and the base64url SHA-256 of code_verifier must equal the stored challenge. Any other refusal is 400 invalid_request ({error}), and each refusal counts one hit; a tripped bucket is 429 rate_limited with Retry-After. Success is 200 {access_token, token_type: \"Bearer\", id_token, expires_in} with Cache-Control: no-store; id_token as ARC-0053 mints it; access_token is 32 random bytes in base64url, not a JWT, that the hub never stores and accepts nowhere, there because a token response must carry one (ARC-0009; section 9 choice 6). GET {basePath}/.well-known/openid-configuration: issuer (the hub's publicUrl), authorization_endpoint, token_endpoint, jwks_uri (the existing JWKS route), response_types_supported [code], response_modes_supported [query], grant_types_supported [authorization_code], subject_types_supported [public], id_token_signing_alg_values_supported (the signing key's algorithm), code_challenge_methods_supported [S256], token_endpoint_auth_methods_supported [none], scopes_supported [openid, profile, email] and the claims of ARC-0053. No user-info endpoint. Buckets: authorize and token, each per address, counting refusals only, the settings rateLimits.authorize and rateLimits.token (ARC-0011; default 20 per 600 s each, section 9 choice 9). Every response of the three routes carries Content-Security-Policy: frame-ancestors 'none' (the hub's pages, review 12 section 7). No new error code: invalid_request, rate_limited, not_found, method_not_allowed and unavailable as ARC-0026 gives them. Hub sign-out is the existing sign-out and ends only the hub's session; nothing tells an app.",
-      "status": "draft",
+      "status": "accepted",
       "origin_ids": [
         "BRN-0002",
         "BRN-0003",
@@ -6891,32 +6895,32 @@
         {
           "id": "REQ-0105",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0105 r1: the three routes."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0105 r2: status moved from draft to accepted on the owner's approval; the contract is unchanged. No change needed here."
         },
         {
           "id": "REQ-0106",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0106 r2 (records pass 14, review 12 section 9): the hub's own origin is always refused; carried here where this item states the same thing."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0106 r3: status moved from draft to accepted on the owner's approval; the contract is unchanged. No change needed here."
         },
         {
           "id": "REQ-0111",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0111 r1: a banned user is refused at authorize; sign-out ends only the hub session."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0111 r2: status moved from draft to accepted on the owner's approval; the contract is unchanged. No change needed here."
         },
         {
           "id": "REQ-0112",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0112 r2 (records pass 14, review 12 section 9): the hub's own origin, an appId that is not an origin, refusal-only buckets per address and the token route's Origin rule; carried here where this item states the same thing."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0112 r3: status moved from draft to accepted on the owner's approval; the contract is unchanged. No change needed here."
         },
         {
           "id": "ARC-0050",
           "relation": "depends_on",
-          "reviewed_revision": 2,
-          "review_note": "Read ARC-0050 r2 (records pass 14, review 12 section 9): the hub's own origin refused and the appId rule; carried here where this item states the same thing."
+          "reviewed_revision": 3,
+          "review_note": "Read ARC-0050 r3: status moved from draft to accepted on the owner's approval; the contract is unchanged. No change needed here."
         },
         {
           "id": "ARC-0010",
@@ -6958,16 +6962,20 @@
         {
           "revision": 2,
           "summary": "Records pass 14: review 12 section 9 (the author's rulings on the drafting's choices, master 11b2617): the buckets count refusals only, per address, 20 per 600 s (choice 9); the token route's Origin rule (choice 5); the access_token not a JWT (choice 6); auth_time (choice 4); the refused-site state once the chooser exists; choices 2 and 3 cited. Still draft."
+        },
+        {
+          "revision": 3,
+          "summary": "Accepted on 2026-11-13: the owner approved the shared sign-in page's mockup and said to build it (\"ah ok do it then\"), having been shown the lead's reading of \"so server plus fallback.\" (BRN-0082) and raised nothing against it. Status draft to accepted; the contract is unchanged."
         }
       ]
     },
     {
       "id": "ARC-0052",
-      "revision": 1,
+      "revision": 2,
       "kind": "data_model",
       "title": "Hub: the authCodes table and its operations",
       "description": "Review 12 sections 1 and 7. A table authCodes in packages/core/src/storage/records.ts, the in-memory adapter and the Convex component's schema alike: codeHash, clientId, redirectUri, codeChallenge, nonce, userId, authTime, expiresAt; indexes by_codeHash (unique) and by_expiresAt. The code itself is 32 random bytes in base64url, given only to the browser in the redirect; the row holds its SHA-256 in base64url, never the code. expiresAt is the issue time plus 60 seconds. Operations (ARC-0005), each one transaction: issueAuthCode(tx, sessionId, candidates, client), which reads the session with the reverify start's rules (ARC-0037) and, for a live session, inserts the row with authTime, the later of the session's createdAt and lastVerifiedAt, and returns it; redeemAuthCode(tx, codeHash), which reads the row through by_codeHash and deletes it in the same operation whatever the caller then decides, so a code is used once, and returns the bound fields and the user's claims (ARC-0053), or refused for a missing or expired row or a user marked deleted or banned (the safer reading, chosen by the records pass). sweepAuthCodes is a guarded sweep in ARC-0036's pattern under the cleanupJobs record authcodes_sweep: at most 1,000 rows whose expiresAt has passed per run. A new table and optional fields only, so pnpm check:schema reports the component compatible. Account deletion does not search the table: a code lives 60 seconds and redemption refuses a deleted user.",
-      "status": "draft",
+      "status": "accepted",
       "origin_ids": [
         "BRN-0002",
         "BRN-0003",
@@ -7037,14 +7045,14 @@
         {
           "id": "REQ-0112",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0112 r2 (records pass 14, review 12 section 9): the hub's own origin, an appId that is not an origin, refusal-only buckets per address and the token route's Origin rule; carried here where this item states the same thing."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0112 r3: status moved from draft to accepted on the owner's approval; the contract is unchanged. No change needed here."
         },
         {
           "id": "REQ-0105",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0105 r1: the code the token route exchanges."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0105 r2: status moved from draft to accepted on the owner's approval; the contract is unchanged. No change needed here."
         },
         {
           "id": "ARC-0005",
@@ -7076,16 +7084,20 @@
         {
           "revision": 1,
           "summary": "Drafted from review 12 (.design/evo-auth-spec-review-12.md) in records pass 14, deriving from BRN-0082, BRN-0083 and BRN-0084. Draft: accepted when the owner confirms the lead's reading of \"so server plus fallback.\" (BRN-0082)."
+        },
+        {
+          "revision": 2,
+          "summary": "Accepted on 2026-11-13: the owner approved the shared sign-in page's mockup and said to build it (\"ah ok do it then\"), having been shown the lead's reading of \"so server plus fallback.\" (BRN-0082) and raised nothing against it. Status draft to accepted; the contract is unchanged."
         }
       ]
     },
     {
       "id": "ARC-0053",
-      "revision": 2,
+      "revision": 3,
       "kind": "component",
       "title": "Hub: id_token minting, and keeping id_tokens apart from access tokens",
       "description": "Review 12 sections 1 and 4. mintIdToken in packages/core/src/hub/ signs with the active signing key (EVO_AUTH_SIGNING_KEY, ARC-0007) as the access-token service does, in an action on Convex (REQ-0072), with kid the key's thumbprint; the existing JWKS publishes it. Claims, and only these: iss, the hub's publicUrl; sub, the hub user's id, the one subject across apps; aud, the client id as one string; iat; exp, iat plus 300 seconds at most; nonce, copied from the code; auth_time, the code's authTime in seconds; name, the user's displayName; preferred_username, the primary account's login, left out when empty; picture, the avatar URL, left out when there is none; email and email_verified, the user's email and the primary account's emailVerified, left out with no email (display data only, REQ-0095). No sid. id_tokens and the hub's own access tokens share the signing key and are kept apart by aud: an access token's is appId, which in hub mode is never an origin, and an id_token's is a client's origin, never the hub's own (ARC-0050), so the two audiences never meet; the access-token verifier (ARC-0006) also requires sid, which an id_token never carries. A test on the local backend shows the hub's own Convex deployment refusing an id_token as a Bearer token (TST-0107; review 12 section 9).",
-      "status": "draft",
+      "status": "accepted",
       "origin_ids": [
         "BRN-0002",
         "BRN-0003",
@@ -7155,20 +7167,20 @@
         {
           "id": "REQ-0108",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0108 r1: one subject and the claims an app receives."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0108 r2: status moved from draft to accepted on the owner's approval; the contract is unchanged. No change needed here."
         },
         {
           "id": "REQ-0112",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0112 r2 (records pass 14, review 12 section 9): the hub's own origin, an appId that is not an origin, refusal-only buckets per address and the token route's Origin rule; carried here where this item states the same thing."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0112 r3: status moved from draft to accepted on the owner's approval; the contract is unchanged. No change needed here."
         },
         {
           "id": "REQ-0105",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0105 r1: the id_token the token route returns."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0105 r2: status moved from draft to accepted on the owner's approval; the contract is unchanged. No change needed here."
         },
         {
           "id": "ARC-0007",
@@ -7191,8 +7203,8 @@
         {
           "id": "ARC-0052",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read ARC-0052 r1: the code row the claims come from."
+          "reviewed_revision": 2,
+          "review_note": "Read ARC-0052 r2: status moved from draft to accepted on the owner's approval; the contract is unchanged. No change needed here."
         }
       ],
       "evidence": [],
@@ -7204,16 +7216,20 @@
         {
           "revision": 2,
           "summary": "Records pass 14: review 12 section 9 (the author's rulings on the drafting's choices, master 11b2617): audiences kept disjoint (the hub's own origin is always refused by the client rule, and hub mode refuses an appId that parses as an origin, so access tokens and id_tokens never share an audience), and the local-backend test. Still draft."
+        },
+        {
+          "revision": 3,
+          "summary": "Accepted on 2026-11-13: the owner approved the shared sign-in page's mockup and said to build it (\"ah ok do it then\"), having been shown the lead's reading of \"so server plus fallback.\" (BRN-0082) and raised nothing against it. Status draft to accepted; the contract is unchanged."
         }
       ]
     },
     {
       "id": "ARC-0054",
-      "revision": 2,
+      "revision": 3,
       "kind": "component",
       "title": "Hub: the app's evoHub() preset, tokenAuth \"none\", init --hub and check",
       "description": "Review 12 sections 3 to 5. evoHub({ url, id?, label? }) in packages/core/src/providers/, a root export of core, is a preset over oidc() (ARC-0040): url is the hub's publicUrl (absolute, https except on loopback, in the URL parser's form; review 12's example shows a bare origin, and the records pass reads it as publicUrl, since a publicUrl always carries basePath); issuer is url; the endpoints are url plus /oidc/authorize, /oidc/token and /.well-known/jwks.json; no user-info endpoint; scopes openid, profile and email. id defaults to evo (review 12 section 9 choice 10); label is the owner's call (BRN-0084). Nothing is discovered at run time. oidc() gains tokenAuth: \"basic\" (the default, client_secret_basic as today) or \"none\", which sends client_id in the body and no Authorization header; oidc() refuses \"none\" when an app passes it, and only evoHub() can set it (the preset is marked as oidc() marks its fetchProfile, BRN-0081 ruling 3). The client id is the origin of the app's own publicUrl: the credential naming rule (ARC-0043) does not apply to an evoHub provider, fromEnv and check ask no EVO_AUTH_{ID}_* variable for it, and the handler gives it the credentials {clientId: the origin of publicUrl} (review 12 section 9 choice 10). Every id_token check of ARC-0041 applies unchanged, with the hub's ES256 key. A hub that is down fails like any provider, the generic oauth_failed, and a github() beside it still works (review 12 section 5); a hub account links to an existing user through ARC-0048 like any provider's. evo-auth init --hub <url> writes providers: [evoHub({ url })] into the config it generates and no provider variables; evo-auth check compares the hub's discovery document with the preset's settings, expecting none among token_endpoint_auth_methods_supported in place of client_secret_basic, prints the origin the hub must list in hub.allowedClients, and says no client secret is needed (section 9 choice 10).",
-      "status": "draft",
+      "status": "accepted",
       "origin_ids": [
         "BRN-0002",
         "BRN-0003",
@@ -7281,20 +7297,20 @@
         {
           "id": "REQ-0107",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0107 r2 (records pass 14, review 12 section 9): check says no client secret is needed; carried here where this item states the same thing."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0107 r3: status moved from draft to accepted on the owner's approval; the contract is unchanged. No change needed here."
         },
         {
           "id": "REQ-0110",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0110 r1: fallback is a second provider in the list."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0110 r2: status moved from draft to accepted on the owner's approval; the contract is unchanged. No change needed here."
         },
         {
           "id": "REQ-0109",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0109 r1: the hub account links like any provider account."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0109 r2: status moved from draft to accepted on the owner's approval; the contract is unchanged. No change needed here."
         },
         {
           "id": "ARC-0040",
@@ -7336,16 +7352,20 @@
         {
           "revision": 2,
           "summary": "Records pass 14: review 12 section 9 (the author's rulings on the drafting's choices, master 11b2617): check says no client secret is needed; the url, id and client id cited to choice 10. Still draft."
+        },
+        {
+          "revision": 3,
+          "summary": "Accepted on 2026-11-13: the owner approved the shared sign-in page's mockup and said to build it (\"ah ok do it then\"), having been shown the lead's reading of \"so server plus fallback.\" (BRN-0082) and raised nothing against it. Status draft to accepted; the contract is unchanged."
         }
       ]
     },
     {
       "id": "ARC-0055",
-      "revision": 2,
+      "revision": 3,
       "kind": "component",
       "title": "Hub: the sign-in chooser page",
       "description": "Review 12 sections 1 and 7. Rendered by core at GET {basePath}/oidc/authorize when the hub has more than one provider and no live session, as a small HTML document with no script, not by the app's React components, so the origin it names is the one the client rule validated in the same request (review 12 section 9 choice 11). It names the requesting origin, escaped, and has one link per hub provider to {basePath}/{provider}/start with the authorize request as the relative redirect, labelled with the provider's label. It sends Content-Security-Policy with default-src 'none', frame-ancestors 'none' and its styles under a fresh nonce (REQ-0077), and Cache-Control: no-store. It shows no name or logo supplied by the app, only the origin it validated. It has a Cancel link to redirect_uri with error=access_denied and the request's state. Its refused-site state, in the same approved look, is what authorize shows for a refusal found before the redirect is validated (ARC-0051), with error invalid_request and no input echoed. There is no consent screen in this version, since only the owner's own sites are allowed, and a user already signed in to the hub skips the page (review 12 section 9). Its look follows the owner's approved mockup PRD/mockups/REQ-0113.html, on the approved tokens; English strings; desktop only.",
-      "status": "draft",
+      "status": "accepted",
       "origin_ids": [
         "BRN-0002",
         "BRN-0003",
@@ -7413,20 +7433,20 @@
         {
           "id": "REQ-0113",
           "relation": "implements",
-          "reviewed_revision": 3,
-          "review_note": "Read REQ-0113 r3: its mockup exists and awaits the owner's approval; the contract is unchanged. No change needed here."
+          "reviewed_revision": 4,
+          "review_note": "Read REQ-0113 r4: status moved from draft to accepted on the owner's approval; the contract is unchanged. No change needed here."
         },
         {
           "id": "REQ-0112",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0112 r2 (records pass 14, review 12 section 9): the hub's own origin, an appId that is not an origin, refusal-only buckets per address and the token route's Origin rule; carried here where this item states the same thing."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0112 r3: status moved from draft to accepted on the owner's approval; the contract is unchanged. No change needed here."
         },
         {
           "id": "ARC-0051",
           "relation": "depends_on",
-          "reviewed_revision": 2,
-          "review_note": "Read ARC-0051 r2 (records pass 14, review 12 section 9): refusal-only buckets, the token route's Origin rule, the access_token not a JWT, auth_time and the refused-site state; carried here where this item states the same thing."
+          "reviewed_revision": 3,
+          "review_note": "Read ARC-0051 r3: status moved from draft to accepted on the owner's approval; the contract is unchanged. No change needed here."
         },
         {
           "id": "ARC-0019",
@@ -7444,16 +7464,20 @@
         {
           "revision": 2,
           "summary": "Records pass 14: review 12 section 9 (the author's rulings on the drafting's choices, master 11b2617): the Cancel link, the refused-site state, no consent screen, a signed-in user skips it, no app-supplied name or logo, and the strict CSP (choice 11). Still draft."
+        },
+        {
+          "revision": 3,
+          "summary": "Accepted on 2026-11-13: the owner approved the shared sign-in page's mockup and said to build it (\"ah ok do it then\"), having been shown the lead's reading of \"so server plus fallback.\" (BRN-0082) and raised nothing against it. Status draft to accepted; the contract is unchanged."
         }
       ]
     },
     {
       "id": "ARC-0056",
-      "revision": 2,
+      "revision": 3,
       "kind": "constraint",
       "title": "Hub: the test setup, a real hub beside an app",
       "description": "Review 12 section 7. No new fake. The three-browser suite runs a real hub, the example in hub mode with the fake GitHub behind it, on 127.0.0.1:3001, so its cookies are separate from the app's, and an app on localhost:3000, a copy of the example whose providers are only evoHub({ url }) pointing at the hub; a further copy lists evoHub() and github() for the fallback and migration cases. Each runs with cookies.devMode on loopback and its own local Convex backend from the existing harness (ARC-0025); the hub's copy lists http://localhost in hub.allowedClients and sets an appId that is not an origin, as hub mode requires (ARC-0050, review 12 section 9). Port 3000 is bound only by the suite, as today.",
-      "status": "draft",
+      "status": "accepted",
       "origin_ids": [
         "BRN-0002",
         "BRN-0003",
@@ -7523,20 +7547,20 @@
         {
           "id": "REQ-0112",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0112 r2 (records pass 14, review 12 section 9): the hub's own origin, an appId that is not an origin, refusal-only buckets per address and the token route's Origin rule; carried here where this item states the same thing."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0112 r3: status moved from draft to accepted on the owner's approval; the contract is unchanged. No change needed here."
         },
         {
           "id": "REQ-0105",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0105 r1: a real hub and a real app."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0105 r2: status moved from draft to accepted on the owner's approval; the contract is unchanged. No change needed here."
         },
         {
           "id": "REQ-0110",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0110 r1: the fallback case."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0110 r2: status moved from draft to accepted on the owner's approval; the contract is unchanged. No change needed here."
         },
         {
           "id": "ARC-0025",
@@ -7560,6 +7584,10 @@
         {
           "revision": 2,
           "summary": "Records pass 14: review 12 section 9 (the author's rulings on the drafting's choices, master 11b2617): the hub's copy sets an appId that is not an origin. Still draft."
+        },
+        {
+          "revision": 3,
+          "summary": "Accepted on 2026-11-13: the owner approved the shared sign-in page's mockup and said to build it (\"ah ok do it then\"), having been shown the lead's reading of \"so server plus fallback.\" (BRN-0082) and raised nothing against it. Status draft to accepted; the contract is unchanged."
         }
       ]
     }
