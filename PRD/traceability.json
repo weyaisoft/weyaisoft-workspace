@@ -290845,11 +290845,11 @@
         },
         {
           "id": "DOC-0004",
-          "reviewed_revision": 58,
-          "review_note": "Read REQ-0122's new revision (the mockup named, the page's content stated): this file is unchanged by it."
+          "reviewed_revision": 59,
+          "review_note": "Read the item's new revision: marked implemented with evidence; the contract is unchanged."
         }
       ],
-      "reviewed_sha256": "5ab0e1e9fa23deb376c4715da66e13e29128c5bc5c8706b0c2b215d873e484cf"
+      "reviewed_sha256": "b2b8a1afa392d85876730270e441aa8998c07ebe1883da1f1fd43b8803173cce"
     },
     {
       "path": "PRD/prd.json",

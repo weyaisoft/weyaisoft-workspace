@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 58,
+  "revision": 59,
   "document": "implementation_plan",
   "status": "accepted",
   "title": "Implementation Plan",
@@ -26284,11 +26284,11 @@
     },
     {
       "id": "IMP-0072",
-      "revision": 1,
+      "revision": 2,
       "kind": "task",
       "title": "Phase 2, before T1: the storage contract case for paging over a missing field, on both existing adapters",
       "description": "Builds: ARC-0057 (review 13 section 17 C). Adds the case to runStorageContract in packages/core/src/testing/contract.ts and runs it on the in-memory adapter and the Convex component; if either fails it, fixes that adapter (a defect in merged code), never the case. Build order (review 13 section 15 and section 17's lead note), after the shared sign-in server (IMP-0066 to IMP-0070, all merged): IMP-0072, then T1 to T8 as IMP-0073 to IMP-0080. Depends on: IMP-0008, IMP-0016, IMP-0056. Paths it may change: packages/core/src/testing/**, packages/core/test/storage/**, packages/convex/src/component/**, packages/convex/src/client/storage-adapter.ts, packages/convex/test/component/**. Done when: pnpm test:core test/storage and pnpm test:convex test/component pass with the new case (TST-0109), each adapter's change, if any, named in the report with the failing run it fixed; pnpm check:schema reports the component compatible if the component changed; after pnpm build, node tests/acceptance/exports/check-exports.mjs passes (BRN-0080 ruling 7); pnpm lint and pnpm check:lint pass. Its merge has wide impact (the shared contract suite and both adapters' runs), so the full suite, pnpm check:repo, runs after it (DEC-0011). Role: complex-coding. Review: the stricter security review (storage integrity), up to 5 rounds, by an Opus role (decision in agents.json), covering only what this branch changes; the docs files it changes get an ordinary review. Tests it writes: TST-0109.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0001",
         "BRN-0002",
@@ -26390,11 +26390,26 @@
           "review_note": "Read IMP-0056 r3: IMP-0056 built the Convex cursor over tied creation times that the case pages with."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "packages/core/src/testing/contract.ts",
+          "check": "pnpm test:core",
+          "result": "pass"
+        },
+        {
+          "path": "packages/convex/test/component/contract.test.ts",
+          "check": "pnpm test:convex",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
           "summary": "Added in records pass 20 from .design/evo-auth-spec-review-13.md (master 06d9d50, section 17 at 6b0177d). The lead accepted it on the author's ruling in review 13 (DEC-0001), phase 2 being part of the build spec the owner asked to have built."
+        },
+        {
+          "revision": 2,
+          "summary": "Marked implemented (branch commit 60e1e04, merged on 2026-11-13): the stricter review passed its first round with no findings and five mutants caught. The developer's and the reviewer's runs of pnpm test:core test/storage and pnpm test:convex test/component on that commit exited 0, the developer's whole core and Convex runs as well; the in-memory adapter and the Convex component both passed the case as written, so no adapter changed. The full suite was not run after this merge, by the lead's ruling under DEC-0011: the merge added one case to the contract suite and changed no adapter, build file or shared code path, so the tests that cover it are the two contract runs, which passed on the merged commit's content; the full suite runs after IMP-0073, which adds a package."
         }
       ]
     },
@@ -26526,8 +26541,8 @@
         {
           "id": "IMP-0072",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read IMP-0072 r1: IMP-0072 adds the contract case this adapter must pass."
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0072 r2: status moved to implemented with evidence, contract unchanged. No change needed here."
         },
         {
           "id": "IMP-0008",
@@ -27472,11 +27487,11 @@
     },
     {
       "id": "TST-0109",
-      "revision": 1,
+      "revision": 2,
       "kind": "automated_test",
       "title": "Storage contract: paging over a missing indexed field, on the in-memory and Convex adapters",
       "description": "Layer: core's contract suite, on the in-memory adapter and on the Convex component under convex-test. Proves: REQ-0058 (ARC-0057). How: insert rows of one index, some without the indexed field and some with it, some tied on every index field and on _creationTime; page through them with limit 1 and with a larger limit, ascending and descending, starting from no cursor and from a cursor row that lacks the field. Passes when: every row appears exactly once in each walk, missing first ascending and last descending, ties in insertion order, on both adapters. Written by IMP-0072.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0001",
         "BRN-0002",
@@ -27556,15 +27571,30 @@
         {
           "id": "IMP-0072",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read IMP-0072 r1: IMP-0072 writes the case."
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0072 r2: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "packages/core/test/storage/contract.test.ts",
+          "check": "pnpm test:core",
+          "result": "pass"
+        },
+        {
+          "path": "packages/convex/test/component/contract.test.ts",
+          "check": "pnpm test:convex",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
           "summary": "Added in records pass 20 from .design/evo-auth-spec-review-13.md (master 06d9d50, section 17 at 6b0177d). The lead accepted it on the author's ruling in review 13 (DEC-0001), phase 2 being part of the build spec the owner asked to have built."
+        },
+        {
+          "revision": 2,
+          "summary": "Marked implemented: written by IMP-0072; it ran on the in-memory adapter (pnpm test:core test/storage) and on the Convex component (pnpm test:convex test/component), both exit 0 on 60e1e04, and the review's five mutants each made it fail. Logged, not fixed: under convex-test rows inserted in one mutation differ by 0.001 in _creationTime, so the Convex run does not reach the cursor's several-rows-tied branch; against random ids a wrong tie-break would pass by chance about 1 run in 24, which the SQLite adapter's own test with a larger tied group closes."
         }
       ]
     },
@@ -27666,8 +27696,8 @@
         {
           "id": "TST-0109",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read TST-0109 r1: TST-0109 is the case the suite now includes."
+          "reviewed_revision": 2,
+          "review_note": "Read TST-0109 r2: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
       "evidence": [],
