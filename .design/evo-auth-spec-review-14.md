@@ -347,3 +347,19 @@ The developer of passkey storage (IMP-0086 stage 1) made choices where the desig
 12. **Organisation storage (step 8) starts as soon as passkey storage is merged, in parallel with the passkey endpoints**, provided the endpoints change no schema and leave `records.ts` alone. If they turn out to need either, that is merged first and organisation storage branches after it. Confidence: 85%.
 
 Author's rating: complexity low, confidence 85%. Author's source: WebAuthn Level 3 (w3.org/TR/webauthn-3), sections 7.1 and 7.2.
+
+## 10. Ruling after the hub chooser's passkey link was built (2026-11-13)
+
+The developer of the chooser's passkey link (section 7 ruling 1) found a gap: a person whose only way in is a passkey, already signed in at the hub, who arrives at authorize with `prompt=login` or `max_age=0` (what a client app sends to re-confirm identity). The built rerun sends the person to the provider of their first linked account; they have none, so the hub refuses with `oauth_failed` and such a person can never re-confirm through the hub. The lead gave defaults; the author's reply, as given: all three stand, with one guard added.
+
+1. **Only the person with no account at a listed provider goes to the passkey.** In the rerun branch, when passkeys are on and the user has no account at a listed provider (a provider since removed from the config included), the rerun goes to the same `signInUrl` link, with the rerun sealed in its cookie exactly as now. Everyone else keeps today's provider rerun, so built behaviour does not change for existing users. The link carries an explicit reverify marker: without it the hub's sign-in page, seeing a signed-in person, would redirect them straight back. The page then runs a passkey reverification and navigates back to authorize. Confidence: 85%.
+2. **A passkey reverification satisfies `prompt=login` and `max_age=0`**, with the same stamp and the same `auth_time` rule as a provider rerun. OpenID Connect Core 3.1.2.1 asks for reauthentication, and a passkey assertion with user verification required is one. Confidence: 90%.
+3. **Nothing new is refused on security grounds, and two rules go with it.** The reverify operation already refuses banned and deleted users and a regressed counter.
+   - **No second redirect.** If authorize sees the same sealed rerun come back without a fresh verification, it does not send the person to the sign-in page again: it returns `login_required` to the client's `redirect_uri` ("If it cannot reauthenticate the End-User, it MUST return an error, typically login_required"). This stops any loop between the page and authorize and gives the page a proper Cancel: a person who dismisses the browser's prompt stays on the page with "Try again" and "Cancel", and Cancel goes back to authorize, which hands the client that error.
+   - **Same session.** The return must be the hub session the rerun was sealed for. The reverify creates no session, so this holds; a check that binds by user is equally fine.
+
+   Confidence: 80%.
+
+One three-browser case is added: a passkey-only hub user re-confirms from a client app and gets a code with a fresh `auth_time`; a second run cancels the prompt and the client receives `login_required`.
+
+Author's rating: complexity low, confidence 84%. Author's source: OpenID Connect Core 1.0, section 3.1.2.1.
