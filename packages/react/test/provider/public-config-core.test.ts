@@ -84,6 +84,15 @@ describe("core's publicConfig output through React's check", () => {
     }
   });
 
+  it("carries organizations through as the server set it: off with no roles, or on with each role's key and label", () => {
+    const off = publicConfig(validateConfig({ publicUrl: "https://app.example.com/auth", providers: [github()] }));
+    expect(checkPublicConfig(off).organizations).toEqual({ enabled: false, roles: [] });
+    const on = publicConfig(
+      validateConfig({ publicUrl: "https://app.example.com/auth", providers: [github()], organizations: { enabled: true, invitationUrl: "https://app.example.com/invite" } }),
+    );
+    expect(checkPublicConfig(on).organizations).toEqual({ enabled: true, roles: [{ key: "admin", label: "Admin" }, { key: "member", label: "Member" }] });
+  });
+
   it("accepts the same output with one more field and returns it without that field", () => {
     const given = publicConfig(validateConfig({ publicUrl: "https://app.example.com/auth", providers: [github()] }));
     expect(checkPublicConfig({ ...given, publicUrl: "https://app.example.com/auth" })).toEqual(given);

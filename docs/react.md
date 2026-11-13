@@ -16,7 +16,7 @@ Exports: `@evo-auth/react` (everything below), `@evo-auth/react/convex` (`Convex
 | Prop | What it is |
 | --- | --- |
 | `initialState` | What `getAuth` returned for this request. Leave it out for a page rendered only in the browser. A `handshake` state is treated as signed out. |
-| `publicConfig` | The object `publicConfig(config)` from `@evo-auth/core` returns, built on the server and passed as data. Its fields: `basePath`, `signInUrl`, `afterSignOutUrl`, `uatCookieName`, `loopGuardParam`, `providers` (`{ id, label }` each) and `passkeys` (`true` while the server has passkeys on). A field the package does not know is ignored. |
+| `publicConfig` | The object `publicConfig(config)` from `@evo-auth/core` returns, built on the server and passed as data. Its fields: `basePath`, `signInUrl`, `afterSignOutUrl`, `uatCookieName`, `loopGuardParam`, `providers` (`{ id, label }` each), `passkeys` (`true` while the server has passkeys on) and `organizations` (`{ enabled, roles }`, each role `{ key, label }`; see [Organisations](organizations.md)). A field the package does not know is ignored. |
 | `appearance` | `{ classNames?, variables? }`. See [Look](#look). |
 | `localization` | Text overrides. See [Strings](#strings). |
 
@@ -75,6 +75,10 @@ Returns `{ isLoaded, failed, passkeys, reload, add, rename, remove, reverify }` 
 - Every action resolves `{ ok: false, error }` instead of rejecting. `error` is `cancelled` (the person closed the browser's prompt or it timed out, and nothing was sent), `already_registered` (this device already holds a passkey for the account), `browser_failed`, `reverification_required`, `passkey_name`, `passkey_exists`, `passkey_limit` or `refused` (any other answer, or none).
 - Adding and removing need a recent confirmation of identity. Without one they resolve `reverification_required`: call `reverify()`, or send the user through the provider as `UserProfile` does, and try again. Adding uses the confirmation up; removing does not.
 
+### `useOrganization()` and `useOrganizationList()`
+
+The active organisation with the user's role and permissions in it, and the user's own organisations with `setActive` and `create`. See [Organisations](organizations.md#hooks).
+
 > **Call `reload()` from a user action**, such as a click on a Retry button. Never call it from an effect that runs on every render, and never because `failed` is `true`: that would retry a failing request in a loop. `reload()` does nothing when signed out or while a load is in flight, and it is the same function on every render.
 
 ## Buttons and gates
@@ -96,6 +100,7 @@ Start sign-in with `SignInButton` or a link, never with a form: a content securi
 | `SignIn` | A card with one button per provider, and "Sign in with a passkey" while passkeys are on and the browser can use one. Takes `redirect?`; without it, a `redirect` in the page's own address that is a safe relative path is used. Renders nothing while loading or signed in, except on a shared sign-in server asked to confirm someone (`intent=reverify`, see [the hub guide](hub.md)). |
 | `UserButton` | The avatar as a menu button with the profile and sign out. Takes no props. |
 | `UserProfile` | The user's own id with a copy button, linked accounts with Disconnect, Connect for each other configured provider, while passkeys are on a Passkeys section with add, rename and remove, sessions with Revoke, a "Sign out everywhere" button that is always shown, and account deletion. Takes no props and renders nothing when signed out, so give the page its own signed-out content. |
+| `OrganizationSwitcher`, `CreateOrganization`, `OrganizationProfile`, `AcceptInvitation`, `Protect` | While organisations are on: the active organisation as a menu, creating one, an organisation's members, invitations and settings, the page an invitation link opens, and a gate on a role or permission. `Protect` only hides what the page shows and protects nothing. See [Organisations](organizations.md#components). |
 
 Import the stylesheet from your own origin, as a link or an import, so a strict `style-src 'self'` allows it:
 
@@ -134,7 +139,8 @@ Mount it inside `AuthProvider` on a page of its own. It calls the [admin routes]
 - a user's details, linked accounts, public metadata (read-only), live sessions with Revoke and "Revoke all sessions", and events;
 - Ban, Unban and Delete user, each behind a confirmation;
 - while passkeys are on, the user's passkeys, each with a remove control behind a confirmation;
-- the events of the whole app, with each user and admin by name.
+- the events of the whole app, with each user and admin by name;
+- while organisations are on, an Organisations section and each user's organisations (see [Organisations](organizations.md#the-admin-page)).
 
 The server decides who is an admin. For anyone not in `admins.userIds`, signed out, or with the list empty, the routes answer 404 and the panel shows only "Not available". The panel offers no Ban, Unban, Delete or Revoke for your own account or another admin's; the server refuses those anyway.
 
@@ -156,7 +162,7 @@ To give yourself access, see [Admins](configuration.md#admins): copy the id `Use
 >
 ```
 
-`classNames` maps a component's named part to a class added beside the default. The parts are `card`, `header`, `title`, `providerList`, `providerButton`, `userButton`, `trigger`, `avatar`, `avatarImage`, `avatarInitials`, `menu`, `menuItem`, `message`, `dialog`, `dialogHeader`, `dialogTitle`, `dialogClose`, `dialogBody`, `dialogFooter`, `profile`, `profileHeader`, `profileName`, `section`, `sectionTitle`, `list`, `accountRow`, `sessionRow`, `rowLabel`, `rowText`, `meta`, `currentBadge`, `notice`, `retryButton`, `revokeButton`, `dangerZone`, `deleteButton`, `cancelButton`, `confirmButton`, `reverifyButton`, `profileId` and `copyButton`. `AdminPanel` adds `adminPanel`, `adminHeader`, `adminTitle`, `adminDescription`, `segmented`, `segment`, `surface`, `toolbar`, `search`, `searchInput`, `searchClear`, `searchScope`, `scopeMenu`, `scopeMenuLabel`, `scopeMenuItem`, `resultBar`, `table`, `userRow`, `person`, `personName`, `personLogin`, `badge`, `providerChip`, `idChip`, `footer`, `button`, `breadcrumb`, `userHeader`, `userName`, `userMeta`, `userActions`, `lockLine`, `tabs`, `tab`, `banner`, `adminCard`, `cardHeader`, `cardTitle`, `details`, `metadata`, `account`, `adminSessionRow`, `adminRevokeButton`, `eventRow`, `eventDay`, `emptyState`, `skeleton`, `dialogUser`, `consequence`, `adminMessage` and `toast`. Its confirmation dialog is the same dialog as `UserProfile`'s, so the `dialog` parts and `cancelButton`, `confirmButton` and `reverifyButton` apply to it too.
+`classNames` maps a component's named part to a class added beside the default. The parts are `card`, `header`, `title`, `providerList`, `providerButton`, `userButton`, `trigger`, `avatar`, `avatarImage`, `avatarInitials`, `menu`, `menuItem`, `message`, `dialog`, `dialogHeader`, `dialogTitle`, `dialogClose`, `dialogBody`, `dialogFooter`, `profile`, `profileHeader`, `profileName`, `section`, `sectionTitle`, `list`, `accountRow`, `sessionRow`, `rowLabel`, `rowText`, `meta`, `currentBadge`, `notice`, `retryButton`, `revokeButton`, `dangerZone`, `deleteButton`, `cancelButton`, `confirmButton`, `reverifyButton`, `profileId` and `copyButton`. `AdminPanel` adds `adminPanel`, `adminHeader`, `adminTitle`, `adminDescription`, `segmented`, `segment`, `surface`, `toolbar`, `search`, `searchInput`, `searchClear`, `searchScope`, `scopeMenu`, `scopeMenuLabel`, `scopeMenuItem`, `resultBar`, `table`, `userRow`, `person`, `personName`, `personLogin`, `badge`, `providerChip`, `idChip`, `footer`, `button`, `breadcrumb`, `userHeader`, `userName`, `userMeta`, `userActions`, `lockLine`, `tabs`, `tab`, `banner`, `adminCard`, `cardHeader`, `cardTitle`, `details`, `metadata`, `account`, `adminSessionRow`, `adminRevokeButton`, `eventRow`, `eventDay`, `emptyState`, `skeleton`, `dialogUser`, `consequence`, `adminMessage` and `toast`. The organisation components' parts are listed under [Organisations](organizations.md#look). Its confirmation dialog is the same dialog as `UserProfile`'s, so the `dialog` parts and `cancelButton`, `confirmButton` and `reverifyButton` apply to it too.
 
 `variables` sets CSS custom properties, applied after mount through the CSSOM, which a strict `style-src` does not block. The components render no `style` attribute. The variables, light by default and dark under `prefers-color-scheme` or `data-evo-theme="dark"`, are:
 
@@ -297,7 +303,7 @@ Every word the components show comes from `defaultLocalization`. Override any of
 | `passkeyRenameFailed` | Couldn't rename the passkey. Try again. |
 | `passkeyRemoveFailed` | Couldn't remove the passkey. Try again. |
 
-A `{name}` in braces is a value the component fills in. A name with no value stays as written.
+A `{name}` in braces is a value the component fills in. A name with no value stays as written. The organisation components' keys are listed under [Organisations](organizations.md#strings).
 
 ### One provider's button
 

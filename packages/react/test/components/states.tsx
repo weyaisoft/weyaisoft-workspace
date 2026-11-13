@@ -27,6 +27,7 @@ import {
   sessionsReply,
   settle,
 } from "./setup.js";
+import { type OrgData, ORG_STATES } from "./orgStates.js";
 import { REGISTER_OPTIONS, REVERIFY_OPTIONS, SIGN_IN_OPTIONS, assertion, fake, held, registration, supportPasskeys, throws } from "./webauthn.js";
 
 /** What a state is rendered with: the user's data and the provider's options. */
@@ -43,6 +44,8 @@ export interface StateData {
   readonly userId?: string;
   /** Two passkey names; the states that list passkeys show them. */
   readonly passkeyNames?: readonly [string, string];
+  /** The organisation states' roles, names and members; English ones when left out. */
+  readonly organizations?: OrgData;
 }
 
 export const ENGLISH_DATA: StateData = {
@@ -523,6 +526,8 @@ export const STATES: Readonly<Record<string, (data: StateData) => Promise<Render
     await click(q(tab.container, "button.evo-confirm-button"));
     return tab;
   },
+
+  ...ORG_STATES,
 };
 
 export const STATE_NAMES = Object.keys(STATES);

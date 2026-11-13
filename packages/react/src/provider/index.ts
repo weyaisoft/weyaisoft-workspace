@@ -12,7 +12,11 @@ export type {
   InitialState,
   Localization,
   PublicConfig,
+  PublicOrganizations,
   PublicProvider,
+  PublicRole,
+  SetActiveOutcome,
   SignedInInitialState,
   SignedOutInitialState,
+  TokenOrganization,
 } from "./types.js";

@@ -24,7 +24,22 @@ const DATA: StateData = {
   localization: MARKED,
   userId: "2026-1112-0042",
   passkeyNames: ["Рабочий ноутбук", "Личный телефон"],
+  // Role keys and slugs in digits, so an option's value or a slug shown is not taken for a hard-coded string. The link is
+  // the server's, shown as it is; it is removed before the check below.
+  organizations: {
+    roles: [
+      { key: "1", label: "Администратор" },
+      { key: "2", label: "Участник" },
+      { key: "3", label: "Бухгалтерия" },
+    ],
+    names: ["Огни гавани", "Жилищная ассоциация северных рек"],
+    slugs: ["2026-42", "2026-43"],
+    members: ["Томаш Брандт", "Прия Раман", "Оуэн Ахтерберг"],
+    rename: "Огни",
+    inviteUrl: "https://пример.рф/приглашение",
+  },
 };
+const INVITE_URL = DATA.organizations?.inviteUrl ?? "";
 
 // value: the text a field shows, such as the name offered for a new passkey.
 const ACCESSIBLE_ATTRIBUTES = ["aria-label", "aria-description", "aria-valuetext", "alt", "title", "placeholder", "value"];
@@ -48,7 +63,7 @@ describe("every visible string comes from the localization object", () => {
     const tab = await (STATES[name] as (typeof STATES)[string])(DATA);
     const texts = visible(tab.container);
     for (const key of KEYS) if (texts.some((text) => text.includes(marker(key)))) shown.add(key);
-    const leftover = texts.map((text) => text.replace(/⟦[A-Za-z]+⟧/g, "")).filter((text) => /[A-Za-z]/.test(text));
+    const leftover = texts.map((text) => text.split(INVITE_URL).join("").replace(/⟦[A-Za-z]+⟧/g, "")).filter((text) => /[A-Za-z]/.test(text));
     expect(leftover).toEqual([]);
     await tab.unmount();
   });

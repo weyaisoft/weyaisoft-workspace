@@ -43,7 +43,8 @@ export function useIdentityResource<T>(path: string, parse: (body: unknown, user
   const flight = useRef<Flight<T> | null>(null);
   const loading = useRef(false);
   const url = `${publicConfig.basePath}${path}`;
-  const currentId = key === null ? null : `${key}\n${version}`;
+  // A load belongs to the identity, the address (a query naming one organisation can change) and the version.
+  const currentId = key === null ? null : `${key}\n${url}\n${version}`;
 
   useEffect(() => {
     latestGetToken.current = getToken;

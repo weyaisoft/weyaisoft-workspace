@@ -5,6 +5,7 @@
 import { describe, expect, it } from "vitest";
 
 import * as api from "../../src/index.js";
+import { ORGANIZATION_EXPORTS } from "../organizations/names.js";
 
 describe("index", () => {
   it("exports exactly AuthProvider and the names of the hooks, controls and localization", () => {
@@ -26,6 +27,7 @@ describe("index", () => {
         "usePasskeys",
         "useSessions",
         "useUser",
+        ...ORGANIZATION_EXPORTS,
       ].sort(),
     );
   });

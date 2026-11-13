@@ -6,6 +6,7 @@ import { describe, expect, it } from "vitest";
 
 import * as api from "../../src/index.js";
 import type { AppearancePart, SignInProps, UserButtonProps, UserProfileProps } from "../../src/index.js";
+import { ORGANIZATION_EXPORTS } from "../organizations/names.js";
 
 const BEFORE = [
   "AuthLoading",
@@ -21,6 +22,7 @@ const BEFORE = [
   "usePasskeys",
   "useSessions",
   "useUser",
+  ...ORGANIZATION_EXPORTS,
 ];
 
 describe("index", () => {

@@ -54,6 +54,23 @@ export interface PublicConfig {
   readonly providers: readonly PublicProvider[];
   /** True when the server has passkeys switched on (ARC-0073); false when it says otherwise or, being older, says nothing. */
   readonly passkeys: boolean;
+  /**
+   * Whether the server has organisations switched on, and each role's key and label in the config's order (ARC-0090).
+   * Off, with no roles, when the server says so or, being older, says nothing. No permission list: the routes decide.
+   */
+  readonly organizations: PublicOrganizations;
+}
+
+/** An organisation role as the browser sees it: its key and the label people see. */
+export interface PublicRole {
+  readonly key: string;
+  readonly label: string;
+}
+
+/** The organisations part of the public config. */
+export interface PublicOrganizations {
+  readonly enabled: boolean;
+  readonly roles: readonly PublicRole[];
 }
 
 /**
@@ -78,6 +95,20 @@ export interface GetTokenOptions {
   readonly force?: boolean;
 }
 
+/** The active organisation as the access token names it (its o claim): the organisation's id and slug, and the user's role key. */
+export interface TokenOrganization {
+  readonly id: string;
+  readonly slug: string;
+  readonly role: string;
+}
+
+/**
+ * What setting the active organisation came to. ok: the server answered a token carrying it, now held. not_found: no
+ * such organisation, or the user is not a live member; nothing changed. rate_limited: try again later. refused: any
+ * other answer, none, or nobody signed in.
+ */
+export type SetActiveOutcome = { readonly ok: true } | { readonly ok: false; readonly error: "not_found" | "rate_limited" | "refused" };
+
 /** What the provider puts in context for the hooks and components. */
 export interface AuthContextValue {
   /** False only while a page with no initialState is still finding out whether it is signed in. */
@@ -92,6 +123,13 @@ export interface AuthContextValue {
    * never navigates or reloads because of it, so the app decides, for example by reloading.
    */
   readonly identityChanged: boolean;
+  /** The active organisation from the held token's o claim; null when signed out or none is active (ARC-0090). */
+  readonly organization: TokenOrganization | null;
+  /**
+   * Sets this session's active organisation (null for none) through POST {basePath}/organizations/active; the token it
+   * answers replaces the held one. useOrganizationList's setActive calls it.
+   */
+  setActiveOrganization(organizationId: string | null): Promise<SetActiveOutcome>;
   /**
    * The current access token, or null when signed out. It waits for a refresh in flight when the token is within
    * 30 seconds of expiry, and never rejects for a transient failure while a valid token is held.

@@ -73,7 +73,72 @@ export interface UserDetail {
   readonly isAdmin: boolean;
   /** The user's passkeys; undefined when the answer carries none, because the server has passkeys off. */
   readonly passkeys: readonly AdminPasskey[] | undefined;
+  /** The user's organisations and role in each; undefined when the answer carries none, because organisations are off. */
+  readonly memberships: readonly AdminMembership[] | undefined;
 }
+
+/** One of a user's organisations, as GET /admin/user lists them while organisations are on. */
+export interface AdminMembership {
+  readonly organizationId: string;
+  readonly name: string;
+  readonly slug: string;
+  readonly imageUrl: string | null;
+  readonly role: string;
+}
+
+/** One organisation as GET /admin/organizations lists it. */
+export interface AdminOrganization {
+  readonly id: string;
+  readonly name: string;
+  readonly slug: string;
+  readonly imageUrl: string | null;
+  readonly createdAt: number;
+  readonly memberCount: number;
+}
+
+export interface OrganizationsPage {
+  readonly organizations: readonly AdminOrganization[];
+  readonly nextCursor: string | null;
+}
+
+export interface AdminMember {
+  readonly userId: string;
+  readonly displayName: string;
+  readonly avatarUrl: string | null;
+  readonly role: string;
+  readonly createdAt: number;
+}
+
+/** An open invitation: never its token or its hash. */
+export interface AdminInvitation {
+  readonly id: string;
+  readonly role: string;
+  readonly invitedBy: string;
+  readonly createdAt: number;
+  readonly expiresAt: number;
+}
+
+/** GET /admin/organization: the organisation with its public metadata, every member, and its open invitations. */
+export interface AdminOrganizationDetail {
+  readonly organization: AdminOrganization & { readonly createdBy: string; readonly updatedAt: number; readonly publicMetadata: { readonly [key: string]: Json } };
+  readonly members: readonly AdminMember[];
+  readonly invitations: readonly AdminInvitation[];
+  readonly invitationsTruncated: boolean;
+}
+
+/** An invitation just created, with its link, which is shown once. */
+export interface AdminCreatedInvitation {
+  readonly invitation: AdminInvitation;
+  readonly url: string;
+}
+
+/** A refusal the screens tell apart: 400 invalid_request with a reason such as last_manager or already_member. */
+export interface Refusal {
+  readonly kind: "refused";
+  readonly reason: string;
+}
+
+export type MemberWrite = "add" | "role" | "remove";
 
 export interface AdminSession {
   readonly sessionId: string;
@@ -196,6 +261,17 @@ function passkey(entry: unknown): AdminPasskey | undefined {
   return { id, name, createdAt, lastUsedAt, synced };
 }
 
+function membership(entry: unknown): AdminMembership | undefined {
+  if (!isRecord(entry)) return undefined;
+  const organizationId = str(entry.organizationId);
+  const name = str(entry.name);
+  const slug = str(entry.slug);
+  const imageUrl = nullable(entry.imageUrl, str);
+  const role = str(entry.role);
+  if (organizationId === undefined || name === undefined || slug === undefined || imageUrl === undefined || role === undefined) return undefined;
+  return { organizationId, name, slug, imageUrl, role };
+}
+
 function readDetail(body: unknown): UserDetail | undefined {
   if (!isRecord(body) || !isRecord(body.user) || typeof body.isAdmin !== "boolean") return undefined;
   const user = body.user;
@@ -208,9 +284,11 @@ function readDetail(body: unknown): UserDetail | undefined {
   const accounts = list(body.accounts, account);
   const passkeys = body.passkeys === undefined ? undefined : list(body.passkeys, passkey);
   if (body.passkeys !== undefined && passkeys === undefined) return undefined;
+  const memberships = body.memberships === undefined ? undefined : list(body.memberships, membership);
+  if (body.memberships !== undefined && memberships === undefined) return undefined;
   if (id === undefined || displayName === undefined || avatarUrl === undefined || createdAt === undefined || bannedAt === undefined) return undefined;
   if (metadata === undefined || metadata === null || typeof metadata !== "object" || Array.isArray(metadata) || accounts === undefined) return undefined;
-  return { id, displayName, avatarUrl, createdAt, bannedAt, publicMetadata: metadata as { readonly [key: string]: Json }, accounts, isAdmin: body.isAdmin, passkeys };
+  return { id, displayName, avatarUrl, createdAt, bannedAt, publicMetadata: metadata as { readonly [key: string]: Json }, accounts, isAdmin: body.isAdmin, passkeys, memberships };
 }
 
 function session(entry: unknown): AdminSession | undefined {
@@ -261,6 +339,83 @@ function readEvents(body: unknown): EventsPage | undefined {
 
 const readDone = (body: unknown): true | undefined => (isRecord(body) && body.done === true ? true : undefined);
 
+function organizationEntry(entry: unknown): AdminOrganization | undefined {
+  if (!isRecord(entry)) return undefined;
+  const id = str(entry.id);
+  const name = str(entry.name);
+  const slug = str(entry.slug);
+  const imageUrl = nullable(entry.imageUrl, str);
+  const createdAt = time(entry.createdAt);
+  const memberCount = time(entry.memberCount);
+  if (id === undefined || name === undefined || slug === undefined || imageUrl === undefined || createdAt === undefined || memberCount === undefined) return undefined;
+  return { id, name, slug, imageUrl, createdAt, memberCount };
+}
+
+function readOrganizations(body: unknown): OrganizationsPage | undefined {
+  if (!isRecord(body)) return undefined;
+  const organizations = list(body.organizations, organizationEntry);
+  const nextCursor = nullable(body.nextCursor, str);
+  if (organizations === undefined || nextCursor === undefined) return undefined;
+  return { organizations, nextCursor };
+}
+
+function member(entry: unknown): AdminMember | undefined {
+  if (!isRecord(entry)) return undefined;
+  const userId = str(entry.userId);
+  const displayName = str(entry.displayName);
+  const avatarUrl = nullable(entry.avatarUrl, str);
+  const role = str(entry.role);
+  const createdAt = time(entry.createdAt);
+  if (userId === undefined || displayName === undefined || avatarUrl === undefined || role === undefined || createdAt === undefined) return undefined;
+  return { userId, displayName, avatarUrl, role, createdAt };
+}
+
+function invitation(entry: unknown): AdminInvitation | undefined {
+  if (!isRecord(entry)) return undefined;
+  const id = str(entry.id);
+  const role = str(entry.role);
+  const invitedBy = str(entry.invitedBy);
+  const createdAt = time(entry.createdAt);
+  const expiresAt = time(entry.expiresAt);
+  if (id === undefined || role === undefined || invitedBy === undefined || createdAt === undefined || expiresAt === undefined) return undefined;
+  return { id, role, invitedBy, createdAt, expiresAt };
+}
+
+/** One page of GET /admin/organization: the organisation, a page of members and the open invitations. */
+interface OrganizationPage {
+  readonly detail: AdminOrganizationDetail;
+  readonly nextCursor: string | null;
+}
+
+function readOrganization(body: unknown): OrganizationPage | undefined {
+  if (!isRecord(body) || !isRecord(body.organization)) return undefined;
+  const entry = organizationEntry(body.organization);
+  const createdBy = str(body.organization.createdBy);
+  const updatedAt = time(body.organization.updatedAt);
+  const metadata = json(body.organization.publicMetadata);
+  const members = list(body.members, member);
+  const nextCursor = nullable(body.nextCursor, str);
+  const invitations = list(body.invitations, invitation);
+  if (entry === undefined || createdBy === undefined || updatedAt === undefined || members === undefined || nextCursor === undefined || invitations === undefined) return undefined;
+  if (metadata === undefined || metadata === null || typeof metadata !== "object" || Array.isArray(metadata)) return undefined;
+  const organization = { ...entry, createdBy, updatedAt, publicMetadata: metadata as { readonly [key: string]: Json } };
+  return { detail: { organization, members, invitations, invitationsTruncated: body.invitationsTruncated === true }, nextCursor };
+}
+
+function readCreated(body: unknown): AdminCreatedInvitation | undefined {
+  if (!isRecord(body)) return undefined;
+  const made = invitation(body.invitation);
+  const url = str(body.url);
+  if (made === undefined || url === undefined) return undefined;
+  try {
+    const { protocol } = new URL(url);
+    if (protocol !== "https:" && protocol !== "http:") return undefined;
+  } catch {
+    return undefined;
+  }
+  return { invitation: made, url };
+}
+
 // ---- requests ----------------------------------------------------------------------------------------------------------
 
 type Answer = Awaited<ReturnType<typeof authedRequest>>;
@@ -293,6 +448,14 @@ function outcomeOf<T>(answer: Answer | undefined, read: (body: unknown) => T | u
   return { kind: "failed" };
 }
 
+/** A 400 invalid_request with a reason is a refusal the screens tell apart; anything else is an ordinary outcome. */
+function refusalOr<T>(answer: Answer | undefined, read: (body: unknown) => T | undefined): Outcome<T> | Refusal {
+  if (answer !== undefined && answer !== null && answer.status === 400 && isRecord(answer.body) && answer.body.error === "invalid_request" && typeof answer.body.reason === "string") {
+    return { kind: "refused", reason: answer.body.reason };
+  }
+  return outcomeOf(answer, read);
+}
+
 function query(path: string, params: Readonly<Record<string, string | null | undefined>>): string {
   const search = new URLSearchParams();
   for (const [name, value] of Object.entries(params)) if (value !== null && value !== undefined) search.append(name, value);
@@ -314,6 +477,14 @@ export interface AdminApi {
    * which the admin cannot remove either (review 14 section 8).
    */
   removePasskey(userId: string, passkeyId: string): Promise<Outcome<true> | { readonly kind: "last-method" }>;
+  organizations(cursor: string | null): Promise<Outcome<OrganizationsPage>>;
+  /** GET /admin/organization, page after page until every member is read. */
+  organization(organizationId: string): Promise<Outcome<AdminOrganizationDetail>>;
+  /** POST /admin/organization/members/add, /role or /remove. */
+  member(write: MemberWrite, organizationId: string, userId: string, role?: string): Promise<Outcome<true> | Refusal>;
+  deleteOrganization(organizationId: string): Promise<Outcome<true>>;
+  createInvitation(organizationId: string, role: string, expiresInSeconds: number): Promise<Outcome<AdminCreatedInvitation> | Refusal>;
+  revokeInvitation(organizationId: string, invitationId: string): Promise<Outcome<true>>;
 }
 
 export function adminApi(getToken: GetToken, basePath: string): AdminApi {
@@ -332,5 +503,23 @@ export function adminApi(getToken: GetToken, basePath: string): AdminApi {
       if (answer !== undefined && answer !== null && answer.status === 400) return { kind: "last-method" };
       return outcomeOf(answer, readDone);
     },
+    organizations: (cursor) => call(getToken, query(`${base}/organizations`, { cursor }), "GET", readOrganizations),
+    organization: async (organizationId) => {
+      let members: AdminMember[] = [];
+      let cursor: string | null = null;
+      for (;;) {
+        const page: Outcome<OrganizationPage> = await call(getToken, query(`${base}/organization`, { organizationId, cursor }), "GET", readOrganization);
+        if (page.kind !== "ok") return page;
+        members = [...members, ...page.value.detail.members];
+        if (page.value.nextCursor === null) return { kind: "ok", value: { ...page.value.detail, members } };
+        cursor = page.value.nextCursor;
+      }
+    },
+    member: async (write, organizationId, userId, role) =>
+      refusalOr(await send(getToken, `${base}/organization/members/${write}`, "POST", JSON.stringify(write === "remove" ? { organizationId, userId } : { organizationId, userId, role })), readDone),
+    deleteOrganization: (organizationId) => call(getToken, `${base}/organization/delete`, "POST", readDone, JSON.stringify({ organizationId })),
+    createInvitation: async (organizationId, role, expiresInSeconds) =>
+      refusalOr(await send(getToken, `${base}/organization/invitations/create`, "POST", JSON.stringify({ organizationId, role, expiresInSeconds })), readCreated),
+    revokeInvitation: (organizationId, invitationId) => call(getToken, `${base}/organization/invitations/revoke`, "POST", readDone, JSON.stringify({ organizationId, invitationId })),
   };
 }

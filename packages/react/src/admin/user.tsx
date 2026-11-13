@@ -31,9 +31,10 @@ import { describeUserAgent } from "../components/userAgent.js";
 import { navigation } from "../controls/navigate.js";
 import type { PasskeyActionResult, UserAccount } from "../hooks/index.js";
 import { formatMessage } from "../localization/index.js";
-import type { AdminPasskey, AdminSession, Outcome, SessionList, UserDetail, WriteAction } from "./api.js";
+import { OrgMark, RoleBadge, roleLabel } from "../components/organizations/shared.js";
+import type { AdminMembership, AdminPasskey, AdminSession, Outcome, SessionList, UserDetail, WriteAction } from "./api.js";
 import { Badge, Button, EmptyState, IdChip, JsonView, ProviderChip, StatusBadge } from "./bits.js";
-import { labelOf, placeOf, usePanel } from "./context.js";
+import { type PanelSection, labelOf, placeOf, usePanel } from "./context.js";
 import { EventList } from "./events.js";
 import { day, dayTime, isoOf, shortId } from "./format.js";
 import { AdminIcon } from "./icons.js";
@@ -611,6 +612,131 @@ function PasskeysCard({ detail, passkeys, locked, onChanged }: { readonly detail
   );
 }
 
+// ---- organisations -----------------------------------------------------------------------------------------------------
+
+/**
+ * The user's organisations and role in each, while organisations are on. Each opens the organisation's page, and each
+ * can be removed after a confirmation; the server refuses to remove the last member who can manage an organisation's
+ * members, and the card says so. A membership is not the user, so this is offered for every user, an admin included.
+ */
+function MembershipsCard({ detail, memberships, onChanged }: { readonly detail: UserDetail; readonly memberships: readonly AdminMembership[]; readonly onChanged: () => void }): ReactNode {
+  const { api, part, basePart, text, base, config, notify, lost, openOrganization } = usePanel();
+  const titleId = useId();
+  const [removing, setRemoving] = useState<AdminMembership | null>(null);
+  const [sending, setSending] = useState(false);
+  const [problem, setProblem] = useState<string | null>(null);
+  const openerRef = useRef<HTMLElement | null>(null);
+  const cancelRef = useRef<HTMLButtonElement | null>(null);
+
+  const confirm = async (): Promise<void> => {
+    if (removing === null || sending) return;
+    setSending(true);
+    const outcome = await api.member("remove", removing.organizationId, detail.id);
+    setSending(false);
+    const target = removing;
+    setRemoving(null);
+    if (outcome.kind === "ok" || outcome.kind === "not-found") {
+      if (outcome.kind === "ok") notify(formatMessage(text.toastMemberRemoved, { name: detail.displayName, organization: target.name }));
+      onChanged();
+    } else if (outcome.kind === "signed-out") lost();
+    else if (outcome.kind === "refused") setProblem(outcome.reason === "last_manager" ? text.organizationLastManager : outcome.reason === "not_member" ? text.organizationNotMember : text.actionFailed);
+    else setProblem(reasonOf(outcome.kind) === "rate-limited" ? text.rateLimited : reasonOf(outcome.kind) === "unavailable" ? text.serverUnavailable : text.actionFailed);
+  };
+
+  return (
+    <section className={part("adminCard")} aria-labelledby={titleId}>
+      <div className={part("cardHeader")}>
+        <h3 id={titleId} className={part("cardTitle")}>
+          <AdminIcon name="building" />
+          {text.membershipsTitle}
+        </h3>
+        <div data-evo-end="">
+          <span data-evo-sub="" data-evo-numeric="">
+            {memberships.length}
+          </span>
+        </div>
+      </div>
+      {memberships.length > 0 ? (
+        <ul data-evo-accounts="">
+          {memberships.map((membership) => (
+            <li key={membership.organizationId} className={part("account")} data-evo-membership="">
+              <OrgMark name={membership.name} imageUrl={membership.imageUrl} size={32} />
+              <div>
+                <div data-evo-account-top="">
+                  <button type="button" data-evo-text-link="" onClick={() => openOrganization(membership.organizationId)}>
+                    {membership.name}
+                  </button>
+                  <RoleBadge label={roleLabel(config, membership.role)} />
+                </div>
+                <div data-evo-account-line="" data-evo-mono="">
+                  {membership.slug}
+                </div>
+              </div>
+              <button
+                type="button"
+                data-evo-icon-button=""
+                aria-label={formatMessage(text.removeMembershipLabel, { name: detail.displayName, organization: membership.name })}
+                title={text.removeMembershipTooltip}
+                onClick={(event) => {
+                  openerRef.current = event.currentTarget;
+                  setProblem(null);
+                  setRemoving(membership);
+                }}
+              >
+                <AdminIcon name="trash" />
+              </button>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p data-evo-notice="" data-evo-card-pad="">
+          {text.membershipsEmpty}
+        </p>
+      )}
+      {problem !== null ? (
+        <div data-evo-card-footer="" data-evo-note="" role="alert">
+          <AdminIcon name="lock" size={13} />
+          <span>{problem}</span>
+        </div>
+      ) : null}
+      {removing !== null ? (
+        <Dialog
+          role="alertdialog"
+          icon={
+            <span data-evo-tone="danger">
+              <AdminIcon name="trash" size={18} />
+            </span>
+          }
+          title={formatMessage(text.removeMemberTitle, { name: detail.displayName, organization: removing.name })}
+          onClose={() => !sending && setRemoving(null)}
+          returnFocus={openerRef}
+          initialFocus={cancelRef}
+          footer={
+            <>
+              <button ref={cancelRef} type="button" className={basePart("cancelButton")} onClick={() => !sending && setRemoving(null)}>
+                {base.cancel}
+              </button>
+              <button type="button" className={basePart("confirmButton")} aria-disabled={sending ? true : undefined} aria-busy={sending ? true : undefined} onClick={() => void confirm()}>
+                <AdminIcon name="trash" />
+                {sending ? base.orgRemoving : text.removeMemberConfirm}
+              </button>
+            </>
+          }
+        >
+          <p>{formatMessage(text.removeMemberBody, { organization: removing.name })}</p>
+          <div className={part("dialogUser")}>
+            <OrgMark name={removing.name} imageUrl={removing.imageUrl} size={32} />
+            <div>
+              <span data-evo-name="">{removing.name}</span>
+              <span data-evo-mono="">{removing.slug}</span>
+            </div>
+          </div>
+        </Dialog>
+      ) : null}
+    </section>
+  );
+}
+
 // ---- the overview ------------------------------------------------------------------------------------------------------
 
 function Overview({ detail, sessions, locked, onChanged, onTab }: { readonly detail: UserDetail; readonly sessions: SessionList; readonly locked: boolean; readonly onChanged: () => void; readonly onTab: (tab: UserTab) => void }): ReactNode {
@@ -704,6 +830,7 @@ function Overview({ detail, sessions, locked, onChanged, onTab }: { readonly det
         </section>
       </div>
       <div data-evo-stack="">
+        {detail.memberships === undefined ? null : <MembershipsCard detail={detail} memberships={detail.memberships} onChanged={onChanged} />}
         <section className={part("adminCard")} aria-labelledby={ids.accounts}>
           <div className={part("cardHeader")}>
             <h3 id={ids.accounts} className={part("cardTitle")}>
@@ -796,7 +923,7 @@ interface UserViewProps {
   readonly userId: string;
   readonly tab: UserTab;
   readonly onTab: (tab: UserTab) => void;
-  readonly onSection: (section: "users" | "events") => void;
+  readonly onSection: (section: PanelSection) => void;
   /** A confirmation to open once the user is loaded: the admin came back from reverification for it. */
   readonly pending: PendingAction | null;
   readonly onPendingSeen: () => void;

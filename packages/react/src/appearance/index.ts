@@ -70,6 +70,42 @@ export const parts = Object.freeze({
   passkeyBadge: "evo-passkey-badge",
   /** The Passkeys section with no passkey yet. */
   passkeyEmpty: "evo-passkey-empty",
+  /** An organisation's picture, or its initials. */
+  orgMark: "evo-org-mark",
+  /** OrganizationSwitcher's root element. */
+  orgSwitcher: "evo-org-switcher",
+  /** The button that opens the switcher's menu. */
+  orgTrigger: "evo-org-trigger",
+  orgMenu: "evo-org-menu",
+  /** Personal or one organisation in the switcher's menu. */
+  orgItem: "evo-org-item",
+  /** Manage or Create at the foot of the switcher's menu. */
+  orgAction: "evo-org-action",
+  /** A labelled form field: its label, control and help line. */
+  field: "evo-field",
+  fieldLabel: "evo-field-label",
+  input: "evo-input",
+  /** A field's help, count or error line. */
+  fieldHelp: "evo-field-help",
+  /** A primary or secondary button of the organisation screens; its kind is data-evo-kind. */
+  button: "evo-button",
+  /** OrganizationProfile's root element. */
+  orgProfile: "evo-org-profile",
+  orgHeader: "evo-org-header",
+  orgTabs: "evo-org-tabs",
+  orgTab: "evo-org-tab",
+  memberRow: "evo-member-row",
+  /** A role shown as a small label. */
+  roleBadge: "evo-role-badge",
+  /** The button that opens a member's role menu. */
+  roleButton: "evo-role-button",
+  invitationRow: "evo-invitation-row",
+  /** The invitation link shown once, with its copy control. */
+  linkBox: "evo-link-box",
+  /** A warning, notice or success line with its icon. */
+  banner: "evo-banner",
+  /** AcceptInvitation's card. */
+  invitation: "evo-invitation",
 });
 
 /** The name of a styled component's part: a key of appearance.classNames. */

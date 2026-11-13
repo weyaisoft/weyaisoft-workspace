@@ -11,6 +11,10 @@
 // live past it; the second bounds the deadline by one token life from receipt, so an offset that is still unknown
 // cannot stretch it further.
 
+import type { TokenOrganization } from "./types.js";
+
+export type { TokenOrganization };
+
 /** An access token held in memory with the claims the provider reads from it. */
 export interface HeldToken {
   readonly value: string;
@@ -24,6 +28,16 @@ export interface HeldToken {
   readonly deadline: number;
   readonly name: string;
   readonly picture: string | null;
+  /** The active organisation from the token's o claim ({ id, slg, rol }), or null when it carries none. */
+  readonly organization: TokenOrganization | null;
+}
+
+/** The o claim when it is an object of three non-empty strings id, slg and rol; null for anything else or none. */
+function readOrganization(value: unknown): TokenOrganization | null {
+  if (value === null || typeof value !== "object" || Array.isArray(value)) return null;
+  const { id, slg, rol } = value as Record<string, unknown>;
+  if (typeof id !== "string" || id === "" || typeof slg !== "string" || slg === "" || typeof rol !== "string" || rol === "") return null;
+  return Object.freeze({ id, slug: slg, role: rol });
 }
 
 const SEGMENT = /^[A-Za-z0-9_-]+$/;
@@ -69,7 +83,7 @@ export function readClaims(value: unknown): TokenClaims | null {
   if (parts.length !== 3 || !SEGMENT.test(parts[0] as string) || !SEGMENT.test(parts[2] as string)) return null;
   const payload = decodeSegment(parts[1] as string);
   if (payload === null || typeof payload !== "object" || Array.isArray(payload)) return null;
-  const { sub, sid, iat, exp, name, picture } = payload as Record<string, unknown>;
+  const { sub, sid, iat, exp, name, picture, o } = payload as Record<string, unknown>;
   if (typeof sub !== "string" || sub === "" || typeof sid !== "string" || sid === "") return null;
   if (!isSeconds(exp) || !isSeconds(iat) || iat > exp) return null;
   return {
@@ -80,5 +94,6 @@ export function readClaims(value: unknown): TokenClaims | null {
     exp,
     name: typeof name === "string" ? name : "",
     picture: typeof picture === "string" ? picture : null,
+    organization: readOrganization(o),
   };
 }
