@@ -268,7 +268,7 @@ Every setting appears once, in the order the definition lists it.
 - Type: `integer`
 - Default: `20`
 - Limits: a whole number from 1 to 1000000
-- Description: Requests allowed per window in the `token` bucket. Refused requests to the hub's `POST {basePath}/oidc/token` per client address, in hub mode only. Only a refusal counts, so a code exchanged correctly never does.
+- Description: Requests allowed per window in the `token` bucket. Refused requests to the hub's `POST {basePath}/oidc/token` per client (the app's origin) and client address, in hub mode only; a request whose client the allowed-sites rule refuses counts per client address alone. Only a refusal counts, so a code exchanged correctly never does.
 
 #### `rateLimits.token.windowSeconds`
 

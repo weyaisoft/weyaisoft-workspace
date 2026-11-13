@@ -144,7 +144,7 @@ export const RATE_LIMIT_BUCKETS = Object.freeze([
     bucket: "token",
     limit: 20,
     windowSeconds: 600,
-    doc: "Refused requests to the hub's `POST {basePath}/oidc/token` per client address, in hub mode only. Only a refusal counts, so a code exchanged correctly never does.",
+    doc: "Refused requests to the hub's `POST {basePath}/oidc/token` per client (the app's origin) and client address, in hub mode only; a request whose client the allowed-sites rule refuses counts per client address alone. Only a refusal counts, so a code exchanged correctly never does.",
   }),
 ] as const satisfies readonly RateLimitBucketDefinition[]);
 
