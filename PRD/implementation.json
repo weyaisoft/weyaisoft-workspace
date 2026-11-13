@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 82,
+  "revision": 83,
   "document": "implementation_plan",
   "status": "accepted",
   "title": "Implementation Plan",
@@ -30532,11 +30532,11 @@
     },
     {
       "id": "IMP-0090",
-      "revision": 1,
+      "revision": 2,
       "kind": "task",
       "title": "Review 14 step 10: invitations",
       "description": "Builds: ARC-0084 with its routes in ARC-0085 and ARC-0086 (review 14 section 4). createInvitation, the link returned once, the token's hash, the hook onInvitationCreated, the preview, single-use acceptance, revocation and listing, the invitations sweep, the auth events, the admin invitation routes, and the server API's createInvitation and revokeInvitation on core and Convex. Build order (review 14 section 5, BRN-0099): IMP-0081 to IMP-0092 in that order; IMP-0081, IMP-0082 and IMP-0083 do not depend on each other and are built at once (ruling 6). Depends on: IMP-0089. Paths it may change: packages/core/src/** except src/providers/**, src/hub/** and src/passkeys/**, packages/core/test/**, packages/convex/src/**, packages/convex/test/**, packages/server/src/server/** (passing the hook through createServer's hooks), packages/server/test/server/**, docs/server-api.md, docs/security-model.md. Done when: pnpm test:core for the folders it changes, pnpm test:convex and pnpm test:server test/server pass; after pnpm build, node tests/acceptance/exports/check-exports.mjs passes (BRN-0080 ruling 7). Checks are the export check and the tests that cover what it changes, never the whole workspace's tests (DEC-0011). Role: complex-coding. Review: the stricter review, up to 5 rounds, by an Opus role (decision in agents.json), covering only what this branch changes, security included. Tests it writes: TST-0131.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0001",
         "BRN-0002",
@@ -30645,11 +30645,26 @@
           "review_note": "Read IMP-0089 r2: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "packages/core/test/selfservice/invitations.test.ts",
+          "check": "pnpm test:core",
+          "result": "pass"
+        },
+        {
+          "path": "packages/core/src/storage/flows/organizations.ts",
+          "check": "pnpm test:core; pnpm test:convex; pnpm test:server",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
           "summary": "Added in records pass 23 from .design/evo-auth-spec-review-14.md (master eba9580). The lead accepted it on the author's ruling in review 14 (DEC-0001) and the owner's direction (DEC-0012)."
+        },
+        {
+          "revision": 2,
+          "summary": "Marked implemented (branch head 6b29688, merged as ab95613 on 2026-11-13): reviewed as security work by reviewers A and B under the workflow skill. A merged master into the branch and built three rulings of review 14 section 13 as ledger entries: the token's hash alone crosses into storage and onInvitationCreated runs after the commit (L1, security); memberCount is required with no read-time count (L2); requireMembership with organisations off throws a configuration error naming organizations.enabled (L3). B answered Clean. On the merged result, by the lead: pnpm test:core, 146 files, 4032 tests passed and 1 skipped; pnpm test:convex, 21 files and 289 passed; pnpm test:server, 20 files, 275 passed and 1 skipped (the 0600 file-mode test, which does not run on Windows); pnpm check:docs, pnpm check:snippets and the export check, each exit 0. Where this differs from ARC-0084 (review 14 section 13 rulings 1 and 5): the hook does not run in the operation's transaction. The routes make the token (32 random bytes, base64url) and its SHA-256, and storage and the Convex component get only the hash; an input carrying a url or a token is refused by every adapter. onInvitationCreated({ organization, role, url, invitedBy }) runs after the commit: on Convex as one of the app's actions run by the HTTP action, on the server from the request's handler context. A hook that throws leaves the invitation and the answer and logs invitation.hook_failed with no token or link. The server API's createInvitation returns the link and runs no hook, on every adapter; docs/server-api.md says to deliver from an action on Convex and never through ctx.scheduler. As built otherwise: createInvitation needs org:invitations:manage and a role holding nothing the member's own role lacks (app admins and the server API exempt), expiry 1 to 2,592,000 seconds, default 604,800; POST /invitations/preview with { token } (no session, one self_read hit per client address) answers only the organisation's name and the role's key, or one 404 for a missing, expired, revoked or used link; POST /invitations/accept with { token } adds the membership and deletes the row in one operation; a refused accept (already a member, a role no longer in config) leaves the link usable; revoking needs org:invitations:manage; the list is at most 100 open invitations with a truncated flag; GET /organizations/invitations, POST /organizations/invitations/create and /revoke; POST /admin/organization/invitations/create and /revoke, and GET /admin/organization gains invitations; a fourth guarded sweep deletes rows past expiresAt, at most 1,000 a run; events invitation_created, invitation_revoked and invitation_accepted (accepting records invitation_accepted only). The member count (section 12 ruling 3): organizations.memberCount is written with every membership insert and delete, a contract case checks it against the membership rows on all three adapters, the member and admin answers and AuthApiOrganization carry it, member lists carry createdAt. The config reference's text for organizations.roles now says both checks print the fingerprint. Names let through the export check: on core's root AuthApiInvitation; on ./storage AcceptInvitationOutcome, CreateInvitationOutcome, InvitationCreatedEvent, InvitationEntry, ListInvitationsOutcome, PreviewInvitationOutcome and RevokeInvitationOutcome; on @evo-auth/convex evoOrganizationValidator. Not checked: the local Convex backend and the browser suite were not run; the screens that use these routes are IMP-0092's; docs/configuration.md's hand-kept routes list does not name the invitation routes."
         }
       ]
     },
@@ -30752,8 +30767,8 @@
         {
           "id": "IMP-0090",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read IMP-0090 r1: IMP-0090 is built before this task."
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0090 r2: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
       "evidence": [],
@@ -30905,8 +30920,8 @@
         {
           "id": "IMP-0090",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read IMP-0090 r1: IMP-0090 is built before this task."
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0090 r2: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
       "evidence": [],
@@ -32182,11 +32197,11 @@
     },
     {
       "id": "TST-0131",
-      "revision": 1,
+      "revision": 2,
       "kind": "automated_test",
       "title": "Organisations: invitations",
       "description": "Layer: core's handler and flows, and the Convex component. Proves: REQ-0143 (ARC-0084). How: create invitations with the default, the largest and a too-long expiry; read the stored row, the log and the auth events; preview; accept signed in, signed out, as an existing member, twice and after expiry; revoke; run the sweep; check the hook's arguments. Passes when: the link is returned once, only its hash is stored, neither token nor URL is logged or in an event, the preview shows only name and role, acceptance works once, and expired rows are swept. Written by IMP-0090.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0001",
         "BRN-0002",
@@ -32273,15 +32288,25 @@
         {
           "id": "IMP-0090",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read IMP-0090 r1: IMP-0090 writes or builds what this test runs against."
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0090 r2: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "packages/core/test/selfservice/invitations.test.ts",
+          "check": "pnpm test:core",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
           "summary": "Added in records pass 23 from .design/evo-auth-spec-review-14.md (master eba9580). The lead accepted it on the author's ruling in review 14 (DEC-0001) and the owner's direction (DEC-0012)."
+        },
+        {
+          "revision": 2,
+          "summary": "Marked implemented: written by IMP-0090 as packages/core/test/selfservice/invitations.test.ts, the invitation and member-count cases of the storage contract (run on the in-memory adapter, the Convex component and SQLite), the server's end-to-end test that no logger line holds the token, and reviewer A's tests that the hook runs after the commit and that a throwing hook leaves the invitation and the answer. Ran on the merged result by the lead, in the runs recorded on IMP-0090. Where the item says the hook's arguments are checked in the operation, the hook now runs after the commit (review 14 section 13 ruling 1)."
         }
       ]
     },
