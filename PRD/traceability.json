@@ -8420,7 +8420,7 @@
           "review_note": "IMP-0080 marked implemented on 2026-11-13"
         }
       ],
-      "reviewed_sha256": "ba0bb368adb0c7aa7c1032a332221db71166bbf4e41333eeda8a12cce53e69ae"
+      "reviewed_sha256": "9e4b5b409c923fe84efe5bc4d5dc85ac2030ce0067c88de413d217d58fcdb1c9"
     },
     {
       "path": "docs/spikes/convex.md",
@@ -320866,11 +320866,11 @@
         },
         {
           "id": "DOC-0004",
-          "reviewed_revision": 69,
-          "review_note": "Review 13 section 20 (2026-11-13): the author's answers after phase 2"
+          "reviewed_revision": 70,
+          "review_note": "TST-0120 run by the lead in a VM on the Ubuntu server and marked implemented; docs/server.md says which parts of section 10 were run."
         }
       ],
-      "reviewed_sha256": "98dc473e2f66c3d5305ba1c30ec8bb5c5686282f15004581bb756d02dda3554b"
+      "reviewed_sha256": "73a7441f9ee7e05fe4886a26d7129c009185167a41ceb32f9e2dd9cc84656e47"
     },
     {
       "path": "PRD/prd.json",
@@ -320962,7 +320962,7 @@
           "review_note": "Starter mapping; inspect before recording content review."
         }
       ],
-      "reviewed_sha256": "974b36a1527fd263d613e60e6151cdee54a6e405bc68a38ea28c3a833f8e3f7f"
+      "reviewed_sha256": "aafaf120371185b974539bdbbcb5e0f9c129fab58b9eaea5774e161382fa9774"
     },
     {
       "path": "decisions.json",
@@ -321020,7 +321020,7 @@
           "review_note": "Starter mapping; inspect before recording content review."
         }
       ],
-      "reviewed_sha256": "819223571bc9ee44ec810be5609362cd5dd5340f8d8eb4d90f78ad3dbfbf1238"
+      "reviewed_sha256": "857705e3b441e016d593ce054c3164508d4a3dd3b168300a9d4ad117e2a2f8e5"
     },
     {
       "path": "patterns.json",

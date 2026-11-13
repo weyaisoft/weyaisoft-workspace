@@ -394,7 +394,7 @@ Move the old file and its `-wal` and `-shm` files aside together, so that a left
 
 On a service, three things are set by you: the user and directory (section 7), the Node binary, and the environment file (section 2). Install Node 26 where the service can read it, for example under `/opt/node-26`, from the Linux build on nodejs.org, and check it with `/opt/node-26/bin/node --version` as in section 1. The unit names Node by its full path and runs `bin.js` with it. Running the command by its own name would use the `node` on the path, which is often an older one.
 
-The unit files, the timer, the backup script, the Caddy and nginx examples and the systemd and shell commands on this page have not been run anywhere: the project's tests cover the server and its commands, not a machine set up this way. Install them, then use the checks at the end of this section.
+The unit files, the timer, the backup script and the commands of sections 7 and 10 were run once by hand, on Ubuntu 24.04 with systemd 255 and Node 26.13.1, with the second example's paths in the place of the ones shown here. The restore commands of section 9 and the Caddy and nginx examples have not been run anywhere. The project's tests cover the server and its commands, not a machine set up this way, so install them, then use the checks at the end of this section.
 
 `/etc/systemd/system/evo-auth.service`:
 

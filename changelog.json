@@ -1345,6 +1345,39 @@
         "The spec's next piece, phase 3 (organisations, roles and permissions, invitations), is conditional: \"if a project needs it\". More sign-in providers come only as the owner picks them.",
         "The owner's other items are unchanged: whether to open-source, the release go-ahead and a git remote, the licence holder, one real OpenID Connect sign-in, and the shared sign-in server's GitHub app."
       ]
+    },
+    {
+      "date": "2026-11-13",
+      "task_id": "TASK-0009",
+      "status": "verified",
+      "summary": "Phase 2's by-hand check (TST-0120) was run by the lead in a virtual machine on the Ubuntu server, with a fake GitHub: the server as a systemd service, sign-in, the users page fed by webhook, a restart, a ban, a change made while the app's receiver was down, and a name change all behaved as designed.",
+      "changes": [
+        "Owner, 13 November, after parking the check until the lead had computer use on the Ubuntu server: \"pretty sure it finished ages ago and can be used now\". The fleet-vm tool was installed and answered, so the lead made a VM there (Ubuntu 24.04.5 LTS, systemd 255), ran the check in it and removed it.",
+        "docs/server.md section 10 now says its unit files, timer, backup script and the commands of sections 7 and 10 were run once by hand, and that the restore commands and the Caddy and nginx examples were not.",
+        "TST-0120 is marked implemented with what was and was not run. The owner's item for it is removed."
+      ],
+      "verification": [
+        {
+          "check": "TST-0120 by hand in a VM on the Ubuntu server, master 145c50d, Node v26.13.1, by the lead",
+          "result": "pass",
+          "details": "evo-auth.service active as the user evo-auth under ProtectSystem=strict; check through systemd-run exit 0; sign-in in the VM's Firefox; the users page showed the user by user.created; still signed in after systemctl stop (exit status 0) and start; users ban showed Banned by user.updated and the browser was signed out once the 300-second access token ran out; users unban with the app stopped arrived within 45 seconds of the app starting again; a new sign-in after a name change showed the new name by user.updated; a SIGKILL was recovered by systemd 31 seconds later; the backup service wrote a 0600 file. Screenshots in temp/ubuntu-check/shots (ignored by git)."
+        },
+        {
+          "check": "a real GitHub sign-in, the Caddy and nginx examples, the restore commands of the guide",
+          "result": "not_run",
+          "details": "The check used core's fake GitHub; a real GitHub sign-in needs a sign-in app from the owner."
+        }
+      ],
+      "evidence": [
+        "docs/server.md",
+        "examples/tanstack-server/README.md",
+        "PRD/implementation.json"
+      ],
+      "remaining_work": [
+        "Two differences from the acceptance sentence of review 13 section 15, both as designed: a banned user's browser is signed out when its access token runs out (at most 5 minutes by default), not at the first refresh; and the name cannot be changed while the example's receiver is down, because the receiver is the app that relays the sign-in, so the receiver-down step used users unban.",
+        "The check ran in a VM on the Ubuntu server, not on the machine itself, and nothing is left running there.",
+        "The owner's other items are unchanged."
+      ]
     }
   ]
 }

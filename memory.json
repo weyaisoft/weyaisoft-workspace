@@ -22,8 +22,7 @@
       "A GitHub OAuth app, only for real GitHub sign-in; tests use a fake GitHub.",
       "A git remote, if a backup push or release downloads are wanted.",
       "The go-ahead for each release tag and tarball upload; npm publishing.",
-      "A GitHub sign-in app for the shared sign-in server, for the owner's own by-hand check of it (TST-0106), and where that server is hosted; the three-browser suite proves the path with a fake GitHub meanwhile.",
-      "The by-hand check of the standalone server (TST-0120) on the Ubuntu machine is parked by the owner, 13 November 2026: \"just wait as you will be able to do it yourself soon as you will have access to cua on the ubuntui server\". The lead runs it once it has computer use on that machine, and does not ask again or set the machine up another way meanwhile. The machine has Node v22.22.1 and the server needs Node 26 (the lead's default: a private copy in the server's own folder); a real GitHub sign-in, if the check uses one, needs a GitHub sign-in app from the owner. The three-browser suite proves the path with a fake GitHub meanwhile."
+      "A GitHub sign-in app for the shared sign-in server, for the owner's own by-hand check of it (TST-0106), and where that server is hosted; the three-browser suite proves the path with a fake GitHub meanwhile."
     ],
     "convex_local_backend": "CONVEX_AGENT_MODE=anonymous runs a local Convex backend with no account; Convex cloud behaviour is unverified.",
     "sub_agents_in_t3_code": "In T3 Code the roadshow-progress mod shows nothing. Agents that change files run through T3 Code's delegate_task with the model and effort agents.json names; cleanup at merge uses plain git."

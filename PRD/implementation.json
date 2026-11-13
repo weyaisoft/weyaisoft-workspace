@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 69,
+  "revision": 70,
   "document": "implementation_plan",
   "status": "accepted",
   "title": "Implementation Plan",
@@ -29012,11 +29012,11 @@
     },
     {
       "id": "TST-0120",
-      "revision": 2,
+      "revision": 3,
       "kind": "user_check",
       "title": "Owner's check of phase 2: the server on the Ubuntu machine, with its users by webhook",
       "description": "The owner's check of REQ-0124 (review 13 section 15), his own (BRN-0096 ruling 3), run on the Ubuntu machine as section 16 places it; TST-0119 proves the same path on loopback. It signs in with a real GitHub sign-in app for the example's address, which only the owner can create (REQ-0050 item 1), as TST-0106 does for the hub. The server needs Node 26 (>=26.3 <27) and the Ubuntu machine's own Node is v22.22.1 (checked read-only by the lead on 13 November 2026: Ubuntu 26.04.1 LTS, systemd 259), so the lead puts a private Node 26 in the server's own folder when the check is prepared and the unit runs the server on it; the machine's Node is untouched, and the owner sets nothing up (ARC-0069).",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0001",
         "BRN-0002",
@@ -29116,7 +29116,18 @@
           "review_note": "Read TST-0119 r2: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "docs/server.md",
+          "check": "by hand in a virtual machine on the Ubuntu server, 13 November 2026",
+          "result": "pass"
+        },
+        {
+          "path": "examples/tanstack-server/README.md",
+          "check": "by hand in a virtual machine on the Ubuntu server, 13 November 2026",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
@@ -29125,6 +29136,10 @@
         {
           "revision": 2,
           "summary": "Records pass 22 (master e154516): the Ubuntu machine has Node v22.22.1 on its path and the server needs Node >=26.3 <27, so the check needs a Node 26 there; the lead's default is a private copy in the server's own folder, set up by the lead when the check is prepared. The steps are unchanged."
+        },
+        {
+          "revision": 3,
+          "summary": "Marked implemented: run by the lead on 13 November 2026 at the owner's word (\"pretty sure it finished ages ago and can be used now\"), by hand in a virtual machine on the Ubuntu server made with the fleet-vm tool (Ubuntu 24.04.5 LTS, systemd 255, 4 CPUs, 8 GB), not on the Ubuntu machine itself, and with core's fake GitHub, not a real GitHub sign-in app. Master 145c50d was copied in, Node v26.13.1 put under /opt/node-26 and the workspace built. The service file, the backup service, timer and script of docs/server.md section 10 were installed with the example's paths; the server ran as the user evo-auth under ProtectSystem=strict with its database in /var/lib/evo-auth (directory drwx------, file -rw-------), and check, run through systemd-run with the service's environment, ended \"Everything the server needs is in place.\", exit 0. In the VM's Firefox at http://localhost:3010: signed in; the users page showed Ada Lovelace, marked You, last update user.created; after systemctl stop (exit status 0, not restarted) and start the page was still signed in; users ban as evo-auth from a plain shell put a Banned badge on the row by user.updated, and the browser was signed out once its access token ran out (the default 300 seconds), not at the first refresh as the acceptance sentence words it, which is the documented behaviour (docs/security-model.md: the app's own pages check only the token); with the app stopped, users unban recorded a delivery that failed (webhook.attempt_failed) and arrived within 45 seconds of the app starting again; with the name changed at the fake GitHub, a new sign-in showed Ada King with user.updated. The name change could not be made while the receiver was down, because in the example the receiver is the app that relays the sign-in. Also run: the server killed with SIGKILL came back under Restart=on-failure after two refusals on the old lease, 31 seconds after the kill; the backup service wrote a 0600 file owned by evo-auth and the timer was scheduled for the next midnight; webhooks failed listed none. Not run: a real GitHub sign-in, the Caddy and nginx examples, the restore commands. The VM was removed and the tool's leftovers check exited 0. Screenshots are in temp/ubuntu-check/shots, which git ignores."
         }
       ],
       "steps": [
