@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 83,
+  "revision": 84,
   "document": "implementation_plan",
   "status": "accepted",
   "title": "Implementation Plan",
@@ -30015,11 +30015,11 @@
     },
     {
       "id": "IMP-0087",
-      "revision": 2,
+      "revision": 3,
       "kind": "task",
       "title": "Review 14 step 7: passkeys in React, the admin block and the three-browser cases",
       "description": "Builds: ARC-0079, ARC-0080 and usePasskeys' place in ARC-0091 (review 14 section 3). SignIn's passkey button, UserProfile's Passkeys section, usePasskeys(), the confirm-identity dialog's passkey choice, AdminPanel's passkeys block, each to its mockup, and the three-browser cases with the virtual authenticator in all three engines. Build order (review 14 section 5, BRN-0099): IMP-0081 to IMP-0092 in that order; IMP-0081, IMP-0082 and IMP-0083 do not depend on each other and are built at once (ruling 6). Depends on: IMP-0086, IMP-0084. Paths it may change: packages/react/src/**, packages/react/test/**, tests/acceptance/**, examples/tanstack-convex/**, docs/react.md, docs/passkeys.md (new), docs/security-model.md. Done when: pnpm test:react passes; its own three-browser spec files pass in all three engines (pnpm exec playwright test <its spec files>), run in a VM on the Ubuntu server through the fleet-vm skill and not on the Windows PC; neither the whole browser suite nor the full suite (pnpm check:repo) is run for it, since impact picks the tests (DEC-0011, the owner's testing rule; the owner on 13 November 2026); after pnpm build, node tests/acceptance/exports/check-exports.mjs passes (BRN-0080 ruling 7). Role: frontend. Review: the standard review, up to 3 rounds, by the review role in agents.json, covering only what this branch changes, security included. Tests it writes: TST-0127, TST-0128. The owner's check TST-0136 is his own and blocks nothing.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0001",
         "BRN-0002",
@@ -30152,7 +30152,23 @@
           "review_note": "Read IMP-0084 r2: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "packages/react/src/components/signIn.tsx",
+          "check": "pnpm test:react",
+          "result": "pass"
+        },
+        {
+          "path": "tests/acceptance/app/passkeys.spec.ts",
+          "check": "pnpm exec playwright test passkeys.spec.ts hub-passkeys.spec.ts hub-fallback.spec.ts in three engines, in a VM (temp/vm-run-passkeys/run3.log)",
+          "result": "pass"
+        },
+        {
+          "path": "packages/core/src/hub/routes.ts",
+          "check": "pnpm test:core test/hub",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
@@ -30161,6 +30177,10 @@
         {
           "revision": 2,
           "summary": "The Done-when line no longer asks for the whole three-browser suite and the full suite: the task's own browser spec files run, in a VM on the Ubuntu server (DEC-0011; the owner on 13 November 2026, after the lead copied the old line into a brief and a full suite ran on his PC). The old line was the spec author's wording, not the owner's rule."
+        },
+        {
+          "revision": 3,
+          "summary": "Marked implemented, built in three parts on 2026-11-13. The hub part (merged as 02bda6c; reviewer A, security size: Clean): with passkeys on the hub's chooser page gains the link Sign in with a passkey to signInUrl with the way back to authorize, the page shows for more than one way in, and a person with no account at a listed provider re-confirms by passkey on a rerun through intent=reverify (review 14 sections 7 ruling 1, 9 ruling 11 and 10). The React stage (branch head ca85b9b, merged as b4aa211; reviewer A, normal size, fixed nothing): the sign-in card's passkey button, the profile's Passkeys section, the confirm-identity dialog's passkey choice, usePasskeys() and the admin block. The examples and browser cases (branch head b3b1527, merged as 0012ff1; reviewer A, normal size, fixed nothing): the sign-in card handles the hub's link (redirect only as a relative path the redirect rule allows; with intent=reverify a signed-in person confirms by passkey, with Try again and Cancel, Cancel giving the client login_required), passkeys are on in both examples, tests/acceptance/app/passkeys.spec.ts and hub-passkeys.spec.ts hold the three-browser cases, and the export check's passkey pattern and its exceptions are deleted. On the merged result, by the lead: pnpm test:core test/hub, 6 files and 170 tests passed; pnpm test:react, 35 files and 1331 passed; the examples' typechecks exit 0 and their unit tests, 14 files and 103 passed, and 2 files and 5 passed; the export, docs and snippets checks each exit 0; the hub page and seven of the React screens looked at headless at 1440 by 900, light and dark. The browser spec files were run in a VM on the Ubuntu server by a test delegate (temp/vm-run-passkeys/run3.log, read by the lead): passkeys.spec.ts, hub-passkeys.spec.ts and hub-fallback.spec.ts in Chromium, Firefox and WebKit on master 62ea0f2, 28 passed in 8.7 minutes, and the run's own teardown reported 39 processes started and 39 gone. Two changes were needed for the suite to run on Linux: the Linux build of the local Convex backend pinned in backend-release.json (daecaf8), and one second taken off the time the harnesses note before a spawn outside Windows, since ps can show a start one second early (62ea0f2; the second VM run had 9 of 28 cases refuse their own process). The lead's first brief for the last stage asked for the full suite on the owner's PC, against DEC-0011; the owner had it stopped at step 20 of 23, and this item's Done-when line was corrected (0e1b43a). Where the built work differs from the records: ARC-0055 says the chooser shows for more than one provider and ARC-0079's last sentence says the chooser page is unchanged; both describe the page as it was. A signInUrl on another origin gives no passkey link. The return from a rerun is checked against the browser's current hub session, not a sealed session id (the author's allowance). Names let through the export check on @evo-auth/react's main entry: usePasskeys, UsePasskeysResult, UserPasskey and PasskeyActionResult, now held by the list alone. Triage, logged and not fixed: (1) passkeysSection.tsx:215, clicking Rename while the new-passkey naming row is open shows two forms sharing the same field ids, so a label click focuses the wrong field; (2) userProfile.tsx:261, with passkeys on, if GET /passkeys fails after a provider confirmation of a connect or disconnect, the returned confirmation waits for Retry; (3) the server example's sign-in page renders SignIn only inside SignedOut, so it cannot serve as a hub's signInUrl for intent=reverify; (4) the Convex example's sign-in page is blank for a signed-in person opening intent=reverify with a redirect the rule refuses; (5) SignIn reads the page's address once at mount; (6) hub-fallback.spec.ts line 34 failed once in the stopped run on Windows with no recorded cause and passed in the VM run. Not checked: no real platform authenticator (Windows Hello, iCloud Keychain, a phone by QR code), which is the owner's check TST-0136; an RS256 passkey and the Synced label through a browser; nobody has run the server example with passkeys on by hand."
         }
       ]
     },
@@ -31657,11 +31677,11 @@
     },
     {
       "id": "TST-0127",
-      "revision": 1,
+      "revision": 2,
       "kind": "automated_test",
       "title": "Passkeys in React: SignIn, UserProfile, the dialog, usePasskeys and the admin block",
       "description": "Layer: React. Proves: REQ-0133, REQ-0135 and REQ-0136 (ARC-0079). How: render each with passkeys on and off and with and without PublicKeyCredential; add, rename and remove through a fake credential API; open the confirm-identity dialog with and without a passkey; render the admin block. Passes when: the button shows only when both hold, the section lists name, created, last used and synced or this device only, the dialog offers the passkey only when the user has one, base64url is converted by hand, and the admin block removes. Written by IMP-0087.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0001",
         "BRN-0002",
@@ -31760,25 +31780,35 @@
         {
           "id": "IMP-0087",
           "relation": "depends_on",
-          "reviewed_revision": 2,
-          "review_note": "Read IMP-0087 r2: its Done-when line now names the task's own browser spec files in a VM, not the full suite (DEC-0011). No change needed here."
+          "reviewed_revision": 3,
+          "review_note": "Read IMP-0087 r3: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "packages/react/src/components/signIn.tsx",
+          "check": "pnpm test:react",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
           "summary": "Added in records pass 23 from .design/evo-auth-spec-review-14.md (master eba9580). The lead accepted it on the author's ruling in review 14 (DEC-0001) and the owner's direction (DEC-0012)."
+        },
+        {
+          "revision": 2,
+          "summary": "Marked implemented: written by IMP-0087 under packages/react/test/ (the sign-in card, the Passkeys section, the confirm-identity dialog, usePasskeys and the admin block, with a fake navigator.credentials, passkeys on and off, with and without PublicKeyCredential, and the hub link's redirect and intent=reverify handling); ran on the merged result by the lead, pnpm test:react, 35 files and 1331 tests passed."
         }
       ]
     },
     {
       "id": "TST-0128",
-      "revision": 1,
+      "revision": 2,
       "kind": "automated_test",
       "title": "Passkeys in three browsers",
       "description": "Layer: the three-browser suite with the virtual authenticator, in Chromium, Firefox and WebKit. Proves: REQ-0129, REQ-0131, REQ-0132 and REQ-0134 (ARC-0080). How: register, sign out, sign in with only the passkey, reverify, rename, remove and be refused; a passkey made for another rpId; counter regression; a banned and a deleted user; at the hub, sign in with only a passkey and then into an app through the hub. Passes when: each step behaves as its requirement says in all three engines. Written by IMP-0087.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0001",
         "BRN-0002",
@@ -31883,15 +31913,30 @@
         {
           "id": "IMP-0087",
           "relation": "depends_on",
-          "reviewed_revision": 2,
-          "review_note": "Read IMP-0087 r2: its Done-when line now names the task's own browser spec files in a VM, not the full suite (DEC-0011). No change needed here."
+          "reviewed_revision": 3,
+          "review_note": "Read IMP-0087 r3: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "tests/acceptance/app/passkeys.spec.ts",
+          "check": "three engines in a VM (temp/vm-run-passkeys/run3.log)",
+          "result": "pass"
+        },
+        {
+          "path": "tests/acceptance/app/hub-passkeys.spec.ts",
+          "check": "three engines in a VM (temp/vm-run-passkeys/run3.log)",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
           "summary": "Added in records pass 23 from .design/evo-auth-spec-review-14.md (master eba9580). The lead accepted it on the author's ruling in review 14 (DEC-0001) and the owner's direction (DEC-0012)."
+        },
+        {
+          "revision": 2,
+          "summary": "Marked implemented: written by IMP-0087 as tests/acceptance/app/passkeys.spec.ts (register from the profile, sign out, sign in with only the passkey, rename, remove after confirming with it and be refused; a passkey made for another rpId; a counter that went backwards; a banned and a deleted user) and hub-passkeys.spec.ts (a passkey-only person signs in to an app through the hub's chooser; a passkey-only hub user re-confirms for a client and gets a code with a fresh auth_time, and a cancelled prompt gives the client login_required). Run in a VM on the Ubuntu server by a test delegate in Chromium, Firefox and WebKit on master 62ea0f2: 28 passed with hub-fallback.spec.ts (temp/vm-run-passkeys/run3.log, read by the lead). What the virtual authenticator cannot prove is listed on IMP-0087."
         }
       ]
     },
@@ -32894,8 +32939,8 @@
         {
           "id": "IMP-0087",
           "relation": "depends_on",
-          "reviewed_revision": 2,
-          "review_note": "Read IMP-0087 r2: its Done-when line now names the task's own browser spec files in a VM, not the full suite (DEC-0011). No change needed here."
+          "reviewed_revision": 3,
+          "review_note": "Read IMP-0087 r3: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
       "evidence": [],
