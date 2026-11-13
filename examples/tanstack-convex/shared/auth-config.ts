@@ -12,6 +12,9 @@ export const authConfig = validateConfig({
   publicUrl: "http://localhost:3000/auth",
   cookies: { devMode: true },
   providers,
+  // Passkeys: a signed-in user adds one from Profile, then signs in or confirms it is them with it. The relying party id
+  // is publicUrl's host name, localhost, which browsers accept on http.
+  passkeys: { enabled: true },
   // The admins: user ids, one per person who may open the admin page (/admin). Empty, the admin routes do not exist and
   // the page shows "Not available". To add yourself, sign in, open Profile, copy the id under your name, put it in this
   // list as a string, and deploy.

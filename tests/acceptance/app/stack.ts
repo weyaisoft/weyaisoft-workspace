@@ -329,6 +329,8 @@ export interface Stack {
    * again, as an operator does (REQ-0098); an empty list puts the example's config back.
    */
   listAdmins(userIds: readonly string[]): Promise<void>;
+  /** Bans a user with the example's internal mutation admin:ban, run with the Convex command line as an operator would. */
+  ban(userId: string): Promise<void>;
   /** Stops everything this stack started, confirms each process is gone and its ports are closed, and removes its folders. */
   stop(): Promise<void>;
 }
@@ -592,6 +594,13 @@ async function startStackOnce(): Promise<Stack> {
         if (!example.includes(EMPTY_ADMINS)) throw new Error(`the example's ${CONFIG_FILE} no longer holds ${EMPTY_ADMINS}`);
         writeFileSync(file, userIds.length === 0 ? example : example.replace(EMPTY_ADMINS, `admins: { userIds: ${JSON.stringify(userIds)} },`));
         await deployCopy(activeRun, activeCopy.path);
+      },
+      async ban(userId) {
+        const result = await activeRun.runChild(process.execPath, [CLI_MAIN, "run", "admin:ban", JSON.stringify({ userId })], {
+          cwd: activeCopy.path,
+          env: cliEnvironment(activeRun),
+        });
+        if (result.code !== 0) throw activeRun.scrubbed(`convex run admin:ban failed with exit code ${result.code}:\n${result.stderr.split("\n").slice(-6).join("\n")}`);
       },
       async stop() {
         try {

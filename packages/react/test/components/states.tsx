@@ -408,6 +408,25 @@ export const STATES: Readonly<Record<string, (data: StateData) => Promise<Render
     return tab;
   },
 
+  "SignIn on a hub, confirming with a passkey": async (data) => {
+    locate("/sign-in?intent=reverify&redirect=%2Fauth%2Foidc%2Fauthorize%3Fstate%3Ds1");
+    api.current.on("POST", "/passkeys/reverify/options", ok(REVERIFY_OPTIONS));
+    fake.gets.push(held().promise);
+    const tab = await mountWith(context(withPasskeys(data)), () => createElement(SignIn));
+    await settle();
+    return tab;
+  },
+
+  "SignIn on a hub, confirmation refused": async (data) => {
+    locate("/sign-in?intent=reverify&redirect=%2Fauth%2Foidc%2Fauthorize%3Fstate%3Ds1");
+    api.current.on("POST", "/passkeys/reverify/options", ok(REVERIFY_OPTIONS));
+    api.current.on("POST", "/passkeys/reverify/verify", refused(400, "invalid_request"));
+    fake.gets.push(assertion());
+    const tab = await mountWith(context(withPasskeys(data)), () => createElement(SignIn));
+    await settle();
+    return tab;
+  },
+
   "UserProfile, passkeys listed": (data) => passkeyProfile(data),
 
   "UserProfile, no passkeys": (data) => passkeyProfile(data, 0),
