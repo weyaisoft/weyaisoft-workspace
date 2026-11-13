@@ -568,6 +568,68 @@ export function runStorageContract(
       same(await ids({ eq: ["users:absent-order"], gt: "" }), [inserted.a, inserted.b], "a range above the empty string leaves out the missing field");
     });
 
+    // TST-0109 (ARC-0057): the after cursor (ARC-0005) over the order the case above states, where the cursor row or
+    // the rows around it lack the indexed field. Six rows lack actorUserId and five hold it; within each group rows tie on every index field and on the
+    // creation time. With 11 rows, pages of 3 and of 5 put a boundary inside each group and, ascending with 3 and
+    // descending with 5, exactly between the two; pages of 1 put one everywhere.
+    always("pages with a cursor over rows without the indexed field, both ways and from a cursor without it, skipping and repeating none", async () => {
+      const adapter = createAdapter({});
+      const userId = "users:paging-b";
+      const event = (who: string, actorUserId: string | undefined) => ({
+        type: "user_banned" as const,
+        userId: who,
+        ...(actorUserId === undefined ? {} : { actorUserId }),
+        at: adapter.clock.now(),
+        expiresAt: adapter.clock.now() + 1,
+      });
+      const add = (tx: Transaction, actorUserId: string | undefined) => tx.insert("authEvents", event(userId, actorUserId));
+      // Values and missing fields interleaved, so neither insertion order nor the creation time alone gives the order.
+      const first = await adapter.transact(async (tx) => {
+        await tx.insert("authEvents", event("users:paging-a", undefined));
+        const b1 = await add(tx, "users:b");
+        const m1 = await add(tx, undefined);
+        const a1 = await add(tx, "users:a");
+        const m2 = await add(tx, undefined);
+        const a2 = await add(tx, "users:a");
+        const m3 = await add(tx, undefined);
+        await tx.insert("authEvents", event("users:paging-c", undefined));
+        return { b1, m1, a1, m2, a2, m3 };
+      });
+      adapter.clock.advance(1_000);
+      const second = await adapter.transact(async (tx) => ({ a3: await add(tx, "users:a"), m4: await add(tx, undefined), m5: await add(tx, undefined) }));
+      adapter.clock.advance(1_000);
+      const third = await adapter.transact(async (tx) => ({ m6: await add(tx, undefined), b2: await add(tx, "users:b") }));
+      const missing = [first.m1, first.m2, first.m3, second.m4, second.m5, third.m6];
+      const ascending = [...missing, first.a1, first.a2, second.a3, first.b1, third.b2];
+      const descending = [...ascending].reverse();
+      same(new Set(ascending).size, 11, "the distinct rows the case wrote");
+
+      const page = (order: "asc" | "desc", limit: number, after: string | undefined) =>
+        adapter.transact(async (tx) =>
+          (await tx.query("authEvents", "by_userId_actorUserId", after === undefined ? { eq: [userId], order, limit } : { eq: [userId], order, limit, after })).map((row) => row._id),
+        );
+      const walk = async (order: "asc" | "desc", limit: number, start: string | undefined, what: string): Promise<string[]> => {
+        const paged: string[] = [];
+        for (let pages = 0; pages <= ascending.length; pages += 1) {
+          const found = await page(order, limit, paged[paged.length - 1] ?? start);
+          check(found.length <= limit, `${what}: a page of ${found.length} rows with a limit of ${limit}`);
+          if (found.length === 0) break;
+          paged.push(...found);
+        }
+        same(new Set(paged).size, paged.length, `${what}: rows repeated`);
+        return paged;
+      };
+      for (const [order, expected] of [["asc", ascending], ["desc", descending]] as const) {
+        for (const limit of [1, 3, 5]) {
+          same(await walk(order, limit, undefined, `${order}, limit ${limit}`), expected, `the rows paged ${order} with a limit of ${limit}, from no cursor`);
+          for (const start of missing) {
+            const what = `${order}, limit ${limit}, after the missing-field row ${missing.indexOf(start) + 1}`;
+            same(await walk(order, limit, start, what), expected.slice(expected.indexOf(start) + 1), `the rows paged ${what}`);
+          }
+        }
+      }
+    });
+
     always("finds accounts by exact equality on loginLower and emailLower, ties in insertion order, and no row without the field", async () => {
       const adapter = createAdapter({});
       const now = adapter.clock.now();
