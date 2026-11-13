@@ -208,6 +208,7 @@ describe("the package root", () => {
         "ERROR_CODES",
         "AuthError",
         "github",
+        "google",
         "oauth2",
         "oidc",
         "evoHub",

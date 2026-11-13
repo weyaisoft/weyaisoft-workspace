@@ -18,6 +18,9 @@
 // hub's token route is called by an app's server, which sends no Origin, so it applies its own Origin rule (the
 // client's own origin, or none) after its body and client checks, instead of the allowedOrigins check.
 //
+// With passkeys on (ARC-0078) the table also holds the passkey paths, which are self-service routes in every respect,
+// and the storage wiring check adds the passkey operations.
+//
 // No decision here reads Sec-Fetch-Mode, Accept, Accept-Language or User-Agent; the handler itself reads only the
 // Origin header (and resolveClientAddress the proxy's two headers). Only Fetch types are used.
 //
@@ -26,7 +29,7 @@
 // which answers that provider with the origin of publicUrl as its client id and no secret.
 
 import { type ConnectionAddress, resolveClientAddress } from "../address/index.js";
-import { ADMIN_STORAGE_OPERATIONS, type AdminContext, type AdminRouteName, handleAdmin } from "../admin/index.js";
+import { ADMIN_PASSKEY_STORAGE_OPERATIONS, ADMIN_STORAGE_OPERATIONS, type AdminContext, type AdminRouteName, handleAdmin } from "../admin/index.js";
 import type { AuthConfig } from "../config/index.js";
 import type { AuthCookieJar } from "../cookies/index.js";
 import { AuthError, renderAuthError } from "../errors/index.js";
@@ -48,6 +51,7 @@ import {
   handleUnlinkAccount,
   type SelfServiceContext,
 } from "../selfservice/index.js";
+import { PASSKEY_STORAGE_OPERATIONS, type PasskeyRouteName, handlePasskeys } from "../selfservice/passkeys.js";
 import type { Storage } from "../storage/index.js";
 import type { AccessTokenVerifier } from "../tokens/index.js";
 import { type RefreshRouteContext, signOutRoute, tokenRoute } from "./refresh.js";
@@ -153,11 +157,15 @@ export function createHandler(pieces: HandlerPieces): AuthHandler {
   const adminRoutes = config.admins.userIds.length > 0;
   // With hub mode off the hub's paths are not in the table either: every method on them is not found.
   const hubRoutes = config.hub.enabled;
+  // With passkeys off the passkey paths are not in the table: every method on them is not found.
+  const passkeyRoutes = config.passkeys.enabled;
   const operations: readonly (keyof Storage)[] = [
     ...new Set<keyof Storage>([
       ...HANDLER_STORAGE_OPERATIONS,
       ...(adminRoutes ? ADMIN_STORAGE_OPERATIONS : []),
       ...(hubRoutes ? HUB_STORAGE_OPERATIONS : []),
+      ...(passkeyRoutes ? PASSKEY_STORAGE_OPERATIONS : []),
+      ...(adminRoutes && passkeyRoutes ? ADMIN_PASSKEY_STORAGE_OPERATIONS : []),
     ]),
   ];
   // The full paths whose every response carries the hub's headers.
@@ -183,7 +191,7 @@ export function createHandler(pieces: HandlerPieces): AuthHandler {
       return json(address.error);
     }
 
-    const match = matchPath(new URL(request.url), config.basePath, config.providers, adminRoutes, hubRoutes);
+    const match = matchPath(new URL(request.url), config.basePath, config.providers, adminRoutes, hubRoutes, passkeyRoutes);
     if (!match.found) return json(new AuthError("not_found"));
     const { route } = match;
     if (!route.methods.includes(request.method)) return json(new AuthError("method_not_allowed", { allow: route.methods }));
@@ -216,6 +224,8 @@ export function createHandler(pieces: HandlerPieces): AuthHandler {
     const refresh = (): RefreshRouteContext => ({ config, cookies, macKey, logger, storage, pipeline });
     const admin = (): AdminContext => ({ config, verifier: pieces.verifier, storage, clock, logger });
     const hub = (): HubRouteContext => ({ config, secrets, storage, cookies, macKey, logger, clock, addressHash });
+
+    const passkeys = (name: PasskeyRouteName): Promise<Response> => handlePasskeys(name, request, { ...selfService(), storage, cookies, flowKey, pipeline });
 
     switch (route.name) {
       case "start":
@@ -253,6 +263,16 @@ export function createHandler(pieces: HandlerPieces): AuthHandler {
         publicResponses.add(response);
         return response;
       }
+      case "passkeyRegisterOptions":
+      case "passkeyRegisterVerify":
+      case "passkeySignInOptions":
+      case "passkeySignInVerify":
+      case "passkeyReverifyOptions":
+      case "passkeyReverifyVerify":
+      case "passkeyList":
+      case "passkeyRename":
+      case "passkeyRemove":
+        return passkeys(route.name);
       default:
         return handleAdmin(route.name satisfies AdminRouteName, request, admin());
     }

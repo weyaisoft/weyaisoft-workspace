@@ -8,7 +8,8 @@
 // uat cookies together. Invariants: no cookie carrying a token is set unless the MAC and the signature both succeeded;
 // the session and refresh cookies are never set in different results; nothing is computed from a value the commit did
 // not return. The pipeline builds no Response: each route owns its status, body and other headers, and reads
-// everything it must send from the result.
+// everything it must send from the result. A passkey sign-in (ARC-0077) commits through passkeySignIn instead of
+// completeSignIn, with the assertion the route verified, and from the commit on is a sign-in like any other.
 
 import { type AuthConfig, isValidatedConfig } from "../config/validate.js";
 import type { AuthCookieJar } from "../cookies/index.js";
@@ -19,7 +20,16 @@ import { KeysError } from "../keys/set.js";
 import type { Logger } from "../log/index.js";
 import { accountSubject } from "../ratelimit/index.js";
 import { type AuthSecrets, SecretsError, type SigningKeyEntry, isAuthSecrets } from "../secrets/index.js";
-import type { CompleteSignInOutcome, ExchangeRefreshOutcome, IssuedSession, ReplacedSession, SignInProfile, Storage } from "../storage/operations.js";
+import type {
+  CompleteSignInOutcome,
+  ExchangeRefreshOutcome,
+  IssuedSession,
+  PasskeyAssertion,
+  PasskeySignInOutcome,
+  ReplacedSession,
+  SignInProfile,
+  Storage,
+} from "../storage/operations.js";
 import type { VerifiedCandidate } from "../storage/verified-candidate.js";
 import { type AccessTokenSigner, createAccessTokenSigner } from "../tokens/sign.js";
 
@@ -63,7 +73,18 @@ export interface SignInOperation {
   readonly replaced: ReplacedSession | null;
 }
 
-export type IssueOperation = RotationOperation | SignInOperation;
+/**
+ * A passkey sign-in: the assertion the route verified against the stored key (ARC-0077), the request's user agent and
+ * the session named in uat to replace, or null. The assertion's members are passed to passkeySignIn as read here.
+ */
+export interface PasskeySignInOperation {
+  readonly kind: "passkey_sign_in";
+  readonly assertion: PasskeyAssertion;
+  readonly userAgent: string;
+  readonly replaced: ReplacedSession | null;
+}
+
+export type IssueOperation = RotationOperation | SignInOperation | PasskeySignInOperation;
 
 /** Tokens were issued: the three signed-in cookies, and what POST {basePath}/token answers with. */
 export interface IssuedResult {
@@ -97,14 +118,16 @@ export type TransientResult =
   | { readonly kind: "transient"; readonly code: "signing_failed" | "unavailable"; readonly setCookie: readonly [] };
 
 /**
- * A sign-in that storage refused: a banned or deleted user, or a session id that already exists. It answers the
- * generic oauth_failed and the pipeline sets and clears no session, refresh or uat cookie, because a refused sign-in
- * must leave whoever is already signed in on that browser untouched; the callback clears only its own oauth cookie.
+ * A sign-in that storage refused: a banned or deleted user, or a session id that already exists; for a passkey
+ * sign-in also an unknown passkey or a user handle that is not its owner's (user_refused) and a counter that did not
+ * move forward (counter_regressed). It answers the generic oauth_failed and the pipeline sets and clears no session,
+ * refresh or uat cookie, because a refused sign-in must leave whoever is already signed in on that browser untouched;
+ * the route clears only its own ceremony cookie.
  */
 export interface RefusedResult {
   readonly kind: "refused";
   readonly code: "oauth_failed";
-  readonly reason: "user_refused" | "session_exists";
+  readonly reason: "user_refused" | "session_exists" | "counter_regressed";
   readonly setCookie: readonly [];
 }
 
@@ -182,7 +205,12 @@ function readContext(ctx: PipelineContext, kind: IssueOperation["kind"]): Contex
   if (!isValidatedConfig(config)) throw fault("ctx.config", "the object validateConfig returned");
   if (!isAuthSecrets(secrets)) throw fault("ctx.secrets", "the auth-role object from fromEnv");
   if (storage === null || typeof storage !== "object") throw fault("ctx.storage", "a storage adapter");
-  const operations = kind === "rotation" ? (["exchangeRefresh"] as const) : (["completeSignIn", "revokeSession"] as const);
+  const operations =
+    kind === "rotation"
+      ? (["exchangeRefresh"] as const)
+      : kind === "passkey_sign_in"
+        ? (["passkeySignIn", "revokeSession"] as const)
+        : (["completeSignIn", "revokeSession"] as const);
   for (const name of operations) requireFunction((storage as Record<string, unknown>)[name], `ctx.storage.${name}`);
   if (cookies === null || typeof cookies !== "object") throw fault("ctx.cookies", "the jar createCookies returned");
   requireFunction((cookies as Record<string, unknown>).signedIn, "ctx.cookies.signedIn");
@@ -210,7 +238,35 @@ function readContext(ctx: PipelineContext, kind: IssueOperation["kind"]): Contex
 
 type Operation =
   | { readonly kind: "rotation"; readonly sessionId: string; readonly candidates: readonly VerifiedCandidate[] }
-  | { readonly kind: "sign_in"; readonly profile: SignInProfile; readonly userAgent: string; readonly replaced: ReplacedSession | null };
+  | { readonly kind: "sign_in"; readonly profile: SignInProfile; readonly userAgent: string; readonly replaced: ReplacedSession | null }
+  | { readonly kind: "passkey_sign_in"; readonly assertion: PasskeyAssertion; readonly userAgent: string; readonly replaced: ReplacedSession | null };
+
+/** The session named in uat to replace at a sign-in, each member read once: null, or the session id and candidates. */
+function readReplaced(given: unknown): ReplacedSession | null {
+  if (given === null) return null;
+  if (typeof given !== "object") throw fault("op.replaced", "null or the non-empty result of verifiedCandidates");
+  const source = given as Record<string, unknown>;
+  return Object.freeze({
+    sessionId: requireSessionId(source.sessionId, "op.replaced.sessionId"),
+    candidates: requireCandidates(source.candidates, "op.replaced.candidates"),
+  });
+}
+
+/** A passkey sign-in's assertion, each member read once into a copy; storage checks each value's form again. */
+function readPasskeyAssertion(given: unknown): PasskeyAssertion {
+  if (given === null || typeof given !== "object") throw fault("op.assertion", "the verified assertion");
+  const source = given as Record<string, unknown>;
+  const credentialIdHash = requireString(source.credentialIdHash, "op.assertion.credentialIdHash");
+  const signCount: unknown = source.signCount;
+  const backupEligible: unknown = source.backupEligible;
+  const backedUp: unknown = source.backedUp;
+  const userHandle: unknown = source.userHandle;
+  if (typeof signCount !== "number") throw fault("op.assertion.signCount", "a number");
+  if (typeof backupEligible !== "boolean") throw fault("op.assertion.backupEligible", "true or false");
+  if (typeof backedUp !== "boolean") throw fault("op.assertion.backedUp", "true or false");
+  if (userHandle !== null && typeof userHandle !== "string") throw fault("op.assertion.userHandle", "a string or null");
+  return Object.freeze({ credentialIdHash, signCount, backupEligible, backedUp, userHandle });
+}
 
 /** Reads each member of op once and checks it; the storage operation receives these copies. */
 function readOperation(op: IssueOperation): Operation {
@@ -222,7 +278,13 @@ function readOperation(op: IssueOperation): Operation {
     const candidates = requireCandidates(rotation.candidates, "op.candidates");
     return { kind, sessionId, candidates };
   }
-  if (kind !== "sign_in") throw fault("op.kind", "rotation or sign_in");
+  if (kind === "passkey_sign_in") {
+    const passkey = op as PasskeySignInOperation;
+    const assertion = readPasskeyAssertion(passkey.assertion);
+    const userAgent = requireString(passkey.userAgent, "op.userAgent");
+    return { kind, assertion, userAgent, replaced: readReplaced(passkey.replaced) };
+  }
+  if (kind !== "sign_in") throw fault("op.kind", "rotation, sign_in or passkey_sign_in");
   const signIn = op as SignInOperation;
   const given: unknown = signIn.profile;
   if (given === null || typeof given !== "object") throw fault("op.profile", "the provider's profile");
@@ -244,17 +306,7 @@ function readOperation(op: IssueOperation): Operation {
     ...(emailVerified === undefined ? {} : { emailVerified }),
   });
   const userAgent = requireString(signIn.userAgent, "op.userAgent");
-  const replacedGiven: unknown = signIn.replaced;
-  let replaced: ReplacedSession | null = null;
-  if (replacedGiven !== null) {
-    if (typeof replacedGiven !== "object") throw fault("op.replaced", "null or the non-empty result of verifiedCandidates");
-    const replacedSource = replacedGiven as Record<string, unknown>;
-    replaced = Object.freeze({
-      sessionId: requireSessionId(replacedSource.sessionId, "op.replaced.sessionId"),
-      candidates: requireCandidates(replacedSource.candidates, "op.replaced.candidates"),
-    });
-  }
-  return { kind, profile, userAgent, replaced };
+  return { kind, profile, userAgent, replaced: readReplaced(signIn.replaced) };
 }
 
 // ---- Results ----
@@ -273,8 +325,8 @@ function wholeSecondsLeft(msLeft: number): number {
 }
 
 /**
- * Runs the four steps of ARC-0034 for a rotation (the handshake and POST {basePath}/token) or a sign-in (the
- * callback), and returns everything the response must carry. It never retries the signer and never throws for a
+ * Runs the four steps of ARC-0034 for a rotation (the handshake and POST {basePath}/token), a sign-in (the callback)
+ * or a passkey sign-in (POST {basePath}/passkeys/signin/verify), and returns everything the response must carry. It never retries the signer and never throws for a
  * refusal or a failure, an adapter fault included: a storage operation that throws, or resolves to anything but an
  * outcome the storage interface names, is the transient unavailable. It throws in two cases only: an argument fault
  * in ctx or op, a TypeError naming the member, before the preflight; and an error from the key loader that is neither
@@ -312,19 +364,21 @@ export async function issueSession(ctx: PipelineContext, op: IssueOperation): Pr
 
   // (2) Commit: exactly one storage operation, given only ids and hashes. A throw is a storage failure: transient,
   // with no cookie (unavailable, ARC-0026).
-  let committed: ExchangeRefreshOutcome | CompleteSignInOutcome;
+  let committed: ExchangeRefreshOutcome | CompleteSignInOutcome | PasskeySignInOutcome;
   try {
     committed =
       operation.kind === "rotation"
         ? await storage.exchangeRefresh(operation.sessionId, operation.candidates, newNonceHash)
-        : await storage.completeSignIn(
-            operation.profile,
-            signInSubject as string,
-            operation.userAgent,
-            operation.replaced,
-            newSessionId(),
-            newNonceHash,
-          );
+        : operation.kind === "passkey_sign_in"
+          ? await storage.passkeySignIn(operation.assertion, operation.userAgent, operation.replaced, newSessionId(), newNonceHash)
+          : await storage.completeSignIn(
+              operation.profile,
+              signInSubject as string,
+              operation.userAgent,
+              operation.replaced,
+              newSessionId(),
+              newNonceHash,
+            );
   } catch {
     logger("pipeline.commit_failed", "unavailable");
     return transient("unavailable");
@@ -353,8 +407,14 @@ export async function issueSession(ctx: PipelineContext, op: IssueOperation): Pr
       return terminal(cookies, committed.outcome);
     case "user_refused":
     case "session_exists":
+    case "counter_regressed":
       logger("pipeline.refused", "oauth_failed");
       return Object.freeze({ kind: "refused", code: "oauth_failed", reason: committed.outcome, setCookie: NO_COOKIES });
+    case "refused":
+      // passkeySignIn's refusal: no passkey with that hash, a handle that is not its owner's, or a banned or deleted
+      // user. Answered as completeSignIn's user_refused is, so none is told apart from the others.
+      logger("pipeline.refused", "oauth_failed");
+      return Object.freeze({ kind: "refused", code: "oauth_failed", reason: "user_refused", setCookie: NO_COOKIES });
     default:
       // An outcome the storage interface does not define: a fault in the adapter, treated as a storage failure.
       logger("pipeline.commit_failed", "unavailable");

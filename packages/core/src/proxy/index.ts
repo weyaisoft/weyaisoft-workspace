@@ -99,7 +99,7 @@ export function createAuthProxy<C = unknown>(
   const secretText = base64urlEncode(secrets.proxySecret());
   const { basePath, publicUrl, signInUrl } = config;
   const names = createCookies(config).names;
-  const cookieNames: ReadonlySet<string> = new Set([names.session, names.refresh, names.uat, names.oauth]);
+  const cookieNames: ReadonlySet<string> = new Set([names.session, names.refresh, names.uat, names.oauth, names.passkey]);
   const render = (code: ErrorCode): Response =>
     renderAuthError(new AuthError(code), { navigation: false, publicUrl, signInUrl });
 

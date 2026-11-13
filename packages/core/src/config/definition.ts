@@ -70,7 +70,7 @@ export interface SettingDefinition {
 }
 
 /**
- * The eleven rate-limit buckets and their defaults (ARC-0011, REQ-0019, ARC-0051). Each name is the setting
+ * The twelve rate-limit buckets and their defaults (ARC-0011, REQ-0019, ARC-0051, ARC-0078). Each name is the setting
  * rateLimits.<name>.{limit, windowSeconds} and the prefix of the bucket's storage keys.
  */
 export interface RateLimitBucketDefinition {
@@ -146,6 +146,12 @@ export const RATE_LIMIT_BUCKETS = Object.freeze([
     limit: 20,
     windowSeconds: 600,
     doc: "Refused requests to the hub's `POST {basePath}/oidc/token` per client (the app's origin) and client address, in hub mode only; a request whose client the allowed-sites rule refuses counts per client address alone. Only a refusal counts, so a code exchanged correctly never does.",
+  }),
+  Object.freeze({
+    bucket: "passkey_signin",
+    limit: 20,
+    windowSeconds: 600,
+    doc: "Passkey sign-in completions (`POST {basePath}/passkeys/signin/verify`) per client address, each one counted before the passkey is checked, so a run of guesses from one address is stopped; only while `passkeys.enabled` is true.",
   }),
 ] as const satisfies readonly RateLimitBucketDefinition[]);
 

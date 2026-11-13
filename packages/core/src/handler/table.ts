@@ -4,12 +4,15 @@
 // as the request URL's parser wrote it: no trailing slash, no doubled slash, no percent-encoded segment and no other
 // letter case reaches a route, and a route that reads no query refuses a path that carries one. The provider routes
 // exist only for a provider id the config lists, compared exactly, and hand the route the config's own provider
-// object. The nine admin paths (ARC-0046) exist only when the caller says the admins list is not empty, and the hub's
-// three paths (ARC-0051) only when it says hub mode is on; otherwise they are a path the table does not list, for
-// every method. Nothing here reads a header.
+// object. The nine admin paths (ARC-0046) exist only when the caller says the admins list is not empty, the hub's
+// three paths (ARC-0051) only when it says hub mode is on, and the nine passkey paths (ARC-0078) only when it says
+// passkeys are on, with the admin's passkey removal only when both admins and passkeys are; otherwise they are a path
+// the table does not list, for every method. Passkey paths take every id in the JSON body, never in the path. Nothing
+// here reads a header.
 
 import type { AdminRouteName } from "../admin/index.js";
 import type { ConfigProvider } from "../config/index.js";
+import type { PasskeyRouteName } from "../selfservice/passkeys.js";
 
 /** The routes, by the function each one runs. */
 export type RouteName =
@@ -29,7 +32,8 @@ export type RouteName =
   | "hubAuthorize"
   | "hubToken"
   | "hubDiscovery"
-  | AdminRouteName;
+  | AdminRouteName
+  | PasskeyRouteName;
 
 /** One path of the table: the route it runs, its methods (the Allow header of a 405) and whether it reads a query. */
 export interface RouteEntry {
@@ -72,6 +76,25 @@ const ADMIN: ReadonlyMap<string, RouteEntry> = new Map([
   ["/admin/sessions/revoke-all", entry("adminRevokeAll", POST, false)],
 ]);
 
+/** The admin's passkey removal, relative to basePath: listed only when the admin paths and the passkey paths both are. */
+const ADMIN_PASSKEYS: ReadonlyMap<string, RouteEntry> = new Map([["/admin/user/passkeys/remove", entry("adminRemovePasskey", POST, false)]]);
+
+/**
+ * The passkey paths (ARC-0078), each relative to basePath: the ceremonies' options and verify POSTs, the list, rename
+ * and remove. None reads a query.
+ */
+const PASSKEYS: ReadonlyMap<string, RouteEntry> = new Map([
+  ["/passkeys/register/options", entry("passkeyRegisterOptions", POST, false)],
+  ["/passkeys/register/verify", entry("passkeyRegisterVerify", POST, false)],
+  ["/passkeys/signin/options", entry("passkeySignInOptions", POST, false)],
+  ["/passkeys/signin/verify", entry("passkeySignInVerify", POST, false)],
+  ["/passkeys/reverify/options", entry("passkeyReverifyOptions", POST, false)],
+  ["/passkeys/reverify/verify", entry("passkeyReverifyVerify", POST, false)],
+  ["/passkeys", entry("passkeyList", GET, false)],
+  ["/passkeys/rename", entry("passkeyRename", POST, false)],
+  ["/passkeys/remove", entry("passkeyRemove", POST, false)],
+]);
+
 /**
  * The hub's paths (ARC-0051), each relative to basePath: authorize, a navigation that reads its query; token, a POST
  * with a form body and no query; and the discovery document.
@@ -103,15 +126,28 @@ const NOT_FOUND: PathMatch = Object.freeze({ found: false });
  * Matches the request URL's path against the table under `basePath`. A path outside basePath, basePath itself, a path
  * the table does not list, a provider segment that is not exactly one of `providers`' ids, and a query on a route
  * that reads none are all the same not found. The admin paths are listed only when `adminRoutes` is true, which the
- * handler passes when admins.userIds is not empty, and the hub's only when `hubRoutes` is true, which it passes when
- * hub.enabled is true.
+ * handler passes when admins.userIds is not empty, the hub's only when `hubRoutes` is true, which it passes when
+ * hub.enabled is true, and the passkey paths only when `passkeyRoutes` is true, which it passes when passkeys.enabled
+ * is true.
  */
-export function matchPath(url: URL, basePath: string, providers: readonly ConfigProvider[], adminRoutes = false, hubRoutes = false): PathMatch {
+export function matchPath(
+  url: URL,
+  basePath: string,
+  providers: readonly ConfigProvider[],
+  adminRoutes = false,
+  hubRoutes = false,
+  passkeyRoutes = false,
+): PathMatch {
   const { pathname } = url;
   if (!pathname.startsWith(`${basePath}/`)) return NOT_FOUND;
   const rest = pathname.slice(basePath.length);
 
-  let route = FIXED.get(rest) ?? (adminRoutes ? ADMIN.get(rest) : undefined) ?? (hubRoutes ? HUB.get(rest) : undefined);
+  let route =
+    FIXED.get(rest) ??
+    (adminRoutes ? ADMIN.get(rest) : undefined) ??
+    (hubRoutes ? HUB.get(rest) : undefined) ??
+    (passkeyRoutes ? PASSKEYS.get(rest) : undefined) ??
+    (adminRoutes && passkeyRoutes ? ADMIN_PASSKEYS.get(rest) : undefined);
   let provider: ConfigProvider | null = null;
   if (route === undefined) {
     const parts = rest.split("/");

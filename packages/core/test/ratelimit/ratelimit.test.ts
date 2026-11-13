@@ -493,8 +493,8 @@ describe("the redirect_fallback pair", () => {
 });
 
 describe("the helpers", () => {
-  it("bucketKey gives bucket:subject for each of the eleven names and refuses any other name or an empty subject", () => {
-    expect(RATE_LIMIT_BUCKETS.map((definition) => definition.bucket)).toHaveLength(11);
+  it("bucketKey gives bucket:subject for each of the twelve names and refuses any other name or an empty subject", () => {
+    expect(RATE_LIMIT_BUCKETS.map((definition) => definition.bucket)).toHaveLength(12);
     for (const { bucket } of RATE_LIMIT_BUCKETS) expect(bucketKey(bucket, "x")).toBe(`${bucket}:x`);
     const subject = "private-subject-text-98765";
     for (const bad of ["refresh", "handshake", "signout", "reverify", "start", "refresh_refusal_session", "", "Callback_refusal", "Token"]) {
@@ -556,7 +556,7 @@ describe("the helpers", () => {
 
   it("callback_refusal ignores successes: no helper counts one into it, and only the per-address buckets are accepted", async () => {
     expect(Object.keys(ratelimitModule).sort()).toEqual(["ADDRESS_BUCKETS", "accountSubject", "bucketKey", "checkAddressBuckets", "clientAddressSubject", "countRefusal"]);
-    expect([...ADDRESS_BUCKETS]).toEqual(["redirect_fallback", "callback_refusal", "self_read", "authorize", "token"]);
+    expect([...ADDRESS_BUCKETS]).toEqual(["redirect_fallback", "callback_refusal", "self_read", "authorize", "token", "passkey_signin"]);
     const adapter = makeAdapter();
     const rateLimits = settings();
     for (const bucket of ["sign_in_account", "session_refresh", "self_service", "redirect_fallback_site", "refresh", "handshake"]) {
@@ -578,7 +578,7 @@ describe("the helpers", () => {
   });
 
   // token is the hub's token route (ARC-0051), counting its refusals; the refresh exchange at {basePath}/token has none.
-  it("has exactly the eleven bucket names, none for the handshake, the refresh exchange, sign-out or reverify start", () => {
+  it("has exactly the twelve bucket names, none for the handshake, the refresh exchange, sign-out or reverify start", () => {
     expect(RATE_LIMIT_BUCKETS.map((definition) => definition.bucket).sort()).toEqual(
       [
         "admin_read",
@@ -592,6 +592,7 @@ describe("the helpers", () => {
         "sign_in_account",
         "authorize",
         "token",
+        "passkey_signin",
       ].sort(),
     );
   });
