@@ -3,7 +3,8 @@
 // authConfigProvider, served by the pinned local backend, and checked where convex-test cannot reach: the environment
 // as Convex really gives it, crypto that is refused in queries and mutations, the row limits, the cleanup batch, token
 // acceptance through the data-URI JWKS, key pickup without a push, fetch features and how the runtime passes requests
-// and responses. The global setup started the backend and pushed the fixture; the cases run in order.
+// and responses, and how getUserIdentity hands over the organisation claim o (TST-0130). The global setup started the
+// backend and pushed the fixture; the cases run in order.
 //
 // The backend's instance secret is on its command line for the length of a run, because the binary takes it no other
 // way; it is random per run and guards a throwaway backend that listens on 127.0.0.1 only.
@@ -138,7 +139,7 @@ async function tokenSignedBy(pair: KeyPair): Promise<string> {
 }
 
 /** What getEvoIdentity returns for IDENTITY, its keys in sorted order as presented() writes them. */
-const EXPECTED_IDENTITY = { name: IDENTITY.displayName, picture: IDENTITY.avatarUrl, sessionId: IDENTITY.sessionId, userId: IDENTITY.userId };
+const EXPECTED_IDENTITY = { name: IDENTITY.displayName, organization: null, picture: IDENTITY.avatarUrl, sessionId: IDENTITY.sessionId, userId: IDENTITY.userId };
 
 /** What ctx.auth made of a token: the identity getEvoIdentity returned, or the refusal's first line. */
 async function presented(token: string): Promise<string> {
@@ -289,6 +290,37 @@ describe("the real package on a local Convex backend", () => {
     expect(await accepted(await tokenSignedBy(environment.foreign)), "a token signed by a key outside the set is accepted").toBe(false);
   });
 
+  it("TST-0130: hands over o as dotted keys, and getEvoIdentity, hasPermission and requireMembership read it; requireMembership refuses at once after a removal", async () => {
+    const fixture = (await client().mutation(api.probes.organizationFixture, {})) as { memberId: string; organizationId: string };
+    const organization = { id: fixture.organizationId, slug: "acme-research", role: "member" };
+    const response = await fetch(site("/probe/token"), {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ...IDENTITY, userId: fixture.memberId, organization }),
+    });
+    expect(response.status).toBe(200);
+    const { accessToken } = (await response.json()) as { accessToken: string };
+
+    // What the runtime hands over: three dotted keys and no o member (docs/spikes/convex.md, the o claim).
+    const raw = (await client(accessToken).query(api.probes.rawIdentity, {})) as Record<string, unknown>;
+    expect(Object.keys(raw).filter((key) => key === "o" || key.startsWith("o."))).toEqual(["o.id", "o.rol", "o.slg"]);
+    expect([raw["o.id"], raw["o.slg"], raw["o.rol"]]).toEqual([fixture.organizationId, "acme-research", "member"]);
+
+    type Seen = { organization: unknown; canRead: boolean; required: unknown };
+    const seen = async (): Promise<Seen> => (await client(accessToken).query(api.probes.organizationWhoami, { organizationId: fixture.organizationId })) as Seen;
+    const before = await seen();
+    expect(before.organization).toEqual({ ...organization, permissions: ["org:memberships:read", "docs:read"] });
+    expect(before.canRead).toBe(true);
+    expect(before.required).toEqual({ membership: { organizationId: fixture.organizationId, userId: fixture.memberId, role: "member", permissions: ["org:memberships:read", "docs:read"] } });
+
+    await client().mutation(api.probes.removeFixtureMember, { organizationId: fixture.organizationId, userId: fixture.memberId });
+    const after = await seen();
+    // The claim still says member until the token is replaced; the component no longer does.
+    expect(after.organization).toEqual(before.organization);
+    expect(after.canRead).toBe(true);
+    expect(after.required).toEqual({ refused: "forbidden" });
+  });
+
   it("TST-0107: the hub's own deployment refuses an id_token signed with its key as a Bearer token, and accepts its live session's access token", async () => {
     const response = await fetch(site("/probe/hub-tokens"), { method: "POST" });
     expect(response.status).toBe(200);
@@ -316,7 +348,7 @@ describe("the real package on a local Convex backend", () => {
     const access = await seenWith(tokens.accessToken);
     expect(access, "the live session's access token").toEqual({
       identity: { issuer: hubConfig.publicUrl, subject: tokens.userId, sid: tokens.sessionId },
-      evo: { userId: tokens.userId, sessionId: tokens.sessionId, name: "Hub User", picture: null },
+      evo: { userId: tokens.userId, sessionId: tokens.sessionId, name: "Hub User", picture: null, organization: null },
     });
 
     // The id_token: aud is a client's origin, never the hub's appId, so no provider of the deployment accepts it.

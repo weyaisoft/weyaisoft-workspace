@@ -77,7 +77,9 @@ export type SelfAccount = Readonly<Pick<AccountFields, "provider" | "providerUse
  * carries, and the claim inputs (user id, name, picture) with the session's expiry for each cookie's Max-Age.
  * Field names and types are those of the session and user records; `expiresAt` is milliseconds since the epoch.
  * `createdAt` is the session row's createdAt in milliseconds since the epoch: the sign-in time, which uat carries
- * in whole seconds, unchanged for the life of the session.
+ * in whole seconds, unchanged for the life of the session. `organization` is the session's active organisation as the
+ * same operation read it from storage (ARC-0083): its id and slug and the member's role key, or null when the session
+ * has none or the user is no longer a member of it.
  */
 export interface IssuedSession<Generation extends number = number> {
   readonly sessionId: string;
@@ -87,6 +89,7 @@ export interface IssuedSession<Generation extends number = number> {
   readonly avatarUrl: string | null;
   readonly expiresAt: number;
   readonly createdAt: number;
+  readonly organization: { readonly id: string; readonly slug: string; readonly role: string } | null;
 }
 
 export type CompleteSignInOutcome =
@@ -618,6 +621,17 @@ export type ListMyOrganizationsOutcome =
   | { readonly outcome: "found"; readonly organizations: readonly MyOrganizationEntry[]; readonly truncated: boolean }
   | { readonly outcome: "not_found" };
 
+/**
+ * setActiveOrganization's answer. `set`: the session's activeOrganizationId and the user's lastActiveOrganizationId now
+ * name the organisation, or are cleared for null; `organization` is what the next token carries. `not_found`: no such
+ * organisation, or the user is not a live member of it; nothing is written. `not_live`: the session is missing or not
+ * live; nothing is written.
+ */
+export type SetActiveOrganizationOutcome =
+  | { readonly outcome: "set"; readonly organization: { readonly id: string; readonly slug: string; readonly role: string } | null }
+  | { readonly outcome: "not_found" }
+  | { readonly outcome: "not_live" };
+
 export type OrganizationPage = { readonly organizations: readonly OrganizationView[]; readonly nextCursor: string | null };
 
 export type AdminListOrganizationsOutcome =
@@ -791,6 +805,12 @@ export interface Operations {
   listMyOrganizations(tx: Transaction, userId: string, policy: OrganizationPolicy): Promise<ListMyOrganizationsOutcome>;
   /** The user's membership of the organisation with its permissions now, or null. */
   getMembership(tx: Transaction, organizationId: string, userId: string, policy: OrganizationPolicy): Promise<MembershipView | null>;
+  /**
+   * Sets or clears the active organisation of the live session `sessionId` (ARC-0083): the session's user must be a live
+   * member of the organisation; null clears it. Writes the session's activeOrganizationId and the user's
+   * lastActiveOrganizationId together.
+   */
+  setActiveOrganization(tx: Transaction, sessionId: string, organizationId: string | null): Promise<SetActiveOrganizationOutcome>;
   /** Replaces the organisation's publicMetadata (server API only). */
   setOrganizationPublicMetadata(tx: Transaction, organizationId: string, metadata: Metadata): Promise<SetMetadataOutcome>;
   /** Replaces the organisation's privateMetadata (server API only). */
@@ -856,6 +876,7 @@ export const OPERATION_NAMES = Object.freeze([
   "listMembers",
   "listMyOrganizations",
   "getMembership",
+  "setActiveOrganization",
   "setOrganizationPublicMetadata",
   "setOrganizationPrivateMetadata",
   "adminListOrganizations",

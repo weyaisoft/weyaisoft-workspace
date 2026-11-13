@@ -180,6 +180,7 @@ describe("component boundary", () => {
         "setMemberRole",
         "removeMember",
         "leaveOrganization",
+        "setActiveOrganization",
         "setOrganizationPublicMetadata",
         "setOrganizationPrivateMetadata",
       ].map((name) => [name, "public mutation" as const]),
@@ -361,7 +362,7 @@ describe("committed _generated files", () => {
         (expected[name] ??= {})[exportName] = [`${value.isMutation ? "mutation" : "query"} internal`, normal(typeOf(JSON.parse(value.exportArgs())))];
       }
     }
-    expect(Object.keys(expected.mutations ?? {}).length).toBe(32);
+    expect(Object.keys(expected.mutations ?? {}).length).toBe(33);
     expect(Object.keys(expected.queries ?? {}).length).toBe(17);
     expect(generatedFunctions()).toEqual(expected);
   });

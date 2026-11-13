@@ -21,6 +21,7 @@ import type { SessionDoc, UserDoc } from "../records.js";
 import type { Transaction } from "../transaction.js";
 import type { VerifiedCandidate } from "../verified-candidate.js";
 import { matchRefresh, sessionIsLive } from "./match.js";
+import { type ActiveOrganization, activeOrganizationOf, sessionOrganization } from "./active-organization.js";
 import { ensureSessionSweep, purgeAfter, writeRevocation, writeSessionEvents } from "./purge.js";
 import { hitRateLimit } from "./ratelimit.js";
 
@@ -46,9 +47,12 @@ export interface NewSession {
   readonly nonceHash: string;
 }
 
-/** createSession's result: the inserted row, or a refusal because a session with that id already exists. */
+/**
+ * createSession's result: the inserted row with the active organisation it starts with, or a refusal because a session
+ * with that id already exists.
+ */
 export type CreateSessionResult =
-  | { readonly outcome: "created"; readonly session: SessionDoc }
+  | { readonly outcome: "created"; readonly session: SessionDoc; readonly organization: ActiveOrganization | null }
   | { readonly outcome: "session_exists" };
 
 // A wrong argument is a fault in the calling code, never request input, so it throws before anything is read and the
@@ -80,8 +84,10 @@ function requireCandidates(candidates: unknown, caller: string): asserts candida
  * plus authEvents.retentionSeconds, eventsUntil createdAt plus that retention (the expiresAt of the sign_in event that
  * sign-in records for this session in the same operation, and later than any other event's, since none names the
  * session before it exists), generation 0 and the first token's nonce hash as the only current one; then makes
- * sure a session sweep is pending (ensureSessionSweep). A session id that already exists is refused with
- * `session_exists` before the insert, so the caller never meets the unique index's error. Records no event and counts
+ * sure a session sweep is pending (ensureSessionSweep). The session starts at the user's lastActiveOrganizationId while
+ * the user is still a member of that organisation, and with no active organisation otherwise (ARC-0083). A session id
+ * that already exists is refused with `session_exists` before the insert, so the caller never meets the unique index's
+ * error. Records no event and counts
  * no bucket: those belong to sign-in. sessionId, userId and nonceHash must be non-empty strings and userAgent a string,
  * possibly empty; anything else is a TypeError naming the field. The user agent is stored as given, with no cut: the
  * 256-character cut is the route's on the way out, and any bound on what is stored belongs to sign-in.
@@ -96,6 +102,8 @@ export async function createSession(tx: Transaction, input: NewSession): Promise
 
   const [existing] = await tx.query("sessions", "by_sessionId", { eq: [sessionId], limit: 1 });
   if (existing !== undefined) return { outcome: "session_exists" };
+  const user = await tx.get("users", userId);
+  const organization = user === null ? null : await activeOrganizationOf(tx, user.lastActiveOrganizationId, user);
   const now = tx.now();
   const expiresAt = now + tx.settings.sessionLifetimeSeconds * 1000;
   const id = await tx.insert("sessions", {
@@ -109,15 +117,19 @@ export async function createSession(tx: Transaction, input: NewSession): Promise
     userAgent,
     currentGeneration: 0,
     currentNonceHashes: [nonceHash],
+    ...(organization === null ? {} : { activeOrganizationId: organization.id }),
   });
   await ensureSessionSweep(tx);
   const session = await tx.get("sessions", id);
   if (session === null) throw new Error("createSession: the inserted session cannot be read back");
-  return { outcome: "created", session };
+  return { outcome: "created", session, organization };
 }
 
-/** The claim inputs of ARC-0034 step 2 for a success on `generation`. */
-function issued(session: SessionDoc, user: UserDoc, generation: number): IssuedSession {
+/**
+ * The claim inputs of ARC-0034 step 2 for a success on `generation`, with the session's active organisation read now
+ * (sessionOrganization), so a removed member's next token carries none and a changed role or slug is carried.
+ */
+async function issued(tx: Transaction, session: SessionDoc, user: UserDoc, generation: number): Promise<IssuedSession> {
   return {
     sessionId: session.sessionId,
     generation,
@@ -126,6 +138,7 @@ function issued(session: SessionDoc, user: UserDoc, generation: number): IssuedS
     avatarUrl: user.avatarUrl,
     expiresAt: session.expiresAt,
     createdAt: session.createdAt,
+    organization: await sessionOrganization(tx, session, user),
   };
 }
 
@@ -186,11 +199,11 @@ export async function exchangeRefresh(
       currentGeneration: generation,
       lastActiveAt: now,
     });
-    return { outcome: "rotated", ...issued(session, user, generation) };
+    return { outcome: "rotated", ...(await issued(tx, session, user, generation)) };
   }
 
   await writeSessionEvents(tx, session, [{ type: "refresh_grace_reuse" }], { currentNonceHashes: [...session.currentNonceHashes, newNonceHash] });
-  return { outcome: "grace", ...issued(session, user, session.currentGeneration) };
+  return { outcome: "grace", ...(await issued(tx, session, user, session.currentGeneration)) };
 }
 
 /**

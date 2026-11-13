@@ -24,6 +24,9 @@
 //   memberships and invitations in batches of at most ORGANIZATION_CLEANUP_BATCH_SIZE through organizationCleanupBatch,
 //   the scheduled-job pattern of the user deletion (ARC-0036). A membership whose organisation row is missing is
 //   never read as a membership.
+// - The active organisation is per session (ARC-0083). setActiveOrganization sets it for a live member; every
+//   operation that issues a token reads it again with sessionOrganization, so a removal or a role change reaches the
+//   next token, and a membership that is gone clears it.
 //
 // Each event carries the organisation's id and the user it is about. No webhook fires and no hook runs. Every time is
 // tx.now(). A wrong argument is a fault in the calling code, never request input, so it throws a TypeError naming the
@@ -50,6 +53,7 @@ import type {
   OrganizationPolicy,
   OrganizationView,
   RemoveMemberOutcome,
+  SetActiveOrganizationOutcome,
   SetMemberRoleOutcome,
   SetMetadataOutcome,
   UpdateOrganizationOutcome,
@@ -68,6 +72,8 @@ import {
 import type { IndexRange, Patch, Transaction } from "../transaction.js";
 import { fromBase64url, metadataCopy, toBase64url } from "./admin.js";
 import { recordEvent } from "./audit.js";
+import { activeOrganizationOf } from "./active-organization.js";
+import { sessionIsLive } from "./match.js";
 import { hitRateLimit } from "./ratelimit.js";
 
 /** The most rows one organizationCleanupBatch run deletes (ARC-0087, ARC-0036). */
@@ -799,6 +805,37 @@ export async function getMembership(tx: Transaction, organizationId: string, use
     createdAt: membership.createdAt,
     updatedAt: membership.updatedAt,
   };
+}
+
+const NOT_LIVE = Object.freeze({ outcome: "not_live" } as const);
+
+/**
+ * Sets the active organisation of the live session `sessionId` (ARC-0083, REQ-0141). A missing or ended session is
+ * `not_live`. For an organisation id, the session's user must be a live member of it, read now; otherwise `not_found`
+ * and nothing is written. Then the session's activeOrganizationId and the user's lastActiveOrganizationId both name it,
+ * or for null both are cleared. The user row's updatedAt does not change and no hook or webhook runs: the field is
+ * where the user's next session starts, not part of the user's profile. Records no event.
+ */
+export async function setActiveOrganization(tx: Transaction, sessionId: string, organizationId: string | null): Promise<SetActiveOrganizationOutcome> {
+  const caller = "setActiveOrganization";
+  const id = requireNonEmptyString(sessionId, caller, "sessionId");
+  const orgId = organizationId === null ? null : requireNonEmptyString(organizationId, caller, "organizationId");
+
+  const [session] = await tx.query("sessions", "by_sessionId", { eq: [id], limit: 1 });
+  if (session === undefined) return NOT_LIVE;
+  const user = await tx.get("users", session.userId);
+  if (user === null || !sessionIsLive(user, session, tx.now())) return NOT_LIVE;
+
+  if (orgId === null) {
+    if (session.activeOrganizationId !== undefined) await tx.patch("sessions", session._id, { activeOrganizationId: undefined });
+    if (user.lastActiveOrganizationId !== undefined) await tx.patch("users", user._id, { lastActiveOrganizationId: undefined });
+    return { outcome: "set", organization: null };
+  }
+  const organization = await activeOrganizationOf(tx, orgId, user);
+  if (organization === null) return NOT_FOUND;
+  if (session.activeOrganizationId !== organization.id) await tx.patch("sessions", session._id, { activeOrganizationId: organization.id });
+  if (user.lastActiveOrganizationId !== organization.id) await tx.patch("users", user._id, { lastActiveOrganizationId: organization.id });
+  return { outcome: "set", organization };
 }
 
 async function setOrganizationMetadata(

@@ -5,6 +5,11 @@
 // whether the page renders signed in, signed out, or sends the browser to the handshake. It holds only the public
 // keys, mints nothing and rotates nothing. The refresh cookie's Path keeps it off page routes; getAuth never reads,
 // returns or forwards a refresh value even when one arrives.
+//
+// With organisations on, the signed-in state also carries the active organisation from the token's o claim, its
+// permissions worked out from the role through this config's organizations.roles (ARC-0088); hasPermission answers
+// from it. A claim is up to one access-token lifetime old: server code that must not trust that reads storage through
+// the server API instead. Evo Auth's own routes never decide from the claim.
 
 import { type AuthConfig, isValidatedConfig } from "../config/index.js";
 import { createCookies, loopGuardMarker, parseUat } from "../cookies/index.js";
@@ -13,6 +18,7 @@ import type { Logger } from "../log/index.js";
 import { validateRedirect } from "../redirect/index.js";
 import { type RenderSecrets, SecretsError, isRenderSecrets } from "../secrets/index.js";
 import { type AccessTokenClaims, createAccessTokenVerifier } from "../tokens/index.js";
+import type { OrganizationClaim } from "../tokens/claims.js";
 
 /** The headers the app sets on every page response, whatever the state, before any early exit (REQ-0047). */
 export interface PageHeaders {
@@ -29,6 +35,17 @@ export interface AuthUser {
   readonly picture: string | null;
 }
 
+/**
+ * The active organisation, from the access token's o claim (ARC-0083, ARC-0088): its id and slug, the member's role key
+ * and the permissions that role holds in the config doing the reading. A role the config does not list holds none.
+ */
+export interface AuthOrganization {
+  readonly id: string;
+  readonly slug: string;
+  readonly role: string;
+  readonly permissions: readonly string[];
+}
+
 /** A session cookie that verified: the page renders signed in with the token getAuth already verified. */
 export interface SignedInState {
   readonly state: "signed-in";
@@ -37,6 +54,31 @@ export interface SignedInState {
   /** When the access token expires: its exp claim times 1000, in milliseconds since the epoch. */
   readonly expiresAt: number;
   readonly user: AuthUser;
+  /** The active organisation, or null while organisations are off or the session has none. */
+  readonly organization: AuthOrganization | null;
+}
+
+/**
+ * True when the holder's active organisation gives `permission` (a feature:action name or a system permission), compared
+ * exactly; false with no organisation, no holder or a permission that is not a string. The holder is getAuth's signed-in
+ * state or the identity getEvoIdentity returns on Convex (ARC-0088).
+ */
+export function hasPermission(holder: { readonly organization: AuthOrganization | null } | null | undefined, permission: string): boolean {
+  if (holder === null || holder === undefined || typeof permission !== "string") return false;
+  const organization = holder.organization;
+  return organization !== null && organization !== undefined && organization.permissions.includes(permission);
+}
+
+/**
+ * The organisation object for an o claim under `config`: null while organisations are off or with no claim; otherwise
+ * the claim's id, slug and role with the permissions organizations.roles gives that role, none for a role it does not
+ * list. Own keys only, so no inherited name reads as a role.
+ */
+function organizationOf(claim: OrganizationClaim | undefined, config: AuthConfig): AuthOrganization | null {
+  if (claim === undefined || !config.organizations.enabled) return null;
+  const { roles } = config.organizations;
+  const permissions = Object.hasOwn(roles, claim.rol) ? [...(roles[claim.rol]?.permissions ?? [])] : [];
+  return Object.freeze({ id: claim.id, slug: claim.slg, role: claim.rol, permissions: Object.freeze(permissions) });
 }
 
 /**
@@ -183,7 +225,8 @@ export function createGetAuth(config: AuthConfig, secrets: RenderSecrets, extras
 
   function signedIn(accessToken: string, claims: AccessTokenClaims): SignedInState {
     const user: AuthUser = Object.freeze({ id: claims.sub, name: claims.name, picture: claims.picture ?? null });
-    return Object.freeze({ state: "signed-in", headers: PAGE_HEADERS, accessToken, expiresAt: claims.exp * 1000, user });
+    const organization = organizationOf(claims.o, config);
+    return Object.freeze({ state: "signed-in", headers: PAGE_HEADERS, accessToken, expiresAt: claims.exp * 1000, user, organization });
   }
 
   return async function getAuth(request: Request): Promise<AuthState> {

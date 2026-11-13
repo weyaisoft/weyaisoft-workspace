@@ -165,6 +165,7 @@ describe("sign-in completion and hooks (TST-0061)", () => {
       avatarUrl: null,
       expiresAt: session?.expiresAt,
       createdAt: session?.createdAt,
+      organization: null,
     });
   });
 

@@ -13,12 +13,14 @@
 import {
   type AccessTokenClaims,
   MAX_TOKEN_LENGTH,
+  type OrganizationClaim,
   TOKEN_VERSION,
   cutName,
   isId22,
   isKid,
   isWellFormedText,
   keptPicture,
+  readOrganizationClaim,
   readSettings,
 } from "./claims.js";
 import { signEs256 } from "../crypto/ecdsa.js";
@@ -42,6 +44,11 @@ export interface AccessTokenInput {
   readonly jti: string;
   /** The issue time in milliseconds since the epoch; claims carry it rounded down to a second. */
   readonly issuedAtMs: number;
+  /**
+   * The session's active organisation as storage read it in the same operation, or null or absent for none: written as
+   * the o claim { id, slg, rol } (ARC-0083). The pipeline passes it only while organisations are on.
+   */
+  readonly organization?: { readonly id: string; readonly slug: string; readonly role: string } | null;
 }
 
 /** A signed token and the claims it carries. */
@@ -63,6 +70,19 @@ function requireMs(value: unknown, member: string): number {
     throw new TypeError(`${WHAT}: input.${member} must be milliseconds since the epoch`);
   }
   return value;
+}
+
+/**
+ * The o claim from input.organization, each member read once: null for null or absent, otherwise the claim, refused
+ * unless each member is within readOrganizationClaim's rule.
+ */
+function readOrganization(given: unknown): OrganizationClaim | null {
+  if (given === undefined || given === null) return null;
+  if (typeof given !== "object") throw new TypeError(`${WHAT}: input.organization must be null or { id, slug, role }`);
+  const source = given as Record<string, unknown>;
+  const claim = readOrganizationClaim({ id: source.id, slg: source.slug, rol: source.role });
+  if (claim === null) throw new TypeError(`${WHAT}: input.organization must hold an organisation id, a slug and a role key`);
+  return claim;
 }
 
 function encodeJson(value: object): string {
@@ -95,6 +115,7 @@ export function createAccessTokenSigner(config: AuthConfig): AccessTokenSigner {
     if (typeof displayName !== "string") throw new TypeError(`${WHAT}: input.displayName must be a string`);
     if (avatarUrl !== null && typeof avatarUrl !== "string") throw new TypeError(`${WHAT}: input.avatarUrl must be a string or null`);
     if (!isId22(jti)) throw new TypeError(`${WHAT}: input.jti must be 22 base64url characters`);
+    const organization = readOrganization(input.organization);
 
     const iat = Math.floor(issuedAtMs / 1000);
     const exp = Math.min(iat + settings.lifetimeSeconds, Math.floor(expiresAt / 1000));
@@ -114,6 +135,7 @@ export function createAccessTokenSigner(config: AuthConfig): AccessTokenSigner {
       name: cutName(displayName),
     };
     if (picture !== undefined) claims.picture = picture;
+    if (organization !== null) claims.o = organization;
 
     const signingInput = `${encodeJson({ alg: "ES256", typ: "JWT", kid })}.${encodeJson(claims)}`;
     // signEs256 refuses anything but an ECDSA P-256 private key.

@@ -66,6 +66,7 @@ type Issued = {
   readonly avatarUrl: string | null;
   readonly expiresAt: number;
   readonly createdAt: number;
+  readonly organization: { readonly id: string; readonly slug: string; readonly role: string } | null;
 };
 export type Outcomes = [
   Expect<Same<Branch<CompleteSignInOutcome, "signed_in">, { readonly outcome: "signed_in" } & Omit<Issued, "generation"> & { readonly generation: 0 }>>,

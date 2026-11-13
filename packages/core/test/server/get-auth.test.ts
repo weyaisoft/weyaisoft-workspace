@@ -13,7 +13,7 @@ import { base64urlDecode, base64urlEncode, utf8 } from "../../src/crypto/encodin
 import { newJti, newSessionId, randomBytes } from "../../src/crypto/random.js";
 import { loadSigningKey } from "../../src/keys/index.js";
 import { type RenderSecrets, SecretsError, type SigningKeyEntry, fromEnv } from "../../src/secrets/index.js";
-import { type AuthState, type GetAuth, PAGE_HEADERS, createGetAuth } from "../../src/server/index.js";
+import { type AuthState, type GetAuth, PAGE_HEADERS, createGetAuth, hasPermission } from "../../src/server/index.js";
 import { type AccessTokenInput, createAccessTokenSigner } from "../../src/tokens/sign.js";
 import { type TestConfig, createTestConfig } from "../../test-support/index.js";
 
@@ -125,6 +125,7 @@ describe("a verified session cookie", () => {
       accessToken,
       expiresAt: claims.exp * 1000,
       user: { id: "user_0123456789", name: "Ada Lovelace", picture: claims.picture },
+      organization: null,
     });
     if (result.state !== "signed-in") throw new Error("not signed in");
     // Milliseconds since the epoch, about the token's 300-second life ahead.
@@ -652,5 +653,41 @@ describe("the page headers", () => {
     ]);
     expect(states.map((s) => s.state)).toEqual(["signed-in", "signed-out", "signed-out", "handshake"]);
     for (const state of states) expect(state.headers).toEqual(PAGE_HEADERS);
+  });
+});
+
+describe("TST-0130: the active organisation in the signed-in state", () => {
+  const organization = { id: "organizations:42", slug: "acme-research", role: "editor" };
+
+  async function stateWith(organizations: Record<string, unknown>, role = organization.role): Promise<AuthState> {
+    const world = await createTestConfig({ config: { organizations: { invitationUrl: "/join", ...organizations } } });
+    const key = await loadSigningKey(world.secrets);
+    const { accessToken } = await createAccessTokenSigner(world.config).signAccessToken(key, tokenInput({ organization: { ...organization, role } }));
+    const cookie = createCookies(world.config).names.session;
+    return run(request("/dashboard", { headers: NAVIGATION, cookies: [[cookie, accessToken]] }), createGetAuth(world.config, fromEnv(world.env, "render")));
+  }
+
+  const roles = {
+    admin: { label: "Admin", permissions: ["org:profile:manage", "org:profile:delete", "org:memberships:read", "org:memberships:manage", "org:invitations:manage"] },
+    editor: { label: "Editor", permissions: ["org:memberships:read", "docs:edit"] },
+  };
+
+  it("gives the organisation from o with the permissions this config's roles give the role, and hasPermission answers from it", async () => {
+    const state = await stateWith({ enabled: true, roles });
+    if (state.state !== "signed-in") throw new Error("not signed in");
+    expect(state.organization).toEqual({ ...organization, permissions: ["org:memberships:read", "docs:edit"] });
+    expect(hasPermission(state, "docs:edit")).toBe(true);
+    expect(hasPermission(state, "docs:delete")).toBe(false);
+    expect(hasPermission(null, "docs:edit")).toBe(false);
+  });
+
+  it("gives no permissions for a role the config does not list, an inherited name included, and null while organisations are off", async () => {
+    for (const role of ["auditor", "constructor"]) {
+      const state = await stateWith({ enabled: true, roles }, role);
+      expect(state.state === "signed-in" && state.organization).toEqual({ ...organization, role, permissions: [] });
+      expect(state.state === "signed-in" && hasPermission(state, "docs:edit")).toBe(false);
+    }
+    const off = await stateWith({ enabled: false });
+    expect(off.state === "signed-in" && off.organization).toBeNull();
   });
 });

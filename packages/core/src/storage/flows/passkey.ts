@@ -336,6 +336,7 @@ export async function passkeySignIn(
     avatarUrl: user.avatarUrl,
     expiresAt: session.expiresAt,
     createdAt: session.createdAt,
+    organization: created.organization,
   };
 }
 

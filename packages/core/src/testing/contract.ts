@@ -1148,7 +1148,7 @@ export function runStorageContract(
       const session = (await rows(adapter, "sessions")).find((row) => row.sessionId === sessionId);
       same(
         sortedKeys(result),
-        sortedKeys({ outcome: "signed_in", sessionId, generation: 0, userId: a.userId, displayName: user?.displayName, avatarUrl: user?.avatarUrl, expiresAt: session?.expiresAt, createdAt: session?.createdAt }),
+        sortedKeys({ outcome: "signed_in", sessionId, generation: 0, userId: a.userId, displayName: user?.displayName, avatarUrl: user?.avatarUrl, expiresAt: session?.expiresAt, createdAt: session?.createdAt, organization: null }),
         "the signed_in outcome",
       );
       same([session?.userId, session?.lastVerifiedAt, session?.currentGeneration], [a.userId, undefined, 0], "the new session");

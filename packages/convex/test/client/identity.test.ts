@@ -3,12 +3,17 @@
 // when its issuer is exactly config.publicUrl, the iss of the tokens the routes issue (TST-0034); another issuer's
 // identity gives null whatever it carries; our own issuer's identity without sid or name is refused naming the claim;
 // picture is read, not pictureUrl. convex-test hands the identity through as the case gives it, so each case gives the
-// fields the real backend gives (docs/spikes/convex.md, Q6): subject, issuer and the custom claims as written.
+// fields the real backend gives (docs/spikes/convex.md, Q6): subject, issuer and the custom claims as written, the o
+// claim as the dotted keys o.id, o.slg and o.rol. TST-0130: the organisation, hasPermission, and requireMembership
+// reading the component after a role change and a removal.
 
 import { describe, expect, it } from "vitest";
 import { api } from "./app/_generated/api.js";
 import { control } from "./control.js";
 import { createWorld, decodeJwt, signIn, type World } from "./support.js";
+import { components, internal } from "./app/_generated/api.js";
+import { createAuthApi, hasPermission, type EvoIdentity } from "../../src/client/index.js";
+import { storageSettings } from "../../src/client/component.js";
 import { CONFIG_REFUSED } from "../../src/client/validated.js";
 
 const OTHER_ISSUER = "https://issuer.other-provider.example";
@@ -40,8 +45,14 @@ describe("getEvoIdentity", () => {
     const { world, identity } = await setUp();
     expect(identity["issuer"]).toBe(world.config.publicUrl);
     const result = await whoami(world, identity);
-    expect(result).toEqual({ userId: identity["subject"], sessionId: identity["sid"], name: "Ada Lovelace", picture: "https://avatars.example.com/ada.png" });
-    expect(Object.keys(result as object).sort()).toEqual(["name", "picture", "sessionId", "userId"]);
+    expect(result).toEqual({
+      userId: identity["subject"],
+      sessionId: identity["sid"],
+      name: "Ada Lovelace",
+      picture: "https://avatars.example.com/ada.png",
+      organization: null,
+    });
+    expect(Object.keys(result as object).sort()).toEqual(["name", "organization", "picture", "sessionId", "userId"]);
   });
 
   it("gives picture null when our issuer's identity has none, and does not read pictureUrl", async () => {
@@ -89,5 +100,100 @@ describe("getEvoIdentity", () => {
     control.config = { ...world.config };
     await expect(whoami(world, identity)).rejects.toThrow(CONFIG_REFUSED);
     await expect(whoami(world)).rejects.toThrow(CONFIG_REFUSED);
+  });
+});
+
+const SYSTEM = ["org:profile:manage", "org:profile:delete", "org:memberships:read", "org:memberships:manage", "org:invitations:manage"];
+const ORGANIZATIONS = {
+  enabled: true,
+  invitationUrl: "https://app.example.com/join",
+  roles: {
+    admin: { label: "Admin", permissions: [...SYSTEM, "docs:read", "docs:edit"] },
+    member: { label: "Member", permissions: ["org:memberships:read", "docs:read"] },
+    viewer: { label: "Viewer", permissions: ["org:memberships:read"] },
+  },
+};
+
+describe("TST-0130: the organisation on getEvoIdentity, hasPermission and requireMembership", () => {
+  /** A world with organisations on, the signed-in caller's identity, and an organisation another user owns. */
+  async function organizationWorld(): Promise<{ world: World; identity: Record<string, unknown>; organizationId: string; userId: string }> {
+    const world = await createWorld({ config: { organizations: ORGANIZATIONS } });
+    control.config = world.config;
+    control.api = createAuthApi(components.evoauth, { config: world.config });
+    const { browser } = await signIn(world);
+    const { payload } = decodeJwt(browser.cookie("session") as string);
+    const owner = (await world.t.mutation(world.component.mutations.completeSignIn, {
+      settings: storageSettings(world.config),
+      hooks: {},
+      profile: { provider: "github", providerUserId: "owner-1", login: "owner", displayName: "Owner", avatarUrl: null },
+      accountSubject: "owner-subject",
+      userAgent: "test",
+      replaced: null,
+      newSessionId: "AAAAAAAAAAAAAAAAAAAAAA",
+      newNonceHash: "owner-nonce-hash",
+    })) as { userId: string };
+    const created = (await world.t.mutation(internal["functions"]?.["apiWrite"], {
+      entry: "create",
+      op: "createOrganization",
+      args: [{ name: "Acme Research", slug: "acme-research", createdBy: owner.userId }],
+    })) as { organization: { id: string } };
+    const identity = { subject: payload["sub"], issuer: payload["iss"], name: payload["name"], sid: payload["sid"], v: payload["v"] };
+    return { world, identity, organizationId: created.organization.id, userId: payload["sub"] as string };
+  }
+
+  const dotted = (organizationId: string, role: string) => ({ "o.id": organizationId, "o.slg": "acme-research", "o.rol": role });
+
+  async function requireMember(world: World, identity: Record<string, unknown> | undefined, organizationId: string, permission: string) {
+    const accessor = identity === undefined ? world.t : world.t.withIdentity(identity);
+    return accessor.query(api["functions"]?.["requireMember"], { organizationId, permission });
+  }
+
+  it("reads the o claim from the dotted keys Convex hands over, or from an object, with the permissions of the config's role", async () => {
+    const { world, identity, organizationId } = await organizationWorld();
+    const expected = { id: organizationId, slug: "acme-research", role: "member", permissions: ["org:memberships:read", "docs:read"] };
+    const fromDotted = (await whoami(world, { ...identity, ...dotted(organizationId, "member") })) as EvoIdentity;
+    expect(fromDotted.organization).toEqual(expected);
+    expect(hasPermission(fromDotted, "docs:read")).toBe(true);
+    expect(hasPermission(fromDotted, "docs:edit")).toBe(false);
+    const fromObject = (await whoami(world, { ...identity, o: { id: organizationId, slg: "acme-research", rol: "member" } })) as EvoIdentity;
+    expect(fromObject.organization).toEqual(expected);
+    expect(((await whoami(world, identity)) as EvoIdentity).organization).toBeNull();
+    const unknownRole = (await whoami(world, { ...identity, ...dotted(organizationId, "constructor") })) as EvoIdentity;
+    expect(unknownRole.organization).toEqual({ ...expected, role: "constructor", permissions: [] });
+  });
+
+  it("gives null while organisations are off, and refuses a malformed claim naming it and no value", async () => {
+    const { world, identity, organizationId } = await organizationWorld();
+    const error = await whoami(world, { ...identity, "o.id": organizationId, "o.slg": "Acme Marker", "o.rol": "member" }).catch((caught: unknown) => caught as Error);
+    expect((error as Error).message).toContain("getEvoIdentity: an identity from this deployment's issuer has a malformed o claim");
+    expect((error as Error).message).not.toContain("Marker");
+    const partial = await whoami(world, { ...identity, "o.id": organizationId }).catch((caught: unknown) => caught as Error);
+    expect((partial as Error).message).toContain("malformed o claim");
+    const off = await createWorld();
+    control.config = off.config;
+    const { browser } = await signIn(off);
+    const { payload } = decodeJwt(browser.cookie("session") as string);
+    const offIdentity = { subject: payload["sub"], issuer: payload["iss"], name: payload["name"], sid: payload["sid"], ...dotted(organizationId, "member") };
+    expect(((await whoami(off, offIdentity)) as EvoIdentity).organization).toBeNull();
+  });
+
+  it("requireMembership reads the component: it refuses at once after a role change or a removal the claim does not show yet", async () => {
+    const { world, identity, organizationId, userId } = await organizationWorld();
+    const caller = { ...identity, ...dotted(organizationId, "member") };
+    expect(await requireMember(world, caller, organizationId, "docs:read")).toEqual({ refused: "forbidden" });
+
+    await world.t.mutation(internal["functions"]?.["apiWrite"], { entry: "add", op: "addMember", args: [organizationId, userId, "member"] });
+    expect(await requireMember(world, caller, organizationId, "docs:read")).toEqual({
+      membership: { organizationId, userId, role: "member", permissions: ["org:memberships:read", "docs:read"] },
+    });
+    expect(await requireMember(world, caller, organizationId, "docs:edit")).toEqual({ refused: "forbidden" });
+    expect(await requireMember(world, undefined, organizationId, "docs:read")).toEqual({ refused: "unauthenticated" });
+
+    await world.t.mutation(internal["functions"]?.["apiWrite"], { entry: "demote", op: "setMemberRole", args: [organizationId, userId, "viewer"] });
+    expect(hasPermission((await whoami(world, caller)) as EvoIdentity, "docs:read")).toBe(true);
+    expect(await requireMember(world, caller, organizationId, "docs:read")).toEqual({ refused: "forbidden" });
+
+    await world.t.mutation(internal["functions"]?.["apiWrite"], { entry: "remove", op: "removeMember", args: [organizationId, userId] });
+    expect(await requireMember(world, caller, organizationId, "org:memberships:read")).toEqual({ refused: "forbidden" });
   });
 });

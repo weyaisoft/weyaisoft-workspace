@@ -138,9 +138,37 @@ export const whoami = query({
 });
 ```
 
-It returns `{ userId, sessionId, name, picture }`. It returns `null` when the caller has no verified token and for an identity whose issuer is not exactly `publicUrl`, which suits an app with two auth providers. On the client, `ConvexProviderWithEvoAuth` from `@evo-auth/react/convex` sends the access token with every Convex call.
+It returns `{ userId, sessionId, name, picture, organization }`. It returns `null` when the caller has no verified token and for an identity whose issuer is not exactly `publicUrl`, which suits an app with two auth providers. On the client, `ConvexProviderWithEvoAuth` from `@evo-auth/react/convex` sends the access token with every Convex call.
 
 Convex checks a token's signature and claims, not the session behind it. A token issued before a revocation still works in your Convex functions until it expires (`accessToken.lifetimeSeconds`, 300 seconds by default). The auth routes themselves check the session on every request.
+
+## Organisations in your own functions
+
+With `organizations.enabled` on, a person can pick an active organisation for their session (`POST {basePath}/organizations/active` with `{ "organizationId": "..." }`, or `null` for none). Their access token then carries the organisation's id and slug and their role. `getEvoIdentity` gives it as `organization: { id, slug, role, permissions }`, with the permissions your config's `organizations.roles` gives that role, or `null` when there is none. A role your config does not list has no permissions.
+
+`hasPermission(identity, "docs:edit")` answers from that object. It is quick, because it reads only the token, but the token can be up to one access-token lifetime old: a member removed or demoted a minute ago may still pass it.
+
+For a function that must not trust a claim that old, `requireMembership` reads the component instead:
+
+```ts
+import { requireMembership } from "@evo-auth/convex";
+import { v } from "convex/values";
+import { authConfig } from "../shared/auth-config.js";
+import { components } from "./_generated/api.js";
+import { mutation } from "./_generated/server.js";
+
+export const deleteDocument = mutation({
+  args: { organizationId: v.string(), documentId: v.id("documents") },
+  handler: async (ctx, { organizationId, documentId }) => {
+    await requireMembership(ctx, components.evoauth, organizationId, "docs:delete", authConfig);
+    await ctx.db.delete(documentId);
+  },
+});
+```
+
+It returns the membership `{ organizationId, userId, role, permissions }` as stored now. Otherwise it throws a `ConvexError` whose `data` is `{ code: "unauthenticated" }` when the request has no Evo Auth identity, or `{ code: "forbidden" }` when the caller is not a member, their role lacks the permission, or organisations are off. It never says which of those it was.
+
+The issuer and your Convex functions must hold the same `organizations.roles`, because each works out the permissions from it.
 
 ## Banning a user
 

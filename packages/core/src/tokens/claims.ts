@@ -14,10 +14,19 @@
 //   characters (at most 512 bytes).
 // A "character" is a UTF-16 code unit and the cut never splits a surrogate pair (the smaller of the two readings;
 // the design notes do not define it). The worst case is then 61 + 384 + 512 = 957 bytes.
+//
+// The organisation claim o (ARC-0083) is { id, slg, rol }: the active organisation's id, its slug and the member's
+// role key, present only while organisations are on and the session has an active organisation the user is still a
+// member of. Each member is a string JSON writes as its own characters (readOrganizationClaim), so o adds at most 168
+// bytes and the worst case with it is 1,125 bytes.
 
 import type { AuthConfig } from "../config/validate.js";
+import { ROLE_KEY_PATTERN, isOrganizationSlug } from "../storage/records.js";
 
-/** The claim names, in the order the signer writes them. picture is left out when the rules drop it. */
+/**
+ * The claim names, in the order the signer writes them. picture is left out when the rules drop it. The organisation
+ * claim o, when present, follows them (ARC-0083).
+ */
 export const CLAIM_NAMES = Object.freeze(["iss", "aud", "sub", "sid", "iat", "nbf", "exp", "jti", "v", "name", "picture"] as const);
 
 /** The one claim format version. */
@@ -36,7 +45,17 @@ export const MAX_PICTURE_LENGTH = 512;
  */
 export const MAX_TOKEN_LENGTH = 4096;
 
-/** The verified claims. picture is absent when it was left out. */
+/**
+ * The organisation claim (ARC-0083): the active organisation's id, its slug and the member's role key. It carries no
+ * permission: those are worked out from the role through the config the verifier holds.
+ */
+export interface OrganizationClaim {
+  readonly id: string;
+  readonly slg: string;
+  readonly rol: string;
+}
+
+/** The verified claims. picture and o are absent when they were left out. */
 export interface AccessTokenClaims {
   readonly iss: string;
   readonly aud: string;
@@ -49,6 +68,7 @@ export interface AccessTokenClaims {
   readonly v: 1;
   readonly name: string;
   readonly picture?: string;
+  readonly o?: OrganizationClaim;
 }
 
 // A session id and a jti: 16 random bytes as exactly 22 base64url characters (ARC-0005, ARC-0006).
@@ -106,6 +126,26 @@ export function cutName(name: string): string {
     units += piece.length;
   }
   return out;
+}
+
+// An organisation id: 1 to 64 visible ASCII characters other than " and \ (the storage id bound, ARC-0005), so its
+// JSON form is its own characters.
+const ORGANIZATION_ID = /^[\x21\x23-\x5B\x5D-\x7E]{1,64}$/;
+
+/**
+ * The organisation claim when `value` is exactly one: a plain object of the three members id, slg and rol and no
+ * other, each a string within its rule. Otherwise null. The signer and the verifier both use it.
+ */
+export function readOrganizationClaim(value: unknown): OrganizationClaim | null {
+  if (value === null || typeof value !== "object" || Array.isArray(value)) return null;
+  const record = value as Record<string, unknown>;
+  const keys = Object.keys(record);
+  if (keys.length !== 3 || !keys.includes("id") || !keys.includes("slg") || !keys.includes("rol")) return null;
+  const { id, slg, rol } = record;
+  if (typeof id !== "string" || !ORGANIZATION_ID.test(id)) return null;
+  if (!isOrganizationSlug(slg)) return null;
+  if (typeof rol !== "string" || !ROLE_KEY_PATTERN.test(rol)) return null;
+  return Object.freeze({ id, slg, rol });
 }
 
 /** The picture as the token carries it, or undefined when it is left out. */

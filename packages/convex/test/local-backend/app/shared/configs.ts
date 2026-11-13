@@ -4,7 +4,8 @@
 // the same deployment, so the proxy-secret rule can be seen with no second push. hubConfig is hub mode on the same
 // deployment, with its own issuer and an appId that is not an origin, as a hub sets it (ARC-0050); auth.config.ts lists
 // its provider beside devConfig's, as the hub's own deployment does, and HUB_CLIENT is a client the hub allows. None
-// reads an environment variable. CLEANUP_BATCH is the batch the limits probe deletes in one mutation, the component's
+// reads an environment variable. orgConfig is devConfig's issuer and audience with organisations on, so a token devConfig's
+// provider accepts reads under it (TST-0130). CLEANUP_BATCH is the batch the limits probe deletes in one mutation, the component's
 // own cleanup size.
 
 import { github, validateConfig } from "@evo-auth/core";
@@ -13,6 +14,23 @@ import { CLEANUP_BATCH_SIZE } from "../../../../../core/dist/storage/flows/revok
 export const devConfig = validateConfig({
   publicUrl: "http://localhost:3000/auth",
   cookies: { devMode: true },
+  providers: [github()],
+});
+
+export const orgConfig = validateConfig({
+  publicUrl: "http://localhost:3000/auth",
+  cookies: { devMode: true },
+  organizations: {
+    enabled: true,
+    invitationUrl: "http://localhost:3000/join",
+    roles: {
+      admin: {
+        label: "Admin",
+        permissions: ["org:profile:manage", "org:profile:delete", "org:memberships:read", "org:memberships:manage", "org:invitations:manage"],
+      },
+      member: { label: "Member", permissions: ["org:memberships:read", "docs:read"] },
+    },
+  },
   providers: [github()],
 });
 

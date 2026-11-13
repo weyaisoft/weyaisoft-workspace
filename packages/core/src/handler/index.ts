@@ -51,6 +51,7 @@ import {
   handleUnlinkAccount,
   type SelfServiceContext,
 } from "../selfservice/index.js";
+import { ACTIVE_ORGANIZATION_STORAGE_OPERATIONS, handleSetActiveOrganization } from "../selfservice/active-organization.js";
 import { PASSKEY_STORAGE_OPERATIONS, type PasskeyRouteName, handlePasskeys } from "../selfservice/passkeys.js";
 import type { Storage } from "../storage/index.js";
 import type { AccessTokenVerifier } from "../tokens/index.js";
@@ -159,6 +160,8 @@ export function createHandler(pieces: HandlerPieces): AuthHandler {
   const hubRoutes = config.hub.enabled;
   // With passkeys off the passkey paths are not in the table: every method on them is not found.
   const passkeyRoutes = config.passkeys.enabled;
+  // With organisations off the organisation paths are not in the table: every method on them is not found.
+  const organizationRoutes = config.organizations.enabled;
   const operations: readonly (keyof Storage)[] = [
     ...new Set<keyof Storage>([
       ...HANDLER_STORAGE_OPERATIONS,
@@ -166,6 +169,7 @@ export function createHandler(pieces: HandlerPieces): AuthHandler {
       ...(hubRoutes ? HUB_STORAGE_OPERATIONS : []),
       ...(passkeyRoutes ? PASSKEY_STORAGE_OPERATIONS : []),
       ...(adminRoutes && passkeyRoutes ? ADMIN_PASSKEY_STORAGE_OPERATIONS : []),
+      ...(organizationRoutes ? ACTIVE_ORGANIZATION_STORAGE_OPERATIONS : []),
     ]),
   ];
   // The full paths whose every response carries the hub's headers.
@@ -191,7 +195,7 @@ export function createHandler(pieces: HandlerPieces): AuthHandler {
       return json(address.error);
     }
 
-    const match = matchPath(new URL(request.url), config.basePath, config.providers, adminRoutes, hubRoutes, passkeyRoutes);
+    const match = matchPath(new URL(request.url), config.basePath, config.providers, adminRoutes, hubRoutes, passkeyRoutes, organizationRoutes);
     if (!match.found) return json(new AuthError("not_found"));
     const { route } = match;
     if (!route.methods.includes(request.method)) return json(new AuthError("method_not_allowed", { allow: route.methods }));
@@ -273,6 +277,8 @@ export function createHandler(pieces: HandlerPieces): AuthHandler {
       case "passkeyRename":
       case "passkeyRemove":
         return passkeys(route.name);
+      case "organizationActive":
+        return handleSetActiveOrganization(request, { ...selfService(), storage, cookies, pipeline });
       default:
         return handleAdmin(route.name satisfies AdminRouteName, request, admin());
     }

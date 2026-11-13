@@ -32,6 +32,7 @@ export type RouteName =
   | "hubAuthorize"
   | "hubToken"
   | "hubDiscovery"
+  | "organizationActive"
   | AdminRouteName
   | PasskeyRouteName;
 
@@ -95,6 +96,9 @@ const PASSKEYS: ReadonlyMap<string, RouteEntry> = new Map([
   ["/passkeys/remove", entry("passkeyRemove", POST, false)],
 ]);
 
+/** The organisation paths (ARC-0083), each relative to basePath: listed only while organizations.enabled is true. */
+const ORGANIZATIONS: ReadonlyMap<string, RouteEntry> = new Map([["/organizations/active", entry("organizationActive", POST, false)]]);
+
 /**
  * The hub's paths (ARC-0051), each relative to basePath: authorize, a navigation that reads its query; token, a POST
  * with a form body and no query; and the discovery document.
@@ -127,8 +131,9 @@ const NOT_FOUND: PathMatch = Object.freeze({ found: false });
  * the table does not list, a provider segment that is not exactly one of `providers`' ids, and a query on a route
  * that reads none are all the same not found. The admin paths are listed only when `adminRoutes` is true, which the
  * handler passes when admins.userIds is not empty, the hub's only when `hubRoutes` is true, which it passes when
- * hub.enabled is true, and the passkey paths only when `passkeyRoutes` is true, which it passes when passkeys.enabled
- * is true.
+ * hub.enabled is true, the passkey paths only when `passkeyRoutes` is true, which it passes when passkeys.enabled
+ * is true, and the organisation paths only when `organizationRoutes` is true, which it passes when
+ * organizations.enabled is true.
  */
 export function matchPath(
   url: URL,
@@ -137,6 +142,7 @@ export function matchPath(
   adminRoutes = false,
   hubRoutes = false,
   passkeyRoutes = false,
+  organizationRoutes = false,
 ): PathMatch {
   const { pathname } = url;
   if (!pathname.startsWith(`${basePath}/`)) return NOT_FOUND;
@@ -147,7 +153,8 @@ export function matchPath(
     (adminRoutes ? ADMIN.get(rest) : undefined) ??
     (hubRoutes ? HUB.get(rest) : undefined) ??
     (passkeyRoutes ? PASSKEYS.get(rest) : undefined) ??
-    (adminRoutes && passkeyRoutes ? ADMIN_PASSKEYS.get(rest) : undefined);
+    (adminRoutes && passkeyRoutes ? ADMIN_PASSKEYS.get(rest) : undefined) ??
+    (organizationRoutes ? ORGANIZATIONS.get(rest) : undefined);
   let provider: ConfigProvider | null = null;
   if (route === undefined) {
     const parts = rest.split("/");

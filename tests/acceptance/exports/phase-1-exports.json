@@ -19,6 +19,7 @@
         "AuthExtras",
         "AuthHandler",
         "AuthHandlerContext",
+        "AuthOrganization",
         "AuthProxy",
         "AuthProxyExtras",
         "AuthProxyOptions",
@@ -77,6 +78,7 @@
         "fromEnv",
         "github",
         "google",
+        "hasPermission",
         "isValidatedConfig",
         "jwksDataUri",
         "oauth2",
@@ -185,6 +187,7 @@
         "SessionDoc",
         "SessionFields",
         "SessionSummary",
+        "SetActiveOrganizationOutcome",
         "SetMemberRoleOutcome",
         "SetMetadataOutcome",
         "SignInProfile",
@@ -237,8 +240,10 @@
         "EvoAuthComponent",
         "EvoAuthOptions",
         "EvoIdentity",
+        "EvoMembership",
         "HookReferences",
         "IdentityCtx",
+        "MembershipCtx",
         "RegisterRoutesOptions",
         "authConfigProvider",
         "convexClientAddress",
@@ -246,7 +251,9 @@
         "evoSessionIdValidator",
         "evoUserValidator",
         "getEvoIdentity",
-        "registerRoutes"
+        "hasPermission",
+        "registerRoutes",
+        "requireMembership"
       ],
       "./convex.config": [
         "default"
