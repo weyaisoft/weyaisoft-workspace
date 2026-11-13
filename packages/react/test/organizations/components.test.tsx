@@ -113,6 +113,21 @@ describe("OrganizationSwitcher", () => {
     await click(all(tab.container, '[role="menuitem"]')[0] as HTMLElement);
     expect(assign).toHaveBeenCalledWith("/organization");
   });
+
+  it("the organisation's dialog, closed by leaving it, does not open again when another organisation is made active", async () => {
+    api.current.on("GET", "/organizations", listReply(), listReply());
+    queueProfile(READ, "member");
+    const tab = await mountWith(context(), () => createElement(OrganizationSwitcher));
+    await click(q(tab.container, "button.evo-org-trigger"));
+    await click(all(tab.container, '[role="menuitem"]')[0] as HTMLElement);
+    expect(tab.container.querySelector("dialog")).not.toBeNull();
+    // Leaving (or deleting) from inside the dialog makes no organisation active.
+    await tab.setContext(context({ organization: null }));
+    expect(tab.container.querySelector("dialog")).toBeNull();
+    await tab.setContext(context({ organization: { id: "org_2", slug: "kestrel", role: "member" } }));
+    await settle();
+    expect(tab.container.querySelector("dialog")).toBeNull();
+  });
 });
 
 describe("CreateOrganization", () => {

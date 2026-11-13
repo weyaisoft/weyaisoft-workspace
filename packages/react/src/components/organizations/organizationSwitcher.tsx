@@ -90,6 +90,12 @@ function SwitcherBody({ organizationProfileUrl, mayReturn }: OrganizationSwitche
     if (list.isLoaded && !known) reload();
   }, [list.isLoaded, known, reload]);
 
+  // Leaving or deleting from inside the dialog makes no organisation active, which unmounts the dialog: it is closed
+  // then, so it does not open by itself when another organisation is made active later.
+  useEffect(() => {
+    if (activeId === null) setProfile(null);
+  }, [activeId]);
+
   useLayoutEffect(() => {
     if (!open) return;
     const items = itemsRef.current.filter((item): item is HTMLButtonElement => item !== null);
