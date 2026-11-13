@@ -125,8 +125,11 @@ const STORAGE_OPERATIONS = Object.freeze([
 
 const LIST_OPTION_KEYS: ReadonlySet<string | symbol> = new Set(["cursor", "limit"]);
 
-/** The user row as the server API returns it: every field by name, the row's own document id as `id`. */
-function toAuthApiUser<PublicMeta extends Metadata, PrivateMeta extends Metadata>(row: UserDoc): AuthApiUser<PublicMeta, PrivateMeta> {
+/**
+ * The user row as the server API returns it: every field by name, the row's own document id as `id`. Also reached
+ * through @evo-auth/core/storage, so an adapter that sends a user to another system sends this same view (ARC-0064).
+ */
+export function toAuthApiUser<PublicMeta extends Metadata, PrivateMeta extends Metadata>(row: UserDoc): AuthApiUser<PublicMeta, PrivateMeta> {
   return {
     id: row._id,
     displayName: row.displayName,
