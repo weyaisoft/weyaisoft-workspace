@@ -371,7 +371,7 @@ describe("secrets stay out of errors and results", () => {
   it("the module imports no storage, log or cookie module, and logs nothing", () => {
     const folder = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "src", "providers");
     const files = readdirSync(folder).filter((name) => name.endsWith(".ts"));
-    expect(files.sort()).toEqual(["github.ts", "id-token.ts", "index.ts", "oauth2.ts", "oidc.ts", "options.ts", "request.ts", "types.ts"]);
+    expect(files.sort()).toEqual(["github.ts", "google.ts", "id-token.ts", "index.ts", "oauth2.ts", "oidc.ts", "options.ts", "request.ts", "types.ts"]);
     for (const name of files) {
       const text = readFileSync(join(folder, name), "utf8");
       const specifiers = [...text.matchAll(/(?:from|import)\s+["']([^"']+)["']/g)].map((match) => match[1] as string);

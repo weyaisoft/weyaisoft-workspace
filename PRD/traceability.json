@@ -6265,7 +6265,7 @@
           "review_note": "Marked implemented"
         }
       ],
-      "reviewed_sha256": "6acd0521600b041ad684768e209853db1b774fe76422d4788f782590a8f16098"
+      "reviewed_sha256": "3d15d44676f74ff78b79bcb17c8c9964554fba3684c24b663378d3c50c34e592"
     },
     {
       "path": "docs/proxy-and-client-address.md",
@@ -7681,7 +7681,7 @@
           "review_note": "Marking IMP-0042 and IMP-0025"
         }
       ],
-      "reviewed_sha256": "eab589753c2b671a5b44d5aa96f48a3abf9beb77b7ff0c4193bc6a1c7d114bc7"
+      "reviewed_sha256": "bc173d11b5f78043d84ad9cfa8802217d8ade737201884adbc1e313512e27563"
     },
     {
       "path": "docs/server-api.md",
@@ -42832,7 +42832,7 @@
           "review_note": "Marking after conformance check 4"
         }
       ],
-      "reviewed_sha256": "66db3bafb436b04dbb36fb54855f2b5a9eb2e9221464a778d563daa251923e5f"
+      "reviewed_sha256": "783ec449ba1f6013b6b1119c45152a905b48ddc57e22995c61c8ac365ed1a0f6"
     },
     {
       "path": "packages/core/src/log/index.ts",
@@ -44993,6 +44993,45 @@
       "reviewed_sha256": "3133c1d259ca0399ee9d0aee40253ed431cafebfe9c28eecb7914862c57fdc20"
     },
     {
+      "path": "packages/core/src/providers/google.ts",
+      "role": "implementation",
+      "mode": "inline",
+      "reason": "Mapped from its trace comment (BRN-0098 BRN-0099 REQ-0127 ARC-0072 ARC-0091 IMP-0082).",
+      "references": [
+        {
+          "id": "BRN-0098",
+          "reviewed_revision": 1,
+          "review_note": "Mapped when the file was added; reviewed against revision 1."
+        },
+        {
+          "id": "BRN-0099",
+          "reviewed_revision": 1,
+          "review_note": "Mapped when the file was added; reviewed against revision 1."
+        },
+        {
+          "id": "REQ-0127",
+          "reviewed_revision": 1,
+          "review_note": "Mapped when the file was added; reviewed against revision 1."
+        },
+        {
+          "id": "ARC-0072",
+          "reviewed_revision": 1,
+          "review_note": "Mapped when the file was added; reviewed against revision 1."
+        },
+        {
+          "id": "ARC-0091",
+          "reviewed_revision": 1,
+          "review_note": "Mapped when the file was added; reviewed against revision 1."
+        },
+        {
+          "id": "IMP-0082",
+          "reviewed_revision": 1,
+          "review_note": "Mapped when the file was added; reviewed against revision 1."
+        }
+      ],
+      "reviewed_sha256": "4748ee3ed5831d70bc1df47f3789f39c7c96ac0a99638824a6a00afe18c56542"
+    },
+    {
       "path": "packages/core/src/providers/index.ts",
       "role": "implementation",
       "mode": "inline",
@@ -45279,7 +45318,7 @@
           "review_note": "Marked implemented with evidence; contract unchanged."
         }
       ],
-      "reviewed_sha256": "0baca3e3be828d1f8dd5b545c40a6c7334fe52c3e1ca20cbb0d7dfc8585b229a"
+      "reviewed_sha256": "28be1a8e15c44a401193a59fdb65bf75edba10f4b52b65d747d5325b0722bf6b"
     },
     {
       "path": "packages/core/src/providers/oauth2.ts",
@@ -46276,7 +46315,7 @@
           "review_note": "Marked implemented with evidence; contract unchanged."
         }
       ],
-      "reviewed_sha256": "4fc221b0b98c8afd1b398718db6c631845f1493d1855d20a2896d43e44fba7d8"
+      "reviewed_sha256": "cb20bf3c8e37f1736b854725debb1063a4429e75dbdfb0c036cf3fde10d9ef4a"
     },
     {
       "path": "packages/core/src/public-config/index.ts",
@@ -73364,7 +73403,41 @@
           "review_note": "Marked implemented with evidence; contract unchanged."
         }
       ],
-      "reviewed_sha256": "9261d94dc8b7d0997f8eea41a89567e11967c1f6648ec71aaa8652890cbf0d35"
+      "reviewed_sha256": "56750f633ce5474198a24ac5647111cf201d1ee3ccc97801c80e18c5d8f60f84"
+    },
+    {
+      "path": "packages/core/test/providers/google.test.ts",
+      "role": "test",
+      "mode": "inline",
+      "reason": "Mapped from its trace comment (BRN-0098 BRN-0099 REQ-0127 ARC-0072 TST-0123).",
+      "references": [
+        {
+          "id": "BRN-0098",
+          "reviewed_revision": 1,
+          "review_note": "Mapped when the file was added; reviewed against revision 1."
+        },
+        {
+          "id": "BRN-0099",
+          "reviewed_revision": 1,
+          "review_note": "Mapped when the file was added; reviewed against revision 1."
+        },
+        {
+          "id": "REQ-0127",
+          "reviewed_revision": 1,
+          "review_note": "Mapped when the file was added; reviewed against revision 1."
+        },
+        {
+          "id": "ARC-0072",
+          "reviewed_revision": 1,
+          "review_note": "Mapped when the file was added; reviewed against revision 1."
+        },
+        {
+          "id": "TST-0123",
+          "reviewed_revision": 1,
+          "review_note": "Mapped when the file was added; reviewed against revision 1."
+        }
+      ],
+      "reviewed_sha256": "95850588ad505036b9c8192f4925db400dcc2aa8596f4924b87a8b56da636db2"
     },
     {
       "path": "packages/core/test/providers/oauth2-signin.test.ts",
@@ -335885,7 +335958,7 @@
           "review_note": "final three tasks marked implemented"
         }
       ],
-      "reviewed_sha256": "b6377de44aff47950047b0b4c973d93cd1fc27b7d618e12baa7a145d1ed10dea"
+      "reviewed_sha256": "cc886e9069b51169d7702b19d41b0cd8ece029759827db999ced2e58ba2aa404"
     },
     {
       "path": "tests/acceptance/setup/certificate.ts",
@@ -364162,7 +364235,7 @@
           "review_note": "Marking after conformance check 4"
         }
       ],
-      "reviewed_sha256": "2d16e0ffe4082182d701b9e9616d4db4d06e8a48ffb9992ea0d20dce51d030c8"
+      "reviewed_sha256": "ff48dcf9cee88ea3182b47085b4f169c7a3715daf482de5bec836995de984791"
     },
     {
       "path": "examples/tanstack-convex/test/admin-ban-internal.typecheck.ts",
@@ -364710,7 +364783,7 @@
           "review_note": "Marking after conformance check 4"
         }
       ],
-      "reviewed_sha256": "3fa741451a9778bc349dbd0b81d5f112b41a1d8853540b8de5e386723aecf440"
+      "reviewed_sha256": "4b99707acc422e3c4420520d8f79d8fd700184c4c89ad967f1b7208809672c51"
     },
     {
       "path": "examples/tanstack-convex/test/convex-source.test.ts",
@@ -364984,7 +365057,7 @@
           "review_note": "Marking after conformance check 4"
         }
       ],
-      "reviewed_sha256": "83e1a13e7feb28578705aca47163600d81e1b06e51a80752301475fa31f604c2"
+      "reviewed_sha256": "382626e1bfdb8f3c202599a28173e32a259c3ff58c3d75b26b234f69bbc47139"
     },
     {
       "path": "examples/tanstack-convex/test/env-example.test.ts",
@@ -389674,7 +389747,7 @@
           "review_note": "Marked implemented"
         }
       ],
-      "reviewed_sha256": "3dbfbddce1589f1a2fb7f8999f1f5a230edb705565214f408929478808dd514c"
+      "reviewed_sha256": "7e7d98f9b10a0dac22e75da176266026008673ea8dbe7cdc328512378e7973e0"
     },
     {
       "path": "packages/core/src/providers/oidc.ts",
@@ -390038,7 +390111,7 @@
           "review_note": "Marked implemented"
         }
       ],
-      "reviewed_sha256": "c429cbc09119af1eff09923650155f0df34215eee2abd773dd805a5568ab7832"
+      "reviewed_sha256": "4a6e9f1b21243cf0256ed3911b50ba9c376e486b7ea043391cf2fbfbffce60cd"
     },
     {
       "path": "packages/core/src/providers/options.ts",

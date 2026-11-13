@@ -1,7 +1,7 @@
 <!-- trace: BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0029 BRN-0031 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 BRN-0067 BRN-0068 BRN-0069 BRN-0070 BRN-0071 BRN-0072 BRN-0073 BRN-0074 BRN-0075 BRN-0076 BRN-0077 REQ-0092 REQ-0094 ARC-0040 ARC-0043 IMP-0057 -->
 # Sign-in providers
 
-A provider is the object in `providers` that knows how to talk to one sign-in service. `github()` makes one for GitHub. `oauth2()` makes one from configuration for any service that speaks OAuth 2 with PKCE and has a user-info endpoint: see [oauth2()](#oauth2). `oidc()` makes one for any OpenID Connect service, and checks the signed id_token it returns: see [oidc()](#oidc). `evoHub()` makes one for the shared sign-in server, an EVO_AUTH deployment that several of your apps sign in through: see [evoHub()](#evohub-the-shared-sign-in-server). For anything else you can write your own and list it beside them. This page says what the object holds, what EVO_AUTH does around it, and where its client id and secret go.
+A provider is the object in `providers` that knows how to talk to one sign-in service. `github()` makes one for GitHub. `oauth2()` makes one from configuration for any service that speaks OAuth 2 with PKCE and has a user-info endpoint: see [oauth2()](#oauth2). `oidc()` makes one for any OpenID Connect service, and checks the signed id_token it returns: see [oidc()](#oidc). `google()` makes one for Google: see [google()](#google). `evoHub()` makes one for the shared sign-in server, an EVO_AUTH deployment that several of your apps sign in through: see [evoHub()](#evohub-the-shared-sign-in-server). For anything else you can write your own and list it beside them. This page says what the object holds, what EVO_AUTH does around it, and where its client id and secret go.
 
 ## oauth2()
 
@@ -101,6 +101,30 @@ When a user confirms who they are before a sensitive action, `oidc()` sends `pro
 
 For each `oidc()` provider, `evo-auth check` reads `{issuer}/.well-known/openid-configuration` and compares its `issuer`, `authorization_endpoint`, `token_endpoint`, `jwks_uri` and, when you set one, `userinfo_endpoint` with your config. Each one that differs or is missing is a problem that names the member and your option. A `token_endpoint_auth_methods_supported` list that does not include `client_secret_basic` is a problem too, because sign-in through `oidc()` cannot work with that service; a document without the list passes, since `client_secret_basic` is the default. A document that cannot be read is a problem. A provider made by `oidc()` whose settings `evo-auth check` cannot read, which happens when your config imports another copy of `@evo-auth/core` than the one running the command, is a problem too: check names it and says its discovery document was not compared. A provider you wrote yourself is not compared and not reported, whatever its `kind`, and neither is an `oidc()` provider whose `fetchProfile` you replaced, because check then treats it as your own. An `evoHub()` provider is compared the same way; what differs for it is under [evoHub()](#evohub-the-shared-sign-in-server). See [the command line](command-line.md#evo-auth-check).
 
+## google()
+
+`google()` signs people in with their Google account. It is an `oidc()` provider with Google's settings written out, so every id_token check of `oidc()` applies.
+
+```ts mount=node
+import { github, google, validateConfig } from "@evo-auth/core";
+
+export default validateConfig({
+  publicUrl: "https://app.example.com/auth",
+  providers: [github(), google()],
+});
+```
+
+To get a client id and secret, open the Google Cloud console, choose a project, and under Google Auth Platform set up the consent screen (the app name and a support address). Then under Clients create an OAuth client of type Web application, and add `https://app.example.com/auth/google/callback` (your `publicUrl` followed by `/google/callback`) as an authorized redirect URI. Put the client id in `EVO_AUTH_GOOGLE_CLIENT_ID` and the secret in `EVO_AUTH_GOOGLE_CLIENT_SECRET` where the auth endpoints run (see [The client id and secret](#the-client-id-and-secret)). Google requires the secret even though the sign-in also uses PKCE.
+
+The id is `google` and the button reads Google. The issuer is `https://accounts.google.com`, and the authorize, token and JWKS addresses are the ones in Google's discovery document; nothing is looked up at run time, and `evo-auth check` compares them with that document as for any `oidc()` provider. The scopes are `openid`, `profile` and `email`, and the profile comes from the id_token, with no user-info request. It differs from a plain `oidc()` provider in four ways:
+
+- **Reverification asks which account, not for a fresh login.** Google does not offer `prompt=login` or `max_age`, so a reverification sends `prompt=select_account`, as `github()` does. It confirms which Google account the user holds; it does not make them sign in to Google again. Passkey reverification is the strong one.
+- **Two issuer forms.** Google writes `iss` as `https://accounts.google.com` or `accounts.google.com`, and both are accepted. A provider made with `oidc()` accepts only its `issuer`.
+- **The login is the email.** Google sends no `preferred_username`, so the account's login is its email address. Like every login it is shown, never used to find or link a user.
+- **`hostedDomain`, to admit one organisation.** `google({ hostedDomain: "example.com" })` sends `hd=example.com`, which only steers Google's account chooser, and refuses with `oauth_failed` any id_token whose `hd` claim is not exactly `example.com`, a missing one included. Google sets `hd` only for accounts of a Google Workspace or Cloud organisation. The email's domain is never read for this: a personal account can carry any address.
+
+`google()` takes `hostedDomain` and nothing else, and throws a `TypeError` naming the option, never its value, for any other option or for a `hostedDomain` that is not a domain name in lower case.
+
 ## evoHub(): the shared sign-in server
 
 `evoHub()` points an app at the shared sign-in server: an EVO_AUTH deployment, run once for all your apps, that holds the GitHub and Google registrations so the apps do not. The app's config needs one line and no provider variable.
@@ -163,7 +187,7 @@ A provider is a plain object with six members, and an optional seventh, `endpoin
 
 ## The three functions
 
-`authorizationUrl` receives `{ clientId, state, codeChallenge, redirectUri, nonce, reauthenticate }` and returns the authorize URL as absolute URL text. Put `state`, `codeChallenge` with `code_challenge_method=S256`, and `redirectUri` on it. `nonce` is the attempt's OpenID Connect nonce: an OpenID Connect provider sends it, and any other ignores it. `reauthenticate` is `true` when the user is confirming who they are before a sensitive action, such as deleting their account. Turn it into your provider's way of asking again, if it has one: `github()` adds `prompt=select_account`, `oidc()` adds `prompt=login` and `max_age=0`. If it has none, ignore it, as `oauth2()` does; the round trip then proves the user still controls the provider account, not that they typed a password just now.
+`authorizationUrl` receives `{ clientId, state, codeChallenge, redirectUri, nonce, reauthenticate }` and returns the authorize URL as absolute URL text. Put `state`, `codeChallenge` with `code_challenge_method=S256`, and `redirectUri` on it. `nonce` is the attempt's OpenID Connect nonce: an OpenID Connect provider sends it, and any other ignores it. `reauthenticate` is `true` when the user is confirming who they are before a sensitive action, such as deleting their account. Turn it into your provider's way of asking again, if it has one: `github()` and `google()` add `prompt=select_account`, `oidc()` adds `prompt=login` and `max_age=0`. If it has none, ignore it, as `oauth2()` does; the round trip then proves the user still controls the provider account, not that they typed a password just now.
 
 `exchangeCode` receives `{ code, codeVerifier, redirectUri, credentials }`, where `credentials` is `{ clientId, clientSecret }`, your provider's own pair. Send `redirectUri` and `codeVerifier` to the token endpoint. Return `{ ok: true, tokens: { accessToken } }`, with `idToken` beside `accessToken` when the service gave one, or `{ ok: false, error }` with `error` set to `new AuthError("oauth_failed")`.
 
@@ -202,7 +226,7 @@ Each provider's credentials are two environment variables, named from its id in 
 | `EVO_AUTH_{ID}_CLIENT_ID` | The client id the provider gave you. |
 | `EVO_AUTH_{ID}_CLIENT_SECRET` | The client secret. |
 
-`github()` reads `EVO_AUTH_GITHUB_CLIENT_ID` and `EVO_AUTH_GITHUB_CLIENT_SECRET`. A provider with id `acme` reads `EVO_AUTH_ACME_CLIENT_ID` and `EVO_AUTH_ACME_CLIENT_SECRET`.
+`github()` reads `EVO_AUTH_GITHUB_CLIENT_ID` and `EVO_AUTH_GITHUB_CLIENT_SECRET`, and `google()` reads `EVO_AUTH_GOOGLE_CLIENT_ID` and `EVO_AUTH_GOOGLE_CLIENT_SECRET`. A provider with id `acme` reads `EVO_AUTH_ACME_CLIENT_ID` and `EVO_AUTH_ACME_CLIENT_SECRET`.
 
 Set both where the auth endpoints run, and nowhere else. On Convex that is the deployment's environment (see [Variables](convex.md#variables)); on another host it is the environment of the process that calls `createAuth`. The app server's render and proxy roles never read them. Locally, keep them in `.env.local`, which `evo-auth init` makes sure git ignores.
 
@@ -288,7 +312,7 @@ With this config, set `EVO_AUTH_ACME_CLIENT_ID` and `EVO_AUTH_ACME_CLIENT_SECRET
 
 A sign-in through a provider account that no user holds makes a new user, even when another user has the same email. A signed-in user adds another provider's account to their own user with Connect in `UserProfile` (see [React components](react.md#connecting-and-disconnecting-accounts)); after that, signing in through either account reaches the same user. Each user can hold one account per provider.
 
-The link starts with `POST {basePath}/{provider}/link`, which needs the access token, passes the Origin check and needs a recent confirmation with the provider. It answers `200 { "url": "..." }`, the provider's authorize address, and sets the sign-in cookie with the link sealed in it. The provider is asked to reauthenticate as for a reverification: `oidc()` sends `prompt=login` and `max_age=0`, `github()` asks the user to choose the account, and `oauth2()` sends nothing, so with an `oauth2()` provider the account linked is whichever one is signed in at the provider in that browser. The callback links the account only when the session that started the link is still live and its confirmation still recent, and refuses with `oauth_failed`, changing nothing, when another user holds the account or the user already holds an account at that provider. A completed link writes the account row and an `account_linked` event, changes no session, sets no session cookie, and returns to the page with `evo_linked=1`.
+The link starts with `POST {basePath}/{provider}/link`, which needs the access token, passes the Origin check and needs a recent confirmation with the provider. It answers `200 { "url": "..." }`, the provider's authorize address, and sets the sign-in cookie with the link sealed in it. The provider is asked to reauthenticate as for a reverification: `oidc()` sends `prompt=login` and `max_age=0`, `github()` and `google()` ask the user to choose the account, and `oauth2()` sends nothing, so with an `oauth2()` provider the account linked is whichever one is signed in at the provider in that browser. The callback links the account only when the session that started the link is still live and its confirmation still recent, and refuses with `oauth_failed`, changing nothing, when another user holds the account or the user already holds an account at that provider. A completed link writes the account row and an `account_linked` event, changes no session, sets no session cookie, and returns to the page with `evo_linked=1`.
 
 `POST {basePath}/account/unlink` with `{ "provider": "...", "providerUserId": "..." }` removes one of the user's accounts while another remains and records `account_unlinked`.
 

@@ -25,7 +25,7 @@ export interface AuthorizationUrlInput {
   readonly nonce: string;
   /**
    * True for a reverification (REQ-0013, REQ-0097): the provider asks the user to confirm the account again, in its own
-   * way. github() sends prompt=select_account, oidc() prompt=login and max_age=0; oauth2() sends nothing.
+   * way. github() and google() send prompt=select_account, oidc() prompt=login and max_age=0; oauth2() sends nothing.
    */
   readonly reauthenticate: boolean;
 }

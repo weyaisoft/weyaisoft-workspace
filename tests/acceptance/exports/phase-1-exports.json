@@ -74,6 +74,7 @@
         "evoHub",
         "fromEnv",
         "github",
+        "google",
         "isValidatedConfig",
         "jwksDataUri",
         "oauth2",
