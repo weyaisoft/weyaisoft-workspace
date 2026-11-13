@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0003",
-  "revision": 42,
+  "revision": 43,
   "document": "architecture",
   "status": "accepted",
   "title": "Architecture",
@@ -38,10 +38,10 @@
     },
     {
       "id": "ARC-0002",
-      "revision": 11,
+      "revision": 12,
       "kind": "component",
       "title": "Workspace, packages and import boundaries",
-      "description": "A pnpm workspace in strict TypeScript, built by tsc -b to ESM, licensed MIT. packages/core is @evo-auth/core: protocol, crypto, configuration, the Fetch handler, the storage interface, getAuth, the proxy helper and the evo-auth command line. Its entry points are @evo-auth/core, @evo-auth/core/storage (the storage interface and the flow functions an adapter runs inside its transaction) and @evo-auth/core/testing (the in-memory adapter, its fake clock, the storage contract suite runStorageContract, and githubForTesting with its GithubTestingOrigins type, review 10 section 14). The root's list of names, which a review checks the root against: createAuth, fromEnv, validateConfig, isValidatedConfig (review 10 section 15), createAccessTokenVerifier, createGetAuth and PAGE_HEADERS, createAuthProxy, createAuthApi, publicSetOf and jwksDataUri (section 12 ruling 2), github with no options (section 14), publicConfig (section 18), LIST_USERS_PAGE_LIMIT, ERROR_CODES and AuthError (section 12 ruling 3), and the types, among them Auth, AuthExtras, AuthHandler, AuthHandlerContext, ConnectionAddress, AuthState, AuthUser (getAuth's user), AuthApi, AuthApiUser (the server API's user, section 12 ruling 1), PublicUser, PublicConfig, ClientAddress, ErrorCode, Logger, ConfigProvider and the secrets and config types, SecretsError and ConfigError being type-only; validateConfig makes the config every factory takes (ARC-0004), and createGetAuth returns the getAuth function the app holds (review 10 ruling 2). Nothing from the limiter, the pipeline, the handshake or the cookie module is a root export, and the provider interface stayed internal (section 14 ruling 2) until review 11, which makes it public as the type Provider beside the factories oauth2() and oidc() (ARC-0040). instanceof AuthError and isValidatedConfig rely on core being one installed copy, which its peer-dependency position gives. packages/convex is @evo-auth/convex: the Convex component, registerRoutes, the auth.config.ts helper and the server API. packages/react is @evo-auth/react, with @evo-auth/react/convex for the Convex bridge. examples/tanstack-convex is the main example; packages/server is phase 2's @evo-auth/server, planned by ARC-0058 and not yet created. Library code in core has no runtime dependency and uses only WebCrypto, fetch and the Fetch types; the command line lives under core's src/cli, uses only Node built-ins and is reachable only through the bin entry, never from a library entry; core's own tests of the command line, under packages/core/test/cli and packages/core/test/cli-check, may import it. Two oxlint rules enforce the boundaries: core's library code imports nothing from convex, react, any framework or node:, and the component's function files import nothing that signs, generates keys or reads secrets (ARC-0003): they import only @evo-auth/core/storage from core and nothing from @evo-auth/convex, and no relative import leaves the component folder, which the lint checks by the file's depth; core's storage entry imports none of the signing, key, secret, token, pipeline or testing modules and climbs at most one folder. Two rules keep those boundaries from being bypassed: every relative import is written in one canonical form (./a/b.js or ../../a/b.js, with an extension in packages/**), and require and module are refused in ES-module source under packages/** and examples/**. The rules, their exemptions, the generated sweep that checks them and their known limits are stated with the lint task. A further oxlint rule, no-restricted-globals over packages/core/src except src/cli, refuses the Node and DOM globals listed in REQ-0061 in core's library code (review 9 ruling 8). react and convex are peer dependencies of the packages that use them, convex an optional peer of the react package, and core a peer of both adapters (ARC-0028). Development dependencies are exactly the approved list, including @types/node; nothing else is added without the owner's approval. No package calls any outside service except the identity provider the user picked, and no Clerk name, branding or code is used; if Clerk SDK code is ever adapted, its MIT notice stays with it. Nothing in the source names another repository, a machine path or a person's method. Review 13 section 7: verifyWebhook and WebhookError, with the types verifyWebhook's signature names, join the root's list of names when IMP-0077 builds them (ARC-0064). Review 11: @evo-auth/react gains a third entry, @evo-auth/react/admin, holding AdminPanel only (ARC-0047); the main entry and the convex entry never import it.",
+      "description": "A pnpm workspace in strict TypeScript, built by tsc -b to ESM, licensed MIT. packages/core is @evo-auth/core: protocol, crypto, configuration, the Fetch handler, the storage interface, getAuth, the proxy helper and the evo-auth command line. Its entry points are @evo-auth/core, @evo-auth/core/storage (the storage interface and the flow functions an adapter runs inside its transaction) and @evo-auth/core/testing (the in-memory adapter, its fake clock, the storage contract suite runStorageContract, and githubForTesting with its GithubTestingOrigins type, review 10 section 14). The root's list of names, which a review checks the root against: createAuth, fromEnv, validateConfig, isValidatedConfig (review 10 section 15), createAccessTokenVerifier, createGetAuth and PAGE_HEADERS, createAuthProxy, createAuthApi, publicSetOf and jwksDataUri (section 12 ruling 2), github with no options (section 14), publicConfig (section 18), LIST_USERS_PAGE_LIMIT, ERROR_CODES and AuthError (section 12 ruling 3), and the types, among them Auth, AuthExtras, AuthHandler, AuthHandlerContext, ConnectionAddress, AuthState, AuthUser (getAuth's user), AuthApi, AuthApiUser (the server API's user, section 12 ruling 1), PublicUser, PublicConfig, ClientAddress, ErrorCode, Logger, ConfigProvider and the secrets and config types, SecretsError and ConfigError being type-only; validateConfig makes the config every factory takes (ARC-0004), and createGetAuth returns the getAuth function the app holds (review 10 ruling 2). Nothing from the limiter, the pipeline, the handshake or the cookie module is a root export, and the provider interface stayed internal (section 14 ruling 2) until review 11, which makes it public as the type Provider beside the factories oauth2() and oidc() (ARC-0040). instanceof AuthError and isValidatedConfig rely on core being one installed copy, which its peer-dependency position gives. packages/convex is @evo-auth/convex: the Convex component, registerRoutes, the auth.config.ts helper and the server API. packages/react is @evo-auth/react, with @evo-auth/react/convex for the Convex bridge. examples/tanstack-convex is the main example; packages/server is phase 2's @evo-auth/server, planned by ARC-0058 and not yet created. Library code in core has no runtime dependency and uses only WebCrypto, fetch and the Fetch types; the command line lives under core's src/cli, uses only Node built-ins and is reachable only through the bin entry, never from a library entry; core's own tests of the command line, under packages/core/test/cli and packages/core/test/cli-check, may import it. Two oxlint rules enforce the boundaries: core's library code imports nothing from convex, react, any framework or node:, and the component's function files import nothing that signs, generates keys or reads secrets (ARC-0003): they import only @evo-auth/core/storage from core and nothing from @evo-auth/convex, and no relative import leaves the component folder, which the lint checks by the file's depth; core's storage entry imports none of the signing, key, secret, token, pipeline or testing modules and climbs at most one folder. Two rules keep those boundaries from being bypassed: every relative import is written in one canonical form (./a/b.js or ../../a/b.js, with an extension in packages/**), and require and module are refused in ES-module source under packages/** and examples/**. The rules, their exemptions, the generated sweep that checks them and their known limits are stated with the lint task. A further oxlint rule, no-restricted-globals over packages/core/src except src/cli, refuses the Node and DOM globals listed in REQ-0061 in core's library code (review 9 ruling 8). react and convex are peer dependencies of the packages that use them, convex an optional peer of the react package, and core a peer of both adapters (ARC-0028). Development dependencies are exactly the approved list, including @types/node; nothing else is added without the owner's approval. No package calls any outside service except the identity provider the user picked, and no Clerk name, branding or code is used; if Clerk SDK code is ever adapted, its MIT notice stays with it. Nothing in the source names another repository, a machine path or a person's method. Review 13 section 7: verifyWebhook and WebhookError, with the types verifyWebhook's signature names, join the root's list of names when IMP-0077 builds them (ARC-0064). Review 11: @evo-auth/react gains a third entry, @evo-auth/react/admin, holding AdminPanel only (ARC-0047); the main entry and the convex entry never import it. Review 14 (BRN-0098): the root list gains google, and the React and Convex entries gain the passkey and organisation names, task by task, with the export check narrowed by exact name (ARC-0091).",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -155,6 +155,10 @@
         {
           "revision": 11,
           "summary": "Records pass 20 (review 13, BRN-0095): packages/server is planned as @evo-auth/server (ARC-0058), and the root list gains verifyWebhook and WebhookError (review 13 section 7, which the author rules in)."
+        },
+        {
+          "revision": 12,
+          "summary": "Records pass 23 (review 14, BRN-0098, DEC-0012): google and the passkey and organisation names join the lists as ARC-0091 states."
         }
       ],
       "evidence": []
@@ -245,8 +249,8 @@
         {
           "id": "ARC-0002",
           "relation": "depends_on",
-          "reviewed_revision": 11,
-          "review_note": "Read ARC-0002 r11 (records pass 20): packages/server is planned as @evo-auth/server and the root list gains verifyWebhook and WebhookError."
+          "reviewed_revision": 12,
+          "review_note": "Read ARC-0002 r12: review 14 adds google and the passkey and organisation names to the lists (ARC-0091). Nothing this item states depends on that. No change needed here."
         },
         {
           "id": "REQ-0075",
@@ -297,10 +301,10 @@
     },
     {
       "id": "ARC-0004",
-      "revision": 15,
+      "revision": 16,
       "kind": "interface",
       "title": "Configuration definition and createAuth",
-      "description": "createAuth(config, secrets, extras?: { logger?, clock? }) returns { handler } and nothing else (review 10 section 10): it is called once and does only the setup that needs no storage; storage arrives with each request as auth.handler(request, { storage, connectionAddress? }) (ARC-0010), and the server API is always made explicitly with createAuthApi (ARC-0013); extras.clock, Date.now by default, must be the clock the storage adapter's transactions read, to within the token clock skew. It takes the validated config, one frozen object made by validateConfig and shared by the app server and the Convex deployment from one module in the app, the auth-role secrets object of ARC-0031 and an optional third argument whose logger (ARC-0026, console by default) is kept out of the config, which is a frozen plain object listed in the generated docs (review 9 ruling 5); the two server-side factories take the same config first (review 10 ruling 2): createAuthProxy(config, { target, clientAddress }, secrets, { logger }) with the proxy-role object (ARC-0016), whose optional fourth argument carries the logger it logs a failure through, and createGetAuth(config, secrets, { logger }) with the render-role object, which returns getAuth(request) (ARC-0021); createGetAuth accepts the optional { logger } for the same factory shape as the other two, and getAuth has no log event today. One definition table in core lists every setting and every EVO_AUTH_* name with its type, default, limits and doc text; the validator, the defaults, check (ARC-0023) and the generated docs (ARC-0039) all read it. Settings: publicUrl (required, absolute, http or https, no query, fragment, user name or password, and written in the form the URL parser returns it, the origin followed by the path: lower-case scheme and host, no default port and no dot segments; its path follows the basePath rule and must equal basePath); basePath (/auth; one or more /segments of letters, digits and . _ ~ -, matching ^(/[A-Za-z0-9._~-]+)+$, and equal to its own parsed form, so it has no trailing /, no percent-encoding and no . or .. segment); appId, the aud value (default the origin of publicUrl); cookies.prefix (evo, lower-case letters and digits); cookies.devMode (false); allowedOrigins (the origin of publicUrl); allowedRedirectOrigins (the origin of publicUrl, exact origins only); afterSignInUrl (/); afterSignOutUrl (/); signInUrl (/sign-in); session.lifetimeSeconds (30 days, 1 hour to 400 days, the browser cookie limit); accessToken.lifetimeSeconds (300, 60 to 900); clockSkewSeconds (5, 0 to 60); refresh.reuseGraceSeconds (30, 0 to 60); reverification.maxAgeSeconds (600, 60 to 3600); rateLimits.<name>.{limit, windowSeconds} for each of the eleven buckets of ARC-0011 (redirect_fallback_site, redirect_fallback, callback_refusal, sign_in_account, session_refresh, self_read and self_service, from review 11 admin_read and admin_write, and from review 12 the hub's authorize and token), limit a whole number from 1 to 1,000,000 and windowSeconds from 1 to 86,400 (review 9 rulings 1 and 4); authEvents.retentionSeconds (7,776,000, which is 90 days; 86,400 to 34,560,000, which is 1 to 400 days), the auth event retention of ARC-0014 (review 9 ruling 9); and providers, a list of provider objects (ARC-0009), each with the required label, non-empty text with no control character (review 10 section 18 ruling 2), each a plain object whose members are own data properties (a class instance or a getter is refused, since either could hand back a different value after validation), copied into a new frozen object with the functions kept by reference. Every list setting is copied by index before it is checked, so the values checked are the values stored. The settings afterSignInUrl, afterSignOutUrl and signInUrl, the URL settings that go into a Location header or a navigation, follow the one rule for the text of a redirect target, checkRedirectTarget in packages/core/src/redirect/target.ts (ARC-0033), which validateRedirect also calls: they contain only characters U+0021 to U+007E, and the validator refuses any other value by the setting's name; a relative value must also be a path on this site, and an absolute value's origin must be in allowedRedirectOrigins; a path with other characters is written percent-encoded (publicUrl and allowedRedirectOrigins already hold only such characters, because each must equal the form the URL parser writes back). Every seconds setting is a whole number (review 9 ruling 4). The validator is hand-written, runs at start-up and refuses unknown keys, wrong types and out-of-range values with the setting's name and what is wrong. It refuses an http publicUrl unless cookies.devMode is on, and refuses cookies.devMode unless publicUrl is http on a loopback host (localhost, 127.0.0.0/8 or [::1]). The validated config is frozen; no secret can be placed in it because the definition has no secret field. A config reaches the factories only through the validator: the app makes it once with validateConfig(input), which core's main entry exports, in the one config module the app server and the Convex deployment share. createAuth, createGetAuth and createAuthProxy each refuse, at the call and with one generic error saying that the config must be the object validateConfig returned, any config object the config module did not return; they test it with isValidatedConfig(value), which the config module exports: the module remembers the objects its validator returned (validateConfig, and checkConfig on which it is built), so there is no brand a caller can copy, and a hand-built object, a spread or a JSON copy of a validated config is refused (a hand-built cookies.devMode: \"false\" would otherwise read as true). publicUrl and appId are each at most 256 characters, so that with a user id of at most 64 ASCII characters, which the storage contract enforces (ARC-0005), the session cookie stays under 4,096 bytes (REQ-0010, review 10 section 19 ruling 2; built by IMP-0053). EVO_AUTH_STAGED_SIGNING_KEY is in the definition, marked as owned by the command line: never required and read by no role, so fromEnv gives it to no role and the library never reads it; init's .env.example leaves it out, because the command line writes it, and the generated reference page shows it with that note (review 10 section 19 ruling 3; built by IMP-0053). publicConfig(config), a root export of core, refuses a config isValidatedConfig rejects with the shared message and returns a frozen object with exactly basePath, signInUrl, afterSignOutUrl, uatCookieName, loopGuardParam (the {prefix}_hs marker name) and providers [{ id, label }], which the server passes to the browser as data; adding a field needs a ruling (review 10 section 18). Review 11: admins.userIds (default an empty list), each entry 1 to 64 printable ASCII characters, the rule the storage contract applies to user ids (ARC-0005, review 11 section D) (ARC-0046, REQ-0098); providers may be made with github(), oauth2({...}) or oidc({...}) or be the app's own Provider object (ARC-0040), and validateConfig checks every provider's generic shape, whichever way it was made (the id grammar ^[a-z][a-z0-9]{1,31}$, the label rules, the six members and their types, and duplicate ids), and refuses an endpoint in a provider's endpoints list that is http: on a loopback host while cookies.devMode is off (review 11 section D); the definition table documents the provider credential pattern once (ARC-0043). publicConfig is unchanged: the admins list never reaches the browser.",
+      "description": "createAuth(config, secrets, extras?: { logger?, clock? }) returns { handler } and nothing else (review 10 section 10): it is called once and does only the setup that needs no storage; storage arrives with each request as auth.handler(request, { storage, connectionAddress? }) (ARC-0010), and the server API is always made explicitly with createAuthApi (ARC-0013); extras.clock, Date.now by default, must be the clock the storage adapter's transactions read, to within the token clock skew. It takes the validated config, one frozen object made by validateConfig and shared by the app server and the Convex deployment from one module in the app, the auth-role secrets object of ARC-0031 and an optional third argument whose logger (ARC-0026, console by default) is kept out of the config, which is a frozen plain object listed in the generated docs (review 9 ruling 5); the two server-side factories take the same config first (review 10 ruling 2): createAuthProxy(config, { target, clientAddress }, secrets, { logger }) with the proxy-role object (ARC-0016), whose optional fourth argument carries the logger it logs a failure through, and createGetAuth(config, secrets, { logger }) with the render-role object, which returns getAuth(request) (ARC-0021); createGetAuth accepts the optional { logger } for the same factory shape as the other two, and getAuth has no log event today. One definition table in core lists every setting and every EVO_AUTH_* name with its type, default, limits and doc text; the validator, the defaults, check (ARC-0023) and the generated docs (ARC-0039) all read it. Settings: publicUrl (required, absolute, http or https, no query, fragment, user name or password, and written in the form the URL parser returns it, the origin followed by the path: lower-case scheme and host, no default port and no dot segments; its path follows the basePath rule and must equal basePath); basePath (/auth; one or more /segments of letters, digits and . _ ~ -, matching ^(/[A-Za-z0-9._~-]+)+$, and equal to its own parsed form, so it has no trailing /, no percent-encoding and no . or .. segment); appId, the aud value (default the origin of publicUrl); cookies.prefix (evo, lower-case letters and digits); cookies.devMode (false); allowedOrigins (the origin of publicUrl); allowedRedirectOrigins (the origin of publicUrl, exact origins only); afterSignInUrl (/); afterSignOutUrl (/); signInUrl (/sign-in); session.lifetimeSeconds (30 days, 1 hour to 400 days, the browser cookie limit); accessToken.lifetimeSeconds (300, 60 to 900); clockSkewSeconds (5, 0 to 60); refresh.reuseGraceSeconds (30, 0 to 60); reverification.maxAgeSeconds (600, 60 to 3600); rateLimits.<name>.{limit, windowSeconds} for each of the eleven buckets of ARC-0011 (redirect_fallback_site, redirect_fallback, callback_refusal, sign_in_account, session_refresh, self_read and self_service, from review 11 admin_read and admin_write, and from review 12 the hub's authorize and token), limit a whole number from 1 to 1,000,000 and windowSeconds from 1 to 86,400 (review 9 rulings 1 and 4); authEvents.retentionSeconds (7,776,000, which is 90 days; 86,400 to 34,560,000, which is 1 to 400 days), the auth event retention of ARC-0014 (review 9 ruling 9); and providers, a list of provider objects (ARC-0009), each with the required label, non-empty text with no control character (review 10 section 18 ruling 2), each a plain object whose members are own data properties (a class instance or a getter is refused, since either could hand back a different value after validation), copied into a new frozen object with the functions kept by reference. Every list setting is copied by index before it is checked, so the values checked are the values stored. The settings afterSignInUrl, afterSignOutUrl and signInUrl, the URL settings that go into a Location header or a navigation, follow the one rule for the text of a redirect target, checkRedirectTarget in packages/core/src/redirect/target.ts (ARC-0033), which validateRedirect also calls: they contain only characters U+0021 to U+007E, and the validator refuses any other value by the setting's name; a relative value must also be a path on this site, and an absolute value's origin must be in allowedRedirectOrigins; a path with other characters is written percent-encoded (publicUrl and allowedRedirectOrigins already hold only such characters, because each must equal the form the URL parser writes back). Every seconds setting is a whole number (review 9 ruling 4). The validator is hand-written, runs at start-up and refuses unknown keys, wrong types and out-of-range values with the setting's name and what is wrong. It refuses an http publicUrl unless cookies.devMode is on, and refuses cookies.devMode unless publicUrl is http on a loopback host (localhost, 127.0.0.0/8 or [::1]). The validated config is frozen; no secret can be placed in it because the definition has no secret field. A config reaches the factories only through the validator: the app makes it once with validateConfig(input), which core's main entry exports, in the one config module the app server and the Convex deployment share. createAuth, createGetAuth and createAuthProxy each refuse, at the call and with one generic error saying that the config must be the object validateConfig returned, any config object the config module did not return; they test it with isValidatedConfig(value), which the config module exports: the module remembers the objects its validator returned (validateConfig, and checkConfig on which it is built), so there is no brand a caller can copy, and a hand-built object, a spread or a JSON copy of a validated config is refused (a hand-built cookies.devMode: \"false\" would otherwise read as true). publicUrl and appId are each at most 256 characters, so that with a user id of at most 64 ASCII characters, which the storage contract enforces (ARC-0005), the session cookie stays under 4,096 bytes (REQ-0010, review 10 section 19 ruling 2; built by IMP-0053). EVO_AUTH_STAGED_SIGNING_KEY is in the definition, marked as owned by the command line: never required and read by no role, so fromEnv gives it to no role and the library never reads it; init's .env.example leaves it out, because the command line writes it, and the generated reference page shows it with that note (review 10 section 19 ruling 3; built by IMP-0053). publicConfig(config), a root export of core, refuses a config isValidatedConfig rejects with the shared message and returns a frozen object with exactly basePath, signInUrl, afterSignOutUrl, uatCookieName, loopGuardParam (the {prefix}_hs marker name), providers [{ id, label }] and, from review 14, passkeys (a boolean, ARC-0073), which the server passes to the browser as data; adding a field needs a ruling (review 10 section 18), and review 14 is that ruling for passkeys. Review 14 also adds the passkeys and organizations settings (ARC-0073, ARC-0082) and the buckets passkey_signin and organization_create. Review 11: admins.userIds (default an empty list), each entry 1 to 64 printable ASCII characters, the rule the storage contract applies to user ids (ARC-0005, review 11 section D) (ARC-0046, REQ-0098); providers may be made with github(), oauth2({...}) or oidc({...}) or be the app's own Provider object (ARC-0040), and validateConfig checks every provider's generic shape, whichever way it was made (the id grammar ^[a-z][a-z0-9]{1,31}$, the label rules, the six members and their types, and duplicate ids), and refuses an endpoint in a provider's endpoints list that is http: on a loopback host while cookies.devMode is off (review 11 section D); the definition table documents the provider credential pattern once (ARC-0043). publicConfig is unchanged: the admins list never reaches the browser.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -390,8 +394,8 @@
         {
           "id": "ARC-0002",
           "relation": "depends_on",
-          "reviewed_revision": 11,
-          "review_note": "Read ARC-0002 r11 (records pass 20): packages/server is planned as @evo-auth/server and the root list gains verifyWebhook and WebhookError."
+          "reviewed_revision": 12,
+          "review_note": "Read ARC-0002 r12: review 14 adds google and the passkey and organisation names to the lists (ARC-0091). Nothing this item states depends on that. No change needed here."
         }
       ],
       "history": [
@@ -454,6 +458,10 @@
         {
           "revision": 15,
           "summary": "Records pass 17: eleven buckets, not nine; the hub's authorize and token are in the definition table (IMP-0067, merged as b30e833)."
+        },
+        {
+          "revision": 16,
+          "summary": "Records pass 23 (review 14, BRN-0098, DEC-0012): publicConfig gains passkeys, and the definition gains the passkeys and organizations settings and two buckets (ARC-0073, ARC-0082)."
         }
       ],
       "evidence": []
@@ -529,8 +537,8 @@
         {
           "id": "ARC-0002",
           "relation": "depends_on",
-          "reviewed_revision": 11,
-          "review_note": "Read ARC-0002 r11 (records pass 20): packages/server is planned as @evo-auth/server and the root list gains verifyWebhook and WebhookError."
+          "reviewed_revision": 12,
+          "review_note": "Read ARC-0002 r12: review 14 adds google and the passkey and organisation names to the lists (ARC-0091). Nothing this item states depends on that. No change needed here."
         }
       ],
       "history": [
@@ -595,10 +603,10 @@
     },
     {
       "id": "ARC-0006",
-      "revision": 12,
+      "revision": 13,
       "kind": "component",
       "title": "Access-token service",
-      "description": "Issues and verifies ES256 JWTs. Header: alg ES256, typ JWT, kid of the active key. Claims: iss exactly publicUrl, aud the appId, sub the user id, sid the session id, iat and nbf the issue time, exp issue time plus accessToken.lifetimeSeconds (never later than the session's expiresAt), jti 16 random bytes, written like sid as 22 base64url characters, v 1, name and picture from the user record. No other claim is emitted, so privateMetadata and publicMetadata never appear, and between refreshes only iat, nbf, exp and jti change. createAccessTokenVerifier(config, publicSet, {clock?}) binds the verifier to the validated config and to the key module's public set, publicSetOf(secrets) (ARC-0007), never to the publicKeys() entries, and applies the key module's removeAfter rule, isKeyLive(record, now), exported from packages/core/src/keys/set.ts and imported by the verifier, so a key whose removeAfter has passed stops verifying at the same instant the JWKS drops it. Its method verifyAccessToken(token) returns {ok: true, claims} or {ok: false, failure}: a token longer than 4,096 characters is malformed before parsing; it parses the compact form, refuses any alg other than ES256 (a missing or non-string alg is unsupported_alg), finds the key by kid in that set (a missing or non-string kid is unknown_kid), ignores typ, crit and every other header member, verifies a raw 64-byte signature, then checks the claims in the order iss (wrong_iss), aud (wrong_aud; an array aud is refused), v (bad_version), the claim types (malformed, which also refuses any claim outside the fixed list), nbf (not_yet_valid) and exp (expired), in whole seconds with both edges accepting: exp >= now minus the skew allowance and nbf <= now plus it. It returns the claims or a typed failure (malformed, unsupported_alg, unknown_kid, bad_signature, wrong_iss, wrong_aud, expired, not_yet_valid, bad_version) and makes no network call. Signing happens only in the pipeline of ARC-0034, through createAccessTokenSigner(config).signAccessToken(signingKey, input), whose input is the claim inputs of ARC-0034 step (2) with the jti and the issue time, and which returns {accessToken, claims}; the signer is not a public export. Any change to the version 1 claim shape bumps v, because the verifier is strict about the claim list, so an older verifier must refuse a new shape by version, not by accident. Before signing, control characters U+0000 to U+001F are dropped from name and each lone surrogate becomes U+FFFD, then name is cut to 128 characters, a character being one UTF-16 unit and a surrogate pair never split; picture is left out unless it is an https URL of at most 512 characters in which every character is visible ASCII other than \" and \\. So the custom claims stay within 1,200 bytes and the session cookie under 4,096 bytes (REQ-0010), and the signer refuses to write a token longer than 4,096 characters. That cookie bound holds only while publicUrl, appId and the user id are short, and the signer's 4,096-character cap on the token does not cover the cookie's name and attributes: IMP-0053 limits publicUrl and appId to 256 characters each, the storage contract limits a user id to 64 ASCII characters (ARC-0005, review 10 section 19 ruling 2), and IMP-0053 proves the bound with all three at their limits. As built: a correctly signed token whose iss or aud is missing or not a string is malformed, not wrong_iss or wrong_aud.",
+      "description": "Issues and verifies ES256 JWTs. Header: alg ES256, typ JWT, kid of the active key. Claims: iss exactly publicUrl, aud the appId, sub the user id, sid the session id, iat and nbf the issue time, exp issue time plus accessToken.lifetimeSeconds (never later than the session's expiresAt), jti 16 random bytes, written like sid as 22 base64url characters, v 1, name and picture from the user record. No other claim is emitted, so privateMetadata and publicMetadata never appear, and between refreshes only iat, nbf, exp and jti change. createAccessTokenVerifier(config, publicSet, {clock?}) binds the verifier to the validated config and to the key module's public set, publicSetOf(secrets) (ARC-0007), never to the publicKeys() entries, and applies the key module's removeAfter rule, isKeyLive(record, now), exported from packages/core/src/keys/set.ts and imported by the verifier, so a key whose removeAfter has passed stops verifying at the same instant the JWKS drops it. Its method verifyAccessToken(token) returns {ok: true, claims} or {ok: false, failure}: a token longer than 4,096 characters is malformed before parsing; it parses the compact form, refuses any alg other than ES256 (a missing or non-string alg is unsupported_alg), finds the key by kid in that set (a missing or non-string kid is unknown_kid), ignores typ, crit and every other header member, verifies a raw 64-byte signature, then checks the claims in the order iss (wrong_iss), aud (wrong_aud; an array aud is refused), v (bad_version), the claim types (malformed; a claim outside the fixed list is ignored, not refused, by review 14 section 1, ARC-0070), nbf (not_yet_valid) and exp (expired), in whole seconds with both edges accepting: exp >= now minus the skew allowance and nbf <= now plus it. It returns the claims or a typed failure (malformed, unsupported_alg, unknown_kid, bad_signature, wrong_iss, wrong_aud, expired, not_yet_valid, bad_version) and makes no network call. Signing happens only in the pipeline of ARC-0034, through createAccessTokenSigner(config).signAccessToken(signingKey, input), whose input is the claim inputs of ARC-0034 step (2) with the jti and the issue time, and which returns {accessToken, claims}; the signer is not a public export. A claim added to version 1 needs no new v, because a version 1 verifier ignores claims it does not know and keeps checking those it knows (review 14 section 1, ARC-0070); v changes only for a real breaking change. The signer adds o while an organisation is active (ARC-0083). Before signing, control characters U+0000 to U+001F are dropped from name and each lone surrogate becomes U+FFFD, then name is cut to 128 characters, a character being one UTF-16 unit and a surrogate pair never split; picture is left out unless it is an https URL of at most 512 characters in which every character is visible ASCII other than \" and \\. So the custom claims stay within 1,200 bytes and the session cookie under 4,096 bytes (REQ-0010), and the signer refuses to write a token longer than 4,096 characters. That cookie bound holds only while publicUrl, appId and the user id are short, and the signer's 4,096-character cap on the token does not cover the cookie's name and attributes: IMP-0053 limits publicUrl and appId to 256 characters each, the storage contract limits a user id to 64 ASCII characters (ARC-0005, review 10 section 19 ruling 2), and IMP-0053 proves the bound with all three at their limits. As built: a correctly signed token whose iss or aud is missing or not a string is malformed, not wrong_iss or wrong_aud.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -649,8 +657,8 @@
         {
           "id": "REQ-0010",
           "relation": "implements",
-          "reviewed_revision": 8,
-          "review_note": "Read REQ-0010 r8 (records pass 6): the user-id rule of section 19 ruling 2 and the worst-case header test; carried here where this item states the matter."
+          "reviewed_revision": 9,
+          "review_note": "Read REQ-0010 r9: REQ-0010 now notes o and the verifier ignoring unknown claims; ARC-0006 states the same verifier rule in this pass."
         },
         {
           "id": "REQ-0012",
@@ -679,8 +687,8 @@
         {
           "id": "ARC-0004",
           "relation": "depends_on",
-          "reviewed_revision": 15,
-          "review_note": "Read ARC-0004 r15: eleven buckets in the definition table, with the hub's authorize and token; no change here."
+          "reviewed_revision": 16,
+          "review_note": "Read ARC-0004 r16: ARC-0004 now lists the passkeys field, the passkeys and organizations settings and two buckets; ARC-0006 does not depend on them."
         },
         {
           "id": "ARC-0007",
@@ -737,6 +745,10 @@
         {
           "revision": 12,
           "summary": "Records pass 6 (BRN-0063): the user-id limit is a rule of the storage contract (review 10 section 19 ruling 2)."
+        },
+        {
+          "revision": 13,
+          "summary": "Records pass 23 (review 14, BRN-0098, DEC-0012): the verifier ignores claims outside the fixed list instead of refusing them, so adding o needs no new v (ARC-0070, ARC-0083)."
         }
       ],
       "evidence": []
@@ -809,8 +821,8 @@
         {
           "id": "ARC-0004",
           "relation": "depends_on",
-          "reviewed_revision": 15,
-          "review_note": "Read ARC-0004 r15: eleven buckets in the definition table, with the hub's authorize and token; no change here."
+          "reviewed_revision": 16,
+          "review_note": "Read ARC-0004 r16: publicConfig gains passkeys and the definition gains the passkeys and organizations settings and two buckets (ARC-0073, ARC-0082). Nothing this item states depends on that. No change needed here."
         },
         {
           "id": "ARC-0031",
@@ -976,8 +988,8 @@
         {
           "id": "ARC-0004",
           "relation": "depends_on",
-          "reviewed_revision": 15,
-          "review_note": "Read ARC-0004 r15: eleven buckets in the definition table, with the hub's authorize and token; no change here."
+          "reviewed_revision": 16,
+          "review_note": "Read ARC-0004 r16: publicConfig gains passkeys and the definition gains the passkeys and organizations settings and two buckets (ARC-0073, ARC-0082). Nothing this item states depends on that. No change needed here."
         },
         {
           "id": "ARC-0005",
@@ -1141,8 +1153,8 @@
         {
           "id": "ARC-0004",
           "relation": "depends_on",
-          "reviewed_revision": 15,
-          "review_note": "Read ARC-0004 r15: eleven buckets in the definition table, with the hub's authorize and token; no change here."
+          "reviewed_revision": 16,
+          "review_note": "Read ARC-0004 r16: publicConfig gains passkeys and the definition gains the passkeys and organizations settings and two buckets (ARC-0073, ARC-0082). Nothing this item states depends on that. No change needed here."
         },
         {
           "id": "ARC-0005",
@@ -1655,8 +1667,8 @@
         {
           "id": "ARC-0004",
           "relation": "depends_on",
-          "reviewed_revision": 15,
-          "review_note": "Read ARC-0004 r15: eleven buckets in the definition table, with the hub's authorize and token; no change here."
+          "reviewed_revision": 16,
+          "review_note": "Read ARC-0004 r16: publicConfig gains passkeys and the definition gains the passkeys and organizations settings and two buckets (ARC-0073, ARC-0082). Nothing this item states depends on that. No change needed here."
         },
         {
           "id": "ARC-0031",
@@ -2486,10 +2498,10 @@
     },
     {
       "id": "ARC-0018",
-      "revision": 14,
+      "revision": 15,
       "kind": "interface",
       "title": "React hooks and components",
-      "description": "Hooks: useAuth() returns {isLoaded, isSignedIn, userId, sessionId, getToken, signOut, identityChanged} (review 10 section 11 ruling 2); useUser<TPublicMetadata>() returns {isLoaded, user, failed, reload()}, isLoaded false and the GET /me fields undefined until GET /me answers, with the claim fields at once; useSessions() returns {isLoaded, sessions, truncated, failed, reload(), revoke(id), revokeAll()} over GET /sessions, POST /sessions/revoke and POST /sessions/revoke-all (review 10 section 19 ruling 1), and revoking the tab's own session, or all of them, is followed by getToken({force: true}); revokeAll() rejects with RevokeError as revoke(id) does; reload() sends one request at a time for as long as the app calls it, starts no timer and ignores Retry-After, so the docs say to call it from a user action; RevokeError {status, code} is a value export (lead rulings). Control components: SignedIn, SignedOut, AuthLoading, and RedirectToSignIn, which navigates to signInUrl with redirect set to the current path and query, a relative path the redirect rule accepts; nothing is kept in sessionStorage. Unstyled: SignInButton provider, a top-level navigation to {basePath}/{provider}/start?redirect=, and SignOutButton. Styled: SignIn, a card listing publicConfig's providers; UserButton, an avatar menu following the menu-button pattern with profile and sign out; UserProfile, with linked accounts, live sessions with revoke, a Sign out everywhere button shown whenever the user is signed in, not only when the list is truncated (review 10 section 19 ruling 1), and delete account behind a confirmation dialog. When deletion answers 403 reverification_required, UserProfile starts reverification (ARC-0037) with a redirect back to itself whose marker carries only a nonce (below); on return a matching stored entry reopens the confirmation dialog and the user confirms once more to retry, so no URL alone can delete an account. The click is a safeguard against a stray link, not a defence against injected script, which can send the delete with the access token (REQ-0082). publicConfig(config), built in core (ARC-0004, review 10 section 18), passes the browser only basePath, signInUrl, afterSignOutUrl, the uat cookie name, the loop-guard parameter name and the provider ids and labels; React keeps its own structural PublicConfig type and strict check, so the browser bundle imports nothing from core, and a type test, a run-time test and an exact-key test hold the two shapes together. A provider's button text comes from React's overridable strings under the key signInWith.{id}, such as signInWith.github, with signInWith and core's label as the default (review 10 section 18 ruling 2, built by IMP-0046); a per-provider string is used as written, and its {provider} placeholder is not filled. Every visible string comes from the localization object, English by default, merged over the defaults so a partial override works. The styled components take the appearance option of ARC-0019. SignInButton and SignOutButton are buttons whose redirect is worked out at click time, and SignOutButton takes onError; the package root does not export AuthContext, useAuthContext or useLocalization. UserButton and UserProfile take no props, and UserProfile renders nothing signed out; the profile opens in UserButton's dialog, and reverification returns with evo_reverified=profile-{nonce}, plus evo_profile=menu when it started from that dialog. Everything that holds per-user state lives in an inner component keyed by the user id, because the provider can switch users in a tab without a reload; markers seen while signed out are removed and open nothing; reverifyUrl takes the public config and returns null for a provider id it does not list; a request in flight sets aria-busy and a busy name on Confirm and Revoke (lead rulings). When GET /sessions answers truncated, UserProfile shows a notice from the string sessionsTruncated, whose default is \"Showing your 100 most recent sessions\" (review 10 section 8 ruling B, section 19 ruling 1; built by IMP-0054); the Sign out everywhere button's text, its busy text and its error text are overridable strings as well, and the button sets aria-busy and its busy name while the request is in flight, like Confirm and Revoke. Review 11: UserProfile shows the signed-in user's own id (ARC-0047), lists each configured provider with Connect account and each account with an unlink button when more than one remains (ARC-0048), using the same reverification flow and confirm click as account deletion; AdminPanel comes from @evo-auth/react/admin (ARC-0047). Review 11 section G points 4 and 5 (the spec author's rulings within DEC-0001, built by IMP-0071, merged as 99e4a20): UserProfile's pending actions are carried the way AdminPanel's pending action is (ARC-0047). Before starting reverification for a pending delete, Connect or Disconnect, the profile stores {me, action, nonce, expiresAt} in this tab's sessionStorage under its own fixed key through the shared helpers of packages/react/src/components/reverify.ts, the return marker carries only the nonce, and on return the confirmation for that action and its \"You confirmed with ...\" banner open only when the nonce matches an unexpired entry whose me is the signed-in user; the entry is deleted when read, the marker is removed from the address, and anything else is a plain visit, the old marker values delete, link.<provider> and unlink.<provider> included. The same holds inside UserButton's menu, where evo_profile=menu still only reopens the profile in the dialog. The address sent for reverification carries no action; when sessionStorage refuses, reverification still starts and the return opens nothing. One mechanism serves every pending action in the product. evo_profile, evo_connect and evo_linked stay display-only and are removed from the address once read; the \"Connected <login> on <provider>\" line after a link takes its account from GET /me's most recently linked account, never from anything in the address, since otherwise a crafted link could show a false Connected message (review 11 section G point 5). Reason, in the author's words (review 11 section G point 4): \"a crafted link plus one click inside the window deletes the visitor's own account. That is data loss, which gets the stricter treatment\". As built (IMP-0071, 99e4a20): the key is evo-auth:profile-pending, beside AdminPanel's evo-auth:admin-pending, and the marker is evo_reverified=profile-{nonce}, beside AdminPanel's admin-{nonce}, so each screen opens only its own confirmation. The entry is exactly {me, action, nonce, expiresAt}, the action being delete, link.{provider} or unlink.{provider}; an entry with any other set of fields opens nothing. The return check opens a confirmation only when the nonce is exactly the stored one, the entry is unexpired and no further off than 600 s, its me is the signed-in user's id, and the action is one the profile offers now: for Connect the provider is still configured and the user holds no account there; for Disconnect the account is still there and is not the last (a returned Connect or Disconnect waits for GET /me before that is decided). The entry is deleted after the check, matched or not. The return is read in an effect after mount, never during a server render, and only by the first identity the profile knew. Inside UserButton's dialog the profile is the only reader of the entry: UserButton opens the dialog for evo_profile=menu with a profile- marker or evo_linked=1 and never reads the entry. The old values delete, link.{provider} and unlink.{provider} are recognised only so that they are removed from the address. After a link the Connected line names the account GET /me lists with the greatest linkedAt, and shows nothing when two accounts share it; evo_connect only carries the provider through the link's redirect. These sentences replace the earlier ones of this item and of ARC-0048 that put the action in the address and read the Connected line's account from evo_connect.",
+      "description": "Hooks: useAuth() returns {isLoaded, isSignedIn, userId, sessionId, getToken, signOut, identityChanged} (review 10 section 11 ruling 2); useUser<TPublicMetadata>() returns {isLoaded, user, failed, reload()}, isLoaded false and the GET /me fields undefined until GET /me answers, with the claim fields at once; useSessions() returns {isLoaded, sessions, truncated, failed, reload(), revoke(id), revokeAll()} over GET /sessions, POST /sessions/revoke and POST /sessions/revoke-all (review 10 section 19 ruling 1), and revoking the tab's own session, or all of them, is followed by getToken({force: true}); revokeAll() rejects with RevokeError as revoke(id) does; reload() sends one request at a time for as long as the app calls it, starts no timer and ignores Retry-After, so the docs say to call it from a user action; RevokeError {status, code} is a value export (lead rulings). Control components: SignedIn, SignedOut, AuthLoading, and RedirectToSignIn, which navigates to signInUrl with redirect set to the current path and query, a relative path the redirect rule accepts; nothing is kept in sessionStorage. Unstyled: SignInButton provider, a top-level navigation to {basePath}/{provider}/start?redirect=, and SignOutButton. Styled: SignIn, a card listing publicConfig's providers; UserButton, an avatar menu following the menu-button pattern with profile and sign out; UserProfile, with linked accounts, live sessions with revoke, a Sign out everywhere button shown whenever the user is signed in, not only when the list is truncated (review 10 section 19 ruling 1), and delete account behind a confirmation dialog. When deletion answers 403 reverification_required, UserProfile starts reverification (ARC-0037) with a redirect back to itself whose marker carries only a nonce (below); on return a matching stored entry reopens the confirmation dialog and the user confirms once more to retry, so no URL alone can delete an account. The click is a safeguard against a stray link, not a defence against injected script, which can send the delete with the access token (REQ-0082). publicConfig(config), built in core (ARC-0004, review 10 section 18), passes the browser only basePath, signInUrl, afterSignOutUrl, the uat cookie name, the loop-guard parameter name and the provider ids and labels, and, from review 14, whether passkeys are on (ARC-0073); React keeps its own structural PublicConfig type and its check, which refuses a missing or malformed known field and ignores an unknown one (review 14 section 1, ARC-0070), so the browser bundle imports nothing from core, and a type test, a run-time test and an exact-key test hold the two shapes together. A provider's button text comes from React's overridable strings under the key signInWith.{id}, such as signInWith.github, with signInWith and core's label as the default (review 10 section 18 ruling 2, built by IMP-0046); a per-provider string is used as written, and its {provider} placeholder is not filled. Every visible string comes from the localization object, English by default, merged over the defaults so a partial override works. The styled components take the appearance option of ARC-0019. SignInButton and SignOutButton are buttons whose redirect is worked out at click time, and SignOutButton takes onError; the package root does not export AuthContext, useAuthContext or useLocalization. UserButton and UserProfile take no props, and UserProfile renders nothing signed out; the profile opens in UserButton's dialog, and reverification returns with evo_reverified=profile-{nonce}, plus evo_profile=menu when it started from that dialog. Everything that holds per-user state lives in an inner component keyed by the user id, because the provider can switch users in a tab without a reload; markers seen while signed out are removed and open nothing; reverifyUrl takes the public config and returns null for a provider id it does not list; a request in flight sets aria-busy and a busy name on Confirm and Revoke (lead rulings). When GET /sessions answers truncated, UserProfile shows a notice from the string sessionsTruncated, whose default is \"Showing your 100 most recent sessions\" (review 10 section 8 ruling B, section 19 ruling 1; built by IMP-0054); the Sign out everywhere button's text, its busy text and its error text are overridable strings as well, and the button sets aria-busy and its busy name while the request is in flight, like Confirm and Revoke. Review 11: UserProfile shows the signed-in user's own id (ARC-0047), lists each configured provider with Connect account and each account with an unlink button when more than one remains (ARC-0048), using the same reverification flow and confirm click as account deletion; AdminPanel comes from @evo-auth/react/admin (ARC-0047). Review 11 section G points 4 and 5 (the spec author's rulings within DEC-0001, built by IMP-0071, merged as 99e4a20): UserProfile's pending actions are carried the way AdminPanel's pending action is (ARC-0047). Before starting reverification for a pending delete, Connect or Disconnect, the profile stores {me, action, nonce, expiresAt} in this tab's sessionStorage under its own fixed key through the shared helpers of packages/react/src/components/reverify.ts, the return marker carries only the nonce, and on return the confirmation for that action and its \"You confirmed with ...\" banner open only when the nonce matches an unexpired entry whose me is the signed-in user; the entry is deleted when read, the marker is removed from the address, and anything else is a plain visit, the old marker values delete, link.<provider> and unlink.<provider> included. The same holds inside UserButton's menu, where evo_profile=menu still only reopens the profile in the dialog. The address sent for reverification carries no action; when sessionStorage refuses, reverification still starts and the return opens nothing. One mechanism serves every pending action in the product. evo_profile, evo_connect and evo_linked stay display-only and are removed from the address once read; the \"Connected <login> on <provider>\" line after a link takes its account from GET /me's most recently linked account, never from anything in the address, since otherwise a crafted link could show a false Connected message (review 11 section G point 5). Reason, in the author's words (review 11 section G point 4): \"a crafted link plus one click inside the window deletes the visitor's own account. That is data loss, which gets the stricter treatment\". As built (IMP-0071, 99e4a20): the key is evo-auth:profile-pending, beside AdminPanel's evo-auth:admin-pending, and the marker is evo_reverified=profile-{nonce}, beside AdminPanel's admin-{nonce}, so each screen opens only its own confirmation. The entry is exactly {me, action, nonce, expiresAt}, the action being delete, link.{provider} or unlink.{provider}; an entry with any other set of fields opens nothing. The return check opens a confirmation only when the nonce is exactly the stored one, the entry is unexpired and no further off than 600 s, its me is the signed-in user's id, and the action is one the profile offers now: for Connect the provider is still configured and the user holds no account there; for Disconnect the account is still there and is not the last (a returned Connect or Disconnect waits for GET /me before that is decided). The entry is deleted after the check, matched or not. The return is read in an effect after mount, never during a server render, and only by the first identity the profile knew. Inside UserButton's dialog the profile is the only reader of the entry: UserButton opens the dialog for evo_profile=menu with a profile- marker or evo_linked=1 and never reads the entry. The old values delete, link.{provider} and unlink.{provider} are recognised only so that they are removed from the address. After a link the Connected line names the account GET /me lists with the greatest linkedAt, and shows nothing when two accounts share it; evo_connect only carries the provider through the link's redirect. These sentences replace the earlier ones of this item and of ARC-0048 that put the action in the address and read the Connected line's account from evo_connect.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -2639,6 +2651,10 @@
         {
           "revision": 14,
           "summary": "Records pass 16: IMP-0071 as built (merged as 99e4a20). The sentences that put evo_reverified=delete in the address now give the nonce-only marker profile-{nonce}; the section G paragraph cites points 4 and 5 (point 5 is now in .design/evo-auth-spec-review-11.md) and says how it was built: the key evo-auth:profile-pending, the exact entry, the \"offered now\" rule, the read after mount, the single reader inside the menu, the old values recognised only to be removed, and the Connected line by the greatest linkedAt with no line on a tie."
+        },
+        {
+          "revision": 15,
+          "summary": "Records pass 23 (review 14, BRN-0098, DEC-0012): the public config check ignores unknown fields (ARC-0070) and publicConfig gains the passkeys field (ARC-0073)."
         }
       ],
       "evidence": []
@@ -2720,8 +2736,8 @@
         {
           "id": "ARC-0018",
           "relation": "depends_on",
-          "reviewed_revision": 14,
-          "review_note": "Read ARC-0018 r14: IMP-0071 as built (the profile's pending actions in a stored entry under evo-auth:profile-pending, the marker profile-{nonce}, the Connected line by the greatest linkedAt); nothing this item depends on changes."
+          "reviewed_revision": 15,
+          "review_note": "Read ARC-0018 r15: React's public config check now ignores unknown fields (ARC-0070) and publicConfig gains passkeys (ARC-0073). Nothing this item states depends on that. No change needed here."
         }
       ],
       "history": [
@@ -2974,8 +2990,8 @@
         {
           "id": "ARC-0006",
           "relation": "depends_on",
-          "reviewed_revision": 12,
-          "review_note": "Read ARC-0006 r12 (records pass 6): the user-id limit is a storage-contract rule; carried here where this item states the matter."
+          "reviewed_revision": 13,
+          "review_note": "Read ARC-0006 r13: the verifier now ignores claims outside the fixed list (ARC-0070) and the signer adds o while an organisation is active (ARC-0083). Nothing this item states depends on that. No change needed here."
         },
         {
           "id": "ARC-0027",
@@ -3120,8 +3136,8 @@
         {
           "id": "ARC-0006",
           "relation": "depends_on",
-          "reviewed_revision": 12,
-          "review_note": "Read ARC-0006 r12 (records pass 6): the user-id limit is a storage-contract rule; carried here where this item states the matter."
+          "reviewed_revision": 13,
+          "review_note": "Read ARC-0006 r13: the verifier now ignores claims outside the fixed list (ARC-0070) and the signer adds o while an organisation is active (ARC-0083). Nothing this item states depends on that. No change needed here."
         },
         {
           "id": "ARC-0008",
@@ -3290,8 +3306,8 @@
         {
           "id": "ARC-0004",
           "relation": "depends_on",
-          "reviewed_revision": 15,
-          "review_note": "Read ARC-0004 r15: eleven buckets in the definition table, with the hub's authorize and token; no change here."
+          "reviewed_revision": 16,
+          "review_note": "Read ARC-0004 r16: publicConfig gains passkeys and the definition gains the passkeys and organizations settings and two buckets (ARC-0073, ARC-0082). Nothing this item states depends on that. No change needed here."
         },
         {
           "id": "ARC-0007",
@@ -3493,8 +3509,8 @@
         {
           "id": "ARC-0018",
           "relation": "depends_on",
-          "reviewed_revision": 14,
-          "review_note": "Read ARC-0018 r14: IMP-0071 as built (the profile's pending actions in a stored entry under evo-auth:profile-pending, the marker profile-{nonce}, the Connected line by the greatest linkedAt); nothing this item depends on changes."
+          "reviewed_revision": 15,
+          "review_note": "Read ARC-0018 r15: React's public config check now ignores unknown fields (ARC-0070) and publicConfig gains passkeys (ARC-0073). Nothing this item states depends on that. No change needed here."
         },
         {
           "id": "ARC-0019",
@@ -3808,8 +3824,8 @@
         {
           "id": "ARC-0002",
           "relation": "depends_on",
-          "reviewed_revision": 11,
-          "review_note": "Read ARC-0002 r11 (records pass 20): packages/server is planned as @evo-auth/server and the root list gains verifyWebhook and WebhookError."
+          "reviewed_revision": 12,
+          "review_note": "Read ARC-0002 r12: review 14 adds google and the passkey and organisation names to the lists (ARC-0091). Nothing this item states depends on that. No change needed here."
         },
         {
           "id": "REQ-0088",
@@ -4104,8 +4120,8 @@
         {
           "id": "ARC-0002",
           "relation": "depends_on",
-          "reviewed_revision": 11,
-          "review_note": "Read ARC-0002 r11 (records pass 20): packages/server is planned as @evo-auth/server and the root list gains verifyWebhook and WebhookError."
+          "reviewed_revision": 12,
+          "review_note": "Read ARC-0002 r12: review 14 adds google and the passkey and organisation names to the lists (ARC-0091). Nothing this item states depends on that. No change needed here."
         },
         {
           "id": "REQ-0085",
@@ -4144,10 +4160,10 @@
     },
     {
       "id": "ARC-0029",
-      "revision": 11,
+      "revision": 12,
       "kind": "constraint",
       "title": "Room for later phases without building them",
-      "description": "Phase 1 builds nothing for phases 2 and 3. The seams they will use exist for phase 1's own reasons: the storage interface and its flow functions (a SQLite adapter for the standalone server), the Fetch handler (a Node HTTP server package), the provider interface (the generic OAuth/OIDC provider, which review 11 builds now as ARC-0040), the audit writer and hooks (a later webhook sender), and the v claim (a later token version that may carry an o claim). Phase 2 is now planned by review 13 (ARC-0058 to ARC-0069): a SQLite adapter, a Node HTTP host and signed webhooks built on these seams; the other exclusions stay unbuilt. No seam is added for any feature excluded from v1 or left out of phase 1: no hosted dashboard (review 11's AdminPanel is a component the app mounts, ARC-0047), instance keys, JWT templates, satellite domains, organisations, webhooks, language packs, RegExp redirect origins, impersonation, MFA or passkeys.",
+      "description": "Phase 1 builds nothing for phases 2 and 3. The seams they will use exist for phase 1's own reasons: the storage interface and its flow functions (a SQLite adapter for the standalone server), the Fetch handler (a Node HTTP server package), the provider interface (the generic OAuth/OIDC provider, which review 11 builds now as ARC-0040), the audit writer and hooks (a later webhook sender), and the v claim (kept for a real breaking change; review 14 adds o within version 1, ARC-0083). Phase 2 is now planned by review 13 (ARC-0058 to ARC-0069): a SQLite adapter, a Node HTTP host and signed webhooks built on these seams; the other exclusions stay unbuilt. No seam is added for any feature excluded from v1 or left out of phase 1: no hosted dashboard (review 11's AdminPanel is a component the app mounts, ARC-0047), instance keys, JWT templates, satellite domains, webhooks, language packs, RegExp redirect origins, impersonation or MFA. Review 14 (BRN-0098) plans organisations and passkeys on these seams (ARC-0073 to ARC-0090).",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -4203,14 +4219,14 @@
         {
           "id": "REQ-0038",
           "relation": "implements",
-          "reviewed_revision": 6,
-          "review_note": "Read REQ-0038 r6 (records pass 20): phase 2 is now planned by REQ-0115 to REQ-0124 and the left-out features stay out."
+          "reviewed_revision": 7,
+          "review_note": "Read REQ-0038 r7: REQ-0038 now points to review 14's plans for organisations and passkeys; ARC-0029 now says the same of its seams in this pass."
         },
         {
           "id": "REQ-0039",
           "relation": "implements",
-          "reviewed_revision": 3,
-          "review_note": "The v claim leaves room for an o claim later; nothing is built."
+          "reviewed_revision": 4,
+          "review_note": "Read REQ-0039 r4: REQ-0039 now points to review 14's plans for organisations and passkeys; ARC-0029 now says the same of its seams in this pass."
         },
         {
           "id": "REQ-0040",
@@ -4221,8 +4237,8 @@
         {
           "id": "REQ-0070",
           "relation": "implements",
-          "reviewed_revision": 4,
-          "review_note": "Read REQ-0070 r4: review 11 builds an admin component and the generic provider after phase 1; the other exclusions stand. This item was changed in the same pass for review 11; its latest history entry says how."
+          "reviewed_revision": 5,
+          "review_note": "Read REQ-0070 r5: REQ-0070 now points to review 14's plans for organisations and passkeys; ARC-0029 now says the same of its seams in this pass."
         },
         {
           "id": "ARC-0005",
@@ -4287,6 +4303,10 @@
         {
           "revision": 11,
           "summary": "Records pass 20 (review 13, BRN-0095): phase 2's server and webhooks are now planned on these seams (ARC-0058 to ARC-0069); the exclusions are unchanged."
+        },
+        {
+          "revision": 12,
+          "summary": "Records pass 23 (review 14, BRN-0098, DEC-0012): organisations and passkeys are now planned on these seams (ARC-0073 to ARC-0090), and o joins version 1."
         }
       ],
       "evidence": []
@@ -4438,8 +4458,8 @@
         {
           "id": "ARC-0004",
           "relation": "depends_on",
-          "reviewed_revision": 15,
-          "review_note": "Read ARC-0004 r15: eleven buckets in the definition table, with the hub's authorize and token; no change here."
+          "reviewed_revision": 16,
+          "review_note": "Read ARC-0004 r16: publicConfig gains passkeys and the definition gains the passkeys and organizations settings and two buckets (ARC-0073, ARC-0082). Nothing this item states depends on that. No change needed here."
         }
       ],
       "history": [
@@ -4579,14 +4599,14 @@
         {
           "id": "REQ-0010",
           "relation": "implements",
-          "reviewed_revision": 8,
-          "review_note": "Read REQ-0010 r8 (records pass 6): the user-id rule of section 19 ruling 2 and the worst-case header test; carried here where this item states the matter."
+          "reviewed_revision": 9,
+          "review_note": "Read REQ-0010 r9: the token may now also carry o while an organisation is active (REQ-0141), and a version 1 verifier ignores unknown claims (REQ-0125). Nothing this item states depends on that. No change needed here."
         },
         {
           "id": "ARC-0004",
           "relation": "depends_on",
-          "reviewed_revision": 15,
-          "review_note": "Read ARC-0004 r15: eleven buckets in the definition table, with the hub's authorize and token; no change here."
+          "reviewed_revision": 16,
+          "review_note": "Read ARC-0004 r16: publicConfig gains passkeys and the definition gains the passkeys and organizations settings and two buckets (ARC-0073, ARC-0082). Nothing this item states depends on that. No change needed here."
         },
         {
           "id": "REQ-0081",
@@ -4709,8 +4729,8 @@
         {
           "id": "ARC-0004",
           "relation": "depends_on",
-          "reviewed_revision": 15,
-          "review_note": "Read ARC-0004 r15: eleven buckets in the definition table, with the hub's authorize and token; no change here."
+          "reviewed_revision": 16,
+          "review_note": "Read ARC-0004 r16: publicConfig gains passkeys and the definition gains the passkeys and organizations settings and two buckets (ARC-0073, ARC-0082). Nothing this item states depends on that. No change needed here."
         },
         {
           "id": "ARC-0014",
@@ -4828,8 +4848,8 @@
         {
           "id": "ARC-0006",
           "relation": "depends_on",
-          "reviewed_revision": 12,
-          "review_note": "Read ARC-0006 r12 (records pass 6): the user-id limit is a storage-contract rule; built by IMP-0053, so this item's own contract is unchanged."
+          "reviewed_revision": 13,
+          "review_note": "Read ARC-0006 r13: the verifier now ignores claims outside the fixed list (ARC-0070) and the signer adds o while an organisation is active (ARC-0083). Nothing this item states depends on that. No change needed here."
         },
         {
           "id": "ARC-0007",
@@ -4948,8 +4968,8 @@
         {
           "id": "ARC-0004",
           "relation": "depends_on",
-          "reviewed_revision": 15,
-          "review_note": "Read ARC-0004 r15: eleven buckets in the definition table, with the hub's authorize and token; this item, revised in the same pass, agrees."
+          "reviewed_revision": 16,
+          "review_note": "Read ARC-0004 r16: publicConfig gains passkeys and the definition gains the passkeys and organizations settings and two buckets (ARC-0073, ARC-0082). Nothing this item states depends on that. No change needed here."
         },
         {
           "id": "REQ-0052",
@@ -5372,8 +5392,8 @@
         {
           "id": "ARC-0002",
           "relation": "depends_on",
-          "reviewed_revision": 11,
-          "review_note": "Read ARC-0002 r11 (records pass 20): packages/server is planned as @evo-auth/server and the root list gains verifyWebhook and WebhookError."
+          "reviewed_revision": 12,
+          "review_note": "Read ARC-0002 r12: review 14 adds google and the passkey and organisation names to the lists (ARC-0091). Nothing this item states depends on that. No change needed here."
         },
         {
           "id": "ARC-0028",
@@ -5520,8 +5540,8 @@
         {
           "id": "ARC-0004",
           "relation": "depends_on",
-          "reviewed_revision": 15,
-          "review_note": "Read ARC-0004 r15: eleven buckets in the definition table, with the hub's authorize and token; no change here."
+          "reviewed_revision": 16,
+          "review_note": "Read ARC-0004 r16: publicConfig gains passkeys and the definition gains the passkeys and organizations settings and two buckets (ARC-0073, ARC-0082). Nothing this item states depends on that. No change needed here."
         },
         {
           "id": "ARC-0031",
@@ -5652,8 +5672,8 @@
         {
           "id": "REQ-0092",
           "relation": "implements",
-          "reviewed_revision": 3,
-          "review_note": "Read REQ-0092 r3: oidc()'s tokenAuth with \"none\" made only by the evoHub() preset, and check expecting none for the preset; no change here."
+          "reviewed_revision": 4,
+          "review_note": "Read REQ-0092 r4: review 14 adds one named preset, google() (REQ-0127); oidc()'s contract is unchanged. No change needed here."
         },
         {
           "id": "REQ-0095",
@@ -5676,8 +5696,8 @@
         {
           "id": "ARC-0004",
           "relation": "depends_on",
-          "reviewed_revision": 15,
-          "review_note": "Read ARC-0004 r15: eleven buckets in the definition table, with the hub's authorize and token; no change here."
+          "reviewed_revision": 16,
+          "review_note": "Read ARC-0004 r16: publicConfig gains passkeys and the definition gains the passkeys and organizations settings and two buckets (ARC-0073, ARC-0082). Nothing this item states depends on that. No change needed here."
         }
       ],
       "evidence": [],
@@ -5982,14 +6002,14 @@
         {
           "id": "REQ-0092",
           "relation": "implements",
-          "reviewed_revision": 3,
-          "review_note": "Read REQ-0092 r3: oidc()'s tokenAuth with \"none\" made only by the evoHub() preset, and check expecting none for the preset; no change here."
+          "reviewed_revision": 4,
+          "review_note": "Read REQ-0092 r4: review 14 adds one named preset, google() (REQ-0127); oidc()'s contract is unchanged. No change needed here."
         },
         {
           "id": "ARC-0004",
           "relation": "depends_on",
-          "reviewed_revision": 15,
-          "review_note": "Read ARC-0004 r15: eleven buckets in the definition table, with the hub's authorize and token; no change here."
+          "reviewed_revision": 16,
+          "review_note": "Read ARC-0004 r16: publicConfig gains passkeys and the definition gains the passkeys and organizations settings and two buckets (ARC-0073, ARC-0082). Nothing this item states depends on that. No change needed here."
         },
         {
           "id": "ARC-0031",
@@ -6488,8 +6508,8 @@
         {
           "id": "ARC-0018",
           "relation": "depends_on",
-          "reviewed_revision": 14,
-          "review_note": "Read ARC-0018 r14: IMP-0071 as built (the profile's pending actions in a stored entry under evo-auth:profile-pending, the marker profile-{nonce}, the Connected line by the greatest linkedAt); the profile uses the helpers the admin panel uses under its own key and marker, so neither reads the other's entry; no change here."
+          "reviewed_revision": 15,
+          "review_note": "Read ARC-0018 r15: React's public config check now ignores unknown fields (ARC-0070) and publicConfig gains passkeys (ARC-0073). Nothing this item states depends on that. No change needed here."
         },
         {
           "id": "ARC-0019",
@@ -6500,8 +6520,8 @@
         {
           "id": "ARC-0002",
           "relation": "depends_on",
-          "reviewed_revision": 11,
-          "review_note": "Read ARC-0002 r11 (records pass 20): packages/server is planned as @evo-auth/server and the root list gains verifyWebhook and WebhookError."
+          "reviewed_revision": 12,
+          "review_note": "Read ARC-0002 r12: review 14 adds google and the passkey and organisation names to the lists (ARC-0091). Nothing this item states depends on that. No change needed here."
         }
       ],
       "evidence": [],
@@ -6631,8 +6651,8 @@
         {
           "id": "ARC-0018",
           "relation": "depends_on",
-          "reviewed_revision": 14,
-          "review_note": "Read ARC-0018 r14: IMP-0071 as built (the profile's pending actions in a stored entry under evo-auth:profile-pending, the marker profile-{nonce}, the Connected line by the greatest linkedAt); this item's React sentences now cite it (revised in the same pass)."
+          "reviewed_revision": 15,
+          "review_note": "Read ARC-0018 r15: React's public config check now ignores unknown fields (ARC-0070) and publicConfig gains passkeys (ARC-0073). Nothing this item states depends on that. No change needed here."
         },
         {
           "id": "ARC-0044",
@@ -6734,8 +6754,8 @@
         {
           "id": "REQ-0092",
           "relation": "implements",
-          "reviewed_revision": 3,
-          "review_note": "Read REQ-0092 r3: oidc()'s tokenAuth with \"none\" made only by the evoHub() preset, and check expecting none for the preset; no change here."
+          "reviewed_revision": 4,
+          "review_note": "Read REQ-0092 r4: review 14 adds one named preset, google() (REQ-0127); oidc()'s contract is unchanged. No change needed here."
         },
         {
           "id": "REQ-0093",
@@ -6855,8 +6875,8 @@
         {
           "id": "ARC-0004",
           "relation": "depends_on",
-          "reviewed_revision": 15,
-          "review_note": "Read ARC-0004 r15: eleven buckets in the definition table, with the hub's authorize and token; this item, revised in the same pass, agrees."
+          "reviewed_revision": 16,
+          "review_note": "Read ARC-0004 r16: publicConfig gains passkeys and the definition gains the passkeys and organizations settings and two buckets (ARC-0073, ARC-0082). Nothing this item states depends on that. No change needed here."
         },
         {
           "id": "ARC-0033",
@@ -7283,8 +7303,8 @@
         {
           "id": "ARC-0006",
           "relation": "depends_on",
-          "reviewed_revision": 12,
-          "review_note": "Read ARC-0006 r12: the access tokens id_tokens are kept apart from."
+          "reviewed_revision": 13,
+          "review_note": "Read ARC-0006 r13: the verifier now ignores claims outside the fixed list (ARC-0070) and the signer adds o while an organisation is active (ARC-0083). Nothing this item states depends on that. No change needed here."
         },
         {
           "id": "ARC-0044",
@@ -7780,8 +7800,8 @@
         {
           "id": "REQ-0115",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0115 r1: REQ-0115 says the server's adapter passes the contract with this case."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0115 r2: review 14 now plans google(), passkeys, organisations and a per-endpoint events list on the server too; phase 2's contract is unchanged. No change needed here."
         },
         {
           "id": "ARC-0005",
@@ -7864,8 +7884,8 @@
         {
           "id": "REQ-0115",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0115 r1: REQ-0115 is the server this package is."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0115 r2: review 14 now plans google(), passkeys, organisations and a per-endpoint events list on the server too; phase 2's contract is unchanged. No change needed here."
         },
         {
           "id": "REQ-0006",
@@ -7876,8 +7896,8 @@
         {
           "id": "ARC-0002",
           "relation": "depends_on",
-          "reviewed_revision": 11,
-          "review_note": "Read ARC-0002 r11: ARC-0002 is the workspace, the packages and the import boundaries this package joins."
+          "reviewed_revision": 12,
+          "review_note": "Read ARC-0002 r12: review 14 adds google and the passkey and organisation names to the lists (ARC-0091). Nothing this item states depends on that. No change needed here."
         },
         {
           "id": "ARC-0028",
@@ -7968,8 +7988,8 @@
         {
           "id": "REQ-0115",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0115 r1: REQ-0115 is the server whose storage this driver carries."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0115 r2: review 14 now plans google(), passkeys, organisations and a per-endpoint events list on the server too; phase 2's contract is unchanged. No change needed here."
         },
         {
           "id": "ARC-0058",
@@ -8053,8 +8073,8 @@
         {
           "id": "REQ-0115",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0115 r1: REQ-0115 is the server whose storage this adapter is."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0115 r2: review 14 now plans google(), passkeys, organisations and a per-endpoint events list on the server too; phase 2's contract is unchanged. No change needed here."
         },
         {
           "id": "REQ-0058",
@@ -8374,8 +8394,8 @@
         {
           "id": "REQ-0115",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0115 r1: REQ-0115 is the server whose adapter this holds."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0115 r2: review 14 now plans google(), passkeys, organisations and a per-endpoint events list on the server too; phase 2's contract is unchanged. No change needed here."
         },
         {
           "id": "ARC-0034",
@@ -8473,8 +8493,8 @@
         {
           "id": "REQ-0118",
           "relation": "implements",
-          "reviewed_revision": 3,
-          "review_note": "Read REQ-0118 r3: it now records the as-built delivery rules: failed at the first failed attempt at or after 72 hours, one-at-a-time sends, redelivery of a failed row only, the secret's exact 32 bytes, the delivery id form and revoke-all sending user.updated. This item's text was brought to the same as-built rules in the same pass."
+          "reviewed_revision": 4,
+          "review_note": "Read REQ-0118 r4: an endpoint may now list its events, one without a list receiving only the three user events (REQ-0150); the delivery contract is unchanged. No change needed here."
         },
         {
           "id": "REQ-0024",
@@ -8497,8 +8517,8 @@
         {
           "id": "ARC-0002",
           "relation": "depends_on",
-          "reviewed_revision": 11,
-          "review_note": "Read ARC-0002 r11: ARC-0002 holds core's root list, which this widens."
+          "reviewed_revision": 12,
+          "review_note": "Read ARC-0002 r12: review 14 adds google and the passkey and organisation names to the lists (ARC-0091). Nothing this item states depends on that. No change needed here."
         }
       ],
       "evidence": [],
@@ -8600,8 +8620,8 @@
         {
           "id": "REQ-0115",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0115 r1: REQ-0115 is the server this host runs."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0115 r2: review 14 now plans google(), passkeys, organisations and a per-endpoint events list on the server too; phase 2's contract is unchanged. No change needed here."
         },
         {
           "id": "ARC-0010",
@@ -8968,8 +8988,8 @@
         {
           "id": "REQ-0118",
           "relation": "implements",
-          "reviewed_revision": 3,
-          "review_note": "Read REQ-0118 r3: it now records the as-built delivery rules: failed at the first failed attempt at or after 72 hours, one-at-a-time sends, redelivery of a failed row only, the secret's exact 32 bytes, the delivery id form and revoke-all sending user.updated. The receiver's use of verifyWebhook is unchanged."
+          "reviewed_revision": 4,
+          "review_note": "Read REQ-0118 r4: an endpoint may now list its events, one without a list receiving only the three user events (REQ-0150); the delivery contract is unchanged. No change needed here."
         },
         {
           "id": "REQ-0120",
@@ -9115,6 +9135,2647 @@
         {
           "revision": 2,
           "summary": "Records pass 22 from .design/evo-auth-spec-review-13.md (master e154516): core's log lines go to standard error, which journald keeps as it keeps standard output; the Ubuntu machine's facts the lead read on 13 November 2026 (Ubuntu 26.04.1 LTS, systemd 259, Node v22.22.1) and the lead's default of a private Node 26 in the server's own folder; and the as-built facts the guide must state (start() for a handler-only app, a failed listen(), migrate with the server stopped, the 72-hour rule and one-at-a-time sends)."
+        }
+      ]
+    },
+    {
+      "id": "ARC-0070",
+      "revision": 1,
+      "kind": "interface",
+      "title": "Forward compatibility: the version 1 verifier ignores unknown claims, React's publicConfig check ignores unknown fields",
+      "description": "Review 14 section 1 items 1 and 2. createAccessTokenVerifier's verifyAccessToken (packages/core/src/tokens/verify.ts) no longer refuses a payload member outside CLAIM_NAMES: the loop at verify.ts:172 that returns malformed for one goes; every claim it knows is still checked as today (iss, aud, v, the types and bounds of sub, sid, iat, nbf, exp, jti, name and picture, then nbf and exp), and an unknown member is neither checked nor returned in claims. v stays the switch for a real breaking change: a v other than 1 is still bad_version. So adding o (ARC-0083) needs no new version. This replaces ARC-0006's sentence that any change to the version 1 claim shape bumps v because the verifier is strict about the claim list. React's checkPublicConfig (packages/react/src/provider/config.ts) no longer refuses an unknown top-level field (config.ts:68) or an unknown member of a provider entry (config.ts:57); it keeps refusing a missing or malformed known field, naming the field and never its value, and returns a frozen copy of the known fields only, so an unknown field never reaches the components. Core's publicConfig(config) still builds exactly its known fields, the passkeys field (ARC-0073) joining them. TST-0003's case of a claim outside the fixed list and React's exact-key test change with this (IMP-0081).",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0022",
+        "BRN-0023",
+        "BRN-0024",
+        "BRN-0025",
+        "BRN-0026",
+        "BRN-0027",
+        "BRN-0028",
+        "BRN-0029",
+        "BRN-0033",
+        "BRN-0034",
+        "BRN-0035",
+        "BRN-0036",
+        "BRN-0037",
+        "BRN-0038",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0094",
+        "BRN-0095",
+        "BRN-0097",
+        "BRN-0098"
+      ],
+      "links": [
+        {
+          "id": "REQ-0125",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0125 r1: REQ-0125 is the behaviour this states."
+        },
+        {
+          "id": "ARC-0006",
+          "relation": "depends_on",
+          "reviewed_revision": 13,
+          "review_note": "Read ARC-0006 r13: ARC-0006 is the access-token service whose verifier changes."
+        },
+        {
+          "id": "ARC-0018",
+          "relation": "depends_on",
+          "reviewed_revision": 15,
+          "review_note": "Read ARC-0018 r15: ARC-0018 states React's own strict publicConfig check, which this relaxes for unknown fields."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added in records pass 23 from .design/evo-auth-spec-review-14.md (master eba9580). The lead accepted it on the author's ruling in review 14 (DEC-0001) and the owner's direction (DEC-0012)."
+        }
+      ]
+    },
+    {
+      "id": "ARC-0071",
+      "revision": 1,
+      "kind": "constraint",
+      "title": "Several isolated apps: the reservations, and the isolation test",
+      "description": "Review 14 section 1. What already isolates, as built: storage arrives per request (handler(request, { storage })); secrets are an object passed to createAuth, never read from the environment inside core's library; core's only module-level state is weak-keyed caches and constants. Reserved, with no code: one app is one origin and apps never share a host by path, because __Host- cookies require Path=/; the issuer (publicUrl), the audience (appId) and the signing key set are per app, key ids being JWK thumbprints that never collide; ids are unique within an app only, and no record, flow or check may assume an id is unique across apps; on Convex, one deployment or component instance per app; webhook endpoints carry an events list (ARC-0089). No tenant column, tenant parameter in the storage contract or id change is added, and a hosting layer, if one is ever built, sits above: it maps each origin to its own config, secrets and storage. The isolation test (IMP-0081): two createAuth instances in one process, each with its own validated config (different publicUrl and appId), secrets and in-memory storage; a session, refresh value and access token made by one are refused by the other, a rate-limit bucket filled on one leaves the other's untouched, and each JWKS lists only its own keys.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0020",
+        "BRN-0022",
+        "BRN-0023",
+        "BRN-0024",
+        "BRN-0027",
+        "BRN-0029",
+        "BRN-0034",
+        "BRN-0035",
+        "BRN-0036",
+        "BRN-0037",
+        "BRN-0038",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0094",
+        "BRN-0095",
+        "BRN-0097",
+        "BRN-0098"
+      ],
+      "links": [
+        {
+          "id": "REQ-0126",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0126 r1: REQ-0126 is the behaviour this states."
+        },
+        {
+          "id": "ARC-0005",
+          "relation": "depends_on",
+          "reviewed_revision": 14,
+          "review_note": "Read ARC-0005 r14: ARC-0005 is the storage interface that stays without a tenant parameter."
+        },
+        {
+          "id": "ARC-0004",
+          "relation": "depends_on",
+          "reviewed_revision": 16,
+          "review_note": "Read ARC-0004 r16: ARC-0004 is createAuth, which takes config and secrets per instance."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added in records pass 23 from .design/evo-auth-spec-review-14.md (master eba9580). The lead accepted it on the author's ruling in review 14 (DEC-0001) and the owner's direction (DEC-0012)."
+        }
+      ]
+    },
+    {
+      "id": "ARC-0072",
+      "revision": 1,
+      "kind": "component",
+      "title": "google(): Google's settings on oidc()",
+      "description": "Review 14 section 2. packages/core/src/providers/google.ts exports google(options?: { hostedDomain?: string }), a root export of core beside github() and oidc(). It builds an oidc() provider (packages/core/src/providers/oidc.ts) through the same internal builder, with id google, label Google, Google's issuer https://accounts.google.com, its authorization, token and JWKS endpoints written out (nothing discovered at run time; evo-auth check compares them with Google's discovery document as for any oidc() provider), scopes openid, profile and email, tokenAuth client_secret_basic and credentials by the naming rule (EVO_AUTH_GOOGLE_CLIENT_ID, EVO_AUTH_GOOGLE_CLIENT_SECRET). Four differences from a plain oidc(): (1) a reverification adds prompt=select_account only, as github() does (github.ts:94), never prompt=login or max_age=0 (oidc.ts:216-219); id-token.ts's check (8) already passes an absent auth_time (id-token.ts:205-209); (2) the id_token's iss may equal https://accounts.google.com or accounts.google.com, through an internal list that only google() sets, never a public option of oidc(); (3) login is mapped to the email claim through oidc()'s profile option, display only (ARC-0044), since Google sends no preferred_username; (4) with hostedDomain, the authorize request carries hd={hostedDomain} and an id_token whose hd claim is absent or not exactly that domain is oauth_failed; the email's domain is never read for this. How only google() reaches the second issuer and the select_account prompt follows how only evoHub() reaches tokenAuth none (ARC-0054): a mark set by the builder that app code cannot forge. Google requires the client secret even with PKCE. The docs (docs/providers.md and docs/security-model.md) say that a Google reverification confirms which account and does not force a fresh login, and that passkey reverification is the strong one. Google's documented prompt values are the author's reading and unchecked (BRN-0099 ruling 5): IMP-0082 checks them first and records what it found.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0022",
+        "BRN-0023",
+        "BRN-0024",
+        "BRN-0025",
+        "BRN-0026",
+        "BRN-0027",
+        "BRN-0028",
+        "BRN-0029",
+        "BRN-0033",
+        "BRN-0034",
+        "BRN-0035",
+        "BRN-0036",
+        "BRN-0037",
+        "BRN-0038",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0078",
+        "BRN-0079",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0084",
+        "BRN-0094",
+        "BRN-0095",
+        "BRN-0096",
+        "BRN-0097",
+        "BRN-0098",
+        "BRN-0099"
+      ],
+      "links": [
+        {
+          "id": "REQ-0127",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0127 r1: REQ-0127 is the behaviour this builds."
+        },
+        {
+          "id": "ARC-0040",
+          "relation": "depends_on",
+          "reviewed_revision": 3,
+          "review_note": "Read ARC-0040 r3: ARC-0040 is the provider module and oidc(), which google() builds on."
+        },
+        {
+          "id": "ARC-0041",
+          "relation": "depends_on",
+          "reviewed_revision": 2,
+          "review_note": "Read ARC-0041 r2: ARC-0041 is id_token verification, whose issuer comparison gains google()'s internal list."
+        },
+        {
+          "id": "ARC-0054",
+          "relation": "depends_on",
+          "reviewed_revision": 5,
+          "review_note": "Read ARC-0054 r5: ARC-0054 is how only evoHub() reaches tokenAuth none, the pattern google()'s internal settings follow."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added in records pass 23 from .design/evo-auth-spec-review-14.md (master eba9580). The lead accepted it on the author's ruling in review 14 (DEC-0001) and the owner's direction (DEC-0012)."
+        }
+      ]
+    },
+    {
+      "id": "ARC-0073",
+      "revision": 1,
+      "kind": "interface",
+      "title": "Passkeys: the config block, the public config field and the ceremony settings",
+      "description": "Review 14 section 3. Config: passkeys.enabled (boolean, default false) and passkeys.rpId (string, optional), new rows of the definition table (packages/core/src/config/definition.ts), so the generated reference lists them. rpId defaults to publicUrl's hostname; set, it must equal that hostname or be a parent domain of it (a suffix after a dot), else start-up is refused naming passkeys.rpId. The expected origin is publicUrl's origin, compared exactly. publicConfig gains one field, passkeys: boolean (true when enabled), so React knows whether to offer them; an older React ignores it (ARC-0070). Passkeys are not a Provider: PROVIDER_KINDS stays oauth2 and oidc. Registration options: rp { id, name }, user { id: the user's _id as UTF-8 bytes (the user handle), name and displayName from the user's display name }, a 32-byte challenge, pubKeyCredParams ES256 (-7) and RS256 (-257), authenticatorSelection { residentKey: required, userVerification: required }, attestation none. Sign-in options: the challenge, rpId, an empty allowCredentials and userVerification required. Reverify options: the same with allowCredentials listing only the session user's own passkeys. Ed25519 stays out until the Convex runtime is proven to support it.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0022",
+        "BRN-0023",
+        "BRN-0024",
+        "BRN-0025",
+        "BRN-0026",
+        "BRN-0027",
+        "BRN-0028",
+        "BRN-0029",
+        "BRN-0033",
+        "BRN-0034",
+        "BRN-0035",
+        "BRN-0036",
+        "BRN-0037",
+        "BRN-0038",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0094",
+        "BRN-0095",
+        "BRN-0097",
+        "BRN-0098"
+      ],
+      "links": [
+        {
+          "id": "REQ-0128",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0128 r1: REQ-0128 is passkeys switched on and added."
+        },
+        {
+          "id": "REQ-0129",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0129 r1: REQ-0129 is passkey sign-in, whose options this fixes."
+        },
+        {
+          "id": "REQ-0130",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0130 r1: REQ-0130 is reverification with a passkey, whose options this fixes."
+        },
+        {
+          "id": "ARC-0004",
+          "relation": "depends_on",
+          "reviewed_revision": 16,
+          "review_note": "Read ARC-0004 r16: ARC-0004 is the configuration definition the passkeys rows join."
+        },
+        {
+          "id": "ARC-0070",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Read ARC-0070 r1: ARC-0070 lets an older React ignore the new publicConfig field."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added in records pass 23 from .design/evo-auth-spec-review-14.md (master eba9580). The lead accepted it on the author's ruling in review 14 (DEC-0001) and the owner's direction (DEC-0012)."
+        }
+      ]
+    },
+    {
+      "id": "ARC-0074",
+      "revision": 1,
+      "kind": "component",
+      "title": "WebAuthn verification in core: CBOR, COSE keys and DER signatures, with no new dependency",
+      "description": "Review 14 section 3. A module under packages/core/src/passkeys/ verifies registration and assertion responses with WebCrypto only; no dependency is added. Three small pieces: (1) a minimal CBOR decoder for maps, arrays, unsigned and negative integers, byte strings and text strings, capped in total length and nesting, refusing indefinite lengths, duplicate map keys, trailing bytes and every other major type; (2) COSE key import into WebCrypto for EC2 P-256 (kty 2, crv 1, alg -7) and RSA (kty 3, alg -257), any other key refused; (3) ECDSA DER-to-raw signature conversion to the 64-byte form WebCrypto verifies. Registration: clientDataJSON's type is webauthn.create, its challenge equals the sealed one, its origin equals publicUrl's origin and crossOrigin is not true; the attestation object's authenticator data has rpIdHash equal to SHA-256 of rpId, the user-present and user-verified flags set and attested credential data whose COSE key imports; the attestation statement is not verified (attestation none, no certificate parsing). Assertion: type webauthn.get, the same challenge and origin rules, the rpIdHash, both flags, and the signature over authenticatorData followed by SHA-256 of clientDataJSON, verified with ES256 (after DER-to-raw) or RS256 (RSASSA-PKCS1-v1_5 with SHA-256) by the stored algorithm. The backup-eligible and backed-up flags give backupEligible and backedUp. Every failure is the same generic refusal and the log names no value. Tests use the WebAuthn specification's vectors and real credentials. On Convex the verification runs in the HTTP action; whether RSA and ECDSA verify work in the Convex runtime is unproven (BRN-0099 ruling 2) and the spike IMP-0083 settles it before this is built.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0022",
+        "BRN-0023",
+        "BRN-0024",
+        "BRN-0025",
+        "BRN-0026",
+        "BRN-0027",
+        "BRN-0028",
+        "BRN-0029",
+        "BRN-0033",
+        "BRN-0034",
+        "BRN-0035",
+        "BRN-0036",
+        "BRN-0037",
+        "BRN-0038",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0094",
+        "BRN-0095",
+        "BRN-0097",
+        "BRN-0098"
+      ],
+      "links": [
+        {
+          "id": "REQ-0128",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0128 r1: REQ-0128 needs a registration response verified."
+        },
+        {
+          "id": "REQ-0129",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0129 r1: REQ-0129 needs an assertion verified."
+        },
+        {
+          "id": "REQ-0130",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0130 r1: REQ-0130 needs an assertion verified."
+        },
+        {
+          "id": "ARC-0003",
+          "relation": "depends_on",
+          "reviewed_revision": 9,
+          "review_note": "Read ARC-0003 r9: ARC-0003 is core's crypto primitives, which this uses through WebCrypto."
+        },
+        {
+          "id": "ARC-0073",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Read ARC-0073 r1: ARC-0073 fixes the ceremony settings this verifies against."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added in records pass 23 from .design/evo-auth-spec-review-14.md (master eba9580). The lead accepted it on the author's ruling in review 14 (DEC-0001) and the owner's direction (DEC-0012)."
+        }
+      ]
+    },
+    {
+      "id": "ARC-0075",
+      "revision": 1,
+      "kind": "component",
+      "title": "Passkeys: the sealed challenge cookie and its binding",
+      "description": "Review 14 section 3. Each ceremony's challenge is 32 random bytes, sent to the browser in the options and kept only in a short-lived cookie of its own, sealed with seal() under its own name, as the OAuth flow cookie is (packages/core/src/oauth/flow-cookie.ts), so one never opens as the other. The sealed value holds the challenge, the purpose (register, signin or reverify) and, for register and reverify, the session id; it lasts 120 seconds and the verify route clears it whether it succeeds or not. A verify route refuses a missing, expired or unopenable cookie, another purpose, or another session. Nothing is written to storage before a ceremony finishes, so an options request costs no write, as OAuth start does; a replay would need the victim's HttpOnly cookie and the signed response together. The cookie's name is derived from cookies.prefix by the cookie module like the other cookies.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0022",
+        "BRN-0023",
+        "BRN-0024",
+        "BRN-0025",
+        "BRN-0026",
+        "BRN-0027",
+        "BRN-0029",
+        "BRN-0033",
+        "BRN-0034",
+        "BRN-0035",
+        "BRN-0036",
+        "BRN-0037",
+        "BRN-0038",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0094",
+        "BRN-0095",
+        "BRN-0097",
+        "BRN-0098"
+      ],
+      "links": [
+        {
+          "id": "REQ-0128",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0128 r1: REQ-0128's registration uses a sealed challenge."
+        },
+        {
+          "id": "REQ-0129",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0129 r1: REQ-0129's sign-in uses a sealed challenge."
+        },
+        {
+          "id": "REQ-0130",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0130 r1: REQ-0130's reverification uses a sealed challenge."
+        },
+        {
+          "id": "ARC-0035",
+          "relation": "depends_on",
+          "reviewed_revision": 10,
+          "review_note": "Read ARC-0035 r10: ARC-0035 is the sealed sign-in cookie whose sealing this reuses."
+        },
+        {
+          "id": "ARC-0032",
+          "relation": "depends_on",
+          "reviewed_revision": 11,
+          "review_note": "Read ARC-0032 r11: ARC-0032 is the cookie writer that names and writes it."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added in records pass 23 from .design/evo-auth-spec-review-14.md (master eba9580). The lead accepted it on the author's ruling in review 14 (DEC-0001) and the owner's direction (DEC-0012)."
+        }
+      ]
+    },
+    {
+      "id": "ARC-0076",
+      "revision": 1,
+      "kind": "data_model",
+      "title": "Passkeys: the passkeys table on both adapters, and SQLite schema version 2",
+      "description": "Review 14 section 3. records.ts gains the table passkeys: userId, credentialId (base64url), credentialIdHash (SHA-256 of the credential id in base64url), publicKey (the COSE key in base64url), algorithm (-7 or -257), signCount, transports (the strings the browser gave), backupEligible, backedUp, name, createdAt and lastUsedAt (optional). INDEXES gains passkeys.by_userId and passkeys.by_credentialIdHash, and UNIQUE_INDEXES makes by_credentialIdHash unique. The Convex component's schema, generated from TABLE_NAMES, carries it, and the SQLite adapter's tables, generated from the same lists, carry it; packages/server/src/storage/schema.ts's SCHEMA_VERSION moves from 1 to 2 with a step in MIGRATIONS (packages/server/src/storage/migrations.ts) that creates the table and its indexes, the machinery's first real use (ARC-0061): an older file is copied to its .pre-v1 backup and migrated at start. runStorageContract gains cases for the table: the unique refusal on a repeated credentialIdHash and reads through both indexes. A name is 1 to 64 characters with no control character, defaulting to a name the flow derives.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0022",
+        "BRN-0025",
+        "BRN-0026",
+        "BRN-0029",
+        "BRN-0031",
+        "BRN-0033",
+        "BRN-0034",
+        "BRN-0035",
+        "BRN-0038",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0044",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0094",
+        "BRN-0095",
+        "BRN-0097",
+        "BRN-0098"
+      ],
+      "links": [
+        {
+          "id": "REQ-0128",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0128 r1: REQ-0128's passkeys are stored here."
+        },
+        {
+          "id": "REQ-0132",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0132 r1: REQ-0132's deletion removes these rows."
+        },
+        {
+          "id": "ARC-0005",
+          "relation": "depends_on",
+          "reviewed_revision": 14,
+          "review_note": "Read ARC-0005 r14: ARC-0005 is the storage interface and record shapes the table joins."
+        },
+        {
+          "id": "ARC-0060",
+          "relation": "depends_on",
+          "reviewed_revision": 3,
+          "review_note": "Read ARC-0060 r3: ARC-0060 is the SQLite adapter whose generated tables carry it."
+        },
+        {
+          "id": "ARC-0061",
+          "relation": "depends_on",
+          "reviewed_revision": 2,
+          "review_note": "Read ARC-0061 r2: ARC-0061 is the migration machinery that moves a file to version 2."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added in records pass 23 from .design/evo-auth-spec-review-14.md (master eba9580). The lead accepted it on the author's ruling in review 14 (DEC-0001) and the owner's direction (DEC-0012)."
+        }
+      ]
+    },
+    {
+      "id": "ARC-0077",
+      "revision": 1,
+      "kind": "component",
+      "title": "Passkeys: the flows, the account rule, the counter rule, removal, bans, deletion and events",
+      "description": "Review 14 section 3. A new flow family passkey on the unchanged Transaction interface, with the operations listPasskeys, getPasskeyByCredentialHash, addPasskey, passkeySignIn, renamePasskey and removePasskey, plus reverifyWithPasskey in the reverify family. A verify route reads the stored key with getPasskeyByCredentialHash, verifies the response outside the transaction (ARC-0074), then runs one operation that reads the row again and writes. addPasskey: the session is live, its user neither banned nor deleted, and its lastVerifiedAt recent (within reverification.maxAgeSeconds); it inserts the row and clears lastVerifiedAt, exactly as linkAccount does (packages/core/src/storage/flows/link.ts:126), so one reverification covers one passkey. passkeySignIn: the user is found by credentialIdHash only, never by email and never by the user handle alone; the returned user handle must equal the passkey's userId; a banned or deleted user is refused; the counter rule: when the stored and the returned counter are both non-zero and the returned one is not greater, refuse with the generic refusal and log passkey.counter_regressed, a counter of 0 passing; then it stores the new counter and lastUsedAt and starts a session as completeSignIn does (createSession, the sign_in event, onSignIn). reverifyWithPasskey: the passkey must belong to the session's user; it stamps lastVerifiedAt and lastActiveAt through the same write reverify makes, so reverify.ts stays the only code that writes lastVerifiedAt. removePasskey needs a recent reverification from the self-service route (an admin's removal does not) and takes an optional actorUserId as the admin writes do (ARC-0045). The last sign-in method rule: unlinkAccount's last_account test (link.ts:150) counts the user's passkeys with their accounts, and removePasskey refuses the user's last method the same way. Bans: passkeySignIn refuses a banned user as completeSignIn does. Deletion: cleanupBatch (packages/core/src/storage/flows/revoke.ts) deletes the user's passkeys with their other rows. Events: AUTH_EVENT_TYPES gains passkey_added and passkey_removed; adding or removing a passkey also calls userUpdatedSlot (webhook-slot.ts), so a webhook receiver gets user.updated, while the app's onUserUpdated stays silent, as for link and unlink (ARC-0013). Each new operation is a component mutation or query on Convex and runs through the SQLite adapter's queue, both adapters passing the new contract cases.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0022",
+        "BRN-0023",
+        "BRN-0024",
+        "BRN-0025",
+        "BRN-0026",
+        "BRN-0027",
+        "BRN-0028",
+        "BRN-0029",
+        "BRN-0031",
+        "BRN-0033",
+        "BRN-0034",
+        "BRN-0035",
+        "BRN-0036",
+        "BRN-0037",
+        "BRN-0038",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0044",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0094",
+        "BRN-0095",
+        "BRN-0097",
+        "BRN-0098"
+      ],
+      "links": [
+        {
+          "id": "REQ-0128",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0128 r1: REQ-0128 is adding a passkey."
+        },
+        {
+          "id": "REQ-0129",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0129 r1: REQ-0129 is passkey sign-in."
+        },
+        {
+          "id": "REQ-0130",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0130 r1: REQ-0130 is reverification with a passkey."
+        },
+        {
+          "id": "REQ-0131",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0131 r1: REQ-0131 is renaming, removing and the last sign-in method."
+        },
+        {
+          "id": "REQ-0132",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0132 r1: REQ-0132 is bans and deletion."
+        },
+        {
+          "id": "ARC-0076",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Read ARC-0076 r1: ARC-0076 is the table these flows write."
+        },
+        {
+          "id": "ARC-0048",
+          "relation": "depends_on",
+          "reviewed_revision": 4,
+          "review_note": "Read ARC-0048 r4: ARC-0048 is linking and unlinking, whose rules adding and the last-method rule follow."
+        },
+        {
+          "id": "ARC-0037",
+          "relation": "depends_on",
+          "reviewed_revision": 11,
+          "review_note": "Read ARC-0037 r11: ARC-0037 is reverification, the one writer of lastVerifiedAt."
+        },
+        {
+          "id": "ARC-0036",
+          "relation": "depends_on",
+          "reviewed_revision": 14,
+          "review_note": "Read ARC-0036 r14: ARC-0036 is the batched cleanup that now removes passkeys."
+        },
+        {
+          "id": "ARC-0014",
+          "relation": "depends_on",
+          "reviewed_revision": 14,
+          "review_note": "Read ARC-0014 r14: ARC-0014 is the audit writer that gains the two event types."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added in records pass 23 from .design/evo-auth-spec-review-14.md (master eba9580). The lead accepted it on the author's ruling in review 14 (DEC-0001) and the owner's direction (DEC-0012)."
+        }
+      ]
+    },
+    {
+      "id": "ARC-0078",
+      "revision": 1,
+      "kind": "interface",
+      "title": "Passkeys: the endpoints, the sign-in bucket and the admin route",
+      "description": "Review 14 section 3. Under basePath, with the self-service origin and CSRF rules (ARC-0022: the Origin check for every POST, PATCH and DELETE; the Bearer token and checkSession for every route that needs a session): POST /passkeys/register/options and /passkeys/register/verify (signed in); POST /passkeys/signin/options and /passkeys/signin/verify (no session; verify answers with the session cookies and the access token as a sign-in does, through the signing pipeline, ARC-0034); POST /passkeys/reverify/options and /passkeys/reverify/verify (signed in); GET /passkeys (the caller's own: id, name, createdAt, lastUsedAt and whether it is synced, from backedUp); PATCH /passkeys/{id} with { name } to rename; DELETE /passkeys/{id}, which needs a recent reverification. Review 14 writes the paths after {basePath}/passkeys/register/options as /register/verify, /signin/options and so on; all are read as under {basePath}/passkeys/. A verify answers the generic refusal on any failure. The route table (packages/core/src/handler/table.ts) gains these paths only while passkeys.enabled is true, and gains PATCH, DELETE and a path with an id segment, which it has had none of: the id is one path segment, checked against the id grammar before any storage call. A new bucket passkey_signin counts each POST /passkeys/signin/verify per client address, limit 20 and windowSeconds 600 by default like callback_refusal (rateLimits.passkey_signin). The admin page reads a user's passkeys in GET {basePath}/admin/user's answer, and POST {basePath}/admin/user/passkeys/remove with { userId, passkeyId } removes one, counted as an admin_write, with the admin as actorUserId (ARC-0046's order of checks).",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0022",
+        "BRN-0023",
+        "BRN-0024",
+        "BRN-0025",
+        "BRN-0026",
+        "BRN-0027",
+        "BRN-0028",
+        "BRN-0029",
+        "BRN-0031",
+        "BRN-0033",
+        "BRN-0034",
+        "BRN-0035",
+        "BRN-0036",
+        "BRN-0037",
+        "BRN-0038",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0044",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0078",
+        "BRN-0079",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0094",
+        "BRN-0095",
+        "BRN-0096",
+        "BRN-0097",
+        "BRN-0098",
+        "BRN-0099"
+      ],
+      "links": [
+        {
+          "id": "REQ-0128",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0128 r1: REQ-0128's registration routes."
+        },
+        {
+          "id": "REQ-0129",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0129 r1: REQ-0129's sign-in routes and bucket."
+        },
+        {
+          "id": "REQ-0130",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0130 r1: REQ-0130's reverify routes."
+        },
+        {
+          "id": "REQ-0131",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0131 r1: REQ-0131's list, rename and remove routes."
+        },
+        {
+          "id": "REQ-0133",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0133 r1: REQ-0133's admin read and removal."
+        },
+        {
+          "id": "ARC-0010",
+          "relation": "depends_on",
+          "reviewed_revision": 17,
+          "review_note": "Read ARC-0010 r17: ARC-0010 is the Fetch handler and route table the paths join."
+        },
+        {
+          "id": "ARC-0022",
+          "relation": "depends_on",
+          "reviewed_revision": 13,
+          "review_note": "Read ARC-0022 r13: ARC-0022 is the self-service rules these follow."
+        },
+        {
+          "id": "ARC-0046",
+          "relation": "depends_on",
+          "reviewed_revision": 3,
+          "review_note": "Read ARC-0046 r3: ARC-0046 is the admin routes' order of checks and buckets."
+        },
+        {
+          "id": "ARC-0011",
+          "relation": "depends_on",
+          "reviewed_revision": 16,
+          "review_note": "Read ARC-0011 r16: ARC-0011 is the rate limiter the new bucket joins."
+        },
+        {
+          "id": "ARC-0077",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Read ARC-0077 r1: ARC-0077 is the flows these routes run."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added in records pass 23 from .design/evo-auth-spec-review-14.md (master eba9580). The lead accepted it on the author's ruling in review 14 (DEC-0001) and the owner's direction (DEC-0012)."
+        }
+      ]
+    },
+    {
+      "id": "ARC-0079",
+      "revision": 1,
+      "kind": "component",
+      "title": "Passkeys in React and at the hub",
+      "description": "Review 14 section 3. SignIn shows \"Sign in with a passkey\" when publicConfig.passkeys is true and window has PublicKeyCredential; it runs the sign-in ceremony against POST /passkeys/signin/options and /signin/verify. UserProfile gains a Passkeys section (name, when created, when last used, synced or this device only; add, rename, remove), its add and remove taking the existing pending-action and confirm-identity path (ARC-0018, IMP-0071). A new hook usePasskeys() gives the list and the actions. The confirm-identity dialog (packages/react/src/components/reverify.ts) offers the passkey when the user has one, beside the provider reverification. Base64url is converted by hand, never with PublicKeyCredential.parseCreationOptionsFromJSON or parseRequestOptionsFromJSON, which older Safari lacks. AdminPanel's user view gains a passkeys block with the remove action. Every string comes from the localization object; each screen follows its mockup (REQ-0133, REQ-0135, REQ-0136). The hub: passkeys live at the hub; the hub's own pages offer them through SignIn, its script-free chooser page (ARC-0055) is unchanged, and a client app sees nothing new, receiving the hub's id_token as before.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0022",
+        "BRN-0023",
+        "BRN-0024",
+        "BRN-0025",
+        "BRN-0026",
+        "BRN-0027",
+        "BRN-0028",
+        "BRN-0029",
+        "BRN-0031",
+        "BRN-0033",
+        "BRN-0034",
+        "BRN-0035",
+        "BRN-0036",
+        "BRN-0037",
+        "BRN-0038",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0044",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0078",
+        "BRN-0079",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0084",
+        "BRN-0094",
+        "BRN-0095",
+        "BRN-0096",
+        "BRN-0097",
+        "BRN-0098",
+        "BRN-0099"
+      ],
+      "links": [
+        {
+          "id": "REQ-0133",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0133 r1: REQ-0133 is the admin block."
+        },
+        {
+          "id": "REQ-0134",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0134 r1: REQ-0134 is passkeys at the hub."
+        },
+        {
+          "id": "REQ-0135",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0135 r1: REQ-0135 is the SignIn button."
+        },
+        {
+          "id": "REQ-0136",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0136 r1: REQ-0136 is the profile section, the dialog and the hook."
+        },
+        {
+          "id": "ARC-0018",
+          "relation": "depends_on",
+          "reviewed_revision": 15,
+          "review_note": "Read ARC-0018 r15: ARC-0018 is React's hooks and components these join."
+        },
+        {
+          "id": "ARC-0047",
+          "relation": "depends_on",
+          "reviewed_revision": 4,
+          "review_note": "Read ARC-0047 r4: ARC-0047 is AdminPanel, which gains the passkeys block."
+        },
+        {
+          "id": "ARC-0055",
+          "relation": "depends_on",
+          "reviewed_revision": 5,
+          "review_note": "Read ARC-0055 r5: ARC-0055 is the hub's chooser page, which stays as it is."
+        },
+        {
+          "id": "ARC-0078",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Read ARC-0078 r1: ARC-0078 is the endpoints the components call."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added in records pass 23 from .design/evo-auth-spec-review-14.md (master eba9580). The lead accepted it on the author's ruling in review 14 (DEC-0001) and the owner's direction (DEC-0012)."
+        }
+      ]
+    },
+    {
+      "id": "ARC-0080",
+      "revision": 1,
+      "kind": "constraint",
+      "title": "Passkeys: what the three-browser suite proves, and what it cannot",
+      "description": "Review 14 section 3. The repository pins @playwright/test 1.65.0 (package.json). The author read that browserContext.credentials, a virtual authenticator, arrived in 1.61 and works in all browsers, and that its signCount option arrived in 1.64; that it works in Chromium, Firefox and WebKit as the suite runs them is unproven (BRN-0099 rulings 2 and 5) and the spike IMP-0083 settles it. With it the suite proves, in all three engines: register, sign out, sign in with only the passkey, reverify, rename, remove and then be refused, refusal of a passkey made for another rpId, counter regression, and refusal for a banned or deleted user. It cannot prove real platform authenticators (Windows Hello, iCloud Keychain, Google Password Manager), phone sign-in by QR code or real user-verification prompts; those are the owner's own check (TST-0136).",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0019",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0022",
+        "BRN-0023",
+        "BRN-0024",
+        "BRN-0025",
+        "BRN-0026",
+        "BRN-0027",
+        "BRN-0028",
+        "BRN-0029",
+        "BRN-0032",
+        "BRN-0033",
+        "BRN-0034",
+        "BRN-0035",
+        "BRN-0036",
+        "BRN-0037",
+        "BRN-0038",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0094",
+        "BRN-0095",
+        "BRN-0097",
+        "BRN-0098"
+      ],
+      "links": [
+        {
+          "id": "REQ-0129",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0129 r1: REQ-0129 is proven in the suite."
+        },
+        {
+          "id": "REQ-0131",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0131 r1: REQ-0131 is proven in the suite."
+        },
+        {
+          "id": "REQ-0132",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0132 r1: REQ-0132 is proven in the suite."
+        },
+        {
+          "id": "ARC-0025",
+          "relation": "depends_on",
+          "reviewed_revision": 14,
+          "review_note": "Read ARC-0025 r14: ARC-0025 is the test infrastructure the cases join."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added in records pass 23 from .design/evo-auth-spec-review-14.md (master eba9580). The lead accepted it on the author's ruling in review 14 (DEC-0001) and the owner's direction (DEC-0012)."
+        }
+      ]
+    },
+    {
+      "id": "ARC-0081",
+      "revision": 1,
+      "kind": "data_model",
+      "title": "Organisations: three tables and two fields on both adapters, and SQLite schema version 3",
+      "description": "Review 14 section 4. records.ts gains: organizations (name, slug, imageUrl as a string or null, createdBy, createdAt, updatedAt, publicMetadata, privateMetadata), indexes by_slug (unique) and by_creationTime; memberships (organizationId, userId, role, createdAt, updatedAt), indexes by_organizationId_userId (unique), by_userId and by_organizationId; invitations (organizationId, role, tokenHash, invitedBy, createdAt, expiresAt), indexes by_tokenHash (unique), by_organizationId and by_expiresAt for the sweep. A row of invitations is deleted when it is accepted or revoked. sessions gains activeOrganizationId? and users gains lastActiveOrganizationId?. The slug is lower-case a-z, 0-9 and -, 1 to 40 characters; ids stay the adapter's, at most 64 characters (MAX_USER_ID_LENGTH). The Convex component's schema and the SQLite tables are generated from the same lists; SCHEMA_VERSION moves from 2 to 3 with a step that creates the three tables and their indexes and adds an indexed column only where a new index needs one (indexedFieldStep); the two new fields are optional and in the JSON, so they need no step. runStorageContract gains cases for the three tables and their unique indexes.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0022",
+        "BRN-0025",
+        "BRN-0026",
+        "BRN-0029",
+        "BRN-0031",
+        "BRN-0033",
+        "BRN-0034",
+        "BRN-0035",
+        "BRN-0038",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0044",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0094",
+        "BRN-0095",
+        "BRN-0097",
+        "BRN-0098"
+      ],
+      "links": [
+        {
+          "id": "REQ-0137",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0137 r1: REQ-0137 is organisations, whose rows these are."
+        },
+        {
+          "id": "REQ-0138",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0138 r1: REQ-0138 creates rows here."
+        },
+        {
+          "id": "REQ-0141",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0141 r1: REQ-0141's active organisation is the session field here."
+        },
+        {
+          "id": "ARC-0005",
+          "relation": "depends_on",
+          "reviewed_revision": 14,
+          "review_note": "Read ARC-0005 r14: ARC-0005 is the storage interface and record shapes these join."
+        },
+        {
+          "id": "ARC-0076",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Read ARC-0076 r1: ARC-0076 takes SQLite to version 2, which this follows with version 3."
+        },
+        {
+          "id": "ARC-0061",
+          "relation": "depends_on",
+          "reviewed_revision": 2,
+          "review_note": "Read ARC-0061 r2: ARC-0061 is the migration machinery."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added in records pass 23 from .design/evo-auth-spec-review-14.md (master eba9580). The lead accepted it on the author's ruling in review 14 (DEC-0001) and the owner's direction (DEC-0012)."
+        }
+      ]
+    },
+    {
+      "id": "ARC-0082",
+      "revision": 1,
+      "kind": "interface",
+      "title": "Organisations: the config block, roles and permissions, and evo-auth check",
+      "description": "Review 14 section 4. New rows of the definition table: organizations.enabled (default false); organizations.roles, a map from role key to { label, permissions }, default { admin: { label: \"Admin\", permissions: the five system permissions }, member: { label: \"Member\", permissions: [org:memberships:read] } }; organizations.creatorRole (default admin, which must be a key of roles); organizations.creation, \"anyone\" (default) or \"admins\"; organizations.invitationUrl, where the app mounts AcceptInvitation, checked by the rule signInUrl follows and required while organisations are on. Core fixes five system permissions: org:profile:manage, org:profile:delete, org:memberships:read, org:memberships:manage and org:invitations:manage. A role key is lower-case letters, digits, - and _, starting with a letter, at most 32 characters. An app permission is feature:action, lower case, at most 48 characters, neither part org; a role holds at most 32. Validation refuses anything else naming the setting. A membership whose role is not in config has no permissions. The last-manager rule: every organisation keeps at least one member whose role holds org:memberships:manage; a role change, removal or leaving that would leave none is refused in the operation, from storage, whoever asks, the admin routes and the server API included. evo-auth check reports memberships whose role is not in config (when it can read storage) and prints a fingerprint of the roles, SHA-256 of their canonical JSON in base64url, so the issuer's and each verifier's configs can be compared. A rate-limit bucket organization_create counts each creation per user, limit 10 and windowSeconds 600 by default (rateLimits.organization_create); with creation \"admins\" only a user in admins.userIds may create.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0022",
+        "BRN-0023",
+        "BRN-0024",
+        "BRN-0026",
+        "BRN-0027",
+        "BRN-0029",
+        "BRN-0033",
+        "BRN-0034",
+        "BRN-0035",
+        "BRN-0036",
+        "BRN-0037",
+        "BRN-0038",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0094",
+        "BRN-0095",
+        "BRN-0097",
+        "BRN-0098"
+      ],
+      "links": [
+        {
+          "id": "REQ-0137",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0137 r1: REQ-0137 is the switch."
+        },
+        {
+          "id": "REQ-0138",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0138 r1: REQ-0138 is creation and who may."
+        },
+        {
+          "id": "REQ-0139",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0139 r1: REQ-0139 is roles and permissions from config."
+        },
+        {
+          "id": "REQ-0140",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0140 r1: REQ-0140 is the last-manager rule."
+        },
+        {
+          "id": "ARC-0004",
+          "relation": "depends_on",
+          "reviewed_revision": 16,
+          "review_note": "Read ARC-0004 r16: ARC-0004 is the configuration definition the rows join."
+        },
+        {
+          "id": "ARC-0023",
+          "relation": "depends_on",
+          "reviewed_revision": 17,
+          "review_note": "Read ARC-0023 r17: ARC-0023 is evo-auth check, which reports roles and prints the fingerprint."
+        },
+        {
+          "id": "ARC-0011",
+          "relation": "depends_on",
+          "reviewed_revision": 16,
+          "review_note": "Read ARC-0011 r16: ARC-0011 is the rate limiter the creation bucket joins."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added in records pass 23 from .design/evo-auth-spec-review-14.md (master eba9580). The lead accepted it on the author's ruling in review 14 (DEC-0001) and the owner's direction (DEC-0012)."
+        }
+      ]
+    },
+    {
+      "id": "ARC-0083",
+      "revision": 1,
+      "kind": "interface",
+      "title": "Organisations: the o claim, its size, the active organisation and refresh",
+      "description": "Review 14 section 4. While a session has an active organisation and organisations are on, the access token carries o: { id, slg, rol }, the organisation's id, its slug and the member's role key; no permission list and none of Clerk's fea or fpm. The signer adds it beside CLAIM_NAMES' claims (packages/core/src/tokens/claims.ts) and the verifier, which after ARC-0070 ignores claims it does not know, checks o's shape when present (an object of three strings within their bounds) and returns it; v stays 1. Size: REQ-0010 measured 957 bytes of custom claims at worst against 1,200; the author's worst-case o (id 64, slug 40, role key 32) adds 167 bytes, giving 1,124. Both figures are the author's and unchecked (BRN-0099 ruling 5); IMP-0089 measures them first and records what it found, and the cookie bound of REQ-0010 is measured again with o. The active organisation is per session: setActiveOrganization checks the membership in storage, writes sessions.activeOrganizationId and users.lastActiveOrganizationId (or clears them for null) and the route answers a new access token at once. Token issue and exchangeRefresh read activeOrganizationId and the membership: a membership that is gone drops o and clears the field; a changed role is carried. createSession starts a new session at lastActiveOrganizationId when the user is still a member. So a role change or removal reaches tokens within one access-token lifetime (60 to 900 s); Evo Auth's own organisation endpoints always read storage, never the claim. Permissions are worked out from rol through the config every verifier holds. The hub carries no organisation: its id_token has no o, and each client app keeps its own organisations.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0019",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0022",
+        "BRN-0023",
+        "BRN-0024",
+        "BRN-0025",
+        "BRN-0026",
+        "BRN-0027",
+        "BRN-0028",
+        "BRN-0029",
+        "BRN-0032",
+        "BRN-0033",
+        "BRN-0034",
+        "BRN-0035",
+        "BRN-0036",
+        "BRN-0037",
+        "BRN-0038",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0084",
+        "BRN-0094",
+        "BRN-0095",
+        "BRN-0097",
+        "BRN-0098"
+      ],
+      "links": [
+        {
+          "id": "REQ-0141",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0141 r1: REQ-0141 is the active organisation and the claim."
+        },
+        {
+          "id": "REQ-0142",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0142 r1: REQ-0142 is refresh keeping the claim current."
+        },
+        {
+          "id": "REQ-0151",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0151 r1: REQ-0151 is the hub carrying none."
+        },
+        {
+          "id": "ARC-0006",
+          "relation": "depends_on",
+          "reviewed_revision": 13,
+          "review_note": "Read ARC-0006 r13: ARC-0006 is the access-token service that signs o."
+        },
+        {
+          "id": "ARC-0070",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Read ARC-0070 r1: ARC-0070 is the verifier change that lets o be added in version 1."
+        },
+        {
+          "id": "ARC-0008",
+          "relation": "depends_on",
+          "reviewed_revision": 13,
+          "review_note": "Read ARC-0008 r13: ARC-0008 is the session and refresh state machine that re-reads the membership."
+        },
+        {
+          "id": "ARC-0053",
+          "relation": "depends_on",
+          "reviewed_revision": 4,
+          "review_note": "Read ARC-0053 r4: ARC-0053 is the hub's id_token, which gains no o."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added in records pass 23 from .design/evo-auth-spec-review-14.md (master eba9580). The lead accepted it on the author's ruling in review 14 (DEC-0001) and the owner's direction (DEC-0012)."
+        }
+      ]
+    },
+    {
+      "id": "ARC-0084",
+      "revision": 1,
+      "kind": "component",
+      "title": "Organisations: invitations by single-use link",
+      "description": "Review 14 section 4. createInvitation takes a role and expiresInSeconds (default 604,800, at most 2,592,000, a whole number of at least 1) and returns the link once: {organizations.invitationUrl}?evo_invitation={token}, the token 32 random bytes in base64url; the row holds only tokenHash, its SHA-256 in base64url, as authCodes holds codeHash. The hook onInvitationCreated({ organization, role, url, invitedBy }) joins Hooks (packages/core/src/storage/transaction.ts) and runs in the operation's transaction like the others. Nothing logs the token or the URL, and neither is in an auth event. GET /invitations/{token} looks the row up by tokenHash and answers only the organisation's name and the role, or the generic not_found for a missing, expired or used link. acceptInvitation (POST /invitations/accept with { token }, signed in) looks the row up, refuses an expired row and a user who is already a member, adds the membership with the row's role and deletes the row in the same operation, so a link works once. revokeInvitation deletes the row; GET lists an organisation's open invitations without tokens. A fourth guarded sweep, built like the others (ARC-0036), deletes rows past expiresAt, at most 1,000 per run. Invitations are never tied to or matched by email. Auth events invitation_created, invitation_revoked and invitation_accepted.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0022",
+        "BRN-0023",
+        "BRN-0024",
+        "BRN-0025",
+        "BRN-0026",
+        "BRN-0027",
+        "BRN-0029",
+        "BRN-0031",
+        "BRN-0033",
+        "BRN-0034",
+        "BRN-0035",
+        "BRN-0036",
+        "BRN-0037",
+        "BRN-0038",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0044",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0094",
+        "BRN-0095",
+        "BRN-0097",
+        "BRN-0098"
+      ],
+      "links": [
+        {
+          "id": "REQ-0143",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0143 r1: REQ-0143 is invitations."
+        },
+        {
+          "id": "ARC-0081",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Read ARC-0081 r1: ARC-0081 is the invitations table."
+        },
+        {
+          "id": "ARC-0013",
+          "relation": "depends_on",
+          "reviewed_revision": 12,
+          "review_note": "Read ARC-0013 r12: ARC-0013 is hooks, which gain onInvitationCreated."
+        },
+        {
+          "id": "ARC-0036",
+          "relation": "depends_on",
+          "reviewed_revision": 14,
+          "review_note": "Read ARC-0036 r14: ARC-0036 is the guarded sweeps, which gain the invitations sweep."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added in records pass 23 from .design/evo-auth-spec-review-14.md (master eba9580). The lead accepted it on the author's ruling in review 14 (DEC-0001) and the owner's direction (DEC-0012)."
+        }
+      ]
+    },
+    {
+      "id": "ARC-0085",
+      "revision": 1,
+      "kind": "interface",
+      "title": "Organisations: the endpoints",
+      "description": "Review 14 section 4. Under basePath, only while organizations.enabled, with the self-service rules (ARC-0022: the Origin check for every POST, PATCH and DELETE, the Bearer token and checkSession, a self_service hit per write and a self_read hit per read, organization_create for creation): GET /organizations (my memberships) and POST /organizations (create); POST /organizations/active with { organizationId } or null, answering a new access token; GET, PATCH (name, slug, imageUrl; org:profile:manage) and DELETE (org:profile:delete and a recent reverification) /organizations/{id}; GET /organizations/{id}/members (org:memberships:read; paged, at most 100 per page, as listUsers is); PATCH (role) and DELETE /organizations/{id}/members/{userId} (org:memberships:manage; deleting yourself is leaving and needs no permission); GET and POST /organizations/{id}/invitations and DELETE /organizations/{id}/invitations/{invitationId} (org:invitations:manage); GET /invitations/{token} (no session) and POST /invitations/accept (signed in). Every permission is worked out from the membership read from storage in the same operation, never from the claim. A caller who is not a member gets the generic not_found. The route table gains these paths with their id segments and the PATCH and DELETE methods (ARC-0078 adds the first of them).",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0022",
+        "BRN-0023",
+        "BRN-0024",
+        "BRN-0025",
+        "BRN-0026",
+        "BRN-0027",
+        "BRN-0028",
+        "BRN-0029",
+        "BRN-0031",
+        "BRN-0033",
+        "BRN-0034",
+        "BRN-0035",
+        "BRN-0036",
+        "BRN-0037",
+        "BRN-0038",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0044",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0078",
+        "BRN-0079",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0094",
+        "BRN-0095",
+        "BRN-0096",
+        "BRN-0097",
+        "BRN-0098",
+        "BRN-0099"
+      ],
+      "links": [
+        {
+          "id": "REQ-0138",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0138 r1: REQ-0138's creation route."
+        },
+        {
+          "id": "REQ-0141",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0141 r1: REQ-0141's active-organisation route."
+        },
+        {
+          "id": "REQ-0143",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0143 r1: REQ-0143's invitation routes."
+        },
+        {
+          "id": "REQ-0145",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0145 r1: REQ-0145's leaving."
+        },
+        {
+          "id": "REQ-0146",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0146 r1: REQ-0146's delete route."
+        },
+        {
+          "id": "ARC-0010",
+          "relation": "depends_on",
+          "reviewed_revision": 17,
+          "review_note": "Read ARC-0010 r17: ARC-0010 is the route table."
+        },
+        {
+          "id": "ARC-0022",
+          "relation": "depends_on",
+          "reviewed_revision": 13,
+          "review_note": "Read ARC-0022 r13: ARC-0022 is the self-service rules."
+        },
+        {
+          "id": "ARC-0078",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Read ARC-0078 r1: ARC-0078 brings PATCH, DELETE and id segments to the route table first."
+        },
+        {
+          "id": "ARC-0082",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Read ARC-0082 r1: ARC-0082 is the permissions the routes check."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added in records pass 23 from .design/evo-auth-spec-review-14.md (master eba9580). The lead accepted it on the author's ruling in review 14 (DEC-0001) and the owner's direction (DEC-0012)."
+        }
+      ]
+    },
+    {
+      "id": "ARC-0086",
+      "revision": 1,
+      "kind": "interface",
+      "title": "Organisations: the server API and the admin routes",
+      "description": "Review 14 section 4. AuthApi (packages/core/src/api/index.ts, and createAuthApi on Convex) gains createOrganization, getOrganization, listOrganizations, updateOrganization, deleteOrganization, addMember, setMemberRole, removeMember, listMembers, createInvitation, revokeInvitation, setOrganizationPublicMetadata and setOrganizationPrivateMetadata (the organisation metadata, named after setPublicMetadata and setPrivateMetadata). They act as the app: no organisation role is checked, but the last-manager rule holds (ARC-0082), and addMember takes an existing user's id and a role. The admin routes under {basePath}/admin/ give AdminPanel the same set, for the users in admins.userIds whatever their organisation role, with ARC-0046's order of checks, admin_read and admin_write buckets and the admin as actorUserId on each event: GET /admin/organizations (paged), GET /admin/organization (one, with its members, invitations and metadata), POST /admin/organization/update, /admin/organization/delete, /admin/organization/members/add, /admin/organization/members/role, /admin/organization/members/remove, /admin/organization/invitations/create and /admin/organization/invitations/revoke, each with a JSON body, as the existing admin routes take; GET /admin/user's answer gains the user's memberships. The admin paths follow the source's spelling (/admin/user, /admin/user/ban), since review 14 names no admin path.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0022",
+        "BRN-0023",
+        "BRN-0024",
+        "BRN-0025",
+        "BRN-0026",
+        "BRN-0027",
+        "BRN-0028",
+        "BRN-0029",
+        "BRN-0033",
+        "BRN-0034",
+        "BRN-0035",
+        "BRN-0036",
+        "BRN-0037",
+        "BRN-0038",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0078",
+        "BRN-0079",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0094",
+        "BRN-0095",
+        "BRN-0096",
+        "BRN-0097",
+        "BRN-0098",
+        "BRN-0099"
+      ],
+      "links": [
+        {
+          "id": "REQ-0144",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0144 r1: REQ-0144 is adding a member directly."
+        },
+        {
+          "id": "REQ-0147",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0147 r1: REQ-0147 is the server API."
+        },
+        {
+          "id": "REQ-0148",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0148 r1: REQ-0148 is the admin surface."
+        },
+        {
+          "id": "ARC-0013",
+          "relation": "depends_on",
+          "reviewed_revision": 12,
+          "review_note": "Read ARC-0013 r12: ARC-0013 is the server API."
+        },
+        {
+          "id": "ARC-0046",
+          "relation": "depends_on",
+          "reviewed_revision": 3,
+          "review_note": "Read ARC-0046 r3: ARC-0046 is the admin routes."
+        },
+        {
+          "id": "ARC-0082",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Read ARC-0082 r1: ARC-0082 is the last-manager rule the API keeps."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added in records pass 23 from .design/evo-auth-spec-review-14.md (master eba9580). The lead accepted it on the author's ruling in review 14 (DEC-0001) and the owner's direction (DEC-0012)."
+        }
+      ]
+    },
+    {
+      "id": "ARC-0087",
+      "revision": 1,
+      "kind": "component",
+      "title": "Organisations in core: the flow family, deletion, the sweep and the events",
+      "description": "Review 14 section 4. A new flow family organizations in packages/core/src/storage/flows/, on the unchanged Transaction interface; the storage contract itself does not change, only its tables, indexes and cases. Its operations carry the server API's names where one exists (ARC-0086) and add setActiveOrganization, listMyOrganizations, getMembership (read by requireMembership, ARC-0088), previewInvitation, acceptInvitation, listInvitations, adminListOrganizations, the organisation cleanup batch and sweepInvitations; FLOW_FAMILIES lists them so the compile-time check stays complete. deleteOrganization removes the organisation row and then its memberships and invitations in batches of at most 1,000 through a scheduled job, the pattern deleteUserStart and cleanupBatch use (ARC-0036), so an organisation of any size stays within one transaction's limits; members' sessions that had it active drop it at their next refresh (ARC-0083). The user-deletion chain (cleanupBatch) removes the user's memberships, firing organizationMembership.deleted for each (ARC-0089); the last-manager rule does not stop a user's deletion, and an organisation left with no manager is repaired by an app admin. AUTH_EVENT_TYPES gains organization_created, organization_deleted, member_added, member_removed, member_role_changed, invitation_created, invitation_revoked and invitation_accepted, and AuthEventFields gains organizationId?, set on those eight; the admin's events carry actorUserId as today. Token issue and refresh read activeOrganizationId (ARC-0083). Each new operation is a component mutation or query on Convex and runs through the SQLite adapter's queue.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0022",
+        "BRN-0023",
+        "BRN-0024",
+        "BRN-0025",
+        "BRN-0026",
+        "BRN-0027",
+        "BRN-0029",
+        "BRN-0031",
+        "BRN-0033",
+        "BRN-0034",
+        "BRN-0035",
+        "BRN-0036",
+        "BRN-0037",
+        "BRN-0038",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0044",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0094",
+        "BRN-0095",
+        "BRN-0097",
+        "BRN-0098"
+      ],
+      "links": [
+        {
+          "id": "REQ-0137",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0137 r1: REQ-0137 is organisations in core."
+        },
+        {
+          "id": "REQ-0145",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0145 r1: REQ-0145 is leaving."
+        },
+        {
+          "id": "REQ-0146",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0146 r1: REQ-0146 is deletion of an organisation and a user's memberships."
+        },
+        {
+          "id": "REQ-0147",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0147 r1: REQ-0147's API runs these operations."
+        },
+        {
+          "id": "ARC-0081",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Read ARC-0081 r1: ARC-0081 is the tables."
+        },
+        {
+          "id": "ARC-0036",
+          "relation": "depends_on",
+          "reviewed_revision": 14,
+          "review_note": "Read ARC-0036 r14: ARC-0036 is the batched cleanup pattern."
+        },
+        {
+          "id": "ARC-0014",
+          "relation": "depends_on",
+          "reviewed_revision": 14,
+          "review_note": "Read ARC-0014 r14: ARC-0014 is the audit writer that gains the event types."
+        },
+        {
+          "id": "ARC-0082",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Read ARC-0082 r1: ARC-0082 is the rules the operations enforce."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added in records pass 23 from .design/evo-auth-spec-review-14.md (master eba9580). The lead accepted it on the author's ruling in review 14 (DEC-0001) and the owner's direction (DEC-0012)."
+        }
+      ]
+    },
+    {
+      "id": "ARC-0088",
+      "revision": 1,
+      "kind": "interface",
+      "title": "Organisations: the identity helpers on Convex and in createGetAuth",
+      "description": "Review 14 section 4. getEvoIdentity(ctx, config) (packages/convex/src/client/identity.ts) already takes the config; EvoIdentity gains organization: { id, slug, role, permissions } | null, built from the o claim and the config's roles (a role not in config giving no permissions), null while organisations are off or no o is present. hasPermission(identity, \"feature:action\") answers from that object. requireMembership(ctx, components.evoAuth, organizationId, permission) runs the component's getMembership query and throws unless the caller is a member whose current role holds the permission, for a mutation that must not trust a claim up to one token lifetime old. createGetAuth(config, secrets, extras) (packages/core/src/server/index.ts) gives the signed-in state the same organization object and a hasPermission helper, and server code that must read storage uses the server API's listMembers or getOrganization. How Convex's getUserIdentity() hands over a claim whose value is an object, not a string or number, is not recorded in docs/spikes/convex.md (it records name, picture, sid and v); IMP-0089 checks it on the local backend first and records what it found.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0019",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0022",
+        "BRN-0023",
+        "BRN-0024",
+        "BRN-0025",
+        "BRN-0026",
+        "BRN-0027",
+        "BRN-0028",
+        "BRN-0029",
+        "BRN-0032",
+        "BRN-0033",
+        "BRN-0034",
+        "BRN-0035",
+        "BRN-0036",
+        "BRN-0037",
+        "BRN-0038",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0084",
+        "BRN-0094",
+        "BRN-0095",
+        "BRN-0097",
+        "BRN-0098"
+      ],
+      "links": [
+        {
+          "id": "REQ-0149",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0149 r1: REQ-0149 is the helpers."
+        },
+        {
+          "id": "ARC-0021",
+          "relation": "depends_on",
+          "reviewed_revision": 11,
+          "review_note": "Read ARC-0021 r11: ARC-0021 is getAuth, made by createGetAuth."
+        },
+        {
+          "id": "ARC-0015",
+          "relation": "depends_on",
+          "reviewed_revision": 14,
+          "review_note": "Read ARC-0015 r14: ARC-0015 is the Convex component the query joins."
+        },
+        {
+          "id": "ARC-0083",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Read ARC-0083 r1: ARC-0083 is the claim the helpers read."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added in records pass 23 from .design/evo-auth-spec-review-14.md (master eba9580). The lead accepted it on the author's ruling in review 14 (DEC-0001) and the owner's direction (DEC-0012)."
+        }
+      ]
+    },
+    {
+      "id": "ARC-0089",
+      "revision": 1,
+      "kind": "interface",
+      "title": "Webhooks: the endpoint's events list and the organisation event types",
+      "description": "Review 14 sections 1 and 4. A webhook endpoint (packages/server/src/webhooks/endpoints.ts) takes an optional events: a list of event type names, each known, none twice. An endpoint without one receives only user.created, user.updated and user.deleted, as today; one with a list receives exactly the types it lists. The outbox writer writes a webhook_deliveries row only for endpoints that take the event. New types: organization.created, organization.updated and organization.deleted with data { organization } (data { id } for deleted), and organizationMembership.created, organizationMembership.updated and organizationMembership.deleted with data { membership } (organizationId, userId, role, createdAt, updatedAt; for deleted the membership as it was). No invitation events: an accepted invitation is organizationMembership.created. Deleting an organisation sends only organization.deleted; deleting a user sends organizationMembership.deleted for each membership through the cleanup chain. They reach the outbox through a slot in core like userUpdatedSlot (webhook-slot.ts). verifyWebhook (packages/core/src/webhooks/index.ts) accepts the six new types beside the three, its readEvent (index.ts:235-251) gaining them, and still refuses any other; an older receiver's verifyWebhook refuses them, which is why they are opt-in. createServer's endpoint option and evo-auth-server check show each endpoint's list.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0022",
+        "BRN-0023",
+        "BRN-0024",
+        "BRN-0025",
+        "BRN-0026",
+        "BRN-0027",
+        "BRN-0029",
+        "BRN-0031",
+        "BRN-0033",
+        "BRN-0034",
+        "BRN-0035",
+        "BRN-0036",
+        "BRN-0037",
+        "BRN-0038",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0044",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0094",
+        "BRN-0095",
+        "BRN-0097",
+        "BRN-0098"
+      ],
+      "links": [
+        {
+          "id": "REQ-0150",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0150 r1: REQ-0150 is opt-in organisation events."
+        },
+        {
+          "id": "REQ-0126",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0126 r1: REQ-0126 reserves the events list."
+        },
+        {
+          "id": "ARC-0064",
+          "relation": "depends_on",
+          "reviewed_revision": 3,
+          "review_note": "Read ARC-0064 r3: ARC-0064 is signed webhooks, the outbox and verifyWebhook."
+        },
+        {
+          "id": "ARC-0087",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Read ARC-0087 r1: ARC-0087 is the flows that fire the events."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added in records pass 23 from .design/evo-auth-spec-review-14.md (master eba9580). The lead accepted it on the author's ruling in review 14 (DEC-0001) and the owner's direction (DEC-0012)."
+        }
+      ]
+    },
+    {
+      "id": "ARC-0090",
+      "revision": 1,
+      "kind": "component",
+      "title": "Organisations in React and on the admin page",
+      "description": "Review 14 section 4. @evo-auth/react gains useOrganization() (the active organisation, the user's role and has(permission): the organisation from the token's o, the permissions from GET /organizations, which answers each membership with its role and that role's permissions, since publicConfig carries no roles) and useOrganizationList() (memberships from GET /organizations, setActive through POST /organizations/active, which replaces the held access token, and create). Components: OrganizationSwitcher, CreateOrganization, OrganizationProfile (members, invitations and settings, with the actions the user's permissions allow and delete through the confirm-identity path), AcceptInvitation (reads evo_invitation, previews, asks a signed-out visitor to sign in, accepts) and <Protect permission role>, which only hides UI. AdminPanel gains an Organizations tab, an organisation page (members, invitations, metadata, delete) and a memberships block on the user page, over the admin routes of ARC-0086. Every string comes from the localization object; each screen follows its mockup (REQ-0148, REQ-0152 to REQ-0155).",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0022",
+        "BRN-0023",
+        "BRN-0024",
+        "BRN-0025",
+        "BRN-0026",
+        "BRN-0027",
+        "BRN-0028",
+        "BRN-0029",
+        "BRN-0031",
+        "BRN-0033",
+        "BRN-0034",
+        "BRN-0035",
+        "BRN-0036",
+        "BRN-0037",
+        "BRN-0038",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0044",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0078",
+        "BRN-0079",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0094",
+        "BRN-0095",
+        "BRN-0096",
+        "BRN-0097",
+        "BRN-0098",
+        "BRN-0099"
+      ],
+      "links": [
+        {
+          "id": "REQ-0148",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0148 r1: REQ-0148 is the admin surface."
+        },
+        {
+          "id": "REQ-0152",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0152 r1: REQ-0152 is the switcher, the hooks and Protect."
+        },
+        {
+          "id": "REQ-0153",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0153 r1: REQ-0153 is CreateOrganization."
+        },
+        {
+          "id": "REQ-0154",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0154 r1: REQ-0154 is OrganizationProfile."
+        },
+        {
+          "id": "REQ-0155",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0155 r1: REQ-0155 is AcceptInvitation."
+        },
+        {
+          "id": "ARC-0018",
+          "relation": "depends_on",
+          "reviewed_revision": 15,
+          "review_note": "Read ARC-0018 r15: ARC-0018 is React's hooks and components."
+        },
+        {
+          "id": "ARC-0047",
+          "relation": "depends_on",
+          "reviewed_revision": 4,
+          "review_note": "Read ARC-0047 r4: ARC-0047 is AdminPanel."
+        },
+        {
+          "id": "ARC-0085",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Read ARC-0085 r1: ARC-0085 is the endpoints the components call."
+        },
+        {
+          "id": "ARC-0086",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Read ARC-0086 r1: ARC-0086 is the admin routes."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added in records pass 23 from .design/evo-auth-spec-review-14.md (master eba9580). The lead accepted it on the author's ruling in review 14 (DEC-0001) and the owner's direction (DEC-0012)."
+        }
+      ]
+    },
+    {
+      "id": "ARC-0091",
+      "revision": 1,
+      "kind": "constraint",
+      "title": "The export surface after review 14, and the export check",
+      "description": "The packages' public names grow with review 14, and tests/acceptance/exports/phase-1-exports.json and check-exports.mjs grow with them, task by task: @evo-auth/core's root gains google (IMP-0082) and the types the new signatures name; @evo-auth/react gains usePasskeys (IMP-0087), useOrganization, useOrganizationList, OrganizationSwitcher, CreateOrganization, OrganizationProfile, AcceptInvitation and Protect (IMP-0092) with their prop types; @evo-auth/convex gains hasPermission and requireMembership (IMP-0089); core's root type exports gain the organisation and membership types the server API and createGetAuth return. The export check's left-out patterns (check-exports.mjs:32-46) refuse names for passkeys, organisations, roles, permissions and invitations; each task narrows them by exact name, as IMP-0077 let exactly verifyWebhook and WebhookError through (ARC-0064), the fixtures still failing on any other such name. ARC-0002's root list is read with this item.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0022",
+        "BRN-0025",
+        "BRN-0026",
+        "BRN-0029",
+        "BRN-0033",
+        "BRN-0034",
+        "BRN-0035",
+        "BRN-0038",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0078",
+        "BRN-0079",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0094",
+        "BRN-0095",
+        "BRN-0096",
+        "BRN-0097",
+        "BRN-0098",
+        "BRN-0099"
+      ],
+      "links": [
+        {
+          "id": "REQ-0127",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0127 r1: REQ-0127's google is a root export."
+        },
+        {
+          "id": "REQ-0136",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0136 r1: REQ-0136's usePasskeys is a React export."
+        },
+        {
+          "id": "REQ-0149",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0149 r1: REQ-0149's helpers are Convex exports."
+        },
+        {
+          "id": "REQ-0152",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0152 r1: REQ-0152's hooks and Protect are React exports."
+        },
+        {
+          "id": "ARC-0002",
+          "relation": "depends_on",
+          "reviewed_revision": 12,
+          "review_note": "Read ARC-0002 r12: ARC-0002 is the workspace, its entry points and the root's list of names."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added in records pass 23 from .design/evo-auth-spec-review-14.md (master eba9580). The lead accepted it on the author's ruling in review 14 (DEC-0001) and the owner's direction (DEC-0012)."
         }
       ]
     }
