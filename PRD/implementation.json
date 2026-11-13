@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 77,
+  "revision": 78,
   "document": "implementation_plan",
   "status": "accepted",
   "title": "Implementation Plan",
@@ -29540,11 +29540,11 @@
     },
     {
       "id": "IMP-0084",
-      "revision": 1,
+      "revision": 2,
       "kind": "task",
       "title": "Review 14 step 4: the passkey and organisation mockups",
       "description": "Makes the mockups of every new screen of review 14 together (section 5 step 4), in the look the owner has already approved (BRN-0079), at desktop size, each in light and dark: PRD/mockups/REQ-0133.html (the passkeys block on the admin user page), REQ-0135.html (the SignIn passkey button), REQ-0136.html (the UserProfile Passkeys section and the confirm-identity dialog's passkey choice), REQ-0148.html (the admin Organizations list, the admin organisation page and the memberships block on the admin user page), REQ-0152.html (OrganizationSwitcher), REQ-0153.html (CreateOrganization), REQ-0154.html (OrganizationProfile: members, invitations, settings) and REQ-0155.html (AcceptInvitation). Build order (review 14 section 5, BRN-0099): IMP-0081 to IMP-0092 in that order; IMP-0081, IMP-0082 and IMP-0083 do not depend on each other and are built at once (ruling 6). Depends on: nothing. Paths it may change: those eight files. Done when: each file exists, was looked at by the lead in a real screenshot at desktop size and was shown to the owner; the lead then sets each requirement's mockup field, as REQ-0122's was set. Role: frontend. Review: no review of code; each mockup is shown to the owner and built, not put to him as a question (BRN-0099 ruling 4).",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0002",
         "BRN-0003",
@@ -29680,11 +29680,26 @@
           "review_note": "Read ARC-0090 r1: ARC-0090 is the organisation screens."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "PRD/mockups/REQ-0136.html",
+          "check": "the lead's look at desktop-size screenshots, light and dark",
+          "result": "pass"
+        },
+        {
+          "path": "PRD/mockups/REQ-0154.html",
+          "check": "the lead's look at desktop-size screenshots, light and dark",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
           "summary": "Added in records pass 23 from .design/evo-auth-spec-review-14.md (master eba9580). The lead accepted it on the author's ruling in review 14 (DEC-0001) and the owner's direction (DEC-0012)."
+        },
+        {
+          "revision": 2,
+          "summary": "Marked implemented: the eight mockups exist (the passkey three merged as 72714d3, the organisation five as b5b213a, on 2026-11-13), each state in light and dark at 1440 by 900; the lead looked at screenshots of each file at desktop size and showed the owner three of the passkey screens and three of the organisation screens, saying they were one design; the mockup field of each requirement is set and its note says it was shown and not asked about. The design detector reported no anti-pattern on any file. What the screens settled or left open, for the tasks that build them: the passkey points went to the spec's author (review 14 section 8); creating an organisation is a dialog opened from the switcher; the organisation page uses tabs (Members, Invitations, Settings) and a plain member sees a read-only list with Leave; a slug already taken is reported after pressing Create, since nothing checks one beforehand; the admin page gains Add member by user id and a Created by column; on screen the word is Organisations. Open for IMP-0089 and IMP-0092: how React learns that creating is limited to app admins, so the switcher can leave the create entry out. Screenshots are in temp/shots-passkeys and temp/shots-organisations, which git ignores."
         }
       ]
     },
@@ -30118,8 +30133,8 @@
         {
           "id": "IMP-0084",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read IMP-0084 r1: IMP-0084 is built before this task."
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0084 r2: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
       "evidence": [],
@@ -30834,8 +30849,8 @@
         {
           "id": "IMP-0084",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read IMP-0084 r1: IMP-0084 is built before this task."
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0084 r2: status moved to implemented with evidence, contract unchanged. No change needed here."
         },
         {
           "id": "IMP-0089",
