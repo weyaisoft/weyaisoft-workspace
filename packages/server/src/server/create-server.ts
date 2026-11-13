@@ -9,10 +9,12 @@
 // core reads it from createAuthProxy's headers, or trustedProxies, so the glue reads it from X-Forwarded-For. Without
 // either it refuses to start, the rule the Convex client applies to the proxy secret.
 //
-// listen() takes the job runner's lease (or fails with the runner's message, binding nothing), then binds the port,
-// and resolves with the bound address. close() stops accepting connections, lets the requests in progress finish,
-// stops the runner, which releases the lease, and closes the storage; a request that reaches the server after close()
-// is answered unavailable.
+// start() takes the job runner's lease (or fails with the runner's message) and starts the background work without
+// binding a port: an app that mounts the handler in its own Node server calls it once at boot. The handler answers
+// before start(), but no job runs until it is called. listen() calls start(), then binds the port, and resolves with
+// the bound address; the background work starts once however often either is called. close() stops accepting
+// connections, lets the requests in progress finish, stops the runner, which releases the lease, and closes the
+// storage; a request that reaches the server after close() is answered unavailable.
 
 import { createServer as createHttpServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import { isIP } from "node:net";
@@ -66,7 +68,9 @@ export interface ListeningAddress {
 
 export interface AuthServer {
   readonly handler: ServerHandler;
-  /** Takes the job runner's lease, binds the port and resolves with the bound address. */
+  /** Takes the job runner's lease and starts the background work, without binding a port. Starts it once. */
+  start(): Promise<void>;
+  /** Calls start(), binds the port and resolves with the bound address. */
   listen(): Promise<ListeningAddress>;
   /** Stops accepting, lets the requests in progress finish, stops the runner and closes the storage. Safe to call twice. */
   close(): Promise<void>;
@@ -198,6 +202,7 @@ export function createServer(options: ServerOptions): AuthServer {
   const origin = new URL(config.publicUrl).origin;
 
   let closing: Promise<void> | undefined;
+  let started: Promise<void> | undefined;
   let listening: Promise<ListeningAddress> | undefined;
   let httpServer: Server | undefined;
   let runner: JobRunner | undefined;
@@ -239,25 +244,37 @@ export function createServer(options: ServerOptions): AuthServer {
     }
   }
 
-  async function start(): Promise<ListeningAddress> {
+  async function runBackground(): Promise<void> {
     const jobs = createJobRunner({ storage: adapter, context, logger });
     await jobs.start();
     runner = jobs;
     // The webhook delivery loop (ARC-0064) starts here, once the lease is held, beside the runner.
-    const server = createHttpServer((incoming, outgoing) => void serveNode(incoming, outgoing));
-    try {
-      const bound = await bind(server, host, port);
-      httpServer = server;
-      return bound;
-    } catch (error) {
-      runner = undefined;
-      await jobs.stop();
-      throw error;
+  }
+
+  function start(): Promise<void> {
+    if (closing !== undefined) return Promise.reject(new Error("createServer: start() was called after close()"));
+    if (started === undefined) {
+      const attempt = runBackground();
+      started = attempt;
+      // A start refused at boot, the lease held by another server, may be tried again.
+      attempt.catch(() => {
+        if (started === attempt) started = undefined;
+      });
     }
+    return started;
+  }
+
+  async function listenOn(): Promise<ListeningAddress> {
+    await start();
+    const server = createHttpServer((incoming, outgoing) => void serveNode(incoming, outgoing));
+    const bound = await bind(server, host, port);
+    httpServer = server;
+    return bound;
   }
 
   async function shutDown(): Promise<void> {
     await listening?.catch(() => undefined);
+    await started?.catch(() => undefined);
     const server = httpServer;
     if (server !== undefined) {
       await new Promise<void>((resolve) => {
@@ -273,10 +290,11 @@ export function createServer(options: ServerOptions): AuthServer {
 
   return Object.freeze({
     handler,
+    start,
     listen(): Promise<ListeningAddress> {
       if (closing !== undefined) return Promise.reject(new Error("createServer: listen() was called after close()"));
       if (listening !== undefined) return Promise.reject(new Error("createServer: listen() has already been called"));
-      listening = start();
+      listening = listenOn();
       return listening;
     },
     close(): Promise<void> {

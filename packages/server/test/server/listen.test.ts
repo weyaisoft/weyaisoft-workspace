@@ -7,8 +7,9 @@
 // request touched when it came straight from a known address through handler(request, { remoteAddress }), so the
 // same rows mean the same address. The per-address limit is raised so that every probe is counted.
 
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { createSqliteStorage, createServer, type AuthServer } from "../../src/index.js";
+import { jobRows } from "../jobs/support.js";
 import { freshPath, secondConnection } from "../storage/support.js";
 import { Browser, PUBLIC_URL, bucketsTouched, makeSetup, send, serverOver, type Setup } from "./support.js";
 
@@ -207,5 +208,33 @@ describe("close()", () => {
     await first.server.listen();
     const second = serverOver(setup, { trustedProxies: ["127.0.0.1"] }, first.path);
     await expect(second.server.listen()).rejects.toThrow(/runner_lease/);
+  });
+});
+
+describe("start()", () => {
+  /** A server used only through its handler, with a job due at once: the rate-limit sweep a new limiter row schedules. */
+  async function handlerOnlyWithDueJob(): Promise<{ server: AuthServer; path: string; jobId: string }> {
+    const setup = await makeSetup();
+    const { server, path } = serverOver(setup, { trustedProxies: ["10.0.0.1"] });
+    const response = await server.handler(new Request(`${new URL(PUBLIC_URL).origin}${PROBE}`), { remoteAddress: "203.0.113.9" });
+    expect(response.status).toBe(302);
+    const [job] = jobRows(path).filter((row) => row.operation === "sweepRateLimits");
+    expect(job).toBeDefined();
+    return { server, path, jobId: (job as { id: string }).id };
+  }
+
+  it("runs the due jobs of a server that only mounts the handler, starting them once", async () => {
+    const { server, path, jobId } = await handlerOnlyWithDueJob();
+    await Promise.all([server.start(), server.start()]);
+    await server.start();
+    await vi.waitFor(() => expect(jobRows(path).map((row) => row.id)).not.toContain(jobId));
+    expect(Number(secondConnection(path).get(`SELECT count(*) AS "n" FROM "runner_lease"`, [])?.["n"])).toBe(1);
+  });
+
+  it("runs nothing in the background until it is called", async () => {
+    const { path, jobId } = await handlerOnlyWithDueJob();
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    expect(jobRows(path).map((row) => row.id)).toContain(jobId);
+    expect(Number(secondConnection(path).get(`SELECT count(*) AS "n" FROM "runner_lease"`, [])?.["n"])).toBe(0);
   });
 });
