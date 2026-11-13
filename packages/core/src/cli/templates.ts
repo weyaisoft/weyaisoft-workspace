@@ -21,6 +21,45 @@ import { evoHub } from "../providers/oidc.js";
 
 export const CONFIG_FILE = "evo-auth.config.ts";
 export const ENV_EXAMPLE_FILE = ".env.example";
+/** The server options file (ARC-0067). It is the name evo-auth-server reads by default; core does not import that package. */
+export const SERVER_OPTIONS_FILE = "evo-auth.server.mjs";
+
+/**
+ * The server options file init --server writes: the default export evo-auth-server reads, with the starting values and
+ * what each member is for. Its `config` is the module evo-auth.config.ts exports, so the app and the server share one
+ * configuration. Secrets are never in it: they are EVO_AUTH_* environment variables.
+ */
+export function serverOptions(): string {
+  return [
+    "// evo-auth server options: read by every evo-auth-server command (start, migrate, backup, check, users, webhooks).",
+    "// Secrets never go here. They are EVO_AUTH_* environment variables: see .env.example.",
+    `import config from "./${CONFIG_FILE}";`,
+    "",
+    "export default {",
+    "  // The auth configuration, shared with the app.",
+    "  config,",
+    "  database: {",
+    "    // The SQLite file. A relative path is relative to this file's folder. start creates it when it is missing.",
+    '    path: "./evo-auth.sqlite",',
+    "  },",
+    "  listen: {",
+    "    // A host that is not loopback is refused unless public is true. There is no built-in TLS: put a reverse proxy",
+    "    // such as Caddy or nginx in front.",
+    '    host: "127.0.0.1",',
+    "    port: 3000,",
+    "    // public: true,",
+    "  },",
+    "  // The reverse proxies whose X-Forwarded-For header is trusted, as exact IP addresses.",
+    '  // trustedProxies: ["127.0.0.1"],',
+    "  // Signed webhooks: every endpoint gets every event. The URL is https, or http on localhost. Each endpoint's secret",
+    "  // is the environment variable EVO_AUTH_WEBHOOK_<ID>_SECRET, with the id in upper case.",
+    '  // webhooks: [{ id: "app", url: "https://app.example.com/webhooks/evo-auth" }],',
+    "  // The app's in-process hooks, run inside each operation's transaction, as on Convex.",
+    "  // hooks: {},",
+    "};",
+    "",
+  ].join("\n");
+}
 
 /**
  * The ids of the providers the skeleton configures that take credential variables, read from the providers
@@ -115,9 +154,12 @@ export function ownVersion(): string {
   return manifest.version;
 }
 
-/** The three release tarballs of a version, as pnpm pack names them. */
-export function tarballNames(version: string): readonly string[] {
-  return ["core", "convex", "react"].map((name) => `evo-auth-${name}-${version}.tgz`);
+/**
+ * The three release tarballs of a version, as pnpm pack names them: core, the backend package (convex, or server for a
+ * server project) and react.
+ */
+export function tarballNames(version: string, server = false): readonly string[] {
+  return ["core", server ? "server" : "convex", "react"].map((name) => `evo-auth-${name}-${version}.tgz`);
 }
 
 const PLAIN_PATH = /^[A-Za-z0-9._/\\:~@+-]+$/;
@@ -139,8 +181,8 @@ function urlPrefix(from: string): URL | null {
  * The one install command for the three tarballs of `version`: by URL when `from` is an http or https URL prefix, by
  * file path when it is a folder, and by file path in the working directory when it is not given. Nothing is fetched.
  */
-export function installCommand(version: string, from: string | undefined, cwd: string): string {
-  const names = tarballNames(version);
+export function installCommand(version: string, from: string | undefined, cwd: string, server = false): string {
+  const names = tarballNames(version, server);
   if (from !== undefined && /^[A-Za-z][A-Za-z0-9+.-]*:\/\//.test(from)) {
     const url = urlPrefix(from);
     if (url === null || url.username !== "" || url.password !== "" || url.search !== "" || url.hash !== "") {

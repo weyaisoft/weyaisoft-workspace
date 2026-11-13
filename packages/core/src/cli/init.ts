@@ -5,7 +5,9 @@
 // checks everything first and refuses, changing nothing, when either file exists, the key file already assigns
 // EVO_AUTH_SECRET or git does not confirm the key file is ignored. The secret is never printed. With --hub <url> the
 // config enables the shared sign-in server, providers: [evoHub({ url })], and .env.example holds no provider variable
-// (ARC-0054); a url evoHub() would refuse is one more refusal, found before anything is written.
+// (ARC-0054); a url evoHub() would refuse is one more refusal, found before anything is written. With --server
+// (ARC-0067) it also writes the server options file, which imports the config it writes, and prints the install
+// command for the server package in place of the Convex one; an options file that already exists is refused like the others.
 
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -23,7 +25,7 @@ import {
   writeKeyFile,
 } from "./key-file.js";
 import type { CliIo } from "./main.js";
-import { CONFIG_FILE, ENV_EXAMPLE_FILE, configSkeleton, envExample, installCommand, ownVersion } from "./templates.js";
+import { CONFIG_FILE, ENV_EXAMPLE_FILE, SERVER_OPTIONS_FILE, configSkeleton, envExample, installCommand, ownVersion, serverOptions } from "./templates.js";
 import { base64urlEncode } from "../crypto/encoding.js";
 import { randomBytes } from "../crypto/random.js";
 import { hubUrlProblem } from "../providers/oidc.js";
@@ -36,6 +38,8 @@ export interface InitOptions {
   readonly envFile?: string;
   /** The shared sign-in server's publicUrl, for a config that signs in through it. */
   readonly hub?: string;
+  /** A server project (ARC-0067): also writes the server options file evo-auth-server reads, and installs @evo-auth/server. */
+  readonly server?: boolean;
 }
 
 export function init(io: CliIo, options: InitOptions): void {
@@ -54,7 +58,8 @@ export function init(io: CliIo, options: InitOptions): void {
     }
   };
 
-  for (const name of [CONFIG_FILE, ENV_EXAMPLE_FILE]) {
+  const written = options.server ? [CONFIG_FILE, ENV_EXAMPLE_FILE, SERVER_OPTIONS_FILE] : [CONFIG_FILE, ENV_EXAMPLE_FILE];
+  for (const name of written) {
     if (exists(join(io.cwd, name))) refusals.push(`${name} already exists. init never overwrites it: move it aside to write a new one.`);
   }
   const keyFile: TargetFile | undefined = attempt(() => guardKeyFile(io.cwd, targetFile(io.cwd, options.envFile ?? DEFAULT_ENV_FILE)));
@@ -62,7 +67,7 @@ export function init(io: CliIo, options: InitOptions): void {
   if (keyFile && text !== undefined && attempt(() => readAssignments(text, keyFile))?.has(MASTER_SECRET_VARIABLE)) {
     refusals.push(`${keyFile.shown} already assigns ${MASTER_SECRET_VARIABLE}. init never replaces it: remove that line to generate a new one.`);
   }
-  const command = attempt(() => installCommand(ownVersion(), options.from, io.cwd));
+  const command = attempt(() => installCommand(ownVersion(), options.from, io.cwd, options.server === true));
   if (refusals.length > 0 || keyFile === undefined || text === undefined || command === undefined) {
     for (const refusal of refusals) io.err(refusal);
     throw new Refusal("init changed nothing.");
@@ -75,6 +80,10 @@ export function init(io: CliIo, options: InitOptions): void {
   io.out(`Wrote ${CONFIG_FILE}.`);
   writeFileSync(join(io.cwd, ENV_EXAMPLE_FILE), envExample(options.hub !== undefined), { flag: "wx" });
   io.out(`Wrote ${ENV_EXAMPLE_FILE}.`);
+  if (options.server) {
+    writeFileSync(join(io.cwd, SERVER_OPTIONS_FILE), serverOptions(), { flag: "wx" });
+    io.out(`Wrote ${SERVER_OPTIONS_FILE}.`);
+  }
   io.out("Install the packages:");
   io.out(`  ${command}`);
   io.out("Next: evo-auth keys generate");
