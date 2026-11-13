@@ -41,6 +41,7 @@ STORE_PORT, APP_PORT = 3299, 5173
 STORE_SERVER = f"http://127.0.0.1:{STORE_PORT}"
 DEFAULT_ADDRESS = f"http://127.0.0.1:{APP_PORT}/?store={STORE_SERVER}&db=capsuleer-dev&profile=owner"
 CREATE_NO_WINDOW = 0x08000000
+ADMIN_KEY = "capsuleer-dev|0123456789abcdef"
 
 
 class FakeProcess:
@@ -102,7 +103,9 @@ class FakeHost:
             # Match dev_store.main's persistent ownership record, so CAS can distinguish this
             # backend from a foreign listener when it preflights a second start.
             data = Path(argv[argv.index("--data-dir") + 1])
-            data.mkdir(parents=True, exist_ok=True)
+            (data / "capsuleer-dev").mkdir(parents=True, exist_ok=True)
+            # The store's admin key, which dev_store.main keeps in its folder.
+            (data / "capsuleer-dev" / "admin_key").write_text(ADMIN_KEY + "\n", encoding="utf-8")
             self.creation_times[4000] = 4000000
             self.alive.add(4000)
             cas.dev_store.write_state(data, {"backend": {"pid": 4000, "creation_time": 4000000,
@@ -224,6 +227,14 @@ class CasTests(unittest.TestCase):
         self.assertEqual(self.option(argv, "--port"), str(APP_PORT))
         self.assertIn("--strictPort", argv)
         self.assertEqual(self.option(argv, "--configLoader"), "runner", "keep app/package.json's Vite config loader")
+
+    def test_the_app_gets_the_stores_access_key_in_its_environment_and_it_is_never_printed(self):
+        code, out, err = self.main()
+        self.assertEqual(code, 0, err)
+        _, kwargs = self.host.launches()[0]
+        access = cas.dev_store.access_key(ADMIN_KEY)
+        self.assertEqual(kwargs["env"]["VITE_CAS_STORE_KEY"], access)
+        self.assertNotIn(access, out + err)
 
     def test_the_app_server_keeps_running_after_the_command_returns(self):
         code, out, err = self.main()

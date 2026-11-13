@@ -119,7 +119,10 @@ The store client is `src/store.ts`; tests use a fake store (`src/fixtures/store.
 static image as above.
 
 For store-only development, `scripts/dev_store.py` remains available with its own data directory
-(`temp/dev-store/` by default); start `npm run dev` separately for that workflow, and `--stop` stops its backend. To
+(`temp/dev-store/` by default), and `--stop` stops its backend. Open the app on that store with
+`scripts/cas.py --data-dir temp/dev-store`: the store refuses every call but its revision notice without its access key,
+which the app gets only from `scripts/cas.py` (as `VITE_CAS_STORE_KEY`), so an app started with `npm run dev` can't
+use it. Convex answers any web page that calls it, and the key keeps other pages out. To
 reset the launcher's store, stop CAS, then use `scripts/dev_store.py --data-dir temp/cas --reset` with the validation
 venv's Python. `crates/capsule-store/README.md` describes the store-only options.
 

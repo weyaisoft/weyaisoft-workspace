@@ -224,7 +224,9 @@ export function fakeStore(store: FakeStore) {
     const raw = store.reply?.[name]
     if (raw) return reply((raw.status ?? 200) === 200 ? { value: JSON.parse(raw.body) } : raw.status === 530 ? { refused: raw.body }
       : new Response(raw.body, { status: raw.status }))
-    if (!args || typeof args !== 'object' || Object.keys(args).sort().join() !== [...ARGS[name]].sort().join())
+    // The store's access key goes with every call but the revision notice (app/convex/store.ts); the fake takes it unchecked.
+    const given = args && typeof args === 'object' ? Object.keys(args).filter(k => k !== 'key' || name === 'read_world_revision') : undefined
+    if (!args || !given || given.sort().join() !== [...ARGS[name]].sort().join())
       return new Response(`${name} takes ${ARGS[name].join(', ') || 'no arguments'}`, { status: 400 })
     return reply(await handle(name, ARGS[name].map(key => args[key])))
   })

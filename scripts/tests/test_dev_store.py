@@ -130,6 +130,7 @@ class FakeHost:
         self.image_value = IMAGE
         self.refuse_load_at = None
         self.deploy_failure = None  # what a failing deploy prints
+        self.env = {}  # the deployment's environment variables, kept with its data
 
     # Convex's HTTP API.
     def request(self, server, route, body=None, *, key=None):
@@ -138,6 +139,12 @@ class FakeHost:
             raise URLError(ConnectionRefusedError(111, "Connection refused"))
         if route == "/version":
             return 200, "unknown"
+        if route == "/api/update_environment_variables":
+            if key != ADMIN_KEY:
+                return 401, "BadAdminKey"
+            for change in body["changes"]:
+                self.env[change["name"]] = change["value"]
+            return 200, ""
         matched = re.fullmatch(r"/api/(query|mutation)", route)
         if not matched or not isinstance(body, dict) or body.get("format") != "json":
             raise AssertionError(f"Unexpected request {route} {body!r}")
@@ -162,6 +169,11 @@ class FakeHost:
             database["calls"].append(name)
             if name == "kick_jobs":
                 return False
+        else:
+            # Every other function takes the access key set on the deployment (store.ts unlock).
+            args = dict(args)
+            if not self.env.get("CAS_STORE_KEY") or args.pop("key", None) != self.env["CAS_STORE_KEY"]:
+                return Exception("This store answers CAS's own app only, and the call's access key is missing or wrong")
         if name == "load_world_batch":
             database["batches"].append(dict(args))
             self.events.append("load")
@@ -749,9 +761,14 @@ class DevStoreTests(unittest.TestCase):
         secret = json.loads((folder / "instance.json").read_text(encoding="utf-8"))["secret"]
         self.assertEqual((folder / "admin_key").read_text(encoding="utf-8").strip(), ADMIN_KEY)
         self.assertEqual(list(self.home.rglob("*")), [])
+        # The store's functions are set the access key the app sends, which is not the admin key.
+        access = self.host.env["CAS_STORE_KEY"]
+        self.assertEqual(access, dev_store.access_key(ADMIN_KEY))
+        self.assertNotIn(ADMIN_KEY, access)
         for printed in self.outputs:
             self.assertNotIn(ADMIN_KEY, printed)
             self.assertNotIn(secret, printed)
+            self.assertNotIn(access, printed)
         for kind, argv, kwargs in self.host.children:
             # The key reaches the CLI in its environment only; the secret is the backend's own argument.
             self.assertNotIn(ADMIN_KEY, " ".join(argv))
@@ -761,6 +778,7 @@ class DevStoreTests(unittest.TestCase):
             if path.is_file() and not path.name.startswith(("instance", "admin_key")):
                 self.assertNotIn(ADMIN_KEY.encode(), path.read_bytes(), path)
                 self.assertNotIn(secret.encode(), path.read_bytes(), path)
+                self.assertNotIn(access.encode(), path.read_bytes(), path)
 
     def test_the_secret_and_admin_key_are_made_once_per_store(self):
         self.assertEqual(self.main()[0], 0)
@@ -1098,16 +1116,16 @@ class AppImageReplyTests(unittest.TestCase):
         with mock.patch.object(dev_store, "request", return_value=self.reply(floats(IMAGE))) as request, \
                 mock.patch.object(time, "monotonic", side_effect=[0, dev_store.IMAGE_SECONDS + 1]), \
                 mock.patch.object(time, "sleep"):
-            dev_store.wait_for_image(SERVER, "capsuleer-dev")
-        request.assert_called_once_with(SERVER, "/api/query", {"path": "store:app_image", "args": [{}], "format": "json"},
-                                        key=None)
+            dev_store.wait_for_image(SERVER, "capsuleer-dev", ADMIN_KEY)
+        request.assert_called_once_with(SERVER, "/api/query", {"path": "store:app_image", "args": [{"key": dev_store.access_key(ADMIN_KEY)}],
+                                        "format": "json"}, key=ADMIN_KEY)
 
     def test_null_waits_until_an_image_arrives_and_an_older_one_until_the_revision_asked_for(self):
         replies = [self.reply(None), self.reply(floats(dict(IMAGE, revision=1))), self.reply(floats(dict(IMAGE, revision=2)))]
         with mock.patch.object(dev_store, "request", side_effect=replies) as request, \
                 mock.patch.object(time, "monotonic", return_value=0), \
                 mock.patch.object(time, "sleep") as sleep:
-            dev_store.wait_for_image(SERVER, "capsuleer-dev", min_revision=2)
+            dev_store.wait_for_image(SERVER, "capsuleer-dev", ADMIN_KEY, min_revision=2)
         self.assertEqual(request.call_count, 3)
         self.assertEqual(sleep.call_args_list, [mock.call(1), mock.call(1)])
 
@@ -1115,7 +1133,7 @@ class AppImageReplyTests(unittest.TestCase):
         body = self.reply({"singleton": 0.0, "revision": float(2 ** 53), "image": '{"title":"CAS — café"}'})
         with mock.patch.object(dev_store, "request", return_value=body), \
                 mock.patch.object(time, "sleep", side_effect=AssertionError("image was not recognised")):
-            dev_store.wait_for_image(SERVER, "capsuleer-dev")
+            dev_store.wait_for_image(SERVER, "capsuleer-dev", ADMIN_KEY)
 
     def test_malformed_replies_are_refused_without_retrying_or_echoing_the_body(self):
         invalid = [
@@ -1135,7 +1153,7 @@ class AppImageReplyTests(unittest.TestCase):
                     mock.patch.object(time, "monotonic", return_value=0), \
                     mock.patch.object(time, "sleep", side_effect=AssertionError("malformed reply was retried")):
                 with self.assertRaises(dev_store.Refused) as refused:
-                    dev_store.wait_for_image(SERVER, "capsuleer-dev")
+                    dev_store.wait_for_image(SERVER, "capsuleer-dev", ADMIN_KEY)
                 self.assertIn("app_image", str(refused.exception))
                 self.assertNotIn("private-body-placeholder", str(refused.exception))
                 request.assert_called_once()

@@ -22,7 +22,10 @@ In order, it:
 
 Each store has its own instance secret, made here, and the admin key the backend's keygen derives from it, both in
 <data-dir>/<db>/ (temp/ is ignored) and never printed: the key goes to the CLI in its environment and to the backend's
-admin-only functions (owner_tables, kick_jobs) in a request header.
+admin-only functions (owner_tables, kick_jobs) in a request header. Convex answers a call from any web page (its CORS
+allows every origin), so the store's other functions take an access key derived from the admin key (access_key), which
+this script sets on the backend as CAS_STORE_KEY each time it starts the store and sends with its own calls, and
+scripts/cas.py gives the app; it is never printed either.
 
 A store it loaded is refreshed on the next run through one checked change set containing only CAS package
 differences, after the deploy (which keeps every row; Convex refuses a deploy whose schema the rows don't fit, and then
@@ -49,6 +52,7 @@ it against a fake host.
 """
 import argparse
 import hashlib
+import hmac
 import json
 import os
 import platform
@@ -128,8 +132,29 @@ class StoreError(Exception):
         self.reason = reason
 
 
+# The store's functions only a caller with the admin key reaches (app/convex/store.ts); every other one takes the access key.
+INTERNAL = {"owner_tables", "kick_jobs"}
+
+
+def access_key(key):
+    """The store's access key, which its public functions take (store.ts unlock): derived from the admin key `key`, so it
+    lasts as long as the store's instance secret and tells nothing of the admin key."""
+    return hmac.new(key.encode("utf-8"), b"capsuleer store access key", hashlib.sha256).hexdigest()
+
+
+def set_access_key(server, key):
+    """Set the access key on the backend as CAS_STORE_KEY, through the admin API the Convex CLI's `env set` uses."""
+    status, _ = request(server, "/api/update_environment_variables",
+                        {"changes": [{"name": "CAS_STORE_KEY", "value": access_key(key)}]}, key=key)
+    if status != 200:
+        raise Refused(f"the backend refused the store's access key (HTTP {status}); nothing was deployed")
+
+
 def call(server, kind, name, args=None, *, key=None):
-    """A store function by Convex's HTTP API (kind query or mutation): its value, or StoreError."""
+    """A store function by Convex's HTTP API (kind query or mutation): its value, or StoreError. With the admin key `key`,
+    a public function also gets the access key."""
+    if key is not None and name not in INTERNAL:
+        args = {**(args or {}), "key": access_key(key)}
     status, body = request(server, f"/api/{kind}", {"path": f"store:{name}", "args": [args or {}], "format": "json"},
                            key=key)
     try:
@@ -181,7 +206,7 @@ def refresh_cas(server, key):
         # world holds with other content, whatever its version (shipped_theme_repair), which no change set can; it takes
         # no content from the caller, so it writes only what the module ships. Then every plan is made again.
         try:
-            call(server, "mutation", "adopt_shipped_core")
+            call(server, "mutation", "adopt_shipped_core", key=key)
         except StoreError as error:
             what = (f"adopt the shipped core version {core[1]} over the store's {core[0]}" if core
                     else f"bring back the shipped themes ({restored})")
@@ -211,7 +236,7 @@ def refresh_cas(server, key):
             proposed = f"{proposed}; {brought}" if proposed else brought
         what = "catalogue step" if step else "theme step"
         try:
-            apply(server, CATALOGUE_NAME, catalogue)
+            apply(server, key, CATALOGUE_NAME, catalogue)
         except StoreError as error:
             held = f"; the store stays at setting catalogue {step[0]['catalogues'][0]['replaces_version']}" if step else ""
             raise Refused(f"CAS refresh {what} refused{held}; proposed {proposed}; store reason: {error.reason}") from None
@@ -230,16 +255,17 @@ def refresh_cas(server, key):
         print(f"CAS refresh unchanged; {summary}.")
         return stepped
     try:
-        apply(server, REFRESH_NAME, change)
+        apply(server, key, REFRESH_NAME, change)
     except StoreError as error:
         raise Refused(f"CAS refresh refused; proposed {summary}; store reason: {error.reason}") from None
     print(f"CAS refresh applied; {summary}.")
     return revision + 1
 
 
-def apply(server, name, change):
+def apply(server, key, name, change):
     """apply_change_set: the store checks the set whole and keeps it, or refuses it and keeps nothing (StoreError)."""
-    call(server, "mutation", "apply_change_set", {"name": name, "change_set": json.dumps(change, ensure_ascii=False)})
+    call(server, "mutation", "apply_change_set", {"name": name, "change_set": json.dumps(change, ensure_ascii=False)},
+         key=key)
 
 
 def owner_tables(server, key):
@@ -941,25 +967,25 @@ def deploy(data, server, key):
     hidden_run([node, CONVEX_CLI, "deploy", "--yes"], data / "deploy.log", cwd=APP_DIR, env=env, report_output=True)
 
 
-def load(args, data, server, state):
+def load(args, data, server, state, key):
     documents = world_documents(ROOT)
     plan = list(load_plan(documents))
     print(f"Loading {len(documents)} documents in {len(plan)} requests.")
     for batch in plan:
         try:
-            call(server, "mutation", "load_world_batch", batch)
+            call(server, "mutation", "load_world_batch", batch, key=key)
         except StoreError as error:
             raise Refused(f"loading {args.db} failed: {error.reason}") from None
     state["databases"][args.db] = {"loaded": True}
     write_state(data, state)
 
 
-def wait_for_image(server, db, *, min_revision=0):
+def wait_for_image(server, db, key, *, min_revision=0):
     """Until app_image holds an image of min_revision or later, emitted by the scheduled job."""
     deadline = time.monotonic() + IMAGE_SECONDS
     while True:
         try:
-            row = call(server, "query", "app_image")
+            row = call(server, "query", "app_image", key=key)
         except StoreError as error:
             raise Refused(f"{db}'s app_image failed: {error.reason}") from None
         if row is not None:
@@ -991,10 +1017,11 @@ def run(args):
     ensure_backend(args, data, server, state)
     _, key = instance(backend_binary(args), data / args.db, args.db)
     build_store(data)
+    set_access_key(server, key)
     image_revision = 0
     if fresh:
         deploy(data, server, key)
-        load(args, data, server, state)
+        load(args, data, server, state, key)
     else:
         try:
             deploy(data, server, key)
@@ -1007,8 +1034,10 @@ def run(args):
     except StoreError as error:
         print(f"The store's jobs couldn't be restarted: {error.reason}", file=sys.stderr)
     print("Waiting for the store's app image.")
-    wait_for_image(server, args.db, min_revision=image_revision)
-    print("Open CAS against the store (run `npm run dev` in app/ first):")
+    wait_for_image(server, args.db, key, min_revision=image_revision)
+    # The app gets the store's access key from scripts/cas.py only; one started with `npm run dev` is refused.
+    print(f"Open CAS against the store with scripts/cas.py --data-dir {args.data_dir}, which starts the app with the "
+          "store's access key; it then answers at:")
     print(app_address(args.port, args.db, args.profile))
     return 0
 

@@ -89,10 +89,14 @@ async function call(address: StoreAddress, name: string, args: Record<string, un
     return response
   }
   const client = new ConvexHttpClient(address.store, { skipConvexDeploymentUrlCheck: true, fetch: guarded as typeof fetch, logger: false })
+  // The store answers any web page, so every entry point but the revision notice takes its access key, which
+  // scripts/cas.py gives the app through Vite (VITE_CAS_STORE_KEY). Without one the store refuses the call.
+  const key: string | undefined = import.meta.env.VITE_CAS_STORE_KEY
+  const sent = key && name !== 'read_world_revision' ? { ...args, key } : args
   let value: unknown
   try {
-    value = WRITES.has(name) ? await client.mutation(makeFunctionReference<'mutation'>(`store:${name}`), args)
-      : await client.query(makeFunctionReference<'query'>(`store:${name}`), args)
+    value = WRITES.has(name) ? await client.mutation(makeFunctionReference<'mutation'>(`store:${name}`), sent)
+      : await client.query(makeFunctionReference<'query'>(`store:${name}`), sent)
   } catch (error) {
     if (!(error instanceof ConvexError)) throw error
     const reason = typeof error.data === 'string' ? error.data : JSON.stringify(error.data)

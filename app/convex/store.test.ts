@@ -4,7 +4,7 @@
 // module's own behaviour is tested natively (crates/capsule-store/tests); these check that Convex keeps what the module
 // decides: every write's rows equal the module's tables after it (the round trip), a refusal keeps nothing, each entry
 // point answers as the module does, the scheduled jobs run, big text survives chunking, and only the revision notice and
-// the module's answers are public.
+// the module's answers are public, those only with the store's access key.
 /// <reference types="vite/client" />
 import { convexTest } from 'convex-test'
 import build from '../../crates/capsule-store/build.rs?raw'
@@ -17,9 +17,11 @@ import { readAll, schedule } from './tables'
 
 const modules = import.meta.glob('./**/*.*s')
 const NOW = Date.UTC(2026, 10, 13, 9)
+// The store's access key, as scripts/dev_store.py sets it on the deployment.
+const KEY = 'a'.repeat(64)
 
-beforeEach(() => { vi.useFakeTimers(); vi.setSystemTime(NOW) })
-afterEach(() => { vi.useRealTimers(); vi.restoreAllMocks() })
+beforeEach(() => { vi.useFakeTimers(); vi.setSystemTime(NOW); vi.stubEnv('CAS_STORE_KEY', KEY) })
+afterEach(() => { vi.useRealTimers(); vi.restoreAllMocks(); vi.unstubAllEnvs() })
 
 // The documents scripts/dev_store.py loads: the baseline crates/capsule-store/build.rs embeds, in its order, then every
 // JSON file in packages/cas/frame/, sorted by name. Each is named by its path from the repository root.
@@ -42,7 +44,7 @@ const WORLD = world()
 // A convex-test backend holding the CAS world, its scheduled jobs run.
 async function loaded() {
   const t = convexTest(schema, modules)
-  await t.mutation(api.store.load_world_batch, { batch: JSON.stringify({ sequence: 0, total: 1, documents: WORLD }), finish: true })
+  await t.mutation(api.store.load_world_batch, { key: KEY, batch: JSON.stringify({ sequence: 0, total: 1, documents: WORLD }), finish: true })
   await t.finishAllScheduledFunctions(vi.runAllTimers)
   return t
 }
@@ -71,7 +73,7 @@ async function roundTrip(t: T, op: string, args: Record<string, unknown>, profil
 
 // A personal layout.width on rooms.main for `person`, as the app saves it.
 async function widthChange(t: T, person: string, value: number, base?: number) {
-  const values = await t.query(api.store.setting_values, { capsule: 'rooms.main', person }) as { setting: string; scope: string; body: string }[]
+  const values = await t.query(api.store.setting_values, { key: KEY, capsule: 'rooms.main', person }) as { setting: string; scope: string; body: string }[]
   const held = values.filter(v => v.setting === 'layout.width' && v.scope === 'personal').map(v => JSON.parse(v.body))[0]
   const doc = { schema: 'capsuleer/setting-value@1', capsule: 'rooms.main', setting: 'layout.width', scope: 'personal', person, value,
     revision: (held?.revision ?? 0) + 1, changed_ms: Date.now(), changed_by: person }
@@ -84,10 +86,10 @@ test('the CAS world loads in one batch, and the jobs emit its image, checkpoint 
   const t = await loaded()
   const held = await notice(t)
   expect(held).toEqual({ singleton: 0, world_revision: held.world_revision, image_revision: held.world_revision })
-  const row = await t.query(api.store.app_image, {}) as { revision: number; image: string }
+  const row = await t.query(api.store.app_image, { key: KEY }) as { revision: number; image: string }
   expect(row.revision).toBe(held.world_revision)
   expect(Object.keys(JSON.parse(row.image).capsules)).toContain('rooms.main')
-  expect((await t.query(api.store.read_store_audit, {}) as { status: string }).status).toBe('passed')
+  expect((await t.query(api.store.read_store_audit, { key: KEY }) as { status: string }).status).toBe('passed')
   await t.run(async ctx => {
     expect(await ctx.db.query('job').collect()).toEqual([])
     expect((await ctx.db.query('world').first())!.checkpoint_pending).toBe(false)
@@ -99,7 +101,7 @@ test('the CAS world loads in one batch, and the jobs emit its image, checkpoint 
     expect(chunks.map(c => c.text).join('')).toBe(row.image)
   })
   // A load once the world is sealed is refused.
-  await expect(t.mutation(api.store.load_world_batch, { batch: JSON.stringify({ sequence: 0, total: 1, documents: WORLD }), finish: true }))
+  await expect(t.mutation(api.store.load_world_batch, { key: KEY, batch: JSON.stringify({ sequence: 0, total: 1, documents: WORLD }), finish: true }))
     .rejects.toThrow()
 })
 
@@ -109,60 +111,60 @@ test('an edit, an undo, a command, its settling and live state keep exactly the 
   const edit = await widthChange(t, 'owner', 1111)
   await roundTrip(t, 'apply_change_set', { name: edit.id, change_set: JSON.stringify(edit) })
   expect(await revision(t)).toBe(start + 1)
-  const history = await t.query(api.store.history, { limit: 10, person: 'owner' }) as { revision: number; intent: string }[]
+  const history = await t.query(api.store.history, { key: KEY, limit: 10, person: 'owner' }) as { revision: number; intent: string }[]
   expect(history.map(h => [h.revision, h.intent])).toEqual([[start + 1, 'Width 1111']])
   // The image follows the save.
-  expect((await t.query(api.store.app_image, {}) as { revision: number }).revision).toBe(start + 1)
+  expect((await t.query(api.store.app_image, { key: KEY }) as { revision: number }).revision).toBe(start + 1)
   // A second width, undone: the first is back.
   const again = await widthChange(t, 'owner', 1222)
   await roundTrip(t, 'apply_change_set', { name: again.id, change_set: JSON.stringify(again) })
   await roundTrip(t, 'undo_change_set', { revision: start + 2, profile: 'owner' })
-  const values = await t.query(api.store.setting_values, { capsule: 'rooms.main', person: 'owner' }) as { setting: string; body: string }[]
+  const values = await t.query(api.store.setting_values, { key: KEY, capsule: 'rooms.main', person: 'owner' }) as { setting: string; body: string }[]
   expect(values.filter(v => v.setting === 'layout.width').map(v => JSON.parse(v.body).value)).toEqual([1111])
   // mia's command waits as an approval request tied to its revision, and settles once.
   const command = await widthChange(t, 'mia', 900)
   const notify = JSON.stringify([{ effect: 'notify', ports: { to: 'mia', message: 'cas.command.saved' } }])
   await roundTrip(t, 'apply_command', { name: 'command', change_set: JSON.stringify({ ...command, id: 'command.mia' }), profile: 'mia', requests: notify })
-  const requests = await t.query(api.store.effect_requests, { profile: 'mia', since_ms: 0 }) as { id: number; state: string; revision: number }[]
+  const requests = await t.query(api.store.effect_requests, { key: KEY, profile: 'mia', since_ms: 0 }) as { id: number; state: string; revision: number }[]
   expect(requests.map(r => [r.state, r.revision])).toEqual([['awaiting', start + 4]])
-  expect(await t.query(api.store.effect_requests, { profile: 'owner', since_ms: 0 })).toEqual([])
+  expect(await t.query(api.store.effect_requests, { key: KEY, profile: 'owner', since_ms: 0 })).toEqual([])
   await roundTrip(t, 'settle_request', { id: requests[0].id, profile: 'mia', state: 'done', reason: '' }, 'mia')
-  await expect(t.mutation(api.store.settle_request, { id: requests[0].id, profile: 'mia', state: 'done', reason: '' })).rejects.toThrow()
+  await expect(t.mutation(api.store.settle_request, { key: KEY, id: requests[0].id, profile: 'mia', state: 'done', reason: '' })).rejects.toThrow()
   // Live state: recorded for owner, read back as of now, and not given to mia.
   const record = JSON.stringify({ state: { 'layout.width': 320 }, box: { x: 10, y: 40, width: 200, height: 80 }, signals: { moved: false } })
   await roundTrip(t, 'record_live_state', { profile: 'owner', capsule: 'rooms.main', record, retention: '{"keep":"person"}', fresh: true }, 'owner')
   const recorded = await t.run(async ctx => (await ctx.db.query('live_history').first())!.time_ms)
-  const live = await t.query(api.store.live_history_as_of, { capsule: 'rooms.main', time_ms: recorded, profile: 'owner' }) as { profile: string; bounds: string }
+  const live = await t.query(api.store.live_history_as_of, { key: KEY, capsule: 'rooms.main', time_ms: recorded, profile: 'owner' }) as { profile: string; bounds: string }
   expect([live.profile, JSON.parse(live.bounds).x]).toEqual(['owner', 10])
-  await expect(t.query(api.store.live_history_as_of, { capsule: 'rooms.main', time_ms: recorded, profile: 'mia' })).rejects.toThrow(/no live history/)
+  await expect(t.query(api.store.live_history_as_of, { key: KEY, capsule: 'rooms.main', time_ms: recorded, profile: 'mia' })).rejects.toThrow(/no live history/)
   // The as-of reads see the world before and after.
-  const asOf = await t.query(api.store.setting_values_as_of, { revision: start + 1, capsule: 'rooms.main', person: 'owner' }) as
+  const asOf = await t.query(api.store.setting_values_as_of, { key: KEY, revision: start + 1, capsule: 'rooms.main', person: 'owner' }) as
     { revision: number; values: { setting: string; body: string }[] }
   expect(asOf.revision).toBe(start + 1)
   expect(asOf.values.filter(v => v.setting === 'layout.width').map(v => JSON.parse(v.body).value)).toEqual([1111])
   // As of now owner sees his own newest entry (mia's command is hers).
-  const newest = (await t.query(api.store.history, { limit: 1, person: 'owner' }) as { revision: number }[])[0].revision
+  const newest = (await t.query(api.store.history, { key: KEY, limit: 1, person: 'owner' }) as { revision: number }[])[0].revision
   expect(newest).toBe(start + 3)
-  expect((await t.query(api.store.setting_values_as_of_time, { time_ms: Date.now(), capsule: null, person: 'owner' }) as { revision: number }).revision)
+  expect((await t.query(api.store.setting_values_as_of_time, { key: KEY, time_ms: Date.now(), capsule: null, person: 'owner' }) as { revision: number }).revision)
     .toBe(newest)
-  const then = await t.query(api.store.image_as_of, { revision: start + 1, person: 'owner' }) as { revision: number; image: string }
+  const then = await t.query(api.store.image_as_of, { key: KEY, revision: start + 1, person: 'owner' }) as { revision: number; image: string }
   expect([then.revision, typeof JSON.parse(then.image).capsules]).toEqual([start + 1, 'object'])
-  expect(typeof await t.query(api.store.client_world, { profile: 'owner' })).toBe('string')
-  expect(Array.isArray(await t.query(api.store.person_state, { profile: 'owner', capsule: null }))).toBe(true)
-  expect(Array.isArray(await t.query(api.store.lasting, { profile: 'owner' }))).toBe(true)
+  expect(typeof await t.query(api.store.client_world, { key: KEY, profile: 'owner' })).toBe('string')
+  expect(Array.isArray(await t.query(api.store.person_state, { key: KEY, profile: 'owner', capsule: null }))).toBe(true)
+  expect(Array.isArray(await t.query(api.store.lasting, { key: KEY, profile: 'owner' }))).toBe(true)
 })
 
 test('a refused change set, command or undo keeps nothing, and the refusal names the store\'s reason', async () => {
   const t = await loaded()
   const edit = await widthChange(t, 'owner', 1111)
-  await t.mutation(api.store.apply_change_set, { name: edit.id, change_set: JSON.stringify(edit) })
+  await t.mutation(api.store.apply_change_set, { key: KEY, name: edit.id, change_set: JSON.stringify(edit) })
   await t.finishAllScheduledFunctions(vi.runAllTimers)
   const before = await rowsOf(t)
   const stale = await widthChange(t, 'owner', 1222, 0)
-  await expect(t.mutation(api.store.apply_change_set, { name: stale.id, change_set: JSON.stringify(stale) })).rejects.toThrow(/R_WORLD_REVISION/)
-  await expect(t.mutation(api.store.apply_command, { name: 'command', change_set: JSON.stringify(stale), profile: 'owner', requests: '[]' }))
+  await expect(t.mutation(api.store.apply_change_set, { key: KEY, name: stale.id, change_set: JSON.stringify(stale) })).rejects.toThrow(/R_WORLD_REVISION/)
+  await expect(t.mutation(api.store.apply_command, { key: KEY, name: 'command', change_set: JSON.stringify(stale), profile: 'owner', requests: '[]' }))
     .rejects.toThrow(/R_WORLD_REVISION/)
-  await expect(t.mutation(api.store.undo_change_set, { revision: 1, profile: 'mia' })).rejects.toThrow()
+  await expect(t.mutation(api.store.undo_change_set, { key: KEY, revision: 1, profile: 'mia' })).rejects.toThrow()
   expect(await rowsOf(t)).toEqual(before)
   await t.run(async ctx => { expect(await ctx.db.query('job').collect()).toEqual([]) })
 })
@@ -180,7 +182,7 @@ test('a rollback plan writes nothing, and rolling a capsule back removes what wa
   await roundTrip(t, 'apply_change_set', { name: 'spec', change_set: JSON.stringify(put) })
   const values = (base: number) => JSON.stringify({ ...put, id: `rollback.${base}`, intent: 'Roll back', base_world_revision: base, put: [] })
   const all = await rowsOf(t)
-  const plan = JSON.parse(await t.query(api.store.rollback_plan, { revision: before, capsules: ['spec.room'], change_set: values(before + 1) }) as string)
+  const plan = JSON.parse(await t.query(api.store.rollback_plan, { key: KEY, revision: before, capsules: ['spec.room'], change_set: values(before + 1) }) as string)
   expect(plan.revision).toBe(before)
   expect(plan.chosen.map((c: { id: string }) => c.id)).toEqual(['spec.room'])
   expect(await rowsOf(t)).toEqual(all)
@@ -192,7 +194,7 @@ test('a rollback plan writes nothing, and rolling a capsule back removes what wa
 test('adopting the shipped core when the world holds it changes nothing, and owner_tables reads the world\'s rows', async () => {
   const t = await loaded()
   const before = await rowsOf(t)
-  expect(typeof await t.mutation(api.store.adopt_shipped_core, {})).toBe('string')
+  expect(typeof await t.mutation(api.store.adopt_shipped_core, { key: KEY })).toBe('string')
   expect(await rowsOf(t)).toEqual(before)
   const rows = await t.query(internal.store.owner_tables, {}) as Record<string, unknown[]>
   expect(Object.keys(rows).sort()).toEqual(['capsule', 'document', 'setting_value', 'text_entry', 'world'])
@@ -217,9 +219,28 @@ test('a job the store fails is logged with its reason and ends, so the queue goe
   await t.run(async ctx => { expect(await ctx.db.query('job').collect()).toEqual([]) })
 })
 
+test('every entry point but the revision notice refuses a call without the store\'s access key, or with another', async () => {
+  const t = await loaded()
+  const edit = await widthChange(t, 'owner', 1111)
+  const before = await rowsOf(t)
+  for (const key of [undefined, '', 'b'.repeat(64), KEY.slice(1), KEY + 'a']) {
+    await expect(t.query(api.store.setting_values, { key, capsule: null, person: null })).rejects.toThrow(/access key/)
+    await expect(t.query(api.store.app_image, { key })).rejects.toThrow(/access key/)
+    await expect(t.mutation(api.store.apply_change_set, { key, name: edit.id, change_set: JSON.stringify(edit) })).rejects.toThrow(/access key/)
+  }
+  expect(await rowsOf(t)).toEqual(before)
+  // A deployment given no key answers no call that needs one.
+  vi.stubEnv('CAS_STORE_KEY', '')
+  await expect(t.query(api.store.app_image, { key: '' })).rejects.toThrow(/access key/)
+  // The revision notice needs none.
+  expect(Object.keys(await notice(t)).sort()).toEqual(['image_revision', 'singleton', 'world_revision'])
+})
+
 test('only the revision notice and the module\'s answers are public; the owner read and the job queue are internal', async () => {
-  const functions = Object.entries(store).filter(([, f]) => typeof f === 'function' && ('isQuery' in f || 'isMutation' in f)) as
-    [string, { isPublic?: boolean; isInternal?: boolean }][]
+  const functions = Object.entries(store).filter(([, f]) => typeof f === 'function' && ('isQuery' in f || 'isMutation' in f)) as unknown as
+    [string, { isPublic?: boolean; isInternal?: boolean; exportArgs(): string }][]
+  // Each public one but the notice takes the access key.
+  expect(functions.filter(([, f]) => f.isPublic && !('key' in JSON.parse(f.exportArgs()).value)).map(([n]) => n)).toEqual(['read_world_revision'])
   expect(functions.filter(([, f]) => f.isInternal).map(([n]) => n).sort()).toEqual(['kick_jobs', 'owner_tables', 'run_jobs'])
   expect(functions.filter(([, f]) => f.isPublic).map(([n]) => n).sort()).toEqual(['adopt_shipped_core', 'app_image', 'apply_change_set',
     'apply_command', 'client_world', 'effect_requests', 'history', 'image_as_of', 'lasting', 'live_history_as_of', 'load_world_batch',

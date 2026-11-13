@@ -34,6 +34,11 @@ The store's entry points, each a Convex mutation or query with the same argument
 - Queries: `rollback_plan`, `history`, `setting_values`, `setting_values_as_of`, `setting_values_as_of_time`,
   `image_as_of`, `person_state`, `lasting`, `live_history_as_of`, `effect_requests`, `client_world`, and the row
   reads `app_image`, `read_world_revision` and `read_store_audit`.
+- Every mutation and query above but `read_world_revision`, which holds the revisions only, also takes `key`, the
+  store's access key, and refuses a call without it or with another: Convex answers a call from any web page (its CORS
+  allows every origin, with no setting to narrow it). `scripts/dev_store.py` derives the key from the admin key, sets
+  it on the deployment as `CAS_STORE_KEY` on every start and sends it with its own calls; `scripts/cas.py` gives it
+  to the app as `VITE_CAS_STORE_KEY`. It is never printed.
 - Internal, callable only with the admin key: `owner_tables` (the world's rows, for `scripts/dev_store.py`'s
   refresh), `run_jobs` and `kick_jobs` (the scheduled work, below).
 
@@ -175,8 +180,9 @@ In order, `scripts/dev_store.py`:
 4. loads the world: this crate's embedded baseline (the files `build.rs` embeds, in its order) and every JSON file in
    `packages/cas/frame/`, sorted, through `load_world_batch`;
 5. waits for the scheduled image emit, checks `app_image` returns an image, and prints
-   `http://127.0.0.1:5173/?store=http://127.0.0.1:3299&db=capsuleer-dev&profile=owner` (`--profile`, a Token). Run
-   `npm run dev` in `app/` and open it.
+   `http://127.0.0.1:5173/?store=http://127.0.0.1:3299&db=capsuleer-dev&profile=owner` (`--profile`, a Token). Open
+   it after starting the app with `scripts/cas.py --data-dir temp/dev-store`, which gives the app the store's access
+   key.
 
 Each store has its own instance secret, made by the script, and the admin key the backend's `keygen` derives from it,
 both kept in the store's folder under `temp/` (ignored by Git) and never printed. The key reaches the CLI in its

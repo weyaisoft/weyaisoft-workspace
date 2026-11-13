@@ -78,6 +78,17 @@ test('the image and stored values load through the app_image and setting_values 
   expect(store.valueReads().some(([, person]) => person === PROFILE)).toBe(true)
 })
 
+test('every call but the revision notice carries the store\'s access key that scripts/cas.py gives the app', async () => {
+  vi.stubEnv('VITE_CAS_STORE_KEY', 'k'.repeat(64))
+  try {
+    const store = fakeStore({ image: cas, revision: 7 })
+    await loadStore(address(), store.fetch)
+    await loadWorldRevision(address(), store.fetch)
+    expect(store.calls.map(c => [c.name, c.args?.key])).toEqual(expect.arrayContaining([['app_image', 'k'.repeat(64)],
+      ['setting_values', 'k'.repeat(64)], ['read_world_revision', undefined]]))
+  } finally { vi.unstubAllEnvs() }
+})
+
 test('stored values can be read for the active profile without rereading the image', async () => {
   const values = [stored('cas.navigation', 'layout.thickness', 'personal', 260)]
   const store = fakeStore({ image: cas, values })

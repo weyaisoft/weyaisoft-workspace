@@ -9,6 +9,7 @@ No browser is opened. The app's dependencies must be installed (npm ci) before s
 """
 import contextlib
 import json
+import os
 from pathlib import Path
 import shutil
 import socket
@@ -150,12 +151,16 @@ def stop(args, record):
 
 def start_app(args):
     log = args.data_dir / "app.log"
+    # The app sends the store's access key with its calls (dev_store.access_key): Vite gives it to the app's code from
+    # its environment, and serves it to pages from the app's own origin only. It is never printed.
+    admin = (args.data_dir / args.db / "admin_key").read_text(encoding="utf-8").strip()
+    env = {**os.environ, "VITE_CAS_STORE_KEY": dev_store.access_key(admin)}
     # Run Node directly: npm.cmd would require a Windows shell and leave its child untracked.
     with log.open("ab") as out:
         child = subprocess.Popen([shutil.which("node"), str(APP / "node_modules/vite/bin/vite.js"),
                                   "--configLoader", "runner", "--host", "127.0.0.1",
                                   "--port", str(args.app_port), "--strictPort"],
-                                 cwd=APP, stdin=subprocess.DEVNULL, stdout=out, stderr=subprocess.STDOUT,
+                                 cwd=APP, env=env, stdin=subprocess.DEVNULL, stdout=out, stderr=subprocess.STDOUT,
                                  creationflags=HIDDEN, start_new_session=sys.platform != "win32")
     try:
         created = dev_store.process_creation_time(child.pid)

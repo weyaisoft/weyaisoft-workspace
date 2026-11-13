@@ -1365,7 +1365,7 @@ class RefreshTransportTests(unittest.TestCase):
         change = {"text": {"en-GB": {"title": "caf\u00e9"}}}
         with mock.patch.object(dev_store, "urlopen", side_effect=refused) as send:
             with self.assertRaises(dev_store.StoreError) as error:
-                dev_store.apply(support.SERVER, dev_store.REFRESH_NAME, change)
+                dev_store.apply(support.SERVER, support.ADMIN_KEY, dev_store.REFRESH_NAME, change)
         sent = json.loads(send.call_args.args[0].data)
         self.assertEqual(sent["path"], "store:apply_change_set")
         self.assertEqual(json.loads(sent["args"][0]["change_set"]), change)

@@ -36,50 +36,65 @@ export async function runStore(ctx: QueryCtx | MutationCtx, op: string, args: Re
   }
   return done
 }
-const write = async (ctx: MutationCtx, op: string, args: Record<string, unknown>, profile?: string) => { await runStore(ctx, op, args, { profile }) }
-const read = async (ctx: QueryCtx, op: string, args: Record<string, unknown>, profile?: string) => (await runStore(ctx, op, args, { profile })).result
+// The store's access key. Convex answers a call from any web page the owner visits (its CORS allows every origin, with no
+// setting to narrow it), so every entry point but the revision notice, which holds nothing private, takes `key`: the key
+// scripts/dev_store.py derives from the store's admin key and sets as CAS_STORE_KEY, and scripts/cas.py gives the app. A
+// call without it, or with another, is refused before it reads a row.
+const KEY = { key: v.optional(v.string()) }
+// Convex gives functions their deployment's environment variables as Node does; the app has no Node types.
+declare const process: { env: Record<string, string | undefined> }
+type Keyed = { key?: string } & Record<string, unknown>
+function unlock({ key, ...args }: Keyed): Record<string, unknown> {
+  const held = process.env.CAS_STORE_KEY ?? ''
+  let differ = !held || key === undefined || key.length !== held.length ? 1 : 0
+  for (let i = 0; i < held.length; i++) differ |= ((key ?? '').charCodeAt(i) | 0) ^ held.charCodeAt(i)
+  if (differ) throw new ConvexError("This store answers CAS's own app only, and the call's access key is missing or wrong: open CAS from scripts/cas.py.")
+  return args
+}
+const write = async (ctx: MutationCtx, op: string, args: Keyed, profile?: string) => { await runStore(ctx, op, unlock(args), { profile }) }
+const read = async (ctx: QueryCtx, op: string, args: Keyed, profile?: string) => (await runStore(ctx, op, unlock(args), { profile })).result
 
 // Writes.
-export const apply_change_set = mutation({ args: { name: v.string(), change_set: v.string() }, handler: (ctx, args) => write(ctx, 'apply_change_set', args) })
-export const apply_command = mutation({ args: { name: v.string(), change_set: v.string(), profile: v.string(), requests: v.string() },
+export const apply_change_set = mutation({ args: { ...KEY, name: v.string(), change_set: v.string() }, handler: (ctx, args) => write(ctx, 'apply_change_set', args) })
+export const apply_command = mutation({ args: { ...KEY, name: v.string(), change_set: v.string(), profile: v.string(), requests: v.string() },
   handler: (ctx, args) => write(ctx, 'apply_command', args) })
-export const undo_change_set = mutation({ args: { revision: v.number(), profile: v.string() }, handler: (ctx, args) => write(ctx, 'undo_change_set', args) })
-export const rollback_capsules = mutation({ args: { revision: v.number(), capsules: v.array(v.string()), change_set: v.string() },
+export const undo_change_set = mutation({ args: { ...KEY, revision: v.number(), profile: v.string() }, handler: (ctx, args) => write(ctx, 'undo_change_set', args) })
+export const rollback_capsules = mutation({ args: { ...KEY, revision: v.number(), capsules: v.array(v.string()), change_set: v.string() },
   handler: (ctx, args) => write(ctx, 'rollback_capsules', args) })
 export const record_live_state = mutation({
-  args: { profile: v.string(), capsule: v.string(), record: v.string(), retention: v.string(), fresh: v.boolean() },
+  args: { ...KEY, profile: v.string(), capsule: v.string(), record: v.string(), retention: v.string(), fresh: v.boolean() },
   handler: (ctx, args) => write(ctx, 'record_live_state', args, args.profile) })
-export const settle_request = mutation({ args: { id: v.number(), profile: v.string(), state: v.string(), reason: v.string() },
+export const settle_request = mutation({ args: { ...KEY, id: v.number(), profile: v.string(), state: v.string(), reason: v.string() },
   handler: (ctx, args) => write(ctx, 'settle_request', args, args.profile) })
 // The load and the core adoption take nothing a client could use against the world: a load is refused once the world is
 // sealed, and adoption writes only what this build ships (lib.rs). scripts/dev_store.py calls them.
-export const load_world_batch = mutation({ args: { batch: v.string(), finish: v.boolean() }, handler: (ctx, args) => write(ctx, 'load_world_batch', args) })
-export const adopt_shipped_core = mutation({ args: {}, handler: async ctx => (await runStore(ctx, 'adopt_shipped_core', {})).result as string })
+export const load_world_batch = mutation({ args: { ...KEY, batch: v.string(), finish: v.boolean() }, handler: (ctx, args) => write(ctx, 'load_world_batch', args) })
+export const adopt_shipped_core = mutation({ args: KEY, handler: async (ctx, args) => (await runStore(ctx, 'adopt_shipped_core', unlock(args))).result as string })
 
 // Reads.
-export const rollback_plan = query({ args: { revision: v.number(), capsules: v.array(v.string()), change_set: v.string() },
+export const rollback_plan = query({ args: { ...KEY, revision: v.number(), capsules: v.array(v.string()), change_set: v.string() },
   handler: (ctx, args) => read(ctx, 'rollback_plan', args) })
-export const history = query({ args: { limit: v.number(), person: optional }, handler: (ctx, args) => read(ctx, 'history', args) })
-export const setting_values = query({ args: { capsule: optional, person: optional }, handler: (ctx, args) => read(ctx, 'setting_values', args) })
-export const setting_values_as_of = query({ args: { revision: v.number(), capsule: optional, person: optional },
+export const history = query({ args: { ...KEY, limit: v.number(), person: optional }, handler: (ctx, args) => read(ctx, 'history', args) })
+export const setting_values = query({ args: { ...KEY, capsule: optional, person: optional }, handler: (ctx, args) => read(ctx, 'setting_values', args) })
+export const setting_values_as_of = query({ args: { ...KEY, revision: v.number(), capsule: optional, person: optional },
   handler: (ctx, args) => read(ctx, 'setting_values_as_of', args) })
-export const setting_values_as_of_time = query({ args: { time_ms: v.number(), capsule: optional, person: optional },
+export const setting_values_as_of_time = query({ args: { ...KEY, time_ms: v.number(), capsule: optional, person: optional },
   handler: (ctx, args) => read(ctx, 'setting_values_as_of_time', args) })
-export const image_as_of = query({ args: { revision: v.number(), person: optional }, handler: (ctx, args) => read(ctx, 'image_as_of', args) })
-export const person_state = query({ args: { profile: optional, capsule: optional }, handler: (ctx, args) => read(ctx, 'person_state', args) })
-export const lasting = query({ args: { profile: optional }, handler: (ctx, args) => read(ctx, 'lasting', args) })
-export const live_history_as_of = query({ args: { capsule: v.string(), time_ms: v.number(), profile: v.string() },
+export const image_as_of = query({ args: { ...KEY, revision: v.number(), person: optional }, handler: (ctx, args) => read(ctx, 'image_as_of', args) })
+export const person_state = query({ args: { ...KEY, profile: optional, capsule: optional }, handler: (ctx, args) => read(ctx, 'person_state', args) })
+export const lasting = query({ args: { ...KEY, profile: optional }, handler: (ctx, args) => read(ctx, 'lasting', args) })
+export const live_history_as_of = query({ args: { ...KEY, capsule: v.string(), time_ms: v.number(), profile: v.string() },
   handler: (ctx, args) => read(ctx, 'live_history_as_of', args, args.profile) })
-export const effect_requests = query({ args: { profile: v.string(), since_ms: v.number() },
+export const effect_requests = query({ args: { ...KEY, profile: v.string(), since_ms: v.number() },
   handler: (ctx, args) => read(ctx, 'effect_requests', args, args.profile) })
-export const client_world = query({ args: { profile: optional }, handler: (ctx, args) => read(ctx, 'client_world', args) })
+export const client_world = query({ args: { ...KEY, profile: optional }, handler: (ctx, args) => read(ctx, 'client_world', args) })
 
 // The three reads that are one row as kept (lib.rs app_image, world_revision and store_audit return the row): read here.
 const row = async (ctx: QueryCtx, op: 'image' | 'notification' | 'audit') => (await readTables(ctx.db, op === 'image' ? 'app_image'
   : op === 'notification' ? 'read_world_revision' : 'read_store_audit'))[op] ?? null
-export const app_image = query({ args: {}, handler: ctx => row(ctx, 'image') })
+export const app_image = query({ args: KEY, handler: (ctx, args) => { unlock(args); return row(ctx, 'image') } })
 export const read_world_revision = query({ args: {}, handler: ctx => row(ctx, 'notification') })
-export const read_store_audit = query({ args: {}, handler: ctx => row(ctx, 'audit') })
+export const read_store_audit = query({ args: KEY, handler: (ctx, args) => { unlock(args); return row(ctx, 'audit') } })
 
 // The scheduled jobs (module.rs's scheduled reducers), run after the commit that scheduled them, one per run, oldest
 // first (tables.ts schedule). A run the store refuses, or whose store call fails, is logged with its reason and writes
