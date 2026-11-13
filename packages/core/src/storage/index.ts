@@ -120,6 +120,7 @@ export {
   type SelfAccount,
   type SelfUser,
   type SessionSummary,
+  type SetActiveOrganizationOutcome,
   type SetMemberRoleOutcome,
   type SetMetadataOutcome,
   type SignInProfile,

@@ -11,6 +11,16 @@
 // goes to the same place a provider sign-in lands: the redirect prop when it is a relative path, otherwise the page the
 // user is on, and the provider reads the new session on that page load. A cancelled prompt returns the card to its normal
 // state with nothing more sent; any other failure shows one refusal line on the card.
+//
+// The shared sign-in server's link (ARC-0055): a hub's sign-in page is reached from its chooser with
+// ?redirect=<the way back to authorize>, and for a re-confirmation with intent=reverify as well. The page's own address is
+// read after mount. redirect counts only as a single relative path the redirect rule accepts; anything else is ignored
+// and the card behaves as without it. Without a redirect prop it is where the buttons send the person after signing in,
+// with a full-page navigation, since it is a hub route and not a page of the app. With intent=reverify (and that
+// redirect) the card never signs anyone in: signed in, it confirms the person with their passkey (the reverify routes,
+// which stamp the session) and then goes to the redirect; if the prompt is cancelled or the server refuses, it stays with
+// "Try again" and "Cancel", and Cancel goes to the redirect unconfirmed, where the hub answers the client
+// login_required. With nobody signed in it goes to the redirect as it is, where the hub decides again.
 
 import { type MouseEvent, type ReactNode, useEffect, useId, useRef, useState } from "react";
 
@@ -19,7 +29,7 @@ import { SignInButton } from "../controls/index.js";
 import { navigation } from "../controls/navigate.js";
 import { currentRedirect, isRelativeRedirect } from "../controls/redirect.js";
 import { signInWithText, useLocalization } from "../localization/index.js";
-import { signInWithPasskey } from "../passkeys/api.js";
+import { reverifyWithPasskey, signInWithPasskey } from "../passkeys/api.js";
 import { passkeysSupported } from "../passkeys/webauthn.js";
 import { useAuthContext } from "../provider/index.js";
 import { Icon, PasskeyTile, ProviderTile } from "./icons.js";
@@ -31,27 +41,66 @@ export interface SignInProps {
 
 type PasskeyState = "idle" | "waiting" | "refused";
 
+/** What the page's own address asks of the card: a way back, and whether it is a re-confirmation. */
+interface PageLink {
+  readonly back: string | null;
+  readonly reverify: boolean;
+}
+
+/** The single value of a query parameter, or null when it is absent or repeated. */
+function single(params: URLSearchParams, name: string): string | null {
+  const values = params.getAll(name);
+  return values.length === 1 ? (values[0] as string) : null;
+}
+
+function readPageLink(): PageLink {
+  const params = new URLSearchParams(window.location.search);
+  const redirect = single(params, "redirect");
+  const back = redirect !== null && isRelativeRedirect(redirect) ? redirect : null;
+  return { back, reverify: back !== null && single(params, "intent") === "reverify" };
+}
+
 export function SignIn({ redirect }: SignInProps): ReactNode {
   const { isLoaded, isSignedIn, publicConfig, localization } = useAuthContext();
-  const part = usePartClass();
-  const text = useLocalization();
-  const rootRef = useVariablesRef();
-  const titleId = useId();
   const [supported, setSupported] = useState(false);
-  const [state, setState] = useState<PasskeyState>("idle");
+  const [link, setLink] = useState<PageLink | null>(null);
   const mounted = useRef(true);
 
   useEffect(() => {
     mounted.current = true;
     setSupported(passkeysSupported());
+    setLink(readPageLink());
     return () => {
       mounted.current = false;
     };
   }, []);
 
+  if (link?.reverify === true && link.back !== null) {
+    return <ReverifyCard back={link.back} supported={supported} mounted={mounted} />;
+  }
   if (!isLoaded || isSignedIn) return null;
+  const given = redirect !== undefined && isRelativeRedirect(redirect) ? redirect : undefined;
+  return <SignInCard redirect={redirect ?? link?.back ?? undefined} back={given ?? link?.back ?? null} offerPasskey={publicConfig.passkeys && supported} localization={localization} mounted={mounted} />;
+}
+
+interface SignInCardProps {
+  /** What each provider button sends as its redirect. */
+  readonly redirect: string | undefined;
+  /** Where a passkey sign-in lands, or null for the page the user is on. */
+  readonly back: string | null;
+  readonly offerPasskey: boolean;
+  readonly localization: unknown;
+  readonly mounted: { readonly current: boolean };
+}
+
+function SignInCard({ redirect, back, offerPasskey, localization, mounted }: SignInCardProps): ReactNode {
+  const { publicConfig } = useAuthContext();
+  const part = usePartClass();
+  const text = useLocalization();
+  const rootRef = useVariablesRef();
+  const titleId = useId();
+  const [state, setState] = useState<PasskeyState>("idle");
   const waiting = state === "waiting";
-  const offerPasskey = publicConfig.passkeys && supported;
 
   const startPasskey = (): void => {
     if (waiting) return;
@@ -60,8 +109,7 @@ export function SignIn({ redirect }: SignInProps): ReactNode {
       if (!mounted.current) return;
       if (result.ok) {
         // The button keeps waiting until the browser leaves.
-        const target = redirect !== undefined && isRelativeRedirect(redirect) ? redirect : (currentRedirect() ?? "/");
-        navigation.assign(target);
+        navigation.assign(back ?? currentRedirect() ?? "/");
         return;
       }
       setState(result.error === "cancelled" ? "idle" : "refused");
@@ -112,6 +160,108 @@ export function SignIn({ redirect }: SignInProps): ReactNode {
           <span>{text.passkeyWaitNote}</span>
         </p>
       ) : null}
+    </div>
+  );
+}
+
+type ReverifyState = "waiting" | "cancelled" | "refused";
+
+interface ReverifyCardProps {
+  readonly back: string;
+  readonly supported: boolean;
+  readonly mounted: { readonly current: boolean };
+}
+
+/**
+ * The hub's re-confirmation: once loaded, signed out goes back at once; signed in runs the passkey reverification by
+ * itself, once per mount, and goes back when it succeeds. A browser that cannot use a passkey, a cancelled prompt and a
+ * refusal all leave "Try again" and "Cancel"; only a refusal or a browser fault shows the refusal line.
+ */
+function ReverifyCard({ back, supported, mounted }: ReverifyCardProps): ReactNode {
+  const { isLoaded, isSignedIn, getToken, publicConfig } = useAuthContext();
+  const part = usePartClass();
+  const text = useLocalization();
+  const rootRef = useVariablesRef();
+  const titleId = useId();
+  const [state, setState] = useState<ReverifyState>("waiting");
+  const started = useRef(false);
+  const waiting = state === "waiting";
+
+  const confirm = (): void => {
+    setState("waiting");
+    void reverifyWithPasskey(getToken, publicConfig.basePath).then((result) => {
+      if (!mounted.current) return;
+      if (result.ok) {
+        // The button keeps waiting until the browser leaves.
+        navigation.assign(back);
+        return;
+      }
+      setState(result.error === "cancelled" ? "cancelled" : "refused");
+    });
+  };
+
+  useEffect(() => {
+    if (!isLoaded || started.current) return;
+    started.current = true;
+    if (!isSignedIn) {
+      navigation.assign(back);
+      return;
+    }
+    if (!supported || !publicConfig.passkeys) {
+      setState("cancelled");
+      return;
+    }
+    confirm();
+    // The ceremony starts once, when the provider has loaded; a later change of the token getter does not restart it.
+  },[isLoaded, isSignedIn, supported, publicConfig.passkeys, back]);
+
+  if (!isLoaded || !isSignedIn) return null;
+
+  const tryAgain = (): void => {
+    if (waiting || !supported) return;
+    confirm();
+  };
+
+  return (
+    <div ref={rootRef} className={`${ROOT_CLASS} ${part("card")}`} role="group" aria-labelledby={titleId}>
+      <div className={part("header")}>
+        <h2 id={titleId} className={part("title")}>
+          {text.passkeyReverifyTitle}
+        </h2>
+      </div>
+      {state === "refused" ? (
+        <p role="alert" className={part("message")} data-evo-refusal="">
+          <Icon name="alertCircle" />
+          <span>{text.passkeyReverifyFailed}</span>
+        </p>
+      ) : null}
+      <ul className={part("providerList")}>
+        <li>
+          <button
+            type="button"
+            className={part("providerButton")}
+            aria-disabled={waiting || !supported ? true : undefined}
+            aria-busy={waiting ? true : undefined}
+            onClick={tryAgain}
+          >
+            <PasskeyTile />
+            <span>{waiting ? text.passkeyWaiting : text.passkeyTryAgain}</span>
+            <Icon name={waiting ? "spinner" : "chevronRight"} size={14} />
+          </button>
+        </li>
+      </ul>
+      {waiting ? (
+        <p role="status" className={part("notice")} data-evo-wait-note="">
+          <Icon name="info" />
+          <span>{text.passkeyWaitNote}</span>
+        </p>
+      ) : (
+        <div data-evo-card-actions="">
+          <button type="button" className={part("cancelButton")} onClick={() => navigation.assign(back)}>
+            {text.cancel}
+          </button>
+        </div>
+      )}
     </div>
   );
 }

@@ -34,6 +34,7 @@ export type RouteName =
   | "hubAuthorize"
   | "hubToken"
   | "hubDiscovery"
+  | "organizationActive"
   | AdminRouteName
   | PasskeyRouteName
   | OrganizationRouteName;
@@ -99,9 +100,10 @@ const PASSKEYS: ReadonlyMap<string, RouteEntry> = new Map([
 ]);
 
 /**
- * The organisation paths (ARC-0085), each relative to basePath: /organizations lists (GET) and creates (POST); the
- * other GETs read organizationId (and, for members, cursor) from their query; the POSTs read a JSON body and no query.
- * The invitation preview and accept (ARC-0084) take the token in the body, never in the path or the query.
+ * The organisation paths (ARC-0083, ARC-0085), each relative to basePath: /organizations lists (GET) and creates (POST);
+ * the other GETs read organizationId (and, for members, cursor) from their query; the POSTs, /organizations/active
+ * among them, read a JSON body and no query. The invitation preview and accept (ARC-0084) take the token in the body,
+ * never in the path or the query.
  */
 const ORGANIZATIONS: ReadonlyMap<string, RouteEntry> = new Map([
   ["/organizations", entry("organizations", Object.freeze(["GET", "POST"]), false)],
@@ -112,6 +114,7 @@ const ORGANIZATIONS: ReadonlyMap<string, RouteEntry> = new Map([
   ["/organizations/members/role", entry("organizationSetRole", POST, false)],
   ["/organizations/members/remove", entry("organizationRemoveMember", POST, false)],
   ["/organizations/leave", entry("organizationLeave", POST, false)],
+  ["/organizations/active", entry("organizationActive", POST, false)],
   ["/organizations/invitations", entry("organizationInvitations", GET, true)],
   ["/organizations/invitations/create", entry("organizationInvitationCreate", POST, false)],
   ["/organizations/invitations/revoke", entry("organizationInvitationRevoke", POST, false)],

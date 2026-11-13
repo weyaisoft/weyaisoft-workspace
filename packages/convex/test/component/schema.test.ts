@@ -180,6 +180,7 @@ describe("component boundary", () => {
         "setMemberRole",
         "removeMember",
         "leaveOrganization",
+        "setActiveOrganization",
         "setOrganizationPublicMetadata",
         "setOrganizationPrivateMetadata",
         "createInvitation",
@@ -366,7 +367,7 @@ describe("committed _generated files", () => {
         (expected[name] ??= {})[exportName] = [`${value.isMutation ? "mutation" : "query"} internal`, normal(typeOf(JSON.parse(value.exportArgs())))];
       }
     }
-    expect(Object.keys(expected.mutations ?? {}).length).toBe(35);
+    expect(Object.keys(expected.mutations ?? {}).length).toBe(36);
     expect(Object.keys(expected.queries ?? {}).length).toBe(19);
     expect(generatedFunctions()).toEqual(expected);
   });

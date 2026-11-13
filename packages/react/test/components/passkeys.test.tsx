@@ -146,6 +146,99 @@ describe("SignIn's passkey button", () => {
   });
 });
 
+// ---- SignIn on a hub's sign-in page ------------------------------------------------------------------------------------
+
+const AUTHORIZE = "/auth/oidc/authorize?client_id=http%3A%2F%2Flocalhost%3A3000&state=s1";
+const hubLink = (query: string): string => `/sign-in?${query}`;
+const back = `redirect=${encodeURIComponent(AUTHORIZE)}`;
+
+async function hubPage(path: string, signedIn: boolean, config = ON): Promise<HTMLElement> {
+  locate(path);
+  const context = signedIn ? makeContext({ publicConfig: config }) : makeContext({ isSignedIn: false, userId: null, sessionId: null, user: null, publicConfig: config });
+  const tab = await mountWith(context.value, () => createElement(SignIn));
+  await settle();
+  return tab.container;
+}
+
+describe("SignIn and the hub chooser's link", () => {
+  it("signed out with ?redirect: a passkey sign-in goes to that path with a full-page navigation", async () => {
+    supportPasskeys();
+    const root = await hubPage(hubLink(back), false);
+    api.current.on("POST", "/passkeys/signin/options", ok(SIGN_IN_OPTIONS));
+    api.current.on("POST", "/passkeys/signin/verify", ok({ accessToken: "token-new", expiresAt: NOW + 900_000 }));
+    fake.gets.push(assertion());
+    await click(passkeyButton(root) as HTMLElement);
+    expect(assign.mock.calls).toEqual([[AUTHORIZE]]);
+  });
+
+  it.each([
+    ["an absolute address", "https://evil.example/auth/oidc/authorize"],
+    ["a protocol-relative address", "//evil.example/x"],
+    ["a backslash path", "/\\evil.example"],
+  ])("ignores %s as redirect: the passkey sign-in lands on the page the user is on", async (_name, value) => {
+    supportPasskeys();
+    const path = hubLink(`redirect=${encodeURIComponent(value)}`);
+    const root = await hubPage(path, false);
+    api.current.on("POST", "/passkeys/signin/options", ok(SIGN_IN_OPTIONS));
+    api.current.on("POST", "/passkeys/signin/verify", ok({ accessToken: "token-new", expiresAt: NOW + 900_000 }));
+    fake.gets.push(assertion());
+    await click(passkeyButton(root) as HTMLElement);
+    expect(assign.mock.calls).toEqual([[path]]);
+  });
+
+  it("intent=reverify, signed in: confirms with the passkey, never signs in, then goes to the redirect", async () => {
+    supportPasskeys();
+    api.current.on("POST", "/passkeys/reverify/options", ok(REVERIFY_OPTIONS));
+    api.current.on("POST", "/passkeys/reverify/verify", ok({ done: true }));
+    fake.gets.push(assertion());
+    await hubPage(hubLink(`intent=reverify&${back}`), true);
+    expect(list(fake.getOptions[0]?.allowCredentials?.[0]?.id)).toEqual([251, 255, 191, 1, 2, 3]);
+    expect(posts().map((call) => call.path)).toEqual(["/passkeys/reverify/options", "/passkeys/reverify/verify"]);
+    expect(assign.mock.calls).toEqual([[AUTHORIZE]]);
+  });
+
+  it("intent=reverify, a cancelled prompt: no refusal line, Try again runs it again, Cancel goes back unconfirmed", async () => {
+    supportPasskeys();
+    api.current.on("POST", "/passkeys/reverify/options", ok(REVERIFY_OPTIONS), ok(REVERIFY_OPTIONS));
+    fake.gets.push(throws("NotAllowedError"), throws("NotAllowedError"));
+    const root = await hubPage(hubLink(`intent=reverify&${back}`), true);
+    expect(text(root.querySelector("h2"))).toBe("Confirm it's you");
+    expect(root.querySelector('[role="alert"]')).toBeNull();
+    expect(assign).not.toHaveBeenCalled();
+    await click(buttonIn(root, "Try again"));
+    expect(posts().map((call) => call.path)).toEqual(["/passkeys/reverify/options", "/passkeys/reverify/options"]);
+    await click(buttonIn(root, "Cancel"));
+    expect(assign.mock.calls).toEqual([[AUTHORIZE]]);
+  });
+
+  it("intent=reverify, the server refuses: the refusal line, with Try again and Cancel", async () => {
+    supportPasskeys();
+    api.current.on("POST", "/passkeys/reverify/options", ok(REVERIFY_OPTIONS));
+    api.current.on("POST", "/passkeys/reverify/verify", refused(400, "invalid_request"));
+    fake.gets.push(assertion());
+    const root = await hubPage(hubLink(`intent=reverify&${back}`), true);
+    expect(text(root.querySelector('[role="alert"]'))).toBe("Couldn't confirm it's you with a passkey. Try again.");
+    expect(buttonIn(root, "Try again")).toBeDefined();
+    expect(buttonIn(root, "Cancel")).toBeDefined();
+    expect(assign).not.toHaveBeenCalled();
+  });
+
+  it("intent=reverify with nobody signed in goes to the redirect as it is, with nothing sent", async () => {
+    supportPasskeys();
+    await hubPage(hubLink(`intent=reverify&${back}`), false);
+    expect(posts()).toEqual([]);
+    expect(assign.mock.calls).toEqual([[AUTHORIZE]]);
+  });
+
+  it("intent=reverify with a redirect the rule refuses is ignored: a signed-in person sees nothing and nothing runs", async () => {
+    supportPasskeys();
+    const root = await hubPage(hubLink(`intent=reverify&redirect=${encodeURIComponent("https://evil.example/")}`), true);
+    expect(root.innerHTML).toBe("");
+    expect(posts()).toEqual([]);
+    expect(assign).not.toHaveBeenCalled();
+  });
+});
+
 // ---- the profile -----------------------------------------------------------------------------------------------------
 
 async function profile(passkeys: readonly unknown[] = PASSKEYS, accounts: Parameters<typeof meReply>[0] = [{ provider: "github", login: "ada-lovelace" }], config = ON): Promise<HTMLElement> {

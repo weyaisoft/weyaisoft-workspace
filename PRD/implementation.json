@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 80,
+  "revision": 82,
   "document": "implementation_plan",
   "status": "accepted",
   "title": "Implementation Plan",
@@ -30015,10 +30015,10 @@
     },
     {
       "id": "IMP-0087",
-      "revision": 1,
+      "revision": 2,
       "kind": "task",
       "title": "Review 14 step 7: passkeys in React, the admin block and the three-browser cases",
-      "description": "Builds: ARC-0079, ARC-0080 and usePasskeys' place in ARC-0091 (review 14 section 3). SignIn's passkey button, UserProfile's Passkeys section, usePasskeys(), the confirm-identity dialog's passkey choice, AdminPanel's passkeys block, each to its mockup, and the three-browser cases with the virtual authenticator in all three engines. Build order (review 14 section 5, BRN-0099): IMP-0081 to IMP-0092 in that order; IMP-0081, IMP-0082 and IMP-0083 do not depend on each other and are built at once (ruling 6). Depends on: IMP-0086, IMP-0084. Paths it may change: packages/react/src/**, packages/react/test/**, tests/acceptance/**, examples/tanstack-convex/**, docs/react.md, docs/passkeys.md (new), docs/security-model.md. Done when: pnpm test:react passes; the three-browser cases pass in all three engines (pnpm test:browser), and, since this task is three-browser cases, the full suite (pnpm check:repo) passes once on its final commit; after pnpm build, node tests/acceptance/exports/check-exports.mjs passes (BRN-0080 ruling 7). Role: frontend. Review: the standard review, up to 3 rounds, by the review role in agents.json, covering only what this branch changes, security included. Tests it writes: TST-0127, TST-0128. The owner's check TST-0136 is his own and blocks nothing.",
+      "description": "Builds: ARC-0079, ARC-0080 and usePasskeys' place in ARC-0091 (review 14 section 3). SignIn's passkey button, UserProfile's Passkeys section, usePasskeys(), the confirm-identity dialog's passkey choice, AdminPanel's passkeys block, each to its mockup, and the three-browser cases with the virtual authenticator in all three engines. Build order (review 14 section 5, BRN-0099): IMP-0081 to IMP-0092 in that order; IMP-0081, IMP-0082 and IMP-0083 do not depend on each other and are built at once (ruling 6). Depends on: IMP-0086, IMP-0084. Paths it may change: packages/react/src/**, packages/react/test/**, tests/acceptance/**, examples/tanstack-convex/**, docs/react.md, docs/passkeys.md (new), docs/security-model.md. Done when: pnpm test:react passes; its own three-browser spec files pass in all three engines (pnpm exec playwright test <its spec files>), run in a VM on the Ubuntu server through the fleet-vm skill and not on the Windows PC; neither the whole browser suite nor the full suite (pnpm check:repo) is run for it, since impact picks the tests (DEC-0011, the owner's testing rule; the owner on 13 November 2026); after pnpm build, node tests/acceptance/exports/check-exports.mjs passes (BRN-0080 ruling 7). Role: frontend. Review: the standard review, up to 3 rounds, by the review role in agents.json, covering only what this branch changes, security included. Tests it writes: TST-0127, TST-0128. The owner's check TST-0136 is his own and blocks nothing.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0001",
@@ -30157,6 +30157,10 @@
         {
           "revision": 1,
           "summary": "Added in records pass 23 from .design/evo-auth-spec-review-14.md (master eba9580). The lead accepted it on the author's ruling in review 14 (DEC-0001) and the owner's direction (DEC-0012)."
+        },
+        {
+          "revision": 2,
+          "summary": "The Done-when line no longer asks for the whole three-browser suite and the full suite: the task's own browser spec files run, in a VM on the Ubuntu server (DEC-0011; the owner on 13 November 2026, after the lead copied the old line into a brief and a full suite ran on his PC). The old line was the spec author's wording, not the owner's rule."
         }
       ]
     },
@@ -30342,11 +30346,11 @@
     },
     {
       "id": "IMP-0089",
-      "revision": 1,
+      "revision": 2,
       "kind": "task",
       "title": "Review 14 step 9: organisation endpoints and admin routes, the active organisation, the o claim and the identity helpers",
       "description": "Builds: ARC-0083, ARC-0085 (all but the invitation routes), ARC-0086's admin routes (all but the invitation ones), ARC-0088 and the helpers' place in ARC-0091 (review 14 section 4). The self-service organisation routes, POST /organizations/active with its new access token, o signed and checked, issue, refresh and createSession reading the active organisation, the admin organisation routes, getEvoIdentity's organization with hasPermission and requireMembership on Convex, and the same pair in createGetAuth. First measures the custom claims with the worst-case o and checks on the local backend how getUserIdentity hands over an object claim, and records both (BRN-0099 ruling 5). Build order (review 14 section 5, BRN-0099): IMP-0081 to IMP-0092 in that order; IMP-0081, IMP-0082 and IMP-0083 do not depend on each other and are built at once (ruling 6). Depends on: IMP-0088, IMP-0081. Paths it may change: packages/core/src/** except src/providers/**, src/hub/** and src/passkeys/**, packages/core/test/**, packages/convex/src/**, packages/convex/test/**, tests/acceptance/exports/phase-1-exports.json, tests/acceptance/exports/check-exports.mjs, docs/convex.md, docs/tanstack-start.md, docs/security-model.md. Done when: pnpm test:core for the folders it changes and pnpm test:convex pass, and pnpm test:local-backend's case for the object claim passes; after pnpm build, node tests/acceptance/exports/check-exports.mjs passes (BRN-0080 ruling 7). Checks are the export check and the tests that cover what it changes, never the whole workspace's tests (DEC-0011). Role: complex-coding. Review: the stricter review, up to 5 rounds, by an Opus role (decision in agents.json), covering only what this branch changes, security included. Tests it writes: TST-0130.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0001",
         "BRN-0002",
@@ -30503,11 +30507,26 @@
           "review_note": "Read IMP-0081 r2: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "packages/core/src/selfservice/organizations.ts",
+          "check": "pnpm test:core",
+          "result": "pass"
+        },
+        {
+          "path": "packages/core/src/storage/flows/active-organization.ts",
+          "check": "pnpm test:core; pnpm test:convex",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
           "summary": "Added in records pass 23 from .design/evo-auth-spec-review-14.md (master eba9580). The lead accepted it on the author's ruling in review 14 (DEC-0001) and the owner's direction (DEC-0012)."
+        },
+        {
+          "revision": 2,
+          "summary": "Marked implemented, built in two stages on 2026-11-13. Stage 2, the routes (branch head 5a233bf, merged as e236ba5): reviewer A, security size, answered Clean. Stage 1, the active organisation, the o claim and the helpers (branch head 40c0a62 after reviewer A merged master into it, merged as 22fc6e9): reviewer A, security size, answered Clean. On the merged result, by the lead: after stage 2, pnpm test:core test/selfservice test/admin test/handler test/cli-check test/passkeys, 34 files and 698 tests passed; after stage 1, pnpm test:core, 145 files, 4008 passed and 1 skipped, and pnpm test:convex, 21 files and 277 passed; pnpm check:docs, pnpm check:snippets and the export check, each exit 0. The local-backend suite was run by the developer and by reviewer A (3 files, 37 tests passed, by their accounts), not by the lead at the merge. The two facts measured first (ARC-0083, ARC-0088; recorded in docs/spikes/convex.md): Convex's getUserIdentity() hands o over as three dotted keys, o.id, o.slg and o.rol, with no o member, so o stays an object in the token; the worst-case custom claims are 957 bytes without o and 1,125 with it against 1,200 (o adds 168 bytes; the design estimated 167), and the session cookie 1,776 and 2,065 bytes against 4,096. As built: o: { id, slg, rol } is written by the signer while organisations are on, read from storage at every issue and refresh (storage/flows/active-organization.ts, called from exchangeRefresh, createSession, completeSignIn and passkeySignIn), and checked by the verifier, which refuses any other o as malformed; v stays 1. setActiveOrganization(sessionId, organizationId or null) answers set, not_found or not_live; POST /organizations/active answers a new access token through a refresh-token rotation, and the refresh cookie must belong to the same session as the Bearer token. A membership that is gone clears the session's field at refresh and leaves the user's last-organisation field. Setting the active organisation records no event and fires no webhook. Helpers: getEvoIdentity's organization ({ id, slug, role, permissions } or null), hasPermission(holder, permission) as one standalone function in core re-exported from Convex, requireMembership(ctx, component, organizationId, permission, config), which takes config as a fifth argument (ARC-0088 gave four; the config is needed to check the issuer and build the policy) and throws one code, forbidden, for not a member, a role lacking the permission and organisations off; createGetAuth's state gains organization. The routes (review 14 sections 7, 9, 11 and 12): GET and POST /organizations (the list answers organizations and canCreate); GET /organizations/detail; POST /organizations/update, /delete (the delete permission, then a recent reverification, not used up), /members/role, /members/remove, /leave; GET /organizations/members; admin: GET /admin/organizations and /admin/organization, POST /admin/organization/update, /delete, /members/add, /members/role, /members/remove; GET /admin/user gains memberships. Refusals a screen tells apart are 400 invalid_request with a reason; a non-member gets the generic 404. Core's evo-auth check prints the roles fingerprint. Outside the stages' listed paths, reviewed with the rest: src/handler/index.ts, src/index.ts, src/storage/index.ts and src/testing/contract.ts. Names let through the export check: on core's root AuthOrganization and hasPermission; on ./storage SetActiveOrganizationOutcome; on @evo-auth/convex hasPermission, requireMembership, EvoMembership and MembershipCtx. Given to later tasks: publicConfig's organizations field (IMP-0092), memberCount and the join date in member lists and the roles text of the config reference (IMP-0090), every invitation route (IMP-0090). Triage, logged and not fixed: reviewer A of stage 2 saw one unidentified test failure in its first run of the changed folders and none in 15 further runs or in the lead's runs. Not checked: the browser suite; the React side of the routes (IMP-0092); getAuth reading the route's real cookie end to end (its organisation handling is tested with freshly signed tokens)."
         }
       ]
     },
@@ -30622,8 +30641,8 @@
         {
           "id": "IMP-0089",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read IMP-0089 r1: IMP-0089 is built before this task."
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0089 r2: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
       "evidence": [],
@@ -30747,10 +30766,10 @@
     },
     {
       "id": "IMP-0092",
-      "revision": 1,
+      "revision": 2,
       "kind": "task",
       "title": "Review 14 step 12: organisations in React and on the admin page, and the three-browser cases",
-      "description": "Builds: ARC-0090 and the React names of ARC-0091 (review 14 section 4). useOrganization, useOrganizationList, OrganizationSwitcher, CreateOrganization, OrganizationProfile, AcceptInvitation and Protect; AdminPanel's Organizations tab, organisation page and memberships block; each to its mockup; the example's pages for the owner's walk-through (the AcceptInvitation page at invitationUrl and a settings page behind Protect); and the three-browser cases in all three engines. Build order (review 14 section 5, BRN-0099): IMP-0081 to IMP-0092 in that order; IMP-0081, IMP-0082 and IMP-0083 do not depend on each other and are built at once (ruling 6). Depends on: IMP-0084, IMP-0089, IMP-0090. Paths it may change: packages/react/src/**, packages/react/test/**, tests/acceptance/**, examples/tanstack-convex/**, docs/react.md, docs/organizations.md (new). Done when: pnpm test:react passes; the three-browser cases pass in all three engines (pnpm test:browser), and, since this task is three-browser cases, the full suite (pnpm check:repo) passes once on its final commit; after pnpm build, node tests/acceptance/exports/check-exports.mjs passes (BRN-0080 ruling 7). Role: frontend. Review: the standard review, up to 3 rounds, by the review role in agents.json, covering only what this branch changes, security included. Tests it writes: TST-0133, TST-0134. The owner's check TST-0137 is his own and blocks nothing.",
+      "description": "Builds: ARC-0090 and the React names of ARC-0091 (review 14 section 4). useOrganization, useOrganizationList, OrganizationSwitcher, CreateOrganization, OrganizationProfile, AcceptInvitation and Protect; AdminPanel's Organizations tab, organisation page and memberships block; each to its mockup; the example's pages for the owner's walk-through (the AcceptInvitation page at invitationUrl and a settings page behind Protect); and the three-browser cases in all three engines. Build order (review 14 section 5, BRN-0099): IMP-0081 to IMP-0092 in that order; IMP-0081, IMP-0082 and IMP-0083 do not depend on each other and are built at once (ruling 6). Depends on: IMP-0084, IMP-0089, IMP-0090. Paths it may change: packages/react/src/**, packages/react/test/**, tests/acceptance/**, examples/tanstack-convex/**, docs/react.md, docs/organizations.md (new). Done when: pnpm test:react passes; its own three-browser spec files pass in all three engines (pnpm exec playwright test <its spec files>), run in a VM on the Ubuntu server through the fleet-vm skill and not on the Windows PC; neither the whole browser suite nor the full suite (pnpm check:repo) is run for it, since impact picks the tests (DEC-0011, the owner's testing rule; the owner on 13 November 2026); after pnpm build, node tests/acceptance/exports/check-exports.mjs passes (BRN-0080 ruling 7). Role: frontend. Review: the standard review, up to 3 rounds, by the review role in agents.json, covering only what this branch changes, security included. Tests it writes: TST-0133, TST-0134. The owner's check TST-0137 is his own and blocks nothing.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0001",
@@ -30880,8 +30899,8 @@
         {
           "id": "IMP-0089",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read IMP-0089 r1: IMP-0089 is built before this task."
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0089 r2: status moved to implemented with evidence, contract unchanged. No change needed here."
         },
         {
           "id": "IMP-0090",
@@ -30895,6 +30914,10 @@
         {
           "revision": 1,
           "summary": "Added in records pass 23 from .design/evo-auth-spec-review-14.md (master eba9580). The lead accepted it on the author's ruling in review 14 (DEC-0001) and the owner's direction (DEC-0012)."
+        },
+        {
+          "revision": 2,
+          "summary": "The Done-when line no longer asks for the whole three-browser suite and the full suite: the task's own browser spec files run, in a VM on the Ubuntu server (DEC-0011; the owner on 13 November 2026, after the lead copied the old line into a brief and a full suite ran on his PC). The old line was the spec author's wording, not the owner's rule."
         }
       ]
     },
@@ -31722,8 +31745,8 @@
         {
           "id": "IMP-0087",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read IMP-0087 r1: IMP-0087 writes or builds what this test runs against."
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0087 r2: its Done-when line now names the task's own browser spec files in a VM, not the full suite (DEC-0011). No change needed here."
         }
       ],
       "evidence": [],
@@ -31845,8 +31868,8 @@
         {
           "id": "IMP-0087",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read IMP-0087 r1: IMP-0087 writes or builds what this test runs against."
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0087 r2: its Done-when line now names the task's own browser spec files in a VM, not the full suite (DEC-0011). No change needed here."
         }
       ],
       "evidence": [],
@@ -32009,11 +32032,11 @@
     },
     {
       "id": "TST-0130",
-      "revision": 1,
+      "revision": 2,
       "kind": "automated_test",
       "title": "Organisations: endpoints, the active organisation, the o claim and the identity helpers",
       "description": "Layer: core's handler, the Convex client and the local backend. Proves: REQ-0141, REQ-0142, REQ-0145, REQ-0148, REQ-0149 and REQ-0151 (ARC-0083, ARC-0085, ARC-0086, ARC-0088). How: call each organisation route as a member with and without each permission and as a non-member; set an organisation active and null; refresh after a role change and a removal; start a new session; measure the custom claims and the session cookie with the worst-case o; call the admin routes; read getEvoIdentity, hasPermission and requireMembership on the local backend before and after a removal; read the hub's id_token. Passes when: permissions come from storage, the token carries and drops o as stated, the claims stay within 1,200 bytes, requireMembership refuses at once, the admin acts on any organisation, and the hub's id_token has no o. Written by IMP-0089.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0001",
         "BRN-0002",
@@ -32130,15 +32153,30 @@
         {
           "id": "IMP-0089",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read IMP-0089 r1: IMP-0089 writes or builds what this test runs against."
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0089 r2: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "packages/core/test/handler/active-organization.test.ts",
+          "check": "pnpm test:core",
+          "result": "pass"
+        },
+        {
+          "path": "packages/core/test/selfservice/organizations.test.ts",
+          "check": "pnpm test:core",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
           "summary": "Added in records pass 23 from .design/evo-auth-spec-review-14.md (master eba9580). The lead accepted it on the author's ruling in review 14 (DEC-0001) and the owner's direction (DEC-0012)."
+        },
+        {
+          "revision": 2,
+          "summary": "Marked implemented: written by IMP-0089 as packages/core/test/selfservice/organizations.test.ts and the admin route tests (stage 2), packages/core/test/handler/active-organization.test.ts, the token, session and Convex client tests and one local-backend case that reads a token carrying o through getUserIdentity(), getEvoIdentity, hasPermission and requireMembership before and after a removal (stage 1). The core and Convex component tests ran on the merged result by the lead, in the runs recorded on IMP-0089; the local-backend case ran by the developer's and the reviewer's accounts."
         }
       ]
     },
@@ -32469,8 +32507,8 @@
         {
           "id": "IMP-0092",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read IMP-0092 r1: IMP-0092 writes or builds what this test runs against."
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0092 r2: its Done-when line now names the task's own browser spec files in a VM, not the full suite (DEC-0011). No change needed here."
         }
       ],
       "evidence": [],
@@ -32598,8 +32636,8 @@
         {
           "id": "IMP-0092",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read IMP-0092 r1: IMP-0092 writes or builds what this test runs against."
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0092 r2: its Done-when line now names the task's own browser spec files in a VM, not the full suite (DEC-0011). No change needed here."
         }
       ],
       "evidence": [],
@@ -32831,8 +32869,8 @@
         {
           "id": "IMP-0087",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read IMP-0087 r1: IMP-0087 writes or builds what this test runs against."
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0087 r2: its Done-when line now names the task's own browser spec files in a VM, not the full suite (DEC-0011). No change needed here."
         }
       ],
       "evidence": [],
@@ -32966,8 +33004,8 @@
         {
           "id": "IMP-0092",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read IMP-0092 r1: IMP-0092 writes or builds what this test runs against."
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0092 r2: its Done-when line now names the task's own browser spec files in a VM, not the full suite (DEC-0011). No change needed here."
         }
       ],
       "evidence": [],

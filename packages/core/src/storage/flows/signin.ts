@@ -283,5 +283,6 @@ export async function completeSignIn(
     avatarUrl: user.avatarUrl,
     expiresAt: session.expiresAt,
     createdAt: session.createdAt,
+    organization: created.organization,
   };
 }

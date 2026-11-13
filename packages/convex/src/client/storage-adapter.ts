@@ -168,6 +168,8 @@ export function createStorageAdapter(component: EvoAuthComponent, binding: Bindi
       binding.mutate("leaveOrganization", mutations.leaveOrganization, { userId, organizationId, policy: plainPolicy(policy) }),
     listMyOrganizations: (userId, policy) => binding.query(queries.listMyOrganizations, { userId, policy: plainPolicy(policy) }),
     getMembership: (organizationId, userId, policy) => binding.query(queries.getMembership, { organizationId, userId, policy: plainPolicy(policy) }),
+    setActiveOrganization: (sessionId, organizationId) =>
+      binding.mutate("setActiveOrganization", mutations.setActiveOrganization, { sessionId, organizationId }),
     adminListOrganizations: (cursor) => binding.query(queries.adminListOrganizations, { cursor }),
     listInvitations: (actor, organizationId, policy) =>
       binding.query(queries.listInvitations, { actor: plainActor(actor), organizationId, policy: plainPolicy(policy) }),

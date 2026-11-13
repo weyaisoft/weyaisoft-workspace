@@ -3056,6 +3056,15 @@
   color: var(--evo-color-text-subtle);
 }
 
+/* The hub's re-confirmation after a cancelled or refused prompt: Cancel at the end, in the wait note's place. */
+:where(.evo-card > [data-evo-card-actions]) {
+  display: flex;
+  justify-content: flex-end;
+  margin-block-start: var(--evo-space-4);
+  padding-block-start: var(--evo-space-4);
+  border-block-start: 1px solid var(--evo-color-border-subtle);
+}
+
 /* The confirm-identity choices in a dialog: the sign-in card's own buttons, so a passkey and the provider stand level. */
 :where(.evo-dialog-body [data-evo-choices]) {
   margin-block-start: var(--evo-space-3);

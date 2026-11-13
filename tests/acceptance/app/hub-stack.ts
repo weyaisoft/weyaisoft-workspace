@@ -7,17 +7,20 @@
 //   the hub   the example in hub mode on 127.0.0.1:3001 (so its cookies are separate from the app's): publicUrl
 //             http://127.0.0.1:3001/auth, an appId that is not an origin, http://localhost in hub.allowedClients, and
 //             the fake GitHub as its one provider, or for the sign-in page's cases ("github-and-acme") the fake GitHub
-//             and the fake OIDC provider second, as oidc() with second-provider.spec.ts's id and label. Its copy
-//             differs from the example in shared/auth-config.ts and shared/providers.ts only; the dev server is the
-//             example's own, given --port 3001.
+//             and the fake OIDC provider second, as oidc() with second-provider.spec.ts's id and label. Passkeys, which
+//             the example turns on, stay on at the hub only for the passkey cases (hubPasskeys); otherwise they are
+//             off, so a one-provider hub still sends an authorize request straight to its provider. Its copy differs
+//             from the example in shared/auth-config.ts and shared/providers.ts only; the dev server is the example's
+//             own, given --port 3001.
 //   the app   the example on localhost:3000, whose providers are evoHub({ url }) alone, with no provider variable on
 //             its deployment ("hub-only"), or evoHub() beside githubForTesting() ("hub-and-github"), for the migration
-//             and fallback cases. Its copy differs from the example in shared/providers.ts only.
+//             and fallback cases. Passkeys are off in it: they live at the hub, and a client app shows nothing new.
+//             Its copy differs from the example in shared/auth-config.ts (passkeys off) and shared/providers.ts only.
 //   the second app   with "hub-only" and a one-provider hub only: another copy whose only provider is evoHub({ url }), on localhost:3002 with
 //             its own backend and no provider variable, so one hub user can sign in to two apps on two origins. Cookies
 //             are told apart by host, not by port, so this copy also sets cookies.prefix ("evotwo"): its cookies never
-//             share a name with the first app's on localhost. Its copy differs in shared/auth-config.ts (publicUrl and
-//             the prefix) and shared/providers.ts.
+//             share a name with the first app's on localhost. Its copy differs in shared/auth-config.ts (publicUrl, the
+//             prefix and passkeys off) and shared/providers.ts.
 //
 // Every long-lived process is registered when it starts and stopped through its own handle, as stack.ts does: each
 // dev server through the harness registry of tests/acceptance/setup/processes.ts, each backend through its run's
@@ -80,6 +83,13 @@ export type HubProviders = "github" | "github-and-acme";
 /** The example's text the hub's copy rewrites in shared/auth-config.ts, and what it becomes. */
 const EXAMPLE_PUBLIC_URL = 'publicUrl: "http://localhost:3000/auth",';
 const EXAMPLE_COOKIES = "cookies: { devMode: true },";
+const EXAMPLE_PASSKEYS = "passkeys: { enabled: true },";
+
+/** The example's config text with passkeys turned off, for every copy that does not keep them. */
+function passkeysOff(config: string): string {
+  if (!config.includes(EXAMPLE_PASSKEYS)) throw new Error(`the example's ${CONFIG_FILE} no longer holds ${EXAMPLE_PASSKEYS}`);
+  return config.replace(EXAMPLE_PASSKEYS, "passkeys: { enabled: false },");
+}
 const HUB_SETTINGS = [
   `publicUrl: ${JSON.stringify(HUB_URL)},`,
   `  appId: ${JSON.stringify(HUB_APP_ID)},`,
@@ -137,12 +147,16 @@ function makeCopy(prefix: string, files: Readonly<Record<string, string>>): { re
   return { path, remove };
 }
 
-/** The hub's copy: hub mode in the config module, the fake GitHub (and the fake OIDC provider) in the providers module. */
-function hubFiles(github: { readonly loginBase: string; readonly apiBase: string }, oidcUrls: FakeOidcUrls | undefined): Record<string, string> {
+/**
+ * The hub's copy: hub mode in the config module, with the example's passkeys kept or turned off, and the fake GitHub
+ * (and the fake OIDC provider) in the providers module.
+ */
+function hubFiles(github: { readonly loginBase: string; readonly apiBase: string }, oidcUrls: FakeOidcUrls | undefined, passkeys: boolean): Record<string, string> {
   const example = readFileSync(join(EXAMPLE_DIR, CONFIG_FILE), "utf8");
   if (!example.includes(EXAMPLE_PUBLIC_URL)) throw new Error(`the example's ${CONFIG_FILE} no longer holds ${EXAMPLE_PUBLIC_URL}`);
+  const config = example.replace(EXAMPLE_PUBLIC_URL, HUB_SETTINGS);
   return {
-    [CONFIG_FILE]: example.replace(EXAMPLE_PUBLIC_URL, HUB_SETTINGS),
+    [CONFIG_FILE]: passkeys ? config : passkeysOff(config),
     [SWAPPED_FILE]: providersModule(
       [...(oidcUrls === undefined ? [] : ['import { oidc } from "@evo-auth/core";']), 'import { githubForTesting } from "@evo-auth/core/testing";'],
       hubProviderLines(github, oidcUrls),
@@ -159,15 +173,17 @@ function secondAppFiles(): Record<string, string> {
   const config = example
     .replace(EXAMPLE_PUBLIC_URL, `publicUrl: ${JSON.stringify(`${SECOND_APP_ORIGIN}/auth`)},`)
     .replace(EXAMPLE_COOKIES, `cookies: { prefix: ${JSON.stringify(SECOND_APP_COOKIE_PREFIX)}, devMode: true },`);
-  return { [CONFIG_FILE]: config, ...appFiles("hub-only", undefined) };
+  return { ...appFiles("hub-only", undefined), [CONFIG_FILE]: passkeysOff(config) };
 }
 
-/** The app's copy: evoHub({ url }) alone, or beside the app's own fake GitHub. */
+/** The app's copy: passkeys off, and evoHub({ url }) alone, or beside the app's own fake GitHub. */
 function appFiles(kind: HubAppKind, github: { readonly loginBase: string; readonly apiBase: string } | undefined): Record<string, string> {
   const hubLine = `evoHub({ url: ${JSON.stringify(HUB_URL)} }),`;
-  if (kind === "hub-only") return { [SWAPPED_FILE]: providersModule(['import { evoHub } from "@evo-auth/core";'], [hubLine]) };
+  const config = passkeysOff(readFileSync(join(EXAMPLE_DIR, CONFIG_FILE), "utf8"));
+  if (kind === "hub-only") return { [CONFIG_FILE]: config, [SWAPPED_FILE]: providersModule(['import { evoHub } from "@evo-auth/core";'], [hubLine]) };
   if (github === undefined) throw new Error("the hub-and-github app needs its own fake GitHub");
   return {
+    [CONFIG_FILE]: config,
     [SWAPPED_FILE]: providersModule(
       ['import { evoHub } from "@evo-auth/core";', 'import { githubForTesting } from "@evo-auth/core/testing";'],
       [hubLine, `githubForTesting({ loginBase: ${JSON.stringify(github.loginBase)}, apiBase: ${JSON.stringify(github.apiBase)} }),`],
@@ -198,6 +214,8 @@ function newSite(name: Site["name"], port: number): Site {
 export interface HubStack {
   readonly appKind: HubAppKind;
   readonly hubProviders: HubProviders;
+  /** Whether passkeys are on at the hub. */
+  readonly hubPasskeys: boolean;
   /** http://localhost:3000. */
   readonly origin: string;
   /** http://127.0.0.1:3001. */
@@ -233,8 +251,8 @@ export interface HubStack {
  * it between the check and the bind, so the gap another run can fall into is the server's own start. It stops nothing
  * it did not start. On any failure it stops what it started before it throws, naming the part that failed.
  */
-export async function startHubStack(appKind: HubAppKind, hubProviders: HubProviders = "github"): Promise<HubStack> {
-  return startHubStackOnce(appKind, hubProviders);
+export async function startHubStack(appKind: HubAppKind, hubProviders: HubProviders = "github", hubPasskeys = false): Promise<HubStack> {
+  return startHubStackOnce(appKind, hubProviders, hubPasskeys);
 }
 
 /** The environment a dev server gets: this process's, without anything of evo-auth, Vite, Convex or the runner, plus these. */
@@ -244,7 +262,7 @@ function serverEnvironment(values: Readonly<Record<string, string>>): NodeJS.Pro
   return Object.assign(env, { NO_COLOR: "1" }, values);
 }
 
-async function startHubStackOnce(appKind: HubAppKind, hubProviders: HubProviders): Promise<HubStack> {
+async function startHubStackOnce(appKind: HubAppKind, hubProviders: HubProviders, hubPasskeys: boolean): Promise<HubStack> {
   const timings: Record<string, number> = {};
   const hub = newSite("hub", HUB_PORT);
   const app = newSite("app", APP_PORT);
@@ -409,7 +427,7 @@ async function startHubStackOnce(appKind: HubAppKind, hubProviders: HubProviders
               [`EVO_AUTH_${OIDC_PROVIDER.id.toUpperCase()}_CLIENT_SECRET`]: hubOidc.clientSecret,
             };
       const variables = { ...environment.variables, EVO_AUTH_GITHUB_CLIENT_ID: hubGithub.clientId, EVO_AUTH_GITHUB_CLIENT_SECRET: hubGithub.clientSecret, ...oidcVariables };
-      return { environment, variables, files: hubFiles(hubUrls, oidcUrls) };
+      return { environment, variables, files: hubFiles(hubUrls, oidcUrls, hubPasskeys) };
     });
     await startSite(hub, "hub", hubSetup.variables, hubSetup.files, ["--port", String(HUB_PORT)]);
     for (const value of secretValues(hubSetup.environment)) hub.run?.keepSecret(value);
@@ -450,6 +468,7 @@ async function startHubStackOnce(appKind: HubAppKind, hubProviders: HubProviders
     return {
       appKind,
       hubProviders,
+      hubPasskeys,
       origin: APP_ORIGIN,
       hubOrigin: HUB_ORIGIN,
       secondOrigin: second === undefined ? undefined : SECOND_APP_ORIGIN,

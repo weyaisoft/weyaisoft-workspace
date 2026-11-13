@@ -111,6 +111,8 @@ The nonce reaches the page through the router: `getRouter()` passes `ssr: { nonc
 
 If the state is `signed-in`, `getAuth` has already verified the access token, so the page renders signed in with it. If it is `signed-out`, the page renders signed out. `getAuth` never reads, returns or forwards a refresh value.
 
+With `organizations.enabled` on, the signed-in state also has `organization`: the active organisation from the token as `{ id, slug, role, permissions }`, with the permissions your config's `organizations.roles` gives the role, or `null` when the session has none. `hasPermission(auth, "docs:edit")` from `@evo-auth/core` answers from it. The token can be up to one access-token lifetime old, so server code that must not trust that reads storage through the server API (`listMembers`, `getOrganization`) instead.
+
 ## The root route
 
 ```tsx

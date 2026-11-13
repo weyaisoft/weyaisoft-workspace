@@ -12,4 +12,7 @@ export const authConfig = validateConfig({
   publicUrl: "http://localhost:3010/auth",
   cookies: { devMode: true },
   providers,
+  // Passkeys: a signed-in user adds one from Profile, then signs in or confirms it is them with it. The relying party id
+  // is publicUrl's host name, localhost, which browsers accept on http.
+  passkeys: { enabled: true },
 });

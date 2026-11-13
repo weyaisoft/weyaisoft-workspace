@@ -60,6 +60,7 @@ import {
   handleUnlinkAccount,
   type SelfServiceContext,
 } from "../selfservice/index.js";
+import { ACTIVE_ORGANIZATION_STORAGE_OPERATIONS, handleSetActiveOrganization } from "../selfservice/active-organization.js";
 import { ORGANIZATION_STORAGE_OPERATIONS, type OrganizationRouteName, handleOrganizations } from "../selfservice/organizations.js";
 import { PASSKEY_STORAGE_OPERATIONS, type PasskeyRouteName, handlePasskeys } from "../selfservice/passkeys.js";
 import type { Storage } from "../storage/index.js";
@@ -178,6 +179,7 @@ export function createHandler(pieces: HandlerPieces): AuthHandler {
       ...(hubRoutes ? HUB_STORAGE_OPERATIONS : []),
       ...(passkeyRoutes ? PASSKEY_STORAGE_OPERATIONS : []),
       ...(adminRoutes && passkeyRoutes ? ADMIN_PASSKEY_STORAGE_OPERATIONS : []),
+      ...(organizationRoutes ? ACTIVE_ORGANIZATION_STORAGE_OPERATIONS : []),
       ...(organizationRoutes ? ORGANIZATION_STORAGE_OPERATIONS : []),
       ...(adminRoutes && organizationRoutes ? ADMIN_ORGANIZATION_STORAGE_OPERATIONS : []),
     ]),
@@ -301,6 +303,8 @@ export function createHandler(pieces: HandlerPieces): AuthHandler {
       case "invitationPreview":
       case "invitationAccept":
         return handleOrganizations(route.name satisfies OrganizationRouteName, request, selfService());
+      case "organizationActive":
+        return handleSetActiveOrganization(request, { ...selfService(), storage, cookies, pipeline });
       default:
         return handleAdmin(route.name satisfies AdminRouteName, request, admin());
     }

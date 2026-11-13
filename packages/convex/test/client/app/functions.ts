@@ -2,12 +2,14 @@
 // The client test app's functions, as an app would write them: whoami reads the caller with getEvoIdentity and the
 // case's config; apiWrite writes an appLog row and then calls one server API method from a mutation's ctx, so a hook
 // that throws can be seen to discard the app's own write; apiRead calls one from a query's ctx; apiWriteKey sets publicMetadata to one key the
-// case names, built inside the function, because a key Convex refuses could not be sent in from the test.
+// case names, built inside the function, because a key Convex refuses could not be sent in from the test; requireMember
+// runs requireMembership with the case's config and answers the membership or the refusal's code.
 
 import { internalMutationGeneric, internalQueryGeneric, queryGeneric } from "convex/server";
-import { v } from "convex/values";
+import { ConvexError, v } from "convex/values";
 import type { AuthConfig } from "@evo-auth/core";
-import { getEvoIdentity, type AuthApiCtx } from "../../../src/client/index.js";
+import { getEvoIdentity, requireMembership, type AuthApiCtx } from "../../../src/client/index.js";
+import { components } from "./_generated/api.js";
 import { control } from "../control.js";
 
 function callApi(ctx: AuthApiCtx, op: string, args: unknown[]): Promise<unknown> {
@@ -40,5 +42,17 @@ export const apiWriteKey = internalMutationGeneric({
   handler: async (ctx, { entry, userId, key }) => {
     await ctx.db.insert("appLog", { entry });
     return await callApi(ctx, "setPublicMetadata", [userId, { [key]: 1 }]);
+  },
+});
+
+export const requireMember = queryGeneric({
+  args: { organizationId: v.string(), permission: v.string() },
+  handler: async (ctx, { organizationId, permission }) => {
+    try {
+      return { membership: await requireMembership(ctx, components.evoauth, organizationId, permission, control.config as AuthConfig) };
+    } catch (error) {
+      if (error instanceof ConvexError) return { refused: (error.data as { code: string }).code };
+      throw error;
+    }
   },
 });

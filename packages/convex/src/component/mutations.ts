@@ -250,6 +250,12 @@ export const leaveOrganization = mutation({
     flows.leaveOrganization(mutationTransaction(ctx, settings, hooks), userId, organizationId, policy),
 });
 
+export const setActiveOrganization = mutation({
+  args: { ...operationContext, sessionId: v.string(), organizationId: v.union(v.string(), v.null()) },
+  handler: (ctx, { settings, hooks, sessionId, organizationId }) =>
+    flows.setActiveOrganization(mutationTransaction(ctx, settings, hooks), sessionId, organizationId),
+});
+
 export const setOrganizationPublicMetadata = mutation({
   args: { ...operationContext, organizationId: v.string(), metadata },
   handler: (ctx, { settings, hooks, organizationId, metadata: value }) =>

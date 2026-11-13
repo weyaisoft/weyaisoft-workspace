@@ -59,8 +59,8 @@ export type {
 export { jwksDataUri, publicSetOf } from "./keys/index.js";
 export type { PublicKeyRecord, PublicKeySet } from "./keys/index.js";
 
-export { PAGE_HEADERS, createGetAuth } from "./server/index.js";
-export type { AuthState, AuthUser, GetAuth, GetAuthExtras, HandshakeState, PageHeaders, SignedInState, SignedOutState } from "./server/index.js";
+export { PAGE_HEADERS, createGetAuth, hasPermission } from "./server/index.js";
+export type { AuthOrganization, AuthState, AuthUser, GetAuth, GetAuthExtras, HandshakeState, PageHeaders, SignedInState, SignedOutState } from "./server/index.js";
 
 export { createAuthProxy } from "./proxy/index.js";
 export type { AuthProxy, AuthProxyExtras, AuthProxyOptions, ClientAddress } from "./proxy/index.js";
