@@ -13,6 +13,8 @@ file, when present; bootstrap/REMINDERS.md), which may hand the call back once w
 the PostToolUse and PostCompact events go to them alone, and an unblocked Stop goes to them after the hard lines.
 Every Stop then goes to the turn-end reflection question (reflections.py beside this file, when present;
 bootstrap/REFLECTIONS.md), which may block the stop once to ask the agent why something in the turn happened.
+A project's own copy of this file stays silent for an event the PC's installed copy is registered to answer, so
+a call is checked and logged once.
 Usage: hard_lines.py [--host claude|codex]
 """
 
@@ -21,6 +23,7 @@ import math
 import os
 from pathlib import Path
 import re
+import shutil
 import sys
 import tempfile
 import time
@@ -1554,6 +1557,68 @@ def respond(event, host):
     return None, advice
 
 
+HOOK_TOKEN = re.compile(r"'[^']*'|\"[^\"]*\"|[^\s'\"]+")
+HOOK_FILE = re.compile(r'[\\/]hard_lines(?:\.py|_hook\.cjs)$', re.IGNORECASE)
+ADAPTER_RUN = re.compile(r'spawnSync\(("(?:[^"\\]|\\.)*"), \[("(?:[^"\\]|\\.)*")')
+
+
+def can_run(program):
+    """Whether a hook command's program exists: an absolute path names a file, a bare name is found on PATH."""
+    return os.path.isfile(program) if os.path.isabs(program) else bool(shutil.which(program))
+
+
+def registered_copies(text):
+    """(runtime, whether the command can start it) for each copy of this hook a host command runs: a runtime path
+    after its interpreter, or the Codex Node adapter, which names its interpreter and runtime inside."""
+    tokens = [token[1:-1] if token[0] in '\'"' else token for token in HOOK_TOKEN.findall(text)]
+    for index in range(1, len(tokens)):
+        program, runtime = tokens[index - 1], tokens[index]
+        if not (HOOK_FILE.search(runtime) and os.path.isabs(runtime) and os.path.isfile(runtime)):
+            continue
+        if runtime.lower().endswith('.cjs'):
+            with open(runtime, encoding='utf-8') as stream:
+                found = ADAPTER_RUN.search(stream.read())
+            if not found:
+                continue
+            interpreter, runtime = json.loads(found.group(1)), json.loads(found.group(2))
+            if not (os.path.isabs(runtime) and os.path.isfile(runtime)):
+                continue
+            yield runtime, can_run(program) and can_run(interpreter)
+        else:
+            yield runtime, can_run(program)
+
+
+def answered_elsewhere(event, host):
+    """Whether the PC's own copy of this hook is registered for this event, covers this tool, can start, and this
+    file is another copy (a project's): the PC's copy checks and logs the call, so this one says nothing rather than
+    do both a second time. A copy that is itself registered there always answers, so two registered copies never
+    both stand down. No such registration, one that does not cover this tool, a missing interpreter or a host
+    settings file that cannot be read leaves this copy to answer. Never raises."""
+    try:
+        home = os.path.expanduser('~')
+        path = (os.path.join(os.environ.get('CODEX_HOME') or os.path.join(home, '.codex'), 'hooks.json')
+                if host == 'codex' else
+                os.path.join(os.environ.get('CLAUDE_CONFIG_DIR') or os.path.join(home, '.claude'), 'settings.json'))
+        with open(path, encoding='utf-8-sig') as stream:
+            entries = json.load(stream)['hooks'][event.get('hook_event_name') or 'PreToolUse']
+        mine = os.path.abspath(__file__)
+        tool = str(event.get('tool_name') or '')
+        elsewhere = False
+        for entry in entries:
+            matcher = entry.get('matcher')
+            if matcher and matcher != '*' and tool and not re.fullmatch(matcher, tool):
+                continue
+            for hook in entry.get('hooks') or []:
+                for key in ('command', 'commandWindows'):
+                    for runtime, runs in registered_copies(str(hook.get(key) or '')):
+                        if os.path.samefile(runtime, mine):  # Any spelling of this very file: the PC's own copy.
+                            return False
+                        elsewhere = elsewhere or runs
+        return elsewhere
+    except Exception:
+        return False
+
+
 def main(argv=None):
     argv = sys.argv[1:] if argv is None else argv
     started = time.perf_counter()
@@ -1565,6 +1630,8 @@ def main(argv=None):
         if not isinstance(event, dict):
             raise ValueError('The event is not a JSON object')
         host = detect_host(event, argv)
+        if answered_elsewhere(event, host):
+            return 0  # No output and no log line: the PC's own copy gives both.
         kind = event.get('hook_event_name')
         if kind in ('PostToolUse', 'PostCompact'):  # Only the reminders listen here; the hard lines have nothing to say.
             reminder('after' if kind == 'PostToolUse' else 'compacted', event, host)
