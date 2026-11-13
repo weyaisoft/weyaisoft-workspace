@@ -141,7 +141,9 @@ function policyOf(config: AuthConfig) {
  * caller's membership of `organizationId` from the component now and returns it when the caller is a live member whose
  * current role holds `permission`. Otherwise it throws a ConvexError whose data is { code }: "unauthenticated" when the
  * request carries no evo-auth identity, "forbidden" when the caller is not a live member or the role lacks the
- * permission, or organisations are off. It never says which. A config validateConfig did not return is refused first.
+ * permission. It never says which. A config validateConfig did not return is refused first, and a config with
+ * organisations off is a configuration error, a TypeError naming organizations.enabled, whoever calls (review 14
+ * section 13 ruling 2): the developer's mistake, not the caller's.
  */
 export async function requireMembership(
   ctx: MembershipCtx,
@@ -153,9 +155,10 @@ export async function requireMembership(
   requireValidatedConfig(config);
   if (typeof organizationId !== "string") throw new TypeError("requireMembership: organizationId must be a string");
   if (typeof permission !== "string") throw new TypeError("requireMembership: permission must be a string");
+  if (!config.organizations.enabled) throw new TypeError("requireMembership: organisations are off; set organizations.enabled to true");
   const identity = await getEvoIdentity(ctx, config);
   if (identity === null) throw new ConvexError({ code: "unauthenticated" });
-  if (!config.organizations.enabled || organizationId === "") throw new ConvexError({ code: "forbidden" });
+  if (organizationId === "") throw new ConvexError({ code: "forbidden" });
   const membership = (await ctx.runQuery(component.queries.getMembership, {
     organizationId,
     userId: identity.userId,
