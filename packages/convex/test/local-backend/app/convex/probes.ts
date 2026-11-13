@@ -8,7 +8,7 @@ import { v } from "convex/values";
 import { components } from "./_generated/api.js";
 import { createAuthApi, getEvoIdentity } from "../../../../dist/client/index.js";
 import { importSigningKey, signEs256 } from "../../../../../core/dist/crypto/index.js";
-import { CLEANUP_BATCH, devConfig } from "../shared/configs.js";
+import { CLEANUP_BATCH, devConfig, hubConfig } from "../shared/configs.js";
 
 declare const process: { readonly env: Readonly<Record<string, string | undefined>> };
 
@@ -41,6 +41,27 @@ export const cryptoInQuery = query({ args: {}, handler: () => ecdsaAttempts() })
 export const cryptoInMutation = mutation({ args: {}, handler: () => ecdsaAttempts() });
 
 export const whoami = query({ args: {}, handler: (ctx) => getEvoIdentity(ctx, devConfig) });
+
+/**
+ * What a function on the hub's own deployment sees of the caller (TST-0107): the identity Convex verified, as its issuer,
+ * subject and sid, or null; and getEvoIdentity under the hub's config, or its refusal.
+ */
+export const hubWhoami = query({
+  args: {},
+  handler: async (ctx) => {
+    const identity = await ctx.auth.getUserIdentity();
+    let evo: unknown;
+    try {
+      evo = await getEvoIdentity(ctx, hubConfig);
+    } catch (error) {
+      evo = refusal(error);
+    }
+    return {
+      identity: identity === null ? null : { issuer: identity.issuer, subject: identity.subject, sid: typeof identity["sid"] === "string" ? identity["sid"] : null },
+      evo,
+    };
+  },
+});
 
 export const insertRows = mutation({
   args: { tag: v.string(), count: v.number() },

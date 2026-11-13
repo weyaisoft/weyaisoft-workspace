@@ -36,7 +36,7 @@ import {
   seal,
 } from "../../../core/dist/crypto/index.js";
 import { createAccessTokenSigner } from "../../../core/dist/tokens/sign.js";
-import { devConfig } from "./app/shared/configs.js";
+import { HUB_CLIENT, devConfig, hubConfig } from "./app/shared/configs.js";
 import { BACKEND_VERSION, CLI_VERSION, HERE, Run } from "./harness/backend.js";
 import { writesUntilAccepted } from "./harness/retry.js";
 import type { KeyPair } from "./harness/environment.js";
@@ -287,6 +287,51 @@ describe("the real package on a local Convex backend", () => {
     const { accessToken } = (await response.json()) as { accessToken: string };
     expect(await presented(accessToken), "getEvoIdentity returns the signed user and session").toBe(JSON.stringify(EXPECTED_IDENTITY));
     expect(await accepted(await tokenSignedBy(environment.foreign)), "a token signed by a key outside the set is accepted").toBe(false);
+  });
+
+  it("TST-0107: the hub's own deployment refuses an id_token signed with its key as a Bearer token, and accepts its live session's access token", async () => {
+    const response = await fetch(site("/probe/hub-tokens"), { method: "POST" });
+    expect(response.status).toBe(200);
+    const tokens = (await response.json()) as {
+      userId: string;
+      sessionId: string;
+      live: string;
+      accessToken: string;
+      idToken: string;
+      idTokenForAppId: string;
+    };
+    expect(tokens.live, "the session the access token names").toBe("live");
+    // The hub's mode, as TST-0107 requires it: on, with an appId that is not an origin, and the client's origin listed.
+    expect([hubConfig.hub.enabled, hubConfig.appId, HUB_CLIENT.startsWith(hubConfig.hub.allowedClients[0] ?? "-")]).toEqual([true, "evo-hub-fixture", true]);
+
+    type Seen = { identity: { issuer: string; subject: string; sid: string | null } | null; evo: unknown };
+    const seenWith = async (token: string): Promise<Seen | string> => {
+      const result = await outcome(() => client(token).query(api.probes.hubWhoami, {}));
+      return result.ok ? (result.value as Seen) : `refused: ${result.message}`;
+    };
+
+    const access = await seenWith(tokens.accessToken);
+    expect(access, "the live session's access token").toEqual({
+      identity: { issuer: hubConfig.publicUrl, subject: tokens.userId, sid: tokens.sessionId },
+      evo: { userId: tokens.userId, sessionId: tokens.sessionId, name: "Hub User", picture: null },
+    });
+
+    // The id_token: aud is a client's origin, never the hub's appId, so no provider of the deployment accepts it.
+    const idToken = await seenWith(tokens.idToken);
+    const refusedOrNone = typeof idToken === "string" ? "refused" : idToken.identity === null ? "no identity" : "accepted";
+    expect(["refused", "no identity"], `the id_token as a Bearer token was ${refusedOrNone}`).toContain(refusedOrNone);
+    if (typeof idToken !== "string") expect(idToken.evo, "getEvoIdentity under the hub's config").toBeNull();
+
+    // The control: the same token with aud the hub's own appId is accepted by Convex, which reads no sid, and only
+    // getEvoIdentity refuses it for the missing sid. So what keeps an id_token out is the audience alone, which is why hub
+    // mode refuses an appId that is an origin and the client rule refuses the hub's own origin (ARC-0050).
+    const control = await seenWith(tokens.idTokenForAppId);
+    expect(typeof control === "string" ? control : control.identity, "the token with aud the hub's appId").toEqual({
+      issuer: hubConfig.publicUrl,
+      subject: tokens.userId,
+      sid: null,
+    });
+    expect(typeof control === "string" ? control : control.evo).toMatch(/^refused: .*no sid claim/);
   });
 
   it("records whether a key added to EVO_AUTH_PUBLIC_KEYS is accepted without a push, and after a push when it is not", async () => {

@@ -40,6 +40,8 @@ const EXPECTED_SETTINGS = [
   "rateLimits.admin_write.windowSeconds",
   "authEvents.retentionSeconds",
   "admins.userIds",
+  "hub.enabled",
+  "hub.allowedClients",
   "providers",
 ];
 

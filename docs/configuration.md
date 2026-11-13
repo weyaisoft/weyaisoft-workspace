@@ -90,6 +90,27 @@ Removing an admin also needs a deploy, and an admin cannot ban, unban, delete or
 
 A provider's id is a lower-case letter followed by 1 to 31 lower-case letters or digits, and its client id and secret are the variables `EVO_AUTH_{ID}_CLIENT_ID` and `EVO_AUTH_{ID}_CLIENT_SECRET`, with the id in upper case. So `github()` reads `EVO_AUTH_GITHUB_CLIENT_ID` and `EVO_AUTH_GITHUB_CLIENT_SECRET`, and a provider with id `acme` reads `EVO_AUTH_ACME_CLIENT_ID` and `EVO_AUTH_ACME_CLIENT_SECRET`. Only the auth role reads them, the first time `createAuth` asks for that provider, and `createAuth` refuses to start while either is missing for a configured provider. See [Register a GitHub OAuth app](github-oauth-app.md). The label on the sign-in button comes from the provider (`GitHub`); to change the text, use the [React strings](react.md#one-providers-button).
 
+## Hub mode
+
+Hub mode makes one Evo Auth deployment a shared sign-in server: a small OpenID provider that your other Evo Auth apps sign in through, so each sign-in provider is set up once, at the hub. Two settings control it, and both are off or empty by default; with `hub.enabled` unset or `false`, nothing about a deployment changes.
+
+- `hub.enabled` switches hub mode on. While it is `true`, `providers` must list exactly one provider, and `appId` must be set to a name that is not a URL origin, such as `my-hub`. `appId` is the audience of the hub's own access tokens and defaults to the origin of `publicUrl`; the id_tokens the hub gives apps carry the app's origin as their audience, and refusing an origin as `appId` keeps the two audiences from ever meeting.
+- `hub.allowedClients` lists the sites that may sign in through the hub. An app needs no registration at the hub: its client id is its own origin. The list is **empty by default, which refuses every site**. Each entry is one of:
+  - an exact origin, such as `https://app.example.com`, written as a URL parser writes it back (lower case, no default port, no path or trailing `/`); plain `http` only on `localhost` or `127.0.0.1`;
+  - `https://*.example.com`, where the star stands for exactly one label: it matches `https://a.example.com`, and not `https://example.com` or `https://a.b.example.com`, and takes no port;
+  - exactly `http://localhost` or `http://127.0.0.1`, which match that host over `http` on any port.
+
+  Any other entry is refused at start-up, naming `hub.allowedClients` and its position. Whatever the list says, the hub never accepts its own origin, the origin of `publicUrl`, as a client.
+
+```ts
+export const authConfig = validateConfig({
+  publicUrl: "https://auth.example.com/auth",
+  appId: "my-hub",
+  providers: [github()],
+  hub: { enabled: true, allowedClients: ["https://*.example.com", "http://localhost"] },
+});
+```
+
 ## See also
 
 - [Sign-in providers](providers.md): the provider object, writing your own, and the credential variables.

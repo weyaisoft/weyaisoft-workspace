@@ -6,7 +6,7 @@ import { httpRouter } from "convex/server";
 import { registerRoutes } from "../../../../dist/client/index.js";
 import { devConfig, strictConfig } from "../shared/configs.js";
 import { components } from "./_generated/api.js";
-import { cookiesProbe, cryptoProbe, envKeysProbe, fetchProbe, stateProbe, tokenProbe } from "./probeHttp.js";
+import { cookiesProbe, cryptoProbe, envKeysProbe, fetchProbe, hubTokensProbe, stateProbe, tokenProbe } from "./probeHttp.js";
 
 const http = httpRouter();
 
@@ -19,5 +19,6 @@ http.route({ path: "/probe/fetch", method: "GET", handler: fetchProbe });
 http.route({ path: "/probe/cookies", method: "GET", handler: cookiesProbe });
 http.route({ path: "/probe/state", method: "GET", handler: stateProbe });
 http.route({ path: "/probe/env-keys", method: "GET", handler: envKeysProbe });
+http.route({ path: "/probe/hub-tokens", method: "POST", handler: hubTokensProbe });
 
 export default http;

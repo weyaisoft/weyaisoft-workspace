@@ -16,7 +16,8 @@ export type SettingFormat =
   | "cookiePrefix"
   | "redirectTarget"
   | "origin"
-  | "userId";
+  | "userId"
+  | "hubClient";
 
 /**
  * basePath, and therefore the path of publicUrl: one or more segments of unreserved URL characters (RFC 3986), no
@@ -370,6 +371,29 @@ const SETTING_LIST: readonly SettingDefinition[] = [
     limitsText: "a list of user ids, each of 1 to 64 printable ASCII characters (U+0021 to U+007E)",
     doc: "The user ids of the admins, checked on the server on every request to the admin routes under `{basePath}/admin/`. With the list empty those routes do not exist and answer 404 for every method; a user whose id is not listed gets the same 404. Admin status is never read from a token, and the list never reaches the browser. Changing it needs a deploy. A signed-in user can read their own id as `user.id` in the answer of `GET {basePath}/me`.",
     sources: ["ARC-0004", "ARC-0046", "REQ-0098"],
+  },
+  {
+    name: "hub.enabled",
+    type: "boolean",
+    required: false,
+    default: false,
+    defaultText: "false",
+    limitsText:
+      "true or false; true needs exactly one provider in providers and an appId that is not a URL origin, such as my-hub",
+    doc: "Hub mode: this deployment also becomes a small OpenID provider that other Evo Auth apps sign in through, so each sign-in provider is set up once. Off by default, and with it off nothing changes. With it on, `appId` must be set to a name that is not a URL origin, so the hub's own access tokens and the id_tokens it gives apps never share an audience, and `providers` must list exactly one provider until the hub's sign-in chooser page exists.",
+    sources: ["ARC-0050", "REQ-0105", "REQ-0112"],
+  },
+  {
+    name: "hub.allowedClients",
+    type: "string[]",
+    format: "hubClient",
+    required: false,
+    derivedDefault: "emptyList",
+    defaultText: "[] (no site may use the hub)",
+    limitsText:
+      "a list of entries, each an exact https origin (scheme, host and port only, written as a URL parser writes it back), an exact http origin on localhost or 127.0.0.1, https://*.<domain> where the star is the whole first label and stands for exactly one label (no port), or exactly http://localhost or http://127.0.0.1, which match that host on any port",
+    doc: "The sites that may sign in through the hub, by origin. An app's client id is its own origin, so an app needs no registration at the hub; the hub accepts a sign-in request only from a client listed here, and never from its own origin, whatever the list says. Empty by default, which refuses every site: without the list any site could use the hub's provider apps to sign people in and receive their identity. Read only when `hub.enabled` is true.",
+    sources: ["ARC-0050", "REQ-0106", "REQ-0112"],
   },
   {
     name: "providers",

@@ -41,6 +41,8 @@ const REQ_0020: Record<string, readonly string[]> = {
   // actorUserId? from review 11 (ARC-0045): the admin who made the change, on events an admin route wrote.
   // provider? and providerUserId? from review 11 section D (ARC-0048): the account of account_linked and account_unlinked.
   authEvents: ["type", "userId?", "sessionId?", "reason?", "actorUserId?", "provider?", "providerUserId?", "at", "expiresAt"],
+  // The hub's one-time codes (ARC-0052): a new table.
+  authCodes: ["codeHash", "clientId", "redirectUri", "codeChallenge", "nonce", "userId", "authTime", "expiresAt"],
 };
 
 /** ARC-0005's indexes, with ARC-0045's admin indexes, the search's among them; every table also has Convex's own creation-time index. */
@@ -56,6 +58,7 @@ const ARC_0005_INDEXES: Record<string, Record<string, readonly string[]>> = {
   rateLimits: { by_key: ["key"], by_expiresAt: ["expiresAt"] },
   cleanupJobs: { by_key: ["key"] },
   authEvents: { by_at: ["at"], by_userId: ["userId"], by_userId_actorUserId: ["userId", "actorUserId"], by_expiresAt: ["expiresAt"] },
+  authCodes: { by_codeHash: ["codeHash"], by_expiresAt: ["expiresAt"] },
 };
 
 function exported(table: string): { fields: string[]; indexes: Record<string, string[]> } {
@@ -124,6 +127,8 @@ describe("component boundary", () => {
         "recordEvent",
         "linkAccount",
         "unlinkAccount",
+        "issueAuthCode",
+        "redeemAuthCode",
       ].map((name) => [name, "public mutation" as const]),
     ),
     queries: Object.fromEntries(
@@ -131,7 +136,9 @@ describe("component boundary", () => {
         (name) => [name, "public query" as const],
       ),
     ),
-    jobs: Object.fromEntries(["cleanupBatch", "sweepRateLimits", "sweepAuthEvents", "sweepSessions"].map((name) => [name, "internal mutation" as const])),
+    jobs: Object.fromEntries(
+      ["cleanupBatch", "sweepRateLimits", "sweepAuthEvents", "sweepSessions", "sweepAuthCodes"].map((name) => [name, "internal mutation" as const]),
+    ),
   };
 
   function kind(value: Any): string | null {
@@ -280,7 +287,7 @@ describe("committed _generated files", () => {
         (expected[name] ??= {})[exportName] = [`${value.isMutation ? "mutation" : "query"} internal`, normal(typeOf(JSON.parse(value.exportArgs())))];
       }
     }
-    expect(Object.keys(expected.mutations ?? {}).length).toBe(16);
+    expect(Object.keys(expected.mutations ?? {}).length).toBe(18);
     expect(Object.keys(expected.queries ?? {}).length).toBe(9);
     expect(generatedFunctions()).toEqual(expected);
   });

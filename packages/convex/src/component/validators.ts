@@ -100,6 +100,17 @@ export const tableFields = {
     at: v.number(),
     expiresAt: v.number(),
   },
+  // The hub's one-time codes (ARC-0052): a new table, so a deployment written before it needs no backfill.
+  authCodes: {
+    codeHash: v.string(),
+    clientId: v.string(),
+    redirectUri: v.string(),
+    codeChallenge: v.string(),
+    nonce: v.string(),
+    userId: v.string(),
+    authTime: v.number(),
+    expiresAt: v.number(),
+  },
 } as const;
 
 /** A user row as a hook receives it: the stored fields with the document id and creation time. */
@@ -150,6 +161,15 @@ export const signInProfile = v.object({
   emailVerified: v.optional(v.boolean()),
 });
 
+/** What an authorize request binds a hub code to: the hash of the code, never the code (ARC-0052). */
+export const authCodeGrant = v.object({
+  codeHash: v.string(),
+  clientId: v.string(),
+  redirectUri: v.string(),
+  codeChallenge: v.string(),
+  nonce: v.string(),
+});
+
 /** The session named in uat, with its verified candidates, for sign-in to replace. */
 export const replacedSession = v.object({ sessionId: v.string(), candidates: v.array(candidate) });
 
@@ -176,7 +196,9 @@ export type TablesAgreeWithCore = Assert<
         ? Agrees<FieldsOf<"rateLimits">, TableFields["rateLimits"]> extends true
           ? Agrees<FieldsOf<"cleanupJobs">, TableFields["cleanupJobs"]> extends true
             ? Agrees<FieldsOf<"authEvents">, TableFields["authEvents"]> extends true
-              ? Equal<keyof typeof tableFields, TableName>
+              ? Agrees<FieldsOf<"authCodes">, TableFields["authCodes"]> extends true
+                ? Equal<keyof typeof tableFields, TableName>
+                : false
               : false
             : false
           : false

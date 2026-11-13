@@ -29,3 +29,8 @@ export const sweepSessions = internalMutation({
   args: operationContext,
   handler: (ctx, { settings, hooks }) => flows.sweepSessions(mutationTransaction(ctx, settings, hooks)),
 });
+
+export const sweepAuthCodes = internalMutation({
+  args: operationContext,
+  handler: (ctx, { settings, hooks }) => flows.sweepAuthCodes(mutationTransaction(ctx, settings, hooks)),
+});
