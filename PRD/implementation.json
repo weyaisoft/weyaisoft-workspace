@@ -1936,8 +1936,8 @@
         {
           "id": "ARC-0010",
           "relation": "implements",
-          "reviewed_revision": 14,
-          "review_note": "Read ARC-0010 r14: review 11 adds the admin routes, POST /account/unlink and intent=link to the route table. This item is implemented and stays as built; the change is built by the review 11 tasks (IMP-0057 to IMP-0063), which name the files they change."
+          "reviewed_revision": 15,
+          "review_note": "Read ARC-0010 r15 (records pass 14): the link start is its own route, POST {basePath}/{provider}/link, and a provider start with intent=link is 400 invalid_request (review 11 section F). No change needed here."
         },
         {
           "id": "ARC-0026",
@@ -4142,8 +4142,8 @@
         {
           "id": "ARC-0010",
           "relation": "implements",
-          "reviewed_revision": 14,
-          "review_note": "Read ARC-0010 r14: review 11 adds the admin routes, POST /account/unlink and intent=link to the route table. This item is implemented and stays as built; the change is built by the review 11 tasks (IMP-0057 to IMP-0063), which name the files they change."
+          "reviewed_revision": 15,
+          "review_note": "Read ARC-0010 r15 (records pass 14): the link start is its own route, POST {basePath}/{provider}/link, and a provider start with intent=link is 400 invalid_request (review 11 section F). No change needed here."
         },
         {
           "id": "ARC-0012",
@@ -6084,8 +6084,8 @@
         {
           "id": "REQ-0065",
           "relation": "implements",
-          "reviewed_revision": 6,
-          "review_note": "Read REQ-0065 r6: review 11 puts linking, unlinking and the admin ban, unban and delete behind reverification and gives each provider kind its own prompt. This item is implemented and stays as built; the change is built by the review 11 tasks (IMP-0057 to IMP-0063), which name the files they change."
+          "reviewed_revision": 7,
+          "review_note": "Read REQ-0065 r7 (records pass 14): only the reverify callback sets lastVerifiedAt to a time, and a completed link clears it (review 11 section F point 2). No change needed here."
         },
         {
           "id": "REQ-0007",
@@ -11915,8 +11915,8 @@
         {
           "id": "REQ-0065",
           "relation": "verifies",
-          "reviewed_revision": 6,
-          "review_note": "Read REQ-0065 r6: review 11 puts linking, unlinking and the admin ban, unban and delete behind reverification and gives each provider kind its own prompt. This item is implemented and stays as built; the change is built by the review 11 tasks (IMP-0057 to IMP-0063), which name the files they change."
+          "reviewed_revision": 7,
+          "review_note": "Read REQ-0065 r7 (records pass 14): only the reverify callback sets lastVerifiedAt to a time, and a completed link clears it (review 11 section F point 2). No change needed here."
         }
       ],
       "history": [
@@ -13235,8 +13235,8 @@
         {
           "id": "REQ-0065",
           "relation": "verifies",
-          "reviewed_revision": 6,
-          "review_note": "Read REQ-0065 r6: review 11 puts linking, unlinking and the admin ban, unban and delete behind reverification and gives each provider kind its own prompt. This item is implemented and stays as built; the change is built by the review 11 tasks (IMP-0057 to IMP-0063), which name the files they change."
+          "reviewed_revision": 7,
+          "review_note": "Read REQ-0065 r7 (records pass 14): only the reverify callback sets lastVerifiedAt to a time, and a completed link clears it (review 11 section F point 2). No change needed here."
         },
         {
           "id": "REQ-0055",
@@ -14460,8 +14460,8 @@
         {
           "id": "REQ-0065",
           "relation": "verifies",
-          "reviewed_revision": 6,
-          "review_note": "Read REQ-0065 r6: review 11 puts linking, unlinking and the admin ban, unban and delete behind reverification and gives each provider kind its own prompt. This item is implemented and stays as built; the change is built by the review 11 tasks (IMP-0057 to IMP-0063), which name the files they change."
+          "reviewed_revision": 7,
+          "review_note": "Read REQ-0065 r7 (records pass 14): only the reverify callback sets lastVerifiedAt to a time, and a completed link clears it (review 11 section F point 2). No change needed here."
         },
         {
           "id": "REQ-0007",
@@ -19728,8 +19728,8 @@
         {
           "id": "ARC-0010",
           "relation": "implements",
-          "reviewed_revision": 14,
-          "review_note": "Read ARC-0010 r14: review 11 adds the admin routes, POST /account/unlink and intent=link to the route table. This item is implemented and stays as built; the change is built by the review 11 tasks (IMP-0057 to IMP-0063), which name the files they change."
+          "reviewed_revision": 15,
+          "review_note": "Read ARC-0010 r15 (records pass 14): the link start is its own route, POST {basePath}/{provider}/link, and a provider start with intent=link is 400 invalid_request (review 11 section F). No change needed here."
         },
         {
           "id": "ARC-0011",

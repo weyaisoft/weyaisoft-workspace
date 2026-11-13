@@ -4783,10 +4783,10 @@
     },
     {
       "id": "REQ-0065",
-      "revision": 6,
+      "revision": 7,
       "kind": "requirement",
       "title": "Reverification before account deletion",
-      "description": "POST {basePath}/account/delete succeeds only when the session's lastVerifiedAt is set and within reverification.maxAgeSeconds (default 600); a new session starts with it unset, so a session fresh from sign-in is refused (review 4 ruling 2). Otherwise it returns 403 reverification_required; the UI sends the user through the provider again with intent reverify and then asks for one more confirm click before it retries (REQ-0028). Reverification start verifies the MAC of each refresh value naming the session in uat and passes the valid ones to one named storage operation (REQ-0081); it accepts a current-generation token whose nonce hash the row holds, or the previous one inside the grace window; any valid superseded token is reuse and revokes the session, even beside a live one (REQ-0009, review 7 ruling A); with no valid candidate it refuses and makes no storage call. It rotates and issues nothing. It sends prompt=select_account to GitHub, so the round trip is not completely silent. The callback refuses a GitHub account that is not linked to the session's user and leaves the session untouched. On success it stamps lastVerifiedAt on the existing session and neither replaces nor revokes it (REQ-0007); only this callback sets lastVerifiedAt, and only when its authorize request carried prompt=select_account. Review 3 calls the stamp reverifiedAt; the records keep the name lastVerifiedAt. The check reads the session row, not a token claim: Clerk's fva claim changes every minute, and Convex had to strip it to stop queries re-running. Review 1 applies reverification to account deletion and names no other action; review 11 also puts behind it Connect account and unlinking (REQ-0096) and the admin ban, unban and delete (REQ-0099), each with the same flow (REQ-0028). Reverification is only as strong as the user's GitHub session. A script on the app origin can still navigate the browser to reverification; the account picker then needs a real click on github.com, so this limits script injection but does not defeat it (REQ-0082). Check: at reverify start, a superseded token with a valid MAC outside the grace window revokes the session, and junk alone makes no storage call; a callback with an unlinked GitHub account changes nothing; a successful reverification keeps the session id and updates lastVerifiedAt; the authorize URL carries prompt=select_account; a session fresh from sign-in is refused by account deletion with reverification_required. Review 11 A7: the prompt is the provider's own (prompt=select_account for github(), prompt=login with max_age=0 for oidc(), none for oauth2(), REQ-0097), and the sealed intent reverify, not a particular prompt value, is what allows lastVerifiedAt to be set; the callback refuses a provider account that is not linked to the session's user, whichever provider it is.",
+      "description": "POST {basePath}/account/delete succeeds only when the session's lastVerifiedAt is set and within reverification.maxAgeSeconds (default 600); a new session starts with it unset, so a session fresh from sign-in is refused (review 4 ruling 2). Otherwise it returns 403 reverification_required; the UI sends the user through the provider again with intent reverify and then asks for one more confirm click before it retries (REQ-0028). Reverification start verifies the MAC of each refresh value naming the session in uat and passes the valid ones to one named storage operation (REQ-0081); it accepts a current-generation token whose nonce hash the row holds, or the previous one inside the grace window; any valid superseded token is reuse and revokes the session, even beside a live one (REQ-0009, review 7 ruling A); with no valid candidate it refuses and makes no storage call. It rotates and issues nothing. It sends prompt=select_account to GitHub, so the round trip is not completely silent. The callback refuses a GitHub account that is not linked to the session's user and leaves the session untouched. On success it stamps lastVerifiedAt on the existing session and neither replaces nor revokes it (REQ-0007); only this callback sets lastVerifiedAt to a time, and only when its authorize request carried prompt=select_account; a completed link (REQ-0096) clears it, so one reverification covers one link (review 11 section F point 2). Review 3 calls the stamp reverifiedAt; the records keep the name lastVerifiedAt. The check reads the session row, not a token claim: Clerk's fva claim changes every minute, and Convex had to strip it to stop queries re-running. Review 1 applies reverification to account deletion and names no other action; review 11 also puts behind it Connect account and unlinking (REQ-0096) and the admin ban, unban and delete (REQ-0099), each with the same flow (REQ-0028). Reverification is only as strong as the user's GitHub session. A script on the app origin can still navigate the browser to reverification; the account picker then needs a real click on github.com, so this limits script injection but does not defeat it (REQ-0082). Check: at reverify start, a superseded token with a valid MAC outside the grace window revokes the session, and junk alone makes no storage call; a callback with an unlinked GitHub account changes nothing; a successful reverification keeps the session id and updates lastVerifiedAt; the authorize URL carries prompt=select_account; a session fresh from sign-in is refused by account deletion with reverification_required. Review 11 A7: the prompt is the provider's own (prompt=select_account for github(), prompt=login with max_age=0 for oidc(), none for oauth2(), REQ-0097), and the sealed intent reverify, not a particular prompt value, is what allows lastVerifiedAt to be set; the callback refuses a provider account that is not linked to the session's user, whichever provider it is.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -4886,6 +4886,10 @@
         {
           "revision": 6,
           "summary": "Review 11 A6, A7, B3 and addendum B8 (BRN-0074 to BRN-0076): reverification also guards linking, unlinking and the admin ban, unban and delete, and each provider kind sends its own reauthentication prompt (REQ-0097)."
+        },
+        {
+          "revision": 7,
+          "summary": "Records pass 14, lead addition: review 11 section F point 2. Only the reverify callback sets lastVerifiedAt to a time; a completed link clears it, as merged in 143b769 (packages/core/src/storage/flows/link.ts)."
         }
       ],
       "evidence": []
@@ -7406,8 +7410,8 @@
         {
           "id": "REQ-0065",
           "relation": "derives_from",
-          "reviewed_revision": 6,
-          "review_note": "Read REQ-0065 r6: linking and unlinking sit behind the reverification of REQ-0065."
+          "reviewed_revision": 7,
+          "review_note": "Read REQ-0065 r7 (records pass 14): only the reverify callback sets lastVerifiedAt to a time, and a completed link clears it (review 11 section F point 2). No change needed here."
         }
       ],
       "evidence": [],
@@ -7490,8 +7494,8 @@
         {
           "id": "REQ-0065",
           "relation": "derives_from",
-          "reviewed_revision": 6,
-          "review_note": "Read REQ-0065 r6: extends REQ-0065's reverification to the new provider kinds."
+          "reviewed_revision": 7,
+          "review_note": "Read REQ-0065 r7 (records pass 14): only the reverify callback sets lastVerifiedAt to a time, and a completed link clears it (review 11 section F point 2). No change needed here."
         },
         {
           "id": "REQ-0093",
@@ -7638,8 +7642,8 @@
         {
           "id": "REQ-0065",
           "relation": "derives_from",
-          "reviewed_revision": 6,
-          "review_note": "Read REQ-0065 r6: ban, unban and delete use the reverification of REQ-0065."
+          "reviewed_revision": 7,
+          "review_note": "Read REQ-0065 r7 (records pass 14): only the reverify callback sets lastVerifiedAt to a time, and a completed link clears it (review 11 section F point 2). No change needed here."
         },
         {
           "id": "REQ-0017",

@@ -1221,10 +1221,10 @@
     },
     {
       "id": "ARC-0010",
-      "revision": 14,
+      "revision": 15,
       "kind": "interface",
       "title": "Fetch handler and route table",
-      "description": "auth.handler(request: Request, context: { storage: StorageAdapter; connectionAddress?: ConnectionAddress }): Promise<Response> is the one entry (review 10 section 10). Order for every request: the wiring check, context.storage present, runs first and rejects with a TypeError instead of answering, because a missing storage is a wiring fault, not a request; set Cache-Control: private, no-store and Vary: Cookie on the response being built (the JWKS route overrides it); resolve the client address (ARC-0012, which refuses in proxy mode without the secret, and without a proxy secret reads context.connectionAddress and refuses as unavailable when it is missing); match the path under basePath; refuse an unknown path (404 not_found) or a method not in the table (405 method_not_allowed, with an Allow header listing the path's methods); for every POST compare Origin with allowedOrigins and refuse a missing, null or unlisted one (403) before reading the body or any cookie; then run the route, which counts its buckets as ARC-0011 says: a request carrying nothing to check, including one whose refresh values all fail the MAC check, and a request refused by the Origin check count toward no bucket, and the callback_refusal bucket counts only refusals after the oauth cookie opened, that is after openFlow returned the attempt, so a wrong query state never counts (finding N2). The handshake, POST /token, POST /signout and reverify start have no per-address bucket (review 8 ruling Q1): junk makes no storage call and counts nowhere; a candidate whose MAC verifies is always read and its outcome is acted on in full (a live match rotates under the per-session success limit (session_refresh), reuse revokes, any other refusal gets the generic refusal); nothing shared can be tripped, so a caller on the same public address cannot switch off reuse detection or block another user's refresh. There is no CORS: OPTIONS gets 405 method_not_allowed with the Allow header. Routes, as method path: auth, Origin check, buckets, result. GET /:provider/start?redirect=&intent=: none, no, no bucket for a plain start (only redirect_fallback_site, then redirect_fallback, when it refuses a redirect) and, with intent=reverify, no bucket either, and no storage call without a refresh candidate whose MAC verifies, 302 to the provider with the sealed oauth cookie; nothing is stored (ARC-0009). GET /:provider/callback: sealed oauth cookie and state, no, callback_refusal per address once the oauth cookie opened and sign_in_account per account (none without an oauth cookie), 303 to the sealed redirect with the three cookies set and the oauth cookie cleared (ARC-0034). GET /handshake?redirect=: a refresh value whose MAC verifies for the session in uat and which the matcher accepts (ARC-0032, ARC-0008), no, session_refresh only, none for junk only, 307 (ARC-0027); HEAD gets 405 method_not_allowed with Allow: GET and a prefetch gets the prefetch refusal of ARC-0027. POST /token: a refresh value whose MAC verifies for the session in uat and which the matcher accepts, yes, session_refresh only, none for junk only, 200 {accessToken, expiresAt} with the session, refresh and uat cookies, expiresAt being milliseconds since the epoch, exp x 1000 (ARC-0034, review 10 section 9 ruling 3). POST /signout: a refresh value whose MAC verifies for the session in uat if present, yes, no bucket, 200; signOut takes the session id and the verified candidates and revokes only on a live match (sign_out) or reuse (refresh_reuse) (ARC-0008) and otherwise revokes nothing; either way the session cookie is cleared, the product's own refresh cookie (host-only: Path={basePath}, no Domain) is expired and uat becomes 0 (ARC-0032). A valid MAC on a superseded generation is reuse at the handshake, POST {basePath}/token, sign-out, reverification start and sign-in alike, even beside a live token (review 7 ruling A), and the session is revoked as refresh_reuse; a value whose MAC fails is junk, makes no storage call, counts toward no bucket and revokes nothing (review 7 ruling B); junk still costs one HTTP action call, which is host-level abuse the product does not try to solve. GET /me and GET /sessions: Bearer plus storage check, no, self_read per address only with a Bearer token, 200 JSON (ARC-0022). POST /sessions/revoke, POST /sessions/revoke-all and POST /account/delete: Bearer plus storage check, yes, self_service per session, 200 JSON, revoke-all with the signed-out cookies (ARC-0022, ARC-0037, review 10 section 19 ruling 1). GET /.well-known/jwks.json: none, no, none, 200 with Cache-Control: public, max-age=300 (ARC-0007). There is no GET /session. Failures use the one refusal of ARC-0026: JSON {error: code} with 400, 401, 403, 404, 405, 429 or 503 for fetch and POST routes, each code with the status ARC-0026 pins for it, every 401 carrying WWW-Authenticate: Bearer realm=\"evo-auth\" and every 405 an Allow header; GET navigation routes redirect to signInUrl with error=code instead, never echoing input; the handshake's prefetch refusal is the one exception, since a prefetch is not a navigation, and it gets the 400 of ARC-0027. A terminal refresh failure (junk only, nothing matched, a newer generation, reuse, ended session) clears the session and refresh cookies and sets uat to 0; a transient one (rate limited, signing or storage failure) sets no cookie. Every 429, the marked handshake 307 included, carries Retry-After with the seconds until the bucket's window ends. Header constraint (review 10 section 7 ruling B, quoted): \"No endpoint decision reads Sec-Fetch-Mode, Accept, Accept-Language or User-Agent. User-Agent, where it is stored for the sessions list, is display text only. Behind the proxy, an absent Sec-Fetch-Dest or Sec-Fetch-Site means the browser sent none.\" No response echoes a request header, because the proxy relays the upstream's response as it is. Behind the first-party proxy (ARC-0016) the prefetch marker arrives as sent, so the handshake's prefetch refusal fires there unchanged. The handler uses only Fetch types. Mounts: Convex HTTP actions through registerRoutes (ARC-0015) and TanStack Start through the proxy route (ARC-0016) are built and tested in phase 1; Hono, Bun, Deno and Node (through a small adapter) are documented handler mounts, each passing the connection address its runtime documents (Hono: { source: \"connection\", address: getConnInfo(c).remote.address ?? null }), and Next is documented as a proxy mount only (review 10 section 17 ruling 1). On Convex, registerRoutes calls auth.handler(request, { storage: <adapter over ctx and the component>, connectionAddress: convexClientAddress(metadata) }) (ARC-0015). As built (lead rulings from the handler's review): createAuth derives its keys lazily behind one promise and retries after a failure; paths are matched exactly, as the WHATWG URL parser normalises them, so dot segments are resolved before the handler sees the URL and none leaves basePath; a query on a route that reads none is not_found; refusals before the path match are JSON, on navigation paths too; proxy_refused is not logged; a callback signing failure sets none of the session, refresh or uat cookies and still clears the oauth cookie; the log events are handler.client_address_unavailable, handler.failed, token.nothing_matched, token.failed, signout.refused and signout.failed. Storage is never touched before the path match, the 404 and 405, and the Origin check. Review 11 adds the admin routes under {basePath}/admin/, in the table only when admins.userIds is not empty, with their order of checks (ARC-0046), the self-service route POST {basePath}/account/unlink and intent=link at a provider start (ARC-0048).",
+      "description": "auth.handler(request: Request, context: { storage: StorageAdapter; connectionAddress?: ConnectionAddress }): Promise<Response> is the one entry (review 10 section 10). Order for every request: the wiring check, context.storage present, runs first and rejects with a TypeError instead of answering, because a missing storage is a wiring fault, not a request; set Cache-Control: private, no-store and Vary: Cookie on the response being built (the JWKS route overrides it); resolve the client address (ARC-0012, which refuses in proxy mode without the secret, and without a proxy secret reads context.connectionAddress and refuses as unavailable when it is missing); match the path under basePath; refuse an unknown path (404 not_found) or a method not in the table (405 method_not_allowed, with an Allow header listing the path's methods); for every POST compare Origin with allowedOrigins and refuse a missing, null or unlisted one (403) before reading the body or any cookie; then run the route, which counts its buckets as ARC-0011 says: a request carrying nothing to check, including one whose refresh values all fail the MAC check, and a request refused by the Origin check count toward no bucket, and the callback_refusal bucket counts only refusals after the oauth cookie opened, that is after openFlow returned the attempt, so a wrong query state never counts (finding N2). The handshake, POST /token, POST /signout and reverify start have no per-address bucket (review 8 ruling Q1): junk makes no storage call and counts nowhere; a candidate whose MAC verifies is always read and its outcome is acted on in full (a live match rotates under the per-session success limit (session_refresh), reuse revokes, any other refusal gets the generic refusal); nothing shared can be tripped, so a caller on the same public address cannot switch off reuse detection or block another user's refresh. There is no CORS: OPTIONS gets 405 method_not_allowed with the Allow header. Routes, as method path: auth, Origin check, buckets, result. GET /:provider/start?redirect=&intent=: none, no, no bucket for a plain start (only redirect_fallback_site, then redirect_fallback, when it refuses a redirect) and, with intent=reverify, no bucket either, and no storage call without a refresh candidate whose MAC verifies, 302 to the provider with the sealed oauth cookie; nothing is stored (ARC-0009). GET /:provider/callback: sealed oauth cookie and state, no, callback_refusal per address once the oauth cookie opened and sign_in_account per account (none without an oauth cookie), 303 to the sealed redirect with the three cookies set and the oauth cookie cleared (ARC-0034). GET /handshake?redirect=: a refresh value whose MAC verifies for the session in uat and which the matcher accepts (ARC-0032, ARC-0008), no, session_refresh only, none for junk only, 307 (ARC-0027); HEAD gets 405 method_not_allowed with Allow: GET and a prefetch gets the prefetch refusal of ARC-0027. POST /token: a refresh value whose MAC verifies for the session in uat and which the matcher accepts, yes, session_refresh only, none for junk only, 200 {accessToken, expiresAt} with the session, refresh and uat cookies, expiresAt being milliseconds since the epoch, exp x 1000 (ARC-0034, review 10 section 9 ruling 3). POST /signout: a refresh value whose MAC verifies for the session in uat if present, yes, no bucket, 200; signOut takes the session id and the verified candidates and revokes only on a live match (sign_out) or reuse (refresh_reuse) (ARC-0008) and otherwise revokes nothing; either way the session cookie is cleared, the product's own refresh cookie (host-only: Path={basePath}, no Domain) is expired and uat becomes 0 (ARC-0032). A valid MAC on a superseded generation is reuse at the handshake, POST {basePath}/token, sign-out, reverification start and sign-in alike, even beside a live token (review 7 ruling A), and the session is revoked as refresh_reuse; a value whose MAC fails is junk, makes no storage call, counts toward no bucket and revokes nothing (review 7 ruling B); junk still costs one HTTP action call, which is host-level abuse the product does not try to solve. GET /me and GET /sessions: Bearer plus storage check, no, self_read per address only with a Bearer token, 200 JSON (ARC-0022). POST /sessions/revoke, POST /sessions/revoke-all and POST /account/delete: Bearer plus storage check, yes, self_service per session, 200 JSON, revoke-all with the signed-out cookies (ARC-0022, ARC-0037, review 10 section 19 ruling 1). GET /.well-known/jwks.json: none, no, none, 200 with Cache-Control: public, max-age=300 (ARC-0007). There is no GET /session. Failures use the one refusal of ARC-0026: JSON {error: code} with 400, 401, 403, 404, 405, 429 or 503 for fetch and POST routes, each code with the status ARC-0026 pins for it, every 401 carrying WWW-Authenticate: Bearer realm=\"evo-auth\" and every 405 an Allow header; GET navigation routes redirect to signInUrl with error=code instead, never echoing input; the handshake's prefetch refusal is the one exception, since a prefetch is not a navigation, and it gets the 400 of ARC-0027. A terminal refresh failure (junk only, nothing matched, a newer generation, reuse, ended session) clears the session and refresh cookies and sets uat to 0; a transient one (rate limited, signing or storage failure) sets no cookie. Every 429, the marked handshake 307 included, carries Retry-After with the seconds until the bucket's window ends. Header constraint (review 10 section 7 ruling B, quoted): \"No endpoint decision reads Sec-Fetch-Mode, Accept, Accept-Language or User-Agent. User-Agent, where it is stored for the sessions list, is display text only. Behind the proxy, an absent Sec-Fetch-Dest or Sec-Fetch-Site means the browser sent none.\" No response echoes a request header, because the proxy relays the upstream's response as it is. Behind the first-party proxy (ARC-0016) the prefetch marker arrives as sent, so the handshake's prefetch refusal fires there unchanged. The handler uses only Fetch types. Mounts: Convex HTTP actions through registerRoutes (ARC-0015) and TanStack Start through the proxy route (ARC-0016) are built and tested in phase 1; Hono, Bun, Deno and Node (through a small adapter) are documented handler mounts, each passing the connection address its runtime documents (Hono: { source: \"connection\", address: getConnInfo(c).remote.address ?? null }), and Next is documented as a proxy mount only (review 10 section 17 ruling 1). On Convex, registerRoutes calls auth.handler(request, { storage: <adapter over ctx and the component>, connectionAddress: convexClientAddress(metadata) }) (ARC-0015). As built (lead rulings from the handler's review): createAuth derives its keys lazily behind one promise and retries after a failure; paths are matched exactly, as the WHATWG URL parser normalises them, so dot segments are resolved before the handler sees the URL and none leaves basePath; a query on a route that reads none is not_found; refusals before the path match are JSON, on navigation paths too; proxy_refused is not logged; a callback signing failure sets none of the session, refresh or uat cookies and still clears the oauth cookie; the log events are handler.client_address_unavailable, handler.failed, token.nothing_matched, token.failed, signout.refused and signout.failed. Storage is never touched before the path match, the 404 and 405, and the Origin check. Review 11 adds the admin routes under {basePath}/admin/, in the table only when admins.userIds is not empty, with their order of checks (ARC-0046), the self-service route POST {basePath}/account/unlink, and the link start, its own route POST {basePath}/{provider}/link beside start and callback (ARC-0048); a provider start with intent=link is refused with 400 invalid_request and sets no cookie (review 11 section F).",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -1422,6 +1422,10 @@
         {
           "revision": 14,
           "summary": "Review 11 (BRN-0074, BRN-0075): the route table gains the admin routes (ARC-0046), POST /account/unlink and intent=link at start (ARC-0048)."
+        },
+        {
+          "revision": 15,
+          "summary": "Records pass 14, lead addition: review 11 section F. The link start is its own route, POST {basePath}/{provider}/link, and a provider start with intent=link is 400 invalid_request, as merged in 143b769 (packages/core/src/handler/table.ts, packages/core/src/oauth/start.ts)."
         }
       ],
       "evidence": []
@@ -2076,8 +2080,8 @@
         {
           "id": "ARC-0010",
           "relation": "depends_on",
-          "reviewed_revision": 14,
-          "review_note": "Read ARC-0010 r14: review 11 adds the admin routes, POST /account/unlink and intent=link to the route table. This item was changed in the same pass for review 11; its latest history entry says how."
+          "reviewed_revision": 15,
+          "review_note": "Read ARC-0010 r15 (records pass 14): the link start is its own route, POST {basePath}/{provider}/link, and a provider start with intent=link is 400 invalid_request (review 11 section F). No change needed here."
         },
         {
           "id": "ARC-0013",
@@ -2253,8 +2257,8 @@
         {
           "id": "ARC-0010",
           "relation": "depends_on",
-          "reviewed_revision": 14,
-          "review_note": "Read ARC-0010 r14: review 11 adds the admin routes, POST /account/unlink and intent=link to the route table. No change needed here: the proxy forwards every path under basePath, the new routes included."
+          "reviewed_revision": 15,
+          "review_note": "Read ARC-0010 r15 (records pass 14): the link start is its own route, POST {basePath}/{provider}/link, and a provider start with intent=link is 400 invalid_request (review 11 section F). No change needed here."
         },
         {
           "id": "ARC-0012",
@@ -2404,8 +2408,8 @@
         {
           "id": "ARC-0010",
           "relation": "depends_on",
-          "reviewed_revision": 14,
-          "review_note": "Read ARC-0010 r14: review 11 adds the admin routes, POST /account/unlink and intent=link to the route table. No change needed here: the provider's token handling is the same for the new routes."
+          "reviewed_revision": 15,
+          "review_note": "Read ARC-0010 r15 (records pass 14): the link start is its own route, POST {basePath}/{provider}/link, and a provider start with intent=link is 400 invalid_request (review 11 section F). No change needed here."
         },
         {
           "id": "ARC-0021",
@@ -3646,8 +3650,8 @@
         {
           "id": "ARC-0010",
           "relation": "depends_on",
-          "reviewed_revision": 14,
-          "review_note": "Read ARC-0010 r14: review 11 adds the admin routes, POST /account/unlink and intent=link to the route table. No change needed here: the test layers stay; the new routes' tests are TST-0087 to TST-0089 and TST-0093."
+          "reviewed_revision": 15,
+          "review_note": "Read ARC-0010 r15 (records pass 14): the link start is its own route, POST {basePath}/{provider}/link, and a provider start with intent=link is 400 invalid_request (review 11 section F). No change needed here."
         },
         {
           "id": "ARC-0015",
@@ -4199,8 +4203,8 @@
         {
           "id": "ARC-0010",
           "relation": "depends_on",
-          "reviewed_revision": 14,
-          "review_note": "Read ARC-0010 r14: review 11 adds the admin routes, POST /account/unlink and intent=link to the route table. This item was changed in the same pass for review 11; its latest history entry says how."
+          "reviewed_revision": 15,
+          "review_note": "Read ARC-0010 r15 (records pass 14): the link start is its own route, POST {basePath}/{provider}/link, and a provider start with intent=link is 400 invalid_request (review 11 section F). No change needed here."
         }
       ],
       "history": [
@@ -5187,8 +5191,8 @@
         {
           "id": "REQ-0065",
           "relation": "implements",
-          "reviewed_revision": 6,
-          "review_note": "Read REQ-0065 r6: review 11 puts linking, unlinking and the admin ban, unban and delete behind reverification and gives each provider kind its own prompt. This item was changed in the same pass for review 11; its latest history entry says how."
+          "reviewed_revision": 7,
+          "review_note": "Read REQ-0065 r7 (records pass 14): only the reverify callback sets lastVerifiedAt to a time, and a completed link clears it (review 11 section F point 2). No change needed here."
         },
         {
           "id": "REQ-0007",
@@ -6279,8 +6283,8 @@
         {
           "id": "ARC-0010",
           "relation": "depends_on",
-          "reviewed_revision": 14,
-          "review_note": "Read ARC-0010 r14: the route table and handler."
+          "reviewed_revision": 15,
+          "review_note": "Read ARC-0010 r15 (records pass 14): the link start is its own route, POST {basePath}/{provider}/link, and a provider start with intent=link is 400 invalid_request (review 11 section F). No change needed here."
         },
         {
           "id": "ARC-0011",
@@ -6905,8 +6909,8 @@
         {
           "id": "ARC-0010",
           "relation": "depends_on",
-          "reviewed_revision": 14,
-          "review_note": "Read ARC-0010 r14: the route table the three routes join."
+          "reviewed_revision": 15,
+          "review_note": "Read ARC-0010 r15 (records pass 14): the link start is its own route, POST {basePath}/{provider}/link, and a provider start with intent=link is 400 invalid_request (review 11 section F). No change needed here."
         },
         {
           "id": "ARC-0011",
