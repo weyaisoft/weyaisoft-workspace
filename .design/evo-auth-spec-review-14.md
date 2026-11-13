@@ -1,0 +1,272 @@
+<!-- trace: BRN-0002 BRN-0003 BRN-0034 REQ-0002 -->
+# EVO_AUTH spec: answers to review 14
+
+The spec author's rulings of 2026-11-13 on what is built after phase 2. The owner changed the direction that day (DEC-0012). His words: "this isnt just about my apps i already highlighted i might opensource this so having a complete product is probably the best route and prevents work further down the line dont you think? push back if you disagree", then "lets think about it another way then what if i wanted to SaaS this?". The lead asked: "Do you want it designed so a hosted service stays possible, without committing to running one? My default is yes." He answered: "yes". Review 13 section 20's "phase 3 waits for a project that needs it" no longer holds.
+
+The lead asked five things: (A) organisations, roles, permissions and invitations; (B) what to reserve so that several isolated apps on one server is an addition and not a rewrite; (C) passkeys; (D) a Google preset; (E) the order, the review level, the owner's checks and the risks. This file records the author's reply as given, in the author's order. The author read the built code (storage, token, provider and config shapes) and checked Clerk's `o` claim, Google's OpenID Connect reference and Playwright's release notes online that day.
+
+The author agrees with the direction and with the order: Google, then passkeys, then organisations. One addition goes first: three small changes to code that is already built (section 1). Each would break existing users if it waited until after a public release.
+
+No hosted service, customer dashboard, billing or company single sign-on is built. Email sign-in needs a mail-sending account, which is the owner's call and was not asked for.
+
+## 1. Several isolated apps on one server (B)
+
+**One process (or one `createServer`) and one file per app already isolates, and a hosting layer would sit above.** The built code already supports it:
+
+- storage arrives per request (`handler(request, {storage})`);
+- secrets are an object passed to `createAuth`, not read from the environment inside;
+- core's only module-level state is weak-keyed caches and constants.
+
+So a host that maps each origin to its own config, secrets and storage needs no tenant column, no tenant parameter in the storage contract and no change to ids. Confidence: 80%.
+
+**Change now, before any public release:**
+
+1. **Access-token verifier.** It refuses any claim it does not know (`packages/core/src/tokens/verify.ts:171-172`). Adding `o` would then break every older verifier. In the phase 2 layout the server and the app are separate deployments, so their versions will drift. The fix: version 1 verifiers ignore unknown claims and keep checking every claim they do know, and `v` stays the switch for a real breaking change. JWT's own standard (RFC 7519) says claims not understood are ignored. Stricter review. Confidence: 85%.
+2. **`checkPublicConfig` in React.** It refuses unknown fields, and provider entries holding anything beyond `id` and `label` (`packages/react/src/provider/config.ts:57`, `:66-68`). Passkeys will add a field. The fix: ignore unknown fields and keep checking known ones. Confidence: 75%. This bites less often than the verifier, because core and react usually ship together in one app, but pnpm can leave them at different versions.
+3. **An isolation test.** Two `createAuth` instances in one process, with different config, secrets and storage, share no sessions, rate limits or keys. Confidence: 80%.
+
+**Reserve now in the architecture, with no code:**
+
+- **One app is one origin. Apps never share a host by path.** `__Host-` cookies require `Path=/`, so two apps on one host would share cookies.
+- **Issuer, audience and keys are per app.** The issuer (publicUrl) and audience (appId) are unique to each app, and each app has its own signing key set. Key ids are thumbprints, so they never collide.
+- **Ids are unique within an app only.** Nothing may assume they are unique across apps.
+- **Webhook endpoints get an `events` list later.** An endpoint without one receives only the three user events. That makes organisation events opt-in, so older receivers never see them, which matters because `verifyWebhook` refuses unknown types (`packages/core/src/webhooks/index.ts:235-250`).
+- **On Convex, one deployment or component instance per app.**
+
+## 2. Google preset (D)
+
+Google needs four things beyond a named factory and docs:
+
+1. **Reverification.** `oidc()` sends `prompt=login` and `max_age=0` (`oidc.ts:216-219`). Google's OpenID reference lists only `none`, `consent` and `select_account` for `prompt`, and does not list `max_age` (checked by the author that day). The author expects Google to refuse `prompt=login`, and has not confirmed it. `google()` should send only `prompt=select_account`, as `github()` does. A missing `auth_time` already passes (`id-token.ts:205-209`).
+   - The consequence: a Google reverification confirms which account, but does not force a fresh login. The docs should say so, and that passkey reverification is the strong one.
+   - Confidence: 80%.
+2. **Issuer.** Google says `iss` is "always `https://accounts.google.com` or `accounts.google.com`". `google()` should accept both, through an internal list and not a public option. Confidence: 75%.
+3. **Login.** Google sends no `preferred_username`, so `google()` should map login to email through `oidc()`'s existing `profile` option. It stays display only. Confidence: 85%.
+4. **Optional `hostedDomain`.** It sends `hd` and refuses an id_token whose `hd` claim is not that domain. Google says to check the claim and never the email domain. A company app restricting sign-in to its own domain is a normal use, and doing it wrong is a security hole. Confidence: 70%.
+
+Google requires the client secret even with PKCE. The owner's by-hand check needs a Google OAuth client in his own Google Cloud console.
+
+## 3. Passkeys (C)
+
+**How it fits:**
+
+- **It is not a Provider.** Provider's `kind` stays `oauth2 | oidc`. Passkeys get their own config block, `passkeys: { enabled, rpId? }`, and their own flows.
+  - `rpId` defaults to publicUrl's hostname and may be set to a parent domain.
+  - The expected origin is publicUrl's origin, matched exactly.
+  - Confidence: 85%.
+- **Add only, with no sign-up by passkey.** A signed-in user adds a passkey, and adding one uses up a recent reverification, exactly like linking: `link.ts` clears `lastVerifiedAt`, so one reverification covers one link. Clerk works the same way, and it avoids users who have no profile. Confidence: 80%.
+
+**The ceremonies:**
+
+- **Settings.**
+  - Registration: `residentKey: required`, `userVerification: required`, `attestation: none`.
+  - Algorithms: ES256 (-7) and RS256 (-257). Windows Hello still uses RS256 on many machines.
+  - Sign-in: a discoverable credential with an empty `allowCredentials` and `userVerification: required`.
+  - Ed25519 stays out until the Convex runtime is proven to support it.
+  - Confidence: 80%.
+- **Account rule.** A passkey sign-in finds the user by credential id only, through a SHA-256 hash index. It never uses email, and never the user handle alone. The user handle is the user's `_id`, and it is checked against the passkey's owner. Confidence: 90%.
+- **Challenges.**
+  - Each challenge is 32 random bytes in a short-lived cookie, sealed with the same AES-GCM sealing as the OAuth flow cookie.
+  - It is bound to its purpose (register, sign-in or reverify). For register and reverify it is also bound to the session id.
+  - It lasts 120 s and is cleared on use.
+  - Nothing is written to storage before a ceremony finishes, so unauthenticated options requests cost no writes, as with OAuth start. A replay would need the victim's HttpOnly cookie and the signed response together.
+  - Confidence: 80%.
+- **Sign counter.** If the stored and the returned counter are both non-zero and the returned one is not greater, refuse with the generic refusal and log `passkey.counter_regressed`. Synced passkeys report 0 and pass. Confidence: 85%.
+
+**Storage and rules:**
+
+- **A new `passkeys` table.** Fields: `userId`, `credentialId`, `credentialIdHash`, `publicKey` (COSE, base64url), `algorithm`, `signCount`, `transports`, `backupEligible`, `backedUp`, `name`, `createdAt`, `lastUsedAt`.
+  - Indexes: `by_userId`, and `by_credentialIdHash` as unique.
+  - Both adapters carry it. SQLite moves to schema version 2 through the existing migration, which is that machinery's first real use.
+- **Last sign-in method.** The "can't remove the last sign-in method" rule counts passkeys along with accounts.
+- **Removal, deletion and bans.** Removing a passkey needs a recent reverification. Deleting a user removes their passkeys through the cleanup chain. A ban blocks passkey sign-in like any other.
+- **Reverifying with a passkey.** The assertion is limited to the user's own credentials, with user verification required. Then the existing reverify flow stamps `lastVerifiedAt`, so it stays the only code that writes it.
+- **Events.** New auth events `passkey_added` and `passkey_removed`. Adding or removing a passkey also fires `user.updated` through the webhook slot, by the same rule as link and unlink.
+
+**Endpoints**, under the self-service origin and CSRF rules:
+
+- POST `{basePath}/passkeys/register/options` and `/register/verify`
+- POST `/signin/options` and `/signin/verify`, with a per-address bucket on verify
+- POST `/reverify/options` and `/reverify/verify`
+- GET `/passkeys`, PATCH `/passkeys/{id}` to rename, DELETE `/passkeys/{id}`
+
+**No new dependency.** Core gains three small pieces:
+
+- a minimal CBOR decoder: maps, arrays, integers, byte and text strings; length-capped; refusing indefinite lengths and duplicate keys;
+- COSE key import into WebCrypto for EC2 P-256 and RSA;
+- ECDSA DER-to-raw signature conversion.
+
+With `attestation: none` there is no certificate parsing. It is a few hundred lines, tested against vectors from the spec and against real credentials. Confidence: 75%. The risk is parser bugs, hence the stricter review.
+
+**On Convex**, verification runs in the HTTP action. Whether RSA (RSASSA-PKCS1-v1_5) and ECDSA verify work in the Convex runtime is unproven, so a spike settles that first.
+
+**React:**
+
+- `SignIn` shows "Sign in with a passkey" when passkeys are on and the browser has `PublicKeyCredential`.
+- `UserProfile` gets a Passkeys section: a list with name, when created, when last used, and synced or this device only; plus add, rename and remove.
+- A new `usePasskeys()` hook.
+- The reverify dialog offers a passkey when the user has one.
+- Convert base64url by hand and not with `parse*FromJSON`, which older Safari lacks.
+
+Mockups needed: the `UserProfile` Passkeys section, the `SignIn` button, and the passkeys block on the admin user page.
+
+**Admin and hub.** The admin user page lists passkeys, and an admin can remove one; the event records which admin did it. Passkeys live at the hub, and client apps see nothing new.
+
+**What the three-browser suite can prove.** The repo pins Playwright 1.65.0. Its `browserContext.credentials` virtual authenticator arrived in 1.61, and the release notes say it "works in all browsers".
+
+- It can prove: register, sign out, sign in with only the passkey, reverify, rename, remove and then be refused, refusal of a passkey made for another `rpId`, counter regression (the `signCount` option arrived in 1.64), and refusal for a banned or deleted user.
+- It cannot prove real platform authenticators (Windows Hello, iCloud Keychain, Google Password Manager), phone sign-in by QR code, or real user-verification prompts. Those go in the owner's check.
+
+**Stays out:** passkey autofill in the sign-in field, sign-up by passkey, attestation and authenticator-model names, telling the browser about deleted credentials, and Ed25519.
+
+## 4. Organisations (A)
+
+**Opt-in.** `organizations.enabled` defaults to false. While it is off nothing changes, and tokens carry no `o`.
+
+**Data model**, on both adapters, with SQLite schema version 3. Confidence: 80%.
+
+- `organizations`: `name`, `slug`, `imageUrl` (or null), `createdBy`, `createdAt`, `updatedAt`, `publicMetadata`, `privateMetadata`.
+  - The slug is lower case `a-z0-9-`, at most 40 characters.
+  - Indexes: `by_slug` (unique) and `by_creationTime`.
+- `memberships`: `organizationId`, `userId`, `role`, `createdAt`, `updatedAt`.
+  - Indexes: `by_organizationId_userId` (unique), `by_userId` and `by_organizationId`.
+- `invitations`: `organizationId`, `role`, `tokenHash` (unique), `invitedBy`, `createdAt`, `expiresAt`.
+  - A row is deleted when accepted or revoked, and a new sweep removes expired ones.
+- `sessions` gains `activeOrganizationId?`, and `users` gains `lastActiveOrganizationId?`.
+
+**Roles live in config, not the database.** Confidence: 80%.
+
+- `organizations.roles` maps each role to a label and permissions. The defaults are `admin` and `member`, and `creatorRole` defaults to `admin`.
+- Core fixes five system permissions: `org:profile:manage`, `org:profile:delete`, `org:memberships:read`, `org:memberships:manage` and `org:invitations:manage`.
+- App permissions are `feature:action` names: lower case, at most 48 characters, at most 32 per role.
+- Roles in a repo's config can be reviewed and set by any user or agent, which a dashboard cannot offer.
+- A membership whose role disappears from config has no permissions, and `evo-auth check` reports it.
+- Every organisation keeps at least one member holding `org:memberships:manage`. Removing or demoting the last one is refused, and app admins can repair an organisation from the admin page.
+
+**Who can create organisations:** `organizations.creation` is `"anyone"` or `"admins"`, default `"anyone"`, with a rate-limit bucket on creation. Confidence: 75%.
+
+**The claim** is `o: { id, slg, rol }`, present only while an organisation is active. It carries no permission list and none of Clerk's feature claims (`fea`, `fpm`). Permissions are worked out from the role through the config every verifier already holds: `getEvoIdentity` and `createGetAuth` both take it. Confidence: 75%.
+
+- **Size.** Today's worst case is 957 of the 1,200-byte budget for custom claims. The worst-case `o` (id at most 64, slug 40, role key 32) adds 167 bytes, giving 1,124. A permission list would not fit.
+- **The cost.** The issuer's and verifier's role configs must agree, so `evo-auth check` should print a fingerprint of the roles.
+
+**The active organisation** is per session, as in Clerk. Confidence: 80%.
+
+- POST `/organizations/active` with an organisation id or null checks membership, writes the session and returns a new access token straight away.
+- Every refresh re-reads the membership and drops `o` if it is gone.
+- A new session starts at `lastActiveOrganizationId` if the user is still a member, and with none otherwise.
+- A role change or removal reaches tokens within one access-token lifetime (60 to 900 s). Evo Auth's own organisation endpoints always read storage, never the claim.
+
+**Invitations without email.** Confidence: 80%.
+
+- POST `/organizations/{id}/invitations` takes a role and an expiry (default 7 days, maximum 30). It returns the link once: `{organizations.invitationUrl}?evo_invitation={token}`. The token is 32 random bytes, and only its hash is stored.
+- A hook, `onInvitationCreated({organization, role, url, invitedBy})`, lets an app send the link itself. Nothing logs the token or the URL.
+- Links are single-use. Whoever opens one while signed in joins with that role.
+  - Accepting is POST `/invitations/accept`; it needs sign-in and refuses someone who is already a member.
+  - GET `/invitations/{token}` previews the organisation's name and the role only.
+- An existing user can also be added directly by user id, through the server API or the admin page.
+- Invitations are never tied to or matched by email.
+
+**Endpoints**, under `basePath` with the self-service rules:
+
+- `/organizations`: GET (my organisations) and POST (create)
+- POST `/organizations/active`
+- `/organizations/{id}`: GET, PATCH and DELETE. DELETE needs `org:profile:delete` and a recent reverification.
+- GET `/organizations/{id}/members`
+- `/organizations/{id}/members/{userId}`: PATCH and DELETE. Deleting yourself is leaving.
+- `/organizations/{id}/invitations`: GET and POST, plus DELETE `/organizations/{id}/invitations/{invitationId}`
+- GET `/invitations/{token}` and POST `/invitations/accept`
+
+The server API mirrors these:
+
+- organisations: `createOrganization`, `getOrganization`, `listOrganizations`, `updateOrganization`, `deleteOrganization`;
+- members: `addMember`, `setMemberRole`, `removeMember`, `listMembers`;
+- invitations: `createInvitation`, `revokeInvitation`;
+- plus organisation metadata.
+
+The admin routes under `{basePath}/admin/` get the same set.
+
+**What changes in core:**
+
+- A new `organizations` flow family on the existing Transaction interface. The contract itself does not change: there are new tables and indexes in `records.ts`, and new contract-suite cases.
+- Token issue and refresh read `activeOrganizationId`.
+- The user-deletion chain removes memberships.
+- A new sweep removes expired invitations.
+- New auth events: organisation created and deleted; member added, removed and role changed; invitation created, revoked and accepted.
+
+**The Convex function check:**
+
+- `getEvoIdentity` gains `organization: {id, slug, role, permissions} | null`, built from the claim plus config, and a `hasPermission(identity, "x:y")` helper.
+- For a mutation that must not trust a claim up to one token lifetime old, `requireMembership(ctx, components.evoAuth, organizationId, permission)` reads the component.
+- `createGetAuth` gets the same pair.
+- Confidence: 75%.
+
+**React:**
+
+- Hooks: `useOrganization()` (active organisation, role and `has()`) and `useOrganizationList()` (memberships, `setActive`, create).
+- Components: `OrganizationSwitcher`, `CreateOrganization`, `OrganizationProfile` (members, invitations, settings), `AcceptInvitation`, and `<Protect permission role>`, which only hides UI.
+- All of them need mockups, as do the admin Organizations list, the admin organisation page and the memberships block on the admin user page.
+
+**Admin surface.** App admins can act on any organisation whatever their organisation role. It adds an Organizations tab, an organisation page (members, invitations, metadata, delete) and the user's memberships on the user page.
+
+**Webhooks** are opt-in through the `events` list. Confidence: 75%.
+
+- New events: `organization.created/updated/deleted` and `organizationMembership.created/updated/deleted`.
+- There are no invitation events; an accepted invitation shows up as `organizationMembership.created`.
+- Deleting an organisation sends only `organization.deleted`, and the receiver drops its memberships.
+- Deleting a user sends `organizationMembership.deleted` for each membership, through the cleanup chain.
+
+**Hub.** Organisations are per app. The hub does not carry them, and each client app keeps its own. Confidence: 75%.
+
+**Stays out:**
+
+- SAML and enterprise single sign-on;
+- verified domains and joining by email domain, which the email rule forbids anyway;
+- billing, plans and Clerk's feature claims;
+- organisation metadata in the token;
+- per-organisation custom roles, seat limits and nested teams;
+- more than one active organisation per session;
+- impersonation, email sending and email-bound invitations;
+- organisations shared across apps through the hub.
+
+## 5. Order, review and checks (E)
+
+| # | Task | Review | Owner's check |
+|---|---|---|---|
+| 1 | Section 1's changes: verifier, publicConfig, isolation test | stricter | none |
+| 2 | Google preset | stricter (sign-in) | Sign in with Google on the example, see the avatar, confirm identity again through Google. |
+| 3 | Spike: RSA and ECDSA verify in the Convex runtime; Playwright credentials in all three browsers | none | none |
+| 4 | Passkey and organisation mockups together | owner review | Approves the mockups. |
+| 5 | WebAuthn verification in core | stricter | none |
+| 6 | Passkey storage, flows and endpoints on both adapters; SQLite v2 | stricter | none |
+| 7 | Passkey React, admin block, three-browser cases | normal | On his PC: add a passkey with Windows Hello, sign out, sign in with only the passkey, confirm identity with it, remove it and see it refused. |
+| 8 | Organisation storage, flows and server API; SQLite v3 | stricter on permission rules | none |
+| 9 | Organisation endpoints, active organisation, `o` claim, identity helpers | stricter | none |
+| 10 | Invitations | stricter | none |
+| 11 | Organisation webhooks | normal | none |
+| 12 | Organisation React and admin, three-browser cases | normal | Create an organisation and copy an invite link into a second browser. That user joins as a member and cannot open settings. Make them admin, and within one token lifetime they can. Switch between personal and the organisation. Remove them and they lose access. The admin page shows each step. |
+
+**Why this order:** Google is the smallest piece and stands alone. Passkeys are self-contained and change no claim. Organisations are the largest, touch the token, and depend on the verifier change from step 1 being shipped first. Confidence in the order: 80%.
+
+**Largest risks:**
+
+1. Our own WebAuthn parsing code.
+2. RSA or ECDSA verify missing from the Convex runtime (step 3 settles it).
+3. Role changes taking up to one token lifetime to reach tokens, and role configs drifting between issuer and verifier.
+4. Leaked invitation links.
+5. The size of the organisation UI.
+6. Google reverification being weaker than its name suggests.
+
+Author's rating: complexity high, confidence 75%. What holds it down is the unproven Convex crypto and the size of the organisation UI.
+
+Author's recommendation: start with step 1. The verifier change is small now, but it cannot be made after a public release without breaking deployed apps.
+
+Author's sources: Clerk session tokens (clerk.com/docs/guides/sessions/session-tokens), Google OpenID Connect (developers.google.com/identity/openid-connect/openid-connect), Google security bundle (developers.google.com/identity/siwg/security-bundle), Playwright release notes (playwright.dev/docs/release-notes).
+
+## 6. The lead's defaults
+
+Within DEC-0001, each the lead's and not the owner's words:
+
+- **Mockups.** Every new screen is in the look the owner has already approved, so each mockup is made, shown to him and built; none is put to him as a question (his rule of 13 November). The author's "owner review" for step 4 is read that way.
+- **The owner's by-hand checks** (Google, Windows Hello, the organisation walk-through) are his own checks, like TST-0106, and block nothing. The Google check needs a Google OAuth client from him and the passkey check needs his PC; the three-browser suite proves each path with a fake provider or a virtual authenticator meanwhile.
+- **Steps 1, 2 and 3 do not depend on each other** and are built at once.
