@@ -31,7 +31,7 @@ import type { AuthConfig } from "../config/index.js";
 import type { AuthCookieJar } from "../cookies/index.js";
 import { AuthError, renderAuthError } from "../errors/index.js";
 import { handshake } from "../handshake/index.js";
-import { HUB_PATHS, HUB_RESPONSE_HEADERS, HUB_STORAGE_OPERATIONS, type HubRouteContext, hubAuthorize, hubDiscovery, hubToken } from "../hub/index.js";
+import { HUB_PATHS, HUB_STORAGE_OPERATIONS, type HubRouteContext, applyHubHeaders, hubAuthorize, hubDiscovery, hubToken } from "../hub/index.js";
 import { JWKS_CACHE_CONTROL } from "../keys/index.js";
 import type { Logger } from "../log/index.js";
 import { callback, start } from "../oauth/index.js";
@@ -131,11 +131,12 @@ function readWiring(request: unknown, context: unknown, operations: readonly (ke
 }
 
 /** The response as it leaves: the same status, body and headers, with the cache headers and any extra headers set. */
-function withCacheHeaders(response: Response, cacheControl: string, extra: Readonly<Record<string, string>> | null): Response {
+function withCacheHeaders(response: Response, cacheControl: string, hubPath: boolean): Response {
   const headers = new Headers(response.headers);
   headers.set("Cache-Control", cacheControl);
   headers.set("Vary", "Cookie");
-  for (const [name, value] of Object.entries(extra ?? {})) headers.set(name, value);
+  // A response on a hub path gets the hub's headers; it keeps its own policy only when that holds frame-ancestors 'none'.
+  if (hubPath) applyHubHeaders(headers);
   return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
 }
 
@@ -268,7 +269,7 @@ export function createHandler(pieces: HandlerPieces): AuthHandler {
       logger("handler.failed", "unavailable");
       response = json(new AuthError("unavailable"));
     }
-    const extra = hubPaths.has(new URL(request.url).pathname) ? HUB_RESPONSE_HEADERS : null;
-    return withCacheHeaders(response, publicResponses.has(response) ? JWKS_CACHE_CONTROL : PRIVATE_NO_STORE, extra);
+    const hubPath = hubPaths.has(new URL(request.url).pathname);
+    return withCacheHeaders(response, publicResponses.has(response) ? JWKS_CACHE_CONTROL : PRIVATE_NO_STORE, hubPath);
   }
 }

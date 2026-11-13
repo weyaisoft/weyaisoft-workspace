@@ -3,7 +3,8 @@
 // a crafted request from the browser, a request changed on its way between the app and the hub, or the test's own HTTP
 // client acting as a client of the hub. Nothing reaches into the hub's storage.
 //
-//   1. a client the hub does not list is refused on the hub, and nothing is sent to that client's origin;
+//   1. a client the hub does not list is refused on the hub's refused-site page, and nothing is sent to that client's
+//      origin;
 //   2. a redirect_uri the token request does not repeat,
 //   3. a code redeemed twice, and
 //   4. a wrong PKCE verifier are each refused at the token endpoint (the hub logs hub.token_refused), and when the app
@@ -22,7 +23,7 @@ import type { BrowserContext, Page } from "@playwright/test";
 
 import { COOKIES, expect, fakeUser, settle } from "./fixtures.js";
 import { appStart, cookiesOn, hubAnswer, signInAtHub, test, tokenStatus } from "./hub-fixtures.js";
-import { APP_HUB_CALLBACK, HUB_ORIGIN, HUB_URL, type HubStack } from "./hub-stack.js";
+import { APP_HUB_CALLBACK, HUB_URL, type HubStack } from "./hub-stack.js";
 import { APP_ORIGIN } from "./stack.js";
 
 test.use({ hubApp: "hub-only" });
@@ -106,11 +107,13 @@ test.describe("hub: the refusal cases", () => {
 
     for (const client of ["http://127.0.0.1:3000", "https://evil.example"]) {
       const refusedBefore = hub.hubLog().split("hub.authorize_refused").length;
-      await page.goto(authorizeUrl({ client_id: client, redirect_uri: `${client}/auth/evo/callback`, code_challenge: pkce().challenge }).href);
-      const landed = new URL(page.url());
-      expect(landed.origin).toBe(HUB_ORIGIN);
-      expect(landed.pathname).toBe("/sign-in");
-      expect([...landed.searchParams.entries()]).toEqual([["error", "invalid_request"]]);
+      const asked = authorizeUrl({ client_id: client, redirect_uri: `${client}/auth/evo/callback`, code_challenge: pkce().challenge });
+      const response = await page.goto(asked.href);
+      // The refused-site page, at the address asked: a 400 document on the hub, never a redirect.
+      expect(response?.status()).toBe(400);
+      expect(page.url()).toBe(asked.href);
+      await expect(page.getByRole("heading", { name: "Sign-in refused" })).toBeVisible();
+      await expect(page.locator(".refused-foot code")).toHaveText("invalid_request");
       expect(requested.filter((url) => new URL(url).origin === client), `nothing was sent to ${client}`).toEqual([]);
       await settle(page);
       await expect.poll(() => hub.hubLog().split("hub.authorize_refused").length).toBeGreaterThan(refusedBefore);

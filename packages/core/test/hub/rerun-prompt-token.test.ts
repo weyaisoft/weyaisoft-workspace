@@ -19,7 +19,7 @@ import {
   codeFor,
   exchange,
   expectSentToClient,
-  expectShownOnHub,
+  expectRefusedPage,
   follow,
   goodForm,
   hubWorld,
@@ -426,6 +426,6 @@ describe("TST-0100: refusals before the client is checked stay on the hub", () =
   it("still shows a refused client on the hub with prompt=none", async () => {
     const world = await hubWorld();
     const attempt = await newAttempt({ prompt: "none", client_id: "https://evil.example.org", redirect_uri: "https://evil.example.org/cb" });
-    expectShownOnHub(world, await sendHub(new Browser(world), authorizePath(attempt)), "invalid_request");
+    await expectRefusedPage(world, await sendHub(new Browser(world), authorizePath(attempt)));
   });
 });

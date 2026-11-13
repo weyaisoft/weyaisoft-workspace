@@ -1,4 +1,4 @@
-// trace: BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0029 BRN-0031 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 BRN-0067 BRN-0068 BRN-0069 BRN-0070 BRN-0071 BRN-0072 BRN-0073 BRN-0074 BRN-0075 BRN-0076 BRN-0077 BRN-0082 BRN-0083 BRN-0084 REQ-0105 REQ-0106 REQ-0107 REQ-0108 REQ-0109 REQ-0110 REQ-0111 REQ-0112 ARC-0025 ARC-0050 ARC-0054 ARC-0056 TST-0104 TST-0105
+// trace: BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0029 BRN-0031 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 BRN-0067 BRN-0068 BRN-0069 BRN-0070 BRN-0071 BRN-0072 BRN-0073 BRN-0074 BRN-0075 BRN-0076 BRN-0077 BRN-0082 BRN-0083 BRN-0084 REQ-0105 REQ-0106 REQ-0107 REQ-0108 REQ-0109 REQ-0110 REQ-0111 REQ-0112 REQ-0113 ARC-0025 ARC-0050 ARC-0054 ARC-0055 ARC-0056 TST-0103 TST-0104 TST-0105
 // The stack the shared sign-in server's acceptance cases run against (ARC-0056): a real hub and a real app, each a
 // scratch copy of the example with its own local Convex backend, both hidden and on the loopback address only. No new
 // fake: the hub signs people in with the fake GitHub, and the app's own github() in the fallback copy is a second
@@ -6,12 +6,14 @@
 //
 //   the hub   the example in hub mode on 127.0.0.1:3001 (so its cookies are separate from the app's): publicUrl
 //             http://127.0.0.1:3001/auth, an appId that is not an origin, http://localhost in hub.allowedClients, and
-//             the fake GitHub as its one provider. Its copy differs from the example in shared/auth-config.ts and
-//             shared/providers.ts only; the dev server is the example's own, given --port 3001.
+//             the fake GitHub as its one provider, or for the sign-in page's cases ("github-and-acme") the fake GitHub
+//             and the fake OIDC provider second, as oidc() with second-provider.spec.ts's id and label. Its copy
+//             differs from the example in shared/auth-config.ts and shared/providers.ts only; the dev server is the
+//             example's own, given --port 3001.
 //   the app   the example on localhost:3000, whose providers are evoHub({ url }) alone, with no provider variable on
 //             its deployment ("hub-only"), or evoHub() beside githubForTesting() ("hub-and-github"), for the migration
 //             and fallback cases. Its copy differs from the example in shared/providers.ts only.
-//   the second app   with "hub-only" only: another copy whose only provider is evoHub({ url }), on localhost:3002 with
+//   the second app   with "hub-only" and a one-provider hub only: another copy whose only provider is evoHub({ url }), on localhost:3002 with
 //             its own backend and no provider variable, so one hub user can sign in to two apps on two origins. Cookies
 //             are told apart by host, not by port, so this copy also sets cookies.prefix ("evotwo"): its cookies never
 //             share a name with the first app's on localhost. Its copy differs in shared/auth-config.ts (publicUrl and
@@ -30,6 +32,7 @@ import { checkLoopbackOnly } from "../../../packages/convex/test/local-backend/h
 import { Run } from "../../../packages/convex/test/local-backend/harness/backend.js";
 import { newRunEnvironment, secretValues } from "../../../packages/convex/test/local-backend/harness/environment.js";
 import { type FakeGithub, createFakeGithub } from "../../../packages/core/test-support/fake-github.js";
+import { type FakeOidc, type FakeOidcUrls, createFakeOidc } from "../../../packages/core/test-support/fake-oidc.js";
 import { type ManagedServer, type StartOptions, recordStarted, startServer } from "../setup/processes.js";
 import {
   APP_ENTRIES,
@@ -39,6 +42,8 @@ import {
   CONFIG_FILE,
   EXAMPLE_DIR,
   INHERITED,
+  OIDC_AVATAR_URL,
+  OIDC_PROVIDER,
   SWAPPED_FILE,
   VITE_BIN,
   deployCopy,
@@ -69,6 +74,9 @@ export const SECOND_APP_COOKIE_PREFIX = "evotwo";
 /** Which copy of the app runs on port 3000. */
 export type HubAppKind = "hub-only" | "hub-and-github";
 
+/** The hub's providers: the fake GitHub alone, or for the sign-in page's cases the fake OIDC provider beside it. */
+export type HubProviders = "github" | "github-and-acme";
+
 /** The example's text the hub's copy rewrites in shared/auth-config.ts, and what it becomes. */
 const EXAMPLE_PUBLIC_URL = 'publicUrl: "http://localhost:3000/auth",';
 const EXAMPLE_COOKIES = "cookies: { devMode: true },";
@@ -79,12 +87,25 @@ const HUB_SETTINGS = [
 ].join("\n");
 
 /**
- * The hub's providers, one source line each, written into the hub copy's shared/providers.ts. The hub has the fake
- * GitHub only: hub mode refuses a second provider until its sign-in chooser page exists. A case that gives the hub a
- * second provider adds its line here (and its fake and variables in startHubStackOnce, beside the hub's GitHub).
+ * The hub's providers, one source line each, written into the hub copy's shared/providers.ts: the fake GitHub, and with
+ * the fake OIDC provider's addresses an oidc() provider pointed at it second (its fake and variables are made in
+ * startHubStackOnce, beside the hub's GitHub).
  */
-function hubProviderLines(github: { readonly loginBase: string; readonly apiBase: string }): readonly string[] {
-  return [`githubForTesting({ loginBase: ${JSON.stringify(github.loginBase)}, apiBase: ${JSON.stringify(github.apiBase)} }),`];
+function hubProviderLines(github: { readonly loginBase: string; readonly apiBase: string }, oidcUrls: FakeOidcUrls | undefined): readonly string[] {
+  const lines = [`githubForTesting({ loginBase: ${JSON.stringify(github.loginBase)}, apiBase: ${JSON.stringify(github.apiBase)} }),`];
+  if (oidcUrls === undefined) return lines;
+  return [
+    ...lines,
+    "oidc({",
+    `  id: ${JSON.stringify(OIDC_PROVIDER.id)},`,
+    `  label: ${JSON.stringify(OIDC_PROVIDER.label)},`,
+    `  issuer: ${JSON.stringify(oidcUrls.issuer)},`,
+    `  authorizationEndpoint: ${JSON.stringify(oidcUrls.authorizationEndpoint)},`,
+    `  tokenEndpoint: ${JSON.stringify(oidcUrls.tokenEndpoint)},`,
+    `  jwksUri: ${JSON.stringify(oidcUrls.jwksUri)},`,
+    `  userinfoEndpoint: ${JSON.stringify(oidcUrls.userinfoEndpoint)},`,
+    "}),",
+  ];
 }
 
 function providersModule(imports: readonly string[], lines: readonly string[]): string {
@@ -116,13 +137,16 @@ function makeCopy(prefix: string, files: Readonly<Record<string, string>>): { re
   return { path, remove };
 }
 
-/** The hub's copy: hub mode in the config module, the fake GitHub in the providers module. */
-function hubFiles(github: { readonly loginBase: string; readonly apiBase: string }): Record<string, string> {
+/** The hub's copy: hub mode in the config module, the fake GitHub (and the fake OIDC provider) in the providers module. */
+function hubFiles(github: { readonly loginBase: string; readonly apiBase: string }, oidcUrls: FakeOidcUrls | undefined): Record<string, string> {
   const example = readFileSync(join(EXAMPLE_DIR, CONFIG_FILE), "utf8");
   if (!example.includes(EXAMPLE_PUBLIC_URL)) throw new Error(`the example's ${CONFIG_FILE} no longer holds ${EXAMPLE_PUBLIC_URL}`);
   return {
     [CONFIG_FILE]: example.replace(EXAMPLE_PUBLIC_URL, HUB_SETTINGS),
-    [SWAPPED_FILE]: providersModule(['import { githubForTesting } from "@evo-auth/core/testing";'], hubProviderLines(github)),
+    [SWAPPED_FILE]: providersModule(
+      [...(oidcUrls === undefined ? [] : ['import { oidc } from "@evo-auth/core";']), 'import { githubForTesting } from "@evo-auth/core/testing";'],
+      hubProviderLines(github, oidcUrls),
+    ),
   };
 }
 
@@ -173,6 +197,7 @@ function newSite(name: Site["name"], port: number): Site {
 /** What the hub's cases use of a running stack. Nothing here carries a secret. */
 export interface HubStack {
   readonly appKind: HubAppKind;
+  readonly hubProviders: HubProviders;
   /** http://localhost:3000. */
   readonly origin: string;
   /** http://127.0.0.1:3001. */
@@ -181,6 +206,8 @@ export interface HubStack {
   readonly secondOrigin: string | undefined;
   /** The fake GitHub the hub signs people in with. */
   readonly hubGithub: FakeGithub;
+  /** The fake OIDC provider the hub lists second, with "github-and-acme" only. */
+  readonly hubOidc: FakeOidc | undefined;
   /** The app's own fake GitHub, in the hub-and-github copy only. */
   readonly appGithub: FakeGithub | undefined;
   /** Seconds each part of the start took, for the report. */
@@ -206,8 +233,8 @@ export interface HubStack {
  * it between the check and the bind, so the gap another run can fall into is the server's own start. It stops nothing
  * it did not start. On any failure it stops what it started before it throws, naming the part that failed.
  */
-export async function startHubStack(appKind: HubAppKind): Promise<HubStack> {
-  return startHubStackOnce(appKind);
+export async function startHubStack(appKind: HubAppKind, hubProviders: HubProviders = "github"): Promise<HubStack> {
+  return startHubStackOnce(appKind, hubProviders);
 }
 
 /** The environment a dev server gets: this process's, without anything of evo-auth, Vite, Convex or the runner, plus these. */
@@ -217,13 +244,18 @@ function serverEnvironment(values: Readonly<Record<string, string>>): NodeJS.Pro
   return Object.assign(env, { NO_COLOR: "1" }, values);
 }
 
-async function startHubStackOnce(appKind: HubAppKind): Promise<HubStack> {
+async function startHubStackOnce(appKind: HubAppKind, hubProviders: HubProviders): Promise<HubStack> {
   const timings: Record<string, number> = {};
   const hub = newSite("hub", HUB_PORT);
   const app = newSite("app", APP_PORT);
-  const second = appKind === "hub-only" ? newSite("second app", SECOND_APP_PORT) : undefined;
+  // The sign-in page's cases need no second app, so a two-provider hub starts none.
+  const second = appKind === "hub-only" && hubProviders === "github" ? newSite("second app", SECOND_APP_PORT) : undefined;
   const sites: readonly Site[] = second === undefined ? [hub, app] : [hub, app, second];
   const hubGithub = createFakeGithub({ profile: { id: 4242, login: "ada", name: "Ada Lovelace", avatar_url: AVATAR_URL } });
+  const hubOidc =
+    hubProviders === "github-and-acme"
+      ? createFakeOidc({ user: { sub: "acme-user-1", preferred_username: "grace", name: "Grace Hopper", picture: OIDC_AVATAR_URL } })
+      : undefined;
   const appGithub = appKind === "hub-and-github" ? createFakeGithub({ profile: { id: 4343, login: "lin", name: "Lin Ma", avatar_url: AVATAR_URL } }) : undefined;
   const fakePorts: [string, number][] = [];
   let stopped = false;
@@ -262,6 +294,7 @@ async function startHubStackOnce(appKind: HubAppKind): Promise<HubStack> {
       });
     }
     await attempt("hub's fake GitHub", () => hubGithub.stop());
+    if (hubOidc !== undefined) await attempt("hub's fake OIDC provider", () => hubOidc.stop());
     if (appGithub !== undefined) await attempt("app's fake GitHub", () => appGithub.stop());
     for (const site of sites) if (site.copy !== undefined) await attempt(`${site.name} example copy`, () => site.copy?.remove());
     for (const site of sites) if (site.run !== undefined) await attempt(`${site.name} run folder`, () => site.run?.removeFolder());
@@ -355,6 +388,8 @@ async function startHubStackOnce(appKind: HubAppKind): Promise<HubStack> {
   try {
     const hubUrls = await part("hub's fake GitHub", () => hubGithub.start());
     fakePorts.push(["hub's fake GitHub", Number(new URL(hubUrls.loginBase).port)]);
+    const oidcUrls = hubOidc === undefined ? undefined : await part("hub's fake OIDC provider", () => hubOidc.start());
+    if (oidcUrls !== undefined) fakePorts.push(["hub's fake OIDC provider", Number(new URL(oidcUrls.issuer).port)]);
     const appUrls = appGithub === undefined ? undefined : await part("app's fake GitHub", () => appGithub.start());
     if (appUrls !== undefined) fakePorts.push(["app's fake GitHub", Number(new URL(appUrls.loginBase).port)]);
 
@@ -363,11 +398,18 @@ async function startHubStackOnce(appKind: HubAppKind): Promise<HubStack> {
     const withoutGithub = (variables: Record<string, string>): Record<string, string> =>
       Object.fromEntries(Object.entries(variables).filter(([name]) => !name.startsWith("EVO_AUTH_GITHUB_")));
 
-    // The hub: its deployment holds its own keys and the fake GitHub's credentials.
+    // The hub: its deployment holds its own keys and the fake GitHub's credentials, and the fake OIDC provider's.
     const hubSetup = await part("hub keys and files", async () => {
       const environment = await newRunEnvironment();
-      const variables = { ...environment.variables, EVO_AUTH_GITHUB_CLIENT_ID: hubGithub.clientId, EVO_AUTH_GITHUB_CLIENT_SECRET: hubGithub.clientSecret };
-      return { environment, variables, files: hubFiles(hubUrls) };
+      const oidcVariables =
+        hubOidc === undefined
+          ? {}
+          : {
+              [`EVO_AUTH_${OIDC_PROVIDER.id.toUpperCase()}_CLIENT_ID`]: hubOidc.clientId,
+              [`EVO_AUTH_${OIDC_PROVIDER.id.toUpperCase()}_CLIENT_SECRET`]: hubOidc.clientSecret,
+            };
+      const variables = { ...environment.variables, EVO_AUTH_GITHUB_CLIENT_ID: hubGithub.clientId, EVO_AUTH_GITHUB_CLIENT_SECRET: hubGithub.clientSecret, ...oidcVariables };
+      return { environment, variables, files: hubFiles(hubUrls, oidcUrls) };
     });
     await startSite(hub, "hub", hubSetup.variables, hubSetup.files, ["--port", String(HUB_PORT)]);
     for (const value of secretValues(hubSetup.environment)) hub.run?.keepSecret(value);
@@ -407,10 +449,12 @@ async function startHubStackOnce(appKind: HubAppKind): Promise<HubStack> {
     const appRun = app.run as Run;
     return {
       appKind,
+      hubProviders,
       origin: APP_ORIGIN,
       hubOrigin: HUB_ORIGIN,
       secondOrigin: second === undefined ? undefined : SECOND_APP_ORIGIN,
       hubGithub,
+      hubOidc,
       appGithub,
       timings,
       bindCheck,

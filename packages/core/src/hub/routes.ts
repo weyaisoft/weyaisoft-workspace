@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// trace: BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0029 BRN-0031 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 BRN-0067 BRN-0068 BRN-0069 BRN-0070 BRN-0071 BRN-0072 BRN-0073 BRN-0074 BRN-0075 BRN-0076 BRN-0077 BRN-0082 BRN-0083 BRN-0084 REQ-0105 REQ-0106 REQ-0108 REQ-0111 REQ-0112 ARC-0050 ARC-0051 ARC-0052 ARC-0053 IMP-0067
+// trace: BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0029 BRN-0031 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 BRN-0067 BRN-0068 BRN-0069 BRN-0070 BRN-0071 BRN-0072 BRN-0073 BRN-0074 BRN-0075 BRN-0076 BRN-0077 BRN-0082 BRN-0083 BRN-0084 REQ-0105 REQ-0106 REQ-0108 REQ-0111 REQ-0112 REQ-0113 ARC-0050 ARC-0051 ARC-0052 ARC-0053 ARC-0055 IMP-0067 IMP-0070
 // The hub's three routes (ARC-0051, REQ-0105): GET {basePath}/oidc/authorize, POST {basePath}/oidc/token and GET
 // {basePath}/.well-known/openid-configuration. The fetch handler puts them in its route table only in hub mode, has
 // matched the path and method, and sets the headers every one of their responses carries (frame-ancestors 'none').
@@ -12,7 +12,13 @@
 // ARC-0051 gives in its order: a tripped bucket comes before every other refusal, because a refusal's own hit then
 // answers rate_limited.
 //
-// Nothing a response says quotes the request, except the validated redirect_uri and the state it was given. The code
+// A person with no live hub session signs in at the hub: with one provider straight at its start, with more than one
+// through the hub's sign-in page (ARC-0055). A refusal found before the redirect is validated is the refused-site page,
+// which quotes nothing of the request.
+//
+// Nothing a response says quotes the request, except the validated redirect_uri and the state it was given, and the
+// sign-in page, which names the validated client origin and links back to this request rebuilt from its checked
+// values. The code
 // leaves the hub only in the redirect to that redirect_uri: it is not logged, not stored (only its SHA-256 is) and not
 // put in any other Location. Log lines carry an event name and a reason code only.
 
@@ -31,6 +37,7 @@ import { lastSignInAt } from "../storage/flows/reverify.js";
 import type { CheckSessionOutcome, Storage } from "../storage/index.js";
 import { checkClient } from "./clients.js";
 import { ID_TOKEN_LIFETIME_SECONDS, mintIdToken } from "./id-token.js";
+import { chooserPage, hubPagePolicy, refusedPage } from "./page.js";
 
 /** The hub's paths under basePath (ARC-0051). authorize and token are the ones evoHub() builds from a hub's publicUrl. */
 export const HUB_PATHS = Object.freeze({
@@ -39,14 +46,46 @@ export const HUB_PATHS = Object.freeze({
   discovery: "/.well-known/openid-configuration",
 });
 
-/** Every storage operation the hub's routes call: the code store, the session reads for a rerun and the buckets. */
-export const HUB_STORAGE_OPERATIONS = Object.freeze(["issueAuthCode", "redeemAuthCode", "reverifyStart", "checkSession", "hitRateLimit"] as const satisfies readonly (keyof Storage)[]);
+/**
+ * Every storage operation the hub's routes call: the code store, the session reads for a rerun, the user's accounts for
+ * the rerun's provider, and the buckets.
+ */
+export const HUB_STORAGE_OPERATIONS = Object.freeze(["issueAuthCode", "redeemAuthCode", "reverifyStart", "checkSession", "getSelf", "hitRateLimit"] as const satisfies readonly (keyof Storage)[]);
 
 /** The headers every response of the three routes carries: the hub's pages are never framed (review 12 section 7). */
 export const HUB_RESPONSE_HEADERS: Readonly<Record<string, string>> = Object.freeze({
   "Content-Security-Policy": "frame-ancestors 'none'",
   "Referrer-Policy": "no-referrer",
 });
+
+/**
+ * Whether a Content-Security-Policy value is one policy whose frame-ancestors directive is exactly 'none'. The value is
+ * parsed as CSP parses a policy: directives split on ";", each a name (compared in ASCII lower case) and its values
+ * split on ASCII whitespace, the first directive of a name the one that counts. A value with a comma (more than one
+ * policy), no frame-ancestors directive, or one with any other source list, such as 'none' with a host added, is not.
+ */
+export function holdsFrameAncestorsNone(policy: string | null): boolean {
+  if (policy === null || policy.includes(",")) return false;
+  for (const directive of policy.split(";")) {
+    const tokens = directive.split(/[\t\n\f\r ]+/).filter((token) => token !== "");
+    const [name, ...values] = tokens;
+    if (name === undefined || name.toLowerCase() !== "frame-ancestors") continue;
+    return values.length === 1 && values[0] === "'none'";
+  }
+  return false;
+}
+
+/**
+ * Sets the hub's headers on a response of one of its paths (ARC-0051): Referrer-Policy: no-referrer, and
+ * Content-Security-Policy: frame-ancestors 'none' unless the route sent its own policy that holds that directive
+ * exactly, as the hub's pages do. A policy without it is replaced, never trusted.
+ */
+export function applyHubHeaders(headers: Headers): void {
+  for (const [name, value] of Object.entries(HUB_RESPONSE_HEADERS)) {
+    if (name === "Content-Security-Policy" && holdsFrameAncestorsNone(headers.get(name))) continue;
+    headers.set(name, value);
+  }
+}
 
 /** What the hub's routes take: pieces the fetch handler built for this request. Nothing in it comes from the request. */
 export interface HubRouteContext {
@@ -109,6 +148,24 @@ function shownOnHub(config: AuthConfig, error: AuthError, setCookie: readonly st
   for (const line of setCookie) headers.append("Set-Cookie", line);
   headers.set("Cache-Control", NO_STORE);
   return new Response(null, { status: rendered.status, headers });
+}
+
+/** An HTML page of the hub's, with its whole policy and no-store; the handler adds the referrer header. */
+async function hubPage(status: 200 | 400, html: string): Promise<Response> {
+  const headers = { "Content-Type": "text/html; charset=utf-8", "Content-Security-Policy": await hubPagePolicy(), "Cache-Control": NO_STORE };
+  return new Response(html, { status, headers });
+}
+
+/**
+ * A refusal found before the redirect is validated (ARC-0051, ARC-0055): one hit on the authorize bucket, then the
+ * refused-site page with invalid_request's status, the same bytes whatever the request held; or rate_limited on the
+ * hub when that hit tipped the bucket over.
+ */
+async function refusedSite(ctx: HubRouteContext): Promise<Response> {
+  const error = await counted(ctx, "authorize", new AuthError("invalid_request"));
+  ctx.logger("hub.authorize_refused", error.code);
+  if (error.code === "rate_limited") return shownOnHub(ctx.config, error);
+  return hubPage(400, await refusedPage(ctx.config.publicUrl));
 }
 
 /** The JSON refusal of the token route ({error}), with Retry-After for rate_limited. */
@@ -209,10 +266,14 @@ function authorizePath(config: AuthConfig, request: AuthorizeRequest): string {
 }
 
 /** The validated redirect_uri with these parameters set in its query: the only place the hub sends a client to. */
-function toClient(redirectUri: string, values: Readonly<Record<string, string>>, setCookie: readonly string[] = []): Response {
+function clientUrl(redirectUri: string, values: Readonly<Record<string, string>>): string {
   const url = new URL(redirectUri);
   for (const [name, value] of Object.entries(values)) url.searchParams.set(name, value);
-  return redirectTo(303, url.href, setCookie);
+  return url.href;
+}
+
+function toClient(redirectUri: string, values: Readonly<Record<string, string>>, setCookie: readonly string[] = []): Response {
+  return redirectTo(303, clientUrl(redirectUri, values), setCookie);
 }
 
 /** error=login_required with the state to redirect_uri: no code, not counted, with exactly the Set-Cookie lines given. */
@@ -240,15 +301,17 @@ async function pendingRerun(request: Request, ctx: HubRouteContext, back: string
 
 /**
  * GET {basePath}/oidc/authorize (ARC-0051). In order: the client rule on client_id and redirect_uri (pure; a refusal
- * counts one hit and is shown on the hub); the authorize bucket (tripped: rate_limited on the hub); the other
+ * counts one hit and is the refused-site page); the authorize bucket (tripped: rate_limited on the hub); the other
  * parameters (a refusal counts one hit and goes to redirect_uri with error=invalid_request and the state when it is
  * valid); the authorize request as a relative redirect, which must pass the redirect rule (ARC-0033) or is refused on
  * the hub; then the hub's own session through the refresh values whose MAC verifies. With no live session (none,
- * ended, or its user banned or deleted) a 302 to the hub's own sign-in with the authorize request as its redirect;
- * with prompt=login or max_age=0, a 302 to the hub's reverification with the same redirect and the rerun sealed in the
- * oauth cookie with its start time; otherwise a code bound to the request and a 303 to redirect_uri with code and
- * state. Coming back with that sealed rerun, a code is issued only when the hub session's sign-in time is at or after
- * the rerun's start, and otherwise the answer is login_required. With prompt=none, wherever a page would be shown the
+ * ended, or its user banned or deleted) the person signs in at the hub with the authorize request as the redirect:
+ * with one provider a 302 to its start, with more than one the hub's sign-in page (ARC-0055). With prompt=login or
+ * max_age=0, a 302 to the hub's reverification at the provider of the user's primary account, with the same redirect
+ * and the rerun sealed in the oauth cookie with its start time; no page is shown for a rerun. Otherwise a code bound
+ * to the request and a 303 to redirect_uri with code and state. Coming back with that sealed rerun, a code is issued
+ * only when the hub session's sign-in time is at or after the rerun's start, and otherwise the answer is
+ * login_required. With prompt=none, wherever the hub's sign-in (its page or a provider's start) would follow, the
  * answer is login_required. A superseded refresh token revokes the hub session and is refresh_reuse on the hub with
  * the signed-out cookies (login_required to redirect_uri with them for prompt=none).
  */
@@ -259,11 +322,7 @@ export async function hubAuthorize(request: Request, ctx: HubRouteContext): Prom
   const clientId = single(params, "client_id");
   const redirectUri = single(params, "redirect_uri");
   const client = checkClient(config, clientId, redirectUri);
-  if (!client.ok) {
-    const error = await counted(ctx, "authorize", new AuthError("invalid_request"));
-    logger("hub.authorize_refused", error.code);
-    return shownOnHub(config, error);
-  }
+  if (!client.ok) return refusedSite(ctx);
   // checkClient accepted both, so both are the strings it checked.
   const validClient = clientId as string;
   const validRedirect = redirectUri as string;
@@ -290,33 +349,57 @@ export async function hubAuthorize(request: Request, ctx: HubRouteContext): Prom
     logger("hub.authorize_refused", error.code);
     return shownOnHub(config, error);
   }
-  // Hub mode serves exactly one provider until the hub's sign-in chooser page exists (ARC-0050, ARC-0055); the hub's
-  // sign-in and reverification go straight to it.
-  const provider = config.providers[0];
-  if (provider === undefined) throw new Error("hubAuthorize: hub mode needs one provider");
-  const startUrl = (reverify: boolean): string => {
-    const url = new URL(`${config.publicUrl}/${provider.id}/start`);
+  const startUrl = (providerId: string, reverify: boolean): string => {
+    const url = new URL(`${config.publicUrl}/${providerId}/start`);
     if (reverify) url.searchParams.set("intent", "reverify");
     url.searchParams.set("redirect", back);
     return url.href;
   };
+  // The hub's own sign-in: its one provider's start, or with more than one the sign-in page, whose links are those
+  // starts in configured order and whose Cancel returns to the site with access_denied and the state.
+  const signIn = async (): Promise<Response> => {
+    const [first, ...others] = config.providers;
+    if (first === undefined) throw new Error("hubAuthorize: hub mode needs a provider");
+    if (others.length === 0) return redirectTo(302, startUrl(first.id, false));
+    const html = await chooserPage({
+      publicUrl: config.publicUrl,
+      clientId: authorize.clientId,
+      providers: config.providers.map((provider) => ({ label: provider.label, href: startUrl(provider.id, false) })),
+      cancelHref: clientUrl(authorize.redirectUri, { error: "access_denied", state: authorize.state }),
+    });
+    return hubPage(200, html);
+  };
 
-  // The hub's own sign-in, or for prompt=none, which shows no page, login_required (OpenID Connect Core 3.1.2.1).
-  const toSignIn = (): Response => (authorize.silent ? loginRequired(ctx, authorize) : redirectTo(302, startUrl(false)));
+  // Where the person must sign in at the hub: for prompt=none, which shows no page and starts no sign-in,
+  // login_required (OpenID Connect Core 3.1.2.1); otherwise the hub's sign-in.
+  const toSignIn = async (): Promise<Response> => (authorize.silent ? loginRequired(ctx, authorize) : signIn());
 
   const verified = await cookies.verifiedCandidates(request.headers.get("cookie"), ctx.macKey);
   if (verified.sessionId === null || verified.candidates.length === 0) return toSignIn();
 
   if (authorize.rerun) {
     const started: { readonly outcome?: unknown } | null | undefined = await storage.reverifyStart(verified.sessionId, verified.candidates);
-    if (started?.outcome === "accepted") {
-      // That this request asked for a rerun, and when the rerun started, travel only sealed in the oauth cookie, bound
-      // to this request's way back; the way back itself carries neither.
-      const sealed = await sealRerun(await flowContext(ctx), { redirect: back, startedAt: ctx.clock() });
-      return redirectTo(302, startUrl(true), [cookies.oauth(sealed)]);
-    }
     if (started?.outcome === "reuse") return refuseReuse(ctx, authorize);
-    return toSignIn();
+    if (started?.outcome !== "accepted") return toSignIn();
+    // The hub sends the rerun to the provider of the user's primary account, the earliest linked, chosen here, and never
+    // offers another. The reverify callback accepts only an account linked to this session's user (ARC-0037), so
+    // another person's account cannot satisfy it; a fresh sign-in at any provider linked to the same user does, as it
+    // would on a first sign-in.
+    const self: { readonly outcome?: unknown; readonly accounts?: readonly { readonly provider?: unknown }[] } | null | undefined =
+      await storage.getSelf(verified.sessionId);
+    if (self?.outcome !== "found") return toSignIn();
+    const primary = self.accounts?.[0]?.provider;
+    const provider = config.providers.find((candidate) => candidate.id === primary);
+    if (provider === undefined) {
+      // The hub no longer lists the provider of the user's primary account, so no rerun can be made through it.
+      const error = await counted(ctx, "authorize", new AuthError("oauth_failed"));
+      logger("hub.authorize_refused", error.code);
+      return shownOnHub(config, error);
+    }
+    // That this request asked for a rerun, and when the rerun started, travel only sealed in the oauth cookie, bound
+    // to this request's way back; the way back itself carries neither.
+    const sealed = await sealRerun(await flowContext(ctx), { redirect: back, startedAt: ctx.clock() });
+    return redirectTo(302, startUrl(provider.id, true), [cookies.oauth(sealed)]);
   }
 
   // Back from a rerun this request started: a code only when the hub session's sign-in time (the later of its

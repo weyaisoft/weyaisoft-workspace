@@ -207,8 +207,8 @@ Every word the components show comes from `defaultLocalization`. Override any of
 | `copiedUserId` | Copied |
 | `connectTitle` | Connect another account |
 | `connectAccount` | Connect |
-| `connectAccountLabel` | Connect a {provider} account |
-| `connectConfirmTitle` | Connect a {provider} account? |
+| `connectAccountLabel` | Connect an account on {provider} |
+| `connectConfirmTitle` | Connect an account on {provider}? |
 | `connectConfirmBody` | You will go to {provider} to choose the account. After that you can sign in with either account. |
 | `connectConfirm` | Continue to {provider} |
 | `connecting` | Connecting… |

@@ -51,8 +51,8 @@ test.describe("hub: beside the app's own provider", () => {
 
     // Connect the hub account: the hub signs the person in with its own GitHub, and the app links its account.
     answerAs(hub.hubGithub, user);
-    await clickWhenHydrated(page.getByRole("button", { name: `Connect a ${HUB_PROVIDER.label} account` }));
-    const dialog = page.getByRole("dialog", { name: `Connect a ${HUB_PROVIDER.label} account?` });
+    await clickWhenHydrated(page.getByRole("button", { name: `Connect an account on ${HUB_PROVIDER.label}` }));
+    const dialog = page.getByRole("dialog", { name: `Connect an account on ${HUB_PROVIDER.label}?` });
     await expect(dialog).toBeVisible();
     await dialog.getByRole("button", { name: `Continue to ${HUB_PROVIDER.label}` }).click();
     await page.waitForURL((url) => url.origin === APP_ORIGIN && url.pathname === "/profile", { timeout: 60_000 });

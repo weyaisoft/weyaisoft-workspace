@@ -94,7 +94,7 @@ const CASES: readonly Case[] = [
     old: "link.gitlab",
     accounts: [GITHUB],
     opener: (root) => byText(root, "button", "Connect"),
-    title: "Connect a GitLab account?",
+    title: "Connect an account on GitLab?",
     banner: "You confirmed with GitHub. Confirm once more to connect a GitLab account.",
     post: "/gitlab/link",
     done: () => ({ reply: ok({ url: AUTHORIZE }), after: () => expect(assign.mock.calls).toEqual([[AUTHORIZE]]) }),
@@ -296,8 +296,8 @@ describe.each(PLACES)("$name", (place) => {
 
   describe("an action the profile does not offer now opens nothing", () => {
     it.each([
-      ["Connect for a provider the user already holds an account at", "link.gitlab", [GITHUB, GITLAB], "Connect a GitLab account?"],
-      ["Connect for a provider the public config does not list", "link.elsewhere", [GITHUB], "Connect a elsewhere account?"],
+      ["Connect for a provider the user already holds an account at", "link.gitlab", [GITHUB, GITLAB], "Connect an account on GitLab?"],
+      ["Connect for a provider the public config does not list", "link.elsewhere", [GITHUB], "Connect an account on elsewhere?"],
       ["Disconnect of the last account", "unlink.github", [GITHUB], "Disconnect ada-lovelace on GitHub?"],
       ["Disconnect of an account the user does not hold", "unlink.gitlab", [GITHUB], "Disconnect  on GitLab?"],
       ["an action the profile never stores", "promote", [GITHUB], "Delete your account?"],

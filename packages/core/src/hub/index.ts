@@ -15,6 +15,8 @@ export {
   HUB_PATHS,
   HUB_RESPONSE_HEADERS,
   HUB_STORAGE_OPERATIONS,
+  applyHubHeaders,
+  holdsFrameAncestorsNone,
   ID_TOKEN_CLAIMS,
   MAX_TOKEN_BODY_BYTES,
   type HubRouteContext,

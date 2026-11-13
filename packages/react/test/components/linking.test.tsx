@@ -73,8 +73,8 @@ describe("Connect account", () => {
   it("is offered for each configured provider the user holds no account at, and Disconnect only while another account remains", async () => {
     oneAccount();
     const root = await profile();
-    expect(root.querySelectorAll('button[aria-label^="Connect a "]')).toHaveLength(1);
-    expect(root.querySelector('button[aria-label="Connect a GitLab account"]')).not.toBeNull();
+    expect(root.querySelectorAll('button[aria-label^="Connect an account on "]')).toHaveLength(1);
+    expect(root.querySelector('button[aria-label="Connect an account on GitLab"]')).not.toBeNull();
     expect(root.querySelector('button[aria-label^="Disconnect"]')).toBeNull();
   });
 
@@ -83,7 +83,7 @@ describe("Connect account", () => {
     oneAccount();
     const root = await profile();
     await click(connectButton(root));
-    expect(dialogOf(root)?.querySelector("h2")?.textContent).toBe("Connect a GitLab account?");
+    expect(dialogOf(root)?.querySelector("h2")?.textContent).toBe("Connect an account on GitLab?");
     expect(links()).toBe(0);
     api.current.on("POST", "/gitlab/link", refused(403, REVERIFY));
     await confirm(root);
@@ -97,7 +97,7 @@ describe("Connect account", () => {
     locate(`/account?tab=linked&${pendingReturn("link.gitlab")}`);
     oneAccount();
     const root = await profile();
-    expect(dialogOf(root)?.querySelector("h2")?.textContent).toBe("Connect a GitLab account?");
+    expect(dialogOf(root)?.querySelector("h2")?.textContent).toBe("Connect an account on GitLab?");
     expect(byText(root, "p", "You confirmed with GitHub. Confirm once more to connect a GitLab account.")).toBeDefined();
     expect(currentPath()).toBe("/account?tab=linked");
     expect(links()).toBe(0);

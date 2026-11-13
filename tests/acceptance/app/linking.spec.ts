@@ -28,8 +28,8 @@ test("a reverified user links the second provider from the profile page, and the
   // Link the second provider through the profile page: Connect, the confirmation, then the provider.
   const linked = { sub: "acme-user-5101", preferred_username: "acme5101", name: "Acme User 5101", picture: OIDC_AVATAR_URL };
   stack.oidc.setUser(linked);
-  await clickWhenHydrated(page.getByRole("button", { name: `Connect a ${OIDC_PROVIDER.label} account` }));
-  const dialog = page.getByRole("dialog", { name: `Connect a ${OIDC_PROVIDER.label} account?` });
+  await clickWhenHydrated(page.getByRole("button", { name: `Connect an account on ${OIDC_PROVIDER.label}` }));
+  const dialog = page.getByRole("dialog", { name: `Connect an account on ${OIDC_PROVIDER.label}?` });
   await expect(dialog).toBeVisible();
   await dialog.getByRole("button", { name: `Continue to ${OIDC_PROVIDER.label}` }).click();
   await page.waitForURL((url) => url.pathname === "/profile", { timeout: 60_000 });
