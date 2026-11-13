@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0001",
-  "revision": 30,
+  "revision": 31,
   "document": "brainstorm",
   "status": "accepted",
   "title": "Brainstorm",
@@ -4835,6 +4835,110 @@
         {
           "revision": 1,
           "summary": "Added in records pass 16 from .design/evo-auth-spec-review-11.md section G point 5 (44c7404, its marker names corrected in 3eaedf5) and .design/evo-auth-spec-review-12.md section 10 (776e31f; points 4 and 5 in d5a7cb9); accepted on the spec author's rulings (DEC-0001)."
+        }
+      ]
+    },
+    {
+      "id": "BRN-0089",
+      "revision": 1,
+      "kind": "decision",
+      "title": "The spec author's rulings from the hub routes' security review (review 12 section 10 points 6 to 9)",
+      "description": "Source: .design/evo-auth-spec-review-12.md section 10 points 6 to 9 and the note after them, the spec author's rulings of 13 November 2026 on the notes of IMP-0067's security review (DEC-0001); they win over anything older. In brief, with the author's confidence. (6) A refused rerun yields no code (90%): with prompt=login or max_age=0, the hub seals the rerun request and its start time in its sign-in cookie, never in the way-back URL, and issues a code only when the hub session's sign-in time has moved past that start; otherwise the app gets error=login_required with its state. Apps still check auth_time as well, because a silent success with a stale auth_time is what an app author will not think to check (ARC-0051, ARC-0035, ARC-0037, REQ-0112). (7) prompt=none (90%): error=login_required with the state instead of an interactive sign-in, since OpenID Connect forbids sign-in pages for prompt=none; with a live hub session a code is issued as with no prompt (ARC-0051, REQ-0112). (8) The token bucket counts refusals per client and address (85%), as the original design had it, correcting section 9 choice 9, which had written both buckets per address; the limit and window stay 20 per 600 s and the authorize bucket stays per address; it confines a stranger's lockout on a shared host to the one app they name (ARC-0011, ARC-0051, REQ-0112, REQ-0019). (9) The code_verifier has RFC 7636's form (92%): 43 to 128 unreserved characters; malformed input is refused, not left for the comparison to catch (ARC-0051, ARC-0052). For information, agreed by the author (95%): ARC-0050's sentence that the client rule decides each request before any storage call stays, and ARC-0051 is reworded to the order as built, the client rule first, then the bucket. Points 6 to 9 went to one developer as one change on top of the merged routes, with a test for each, and were merged as 9f4fa44 (IMP-0067's second merge).",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0014",
+        "BRN-0017",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0088",
+        "BRN-0089"
+      ],
+      "links": [
+        {
+          "id": "BRN-0088",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0088 r1: the author's rulings of section 10 points 1 to 5; points 6 to 9 follow from the routes' security review."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added in records pass 17 from .design/evo-auth-spec-review-12.md section 10 points 6 to 9 (69eeecc); accepted on the spec author's rulings (DEC-0001)."
+        }
+      ]
+    },
+    {
+      "id": "BRN-0090",
+      "revision": 1,
+      "kind": "decision",
+      "title": "The lead's rulings while building and merging the hub's routes and the author's four rulings on them (IMP-0067)",
+      "description": "Rulings the lead made after BRN-0087, while the hub's routes (IMP-0067, merged as b30e833) and the spec author's four rulings on them (review 12 section 10 points 6 to 9, merged as 9f4fa44) were built, reviewed and merged. They are the lead's, within DEC-0001, not the owner's words, and each comes with its reason. (1) The three questions from the routes' security review (a refused rerun still issued a code with the old auth_time; prompt=none was not supported; a stranger sharing an app server's outgoing address could keep its token bucket full) were put to the spec's author after the merge, not before it. Reason: the review had passed with no findings, and none was a defect in what was briefed; each was a design question for the author. (2) The author's four rulings were built as one change, with its own strictest security review, and merged before the sign-in page (IMP-0070). Reason: they are auth logic, and both changes edit packages/core/src/hub/routes.ts, so the one merged first sets the lines the other builds on. (3) The full suite on b30e833 failed at one browser case in Firefox, revoke.spec.ts, with a page error from a module load cut short by the test's next navigation; the test was fixed to let the page finish loading (c53aa52, reviewed, merged as e4415c1) and no product code changed. Reason: the case's own steps had held and it passed unchanged on a rerun, so the failure was a race in the test, not in the product. The full suite on the default branch is still owed. (4) Two browser runs from two checkouts interleave on port 3000, so one browser run at a time across all checkouts. Reason: a run's stop check found another checkout's server bound to port 3000 as it released the port, and two stacks on the same ports test each other's servers. (5) For the sign-in page (IMP-0070, not yet merged) the lead accepted a style hash in place of ARC-0055's nonce, and ruled that the whole policy is sent in the header, the handler keeping a hub route's own policy only when its frame-ancestors directive is exactly 'none'. Reason (the records pass's wording; the lead's message gave none): the page has no script and one fixed inline style, so a hash allows exactly that style with no nonce to carry from the handler to the page, and a route's own policy that does not keep frame-ancestors 'none' would undo the never-framed rule of every hub response. Recorded as a ruling only; ARC-0055 is brought in line when the page merges. Known gaps from the reviews and the merges, logged and not work: start has no test for a reverify start whose target differs from the pending rerun's way back (a review mutant survived; the code is right); the way back loaded by hand between start and the callback is an ordinary authorize request; two prompt=login requests interleaved between authorize's 302 and start drop a rerun's binding, so the way back is then an ordinary request; a callback refusal leaves the app with no answer, the browser landing on the hub's sign-in page with oauth_failed; a way back over 2,048 characters is refused on the hub's page even under prompt=none; under a wildcard entry each subdomain named makes its own token-bucket row, a row written only on a refusal and swept as usual; the final page.reload() of revoke.spec.ts is open to the same race as the one fixed; the acceptance stack's stop check cannot tell another run's server on port 3000 from its own.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0014",
+        "BRN-0017",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0078",
+        "BRN-0079",
+        "BRN-0080",
+        "BRN-0081",
+        "BRN-0085",
+        "BRN-0086",
+        "BRN-0087",
+        "BRN-0090"
+      ],
+      "links": [
+        {
+          "id": "BRN-0087",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0087 r1: the lead's rulings on the hub's first two tasks; these follow them for the routes."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added in records pass 17 for the lead's rulings after BRN-0087, from the build, reviews and merges of IMP-0067 (b30e833), the revoke test's fix (e4415c1) and review 12 section 10 points 6 to 9 (9f4fa44); the lead accepted it under DEC-0010. The rulings are the lead's, within DEC-0001, not the owner's words."
         }
       ]
     }

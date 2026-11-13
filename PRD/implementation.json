@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 50,
+  "revision": 51,
   "document": "implementation_plan",
   "status": "accepted",
   "title": "Implementation Plan",
@@ -804,8 +804,8 @@
         {
           "id": "REQ-0055",
           "relation": "implements",
-          "reviewed_revision": 6,
-          "review_note": "Read REQ-0055 r6: review 11 adds admins.userIds and two buckets, nine in all, and the provider factories. This item is implemented and stays as built; the change is built by the review 11 tasks (IMP-0057 to IMP-0063), which name the files they change."
+          "reviewed_revision": 7,
+          "review_note": "Read REQ-0055 r7: eleven named buckets, not nine; this implemented item is unchanged; records pass 17 lists any older wording it keeps."
         },
         {
           "id": "REQ-0069",
@@ -840,8 +840,8 @@
         {
           "id": "ARC-0004",
           "relation": "implements",
-          "reviewed_revision": 14,
-          "review_note": "Read ARC-0004 r14: review 11 adds admins.userIds and two buckets, nine in all, and validateConfig's provider checks; credentials follow ARC-0043's naming rule. This item is implemented and stays as built; the change is built by the review 11 tasks (IMP-0057 to IMP-0063), which name the files they change. Also read in the same revision, from review 11 section D: admins.userIds entries are 1 to 64 printable ASCII characters, and validateConfig checks every provider's generic shape."
+          "reviewed_revision": 15,
+          "review_note": "Read ARC-0004 r15: eleven buckets in the definition table, with the hub's authorize and token; this implemented item is unchanged; records pass 17 lists any older wording it keeps."
         },
         {
           "id": "ARC-0026",
@@ -864,8 +864,8 @@
         {
           "id": "ARC-0011",
           "relation": "implements",
-          "reviewed_revision": 15,
-          "review_note": "Read ARC-0011 r15: review 11 adds admin_read and admin_write, nine buckets, and counts POST /account/unlink in self_service. This item is implemented and stays as built; the change is built by the review 11 tasks (IMP-0057 to IMP-0063), which name the files they change."
+          "reviewed_revision": 16,
+          "review_note": "Read ARC-0011 r16: eleven buckets, the hub's authorize and token among them, the token key's client-and-address subject and clientAddressSubject; this implemented item is unchanged; records pass 17 lists any older wording it keeps."
         },
         {
           "id": "ARC-0014",
@@ -882,8 +882,8 @@
         {
           "id": "REQ-0019",
           "relation": "implements",
-          "reviewed_revision": 11,
-          "review_note": "Read REQ-0019 r11: review 11 adds the per-session admin_read and admin_write buckets, making nine. This item is implemented and stays as built; the change is built by the review 11 tasks (IMP-0057 to IMP-0063), which name the files they change."
+          "reviewed_revision": 12,
+          "review_note": "Read REQ-0019 r12: eleven buckets, with the hub's authorize (per address) and token (per client and address once the client is accepted) listed; this implemented item is unchanged; records pass 17 lists any older wording it keeps."
         },
         {
           "id": "REQ-0021",
@@ -1733,14 +1733,14 @@
         {
           "id": "REQ-0019",
           "relation": "implements",
-          "reviewed_revision": 11,
-          "review_note": "Read REQ-0019 r11: review 11 adds the per-session admin_read and admin_write buckets, making nine. This item is implemented and stays as built; the change is built by the review 11 tasks (IMP-0057 to IMP-0063), which name the files they change."
+          "reviewed_revision": 12,
+          "review_note": "Read REQ-0019 r12: eleven buckets, with the hub's authorize (per address) and token (per client and address once the client is accepted) listed; this implemented item is unchanged; records pass 17 lists any older wording it keeps."
         },
         {
           "id": "ARC-0011",
           "relation": "implements",
-          "reviewed_revision": 15,
-          "review_note": "Read ARC-0011 r15: review 11 adds admin_read and admin_write, nine buckets, and counts POST /account/unlink in self_service. This item is implemented and stays as built; the change is built by the review 11 tasks (IMP-0057 to IMP-0063), which name the files they change."
+          "reviewed_revision": 16,
+          "review_note": "Read ARC-0011 r16: eleven buckets, the hub's authorize and token among them, the token key's client-and-address subject and clientAddressSubject; this implemented item is unchanged; records pass 17 lists any older wording it keeps."
         },
         {
           "id": "IMP-0008",
@@ -5718,8 +5718,8 @@
         {
           "id": "ARC-0035",
           "relation": "implements",
-          "reviewed_revision": 9,
-          "review_note": "Read ARC-0035 r9: review 11 adds a nonce and the link intent to the sealed attempt. This item is implemented and stays as built; the change is built by the review 11 tasks (IMP-0057 to IMP-0063), which name the files they change."
+          "reviewed_revision": 10,
+          "review_note": "Read ARC-0035 r10: the hub's pending rerun sealed in the same cookie under its own name, and rerunStartedAt in a reverify attempt for the same way back (section 10 point 6); this implemented item is unchanged; records pass 17 lists any older wording it keeps."
         },
         {
           "id": "IMP-0006",
@@ -6096,8 +6096,8 @@
         {
           "id": "ARC-0037",
           "relation": "implements",
-          "reviewed_revision": 10,
-          "review_note": "Read ARC-0037 r10 (records pass 14): only reverification sets lastVerifiedAt to a time, and a completed link reads it and clears it (review 11 section F point 2). No change needed here."
+          "reviewed_revision": 11,
+          "review_note": "Read ARC-0037 r11: start carries a pending hub rerun's start time, and the callback seals the rerun again after such an attempt (section 10 point 6); this implemented item is unchanged; records pass 17 lists any older wording it keeps."
         },
         {
           "id": "IMP-0010",
@@ -7527,14 +7527,14 @@
         {
           "id": "ARC-0004",
           "relation": "implements",
-          "reviewed_revision": 14,
-          "review_note": "Read ARC-0004 r14: review 11 adds admins.userIds and two buckets, nine in all, and validateConfig's provider checks; credentials follow ARC-0043's naming rule. This item is implemented and stays as built; the change is built by the review 11 tasks (IMP-0057 to IMP-0063), which name the files they change. Also read in the same revision, from review 11 section D: admins.userIds entries are 1 to 64 printable ASCII characters, and validateConfig checks every provider's generic shape."
+          "reviewed_revision": 15,
+          "review_note": "Read ARC-0004 r15: eleven buckets in the definition table, with the hub's authorize and token; this implemented item is unchanged; records pass 17 lists any older wording it keeps."
         },
         {
           "id": "REQ-0055",
           "relation": "implements",
-          "reviewed_revision": 6,
-          "review_note": "Read REQ-0055 r6: review 11 adds admins.userIds and two buckets, nine in all, and the provider factories. This item is implemented and stays as built; the change is built by the review 11 tasks (IMP-0057 to IMP-0063), which name the files they change."
+          "reviewed_revision": 7,
+          "review_note": "Read REQ-0055 r7: eleven named buckets, not nine; this implemented item is unchanged; records pass 17 lists any older wording it keeps."
         }
       ],
       "history": [
@@ -8421,8 +8421,8 @@
         {
           "id": "REQ-0019",
           "relation": "verifies",
-          "reviewed_revision": 11,
-          "review_note": "Read REQ-0019 r11: review 11 adds the per-session admin_read and admin_write buckets, making nine. This item is implemented and stays as built; the change is built by the review 11 tasks (IMP-0057 to IMP-0063), which name the files they change."
+          "reviewed_revision": 12,
+          "review_note": "Read REQ-0019 r12: eleven buckets, with the hub's authorize (per address) and token (per client and address once the client is accepted) listed; this implemented item is unchanged; records pass 17 lists any older wording it keeps."
         }
       ],
       "history": [
@@ -9119,8 +9119,8 @@
         {
           "id": "REQ-0019",
           "relation": "verifies",
-          "reviewed_revision": 11,
-          "review_note": "Read REQ-0019 r11: review 11 adds the per-session admin_read and admin_write buckets, making nine. This item is implemented and stays as built; the change is built by the review 11 tasks (IMP-0057 to IMP-0063), which name the files they change."
+          "reviewed_revision": 12,
+          "review_note": "Read REQ-0019 r12: eleven buckets, with the hub's authorize (per address) and token (per client and address once the client is accepted) listed; this implemented item is unchanged; records pass 17 lists any older wording it keeps."
         },
         {
           "id": "REQ-0035",
@@ -10098,8 +10098,8 @@
         {
           "id": "REQ-0019",
           "relation": "verifies",
-          "reviewed_revision": 11,
-          "review_note": "Read REQ-0019 r11: review 11 adds the per-session admin_read and admin_write buckets, making nine. This item is implemented and stays as built; the change is built by the review 11 tasks (IMP-0057 to IMP-0063), which name the files they change."
+          "reviewed_revision": 12,
+          "review_note": "Read REQ-0019 r12: eleven buckets, with the hub's authorize (per address) and token (per client and address once the client is accepted) listed; this implemented item is unchanged; records pass 17 lists any older wording it keeps."
         }
       ],
       "history": [
@@ -10967,8 +10967,8 @@
         {
           "id": "REQ-0055",
           "relation": "verifies",
-          "reviewed_revision": 6,
-          "review_note": "Read REQ-0055 r6: review 11 adds admins.userIds and two buckets, nine in all, and the provider factories. This item is implemented and stays as built; the change is built by the review 11 tasks (IMP-0057 to IMP-0063), which name the files they change."
+          "reviewed_revision": 7,
+          "review_note": "Read REQ-0055 r7: eleven named buckets, not nine; this implemented item is unchanged; records pass 17 lists any older wording it keeps."
         }
       ],
       "history": [
@@ -13229,8 +13229,8 @@
         {
           "id": "REQ-0019",
           "relation": "verifies",
-          "reviewed_revision": 11,
-          "review_note": "Read REQ-0019 r11: review 11 adds the per-session admin_read and admin_write buckets, making nine. This item is implemented and stays as built; the change is built by the review 11 tasks (IMP-0057 to IMP-0063), which name the files they change."
+          "reviewed_revision": 12,
+          "review_note": "Read REQ-0019 r12: eleven buckets, with the hub's authorize (per address) and token (per client and address once the client is accepted) listed; this implemented item is unchanged; records pass 17 lists any older wording it keeps."
         },
         {
           "id": "REQ-0065",
@@ -13241,8 +13241,8 @@
         {
           "id": "REQ-0055",
           "relation": "verifies",
-          "reviewed_revision": 6,
-          "review_note": "Read REQ-0055 r6: review 11 adds admins.userIds and two buckets, nine in all, and the provider factories. This item is implemented and stays as built; the change is built by the review 11 tasks (IMP-0057 to IMP-0063), which name the files they change."
+          "reviewed_revision": 7,
+          "review_note": "Read REQ-0055 r7: eleven named buckets, not nine; this implemented item is unchanged; records pass 17 lists any older wording it keeps."
         },
         {
           "id": "REQ-0056",
@@ -15348,8 +15348,8 @@
         {
           "id": "REQ-0055",
           "relation": "verifies",
-          "reviewed_revision": 6,
-          "review_note": "Read REQ-0055 r6: review 11 adds admins.userIds and two buckets, nine in all, and the provider factories. This item is implemented and stays as built; the change is built by the review 11 tasks (IMP-0057 to IMP-0063), which name the files they change."
+          "reviewed_revision": 7,
+          "review_note": "Read REQ-0055 r7: eleven named buckets, not nine; this implemented item is unchanged; records pass 17 lists any older wording it keeps."
         }
       ],
       "history": [
@@ -16178,8 +16178,8 @@
         {
           "id": "REQ-0055",
           "relation": "verifies",
-          "reviewed_revision": 6,
-          "review_note": "Read REQ-0055 r6: review 11 adds admins.userIds and two buckets, nine in all, and the provider factories. This item is implemented and stays as built; the change is built by the review 11 tasks (IMP-0057 to IMP-0063), which name the files they change."
+          "reviewed_revision": 7,
+          "review_note": "Read REQ-0055 r7: eleven named buckets, not nine; this implemented item is unchanged; records pass 17 lists any older wording it keeps."
         },
         {
           "id": "REQ-0042",
@@ -19412,8 +19412,8 @@
         {
           "id": "REQ-0055",
           "relation": "implements",
-          "reviewed_revision": 6,
-          "review_note": "Read REQ-0055 r6: review 11 adds admins.userIds and two buckets, nine in all, and the provider factories. This item is implemented and stays as built; the change is built by the review 11 tasks (IMP-0057 to IMP-0063), which name the files they change."
+          "reviewed_revision": 7,
+          "review_note": "Read REQ-0055 r7: eleven named buckets, not nine; this implemented item is unchanged; records pass 17 lists any older wording it keeps."
         },
         {
           "id": "REQ-0046",
@@ -19436,8 +19436,8 @@
         {
           "id": "ARC-0004",
           "relation": "implements",
-          "reviewed_revision": 14,
-          "review_note": "Read ARC-0004 r14: review 11 adds admins.userIds and two buckets, nine in all, and validateConfig's provider checks; credentials follow ARC-0043's naming rule. This item is implemented and stays as built; the change is built by the review 11 tasks (IMP-0057 to IMP-0063), which name the files they change. Also read in the same revision, from review 11 section D: admins.userIds entries are 1 to 64 printable ASCII characters, and validateConfig checks every provider's generic shape."
+          "reviewed_revision": 15,
+          "review_note": "Read ARC-0004 r15: eleven buckets in the definition table, with the hub's authorize and token; this implemented item is unchanged; records pass 17 lists any older wording it keeps."
         },
         {
           "id": "ARC-0026",
@@ -19574,8 +19574,8 @@
         {
           "id": "REQ-0055",
           "relation": "verifies",
-          "reviewed_revision": 6,
-          "review_note": "Read REQ-0055 r6: review 11 adds admins.userIds and two buckets, nine in all, and the provider factories. This item is implemented and stays as built; the change is built by the review 11 tasks (IMP-0057 to IMP-0063), which name the files they change."
+          "reviewed_revision": 7,
+          "review_note": "Read REQ-0055 r7: eleven named buckets, not nine; this implemented item is unchanged; records pass 17 lists any older wording it keeps."
         },
         {
           "id": "REQ-0010",
@@ -19716,8 +19716,8 @@
         {
           "id": "REQ-0019",
           "relation": "implements",
-          "reviewed_revision": 11,
-          "review_note": "Read REQ-0019 r11: review 11 adds the per-session admin_read and admin_write buckets, making nine. This item is implemented and stays as built; the change is built by the review 11 tasks (IMP-0057 to IMP-0063), which name the files they change."
+          "reviewed_revision": 12,
+          "review_note": "Read REQ-0019 r12: eleven buckets, with the hub's authorize (per address) and token (per client and address once the client is accepted) listed; this implemented item is unchanged; records pass 17 lists any older wording it keeps."
         },
         {
           "id": "ARC-0022",
@@ -19734,8 +19734,8 @@
         {
           "id": "ARC-0011",
           "relation": "implements",
-          "reviewed_revision": 15,
-          "review_note": "Read ARC-0011 r15: review 11 adds admin_read and admin_write, nine buckets, and counts POST /account/unlink in self_service. This item is implemented and stays as built; the change is built by the review 11 tasks (IMP-0057 to IMP-0063), which name the files they change."
+          "reviewed_revision": 16,
+          "review_note": "Read ARC-0011 r16: eleven buckets, the hub's authorize and token among them, the token key's client-and-address subject and clientAddressSubject; this implemented item is unchanged; records pass 17 lists any older wording it keeps."
         },
         {
           "id": "ARC-0018",
@@ -19878,8 +19878,8 @@
         {
           "id": "REQ-0019",
           "relation": "verifies",
-          "reviewed_revision": 11,
-          "review_note": "Read REQ-0019 r11: review 11 adds the per-session admin_read and admin_write buckets, making nine. This item is implemented and stays as built; the change is built by the review 11 tasks (IMP-0057 to IMP-0063), which name the files they change."
+          "reviewed_revision": 12,
+          "review_note": "Read REQ-0019 r12: eleven buckets, with the hub's authorize (per address) and token (per client and address once the client is accepted) listed; this implemented item is unchanged; records pass 17 lists any older wording it keeps."
         },
         {
           "id": "IMP-0054",
@@ -21148,8 +21148,8 @@
         {
           "id": "REQ-0099",
           "relation": "implements",
-          "reviewed_revision": 3,
-          "review_note": "Read REQ-0099 r3 (records pass 13): the admin users route takes searchBy with every search (review 11 section E), and searchBy=id matches only an exact stored id; this item is updated to match where it states the same thing."
+          "reviewed_revision": 4,
+          "review_note": "Read REQ-0099 r4: the bucket count brought to eleven with the hub's two; the admin buckets are unchanged; this implemented item is unchanged; records pass 17 lists any older wording it keeps."
         },
         {
           "id": "REQ-0100",
@@ -22673,8 +22673,8 @@
         {
           "id": "REQ-0099",
           "relation": "verifies",
-          "reviewed_revision": 3,
-          "review_note": "Read REQ-0099 r3 (records pass 13): the admin users route takes searchBy with every search (review 11 section E), and searchBy=id matches only an exact stored id; no change needed here."
+          "reviewed_revision": 4,
+          "review_note": "Read REQ-0099 r4: the bucket count brought to eleven with the hub's two; the admin buckets are unchanged; this implemented item is unchanged; records pass 17 lists any older wording it keeps."
         },
         {
           "id": "IMP-0061",
@@ -23959,8 +23959,8 @@
         {
           "id": "REQ-0112",
           "relation": "implements",
-          "reviewed_revision": 4,
-          "review_note": "Read REQ-0112 r4: a wildcard covers only the hub's own parent domain, and a trailing dot is refused in publicUrl's host, every entry and a client_id (review 12 section 10 points 1 and 5); the wildcard rule is built here and the dots are IMP-0067's."
+          "reviewed_revision": 5,
+          "review_note": "Read REQ-0112 r5: a refused rerun yields login_required, prompt=none never shows a page, the token bucket counts per client and address once the client is accepted, and the code_verifier must be 43 to 128 unreserved characters (review 12 section 10 points 6 to 9); this implemented item is unchanged; records pass 17 lists any older wording it keeps."
         },
         {
           "id": "REQ-0105",
@@ -23971,14 +23971,14 @@
         {
           "id": "ARC-0050",
           "relation": "implements",
-          "reviewed_revision": 4,
-          "review_note": "Read ARC-0050 r4: a wildcard covers only the hub's own parent domain, the remaining case and the check warning, and the trailing dot refused in three places (review 12 section 10 points 1, 4 and 5); it describes the rule as this task built it, matching its as-built paragraph."
+          "reviewed_revision": 5,
+          "review_note": "Read ARC-0050 r5: the trailing-dot refusals and the check's note per wildcard as built by IMP-0067; the client rule still decides each request before any storage call; this implemented item is unchanged; records pass 17 lists any older wording it keeps."
         },
         {
           "id": "ARC-0052",
           "relation": "implements",
-          "reviewed_revision": 3,
-          "review_note": "Read ARC-0052 r3: the store as built, and a code may outlive the issuing hub session by at most 60 s (review 12 section 10 point 2); it describes the store as this task built it."
+          "reviewed_revision": 4,
+          "review_note": "Read ARC-0052 r4: grantMatches as built, and the verifier's form checked before the store is called, so a malformed verifier leaves the code unused; this implemented item is unchanged; records pass 17 lists any older wording it keeps."
         },
         {
           "id": "IMP-0063",
@@ -24054,10 +24054,10 @@
     },
     {
       "id": "IMP-0067",
-      "revision": 4,
+      "revision": 5,
       "kind": "task",
       "title": "Hub step 2: the authorize, token and discovery routes, and id_token minting",
-      "description": "Builds: ARC-0051 and ARC-0053 (review 12 sections 1, 6 and 7). The three routes in the handler's route table in hub mode, with their checks in the order ARC-0051 gives, the redirects shown on the hub against those sent to redirect_uri, the rerun for prompt=login and max_age=0, and Content-Security-Policy: frame-ancestors 'none' on every response; the buckets authorize and token with their settings; mintIdToken with its claims; the access-token verifier refusing a token without sid if it does not already; the Convex app-side routes serving the three paths. docs/security-model.md gains the hub's properties (REQ-0112). TST-0107's token is minted by mintIdToken from this task on (review 12 section 9). Build order (review 12 section 8): after IMP-0063 (merged as 143b769) and IMP-0062 (the admin page; the author's order, not a code dependency, so not a link: the lead decides whether the hub starts before IMP-0062 merges, as IMP-0063 did), and before phase 2's server: IMP-0066 and IMP-0068 side by side, then IMP-0067, then IMP-0069, then IMP-0070 once the owner has approved the chooser's mockup. Depends on: IMP-0066, IMP-0059, IMP-0036, IMP-0013, IMP-0009, IMP-0040. Paths it may change: packages/core/src/hub/**, packages/core/src/handler/**, packages/core/src/config/**, packages/core/src/ratelimit/**, packages/core/src/tokens/**, packages/core/src/oauth/**, packages/core/src/storage/**, packages/convex/src/client/**, packages/core/test/hub/**, packages/core/test/handler/**, packages/core/test/ratelimit/**, packages/core/test/tokens/**, packages/convex/test/client/**, packages/convex/test/local-backend/**, docs/reference/**, docs/security-model.md, tests/acceptance/exports/phase-1-exports.json (when it adds a public name), and, for the spec author's rulings of review 12 section 10 points 4 and 5 as the lead briefed them: packages/core/src/cli/check.ts, packages/core/test/cli-check/**, packages/core/test/config/**, docs/command-line.md, docs/configuration.md (its Hub mode section) and packages/core/src/index.ts (only if a name must become a root export). Done when: pnpm test:core test/hub test/handler test/ratelimit test/tokens, pnpm test:core test/config test/cli-check and pnpm test:convex test/client pass (TST-0100, TST-0101); pnpm test:local-backend passes (TST-0107); pnpm docs:generate then pnpm check:docs pass; after pnpm build, node tests/acceptance/exports/check-exports.mjs passes (BRN-0080 ruling 7). Role: complex-coding. Review: the stricter security review (auth logic, tokens and the hub's new security surface, review 12 section 8), up to 5 rounds, covering only what this branch changes; the docs files it changes get an ordinary review. Tests it writes: TST-0100, TST-0101. Review 12 section 10 assigns to this task (the lead's brief for it carries each): the token route redeems the code first, then compares what redeemAuthCode returned with what was presented, in one function with a test per comparison: client_id equal; redirect_uri equal to the stored string byte for byte, before any URL parsing; the PKCE verifier's S256 hash equal to the stored challenge, compared without an early exit on secret material; every refusal the same 400 invalid_request. The discovery document lists none in token_endpoint_auth_methods_supported, which evo-auth check in an app requires of an evoHub() provider (ARC-0054). One spelling per origin (point 5): a trailing dot is refused in publicUrl's host when hub.enabled is true (the lead's reading; the developer reports any reason it must hold for every deployment), in every hub.allowedClients entry and in an incoming client_id. A warning for every wildcard (point 4): evo-auth check, on a deployment whose hub.allowedClients holds a wildcard, prints one warning per wildcard naming the domain it covers and saying to use a wildcard only for a domain you own, since a hub on a shared hosting name such as my-hub.vercel.app could otherwise let every app on that host sign in through it; the exit code does not change; docs/configuration.md's Hub mode section, the setting's text for the generated reference and docs/command-line.md say the same (ARC-0050). It starts from 430b39a, after IMP-0068, whose check.ts it extends.",
+      "description": "Builds: ARC-0051 and ARC-0053 (review 12 sections 1, 6 and 7). The three routes in the handler's route table in hub mode, with their checks in the order ARC-0051 gives, the redirects shown on the hub against those sent to redirect_uri, the rerun for prompt=login and max_age=0, and Content-Security-Policy: frame-ancestors 'none' on every response; the buckets authorize and token with their settings; mintIdToken with its claims; the access-token verifier refusing a token without sid if it does not already; the Convex app-side routes serving the three paths. docs/security-model.md gains the hub's properties (REQ-0112). TST-0107's token is minted by mintIdToken from this task on (review 12 section 9). Build order (review 12 section 8): after IMP-0063 (merged as 143b769) and IMP-0062 (the admin page; the author's order, not a code dependency, so not a link: the lead decides whether the hub starts before IMP-0062 merges, as IMP-0063 did), and before phase 2's server: IMP-0066 and IMP-0068 side by side, then IMP-0067, then IMP-0069, then IMP-0070 once the owner has approved the chooser's mockup. Depends on: IMP-0066, IMP-0059, IMP-0036, IMP-0013, IMP-0009, IMP-0040. Paths it may change: packages/core/src/hub/**, packages/core/src/handler/**, packages/core/src/config/**, packages/core/src/ratelimit/**, packages/core/src/tokens/**, packages/core/src/oauth/**, packages/core/src/storage/**, packages/convex/src/client/**, packages/core/test/hub/**, packages/core/test/handler/**, packages/core/test/ratelimit/**, packages/core/test/tokens/**, packages/convex/test/client/**, packages/convex/test/local-backend/**, docs/reference/**, docs/security-model.md, tests/acceptance/exports/phase-1-exports.json (when it adds a public name), and, for the spec author's rulings of review 12 section 10 points 4 and 5 as the lead briefed them: packages/core/src/cli/check.ts, packages/core/test/cli-check/**, packages/core/test/config/**, docs/command-line.md, docs/configuration.md (its Hub mode section) and packages/core/src/index.ts (only if a name must become a root export). Done when: pnpm test:core test/hub test/handler test/ratelimit test/tokens, pnpm test:core test/config test/cli-check and pnpm test:convex test/client pass (TST-0100, TST-0101); pnpm test:local-backend passes (TST-0107); pnpm docs:generate then pnpm check:docs pass; after pnpm build, node tests/acceptance/exports/check-exports.mjs passes (BRN-0080 ruling 7). Role: complex-coding. Review: the stricter security review (auth logic, tokens and the hub's new security surface, review 12 section 8), up to 5 rounds, covering only what this branch changes; the docs files it changes get an ordinary review. Tests it writes: TST-0100, TST-0101. Review 12 section 10 assigns to this task (the lead's brief for it carries each): the token route redeems the code first, then compares what redeemAuthCode returned with what was presented, in one function with a test per comparison: client_id equal; redirect_uri equal to the stored string byte for byte, before any URL parsing; the PKCE verifier's S256 hash equal to the stored challenge, compared without an early exit on secret material; every refusal the same 400 invalid_request. The discovery document lists none in token_endpoint_auth_methods_supported, which evo-auth check in an app requires of an evoHub() provider (ARC-0054). One spelling per origin (point 5): a trailing dot is refused in publicUrl's host when hub.enabled is true (the lead's reading; the developer reports any reason it must hold for every deployment), in every hub.allowedClients entry and in an incoming client_id. A warning for every wildcard (point 4): evo-auth check, on a deployment whose hub.allowedClients holds a wildcard, prints one warning per wildcard naming the domain it covers and saying to use a wildcard only for a domain you own, since a hub on a shared hosting name such as my-hub.vercel.app could otherwise let every app on that host sign in through it; the exit code does not change; docs/configuration.md's Hub mode section, the setting's text for the generated reference and docs/command-line.md say the same (ARC-0050). It starts from 430b39a, after IMP-0068, whose check.ts it extends. As built (records pass 17). IMP-0067 merged as b30e833 (branch commit 852df77) after the strictest security review passed with no findings, all nine mutants caught. packages/core/src/hub/routes.ts holds the three routes (hubAuthorize, hubToken, hubDiscovery), grantMatches, discoveryDocument, HUB_PATHS, HUB_RESPONSE_HEADERS (Content-Security-Policy: frame-ancestors 'none' and Referrer-Policy: no-referrer), HUB_STORAGE_OPERATIONS and MAX_TOKEN_BODY_BYTES; packages/core/src/hub/id-token.ts holds mintIdToken and ID_TOKEN_LIFETIME_SECONDS; packages/core/src/hub/index.ts gives them to the handler, and none is a root export. The handler (packages/core/src/handler/index.ts and table.ts) lists the three paths only in hub mode, requires the hub's storage operations only then, skips its allowedOrigins check for the token route alone and sets the two headers on every response of the three paths. The rate limiter takes authorize and token among its per-address buckets (packages/core/src/ratelimit/index.ts), declared in packages/core/src/config/definition.ts at 20 per 600 s; the access-token verifier already refused a token without sid. Review 12 section 10 points 4 and 5 as built: validateConfig refuses, in hub mode only, a publicUrl whose host ends in a dot, naming publicUrl (packages/core/src/config/validate.ts); parseClientEntry refuses a dotted entry and checkClient a dotted client_id (packages/core/src/hub/clients.ts); evo-auth check prints one note line per wildcard naming its position and the domain it covers, with the exit code unchanged (wildcardWarnings in packages/core/src/cli/check.ts). The Convex app side serves the three paths through registerRoutes with no change to packages/convex/src/client/; TST-0107's probe (packages/convex/test/local-backend/app/convex/probeHttp.ts) now mints with mintIdToken. docs/security-model.md gains the hub's properties, docs/configuration.md's Hub mode section the routes and their buckets, docs/command-line.md the wildcard warning, and the generated reference is regenerated. The branch's checks are in the git note on 852df77 (pnpm test 176 files and 4,865 tests, pnpm test:local-backend 36 tests, seven undo checks each caught by a named test). A second merge built review 12 section 10 points 6 to 9 on top of this task: briefed by the lead as one change to it, not as a new item, it is branch commit 9549e16, merged as 9f4fa44 after the strictest security review passed with no findings (seven of eight mutants caught; the survivor only made the outcome stricter, and its missing test is logged in BRN-0090). It changed packages/core/src/hub/routes.ts (the sealed rerun's check, prompt=none, the token bucket's key, the verifier's form), packages/core/src/oauth/flow-cookie.ts (sealRerun, openRerun and the attempt's rerunStartedAt), packages/core/src/oauth/start.ts and callback.ts, packages/core/src/ratelimit/index.ts (clientAddressSubject), packages/core/src/config/definition.ts (the token bucket's text), docs/security-model.md, docs/configuration.md and docs/reference/configuration.md, with the tests packages/core/test/hub/rerun-prompt-token.test.ts and additions to packages/core/test/oauth-state/flow-cookie.test.ts and packages/core/test/ratelimit/ratelimit.test.ts. Of those paths packages/core/test/oauth-state/** joins this item's list; packages/core/src/oauth/** and packages/core/test/ratelimit/** were on it. Its checks are in the git note on 9549e16 (pnpm test 177 files and 4,902 tests, six undo checks each caught by a named test). The full suite on b30e833 failed at one browser case in Firefox, revoke.spec.ts, a race in the test fixed in e4415c1 with no product change; the full suite on the default branch is still owed, and this item stays accepted until the lead marks it.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0001",
@@ -24149,8 +24149,8 @@
         {
           "id": "REQ-0112",
           "relation": "implements",
-          "reviewed_revision": 4,
-          "review_note": "Read REQ-0112 r4: a wildcard covers only the hub's own parent domain, and a trailing dot is refused in publicUrl's host, every entry and a client_id (review 12 section 10 points 1 and 5); the dotted refusals are built here, revised in the same pass."
+          "reviewed_revision": 5,
+          "review_note": "Read REQ-0112 r5: a refused rerun yields login_required, prompt=none never shows a page, the token bucket counts per client and address once the client is accepted, and the code_verifier must be 43 to 128 unreserved characters (review 12 section 10 points 6 to 9); this item, revised in the same pass, agrees."
         },
         {
           "id": "REQ-0108",
@@ -24161,14 +24161,14 @@
         {
           "id": "ARC-0051",
           "relation": "implements",
-          "reviewed_revision": 3,
-          "review_note": "Read ARC-0051 r3: status moved from draft to accepted on the owner's approval; the contract is unchanged. No change needed here."
+          "reviewed_revision": 4,
+          "review_note": "Read ARC-0051 r4: the routes as built: the client rule then the bucket's peek, the way back, a refused rerun as login_required, prompt=none, the token bucket per client and address, the verifier's form, the headers, discovery and the storage operations (section 10 points 6 to 9); this item, revised in the same pass, agrees."
         },
         {
           "id": "ARC-0053",
           "relation": "implements",
-          "reviewed_revision": 3,
-          "review_note": "Read ARC-0053 r3: status moved from draft to accepted on the owner's approval; the contract is unchanged. No change needed here."
+          "reviewed_revision": 4,
+          "review_note": "Read ARC-0053 r4: mintIdToken as built: the claims, no sid, the refused audiences, the lifetime and auth_time; this item, revised in the same pass, agrees."
         },
         {
           "id": "IMP-0066",
@@ -24209,8 +24209,8 @@
         {
           "id": "ARC-0050",
           "relation": "implements",
-          "reviewed_revision": 4,
-          "review_note": "Read ARC-0050 r4: review 12 section 10 points 4 and 5 give this task the trailing-dot refusals and the check warning for every wildcard; the rest of ARC-0050 was built by IMP-0066."
+          "reviewed_revision": 5,
+          "review_note": "Read ARC-0050 r5: the trailing-dot refusals and the check's note per wildcard as built by IMP-0067; the client rule still decides each request before any storage call; this item, revised in the same pass, agrees."
         },
         {
           "id": "IMP-0068",
@@ -24236,6 +24236,10 @@
         {
           "revision": 4,
           "summary": "Records pass 16: the contract gains what review 12 section 10 assigns to it, as its developer was briefed: the token route's three comparisons with redirect_uri byte for byte before parsing, none among the token methods in the discovery document, the trailing-dot refusals, the check warning for every wildcard; its paths gain packages/core/src/cli/check.ts, packages/core/test/cli-check/**, packages/core/test/config/**, docs/command-line.md, docs/configuration.md and packages/core/src/index.ts (only for a root export); links gain implements ARC-0050 and depends_on IMP-0068."
+        },
+        {
+          "revision": 5,
+          "summary": "Records pass 17: as built at b30e833 (branch commit 852df77), with review 12 section 10 points 4 and 5 as built; and the second merge, 9f4fa44 (branch commit 9549e16), which built points 6 to 9 on top of it as one change to this task, with its paths (packages/core/test/oauth-state/** joins the list) and tests. Status unchanged: the lead marks it once the full suite has run on the default branch."
         }
       ]
     },
@@ -24495,8 +24499,8 @@
         {
           "id": "REQ-0112",
           "relation": "implements",
-          "reviewed_revision": 4,
-          "review_note": "Read REQ-0112 r4: a wildcard covers only the hub's own parent domain, and a trailing dot is refused in publicUrl's host, every entry and a client_id (review 12 section 10 points 1 and 5); no change here."
+          "reviewed_revision": 5,
+          "review_note": "Read REQ-0112 r5: a refused rerun yields login_required, prompt=none never shows a page, the token bucket counts per client and address once the client is accepted, and the code_verifier must be 43 to 128 unreserved characters (review 12 section 10 points 6 to 9); no change here."
         },
         {
           "id": "ARC-0056",
@@ -24507,8 +24511,8 @@
         {
           "id": "IMP-0067",
           "relation": "depends_on",
-          "reviewed_revision": 4,
-          "review_note": "Read IMP-0067 r4: it gains review 12 section 10's work (the three token-route comparisons, none in the discovery document, the trailing-dot refusals, the wildcard warning); nothing this item depends on changes."
+          "reviewed_revision": 5,
+          "review_note": "Read IMP-0067 r5: as built at b30e833, with the second merge 9f4fa44 for section 10 points 6 to 9 and packages/core/test/oauth-state/** among its paths; no change here."
         },
         {
           "id": "IMP-0068",
@@ -24551,10 +24555,10 @@
     },
     {
       "id": "IMP-0070",
-      "revision": 3,
+      "revision": 4,
       "kind": "task",
       "title": "Hub step 5: the sign-in chooser page",
-      "description": "Builds: ARC-0055 (review 12 sections 1 and 7). Waits for the owner's approval of the mockup PRD/mockups/REQ-0113.html; built to it on the approved tokens. The chooser rendered by core at authorize when the hub has more than one provider, and the removal of IMP-0066's refusal of hub mode with more than one provider. The page also has a Cancel link back to the app with error=access_denied and the request's state, the refused-site state in the same approved look (from this task on, what a refusal before the redirect is validated shows), no consent screen and no name or logo supplied by the app; a user already signed in to the hub skips it (review 12 section 9). The acceptance stack's hub gains the fake OIDC provider as a second provider for its case. Build order (review 12 section 8): after IMP-0063 (merged as 143b769) and IMP-0062 (the admin page; the author's order, not a code dependency, so not a link: the lead decides whether the hub starts before IMP-0062 merges, as IMP-0063 did), and before phase 2's server: IMP-0066 and IMP-0068 side by side, then IMP-0067, then IMP-0069, then IMP-0070 once the owner has approved the chooser's mockup. Depends on: IMP-0067, IMP-0069; the owner's approval of REQ-0113's mockup. Paths it may change: packages/core/src/hub/**, packages/core/src/config/**, packages/core/test/hub/**, packages/core/test/config/**, tests/acceptance/app/**, docs/hub.md. Done when: pnpm test:core test/hub test/config passes (TST-0103); pnpm test:browser --grep \"chooser\" passes in Chromium, Firefox and WebKit; and screenshots of the page at desktop width, taken in a real browser, match the approved mockup with no overflow or clipped text. Role: frontend. Review: security review covering only what this branch changes (the page carries the authorize request in its links), up to 5 rounds. Tests it writes: TST-0103.",
+      "description": "Builds: ARC-0055 (review 12 sections 1 and 7). Waits for the owner's approval of the mockup PRD/mockups/REQ-0113.html; built to it on the approved tokens. The chooser rendered by core at authorize when the hub has more than one provider, and the removal of IMP-0066's refusal of hub mode with more than one provider. The page also has a Cancel link back to the app with error=access_denied and the request's state, the refused-site state in the same approved look (from this task on, what a refusal before the redirect is validated shows), no consent screen and no name or logo supplied by the app; a user already signed in to the hub skips it (review 12 section 9). The acceptance stack's hub gains the fake OIDC provider as a second provider for its case. Build order (review 12 section 8): after IMP-0063 (merged as 143b769) and IMP-0062 (the admin page; the author's order, not a code dependency, so not a link: the lead decides whether the hub starts before IMP-0062 merges, as IMP-0063 did), and before phase 2's server: IMP-0066 and IMP-0068 side by side, then IMP-0067, then IMP-0069, then IMP-0070 once the owner has approved the chooser's mockup. Depends on: IMP-0067, IMP-0069; the owner's approval of REQ-0113's mockup. Paths it may change: packages/core/src/hub/**, packages/core/src/config/**, packages/core/test/hub/**, packages/core/test/config/**, tests/acceptance/app/**, docs/hub.md. Done when: pnpm test:core test/hub test/config passes (TST-0103); pnpm test:browser --grep \"chooser\" passes in Chromium, Firefox and WebKit; and screenshots of the page at desktop width, taken in a real browser, match the approved mockup with no overflow or clipped text. Role: frontend. Review: security review covering only what this branch changes (the page carries the authorize request in its links), up to 5 rounds. Tests it writes: TST-0103. What review 12 section 10 and the lead's rulings assign to this task, as its developer was briefed (not yet built): with more than one provider, a rerun for prompt=login or max_age=0 goes to the provider of the user's primary account, picked by the hub, with no page shown and never offered through another linked provider, sealed in the oauth cookie as ARC-0051 and ARC-0035 give it (section 10 point 6), the callback's reverify then requiring an account at that provider linked to the session's user; prompt=none never shows the sign-in page, and with no live hub session it is login_required to redirect_uri, as with one provider (section 10 point 7); the refused-site page, shown for a refusal before the redirect is validated, is a 400 with the error code invalid_request, keeping the count in the authorize bucket and every header and echoing no input; for the page's Content-Security-Policy the lead accepted a style hash in place of ARC-0055's nonce and ruled that the whole policy is sent in the header, the handler keeping a hub route's own policy only when its frame-ancestors directive is exactly 'none' (BRN-0090; ARC-0055 is brought in line when the page merges). Its paths gain packages/convex/test/client/hub.test.ts, the part of packages/core/src/handler/index.ts that sets the hub paths' policy, and, where the removed one-provider refusal changes what they pin or say, packages/core/test/handler/**, docs/configuration.md and docs/reference/** (the lead's brief).",
       "status": "accepted",
       "origin_ids": [
         "BRN-0001",
@@ -24640,8 +24644,8 @@
         {
           "id": "IMP-0067",
           "relation": "depends_on",
-          "reviewed_revision": 4,
-          "review_note": "Read IMP-0067 r4: it gains review 12 section 10's work (the three token-route comparisons, none in the discovery document, the trailing-dot refusals, the wildcard warning); nothing this item depends on changes."
+          "reviewed_revision": 5,
+          "review_note": "Read IMP-0067 r5: as built at b30e833, with the second merge 9f4fa44 for section 10 points 6 to 9 and packages/core/test/oauth-state/** among its paths; this item, revised in the same pass, agrees."
         },
         {
           "id": "IMP-0069",
@@ -24663,6 +24667,10 @@
         {
           "revision": 3,
           "summary": "Accepted on 2026-11-13: the owner approved the shared sign-in page's mockup and said to build it (\"ah ok do it then\"), having been shown the lead's reading of \"so server plus fallback.\" (BRN-0082) and raised nothing against it. Status draft to accepted; the contract is unchanged."
+        },
+        {
+          "revision": 4,
+          "summary": "Records pass 17: the contract gains what review 12 section 10 points 6 and 7 and the lead's rulings assign to it, as its developer was briefed: the rerun's provider with more than one provider, prompt=none never showing the page, the refused-site page as a 400 with invalid_request, and the policy ruling (BRN-0090); its paths gain packages/convex/test/client/hub.test.ts, the handler's part that sets the hub paths' policy, and the docs and handler tests the removed refusal changes. Nothing here is built yet."
         }
       ]
     },
@@ -24751,8 +24759,8 @@
         {
           "id": "REQ-0112",
           "relation": "verifies",
-          "reviewed_revision": 4,
-          "review_note": "Read REQ-0112 r4: a wildcard covers only the hub's own parent domain, and a trailing dot is refused in publicUrl's host, every entry and a client_id (review 12 section 10 points 1 and 5); this item has the wildcard cases, and the dotted ones are TST-0100's."
+          "reviewed_revision": 5,
+          "review_note": "Read REQ-0112 r5: a refused rerun yields login_required, prompt=none never shows a page, the token bucket counts per client and address once the client is accepted, and the code_verifier must be 43 to 128 unreserved characters (review 12 section 10 points 6 to 9); this implemented item is unchanged; records pass 17 lists any older wording it keeps."
         },
         {
           "id": "IMP-0066",
@@ -24875,8 +24883,8 @@
         {
           "id": "REQ-0112",
           "relation": "verifies",
-          "reviewed_revision": 4,
-          "review_note": "Read REQ-0112 r4: a wildcard covers only the hub's own parent domain, and a trailing dot is refused in publicUrl's host, every entry and a client_id (review 12 section 10 points 1 and 5); no change here."
+          "reviewed_revision": 5,
+          "review_note": "Read REQ-0112 r5: a refused rerun yields login_required, prompt=none never shows a page, the token bucket counts per client and address once the client is accepted, and the code_verifier must be 43 to 128 unreserved characters (review 12 section 10 points 6 to 9); this implemented item is unchanged; records pass 17 lists any older wording it keeps."
         },
         {
           "id": "IMP-0066",
@@ -24918,10 +24926,10 @@
     },
     {
       "id": "TST-0100",
-      "revision": 4,
+      "revision": 5,
       "kind": "automated_test",
       "title": "Hub routes: authorize, token and discovery",
-      "description": "Layer: core on the in-memory adapter, with the fake GitHub. Proves: REQ-0105, REQ-0106, REQ-0111 and REQ-0112. How: with hub mode off, call the three paths; read the discovery document; send authorize with a client off the list, a redirect_uri off its origin, response_type token, response_mode fragment, plain PKCE, no nonce, no state and no openid scope; with no hub session, with one, with a banned user's, and with prompt=login and max_age=0; exchange the code with the right inputs, then again, with a wrong verifier, another redirect_uri, another client id, and after 61 seconds; sign out on the hub; send refused requests from one address to each route, and many successful exchanges from one address; send a token request with an Origin that is not the client's and one with none. Passes when: hub mode off answers 404; the discovery document lists the endpoints, code, query, S256 and none; refusals before the redirect is validated are a 303 to the hub's signInUrl and never to redirect_uri, and the later ones a 303 to redirect_uri with error=invalid_request and the state; with no session the hub's sign-in starts with the authorize request as its redirect, and a banned user's sign-in is refused on the hub; prompt=login and max_age=0 go through reverification once and come back without looping; a good exchange returns 200 with an id_token and no-store, and each refused one 400 invalid_request with the code used up; sign-out leaves no hub session and calls nothing else; after 20 refusals from one address in 600 s the next request to that route is 429 with Retry-After, and successes never count; the token request with another Origin is 403 origin_refused and the one with none is served, with no CORS header on any; the access_token is not a JWT and token_type is Bearer; after the rerun auth_time is the time of the fresh upstream sign-in (review 12 section 9); every response carries frame-ancestors 'none'. Written by IMP-0067. Review 12 section 10 adds (built by IMP-0067): a code exchanged with a redirect_uri that differs from the stored one only by a tab, a trailing dot, a default port or letter case is refused; a code presented by another allowed client is refused and used up; two token requests for one code at once give one success; undoing the client_id, redirect_uri or PKCE comparison in the source fails a named case; the discovery document lists none in token_endpoint_auth_methods_supported; with hub mode on, validation refuses a publicUrl of https://auth.example.com./auth with https://*.example.com listed (so the undotted https://auth.example.com can never be its client), an entry with a trailing dot (https://app.example.com. and https://*.example.com.), beside https://*.com, https://*.co.uk and https://*.convex.site; an authorize request whose client_id ends in a dot is refused on the hub; and evo-auth check on a deployment listing a wildcard prints one warning per wildcard naming the domain it covers, with the exit code unchanged.",
+      "description": "Layer: core on the in-memory adapter, with the fake GitHub. Proves: REQ-0105, REQ-0106, REQ-0111 and REQ-0112. How: with hub mode off, call the three paths; read the discovery document; send authorize with a client off the list, a redirect_uri off its origin, response_type token, response_mode fragment, plain PKCE, no nonce, no state and no openid scope; with no hub session, with one, with a banned user's, and with prompt=login and max_age=0; exchange the code with the right inputs, then again, with a wrong verifier, another redirect_uri, another client id, and after 61 seconds; sign out on the hub; send refused requests from one address to each route, and many successful exchanges from one address; send a token request with an Origin that is not the client's and one with none. Passes when: hub mode off answers 404; the discovery document lists the endpoints, code, query, S256 and none; refusals before the redirect is validated are a 303 to the hub's signInUrl and never to redirect_uri, and the later ones a 303 to redirect_uri with error=invalid_request and the state; with no session the hub's sign-in starts with the authorize request as its redirect, and a banned user's sign-in is refused on the hub; prompt=login and max_age=0 go through reverification once and come back without looping; a good exchange returns 200 with an id_token and no-store, and each refused one 400 invalid_request, the code used up when the refusal comes after redemption (an unknown, used or expired code, or a failed comparison) and left unused when the body checks, the code_verifier's form or the client rule refuse the request; sign-out leaves no hub session and calls nothing else; after 20 refusals from one address in 600 s the next authorize request is rate_limited on the hub, and after 20 refused token requests from one address naming one client the client rule accepts, the next token request for that client from that address is 429 with Retry-After (review 12 section 10 point 8), and successes never count; the token request with another Origin is 403 origin_refused and the one with none is served, with no CORS header on any; the access_token is not a JWT and token_type is Bearer; after the rerun auth_time is the time of the fresh upstream sign-in (review 12 section 9); every response carries frame-ancestors 'none'. Written by IMP-0067. Review 12 section 10 adds (built by IMP-0067): a code exchanged with a redirect_uri that differs from the stored one only by a tab, a trailing dot, a default port or letter case is refused; a code presented by another allowed client is refused and used up; two token requests for one code at once give one success; undoing the client_id, redirect_uri or PKCE comparison in the source fails a named case; the discovery document lists none in token_endpoint_auth_methods_supported; with hub mode on, validation refuses a publicUrl of https://auth.example.com./auth with https://*.example.com listed (so the undotted https://auth.example.com can never be its client), an entry with a trailing dot (https://app.example.com. and https://*.example.com.), beside https://*.com, https://*.co.uk and https://*.convex.site; an authorize request whose client_id ends in a dot is refused on the hub; and evo-auth check on a deployment listing a wildcard prints one warning per wildcard naming the domain it covers, with the exit code unchanged. Review 12 section 10 points 6 to 9 add (built on IMP-0067, merged as 9f4fa44): with prompt=login and with max_age=0, a rerun refused upstream (another account signed in there) yields login_required and no code, and one that succeeds issues a code whose id_token's auth_time is at or after the rerun's start; the way back carries no trace of the rerun and the start URL names only intent and redirect; a way back without the sealed rerun is an ordinary authorize request; a way back reached without going through the provider is login_required, not a loop; a second tab's plain authorize during a pending rerun gets its own code and leaves the first's rerun pending; one client's sealed rerun cannot be used with another client or redirect; a session whose sign-in time moves back between the read and the code gets no code, and the code made is used up; a first sign-in with prompt=login is satisfied by that sign-in. prompt=none returns login_required with the state, starting no sign-in and counting nothing, with no hub session; a code with a live one; login_required for an ended session and for a banned user's; login_required with the signed-out cookies for a superseded refresh token, which revokes the hub session; and invalid_request to redirect_uri with the state beside login or with max_age=0; other prompt values are ignored; a refused client is still shown on the hub under prompt=none. Two apps behind one address do not share a token lockout (20 refusals for one leave the other's exchange served), and a request the client rule refuses counts against the address alone. A code_verifier of 42 or 129 characters, with a character outside the unreserved set, empty or repeated is 400 invalid_request before the code is redeemed, and verifiers of 43 and 128 unreserved characters are accepted. Undoing in the source the auth_time comparison after a rerun, prompt=none starting a sign-in, the client id in the token bucket's key, or the verifier's form check fails a named case (the git note on 9549e16). Where the cases live, as built: packages/core/test/hub/routes.test.ts and rerun-prompt-token.test.ts, packages/core/test/cli-check/hub-wildcard.test.ts and hub-discovery.test.ts, and packages/convex/test/client/hub.test.ts (the three routes through registerRoutes, and hub mode off), with the shared fixture packages/core/test/hub/support.ts, all of which map to this item; the dotted client_id case is in packages/core/test/hub/client-rule.test.ts and the dotted publicUrl and entries in packages/core/test/config/hub.test.ts, files that map to TST-0098; the pending rerun's sealing (a pending rerun and an attempt never open as each other, rerunStartedAt only for a reverify attempt) is in packages/core/test/oauth-state/flow-cookie.test.ts, TST-0048's file, and clientAddressSubject in packages/core/test/ratelimit/ratelimit.test.ts, TST-0007's file; a case for each of grantMatches' three comparisons is in packages/core/test/hub/id-token.test.ts, TST-0101's file. They passed on 852df77 and on 9549e16 (their git notes).",
       "status": "accepted",
       "origin_ids": [
         "BRN-0001",
@@ -25013,14 +25021,14 @@
         {
           "id": "REQ-0112",
           "relation": "verifies",
-          "reviewed_revision": 4,
-          "review_note": "Read REQ-0112 r4: a wildcard covers only the hub's own parent domain, and a trailing dot is refused in publicUrl's host, every entry and a client_id (review 12 section 10 points 1 and 5); this item gains the dotted cases in the same pass."
+          "reviewed_revision": 5,
+          "review_note": "Read REQ-0112 r5: a refused rerun yields login_required, prompt=none never shows a page, the token bucket counts per client and address once the client is accepted, and the code_verifier must be 43 to 128 unreserved characters (review 12 section 10 points 6 to 9); this item, revised in the same pass, agrees."
         },
         {
           "id": "IMP-0067",
           "relation": "depends_on",
-          "reviewed_revision": 4,
-          "review_note": "Read IMP-0067 r4: it gains review 12 section 10's work (the three token-route comparisons, none in the discovery document, the trailing-dot refusals, the wildcard warning); this item gains the matching cases in the same pass."
+          "reviewed_revision": 5,
+          "review_note": "Read IMP-0067 r5: as built at b30e833, with the second merge 9f4fa44 for section 10 points 6 to 9 and packages/core/test/oauth-state/** among its paths; this item, revised in the same pass, agrees."
         }
       ],
       "evidence": [],
@@ -25040,15 +25048,19 @@
         {
           "revision": 4,
           "summary": "Records pass 16: gains the cases review 12 section 10 gives IMP-0067: the three token-route comparisons (redirect_uri byte for byte), another client's code, two exchanges at once, none in the discovery document, the dotted forms of publicUrl, entries and client_id, and the check warning for every wildcard."
+        },
+        {
+          "revision": 5,
+          "summary": "Records pass 17: as built (b30e833): a refused token request leaves the code unused when the body checks, the verifier's form or the client rule refuse it, and used up only after redemption; the token route's 429 counts refusals per client and address (review 12 section 10 point 8); the cases for points 6 to 9 (9f4fa44) and where every case lives."
         }
       ]
     },
     {
       "id": "TST-0101",
-      "revision": 3,
+      "revision": 4,
       "kind": "automated_test",
       "title": "Hub id_tokens: claims, and never an access token",
-      "description": "Layer: core. Proves: REQ-0108 and REQ-0112. How: mint an id_token for users with and without login, picture and email; verify it with the hub's JWKS and with oidc()'s id_token checks; give it to the access-token verifier. Passes when: it carries exactly iss, sub (the hub user id), aud (the client id), iat, exp at most 300 s later, nonce, auth_time, name and, when present, preferred_username, picture, email and email_verified, and no sid; oidc()'s checks accept it; the access-token verifier refuses it in every case. Written by IMP-0067.",
+      "description": "Layer: core. Proves: REQ-0108 and REQ-0112. How: mint an id_token for users with and without login, picture and email; verify it with the hub's JWKS and with oidc()'s id_token checks; give it to the access-token verifier. Passes when: it carries exactly iss, sub (the hub user id), aud (the client id), iat, exp at most 300 s later, nonce, auth_time, name and, when present, preferred_username, picture, email and email_verified, and no sid; oidc()'s checks accept it; the access-token verifier refuses it in every case. Written by IMP-0067. As built (IMP-0067, merged as b30e833): the cases are in packages/core/test/hub/id-token.test.ts, which maps to this item: the twelve claims for a user with a login, a picture and an email, aud one string, exp 300 s after iat and no sid; the eight every id_token carries; an empty login and a picture access tokens would not keep left out, and email_verified false unless it is true; verification against the hub's own JWKS and by oidc()'s id_token checks; the refusal to mint for the hub's own origin or its appId as the audience, or with hub mode off; and the access-token verifier refusing every id_token, and a token signed with the hub's key with aud appId and every access claim but sid. The same file has a case for each of the token route's three comparisons in grantMatches (TST-0100). They passed on 852df77 (its git note).",
       "status": "accepted",
       "origin_ids": [
         "BRN-0001",
@@ -25128,14 +25140,14 @@
         {
           "id": "REQ-0112",
           "relation": "verifies",
-          "reviewed_revision": 4,
-          "review_note": "Read REQ-0112 r4: a wildcard covers only the hub's own parent domain, and a trailing dot is refused in publicUrl's host, every entry and a client_id (review 12 section 10 points 1 and 5); no change here."
+          "reviewed_revision": 5,
+          "review_note": "Read REQ-0112 r5: a refused rerun yields login_required, prompt=none never shows a page, the token bucket counts per client and address once the client is accepted, and the code_verifier must be 43 to 128 unreserved characters (review 12 section 10 points 6 to 9); this item, revised in the same pass, agrees."
         },
         {
           "id": "IMP-0067",
           "relation": "depends_on",
-          "reviewed_revision": 4,
-          "review_note": "Read IMP-0067 r4: it gains review 12 section 10's work (the three token-route comparisons, none in the discovery document, the trailing-dot refusals, the wildcard warning); nothing this item depends on changes."
+          "reviewed_revision": 5,
+          "review_note": "Read IMP-0067 r5: as built at b30e833, with the second merge 9f4fa44 for section 10 points 6 to 9 and packages/core/test/oauth-state/** among its paths; this item, revised in the same pass, agrees."
         }
       ],
       "evidence": [],
@@ -25151,6 +25163,10 @@
         {
           "revision": 3,
           "summary": "Accepted on 2026-11-13: the owner approved the shared sign-in page's mockup and said to build it (\"ah ok do it then\"), having been shown the lead's reading of \"so server plus fallback.\" (BRN-0082) and raised nothing against it. Status draft to accepted; the contract is unchanged."
+        },
+        {
+          "revision": 4,
+          "summary": "Records pass 17: as built (b30e833): where its cases live, and the grantMatches cases in the same file."
         }
       ]
     },
@@ -25290,10 +25306,10 @@
     },
     {
       "id": "TST-0103",
-      "revision": 3,
+      "revision": 4,
       "kind": "automated_test",
       "title": "Hub: the sign-in chooser page",
-      "description": "Layer: core, and the three-browser suite. Proves: REQ-0113. How: send authorize to a hub with one provider and to one with two, with no hub session, from an allowed client; read the page; follow each link; click Cancel; send authorize from a site the hub does not list; send it again while signed in to the hub; take screenshots at desktop width of the chooser and the refused-site state. Passes when: with one provider there is no page and the provider's start follows; with two the page names the client's origin, escaped, links each provider's start with the authorize request as its redirect, carries frame-ancestors 'none', default-src 'none' and no script, and each link leads to a signed-in app in Chromium, Firefox and WebKit; the screenshots match the approved mockup. Cancel lands on the app's redirect_uri with error=access_denied and the state; the refused site gets the refused-site state with no input echoed; a user signed in to the hub gets no chooser; no consent step follows a pick; the page shows no name or logo supplied by the app (review 12 section 9). Written by IMP-0070.",
+      "description": "Layer: core, and the three-browser suite. Proves: REQ-0113. How: send authorize to a hub with one provider and to one with two, with no hub session, from an allowed client; read the page; follow each link; click Cancel; send authorize from a site the hub does not list; send it again while signed in to the hub; take screenshots at desktop width of the chooser and the refused-site state. Passes when: with one provider there is no page and the provider's start follows; with two the page names the client's origin, escaped, links each provider's start with the authorize request as its redirect, carries frame-ancestors 'none', default-src 'none' and no script, and each link leads to a signed-in app in Chromium, Firefox and WebKit; the screenshots match the approved mockup. Cancel lands on the app's redirect_uri with error=access_denied and the state; the refused site gets the refused-site state with no input echoed; a user signed in to the hub gets no chooser; no consent step follows a pick; the page shows no name or logo supplied by the app (review 12 section 9). Written by IMP-0070. The rulings assigned to IMP-0070 add (not yet built): with two providers, a hub user signed in who sends prompt=login or max_age=0 is sent with no page to the start of their primary account's provider with intent=reverify, the rerun sealed in the oauth cookie; with two providers and no hub session, prompt=none answers login_required to redirect_uri with the state and shows no page; the refused-site page is a 400 with invalid_request, the same whatever the refused request contained; the page's Content-Security-Policy is sent whole in the header with its style allowed by a hash, and the handler keeps a hub route's own policy only when its frame-ancestors directive is exactly 'none'.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0001",
@@ -25373,8 +25389,8 @@
         {
           "id": "IMP-0070",
           "relation": "depends_on",
-          "reviewed_revision": 3,
-          "review_note": "Read IMP-0070 r3: status moved from draft to accepted on the owner's approval; the contract is unchanged. No change needed here."
+          "reviewed_revision": 4,
+          "review_note": "Read IMP-0070 r4: the rerun's provider with more than one provider, prompt=none with no page, the refused-site page as a 400 and the policy ruling, with its widened paths; not yet built; this item, revised in the same pass, agrees."
         }
       ],
       "evidence": [],
@@ -25390,6 +25406,10 @@
         {
           "revision": 3,
           "summary": "Accepted on 2026-11-13: the owner approved the shared sign-in page's mockup and said to build it (\"ah ok do it then\"), having been shown the lead's reading of \"so server plus fallback.\" (BRN-0082) and raised nothing against it. Status draft to accepted; the contract is unchanged."
+        },
+        {
+          "revision": 4,
+          "summary": "Records pass 17: the cases matching what IMP-0070 gains: the rerun to the primary account's provider with no page, prompt=none with no page, the refused-site page as a 400, and the policy in the header. Not yet built."
         }
       ]
     },
@@ -25603,8 +25623,8 @@
         {
           "id": "REQ-0112",
           "relation": "verifies",
-          "reviewed_revision": 4,
-          "review_note": "Read REQ-0112 r4: a wildcard covers only the hub's own parent domain, and a trailing dot is refused in publicUrl's host, every entry and a client_id (review 12 section 10 points 1 and 5); no change here."
+          "reviewed_revision": 5,
+          "review_note": "Read REQ-0112 r5: a refused rerun yields login_required, prompt=none never shows a page, the token bucket counts per client and address once the client is accepted, and the code_verifier must be 43 to 128 unreserved characters (review 12 section 10 points 6 to 9); no change here."
         },
         {
           "id": "REQ-0106",
@@ -25830,8 +25850,8 @@
         {
           "id": "REQ-0112",
           "relation": "verifies",
-          "reviewed_revision": 4,
-          "review_note": "Read REQ-0112 r4: a wildcard covers only the hub's own parent domain, and a trailing dot is refused in publicUrl's host, every entry and a client_id (review 12 section 10 points 1 and 5); no change here."
+          "reviewed_revision": 5,
+          "review_note": "Read REQ-0112 r5: a refused rerun yields login_required, prompt=none never shows a page, the token bucket counts per client and address once the client is accepted, and the code_verifier must be 43 to 128 unreserved characters (review 12 section 10 points 6 to 9); this implemented item is unchanged; records pass 17 lists any older wording it keeps."
         },
         {
           "id": "IMP-0066",

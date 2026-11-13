@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0002",
-  "revision": 32,
+  "revision": 33,
   "document": "product_requirements",
   "status": "accepted",
   "title": "Product Requirements",
@@ -1255,10 +1255,10 @@
     },
     {
       "id": "REQ-0019",
-      "revision": 11,
+      "revision": 12,
       "kind": "requirement",
       "title": "Rate limiting",
-      "description": "Requests are rate-limited by fixed-window counters kept in storage, written here with no library. A limit that trips refuses the request with Retry-After and resets when its window ends. A plain start has no bucket and writes no storage, except the two fallback buckets when it refuses a redirect: redirect_fallback_site (key redirect_fallback_site:all), 100 per 600 s across the site, is hit first, and redirect_fallback per client address, 1 per 600 s, only when redirect_fallback_site admits, so above 100 per 600 s neither bucket writes a row (REQ-0016, recheck finding 4). A start with intent=reverify touches no bucket either: with a refresh candidate whose MAC verifies it runs its storage read and acts on the outcome, and without one it makes no storage call (review 8 ruling Q1, which replaces review 5 item a; review 7 ruling B). A request that carries nothing to check (no oauth cookie at the callback, no refresh value whose MAC verifies at the handshake, POST {basePath}/token, POST {basePath}/signout, reverify start or the sign-in revocation, no Bearer token at GET {basePath}/me or GET {basePath}/sessions) and a request refused by the Origin check count toward no bucket, so a cross-site page cannot spend a visitor's buckets with cookieless requests (finding N2). callback_refusal counts per client address only the exchanges that are refused after the oauth cookie opened (after the cookie's value opened and matched the query's state, so a wrong state never counts), so many users behind one address are not limited by each other's successes; successful refresh exchanges are limited per session (session_refresh), and successful sign-ins per provider account (sign_in_account). GET {basePath}/me and GET {basePath}/sessions when they carry a Bearer token count per client address (self_read), and the self-service POSTs per session (self_service). A request whose refresh values all fail the MAC check is junk: it makes no storage call, counts toward no bucket and gets the route's generic nothing-matched refusal (review 7 ruling B); junk still costs one HTTP action call, which is host-level abuse the product does not try to solve, and the docs say so. The handshake, POST {basePath}/token, POST {basePath}/signout and reverify start have no per-address bucket (review 8 ruling Q1): junk makes no storage call and counts nowhere; a candidate whose MAC verifies is always read and its outcome is acted on in full (a live match rotates under the per-session success limit (session_refresh), reuse revokes, any other refusal gets the generic refusal); nothing shared can be tripped, so a caller on the same public address cannot switch off reuse detection or block another user's refresh. There is no per-session refusal bucket: every refused request with a valid candidate costs the same small fixed set of reads, the session and its user, whatever the number of candidates (review 7 detail 8, review 8 ruling Q1); someone holding a real token, even one from a revoked session, can make the server do the small fixed set of reads (the session and its user) per request with no limit from the product; raw request volume is left to the host's rate limiting (REQ-0082). There are nine buckets: the seven below and, for the admin routes of review 11, admin_read and admin_write (REQ-0099). Each name is the setting rateLimits.<name>.{limit, windowSeconds} and the prefix of the bucket's storage keys (review 9 ruling 1). Name, subject and default: redirect_fallback_site, the whole site (subject all), 100 per 600 s; redirect_fallback, client address, 1 per 600 s; callback_refusal, client address, 20 per 600 s; sign_in_account, provider account, 10 per 600 s; session_refresh, session (token and handshake), 60 per 600 s; self_read, client address (GET {basePath}/me and GET {basePath}/sessions carrying a Bearer token), 300 per 600 s; self_service, session (the self-service POSTs), 30 per 600 s; admin_read, session (the admin GETs), 300 per 600 s; admin_write, session (the admin POSTs), 30 per 600 s. The client address is hashed (REQ-0045). The order on token and handshake is: the session is live, then the verified candidates are classified (current, grace, reuse or newer, REQ-0081), then the session_refresh bucket, so a tripped limit never hides a reuse. Every counter row carries an expiry. A limiter write deletes only its own key's row, and only when that row's window has ended; other expired rows are removed by a batched cleanup of at most 1,000 rows per run behind a singleton guard, so rows from addresses that never return do not pile up and limiter writes do not contend for the same old rows (finding N3). Users who share one client address can still use up each other's per-address buckets, callback_refusal and self_read, the bucket of GET {basePath}/me and GET {basePath}/sessions, and the security model says so (REQ-0082). The limits are settings with defaults (REQ-0055). Check: refused callbacks from one address trip callback_refusal for that address while successful sign-ins from the same address do not; a reused token behind a tripped session_refresh bucket is still detected and revokes the session; every 429 carries Retry-After; expired counter rows are removed by the batched cleanup, and a limiter write deletes no row but its own; cookieless requests to start, callback and handshake with valid redirects touch no bucket and write no row; two concurrent cleanup triggers leave one scheduled chain; a plain start, a reverify start without candidates and a reverify start refused after its read touch no bucket and write no limiter row; with redirect_fallback_site:all tripped, a fallback from a new address writes no row; requests with 0, 1 and 50 junk refresh values make no storage call and write no bucket row at handshake, POST {basePath}/token, sign-out, reverify start and sign-in; requests with a valid candidate refused after the read write no limiter row at the handshake, POST {basePath}/token, sign-out and reverify start, and after 1,000 of them from one address a reused token sent from that address is still detected and revokes its session, and a live token sent from it still rotates.",
+      "description": "Requests are rate-limited by fixed-window counters kept in storage, written here with no library. A limit that trips refuses the request with Retry-After and resets when its window ends. A plain start has no bucket and writes no storage, except the two fallback buckets when it refuses a redirect: redirect_fallback_site (key redirect_fallback_site:all), 100 per 600 s across the site, is hit first, and redirect_fallback per client address, 1 per 600 s, only when redirect_fallback_site admits, so above 100 per 600 s neither bucket writes a row (REQ-0016, recheck finding 4). A start with intent=reverify touches no bucket either: with a refresh candidate whose MAC verifies it runs its storage read and acts on the outcome, and without one it makes no storage call (review 8 ruling Q1, which replaces review 5 item a; review 7 ruling B). A request that carries nothing to check (no oauth cookie at the callback, no refresh value whose MAC verifies at the handshake, POST {basePath}/token, POST {basePath}/signout, reverify start or the sign-in revocation, no Bearer token at GET {basePath}/me or GET {basePath}/sessions) and a request refused by the Origin check count toward no bucket, so a cross-site page cannot spend a visitor's buckets with cookieless requests (finding N2). callback_refusal counts per client address only the exchanges that are refused after the oauth cookie opened (after the cookie's value opened and matched the query's state, so a wrong state never counts), so many users behind one address are not limited by each other's successes; successful refresh exchanges are limited per session (session_refresh), and successful sign-ins per provider account (sign_in_account). GET {basePath}/me and GET {basePath}/sessions when they carry a Bearer token count per client address (self_read), and the self-service POSTs per session (self_service). A request whose refresh values all fail the MAC check is junk: it makes no storage call, counts toward no bucket and gets the route's generic nothing-matched refusal (review 7 ruling B); junk still costs one HTTP action call, which is host-level abuse the product does not try to solve, and the docs say so. The handshake, POST {basePath}/token, POST {basePath}/signout and reverify start have no per-address bucket (review 8 ruling Q1): junk makes no storage call and counts nowhere; a candidate whose MAC verifies is always read and its outcome is acted on in full (a live match rotates under the per-session success limit (session_refresh), reuse revokes, any other refusal gets the generic refusal); nothing shared can be tripped, so a caller on the same public address cannot switch off reuse detection or block another user's refresh. There is no per-session refusal bucket: every refused request with a valid candidate costs the same small fixed set of reads, the session and its user, whatever the number of candidates (review 7 detail 8, review 8 ruling Q1); someone holding a real token, even one from a revoked session, can make the server do the small fixed set of reads (the session and its user) per request with no limit from the product; raw request volume is left to the host's rate limiting (REQ-0082). There are eleven buckets: the seven below, for the admin routes of review 11 admin_read and admin_write (REQ-0099), and for the hub of review 12 authorize and token (REQ-0112). Each name is the setting rateLimits.<name>.{limit, windowSeconds} and the prefix of the bucket's storage keys (review 9 ruling 1). Name, subject and default: redirect_fallback_site, the whole site (subject all), 100 per 600 s; redirect_fallback, client address, 1 per 600 s; callback_refusal, client address, 20 per 600 s; sign_in_account, provider account, 10 per 600 s; session_refresh, session (token and handshake), 60 per 600 s; self_read, client address (GET {basePath}/me and GET {basePath}/sessions carrying a Bearer token), 300 per 600 s; self_service, session (the self-service POSTs), 30 per 600 s; admin_read, session (the admin GETs), 300 per 600 s; admin_write, session (the admin POSTs), 30 per 600 s; authorize, client address (refused hub authorize requests), 20 per 600 s; token, client and client address once the hub's client rule has accepted the client, client address alone before that (refused hub token requests), 20 per 600 s; the last two in hub mode only, counting refusals only. The client address is hashed (REQ-0045). The order on token and handshake is: the session is live, then the verified candidates are classified (current, grace, reuse or newer, REQ-0081), then the session_refresh bucket, so a tripped limit never hides a reuse. Every counter row carries an expiry. A limiter write deletes only its own key's row, and only when that row's window has ended; other expired rows are removed by a batched cleanup of at most 1,000 rows per run behind a singleton guard, so rows from addresses that never return do not pile up and limiter writes do not contend for the same old rows (finding N3). Users who share one client address can still use up each other's per-address buckets, callback_refusal, self_read (the bucket of GET {basePath}/me and GET {basePath}/sessions) and in hub mode authorize, and apps whose servers share one outgoing address share the token bucket only for requests that name the same app, and the security model says so (REQ-0082). The limits are settings with defaults (REQ-0055). Check: refused callbacks from one address trip callback_refusal for that address while successful sign-ins from the same address do not; a reused token behind a tripped session_refresh bucket is still detected and revokes the session; every 429 carries Retry-After; expired counter rows are removed by the batched cleanup, and a limiter write deletes no row but its own; cookieless requests to start, callback and handshake with valid redirects touch no bucket and write no row; two concurrent cleanup triggers leave one scheduled chain; a plain start, a reverify start without candidates and a reverify start refused after its read touch no bucket and write no limiter row; with redirect_fallback_site:all tripped, a fallback from a new address writes no row; requests with 0, 1 and 50 junk refresh values make no storage call and write no bucket row at handshake, POST {basePath}/token, sign-out, reverify start and sign-in; requests with a valid candidate refused after the read write no limiter row at the handshake, POST {basePath}/token, sign-out and reverify start, and after 1,000 of them from one address a reused token sent from that address is still detected and revokes its session, and a live token sent from it still rotates.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -1378,6 +1378,10 @@
         {
           "revision": 11,
           "summary": "Review 11 B3 (BRN-0075): two buckets for the admin routes, admin_read (per session, 300 per 600 s) and admin_write (per session, 30 per 600 s), making nine."
+        },
+        {
+          "revision": 12,
+          "summary": "Records pass 17: eleven buckets, not nine; the hub's authorize (per address) and token (per client and address once the client is accepted, per address before that; review 12 section 10 point 8) are listed with their subjects and defaults, as built (b30e833, 9f4fa44)."
         }
       ],
       "evidence": []
@@ -3230,8 +3234,8 @@
         {
           "id": "REQ-0019",
           "relation": "derives_from",
-          "reviewed_revision": 11,
-          "review_note": "Read REQ-0019 r11: review 11 adds the per-session admin_read and admin_write buckets, making nine. No change needed here: the admin buckets are per session and use no client address."
+          "reviewed_revision": 12,
+          "review_note": "Read REQ-0019 r12: eleven buckets, with the hub's authorize (per address) and token (per client and address once the client is accepted) listed; no change here."
         },
         {
           "id": "BRN-0041",
@@ -3911,10 +3915,10 @@
     },
     {
       "id": "REQ-0055",
-      "revision": 6,
+      "revision": 7,
       "kind": "requirement",
       "title": "One validated configuration object with defaults",
-      "description": "createAuth(config) takes one object. Every name, path, lifetime, limit, provider and cookie attribute has a safe default. A hand-written validator with no dependency checks the object at start-up and gives exact errors: the setting's name and what is wrong. It refuses a publicUrl that is not absolute, a development cookie mode unless publicUrl is http on a loopback host, a clock skew allowance above 60 seconds, a refresh.reuseGraceSeconds above 60 , an access-token lifetime outside 1 to 15 minutes and a session lifetime outside 1 hour to 400 days. Settings include publicUrl (required), basePath (default /auth), appId (the aud value, default the origin of publicUrl, REQ-0010), cookies.prefix (default evo), allowedOrigins (default the origin of publicUrl, REQ-0017), allowedRedirectOrigins, afterSignInUrl, afterSignOutUrl, signInUrl, refresh.reuseGraceSeconds, reverification.maxAgeSeconds, the session lifetime (default 30 days, from 1 hour to 400 days, the browsers' cookie limit), the access-token lifetime, the clock skew allowance (REQ-0069), the development cookie mode (REQ-0042), the limit and window of each of the nine named rate-limit buckets (REQ-0019), the admins list admins.userIds (REQ-0098, default empty), how long auth events are kept, authEvents.retentionSeconds (REQ-0021), and which providers are enabled. Secrets are never in the object (REQ-0056). Check: each refusal named above, and an unknown key, gives the setting's name and what is wrong. Providers are listed as github(), oauth2({...}), oidc({...}) or an app's own Provider object, and the validator refuses what REQ-0092 lists (review 11).",
+      "description": "createAuth(config) takes one object. Every name, path, lifetime, limit, provider and cookie attribute has a safe default. A hand-written validator with no dependency checks the object at start-up and gives exact errors: the setting's name and what is wrong. It refuses a publicUrl that is not absolute, a development cookie mode unless publicUrl is http on a loopback host, a clock skew allowance above 60 seconds, a refresh.reuseGraceSeconds above 60 , an access-token lifetime outside 1 to 15 minutes and a session lifetime outside 1 hour to 400 days. Settings include publicUrl (required), basePath (default /auth), appId (the aud value, default the origin of publicUrl, REQ-0010), cookies.prefix (default evo), allowedOrigins (default the origin of publicUrl, REQ-0017), allowedRedirectOrigins, afterSignInUrl, afterSignOutUrl, signInUrl, refresh.reuseGraceSeconds, reverification.maxAgeSeconds, the session lifetime (default 30 days, from 1 hour to 400 days, the browsers' cookie limit), the access-token lifetime, the clock skew allowance (REQ-0069), the development cookie mode (REQ-0042), the limit and window of each of the eleven named rate-limit buckets (REQ-0019), the admins list admins.userIds (REQ-0098, default empty), how long auth events are kept, authEvents.retentionSeconds (REQ-0021), and which providers are enabled. Secrets are never in the object (REQ-0056). Check: each refusal named above, and an unknown key, gives the setting's name and what is wrong. Providers are listed as github(), oauth2({...}), oidc({...}) or an app's own Provider object, and the validator refuses what REQ-0092 lists (review 11).",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -3988,6 +3992,10 @@
         {
           "revision": 6,
           "summary": "Review 11 (BRN-0075): the settings gain admins.userIds and the two admin buckets, nine in all; providers are made with github(), oauth2(), oidc() or the app's own object (REQ-0092)."
+        },
+        {
+          "revision": 7,
+          "summary": "Records pass 17: eleven named rate-limit buckets, not nine, with the hub's authorize and token (REQ-0019)."
         }
       ],
       "evidence": []
@@ -4054,8 +4062,8 @@
         {
           "id": "REQ-0055",
           "relation": "derives_from",
-          "reviewed_revision": 6,
-          "review_note": "Read REQ-0055 r6: review 11 adds admins.userIds and two buckets, nine in all, and the provider factories. No change needed here: secrets stay out of the config; the provider credentials' naming rule is REQ-0094."
+          "reviewed_revision": 7,
+          "review_note": "Read REQ-0055 r7: eleven named buckets, not nine; no change here."
         },
         {
           "id": "BRN-0046",
@@ -4755,8 +4763,8 @@
         {
           "id": "REQ-0055",
           "relation": "derives_from",
-          "reviewed_revision": 6,
-          "review_note": "Read REQ-0055 r6: review 11 adds admins.userIds and two buckets, nine in all, and the provider factories. No change needed here: the generated reference covers the new settings from the definition table."
+          "reviewed_revision": 7,
+          "review_note": "Read REQ-0055 r7: eleven named buckets, not nine; no change here."
         },
         {
           "id": "REQ-0056",
@@ -7575,8 +7583,8 @@
         {
           "id": "REQ-0055",
           "relation": "derives_from",
-          "reviewed_revision": 6,
-          "review_note": "Read REQ-0055 r6: admins.userIds is a setting of the one validated config."
+          "reviewed_revision": 7,
+          "review_note": "Read REQ-0055 r7: eleven named buckets, not nine; no change here."
         }
       ],
       "evidence": [],
@@ -7589,10 +7597,10 @@
     },
     {
       "id": "REQ-0099",
-      "revision": 3,
+      "revision": 4,
       "kind": "requirement",
       "title": "Admin routes and their protections",
-      "description": "The admin surface is a set of routes under {basePath}/admin/, served by the auth handler and never by functions the app exposes (review 11 B3): GET {basePath}/admin/users (query search with searchBy, banned, cursor; searchBy required whenever search is given, review 11 section E), GET {basePath}/admin/user (query userId), GET {basePath}/admin/user/sessions (query userId), GET {basePath}/admin/events (query userId, optional, and cursor), and POST {basePath}/admin/user/ban, POST {basePath}/admin/user/unban, POST {basePath}/admin/user/delete, POST {basePath}/admin/sessions/revoke and POST {basePath}/admin/sessions/revoke-all, each taking a JSON body with userId (and sessionId for the single revoke) (paths, methods, query names and bodies chosen by the records pass, after the existing self-service routes). Every admin request needs a Bearer access token that verifies, a session read from storage that is live, and a user who is not banned or deleted and whose id is in admins.userIds; anyone else gets 404 not_found, whatever failed, the same answer as a path that does not exist, so a caller who is not an admin cannot tell a failed admin check from a missing route (404 for a missing or failing token is chosen by the records pass). The method and Origin checks come before the token, as for every route, so with admins listed a method the path does not list is 405 and a POST from an origin that is not allowed is 403; the paths are public in an open-source package, and this requirement's check puts the Origin refusal before any token is read (BRN-0080 ruling 1). The POSTs pass the Origin check first, as every POST does. GETs count toward the bucket admin_read and POSTs toward admin_write, both per session (admin_read 300 per 600 s, admin_write 30 per 600 s), configurable as rateLimits.admin_read and rateLimits.admin_write, making nine buckets (REQ-0019). Ban, unban and delete need the caller's session to have been reverified within reverification.maxAgeSeconds, read from the session row, and answer 403 reverification_required otherwise; revoking sessions is protective and needs no reverification. A malformed query or body is 400 invalid_request; a target user or session that does not exist, or a session that is not the target user's, is 404 not_found. A user is named only by the id storage holds: a userId that storage resolves to a row whose stored id differs from the request's text is 400 invalid_request, before reverification and before any write; every later read and write is given the stored id, and searchBy=id matches only an exact stored id (BRN-0080 ruling 2). Every admin response carries Cache-Control: no-store. The checks run in this order: route, method, Origin, token, the admins list, the live session, the bucket, input, target, then reverification, so an admin is never sent to the provider for an action that is then refused on themselves or on another admin (review 11 section D). No new error code is added. Check: each failure of the admin check (no token, a bad token, a revoked session, a banned admin, an unlisted user) gets 404 and writes nothing; a POST without an allowed Origin gets 403 origin_refused before any token is read; the 301st GET and the 31st POST within a window from one session get 429 with Retry-After; ban, unban and delete without fresh verification get 403 reverification_required and change nothing; revoke and revoke-all need none; a write that names another admin by a second spelling of their id is 400 and changes nothing.",
+      "description": "The admin surface is a set of routes under {basePath}/admin/, served by the auth handler and never by functions the app exposes (review 11 B3): GET {basePath}/admin/users (query search with searchBy, banned, cursor; searchBy required whenever search is given, review 11 section E), GET {basePath}/admin/user (query userId), GET {basePath}/admin/user/sessions (query userId), GET {basePath}/admin/events (query userId, optional, and cursor), and POST {basePath}/admin/user/ban, POST {basePath}/admin/user/unban, POST {basePath}/admin/user/delete, POST {basePath}/admin/sessions/revoke and POST {basePath}/admin/sessions/revoke-all, each taking a JSON body with userId (and sessionId for the single revoke) (paths, methods, query names and bodies chosen by the records pass, after the existing self-service routes). Every admin request needs a Bearer access token that verifies, a session read from storage that is live, and a user who is not banned or deleted and whose id is in admins.userIds; anyone else gets 404 not_found, whatever failed, the same answer as a path that does not exist, so a caller who is not an admin cannot tell a failed admin check from a missing route (404 for a missing or failing token is chosen by the records pass). The method and Origin checks come before the token, as for every route, so with admins listed a method the path does not list is 405 and a POST from an origin that is not allowed is 403; the paths are public in an open-source package, and this requirement's check puts the Origin refusal before any token is read (BRN-0080 ruling 1). The POSTs pass the Origin check first, as every POST does. GETs count toward the bucket admin_read and POSTs toward admin_write, both per session (admin_read 300 per 600 s, admin_write 30 per 600 s), configurable as rateLimits.admin_read and rateLimits.admin_write, which made nine buckets; with the hub's authorize and token there are eleven (REQ-0019). Ban, unban and delete need the caller's session to have been reverified within reverification.maxAgeSeconds, read from the session row, and answer 403 reverification_required otherwise; revoking sessions is protective and needs no reverification. A malformed query or body is 400 invalid_request; a target user or session that does not exist, or a session that is not the target user's, is 404 not_found. A user is named only by the id storage holds: a userId that storage resolves to a row whose stored id differs from the request's text is 400 invalid_request, before reverification and before any write; every later read and write is given the stored id, and searchBy=id matches only an exact stored id (BRN-0080 ruling 2). Every admin response carries Cache-Control: no-store. The checks run in this order: route, method, Origin, token, the admins list, the live session, the bucket, input, target, then reverification, so an admin is never sent to the provider for an action that is then refused on themselves or on another admin (review 11 section D). No new error code is added. Check: each failure of the admin check (no token, a bad token, a revoked session, a banned admin, an unlisted user) gets 404 and writes nothing; a POST without an allowed Origin gets 403 origin_refused before any token is read; the 301st GET and the 31st POST within a window from one session get 429 with Retry-After; ban, unban and delete without fresh verification get 403 reverification_required and change nothing; revoke and revoke-all need none; a write that names another admin by a second spelling of their id is 400 and changes nothing.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -7652,8 +7660,8 @@
         {
           "id": "REQ-0019",
           "relation": "derives_from",
-          "reviewed_revision": 11,
-          "review_note": "Read REQ-0019 r11: the two admin buckets join the rate limits of REQ-0019."
+          "reviewed_revision": 12,
+          "review_note": "Read REQ-0019 r12: eleven buckets, with the hub's authorize (per address) and token (per client and address once the client is accepted) listed; this item, revised in the same pass, agrees."
         },
         {
           "id": "REQ-0065",
@@ -7681,6 +7689,10 @@
         {
           "revision": 3,
           "summary": "Records pass 13: the spec author's rulings on the admin list (review 11 section E): each user list entry carries login?, providers and isAdmin, and searchBy (id, login or email) is required with every search, exactly one field matched."
+        },
+        {
+          "revision": 4,
+          "summary": "Records pass 17: the bucket count brought in line: the admin buckets made nine, and with the hub's authorize and token there are eleven (REQ-0019)."
         }
       ]
     },
@@ -7750,8 +7762,8 @@
         {
           "id": "REQ-0099",
           "relation": "derives_from",
-          "reviewed_revision": 3,
-          "review_note": "Read REQ-0099 r3 (records pass 13): the admin users route takes searchBy with every search (review 11 section E), and searchBy=id matches only an exact stored id; this item is updated to match where it states the same thing."
+          "reviewed_revision": 4,
+          "review_note": "Read REQ-0099 r4: the bucket count brought to eleven with the hub's two; the admin buckets are unchanged; no change here."
         },
         {
           "id": "REQ-0095",
@@ -7843,8 +7855,8 @@
         {
           "id": "REQ-0099",
           "relation": "derives_from",
-          "reviewed_revision": 3,
-          "review_note": "Read REQ-0099 r3 (records pass 13): the admin users route takes searchBy with every search (review 11 section E), and searchBy=id matches only an exact stored id; no change needed here."
+          "reviewed_revision": 4,
+          "review_note": "Read REQ-0099 r4: the bucket count brought to eleven with the hub's two; the admin buckets are unchanged; no change here."
         },
         {
           "id": "REQ-0021",
@@ -8229,8 +8241,8 @@
         {
           "id": "REQ-0099",
           "relation": "derives_from",
-          "reviewed_revision": 3,
-          "review_note": "Read REQ-0099 r3 (records pass 13): the admin users route takes searchBy with every search (review 11 section E), and searchBy=id matches only an exact stored id; no change needed here."
+          "reviewed_revision": 4,
+          "review_note": "Read REQ-0099 r4: the bucket count brought to eleven with the hub's two; the admin buckets are unchanged; no change here."
         },
         {
           "id": "REQ-0100",
@@ -8829,10 +8841,10 @@
     },
     {
       "id": "REQ-0112",
-      "revision": 4,
+      "revision": 5,
       "kind": "requirement",
       "title": "Hub: the security properties",
-      "description": "The hub's security properties, written down before it is built (review 12 section 7). An authorization code is single use, lives at most 60 seconds, is stored only as a hash, and is bound to the client id, the exact redirect_uri, the PKCE challenge and the nonce; a reused code is refused. Only response_type=code with the query response mode: no implicit flow, and plain PKCE is refused. client_id must be a bare origin, https except on loopback, and on hub.allowedClients, and is never the hub's own origin; hub mode refuses at config validation an appId that parses as an origin, so access tokens (aud appId) and id_tokens (aud a client origin) never share an audience (review 12 section 9). A wildcard in hub.allowedClients covers only the hub's own parent domain, and each origin has one spelling: a trailing dot is refused in publicUrl's host, in every hub.allowedClients entry and in a client_id (review 12 section 10 points 1 and 5). nonce is required and copied into the id_token, and auth_time is always present. The hub's pages send frame-ancestors 'none'. The chooser page names the requesting origin (REQ-0113). The authorize and token routes each count refusals only, per address, 20 per 600 s, and never count a success (review 12 section 9 choice 9). The token route refuses a request whose Origin is not the client's own origin and sends no CORS headers (choice 5). prompt=login and max_age=0 rerun the upstream sign-in, so an app's reverification (REQ-0097) still means a fresh round trip at the hub's provider. id_tokens and the hub's own access tokens share the signing key and are kept apart by aud, and the access-token verifier also requires sid, which an id_token never carries. Check: run the hub refusal cases of the three-browser suite and see a client the list does not name, a redirect_uri that does not match, a code used twice, a wrong PKCE verifier and a missing nonce each refused, in Chromium, Firefox and WebKit. Also check: with hub mode on, a publicUrl of https://auth.example.com./auth, an entry https://*.co.uk, or an entry https://app.example.com. each stops the hub from starting, naming the setting; an authorize request whose client_id ends in a dot is refused on the hub.",
+      "description": "The hub's security properties, written down before it is built (review 12 section 7). An authorization code is single use, lives at most 60 seconds, is stored only as a hash, and is bound to the client id, the exact redirect_uri, the PKCE challenge and the nonce; a reused code is refused. Only response_type=code with the query response mode: no implicit flow, and plain PKCE is refused. client_id must be a bare origin, https except on loopback, and on hub.allowedClients, and is never the hub's own origin; hub mode refuses at config validation an appId that parses as an origin, so access tokens (aud appId) and id_tokens (aud a client origin) never share an audience (review 12 section 9). A wildcard in hub.allowedClients covers only the hub's own parent domain, and each origin has one spelling: a trailing dot is refused in publicUrl's host, in every hub.allowedClients entry and in a client_id (review 12 section 10 points 1 and 5). nonce is required and copied into the id_token, and auth_time is always present. The hub's pages send frame-ancestors 'none'. The chooser page names the requesting origin (REQ-0113). The authorize and token routes count refusals only, 20 per 600 s each, and never count a success (review 12 section 9 choice 9): authorize per address; token per client and address once the client rule has accepted the client, and per address alone for a request refused before that, so an unchecked client_id never names a bucket (section 10 point 8, which replaces choice 9's per-address token bucket). The token route refuses a request whose Origin is not the client's own origin and sends no CORS headers (choice 5). prompt=login and max_age=0 rerun the upstream sign-in, so an app's reverification (REQ-0097) still means a fresh round trip at the hub's provider; a rerun that does not renew the hub session's sign-in (the person signs in upstream as an account not linked to the hub's user) yields no code, and the app gets error=login_required with its state (section 10 point 6). prompt=none never shows a page: with a live hub session the app gets a code, and otherwise error=login_required with its state; prompt=none with login or with max_age=0 is invalid_request (section 10 point 7). The token route refuses a code_verifier that is not 43 to 128 unreserved characters (RFC 7636) with the same 400 invalid_request, before the code is looked at, so the code is not used up (section 10 point 9). id_tokens and the hub's own access tokens share the signing key and are kept apart by aud, and the access-token verifier also requires sid, which an id_token never carries. Check: run the hub refusal cases of the three-browser suite and see a client the list does not name, a redirect_uri that does not match, a code used twice, a wrong PKCE verifier and a missing nonce each refused, in Chromium, Firefox and WebKit. Also check: with hub mode on, a publicUrl of https://auth.example.com./auth, an entry https://*.co.uk, or an entry https://app.example.com. each stops the hub from starting, naming the setting; an authorize request whose client_id ends in a dot is refused on the hub. Also check: signed in to the hub, start a sign-in from an app with prompt=login and at the provider sign in as an account that is not linked to that hub user: the app is sent back with error=login_required and no code; signed out of the hub, send an authorize request with prompt=none and see the app get error=login_required with no page shown; from one address send 20 refused token requests naming one app and see a second app's code exchange from the same address still served; send a token request whose code_verifier is 42 characters and see 400 invalid_request, then exchange the same code with the right verifier and see it served.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -8903,8 +8915,8 @@
         {
           "id": "REQ-0019",
           "relation": "derives_from",
-          "reviewed_revision": 11,
-          "review_note": "Read REQ-0019 r11: the two hub buckets join the rate limits."
+          "reviewed_revision": 12,
+          "review_note": "Read REQ-0019 r12: eleven buckets, with the hub's authorize (per address) and token (per client and address once the client is accepted) listed; this item, revised in the same pass, agrees."
         },
         {
           "id": "REQ-0010",
@@ -8930,6 +8942,10 @@
         {
           "revision": 4,
           "summary": "Records pass 16: review 12 section 10 points 1 and 5: the wildcard covers only the hub's parent domain, and a trailing dot is refused in publicUrl's host, every entry and a client_id, with a check a person can follow."
+        },
+        {
+          "revision": 5,
+          "summary": "Records pass 17: review 12 section 10 points 6 to 9 (the author's rulings of 13 November 2026, merged as 9f4fa44): a refused rerun yields login_required and no code; prompt=none never shows a page; the token bucket counts refusals per client and address once the client is accepted, per address before that; the code_verifier must be 43 to 128 unreserved characters, refused before the code is used up; with checks a person can follow."
         }
       ]
     },
@@ -9139,8 +9155,8 @@
         {
           "id": "REQ-0112",
           "relation": "derives_from",
-          "reviewed_revision": 4,
-          "review_note": "Read REQ-0112 r4: a wildcard covers only the hub's own parent domain, and a trailing dot is refused in publicUrl's host, every entry and a client_id (review 12 section 10 points 1 and 5); no change here."
+          "reviewed_revision": 5,
+          "review_note": "Read REQ-0112 r5: a refused rerun yields login_required, prompt=none never shows a page, the token bucket counts per client and address once the client is accepted, and the code_verifier must be 43 to 128 unreserved characters (review 12 section 10 points 6 to 9); no change here."
         },
         {
           "id": "REQ-0113",
