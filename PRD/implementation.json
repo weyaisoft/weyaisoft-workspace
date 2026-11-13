@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 62,
+  "revision": 63,
   "document": "implementation_plan",
   "status": "accepted",
   "title": "Implementation Plan",
@@ -26865,11 +26865,11 @@
     },
     {
       "id": "IMP-0076",
-      "revision": 2,
+      "revision": 3,
       "kind": "task",
       "title": "Phase 2 T4: createServer, the HTTP glue, the listen rules and the client address",
       "description": "Builds: ARC-0065 (review 13 section 8). createServer and its result, the Node-to-Fetch glue, the listen rules, the client-address order with trustedProxies (its entries and the peer address compared as normalised IP literals, so ::ffff:127.0.0.1 and 127.0.0.1 cannot disagree), the start refusal outside devMode, and close(). Build order (review 13 section 15 and section 17's lead note), after the shared sign-in server (IMP-0066 to IMP-0070, all merged): IMP-0072, then T1 to T8 as IMP-0073 to IMP-0080. Depends on: IMP-0073, IMP-0074, IMP-0038, IMP-0044. Paths it may change: packages/server/src/** (except src/cli/**), packages/server/test/**, tests/acceptance/exports/phase-1-exports.json. Done when: pnpm test:server passes (TST-0117); after pnpm build, node tests/acceptance/exports/check-exports.mjs passes (BRN-0080 ruling 7); pnpm lint and pnpm check:lint pass. Role: complex-coding. Review: the stricter security review (the client address that rate limits key on, and the public listener), up to 5 rounds, by an Opus role (decision in agents.json), covering only what this branch changes; the docs files it changes get an ordinary review. Tests it writes: TST-0117.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0001",
         "BRN-0002",
@@ -26983,7 +26983,23 @@
           "review_note": "Read IMP-0044 r14: IMP-0044 built createAuthProxy."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "packages/server/src/server/create-server.ts",
+          "check": "pnpm test:server",
+          "result": "pass"
+        },
+        {
+          "path": "packages/server/src/server/address.ts",
+          "check": "pnpm test:server",
+          "result": "pass"
+        },
+        {
+          "path": "packages/server/src/server/glue.ts",
+          "check": "pnpm test:server",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
@@ -26992,6 +27008,10 @@
         {
           "revision": 2,
           "summary": "Records pass 21 from .design/evo-auth-spec-review-13.md section 18 (master 2c8edec): trustedProxies entries and the peer address compared as normalised IP literals (the first refinement), tested by TST-0117; the author's ruling."
+        },
+        {
+          "revision": 3,
+          "summary": "Marked implemented (branch commit ec04bf6, merged on 2026-11-13): the security review passed in one round with no findings; the developer and the reviewer each ran pnpm test:server on ec04bf6, exit 0 (9 files, 144 passed, 1 skipped), and master had changed none of the branch's files since its base, so it was not run again on the merged result. As built: createServer({ config, secrets, storage, listen, trustedProxies?, hooks?, logger? }) returns { handler, start(), listen(), close() }; start() takes the lease and starts the job runner without binding a port, listen() calls it and then binds, and the background work starts once (review 13 section 19); the webhooks option is refused until IMP-0077's server half is wired in; the storage must be one createSqliteStorage made (adapterOf, a module-private WeakMap); server/address.ts holds the trustedProxies rules, server/glue.ts the Node-to-Fetch glue, which builds the URL from the configured origin. A failed start() can be called again; a failed listen() cannot be called again on the same object; a failed bind leaves the runner going until close(). Retaking a lost lease is not built (lead's note under section 19)."
         }
       ]
     },
@@ -27093,8 +27113,8 @@
         {
           "id": "IMP-0076",
           "relation": "depends_on",
-          "reviewed_revision": 2,
-          "review_note": "Read IMP-0076 r2: trustedProxies entries and the peer address are compared as normalised IP literals; this item was revised in the same pass for its own changes (see its history). Earlier note: IMP-0076 built createServer, which takes webhooks and hooks."
+          "reviewed_revision": 3,
+          "review_note": "Read IMP-0076 r3: status moved to implemented with evidence, contract unchanged. No change needed here."
         },
         {
           "id": "IMP-0074",
@@ -27231,8 +27251,8 @@
         {
           "id": "IMP-0076",
           "relation": "depends_on",
-          "reviewed_revision": 2,
-          "review_note": "Read IMP-0076 r2: trustedProxies entries and the peer address are compared as normalised IP literals; this item was revised in the same pass for its own changes (see its history). Earlier note: IMP-0076 built createServer, which start runs."
+          "reviewed_revision": 3,
+          "review_note": "Read IMP-0076 r3: status moved to implemented with evidence, contract unchanged. No change needed here."
         },
         {
           "id": "IMP-0077",
@@ -28423,11 +28443,11 @@
     },
     {
       "id": "TST-0117",
-      "revision": 2,
+      "revision": 3,
       "kind": "automated_test",
       "title": "Server: listen rules, the client address and close()",
       "description": "Layer: server package. Proves: REQ-0119 (ARC-0065). How: call createServer with no port, a non-loopback host with and without listen.public, and without devMode with neither the proxy secret nor trustedProxies; send requests from a listed and an unlisted peer, and from a peer shown as ::ffff:127.0.0.1 with 127.0.0.1 listed and the other way round, with X-Forwarded-For holding several entries, with the proxy secret set and not, and through handler(request, { remoteAddress }); call close() during an operation. Passes when: each bad start is refused naming the setting; the address used is the proxy's header when the secret is set, the rightmost X-Forwarded-For entry only from a listed peer (the two forms of the same loopback address counting as one), and the socket's otherwise; close() lets the operation finish, accepts nothing new and releases the lease. Written by IMP-0076.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0001",
         "BRN-0002",
@@ -28507,11 +28527,22 @@
         {
           "id": "IMP-0076",
           "relation": "depends_on",
-          "reviewed_revision": 2,
-          "review_note": "Read IMP-0076 r2: trustedProxies entries and the peer address are compared as normalised IP literals; this item was revised in the same pass for its own changes (see its history). Earlier note: IMP-0076 builds it."
+          "reviewed_revision": 3,
+          "review_note": "Read IMP-0076 r3: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "packages/server/test/server/serve.test.ts",
+          "check": "pnpm test:server",
+          "result": "pass"
+        },
+        {
+          "path": "packages/server/test/server/listen.test.ts",
+          "check": "pnpm test:server",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
@@ -28520,6 +28551,10 @@
         {
           "revision": 2,
           "summary": "Records pass 21 from .design/evo-auth-spec-review-13.md section 18 (master 2c8edec): trustedProxies entries and the peer address compared as normalised IP literals: a peer shown as ::ffff:127.0.0.1 and one shown as 127.0.0.1 count as the same address."
+        },
+        {
+          "revision": 3,
+          "summary": "Marked implemented: written by IMP-0076; the whole sign-in path over real HTTP on a file database with a restart on the same file, the listen and start refusals, the client address order, and start() for an app that mounts only the handler ran in pnpm test:server on ec04bf6, exit 0."
         }
       ]
     },

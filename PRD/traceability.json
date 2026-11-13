@@ -99251,8 +99251,8 @@
         },
         {
           "id": "IMP-0076",
-          "reviewed_revision": 2,
-          "review_note": "Added when createServer came to use this file; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "IMP-0076 and TST-0117 marked implemented on 2026-11-13"
         }
       ],
       "reviewed_sha256": "e4d6adb9cce299596ada4a54e6fa0c56c426d421574ccf564eb1d96ad2145e68"
@@ -99620,8 +99620,8 @@
         },
         {
           "id": "IMP-0076",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "IMP-0076 and TST-0117 marked implemented on 2026-11-13"
         }
       ],
       "reviewed_sha256": "b60a8087df6dbc8eaf52a6ea9de0dbe357ae222dfb1d945e482b2412c4b140ce"
@@ -99989,8 +99989,8 @@
         },
         {
           "id": "IMP-0076",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "IMP-0076 and TST-0117 marked implemented on 2026-11-13"
         }
       ],
       "reviewed_sha256": "1b2bdd0843bc773226c84b4004f031bbcddba6887edb826c94c7525387043856"
@@ -100358,8 +100358,8 @@
         },
         {
           "id": "IMP-0076",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "IMP-0076 and TST-0117 marked implemented on 2026-11-13"
         }
       ],
       "reviewed_sha256": "f6afea99842fd5a67e24bb09d1ecef0209ae8079db2eb0b001f8ed116f5addc6"
@@ -100787,8 +100787,8 @@
         },
         {
           "id": "IMP-0076",
-          "reviewed_revision": 2,
-          "review_note": "Added when createServer came to use this file; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "IMP-0076 and TST-0117 marked implemented on 2026-11-13"
         }
       ],
       "reviewed_sha256": "a236125b111b7a70b5fb7bcee28fe93a73b6525519b3c44f2fb9fc3d9f8c8c7f"
@@ -101939,8 +101939,8 @@
         },
         {
           "id": "TST-0117",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "IMP-0076 and TST-0117 marked implemented on 2026-11-13"
         }
       ],
       "reviewed_sha256": "e7bc0cfb503608e68dda87c51a89a9f8e8618ebd80fd169bdd16014e212b9d0e"
@@ -102298,8 +102298,8 @@
         },
         {
           "id": "TST-0117",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "IMP-0076 and TST-0117 marked implemented on 2026-11-13"
         }
       ],
       "reviewed_sha256": "9b42c4a66c641647a0e5d0bb7f9d3632989fe0bedbe32a0aba22f6e9e67e6cb8"
@@ -102657,8 +102657,8 @@
         },
         {
           "id": "TST-0117",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "IMP-0076 and TST-0117 marked implemented on 2026-11-13"
         }
       ],
       "reviewed_sha256": "2ae6fc8a89b3acbb95323d63a60aebb6a0d274b35d058effe57c2b93ac423366"
@@ -299880,11 +299880,11 @@
         },
         {
           "id": "DOC-0004",
-          "reviewed_revision": 62,
-          "review_note": "Read the item's new revision: marked implemented with evidence; the contract is unchanged."
+          "reviewed_revision": 63,
+          "review_note": "IMP-0076 and TST-0117 marked implemented on 2026-11-13"
         }
       ],
-      "reviewed_sha256": "1d0be6b0c15f09a7d85f49884d35153d037554da7044d6d8d006fff4538b0c30"
+      "reviewed_sha256": "982d6797bb03ac222543946dfac420868ed73b3567418ff9f1235011542e5189"
     },
     {
       "path": "PRD/prd.json",
