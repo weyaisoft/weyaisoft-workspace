@@ -193,3 +193,12 @@ Records pass 20 found four places where sections 7 and 17 and the merged code di
 - Command-line writes create the delivery rows but never deliver them. The running server's runner sends them, so the lease rule stays the only way delivery happens.
 
 The author's advice for the webhook task: one test where ban, unban, link and unlink each produce exactly one `user.updated` delivery while the app's `onUserUpdated` stays silent for ban and unban.
+
+## 19. Starting the background work without listening (2026-11-13)
+
+The developer of `createServer` found that only `listen()` started the job runner, so an app that mounts `handler` in its own Node server would never run clean-up jobs or deliver webhooks. The author's ruling:
+
+- **The result gains `start()`.** It takes the lease and starts the runner and webhook delivery without binding a port. `listen()` calls it, and `close()` stops it. A handler-only app calls `start()` once at boot, and the guide says nothing runs in the background until it does. Reason: it is explicit, a held lease fails at boot instead of on some later request, and a lazy start inside `handler` would hide a lease failure inside an ordinary request. Author's confidence: 93%.
+- **On a lost lease, keep serving, but do not stay silent.** The author's ruling: at each renewal interval the server tries to take the lease again and resumes the runner and delivery when it gets it back, logging `runner.lease_lost` once and `runner.lease_regained` when it returns; `evo-auth-server check` reports when no runner holds a live lease. Reason: stopping would turn a background stall into a sign-in outage, while serving silently with no runner would quietly stop clean-up and webhooks for good. Author's confidence: 88%.
+
+Lead's note, under the owner's rule that a case is handled only if a normal user doing a normal thing will plausibly meet it: `start()` is built now. Retaking a lost lease is logged and not built in this phase. A server's own lease cannot be lost while it is the only server on its file (its renewal rewrites its own row even after the expiry has passed); it is lost only when a second server has taken it, which the guide forbids. As built, the server keeps serving and logs `runner.lease_lost`. The `check` command's report of a missing live lease is the command-line task's, as one line.
