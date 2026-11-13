@@ -44,15 +44,26 @@ function onLoopback(url: string): boolean {
  * - WebKit, a fetch a page starts once it is navigating away: "Fetch API cannot load <url> due to access control
  *   checks.". A cross-origin request the server does not allow gets the same line, and also "Origin <origin> is not
  *   allowed by Access-Control-Allow-Origin. …" as a console error, which stays a problem.
- * Firefox's console error "The connection to <ws url> was interrupted while the page was loading." is not one of them:
- * a navigation causes it when the server answers the socket's close with a reset, and a server that resets an open
- * socket causes the same line, with nothing else the engine reports to tell the two apart.
  */
 function navigationAbort(text: string, cutShort: ReadonlySet<string>): boolean {
   const imported = /^TypeError: error loading dynamically imported module: (\S+)$/.exec(text)?.[1];
   if (imported !== undefined) return onLoopback(imported) && cutShort.has(imported);
   const fetched = /^Fetch API cannot load (\S+) due to access control checks\.$/.exec(text)?.[1];
   return fetched !== undefined && onLoopback(fetched);
+}
+
+/**
+ * Firefox's console error "The connection to <ws url> was interrupted while the page was loading." means the server
+ * reset the socket, and a navigation causes it when the server answers the page's close with a reset. It is expected
+ * only for the Convex client's sync socket to a loopback backend (ws:, /api/<version>/sync): that socket belongs to
+ * Convex's client and backend, not this product, the client reconnects by itself, and a backend that is really down
+ * fails the test's own steps. The same line for any other socket stays a problem.
+ */
+function convexSyncReset(text: string): boolean {
+  const url = /^\[JavaScript Error: "The connection to (\S+) was interrupted while the page was loading\."/.exec(text)?.[1];
+  if (url === undefined || !onLoopback(url)) return false;
+  const { protocol, pathname } = new URL(url);
+  return protocol === "ws:" && /^\/api\/\d+(?:\.\d+)*\/sync$/.test(pathname);
 }
 
 /**
@@ -103,7 +114,7 @@ export async function instrument(context: BrowserContext): Promise<Guard> {
   context.on("console", (message) => {
     if (message.type() !== "error") return;
     const location = message.location().url;
-    if (expectedConsoleLine(message.text(), location) || guard.allowed.some((pattern) => pattern.test(message.text()))) guard.expected.push(`${message.text()} (${location})`);
+    if (expectedConsoleLine(message.text(), location) || convexSyncReset(message.text()) || guard.allowed.some((pattern) => pattern.test(message.text()))) guard.expected.push(`${message.text()} (${location})`);
     else guard.problems.push(`console error: ${message.text()} (${location || "no url"})`);
   });
   // The fakes' avatars are https addresses on a reserved host: the browser gets a picture without any outside request.

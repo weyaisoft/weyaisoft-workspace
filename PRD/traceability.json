@@ -293850,7 +293850,7 @@
           "review_note": "final three tasks marked implemented"
         }
       ],
-      "reviewed_sha256": "925fb81096b1ef2c3f5caf505c61f25fd43b6604cc612301a7f902f078c8d86b"
+      "reviewed_sha256": "78e12d4385c7225da2903ca9ae8223f7acb4e30f2f1c9a40dbc72a7143e2f541"
     },
     {
       "path": "tests/acceptance/app/guard.spec.ts",
@@ -294214,7 +294214,7 @@
           "review_note": "Mapped when the file was added; reviewed against revision 11."
         }
       ],
-      "reviewed_sha256": "b6155de241853ac8c3c65063a656f1cacabffe8521272f94e1847fd703d0bd6e"
+      "reviewed_sha256": "43ec9ccda37b28f949720cedc68947b79a896259e595d7d676c22bef0899215f"
     },
     {
       "path": "tests/acceptance/app/hub-fallback.spec.ts",

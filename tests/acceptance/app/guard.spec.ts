@@ -19,6 +19,8 @@ interface Site {
   readonly origin: string;
   /** Another loopback origin, which answers without Access-Control-Allow-Origin. */
   readonly otherOrigin: string;
+  /** A WebSocket server on 127.0.0.2, a loopback address that is none of the stack's hosts. */
+  readonly elsewhereWs: string;
   /** A loopback port nothing listens on. */
   readonly refusedPort: number;
   /** Serves a page at {origin}/page/{name} whose body is this markup. */
@@ -28,8 +30,8 @@ interface Site {
   close(): Promise<void>;
 }
 
-async function listen(server: Server): Promise<number> {
-  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+async function listen(server: Server, host = "127.0.0.1"): Promise<number> {
+  await new Promise<void>((resolve) => server.listen(0, host, resolve));
   const address = server.address();
   if (address === null || typeof address === "string") throw new Error("the guard's test server has no port");
   return address.port;
@@ -38,9 +40,10 @@ async function listen(server: Server): Promise<number> {
 /**
  * The loopback server the cases load: /slow/* is never answered, /missing.js answers 404, /broken.js 500, /reset/*
  * closes the connection without an answer, /parent.js imports /slow/child.js, /slow-doc answers after 1.5 s, /data
- * answers 200 without Access-Control-Allow-Origin. WebSockets: /ws-open completes the handshake and stays open,
- * /ws-reset resets the connection 300 ms after it opens, /ws-reset-on-close resets it when the browser sends anything
- * (the close a navigation sends).
+ * answers 200 without Access-Control-Allow-Origin. WebSockets complete the handshake and stay open; /ws-reset, or any
+ * path with ?then=reset, resets the connection 300 ms after it opens, and /ws-reset-on-close, or ?then=reset-on-close,
+ * resets it when the browser sends anything (the close a navigation sends). A third server, on 127.0.0.2, takes only
+ * WebSockets.
  */
 async function startSite(): Promise<Site> {
   const pages = new Map<string, string>();
@@ -67,23 +70,26 @@ async function startSite(): Promise<Site> {
     if (body === undefined) return void response.writeHead(404, { "content-type": "text/plain" }).end("not found");
     response.writeHead(200, { "content-type": "text/html" }).end(`<!doctype html><title>guard</title>${body}`);
   };
-  const servers = [createServer(handle), createServer(handle)];
+  const servers = [createServer(handle), createServer(handle), createServer(handle)];
   for (const server of servers) {
     server.on("connection", (socket) => {
       sockets.add(socket);
       socket.on("close", () => sockets.delete(socket));
     });
     server.on("upgrade", (request: IncomingMessage, socket: Socket) => {
-      const path = new URL(request.url ?? "/", "http://loopback").pathname;
+      const url = new URL(request.url ?? "/", "http://loopback");
+      const path = url.pathname;
+      const then = url.searchParams.get("then");
       socket.on("error", () => undefined);
       const accept = createHash("sha1").update(`${String(request.headers["sec-websocket-key"])}${WEBSOCKET_GUID}`).digest("base64");
       socket.write(`HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: ${accept}\r\n\r\n`);
-      if (path === "/ws-reset") setTimeout(() => socket.resetAndDestroy(), 300);
-      if (path === "/ws-reset-on-close") socket.once("data", () => socket.resetAndDestroy());
+      if (path === "/ws-reset" || then === "reset") setTimeout(() => socket.resetAndDestroy(), 300);
+      if (path === "/ws-reset-on-close" || then === "reset-on-close") socket.once("data", () => socket.resetAndDestroy());
       mark(path);
     });
   }
   const [port, otherPort] = [await listen(servers[0] as Server), await listen(servers[1] as Server)];
+  const elsewherePort = await listen(servers[2] as Server, "127.0.0.2");
   const probe = createServer();
   const refusedPort = await listen(probe);
   await new Promise<void>((resolve) => probe.close(() => resolve()));
@@ -91,6 +97,7 @@ async function startSite(): Promise<Site> {
   return {
     origin,
     otherOrigin: `http://127.0.0.1:${otherPort}`,
+    elsewhereWs: `ws://127.0.0.2:${elsewherePort}`,
     refusedPort,
     page(name, body) {
       pages.set(name, body);
@@ -148,6 +155,8 @@ const NAVIGATION_LINE: Record<string, Partial<Record<string, RegExp>>> = {
   import: { firefox: /^page error: TypeError: error loading dynamically imported module: http:\/\/127\.0\.0\.1:\d+\/slow\/module\.js$/ },
   child: { firefox: /^page error: TypeError: error loading dynamically imported module: http:\/\/127\.0\.0\.1:\d+\/slow\/child\.js$/ },
   fetch: { webkit: /^page error: Fetch API cannot load http:\/\/127\.0\.0\.1:\d+\/data due to access control checks\.$/ },
+  syncClose: { firefox: /^\[JavaScript Error: "The connection to ws:\/\/127\.0\.0\.1:\d+\/api\/1\.49\.0\/sync\?then=reset-on-close was interrupted while the page was loading\."/ },
+  syncReset: { firefox: /^\[JavaScript Error: "The connection to ws:\/\/127\.0\.0\.1:\d+\/api\/1\.49\.0\/sync\?then=reset was interrupted while the page was loading\."/ },
 };
 
 /** Checks that the guard took the engine's report of a cut-short load as expected, and holds no problem. */
@@ -165,7 +174,7 @@ async function expectAllowed(seen: Watched, kind: keyof typeof NAVIGATION_LINE, 
  * and only Firefox reports an import a navigation cut short.
  */
 const SILENT: Record<string, readonly string[]> = {
-  chromium: ["websocket reset", "close answered by a reset", "outside import"],
+  chromium: ["websocket reset", "close answered by a reset", "outside import", "sync elsewhere"],
   firefox: [],
   webkit: ["close answered by a reset", "outside import"],
 };
@@ -182,6 +191,8 @@ const SAME_WORDS: Record<string, Partial<Record<string, RegExp>>> = {
   "websocket reset": { firefox: /^console error: .*The connection to ws:\/\/127\.0\.0\.1:\d+\/ws-reset was interrupted while the page was loading\./ },
   "close answered by a reset": { firefox: /^console error: .*The connection to ws:\/\/127\.0\.0\.1:\d+\/ws-reset-on-close was interrupted while the page was loading\./ },
   "cross-origin fetch": { webkit: /^console error: Origin http:\/\/127\.0\.0\.1:\d+ is not allowed by Access-Control-Allow-Origin\./ },
+  "sync reset": { webkit: /^console error: WebSocket connection to 'ws:\/\/127\.0\.0\.1:\d+\/api\/1\.49\.0\/sync\?then=reset' failed: WebSocket network error: error code 56/ },
+  "sync elsewhere": { firefox: /^console error: .*The connection to ws:\/\/127\.0\.0\.2:\d+\/api\/1\.49\.0\/sync\?then=reset was interrupted while the page was loading\./ },
   "outside fetch": { webkit: /^page error: Fetch API cannot load http:\/\/guard\.evo-auth\.invalid\/data due to access control checks\.$/ },
 };
 
@@ -233,6 +244,22 @@ test.describe("the browser guard: a navigation that cuts a load short is expecte
     await going;
     await expectAllowed(seen, "fetch", browserName);
   });
+
+  test("a navigation whose Convex sync socket close the loopback server answers with a reset", async ({ context, browserName }) => {
+    const seen = await watched(context);
+    await seen.page.goto(site.page("sync-close", OPEN_SOCKET(`${site.origin.replace("http:", "ws:")}/api/1.49.0/sync?then=reset-on-close`)));
+    await socketOpen(seen.page);
+    await seen.page.goto("about:blank");
+    await expectAllowed(seen, "syncClose", browserName);
+  });
+
+  test("a loopback server that resets an open Convex sync socket (WebKit's own line for it stays a problem)", async ({ context, browserName }) => {
+    const seen = await watched(context);
+    await seen.page.goto(site.page("sync-reset", OPEN_SOCKET(`${site.origin.replace("http:", "ws:")}/api/1.49.0/sync?then=reset`)));
+    // Only Firefox's line is the Convex socket's expected reset; WebKit writes a line of its own, which the guard keeps.
+    if (browserName === "webkit") await expectProblem(seen, "sync reset", browserName);
+    else await expectAllowed(seen, "syncReset", browserName);
+  });
 });
 
 test.describe("the browser guard: the real failures with the same words are still problems", () => {
@@ -283,6 +310,12 @@ test.describe("the browser guard: the real failures with the same words are stil
     await socketOpen(seen.page);
     await seen.page.goto("about:blank");
     await expectProblem(seen, "close answered by a reset", browserName);
+  });
+
+  test("a socket at the Convex sync path on 127.0.0.2, none of the stack's hosts, that the server resets", async ({ context, browserName }) => {
+    const seen = await watched(context);
+    await seen.page.goto(site.page("sync-elsewhere", OPEN_SOCKET(`${site.elsewhereWs}/api/1.49.0/sync?then=reset`)));
+    await expectProblem(seen, "sync elsewhere", browserName);
   });
 
   test("a cross-origin fetch the server does not allow, its rejection handled", async ({ context, browserName }) => {
