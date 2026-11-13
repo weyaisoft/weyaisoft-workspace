@@ -211,6 +211,8 @@ describe("the package root", () => {
         "oauth2",
         "oidc",
         "evoHub",
+        "verifyWebhook",
+        "WebhookError",
       ].sort(),
     );
     expect(root.github).toBe(github);
