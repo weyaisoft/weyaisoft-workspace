@@ -15,6 +15,10 @@
 //
 // No decision here reads Sec-Fetch-Mode, Accept, Accept-Language or User-Agent; the handler itself reads only the
 // Origin header (and resolveClientAddress the proxy's two headers). Only Fetch types are used.
+//
+// The routes take each provider's credentials from the auth object the handler gives them. A provider the evoHub()
+// preset made has no credential variable (ARC-0054): the handler gives the routes the object bindHubClients makes,
+// which answers that provider with the origin of publicUrl as its client id and no secret.
 
 import { type ConnectionAddress, resolveClientAddress } from "../address/index.js";
 import { ADMIN_STORAGE_OPERATIONS, type AdminContext, type AdminRouteName, handleAdmin } from "../admin/index.js";
@@ -27,7 +31,7 @@ import type { Logger } from "../log/index.js";
 import { callback, start } from "../oauth/index.js";
 import type { PipelineContext } from "../pipeline/index.js";
 import type { OAuth2Provider } from "../providers/index.js";
-import type { AuthSecrets } from "../secrets/index.js";
+import { type AuthSecrets, bindHubClients } from "../secrets/index.js";
 import {
   handleDeleteAccount,
   handleLinkStart,
@@ -134,6 +138,8 @@ function withCacheHeaders(response: Response, cacheControl: string): Response {
  */
 export function createHandler(pieces: HandlerPieces): AuthHandler {
   const { config, logger } = pieces;
+  // The auth object every route reads credentials from: the hub providers' client id is this app's origin.
+  const secrets = bindHubClients(pieces.secrets, config.providers, config.publicUrl);
   const allowedOrigins: ReadonlySet<string> = new Set(config.allowedOrigins);
   // With no admins the admin paths are not in the table at all (ARC-0046): every method on them is not found.
   const adminRoutes = config.admins.userIds.length > 0;
@@ -188,7 +194,7 @@ export function createHandler(pieces: HandlerPieces): AuthHandler {
     const { macKey, flowKey } = keys;
     // One pipeline context per request; every route context below holds these same objects, so the handshake's
     // identity checks (config, cookies and macKey shared with the pipeline) hold by construction.
-    const pipeline: PipelineContext = { config, secrets: pieces.secrets, storage, cookies, macKey, logger, clock };
+    const pipeline: PipelineContext = { config, secrets, storage, cookies, macKey, logger, clock };
     const selfService = (): SelfServiceContext => ({ config, verifier: pieces.verifier, storage, cookies, addressHash, clock, logger });
     const refresh = (): RefreshRouteContext => ({ config, cookies, macKey, logger, storage, pipeline });
     const admin = (): AdminContext => ({ config, verifier: pieces.verifier, storage, clock, logger });
@@ -217,7 +223,7 @@ export function createHandler(pieces: HandlerPieces): AuthHandler {
       case "unlink":
         return handleUnlinkAccount(request, selfService());
       case "link":
-        return handleLinkStart(request, { ...selfService(), provider: provider as OAuth2Provider, secrets: pieces.secrets, flowKey, cookies });
+        return handleLinkStart(request, { ...selfService(), provider: provider as OAuth2Provider, secrets, flowKey, cookies });
       case "jwks": {
         const response = new Response(pieces.jwks, { status: 200, headers: { "Content-Type": "application/json" } });
         publicResponses.add(response);

@@ -14,8 +14,15 @@
 // inspection hook print [redacted]. Secret material is handed out only by methods, never getters, so no inspection
 // option (getters: true included) can run one. Each role has its own class and guard, so a consumer can refuse another
 // role's object at run time, and a hand-built look-alike has no private field and fails the guard.
+//
+// A provider the evoHub() preset made takes no credential variable (ARC-0054): its client id is the origin of the
+// app's own publicUrl and it has no secret. fromEnv has no config, so the handler asks bindHubClients for an auth
+// object that answers those providers' ids with that client id; isEvoHubProvider, a test of function identity that
+// no id or copied property passes, decides which providers they are. Every other provider is read from the
+// environment by the naming rule, unchanged.
 
 import { ENV_VARIABLES, providerCredentialNames, type EnvRole, type EnvVariableDefinition } from "../config/definition.js";
+import { isEvoHubProvider } from "../providers/oidc.js";
 import { bindProviderPattern, bindVariable } from "./bind.js";
 import { type Es256PrivateJwk, type Es256PublicJwk, importSigningKey, importVerifyKey, jwkThumbprint, signEs256, verifyEs256 } from "../crypto/ecdsa.js";
 import { type Bytes, base64urlDecode } from "../crypto/encoding.js";
@@ -80,6 +87,14 @@ export interface SigningKeyEntry {
 export interface ProviderCredentials {
   readonly clientId: string;
   readonly clientSecret: string;
+}
+
+/**
+ * What a provider evoHub() made is given (ARC-0054): the origin of the app's publicUrl as its client id, and no
+ * secret, since it is a public client. Internal to this module and exported from no entry point.
+ */
+interface HubClientCredentials {
+  readonly clientId: string;
 }
 
 /** Imports the shape-checked public set; a key that fails to import rejects naming the variable. */
@@ -236,10 +251,19 @@ class AuthSecrets {
   #publicKeys: Promise<readonly PublicKeyEntry[]> | undefined;
   #signingKey: Promise<SigningKeyEntry> | undefined;
   readonly #credentials = new Map<string, CredentialsOutcome>();
+  /** The ids of the providers evoHub() made, each with its credentials: the app's origin and no secret. */
+  readonly #hubClients: ReadonlyMap<string, HubClientCredentials>;
 
-  constructor(token: symbol, values: AuthValues) {
+  constructor(token: symbol, values: AuthValues, hubClients: ReadonlyMap<string, HubClientCredentials> = new Map()) {
     refuseForeignConstruction(token);
     this.#values = values;
+    this.#hubClients = hubClients;
+  }
+
+  /** A new auth object over the same values that answers the given hub providers' ids. Only this module can call it. */
+  static withHubClients(token: symbol, source: AuthSecrets, hubClients: ReadonlyMap<string, HubClientCredentials>): AuthSecrets {
+    refuseForeignConstruction(token);
+    return new AuthSecrets(token, source.#values, hubClients);
   }
 
   /** The decoded master secret, the HKDF input for every internal key; a fresh copy on each call. */
@@ -274,9 +298,16 @@ class AuthSecrets {
    * same outcome: the same frozen object, null when both variables are unset, or the same SecretsError, naming the
    * missing or empty one, when only one is usable. The outcome is kept on this object only, which fromEnv makes for
    * one createAuth, so nothing is kept between requests where each request builds its own. A TypeError for an id
-   * outside the provider id grammar. Consumers never log the result.
+   * outside the provider id grammar. Consumers never log the result. For a provider evoHub() made, on an object
+   * bindHubClients returned, the answer is its client id, the app's origin, with no secret, and no variable is read.
    */
   providerCredentials(id: string): ProviderCredentials | null {
+    const hub = this.#hubClients.get(id);
+    // The one place credentials without a secret leave as ProviderCredentials, the type the routes carry to
+    // exchangeCode. #hubClients holds only ids bindHubClients found isEvoHubProvider true for, and refuses an id that
+    // another provider in the same list also has, so the route asking for this id has the preset, whose exchange never
+    // reads a secret. No other object is answered this way, and no secret is made up.
+    if (hub !== undefined) return hub as ProviderCredentials;
     let outcome = this.#credentials.get(id);
     if (outcome === undefined && !this.#credentials.has(id)) {
       try {
@@ -314,6 +345,32 @@ for (const type of [RenderSecrets, ProxySecrets, AuthSecrets]) {
 }
 
 export type { AuthSecrets, ProxySecrets, RenderSecrets };
+
+/**
+ * The auth object the handler uses (ARC-0054): `secrets` itself when no provider in the list was made by evoHub(),
+ * otherwise a new auth object over the same values whose providerCredentials answers each such provider's id with
+ * the origin of publicUrl as its client id and no secret, reading no variable for it. Every other id is answered from
+ * the environment as before. A provider is a hub provider only when isEvoHubProvider says so; its id alone, or any
+ * property an app can set, never makes it one.
+ */
+export function bindHubClients(secrets: AuthSecrets, providers: readonly unknown[], publicUrl: string): AuthSecrets {
+  if (!AuthSecrets.is(secrets)) throw new TypeError("bindHubClients: secrets must be the auth-role object from fromEnv");
+  const hubClients = new Map<string, HubClientCredentials>();
+  const otherIds = new Set<unknown>();
+  for (const provider of providers) {
+    if (!isEvoHubProvider(provider)) {
+      otherIds.add((provider as { readonly id?: unknown } | null)?.id);
+      continue;
+    }
+    hubClients.set((provider as { readonly id: string }).id, Object.freeze({ clientId: new URL(publicUrl).origin }));
+  }
+  // validateConfig already refuses two providers with one id; this keeps the answer above to the preset alone even
+  // for a list it did not check.
+  for (const id of hubClients.keys()) {
+    if (otherIds.has(id)) throw new TypeError("bindHubClients: a provider evoHub() made shares its id with another provider");
+  }
+  return hubClients.size === 0 ? secrets : frozen(AuthSecrets.withHubClients(TOKEN, secrets, hubClients));
+}
 
 /** True only for an object fromEnv made for role render. */
 export function isRenderSecrets(value: unknown): value is RenderSecrets {

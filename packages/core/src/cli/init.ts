@@ -3,7 +3,9 @@
 // evo-auth init (ARC-0023): writes evo-auth.config.ts and .env.example, generates the master secret (32 random bytes
 // as base64url, ARC-0031) into the key file, and prints the install command for the release tarballs (REQ-0074). It
 // checks everything first and refuses, changing nothing, when either file exists, the key file already assigns
-// EVO_AUTH_SECRET or git does not confirm the key file is ignored. The secret is never printed.
+// EVO_AUTH_SECRET or git does not confirm the key file is ignored. The secret is never printed. With --hub <url> the
+// config enables the shared sign-in server, providers: [evoHub({ url })], and .env.example holds no provider variable
+// (ARC-0054); a url evoHub() would refuse is one more refusal, found before anything is written.
 
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -24,6 +26,7 @@ import type { CliIo } from "./main.js";
 import { CONFIG_FILE, ENV_EXAMPLE_FILE, configSkeleton, envExample, installCommand, ownVersion } from "./templates.js";
 import { base64urlEncode } from "../crypto/encoding.js";
 import { randomBytes } from "../crypto/random.js";
+import { hubUrlProblem } from "../providers/oidc.js";
 
 export const MASTER_SECRET_VARIABLE = "EVO_AUTH_SECRET";
 const MASTER_SECRET_BYTES = 32;
@@ -31,10 +34,16 @@ const MASTER_SECRET_BYTES = 32;
 export interface InitOptions {
   readonly from?: string;
   readonly envFile?: string;
+  /** The shared sign-in server's publicUrl, for a config that signs in through it. */
+  readonly hub?: string;
 }
 
 export function init(io: CliIo, options: InitOptions): void {
   const refusals: string[] = [];
+  if (options.hub !== undefined) {
+    const problem = hubUrlProblem(options.hub);
+    if (problem !== undefined) refusals.push(`--hub ${problem}.`);
+  }
   const attempt = <T>(step: () => T): T | undefined => {
     try {
       return step();
@@ -62,9 +71,9 @@ export function init(io: CliIo, options: InitOptions): void {
   const masterSecret = base64urlEncode(randomBytes(MASTER_SECRET_BYTES));
   writeKeyFile(keyFile, withVariables(text, new Map([[MASTER_SECRET_VARIABLE, masterSecret]])));
   io.out(`Wrote ${MASTER_SECRET_VARIABLE} to ${keyFile.shown} (mode 0600; on Windows the mode does not restrict access).`);
-  writeFileSync(join(io.cwd, CONFIG_FILE), configSkeleton(), { flag: "wx" });
+  writeFileSync(join(io.cwd, CONFIG_FILE), configSkeleton(options.hub), { flag: "wx" });
   io.out(`Wrote ${CONFIG_FILE}.`);
-  writeFileSync(join(io.cwd, ENV_EXAMPLE_FILE), envExample(), { flag: "wx" });
+  writeFileSync(join(io.cwd, ENV_EXAMPLE_FILE), envExample(options.hub !== undefined), { flag: "wx" });
   io.out(`Wrote ${ENV_EXAMPLE_FILE}.`);
   io.out("Install the packages:");
   io.out(`  ${command}`);

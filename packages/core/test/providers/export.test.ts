@@ -55,6 +55,12 @@ describe("the package root", () => {
     expect(result.status).toBe(0);
   }, 180_000);
 
+  it("types an app-written provider's credentials.clientSecret as string and keeps the hub's credentials type internal", () => {
+    const result = compile(["--noEmit", "credentials-types.ts"], join(here, "fixtures"));
+    expect(result.output).toBe("");
+    expect(result.status).toBe(0);
+  }, 180_000);
+
   it("has built output that does not import the testing module", () => {
     const out = mkdtempSync(join(tmpdir(), "evo-root-emit-"));
     emitted.push(out);

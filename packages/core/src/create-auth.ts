@@ -12,6 +12,7 @@ import { deriveClientAddressKey, deriveOAuthFlowKey, deriveRefreshMacKey } from 
 import { type AuthHandler, type DerivedKeys, createHandler } from "./handler/index.js";
 import { jwksBody, publicSetOf } from "./keys/index.js";
 import { type Logger, createLogger } from "./log/index.js";
+import { isEvoHubProvider } from "./providers/oidc.js";
 import { type AuthSecrets, SecretsError, type SecretsIssue, isAuthSecrets, unsetCredentialIssues } from "./secrets/index.js";
 import { createAccessTokenVerifier } from "./tokens/index.js";
 
@@ -50,11 +51,14 @@ function readExtras(extras: unknown): { logger: Logger; clock: () => number } {
 /**
  * Asks the secrets object for every configured provider's credentials (ARC-0043), so they are read once, here, and
  * refuses in one SecretsError every provider whose two variables are both unset (naming both) or only half usable
- * (naming the missing or empty one), never a value. fromEnv has no config, so this is where the pair is required.
+ * (naming the missing or empty one), never a value. fromEnv has no config, so this is where the pair is required. A
+ * provider the evoHub() preset made is asked nothing: it has no variables, and the handler gives it the app's origin
+ * as its client id (ARC-0054). isEvoHubProvider decides that by function identity, never by the id.
  */
 function requireProviderCredentials(config: AuthConfig, secrets: AuthSecrets): void {
   const issues: SecretsIssue[] = [];
   for (const provider of config.providers) {
+    if (isEvoHubProvider(provider)) continue;
     try {
       if (secrets.providerCredentials(provider.id) === null) issues.push(...unsetCredentialIssues(provider.id));
     } catch (error) {

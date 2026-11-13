@@ -7,6 +7,12 @@
 // id_token, and a user-info endpoint. Switches make the next id_token wrong in one way each (ARC-0049, TST-0083), and
 // make the next token, user-info or JWKS request fail. Test support only: nothing under src imports it, it is not
 // shipped, and it logs nothing. Every key and secret it holds is generated when it is made.
+//
+// Set to tokenAuth "none" it plays the shared sign-in server as an app sees it (ARC-0054): the hub's endpoint layout
+// under a base path (issuer {origin}{basePath}, {basePath}/oidc/authorize, {basePath}/oidc/token and
+// {basePath}/.well-known/jwks.json, no user-info endpoint in its discovery document), a client id that is the app's
+// origin, a redirect_uri that must be on that origin, and a token endpoint that takes a public client only: client_id
+// in the body, and any client secret or Authorization header refused as invalid_client.
 
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import type { Socket } from "node:net";
@@ -91,6 +97,13 @@ export interface FakeOidcUrls {
 export interface FakeOidcOptions {
   readonly clientId?: string;
   readonly clientSecret?: string;
+  /**
+   * "secret" (the default): the client authenticates with its secret, by Basic or in the body. "none": the hub's
+   * layout under hubBasePath and a public client, as the module comment describes.
+   */
+  readonly tokenAuth?: "secret" | "none";
+  /** The hub's basePath for tokenAuth "none"; /auth by default. */
+  readonly hubBasePath?: string;
   readonly user?: Partial<FakeOidcUser>;
   readonly alg?: FakeOidcAlg;
   /** The current time in milliseconds since the epoch, for every time claim; Date.now by default. */
@@ -136,6 +149,37 @@ const AUTHORIZE_PATH = "/oauth/authorize";
 const JWKS_PATH = "/oauth/jwks";
 const USERINFO_PATH = "/oauth/userinfo";
 const DISCOVERY_PATH = "/.well-known/openid-configuration";
+
+/** The paths the fake serves, by its layout. */
+interface FakeOidcPaths {
+  readonly base: string;
+  readonly authorize: string;
+  readonly token: string;
+  readonly jwks: string;
+  readonly userinfo: string;
+  readonly discovery: string;
+}
+
+const SECRET_LAYOUT: FakeOidcPaths = {
+  base: "",
+  authorize: AUTHORIZE_PATH,
+  token: FAKE_OIDC_TOKEN_PATH,
+  jwks: JWKS_PATH,
+  userinfo: USERINFO_PATH,
+  discovery: DISCOVERY_PATH,
+};
+
+/** The hub's layout under its basePath (ARC-0054); the user-info path is served but not advertised. */
+function hubLayout(base: string): FakeOidcPaths {
+  return {
+    base,
+    authorize: `${base}/oidc/authorize`,
+    token: `${base}/oidc/token`,
+    jwks: `${base}/.well-known/jwks.json`,
+    userinfo: `${base}/oidc/userinfo`,
+    discovery: `${base}${DISCOVERY_PATH}`,
+  };
+}
 /** How long an id_token the fake issues lives. */
 const ID_TOKEN_SECONDS = 300;
 const REQUIRED_AUTHORIZE = ["client_id", "redirect_uri", "state", "code_challenge", "code_challenge_method"] as const;
@@ -217,6 +261,8 @@ interface StoredCode {
 export function createFakeOidc(options: FakeOidcOptions = {}): FakeOidc {
   const clientId = options.clientId ?? FAKE_OIDC_CLIENT_ID;
   const clientSecret = options.clientSecret ?? random(32);
+  const publicClient = options.tokenAuth === "none";
+  const paths = publicClient ? hubLayout(options.hubBasePath ?? "/auth") : SECRET_LAYOUT;
   const clock = options.clock ?? Date.now;
   let user: FakeOidcUser = { sub: "oidc-user-1", preferred_username: "grace", name: "Grace Hopper", picture: null, ...options.user };
   let alg: FakeOidcAlg = options.alg ?? "RS256";
@@ -251,13 +297,14 @@ export function createFakeOidc(options: FakeOidcOptions = {}): FakeOidc {
       authorization_endpoint: at.authorizationEndpoint,
       token_endpoint: at.tokenEndpoint,
       jwks_uri: at.jwksUri,
-      userinfo_endpoint: at.userinfoEndpoint,
       response_types_supported: ["code"],
       subject_types_supported: ["public"],
       id_token_signing_alg_values_supported: ["RS256", "ES256"],
-      token_endpoint_auth_methods_supported: ["client_secret_basic"],
+      token_endpoint_auth_methods_supported: [publicClient ? "none" : "client_secret_basic"],
       code_challenge_methods_supported: ["S256"],
     };
+    // The hub has no user-info endpoint: its claims travel in the id_token.
+    if (!publicClient) document["userinfo_endpoint"] = at.userinfoEndpoint;
     for (const [name, value] of Object.entries(discoveryOverlay)) {
       if (value === undefined) delete document[name];
       else document[name] = value;
@@ -373,6 +420,8 @@ export function createFakeOidc(options: FakeOidcOptions = {}): FakeOidc {
     } catch {
       return send(response, 400, "text/plain; charset=utf-8", "the redirect_uri is not a URL");
     }
+    // The hub's rule: the client id is an origin and the redirect must be on it.
+    if (publicClient && target.origin !== clientId) return send(response, 400, "text/plain; charset=utf-8", "the redirect_uri is not on the client's origin");
     authorizeLog.push(request);
     const code = random(24);
     codes.set(code, { request, authTime: nowSeconds(), used: false });
@@ -405,11 +454,17 @@ export function createFakeOidc(options: FakeOidcOptions = {}): FakeOidc {
     const inBody = form.has("client_secret");
     const clientAuth: FakeOidcClientAuth = basic !== null && inBody ? "both" : basic !== null ? "basic" : inBody ? "post" : "none";
     clientAuthLog.push(clientAuth);
-    const presentedId = basic !== null ? basic.id : form.get("client_id");
-    const presentedSecret = basic !== null ? basic.secret : form.get("client_secret");
-    const idOk = await same(presentedId, clientId);
-    const secretOk = await same(presentedSecret, clientSecret);
-    if (clientAuth === "both" || clientAuth === "none" || !idOk || !secretOk) return refuse("invalid_client");
+    if (publicClient) {
+      // A public client: client_id in the body, and no secret and no Authorization header of any kind.
+      const anyAuthorization = request.headers.authorization !== undefined;
+      if (clientAuth !== "none" || anyAuthorization || !(await same(form.get("client_id"), clientId))) return refuse("invalid_client");
+    } else {
+      const presentedId = basic !== null ? basic.id : form.get("client_id");
+      const presentedSecret = basic !== null ? basic.secret : form.get("client_secret");
+      const idOk = await same(presentedId, clientId);
+      const secretOk = await same(presentedSecret, clientSecret);
+      if (clientAuth === "both" || clientAuth === "none" || !idOk || !secretOk) return refuse("invalid_client");
+    }
     if (form.get("grant_type") !== "authorization_code" || stored === undefined || !fresh) return refuse("invalid_grant");
     if (form.get("redirect_uri") !== stored.request.redirectUri) return refuse("invalid_grant");
     const verifier = form.get("code_verifier");
@@ -461,11 +516,11 @@ export function createFakeOidc(options: FakeOidcOptions = {}): FakeOidc {
     const url = new URL(request.url ?? "/", "http://127.0.0.1");
     received.push({ method: request.method ?? "", path: url.pathname });
     if (url.pathname === FAKE_OIDC_REDIRECT_TARGET_PATH) return sendJson(response, 200, { redirected: true });
-    if (request.method === "GET" && url.pathname === DISCOVERY_PATH) return sendJson(response, 200, discovery());
-    if (request.method === "GET" && url.pathname === AUTHORIZE_PATH) return authorize(url, response);
-    if (request.method === "POST" && url.pathname === FAKE_OIDC_TOKEN_PATH) return token(request, response);
-    if (request.method === "GET" && url.pathname === USERINFO_PATH) return userinfo(request, response);
-    if (request.method === "GET" && url.pathname === JWKS_PATH) return jwks(response);
+    if (request.method === "GET" && url.pathname === paths.discovery) return sendJson(response, 200, discovery());
+    if (request.method === "GET" && url.pathname === paths.authorize) return authorize(url, response);
+    if (request.method === "POST" && url.pathname === paths.token) return token(request, response);
+    if (request.method === "GET" && url.pathname === paths.userinfo) return userinfo(request, response);
+    if (request.method === "GET" && url.pathname === paths.jwks) return jwks(response);
     send(response, 404, "text/plain; charset=utf-8", "not found");
   }
 
@@ -492,14 +547,14 @@ export function createFakeOidc(options: FakeOidcOptions = {}): FakeOidc {
       });
       const address = listening.address();
       if (address === null || typeof address === "string") throw new Error("createFakeOidc: the server has no port");
-      const issuer = `http://127.0.0.1:${address.port}`;
+      const origin = `http://127.0.0.1:${address.port}`;
       urls = Object.freeze({
-        issuer,
-        authorizationEndpoint: `${issuer}${AUTHORIZE_PATH}`,
-        tokenEndpoint: `${issuer}${FAKE_OIDC_TOKEN_PATH}`,
-        jwksUri: `${issuer}${JWKS_PATH}`,
-        userinfoEndpoint: `${issuer}${USERINFO_PATH}`,
-        discoveryUrl: `${issuer}${DISCOVERY_PATH}`,
+        issuer: `${origin}${paths.base}`,
+        authorizationEndpoint: `${origin}${paths.authorize}`,
+        tokenEndpoint: `${origin}${paths.token}`,
+        jwksUri: `${origin}${paths.jwks}`,
+        userinfoEndpoint: `${origin}${paths.userinfo}`,
+        discoveryUrl: `${origin}${paths.discovery}`,
       });
       return urls;
     },
