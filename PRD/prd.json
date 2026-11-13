@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0002",
-  "revision": 41,
+  "revision": 42,
   "document": "product_requirements",
   "status": "accepted",
   "title": "Product Requirements",
@@ -568,10 +568,10 @@
     },
     {
       "id": "REQ-0010",
-      "revision": 8,
+      "revision": 9,
       "kind": "requirement",
       "title": "Access token",
-      "description": "The access token is an ES256 JWT. It travels in the __Host-evo_session cookie to page routes (REQ-0042) and as Authorization: Bearer to backends. The cookie is HttpOnly, so the browser's script gets the token from the server render (REQ-0047) or from POST {basePath}/token and holds it in memory. It lasts 5 minutes by default, configurable from 1 to 15 minutes. Claims: iss (exactly publicUrl, REQ-0046), aud (the appId setting, default the origin of publicUrl, REQ-0055; always checked), sub (our user id), sid, iat, nbf, exp, jti, v: 1, name and picture. Between refreshes only iat, nbf, exp and jti change, so Convex queries do not re-run. Size: control characters U+0000 to U+001F are dropped from name and each lone surrogate becomes U+FFFD, then name is cut to 128 characters, a character being one UTF-16 unit and a surrogate pair never split; picture is left out unless it is an https URL of at most 512 characters in which every character is visible ASCII other than \" and \\; so the custom claims (name, picture, sid and v) stay within the spec's 1.2 KB and the session cookie, name and attributes included, stays under the browsers' 4 KB cookie limit. Measured for the worst name and picture these rules allow: 957 bytes of custom claims and a 1,776-byte Set-Cookie header, with publicUrl https://app.example.com/auth and a 15-character user id. That cookie bound holds only while publicUrl, appId and the user id are short, and the signer's 4,096-character cap on the token does not cover the cookie's name and attributes: publicUrl and appId are each at most 256 characters, and a user id is at most 64 ASCII characters, enforced by the storage contract and checked by the shared adapter test suite (review 10 section 19 ruling 2); IMP-0053 proves the bound with all three at their limits and name and picture at their limits in the characters that take the most bytes when encoded. Check: a user whose name is 300 four-byte characters and whose avatar URL is 600 characters gets a token whose custom claims serialise to at most 1,200 bytes and whose Set-Cookie header is under 4,096 bytes.",
+      "description": "The access token is an ES256 JWT. It travels in the __Host-evo_session cookie to page routes (REQ-0042) and as Authorization: Bearer to backends. The cookie is HttpOnly, so the browser's script gets the token from the server render (REQ-0047) or from POST {basePath}/token and holds it in memory. It lasts 5 minutes by default, configurable from 1 to 15 minutes. Claims: iss (exactly publicUrl, REQ-0046), aud (the appId setting, default the origin of publicUrl, REQ-0055; always checked), sub (our user id), sid, iat, nbf, exp, jti, v: 1, name and picture. Between refreshes only iat, nbf, exp and jti change, so Convex queries do not re-run. Size: control characters U+0000 to U+001F are dropped from name and each lone surrogate becomes U+FFFD, then name is cut to 128 characters, a character being one UTF-16 unit and a surrogate pair never split; picture is left out unless it is an https URL of at most 512 characters in which every character is visible ASCII other than \" and \\; so the custom claims (name, picture, sid and v) stay within the spec's 1.2 KB and the session cookie, name and attributes included, stays under the browsers' 4 KB cookie limit. Measured for the worst name and picture these rules allow: 957 bytes of custom claims and a 1,776-byte Set-Cookie header, with publicUrl https://app.example.com/auth and a 15-character user id. That cookie bound holds only while publicUrl, appId and the user id are short, and the signer's 4,096-character cap on the token does not cover the cookie's name and attributes: publicUrl and appId are each at most 256 characters, and a user id is at most 64 ASCII characters, enforced by the storage contract and checked by the shared adapter test suite (review 10 section 19 ruling 2); IMP-0053 proves the bound with all three at their limits and name and picture at their limits in the characters that take the most bytes when encoded. Check: a user whose name is 300 four-byte characters and whose avatar URL is 600 characters gets a token whose custom claims serialise to at most 1,200 bytes and whose Set-Cookie header is under 4,096 bytes. Review 14 (BRN-0098): while organisations are on and a session has an active organisation, the token also carries o: { id, slg, rol } (REQ-0141), within the same 1,200-byte budget; a version 1 verifier ignores claims it does not know (REQ-0125), so o needs no new v.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -646,6 +646,10 @@
         {
           "revision": 8,
           "summary": "Records pass 6 (BRN-0063): the user id is at most 64 ASCII characters, enforced by the storage contract and checked by the shared adapter suite, and the bound is proven with the worst-case characters (review 10 section 19 ruling 2)."
+        },
+        {
+          "revision": 9,
+          "summary": "Records pass 23 (review 14, BRN-0098, DEC-0012): o joins the claims while an organisation is active, within the budget, and a version 1 verifier ignores claims it does not know."
         }
       ],
       "evidence": []
@@ -827,8 +831,8 @@
         {
           "id": "BRN-0009",
           "relation": "derives_from",
-          "reviewed_revision": 5,
-          "review_note": "Read BRN-0009 r5: review 11 builds the generic provider now as oauth2() and oidc() and allows email as display data only. No change needed here: github() still asks for no email scope and returns no email."
+          "reviewed_revision": 6,
+          "review_note": "Read BRN-0009 r6: the Google preset and passkeys are now planned by review 14 (REQ-0127 to REQ-0136). Nothing this item states changes. No change needed here."
         },
         {
           "id": "BRN-0015",
@@ -900,8 +904,8 @@
         {
           "id": "BRN-0009",
           "relation": "derives_from",
-          "reviewed_revision": 5,
-          "review_note": "Read BRN-0009 r5: review 11 builds the generic provider now as oauth2() and oidc() and allows email as display data only. No change needed here: accounts stay matched by provider id, never by email (REQ-0095, REQ-0096)."
+          "reviewed_revision": 6,
+          "review_note": "Read BRN-0009 r6: the Google preset and passkeys are now planned by review 14 (REQ-0127 to REQ-0136). Nothing this item states changes. No change needed here."
         },
         {
           "id": "BRN-0045",
@@ -2629,8 +2633,8 @@
         {
           "id": "BRN-0017",
           "relation": "derives_from",
-          "reviewed_revision": 5,
-          "review_note": "Read BRN-0017 r5: review 11 brings the admin component and the generic provider forward; the standalone server and webhooks stay in phase 2. No change needed here: phase 1's scope is what was built; review 11 adds work after it."
+          "reviewed_revision": 6,
+          "review_note": "Read BRN-0017 r6: phase 3's organisations, passkeys and a Google preset are now planned by review 14 (REQ-0127 to REQ-0155). Nothing this item states changes. No change needed here."
         }
       ],
       "history": [
@@ -2655,10 +2659,10 @@
     },
     {
       "id": "REQ-0038",
-      "revision": 6,
+      "revision": 7,
       "kind": "constraint",
       "title": "Phase 2 scope (not built in phase 1)",
-      "description": "A standalone server package on Node HTTP and SQLite that uses the same core, for projects without Convex. It adds signed webhooks for apps whose database is elsewhere: HMAC-SHA256, id and timestamp headers, at-least-once delivery, dedupe by id. Phase 2 is now planned by review 13 (BRN-0095): the standalone server is REQ-0115 to REQ-0123, its signed webhooks REQ-0118 and its goal REQ-0124; what review 13 section 14 leaves out is stated in REQ-0115. The generic OAuth 2 and OIDC provider is no longer phase 2: review 11 builds it now as oauth2() and oidc() (REQ-0092, DEC-0010). Named presets for more providers (Google OAuth, passkeys, email one-time codes) are added only as the owner picks them; email needs a mail sender, which is a new account and the owner's call. Review 11's other exclusions also stay out: discovery at run time, linking by email, SAML, impersonation, lock, user creation, metadata editing, private metadata display, organisations and an app-supplied admin function.",
+      "description": "A standalone server package on Node HTTP and SQLite that uses the same core, for projects without Convex. It adds signed webhooks for apps whose database is elsewhere: HMAC-SHA256, id and timestamp headers, at-least-once delivery, dedupe by id. Phase 2 is now planned by review 13 (BRN-0095): the standalone server is REQ-0115 to REQ-0123, its signed webhooks REQ-0118 and its goal REQ-0124; what review 13 section 14 leaves out is stated in REQ-0115. The generic OAuth 2 and OIDC provider is no longer phase 2: review 11 builds it now as oauth2() and oidc() (REQ-0092, DEC-0010). Review 14 (BRN-0098, DEC-0012) plans a Google preset, google() (REQ-0127), and passkeys (REQ-0128 to REQ-0136); other named presets and email one-time codes are added only as the owner picks them, and email needs a mail sender, which is a new account and the owner's call. Review 11's other exclusions also stay out: discovery at run time, linking by email, SAML, impersonation, lock, user creation, metadata editing, private metadata display and an app-supplied admin function; organisations, also excluded by review 11, are now planned by review 14 (REQ-0137 to REQ-0155).",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -2670,14 +2674,14 @@
         {
           "id": "BRN-0017",
           "relation": "derives_from",
-          "reviewed_revision": 5,
-          "review_note": "Read BRN-0017 r5: review 11 brings the admin component and the generic provider forward; the standalone server and webhooks stay in phase 2. This item was changed in the same pass for review 11; its latest history entry says how."
+          "reviewed_revision": 6,
+          "review_note": "Read BRN-0017 r6: BRN-0017 now marks what review 14 plans; REQ-0038 now points to the same items in this pass."
         },
         {
           "id": "BRN-0009",
           "relation": "derives_from",
-          "reviewed_revision": 5,
-          "review_note": "Read BRN-0009 r5: review 11 builds the generic provider now as oauth2() and oidc() and allows email as display data only. This item was changed in the same pass for review 11; its latest history entry says how."
+          "reviewed_revision": 6,
+          "review_note": "Read BRN-0009 r6: BRN-0009 now marks what review 14 plans; REQ-0038 now points to the same items in this pass."
         }
       ],
       "history": [
@@ -2704,16 +2708,20 @@
         {
           "revision": 6,
           "summary": "Records pass 20 (review 13, BRN-0095): the standalone server and signed webhooks are now planned by REQ-0115 to REQ-0124; named presets, passkeys, email codes and review 11's exclusions still stay out."
+        },
+        {
+          "revision": 7,
+          "summary": "Records pass 23 (review 14, BRN-0098, DEC-0012): the Google preset, passkeys and organisations are now planned by REQ-0127 to REQ-0155; other presets and email codes still wait for the owner."
         }
       ],
       "evidence": []
     },
     {
       "id": "REQ-0039",
-      "revision": 3,
+      "revision": 4,
       "kind": "constraint",
       "title": "Phase 3 scope (not built in phase 1)",
-      "description": "Organisations, roles and permissions carried in an o claim, and invitations, if a project needs them.",
+      "description": "Organisations, roles and permissions carried in an o claim, and invitations. Review 14 (BRN-0098, DEC-0012) plans them now, without waiting for a project that needs them: REQ-0137 to REQ-0155.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -2723,8 +2731,8 @@
         {
           "id": "BRN-0017",
           "relation": "derives_from",
-          "reviewed_revision": 5,
-          "review_note": "Read BRN-0017 r5: review 11 brings the admin component and the generic provider forward; the standalone server and webhooks stay in phase 2. No change needed here: phase 3 is unchanged."
+          "reviewed_revision": 6,
+          "review_note": "Read BRN-0017 r6: BRN-0017 now marks what review 14 plans; REQ-0039 now points to the same items in this pass."
         }
       ],
       "history": [
@@ -2739,6 +2747,10 @@
         {
           "revision": 3,
           "summary": "Kind normalised from scope to constraint for uniform records."
+        },
+        {
+          "revision": 4,
+          "summary": "Records pass 23 (review 14, BRN-0098, DEC-0012): phase 3 no longer waits for a project; review 14 plans it as REQ-0137 to REQ-0155."
         }
       ],
       "evidence": []
@@ -3349,8 +3361,8 @@
         {
           "id": "REQ-0010",
           "relation": "derives_from",
-          "reviewed_revision": 8,
-          "review_note": "Read REQ-0010 r8 (records pass 6): the user-id rule of section 19 ruling 2 and the worst-case header test; built by IMP-0053, so this item's own contract is unchanged."
+          "reviewed_revision": 9,
+          "review_note": "Read REQ-0010 r9: the token may now also carry o while an organisation is active (REQ-0141), and a version 1 verifier ignores unknown claims (REQ-0125). Nothing this item states depends on that. No change needed here."
         }
       ],
       "history": [
@@ -4373,8 +4385,8 @@
         {
           "id": "BRN-0009",
           "relation": "derives_from",
-          "reviewed_revision": 5,
-          "review_note": "Read BRN-0009 r5: review 11 builds the generic provider now as oauth2() and oidc() and allows email as display data only. This item was changed in the same pass for review 11; its latest history entry says how."
+          "reviewed_revision": 6,
+          "review_note": "Read BRN-0009 r6: the Google preset and passkeys are now planned by review 14 (REQ-0127 to REQ-0136). Nothing this item states changes. No change needed here."
         },
         {
           "id": "REQ-0013",
@@ -5251,10 +5263,10 @@
     },
     {
       "id": "REQ-0070",
-      "revision": 4,
+      "revision": 5,
       "kind": "constraint",
       "title": "Left out of phase 1",
-      "description": "Phase 1 does not build: a dashboard (review 11 now builds an admin component an app mounts, REQ-0091, not a hosted dashboard); Clerk-style development and production instance keys (one env set per deployment is enough); JWT templates; satellite and multi-domain setups; organisations; webhooks (phase 2, with the standalone server); language packs (English only, overridable); RegExp redirect origins; impersonation; MFA and passkeys; the generic OAuth/OIDC provider (phase 2 until review 11, which builds it now as REQ-0092). REQ-0040 lists the Clerk features left out of v1.",
+      "description": "Phase 1 does not build: a dashboard (review 11 now builds an admin component an app mounts, REQ-0091, not a hosted dashboard); Clerk-style development and production instance keys (one env set per deployment is enough); JWT templates; satellite and multi-domain setups; organisations; webhooks (phase 2, with the standalone server); language packs (English only, overridable); RegExp redirect origins; impersonation; MFA and passkeys; the generic OAuth/OIDC provider (phase 2 until review 11, which builds it now as REQ-0092). REQ-0040 lists the Clerk features left out of v1. Review 14 (BRN-0098) now plans organisations (REQ-0137 to REQ-0155) and passkeys (REQ-0128 to REQ-0136); MFA stays out.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -5264,8 +5276,8 @@
         {
           "id": "BRN-0017",
           "relation": "derives_from",
-          "reviewed_revision": 5,
-          "review_note": "Read BRN-0017 r5: review 11 brings the admin component and the generic provider forward; the standalone server and webhooks stay in phase 2. This item was changed in the same pass for review 11; its latest history entry says how."
+          "reviewed_revision": 6,
+          "review_note": "Read BRN-0017 r6: BRN-0017 now marks what review 14 plans; REQ-0070 now points to the same items in this pass."
         },
         {
           "id": "REQ-0037",
@@ -5290,6 +5302,10 @@
         {
           "revision": 4,
           "summary": "Review 11 (BRN-0077, DEC-0010): the dashboard and the generic OAuth/OIDC provider are no longer left out; they are built after phase 1 as AdminPanel (REQ-0091) and oauth2() and oidc() (REQ-0092). Webhooks and the rest stay out."
+        },
+        {
+          "revision": 5,
+          "summary": "Records pass 23 (review 14, BRN-0098, DEC-0012): organisations and passkeys, left out of phase 1, are now planned by review 14."
         }
       ],
       "evidence": []
@@ -7068,10 +7084,10 @@
     },
     {
       "id": "REQ-0092",
-      "revision": 3,
+      "revision": 4,
       "kind": "requirement",
       "title": "Sign-in providers by configuration: oauth2(), oidc() and the public Provider type",
-      "description": "An app adds a sign-in provider by configuration, with no change inside Evo Auth (review 11 A1, A2). @evo-auth/core exports two factories that return the same kind of provider object, oauth2({...}) and oidc({...}), and the type Provider, so an app may also pass a provider object of its own in config.providers. oauth2 takes id, label, authorizationEndpoint, tokenEndpoint, userinfoEndpoint, scopes, tokenAuth (client_secret_basic, the default, or client_secret_post) and profile, which maps claim paths of the user-info response to providerUserId (required), login, name and avatarUrl (and email and emailVerified, REQ-0095). oidc takes id, label, issuer, authorizationEndpoint, tokenEndpoint, jwksUri, an optional userinfoEndpoint, scopes (must include openid; default openid profile email), optional profile overrides and tokenAuth, whose only value an app may pass is client_secret_basic (\"basic\", the default): an exchange without a client secret (\"none\") is refused from app code and made only by the evoHub() preset (REQ-0107, review 12 section 3); its providerUserId is always the id_token's sub. Endpoints are explicit: nothing is discovered at run time, and evo-auth check fetches {issuer}/.well-known/openid-configuration for each oidc provider and reports, exiting 1, any endpoint that differs from the config and a token_endpoint_auth_methods_supported list without client_secret_basic, the only method oidc() uses apart from the evoHub() preset (review 11 section D); for the preset the list must be present and include none, since it sends no secret (REQ-0107). The validator refuses, naming the provider and the option: an id outside the grammar of REQ-0094; a duplicate id; an endpoint that is not https:, except http: on a loopback host with cookies.devMode; an endpoint carrying a user name or password, a fragment or a query string; a scope containing whitespace; an oidc provider whose scopes lack openid; a claim path that is not identifiers joined by dots; and emailVerified mapped to the constant true. validateConfig checks every provider in config.providers, whichever way it was made, for the id grammar, the label rules, the six required members and their types, the optional seventh member endpoints, the list of the provider's URLs, each held to the endpoint rule above, and duplicate ids, because an app's own provider object never passes through a factory; the factories still check their own options (review 11 section D). No extra authorization parameters are taken. Whatever a provider object does, state, PKCE (S256), the sealed sign-in cookie and the session stay in core; a provider function that throws or returns a malformed result is the generic oauth_failed. github() is unchanged. Named presets, discovery at run time and SAML stay out (REQ-0038, REQ-0040). Check: one provider conformance suite (authorize URL with state, S256 challenge and redirect_uri; the secret sent only to the token endpoint; redirect_uri always sent; every provider and network failure oauth_failed, never a throw; no redirect followed; the 10-second timeout) passes for github(), oauth2() and oidc() against the fake GitHub and the fake OIDC provider; a sign-in through oauth2() and through oidc() against the fakes creates a session; each validator refusal above names the provider and the option; check reports an oidc endpoint that differs from the discovery document, and a token method list without client_secret_basic for an oidc() provider or without none for evoHub(); passing tokenAuth \"none\" to oidc() is refused naming tokenAuth.",
+      "description": "An app adds a sign-in provider by configuration, with no change inside Evo Auth (review 11 A1, A2). @evo-auth/core exports two factories that return the same kind of provider object, oauth2({...}) and oidc({...}), and the type Provider, so an app may also pass a provider object of its own in config.providers. oauth2 takes id, label, authorizationEndpoint, tokenEndpoint, userinfoEndpoint, scopes, tokenAuth (client_secret_basic, the default, or client_secret_post) and profile, which maps claim paths of the user-info response to providerUserId (required), login, name and avatarUrl (and email and emailVerified, REQ-0095). oidc takes id, label, issuer, authorizationEndpoint, tokenEndpoint, jwksUri, an optional userinfoEndpoint, scopes (must include openid; default openid profile email), optional profile overrides and tokenAuth, whose only value an app may pass is client_secret_basic (\"basic\", the default): an exchange without a client secret (\"none\") is refused from app code and made only by the evoHub() preset (REQ-0107, review 12 section 3); its providerUserId is always the id_token's sub. Endpoints are explicit: nothing is discovered at run time, and evo-auth check fetches {issuer}/.well-known/openid-configuration for each oidc provider and reports, exiting 1, any endpoint that differs from the config and a token_endpoint_auth_methods_supported list without client_secret_basic, the only method oidc() uses apart from the evoHub() preset (review 11 section D); for the preset the list must be present and include none, since it sends no secret (REQ-0107). The validator refuses, naming the provider and the option: an id outside the grammar of REQ-0094; a duplicate id; an endpoint that is not https:, except http: on a loopback host with cookies.devMode; an endpoint carrying a user name or password, a fragment or a query string; a scope containing whitespace; an oidc provider whose scopes lack openid; a claim path that is not identifiers joined by dots; and emailVerified mapped to the constant true. validateConfig checks every provider in config.providers, whichever way it was made, for the id grammar, the label rules, the six required members and their types, the optional seventh member endpoints, the list of the provider's URLs, each held to the endpoint rule above, and duplicate ids, because an app's own provider object never passes through a factory; the factories still check their own options (review 11 section D). No extra authorization parameters are taken. Whatever a provider object does, state, PKCE (S256), the sealed sign-in cookie and the session stay in core; a provider function that throws or returns a malformed result is the generic oauth_failed. github() is unchanged. Discovery at run time and SAML stay out (REQ-0038, REQ-0040); review 14 adds one named preset, google() (REQ-0127), and other named presets stay out. Check: one provider conformance suite (authorize URL with state, S256 challenge and redirect_uri; the secret sent only to the token endpoint; redirect_uri always sent; every provider and network failure oauth_failed, never a throw; no redirect followed; the 10-second timeout) passes for github(), oauth2() and oidc() against the fake GitHub and the fake OIDC provider; a sign-in through oauth2() and through oidc() against the fakes creates a session; each validator refusal above names the provider and the option; check reports an oidc endpoint that differs from the discovery document, and a token method list without client_secret_basic for an oidc() provider or without none for evoHub(); passing tokenAuth \"none\" to oidc() is refused naming tokenAuth.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -7143,6 +7159,10 @@
         {
           "revision": 3,
           "summary": "Records pass 16 (lead addition): oidc()'s options gain tokenAuth, \"basic\" only from an app, \"none\" made only by the evoHub() preset (review 12 section 3); client_secret_basic is again the only method oidc() uses, with the preset as the one exception; check expects client_secret_basic for an oidc() provider and none for the preset; the check says so. In line with IMP-0068 as built."
+        },
+        {
+          "revision": 4,
+          "summary": "Records pass 23 (review 14, BRN-0098, DEC-0012): one named preset, google(), is now planned (REQ-0127); other presets stay out."
         }
       ]
     },
@@ -7212,8 +7232,8 @@
         {
           "id": "REQ-0092",
           "relation": "derives_from",
-          "reviewed_revision": 3,
-          "review_note": "Read REQ-0092 r3: oidc()'s tokenAuth with \"none\" made only by the evoHub() preset, and check expecting none for the preset; no change here."
+          "reviewed_revision": 4,
+          "review_note": "Read REQ-0092 r4: review 14 adds one named preset, google() (REQ-0127); oidc()'s contract is unchanged. No change needed here."
         },
         {
           "id": "REQ-0075",
@@ -7360,8 +7380,8 @@
         {
           "id": "REQ-0092",
           "relation": "derives_from",
-          "reviewed_revision": 3,
-          "review_note": "Read REQ-0092 r3: oidc()'s tokenAuth with \"none\" made only by the evoHub() preset, and check expecting none for the preset; no change here."
+          "reviewed_revision": 4,
+          "review_note": "Read REQ-0092 r4: review 14 adds one named preset, google() (REQ-0127); oidc()'s contract is unchanged. No change needed here."
         }
       ],
       "evidence": [],
@@ -8149,8 +8169,8 @@
         {
           "id": "REQ-0092",
           "relation": "derives_from",
-          "reviewed_revision": 3,
-          "review_note": "Read REQ-0092 r3: oidc()'s tokenAuth with \"none\" made only by the evoHub() preset, and check expecting none for the preset; no change here."
+          "reviewed_revision": 4,
+          "review_note": "Read REQ-0092 r4: review 14 adds one named preset, google() (REQ-0127); oidc()'s contract is unchanged. No change needed here."
         },
         {
           "id": "REQ-0093",
@@ -8344,8 +8364,8 @@
         {
           "id": "REQ-0092",
           "relation": "derives_from",
-          "reviewed_revision": 3,
-          "review_note": "Read REQ-0092 r3: oidc()'s tokenAuth with \"none\" made only by the evoHub() preset, and check expecting none for the preset; no change here."
+          "reviewed_revision": 4,
+          "review_note": "Read REQ-0092 r4: review 14 adds one named preset, google() (REQ-0127); oidc()'s contract is unchanged. No change needed here."
         }
       ],
       "evidence": [],
@@ -8937,8 +8957,8 @@
         {
           "id": "REQ-0010",
           "relation": "derives_from",
-          "reviewed_revision": 8,
-          "review_note": "Read REQ-0010 r8: the hub's access tokens, which id_tokens must never pass for."
+          "reviewed_revision": 9,
+          "review_note": "Read REQ-0010 r9: the token may now also carry o while an organisation is active (REQ-0141), and a version 1 verifier ignores unknown claims (REQ-0125). Nothing this item states depends on that. No change needed here."
         }
       ],
       "evidence": [],
@@ -9207,10 +9227,10 @@
     },
     {
       "id": "REQ-0115",
-      "revision": 1,
+      "revision": 2,
       "kind": "requirement",
       "title": "Standalone server: Evo Auth without Convex, on one Node process and one SQLite file",
-      "description": "A project with no Convex can use Evo Auth through @evo-auth/server: one Node process runs core's Fetch handler over one SQLite file (review 13 sections 1, 3 and 10). Sign-in, sessions, refresh, the handshake, access tokens, the server API and hooks, the admin routes and page, linking, reverification, the rate-limit buckets and the deletion chain (as stored jobs, REQ-0117) are core's and behave as on Convex; the package adds only the storage adapter, migrations, the job runner, the webhook outbox and its delivery, the HTTP glue and the command line. A committed change is not lost when the process stops: every commit is written to disk before it counts (section 17 B). @evo-auth/react is unchanged: the app mounts createAuthProxy towards the server. The server's adapter passes core's storage contract suite unchanged, with the case for paging over a missing field (section 17 C). Not in this version (review 13 section 14): new providers or presets, passkeys, email codes or magic links, passwords, MFA, organisations, a hosted dashboard, Postgres or other databases, more than one process, high availability or replication, a container image, built-in TLS, session webhooks, per-endpoint event filters, a webhook page in the admin panel, and running as a Windows service. Check: start the second example with its server (REQ-0122), sign in, reload and stay signed in, open the admin page and ban and unban a test user, link a second account from the profile, and delete an account; each behaves as it does on Convex.",
+      "description": "A project with no Convex can use Evo Auth through @evo-auth/server: one Node process runs core's Fetch handler over one SQLite file (review 13 sections 1, 3 and 10). Sign-in, sessions, refresh, the handshake, access tokens, the server API and hooks, the admin routes and page, linking, reverification, the rate-limit buckets and the deletion chain (as stored jobs, REQ-0117) are core's and behave as on Convex; the package adds only the storage adapter, migrations, the job runner, the webhook outbox and its delivery, the HTTP glue and the command line. A committed change is not lost when the process stops: every commit is written to disk before it counts (section 17 B). @evo-auth/react is unchanged: the app mounts createAuthProxy towards the server. The server's adapter passes core's storage contract suite unchanged, with the case for paging over a missing field (section 17 C). Not in this version (review 13 section 14): new providers or presets, passkeys, email codes or magic links, passwords, MFA, organisations, a hosted dashboard, Postgres or other databases, more than one process, high availability or replication, a container image, built-in TLS, session webhooks, per-endpoint event filters, a webhook page in the admin panel, and running as a Windows service. Review 14 (BRN-0098) since plans, on this server as on Convex, the google() preset, passkeys, organisations and a per-endpoint events list (REQ-0127 to REQ-0155). Check: start the second example with its server (REQ-0122), sign in, reload and stay signed in, open the admin page and ban and unban a test user, link a second account from the profile, and delete an account; each behaves as it does on Convex.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -9270,8 +9290,8 @@
         {
           "id": "REQ-0038",
           "relation": "derives_from",
-          "reviewed_revision": 6,
-          "review_note": "Read REQ-0038 r6: REQ-0038 is the phase 2 scope this requirement builds."
+          "reviewed_revision": 7,
+          "review_note": "Read REQ-0038 r7: REQ-0038 now points to review 14's items; REQ-0115 now notes in this pass that review 14 plans them on the server too."
         },
         {
           "id": "REQ-0058",
@@ -9285,6 +9305,10 @@
         {
           "revision": 1,
           "summary": "Added in records pass 20 from .design/evo-auth-spec-review-13.md (master 06d9d50, section 17 at 6b0177d). The lead accepted it on the author's ruling in review 13 (DEC-0001), phase 2 being part of the build spec the owner asked to have built."
+        },
+        {
+          "revision": 2,
+          "summary": "Records pass 23 (review 14, BRN-0098, DEC-0012): what phase 2 left out is unchanged for phase 2; review 14 now plans google(), passkeys, organisations and the events list on this server too."
         }
       ]
     },
@@ -9353,8 +9377,8 @@
         {
           "id": "REQ-0115",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0115 r1: REQ-0115 is the server whose file this requirement keeps."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0115 r2: review 14 now plans google(), passkeys, organisations and a per-endpoint events list on the server too; phase 2's contract is unchanged. No change needed here."
         }
       ],
       "evidence": [],
@@ -9431,8 +9455,8 @@
         {
           "id": "REQ-0115",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0115 r1: REQ-0115 is the server this runs in."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0115 r2: review 14 now plans google(), passkeys, organisations and a per-endpoint events list on the server too; phase 2's contract is unchanged. No change needed here."
         },
         {
           "id": "REQ-0076",
@@ -9451,10 +9475,10 @@
     },
     {
       "id": "REQ-0118",
-      "revision": 3,
+      "revision": 4,
       "kind": "requirement",
       "title": "Server: signed webhooks for apps whose database is elsewhere, and in-process hooks kept",
-      "description": "An app whose database is elsewhere learns of user changes through signed webhooks in the Standard Webhooks format (https://www.standardwebhooks.com/), so existing receiver libraries work (review 13 section 7). Events: user.created; user.updated, which fires for every change to a user's row or accounts other than creation and deletion, so name and metadata changes, ban, unban, link, unlink and revoking all of a user's sessions each send it (review 13 section 18 points 1 and 4; revoke-all by the lead's ruling on IMP-0077 stage 1); user.deleted. No session events. Payload: { \"type\", \"timestamp\" (milliseconds), \"data\": { \"user\": <AuthApiUser> } }, and for user.deleted \"data\": { \"id\" }; a receiver keeps the row with the highest user.updatedAt. Headers: webhook-id (the delivery's id, the same on every retry), webhook-timestamp (seconds) and webhook-signature: v1,<base64 HMAC-SHA256 of \"{id}.{timestamp}.{body}\">. Each endpoint has its own secret, whsec_ plus the base64 of exactly 32 random bytes, from EVO_AUTH_WEBHOOK_{ID}_SECRET; during a rotation EVO_AUTH_WEBHOOK_{ID}_SECRET_PREVIOUS adds a second signature to the same header. Endpoints are listed on createServer as webhooks: [{ id, url }], not in core's config; a URL must be https, or http on loopback; every endpoint gets every event. A change and its deliveries commit together or not at all. Delivery is at least once: POST with a 10-second timeout, no redirect followed, any 2xx counts as delivered; retries after 5 s, 30 s, 2 min, 10 min, 30 min, 1 h, 3 h and 6 h, then every 6 h; a delivery is marked failed at the first failed attempt made 72 hours or more after its first attempt (on the schedule that is attempt 20, 76 hours 42 minutes 35 seconds after the first) and kept, and the command line lists it and can send it again (REQ-0121). There is no ordering promise: sends go out one at a time, earliest due first, so a slow endpoint can hold the others up for as long as 10 seconds per attempt. A delivery for an endpoint that is no longer listed is left alone and not sent; only a failed delivery can be sent again, and it keeps its id. A delivery's id is msg_ plus 16 random bytes in base64url. A receiver checks a delivery with verifyWebhook({ secrets, headers, body, now? }) from @evo-auth/core, which uses only Web Crypto so it works in any backend, refuses a timestamp more than 5 minutes off, compares in constant time, accepts any listed secret, and throws WebhookError; it checks the signature over the raw body bytes before parsing and returns the parsed event only after that passes (section 18). In-process hooks stay for an app in the same process: createServer({ hooks }) runs them inside the operation's transaction with the contract they have on Convex (REQ-0024); the app's own onUserUpdated keeps its narrower rule (ban and unban do not fire it, link and unlink fire no hook), so nothing changes on Convex. Check: in the second example, sign in for the first time and see yourself in the app's own user list; change your name at the provider, sign in again and see the change; stop the app's receiver, change the name again, start the receiver and see the change arrive; ban, unban, link a second account and unlink it, and see exactly one change arrive for each; delete your account and see the row go; send the receiver a delivery with a wrong signature, or a timestamp ten minutes old, and see it refused.",
+      "description": "An app whose database is elsewhere learns of user changes through signed webhooks in the Standard Webhooks format (https://www.standardwebhooks.com/), so existing receiver libraries work (review 13 section 7). Events: user.created; user.updated, which fires for every change to a user's row or accounts other than creation and deletion, so name and metadata changes, ban, unban, link, unlink and revoking all of a user's sessions each send it (review 13 section 18 points 1 and 4; revoke-all by the lead's ruling on IMP-0077 stage 1); user.deleted. No session events. Payload: { \"type\", \"timestamp\" (milliseconds), \"data\": { \"user\": <AuthApiUser> } }, and for user.deleted \"data\": { \"id\" }; a receiver keeps the row with the highest user.updatedAt. Headers: webhook-id (the delivery's id, the same on every retry), webhook-timestamp (seconds) and webhook-signature: v1,<base64 HMAC-SHA256 of \"{id}.{timestamp}.{body}\">. Each endpoint has its own secret, whsec_ plus the base64 of exactly 32 random bytes, from EVO_AUTH_WEBHOOK_{ID}_SECRET; during a rotation EVO_AUTH_WEBHOOK_{ID}_SECRET_PREVIOUS adds a second signature to the same header. Endpoints are listed on createServer as webhooks: [{ id, url }], not in core's config; a URL must be https, or http on loopback; every endpoint gets every event; review 14 adds an optional events list, an endpoint without one receiving only these three events (REQ-0150). A change and its deliveries commit together or not at all. Delivery is at least once: POST with a 10-second timeout, no redirect followed, any 2xx counts as delivered; retries after 5 s, 30 s, 2 min, 10 min, 30 min, 1 h, 3 h and 6 h, then every 6 h; a delivery is marked failed at the first failed attempt made 72 hours or more after its first attempt (on the schedule that is attempt 20, 76 hours 42 minutes 35 seconds after the first) and kept, and the command line lists it and can send it again (REQ-0121). There is no ordering promise: sends go out one at a time, earliest due first, so a slow endpoint can hold the others up for as long as 10 seconds per attempt. A delivery for an endpoint that is no longer listed is left alone and not sent; only a failed delivery can be sent again, and it keeps its id. A delivery's id is msg_ plus 16 random bytes in base64url. A receiver checks a delivery with verifyWebhook({ secrets, headers, body, now? }) from @evo-auth/core, which uses only Web Crypto so it works in any backend, refuses a timestamp more than 5 minutes off, compares in constant time, accepts any listed secret, and throws WebhookError; it checks the signature over the raw body bytes before parsing and returns the parsed event only after that passes (section 18). In-process hooks stay for an app in the same process: createServer({ hooks }) runs them inside the operation's transaction with the contract they have on Convex (REQ-0024); the app's own onUserUpdated keeps its narrower rule (ban and unban do not fire it, link and unlink fire no hook), so nothing changes on Convex. Check: in the second example, sign in for the first time and see yourself in the app's own user list; change your name at the provider, sign in again and see the change; stop the app's receiver, change the name again, start the receiver and see the change arrive; ban, unban, link a second account and unlink it, and see exactly one change arrive for each; delete your account and see the row go; send the receiver a delivery with a wrong signature, or a timestamp ten minutes old, and see it refused.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -9514,8 +9538,8 @@
         {
           "id": "REQ-0115",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0115 r1: REQ-0115 is the server that sends them."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0115 r2: REQ-0115 now notes review 14's plans for the server; REQ-0118's own change in this pass is the events list (REQ-0150)."
         },
         {
           "id": "REQ-0024",
@@ -9537,6 +9561,10 @@
         {
           "revision": 3,
           "summary": "Records pass 22 from .design/evo-auth-spec-review-13.md (master e154516): as built by IMP-0077 (merged as 0541931 and 5fcdd6d): revoke-all sends user.updated; the 72-hour rule is at the first failed attempt at or after 72 hours (attempt 20 on the schedule); a secret is whsec_ plus the base64 of exactly 32 bytes; sends go one at a time, earliest due first; rows of an unlisted endpoint are left and not sent; only a failed row can be redelivered and keeps its id; delivery ids are msg_ plus 16 random bytes in base64url. No behaviour is added beyond what was built."
+        },
+        {
+          "revision": 4,
+          "summary": "Records pass 23 (review 14, BRN-0098, DEC-0012): an endpoint may list the events it takes; one without a list keeps receiving only the three user events (REQ-0150)."
         }
       ]
     },
@@ -9606,8 +9634,8 @@
         {
           "id": "REQ-0115",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0115 r1: REQ-0115 is the server that listens."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0115 r2: review 14 now plans google(), passkeys, organisations and a per-endpoint events list on the server too; phase 2's contract is unchanged. No change needed here."
         },
         {
           "id": "REQ-0045",
@@ -9706,8 +9734,8 @@
         {
           "id": "REQ-0115",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0115 r1: REQ-0115 is the server it runs on."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0115 r2: review 14 now plans google(), passkeys, organisations and a per-endpoint events list on the server too; phase 2's contract is unchanged. No change needed here."
         }
       ],
       "evidence": [],
@@ -9786,8 +9814,8 @@
         {
           "id": "REQ-0115",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0115 r1: REQ-0115 is the server these commands run."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0115 r2: review 14 now plans google(), passkeys, organisations and a per-endpoint events list on the server too; phase 2's contract is unchanged. No change needed here."
         },
         {
           "id": "REQ-0060",
@@ -9882,14 +9910,14 @@
         {
           "id": "REQ-0115",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0115 r1: REQ-0115 is the server the example runs on."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0115 r2: review 14 now plans google(), passkeys, organisations and a per-endpoint events list on the server too; phase 2's contract is unchanged. No change needed here."
         },
         {
           "id": "REQ-0118",
           "relation": "derives_from",
-          "reviewed_revision": 3,
-          "review_note": "Read REQ-0118 r3: it now records the as-built delivery rules: failed at the first failed attempt at or after 72 hours, one-at-a-time sends, redelivery of a failed row only, the secret's exact 32 bytes, the delivery id form and revoke-all sending user.updated. The page still shows only what a delivery carries; the delivery rules do not change it."
+          "reviewed_revision": 4,
+          "review_note": "Read REQ-0118 r4: an endpoint may now list its events, one without a list receiving only the three user events (REQ-0150); the delivery contract is unchanged. No change needed here."
         }
       ],
       "evidence": [],
@@ -9986,8 +10014,8 @@
         {
           "id": "REQ-0115",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0115 r1: REQ-0115 is the server this runs."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0115 r2: review 14 now plans google(), passkeys, organisations and a per-endpoint events list on the server too; phase 2's contract is unchanged. No change needed here."
         }
       ],
       "evidence": [],
@@ -10081,8 +10109,8 @@
         {
           "id": "REQ-0115",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0115 r1: REQ-0115 is one of the behaviours this goal covers."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0115 r2: review 14 now plans google(), passkeys, organisations and a per-endpoint events list on the server too; phase 2's contract is unchanged. No change needed here."
         },
         {
           "id": "REQ-0116",
@@ -10099,8 +10127,8 @@
         {
           "id": "REQ-0118",
           "relation": "derives_from",
-          "reviewed_revision": 3,
-          "review_note": "Read REQ-0118 r3: it now records the as-built delivery rules: failed at the first failed attempt at or after 72 hours, one-at-a-time sends, redelivery of a failed row only, the secret's exact 32 bytes, the delivery id form and revoke-all sending user.updated. The goal's wording is unchanged."
+          "reviewed_revision": 4,
+          "review_note": "Read REQ-0118 r4: an endpoint may now list its events, one without a list receiving only the three user events (REQ-0150); the delivery contract is unchanged. No change needed here."
         },
         {
           "id": "REQ-0119",
@@ -10142,6 +10170,2578 @@
         {
           "revision": 2,
           "summary": "Records pass 22 from .design/evo-auth-spec-review-13.md (master e154516): the Ubuntu machine has Node v22.22.1 on its path and the server needs Node >=26.3 <27, so the owner's check needs a Node 26 there; the lead's default is a private copy in the server's own folder, set up by the lead when the check is prepared, so the owner is asked to set up nothing."
+        }
+      ]
+    },
+    {
+      "id": "REQ-0125",
+      "revision": 1,
+      "kind": "requirement",
+      "title": "A newer server or app does not break an older one: unknown claims and public-config fields are ignored",
+      "description": "An access token or a public config made by a newer Evo Auth is still accepted by an older one, so the server and the app can be upgraded apart (review 14 section 1 items 1 and 2). A version 1 access-token verifier ignores a claim it does not know and keeps checking every claim it knows, as RFC 7519 says; v stays the switch for a real breaking change, and a token whose v is not 1 is still refused. React's check of the publicConfig prop ignores a field it does not know, at the top level and in a provider entry, and keeps refusing a missing or malformed known field. This is made before anything else (BRN-0099 ruling 1). Check: with the example running, add an unknown claim to an issued token through the test signer and see getAuth and a Bearer request still accept it while a token with a wrong iss or a v of 2 is still refused; pass the provider a publicConfig with an extra field and a provider entry with an extra field and see the sign-in page render, then remove basePath and see it refused naming basePath.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0020",
+        "BRN-0022",
+        "BRN-0039",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0094",
+        "BRN-0095",
+        "BRN-0097",
+        "BRN-0098"
+      ],
+      "links": [
+        {
+          "id": "BRN-0098",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0098 r1: BRN-0098 is review 14, the design this requirement states one behaviour of."
+        },
+        {
+          "id": "REQ-0010",
+          "relation": "derives_from",
+          "reviewed_revision": 9,
+          "review_note": "Read REQ-0010 r9: REQ-0010 is the access token whose claims a verifier checks."
+        },
+        {
+          "id": "REQ-0027",
+          "relation": "derives_from",
+          "reviewed_revision": 6,
+          "review_note": "Read REQ-0027 r6: REQ-0027 is React's auth state, whose provider checks publicConfig."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added in records pass 23 from .design/evo-auth-spec-review-14.md (master eba9580). The lead accepted it on the author's ruling in review 14 (DEC-0001) and the owner's direction (DEC-0012)."
+        }
+      ]
+    },
+    {
+      "id": "REQ-0126",
+      "revision": 1,
+      "kind": "requirement",
+      "title": "Several isolated apps: what is reserved now, and two apps in one process share nothing",
+      "description": "Evo Auth stays able to host several isolated apps on one server as an addition, not a rewrite, without building a hosting layer (review 14 section 1, DEC-0012). Reserved: one app is one origin, and apps never share a host by path, since __Host- cookies require Path=/; the issuer (publicUrl), the audience (appId) and the signing key set are per app, and key ids are thumbprints; ids are unique within an app only and nothing may assume they are unique across apps; on Convex, one deployment or component instance per app; a webhook endpoint's events list (REQ-0150) keeps new event types away from older receivers. No tenant column, tenant parameter in the storage contract or change to ids is added. Two createAuth instances in one process, each with its own config, secrets and storage, share no sessions, rate limits or keys. Check: run the isolation test and see that a session, a refresh value and an access token of one instance are refused by the other and that filling one instance's rate-limit bucket leaves the other's untouched.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0020",
+        "BRN-0022",
+        "BRN-0034",
+        "BRN-0039",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0094",
+        "BRN-0095",
+        "BRN-0097",
+        "BRN-0098"
+      ],
+      "links": [
+        {
+          "id": "BRN-0098",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0098 r1: BRN-0098 is review 14, the design this requirement states one behaviour of."
+        },
+        {
+          "id": "REQ-0058",
+          "relation": "derives_from",
+          "reviewed_revision": 7,
+          "review_note": "Read REQ-0058 r7: REQ-0058 is the storage adapter interface that stays without a tenant parameter."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added in records pass 23 from .design/evo-auth-spec-review-14.md (master eba9580). The lead accepted it on the author's ruling in review 14 (DEC-0001) and the owner's direction (DEC-0012)."
+        }
+      ]
+    },
+    {
+      "id": "REQ-0127",
+      "revision": 1,
+      "kind": "requirement",
+      "title": "Sign in with Google through a google() preset",
+      "description": "An app adds Google sign-in with google() from @evo-auth/core, an oidc() provider with Google's settings, its client id and secret read by the credential naming rule like any provider (EVO_AUTH_GOOGLE_CLIENT_ID and EVO_AUTH_GOOGLE_CLIENT_SECRET; Google needs the secret even with PKCE) (review 14 section 2). Its four rules: (1) a reverification sends only prompt=select_account, as github() does, never prompt=login or max_age; (2) the id_token's iss may be https://accounts.google.com or accounts.google.com, through an internal list and not a public option; (3) login is mapped to the email through oidc()'s profile option, display only like every login; (4) an optional hostedDomain sends hd and refuses an id_token whose hd claim is not that domain, never judging by the email's domain. What its reverification proves: which Google account the user holds, not that they signed in again; the docs say so and name passkey reverification (REQ-0130) as the strong one. Check: configure google() against the fake OIDC provider set to Google's issuer forms and sign in; start a reverification and see prompt=select_account and no max_age; with hostedDomain set, see an id_token with another hd refused. The owner's own check with a real Google client is TST-0135.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0022",
+        "BRN-0025",
+        "BRN-0026",
+        "BRN-0033",
+        "BRN-0034",
+        "BRN-0035",
+        "BRN-0038",
+        "BRN-0039",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0078",
+        "BRN-0079",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0094",
+        "BRN-0095",
+        "BRN-0096",
+        "BRN-0097",
+        "BRN-0098",
+        "BRN-0099"
+      ],
+      "links": [
+        {
+          "id": "BRN-0098",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0098 r1: BRN-0098 is review 14, the design this requirement states one behaviour of."
+        },
+        {
+          "id": "BRN-0099",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0099 r1: BRN-0099 holds the lead's rulings this requirement relies on (the approved look and the owner's own checks)."
+        },
+        {
+          "id": "REQ-0092",
+          "relation": "derives_from",
+          "reviewed_revision": 4,
+          "review_note": "Read REQ-0092 r4: REQ-0092 is oidc(), which google() is made from."
+        },
+        {
+          "id": "REQ-0097",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0097 r1: REQ-0097 is reverification with oidc() providers, whose prompt google() changes."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added in records pass 23 from .design/evo-auth-spec-review-14.md (master eba9580). The lead accepted it on the author's ruling in review 14 (DEC-0001) and the owner's direction (DEC-0012)."
+        }
+      ]
+    },
+    {
+      "id": "REQ-0128",
+      "revision": 1,
+      "kind": "requirement",
+      "title": "Passkeys: switched on in config, and added by a signed-in user",
+      "description": "An app switches passkeys on with passkeys: { enabled: true, rpId? } (review 14 section 3). rpId defaults to publicUrl's hostname and may be set to a parent domain of it; the expected origin is publicUrl's origin, matched exactly. A passkey is not a provider. A signed-in user adds a passkey to their own account; adding one uses up a recent reverification, exactly as linking an account does, so one reverification covers one passkey. There is no sign-up by passkey: a passkey always belongs to an existing user. The browser is asked for a discoverable credential with user verification required, attestation none and the algorithms ES256 and RS256. Adding a passkey records passkey_added and sends user.updated to webhook receivers, as linking does. Not in this version (review 14 section 3): passkey autofill in the sign-in field, sign-up by passkey, attestation and authenticator-model names, telling the browser about deleted credentials, and Ed25519. Check: with passkeys on, sign in with GitHub, confirm your identity, add a passkey from the profile and see it listed; try to add a second one without confirming again and see it refused.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0022",
+        "BRN-0025",
+        "BRN-0026",
+        "BRN-0033",
+        "BRN-0034",
+        "BRN-0035",
+        "BRN-0038",
+        "BRN-0039",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0094",
+        "BRN-0095",
+        "BRN-0097",
+        "BRN-0098"
+      ],
+      "links": [
+        {
+          "id": "BRN-0098",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0098 r1: BRN-0098 is review 14, the design this requirement states one behaviour of."
+        },
+        {
+          "id": "REQ-0097",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0097 r1: REQ-0097 is reverification, which adding a passkey uses up as linking does."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added in records pass 23 from .design/evo-auth-spec-review-14.md (master eba9580). The lead accepted it on the author's ruling in review 14 (DEC-0001) and the owner's direction (DEC-0012)."
+        }
+      ]
+    },
+    {
+      "id": "REQ-0129",
+      "revision": 1,
+      "kind": "requirement",
+      "title": "Passkeys: signing in with only a passkey",
+      "description": "A user with a passkey signs in with it alone, from the sign-in page, with no provider (review 14 section 3). The browser offers the user's discoverable credentials; the user is found by the credential's id only, never by email and never by the user handle alone, and the user handle the authenticator returns must be that passkey's owner. A passkey made for another rpId, an assertion without user verification, a wrong origin, an expired or reused challenge, or a sign counter that went backwards (both counters non-zero and the new one not greater) is refused with the same generic refusal; a counter of 0, as synced passkeys report, passes. Sign-in verification counts against a per-address rate-limit bucket. The session it starts is like any other sign-in's. Check: add a passkey, sign out, open the sign-in page, choose Sign in with a passkey and be signed in as yourself; replay the same response and see it refused.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0022",
+        "BRN-0025",
+        "BRN-0026",
+        "BRN-0033",
+        "BRN-0034",
+        "BRN-0035",
+        "BRN-0038",
+        "BRN-0039",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0094",
+        "BRN-0095",
+        "BRN-0097",
+        "BRN-0098"
+      ],
+      "links": [
+        {
+          "id": "BRN-0098",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0098 r1: BRN-0098 is review 14, the design this requirement states one behaviour of."
+        },
+        {
+          "id": "REQ-0128",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0128 r1: REQ-0128 is the passkey being signed in with."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added in records pass 23 from .design/evo-auth-spec-review-14.md (master eba9580). The lead accepted it on the author's ruling in review 14 (DEC-0001) and the owner's direction (DEC-0012)."
+        }
+      ]
+    },
+    {
+      "id": "REQ-0130",
+      "revision": 1,
+      "kind": "requirement",
+      "title": "Passkeys: confirming identity with a passkey",
+      "description": "A signed-in user who has a passkey can confirm their identity with it wherever a recent reverification is needed (review 14 section 3). The browser is asked only for that user's own credentials, with user verification required; then the existing reverify flow stamps the session's lastVerifiedAt, so it stays the only code that writes it. This is the strong reverification: unlike a Google reverification (REQ-0127) it proves the person used the authenticator just now. Check: add a passkey, open the profile, start an action that needs confirmation, choose the passkey and see the action proceed; a passkey of another user offered for this session is refused.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0022",
+        "BRN-0025",
+        "BRN-0026",
+        "BRN-0033",
+        "BRN-0034",
+        "BRN-0035",
+        "BRN-0038",
+        "BRN-0039",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0094",
+        "BRN-0095",
+        "BRN-0097",
+        "BRN-0098"
+      ],
+      "links": [
+        {
+          "id": "BRN-0098",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0098 r1: BRN-0098 is review 14, the design this requirement states one behaviour of."
+        },
+        {
+          "id": "REQ-0128",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0128 r1: REQ-0128 is the passkey used to confirm identity."
+        },
+        {
+          "id": "REQ-0097",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0097 r1: REQ-0097 is the reverification this adds a way to perform."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added in records pass 23 from .design/evo-auth-spec-review-14.md (master eba9580). The lead accepted it on the author's ruling in review 14 (DEC-0001) and the owner's direction (DEC-0012)."
+        }
+      ]
+    },
+    {
+      "id": "REQ-0131",
+      "revision": 1,
+      "kind": "requirement",
+      "title": "Passkeys: renaming and removing, and the last sign-in method",
+      "description": "A user renames and removes their own passkeys (review 14 section 3). Removing one needs a recent reverification. The rule that a user cannot remove their last way to sign in counts passkeys along with linked accounts: unlinking the last account is allowed while a passkey remains, and removing the last passkey is allowed while an account remains, but the last of all is refused. Removing records passkey_removed and sends user.updated to webhook receivers. A removed passkey no longer signs in. Check: with one GitHub account and one passkey, rename the passkey and see the new name; remove it after confirming your identity and see a sign-in with it refused; then try to unlink the GitHub account, now your last way to sign in, and see it refused.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0022",
+        "BRN-0025",
+        "BRN-0026",
+        "BRN-0033",
+        "BRN-0034",
+        "BRN-0035",
+        "BRN-0038",
+        "BRN-0039",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0094",
+        "BRN-0095",
+        "BRN-0097",
+        "BRN-0098"
+      ],
+      "links": [
+        {
+          "id": "BRN-0098",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0098 r1: BRN-0098 is review 14, the design this requirement states one behaviour of."
+        },
+        {
+          "id": "REQ-0128",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0128 r1: REQ-0128 is the passkey being renamed or removed."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added in records pass 23 from .design/evo-auth-spec-review-14.md (master eba9580). The lead accepted it on the author's ruling in review 14 (DEC-0001) and the owner's direction (DEC-0012)."
+        }
+      ]
+    },
+    {
+      "id": "REQ-0132",
+      "revision": 1,
+      "kind": "requirement",
+      "title": "Passkeys: bans and account deletion",
+      "description": "A banned user cannot sign in with a passkey, as with any provider, and a deleted user's passkeys are removed by the account-deletion cleanup with the rest of their rows (review 14 section 3). Check: ban a user who has a passkey from the admin page and see their passkey sign-in refused; unban them and see it work; delete the account and see no passkey row left for that user and a sign-in with it refused.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0022",
+        "BRN-0025",
+        "BRN-0026",
+        "BRN-0033",
+        "BRN-0034",
+        "BRN-0035",
+        "BRN-0038",
+        "BRN-0039",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0094",
+        "BRN-0095",
+        "BRN-0097",
+        "BRN-0098"
+      ],
+      "links": [
+        {
+          "id": "BRN-0098",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0098 r1: BRN-0098 is review 14, the design this requirement states one behaviour of."
+        },
+        {
+          "id": "REQ-0129",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0129 r1: REQ-0129 is passkey sign-in, which a ban blocks."
+        },
+        {
+          "id": "REQ-0023",
+          "relation": "derives_from",
+          "reviewed_revision": 5,
+          "review_note": "Read REQ-0023 r5: REQ-0023 is account deletion, whose cleanup now removes passkeys."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added in records pass 23 from .design/evo-auth-spec-review-14.md (master eba9580). The lead accepted it on the author's ruling in review 14 (DEC-0001) and the owner's direction (DEC-0012)."
+        }
+      ]
+    },
+    {
+      "id": "REQ-0133",
+      "revision": 1,
+      "kind": "requirement",
+      "title": "Passkeys on the admin page: the admin sees a user's passkeys and can remove one",
+      "description": "The admin page's user view lists the user's passkeys (name, when created, when last used, synced or this device only) and an app admin can remove one; the auth event records which admin did it (review 14 section 3). It is a new screen in the look the owner has already approved: its mockup is made and shown to him, then built (BRN-0099 ruling 4), for desktop width by the owner's UI rule. Its mockup will be PRD/mockups/REQ-0133.html; the mockup field is set when that file exists and has been shown to him. Check: open the admin page, open a user who has a passkey, see it listed, remove it and see it gone and the event naming you as the admin.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0022",
+        "BRN-0025",
+        "BRN-0026",
+        "BRN-0033",
+        "BRN-0034",
+        "BRN-0035",
+        "BRN-0038",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0078",
+        "BRN-0079",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0094",
+        "BRN-0095",
+        "BRN-0096",
+        "BRN-0097",
+        "BRN-0098",
+        "BRN-0099"
+      ],
+      "links": [
+        {
+          "id": "BRN-0098",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0098 r1: BRN-0098 is review 14, the design this requirement states one behaviour of."
+        },
+        {
+          "id": "BRN-0099",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0099 r1: BRN-0099 holds the lead's rulings this requirement relies on (the approved look and the owner's own checks)."
+        },
+        {
+          "id": "REQ-0091",
+          "relation": "derives_from",
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0091 r3: REQ-0091 is the admin page this block joins."
+        },
+        {
+          "id": "REQ-0131",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0131 r1: REQ-0131 is removing a passkey, which an admin may do for any user."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added in records pass 23 from .design/evo-auth-spec-review-14.md (master eba9580). The lead accepted it on the author's ruling in review 14 (DEC-0001) and the owner's direction (DEC-0012)."
+        }
+      ]
+    },
+    {
+      "id": "REQ-0134",
+      "revision": 1,
+      "kind": "requirement",
+      "title": "Passkeys at the hub: passkeys live at the shared sign-in server, client apps see nothing new",
+      "description": "On a shared sign-in server (hub) passkeys are the hub's: a user adds them and signs in with them at the hub, and the apps that sign in through the hub see nothing new, since they receive the hub's id_token as from any provider (review 14 section 3). The hub's chooser page is rendered by core with no script (ARC-0055) and lists providers only, so a passkey sign-in happens on the hub's own sign-in page, and authorize then issues a code from that live hub session. Check: with passkeys on at the hub, add a passkey there, sign out of the hub, sign in at the hub with only the passkey, then sign in to an app through the hub and see the app's session start as usual with no provider asked.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0022",
+        "BRN-0025",
+        "BRN-0026",
+        "BRN-0033",
+        "BRN-0034",
+        "BRN-0035",
+        "BRN-0038",
+        "BRN-0039",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0084",
+        "BRN-0094",
+        "BRN-0095",
+        "BRN-0097",
+        "BRN-0098"
+      ],
+      "links": [
+        {
+          "id": "BRN-0098",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0098 r1: BRN-0098 is review 14, the design this requirement states one behaviour of."
+        },
+        {
+          "id": "REQ-0105",
+          "relation": "derives_from",
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0105 r3: REQ-0105 is the hub."
+        },
+        {
+          "id": "REQ-0129",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0129 r1: REQ-0129 is passkey sign-in, here at the hub."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added in records pass 23 from .design/evo-auth-spec-review-14.md (master eba9580). The lead accepted it on the author's ruling in review 14 (DEC-0001) and the owner's direction (DEC-0012)."
+        }
+      ]
+    },
+    {
+      "id": "REQ-0135",
+      "revision": 1,
+      "kind": "requirement",
+      "title": "Passkeys in SignIn: a Sign in with a passkey button",
+      "description": "SignIn shows \"Sign in with a passkey\" when passkeys are on in the public config and the browser has PublicKeyCredential, and starts the passkey sign-in from it (review 14 section 3). It is a new screen in the look the owner has already approved: its mockup is made and shown to him, then built (BRN-0099 ruling 4), for desktop width by the owner's UI rule. Its mockup will be PRD/mockups/REQ-0135.html; the mockup field is set when that file exists and has been shown to him. Check: with passkeys on, open the sign-in page in a browser that supports passkeys and see the button beside the providers; with passkeys off, see no button.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0022",
+        "BRN-0025",
+        "BRN-0026",
+        "BRN-0033",
+        "BRN-0034",
+        "BRN-0035",
+        "BRN-0038",
+        "BRN-0039",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0078",
+        "BRN-0079",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0094",
+        "BRN-0095",
+        "BRN-0096",
+        "BRN-0097",
+        "BRN-0098",
+        "BRN-0099"
+      ],
+      "links": [
+        {
+          "id": "BRN-0098",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0098 r1: BRN-0098 is review 14, the design this requirement states one behaviour of."
+        },
+        {
+          "id": "BRN-0099",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0099 r1: BRN-0099 holds the lead's rulings this requirement relies on (the approved look and the owner's own checks)."
+        },
+        {
+          "id": "REQ-0129",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0129 r1: REQ-0129 is the sign-in the button starts."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added in records pass 23 from .design/evo-auth-spec-review-14.md (master eba9580). The lead accepted it on the author's ruling in review 14 (DEC-0001) and the owner's direction (DEC-0012)."
+        }
+      ]
+    },
+    {
+      "id": "REQ-0136",
+      "revision": 1,
+      "kind": "requirement",
+      "title": "Passkeys in UserProfile and the confirm-identity dialog, and usePasskeys()",
+      "description": "UserProfile gains a Passkeys section: a list with each passkey's name, when it was created, when it was last used and whether it is synced or on this device only, with add, rename and remove (review 14 section 3). The confirm-identity dialog offers the passkey when the user has one. A usePasskeys() hook gives an app the same list and actions. Base64url is converted by hand, not with the parse*FromJSON helpers, which older Safari lacks. The mockup covers the Passkeys section and the dialog's passkey choice. It is a new screen in the look the owner has already approved: its mockup is made and shown to him, then built (BRN-0099 ruling 4), for desktop width by the owner's UI rule. Its mockup will be PRD/mockups/REQ-0136.html; the mockup field is set when that file exists and has been shown to him. Check: open the profile, add a passkey and see it listed as this device only or synced, rename it, then start a removal and see the dialog offer the passkey to confirm your identity.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0022",
+        "BRN-0025",
+        "BRN-0026",
+        "BRN-0033",
+        "BRN-0034",
+        "BRN-0035",
+        "BRN-0038",
+        "BRN-0039",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0078",
+        "BRN-0079",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0094",
+        "BRN-0095",
+        "BRN-0096",
+        "BRN-0097",
+        "BRN-0098",
+        "BRN-0099"
+      ],
+      "links": [
+        {
+          "id": "BRN-0098",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0098 r1: BRN-0098 is review 14, the design this requirement states one behaviour of."
+        },
+        {
+          "id": "BRN-0099",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0099 r1: BRN-0099 holds the lead's rulings this requirement relies on (the approved look and the owner's own checks)."
+        },
+        {
+          "id": "REQ-0128",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0128 r1: REQ-0128 is adding a passkey."
+        },
+        {
+          "id": "REQ-0131",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0131 r1: REQ-0131 is renaming and removing."
+        },
+        {
+          "id": "REQ-0130",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0130 r1: REQ-0130 is confirming identity with a passkey, which the dialog offers."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added in records pass 23 from .design/evo-auth-spec-review-14.md (master eba9580). The lead accepted it on the author's ruling in review 14 (DEC-0001) and the owner's direction (DEC-0012)."
+        }
+      ]
+    },
+    {
+      "id": "REQ-0137",
+      "revision": 1,
+      "kind": "requirement",
+      "title": "Organisations: off unless the app switches them on",
+      "description": "An app may switch on organisations, with roles, permissions and invitations, through organizations.enabled, which is false by default; while it is off nothing changes, no organisation route answers and tokens carry no o claim (review 14 section 4). Organisations belong to one app: each app keeps its own, and the hub does not carry them (REQ-0151). Not in this version (review 14 section 4): SAML and enterprise single sign-on; verified domains and joining by email domain; billing, plans and Clerk's feature claims; organisation metadata in the token; per-organisation custom roles, seat limits and nested teams; more than one active organisation per session; impersonation, email sending and email-bound invitations; organisations shared across apps through the hub. Check: with organisations off, sign in and see a token with no o claim and the organisation routes answer not found; switch them on and see the routes answer.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0020",
+        "BRN-0022",
+        "BRN-0034",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0045",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0094",
+        "BRN-0095",
+        "BRN-0097",
+        "BRN-0098"
+      ],
+      "links": [
+        {
+          "id": "BRN-0098",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0098 r1: BRN-0098 is review 14, the design this requirement states one behaviour of."
+        },
+        {
+          "id": "REQ-0039",
+          "relation": "derives_from",
+          "reviewed_revision": 4,
+          "review_note": "Read REQ-0039 r4: REQ-0039 is the phase 3 scope (organisations, roles and permissions in an o claim, and invitations) this plans."
+        },
+        {
+          "id": "REQ-0055",
+          "relation": "derives_from",
+          "reviewed_revision": 7,
+          "review_note": "Read REQ-0055 r7: REQ-0055 is the one validated configuration, which gains the organizations settings."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added in records pass 23 from .design/evo-auth-spec-review-14.md (master eba9580). The lead accepted it on the author's ruling in review 14 (DEC-0001) and the owner's direction (DEC-0012)."
+        }
+      ]
+    },
+    {
+      "id": "REQ-0138",
+      "revision": 1,
+      "kind": "requirement",
+      "title": "Organisations: creating one, and who may",
+      "description": "A signed-in user creates an organisation with a name, a slug (lower-case a-z, 0-9 and -, at most 40 characters, unique in the app) and an optional image URL, and becomes its member with the creator role (creatorRole, admin by default) (review 14 section 4). organizations.creation is \"anyone\" (the default) or \"admins\", in which case only an app admin may create one; creation counts against a rate-limit bucket per user. Check: create an organisation from the app and see yourself as its admin; try a slug already taken and see it refused; set creation to admins and see a user who is not an app admin refused.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0020",
+        "BRN-0022",
+        "BRN-0034",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0045",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0094",
+        "BRN-0095",
+        "BRN-0097",
+        "BRN-0098"
+      ],
+      "links": [
+        {
+          "id": "BRN-0098",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0098 r1: BRN-0098 is review 14, the design this requirement states one behaviour of."
+        },
+        {
+          "id": "REQ-0137",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0137 r1: REQ-0137 is organisations, switched on in config, which this behaviour belongs to."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added in records pass 23 from .design/evo-auth-spec-review-14.md (master eba9580). The lead accepted it on the author's ruling in review 14 (DEC-0001) and the owner's direction (DEC-0012)."
+        }
+      ]
+    },
+    {
+      "id": "REQ-0139",
+      "revision": 1,
+      "kind": "requirement",
+      "title": "Organisations: roles and permissions come from config",
+      "description": "Roles live in the app's config, not the database: organizations.roles maps each role key to a label and its permissions, with admin and member by default (review 14 section 4). Core fixes five system permissions: org:profile:manage, org:profile:delete, org:memberships:read, org:memberships:manage and org:invitations:manage. An app's own permissions are feature:action names, lower case, at most 48 characters, at most 32 per role. A membership whose role is no longer in config has no permissions, and evo-auth check reports it; evo-auth check also prints a fingerprint of the roles, so the issuer's and every verifier's role configs can be seen to agree. Check: add a role with an app permission to config, give a member that role and see the permission granted; remove the role from config and see the member hold no permission and evo-auth check name the role.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0020",
+        "BRN-0022",
+        "BRN-0034",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0045",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0094",
+        "BRN-0095",
+        "BRN-0097",
+        "BRN-0098"
+      ],
+      "links": [
+        {
+          "id": "BRN-0098",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0098 r1: BRN-0098 is review 14, the design this requirement states one behaviour of."
+        },
+        {
+          "id": "REQ-0137",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0137 r1: REQ-0137 is organisations, switched on in config, which this behaviour belongs to."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added in records pass 23 from .design/evo-auth-spec-review-14.md (master eba9580). The lead accepted it on the author's ruling in review 14 (DEC-0001) and the owner's direction (DEC-0012)."
+        }
+      ]
+    },
+    {
+      "id": "REQ-0140",
+      "revision": 1,
+      "kind": "requirement",
+      "title": "Organisations: always one member who can manage members",
+      "description": "Every organisation keeps at least one member holding org:memberships:manage. Removing or demoting the last such member, or that member leaving, is refused; an app admin can repair an organisation from the admin page (review 14 section 4). Check: as the only admin of an organisation, try to make yourself a member and see it refused; add a second admin and see it succeed.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0020",
+        "BRN-0022",
+        "BRN-0034",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0045",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0094",
+        "BRN-0095",
+        "BRN-0097",
+        "BRN-0098"
+      ],
+      "links": [
+        {
+          "id": "BRN-0098",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0098 r1: BRN-0098 is review 14, the design this requirement states one behaviour of."
+        },
+        {
+          "id": "REQ-0139",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0139 r1: REQ-0139 is the roles and permissions the rule counts."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added in records pass 23 from .design/evo-auth-spec-review-14.md (master eba9580). The lead accepted it on the author's ruling in review 14 (DEC-0001) and the owner's direction (DEC-0012)."
+        }
+      ]
+    },
+    {
+      "id": "REQ-0141",
+      "revision": 1,
+      "kind": "requirement",
+      "title": "Organisations: the active organisation and the o claim",
+      "description": "Each session has at most one active organisation, as in Clerk (review 14 section 4). The user sets it, or sets none to act as themselves, and at once receives a new access token; while one is active the token carries o: { id, slg, rol } (the organisation's id, slug and the user's role key), and no permission list. A new session starts in the user's last active organisation if they are still a member, and with none otherwise. The worst-case o keeps the custom claims within REQ-0010's 1,200 bytes. Check: set an organisation active and see the new token carry its id, slug and your role; switch to personal and see o gone; sign out and in again and see the organisation active again.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0020",
+        "BRN-0022",
+        "BRN-0034",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0094",
+        "BRN-0095",
+        "BRN-0097",
+        "BRN-0098"
+      ],
+      "links": [
+        {
+          "id": "BRN-0098",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0098 r1: BRN-0098 is review 14, the design this requirement states one behaviour of."
+        },
+        {
+          "id": "REQ-0137",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0137 r1: REQ-0137 is organisations, switched on in config, which this behaviour belongs to."
+        },
+        {
+          "id": "REQ-0010",
+          "relation": "derives_from",
+          "reviewed_revision": 9,
+          "review_note": "Read REQ-0010 r9: REQ-0010 is the access token and its 1,200-byte custom-claim budget, which o joins."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added in records pass 23 from .design/evo-auth-spec-review-14.md (master eba9580). The lead accepted it on the author's ruling in review 14 (DEC-0001) and the owner's direction (DEC-0012)."
+        }
+      ]
+    },
+    {
+      "id": "REQ-0142",
+      "revision": 1,
+      "kind": "requirement",
+      "title": "Organisations: a role change or removal reaches tokens within one access-token lifetime",
+      "description": "Every refresh re-reads the membership, carries the current role and drops o if the membership is gone, so a role change or a removal reaches tokens within one access-token lifetime (60 to 900 seconds) (review 14 section 4). Evo Auth's own organisation endpoints always read storage, never the claim. Check: make a member an admin and see their next token carry the new role; remove them and see their next token carry no o.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0020",
+        "BRN-0022",
+        "BRN-0034",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0094",
+        "BRN-0095",
+        "BRN-0097",
+        "BRN-0098"
+      ],
+      "links": [
+        {
+          "id": "BRN-0098",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0098 r1: BRN-0098 is review 14, the design this requirement states one behaviour of."
+        },
+        {
+          "id": "REQ-0141",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0141 r1: REQ-0141 is the o claim that refresh keeps current."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added in records pass 23 from .design/evo-auth-spec-review-14.md (master eba9580). The lead accepted it on the author's ruling in review 14 (DEC-0001) and the owner's direction (DEC-0012)."
+        }
+      ]
+    },
+    {
+      "id": "REQ-0143",
+      "revision": 1,
+      "kind": "requirement",
+      "title": "Organisations: invitations by single-use link",
+      "description": "A member holding org:invitations:manage creates an invitation with a role and an expiry (7 days by default, at most 30) and receives its link once: {organizations.invitationUrl}?evo_invitation={token} (review 14 section 4). Only a hash of the token is stored, and nothing logs the token or the link. An app may send the link itself through the hook onInvitationCreated({organization, role, url, invitedBy}). Opening the link shows only the organisation's name and the role; a signed-in user who accepts joins with that role, and the link then no longer works; an existing member is refused. Invitations can be listed and revoked, and expired ones are swept. They are never tied to or matched by email. Check: create an invitation, open its link in a second browser signed in as another user, accept and see that user listed with the role; open the link again and see it refused.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0020",
+        "BRN-0022",
+        "BRN-0034",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0045",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0094",
+        "BRN-0095",
+        "BRN-0097",
+        "BRN-0098"
+      ],
+      "links": [
+        {
+          "id": "BRN-0098",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0098 r1: BRN-0098 is review 14, the design this requirement states one behaviour of."
+        },
+        {
+          "id": "REQ-0137",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0137 r1: REQ-0137 is organisations, switched on in config, which this behaviour belongs to."
+        },
+        {
+          "id": "REQ-0139",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0139 r1: REQ-0139 is the permission and roles an invitation uses."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added in records pass 23 from .design/evo-auth-spec-review-14.md (master eba9580). The lead accepted it on the author's ruling in review 14 (DEC-0001) and the owner's direction (DEC-0012)."
+        }
+      ]
+    },
+    {
+      "id": "REQ-0144",
+      "revision": 1,
+      "kind": "requirement",
+      "title": "Organisations: adding an existing user directly",
+      "description": "An existing user can be added to an organisation directly by user id, with a role, through the server API or the admin page, without an invitation (review 14 section 4). Check: from the admin page, add a user to an organisation as a member and see them listed.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0020",
+        "BRN-0022",
+        "BRN-0034",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0045",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0094",
+        "BRN-0095",
+        "BRN-0097",
+        "BRN-0098"
+      ],
+      "links": [
+        {
+          "id": "BRN-0098",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0098 r1: BRN-0098 is review 14, the design this requirement states one behaviour of."
+        },
+        {
+          "id": "REQ-0137",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0137 r1: REQ-0137 is organisations, switched on in config, which this behaviour belongs to."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added in records pass 23 from .design/evo-auth-spec-review-14.md (master eba9580). The lead accepted it on the author's ruling in review 14 (DEC-0001) and the owner's direction (DEC-0012)."
+        }
+      ]
+    },
+    {
+      "id": "REQ-0145",
+      "revision": 1,
+      "kind": "requirement",
+      "title": "Organisations: leaving",
+      "description": "A member leaves an organisation by removing their own membership; the last member who can manage members cannot leave (REQ-0140), and an active organisation the user left is dropped from their next token (review 14 section 4). Check: as a member, leave the organisation and see it gone from your list and your next token.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0020",
+        "BRN-0022",
+        "BRN-0034",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0045",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0094",
+        "BRN-0095",
+        "BRN-0097",
+        "BRN-0098"
+      ],
+      "links": [
+        {
+          "id": "BRN-0098",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0098 r1: BRN-0098 is review 14, the design this requirement states one behaviour of."
+        },
+        {
+          "id": "REQ-0140",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0140 r1: REQ-0140 is the rule that keeps the last manager from leaving."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added in records pass 23 from .design/evo-auth-spec-review-14.md (master eba9580). The lead accepted it on the author's ruling in review 14 (DEC-0001) and the owner's direction (DEC-0012)."
+        }
+      ]
+    },
+    {
+      "id": "REQ-0146",
+      "revision": 1,
+      "kind": "requirement",
+      "title": "Organisations: deleting one, and what deleting a user removes",
+      "description": "A member holding org:profile:delete deletes an organisation after a recent reverification; its memberships and invitations go with it (review 14 section 4). Deleting a user removes their memberships through the account-deletion cleanup. Check: as the organisation's admin, confirm your identity and delete it, and see it gone for every member; delete a member's account and see their membership gone.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0020",
+        "BRN-0022",
+        "BRN-0034",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0045",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0094",
+        "BRN-0095",
+        "BRN-0097",
+        "BRN-0098"
+      ],
+      "links": [
+        {
+          "id": "BRN-0098",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0098 r1: BRN-0098 is review 14, the design this requirement states one behaviour of."
+        },
+        {
+          "id": "REQ-0137",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0137 r1: REQ-0137 is organisations, switched on in config, which this behaviour belongs to."
+        },
+        {
+          "id": "REQ-0023",
+          "relation": "derives_from",
+          "reviewed_revision": 5,
+          "review_note": "Read REQ-0023 r5: REQ-0023 is account deletion, whose cleanup now removes memberships."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added in records pass 23 from .design/evo-auth-spec-review-14.md (master eba9580). The lead accepted it on the author's ruling in review 14 (DEC-0001) and the owner's direction (DEC-0012)."
+        }
+      ]
+    },
+    {
+      "id": "REQ-0147",
+      "revision": 1,
+      "kind": "requirement",
+      "title": "Organisations: the server API",
+      "description": "The server API acts on organisations as the endpoints do: createOrganization, getOrganization, listOrganizations, updateOrganization, deleteOrganization, addMember, setMemberRole, removeMember, listMembers, createInvitation, revokeInvitation, and the organisation's public and private metadata (review 14 section 4). It acts as the app, not as a member, so no organisation role is checked, but the last-manager rule still holds. Check: from the app's server, create an organisation, add a member, change their role and list the members, and see each change on the admin page.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0020",
+        "BRN-0022",
+        "BRN-0034",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0094",
+        "BRN-0095",
+        "BRN-0097",
+        "BRN-0098"
+      ],
+      "links": [
+        {
+          "id": "BRN-0098",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0098 r1: BRN-0098 is review 14, the design this requirement states one behaviour of."
+        },
+        {
+          "id": "REQ-0137",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0137 r1: REQ-0137 is organisations, switched on in config, which this behaviour belongs to."
+        },
+        {
+          "id": "REQ-0025",
+          "relation": "derives_from",
+          "reviewed_revision": 6,
+          "review_note": "Read REQ-0025 r6: REQ-0025 is admin tooling without a dashboard, the server API these functions join."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added in records pass 23 from .design/evo-auth-spec-review-14.md (master eba9580). The lead accepted it on the author's ruling in review 14 (DEC-0001) and the owner's direction (DEC-0012)."
+        }
+      ]
+    },
+    {
+      "id": "REQ-0148",
+      "revision": 1,
+      "kind": "requirement",
+      "title": "Organisations on the admin page",
+      "description": "The admin page gains an Organizations tab listing the app's organisations, an organisation page (members, invitations, metadata, delete) and the user's memberships on the user page (review 14 section 4). App admins act on any organisation whatever their organisation role, including repairing one left without a manager. The mockup covers the Organizations list, the organisation page and the memberships block. It is a new screen in the look the owner has already approved: its mockup is made and shown to him, then built (BRN-0099 ruling 4), for desktop width by the owner's UI rule. Its mockup will be PRD/mockups/REQ-0148.html; the mockup field is set when that file exists and has been shown to him. Check: open the admin page's Organizations tab, open an organisation, change a member's role and revoke an invitation; open a user and see their memberships.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0022",
+        "BRN-0025",
+        "BRN-0034",
+        "BRN-0038",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0078",
+        "BRN-0079",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0094",
+        "BRN-0095",
+        "BRN-0096",
+        "BRN-0097",
+        "BRN-0098",
+        "BRN-0099"
+      ],
+      "links": [
+        {
+          "id": "BRN-0098",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0098 r1: BRN-0098 is review 14, the design this requirement states one behaviour of."
+        },
+        {
+          "id": "BRN-0099",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0099 r1: BRN-0099 holds the lead's rulings this requirement relies on (the approved look and the owner's own checks)."
+        },
+        {
+          "id": "REQ-0137",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0137 r1: REQ-0137 is organisations, switched on in config, which this behaviour belongs to."
+        },
+        {
+          "id": "REQ-0091",
+          "relation": "derives_from",
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0091 r3: REQ-0091 is the admin page these join."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added in records pass 23 from .design/evo-auth-spec-review-14.md (master eba9580). The lead accepted it on the author's ruling in review 14 (DEC-0001) and the owner's direction (DEC-0012)."
+        }
+      ]
+    },
+    {
+      "id": "REQ-0149",
+      "revision": 1,
+      "kind": "requirement",
+      "title": "Organisations: permission checks in Convex functions and server rendering",
+      "description": "A Convex function reads the caller's organisation from getEvoIdentity, which gains organization: { id, slug, role, permissions } or null, the permissions worked out from the role through the config, and checks one with hasPermission(identity, \"feature:action\") (review 14 section 4). A mutation that must not trust a claim up to one token lifetime old calls requireMembership(ctx, components.evoAuth, organizationId, permission), which reads the component. createGetAuth gives server rendering the same pair. Check: in the example, call a Convex mutation guarded by hasPermission as an admin and as a member and see only the admin allowed; remove the admin and see requireMembership refuse them at once, before their token expires.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0020",
+        "BRN-0022",
+        "BRN-0034",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0045",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0094",
+        "BRN-0095",
+        "BRN-0097",
+        "BRN-0098"
+      ],
+      "links": [
+        {
+          "id": "BRN-0098",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0098 r1: BRN-0098 is review 14, the design this requirement states one behaviour of."
+        },
+        {
+          "id": "REQ-0137",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0137 r1: REQ-0137 is organisations, switched on in config, which this behaviour belongs to."
+        },
+        {
+          "id": "REQ-0139",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0139 r1: REQ-0139 is the permissions the helpers check."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added in records pass 23 from .design/evo-auth-spec-review-14.md (master eba9580). The lead accepted it on the author's ruling in review 14 (DEC-0001) and the owner's direction (DEC-0012)."
+        }
+      ]
+    },
+    {
+      "id": "REQ-0150",
+      "revision": 1,
+      "kind": "requirement",
+      "title": "Organisations: webhook events, only to endpoints that ask for them",
+      "description": "A webhook endpoint may list the events it wants; one without a list receives only user.created, user.updated and user.deleted, so older receivers never see a new type (review 14 sections 1 and 4). The organisation events are organization.created, organization.updated, organization.deleted, organizationMembership.created, organizationMembership.updated and organizationMembership.deleted. There are no invitation events: an accepted invitation shows as organizationMembership.created. Deleting an organisation sends only organization.deleted, and the receiver drops its memberships; deleting a user sends organizationMembership.deleted for each of their memberships. verifyWebhook accepts the new types. Check: add an endpoint listing the organisation events, create an organisation and add a member, and see both events arrive; see an endpoint with no list receive neither.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0020",
+        "BRN-0022",
+        "BRN-0034",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0094",
+        "BRN-0095",
+        "BRN-0097",
+        "BRN-0098"
+      ],
+      "links": [
+        {
+          "id": "BRN-0098",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0098 r1: BRN-0098 is review 14, the design this requirement states one behaviour of."
+        },
+        {
+          "id": "REQ-0137",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0137 r1: REQ-0137 is organisations, switched on in config, which this behaviour belongs to."
+        },
+        {
+          "id": "REQ-0118",
+          "relation": "derives_from",
+          "reviewed_revision": 4,
+          "review_note": "Read REQ-0118 r4: REQ-0118 is signed webhooks, which gain the events list and the new types."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added in records pass 23 from .design/evo-auth-spec-review-14.md (master eba9580). The lead accepted it on the author's ruling in review 14 (DEC-0001) and the owner's direction (DEC-0012)."
+        }
+      ]
+    },
+    {
+      "id": "REQ-0151",
+      "revision": 1,
+      "kind": "requirement",
+      "title": "Organisations belong to each app, not the hub",
+      "description": "Organisations are per app. A shared sign-in server (hub) does not carry them: its id_token has no organisation, and each app that signs in through it keeps its own organisations (review 14 section 4). Check: sign in to an app through the hub, create an organisation in the app and see that the hub knows nothing of it.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0022",
+        "BRN-0034",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0084",
+        "BRN-0094",
+        "BRN-0095",
+        "BRN-0097",
+        "BRN-0098"
+      ],
+      "links": [
+        {
+          "id": "BRN-0098",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0098 r1: BRN-0098 is review 14, the design this requirement states one behaviour of."
+        },
+        {
+          "id": "REQ-0137",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0137 r1: REQ-0137 is organisations, switched on in config, which this behaviour belongs to."
+        },
+        {
+          "id": "REQ-0105",
+          "relation": "derives_from",
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0105 r3: REQ-0105 is the hub, which carries no organisation."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added in records pass 23 from .design/evo-auth-spec-review-14.md (master eba9580). The lead accepted it on the author's ruling in review 14 (DEC-0001) and the owner's direction (DEC-0012)."
+        }
+      ]
+    },
+    {
+      "id": "REQ-0152",
+      "revision": 1,
+      "kind": "requirement",
+      "title": "Organisations in React: switching, the hooks and Protect",
+      "description": "useOrganization() gives the active organisation, the user's role and has(permission); useOrganizationList() gives the user's memberships, setActive and create (review 14 section 4). OrganizationSwitcher switches between personal and each organisation. <Protect permission role> shows its children only to a user with that permission or role; it only hides UI and protects nothing. It is a new screen in the look the owner has already approved: its mockup is made and shown to him, then built (BRN-0099 ruling 4), for desktop width by the owner's UI rule. Its mockup will be PRD/mockups/REQ-0152.html; the mockup field is set when that file exists and has been shown to him. Check: open the switcher, choose an organisation and see it active; choose personal and see none; see a Protect-wrapped settings link only as an admin.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0020",
+        "BRN-0022",
+        "BRN-0034",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0078",
+        "BRN-0079",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0094",
+        "BRN-0095",
+        "BRN-0096",
+        "BRN-0097",
+        "BRN-0098",
+        "BRN-0099"
+      ],
+      "links": [
+        {
+          "id": "BRN-0098",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0098 r1: BRN-0098 is review 14, the design this requirement states one behaviour of."
+        },
+        {
+          "id": "BRN-0099",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0099 r1: BRN-0099 holds the lead's rulings this requirement relies on (the approved look and the owner's own checks)."
+        },
+        {
+          "id": "REQ-0141",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0141 r1: REQ-0141 is the active organisation the switcher sets."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added in records pass 23 from .design/evo-auth-spec-review-14.md (master eba9580). The lead accepted it on the author's ruling in review 14 (DEC-0001) and the owner's direction (DEC-0012)."
+        }
+      ]
+    },
+    {
+      "id": "REQ-0153",
+      "revision": 1,
+      "kind": "requirement",
+      "title": "Organisations in React: CreateOrganization",
+      "description": "CreateOrganization lets a user create an organisation with a name, a slug and an optional image (review 14 section 4). It is a new screen in the look the owner has already approved: its mockup is made and shown to him, then built (BRN-0099 ruling 4), for desktop width by the owner's UI rule. Its mockup will be PRD/mockups/REQ-0153.html; the mockup field is set when that file exists and has been shown to him. Check: open it, create an organisation and see it in the switcher.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0020",
+        "BRN-0022",
+        "BRN-0034",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0045",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0078",
+        "BRN-0079",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0094",
+        "BRN-0095",
+        "BRN-0096",
+        "BRN-0097",
+        "BRN-0098",
+        "BRN-0099"
+      ],
+      "links": [
+        {
+          "id": "BRN-0098",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0098 r1: BRN-0098 is review 14, the design this requirement states one behaviour of."
+        },
+        {
+          "id": "BRN-0099",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0099 r1: BRN-0099 holds the lead's rulings this requirement relies on (the approved look and the owner's own checks)."
+        },
+        {
+          "id": "REQ-0138",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0138 r1: REQ-0138 is creating an organisation."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added in records pass 23 from .design/evo-auth-spec-review-14.md (master eba9580). The lead accepted it on the author's ruling in review 14 (DEC-0001) and the owner's direction (DEC-0012)."
+        }
+      ]
+    },
+    {
+      "id": "REQ-0154",
+      "revision": 1,
+      "kind": "requirement",
+      "title": "Organisations in React: OrganizationProfile",
+      "description": "OrganizationProfile shows an organisation's members, its invitations and its settings, with the actions the user's permissions allow: change a role, remove a member or leave, create and revoke an invitation, edit the name, slug and image, and delete (review 14 section 4). It is a new screen in the look the owner has already approved: its mockup is made and shown to him, then built (BRN-0099 ruling 4), for desktop width by the owner's UI rule. Its mockup will be PRD/mockups/REQ-0154.html; the mockup field is set when that file exists and has been shown to him. Check: open it as an admin and see every action; open it as a member and see no settings.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0020",
+        "BRN-0022",
+        "BRN-0034",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0045",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0078",
+        "BRN-0079",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0094",
+        "BRN-0095",
+        "BRN-0096",
+        "BRN-0097",
+        "BRN-0098",
+        "BRN-0099"
+      ],
+      "links": [
+        {
+          "id": "BRN-0098",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0098 r1: BRN-0098 is review 14, the design this requirement states one behaviour of."
+        },
+        {
+          "id": "BRN-0099",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0099 r1: BRN-0099 holds the lead's rulings this requirement relies on (the approved look and the owner's own checks)."
+        },
+        {
+          "id": "REQ-0143",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0143 r1: REQ-0143 is invitations, which the profile creates and revokes."
+        },
+        {
+          "id": "REQ-0146",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0146 r1: REQ-0146 is deleting an organisation."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added in records pass 23 from .design/evo-auth-spec-review-14.md (master eba9580). The lead accepted it on the author's ruling in review 14 (DEC-0001) and the owner's direction (DEC-0012)."
+        }
+      ]
+    },
+    {
+      "id": "REQ-0155",
+      "revision": 1,
+      "kind": "requirement",
+      "title": "Organisations in React: AcceptInvitation",
+      "description": "AcceptInvitation, on the page at organizations.invitationUrl, reads evo_invitation, shows the organisation's name and the role, asks a signed-out visitor to sign in first and lets a signed-in user accept (review 14 section 4). It is a new screen in the look the owner has already approved: its mockup is made and shown to him, then built (BRN-0099 ruling 4), for desktop width by the owner's UI rule. Its mockup will be PRD/mockups/REQ-0155.html; the mockup field is set when that file exists and has been shown to him. Check: open an invitation link signed out, sign in, accept and land as a member.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0020",
+        "BRN-0022",
+        "BRN-0034",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0045",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0078",
+        "BRN-0079",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0094",
+        "BRN-0095",
+        "BRN-0096",
+        "BRN-0097",
+        "BRN-0098",
+        "BRN-0099"
+      ],
+      "links": [
+        {
+          "id": "BRN-0098",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0098 r1: BRN-0098 is review 14, the design this requirement states one behaviour of."
+        },
+        {
+          "id": "BRN-0099",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0099 r1: BRN-0099 holds the lead's rulings this requirement relies on (the approved look and the owner's own checks)."
+        },
+        {
+          "id": "REQ-0143",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0143 r1: REQ-0143 is the invitation being accepted."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added in records pass 23 from .design/evo-auth-spec-review-14.md (master eba9580). The lead accepted it on the author's ruling in review 14 (DEC-0001) and the owner's direction (DEC-0012)."
         }
       ]
     }

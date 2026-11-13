@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0001",
-  "revision": 38,
+  "revision": 39,
   "document": "brainstorm",
   "status": "accepted",
   "title": "Brainstorm",
@@ -313,10 +313,10 @@
     },
     {
       "id": "BRN-0009",
-      "revision": 5,
+      "revision": 6,
       "kind": "idea",
       "title": "Sign-in providers: GitHub OAuth first",
-      "description": "Phase 1 is GitHub OAuth only, behind a provider interface so the core assumes no particular provider: authorization code flow with state and PKCE S256; the token exchange still needs client_secret; the callback is {publicUrl}/github/callback. state and code_verifier live in the __Host-evo_oauth cookie, sealed with AES-256-GCM, for at most 10 minutes; start stores nothing, and the same cookie ties the attempt to the starting browser (review 3 ruling C, BRN-0046; BRN-0033). On callback, read the GitHub numeric id, login, name and avatar URL and upsert accounts by (provider, providerUserId). Never match accounts by email: email-based auto-linking lets someone take over an account through an unverified address. Do not request the email scope in v1; comments need no email. Enabled providers are configuration. Phase 2 candidates: the generic OAuth/OIDC provider (review 1), Google OAuth, passkeys (WebAuthn), email one-time codes. Email needs a mail sender, which is a new account and so the owner's call. Amended by review 11 (BRN-0073, BRN-0074): the generic OAuth 2 and OIDC provider is built now as the factories oauth2() and oidc(), an app may pass its own provider object, and email may be read as display data only, never to find or link users; github() still asks for no email scope.",
+      "description": "Phase 1 is GitHub OAuth only, behind a provider interface so the core assumes no particular provider: authorization code flow with state and PKCE S256; the token exchange still needs client_secret; the callback is {publicUrl}/github/callback. state and code_verifier live in the __Host-evo_oauth cookie, sealed with AES-256-GCM, for at most 10 minutes; start stores nothing, and the same cookie ties the attempt to the starting browser (review 3 ruling C, BRN-0046; BRN-0033). On callback, read the GitHub numeric id, login, name and avatar URL and upsert accounts by (provider, providerUserId). Never match accounts by email: email-based auto-linking lets someone take over an account through an unverified address. Do not request the email scope in v1; comments need no email. Enabled providers are configuration. Phase 2 candidates: the generic OAuth/OIDC provider (review 1), Google OAuth, passkeys (WebAuthn), email one-time codes. Email needs a mail sender, which is a new account and so the owner's call. Amended by review 11 (BRN-0073, BRN-0074): the generic OAuth 2 and OIDC provider is built now as the factories oauth2() and oidc(), an app may pass its own provider object, and email may be read as display data only, never to find or link users; github() still asks for no email scope. Amended by review 14 (BRN-0097 to BRN-0099, DEC-0012): a Google preset, google() on oidc(), and passkeys are now planned (REQ-0127 to REQ-0136); email one-time codes still need a mail sender, the owner's call.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -357,6 +357,10 @@
         {
           "revision": 5,
           "summary": "Marked the points review 11 supersedes (records pass 10, BRN-0077)."
+        },
+        {
+          "revision": 6,
+          "summary": "Records pass 23 (review 14, BRN-0098, DEC-0012): marked the points review 14 plans: the Google preset and passkeys."
         }
       ],
       "evidence": []
@@ -386,8 +390,8 @@
         {
           "id": "BRN-0009",
           "relation": "derives_from",
-          "reviewed_revision": 5,
-          "review_note": "Read BRN-0009 r5: review 11 builds the generic provider now as oauth2() and oidc() and allows email as display data only. No change needed here: the routes review 11 adds are stated in REQ-0099 and REQ-0096."
+          "reviewed_revision": 6,
+          "review_note": "Read BRN-0009 r6: the Google preset and passkeys are now planned by review 14 (REQ-0127 to REQ-0136). Nothing this item states changes. No change needed here."
         }
       ],
       "history": [
@@ -455,8 +459,8 @@
         {
           "id": "BRN-0009",
           "relation": "derives_from",
-          "reviewed_revision": 5,
-          "review_note": "Read BRN-0009 r5: review 11 builds the generic provider now as oauth2() and oidc() and allows email as display data only. No change needed here: email stays display data, never an identity key (REQ-0095)."
+          "reviewed_revision": 6,
+          "review_note": "Read BRN-0009 r6: the Google preset and passkeys are now planned by review 14 (REQ-0127 to REQ-0136). Nothing this item states changes. No change needed here."
         }
       ],
       "history": [
@@ -761,10 +765,10 @@
     },
     {
       "id": "BRN-0017",
-      "revision": 5,
+      "revision": 6,
       "kind": "idea",
       "title": "Phases and what phase 1 leaves out",
-      "description": "Phase 1: GitHub sign-in on Convex and any Fetch-based framework. It covers core with the Fetch handler, the storage adapter interface and the in-memory adapter; the Convex adapter; the React package; the GitHub provider; the evo-auth CLI; the example app (TanStack Start and Convex); public-project basics and publish-ready packages; with the security requirements and the tests and acceptance passing. Left out of phase 1 (review 1 point 11): a dashboard; Clerk-style development and production instance keys (one env set per deployment is enough); JWT templates; satellite and multi-domain setups; organisations; webhooks (phase 2, with the standalone server); language packs (English only, overridable); RegExp redirect origins; impersonation; MFA and passkeys; the generic OAuth/OIDC provider (phase 2). Phase 2 (any project): the standalone server package (Node HTTP and SQLite, same core); signed webhooks for apps whose database is elsewhere (HMAC-SHA256, id and timestamp headers, at-least-once delivery, dedupe by id); the generic OAuth/OIDC provider. More providers come only as the owner picks them. Phase 3 (if a project needs it): organisations, roles and permissions in an o claim like Clerk's, and invitations. Amended by review 11 (BRN-0073 to BRN-0077, DEC-0010): the dashboard, as an admin component an app mounts (not a hosted dashboard), and the generic OAuth 2 and OIDC provider are now built after phase 1; the standalone server and webhooks stay in phase 2.",
+      "description": "Phase 1: GitHub sign-in on Convex and any Fetch-based framework. It covers core with the Fetch handler, the storage adapter interface and the in-memory adapter; the Convex adapter; the React package; the GitHub provider; the evo-auth CLI; the example app (TanStack Start and Convex); public-project basics and publish-ready packages; with the security requirements and the tests and acceptance passing. Left out of phase 1 (review 1 point 11): a dashboard; Clerk-style development and production instance keys (one env set per deployment is enough); JWT templates; satellite and multi-domain setups; organisations; webhooks (phase 2, with the standalone server); language packs (English only, overridable); RegExp redirect origins; impersonation; MFA and passkeys; the generic OAuth/OIDC provider (phase 2). Phase 2 (any project): the standalone server package (Node HTTP and SQLite, same core); signed webhooks for apps whose database is elsewhere (HMAC-SHA256, id and timestamp headers, at-least-once delivery, dedupe by id); the generic OAuth/OIDC provider. More providers come only as the owner picks them. Phase 3 (if a project needs it): organisations, roles and permissions in an o claim like Clerk's, and invitations. Amended by review 11 (BRN-0073 to BRN-0077, DEC-0010): the dashboard, as an admin component an app mounts (not a hosted dashboard), and the generic OAuth 2 and OIDC provider are now built after phase 1; the standalone server and webhooks stay in phase 2. Amended by review 14 (BRN-0097 to BRN-0099, DEC-0012): phase 3's organisations, roles and permissions in an o claim, and invitations, are now planned without waiting for a project (REQ-0137 to REQ-0155), with passkeys and a Google preset (REQ-0127 to REQ-0136), so that a hosted service stays possible; no hosted service, customer dashboard, billing or company single sign-on is built.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -798,6 +802,10 @@
         {
           "revision": 5,
           "summary": "Marked the points review 11 supersedes (records pass 10, BRN-0077)."
+        },
+        {
+          "revision": 6,
+          "summary": "Records pass 23 (review 14, BRN-0098, DEC-0012): marked the points review 14 plans: phase 3's organisations now, with passkeys and the Google preset."
         }
       ],
       "evidence": []
@@ -968,8 +976,8 @@
         {
           "id": "BRN-0009",
           "relation": "derives_from",
-          "reviewed_revision": 5,
-          "review_note": "Read BRN-0009 r5: review 11 builds the generic provider now as oauth2() and oidc() and allows email as display data only. No change needed here: github() is unchanged and these GitHub facts stand."
+          "reviewed_revision": 6,
+          "review_note": "Read BRN-0009 r6: the Google preset and passkeys are now planned by review 14 (REQ-0127 to REQ-0136). Nothing this item states changes. No change needed here."
         }
       ],
       "history": [
@@ -1702,8 +1710,8 @@
         {
           "id": "BRN-0009",
           "relation": "derives_from",
-          "reviewed_revision": 5,
-          "review_note": "Read BRN-0009 r5: review 11 builds the generic provider now as oauth2() and oidc() and allows email as display data only. No change needed here: the binding of the attempt to the browser is unchanged; the nonce is sealed beside state (REQ-0093)."
+          "reviewed_revision": 6,
+          "review_note": "Read BRN-0009 r6: the Google preset and passkeys are now planned by review 14 (REQ-0127 to REQ-0136). Nothing this item states changes. No change needed here."
         },
         {
           "id": "BRN-0035",
@@ -3786,8 +3794,8 @@
         {
           "id": "BRN-0017",
           "relation": "derives_from",
-          "reviewed_revision": 5,
-          "review_note": "Read BRN-0017 r5: the question was asked with phase 1, as BRN-0017 scopes it, built."
+          "reviewed_revision": 6,
+          "review_note": "Read BRN-0017 r6: phase 3's organisations, passkeys and a Google preset are now planned by review 14 (REQ-0127 to REQ-0155). Nothing this item states changes. No change needed here."
         }
       ],
       "evidence": [],
@@ -3815,8 +3823,8 @@
         {
           "id": "BRN-0009",
           "relation": "derives_from",
-          "reviewed_revision": 5,
-          "review_note": "Read BRN-0009 r5: the question is about adding providers beyond the GitHub-first set BRN-0009 describes."
+          "reviewed_revision": 6,
+          "review_note": "Read BRN-0009 r6: the Google preset and passkeys are now planned by review 14 (REQ-0127 to REQ-0136). Nothing this item states changes. No change needed here."
         }
       ],
       "evidence": [],
@@ -3903,8 +3911,8 @@
         {
           "id": "BRN-0017",
           "relation": "derives_from",
-          "reviewed_revision": 5,
-          "review_note": "Read BRN-0017 r5: the decision moves the generic provider out of phase 2 and takes the dashboard out of the phase 1 exclusions BRN-0017 lists."
+          "reviewed_revision": 6,
+          "review_note": "Read BRN-0017 r6: phase 3's organisations, passkeys and a Google preset are now planned by review 14 (REQ-0127 to REQ-0155). Nothing this item states changes. No change needed here."
         }
       ],
       "evidence": [],
@@ -4059,8 +4067,8 @@
         {
           "id": "BRN-0009",
           "relation": "derives_from",
-          "reviewed_revision": 5,
-          "review_note": "Read BRN-0009 r5: supersedes the provider interface staying internal and the generic provider waiting for phase 2."
+          "reviewed_revision": 6,
+          "review_note": "Read BRN-0009 r6: the Google preset and passkeys are now planned by review 14 (REQ-0127 to REQ-0136). Nothing this item states changes. No change needed here."
         }
       ],
       "evidence": [],
@@ -4512,8 +4520,8 @@
         {
           "id": "BRN-0017",
           "relation": "derives_from",
-          "reviewed_revision": 5,
-          "review_note": "Read BRN-0017: phase 2's standalone server is for one app; a server shared by all the owner's apps is new and not in the spec."
+          "reviewed_revision": 6,
+          "review_note": "Read BRN-0017 r6: phase 3's organisations, passkeys and a Google preset are now planned by review 14 (REQ-0127 to REQ-0155). Nothing this item states changes. No change needed here."
         },
         {
           "id": "BRN-0070",
@@ -5124,8 +5132,8 @@
         {
           "id": "BRN-0017",
           "relation": "derives_from",
-          "reviewed_revision": 5,
-          "review_note": "Read BRN-0017 r5: BRN-0017 lists phase 2 as the spec gives it: the standalone server and signed webhooks; this item opens it."
+          "reviewed_revision": 6,
+          "review_note": "Read BRN-0017 r6: phase 3's organisations, passkeys and a Google preset are now planned by review 14 (REQ-0127 to REQ-0155). Nothing this item states changes. No change needed here."
         }
       ],
       "evidence": [],
@@ -5268,6 +5276,201 @@
         {
           "revision": 3,
           "summary": "Lead step at the merge of IMP-0079's second stage (2026-11-13, e62709a): ruling 5 now says the full suite ran on 7f6bafe with 20 steps, that the gate then gained the second example's typecheck, test and build (23 steps), and that those three were run on their own without a third full run."
+        }
+      ]
+    },
+    {
+      "id": "BRN-0097",
+      "revision": 1,
+      "kind": "idea",
+      "title": "The owner's direction of 13 November 2026: a complete product, with a hosted service kept possible",
+      "description": "On 13 November 2026, with phases 1 and 2 built and review 13 section 20 holding that phase 3 waits for a project that needs it, the owner changed the direction (DEC-0012). His words that day, as he wrote them: \"this isnt just about my apps i already highlighted i might opensource this so having a complete product is probably the best route and prevents work further down the line dont you think? push back if you disagree\"; then \"lets think about it another way then what if i wanted to SaaS this?\". The lead asked: \"Do you want it designed so a hosted service stays possible, without committing to running one? My default is yes.\" He answered: \"yes\". So review 13 section 20's \"phase 3 waits for a project that needs it\" (BRN-0095) no longer holds, and the spec's author designed what follows in review 14 (BRN-0098); the lead's defaults and rulings for building it are BRN-0099. What is not being built: no hosted service, no customer dashboard, no billing and no company single sign-on; email sign-in waits for a mail-sending account, which is the owner's call and was not asked for. He has not decided to open-source; the design assumes he may.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0014",
+        "BRN-0017",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0094",
+        "BRN-0095",
+        "BRN-0097"
+      ],
+      "links": [
+        {
+          "id": "BRN-0017",
+          "relation": "derives_from",
+          "reviewed_revision": 6,
+          "review_note": "Read BRN-0017 r6: BRN-0017 lists the phases, phase 3 being organisations, roles and permissions in an o claim, and invitations, if a project needs them; this direction plans them now."
+        },
+        {
+          "id": "BRN-0095",
+          "relation": "derives_from",
+          "reviewed_revision": 4,
+          "review_note": "Read BRN-0095 r4: BRN-0095 section 20 held that phase 3 waits for a project that needs it; this direction replaces that point (DEC-0012)."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added in records pass 23 from .design/evo-auth-spec-review-14.md (master eba9580). The lead accepted it on the author's ruling in review 14 (DEC-0001) and the owner's direction (DEC-0012)."
+        }
+      ]
+    },
+    {
+      "id": "BRN-0098",
+      "revision": 1,
+      "kind": "decision",
+      "title": "Review 14: the spec author's design after phase 2: isolated apps, Google, passkeys and organisations",
+      "description": "Source: .design/evo-auth-spec-review-14.md, the spec author's rulings of 13 November 2026 (DEC-0001), on master eba9580. Nothing of it is built. The author read the built code and checked Clerk's o claim, Google's OpenID Connect reference and Playwright's release notes online that day. The author agrees with the direction (BRN-0097) and the order Google, then passkeys, then organisations, with three changes to built code first. (1) Several isolated apps on one server (80%): one process, or one createServer, and one file per app already isolates; storage arrives per request (handler(request, {storage})), secrets are an object passed to createAuth, and core's only module-level state is weak-keyed caches and constants, so a host that maps each origin to its own config, secrets and storage needs no tenant column, no tenant parameter in the storage contract and no change to ids. Change now, before any public release: (a, 85%, stricter review) version 1 access-token verifiers ignore claims they do not know and keep checking every claim they know, v staying the switch for a real breaking change; today the verifier refuses any unknown claim (packages/core/src/tokens/verify.ts:171-172), so adding o would break every older verifier once the server and the app drift apart; RFC 7519 says claims not understood are ignored. (b, 75%) checkPublicConfig in React ignores unknown fields and keeps checking known ones; today it refuses unknown fields and provider entries holding anything beyond id and label (packages/react/src/provider/config.ts:57, :66-68), and passkeys add a field; core and react usually ship together, but pnpm can leave them at different versions. (c, 80%) an isolation test: two createAuth instances in one process with different config, secrets and storage share no sessions, rate limits or keys. Reserved in the architecture with no code: one app is one origin and apps never share a host by path (__Host- cookies require Path=/); issuer (publicUrl), audience (appId) and signing key set are per app, and key ids are thumbprints so they never collide; ids are unique within an app only; webhook endpoints get an events list, an endpoint without one receiving only the three user events, so organisation events are opt-in and older receivers, whose verifyWebhook refuses unknown types (packages/core/src/webhooks/index.ts:235-250), never see them; on Convex, one deployment or component instance per app. (2) Google preset: (a, 80%) reverification: oidc() sends prompt=login and max_age=0 (oidc.ts:216-219); Google's reference lists only none, consent and select_account for prompt and does not list max_age; the author expects Google to refuse prompt=login and has not confirmed it; google() sends only prompt=select_account, as github() does; a missing auth_time already passes (id-token.ts:205-209); so a Google reverification confirms which account but does not force a fresh login, the docs say so, and passkey reverification is the strong one. (b, 75%) issuer: Google says iss is always https://accounts.google.com or accounts.google.com; google() accepts both through an internal list, not a public option. (c, 85%) login: Google sends no preferred_username, so google() maps login to email through oidc()'s profile option; it stays display only. (d, 70%) optional hostedDomain: sends hd and refuses an id_token whose hd claim is not that domain; Google says to check the claim and never the email domain. Google requires the client secret even with PKCE; the owner's by-hand check needs a Google OAuth client in his own Google Cloud console. (3) Passkeys: not a Provider (Provider's kind stays oauth2 | oidc); their own config block passkeys: { enabled, rpId? }, rpId defaulting to publicUrl's hostname and allowed to be a parent domain, the expected origin publicUrl's origin matched exactly (85%). Add only, with no sign-up by passkey: a signed-in user adds one, using up a recent reverification as linking does (link.ts clears lastVerifiedAt) (80%). Ceremonies (80%): registration residentKey required, userVerification required, attestation none; algorithms ES256 (-7) and RS256 (-257), Windows Hello still using RS256 on many machines; sign-in with a discoverable credential, an empty allowCredentials and userVerification required; Ed25519 out until the Convex runtime is proven to support it. Account rule (90%): a passkey sign-in finds the user by credential id only, through a SHA-256 hash index, never by email and never by the user handle alone; the user handle is the user's _id and is checked against the passkey's owner. Challenges (80%): 32 random bytes in a short-lived cookie sealed with the OAuth flow cookie's AES-GCM sealing, bound to its purpose (register, sign-in or reverify) and, for register and reverify, to the session id; 120 s, cleared on use; nothing written to storage before a ceremony finishes. Sign counter (85%): if the stored and returned counters are both non-zero and the returned one is not greater, the generic refusal and the log event passkey.counter_regressed; synced passkeys report 0 and pass. Storage: a passkeys table (userId, credentialId, credentialIdHash, publicKey as COSE in base64url, algorithm, signCount, transports, backupEligible, backedUp, name, createdAt, lastUsedAt) with by_userId and a unique by_credentialIdHash, on both adapters, SQLite moving to schema version 2 through the existing migration, its first real use. The last sign-in method rule counts passkeys with accounts; removing a passkey needs a recent reverification; deleting a user removes their passkeys through the cleanup chain; a ban blocks passkey sign-in. Reverifying with a passkey limits the assertion to the user's own credentials with user verification required, then the existing reverify flow stamps lastVerifiedAt, so it stays the only code that writes it. Events passkey_added and passkey_removed; adding or removing also fires user.updated through the webhook slot, as link and unlink do. Endpoints under the self-service origin and CSRF rules: POST {basePath}/passkeys/register/options and /register/verify, /signin/options and /signin/verify (a per-address bucket on verify), /reverify/options and /reverify/verify, GET /passkeys, PATCH /passkeys/{id} to rename, DELETE /passkeys/{id}. No new dependency: core gains a minimal CBOR decoder (maps, arrays, integers, byte and text strings; length-capped; refusing indefinite lengths and duplicate keys), COSE key import into WebCrypto for EC2 P-256 and RSA, and ECDSA DER-to-raw conversion; with attestation none there is no certificate parsing; a few hundred lines tested against the spec's vectors and real credentials (75%; the risk is parser bugs, hence the stricter review). On Convex verification runs in the HTTP action; whether RSA (RSASSA-PKCS1-v1_5) and ECDSA verify work in the Convex runtime is unproven, so a spike settles that first. React: SignIn shows \"Sign in with a passkey\" when passkeys are on and the browser has PublicKeyCredential; UserProfile gains a Passkeys section (name, when created, when last used, synced or this device only; add, rename, remove); a usePasskeys() hook; the reverify dialog offers a passkey when the user has one; base64url converted by hand, not with parse*FromJSON, which older Safari lacks. Mockups: the UserProfile Passkeys section, the SignIn button and the passkeys block on the admin user page. The admin user page lists passkeys and an admin can remove one, the event recording which admin did it. Passkeys live at the hub; client apps see nothing new. The three-browser suite (Playwright 1.65.0 pinned; browserContext.credentials arrived in 1.61 and \"works in all browsers\", signCount in 1.64, as the author read) can prove register, sign out, sign in with only the passkey, reverify, rename, remove and then be refused, refusal of a passkey made for another rpId, counter regression and refusal for a banned or deleted user; it cannot prove real platform authenticators (Windows Hello, iCloud Keychain, Google Password Manager), phone sign-in by QR code or real user-verification prompts, which go in the owner's check. Stays out: passkey autofill, sign-up by passkey, attestation and authenticator-model names, telling the browser about deleted credentials, and Ed25519. (4) Organisations: opt-in, organizations.enabled false by default; while off nothing changes and tokens carry no o. Data model (80%) on both adapters, SQLite schema version 3: organizations (name, slug, imageUrl or null, createdBy, createdAt, updatedAt, publicMetadata, privateMetadata; slug lower-case a-z0-9-, at most 40 characters; by_slug unique, by_creationTime); memberships (organizationId, userId, role, createdAt, updatedAt; by_organizationId_userId unique, by_userId, by_organizationId); invitations (organizationId, role, tokenHash unique, invitedBy, createdAt, expiresAt; deleted when accepted or revoked, a new sweep removing expired ones); sessions gain activeOrganizationId? and users lastActiveOrganizationId?. Roles in config, not the database (80%): organizations.roles maps each role to a label and permissions, defaults admin and member, creatorRole defaulting to admin; five system permissions org:profile:manage, org:profile:delete, org:memberships:read, org:memberships:manage and org:invitations:manage; app permissions feature:action, lower case, at most 48 characters, at most 32 per role; a membership whose role leaves config has no permissions and evo-auth check reports it; every organisation keeps at least one member holding org:memberships:manage, removing or demoting the last one is refused, and app admins can repair it from the admin page. Creation (75%): organizations.creation \"anyone\" (default) or \"admins\", with a rate-limit bucket. The claim (75%): o: { id, slg, rol }, only while an organisation is active, with no permission list and none of Clerk's feature claims (fea, fpm); permissions come from the role through the config every verifier holds, getEvoIdentity and createGetAuth both taking it; today's worst case is 957 of the 1,200-byte custom-claim budget and the worst-case o (id 64, slug 40, role key 32) adds 167 bytes, giving 1,124, so a permission list would not fit; the issuer's and verifier's role configs must agree, so evo-auth check prints a fingerprint of the roles. Active organisation (80%), per session as in Clerk: POST /organizations/active with an id or null checks membership, writes the session and returns a new access token at once; every refresh re-reads the membership and drops o if it is gone; a new session starts at lastActiveOrganizationId if the user is still a member; a role change or removal reaches tokens within one access-token lifetime (60 to 900 s); Evo Auth's own organisation endpoints always read storage, never the claim. Invitations without email (80%): POST /organizations/{id}/invitations takes a role and an expiry (default 7 days, maximum 30) and returns the link once, {organizations.invitationUrl}?evo_invitation={token}, the token 32 random bytes with only its hash stored; a hook onInvitationCreated({organization, role, url, invitedBy}) lets the app send it; nothing logs the token or the URL; links are single-use and whoever opens one while signed in joins with that role (POST /invitations/accept needs sign-in and refuses an existing member; GET /invitations/{token} previews only the organisation's name and the role); an existing user can be added directly by user id through the server API or the admin page; invitations are never tied to or matched by email. Endpoints under basePath with the self-service rules: /organizations GET and POST; POST /organizations/active; /organizations/{id} GET, PATCH and DELETE (DELETE needs org:profile:delete and a recent reverification); GET /organizations/{id}/members; /organizations/{id}/members/{userId} PATCH and DELETE (deleting yourself is leaving); /organizations/{id}/invitations GET and POST and DELETE /organizations/{id}/invitations/{invitationId}; GET /invitations/{token} and POST /invitations/accept. The server API mirrors them: createOrganization, getOrganization, listOrganizations, updateOrganization, deleteOrganization, addMember, setMemberRole, removeMember, listMembers, createInvitation, revokeInvitation and organisation metadata; the admin routes under {basePath}/admin/ get the same set. Core gains an organizations flow family on the unchanged Transaction interface, new tables and indexes in records.ts and new contract-suite cases; token issue and refresh read activeOrganizationId; the user-deletion chain removes memberships; a new sweep removes expired invitations; new auth events for organisation created and deleted, member added, removed and role changed, and invitation created, revoked and accepted. Convex (75%): getEvoIdentity gains organization: {id, slug, role, permissions} | null from the claim plus config, and hasPermission(identity, \"x:y\"); requireMembership(ctx, components.evoAuth, organizationId, permission) reads the component for a mutation that must not trust a claim up to one token lifetime old; createGetAuth gets the same pair. React: useOrganization() (active organisation, role and has()) and useOrganizationList() (memberships, setActive, create); OrganizationSwitcher, CreateOrganization, OrganizationProfile (members, invitations, settings), AcceptInvitation and <Protect permission role>, which only hides UI; all need mockups, as do the admin Organizations list, the admin organisation page and the memberships block on the admin user page. App admins act on any organisation whatever their organisation role. Webhooks (75%), opt-in through the events list: organization.created/updated/deleted and organizationMembership.created/updated/deleted; no invitation events, an accepted invitation showing as organizationMembership.created; deleting an organisation sends only organization.deleted and the receiver drops its memberships; deleting a user sends organizationMembership.deleted for each membership through the cleanup chain. Hub (75%): organisations are per app; the hub does not carry them. Stays out: SAML and enterprise single sign-on; verified domains and joining by email domain; billing, plans and Clerk's feature claims; organisation metadata in the token; per-organisation custom roles, seat limits and nested teams; more than one active organisation per session; impersonation, email sending and email-bound invitations; organisations shared across apps through the hub. (5) Order, review and the owner's checks: 1 section 1's changes (stricter); 2 the Google preset (stricter, sign-in; owner's check: sign in with Google on the example, see the avatar, confirm identity again through Google); 3 a spike: RSA and ECDSA verify in the Convex runtime and Playwright credentials in all three browsers (no review); 4 the passkey and organisation mockups together (owner review: he approves the mockups); 5 WebAuthn verification in core (stricter); 6 passkey storage, flows and endpoints on both adapters, SQLite v2 (stricter); 7 passkey React, the admin block and the three-browser cases (normal; owner's check on his PC: add a passkey with Windows Hello, sign out, sign in with only the passkey, confirm identity with it, remove it and see it refused); 8 organisation storage, flows and server API, SQLite v3 (stricter on permission rules); 9 organisation endpoints, the active organisation, the o claim and the identity helpers (stricter); 10 invitations (stricter); 11 organisation webhooks (normal); 12 organisation React and admin and the three-browser cases (normal; owner's check: create an organisation and copy an invite link into a second browser; that user joins as a member and cannot open settings; make them admin and within one token lifetime they can; switch between personal and the organisation; remove them and they lose access; the admin page shows each step). Why this order (80%): Google is the smallest and stands alone; passkeys are self-contained and change no claim; organisations are the largest, touch the token and depend on the verifier change of step 1 being shipped first. The six largest risks: our own WebAuthn parsing code; RSA or ECDSA verify missing from the Convex runtime (step 3 settles it); role changes taking up to one token lifetime to reach tokens, and role configs drifting between issuer and verifier; leaked invitation links; the size of the organisation UI; Google reverification being weaker than its name suggests. The author's rating: complexity high, confidence 75%, held down by the unproven Convex crypto and the size of the organisation UI. The author's recommendation: start with step 1, which cannot be made after a public release without breaking deployed apps. What this replaces: BRN-0095 section 20's first point (phase 3 waits for a project); the rule that any change to the version 1 claim shape bumps v because the verifier is strict about the claim list (BRN-0060 B3, ARC-0006), now that a version 1 verifier ignores claims it does not know; and BRN-0062 S18's \"adding a field needs a ruling\", this being that ruling for the passkeys field.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0014",
+        "BRN-0017",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0094",
+        "BRN-0095",
+        "BRN-0097",
+        "BRN-0098"
+      ],
+      "links": [
+        {
+          "id": "BRN-0097",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0097 r1: BRN-0097 is the owner's direction; review 14 is the author's design of it."
+        },
+        {
+          "id": "BRN-0005",
+          "relation": "derives_from",
+          "reviewed_revision": 3,
+          "review_note": "Read BRN-0005 r3: BRN-0005 records Clerk's model, its o organisation object among it; review 14 takes o: { id, slg, rol } without per."
+        },
+        {
+          "id": "BRN-0083",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0083 r1: BRN-0083 is the hub's design; review 14 keeps passkeys at the hub and organisations out of it."
+        },
+        {
+          "id": "BRN-0095",
+          "relation": "derives_from",
+          "reviewed_revision": 4,
+          "review_note": "Read BRN-0095 r4: BRN-0095 is phase 2's design (the SQLite adapter, its migrations and webhooks), which passkeys and organisations extend."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added in records pass 23 from .design/evo-auth-spec-review-14.md (master eba9580). The lead accepted it on the author's ruling in review 14 (DEC-0001) and the owner's direction (DEC-0012)."
+        }
+      ]
+    },
+    {
+      "id": "BRN-0099",
+      "revision": 1,
+      "kind": "decision",
+      "title": "The lead's defaults and rulings for building review 14 (records pass 23)",
+      "description": "Rulings the lead made when review 14 was turned into records: review 14 section 6 and five more. They are the lead's, within DEC-0001, not the owner's words, and each comes with its reason. (1) Section 1's three changes (the verifier, the public config check and the isolation test) are made before anything else. Reason: each breaks deployed apps if made after a public release. (2) The spike of section 5 step 3 (RSA and ECDSA verify in the Convex runtime; Playwright's virtual authenticator in all three engines) is run by the lead beside records pass 23, and its result is recorded in the WebAuthn task's item (IMP-0085) when that task is briefed, not by this pass. Until then both facts are unproven and the passkey architecture is written to review 14 with them marked so. Reason: the result decides whether verification runs in the Convex HTTP action as written, and a record should not state a measurement nobody has made. (3) The Google check and the Windows Hello check, like the organisation walk-through, are the owner's own checks (user_check), as TST-0106 is, and block nothing; the Google check needs a Google OAuth client from him and the passkey check needs his PC; meanwhile the three-browser suite proves each path with a fake provider or a virtual authenticator. Reason: section 6, and only he holds the Google account and the PC with Windows Hello. (4) Every new screen is in the look the owner has already approved (BRN-0079): each mockup is made and shown to him, then built; none is put to him as a question, and the author's \"owner review\" for step 4 is read that way. Reason: the owner's rule of 13 November that a screen in the approved look is shown and built, not asked about. (5) Size and version figures in review 14 that the author measured or read (957 of 1,200 bytes and the 167 bytes of the worst-case o, the Playwright version numbers 1.61 and 1.64, Google's documented prompt values) are the author's and unchecked by the lead; the task that depends on one checks it first and records what it found. Reason: a figure the build depends on is checked on the code and versions it runs on. (6) Steps 1, 2 and 3 do not depend on each other and are built at once (section 6). Reason: none reads another's output.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0014",
+        "BRN-0017",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0078",
+        "BRN-0079",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0094",
+        "BRN-0095",
+        "BRN-0096",
+        "BRN-0097",
+        "BRN-0098",
+        "BRN-0099"
+      ],
+      "links": [
+        {
+          "id": "BRN-0098",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0098 r1: BRN-0098 is review 14; these are the lead's defaults and rulings for building it."
+        },
+        {
+          "id": "BRN-0079",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0079 r1: BRN-0079 is the approved look every new screen of review 14 takes."
+        },
+        {
+          "id": "BRN-0096",
+          "relation": "derives_from",
+          "reviewed_revision": 3,
+          "review_note": "Read BRN-0096 r3: BRN-0096 ruling 3 made the phase 2 acceptance check the owner's own, like TST-0106; ruling 3 here does the same for the three checks of review 14."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added in records pass 23 from .design/evo-auth-spec-review-14.md (master eba9580). The lead accepted it on the author's ruling in review 14 (DEC-0001) and the owner's direction (DEC-0012)."
         }
       ]
     }
