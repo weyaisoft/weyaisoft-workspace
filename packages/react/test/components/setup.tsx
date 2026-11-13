@@ -5,6 +5,7 @@
 import { type ReactNode, act, createElement } from "react";
 import { type MockInstance, afterEach, beforeEach, expect, vi } from "vitest";
 
+import { PROFILE_PENDING_KEY } from "../../src/components/reverify.js";
 import { navigation } from "../../src/controls/navigate.js";
 import type { AuthContextValue, PublicConfig } from "../../src/provider/index.js";
 import { CONFIG, type Mounted, SID_1, SID_2, SID_3, installEnvironment, makeContext, mountWith, settle } from "../hooks/harness.js";
@@ -146,6 +147,32 @@ export function meReply(
     })),
     session: { id: SID_1, expiresAt: NOW + 86_400_000 * 30 },
   });
+}
+
+// ---- the profile's pending action ---------------------------------------------------------------------------------
+
+/** A well-formed nonce, as newNonce makes one. */
+export const NONCE = "Zq3xN0_aYb-7c8D9e1F2gH";
+
+/**
+ * Stores a pending action as UserProfile does before it leaves for reverification (by default user_a's, unexpired, with
+ * NONCE), and returns the return marker that matches it.
+ */
+export function pendingReturn(action: string, over: { readonly me?: string; readonly nonce?: string; readonly expiresAt?: number } = {}): string {
+  const nonce = over.nonce ?? NONCE;
+  sessionStorage.setItem(PROFILE_PENDING_KEY, JSON.stringify({ me: over.me ?? "user_a", action, nonce, expiresAt: over.expiresAt ?? Date.now() + 600_000 }));
+  return `evo_reverified=profile-${nonce}`;
+}
+
+/** The profile's stored pending action, parsed, or null when there is none. */
+export function storedPending(): Record<string, unknown> | null {
+  const raw = sessionStorage.getItem(PROFILE_PENDING_KEY);
+  return raw === null ? null : (JSON.parse(raw) as Record<string, unknown>);
+}
+
+/** The return marker for the stored pending action's nonce. */
+export function storedMarker(): string {
+  return `evo_reverified=profile-${String(storedPending()?.nonce)}`;
 }
 
 /** Queues a loaded profile: GET /me and GET /sessions. */

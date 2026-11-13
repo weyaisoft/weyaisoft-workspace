@@ -1,19 +1,22 @@
 // SPDX-License-Identifier: MIT
 // trace: BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0029 BRN-0031 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 REQ-0028 REQ-0029 REQ-0067 REQ-0077 ARC-0018 ARC-0019 IMP-0019
-// The round trip of reverification before account deletion (ARC-0018, ARC-0037, REQ-0028). The page sends the browser to
-// {basePath}/{provider}/start?intent=reverify with a redirect back to itself carrying two markers: evo_reverified=delete,
-// and evo_profile=menu when the profile was open in UserButton's dialog. Back on the page the markers only reopen the
-// confirmation; the delete itself always waits for another click, so no address alone deletes an account. That click
-// guards against a stray link, not against a script running on the page, which can send the delete itself.
+// The round trip of reverification before a pending action (ARC-0018, ARC-0037, REQ-0028). The page sends the browser
+// to {basePath}/{provider}/start?intent=reverify with a redirect back to itself carrying the evo_reverified marker, and
+// evo_profile=menu when the profile was open in UserButton's dialog. Back on the page the marker can at most reopen a
+// confirmation; the action itself always waits for another click, so no address alone performs one. That click guards
+// against a stray link, not against a script running on the page, which can send the request itself.
 //
-// Connecting and disconnecting an account (ARC-0048) use the same round trip with evo_reverified=link.{provider} or
-// unlink.{provider}: the return reopens that confirmation and nothing is sent before another click. A link's own return
-// carries evo_connect={provider}, which the profile adds to the redirect it gives the link start, and evo_linked=1, which
-// the server adds, so the profile can show which account was connected.
+// Every pending action in the product is carried the same way. Before it leaves, the screen stores the signed-in user's
+// id, the action and a random nonce in this tab's sessionStorage under its own fixed key, and the marker carries only
+// the nonce. Back on the page, the confirmation opens only when the marker's nonce matches the stored entry exactly, the
+// entry has not expired and it is the signed-in user's; the entry is deleted once read and the marker removed, matched or
+// not. A link someone else made therefore matches nothing and opens nothing. UserProfile's values are profile-{nonce}
+// (deleting the account, or connecting or disconnecting the account at a provider) and AdminPanel's are admin-{nonce}
+// (ban, unban and delete of another user), so each screen opens only its own confirmation.
 //
-// AdminPanel uses the same round trip for ban, unban and delete. Its pending action stays in this tab's sessionStorage
-// beside a random nonce, and its evo_reverified value carries only that nonce, so a link someone else made matches
-// nothing here and opens nothing; the value opens only the panel's confirmation, never UserProfile's.
+// A link's own return carries evo_connect={provider}, which the profile adds to the redirect it gives the link start,
+// and evo_linked=1, which the server adds. Both are display-only: the "Connected" line names the account GET /me lists as
+// the most recently linked, never anything the address names.
 
 import { isRelativeRedirect } from "../controls/redirect.js";
 import type { PublicConfig } from "../provider/index.js";
@@ -24,19 +27,6 @@ export const PROFILE_PARAM = "evo_profile";
 export const CONNECT_PARAM = "evo_connect";
 /** Added by the server to a completed link's return. */
 export const LINKED_PARAM = "evo_linked";
-
-/** A confirmation reverification can return to: deleting the account, or connecting or disconnecting one. */
-export type ReverifiedAction = "delete" | `link.${string}` | `unlink.${string}`;
-
-/** The connect or disconnect a marker names, or null for any other value. The provider id is checked by the caller. */
-export function accountAction(marker: string | null): { readonly kind: "link" | "unlink"; readonly provider: string } | null {
-  if (marker === null) return null;
-  const dot = marker.indexOf(".");
-  const kind = marker.slice(0, dot);
-  const provider = marker.slice(dot + 1);
-  if (dot < 0 || (kind !== "link" && kind !== "unlink") || provider === "") return null;
-  return { kind, provider };
-}
 
 export interface Markers {
   /** The first evo_reverified value, or null when there is none. */
@@ -78,14 +68,6 @@ export function readMarkers(search: string): Markers {
     else kept.push(segment);
   }
   return { reverified, profile, connect, linked, rest: kept.length === 0 ? "" : `?${kept.join("&")}` };
-}
-
-/**
- * The redirect back to this page: its path and query with the markers set, or null when that is not a relative path
- * the redirect rule accepts.
- */
-export function returnPath(pathname: string, search: string, inMenu: boolean, action: ReverifiedAction = "delete"): string | null {
-  return returnPathWith(pathname, search, action, inMenu);
 }
 
 /**
@@ -224,4 +206,66 @@ export function takePending(key: string, nonce: string, now: number = Date.now()
   const entry = readStoredPending(key, nonce, now);
   forgetPending(key);
   return entry;
+}
+
+// ---- UserProfile's pending action ---------------------------------------------------------------------------------------
+
+/** The sessionStorage key of the profile's pending action: the only thing the profile stores. */
+export const PROFILE_PENDING_KEY = "evo-auth:profile-pending";
+
+/** The profile's return marker: profile- and the nonce. */
+const PROFILE_MARKER = /^profile-([A-Za-z0-9_-]{22})$/;
+
+/** The fields of the profile's stored entry, exactly. */
+const PROFILE_ENTRY_KEYS = ["action", "expiresAt", "me", "nonce"];
+
+/** A pending action of the profile: deleting the account, or connecting or disconnecting the account at a provider. */
+export type ProfileAction = { readonly kind: "delete" } | { readonly kind: "link" | "unlink"; readonly provider: string };
+
+/** The action as stored: delete, link.{provider} or unlink.{provider}. */
+function actionName(action: ProfileAction): string {
+  return action.kind === "delete" ? "delete" : `${action.kind}.${action.provider}`;
+}
+
+/** The action a stored name stands for, or null for any other value. The provider id is checked by the caller. */
+function actionOf(name: unknown): ProfileAction | null {
+  if (name === "delete") return { kind: "delete" };
+  if (typeof name !== "string") return null;
+  const dot = name.indexOf(".");
+  const kind = name.slice(0, dot);
+  const provider = name.slice(dot + 1);
+  if (dot < 0 || (kind !== "link" && kind !== "unlink") || provider === "") return null;
+  return { kind, provider };
+}
+
+/**
+ * Stores the profile's pending action for this tab and returns the evo_reverified value for the way back, which carries
+ * only the nonce. When the storage refuses, nothing is stored and the return opens nothing.
+ */
+export function rememberProfileAction(me: string, action: ProfileAction): string {
+  return `profile-${storePending(PROFILE_PENDING_KEY, { me, action: actionName(action) })}`;
+}
+
+/**
+ * Whether an evo_reverified value is the profile's, so that it is removed from the address on load: profile- in any
+ * shape, and the values earlier versions put in the address (delete, link.{provider} and unlink.{provider}), which now
+ * open nothing.
+ */
+export function isProfileMarker(value: string | null): value is string {
+  return value !== null && (value.startsWith("profile-") || value === "delete" || value.startsWith("link.") || value.startsWith("unlink."));
+}
+
+/**
+ * The pending action a return marker stands for: the stored entry's action when the marker's nonce matches it exactly,
+ * it has not expired, it is `me`'s and it has exactly the fields the profile writes; otherwise null. Reads only: the
+ * caller deletes the entry with forgetPending, matched or not.
+ */
+export function readProfileReturn(value: string, me: string): ProfileAction | null {
+  const nonce = PROFILE_MARKER.exec(value)?.[1];
+  if (nonce === undefined) return null;
+  const entry = readStoredPending(PROFILE_PENDING_KEY, nonce);
+  if (entry === null) return null;
+  if (Object.keys(entry).sort().join() !== PROFILE_ENTRY_KEYS.join()) return null;
+  if (typeof entry.me !== "string" || entry.me === "" || entry.me !== me) return null;
+  return actionOf(entry.action);
 }

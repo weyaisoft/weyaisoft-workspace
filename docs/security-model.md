@@ -74,6 +74,15 @@ Linking attaches the account the browser is signed in to at the provider when th
 - **What the callback checks.** The usual state, PKCE and, for `oidc()`, id_token and nonce checks; then the session sealed in the attempt must still be live, its user neither banned nor deleted, and its confirmation still recent. An account another user holds, and a second account at a provider the user already has one at, are refused with `oauth_failed` and change nothing. A completed link writes only the account row and `account_linked`, never creates, switches or rotates a session, and clears the confirmation, so each link needs its own.
 - **Unlinking** is a self-service POST behind the same confirmation. The last account cannot be removed. Linking and unlinking each record an event with the user, the provider and the provider's account id, and no session id.
 
+## Pending actions and the way back from the provider
+
+Every action that needs a recent confirmation with the provider and is started from the React components (deleting the account, connecting or disconnecting an account in `UserProfile`, and banning, unbanning or deleting a user in `AdminPanel`) is carried across the round trip the same way. Before the browser leaves, the page stores the signed-in user's id, the action (and for the admin page the target user's id), a random 16-byte nonce and an expiry ten minutes on in this tab's `sessionStorage`, and the address back carries only the nonce. On return, the confirmation opens only when the nonce matches the stored entry exactly, the entry has not expired and it is the signed-in user's; the entry is deleted and the marker removed from the address either way, and the action itself still waits for a click.
+
+- **A link cannot open a confirmation.** Someone who sends a signed-in user a link with a marker cannot know the nonce, so the page renders as a plain visit, with no confirmation and no "You confirmed" line. `sessionStorage` belongs to one tab, so a link opened in another tab matches nothing either.
+- **The address says nothing about the action.** The address sent to the provider names neither the action nor its target. The `evo_profile`, `evo_connect` and `evo_linked` markers only choose what to show and are removed once read; the "Connected" line after a link names the account `GET /me` lists as the most recently linked, never one the address names.
+- **When storage is refused**, the round trip still happens and nothing opens on return; the next click goes through because the confirmation is fresh.
+- **Not a defence against injected script**, which can read the entry or send the request itself (limit 6 below).
+
 ## A content security policy
 
 A strict policy limits what injected script can do. The recipe the example app ships:

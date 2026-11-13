@@ -13,6 +13,10 @@ The first release has three packages, all at 0.1.0 and all under the MIT licence
 - `@evo-auth/convex`: a Convex component named `evoauth` that stores users, accounts, sessions, rate-limit counters and auth events, with `registerRoutes`, `createAuthApi`, `authConfigProvider` and `getEvoIdentity` for the app that installs it.
 - `@evo-auth/react`: `AuthProvider`, the `useAuth`, `useUser` and `useSessions` hooks, the signed-in and signed-out controls, and the `SignIn`, `UserButton` and `UserProfile` components, with a stylesheet.
 
+### Changed
+
+- `UserProfile`'s return markers: a delete, Connect or Disconnect that needs a fresh confirmation with the provider now comes back with `evo_reverified=profile-{nonce}`, matched against the pending action stored in the tab's `sessionStorage` under `evo-auth:profile-pending`, instead of `evo_reverified=delete`, `link.{provider}` or `unlink.{provider}`. The old values open nothing and are removed from the address. The "Connected" line after a link names the account `GET /me` lists as the most recently linked, whatever `evo_connect` names.
+
 ### Upgrade notes
 
 A deployment that holds session rows written before the session sweep existed must add two fields to its session rows before it runs this version. `purgeAt` and `eventsUntil` are new on the component's `sessions` table. Until a release has been cut, nothing runs these steps for you.

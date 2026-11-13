@@ -21,6 +21,7 @@ import {
   makeContext,
   mountWith,
   ok,
+  pendingReturn,
   press,
   refused,
   sessionsReply,
@@ -208,12 +209,12 @@ export const STATES: Readonly<Record<string, (data: StateData) => Promise<Render
   },
 
   "UserProfile, back from reverification": async (data) => {
-    locate("/account?evo_reverified=delete");
+    locate(`/account?${pendingReturn("delete", { me: data.userId ?? "user_a" })}`);
     return profile(data);
   },
 
   "UserProfile, second reverification refusal": async (data) => {
-    locate("/account?evo_reverified=delete");
+    locate(`/account?${pendingReturn("delete", { me: data.userId ?? "user_a" })}`);
     const tab = await profile(data);
     api.current.on("POST", "/account/delete", refused(403, "reverification_required"));
     await focus(q(tab.container, "button.evo-confirm-button"));
@@ -252,7 +253,7 @@ export const STATES: Readonly<Record<string, (data: StateData) => Promise<Render
   },
 
   "UserProfile, back from a connect's reverification": async (data) => {
-    locate(`/account?evo_reverified=link.${data.config.providers[1]?.id}`);
+    locate(`/account?${pendingReturn(`link.${data.config.providers[1]?.id}`, { me: data.userId ?? "user_a" })}`);
     return profile(data);
   },
 
@@ -286,7 +287,7 @@ export const STATES: Readonly<Record<string, (data: StateData) => Promise<Render
   },
 
   "UserProfile, back from a disconnect's reverification": async (data) => {
-    locate(`/account?evo_reverified=unlink.${data.config.providers[1]?.id}`);
+    locate(`/account?${pendingReturn(`unlink.${data.config.providers[1]?.id}`, { me: data.userId ?? "user_a" })}`);
     return profileWithTwo(data);
   },
 
