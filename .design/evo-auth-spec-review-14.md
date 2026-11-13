@@ -302,3 +302,21 @@ The spike of section 5 step 3 is recorded in `docs/spikes/webauthn.md`: both unp
 - **Signature format.** The spike verified raw `r||s` signatures. A WebAuthn ES256 signature arrives DER-encoded, so the conversion from DER is ours and needs its own test vectors.
 
 Author's rating for these rulings: complexity low, confidence 82%. Author's source: Convex custom JWT documentation (docs.convex.dev/auth/advanced/custom-jwt).
+
+## 8. Rulings from drawing the passkey screens (2026-11-13)
+
+The passkey mockups (`PRD/mockups/REQ-0133.html`, `REQ-0135.html`, `REQ-0136.html`) raised four points. The lead gave a default for each and the author's reply, as given: all four stand, with two additions to point 2.
+
+1. **An app admin cannot remove a user's last way to sign in either.** The admin's removal is refused by the same rule as the user's. The plain message points to ban, which is reversible, or delete. If the passkey's device was lost or stolen, a ban cuts it off just as well and can be undone, and an account nobody can sign in to is only good for deleting. Confidence: 85%.
+
+2. **A cancelled browser prompt goes back quietly.** When the user cancels the browser's own passkey prompt (`NotAllowedError`) during sign-in, add or confirm, the card or dialog returns to its normal state with no error box. `NotAllowedError` also covers a timeout and "no passkey on this device", and returning quietly fits those too. A cancel makes no server call, and the challenge cookie simply expires. The red refusal is shown when the server refused a completed ceremony. Two additions:
+   - **Already registered.** The add request sends the user's existing passkey ids as `excludeCredentials`, so the same device is not registered twice. When the browser then throws `InvalidStateError`, a plain message is shown, not a quiet return: "This device already has a passkey for your account."
+   - **Other browser errors.** Anything other than `NotAllowedError` or `InvalidStateError` (for example `SecurityError` from a misconfigured `rpId`, or `NotSupportedError`) gets the generic refusal box. Those are not the user's choice, and staying silent would hide a fault.
+
+   Confidence: 85%.
+
+3. **The default name is "Passkey on Windows"**, from the browser's system the way the Sessions list reads it. React computes it from the user agent and the user can edit it. The server receives only the name the user confirms, and holds it to a length limit with control characters removed. "Passkey" is the fallback when the system cannot be read. Confidence: 85%.
+
+4. **A passkey is offered for every reverified action alike; none is provider-only.** Removing a passkey, deleting the account, disconnecting an account and the admin's ban, unban and delete all go through the one reverify flow that stamps `lastVerifiedAt`. A passkey with user verification is the strongest reverification the product has, stronger than Google's or GitHub's account picker, so refusing it anywhere would weaken that action. Removing a passkey after confirming with that same passkey is fine, because it proves the user holds it. Confidence: 90%.
+
+Author's rating: complexity trivial, confidence 86%. Author's recommendation: `excludeCredentials` in the add options is the one new requirement here; without it the "already has a passkey" message can never appear.
