@@ -220,7 +220,32 @@ describe("the start refusals", () => {
 
   it("keeps the keys out of an endpoint's enumerable members", () => {
     const [endpoint] = readWebhookEndpoints([{ id: "app", url: "https://app.example.com/hook" }], env);
-    expect(JSON.stringify(endpoint)).toBe('{"id":"app","url":"https://app.example.com/hook"}');
+    expect(JSON.stringify(endpoint)).toBe('{"id":"app","url":"https://app.example.com/hook","events":["user.created","user.updated","user.deleted"]}');
     expect(endpoint?.keys).toHaveLength(1);
+  });
+
+  it("gives an endpoint without an events list the three user events, and one with a list exactly its list", () => {
+    const url = "https://app.example.com/hook";
+    const [plain, listed] = readWebhookEndpoints([{ id: "app", url }, { id: "orgs", url, events: ["organization.created", "organizationMembership.deleted"] }], {
+      ...env,
+      EVO_AUTH_WEBHOOK_ORGS_SECRET: secret,
+    });
+    expect(plain?.events).toEqual(["user.created", "user.updated", "user.deleted"]);
+    expect(listed?.events).toEqual(["organization.created", "organizationMembership.deleted"]);
+  });
+
+  it("refuses a bad events list, naming the endpoint and the entry and never the name given", () => {
+    const url = "https://app.example.com/hook";
+    const cases: [unknown, string][] = [
+      [["user.created", "invitation.created"], "webhook endpoint app: events[1] is not a known event type"],
+      [["user.created", "user.created"], "webhook endpoint app: events[1] is listed more than once"],
+      ["user.created", "webhook endpoint app: events must be a list of one or more event type names"],
+      [[], "webhook endpoint app: events must be a list of one or more event type names"],
+      [[1], "webhook endpoint app: events[0] is not a known event type"],
+    ];
+    for (const [events, expected] of cases) {
+      const message = refusal([{ id: "app", url, events }]);
+      expect(message).toBe(expected);
+    }
   });
 });

@@ -85,9 +85,9 @@ describe("loading the server options file", () => {
     ["a host that is not text", `export default { config: {}, database: { path: "a" }, listen: { port: 3000, host: 1 } };`, "listen.host must be a host name or address."],
     ["a public that is not true or false", `export default { config: {}, database: { path: "a" }, listen: { port: 3000, public: "yes" } };`, "listen.public must be true or false."],
     ["trustedProxies that is not a list of strings", `export default { ${valid}, trustedProxies: [1] };`, "trustedProxies must be a list of IP addresses, each a string."],
-    ["webhooks that is not a list", `export default { ${valid}, webhooks: {} };`, "webhooks must be a list of { id, url }."],
+    ["webhooks that is not a list", `export default { ${valid}, webhooks: {} };`, "webhooks must be a list of { id, url, events? }."],
     ["a webhook with no url", `export default { ${valid}, webhooks: [{ id: "app" }] };`, "webhooks[0].url must be a non-empty string."],
-    ["a webhook with a secret member", `export default { ${valid}, webhooks: [{ id: "app", url: "https://a.example", secret: "x" }] };`, "webhooks[0].secret is not an option; the options are id, url."],
+    ["a webhook with a secret member", `export default { ${valid}, webhooks: [{ id: "app", url: "https://a.example", secret: "x" }] };`, "webhooks[0].secret is not an option; the options are id, url, events."],
     ["hooks that are not functions", `export default { ${valid}, hooks: { onUserCreated: "nope" } };`, "hooks.onUserCreated must be a function."],
   ];
   for (const [what, source, message] of wrong) {

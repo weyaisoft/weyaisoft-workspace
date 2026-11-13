@@ -5,8 +5,10 @@
 // context carries and the delivery loop.
 //
 // The writer sits in three places, each inside the operation's transaction: the webhook slot gives user.updated for
-// every operation that writes a user's row or accounts other than creation and deletion, and the app's onUserCreated
-// and onUserDeleted are wrapped to give user.created and user.deleted. A wrapped hook calls the app's own first, with
+// every operation that writes a user's row or accounts other than creation and deletion, and the organisation and
+// membership events (ARC-0089), and the app's onUserCreated and onUserDeleted are wrapped to give user.created and
+// user.deleted. A delivery is written only for an endpoint whose events list takes the type; an endpoint without a list
+// takes the three user events. A wrapped hook calls the app's own first, with
 // the same event, and writes only when it returns, so a hook that throws discards the change and its deliveries
 // alike. onUserUpdated and onSignIn are the app's own, unchanged, so the app's hooks run exactly as they would without
 // webhooks (REQ-0024). With no endpoint, the hooks are the app's and no slot is set.
@@ -60,25 +62,34 @@ export function createWebhooks(options: WebhooksOptions, internals: DeliveryInte
   const loop = createDeliveryLoop(storage, endpoints, logger, internals);
   if (endpoints.length === 0) return Object.freeze({ hooks: Object.freeze(app), loop });
 
-  const ids = Object.freeze(endpoints.map((endpoint) => endpoint.id));
+  const taking = Object.freeze(endpoints.map((endpoint) => ({ id: endpoint.id, events: endpoint.events })));
   const { onUserCreated, onUserDeleted } = app;
   const hooks: Hooks = Object.freeze<Hooks>({
     ...app,
     onUserCreated: async (event) => {
       await onUserCreated?.(event);
-      writeDeliveries(storage, ids, "user.created", event.user);
+      writeDeliveries(storage, taking, { type: "user.created", user: event.user });
     },
     onUserDeleted: async (event) => {
       await onUserDeleted?.(event);
-      writeDeliveries(storage, ids, "user.deleted", event.user);
+      writeDeliveries(storage, taking, { type: "user.deleted", user: event.user });
     },
   });
   const webhookSlot: NonNullable<OperationContext["webhookSlot"]> = (event) => {
-    writeDeliveries(storage, ids, "user.updated", event.user);
+    writeDeliveries(storage, taking, event);
   };
   return Object.freeze({ hooks, webhookSlot, loop });
 }
 
-export { readWebhookEndpoints, readWebhookEndpointsUnsigned, webhookSecretVariables, type WebhookEndpoint, type WebhookEndpointInput } from "./endpoints.js";
+export {
+  DEFAULT_WEBHOOK_EVENT_TYPES,
+  WEBHOOK_EVENT_TYPES,
+  readWebhookEndpoints,
+  readWebhookEndpointsUnsigned,
+  webhookSecretVariables,
+  type WebhookEndpoint,
+  type WebhookEndpointInput,
+  type WebhookEventType,
+} from "./endpoints.js";
 export { redeliverWebhook, type RedeliverOutcome } from "./outbox.js";
 export type { DeliveryLoop, DeliveryStep } from "./delivery.js";

@@ -42,6 +42,12 @@ export function createWebhookReceiver(options: WebhookReceiverOptions): (request
       log(`[webhook] refused: ${error.code}`);
       return json(400, { error: error.code });
     }
+    // This app keeps users only. An endpoint without an events list is sent the three user events; any other type a
+    // listed endpoint is sent is acknowledged and changes nothing.
+    if (event.type !== "user.created" && event.type !== "user.updated" && event.type !== "user.deleted") {
+      log(`[webhook] ${event.type} ignored`);
+      return new Response(null, { status: 204, headers: { "Cache-Control": "no-store" } });
+    }
     // verifyWebhook has checked that webhook-id is present and well formed.
     const deliveryId = request.headers.get("webhook-id") as string;
     const result = table.apply(deliveryId, event, time);

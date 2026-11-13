@@ -36,8 +36,12 @@
 //   operation that issues a token reads it again with sessionOrganization, so a removal or a role change reaches the
 //   next token, and a membership that is gone clears it.
 //
-// Each event carries the organisation's id and the user it is about. No webhook fires and no hook runs. Every time is
-// tx.now(). A wrong argument is a fault in the calling code, never request input, so it throws a TypeError naming the
+// Each event carries the organisation's id and the user it is about. No hook runs. The webhook slot (ARC-0089) is called
+// in the operation that makes the change: organization.created, .updated (name, slug, image or public metadata; a change
+// of memberCount alone is not one) and .deleted, and organizationMembership.created, .updated (a role change) and
+// .deleted, from the helpers that write and delete those rows. Deleting an organisation gives only organization.deleted;
+// deleting a user, through cleanupBatch, gives one organizationMembership.deleted per membership. An invitation has no
+// event. Every time is tx.now(). A wrong argument is a fault in the calling code, never request input, so it throws a TypeError naming the
 // argument, before anything is read; no message quotes a value. Nothing logs.
 
 import type {
@@ -93,6 +97,7 @@ import { recordEvent } from "./audit.js";
 import { activeOrganizationOf } from "./active-organization.js";
 import { sessionIsLive } from "./match.js";
 import { hitRateLimit } from "./ratelimit.js";
+import { membershipDeletedSlot, membershipSlot, organizationDeletedSlot, organizationSlot } from "./webhook-slot.js";
 
 /** The most rows one organizationCleanupBatch run deletes (ARC-0087, ARC-0036). */
 export const ORGANIZATION_CLEANUP_BATCH_SIZE = 1000;
@@ -360,23 +365,46 @@ async function organizationEvent(tx: Transaction, type: AuthEventType, organizat
  * Writes the count after a membership of the organisation was inserted (+1) or deleted (-1) in this operation. An
  * organisation that is gone has no count to keep.
  */
-async function changeCount(tx: Transaction, organizationId: string, delta: 1 | -1): Promise<void> {
+async function changeCount(tx: Transaction, organizationId: string, delta: 1 | -1): Promise<boolean> {
   const row = await tx.get("organizations", organizationId);
-  if (row === null) return;
+  if (row === null) return false;
   await tx.patch("organizations", row._id, { memberCount: row.memberCount + delta });
+  return true;
 }
 
-/** Inserts a membership and adds it to its organisation's count, in the same operation. */
-export async function insertMembership(tx: Transaction, fields: MembershipFields): Promise<string> {
+/** Inserts a membership and adds it to its organisation's count, in the same operation. No event is sent. */
+async function writeMembership(tx: Transaction, fields: MembershipFields): Promise<string> {
   const id = await tx.insert("memberships", fields);
   await changeCount(tx, fields.organizationId, 1);
   return id;
 }
 
-/** Deletes a membership and takes it from its organisation's count, when the organisation still exists. */
-export async function deleteMembership(tx: Transaction, membership: MembershipDoc): Promise<void> {
+/**
+ * Inserts a membership, adds it to its organisation's count and sends `organizationMembership.created`, in the same
+ * operation (ARC-0089).
+ */
+export async function insertMembership(tx: Transaction, fields: MembershipFields): Promise<string> {
+  const id = await writeMembership(tx, fields);
+  await membershipSlot(tx, "insertMembership", "organizationMembership.created", id);
+  return id;
+}
+
+/**
+ * Deletes a membership and takes it from its organisation's count, when the organisation still exists. No event is
+ * sent: an organisation's deletion sends only `organization.deleted`.
+ */
+async function deleteMembershipRow(tx: Transaction, membership: MembershipDoc): Promise<boolean> {
   await tx.delete("memberships", membership._id);
-  await changeCount(tx, membership.organizationId, -1);
+  return changeCount(tx, membership.organizationId, -1);
+}
+
+/**
+ * Deletes a membership, takes it from its organisation's count and sends `organizationMembership.deleted` with the row
+ * as it was (ARC-0089). A membership whose organisation row is already gone sends nothing: the receiver dropped it
+ * with `organization.deleted`.
+ */
+export async function deleteMembership(tx: Transaction, membership: MembershipDoc): Promise<void> {
+  if (await deleteMembershipRow(tx, membership)) await membershipDeletedSlot(tx, membership);
 }
 
 function view(row: OrganizationDoc, withPrivate: boolean): OrganizationView {
@@ -444,9 +472,13 @@ export async function createOrganization(
     privateMetadata: {},
     memberCount: 0,
   });
-  await insertMembership(tx, { organizationId: id, userId: user._id, role: p.creatorRole, createdAt: now, updatedAt: now });
+  const membershipId = await writeMembership(tx, { organizationId: id, userId: user._id, role: p.creatorRole, createdAt: now, updatedAt: now });
   if (by.kind === "member") await hitRateLimit(tx, bucketKey(user._id), p.createLimit.limit, p.createLimit.windowSeconds);
   await organizationEvent(tx, "organization_created", id, user._id, by);
+  // The organisation's event goes first, with its count including the creator, so a receiver has the organisation
+  // before it is given the membership.
+  await organizationSlot(tx, caller, "organization.created", id);
+  await membershipSlot(tx, caller, "organizationMembership.created", membershipId);
   const row = await tx.get("organizations", id);
   if (row === null) throw new Error("createOrganization: the organisation row cannot be read back");
   return { outcome: "created", organization: view(row, by.kind === "app") };
@@ -555,7 +587,10 @@ export async function updateOrganization(
   if (given.name !== undefined && given.name !== row.name) patch.name = given.name;
   if (given.slug !== undefined && given.slug !== row.slug) patch.slug = given.slug;
   if (given.imageUrl !== undefined && given.imageUrl !== row.imageUrl) patch.imageUrl = given.imageUrl;
-  if (Object.keys(patch).length > 0) await tx.patch("organizations", row._id, { ...patch, updatedAt: tx.now() });
+  if (Object.keys(patch).length > 0) {
+    await tx.patch("organizations", row._id, { ...patch, updatedAt: tx.now() });
+    await organizationSlot(tx, caller, "organization.updated", row._id);
+  }
   const updated = await tx.get("organizations", row._id);
   if (updated === null) throw new Error("updateOrganization: the organisation row cannot be read back");
   return { outcome: "updated", organization: view(updated, by.kind === "app") };
@@ -583,6 +618,7 @@ export async function deleteOrganization(
   if (typeof allowed === "string") return allowed === "forbidden" ? FORBIDDEN : NOT_FOUND;
   await tx.delete("organizations", row._id);
   await organizationEvent(tx, "organization_deleted", row._id, by.kind === "member" ? by.userId : undefined, by);
+  await organizationDeletedSlot(tx, row._id);
   await tx.schedule(0, { operation: "organizationCleanupBatch", organizationId: row._id });
   return { outcome: "deleted" };
 }
@@ -599,7 +635,7 @@ export async function organizationCleanupBatch(tx: Transaction, organizationId: 
 
   let left = ORGANIZATION_CLEANUP_BATCH_SIZE;
   const memberships = await tx.query("memberships", "by_organizationId", { eq: [id], limit: left });
-  for (const row of memberships) await deleteMembership(tx, row);
+  for (const row of memberships) await deleteMembershipRow(tx, row);
   left -= memberships.length;
   if (left > 0) {
     const invitations = await tx.query("invitations", "by_organizationId", { eq: [id], limit: left });
@@ -684,6 +720,7 @@ export async function setMemberRole(
   if (!roleHolds(p, newRole, MANAGE_MEMBERSHIPS) && (await wouldLeaveNoManager(tx, membership, p))) return { outcome: "last_manager" };
   await tx.patch("memberships", membership._id, { role: newRole, updatedAt: tx.now() });
   await organizationEvent(tx, "member_role_changed", row._id, membership.userId, by);
+  await membershipSlot(tx, caller, "organizationMembership.updated", membership._id);
   return { outcome: "updated" };
 }
 
@@ -892,6 +929,8 @@ async function setOrganizationMetadata(
   const row = await tx.get("organizations", id);
   if (row === null) return NOT_FOUND;
   await tx.patch("organizations", row._id, { [field]: value, updatedAt: tx.now() });
+  // privateMetadata is in no payload, so only a change to the public one is an organisation update.
+  if (field === "publicMetadata") await organizationSlot(tx, caller, "organization.updated", row._id);
   return { outcome: "updated" };
 }
 

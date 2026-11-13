@@ -5,7 +5,7 @@
 // inside one of its own transactions, so the protocol has one code path. The time comes from the transaction, never
 // from Date.now(), so an adapter's clock is the one source in tests and a Convex mutation supplies its own.
 
-import type { Doc, IndexName, OrganizationDoc, TableFields, TableName, UserDoc } from "./records.js";
+import type { Doc, IndexName, MembershipDoc, OrganizationDoc, TableFields, TableName, UserDoc } from "./records.js";
 
 /** A value an index can hold. A missing optional field sorts before every other value. */
 export type IndexValue = string | number | boolean | undefined;
@@ -109,6 +109,20 @@ export interface StorageSettings {
 }
 
 /**
+ * What the webhook slot receives (ARC-0064, ARC-0089): `user.updated` with the user row, the organisation events with
+ * the organisation row (`organization.deleted` with the id alone, since the row is gone), and the membership events
+ * with the membership row (for `organizationMembership.deleted`, as it was). Each is given after the operation's writes.
+ */
+export type WebhookSlotEvent =
+  | { readonly type: "user.updated"; readonly user: UserDoc }
+  | { readonly type: "organization.created" | "organization.updated"; readonly organization: OrganizationDoc }
+  | { readonly type: "organization.deleted"; readonly organizationId: string }
+  | {
+      readonly type: "organizationMembership.created" | "organizationMembership.updated" | "organizationMembership.deleted";
+      readonly membership: MembershipDoc;
+    };
+
+/**
  * What an operation receives besides the data: its settings, the hooks it runs and, from an adapter that sends signed
  * webhooks, the webhook slot.
  */
@@ -122,7 +136,10 @@ export interface OperationContext {
    * sign-in that changes the user's name, picture or email or the account's login, email or emailVerified, a
    * metadata change, ban, unban, revoke-all, link and unlink, and adding or removing a passkey (ARC-0077). It receives the event type and the user row as it is
    * after the operation's writes, and runs inside the operation like a hook: an error it throws is not caught and
-   * discards the operation's writes.
+   * discards the operation's writes. It is also called, in the operation that makes the change, for each organisation
+   * created, updated (name, slug, image or public metadata) or deleted, and each membership added, changed in role or
+   * removed (ARC-0089); deleting an organisation gives only `organization.deleted`, and deleting a user gives one
+   * `organizationMembership.deleted` per membership.
    */
-  readonly webhookSlot?: (event: { readonly type: "user.updated"; readonly user: UserDoc }) => void | Promise<void>;
+  readonly webhookSlot?: (event: WebhookSlotEvent) => void | Promise<void>;
 }

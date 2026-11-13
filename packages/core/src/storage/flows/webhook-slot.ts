@@ -4,7 +4,12 @@
 // user's accounts, other than creation and deletion, call userUpdatedSlot once after their writes. With no slot set it
 // reads and writes nothing, so an adapter that sets none (the in-memory adapter, Convex) sees each flow behave exactly
 // as before. The slot is not one of the app's hooks: calling it never calls onUserUpdated, nor the other way round.
+//
+// Organisations and memberships (ARC-0089) reach the same slot through organizationSlot, organizationDeletedSlot and
+// membershipSlot. They are called by the helpers that write and delete those rows (flows/organizations.ts), so no
+// path changes a row without its event. An invitation has no event: an accepted one is a membership created.
 
+import type { MembershipDoc } from "../records.js";
 import type { Transaction } from "../transaction.js";
 
 /**
@@ -17,4 +22,52 @@ export async function userUpdatedSlot(tx: Transaction, caller: string, userId: s
   const user = await tx.get("users", userId);
   if (user === null) throw new Error(`${caller}: the user row cannot be read back`);
   await slot({ type: "user.updated", user });
+}
+
+/**
+ * Hands the slot, when set, `organization.created` or `organization.updated` with the organisation row read back after
+ * the operation's writes. An error the slot throws is not caught.
+ */
+export async function organizationSlot(
+  tx: Transaction,
+  caller: string,
+  type: "organization.created" | "organization.updated",
+  organizationId: string,
+): Promise<void> {
+  const slot = tx.webhookSlot;
+  if (slot === undefined) return;
+  const organization = await tx.get("organizations", organizationId);
+  if (organization === null) throw new Error(`${caller}: the organisation row cannot be read back`);
+  await slot({ type, organization });
+}
+
+/** Hands the slot, when set, `organization.deleted` with the id of the organisation whose row was just deleted. */
+export async function organizationDeletedSlot(tx: Transaction, organizationId: string): Promise<void> {
+  const slot = tx.webhookSlot;
+  if (slot === undefined) return;
+  await slot({ type: "organization.deleted", organizationId });
+}
+
+/**
+ * Hands the slot, when set, `organizationMembership.created` or `.updated` with the membership row read back after the
+ * operation's writes. An error the slot throws is not caught.
+ */
+export async function membershipSlot(
+  tx: Transaction,
+  caller: string,
+  type: "organizationMembership.created" | "organizationMembership.updated",
+  membershipId: string,
+): Promise<void> {
+  const slot = tx.webhookSlot;
+  if (slot === undefined) return;
+  const membership = await tx.get("memberships", membershipId);
+  if (membership === null) throw new Error(`${caller}: the membership row cannot be read back`);
+  await slot({ type, membership });
+}
+
+/** Hands the slot, when set, `organizationMembership.deleted` with the membership row as it was before it was deleted. */
+export async function membershipDeletedSlot(tx: Transaction, membership: MembershipDoc): Promise<void> {
+  const slot = tx.webhookSlot;
+  if (slot === undefined) return;
+  await slot({ type: "organizationMembership.deleted", membership });
 }

@@ -10,15 +10,14 @@ import { statSync } from "node:fs";
 import { dirname, isAbsolute, relative, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
+import type { WebhookEndpointInput } from "../webhooks/index.js";
 import { Refusal } from "./refusal.js";
 
 /** The options file's default name, in the project folder; init --server writes it and --options names another. */
 export const OPTIONS_FILE = "evo-auth.server.mjs";
 
-export interface WebhookEndpoint {
-  readonly id: string;
-  readonly url: string;
-}
+/** One endpoint of the file's webhooks: id, url and the optional events list, whose rules are checked where the endpoints are read. */
+export type WebhookEndpoint = WebhookEndpointInput;
 
 /** The default export of the options file. */
 export interface ServerOptions {
@@ -91,10 +90,10 @@ function checkShape(value: unknown, problem: (message: string) => Refusal): Serv
     }
   }
   if (webhooks !== undefined) {
-    if (!Array.isArray(webhooks)) throw problem("webhooks must be a list of { id, url }.");
+    if (!Array.isArray(webhooks)) throw problem("webhooks must be a list of { id, url, events? }.");
     webhooks.forEach((endpoint: unknown, index) => {
-      if (!isPlain(endpoint)) throw problem(`webhooks[${index}] must be { id, url }.`);
-      onlyMembers(endpoint, ["id", "url"], `webhooks[${index}]`, problem);
+      if (!isPlain(endpoint)) throw problem(`webhooks[${index}] must be { id, url, events? }.`);
+      onlyMembers(endpoint, ["id", "url", "events"], `webhooks[${index}]`, problem);
       for (const name of ["id", "url"]) {
         if (typeof endpoint[name] !== "string" || endpoint[name] === "") throw problem(`webhooks[${index}].${name} must be a non-empty string.`);
       }

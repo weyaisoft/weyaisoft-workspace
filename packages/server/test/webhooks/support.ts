@@ -10,7 +10,7 @@ import type { AddressInfo } from "node:net";
 import type { Hooks, OperationContext, SignInProfile, Storage } from "@evo-auth/core/storage";
 import { defaultStorageSettings } from "@evo-auth/core/testing";
 import type { SqliteAdapter } from "../../src/storage/adapter.js";
-import { createWebhooks, readWebhookEndpoints, type Webhooks } from "../../src/webhooks/index.js";
+import { createWebhooks, readWebhookEndpoints, type WebhookEventType, type Webhooks } from "../../src/webhooks/index.js";
 import { closeAfter, secondConnection } from "../storage/support.js";
 
 /** A new endpoint secret: whsec_ and the base64 of 32 random bytes. It lives only in the test's memory. */
@@ -91,7 +91,7 @@ export async function startReceiver(): Promise<Receiver> {
 /** The server's webhooks over `adapter` for endpoints given as id, URL and secrets; the loop is stopped after the test. */
 export function webhooksOver(
   adapter: SqliteAdapter,
-  endpoints: readonly { readonly id: string; readonly url: string; readonly secret: string; readonly previous?: string }[],
+  endpoints: readonly { readonly id: string; readonly url: string; readonly secret: string; readonly previous?: string; readonly events?: readonly WebhookEventType[] }[],
   hooks: Hooks = {},
   events: string[] = [],
   timeoutMs?: number,
@@ -102,7 +102,7 @@ export function webhooksOver(
     if (endpoint.previous !== undefined) env[`EVO_AUTH_WEBHOOK_${endpoint.id.toUpperCase()}_SECRET_PREVIOUS`] = endpoint.previous;
   }
   const read = readWebhookEndpoints(
-    endpoints.map(({ id, url }) => ({ id, url })),
+    endpoints.map(({ id, url, events }) => (events === undefined ? { id, url } : { id, url, events })),
     env,
   );
   const webhooks = createWebhooks({ storage: adapter, endpoints: read, hooks, logger: (event) => void events.push(event) }, timeoutMs === undefined ? {} : { timeoutMs });

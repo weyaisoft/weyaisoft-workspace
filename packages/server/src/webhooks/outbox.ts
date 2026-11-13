@@ -6,16 +6,26 @@
 // delivery loop of a running server sends the rows, so a command-line write leaves them for it.
 //
 // The body is the event exactly as it is sent and signed: { "type", "timestamp", "data" }, the timestamp being the
-// operation's time in milliseconds, and data { "user": <the server API's view of the user> }, or { "id" } for
-// user.deleted.
+// operation's time in milliseconds, and data { "user": <the server API's view of the user> } for the user events, or
+// { "id" } for user.deleted; { "organization": <the organisation without privateMetadata> } or, for
+// organization.deleted, { "id" }; and { "membership": { organizationId, userId, role, createdAt, updatedAt } } for the
+// membership events (ARC-0089). A delivery row is written only for an endpoint whose events list takes the type.
 
 import { randomBytes } from "node:crypto";
-import { toAuthApiUser, type UserDoc } from "@evo-auth/core/storage";
+import { toAuthApiUser, type OperationContext, type OrganizationDoc, type UserDoc } from "@evo-auth/core/storage";
 import type { SqliteAdapter } from "../storage/adapter.js";
 import { WEBHOOK_DELIVERIES_TABLE, quoted } from "../storage/schema.js";
+import type { WebhookEndpoint } from "./endpoints.js";
 
-/** The three events a webhook carries. */
-export type WebhookEventType = "user.created" | "user.updated" | "user.deleted";
+export type { WebhookEventType } from "./endpoints.js";
+
+/**
+ * A change to write deliveries for: what the webhook slot is given, and the two user events the app's hooks give
+ * (user.created and user.deleted, with the user row).
+ */
+export type OutboxEvent =
+  | Parameters<NonNullable<OperationContext["webhookSlot"]>>[0]
+  | { readonly type: "user.created" | "user.deleted"; readonly user: UserDoc };
 
 /** A delivery's state: pending until delivered or given up as failed. */
 export type DeliveryState = "pending" | "delivered" | "failed";
@@ -24,10 +34,45 @@ const TABLE = quoted(WEBHOOK_DELIVERIES_TABLE);
 
 const INSERT = `INSERT INTO ${TABLE} ("id", "endpointId", "type", "body", "nextAttemptAt", "attempts", "state") VALUES (?, ?, ?, ?, ?, 0, 'pending')`;
 
-/** The body of an event about `user` at `timestamp`, as it is stored, signed and sent. */
-export function eventBody(type: WebhookEventType, user: UserDoc, timestamp: number): string {
-  const data = type === "user.deleted" ? { id: user._id } : { user: toAuthApiUser(user) };
-  return JSON.stringify({ type, timestamp, data });
+/** An organisation as a payload carries it: every member of the server API's view except privateMetadata. */
+function organizationData(row: OrganizationDoc): object {
+  return {
+    id: row._id,
+    name: row.name,
+    slug: row.slug,
+    imageUrl: row.imageUrl,
+    createdBy: row.createdBy,
+    createdAt: row.createdAt,
+    updatedAt: row.updatedAt,
+    memberCount: row.memberCount,
+    publicMetadata: row.publicMetadata,
+  };
+}
+
+function eventData(event: OutboxEvent): object {
+  switch (event.type) {
+    case "user.deleted":
+      return { id: event.user._id };
+    case "user.created":
+    case "user.updated":
+      return { user: toAuthApiUser(event.user) };
+    case "organization.created":
+    case "organization.updated":
+      return { organization: organizationData(event.organization) };
+    case "organization.deleted":
+      return { id: event.organizationId };
+    case "organizationMembership.created":
+    case "organizationMembership.updated":
+    case "organizationMembership.deleted": {
+      const { organizationId, userId, role, createdAt, updatedAt } = event.membership;
+      return { membership: { organizationId, userId, role, createdAt, updatedAt } };
+    }
+  }
+}
+
+/** The body of an event at `timestamp`, as it is stored, signed and sent. */
+export function eventBody(event: OutboxEvent, timestamp: number): string {
+  return JSON.stringify({ type: event.type, timestamp, data: eventData(event) });
 }
 
 /** A delivery's id, its webhook-id: 16 random bytes as base64url, so it holds no full stop. */
@@ -36,14 +81,16 @@ function deliveryId(): string {
 }
 
 /**
- * Writes one pending delivery of the event per endpoint, due at once, inside the operation running now. It throws, and
- * the operation is rolled back, when it is called outside an operation of `storage`.
+ * Writes one pending delivery of the event per endpoint that takes its type, due at once, inside the operation running
+ * now. With no such endpoint it writes nothing. It throws, and the operation is rolled back, when it is called outside
+ * an operation of `storage`.
  */
-export function writeDeliveries(storage: SqliteAdapter, endpointIds: readonly string[], type: WebhookEventType, user: UserDoc): void {
-  if (endpointIds.length === 0) return;
+export function writeDeliveries(storage: SqliteAdapter, endpoints: readonly Pick<WebhookEndpoint, "id" | "events">[], event: OutboxEvent): void {
+  const taking = endpoints.filter((endpoint) => endpoint.events.includes(event.type));
+  if (taking.length === 0) return;
   storage.writeInOperation((tables, now) => {
-    const body = eventBody(type, user, now);
-    for (const endpointId of endpointIds) tables.run(INSERT, [deliveryId(), endpointId, type, body, now]);
+    const body = eventBody(event, now);
+    for (const endpoint of taking) tables.run(INSERT, [deliveryId(), endpoint.id, event.type, body, now]);
   });
 }
 

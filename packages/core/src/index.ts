@@ -83,4 +83,4 @@ export { AuthError, ERROR_CODES } from "./errors/index.js";
 export type { ErrorCode } from "./errors/index.js";
 
 export { WebhookError, verifyWebhook } from "./webhooks/index.js";
-export type { SignedDeliveryInput, UserChangeEvent } from "./webhooks/index.js";
+export type { OrganizationChangeEvent, SignedDeliveryInput, UserChangeEvent, WebhookEvent, WebhookMembership, WebhookOrganization } from "./webhooks/index.js";

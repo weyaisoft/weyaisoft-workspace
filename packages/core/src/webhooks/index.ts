@@ -12,7 +12,7 @@
 // A body is never parsed before its signature passes, so a forged body is refused as a signature failure whatever it
 // holds. No message carries a secret, a signature, the body or a header's value.
 
-import type { AuthApiUser } from "../api/index.js";
+import type { AuthApiMembership, AuthApiOrganization, AuthApiUser } from "../api/index.js";
 import { base64urlDecode, base64urlEncode, isUint8Array, utf8, type Bytes } from "../crypto/encoding.js";
 import { hmacSha256, importHmacKey, timingSafeEqual } from "../crypto/digest.js";
 import type { Metadata } from "../storage/index.js";
@@ -56,7 +56,7 @@ type WebhookErrorCode =
   | "timestamp_out_of_range"
   /** No v1 signature in the header matches any listed secret. */
   | "no_matching_signature"
-  /** The signature passed but the body is not UTF-8 JSON holding one of the three events. */
+  /** The signature passed but the body is not UTF-8 JSON holding one of the nine events. */
   | "invalid_body";
 
 /**
@@ -97,6 +97,32 @@ export type UserChangeEvent<PublicMeta extends Metadata = Metadata, PrivateMeta 
       readonly data: { readonly user: AuthApiUser<PublicMeta, PrivateMeta> };
     }
   | { readonly type: "user.deleted"; readonly timestamp: number; readonly data: { readonly id: string } };
+
+/** An organisation as a webhook carries it: the server API's view without privateMetadata, which no payload holds. */
+export type WebhookOrganization = Omit<AuthApiOrganization, "privateMetadata">;
+
+/** A membership as a webhook carries it: organizationId, userId, role and the two times; for a deletion, as it was. */
+export type WebhookMembership = Omit<AuthApiMembership, "displayName" | "avatarUrl">;
+
+/**
+ * A verified delivery of an organisation event, sent only to an endpoint whose events list names it: the organisation
+ * created or updated, its id once deleted, and a membership created, updated (its role changed) or deleted. An
+ * accepted invitation is `organizationMembership.created`; there are no invitation events. `timestamp` is the time of
+ * the change in milliseconds since the epoch.
+ */
+export type OrganizationChangeEvent =
+  | { readonly type: "organization.created" | "organization.updated"; readonly timestamp: number; readonly data: { readonly organization: WebhookOrganization } }
+  | { readonly type: "organization.deleted"; readonly timestamp: number; readonly data: { readonly id: string } }
+  | {
+      readonly type: "organizationMembership.created" | "organizationMembership.updated" | "organizationMembership.deleted";
+      readonly timestamp: number;
+      readonly data: { readonly membership: WebhookMembership };
+    };
+
+/** Any event verifyWebhook returns: the three user events and the six organisation events. */
+export type WebhookEvent<PublicMeta extends Metadata = Metadata, PrivateMeta extends Metadata = Metadata> =
+  | UserChangeEvent<PublicMeta, PrivateMeta>
+  | OrganizationChangeEvent;
 
 function refuse(code: WebhookErrorCode, message: string): never {
   throw new WebhookError(code, message);
@@ -194,7 +220,7 @@ function concat(head: Uint8Array, tail: Uint8Array): Bytes {
   return out;
 }
 
-const BAD_BODY = "verifyWebhook: the body is not a user.created, user.updated or user.deleted event";
+const BAD_BODY = "verifyWebhook: the body is not one of the user or organisation events a webhook carries";
 
 function badBody(): never {
   return refuse("invalid_body", BAD_BODY);
@@ -231,8 +257,28 @@ function readUser(value: unknown): AuthApiUser {
   };
 }
 
-/** The parsed body as one of the three events; members the events do not name are left out. */
-function readEvent(text: string): UserChangeEvent {
+const isText = (value: unknown): value is string => typeof value === "string" && value.length > 0;
+
+/** The organisation of an organization.created or organization.updated event, field by field; no privateMetadata. */
+function readOrganization(value: unknown): WebhookOrganization {
+  if (!isRecord(value)) return badBody();
+  const { id, name, slug, imageUrl, createdBy, createdAt, updatedAt, memberCount, publicMetadata } = value;
+  if (!isText(id) || typeof name !== "string" || typeof slug !== "string" || !isText(createdBy)) return badBody();
+  if (imageUrl !== null && typeof imageUrl !== "string") return badBody();
+  if (!isTime(createdAt) || !isTime(updatedAt) || !isTime(memberCount)) return badBody();
+  return { id, name, slug, imageUrl, createdBy, createdAt, updatedAt, memberCount, publicMetadata: readMetadata(publicMetadata) };
+}
+
+/** The membership of an organizationMembership event, field by field. */
+function readMembership(value: unknown): WebhookMembership {
+  if (!isRecord(value)) return badBody();
+  const { organizationId, userId, role, createdAt, updatedAt } = value;
+  if (!isText(organizationId) || !isText(userId) || !isText(role) || !isTime(createdAt) || !isTime(updatedAt)) return badBody();
+  return { organizationId, userId, role, createdAt, updatedAt };
+}
+
+/** The parsed body as one of the nine events; members the events do not name are left out. */
+function readEvent(text: string): WebhookEvent {
   let parsed: unknown;
   try {
     parsed = JSON.parse(text);
@@ -247,6 +293,15 @@ function readEvent(text: string): UserChangeEvent {
     if (typeof id !== "string" || id.length === 0) return badBody();
     return { type, timestamp, data: { id } };
   }
+  if (type === "organization.created" || type === "organization.updated") return { type, timestamp, data: { organization: readOrganization(data.organization) } };
+  if (type === "organization.deleted") {
+    const id = data.id;
+    if (!isText(id)) return badBody();
+    return { type, timestamp, data: { id } };
+  }
+  if (type === "organizationMembership.created" || type === "organizationMembership.updated" || type === "organizationMembership.deleted") {
+    return { type, timestamp, data: { membership: readMembership(data.membership) } };
+  }
   return badBody();
 }
 
@@ -255,9 +310,11 @@ function readEvent(text: string): UserChangeEvent {
  * arguments or a secret are malformed, a header is missing or malformed, the timestamp is more than five minutes from
  * `now` either way (exactly five minutes passes), no v1 signature in webhook-signature is the base64 HMAC-SHA256 of
  * "{webhook-id}.{webhook-timestamp}.{body}" under any listed secret, or, after that passes, the body is not a
- * user.created, user.updated or user.deleted event. Signatures of another version, such as v1a, are skipped.
+ * user.created, user.updated, user.deleted, organization.created, organization.updated, organization.deleted,
+ * organizationMembership.created, organizationMembership.updated or organizationMembership.deleted event. Signatures
+ * of another version, such as v1a, are skipped.
  */
-export async function verifyWebhook(input: SignedDeliveryInput): Promise<UserChangeEvent> {
+export async function verifyWebhook(input: SignedDeliveryInput): Promise<WebhookEvent> {
   if (!isPlainObject(input)) return refuse("invalid_argument", "verifyWebhook: the input must be an object of secrets, headers, body and now");
   for (const key of Reflect.ownKeys(input)) {
     if (!INPUT_KEYS.has(key)) refuse("invalid_argument", "verifyWebhook: the input may hold only secrets, headers, body and now");
