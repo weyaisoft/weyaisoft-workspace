@@ -86,6 +86,36 @@ test('a preview raises no signal or layout box into the live session; Escape lea
   await waitFor(async () => { await frames(); expect([...raised].sort()).toEqual([`layout.box ${TEXT}`, `signal.moved ${TEXT}`]) })
 })
 
+test('an input used while a preview shows sends nothing to the live session; with the preview cleared it does', async () => {
+  const fake = fakeStore({ image: structuredClone(cas), revision: 3 })
+  vi.stubGlobal('fetch', vi.fn(async (input: RequestInfo | URL, init?: RequestInit) =>
+    String(input).endsWith('.wasm') ? new Response(module) : fake.fetch(input, init)))
+  const entered: string[] = []
+  const bar: BarRuntime = { ready: true, hasBindings: false, has: id => id === 'cas.bar.bottom', draw() {}, isOpen: () => true, setOpen() {},
+    errorFor: () => undefined, popOut: () => undefined, floating: () => false, hasPopOut: () => false, menuEntry() {},
+    ...machineStub(), token: () => undefined, raise: () => true,
+    enter: (id, value) => { entered.push(`${id} ${String(value)}`); return undefined } }
+  const store: FoldStore = { address, revision: 3, rows: [], values: await loadStoredValues(address, fake.fetch), refresh: vi.fn(async () => undefined) }
+  const view = render(<ImageView image={withStoredValues(compiled, [...store.values ?? []], PROFILE).image} compiled={compiled} store={store}
+    barRuntime={bar} pageId="cas.pages.tally" />)
+  const command = within(view.container.querySelector<HTMLElement>('[data-capsule-id="cas.bar.bottom.command"]')!).getByRole('combobox')
+  const status = () => command.getAttribute('aria-describedby')?.split(' ').map(id => document.getElementById(id)?.textContent).join(' ')
+  const group = () => within(view.container.querySelector<HTMLElement>('[data-capsule-id="cas.pages.tally.add.group"]')!).getByRole('textbox')
+  const send = (text: string) => { fireEvent.change(group(), { target: { value: text } }); fireEvent.keyDown(group(), { key: 'Enter' }) }
+  fireEvent.change(command, { target: { value: ' ' } }); fireEvent.change(command, { target: { value: '' } })
+  await waitFor(() => {
+    fireEvent.change(command, { target: { value: `${TEXT} set setting behaviour.signal_visible value true` } })
+    expect(status()).toContain('Preview')
+  })
+  send('4')
+  expect(entered).toEqual([])
+  fireEvent.keyDown(command, { key: 'Escape' })
+  fireEvent.keyDown(command, { key: 'Escape' })
+  await waitFor(() => expect(command).toHaveValue(''))
+  send('4')
+  expect(entered).toEqual(['cas.pages.tally.add.group 4'])
+})
+
 test('a capsule only the preview draws starts no machine in the live session; once saved it does', async () => {
   // The live world has the home page's text hidden.
   const fake = fakeStore({ image: structuredClone(cas), revision: 3, values: [stored(TEXT, 'placement.shown', 'personal', false)] })
