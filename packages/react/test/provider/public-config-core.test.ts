@@ -1,6 +1,6 @@
 // trace: BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0029 BRN-0031 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 REQ-0027 REQ-0043 REQ-0047 REQ-0090 ARC-0018 IMP-0018 TST-0017
 // TST-0017's pairing of the two packages: what @evo-auth/core's publicConfig returns, as a type and as run-time data,
-// against this package's own PublicConfig and its strict check. The type half runs the TypeScript compiler (hidden)
+// against this package's own PublicConfig and its check. The type half runs the TypeScript compiler (hidden)
 // over fixtures: one must compile clean, and two must fail, one where core adds a field and one where it drops a
 // field, so the check is not vacuous in either direction.
 // @vitest-environment node
@@ -63,7 +63,7 @@ describe("core's PublicConfig type and React's", () => {
   }, 180_000);
 });
 
-describe("core's publicConfig output through React's strict check", () => {
+describe("core's publicConfig output through React's check", () => {
   const configs: readonly [string, Record<string, unknown>][] = [
     ["the default config", { publicUrl: "https://app.example.com/auth" }],
     ["the development cookie mode", { publicUrl: "http://localhost:3000/auth", cookies: { devMode: true } }],
@@ -77,8 +77,13 @@ describe("core's publicConfig output through React's strict check", () => {
     expect(checked.providers).toEqual([{ id: "github", label: "GitHub" }]);
   });
 
-  it("refuses the same output with one more field, so the strict check is the one doing the work", () => {
+  it("accepts the same output with one more field and returns it without that field", () => {
     const given = publicConfig(validateConfig({ publicUrl: "https://app.example.com/auth", providers: [github()] }));
-    expect(() => checkPublicConfig({ ...given, publicUrl: "https://app.example.com/auth" })).toThrow("publicConfig.publicUrl");
+    expect(checkPublicConfig({ ...given, publicUrl: "https://app.example.com/auth" })).toEqual(given);
+  });
+
+  it("refuses the same output with a field missing, so the check is the one doing the work", () => {
+    const { basePath: _basePath, ...rest } = publicConfig(validateConfig({ publicUrl: "https://app.example.com/auth", providers: [github()] }));
+    expect(() => checkPublicConfig(rest)).toThrow("publicConfig.basePath");
   });
 });

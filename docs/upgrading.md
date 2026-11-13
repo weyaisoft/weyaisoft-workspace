@@ -9,6 +9,8 @@ EVO_AUTH follows [semantic versioning](https://semver.org), starting at 0.1.0.
 
 Before 1.0.0 a minor version may contain breaking changes. Every breaking change is listed under its version in `CHANGELOG.md`, with the steps to upgrade. Read the entries between the version you run and the version you are moving to before you upgrade.
 
+The access-token verifier and `@evo-auth/react` ignore fields they do not know: a claim in an access token, and a field of `publicConfig` or of one of its provider entries. So you can deploy a newer server before the apps that read its tokens and its public config, and upgrade those apps afterwards.
+
 ## Changes to the component's tables
 
 The Convex component keeps users, accounts, sessions, rate-limit counters, cleanup jobs and auth events in its own tables. A change to those tables is one of two things:

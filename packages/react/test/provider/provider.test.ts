@@ -1266,7 +1266,6 @@ describe("props", () => {
 
   it.each([
     ["a missing field", (({ basePath: _b, ...rest }) => rest)(CONFIG), "publicConfig.basePath"],
-    ["an extra field", { ...CONFIG, appId: "unexpected-value" }, "publicConfig.appId"],
     ["a relative basePath", { ...CONFIG, basePath: "api/auth" }, "publicConfig.basePath"],
     ["a basePath with a trailing slash", { ...CONFIG, basePath: "/api/auth/" }, "publicConfig.basePath"],
     ["a basePath with a dot segment", { ...CONFIG, basePath: "/api/../auth" }, "publicConfig.basePath"],
@@ -1275,7 +1274,6 @@ describe("props", () => {
     ["another cookie's name", { ...CONFIG, uatCookieName: "evo_session" }, "publicConfig.uatCookieName"],
     ["a marker name of another form", { ...CONFIG, loopGuardParam: "evo_guard" }, "publicConfig.loopGuardParam"],
     ["providers that are not a list", { ...CONFIG, providers: { github: "GitHub" } }, "publicConfig.providers"],
-    ["a provider with an extra field", { ...CONFIG, providers: [{ id: "github", label: "GitHub", clientId: "x" }] }, "publicConfig.providers[0].clientId"],
     ["a provider id of another form", { ...CONFIG, providers: [{ id: "Git Hub", label: "GitHub" }] }, "publicConfig.providers[0].id"],
     ["an empty provider label", { ...CONFIG, providers: [{ id: "github", label: "" }] }, "publicConfig.providers[0].label"],
   ])("publicConfig with %s is refused with a TypeError naming the field", (_label, publicConfig, field) => {

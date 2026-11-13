@@ -1,0 +1,60 @@
+// trace: BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0017 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0029 BRN-0031 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 BRN-0067 BRN-0068 BRN-0069 BRN-0070 BRN-0071 BRN-0072 BRN-0073 BRN-0074 BRN-0075 BRN-0076 BRN-0077 BRN-0082 BRN-0083 BRN-0094 BRN-0095 BRN-0097 BRN-0098 REQ-0125 TST-0121
+// TST-0121, React's half: checkPublicConfig accepts a publicConfig carrying a top-level field or a provider-entry member
+// it does not know, returns a frozen copy of the known fields only, and still refuses a missing known field by name.
+// The provider renders with such a publicConfig and passes on the known fields alone.
+
+import { createElement } from "react";
+import { renderToString } from "react-dom/server";
+import { describe, expect, it } from "vitest";
+
+import { checkPublicConfig } from "../../src/provider/config.js";
+import { AuthProvider, type AuthProviderProps, useAuthContext } from "../../src/provider/index.js";
+import { CONFIG } from "./fakes.js";
+
+const NEWER = {
+  ...CONFIG,
+  passkeys: { enabled: true },
+  providers: [
+    { id: "github", label: "GitHub", icon: "github.svg" },
+    { id: "acme-sso", label: "Acme", kind: "oidc", order: 2 },
+  ],
+};
+
+describe("TST-0121: fields the package does not know", () => {
+  it("are accepted at the top level and in a provider entry, and left out of the frozen copy", () => {
+    const checked = checkPublicConfig(NEWER);
+    expect(checked).toEqual({
+      ...CONFIG,
+      providers: [
+        { id: "github", label: "GitHub" },
+        { id: "acme-sso", label: "Acme" },
+      ],
+    });
+    expect(Object.keys(checked)).not.toContain("passkeys");
+    expect(Object.isFrozen(checked)).toBe(true);
+    expect(Object.isFrozen(checked.providers)).toBe(true);
+    for (const provider of checked.providers) {
+      expect(Object.keys(provider)).toEqual(["id", "label"]);
+      expect(Object.isFrozen(provider)).toBe(true);
+    }
+  });
+
+  it("do not stop a missing or malformed known field being refused by name", () => {
+    const { basePath: _basePath, ...missing } = NEWER;
+    expect(() => checkPublicConfig(missing)).toThrow(new TypeError("AuthProvider: publicConfig.basePath must be one or more /segments with no trailing /, as the server config has it"));
+    const badEntry = { ...NEWER, providers: [{ id: "Git Hub", label: "GitHub", icon: "github.svg" }] };
+    expect(() => checkPublicConfig(badEntry)).toThrow("publicConfig.providers[0].id");
+  });
+
+  it("let the provider render and reach its children as the known fields only", () => {
+    let seen: unknown;
+    function Probe(): null {
+      seen = useAuthContext().publicConfig;
+      return null;
+    }
+    const props = { publicConfig: NEWER, initialState: { state: "signed-out" } } as unknown as AuthProviderProps;
+    renderToString(createElement(AuthProvider, props, createElement(Probe)));
+    expect(seen).toEqual(checkPublicConfig(NEWER));
+    expect(Object.keys(seen as object)).not.toContain("passkeys");
+  });
+});
