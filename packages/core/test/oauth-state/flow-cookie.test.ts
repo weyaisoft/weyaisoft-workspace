@@ -15,7 +15,9 @@ import {
   type FlowContext,
   type OpenFlowResult,
   openFlow,
+  openRerun,
   sealFlow,
+  sealRerun,
 } from "../../src/oauth/flow-cookie.js";
 
 const fn = (): undefined => undefined;
@@ -391,5 +393,94 @@ describe("TST-0048 sealed sign-in cookie", () => {
     expect(imports.sort()).toEqual(["../crypto/digest.js", "../crypto/seal.js", "../errors/index.js"]);
     expect(sealFlow.length).toBe(2);
     expect(openFlow.length).toBe(3);
+  });
+});
+
+describe("TST-0048 the hub's rerun in the sealed sign-in cookie", () => {
+  const back = "/auth/oidc/authorize?response_type=code&client_id=https%3A%2F%2Fnotes.example.net&state=s";
+
+  it("a reverify attempt carries rerunStartedAt sealed and opens with it; other attempts open without the member", async () => {
+    const attempt = { ...reverify(), rerunStartedAt: START_MS - 5 };
+    const opened = await openFlow(ctx, await sealFlow(ctx, attempt), attempt.state);
+    expect(opened).toEqual({ ok: true, attempt: { ...attempt, exp: START_S + 600 } });
+    for (const plain of [reverify(), { ...reverify(), rerunStartedAt: null }]) {
+      const result = await openFlow(ctx, await sealFlow(ctx, plain), plain.state);
+      expect(result.ok && Object.hasOwn(result.attempt, "rerunStartedAt")).toBe(false);
+    }
+  });
+
+  it("sealFlow refuses rerunStartedAt outside a reverification or not whole milliseconds, and openFlow refuses such a payload", async () => {
+    for (const bad of [
+      { ...signIn(), rerunStartedAt: START_MS },
+      { ...reverify(), intent: "link" as const, rerunStartedAt: START_MS },
+      { ...reverify(), rerunStartedAt: -1 },
+      { ...reverify(), rerunStartedAt: 1.5 },
+      { ...reverify(), rerunStartedAt: "1" as unknown as number },
+    ]) {
+      await expect(sealFlow(ctx, bad)).rejects.toThrow(/rerunStartedAt/);
+    }
+    const good = { ...reverify(), sessionId: newSessionId(), exp: START_S + 600 };
+    for (const shape of [
+      { ...good, intent: "signin", sessionId: null, rerunStartedAt: START_MS },
+      { ...good, rerunStartedAt: -1 },
+      { ...good, rerunStartedAt: null },
+      { ...good, rerunStartedAt: String(START_MS) },
+      { ...good, rerunStartedAt: START_MS, extra: 1 },
+    ]) {
+      await expectRefused(await sealRaw(shape), good.state);
+    }
+    expect((await openFlow(ctx, await sealRaw({ ...good, rerunStartedAt: START_MS }), good.state)).ok).toBe(true);
+  });
+
+  it("a pending rerun opens to its way back and start within its life, and never after it", async () => {
+    const value = await sealRerun(ctx, { redirect: back, startedAt: START_MS });
+    expect(value.startsWith(`${START_S + 600}.`)).toBe(true);
+    expect(value.includes("notes")).toBe(false);
+    expect(await openRerun(ctxAt(START_MS + 599_000), value)).toEqual({ redirect: back, startedAt: START_MS });
+    expect(await openRerun(ctxAt((START_S + 600) * 1000), value)).toBeNull();
+  });
+
+  it("a pending rerun and an attempt never open as each other, and a tampered, foreign-key or renamed value opens as nothing", async () => {
+    const rerun = await sealRerun(ctx, { redirect: back, startedAt: START_MS });
+    const attempt = reverify();
+    const sealedAttempt = await sealFlow(ctx, attempt);
+    expect(await openRerun(ctx, sealedAttempt)).toBeNull();
+    await expectRefused(rerun, attempt.state);
+    expect(await openRerun(ctx, flipSealedChar(rerun, 5))).toBeNull();
+    expect(await openRerun(ctxAt(START_MS, { key: await deriveOAuthFlowKey(randomBytes(32)) }), rerun)).toBeNull();
+    expect(await openRerun(ctxAt(START_MS, { cookieName: "__Host-other" }), rerun)).toBeNull();
+    expect(await openRerun(ctx, `${START_S + 6000}${rerun.slice(rerun.indexOf("."))}`)).toBeNull();
+    for (const value of [undefined, null, 7, "", ".", "x.y", `${START_S + 600}`]) expect(await openRerun(ctx, value)).toBeNull();
+  });
+
+  it("refuses a pending rerun payload of any other shape", async () => {
+    const exp = START_S + 600;
+    const raw = async (payload: unknown): Promise<string> => `${exp}.${await seal(key, `${jar.names.oauth}#rerun`, JSON.stringify(payload))}`;
+    const good = { redirect: back, startedAt: START_MS, exp };
+    expect(await openRerun(ctx, await raw(good))).toEqual({ redirect: back, startedAt: START_MS });
+    for (const shape of [
+      { ...good, extra: 1 },
+      { redirect: back, startedAt: START_MS },
+      { ...good, redirect: "" },
+      { ...good, redirect: 7 },
+      { ...good, startedAt: -1 },
+      { ...good, startedAt: 1.5 },
+      { ...good, exp: exp + 1 },
+      [good],
+      null,
+    ]) {
+      expect(await openRerun(ctx, await raw(shape))).toBeNull();
+    }
+  });
+
+  it("sealRerun refuses a redirect or startedAt it could not open, naming the member", async () => {
+    for (const [bad, member] of [
+      [{ redirect: "", startedAt: START_MS }, "rerun.redirect"],
+      [{ redirect: "/a\uDC00", startedAt: START_MS }, "rerun.redirect"],
+      [{ redirect: back, startedAt: -1 }, "rerun.startedAt"],
+      [{ redirect: back, startedAt: Number.NaN }, "rerun.startedAt"],
+    ] as const) {
+      await expect(sealRerun(ctx, bad)).rejects.toThrow(member);
+    }
   });
 });
