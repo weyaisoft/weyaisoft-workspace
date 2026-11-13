@@ -1,0 +1,11 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "types": ["node", "vite/client"],
+    "jsx": "react-jsx",
+    "composite": false,
+    "declaration": false,
+    "noEmit": true
+  },
+  "include": ["server", "shared", "src", "test", "vite.config.ts"]
+}
