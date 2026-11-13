@@ -75,10 +75,11 @@ only when their geometry has visible fill or stroke paint.
 ### Start against a local store
 <!-- trace: REQ-0025 REQ-0026 ARC-0014 IMP-0010 -->
 
-From the repository root, run `temp/traceability-venv/Scripts/python.exe -B scripts/cas.py`.
+From the repository root, run `temp/traceability-venv/Scripts/python.exe -B scripts/cas.py` (on Linux,
+`temp/traceability-venv/bin/python -B scripts/cas.py`; the root README's Setup lists what to install first).
 It starts the local store, a self-hosted Convex backend, and Vite on 127.0.0.1, hidden, then prints the address to
 open. Both keep running after the command returns. Run the same command again to reuse them and keep the store's saved
-values. The first start fetches the pinned backend (`scripts/dev_store.py` names its release and sha256) into
+values. The first start fetches the pinned backend for this platform (`scripts/dev_store.py` names its release and sha256) into
 `temp/convex-backend/`, deploys the store's functions (`app/convex/`) and loads CAS; every start deploys them again,
 which keeps every row. Each start compares the stored CAS declarations and text with `packages/cas/frame/` and applies
 differences in one checked change set, keeping saved settings and every profile's person state. It reports

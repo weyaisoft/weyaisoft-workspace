@@ -429,7 +429,7 @@ class DevStoreTests(unittest.TestCase):
 
     def test_defaults(self):
         self.assertEqual(dev_store.DATA_DIR, ROOT / "temp" / "dev-store")
-        self.assertEqual(dev_store.BACKEND, ROOT / "temp/convex-backend" / dev_store.BACKEND_TAG / "convex-local-backend.exe")
+        self.assertEqual(dev_store.BACKEND, ROOT / "temp/convex-backend" / dev_store.BACKEND_TAG / dev_store.BACKEND_EXE)
         self.assertEqual(dev_store.WASM, ROOT / "target/wasm32-unknown-unknown/release/capsule_store.wasm")
         self.assertEqual(dev_store.CONVEX_CLI, ROOT / "app/node_modules/convex/bin/main.js")
         code, out, _ = self.main()
@@ -957,6 +957,23 @@ class BackendDownloadTests(unittest.TestCase):
         self.assertIn("sha256", str(refused))
         self.assertFalse(self.exe.exists())
         self.assertFalse((self.exe.parent / "download" / dev_store.BACKEND_ZIP).exists())
+
+    def test_the_pinned_build_is_chosen_by_os_and_machine_and_another_platform_is_refused(self):
+        for os_name, machine, exe in (("win32", "AMD64", "convex-local-backend.exe"),
+                                      ("linux", "x86_64", "convex-local-backend")):
+            with self.subTest(os=os_name), mock.patch.object(sys, "platform", os_name),                     mock.patch.object(dev_store.platform, "machine", return_value=machine):
+                zip_name, digest, name = dev_store.BACKENDS[dev_store.host_platform()]
+                self.assertEqual(name, exe)
+                self.assertRegex(digest, r"^[0-9a-f]{64}$")
+        with mock.patch.object(sys, "platform", "darwin"), mock.patch.object(dev_store.platform, "machine", return_value="arm64"),                 mock.patch.object(dev_store, "BACKEND", self.exe), mock.patch.object(dev_store, "urlopen") as urlopen:
+            with self.assertRaisesRegex(dev_store.Refused, "--backend"):
+                dev_store.backend_binary(SimpleNamespace(backend=self.exe))
+        urlopen.assert_not_called()
+
+    @unittest.skipIf(sys.platform == "win32", "Windows has no executable bit")
+    def test_the_unpacked_backend_is_executable(self):
+        exe, _ = self.fetch(self.zipped({dev_store.BACKEND_EXE: b"backend"}))
+        self.assertTrue(os.access(exe, os.X_OK))
 
     def test_an_archive_holding_anything_but_the_executable_is_refused(self):
         refused, _ = self.fetch(self.zipped({dev_store.BACKEND_EXE: b"backend", "../escape.exe": b"x"}))
