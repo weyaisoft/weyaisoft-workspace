@@ -58,6 +58,31 @@ export function parseClientEntry(entry: unknown): ClientEntry | undefined {
   return undefined;
 }
 
+/** An IPv4 address as the URL parser writes one back, or any IPv6 address, which it writes in brackets. */
+const IP_HOST = /^(\d{1,3}\.){3}\d{1,3}$|^\[/;
+
+/**
+ * The one domain a wildcard entry may cover for this hub (ARC-0050): the host of publicUrl with its first label removed,
+ * as the URL parser writes hosts (lower case, no trailing dot). Undefined when the hub has no such parent: publicUrl is
+ * not https, its host is an IP address or a single label (localhost among them), or the parent would be a single label,
+ * so a hub at example.com cannot cover every .com site. No public-suffix list is read: a hub directly under a public
+ * suffix, such as myhub.co.uk, has co.uk as its parent.
+ */
+export function hubWildcardDomain(publicUrl: string): string | undefined {
+  let url: URL;
+  try {
+    url = new URL(publicUrl);
+  } catch {
+    return undefined;
+  }
+  if (url.protocol !== "https:") return undefined;
+  const host = url.hostname.endsWith(".") ? url.hostname.slice(0, -1) : url.hostname;
+  if (IP_HOST.test(host)) return undefined;
+  const labels = host.split(".");
+  if (labels.length < 3 || labels.some((label) => label === "")) return undefined;
+  return labels.slice(1).join(".");
+}
+
 /** Whether a client origin, already checked to be a bare origin, is matched by one parsed entry. */
 function matches(entry: ClientEntry, client: URL): boolean {
   switch (entry.kind) {

@@ -97,7 +97,7 @@ Hub mode makes one Evo Auth deployment a shared sign-in server: a small OpenID p
 - `hub.enabled` switches hub mode on. While it is `true`, `providers` must list exactly one provider, and `appId` must be set to a name that is not a URL origin, such as `my-hub`. `appId` is the audience of the hub's own access tokens and defaults to the origin of `publicUrl`; the id_tokens the hub gives apps carry the app's origin as their audience, and refusing an origin as `appId` keeps the two audiences from ever meeting.
 - `hub.allowedClients` lists the sites that may sign in through the hub. An app needs no registration at the hub: its client id is its own origin. The list is **empty by default, which refuses every site**. Each entry is one of:
   - an exact origin, such as `https://app.example.com`, written as a URL parser writes it back (lower case, no default port, no path or trailing `/`); plain `http` only on `localhost` or `127.0.0.1`;
-  - `https://*.example.com`, where the star stands for exactly one label: it matches `https://a.example.com`, and not `https://example.com` or `https://a.b.example.com`, and takes no port;
+  - a wildcard over the hub's own parent domain only: for a hub at `https://auth.example.com`, `https://*.example.com`, where the star stands for exactly one label, so it matches `https://notes.example.com`, and not `https://example.com` or `https://a.b.example.com`; it takes no port. A wildcard over any other domain is refused (`https://*.com`, `https://*.co.uk`, `https://*.convex.site`), and so is every wildcard for a hub that is not https, sits on an IP address or a single-label host, or whose parent would be a single label (a hub at `example.com`): list such sites as exact origins;
   - exactly `http://localhost` or `http://127.0.0.1`, which match that host over `http` on any port.
 
   Any other entry is refused at start-up, naming `hub.allowedClients` and its position. Whatever the list says, the hub never accepts its own origin, the origin of `publicUrl`, as a client.
@@ -107,7 +107,7 @@ export const authConfig = validateConfig({
   publicUrl: "https://auth.example.com/auth",
   appId: "my-hub",
   providers: [github()],
-  hub: { enabled: true, allowedClients: ["https://*.example.com", "http://localhost"] },
+  hub: { enabled: true, allowedClients: ["https://*.example.com", "https://notes.example.org", "http://localhost"] },
 });
 ```
 

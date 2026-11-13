@@ -4118,7 +4118,7 @@
           "review_note": "Marking IMP-0042 and IMP-0025"
         }
       ],
-      "reviewed_sha256": "de6306fea9f3623313816fac51b84d55542de8dff298d9d858c23326759be405"
+      "reviewed_sha256": "7b652a0da951d04c2d5068bddaf8055c109867a8cad957d25ac44d7f652cc3ad"
     },
     {
       "path": "docs/convex.md",
@@ -24685,7 +24685,7 @@
           "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
         }
       ],
-      "reviewed_sha256": "8d6fa9414c1611beabf157dfe1c38a75eaa8cd0cedd96aba3371555a0e778ffa"
+      "reviewed_sha256": "e47feff93c545f44c4ddd26f889232aff6519beb30664c57ec1ce5e74f0e471e"
     },
     {
       "path": "packages/core/src/config/index.ts",
@@ -25323,7 +25323,7 @@
           "review_note": "Read after records pass 5 (BRN-0062): the item's text now states what was built and ruled; this file's content is unchanged by it."
         }
       ],
-      "reviewed_sha256": "26266730dd7c08ba60f749e09af6a8d905afd346c10a20c2253cbee79ebc66b5"
+      "reviewed_sha256": "7b89a0d235cd1841b4b95387635397f1f8e45d631cb9f7000443ef0fe8f41e8c"
     },
     {
       "path": "packages/core/src/cookies/index.ts",
@@ -27860,7 +27860,7 @@
           "review_note": "Mapped when the file was added; reviewed against revision 2."
         }
       ],
-      "reviewed_sha256": "c0a837dad5aff89ef98eb7bbe98e872b24bb3021d2d57d7171eaacf21eb2d8f1"
+      "reviewed_sha256": "00532aeeea2d5fd73a0fa11ba628a06d2e86df8c2c0d45b3057eb55b16e2de10"
     },
     {
       "path": "packages/core/src/hub/index.ts",
@@ -28224,7 +28224,7 @@
           "review_note": "Mapped when the file was added; reviewed against revision 2."
         }
       ],
-      "reviewed_sha256": "7789248fb923a5a8c39e677d7d345ec52d19df85946de8c451aab12a6aff8113"
+      "reviewed_sha256": "eef3a8f573a5b5451996ff180181184021b42fedc1176caaf83887ee68eb80ca"
     },
     {
       "path": "packages/core/src/index.ts",
@@ -47414,7 +47414,7 @@
           "review_note": "Mapped when the file was added; reviewed against revision 2."
         }
       ],
-      "reviewed_sha256": "811bb5c7412195426893b009e82d2fabc1e4fad31a6f83e34c93ade4e6bf2137"
+      "reviewed_sha256": "dc355d510a054fadf5e4a38ec6016b4f83fbada939847b982bdee093f417c346"
     },
     {
       "path": "packages/core/test/config/provider-endpoints.test.ts",
@@ -54989,7 +54989,7 @@
           "review_note": "Mapped when the file was added; reviewed against revision 2."
         }
       ],
-      "reviewed_sha256": "3d5fa0aca3a1a08ff904f3cbbcc043d5ba664d701c8ce355701c9855c2878cfe"
+      "reviewed_sha256": "2bff0ce2426cc5ea0828a8382e855c46c89f4a21c8907320ffb4b6c7d8f97609"
     },
     {
       "path": "packages/core/test/log/log.test.ts",
@@ -312848,7 +312848,7 @@
           "review_note": "Merge of IMP-0042 (32ba434) onto 769cd9b"
         }
       ],
-      "reviewed_sha256": "97153b5da010f3b5199562bdf916b9584a14ac7e356e5feed694a42ee1e52c56",
+      "reviewed_sha256": "abb905d0dfa8716bcf9d176a4cdeffaf32f713f862749eeb3392bd1a4d5938f4",
       "generated_from": [
         "packages/core/src/config/definition.ts",
         "scripts/generate-config-docs.mjs"

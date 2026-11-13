@@ -280,8 +280,8 @@ Every setting appears once, in the order the definition lists it.
 
 - Type: `string[]`
 - Default: \[\] (no site may use the hub)
-- Limits: a list of entries, each an exact https origin (scheme, host and port only, written as a URL parser writes it back), an exact http origin on localhost or 127.0.0.1, https://\*.\<domain\> where the star is the whole first label and stands for exactly one label (no port), or exactly http://localhost or http://127.0.0.1, which match that host on any port
-- Description: The sites that may sign in through the hub, by origin. An app's client id is its own origin, so an app needs no registration at the hub; the hub accepts a sign-in request only from a client listed here, and never from its own origin, whatever the list says. Empty by default, which refuses every site: without the list any site could use the hub's provider apps to sign people in and receive their identity. Read only when `hub.enabled` is true.
+- Limits: a list of entries, each an exact https origin (scheme, host and port only, written as a URL parser writes it back), an exact http origin on localhost or 127.0.0.1, https://\*.\<parent\> where \<parent\> is the host of publicUrl without its first label, publicUrl is https and \<parent\> has two labels or more, and the star stands for exactly one label (no port), or exactly http://localhost or http://127.0.0.1, which match that host on any port
+- Description: The sites that may sign in through the hub, by origin. An app's client id is its own origin, so an app needs no registration at the hub; the hub accepts a sign-in request only from a client listed here, and never from its own origin, whatever the list says. A wildcard may cover only the hub's own parent domain: for a hub at `https://auth.example.com`, `https://*.example.com` is accepted and matches `https://notes.example.com`, and every other site is listed as an exact origin. Empty by default, which refuses every site: without the list any site could use the hub's provider apps to sign people in and receive their identity. Read only when `hub.enabled` is true.
 
 ### `providers`
 

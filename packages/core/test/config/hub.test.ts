@@ -11,7 +11,7 @@ const fn = (): undefined => undefined;
 const provider = (id: string) => ({ id, kind: "oauth2", label: id, authorizationUrl: fn, exchangeCode: fn, fetchProfile: fn });
 
 function base(hub: Record<string, unknown>, extra: Record<string, unknown> = {}): Record<string, unknown> {
-  return { publicUrl: "https://hub.example.net/auth", appId: "evo-hub", hub, providers: [provider("github")], ...extra };
+  return { publicUrl: "https://auth.example.com/auth", appId: "evo-hub", hub, providers: [provider("github")], ...extra };
 }
 
 /** The refusal for a config, failing the test if it was accepted. */
@@ -77,6 +77,54 @@ describe("TST-0098: hub.allowedClients", () => {
 
   it("is empty by default", () => {
     expect(validateConfig(base({ enabled: true })).hub.allowedClients).toEqual([]);
+  });
+});
+
+describe("TST-0098: a wildcard covers only the hub's own parent domain", () => {
+  /** The refusal of a single wildcard entry for a hub at `publicUrl`, checked to name only its position. */
+  function wildcardRefused(entry: string, publicUrl = "https://auth.example.com/auth", extra: Record<string, unknown> = {}): void {
+    const error = refusal(base({ enabled: true, allowedClients: ["https://app.example.com", entry] }, { publicUrl, ...extra }));
+    expect(error.issues).toEqual([{ setting: "hub.allowedClients[1]", problem: expect.stringContaining("wildcard only over the hub's own parent domain") }]);
+    expect(exposedText(error)).not.toContain(entry);
+  }
+
+  it("accepts https://*.example.com for a hub at https://auth.example.com", () => {
+    expect(validateConfig(base({ enabled: true, allowedClients: ["https://*.example.com"] })).hub.allowedClients).toEqual(["https://*.example.com"]);
+  });
+
+  it("refuses https://*.com for a hub at https://auth.example.com", () => wildcardRefused("https://*.com"));
+  it("refuses https://*.co.uk for a hub at https://auth.example.com", () => wildcardRefused("https://*.co.uk"));
+  it("refuses https://*.convex.site for a hub at https://auth.example.com", () => wildcardRefused("https://*.convex.site"));
+  it("refuses https://*.other.example for a hub at https://auth.example.com", () => wildcardRefused("https://*.other.example"));
+  it("refuses a wildcard over a deeper or a higher domain than the parent", () => {
+    wildcardRefused("https://*.auth.example.com");
+    wildcardRefused("https://*.notes.example.com");
+  });
+
+  it("refuses any wildcard for a hub at http://localhost:3001", () => {
+    wildcardRefused("https://*.example.net", "http://localhost:3001/auth", { cookies: { devMode: true } });
+    wildcardRefused("https://*.localhost", "http://localhost:3001/auth", { cookies: { devMode: true } });
+  });
+
+  it("refuses any wildcard for a hub at https://example.com, whose parent is a single label", () => {
+    wildcardRefused("https://*.com", "https://example.com/auth");
+    wildcardRefused("https://*.example.net", "https://example.com/auth");
+  });
+
+  it("refuses any wildcard for a hub at an IP literal", () => {
+    wildcardRefused("https://*.example.net", "https://192.0.2.1/auth");
+    wildcardRefused("https://*.example.net", "https://[2001:db8::1]/auth");
+  });
+
+  it("refuses any wildcard for a hub on a single-label host", () => {
+    wildcardRefused("https://*.example.net", "https://intranet/auth");
+  });
+
+  it("keeps exact origins and the loopback entries for a hub that may have no wildcard", () => {
+    const local = validateConfig(
+      base({ enabled: true, allowedClients: ["https://app.example.com", "http://localhost", "http://127.0.0.1"] }, { publicUrl: "http://localhost:3001/auth", cookies: { devMode: true } }),
+    );
+    expect(local.hub.allowedClients).toHaveLength(3);
   });
 });
 

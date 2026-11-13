@@ -10,7 +10,7 @@ import { checkClient } from "../../src/hub/index.js";
 const fn = (): undefined => undefined;
 const github = () => ({ id: "github", kind: "oauth2", label: "GitHub", authorizationUrl: fn, exchangeCode: fn, fetchProfile: fn });
 
-const HUB = "https://hub.example.net";
+const HUB = "https://auth.example.org";
 const LIST = ["https://app.example.com", "https://*.example.org", "http://localhost", "http://127.0.0.1"];
 
 function hub(allowedClients: readonly string[], enabled = true): AuthConfig {
@@ -83,9 +83,9 @@ describe("TST-0098: checkClient, the client id", () => {
 
   it("refuses the hub's own origin listed exactly, and matched by a wildcard, while another site under that wildcard is accepted", () => {
     expect(answer(hub([HUB]), HUB)).toEqual(REFUSED_CLIENT);
-    const wildcard = hub(["https://*.example.net"]);
+    const wildcard = hub(["https://*.example.org"]);
     expect(answer(wildcard, HUB)).toEqual(REFUSED_CLIENT);
-    expect(answer(wildcard, "https://app.example.net")).toEqual(ACCEPTED);
+    expect(answer(wildcard, "https://app.example.org")).toEqual(ACCEPTED);
   });
 
   it("refuses the hub's own origin on loopback, where the loopback entry matches every port", () => {
@@ -108,6 +108,28 @@ describe("TST-0098: checkClient, the client id", () => {
     expect(checkClient(listed, 42, "https://app.example.com/cb")).toEqual(REFUSED_CLIENT);
     expect(checkClient(listed, "https://app.example.com", null)).toEqual(REFUSED_REDIRECT);
     expect(() => checkClient({ ...listed } as AuthConfig, "https://app.example.com", "https://app.example.com/cb")).toThrow(TypeError);
+  });
+});
+
+describe("TST-0098: checkClient with a wildcard over the hub's own parent domain", () => {
+  const parent = validateConfig({
+    publicUrl: "https://auth.example.com/auth",
+    appId: "evo-hub",
+    hub: { enabled: true, allowedClients: ["https://*.example.com"] },
+    providers: [github()],
+  });
+
+  it("accepts a site one label under the parent", () => {
+    expect(answer(parent, "https://notes.example.com")).toEqual(ACCEPTED);
+  });
+
+  it("refuses a site two labels under the parent, and the parent itself", () => {
+    expect(answer(parent, "https://a.b.example.com")).toEqual(REFUSED_CLIENT);
+    expect(answer(parent, "https://example.com")).toEqual(REFUSED_CLIENT);
+  });
+
+  it("refuses the hub itself, which the wildcard over its parent would match", () => {
+    expect(answer(parent, "https://auth.example.com")).toEqual(REFUSED_CLIENT);
   });
 });
 

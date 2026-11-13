@@ -14,7 +14,7 @@ import {
   type RateLimitBucket,
   type SettingDefinition,
 } from "./definition.js";
-import { parseClientEntry } from "../hub/clients.js";
+import { hubWildcardDomain, parseClientEntry } from "../hub/clients.js";
 import { checkEndpoint } from "../providers/request.js";
 import type { Provider } from "../providers/types.js";
 import { checkRedirectTarget } from "../redirect/target.js";
@@ -263,6 +263,10 @@ function checkString(setting: SettingDefinition, value: string): Problem {
 /** One entry of hub.allowedClients in words (ARC-0050). */
 const HUB_CLIENT_RULE =
   "must be an exact https origin (scheme, host and port only, as a URL parser writes it back), an exact http origin on localhost or 127.0.0.1, https://*.<domain> with the star as the whole first label and no port, or exactly http://localhost or http://127.0.0.1";
+
+/** Where a wildcard entry may point, in words that quote no setting's value. */
+const HUB_WILDCARD_RULE =
+  "may use a wildcard only over the hub's own parent domain, the host of publicUrl without its first label, and only when publicUrl is https on a host whose parent has two labels or more (for a hub at https://auth.example.com, https://*.example.com); list any other site as an exact origin";
 
 /** What checkLeaf returns for a value it refused. */
 const INVALID: unique symbol = Symbol("invalid");
@@ -534,6 +538,19 @@ export function checkConfig(input: unknown): ConfigCheck {
         }
       }
     }
+  }
+
+  // A wildcard client may cover only the hub's own parent domain (ARC-0050): the host of publicUrl without its first
+  // label, and only for an https hub whose host has a parent of two labels or more. Any other site is listed exactly.
+  const allowedClients = resolved.get("hub.allowedClients");
+  if (publicUrl !== undefined && Array.isArray(allowedClients)) {
+    const own = hubWildcardDomain(publicUrl.href);
+    allowedClients.forEach((text: unknown, index) => {
+      const entry = parseClientEntry(text);
+      if (entry?.kind === "wildcard" && entry.domain !== own) {
+        issues.push({ setting: `hub.allowedClients[${index}]`, problem: HUB_WILDCARD_RULE });
+      }
+    });
   }
 
   // Hub mode (ARC-0050). Until the hub's sign-in chooser page exists it serves exactly one provider. Its appId, the
