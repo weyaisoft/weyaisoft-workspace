@@ -289584,7 +289584,7 @@
           "review_note": "Starter mapping; inspect before recording content review."
         }
       ],
-      "reviewed_sha256": "3685c8c6db4749f0b94d2796a25dbf084f2ae8a3615e10cd378ce8e6d25eaa42"
+      "reviewed_sha256": "ebc9bd30570dc5d24f207e4f84116a4e13dcb662a58a4e7c40dfaea4e520158f"
     },
     {
       "path": "patterns.json",
