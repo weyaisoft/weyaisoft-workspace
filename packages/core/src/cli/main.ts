@@ -29,6 +29,9 @@ Commands:
     --file <file>       The env file for the master secret. Default: .env.local
     --hub <url>         Sign in through the shared sign-in server at <url>, its publicUrl: the config lists
                         evoHub({ url }) instead of github(), and .env.example has no provider variable.
+    --server            A project that runs @evo-auth/server: also write evo-auth.server.mjs, the options file every
+                        evo-auth-server command reads (database file, listen address, proxies, webhooks, hooks),
+                        and print the install command with the server package in place of the Convex one.
   keys generate         Make a P-256 signing key and write EVO_AUTH_SIGNING_KEY and EVO_AUTH_PUBLIC_KEYS to the
                         env file. Refused when the file already holds keys.
   keys rotate           Stage a new signing key: add its public key to EVO_AUTH_PUBLIC_KEYS and keep its private
@@ -92,8 +95,14 @@ async function dispatch(io: CliIo, argv: readonly string[]): Promise<number> {
   }
   switch (command) {
     case "init": {
-      const options = parseOptions(rest, ["--from", "--file", "--hub"], []);
-      init(io, { from: options.values.get("--from"), envFile: options.values.get("--file"), hub: options.values.get("--hub") });
+      const options = parseOptions(rest, ["--from", "--file", "--hub"], ["--server", "--convex"]);
+      const server = options.switches.has("--server");
+      if (options.switches.has("--convex")) {
+        // --convex belongs to the keys commands; a server project has no Convex deployment (ARC-0067).
+        if (server) throw new Refusal("--convex has no meaning with --server: a server project has no Convex deployment. init changed nothing.");
+        throw new UsageError("--convex is not an option of this command.");
+      }
+      init(io, { from: options.values.get("--from"), envFile: options.values.get("--file"), hub: options.values.get("--hub"), server });
       return EXIT_OK;
     }
     case "keys": {
