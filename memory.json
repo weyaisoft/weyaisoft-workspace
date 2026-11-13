@@ -139,5 +139,16 @@
       ]
     }
   ],
-  "active_tasks": []
+  "active_tasks": [
+    {
+      "id": "TASK-0009",
+      "status": "in_progress",
+      "outcome": "Phase 2 of the build spec (section 13): a standalone server package, Node HTTP and SQLite on the same core, so a project without Convex can use Evo Auth; with signed webhooks for apps whose database is elsewhere (HMAC-SHA256, id and timestamp headers, at-least-once delivery, dedupe by id).",
+      "acceptance_check": "Set by the spec author's design for phase 2 (review 13) and copied here when the records pass that follows it is merged; until then: an app with no Convex signs in through the standalone server in the three-browser suite, a webhook receiver gets a signed event it can verify, and the full suite passes on the default branch.",
+      "evidence": [
+        "Opened on 2026-11-13 after TASK-0008 closed, as the next piece in the build spec's order (.design/evo-auth-spec.md section 13). The owner, the same day, when the lead had held it back for a go-ahead: \"is there a fucking reason you have stopped klnowing what needs done next?\". The spec's author was asked for the design as review 13 (DEC-0001)."
+      ],
+      "blockers": []
+    }
+  ]
 }
