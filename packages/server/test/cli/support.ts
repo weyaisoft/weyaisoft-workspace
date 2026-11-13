@@ -14,6 +14,7 @@ import { afterAll, afterEach } from "vitest";
 import { validateConfig } from "@evo-auth/core";
 import { createSqliteStorage } from "../../src/storage/adapter.js";
 import { main, type CliIo } from "../../src/cli/main.js";
+import type { WebhookEventType } from "../../src/webhooks/index.js";
 import { createFakeProvider, PUBLIC_URL } from "../server/support.js";
 import { newSecret } from "../webhooks/support.js";
 
@@ -125,7 +126,7 @@ export function freePort(): Promise<number> {
 
 export interface LiveOptions {
   /** The endpoints of the webhooks option; each gets a secret in the environment unless it is named in `withoutSecret`. */
-  readonly webhooks?: readonly { readonly id: string; readonly url: string }[];
+  readonly webhooks?: readonly { readonly id: string; readonly url: string; readonly events?: readonly WebhookEventType[] }[];
   readonly withoutSecret?: readonly string[];
   /** The database file to use, when a second project is to share one. A new empty file, made by the adapter, when left out. */
   readonly database?: string;

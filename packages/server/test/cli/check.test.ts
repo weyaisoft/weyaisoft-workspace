@@ -54,6 +54,7 @@ describe("evo-auth-server check", () => {
       "  Memberships: every role they hold is in organizations.roles.",
       "Webhook endpoints:",
       "  app: http://127.0.0.1:9/hook",
+      "    events: user.created, user.updated, user.deleted (no list: the user events only)",
       "    EVO_AUTH_WEBHOOK_APP_SECRET: present",
       "Secrets (by variable name; values are never shown):",
       "  EVO_AUTH_SECRET: present",
@@ -66,6 +67,23 @@ describe("evo-auth-server check", () => {
     expect(readFileSync(live.database).equals(bytes)).toBe(true);
     expect(readdirSync(live.dir).sort()).toEqual(files);
     expect(Number(secondConnection(live.database).get(`SELECT count(*) AS "n" FROM "runner_lease"`, [])?.["n"])).toBe(0);
+  });
+
+  it("shows each endpoint's events list, and names a bad list as a problem", async () => {
+    const live = await liveProject({
+      webhooks: [{ id: "app", url: "http://127.0.0.1:9/hook", events: ["organization.created", "organizationMembership.created"] }],
+    });
+    const listed = await runWith(live.dir, { env: live.env }, "check");
+    expect(listed.code).toBe(0);
+    expect(listed.out).toContain("    events: organization.created, organizationMembership.created\n");
+
+    const bad = await liveProject({
+      webhooks: [{ id: "app", url: "http://127.0.0.1:9/hook", events: ["user.created", "invitation.created"] as never }],
+    });
+    const refused = await runWith(bad.dir, { env: bad.env }, "check");
+    expect(refused.code).toBe(1);
+    expect(refused.out).toContain("  PROBLEM: webhook endpoint app: events[1] is not a known event type.");
+    expect(refused.out).not.toContain("invitation.created");
   });
 
   it("names a missing webhook secret, a bad URL and a missing secret, without a value, and exits 1", async () => {

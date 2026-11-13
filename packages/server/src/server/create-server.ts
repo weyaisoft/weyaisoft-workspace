@@ -30,7 +30,7 @@ import type { Hook, Hooks, InvitationCreatedEvent, OperationContext, StorageSett
 import { createJobRunner, type JobRunner } from "../jobs/runner.js";
 import { adapterOf, type SqliteAdapter, type SqliteStorage } from "../storage/adapter.js";
 // trace: REQ-0024 REQ-0118 ARC-0064 IMP-0077
-import { createWebhooks, readWebhookEndpoints } from "../webhooks/index.js";
+import { createWebhooks, readWebhookEndpoints, type WebhookEndpointInput } from "../webhooks/index.js";
 import { connectionAddress, normaliseIp, readTrustedProxies } from "./address.js";
 import { refuseTarget, toRequest, writeResponse } from "./glue.js";
 
@@ -63,9 +63,11 @@ export interface ServerOptions {
   /**
    * The endpoints that receive signed webhooks, each with an id (^[a-z][a-z0-9]{1,31}$) and an https URL, or http on
    * localhost, 127.0.0.1 or [::1]. Each endpoint's secret is read from EVO_AUTH_WEBHOOK_{ID}_SECRET, and during a
-   * rotation EVO_AUTH_WEBHOOK_{ID}_SECRET_PREVIOUS. None unless set.
+   * rotation EVO_AUTH_WEBHOOK_{ID}_SECRET_PREVIOUS. An endpoint's optional `events` lists the event types it receives,
+   * each known and none twice; without it the endpoint receives user.created, user.updated and user.deleted only. None
+   * unless set.
    */
-  readonly webhooks?: readonly { readonly id: string; readonly url: string }[];
+  readonly webhooks?: readonly WebhookEndpointInput[];
   /** Receives event names and reason codes only. Console by default. */
   readonly logger?: Logger;
 }

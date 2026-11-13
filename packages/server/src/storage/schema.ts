@@ -115,16 +115,17 @@ function runnerStatements(): string[] {
  * webhook-id, the same on every attempt; body is the JSON sent, exactly as signed. firstAttemptAt is empty until the
  * first attempt, and the give-up is counted from it; nextAttemptAt is when the delivery is next due; attempts counts
  * the attempts made. state is pending until a 2xx answer makes it delivered, or the give-up makes it failed; a failed
- * row is kept. seq orders deliveries due at the same time.
+ * row is kept. seq orders deliveries due at the same time. type is the event's name, which the writer takes from a
+ * fixed list (the organisation events joined the user events in version 3), so no column rule repeats the list.
  */
-function webhookStatements(): string[] {
+export function webhookStatements(): string[] {
   const table = quoted(WEBHOOK_DELIVERIES_TABLE);
   return [
     `CREATE TABLE ${table} (${[
       `${quoted("seq")} INTEGER PRIMARY KEY AUTOINCREMENT`,
       `${quoted("id")} TEXT NOT NULL UNIQUE`,
       `${quoted("endpointId")} TEXT NOT NULL`,
-      `${quoted("type")} TEXT NOT NULL CHECK (${quoted("type")} IN ('user.created', 'user.updated', 'user.deleted'))`,
+      `${quoted("type")} TEXT NOT NULL`,
       `${quoted("body")} TEXT NOT NULL`,
       `${quoted("firstAttemptAt")} INTEGER`,
       `${quoted("nextAttemptAt")} INTEGER NOT NULL`,

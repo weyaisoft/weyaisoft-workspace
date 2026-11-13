@@ -100,6 +100,31 @@ describe("verifyWebhook accepts", () => {
     expect(await verifyWebhook(input(delivery(deleted)))).toEqual({ type: "user.deleted", timestamp: NOW, data: { id: "users:1" } });
   });
 
+  it("the six organisation event types, returning their payloads and leaving out private metadata", async () => {
+    const organization = {
+      id: "organizations:1",
+      name: "Acme",
+      slug: "acme",
+      imageUrl: null,
+      createdBy: "users:1",
+      createdAt: 1_700_000_000_000,
+      updatedAt: 1_790_000_000_000,
+      memberCount: 2,
+      publicMetadata: { plan: "pro" },
+    };
+    const membership = { organizationId: "organizations:1", userId: "users:2", role: "member", createdAt: 1_700_000_000_000, updatedAt: 1_790_000_000_000 };
+    for (const type of ["organization.created", "organization.updated"] as const) {
+      const body = JSON.stringify({ type, timestamp: NOW, data: { organization: { ...organization, privateMetadata: { secret: "x" } } } });
+      expect(await verifyWebhook(input(delivery(body)))).toEqual({ type, timestamp: NOW, data: { organization } });
+    }
+    const deleted = JSON.stringify({ type: "organization.deleted", timestamp: NOW, data: { id: "organizations:1" } });
+    expect(await verifyWebhook(input(delivery(deleted)))).toEqual({ type: "organization.deleted", timestamp: NOW, data: { id: "organizations:1" } });
+    for (const type of ["organizationMembership.created", "organizationMembership.updated", "organizationMembership.deleted"] as const) {
+      const body = JSON.stringify({ type, timestamp: NOW, data: { membership: { ...membership, displayName: "dropped" } } });
+      expect(await verifyWebhook(input(delivery(body)))).toEqual({ type, timestamp: NOW, data: { membership } });
+    }
+  });
+
   it("leaves out members the event does not name, and keeps metadata as sent", async () => {
     const body = JSON.stringify({
       type: "user.updated",
@@ -261,10 +286,16 @@ describe("verifyWebhook refuses", () => {
     }
   });
 
-  it("after the signature passes, a body that is not JSON, not UTF-8 or not one of the three events", async () => {
+  it("after the signature passes, a body that is not JSON, not UTF-8 or not one of the nine events", async () => {
+    const membership = { organizationId: "organizations:1", userId: "users:2", role: "member", createdAt: 1, updatedAt: 2 };
     const bodies = [
       "{not json",
       "[]",
+      JSON.stringify({ type: "invitation.created", timestamp: NOW, data: { id: "invitations:1" } }),
+      JSON.stringify({ type: "organization.created", timestamp: NOW, data: { organization: { id: "organizations:1" } } }),
+      JSON.stringify({ type: "organization.deleted", timestamp: NOW, data: { id: "" } }),
+      JSON.stringify({ type: "organizationMembership.created", timestamp: NOW, data: { membership: { ...membership, role: 1 } } }),
+      JSON.stringify({ type: "organizationMembership.deleted", timestamp: NOW, data: { membership: { ...membership, updatedAt: "now" } } }),
       JSON.stringify({ type: "user.banned", timestamp: NOW, data: { user: USER } }),
       JSON.stringify({ type: "user.updated", timestamp: "now", data: { user: USER } }),
       JSON.stringify({ type: "user.updated", timestamp: NOW, data: { user: { ...USER, id: 1 } } }),

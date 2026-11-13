@@ -11,8 +11,9 @@
 //   - an entry point exports a name the list does not have (an extra export), or lacks one it has;
 //   - an exported name is named for a feature phase 1 leaves out (REQ-0038 to REQ-0040 and REQ-0070): a dashboard, webhook,
 //     organisation, role, permission, invitation, MFA, SMS, SAML, SCIM, wallet, billing, impersonation, satellite
-//     domain or JWT template, even when it is on the list; the exceptions are the two receiver names of signed webhooks,
-//     verifyWebhook and WebhookError, on @evo-auth/core's main entry only (ARC-0064), and the organisation names listed
+//     domain or JWT template, even when it is on the list; the exceptions are the receiver names of signed webhooks,
+//     verifyWebhook, WebhookError and the event types WebhookEvent, WebhookOrganization, WebhookMembership and
+//     OrganizationChangeEvent, on @evo-auth/core's main entry only (ARC-0064, ARC-0089), and the organisation names listed
 //     in LEFT_OUT_EXCEPTIONS: AuthApiOrganization, AuthApiInvitation, AuthOrganization and hasPermission on the main
 //     entry, the record, input, answer and hook event types the adapters need on ./storage (ARC-0081, ARC-0084,
 //     ARC-0086, ARC-0087, ARC-0088), and hasPermission and evoOrganizationValidator on @evo-auth/convex's main entry
@@ -57,7 +58,18 @@ const LEFT_OUT = [
 // one implementation (ARC-0088), and the validator of onInvitationCreated's organisation (ARC-0084).
 const LEFT_OUT_EXCEPTIONS = {
   "@evo-auth/core": {
-    ".": new Set(["verifyWebhook", "WebhookError", "AuthApiOrganization", "AuthApiInvitation", "AuthOrganization", "hasPermission"]),
+    ".": new Set([
+      "verifyWebhook",
+      "WebhookError",
+      "WebhookEvent",
+      "WebhookMembership",
+      "WebhookOrganization",
+      "OrganizationChangeEvent",
+      "AuthApiOrganization",
+      "AuthApiInvitation",
+      "AuthOrganization",
+      "hasPermission",
+    ]),
     "./storage": new Set([
       "AdminListOrganizationsOutcome",
       "CreateOrganizationOutcome",

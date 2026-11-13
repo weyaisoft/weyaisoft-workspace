@@ -23,7 +23,7 @@ import { basename } from "node:path";
 import type { TableName } from "@evo-auth/core/storage";
 import { copyInto, removeCopy, reserveCopy } from "./backup.js";
 import { SQLITE_BUSY, SqliteFailure, type Connection } from "./driver.js";
-import { SCHEMA_VERSION, TABLES, quoted, schemaStatements } from "./schema.js";
+import { SCHEMA_VERSION, TABLES, WEBHOOK_DELIVERIES_TABLE, quoted, schemaStatements, webhookStatements } from "./schema.js";
 
 /** What a step is given: the connection, inside the migration's transaction. */
 export type MigrationConnection = Pick<Connection, "exec" | "run" | "get" | "all">;
@@ -41,11 +41,16 @@ export interface Migration {
  * The steps from each earlier version to SCHEMA_VERSION, in order. Version 2 adds the passkeys table and its indexes
  * (ARC-0076); version 3 adds the organizations, memberships and invitations tables and their indexes (ARC-0081). The two
  * fields version 3 adds to existing tables, sessions.activeOrganizationId and users.lastActiveOrganizationId, are
- * optional, unindexed and in the JSON, so they need no step. Every other table belongs to version 1.
+ * optional, unindexed and in the JSON, so they need no step. Version 3 also rebuilds webhook_deliveries without its
+ * check on the event type, which listed the three user events, so the organisation events (ARC-0089) can be written.
+ * Every other table belongs to version 1.
  */
 export const MIGRATIONS: readonly Migration[] = Object.freeze([
   Object.freeze({ version: 2, step: newTableStep("passkeys") }),
-  Object.freeze({ version: 3, step: steps(newTableStep("organizations"), newTableStep("memberships"), newTableStep("invitations")) }),
+  Object.freeze({
+    version: 3,
+    step: steps(newTableStep("organizations"), newTableStep("memberships"), newTableStep("invitations"), rebuildWebhookDeliveriesStep()),
+  }),
 ]);
 
 /** One step that runs the given steps in order, in the migration's one transaction. */
@@ -214,6 +219,25 @@ export function newTableStep(table: TableName): MigrationStep {
   if (!statements[0]?.startsWith("CREATE TABLE ")) throw new Error(`${String(table)} is not a table of the schema`);
   return (connection) => {
     for (const statement of statements) connection.exec(statement);
+  };
+}
+
+/**
+ * The step that replaces webhook_deliveries with the table schema.ts gives a new file, every row kept with its seq, so
+ * a migrated file and a new one hold the same table. The old table is renamed aside, its index dropped, the new table
+ * and index created from schema.ts's own statements, the rows copied, and the old table dropped.
+ */
+export function rebuildWebhookDeliveriesStep(): MigrationStep {
+  const name = quoted(WEBHOOK_DELIVERIES_TABLE);
+  const old = quoted(`${WEBHOOK_DELIVERIES_TABLE}_before_events`);
+  const statements = webhookStatements();
+  const columns = ["seq", "id", "endpointId", "type", "body", "firstAttemptAt", "nextAttemptAt", "attempts", "state"].map(quoted).join(", ");
+  return (connection) => {
+    connection.exec(`ALTER TABLE ${name} RENAME TO ${old}`);
+    connection.exec(`DROP INDEX ${quoted(`${WEBHOOK_DELIVERIES_TABLE}_by_state_nextAttemptAt`)}`);
+    for (const statement of statements) connection.exec(statement);
+    connection.exec(`INSERT INTO ${name} (${columns}) SELECT ${columns} FROM ${old}`);
+    connection.exec(`DROP TABLE ${old}`);
   };
 }
 

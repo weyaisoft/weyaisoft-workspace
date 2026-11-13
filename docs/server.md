@@ -19,7 +19,7 @@ command -v node
 
 The last line must print `v26.3.0` or later, and nothing from `v27`. A machine's `node` on the path is often older, so section 10 names the Node binary by its full path.
 
-What this version does not have: new providers, email codes, passwords, MFA, organisations, a dashboard, other databases, more than one process, high availability, a container image, TLS of its own, session webhooks, per-endpoint event filters, a webhook page in the admin panel, and running as a Windows service.
+What this version does not have: new providers, email codes, passwords, MFA, organisations, a dashboard, other databases, more than one process, high availability, a container image, TLS of its own, session webhooks, a webhook page in the admin panel, and running as a Windows service.
 
 ## 2. Install and set up
 
@@ -96,7 +96,7 @@ export default {
 | `listen.port` | Required, from 1 to 65535. |
 | `listen.public` | `true` allows a host that is not loopback. There is no TLS: a proxy in front ends it. |
 | `trustedProxies` | The exact IP addresses of the proxies whose `X-Forwarded-For` is believed. Empty when left out. |
-| `webhooks` | The endpoints that receive signed webhooks, each `{ id, url }`. None when left out. Section 6. |
+| `webhooks` | The endpoints that receive signed webhooks, each `{ id, url, events? }`. None when left out. Section 6. |
 | `hooks` | Your in-process hooks (`onUserCreated`, `onUserUpdated`, `onUserDeleted`, `onSignIn`), each run inside the operation's transaction, with the contract they have on Convex ([Server API and hooks](server-api.md)). |
 
 The options file imports `evo-auth.config.ts`, which Node loads by stripping its types. `publicUrl` in that config is the address your users see, so it carries your site's origin and `basePath`. The server builds every request's URL from the origin of `publicUrl` and the path as sent, whatever `Host` header a proxy forwards.
@@ -230,7 +230,14 @@ webhooks: [{ id: "app", url: "https://app.example.com/webhooks/evo-auth" }],
 
 - `id` is 2 to 32 characters, lower case letters and digits, starting with a letter, and unique.
 - `url` is `https`, or `http` on `localhost`, `127.0.0.1` or `[::1]` only.
-- Every endpoint gets every event.
+- `events` is optional: the list of event types the endpoint receives, each one of the nine below and none twice. An endpoint without it receives `user.created`, `user.updated` and `user.deleted` only, as it did before the organisation events existed, so a receiver built then, which refuses types it does not know, keeps working. An endpoint with a list receives exactly the types in it. An unknown or repeated name, or an empty list, refuses start, naming the endpoint and the place in the list.
+
+```js
+webhooks: [
+  { id: "app", url: "https://app.example.com/webhooks/evo-auth" },
+  { id: "orgs", url: "https://orgs.example.com/hook", events: ["organization.created", "organizationMembership.created"] },
+],
+```
 
 Each endpoint has its own secret: `whsec_` and the base64 of 32 random bytes, in `EVO_AUTH_WEBHOOK_{ID}_SECRET` with the id in upper case (`EVO_AUTH_WEBHOOK_APP_SECRET` for `app`). The server reads it when it starts and refuses to start, naming the endpoint or the variable and never a value, when an endpoint breaks a rule or its secret is missing or malformed. Make one and give the same value to the receiver:
 
@@ -251,6 +258,14 @@ To rotate a secret:
 | `user.created` | a user is created | `{ "user": <user> }` |
 | `user.updated` | any change to a user's row or accounts except creation and deletion: name and metadata changes, ban, unban, revoke-all, link and unlink | `{ "user": <user> }` |
 | `user.deleted` | a user is deleted | `{ "id": "<user id>" }` |
+| `organization.created` | an organisation is created | `{ "organization": <organization> }` |
+| `organization.updated` | an organisation's name, slug, image or public metadata changes | `{ "organization": <organization> }` |
+| `organization.deleted` | an organisation is deleted | `{ "id": "<organization id>" }` |
+| `organizationMembership.created` | a member is added: the creator at creation, `addMember`, or an accepted invitation | `{ "membership": <membership> }` |
+| `organizationMembership.updated` | a member's role changes | `{ "membership": <membership> }` |
+| `organizationMembership.deleted` | a member is removed or leaves, or their user is deleted | `{ "membership": <membership> }`, as it was |
+
+The organisation and membership events are sent only to an endpoint whose `events` list names them. `<organization>` is `id`, `name`, `slug`, `imageUrl`, `createdBy`, `createdAt`, `updatedAt`, `memberCount` and `publicMetadata`: never `privateMetadata`. `<membership>` is `organizationId`, `userId`, `role`, `createdAt` and `updatedAt`. There are no invitation events: an accepted invitation is `organizationMembership.created`. Deleting an organisation sends `organization.deleted` only, so a receiver drops that organisation's memberships itself; deleting a user sends one `organizationMembership.deleted` for each of their memberships. A change to `memberCount` alone is not an `organization.updated`: the membership events carry it.
 
 A change and its deliveries commit together or not at all. A change made with `evo-auth-server users` writes its deliveries as well; the running server sends them. The body is JSON, sent as it was stored on every attempt, with the time of the change in milliseconds:
 
@@ -319,9 +334,11 @@ export async function receive(request: Request): Promise<Response> {
   try {
     const event = await verifyWebhook({ secrets, headers: request.headers, body });
     const deliveryId = request.headers.get("webhook-id") ?? "";
-    await applyOnce(deliveryId, () =>
-      event.type === "user.deleted" ? removeUser(event.data.id) : saveUser(event.data.user),
-    );
+    await applyOnce(deliveryId, async () => {
+      // An endpoint without an `events` list receives only these three; one that lists organisation events gets more.
+      if (event.type === "user.deleted") await removeUser(event.data.id);
+      else if (event.type === "user.created" || event.type === "user.updated") await saveUser(event.data.user);
+    });
     return new Response(null, { status: 204 });
   } catch (error) {
     // A forged, stale or malformed delivery is refused; the server counts it as a failed attempt.
@@ -504,7 +521,7 @@ sudo systemd-run --quiet --wait --pipe --collect -p User=evo-auth -p WorkingDire
   /opt/node-26/bin/node /opt/evo-auth/node_modules/@evo-auth/server/dist/cli/bin.js check
 ```
 
-Its report lists the options file, the database file with its schema version beside the version this release reads, the runner lease (free, or held until a time), each webhook endpoint's URL, and each secret by variable name as present, never by value. Each problem is a line starting `PROBLEM:`, and the last line says `Everything the server needs is in place.` or how many problems it found.
+Its report lists the options file, the database file with its schema version beside the version this release reads, the runner lease (free, or held until a time), each webhook endpoint's URL and the event types it receives, and each secret by variable name as present, never by value. Each problem is a line starting `PROBLEM:`, and the last line says `Everything the server needs is in place.` or how many problems it found.
 
 ## 11. Logs
 

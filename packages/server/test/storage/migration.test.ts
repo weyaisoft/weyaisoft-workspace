@@ -373,6 +373,29 @@ describe("TST-0125: a version 1 file holding users and sessions", () => {
       "index sqlite_autoindex_passkeys_1",
     ]);
   });
+
+  it("keeps its webhook deliveries in order and then takes an organisation event type, which its old check refused (ARC-0089)", async () => {
+    const path = freshPath();
+    versionOneFile(path);
+    const insert = `INSERT INTO "webhook_deliveries" ("id", "endpointId", "type", "body", "nextAttemptAt", "attempts", "state") VALUES (?, ?, ?, ?, ?, 0, ?)`;
+    withConnection(path, (c) => {
+      c.run(insert, ["msg_a", "app", "user.created", '{"type":"user.created"}', 10, "pending"]);
+      c.run(insert, ["msg_b", "app", "user.deleted", '{"type":"user.deleted"}', 11, "delivered"]);
+      expect(() => c.run(insert, ["msg_x", "app", "organization.created", "{}", 12, "pending"])).toThrow();
+    });
+    const adapter = open(path, {});
+    expect(adapter.opened).toMatchObject({ kind: "migrated", from: 1, to: SCHEMA_VERSION });
+    await adapter.close();
+    withConnection(path, (c) => {
+      c.run(insert, ["msg_c", "orgs", "organizationMembership.created", "{}", 12, "pending"]);
+      expect(c.all(`SELECT "seq", "id", "type", "state" FROM "webhook_deliveries" ORDER BY "seq"`, []).map((row) => [Number(row["seq"]), row["id"], row["type"], row["state"]])).toEqual([
+        [1, "msg_a", "user.created", "pending"],
+        [2, "msg_b", "user.deleted", "delivered"],
+        [3, "msg_c", "organizationMembership.created", "pending"],
+      ]);
+      expect(() => c.run(insert, ["msg_a", "app", "user.updated", "{}", 13, "pending"])).toThrow();
+    });
+  });
 });
 
 describe("TST-0129: a version 2 file holding users, sessions and a passkey", () => {
