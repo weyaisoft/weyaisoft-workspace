@@ -105,4 +105,13 @@ describe("the webhook receiver", () => {
     expect(again.status).toBe(204);
     expect({ users: table.list(), last: table.lastDelivery() }).toEqual(before);
   });
+
+  it("answers an organisation event with 204 and changes nothing", async () => {
+    const membership = { organizationId: "organizations:1", userId: "users:1", role: "member", createdAt: NOW, updatedAt: NOW };
+    const response = await receive(delivery(secret, "msg_1", { type: "organizationMembership.created", timestamp: NOW, data: { membership } }));
+    expect(response.status).toBe(204);
+    expect(table.list()).toEqual([]);
+    expect(table.lastDelivery()).toBeNull();
+    expect(logged).toEqual(["[webhook] organizationMembership.created ignored"]);
+  });
 });
