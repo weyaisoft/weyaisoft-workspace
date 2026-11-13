@@ -1271,6 +1271,80 @@
         "Logged, not fixed (BRN-0090, BRN-0092, BRN-0093): WebKit's own line for a reset Convex sync socket is not covered by the guard and has not happened in a run; a rerun can be completed at another linked provider by hand; Cancel keeps a code= already in redirect_uri beside the error, and the app refuses on the error first; no test checks a provider label's escaping, the code escapes it; pnpm lint does not read tests/; the stack's stop check cannot tell another run's server on its port from its own, so browser runs go one at a time across checkouts.",
         "The owner's other items are unchanged: whether to open-source, the release go-ahead and a git remote, the licence holder, and one real OpenID Connect sign-in."
       ]
+    },
+    {
+      "date": "2026-11-13",
+      "task_id": "TASK-0009",
+      "status": "verified",
+      "summary": "Phase 2 of the build spec is built, reviewed, merged and verified on loopback: @evo-auth/server runs Evo Auth on one Node process and one SQLite file for a project without Convex, sends signed webhooks to apps whose database is elsewhere, has its own command line, a second example app with a users page fed by webhooks, and a guide. The owner's own check on the Ubuntu machine (TST-0120) has not been run.",
+      "changes": [
+        "The spec's author designed phase 2 as review 13 (06d9d50), with rulings after a node:sqlite spike (section 17, 6b0177d), on four differences from the merged source (section 18, 2c8edec) and on starting the background work without listening (section 19, 5cf6ed8). Records passes 20, 21 and 22 (89dcb2b, 69549b5, 2a7787a) wrote it into BRN-0094 to BRN-0096, REQ-0115 to REQ-0124, ARC-0057 to ARC-0069, IMP-0072 to IMP-0080 and TST-0109 to TST-0120, then what was built. The records hold 489 items.",
+        "Storage (IMP-0072 to IMP-0075, merged as 8d185bc, e314221, a5df982 and f417287): the SQLite adapter behind core's storage contract, with synchronous=FULL; stored jobs with one runner per database file under a 30-second lease; schema versions, a migration that first copies the file, and backup.",
+        "The server (IMP-0076, 1df9bbb): createServer returns handler, start(), listen() and close(); it listens on 127.0.0.1 unless told otherwise, takes the client address only from a trusted proxy or the proxy secret, and refuses to start outside development mode without one of them.",
+        "Signed webhooks (IMP-0077, 0541931 and 5fcdd6d): verifyWebhook and WebhookError in core; on the server a user change and its deliveries commit together, the running server sends them in the Standard Webhooks format with retries, and a delivery is given up at the first failure 72 hours or more after its first attempt. A loop holding an endpoint without a signing key refuses to start (cb008d0).",
+        "The command line (IMP-0078, 392f25a and 6e2228d): evo-auth-server start, migrate, backup, check, users ban, unban and delete, webhooks failed and redeliver, on the options file evo-auth.server.mjs that evo-auth init --server writes. By the lead's ruling the users commands need no webhook secret.",
+        "The second example (IMP-0079, 096cd87 and e62709a): examples/tanstack-server signs in against evo-auth-server start, takes webhooks into its own users table and shows it on a users page built to the mockup PRD/mockups/REQ-0122.html, which was shown to the owner and not put to him as a question; eight cases run against it in the three-browser suite, with a hub on the server among them. The full suite now typechecks, tests and builds both examples (23 steps).",
+        "The guide (IMP-0080, 95a2928 and a2b0ab2): docs/server.md, a server section in docs/security-model.md, and the Unreleased entry of CHANGELOG.md.",
+        "Owner, 13 November: when a task closes the next piece in the spec's order is opened and started, not held for a go-ahead; features come before edge cases; tests are scoped to the change, with no whole-workspace runs and no unnecessary full suite. The two shared briefs for developers and reviewers now say so and override a task brief that lists more.",
+        "Lead errors: phase 2 was first held back for a go-ahead; developers were told to run the whole workspace's tests and one fix round carried two contrived cases; in the IMP-0075 merge the file-map resolver's failing exit code was not checked before staging, and nothing was committed in that state.",
+        "TASK-0009 is closed. Each merged change's worktree and branch were removed and its agents' processes stopped; only the default branch exists."
+      ],
+      "verification": [
+        {
+          "check": "pnpm check:repo on 7f6bafe (the branch commit of IMP-0079's second stage, with the default branch merged in), by the developer agent",
+          "result": "pass",
+          "details": "By the developer's account in the git note on 7f6bafe: all 20 steps in 26.2 min; test:browser 220 passed (73 in each of Chromium, Firefox and WebKit and the setup), 108 processes started and confirmed gone. A first run failed only at check:public because the second example had no build, which the gate now makes itself. The gate wrote the run into docs/tested-versions.json (b95033d). The lead did not run it."
+        },
+        {
+          "check": "the second example's eight cases in Chromium, Firefox and WebKit on the default branch at b95033d, by the lead",
+          "result": "pass",
+          "details": "pnpm exec playwright test on the four server spec files in the three engines, headless: exit 0, 25 passed in 4.5 min (the setup and eight cases per engine), 24 processes started and 24 confirmed gone, ports 3000, 3010, 3011 and 3012 closed after. It covers the one-line fix made after the full run (79148d9)."
+        },
+        {
+          "check": "pnpm check:repo on the default branch at 0541931, by the lead",
+          "result": "pass",
+          "details": "All 19 steps in 22.1 min, after the core half of signed webhooks merged; recorded in docs/tested-versions.json (deee6a1)."
+        },
+        {
+          "check": "review of each whole branch, security included, by a reviewer agent",
+          "result": "pass",
+          "details": "IMP-0073 took two rounds (a marker that refused calls made after a commit). Every review from IMP-0075 on passed in one round with no findings: IMP-0076, IMP-0077's server half and IMP-0078's second stage by the stricter reviewer. In the git notes on the branch commits."
+        },
+        {
+          "check": "after each merge, the tests that cover what it changed (DEC-0011)",
+          "result": "pass",
+          "details": "In the git note on each merge commit, with what was not run and why. pnpm test:server by the lead on 5fcdd6d: 16 files, 203 passed, 1 skipped (a file-mode case that runs only on Linux and macOS)."
+        },
+        {
+          "check": "TASK-0009's acceptance check: the owner's own check on the Ubuntu machine (TST-0120)",
+          "result": "not_run",
+          "details": "Not run. The automated tests cover the same path on loopback. The machine has Node v22.22.1 and the server needs Node 26; the check also needs a GitHub sign-in app for the example's address."
+        }
+      ],
+      "evidence": [
+        "git notes on the merge commits 8d185bc, e314221, a5df982, f417287, 1df9bbb, 0541931, 5fcdd6d, 392f25a, 6e2228d, cb008d0, 096cd87, e62709a, 95a2928 and a2b0ab2, and on 7f6bafe and b95033d",
+        "docs/tested-versions.json",
+        ".design/evo-auth-spec-review-13.md",
+        "docs/server.md",
+        "docs/command-line.md",
+        "packages/server/src/index.ts",
+        "packages/server/src/server/create-server.ts",
+        "packages/server/src/webhooks/delivery.ts",
+        "packages/server/src/cli/main.ts",
+        "packages/core/src/webhooks/index.ts",
+        "examples/tanstack-server/README.md",
+        "tests/acceptance/app/server-stack.ts",
+        "PRD/mockups/REQ-0122.html",
+        "PRD/implementation.json"
+      ],
+      "remaining_work": [
+        "The owner's own by-hand check of the standalone server (TST-0120) on the Ubuntu machine: it needs a Node 26 there beside the system's v22.22.1 and a GitHub sign-in app for the example's address. It is the first real run of evo-auth-server start as a service, of a real stop signal, and of the guide's unit files, timer, backup script and proxy examples, none of which has been run anywhere.",
+        "Not run: the full suite with its 23 steps end to end. The three steps added after the run on 7f6bafe were each run on their own.",
+        "The author's ruling that a server which loses its lease keeps trying to retake it (review 13 section 19) is not built: it needs two servers on one database file, which the guide forbids.",
+        "Logged, not fixed (BRN-0096 ruling 6 and the marks of IMP-0078 to IMP-0080): among them, --grep \"server\" also selects eight existing cases per engine; an older user.updated arriving after user.deleted would bring the example's row back; the example's receiver sets no body size limit.",
+        "The spec's next piece, phase 3 (organisations, roles and permissions, invitations), is conditional: \"if a project needs it\". More sign-in providers come only as the owner picks them.",
+        "The owner's other items are unchanged: whether to open-source, the release go-ahead and a git remote, the licence holder, one real OpenID Connect sign-in, and the shared sign-in server's GitHub app."
+      ]
     }
   ]
 }

@@ -22,7 +22,8 @@
       "A GitHub OAuth app, only for real GitHub sign-in; tests use a fake GitHub.",
       "A git remote, if a backup push or release downloads are wanted.",
       "The go-ahead for each release tag and tarball upload; npm publishing.",
-      "A GitHub sign-in app for the shared sign-in server, for the owner's own by-hand check of it (TST-0106), and where that server is hosted; the three-browser suite proves the path with a fake GitHub meanwhile."
+      "A GitHub sign-in app for the shared sign-in server, for the owner's own by-hand check of it (TST-0106), and where that server is hosted; the three-browser suite proves the path with a fake GitHub meanwhile.",
+      "The owner's own by-hand check of the standalone server (TST-0120) on the Ubuntu machine: it needs a Node 26 there beside the system's v22.22.1 (the lead's default: a private copy in the server's own folder), a service set up with administrator rights, and a GitHub sign-in app for the example's address; the three-browser suite proves the path with a fake GitHub meanwhile."
     ],
     "convex_local_backend": "CONVEX_AGENT_MODE=anonymous runs a local Convex backend with no account; Convex cloud behaviour is unverified.",
     "sub_agents_in_t3_code": "In T3 Code the roadshow-progress mod shows nothing. Agents that change files run through T3 Code's delegate_task with the model and effort agents.json names; cleanup at merge uses plain git."
@@ -139,17 +140,5 @@
       ]
     }
   ],
-  "active_tasks": [
-    {
-      "id": "TASK-0009",
-      "status": "in_progress",
-      "outcome": "Phase 2 of the build spec (section 13): a standalone server package, Node HTTP and SQLite on the same core, so a project without Convex can use Evo Auth; with signed webhooks for apps whose database is elsewhere (HMAC-SHA256, id and timestamp headers, at-least-once delivery, dedupe by id).",
-      "acceptance_check": "As review 13 section 15 gives it (TST-0120, the owner's own check): on the Ubuntu machine, start the server with its service file and open the second example app; sign in, and see your name appear in the app's own user list, which arrived by webhook; restart the server and still be signed in; ban yourself with evo-auth-server users ban, refresh the page and be signed out; stop the app's receiver, change your name, start the receiver again, and see the change arrive. The automated tests (TST-0109 to TST-0119) cover the same path on loopback, the three-browser subset among them, and the full suite passes on the default branch.",
-      "evidence": [
-        "Opened on 2026-11-13 after TASK-0008 closed, as the next piece in the build spec's order (.design/evo-auth-spec.md section 13). The owner, the same day, when the lead had held it back for a go-ahead: \"is there a fucking reason you have stopped klnowing what needs done next?\". The spec's author was asked for the design as review 13 (DEC-0001).",
-        "The author's design is recorded as review 13 with section 17, the rulings after a node:sqlite spike on the installed Node 26.3.0 (.design/evo-auth-spec-review-13.md). Records pass 20 is merged: BRN-0094 to BRN-0096, REQ-0115 to REQ-0124, ARC-0057 to ARC-0069, the nine tasks IMP-0072 to IMP-0080 and TST-0109 to TST-0120; 489 items. Nothing is built yet; the first task is IMP-0072, the shared storage contract case for paging over a missing field."
-      ],
-      "blockers": []
-    }
-  ]
+  "active_tasks": []
 }
