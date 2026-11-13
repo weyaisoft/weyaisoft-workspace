@@ -188,6 +188,8 @@ function fits(type: Fields, value: unknown): boolean {
     case 'int': return typeof value === 'number' && Number.isSafeInteger(value) &&
       (typeof type.min !== 'number' || value >= type.min) && (typeof type.max !== 'number' || value <= type.max)
     case 'choice': return Array.isArray(type.values) && type.values.includes(value)
+    // A number input's min and max (goal 28b): a Decimal string; capc checks its unit and bounds.
+    case 'decimal': return typeof value === 'string' && /^-?(0|[1-9][0-9]{0,26})(\.[0-9]{1,9})?$/.test(value)
     // Goal 28a: version 2 table, chart and text inputs (an optional field, a list of fields, a map of text keys).
     case 'optional': return value === null || fits(type.of as Fields, value)
     case 'list': return Array.isArray(value) && value.length <= (type.max_items as number) &&

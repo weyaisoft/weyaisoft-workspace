@@ -1,6 +1,7 @@
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0023 REQ-0029 REQ-0036 REQ-0040 REQ-0044 REQ-0045 REQ-0046 ARC-0012 ARC-0013 ARC-0021 IMP-0012 IMP-0015 IMP-0025
 import { givenImage, object, setting, type AppImage, type Fields } from './image'
 import { bindingOf, outputRef } from './content'
+import { refusal, type Refusal } from './entries'
 import { type Effect, type Kept, type Lasting, type MachineRun, type Runtime, type RunChain, type ScriptRun, type RuntimeInputs, type RuntimeSnapshot, type StoredRow, type Trace } from './runtime'
 
 // Each engine mechanic a machine decides (decisions capsules_name_their_machines, drag_and_layout_machines): the setting
@@ -183,6 +184,10 @@ export interface CapsuleMachines {
   // Goal 28b: gesture.press on a button control runs each script whose button trigger names it, as raise runs an event's
   // scripts, a person's input starting fresh chains. Returns how many it ran.
   pressed(id: string): number
+  // An input's value, typed or picked: raises input.<kind> with its capsule and value as raise does, a person's input
+  // starting fresh chains, once the capsule's props (renderer-contracts.json input) take it; else why they don't, and
+  // nothing is raised.
+  enter(id: string, value: unknown): Refusal | undefined
   // A switch or value field sets its variable: the session takes it as a value the host keeps (the ABI's keep op), with
   // every other value the page keeps, and the page keeps it where its lifetime says. Throws the runtime's reason when
   // the value doesn't fit the variable.
@@ -450,6 +455,14 @@ export function startCapsuleMachines(runtime: Runtime, image: AppImage, locale?:
     retake()
   }
   const pressed = (id: string) => runScripts(buttons.get(id) ?? [], 'gesture.press', { capsule: id }, true)
+  function enter(id: string, value: unknown): Refusal | undefined {
+    const capsule = image.capsules[id]
+    if (capsule?.renderer !== 'input') return 'not_input'
+    const props = capsule.declaration.content?.props ?? {}
+    const why = refusal(props, value)
+    if (why === undefined) raise(`input.${typeof props.kind === 'string' ? props.kind : 'text'}`, { capsule: id, value }, true)
+    return why
+  }
   function setVariable(id: string, value: unknown) {
     if (!session.keep) throw Error('This runtime cannot take a value from the app.')
     const before = lasting?.kept() ?? []
@@ -463,7 +476,7 @@ export function startCapsuleMachines(runtime: Runtime, image: AppImage, locale?:
     if (refused) throw Error(`${refused.code}: ${refused.reason}`)
   }
   return { bindings, errors, failures, leftOut: session.leftOut ?? {}, draw, status, count, input, state, retake, raise, scriptFailures,
-    pressed, setVariable,
+    pressed, enter, setVariable,
     states: () => Object.fromEntries([...active].map(([id, kinds]) => [id,
       Object.fromEntries(Object.keys(kinds).map(kind => [kind, state(id, kind as MachineKind)]))])),
     press: (id, kind) => event(id, kind, 'gesture.press'),

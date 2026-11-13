@@ -1,0 +1,57 @@
+{
+  "schema": "capsuleer/change-set@1",
+  "id": "tally.refuse_input_text_whole",
+  "made_by": {
+    "kind": "package",
+    "id": "tally"
+  },
+  "intent": "Refuse a text input that says it takes whole numbers.",
+  "base_world_revision": 0,
+  "check_only": true,
+  "put": [
+    {
+      "capsule": {
+        "schema": "capsuleer/capsule@1",
+        "id": "tally.visitor",
+        "type": {
+          "id": "input",
+          "version": 1
+        },
+        "revision": 1,
+        "owner": {
+          "kind": "package",
+          "id": "tally"
+        },
+        "text": {
+          "title_key": "capsule.tally.visitor.title",
+          "intent": "Type a guest's name.",
+          "description": "A text input marked whole, which only a number input takes."
+        },
+        "home": {
+          "capsule": "rooms",
+          "host": "main"
+        },
+        "content": {
+          "props": {
+            "kind": "text",
+            "whole": true
+          }
+        },
+        "origin": {
+          "made_by": {
+            "kind": "package",
+            "id": "tally"
+          },
+          "created_ms": 1794614400000
+        }
+      },
+      "replaces_revision": null
+    }
+  ],
+  "delete": [],
+  "text": {
+    "en-GB": {
+      "capsule.tally.visitor.title": "Visitor"
+    }
+  }
+}

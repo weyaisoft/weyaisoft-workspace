@@ -3125,7 +3125,7 @@ export namespace package {
 export namespace renderer_contracts {
 
   /**
-   * What each catalogue renderer reads from a capsule's content.props, looked up by renderer id: const.renderers.<renderer id>. The const is the one table every reader uses, in the format renderer-props.schema.json describes; a document valid against this schema is exactly that table. A renderer that takes no props says so in no_props, with where it reads its inputs instead. Version 2 of table, chart and text reads input ports too: table and chart draw the records bound to their rows port, and text fills its body's {placeholders} from its other input ports; control version 2 reads one plain value on its value port (a switch flips it, a value field edits it, a chip shows it) and its kind picks button, switch, value or chip; input's kind and choices pick the field and its options; bar's one input, about, marks the app's brand, and app_map's, view, picks what the map draws.
+   * What each catalogue renderer reads from a capsule's content.props, looked up by renderer id: const.renderers.<renderer id>. The const is the one table every reader uses, in the format renderer-props.schema.json describes; a document valid against this schema is exactly that table. A renderer that takes no props says so in no_props, with where it reads its inputs instead. Version 2 of table, chart and text reads input ports too: table and chart draw the records bound to their rows port, and text fills its body's {placeholders} from its other input ports; control version 2 reads one plain value on its value port (a switch flips it, a value field edits it, a chip shows it) and its kind picks button, switch, value or chip; input's kind and choices pick the field and its options, whole, min and max bound what a number input sends, and its value port shows the current value; a chip's choices label the values it shows; bar's one input, about, marks the app's brand, and app_map's, view, picks what the map draws.
    */
   export type RendererContracts = {
     schema: "capsuleer/renderer-contracts@1";
@@ -3285,6 +3285,34 @@ export namespace renderer_contracts {
             required: false;
             default: "button";
           };
+          choices: {
+            purpose: "A chip's labels for the values it may show: each value token and the text key of its label. The chip shows the label of the value it reads, else the value itself. Only a chip takes them.";
+            value_type: {
+              kind: "list";
+              item: {
+                kind: "object";
+                fields: {
+                  value: {
+                    kind: "text";
+                    max_bytes: 64;
+                    format: "token";
+                  };
+                  label_key: {
+                    kind: "text";
+                    max_bytes: 160;
+                    format: "text_key";
+                  };
+                };
+                required: [
+                  "value",
+                  "label_key"
+                ];
+              };
+              max_items: 64;
+            };
+            required: false;
+            default: [];
+          };
         };
       };
       dock: {
@@ -3309,6 +3337,12 @@ export namespace renderer_contracts {
       };
       input: {
         version: 1;
+        ports: {
+          value: {
+            purpose: "What the field shows as its current value, bound to a shared variable or a program's output: a choice input marks the choice it reads, a date input shows the date. It shows the value only; scripts set it.";
+            shape: "value";
+          };
+        };
         props: {
           kind: {
             purpose: "What it takes and the event it raises: text (input.text), number (input.number), date (input.date) on Enter, or choice (input.choice) when a new choice is picked.";
@@ -3351,6 +3385,38 @@ export namespace renderer_contracts {
             };
             required: false;
             default: [];
+          };
+          whole: {
+            purpose: "A number input that takes whole numbers only: a number with a fraction is refused before it is sent. Only a number input takes it.";
+            value_type: {
+              kind: "bool";
+            };
+            required: false;
+            default: false;
+          };
+          min: {
+            purpose: "The smallest number a number input takes, itself included: a smaller one is refused before it is sent. None by default. Only a number input takes it.";
+            value_type: {
+              kind: "optional";
+              of: {
+                kind: "decimal";
+                unit: "none";
+              };
+            };
+            required: false;
+            default: null;
+          };
+          max: {
+            purpose: "The largest number a number input takes, itself included: a larger one is refused before it is sent. None by default. Only a number input takes it.";
+            value_type: {
+              kind: "optional";
+              of: {
+                kind: "decimal";
+                unit: "none";
+              };
+            };
+            required: false;
+            default: null;
           };
         };
       };

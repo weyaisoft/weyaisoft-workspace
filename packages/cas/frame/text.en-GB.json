@@ -794,6 +794,14 @@
     "cas.control.yes": "Yes",
     "cas.control.no": "No",
     "cas.input.not_number": "Type a number, like 12 or 3.5.",
+    "cas.input.not_whole": "Type a whole number, like 4.",
+    "cas.input.number_from": "Type a number from {min} up.",
+    "cas.input.number_to": "Type a number up to {max}.",
+    "cas.input.number_between": "Type a number from {min} to {max}.",
+    "cas.input.whole_from": "Type a whole number from {min} up.",
+    "cas.input.whole_to": "Type a whole number up to {max}.",
+    "cas.input.whole_between": "Type a whole number from {min} to {max}.",
+    "cas.input.not_taken": "Not sent: this field doesn't take that value.",
     "cas.input.not_date": "Pick a whole date.",
     "cas.input.not_started": "Not sent: the app's logic hasn't started yet."
   }

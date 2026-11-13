@@ -71,5 +71,23 @@
       "id": "claude"
     },
     "created_ms": 1794960000000
-  }
+  },
+  "ports": [
+    {
+      "name": "value",
+      "direction": "in",
+      "value_type": {
+        "kind": "date"
+      }
+    }
+  ],
+  "bindings": [
+    {
+      "port": "value",
+      "source": {
+        "kind": "variable",
+        "ref": "cas.pages.tally.tonight.date"
+      }
+    }
+  ]
 }

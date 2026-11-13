@@ -1,0 +1,62 @@
+{
+  "schema": "capsuleer/change-set@1",
+  "id": "tally.refuse_control_button_choices",
+  "made_by": {
+    "kind": "package",
+    "id": "tally"
+  },
+  "intent": "Refuse a button that lists choices.",
+  "base_world_revision": 0,
+  "check_only": true,
+  "put": [
+    {
+      "capsule": {
+        "schema": "capsuleer/capsule@1",
+        "id": "tally.humid_switch",
+        "type": {
+          "id": "control",
+          "version": 1
+        },
+        "revision": 1,
+        "owner": {
+          "kind": "package",
+          "id": "tally"
+        },
+        "text": {
+          "title_key": "capsule.tally.humid_switch.title",
+          "intent": "Flip the humidity limit.",
+          "description": "A button with chip labels, which only a chip takes."
+        },
+        "home": {
+          "capsule": "rooms",
+          "host": "main"
+        },
+        "content": {
+          "props": {
+            "kind": "button",
+            "choices": [
+              {
+                "value": "vip",
+                "label_key": "capsule.tally.humid_switch.title"
+              }
+            ]
+          }
+        },
+        "origin": {
+          "made_by": {
+            "kind": "package",
+            "id": "tally"
+          },
+          "created_ms": 1794614400000
+        }
+      },
+      "replaces_revision": null
+    }
+  ],
+  "delete": [],
+  "text": {
+    "en-GB": {
+      "capsule.tally.humid_switch.title": "Humid switch"
+    }
+  }
+}

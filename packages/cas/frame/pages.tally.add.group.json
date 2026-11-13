@@ -22,7 +22,9 @@
   },
   "content": {
     "props": {
-      "kind": "number"
+      "kind": "number",
+      "whole": true,
+      "min": "1"
     }
   },
   "values": {

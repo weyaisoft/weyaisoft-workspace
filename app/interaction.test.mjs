@@ -2,8 +2,9 @@
 // @vitest-environment node
 // Goal 28b (issue 577): CAS's Door page through the session layer (src/capsule-machines.ts) against the built .wasm. A
 // button's press runs the scripts whose button triggers name it; a switch or value field sets its variable through the
-// session, which refuses a value that doesn't fit; an input's event reaches the scripts that start on it; what each
-// changes is read back from the session at once, as the page draws it. Device storage is the one boundary replaced.
+// session, which refuses a value that doesn't fit; an input's value its props take reaches the scripts that start on its
+// event, and one they don't take raises nothing; what each changes is read back from the session at once, as the page
+// draws it. Device storage is the one boundary replaced.
 import { existsSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
 import { beforeAll, expect, test } from 'vitest'
@@ -64,13 +65,20 @@ test('a switch and a value field set their variables; a value that does not fit 
 test('each input event reaches its script: a name checks a guest in, a group adds its size, a choice and a date are kept', () => {
   const { machines } = door()
   // Every script that starts on input.text runs, the shared examples' one too (issue #584); the Tally script is one.
-  expect(machines.raise('input.text', { capsule: `${P}.add.guest`, value: 'Ana Ruiz' }, true)).toBeGreaterThan(0)
-  machines.raise('input.number', { capsule: `${P}.add.group`, value: '4' }, true)
-  machines.raise('input.choice', { capsule: `${P}.add.ticket_type`, value: 'concession' }, true)
-  machines.raise('input.date', { capsule: `${P}.add.date`, value: '2026-11-20' }, true)
+  expect(machines.enter(`${P}.add.guest`, 'Ana Ruiz')).toBeUndefined()
+  expect(machines.enter(`${P}.add.group`, '4')).toBeUndefined()
+  expect(machines.enter(`${P}.add.ticket_type`, 'concession')).toBeUndefined()
+  expect(machines.enter(`${P}.add.date`, '2026-11-20')).toBeUndefined()
   expect([value(machines, 'last_guest'), value(machines, 'count'), value(machines, 'ticket'), value(machines, 'date')])
     .toEqual(['Ana Ruiz', '5', 'concession', '2026-11-20'])
-  // A date that isn't one is refused by the runtime and shows on the input that sent it.
+  // Group size takes whole numbers from 1 (its props whole and min "1"); the engine refuses anything else, whatever the
+  // field sends, and raises nothing. A choice the input doesn't list and a date that isn't one are refused the same way.
+  expect(['2.5', '0', '-3', 'four'].map(v => machines.enter(`${P}.add.group`, v))).toEqual(['not_whole', 'below', 'below', 'not_number'])
+  expect(machines.enter(`${P}.add.ticket_type`, 'vip')).toBe('not_choice')
+  expect(machines.enter(`${P}.add.date`, '2026-02-30')).toBe('not_date')
+  expect([value(machines, 'count'), value(machines, 'ticket'), value(machines, 'date')]).toEqual(['5', 'concession', '2026-11-20'])
+  expect(machines.scriptFailures).toEqual({})
+  // Raised past the engine's check, a date that isn't one is refused by the runtime and shows on the input that sent it.
   machines.raise('input.date', { capsule: `${P}.add.date`, value: '2026-02-30' }, true)
   expect(value(machines, 'date')).toBe('2026-11-20')
   expect(Object.keys(machines.scriptFailures)).toEqual([`${P}.add.date`])

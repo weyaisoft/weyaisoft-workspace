@@ -2,15 +2,17 @@
 // Goal 28b (issue 577): the control and input renderers, and what they act on. renderer-contracts.json control v2 and
 // input v1 decide it: a control's kind is button, switch, value or chip; a switch, value or chip shows the variable its
 // value port is bound to (capc checks the binding, T_CONTROL); a button's press runs the scripts whose button triggers
-// name it. An input's kind is text, number, date or choice; Enter (a new choice for choice) raises input.<kind> with its
-// capsule and value for the scripts that start on it. What a script or a set changes is read back from the session, so
-// it shows straight away.
-import { useId, useState, type KeyboardEvent, type ReactNode } from 'react'
+// name it; a chip shows the label its choices give the value. An input's kind is text, number, date or choice; Enter, a
+// new choice, or a date picked from the calendar raises input.<kind> with its capsule and value for the scripts that start
+// on it, once the engine finds its props take the value (src/entries.ts). An input whose value port is bound shows that
+// value. What a script or a set changes is read back from the session, so it shows straight away.
+import { useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import type { BarRuntime } from './bar-runtime'
 import type { Capsule, Fields } from './image'
 import { bindingOf } from './content'
 import type { RendererView } from './renderers'
 import { Icon } from './forms'
+import { bounds, type Refusal } from './entries'
 
 // What a control or input acts on, worked out by the engine for the capsule it draws.
 export interface Act {
@@ -18,11 +20,13 @@ export interface Act {
   press(): void
   // The value bound to its value port (a shared variable's, or a program's output for a chip), and the port's value type.
   value?: unknown
+  // Whether its value port is bound at all.
+  bound?: boolean
   valueType?: { kind: string; unit?: string }
   // Sets the bound variable: the reason it was refused, or undefined once it is set.
   set(value: unknown): string | undefined
-  // Raises an input event with the capsule and value; false when no session is open to take it.
-  send(event: string, value: unknown): boolean
+  // An input's value into its event: why the capsule doesn't take it, or undefined once it is raised.
+  enter(value: unknown): Refusal | 'not_started' | undefined
 }
 
 export function acting(id: string, capsule: Capsule, machines?: BarRuntime): Act {
@@ -30,11 +34,12 @@ export function acting(id: string, capsule: Capsule, machines?: BarRuntime): Act
   return {
     press: () => { machines?.press?.(id) },
     value: binding === undefined ? undefined : machines?.input?.(id, 'value'),
+    bound: binding !== undefined,
     valueType: capsule.ports.find(port => port.name === 'value')?.value_type,
     // setVariable gives undefined once the value is set, so only a missing session says it hasn't started.
     set: value => variable === undefined ? 'It is bound to no variable.'
       : machines?.setVariable ? machines.setVariable(variable, value) : NOT_STARTED[1],
-    send: (event, value) => machines?.raise?.(event, { capsule: id, value }, true) ?? false,
+    enter: value => machines?.enter ? machines.enter(id, value) : 'not_started',
   }
 }
 
@@ -43,11 +48,27 @@ const said = (word: Word, [key, english]: readonly [string, string]) => { try { 
 const NOT_STARTED = ['cas.input.not_started', 'Not sent: the app\'s logic hasn\'t started yet.'] as const
 const WORDS = {
   less: ['cas.control.less', 'Less'], more: ['cas.control.more', 'More'], yes: ['cas.control.yes', 'Yes'], no: ['cas.control.no', 'No'],
-  not_number: ['cas.input.not_number', 'Type a number, like 12 or 3.5.'], not_date: ['cas.input.not_date', 'Pick a whole date.'],
+  not_number: ['cas.input.not_number', 'Type a number, like 12 or 3.5.'], not_whole: ['cas.input.not_whole', 'Type a whole number, like 4.'],
+  not_date: ['cas.input.not_date', 'Pick a whole date.'], not_taken: ['cas.input.not_taken', 'Not sent: this field doesn\'t take that value.'],
   not_started: NOT_STARTED,
 } as const
+// What a number input takes, said when it refuses a number: whole or not, from its min, up to its max, or both.
+const RULES: Record<string, string> = {
+  number_from: 'Type a number from {min} up.', number_to: 'Type a number up to {max}.', number_between: 'Type a number from {min} to {max}.',
+  whole_from: 'Type a whole number from {min} up.', whole_to: 'Type a whole number up to {max}.', whole_between: 'Type a whole number from {min} to {max}.',
+}
+function rule(word: Word, inputs: Fields): string {
+  const { whole, min, max } = bounds(inputs)
+  if (min === undefined && max === undefined) return said(word, whole ? WORDS.not_whole : WORDS.not_number)
+  const key = `${whole ? 'whole' : 'number'}_${min === undefined ? 'to' : max === undefined ? 'from' : 'between'}`
+  return said(word, [`cas.input.${key}`, RULES[key]]).replace('{min}', min ?? '').replace('{max}', max ?? '')
+}
+function why(word: Word, inputs: Fields, refused: Refusal | 'not_started'): string {
+  if (refused === 'not_number' || refused === 'not_whole' || refused === 'below' || refused === 'above') return rule(word, inputs)
+  return said(word, refused === 'not_date' ? WORDS.not_date : refused === 'not_started' ? WORDS.not_started : WORDS.not_taken)
+}
 // What a control or input acts on before the engine gives it anything (a drawing with no logic session): nothing runs.
-const INERT: Act = { press() {}, set: () => NOT_STARTED[1], send: () => false }
+const INERT: Act = { press() {}, set: () => NOT_STARTED[1], enter: () => 'not_started' }
 // A Decimal string, as value-types.schema.json writes one: at most nine decimal places.
 const DECIMAL = /^-?(0|[1-9][0-9]{0,26})(\.[0-9]{1,9})?$/
 // What a person types for a number, made a Decimal string: spaces and grouping commas go, a leading plus or zeros too.
@@ -105,11 +126,14 @@ export function ControlRenderer(v: RendererView) {
       {refusal && <span className="control-refusal" role="alert">{refusal}</span>}
     </span>)
   }
-  if (kind === 'chip')
+  if (kind === 'chip') {
+    const label = (Array.isArray(v.inputs.choices) ? v.inputs.choices as Fields[] : []).find(choice => choice.value === act.value)
     return face(<span className="control-chip" role="group" aria-label={named} {...v.part('value')}>
       <span className="control-chip-label" hidden={!titled} {...v.part('label')}>{v.title}</span>
-      <span className="control-chip-value" aria-live="polite" data-value="">{shown(v.word, act.value, act.valueType?.kind)}</span>
+      <span className="control-chip-value" aria-live="polite" data-value="">
+        {label ? v.word(String(label.label_key)) : shown(v.word, act.value, act.valueType?.kind)}</span>
     </span>)
+  }
   // value: a number field with Less and More beside it; Enter or leaving the field sets the variable.
   const whole = act.valueType?.kind === 'int'
   const current = act.value === undefined || act.value === null ? undefined : String(act.value)
@@ -142,54 +166,71 @@ export function ControlRenderer(v: RendererView) {
 export function InputRenderer(v: RendererView) {
   const kind = typeof v.inputs.kind === 'string' ? v.inputs.kind : 'text'
   const choices = (Array.isArray(v.inputs.choices) ? v.inputs.choices : []) as Fields[]
-  const [text, setText] = useState('')
+  // What is being typed; none shows the bound value, or an empty field.
+  const [draft, setDraft] = useState<string>()
   const [picked, setPicked] = useState<string>()
   const [refusal, setRefusal] = useState<string>()
+  // Whether the date field's last change was typed: a date picked from the calendar is sent at once, a typed one on Enter.
+  const typed = useRef(false)
   const id = useId()
   const act = v.act ?? INERT
-  const send = (value: unknown) => {
-    const sent = act.send(`input.${kind}`, value)
-    setRefusal(sent ? undefined : said(v.word, WORDS.not_started))
-    return sent
+  const current = act.value === undefined || act.value === null ? '' : String(act.value)
+  const enter = (value: unknown) => {
+    const refused = act.enter(value)
+    setRefusal(refused === undefined ? undefined : why(v.word, v.inputs, refused))
+    return refused === undefined
   }
   const titled = v.readSetting('appearance.show_title') !== false
   const refused = refusal && <span id={`${id}-refusal`} className="input-refusal" role="alert" {...v.part('refusal')}>{refusal}</span>
-  if (kind === 'choice')
+  if (kind === 'choice') {
+    // A bound choice input marks the value it reads; one with no binding marks the last choice it sent.
+    const on = act.bound ? current : picked
     return <fieldset className="input-field input-choice" aria-label={titled ? undefined : v.title} {...v.part('field')} aria-describedby={refusal ? `${id}-refusal` : undefined}>
       <legend hidden={!titled} {...v.part('label')}>{v.title}</legend>
       <span className="input-choices" {...v.part('value')}>
         {choices.map(choice => {
           const value = String(choice.value)
           return <label key={value} className="input-choice-option">
-            <input type="radio" name={id} value={value} checked={picked === value} data-focus-stop=""
-              onChange={() => { if (send(value)) setPicked(value) }} />
+            <input type="radio" name={id} value={value} checked={on === value} data-focus-stop=""
+              onChange={() => { if (enter(value)) setPicked(value) }} />
             <span>{v.word(String(choice.label_key))}</span>
           </label>
         })}
       </span>
       {refused}
     </fieldset>
-  const enter = (event: KeyboardEvent<HTMLInputElement>) => {
-    if (event.key === 'Escape' && text) { event.preventDefault(); setText(''); setRefusal(undefined); return }
-    if (event.key !== 'Enter') return
-    event.preventDefault()
-    const raw = event.currentTarget.value
+  }
+  const commit = (raw: string) => {
+    let value: unknown = raw
     if (kind === 'number') {
-      const number = decimal(raw)
-      if (number === undefined) { setRefusal(said(v.word, WORDS.not_number)); return }
-      if (send(number)) setText('')
-    } else if (kind === 'date') {
-      if (!/^\d{4}-\d{2}-\d{2}$/.test(raw)) { setRefusal(said(v.word, WORDS.not_date)); return }
-      if (send(raw)) setText('')
-    } else if (raw.trim()) { if (send(raw.trim())) setText('') }
+      value = decimal(raw)
+      if (value === undefined) { setRefusal(rule(v.word, v.inputs)); return }
+    } else if (kind === 'text') {
+      value = raw.trim()
+      if (!value) return
+    }
+    if (enter(value)) { setDraft(undefined); typed.current = false }
+  }
+  const key = (event: KeyboardEvent<HTMLInputElement>) => {
+    if (event.key === 'Escape' && draft !== undefined) {
+      event.preventDefault(); setDraft(undefined); setRefusal(undefined); typed.current = false; return
+    }
+    if (event.key === 'Enter') { event.preventDefault(); commit(event.currentTarget.value); return }
+    if (event.key !== 'Tab' && event.key !== 'Shift') typed.current = true
   }
   return <span className="input-field" {...v.part('field')}>
     <label htmlFor={id} hidden={!titled} {...v.part('label')}>{v.title}</label>
-    <input id={id} type={kind === 'date' ? 'date' : 'text'} inputMode={kind === 'number' ? 'decimal' : undefined}
+    <input id={id} type={kind === 'date' ? 'date' : 'text'}
+      inputMode={kind === 'number' ? bounds(v.inputs).whole ? 'numeric' : 'decimal' : undefined}
       maxLength={kind === 'text' ? 1024 : undefined} autoComplete="off" spellCheck={kind === 'text'} data-focus-stop=""
-      value={text} aria-label={titled ? undefined : v.title} aria-invalid={refusal ? true : undefined}
+      value={draft ?? current} aria-label={titled ? undefined : v.title} aria-invalid={refusal ? true : undefined}
       aria-describedby={refusal ? `${id}-refusal` : undefined}
-      onChange={event => { setText(event.target.value); setRefusal(undefined) }} onKeyDown={enter} {...v.part('value')} />
+      // A pointer opens the calendar, so what changes next is a pick, not typing.
+      onPointerDown={() => { typed.current = false }}
+      onChange={event => {
+        setDraft(event.target.value); setRefusal(undefined)
+        if (kind === 'date' && !typed.current && event.target.value) commit(event.target.value)
+      }} onKeyDown={key} {...v.part('value')} />
     {refused}
   </span>
 }

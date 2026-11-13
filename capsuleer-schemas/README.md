@@ -1479,7 +1479,8 @@ The app image carries `content` as the capsule has it, so these contracts also g
 - `switch` flips the value on its `value` port: a bool.
 - `value` edits it, a whole number or a decimal: a number field with steps of one either side. Enter or leaving the
   field sets it; a value that doesn't fit is refused where it was typed and changes nothing.
-- `chip` shows it: a bool, number, text, choice or date.
+- `chip` shows it: a bool, number, text, choice or date. Its `choices` (a list of `{value, label_key}`, default empty,
+  only a chip's) label the values it may show: it shows the label of the value it reads, else the value itself.
 
 The contract names the port in the content renderers' format: `ports.value`, shape `value` (one plain value: a bool,
 whole number, decimal, text, choice or date). A switch, value field or chip declares it as an input and binds it like a
@@ -1491,8 +1492,10 @@ the page keeps the value where that lifetime says (`app/src/lasting.ts`). Anythi
 once, so what a script or a set changes shows straight away.
 
 **input**, version 1, takes `kind` (choice: `text`, `number`, `date` or `choice`; default `text`) and `choices` (a list
-of `{value, label_key}`, default empty). Its label is `text.title_key`. Enter in a text, number or date field with a
-value in it, or a new choice picked in a choice input, raises the input's event with `capsule` (the input) and `value`:
+of `{value, label_key}`, default empty); a number input also takes `whole` (bool, default false: whole numbers only)
+and `min` and `max` (optional decimals, default none: the smallest and largest it takes, each included). Its label is
+`text.title_key`. Enter in a text, number or date field with a value in it, a date picked from the date field's
+calendar, or a new choice picked in a choice input, raises the input's event with `capsule` (the input) and `value`:
 
 | Kind | Event | `value` |
 | --- | --- | --- |
@@ -1503,19 +1506,31 @@ value in it, or a new choice picked in a choice input, raises the input's event 
 
 A script starts on one with an event trigger (`{on: event, ref: input.text}`). Like `table.row_selected`, the event is
 the same for every input of its kind, so a script that serves one input among several compares `capsule` (issue #584
-asks for a trigger scoped to its capsule). A number that isn't one, or a date that isn't whole, is refused in the field and sends nothing; a
-text, number or date field clears once its value is sent.
+asks for a trigger scoped to its capsule). The app's engine checks each value against the input's props before it
+raises anything (`app/src/entries.ts`): a number that isn't one, has a fraction where `whole` is set, or falls outside
+`min` and `max`, a date that isn't whole, or a choice the input doesn't list is refused, sends nothing, and the field
+says what it takes ("Type a whole number from 1 up.").
 
-capc checks what the props can't say (`T_CONTROL`, `T_INPUT_CHOICES`):
+An input may also declare and bind a `value` port (`ports.value`, shape `value`), as a control does, to show the current
+value: a choice input marks the choice it reads and a date field shows its date, from the first draw. It only shows the
+value; a script on the input's event sets it. A field with no binding clears once its value is sent.
+
+capc checks what the props can't say (`T_CONTROL`, `T_INPUT_CHOICES`, `T_INPUT_NUMBER`, `T_INPUT_VALUE`):
 
 - a switch, value or chip declares its `value` port; a switch's is a bool, a value field's a whole number or a decimal;
   the port's shape (`T_PORT_SHAPE`), its binding (`T_PORT_UNBOUND`) and the binding's type (`T_BINDING_TYPE`) are the
   content renderers' checks;
 - a switch's or value field's port is bound to a shared variable, which outlasts a run;
-- a choice input lists at least one choice, each value once, and no other input lists any.
+- only a chip takes `choices`, each value once;
+- a choice input lists at least one choice, each value once, and no other input lists any;
+- only a number input takes `whole`, `min` or `max`; a whole-number input's `min` and `max` are whole numbers, and `min`
+  is at most `max`;
+- an input's value port holds what its kind sends: text or a choice for text and choice inputs, a whole number or a
+  decimal for a number input, a date for a date input.
 
 Each has a refused example in `examples/invalid/` (`control-switch-unbound`, `control-switch-not-bool`,
-`control-value-run-lifetime`, `control-chip-list`, `input-choice-empty`, `input-text-choices`), and `examples/valid/controls-and-inputs.json`
+`control-value-run-lifetime`, `control-chip-list`, `control-button-choices`, `input-choice-empty`, `input-text-choices`,
+`input-text-whole`, `input-whole-fraction-min`, `input-date-value-number`), and `examples/valid/controls-and-inputs.json`
 uses every kind. CAS's Door page (`packages/cas/frame/pages.tally*.json`) is built from them.
 
 ## State machines

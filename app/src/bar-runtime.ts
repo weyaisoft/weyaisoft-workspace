@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { FoldStore } from './fold'
 import { type AppImage } from './image'
+import type { Refusal } from './entries'
 import { LastingHost } from './lasting'
 import { loadRuntime, type Effect, type Trace } from './runtime'
 import { storedRows, type StoredValueError } from './store'
@@ -46,6 +47,9 @@ export interface BarRuntime {
   raise?(event: string, payload: { capsule: string } & Record<string, unknown>, fresh?: boolean): boolean
   // Goal 28b: a button control pressed runs the scripts whose button triggers name it; false when no session is open.
   press?(id: string): boolean
+  // An input's value typed or picked (src/capsule-machines.ts enter): why its capsule doesn't take it, or undefined once
+  // its event is raised; not_started when no session is open.
+  enter?(id: string, value: unknown): Refusal | 'not_started' | undefined
   // A switch flipped or a value field changed sets its variable: the reason it was refused, or undefined once it is set.
   setVariable?(id: string, value: unknown): string | undefined
   // Goal 15: a capsule's token, worked out by the session on screen against the stored values the image's layers take
@@ -166,6 +170,10 @@ export function useBarRuntime(image: AppImage | undefined, locale: string, compi
     redraw(previous => previous + 1)
     return true
   }, [machines])
+  const enter = useCallback((id: string, value: unknown) => {
+    if (!machines) return 'not_started' as const
+    try { return machines.enter(id, value) } finally { redraw(previous => previous + 1) }
+  }, [machines])
   const setVariable = useCallback((id: string, value: unknown) => {
     if (!machines) return 'No logic session is open yet.'
     try { machines.setVariable(id, value); return undefined } catch (cause) { return (cause as Error).message }
@@ -205,6 +213,7 @@ export function useBarRuntime(image: AppImage | undefined, locale: string, compi
     },
     raise,
     press,
+    enter,
     setVariable,
     token,
     traceFor: id => kinds.map(kind => machines?.failures[id]?.[kind]?.trace).find(Boolean),
@@ -221,7 +230,7 @@ export function useBarRuntime(image: AppImage | undefined, locale: string, compi
     lastingErrors,
     onEffect,
     hand,
-  }), [bindings, bound, machines, error, draw, watch, raise, press, setVariable, token, version, lastingErrors, onEffect, hand])
+  }), [bindings, bound, machines, error, draw, watch, raise, press, enter, setVariable, token, version, lastingErrors, onEffect, hand])
 }
 
 declare global { interface Window { capsuleMachines?: () => CapsuleStates } }

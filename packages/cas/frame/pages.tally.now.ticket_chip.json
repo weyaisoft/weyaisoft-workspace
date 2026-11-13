@@ -22,7 +22,21 @@
   },
   "content": {
     "props": {
-      "kind": "chip"
+      "kind": "chip",
+      "choices": [
+        {
+          "value": "standard",
+          "label_key": "cas.pages.tally.add.ticket.standard"
+        },
+        {
+          "value": "concession",
+          "label_key": "cas.pages.tally.add.ticket.concession"
+        },
+        {
+          "value": "guest",
+          "label_key": "cas.pages.tally.add.ticket.guest"
+        }
+      ]
     }
   },
   "ports": [
@@ -60,8 +74,7 @@
             12,
             4,
             12
-          ],
-          "text_transform": "capitalise"
+          ]
         }
       },
       "label": {

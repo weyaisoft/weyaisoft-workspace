@@ -629,6 +629,11 @@
   "path": ".design.parts.title.base.text_colour",
   "message": "T_CONTRAST: theme dark capsule contrast.normal part title state base: text_colour #777777 against background #ffffff is 4.48:1; requires 4.5:1"
  },
+ "control-button-choices.json": {
+  "code": "T_CONTROL",
+  "path": ".put[0].capsule.content.props.choices",
+  "message": "control: only a chip takes choices, and this is a button"
+ },
  "control-chip-list.json": {
   "code": "T_PORT_SHAPE",
   "path": ".put[1].capsule.ports[0].value_type",
@@ -1069,10 +1074,25 @@
   "path": ".put[0].capsule",
   "message": "input: a choice input lists at least one choice"
  },
+ "input-date-value-number.json": {
+  "code": "T_INPUT_VALUE",
+  "path": ".put[0].capsule.ports[0].value_type",
+  "message": "input: a date input's value port holds date, not decimal"
+ },
  "input-text-choices.json": {
   "code": "T_INPUT_CHOICES",
   "path": ".put[0].capsule.content.props.choices",
   "message": "input: a text input takes no choices"
+ },
+ "input-text-whole.json": {
+  "code": "T_INPUT_NUMBER",
+  "path": ".put[0].capsule.content.props.whole",
+  "message": "input: a text input takes no whole; only a number input does"
+ },
+ "input-whole-fraction-min.json": {
+  "code": "T_INPUT_NUMBER",
+  "path": ".put[0].capsule.content.props.min",
+  "message": "input: a whole-number input's min is a whole number, not 0.5"
  },
  "json-broken.json": {
   "code": "P_JSON",
