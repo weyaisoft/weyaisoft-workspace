@@ -5,10 +5,10 @@
 //                      one after another, and stop at the first one that fails
 //
 // The steps, in order: build, lint, check:lint, check:packed, check:docs, check:deps, the export surface check,
-// check:snippets, check:schema, check:versions, the core, convex, react and server suites, the example's typecheck and test
-// scripts, test:local-backend, test:browser, the example's build (check:public reads its client bundle), and check:public
-// last. The gate stops at the first failing step, names it and
-// exits 1; the steps after it do not start. When every step passes it appends the versions it ran on to
+// check:snippets, check:schema, check:versions, the core, convex, react and server suites, each example's typecheck and test
+// scripts (the Convex example's, then the server example's), test:local-backend, test:browser, each example's build
+// (check:public reads every example's client bundle), and check:public last. The gate stops at the first failing step,
+// names it and exits 1; the steps after it do not start. When every step passes it appends the versions it ran on to
 // docs/tested-versions.json, the record docs/supported-versions.md is checked against.
 //
 // Each step runs hidden, with this process's output. A step that is a package script runs through pnpm's own script, which
@@ -24,7 +24,11 @@ import { fileURLToPath } from "node:url";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const fixtureRoot = join(root, "scripts", "fixtures", "gate");
-const EXAMPLE = "evo-auth-example-tanstack-convex";
+// The two examples, each with the label its steps are named by.
+const EXAMPLES = [
+  { name: "evo-auth-example-tanstack-convex", label: "Convex example" },
+  { name: "evo-auth-example-tanstack-server", label: "server example" },
+];
 
 // Each fixture: directory name, whether the gate passes, the steps that run, and where it stops (null when it passes).
 const FIXTURES = [
@@ -43,7 +47,8 @@ function pnpmScript() {
 
 function realSteps(pnpm) {
   const script = (name) => ({ name, command: process.execPath, args: [pnpm, "run", name] });
-  const filtered = (name) => ({ name: `${name} (example)`, command: process.execPath, args: [pnpm, "--filter", EXAMPLE, "run", name] });
+  const filtered = (name) =>
+    EXAMPLES.map((example) => ({ name: `${name} (${example.label})`, command: process.execPath, args: [pnpm, "--filter", example.name, "run", name] }));
   return [
     script("build"),
     script("lint"),
@@ -59,14 +64,14 @@ function realSteps(pnpm) {
     script("test:convex"),
     script("test:react"),
     script("test:server"),
-    filtered("typecheck"),
-    filtered("test"),
+    ...filtered("typecheck"),
+    ...filtered("test"),
     script("test:local-backend"),
     script("test:browser"),
-    // check:public scans the built client bundles (the packages' dist folders from the first step, and the example's own
-    // build), so the example is built right before it. The build runs after the browser suite, whose scratch copies of
-    // the example live under the example's dist folder.
-    filtered("build"),
+    // check:public scans the built client bundles (the packages' dist folders from the first step, and each example's own
+    // build), so the examples are built right before it. The builds run after the browser suite, whose scratch copies of
+    // the examples live under the examples' dist folders.
+    ...filtered("build"),
     script("check:public"),
   ];
 }
