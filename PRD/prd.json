@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0002",
-  "revision": 35,
+  "revision": 36,
   "document": "product_requirements",
   "status": "accepted",
   "title": "Product Requirements",
@@ -2655,10 +2655,10 @@
     },
     {
       "id": "REQ-0038",
-      "revision": 5,
+      "revision": 6,
       "kind": "constraint",
       "title": "Phase 2 scope (not built in phase 1)",
-      "description": "A standalone server package on Node HTTP and SQLite that uses the same core, for projects without Convex. It adds signed webhooks for apps whose database is elsewhere: HMAC-SHA256, id and timestamp headers, at-least-once delivery, dedupe by id. The generic OAuth 2 and OIDC provider is no longer phase 2: review 11 builds it now as oauth2() and oidc() (REQ-0092, DEC-0010). Named presets for more providers (Google OAuth, passkeys, email one-time codes) are added only as the owner picks them; email needs a mail sender, which is a new account and the owner's call. Review 11's other exclusions also stay out: discovery at run time, linking by email, SAML, impersonation, lock, user creation, metadata editing, private metadata display, organisations and an app-supplied admin function.",
+      "description": "A standalone server package on Node HTTP and SQLite that uses the same core, for projects without Convex. It adds signed webhooks for apps whose database is elsewhere: HMAC-SHA256, id and timestamp headers, at-least-once delivery, dedupe by id. Phase 2 is now planned by review 13 (BRN-0095): the standalone server is REQ-0115 to REQ-0123, its signed webhooks REQ-0118 and its goal REQ-0124; what review 13 section 14 leaves out is stated in REQ-0115. The generic OAuth 2 and OIDC provider is no longer phase 2: review 11 builds it now as oauth2() and oidc() (REQ-0092, DEC-0010). Named presets for more providers (Google OAuth, passkeys, email one-time codes) are added only as the owner picks them; email needs a mail sender, which is a new account and the owner's call. Review 11's other exclusions also stay out: discovery at run time, linking by email, SAML, impersonation, lock, user creation, metadata editing, private metadata display, organisations and an app-supplied admin function.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -2700,6 +2700,10 @@
         {
           "revision": 5,
           "summary": "Review 11 (BRN-0077, DEC-0010): the generic OAuth 2 and OIDC provider leaves phase 2 and is built now (REQ-0092); the standalone server, webhooks and named presets stay out."
+        },
+        {
+          "revision": 6,
+          "summary": "Records pass 20 (review 13, BRN-0095): the standalone server and signed webhooks are now planned by REQ-0115 to REQ-0124; named presets, passkeys, email codes and review 11's exclusions still stay out."
         }
       ],
       "evidence": []
@@ -8273,10 +8277,10 @@
     },
     {
       "id": "REQ-0105",
-      "revision": 2,
+      "revision": 3,
       "kind": "requirement",
       "title": "The shared sign-in server (hub): an OpenID provider apps sign in through, keeping their own sessions and users",
-      "description": "An Evo Auth deployment can run in hub mode (review 12 sections 1 and 2): it is then also a small OpenID Connect provider that the owner's other Evo Auth apps sign in through. It is the existing app shape, a Start app plus Convex behind the proxy, with hub mode switched on. It signs people in with its own providers through the existing sign-in, sessions and cookies, and answers an app's authorization request with a code that the app's server exchanges for an id_token. An app that signs in through the hub keeps its own users, sessions, cookies and access tokens, exactly as with any other provider: nothing of the hub's session crosses to the app and no cross-site cookie is used, so the app can still run on its own (REQ-0110). Beside the existing JWKS the hub has three routes, GET {basePath}/oidc/authorize, POST {basePath}/oidc/token and GET {basePath}/.well-known/openid-configuration, and no user-info endpoint: the claims travel in the id_token. Which providers the hub starts with and where it is hosted are the owner's calls (BRN-0084: the author suggests GitHub only at first, Google once a Google sign-in app exists on his account, and a subdomain of a domain he owns, raised when the hub is ready to deploy). Phase 2's standalone Node and SQLite server is not needed for the hub and stays after it. The hub is neither OIDC enterprise SSO nor a satellite-domain setup (REQ-0040, REQ-0070): it is one Evo Auth deployment that the owner's own apps list as an oidc() provider. Check: with the hub running, open its {basePath}/.well-known/openid-configuration and see its issuer, the authorize and token endpoints and the JWKS address; sign in to an app through the hub and see the app's own session cookies on the app's origin and the hub's cookies only on the hub's origin.",
+      "description": "An Evo Auth deployment can run in hub mode (review 12 sections 1 and 2): it is then also a small OpenID Connect provider that the owner's other Evo Auth apps sign in through. It is the existing app shape, a Start app plus Convex behind the proxy, with hub mode switched on. It signs people in with its own providers through the existing sign-in, sessions and cookies, and answers an app's authorization request with a code that the app's server exchanges for an id_token. An app that signs in through the hub keeps its own users, sessions, cookies and access tokens, exactly as with any other provider: nothing of the hub's session crosses to the app and no cross-site cookie is used, so the app can still run on its own (REQ-0110). Beside the existing JWKS the hub has three routes, GET {basePath}/oidc/authorize, POST {basePath}/oidc/token and GET {basePath}/.well-known/openid-configuration, and no user-info endpoint: the claims travel in the id_token. Which providers the hub starts with and where it is hosted are the owner's calls (BRN-0084: the author suggests GitHub only at first, Google once a Google sign-in app exists on his account, and a subdomain of a domain he owns, raised when the hub is ready to deploy). Phase 2's standalone Node and SQLite server is not needed for the hub and comes after it (REQ-0115); the hub can also run on it (REQ-0120), and by the lead's default of review 13 section 16, a real shared sign-in server, when one is deployed, is that server on the owner's Ubuntu machine, not a Convex deployment. The hub is neither OIDC enterprise SSO nor a satellite-domain setup (REQ-0040, REQ-0070): it is one Evo Auth deployment that the owner's own apps list as an oidc() provider. Check: with the hub running, open its {basePath}/.well-known/openid-configuration and see its issuer, the authorize and token endpoints and the JWKS address; sign in to an app through the hub and see the app's own session cookies on the app's origin and the hub's cookies only on the hub's origin.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -8353,6 +8357,10 @@
         {
           "revision": 2,
           "summary": "Accepted on 2026-11-13: the owner approved the shared sign-in page's mockup and said to build it (\"ah ok do it then\"), having been shown the lead's reading of \"so server plus fallback.\" (BRN-0082) and raised nothing against it. Status draft to accepted; the contract is unchanged."
+        },
+        {
+          "revision": 3,
+          "summary": "Records pass 20 (review 13, BRN-0095): phase 2's server is now planned (REQ-0115), a hub can run on it (REQ-0120), and section 16's default places a real shared server on it on the owner's Ubuntu machine; the hub's own behaviour is unchanged."
         }
       ]
     },
@@ -9129,8 +9137,8 @@
         {
           "id": "REQ-0105",
           "relation": "derives_from",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0105 r2: status moved from draft to accepted on the owner's approval; the contract is unchanged. No change needed here."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0105 r3 (records pass 20): it now says a hub can run on phase 2's server and where a real one would run; the hub's behaviour is unchanged."
         },
         {
           "id": "REQ-0106",
@@ -9194,6 +9202,906 @@
         {
           "revision": 3,
           "summary": "Records pass 18: the proof of \"a second app does the same without asking for GitHub again\" across two apps (review 12 section 10 point 12), and the owner's check by hand waiting for a real GitHub sign-in app for the hub (point 11)."
+        }
+      ]
+    },
+    {
+      "id": "REQ-0115",
+      "revision": 1,
+      "kind": "requirement",
+      "title": "Standalone server: Evo Auth without Convex, on one Node process and one SQLite file",
+      "description": "A project with no Convex can use Evo Auth through @evo-auth/server: one Node process runs core's Fetch handler over one SQLite file (review 13 sections 1, 3 and 10). Sign-in, sessions, refresh, the handshake, access tokens, the server API and hooks, the admin routes and page, linking, reverification, the rate-limit buckets and the deletion chain (as stored jobs, REQ-0117) are core's and behave as on Convex; the package adds only the storage adapter, migrations, the job runner, the webhook outbox and its delivery, the HTTP glue and the command line. A committed change is not lost when the process stops: every commit is written to disk before it counts (section 17 B). @evo-auth/react is unchanged: the app mounts createAuthProxy towards the server. The server's adapter passes core's storage contract suite unchanged, with the case for paging over a missing field (section 17 C). Not in this version (review 13 section 14): new providers or presets, passkeys, email codes or magic links, passwords, MFA, organisations, a hosted dashboard, Postgres or other databases, more than one process, high availability or replication, a container image, built-in TLS, session webhooks, per-endpoint event filters, a webhook page in the admin panel, and running as a Windows service. Check: start the second example with its server (REQ-0122), sign in, reload and stay signed in, open the admin page and ban and unban a test user, link a second account from the profile, and delete an account; each behaves as it does on Convex.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0020",
+        "BRN-0022",
+        "BRN-0034",
+        "BRN-0039",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0094",
+        "BRN-0095"
+      ],
+      "links": [
+        {
+          "id": "BRN-0095",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0095 r1: BRN-0095 is review 13 with section 17; this requirement states the behaviour of the sections it cites."
+        },
+        {
+          "id": "REQ-0038",
+          "relation": "derives_from",
+          "reviewed_revision": 6,
+          "review_note": "Read REQ-0038 r6: REQ-0038 is the phase 2 scope this requirement builds."
+        },
+        {
+          "id": "REQ-0058",
+          "relation": "derives_from",
+          "reviewed_revision": 7,
+          "review_note": "Read REQ-0058 r7: REQ-0058 is the storage adapter interface the SQLite adapter implements."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added in records pass 20 from .design/evo-auth-spec-review-13.md (master 06d9d50, section 17 at 6b0177d). The lead accepted it on the author's ruling in review 13 (DEC-0001), phase 2 being part of the build spec the owner asked to have built."
+        }
+      ]
+    },
+    {
+      "id": "REQ-0116",
+      "revision": 1,
+      "kind": "requirement",
+      "title": "Server: the data survives and upgrades, with schema versions, migration, refusal of a newer file and backup",
+      "description": "The database file holds its schema version. When the server starts on a file an older release wrote, it first writes a copy beside it named <file>.pre-v<N>-<timestamp>.bak, then migrates the file; a file a newer release wrote is refused, naming both versions, and nothing is changed (review 13 section 4, refined by section 17 D). evo-auth-server migrate does the same step on its own. evo-auth-server backup <dest> writes a consistent copy and is safe while the server runs; it refuses a destination that already exists. A backup is restored only while the server is stopped, and the server opens a restored copy normally. Check: start the server on a file from an older schema version and see the .bak copy beside it and the server running with its users intact; start it on a file whose version is newer and see it refuse, naming both versions; run evo-auth-server backup to a new path while signed in, and again to the same path and see it refused; stop the server, put the copy in place, start it and see the same users.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0020",
+        "BRN-0022",
+        "BRN-0034",
+        "BRN-0039",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0094",
+        "BRN-0095"
+      ],
+      "links": [
+        {
+          "id": "BRN-0095",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0095 r1: BRN-0095 is review 13 with section 17; this requirement states the behaviour of the sections it cites."
+        },
+        {
+          "id": "REQ-0115",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0115 r1: REQ-0115 is the server whose file this requirement keeps."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added in records pass 20 from .design/evo-auth-spec-review-13.md (master 06d9d50, section 17 at 6b0177d). The lead accepted it on the author's ruling in review 13 (DEC-0001), phase 2 being part of the build spec the owner asked to have built."
+        }
+      ]
+    },
+    {
+      "id": "REQ-0117",
+      "revision": 1,
+      "kind": "requirement",
+      "title": "Server: scheduled work survives a restart and runs once, and one server runs per database file",
+      "description": "Work core schedules (the deletion chain's batches and the four expired-row sweeps) is stored in the database in the same transaction as the change that scheduled it, survives a restart and runs once: each job runs in its own transaction, which also removes it; a failing job is retried with backoff and logged by name (review 13 section 5). One server runs per database file: it holds a lease, renewed every 10 seconds and lasting 30; a second server on the same file whose lease attempt fails refuses to start. Command-line commands write to the file but never run jobs. Check: delete an account and stop the server before its clean-up has run; start it again and see the clean-up finish and the account's rows gone; with the server running, start a second one on the same file and see it refuse to start.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0020",
+        "BRN-0022",
+        "BRN-0034",
+        "BRN-0039",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0094",
+        "BRN-0095"
+      ],
+      "links": [
+        {
+          "id": "BRN-0095",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0095 r1: BRN-0095 is review 13 with section 17; this requirement states the behaviour of the sections it cites."
+        },
+        {
+          "id": "REQ-0115",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0115 r1: REQ-0115 is the server this runs in."
+        },
+        {
+          "id": "REQ-0076",
+          "relation": "derives_from",
+          "reviewed_revision": 5,
+          "review_note": "Read REQ-0076 r5: REQ-0076 is the flag-first deletion and batched clean-up whose jobs this stores."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added in records pass 20 from .design/evo-auth-spec-review-13.md (master 06d9d50, section 17 at 6b0177d). The lead accepted it on the author's ruling in review 13 (DEC-0001), phase 2 being part of the build spec the owner asked to have built."
+        }
+      ]
+    },
+    {
+      "id": "REQ-0118",
+      "revision": 1,
+      "kind": "requirement",
+      "title": "Server: signed webhooks for apps whose database is elsewhere, and in-process hooks kept",
+      "description": "An app whose database is elsewhere learns of user changes through signed webhooks in the Standard Webhooks format (https://www.standardwebhooks.com/), so existing receiver libraries work (review 13 section 7). Events: user.created; user.updated, which includes ban, unban and metadata changes; user.deleted. No session events. Payload: { \"type\", \"timestamp\" (milliseconds), \"data\": { \"user\": <AuthApiUser> } }, and for user.deleted \"data\": { \"id\" }; a receiver keeps the row with the highest user.updatedAt. Headers: webhook-id (the delivery's id, the same on every retry), webhook-timestamp (seconds) and webhook-signature: v1,<base64 HMAC-SHA256 of \"{id}.{timestamp}.{body}\">. Each endpoint has its own secret, whsec_ plus 32 random bytes in base64, from EVO_AUTH_WEBHOOK_{ID}_SECRET; during a rotation EVO_AUTH_WEBHOOK_{ID}_SECRET_PREVIOUS adds a second signature to the same header. Endpoints are listed on createServer as webhooks: [{ id, url }], not in core's config; a URL must be https, or http on loopback; every endpoint gets every event. A change and its deliveries commit together or not at all. Delivery is at least once: POST with a 10-second timeout, no redirect followed, any 2xx counts as delivered; retries after 5 s, 30 s, 2 min, 10 min, 30 min, 1 h, 3 h and 6 h, then every 6 h; 72 hours after the first attempt the delivery is marked failed and kept, and the command line lists it and can send it again (REQ-0121). There is no ordering promise. A receiver checks a delivery with verifyWebhook({ secrets, headers, body, now? }) from @evo-auth/core, which uses only Web Crypto so it works in any backend, refuses a timestamp more than 5 minutes off, compares in constant time, accepts any listed secret, and throws WebhookError. In-process hooks stay for an app in the same process: createServer({ hooks }) runs them inside the operation's transaction with the contract they have on Convex (REQ-0024). Check: in the second example, sign in for the first time and see yourself in the app's own user list; change your name at the provider, sign in again and see the change; stop the app's receiver, change the name again, start the receiver and see the change arrive; delete your account and see the row go; send the receiver a delivery with a wrong signature, or a timestamp ten minutes old, and see it refused.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0020",
+        "BRN-0022",
+        "BRN-0034",
+        "BRN-0039",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0094",
+        "BRN-0095"
+      ],
+      "links": [
+        {
+          "id": "BRN-0095",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0095 r1: BRN-0095 is review 13 with section 17; this requirement states the behaviour of the sections it cites."
+        },
+        {
+          "id": "REQ-0115",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0115 r1: REQ-0115 is the server that sends them."
+        },
+        {
+          "id": "REQ-0024",
+          "relation": "derives_from",
+          "reviewed_revision": 4,
+          "review_note": "Read REQ-0024 r4: REQ-0024 is the in-process hook contract kept on the server."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added in records pass 20 from .design/evo-auth-spec-review-13.md (master 06d9d50, section 17 at 6b0177d). The lead accepted it on the author's ruling in review 13 (DEC-0001), phase 2 being part of the build spec the owner asked to have built."
+        }
+      ]
+    },
+    {
+      "id": "REQ-0119",
+      "revision": 1,
+      "kind": "requirement",
+      "title": "Server: listening and the client address",
+      "description": "The server listens on 127.0.0.1 unless told otherwise, and the port must be given; a host that is not loopback is refused unless listen.public is true. It has no TLS of its own: Caddy or nginx in front terminates TLS (review 13 section 8). The client address: a request through createAuthProxy carries it in the proxy-secret headers, as today; otherwise it is the connection's address, or the rightmost X-Forwarded-For entry only when the connection comes from an address in trustedProxies, which is empty unless set. Outside development mode (cookies.devMode) at least one of the proxy secret or trustedProxies must be set, or the server refuses to start, the rule the Convex adapter already applies to the proxy secret. A request that meets a busy database is answered unavailable (503) with Retry-After: 1 (section 17). Check: start the server on host 0.0.0.0 without listen.public and see it refuse, naming listen.public; start it without a port and see it refuse; start it without devMode and with neither the proxy secret nor trustedProxies and see it refuse, naming both; behind a proxy listed in trustedProxies, see the sign-in limit count the address the proxy put last in X-Forwarded-For, and from an address not listed see the header ignored.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0020",
+        "BRN-0022",
+        "BRN-0026",
+        "BRN-0034",
+        "BRN-0039",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0094",
+        "BRN-0095"
+      ],
+      "links": [
+        {
+          "id": "BRN-0095",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0095 r1: BRN-0095 is review 13 with section 17; this requirement states the behaviour of the sections it cites."
+        },
+        {
+          "id": "REQ-0115",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0115 r1: REQ-0115 is the server that listens."
+        },
+        {
+          "id": "REQ-0045",
+          "relation": "derives_from",
+          "reviewed_revision": 10,
+          "review_note": "Read REQ-0045 r10: REQ-0045 is the trusted client address the per-IP limits need."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added in records pass 20 from .design/evo-auth-spec-review-13.md (master 06d9d50, section 17 at 6b0177d). The lead accepted it on the author's ruling in review 13 (DEC-0001), phase 2 being part of the build spec the owner asked to have built."
+        }
+      ]
+    },
+    {
+      "id": "REQ-0120",
+      "revision": 1,
+      "kind": "requirement",
+      "title": "Server: a shared sign-in server (hub) can run on it",
+      "description": "A shared sign-in server (hub, REQ-0105) can run on @evo-auth/server: hub mode, its routes, its code store and its sign-in page are core's, and the code table is one of the adapter's tables, so nothing is added for it (review 13 section 9). The hub is then its own public origin behind a reverse proxy, with trustedProxies set. By the lead's default (review 13 section 16, BRN-0095), when a real shared sign-in server is deployed it is this server on the owner's Ubuntu machine, not a Convex deployment; none is deployed today. Check: start the server in hub mode, point the second example at it with evoHub({ url }), sign in through it and land back in the example signed in.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0022",
+        "BRN-0034",
+        "BRN-0039",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0084",
+        "BRN-0094",
+        "BRN-0095"
+      ],
+      "links": [
+        {
+          "id": "BRN-0095",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0095 r1: BRN-0095 is review 13 with section 17; this requirement states the behaviour of the sections it cites."
+        },
+        {
+          "id": "REQ-0105",
+          "relation": "derives_from",
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0105 r3: REQ-0105 is the hub this server can run."
+        },
+        {
+          "id": "REQ-0115",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0115 r1: REQ-0115 is the server it runs on."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added in records pass 20 from .design/evo-auth-spec-review-13.md (master 06d9d50, section 17 at 6b0177d). The lead accepted it on the author's ruling in review 13 (DEC-0001), phase 2 being part of the build spec the owner asked to have built."
+        }
+      ]
+    },
+    {
+      "id": "REQ-0121",
+      "revision": 1,
+      "kind": "requirement",
+      "title": "Server: the evo-auth-server command line, and evo-auth init --server",
+      "description": "evo-auth-server has: start; migrate; backup <dest>; check, which reports the file's schema version, the lease, the webhook URLs and whether each needed secret is present; users ban <id>, users unban <id> and users delete <id>, which open the database and act through createAuthApi, replacing Convex's npx convex run; webhooks failed, which lists failed deliveries; and webhooks redeliver <id> (review 13 sections 10 and 11). Its commands never run jobs (REQ-0117). Core's evo-auth keeps init, keys and check; init gains --server, which writes the server options; --convex has no meaning for a server project. Check: run evo-auth init --server in a new folder and see the server options written; run evo-auth-server check and see the file version, the lease and each webhook URL, with a missing webhook secret named; run evo-auth-server users ban with your id and see your next page load signed out; run evo-auth-server webhooks failed and see the deliveries that gave up.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0020",
+        "BRN-0022",
+        "BRN-0026",
+        "BRN-0034",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0094",
+        "BRN-0095"
+      ],
+      "links": [
+        {
+          "id": "BRN-0095",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0095 r1: BRN-0095 is review 13 with section 17; this requirement states the behaviour of the sections it cites."
+        },
+        {
+          "id": "REQ-0115",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0115 r1: REQ-0115 is the server these commands run."
+        },
+        {
+          "id": "REQ-0060",
+          "relation": "derives_from",
+          "reviewed_revision": 7,
+          "review_note": "Read REQ-0060 r7: REQ-0060 is the evo-auth command line that gains init --server."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added in records pass 20 from .design/evo-auth-spec-review-13.md (master 06d9d50, section 17 at 6b0177d). The lead accepted it on the author's ruling in review 13 (DEC-0001), phase 2 being part of the build spec the owner asked to have built."
+        }
+      ]
+    },
+    {
+      "id": "REQ-0122",
+      "revision": 1,
+      "kind": "requirement",
+      "title": "Server: the second example app and its page of users received by webhook",
+      "description": "A second example app: TanStack Start with @evo-auth/server, mounting createAuthProxy towards the server, with its own node:sqlite users table fed by webhooks and a page listing that table (review 13 section 12). The page is a new screen in the look the owner has already approved: its mockup is made and shown to him, then built (BRN-0096 ruling 4); it is built for desktop width, by the owner's UI rule. Its mockup will be PRD/mockups/REQ-0122.html; the mockup field is set when that file exists and he has approved it. The three-browser suite runs a subset against this example in all three engines (REQ-0118, REQ-0120, REQ-0117). Check: start the example and its server, sign in, open the users page and see yourself listed with the name your provider gives; delete your account and see the row go.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0020",
+        "BRN-0022",
+        "BRN-0034",
+        "BRN-0039",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0078",
+        "BRN-0079",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0094",
+        "BRN-0095",
+        "BRN-0096"
+      ],
+      "links": [
+        {
+          "id": "BRN-0095",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0095 r1: BRN-0095 is review 13 with section 17; this requirement states the behaviour of the sections it cites."
+        },
+        {
+          "id": "BRN-0096",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0096 r1: BRN-0096 holds the lead's rulings this requirement applies."
+        },
+        {
+          "id": "REQ-0115",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0115 r1: REQ-0115 is the server the example runs on."
+        },
+        {
+          "id": "REQ-0118",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0118 r1: REQ-0118 is the webhooks that fill the example's users table."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added in records pass 20 from .design/evo-auth-spec-review-13.md (master 06d9d50, section 17 at 6b0177d). The lead accepted it on the author's ruling in review 13 (DEC-0001), phase 2 being part of the build spec the owner asked to have built."
+        }
+      ]
+    },
+    {
+      "id": "REQ-0123",
+      "revision": 1,
+      "kind": "requirement",
+      "title": "Server: running it for real on a Linux machine",
+      "description": "One process per database file. The file lives at /var/lib/evo-auth/auth.db, the directory with mode 0700 and the file 0600, owned by the user evo-auth. Backups run evo-auth-server backup from a systemd timer. The docs ship a systemd unit with User=evo-auth, ProtectSystem=strict, ReadWritePaths=/var/lib/evo-auth, NoNewPrivileges=yes and Restart=on-failure. There is no container image. Logs are core's line format on standard output, which journald keeps. On SIGTERM the server stops accepting requests, finishes the operation in progress, releases the lease and exits (review 13 section 13). The server guide states the measured operations-per-second figure as a measurement (BRN-0096 ruling 2). Check: install the unit from the guide on the Ubuntu machine, start it with systemctl and see journalctl show the server's lines; see the file's mode 0600 and its directory's 0700; run systemctl stop and see it exit cleanly, then start it and see it start at once.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0020",
+        "BRN-0022",
+        "BRN-0034",
+        "BRN-0039",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0078",
+        "BRN-0079",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0094",
+        "BRN-0095",
+        "BRN-0096"
+      ],
+      "links": [
+        {
+          "id": "BRN-0095",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0095 r1: BRN-0095 is review 13 with section 17; this requirement states the behaviour of the sections it cites."
+        },
+        {
+          "id": "BRN-0096",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0096 r1: BRN-0096 holds the lead's rulings this requirement applies."
+        },
+        {
+          "id": "REQ-0115",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0115 r1: REQ-0115 is the server this runs."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added in records pass 20 from .design/evo-auth-spec-review-13.md (master 06d9d50, section 17 at 6b0177d). The lead accepted it on the author's ruling in review 13 (DEC-0001), phase 2 being part of the build spec the owner asked to have built."
+        }
+      ]
+    },
+    {
+      "id": "REQ-0124",
+      "revision": 1,
+      "kind": "goal",
+      "title": "Goal of phase 2: an app with no Convex runs Evo Auth on its own server, and learns of users by webhook",
+      "description": "Review 13 section 15, after the shared sign-in server (REQ-0114): on the Ubuntu machine the owner starts the server with its service file and opens the second example; he signs in and sees his name in the app's own user list, which arrived by webhook; restarts the server and is still signed in; bans himself with evo-auth-server users ban, refreshes the page and is signed out; stops the app's receiver, changes his name, starts the receiver again and sees the change arrive. It covers REQ-0115 to REQ-0123. The three-browser subset proves the same path on loopback (TST-0119); the owner's own check is TST-0120 (BRN-0096 ruling 3).",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0022",
+        "BRN-0026",
+        "BRN-0034",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0078",
+        "BRN-0079",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0084",
+        "BRN-0094",
+        "BRN-0095",
+        "BRN-0096"
+      ],
+      "links": [
+        {
+          "id": "BRN-0095",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0095 r1: BRN-0095 is review 13 with section 17; this requirement states the behaviour of the sections it cites."
+        },
+        {
+          "id": "BRN-0096",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0096 r1: BRN-0096 holds the lead's rulings this requirement applies."
+        },
+        {
+          "id": "REQ-0115",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0115 r1: REQ-0115 is one of the behaviours this goal covers."
+        },
+        {
+          "id": "REQ-0116",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0116 r1: REQ-0116 is one of the behaviours this goal covers."
+        },
+        {
+          "id": "REQ-0117",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0117 r1: REQ-0117 is one of the behaviours this goal covers."
+        },
+        {
+          "id": "REQ-0118",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0118 r1: REQ-0118 is one of the behaviours this goal covers."
+        },
+        {
+          "id": "REQ-0119",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0119 r1: REQ-0119 is one of the behaviours this goal covers."
+        },
+        {
+          "id": "REQ-0120",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0120 r1: REQ-0120 is one of the behaviours this goal covers."
+        },
+        {
+          "id": "REQ-0121",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0121 r1: REQ-0121 is one of the behaviours this goal covers."
+        },
+        {
+          "id": "REQ-0122",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0122 r1: REQ-0122 is one of the behaviours this goal covers."
+        },
+        {
+          "id": "REQ-0123",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0123 r1: REQ-0123 is one of the behaviours this goal covers."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added in records pass 20 from .design/evo-auth-spec-review-13.md (master 06d9d50, section 17 at 6b0177d). The lead accepted it on the author's ruling in review 13 (DEC-0001), phase 2 being part of the build spec the owner asked to have built."
         }
       ]
     }

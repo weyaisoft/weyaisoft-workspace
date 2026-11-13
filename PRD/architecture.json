@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0003",
-  "revision": 36,
+  "revision": 37,
   "document": "architecture",
   "status": "accepted",
   "title": "Architecture",
@@ -38,10 +38,10 @@
     },
     {
       "id": "ARC-0002",
-      "revision": 10,
+      "revision": 11,
       "kind": "component",
       "title": "Workspace, packages and import boundaries",
-      "description": "A pnpm workspace in strict TypeScript, built by tsc -b to ESM, licensed MIT. packages/core is @evo-auth/core: protocol, crypto, configuration, the Fetch handler, the storage interface, getAuth, the proxy helper and the evo-auth command line. Its entry points are @evo-auth/core, @evo-auth/core/storage (the storage interface and the flow functions an adapter runs inside its transaction) and @evo-auth/core/testing (the in-memory adapter, its fake clock, the storage contract suite runStorageContract, and githubForTesting with its GithubTestingOrigins type, review 10 section 14). The root's list of names, which a review checks the root against: createAuth, fromEnv, validateConfig, isValidatedConfig (review 10 section 15), createAccessTokenVerifier, createGetAuth and PAGE_HEADERS, createAuthProxy, createAuthApi, publicSetOf and jwksDataUri (section 12 ruling 2), github with no options (section 14), publicConfig (section 18), LIST_USERS_PAGE_LIMIT, ERROR_CODES and AuthError (section 12 ruling 3), and the types, among them Auth, AuthExtras, AuthHandler, AuthHandlerContext, ConnectionAddress, AuthState, AuthUser (getAuth's user), AuthApi, AuthApiUser (the server API's user, section 12 ruling 1), PublicUser, PublicConfig, ClientAddress, ErrorCode, Logger, ConfigProvider and the secrets and config types, SecretsError and ConfigError being type-only; validateConfig makes the config every factory takes (ARC-0004), and createGetAuth returns the getAuth function the app holds (review 10 ruling 2). Nothing from the limiter, the pipeline, the handshake or the cookie module is a root export, and the provider interface stayed internal (section 14 ruling 2) until review 11, which makes it public as the type Provider beside the factories oauth2() and oidc() (ARC-0040). instanceof AuthError and isValidatedConfig rely on core being one installed copy, which its peer-dependency position gives. packages/convex is @evo-auth/convex: the Convex component, registerRoutes, the auth.config.ts helper and the server API. packages/react is @evo-auth/react, with @evo-auth/react/convex for the Convex bridge. examples/tanstack-convex is the main example; packages/server is phase 2 and not created. Library code in core has no runtime dependency and uses only WebCrypto, fetch and the Fetch types; the command line lives under core's src/cli, uses only Node built-ins and is reachable only through the bin entry, never from a library entry; core's own tests of the command line, under packages/core/test/cli and packages/core/test/cli-check, may import it. Two oxlint rules enforce the boundaries: core's library code imports nothing from convex, react, any framework or node:, and the component's function files import nothing that signs, generates keys or reads secrets (ARC-0003): they import only @evo-auth/core/storage from core and nothing from @evo-auth/convex, and no relative import leaves the component folder, which the lint checks by the file's depth; core's storage entry imports none of the signing, key, secret, token, pipeline or testing modules and climbs at most one folder. Two rules keep those boundaries from being bypassed: every relative import is written in one canonical form (./a/b.js or ../../a/b.js, with an extension in packages/**), and require and module are refused in ES-module source under packages/** and examples/**. The rules, their exemptions, the generated sweep that checks them and their known limits are stated with the lint task. A further oxlint rule, no-restricted-globals over packages/core/src except src/cli, refuses the Node and DOM globals listed in REQ-0061 in core's library code (review 9 ruling 8). react and convex are peer dependencies of the packages that use them, convex an optional peer of the react package, and core a peer of both adapters (ARC-0028). Development dependencies are exactly the approved list, including @types/node; nothing else is added without the owner's approval. No package calls any outside service except the identity provider the user picked, and no Clerk name, branding or code is used; if Clerk SDK code is ever adapted, its MIT notice stays with it. Nothing in the source names another repository, a machine path or a person's method. Review 11: @evo-auth/react gains a third entry, @evo-auth/react/admin, holding AdminPanel only (ARC-0047); the main entry and the convex entry never import it.",
+      "description": "A pnpm workspace in strict TypeScript, built by tsc -b to ESM, licensed MIT. packages/core is @evo-auth/core: protocol, crypto, configuration, the Fetch handler, the storage interface, getAuth, the proxy helper and the evo-auth command line. Its entry points are @evo-auth/core, @evo-auth/core/storage (the storage interface and the flow functions an adapter runs inside its transaction) and @evo-auth/core/testing (the in-memory adapter, its fake clock, the storage contract suite runStorageContract, and githubForTesting with its GithubTestingOrigins type, review 10 section 14). The root's list of names, which a review checks the root against: createAuth, fromEnv, validateConfig, isValidatedConfig (review 10 section 15), createAccessTokenVerifier, createGetAuth and PAGE_HEADERS, createAuthProxy, createAuthApi, publicSetOf and jwksDataUri (section 12 ruling 2), github with no options (section 14), publicConfig (section 18), LIST_USERS_PAGE_LIMIT, ERROR_CODES and AuthError (section 12 ruling 3), and the types, among them Auth, AuthExtras, AuthHandler, AuthHandlerContext, ConnectionAddress, AuthState, AuthUser (getAuth's user), AuthApi, AuthApiUser (the server API's user, section 12 ruling 1), PublicUser, PublicConfig, ClientAddress, ErrorCode, Logger, ConfigProvider and the secrets and config types, SecretsError and ConfigError being type-only; validateConfig makes the config every factory takes (ARC-0004), and createGetAuth returns the getAuth function the app holds (review 10 ruling 2). Nothing from the limiter, the pipeline, the handshake or the cookie module is a root export, and the provider interface stayed internal (section 14 ruling 2) until review 11, which makes it public as the type Provider beside the factories oauth2() and oidc() (ARC-0040). instanceof AuthError and isValidatedConfig rely on core being one installed copy, which its peer-dependency position gives. packages/convex is @evo-auth/convex: the Convex component, registerRoutes, the auth.config.ts helper and the server API. packages/react is @evo-auth/react, with @evo-auth/react/convex for the Convex bridge. examples/tanstack-convex is the main example; packages/server is phase 2's @evo-auth/server, planned by ARC-0058 and not yet created. Library code in core has no runtime dependency and uses only WebCrypto, fetch and the Fetch types; the command line lives under core's src/cli, uses only Node built-ins and is reachable only through the bin entry, never from a library entry; core's own tests of the command line, under packages/core/test/cli and packages/core/test/cli-check, may import it. Two oxlint rules enforce the boundaries: core's library code imports nothing from convex, react, any framework or node:, and the component's function files import nothing that signs, generates keys or reads secrets (ARC-0003): they import only @evo-auth/core/storage from core and nothing from @evo-auth/convex, and no relative import leaves the component folder, which the lint checks by the file's depth; core's storage entry imports none of the signing, key, secret, token, pipeline or testing modules and climbs at most one folder. Two rules keep those boundaries from being bypassed: every relative import is written in one canonical form (./a/b.js or ../../a/b.js, with an extension in packages/**), and require and module are refused in ES-module source under packages/** and examples/**. The rules, their exemptions, the generated sweep that checks them and their known limits are stated with the lint task. A further oxlint rule, no-restricted-globals over packages/core/src except src/cli, refuses the Node and DOM globals listed in REQ-0061 in core's library code (review 9 ruling 8). react and convex are peer dependencies of the packages that use them, convex an optional peer of the react package, and core a peer of both adapters (ARC-0028). Development dependencies are exactly the approved list, including @types/node; nothing else is added without the owner's approval. No package calls any outside service except the identity provider the user picked, and no Clerk name, branding or code is used; if Clerk SDK code is ever adapted, its MIT notice stays with it. Nothing in the source names another repository, a machine path or a person's method. Review 13 section 7: verifyWebhook and WebhookError, with the types verifyWebhook's signature names, join the root's list of names when IMP-0077 builds them (ARC-0064). Review 11: @evo-auth/react gains a third entry, @evo-auth/react/admin, holding AdminPanel only (ARC-0047); the main entry and the convex entry never import it.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -151,6 +151,10 @@
         {
           "revision": 10,
           "summary": "Review 11 (BRN-0073, BRN-0076): the type Provider and the factories oauth2() and oidc() are root exports of core, and @evo-auth/react gains the entry @evo-auth/react/admin (ARC-0047), which no other entry imports."
+        },
+        {
+          "revision": 11,
+          "summary": "Records pass 20 (review 13, BRN-0095): packages/server is planned as @evo-auth/server (ARC-0058), and the root list gains verifyWebhook and WebhookError (review 13 section 7, which the author rules in)."
         }
       ],
       "evidence": []
@@ -241,8 +245,8 @@
         {
           "id": "ARC-0002",
           "relation": "depends_on",
-          "reviewed_revision": 10,
-          "review_note": "Read ARC-0002 r10: review 11 makes Provider, oauth2() and oidc() root exports of core and adds the entry @evo-auth/react/admin. No change needed here: the crypto primitives stay internal; ARC-0041 uses them for constant-time comparison."
+          "reviewed_revision": 11,
+          "review_note": "Read ARC-0002 r11 (records pass 20): packages/server is planned as @evo-auth/server and the root list gains verifyWebhook and WebhookError."
         },
         {
           "id": "REQ-0075",
@@ -386,8 +390,8 @@
         {
           "id": "ARC-0002",
           "relation": "depends_on",
-          "reviewed_revision": 10,
-          "review_note": "Read ARC-0002 r10: review 11 makes Provider, oauth2() and oidc() root exports of core and adds the entry @evo-auth/react/admin. This item was changed in the same pass for review 11; its latest history entry says how."
+          "reviewed_revision": 11,
+          "review_note": "Read ARC-0002 r11 (records pass 20): packages/server is planned as @evo-auth/server and the root list gains verifyWebhook and WebhookError."
         }
       ],
       "history": [
@@ -525,8 +529,8 @@
         {
           "id": "ARC-0002",
           "relation": "depends_on",
-          "reviewed_revision": 10,
-          "review_note": "Read ARC-0002 r10: review 11 makes Provider, oauth2() and oidc() root exports of core and adds the entry @evo-auth/react/admin. This item was changed in the same pass for review 11; its latest history entry says how."
+          "reviewed_revision": 11,
+          "review_note": "Read ARC-0002 r11 (records pass 20): packages/server is planned as @evo-auth/server and the root list gains verifyWebhook and WebhookError."
         }
       ],
       "history": [
@@ -3804,8 +3808,8 @@
         {
           "id": "ARC-0002",
           "relation": "depends_on",
-          "reviewed_revision": 10,
-          "review_note": "Read ARC-0002 r10: review 11 makes Provider, oauth2() and oidc() root exports of core and adds the entry @evo-auth/react/admin. This item was changed in the same pass for review 11; its latest history entry says how."
+          "reviewed_revision": 11,
+          "review_note": "Read ARC-0002 r11 (records pass 20): packages/server is planned as @evo-auth/server and the root list gains verifyWebhook and WebhookError."
         },
         {
           "id": "REQ-0088",
@@ -4100,8 +4104,8 @@
         {
           "id": "ARC-0002",
           "relation": "depends_on",
-          "reviewed_revision": 10,
-          "review_note": "Read ARC-0002 r10: review 11 makes Provider, oauth2() and oidc() root exports of core and adds the entry @evo-auth/react/admin. No change needed here: the packed-manifest check covers the entries package.json declares; IMP-0062 runs it with the new admin entry."
+          "reviewed_revision": 11,
+          "review_note": "Read ARC-0002 r11 (records pass 20): packages/server is planned as @evo-auth/server and the root list gains verifyWebhook and WebhookError."
         },
         {
           "id": "REQ-0085",
@@ -4140,10 +4144,10 @@
     },
     {
       "id": "ARC-0029",
-      "revision": 10,
+      "revision": 11,
       "kind": "constraint",
       "title": "Room for later phases without building them",
-      "description": "Phase 1 builds nothing for phases 2 and 3. The seams they will use exist for phase 1's own reasons: the storage interface and its flow functions (a SQLite adapter for the standalone server), the Fetch handler (a Node HTTP server package), the provider interface (the generic OAuth/OIDC provider, which review 11 builds now as ARC-0040), the audit writer and hooks (a later webhook sender), and the v claim (a later token version that may carry an o claim). No seam is added for any feature excluded from v1 or left out of phase 1: no hosted dashboard (review 11's AdminPanel is a component the app mounts, ARC-0047), instance keys, JWT templates, satellite domains, organisations, webhooks, language packs, RegExp redirect origins, impersonation, MFA or passkeys.",
+      "description": "Phase 1 builds nothing for phases 2 and 3. The seams they will use exist for phase 1's own reasons: the storage interface and its flow functions (a SQLite adapter for the standalone server), the Fetch handler (a Node HTTP server package), the provider interface (the generic OAuth/OIDC provider, which review 11 builds now as ARC-0040), the audit writer and hooks (a later webhook sender), and the v claim (a later token version that may carry an o claim). Phase 2 is now planned by review 13 (ARC-0058 to ARC-0069): a SQLite adapter, a Node HTTP host and signed webhooks built on these seams; the other exclusions stay unbuilt. No seam is added for any feature excluded from v1 or left out of phase 1: no hosted dashboard (review 11's AdminPanel is a component the app mounts, ARC-0047), instance keys, JWT templates, satellite domains, organisations, webhooks, language packs, RegExp redirect origins, impersonation, MFA or passkeys.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -4199,8 +4203,8 @@
         {
           "id": "REQ-0038",
           "relation": "implements",
-          "reviewed_revision": 5,
-          "review_note": "Read REQ-0038 r5: review 11 moves the generic provider out of phase 2 into REQ-0092; the standalone server, webhooks and named presets stay out. This item was changed in the same pass for review 11; its latest history entry says how."
+          "reviewed_revision": 6,
+          "review_note": "Read REQ-0038 r6 (records pass 20): phase 2 is now planned by REQ-0115 to REQ-0124 and the left-out features stay out."
         },
         {
           "id": "REQ-0039",
@@ -4279,6 +4283,10 @@
         {
           "revision": 10,
           "summary": "Review 11 (BRN-0077): the generic provider and an admin component are built now, so neither is a reserved seam; the standalone server, webhooks and the other exclusions stay unbuilt."
+        },
+        {
+          "revision": 11,
+          "summary": "Records pass 20 (review 13, BRN-0095): phase 2's server and webhooks are now planned on these seams (ARC-0058 to ARC-0069); the exclusions are unchanged."
         }
       ],
       "evidence": []
@@ -5364,8 +5372,8 @@
         {
           "id": "ARC-0002",
           "relation": "depends_on",
-          "reviewed_revision": 10,
-          "review_note": "Read ARC-0002 r10: review 11 makes Provider, oauth2() and oidc() root exports of core and adds the entry @evo-auth/react/admin. No change needed here: the public-project files and the portability check do not depend on the export list."
+          "reviewed_revision": 11,
+          "review_note": "Read ARC-0002 r11 (records pass 20): packages/server is planned as @evo-auth/server and the root list gains verifyWebhook and WebhookError."
         },
         {
           "id": "ARC-0028",
@@ -6492,8 +6500,8 @@
         {
           "id": "ARC-0002",
           "relation": "depends_on",
-          "reviewed_revision": 10,
-          "review_note": "Read ARC-0002 r10: the package entries and import boundaries."
+          "reviewed_revision": 11,
+          "review_note": "Read ARC-0002 r11 (records pass 20): packages/server is planned as @evo-auth/server and the root list gains verifyWebhook and WebhookError."
         }
       ],
       "evidence": [],
@@ -6835,8 +6843,8 @@
         {
           "id": "REQ-0105",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0105 r2: status moved from draft to accepted on the owner's approval; the contract is unchanged. No change needed here."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0105 r3 (records pass 20): it now says a hub can run on phase 2's server and where a real one would run; the hub's behaviour is unchanged."
         },
         {
           "id": "REQ-0112",
@@ -6959,8 +6967,8 @@
         {
           "id": "REQ-0105",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0105 r2: status moved from draft to accepted on the owner's approval; the contract is unchanged. No change needed here."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0105 r3 (records pass 20): it now says a hub can run on phase 2's server and where a real one would run; the hub's behaviour is unchanged."
         },
         {
           "id": "REQ-0106",
@@ -7127,8 +7135,8 @@
         {
           "id": "REQ-0105",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0105 r2: status moved from draft to accepted on the owner's approval; the contract is unchanged. No change needed here."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0105 r3 (records pass 20): it now says a hub can run on phase 2's server and where a real one would run; the hub's behaviour is unchanged."
         },
         {
           "id": "ARC-0005",
@@ -7263,8 +7271,8 @@
         {
           "id": "REQ-0105",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0105 r2: status moved from draft to accepted on the owner's approval; the contract is unchanged. No change needed here."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0105 r3 (records pass 20): it now says a hub can run on phase 2's server and where a real one would run; the hub's behaviour is unchanged."
         },
         {
           "id": "ARC-0007",
@@ -7657,8 +7665,8 @@
         {
           "id": "REQ-0105",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0105 r2: status moved from draft to accepted on the owner's approval; the contract is unchanged. No change needed here."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0105 r3 (records pass 20): it now says a hub can run on phase 2's server and where a real one would run; the hub's behaviour is unchanged."
         },
         {
           "id": "REQ-0110",
@@ -7700,6 +7708,1349 @@
         {
           "revision": 5,
           "summary": "Records pass 19: the two-provider hub as IMP-0070 built it (5acbfdc): the worker option hubProviders, the fake OIDC provider as the hub's second provider, no second app in that stack, used only by the sign-in page's cases."
+        }
+      ]
+    },
+    {
+      "id": "ARC-0057",
+      "revision": 1,
+      "kind": "constraint",
+      "title": "Storage contract: paging over a missing indexed field, in both directions, on every adapter",
+      "description": "Review 13 section 17 C, an addition to the shared storage contract that the author rules in. runStorageContract (packages/core/src/testing/contract.ts) gains a case that pages, ascending and descending, with limit and after, over the rows of one index where some rows lack the indexed field and others hold it, with rows tied on every index field and on _creationTime, and with a page whose cursor row is one without the field. Passing means every row appears exactly once and in the order the contract already states: a missing field first ascending and last descending (the case at contract.ts:545), and rows that tie in insertion order. It runs on every adapter that runs the suite: the in-memory adapter (packages/core/test/storage/contract.test.ts) and the Convex component (packages/convex/test/component/contract.test.ts) now, and the SQLite adapter (ARC-0060) when it exists. If an existing adapter fails it, that is a defect in merged code and the adapter is fixed; the case is not loosened. Which table and index the case uses is the developer's; authEvents.by_userId_actorUserId is an index with an optional field that the suite already uses.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0020",
+        "BRN-0022",
+        "BRN-0029",
+        "BRN-0034",
+        "BRN-0038",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0094",
+        "BRN-0095"
+      ],
+      "links": [
+        {
+          "id": "REQ-0058",
+          "relation": "implements",
+          "reviewed_revision": 7,
+          "review_note": "Read REQ-0058 r7: REQ-0058 is the adapter interface whose contract this case extends."
+        },
+        {
+          "id": "REQ-0115",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0115 r1: REQ-0115 says the server's adapter passes the contract with this case."
+        },
+        {
+          "id": "ARC-0005",
+          "relation": "depends_on",
+          "reviewed_revision": 14,
+          "review_note": "Read ARC-0005 r14: ARC-0005 is the storage interface and its IndexRange.after paging, which this case holds every adapter to."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added in records pass 20 from .design/evo-auth-spec-review-13.md (master 06d9d50, section 17 at 6b0177d). The lead accepted it on the author's ruling in review 13 (DEC-0001), phase 2 being part of the build spec the owner asked to have built."
+        }
+      ]
+    },
+    {
+      "id": "ARC-0058",
+      "revision": 1,
+      "kind": "component",
+      "title": "@evo-auth/server: the package, its exports and what it must not contain",
+      "description": "Review 13 section 1. packages/server is @evo-auth/server. Its root exports createSqliteStorage({ path, clock? }), the adapter (ARC-0060), and createServer({ config, secrets, storage, listen, trustedProxies?, webhooks?, hooks?, logger? }), which returns { handler, listen(), close() } (ARC-0065), with the option and result types their signatures name; its bin entry is evo-auth-server (ARC-0067). It contains no flow, token, cookie, matcher or route logic: only the adapter, migrations (ARC-0061), the job runner (ARC-0062), the webhook outbox and its delivery (ARC-0064), the HTTP glue (ARC-0065) and the command line; every flow is core's, reached through core's package entries (@evo-auth/core and @evo-auth/core/storage), as the Convex package reaches it. @evo-auth/core is a peer dependency, as for the other adapters (ARC-0028); the package has no runtime dependency, node:sqlite being built in (section 2), and development dependencies stay the approved list (ARC-0002). Its source may use node: modules; core's library rules (ARC-0002) are unchanged and core imports nothing from it. The workspace lists it where it lists the other packages: the root tsconfig.json references, the root package.json (a test:server script beside test:core, and check:packed's package list), scripts/check-packed-manifest.mjs, scripts/release.mjs and scripts/check-dependencies.mjs (so it ships as a release tarball, REQ-0063), and the export list tests/acceptance/exports/phase-1-exports.json. Core's operations each run with StorageSettings and Hooks (packages/core/src/storage/transaction.ts:86-100), which review 13's createSqliteStorage({ path, clock? }) does not take; chosen by the records pass: createServer derives the settings from the validated config, as packages/convex/src/client/component.ts:104 does, and gives them and the hooks (the app's and the webhook writer, ARC-0064) to the adapter; the command line does the same from the server options (ARC-0067).",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0020",
+        "BRN-0022",
+        "BRN-0026",
+        "BRN-0029",
+        "BRN-0031",
+        "BRN-0034",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0044",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0094",
+        "BRN-0095"
+      ],
+      "links": [
+        {
+          "id": "REQ-0115",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0115 r1: REQ-0115 is the server this package is."
+        },
+        {
+          "id": "REQ-0006",
+          "relation": "implements",
+          "reviewed_revision": 6,
+          "review_note": "Read REQ-0006 r6: REQ-0006 names packages/server as phase 2's package."
+        },
+        {
+          "id": "ARC-0002",
+          "relation": "depends_on",
+          "reviewed_revision": 11,
+          "review_note": "Read ARC-0002 r11: ARC-0002 is the workspace, the packages and the import boundaries this package joins."
+        },
+        {
+          "id": "ARC-0028",
+          "relation": "depends_on",
+          "reviewed_revision": 6,
+          "review_note": "Read ARC-0028 r6: ARC-0028 is the release tarballs and packed-manifest check that list the package."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added in records pass 20 from .design/evo-auth-spec-review-13.md (master 06d9d50, section 17 at 6b0177d). The lead accepted it on the author's ruling in review 13 (DEC-0001), phase 2 being part of the build spec the owner asked to have built."
+        }
+      ]
+    },
+    {
+      "id": "ARC-0059",
+      "revision": 1,
+      "kind": "constraint",
+      "title": "Server: the node:sqlite driver module and the Node range",
+      "description": "Review 13 sections 2 and 17 D. The package uses node:sqlite and nothing else for SQLite, and every node:sqlite call is in one module, so a change before the driver is Stable touches one file. It imports the class as sqlite.Database ?? sqlite.DatabaseSync. engines is \">=26.3 <27\"; the package is tested on Node 26.3.0, the version installed here (node --version printed v26.3.0 in records pass 20). Measured by the driver spike on 26.3.0 (section 17): DatabaseSync is the only class exported, and importing prints no warning; undefined and booleans throw when bound; a JavaScript number binds as REAL, which a STRICT INTEGER column converts back; an integer above 2^53 throws on read. So the module binds only strings, numbers and null, turning undefined into null and booleans into 0 and 1, and setReadBigInts is not enabled: no field goes above 2^53, so a read that throws means corruption and fails. SQLite errors are recognised by errcode, never by message text. The release numbers review 13 section 2 gives for later 26.x versions are the author's and unchecked (BRN-0096 ruling 1); T1 checks that the adapter matches the recorded facts above rather than measuring them again.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0020",
+        "BRN-0022",
+        "BRN-0026",
+        "BRN-0029",
+        "BRN-0031",
+        "BRN-0034",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0044",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0094",
+        "BRN-0095"
+      ],
+      "links": [
+        {
+          "id": "REQ-0115",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0115 r1: REQ-0115 is the server whose storage this driver carries."
+        },
+        {
+          "id": "ARC-0058",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Read ARC-0058 r1: ARC-0058 is the package this module belongs to."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added in records pass 20 from .design/evo-auth-spec-review-13.md (master 06d9d50, section 17 at 6b0177d). The lead accepted it on the author's ruling in review 13 (DEC-0001), phase 2 being part of the build spec the owner asked to have built."
+        }
+      ]
+    },
+    {
+      "id": "ARC-0060",
+      "revision": 1,
+      "kind": "data_model",
+      "title": "Server: the SQLite storage adapter, its tables, queue and paging",
+      "description": "Review 13 section 3 as changed by section 17 A, B, C and D. Connection: one per process, WAL, busy_timeout 5000 ms and synchronous=FULL, fixed and not a setting: a lost last commit can bring a revoked session back, undo a ban or drop a revoke-all made after a compromise, and about 450 operations a second is ample since sign-ins and refreshes are the only writes; it is reconsidered only with a measured need. Transactions: every operation runs as BEGIN IMMEDIATE ... COMMIT through an in-process queue, one at a time, because core's flows await between reads and the driver is synchronous; never a deferred BEGIN followed by a write. A throw, a hook's included, rolls back; an operation resolves only after COMMIT returns (ARC-0063). Ids are 16 random bytes as 22 base64url characters, inside the 64-character bound; _creationTime is milliseconds; a read by id matches the stored id exactly. Tables are generated from core's TABLE_NAMES, INDEXES and UNIQUE_INDEXES (packages/core/src/storage/records.ts), with no hand-kept list: each table is STRICT with seq INTEGER PRIMARY KEY AUTOINCREMENT, _id TEXT UNIQUE, _creationTime INTEGER, doc TEXT (the row as JSON) and one column per indexed field written beside the JSON, typed from the field's declared type: INTEGER for times and counts, INTEGER 0 or 1 for booleans, TEXT for strings, so a bad value fails STRICT at the write. Each INDEXES entry is an SQL index over (field..., _creationTime, seq); by_creationTime is (_creationTime, seq); each UNIQUE_INDEXES entry is also a unique SQL index over its fields. AUTOINCREMENT, so a deleted highest row's number is never reused and order stays monotonic; seq never leaves the adapter. Queries: IndexRange.eq gives the leading fields, compared with IS ? so equality with undefined finds exactly the rows without the field; lt, lte, gt and gte bound the next field and leave a missing field out; order asc or desc; limit; after stays an _id, as the contract defines it: the adapter looks up that row's seq and index values and continues with NULL-aware conditions it builds itself, never a row-value comparison, which the spike measured returning an empty page when the cursor row's field is NULL. A missing field sorts first ascending and last descending. Refusals: errcode 2067 is answered as core's unique refusal, the Error the in-memory adapter throws (\"<table>: the unique index <index> already holds those values\", packages/core/src/testing/memory-adapter.ts:271). A writer that waits past busy_timeout (errcode 5) is answered as core's unavailable 503 with Retry-After: 1 and logged by an event name. Core today renders Retry-After only for rate_limited (packages/core/src/errors/index.ts:118) and answers every storage throw as unavailable without it, logging handler.failed (packages/core/src/handler/index.ts:269-270); chosen by the records pass: T1 changes core's errors module and handler so that a busy refusal from storage alone gives unavailable with Retry-After: 1 and its own event name, and every other throw is answered as today. Contract: the adapter passes runStorageContract unchanged, ARC-0057's case included; a contract change for it needs a ruling. Throughput: the spike measured about 450 small read-and-write operations a second with FULL on an NVMe disk on the lead's machine; T1 measures and records its own figure; neither is a pass mark (BRN-0096 ruling 2). The server's own tables (jobs, runner_lease, webhook_deliveries; ARC-0062, ARC-0064) live in the same file and are not core tables.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0020",
+        "BRN-0022",
+        "BRN-0026",
+        "BRN-0029",
+        "BRN-0031",
+        "BRN-0034",
+        "BRN-0038",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0044",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0094",
+        "BRN-0095"
+      ],
+      "links": [
+        {
+          "id": "REQ-0115",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0115 r1: REQ-0115 is the server whose storage this adapter is."
+        },
+        {
+          "id": "REQ-0058",
+          "relation": "implements",
+          "reviewed_revision": 7,
+          "review_note": "Read REQ-0058 r7: REQ-0058 is the storage adapter interface it implements."
+        },
+        {
+          "id": "ARC-0005",
+          "relation": "depends_on",
+          "reviewed_revision": 14,
+          "review_note": "Read ARC-0005 r14: ARC-0005 is the storage interface, record shapes and indexes the tables are generated from."
+        },
+        {
+          "id": "ARC-0057",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Read ARC-0057 r1: ARC-0057 is the contract case for paging over a missing field that this adapter must pass."
+        },
+        {
+          "id": "ARC-0059",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Read ARC-0059 r1: ARC-0059 is the driver module every SQLite call goes through."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added in records pass 20 from .design/evo-auth-spec-review-13.md (master 06d9d50, section 17 at 6b0177d). The lead accepted it on the author's ruling in review 13 (DEC-0001), phase 2 being part of the build spec the owner asked to have built."
+        }
+      ]
+    },
+    {
+      "id": "ARC-0061",
+      "revision": 1,
+      "kind": "component",
+      "title": "Server: schema versions, migrations and backup",
+      "description": "Review 13 section 4 as refined by section 17 D. The schema version is PRAGMA user_version; migrations are an ordered list in the package. At start, and by evo-auth-server migrate, a file with an older version is migrated: first VACUUM INTO <file>.pre-v<N>-<timestamp>.bak, outside any transaction (the spike measured that VACUUM INTO runs only outside one and needs a target that does not exist), then BEGIN EXCLUSIVE, a recheck of user_version inside it, and every step in that one transaction; the recheck closes the window where a command-line write lands between the backup and the migration. N is the file's version before the migration; the timestamp's form is T3's, stated in the server guide. A file with a newer version is refused, naming both versions, and nothing is changed. Because rows are JSON, compatible changes (an optional field, a widened union, a new table) need no step; a new index needs a column plus a backfill from the JSON. backup <dest> runs VACUUM INTO <dest>, safe while the server runs, and refuses a destination that already exists. A backup is restored only while the server is stopped; the copy is in delete journal mode with the same user_version, and the server sets WAL again when it opens it.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0020",
+        "BRN-0022",
+        "BRN-0026",
+        "BRN-0029",
+        "BRN-0031",
+        "BRN-0034",
+        "BRN-0038",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0044",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0094",
+        "BRN-0095"
+      ],
+      "links": [
+        {
+          "id": "REQ-0116",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0116 r1: REQ-0116 is the behaviour this builds: versions, migration, refusal and backup."
+        },
+        {
+          "id": "ARC-0060",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Read ARC-0060 r1: ARC-0060 is the adapter and tables the migrations change."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added in records pass 20 from .design/evo-auth-spec-review-13.md (master 06d9d50, section 17 at 6b0177d). The lead accepted it on the author's ruling in review 13 (DEC-0001), phase 2 being part of the build spec the owner asked to have built."
+        }
+      ]
+    },
+    {
+      "id": "ARC-0062",
+      "revision": 1,
+      "kind": "component",
+      "title": "Server: the jobs table, the runner and the runner_lease row",
+      "description": "Review 13 section 5. A jobs table holds id, runAt and job, the JSON of core's ScheduledJob (cleanupBatch with its userId, sweepRateLimits, sweepAuthEvents, sweepSessions and sweepAuthCodes; transaction.ts). tx.schedule(delayMs, job) inserts a row with runAt the transaction's now plus delayMs, inside the calling transaction, and returns its id; jobPending(id) is true while the row exists. One runner per database runs each due job as the named storage operation in its own transaction and deletes the row in that same transaction, so a job runs once and survives a restart. A failing job's transaction rolls back and its row stays; it is retried with backoff (the schedule is T2's, stated in the server guide) and logged by an event name with the job's operation name, never its arguments. The single runner: a runner_lease row holds the holder and the expiry, renewed every 10 seconds with a 30-second lifetime; a server takes it at start when it is absent or expired, a second server whose attempt fails refuses to start, naming the lease, and close() and SIGTERM release it. Command-line commands write through SQLite normally, never run jobs and never take the lease. In the source, flows call tx.schedule at ten places in five files (storage/flows/audit.ts, hub.ts, purge.ts, ratelimit.ts and revoke.ts) for the five job kinds; review 13 speaks of six places, which does not change the design.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0022",
+        "BRN-0023",
+        "BRN-0024",
+        "BRN-0026",
+        "BRN-0027",
+        "BRN-0029",
+        "BRN-0031",
+        "BRN-0033",
+        "BRN-0034",
+        "BRN-0035",
+        "BRN-0036",
+        "BRN-0037",
+        "BRN-0038",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0044",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0094",
+        "BRN-0095"
+      ],
+      "links": [
+        {
+          "id": "REQ-0117",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0117 r1: REQ-0117 is the behaviour this builds: stored jobs that run once, and one server per file."
+        },
+        {
+          "id": "ARC-0060",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Read ARC-0060 r1: ARC-0060 is the adapter whose transactions the jobs run in."
+        },
+        {
+          "id": "ARC-0036",
+          "relation": "depends_on",
+          "reviewed_revision": 14,
+          "review_note": "Read ARC-0036 r14: ARC-0036 is the batched clean-up and the sweeps whose jobs this stores."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added in records pass 20 from .design/evo-auth-spec-review-13.md (master 06d9d50, section 17 at 6b0177d). The lead accepted it on the author's ruling in review 13 (DEC-0001), phase 2 being part of the build spec the owner asked to have built."
+        }
+      ]
+    },
+    {
+      "id": "ARC-0063",
+      "revision": 1,
+      "kind": "constraint",
+      "title": "Server: signing after commit, and the test that holds the adapter to it",
+      "description": "Review 13 section 6. Nothing new in core: its signing pipeline already commits the storage operation, then signs (ARC-0034, REQ-0072). The SQLite adapter's operation resolves only after COMMIT returns, so a token is never signed for a change that is not on disk. A test asserts that the session row a sign-in or a refresh exchange wrote is visible from a second connection to the same file before the access token exists.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0022",
+        "BRN-0023",
+        "BRN-0024",
+        "BRN-0026",
+        "BRN-0027",
+        "BRN-0029",
+        "BRN-0031",
+        "BRN-0033",
+        "BRN-0034",
+        "BRN-0035",
+        "BRN-0036",
+        "BRN-0037",
+        "BRN-0038",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0044",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0094",
+        "BRN-0095"
+      ],
+      "links": [
+        {
+          "id": "REQ-0072",
+          "relation": "implements",
+          "reviewed_revision": 6,
+          "review_note": "Read REQ-0072 r6: REQ-0072 is the rule that tokens are signed only after the state change commits."
+        },
+        {
+          "id": "REQ-0115",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0115 r1: REQ-0115 is the server whose adapter this holds."
+        },
+        {
+          "id": "ARC-0034",
+          "relation": "depends_on",
+          "reviewed_revision": 8,
+          "review_note": "Read ARC-0034 r8: ARC-0034 is the signing pipeline whose order this relies on."
+        },
+        {
+          "id": "ARC-0060",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Read ARC-0060 r1: ARC-0060 is the adapter whose operations resolve after COMMIT."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added in records pass 20 from .design/evo-auth-spec-review-13.md (master 06d9d50, section 17 at 6b0177d). The lead accepted it on the author's ruling in review 13 (DEC-0001), phase 2 being part of the build spec the owner asked to have built."
+        }
+      ]
+    },
+    {
+      "id": "ARC-0064",
+      "revision": 1,
+      "kind": "component",
+      "title": "Server: signed webhooks, the outbox, delivery, and verifyWebhook in core",
+      "description": "Review 13 section 7. Endpoints: createServer's webhooks: [{ id, url }], not core's config. Chosen by the records pass: an id follows core's provider id pattern ^[a-z][a-z0-9]{1,31}$ and is upper-cased in its variable names, as ARC-0043 does for providers, and ids are unique; a URL is https, or http when its host is localhost, 127.0.0.1 or [::1]; anything else refuses start, naming the endpoint. Secrets: EVO_AUTH_WEBHOOK_{ID}_SECRET, whsec_ plus 32 random bytes in base64, and the optional EVO_AUTH_WEBHOOK_{ID}_SECRET_PREVIOUS during a rotation; chosen by the records pass: the server package reads them from the environment at createServer and at command-line start, and refuses start naming the variable, never its value, when one is missing or malformed. Outbox: webhooks are a built-in hook that, inside the operation's transaction, writes one webhook_deliveries row per endpoint (its id, the endpoint, the event type, the body, the first attempt's time, the next attempt's time, the attempt count and the state pending, delivered or failed), so a change and its deliveries commit together or not at all, and a throw by an app's hook discards both. Events and payload: user.created, user.updated and user.deleted, no session events; the body is { \"type\", \"timestamp\" (milliseconds), \"data\": { \"user\": <AuthApiUser> } }, the server API's view of the user (packages/core/src/api/index.ts:33, privateMetadata included, server to server only), and for user.deleted \"data\": { \"id\" }; receivers keep the row with the highest user.updatedAt. Contradiction with the source: review 13 counts ban and unban as user.updated, but banUser and unbanUser call no hook (packages/core/src/storage/flows/admin.ts:140-172), as ARC-0013 and TST-0016 state. Chosen by the records pass, the reading that keeps every accepted behaviour, for the author's confirmation before T5: core's storage gains an internal slot for the webhook writer, set only by the server package, called wherever the user hooks are called and also by banUser and unbanUser after their write; the app's onUserUpdated keeps ARC-0013's rule. Link and unlink change a user's display email with no hook (link.ts:123 and 154, BRN-0085) and send nothing. Delivery: a loop in the server process, never in a command, sends due rows: POST, the stored body, Content-Type application/json, webhook-id (the row's id, the same on every retry), webhook-timestamp (seconds, at sending) and webhook-signature: v1,<base64 HMAC-SHA256 over \"{id}.{timestamp}.{body}\"> keyed with the bytes the secret's base64 after whsec_ decodes to, as Standard Webhooks specifies, with a second v1 signature from the previous secret, space-separated, during a rotation. Timeout 10 seconds; no redirect followed, so a 3xx is a failed attempt; any 2xx is delivered. Retries after 5 s, 30 s, 2 min, 10 min, 30 min, 1 h, 3 h and 6 h, then every 6 h; once 72 hours have passed since the first attempt the row is marked failed and kept. Each attempt's result is written in its own transaction through the queue; a delivery sent but not recorded before a crash is sent again, which at-least-once allows and the webhook-id lets a receiver drop. There is no ordering promise. Receiver: verifyWebhook({ secrets, headers, body, now? }) and WebhookError are root exports of @evo-auth/core, in a new folder packages/core/src/webhooks/, using Web Crypto only (ARC-0002's library rules): it refuses missing headers, a timestamp more than 5 minutes from now either way and a signature that matches no listed secret, compares in constant time, accepts any listed secret, and throws WebhookError; chosen by the records pass: on success it returns the parsed body. The root list is widened by these two names and the types verifyWebhook's signature names (ARC-0002); tests/acceptance/exports/phase-1-exports.json gains them, and the export check's refusal of any name matching /webhook/i (tests/acceptance/exports/check-exports.mjs:32, TST-0063) is narrowed to let exactly these names through, its fixtures still failing on any other. In-process hooks: createServer({ hooks }) passes the app's hooks, which run inside the operation's transaction with the contract they have on Convex (REQ-0024).",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0022",
+        "BRN-0023",
+        "BRN-0024",
+        "BRN-0026",
+        "BRN-0027",
+        "BRN-0029",
+        "BRN-0031",
+        "BRN-0033",
+        "BRN-0034",
+        "BRN-0035",
+        "BRN-0036",
+        "BRN-0037",
+        "BRN-0038",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0044",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0094",
+        "BRN-0095"
+      ],
+      "links": [
+        {
+          "id": "REQ-0118",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0118 r1: REQ-0118 is the webhook behaviour this builds."
+        },
+        {
+          "id": "REQ-0024",
+          "relation": "implements",
+          "reviewed_revision": 4,
+          "review_note": "Read REQ-0024 r4: REQ-0024 is the in-process hook contract kept on the server."
+        },
+        {
+          "id": "ARC-0060",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Read ARC-0060 r1: ARC-0060 is the adapter whose transactions hold the outbox rows."
+        },
+        {
+          "id": "ARC-0013",
+          "relation": "depends_on",
+          "reviewed_revision": 12,
+          "review_note": "Read ARC-0013 r12: ARC-0013 is the server API, its user view and the hooks this writer sits beside."
+        },
+        {
+          "id": "ARC-0002",
+          "relation": "depends_on",
+          "reviewed_revision": 11,
+          "review_note": "Read ARC-0002 r11: ARC-0002 holds core's root list, which this widens."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added in records pass 20 from .design/evo-auth-spec-review-13.md (master 06d9d50, section 17 at 6b0177d). The lead accepted it on the author's ruling in review 13 (DEC-0001), phase 2 being part of the build spec the owner asked to have built."
+        }
+      ]
+    },
+    {
+      "id": "ARC-0065",
+      "revision": 1,
+      "kind": "interface",
+      "title": "Server: createServer, the HTTP glue, the listen rules and the client address",
+      "description": "Review 13 section 8. createServer({ config, secrets, storage, listen, trustedProxies?, webhooks?, hooks?, logger? }) calls core's createAuth(config, secrets, { logger, clock }) with the adapter's clock and returns { handler, listen(), close() }. listen is { host?, port, public? }: host 127.0.0.1 when not given, port required, a host that is not loopback refused unless public is true; no TLS (Caddy or nginx in front). listen() serves the handler on node:http: the glue turns a Node request into a Fetch Request and the Response back, and holds no flow logic. The body is streamed to core, whose routes each cap what they read at 4096 bytes (MAX_REVOKE_BODY_BYTES selfservice/index.ts:78, MAX_ADMIN_BODY_BYTES admin/index.ts:94, MAX_TOKEN_BODY_BYTES hub/routes.ts:115); review 13 speaks of core's body cap, and in the source these three are it. Client address, in this order: with EVO_AUTH_PROXY_SECRET set, core takes the address only from createAuthProxy's X-Evo-Proxy-Secret and X-Evo-Client-IP headers and ignores the connection (ARC-0012); otherwise the glue passes core connectionAddress { source: \"connection\", address }, the socket's peer address, or the rightmost X-Forwarded-For entry only when the peer is in trustedProxies; trustedProxies is a list of exact IP literals (chosen by the records pass), empty unless set. Outside cookies.devMode, createServer refuses unless the proxy secret or trustedProxies is set, the rule packages/convex/src/client/http-actions.ts:114 applies to the proxy secret. handler is the Fetch function for an app that mounts it in its own Node server; chosen by the records pass: it takes (request, { remoteAddress }?), the peer address the app's server saw, to which the same trustedProxies rule applies, and without it only the proxy secret gives an address. A busy database answers unavailable with Retry-After: 1 (ARC-0060). close() stops accepting requests, finishes the operation in progress, stops the runner and the delivery loop, releases the lease and closes the database.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0022",
+        "BRN-0023",
+        "BRN-0024",
+        "BRN-0025",
+        "BRN-0026",
+        "BRN-0027",
+        "BRN-0028",
+        "BRN-0029",
+        "BRN-0031",
+        "BRN-0033",
+        "BRN-0034",
+        "BRN-0035",
+        "BRN-0036",
+        "BRN-0037",
+        "BRN-0038",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0044",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0094",
+        "BRN-0095"
+      ],
+      "links": [
+        {
+          "id": "REQ-0119",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0119 r1: REQ-0119 is the listening and address behaviour this builds."
+        },
+        {
+          "id": "REQ-0115",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0115 r1: REQ-0115 is the server this host runs."
+        },
+        {
+          "id": "ARC-0010",
+          "relation": "depends_on",
+          "reviewed_revision": 17,
+          "review_note": "Read ARC-0010 r17: ARC-0010 is core's Fetch handler the glue calls."
+        },
+        {
+          "id": "ARC-0012",
+          "relation": "depends_on",
+          "reviewed_revision": 12,
+          "review_note": "Read ARC-0012 r12: ARC-0012 is the client address resolution the glue feeds."
+        },
+        {
+          "id": "ARC-0060",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Read ARC-0060 r1: ARC-0060 is the adapter createServer runs on."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added in records pass 20 from .design/evo-auth-spec-review-13.md (master 06d9d50, section 17 at 6b0177d). The lead accepted it on the author's ruling in review 13 (DEC-0001), phase 2 being part of the build spec the owner asked to have built."
+        }
+      ]
+    },
+    {
+      "id": "ARC-0066",
+      "revision": 1,
+      "kind": "constraint",
+      "title": "Server: a hub on the server",
+      "description": "Review 13 section 9. No code: hub mode and its client rule (ARC-0050), its routes (ARC-0051) and its code store (ARC-0052) are core's; authCodes is a table the adapter generates like the others, and sweepAuthCodes a stored job (ARC-0062). A hub on the server is its own public origin behind the reverse proxy, with trustedProxies set (ARC-0065). The three-browser stack runs one (ARC-0068). By the lead's default (review 13 section 16), a real shared sign-in server, when deployed, is this server on the owner's Ubuntu machine; none is deployed today.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0022",
+        "BRN-0023",
+        "BRN-0024",
+        "BRN-0025",
+        "BRN-0026",
+        "BRN-0027",
+        "BRN-0028",
+        "BRN-0029",
+        "BRN-0031",
+        "BRN-0033",
+        "BRN-0034",
+        "BRN-0035",
+        "BRN-0036",
+        "BRN-0037",
+        "BRN-0038",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0044",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0084",
+        "BRN-0094",
+        "BRN-0095"
+      ],
+      "links": [
+        {
+          "id": "REQ-0120",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0120 r1: REQ-0120 is the hub on the server."
+        },
+        {
+          "id": "ARC-0050",
+          "relation": "depends_on",
+          "reviewed_revision": 6,
+          "review_note": "Read ARC-0050 r6: ARC-0050 is hub mode, reused unchanged."
+        },
+        {
+          "id": "ARC-0060",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Read ARC-0060 r1: ARC-0060 is the adapter that holds the code table."
+        },
+        {
+          "id": "ARC-0065",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Read ARC-0065 r1: ARC-0065 is the host and address rules a hub on the server uses."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added in records pass 20 from .design/evo-auth-spec-review-13.md (master 06d9d50, section 17 at 6b0177d). The lead accepted it on the author's ruling in review 13 (DEC-0001), phase 2 being part of the build spec the owner asked to have built."
+        }
+      ]
+    },
+    {
+      "id": "ARC-0067",
+      "revision": 1,
+      "kind": "component",
+      "title": "Server: the evo-auth-server command line, and evo-auth init --server",
+      "description": "Review 13 sections 10 and 11. packages/server's bin entry evo-auth-server, its code under the package's src/cli and reachable only from the bin, as core's command line is (ARC-0023): start (createServer, listen(), and on SIGTERM close() and exit, REQ-0123); migrate (ARC-0061); backup <dest> (ARC-0061); check, which reports the file's schema version, the lease's holder and expiry, each webhook URL against ARC-0064's rule and whether each needed secret is present, by name and never by value; users ban <id>, users unban <id> and users delete <id>, which open the database and act through core's createAuthApi; webhooks failed, which lists failed deliveries; and webhooks redeliver <id>, which makes a failed delivery due again with the same id. Commands write through SQLite, never run jobs or deliveries and never take the lease. Chosen by the records pass: a command opens the database with the same server options as start, so the app's hooks and the webhook writer run for its changes and a ban from the command line writes its user.updated deliveries, which the running server sends. The server options are one file that evo-auth init --server writes and every command reads; its name and form are T6's, stated in the server guide. Core's evo-auth keeps init, keys and check; init gains --server (packages/core/src/cli/init.ts and main.ts); --convex has no meaning for a server project.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0022",
+        "BRN-0023",
+        "BRN-0024",
+        "BRN-0026",
+        "BRN-0027",
+        "BRN-0029",
+        "BRN-0031",
+        "BRN-0033",
+        "BRN-0034",
+        "BRN-0035",
+        "BRN-0036",
+        "BRN-0037",
+        "BRN-0038",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0044",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0094",
+        "BRN-0095"
+      ],
+      "links": [
+        {
+          "id": "REQ-0121",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0121 r1: REQ-0121 is the command line this builds."
+        },
+        {
+          "id": "REQ-0116",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0116 r1: REQ-0116's migrate and backup are commands here."
+        },
+        {
+          "id": "ARC-0023",
+          "relation": "depends_on",
+          "reviewed_revision": 17,
+          "review_note": "Read ARC-0023 r17: ARC-0023 is core's evo-auth command line, which gains init --server."
+        },
+        {
+          "id": "ARC-0061",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Read ARC-0061 r1: ARC-0061 is migrations and backup, which the commands call."
+        },
+        {
+          "id": "ARC-0062",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Read ARC-0062 r1: ARC-0062 is the lease the commands report and never take."
+        },
+        {
+          "id": "ARC-0064",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Read ARC-0064 r1: ARC-0064 is the outbox the webhooks commands read."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added in records pass 20 from .design/evo-auth-spec-review-13.md (master 06d9d50, section 17 at 6b0177d). The lead accepted it on the author's ruling in review 13 (DEC-0001), phase 2 being part of the build spec the owner asked to have built."
+        }
+      ]
+    },
+    {
+      "id": "ARC-0068",
+      "revision": 1,
+      "kind": "component",
+      "title": "Server: the second example and its three-browser stack",
+      "description": "Review 13 section 12. examples/tanstack-server (the name chosen by the records pass): a TanStack Start app with @evo-auth/react unchanged, mounting createAuthProxy towards evo-auth-server, with a webhook receiver route that checks each delivery with verifyWebhook, its own node:sqlite users table (keeping the row with the highest updatedAt and removing it on user.deleted), and a users page in the approved look, built after its mockup PRD/mockups/REQ-0122.html is approved. scripts/check-dependencies.mjs lets an example depend on @evo-auth/server. Test stack: tests/acceptance/app/server-stack.ts with its fixtures (names chosen by the records pass), beside hub-stack.ts and following ARC-0056's rules: the example's dev server on localhost:3010, its evo-auth-server on 127.0.0.1:3011, and for the hub case a second evo-auth-server in hub mode on 127.0.0.1:3012 with its own fake GitHub and http://localhost in hub.allowedClients, which the example lists as evoHub({ url }) beside its own fake GitHub (ports chosen by the records pass, clear of 3000, 3001 and 3002). Each is a short-lived process the suite starts and stops, registered at spawn, every port confirmed closed after the stop, nothing listening beyond 127.0.0.1, throwaway secrets made in memory, and the database files in the run's scratch folder. Its cases run in a worker of their own, so no two stacks want a port at once. The subset, in Chromium, Firefox and WebKit: sign-in, handshake, refresh, sign-out, reuse revocation, account deletion seeing the user.deleted webhook, a hub sign-in and a restart of the server mid-session.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0019",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0022",
+        "BRN-0023",
+        "BRN-0024",
+        "BRN-0025",
+        "BRN-0026",
+        "BRN-0027",
+        "BRN-0028",
+        "BRN-0029",
+        "BRN-0031",
+        "BRN-0032",
+        "BRN-0033",
+        "BRN-0034",
+        "BRN-0035",
+        "BRN-0036",
+        "BRN-0037",
+        "BRN-0038",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0044",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0078",
+        "BRN-0079",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0084",
+        "BRN-0094",
+        "BRN-0095",
+        "BRN-0096"
+      ],
+      "links": [
+        {
+          "id": "REQ-0122",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0122 r1: REQ-0122 is the second example and its page."
+        },
+        {
+          "id": "REQ-0118",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0118 r1: REQ-0118's webhooks fill the example's table."
+        },
+        {
+          "id": "REQ-0120",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0120 r1: REQ-0120's hub on the server is one of the stack's cases."
+        },
+        {
+          "id": "REQ-0117",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0117 r1: REQ-0117's restart survival is one of the stack's cases."
+        },
+        {
+          "id": "ARC-0056",
+          "relation": "depends_on",
+          "reviewed_revision": 5,
+          "review_note": "Read ARC-0056 r5: ARC-0056 is the hub's test stack whose rules this stack follows."
+        },
+        {
+          "id": "ARC-0025",
+          "relation": "depends_on",
+          "reviewed_revision": 14,
+          "review_note": "Read ARC-0025 r14: ARC-0025 is the test infrastructure."
+        },
+        {
+          "id": "ARC-0065",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Read ARC-0065 r1: ARC-0065 is the server the stack starts."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added in records pass 20 from .design/evo-auth-spec-review-13.md (master 06d9d50, section 17 at 6b0177d). The lead accepted it on the author's ruling in review 13 (DEC-0001), phase 2 being part of the build spec the owner asked to have built."
+        }
+      ]
+    },
+    {
+      "id": "ARC-0069",
+      "revision": 1,
+      "kind": "constraint",
+      "title": "Server: running it for real, and its guide",
+      "description": "Review 13 sections 13 and 16. One process per database file, at /var/lib/evo-auth/auth.db, the directory 0700 and the file 0600, owned by the user evo-auth. Backups by evo-auth-server backup from a systemd timer. The docs ship a systemd unit with User=evo-auth, ProtectSystem=strict, ReadWritePaths=/var/lib/evo-auth, NoNewPrivileges=yes and Restart=on-failure, and the timer. No container image. Logs are core's line format on standard output, which journald keeps. SIGTERM stops accepting requests, finishes the operation in progress, releases the lease and exits (ARC-0065, ARC-0067). The server guide, docs/server.md (name chosen by the records pass), covers installing, the server options, listening behind Caddy or nginx and trustedProxies, webhooks and a receiver's verifyWebhook, migrations, backup and restoring only while stopped, synchronous=FULL and why, the measured operations-per-second figure as a measurement (BRN-0096 ruling 2), the unit, the timer, the file's place and modes, and the logs; docs/security-model.md gains the server's address rules, webhook signing and file permissions; README.md's list of guides gains it. Whether Node 26 is installed on the Ubuntu machine is checked when the docs task reaches the service file (section 16).",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0022",
+        "BRN-0023",
+        "BRN-0024",
+        "BRN-0025",
+        "BRN-0026",
+        "BRN-0027",
+        "BRN-0028",
+        "BRN-0029",
+        "BRN-0031",
+        "BRN-0033",
+        "BRN-0034",
+        "BRN-0035",
+        "BRN-0036",
+        "BRN-0037",
+        "BRN-0038",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0044",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0078",
+        "BRN-0079",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0094",
+        "BRN-0095",
+        "BRN-0096"
+      ],
+      "links": [
+        {
+          "id": "REQ-0123",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0123 r1: REQ-0123 is running the server for real."
+        },
+        {
+          "id": "ARC-0065",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Read ARC-0065 r1: ARC-0065 is the host whose close() SIGTERM calls."
+        },
+        {
+          "id": "ARC-0067",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Read ARC-0067 r1: ARC-0067 is the command line the unit and timer run."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added in records pass 20 from .design/evo-auth-spec-review-13.md (master 06d9d50, section 17 at 6b0177d). The lead accepted it on the author's ruling in review 13 (DEC-0001), phase 2 being part of the build spec the owner asked to have built."
         }
       ]
     }
