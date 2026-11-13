@@ -9,7 +9,7 @@ Usage (from the repository root, with the validation venv's Python):
     python -B scripts/dev_store.py --stop
 
 In order, it:
-1. fetches the pinned self-hosted Convex backend (BACKEND_URL, checked against BACKEND_SHA256) into
+1. fetches this platform's pinned self-hosted Convex backend (BACKENDS: Windows or Linux x64) into
    temp/convex-backend/<tag>/ the first time;
 2. starts it hidden on 127.0.0.1:<port> (its HTTP actions on <port>+1), with the store's data in <data-dir>/<db>/ and
    the limits in KNOBS, unless this script's own backend for that store already answers there (a backend it starts is
@@ -75,10 +75,23 @@ CONVEX_CLI = APP_DIR / "node_modules" / "convex" / "bin" / "main.js"
 WASM = ROOT / "target" / "wasm32-unknown-unknown" / "release" / "capsule_store.wasm"
 # The self-hosted Convex backend, pinned: the release tag names the convex-backend commit it was built from.
 BACKEND_TAG = "precompiled-2026-10-30-f5df155"
-BACKEND_ZIP = "convex-local-backend-x86_64-pc-windows-msvc.zip"
+# Its builds by (sys.platform, machine): the release asset, its sha256 (the asset digest GitHub's release lists) and the
+# one executable the archive holds.
+BACKENDS = {
+    ("win32", "x86_64"): ("convex-local-backend-x86_64-pc-windows-msvc.zip",
+                          "7f9de50c85a95abb40e71eb702924858645a7bc134ec120fb396bb68047d9d75", "convex-local-backend.exe"),
+    ("linux", "x86_64"): ("convex-local-backend-x86_64-unknown-linux-gnu.zip",
+                          "e9f2816122a592a14d0424e18092e0e83883b3e8d5a99b0e5845cea6c9b71bb6", "convex-local-backend"),
+}
+
+
+def host_platform():
+    machine = platform.machine().lower()
+    return sys.platform, {"amd64": "x86_64"}.get(machine, machine)
+
+
+BACKEND_ZIP, BACKEND_SHA256, BACKEND_EXE = BACKENDS.get(host_platform(), (None, None, "convex-local-backend"))
 BACKEND_URL = f"https://github.com/get-convex/convex-backend/releases/download/{BACKEND_TAG}/{BACKEND_ZIP}"
-BACKEND_SHA256 = "7f9de50c85a95abb40e71eb702924858645a7bc134ec120fb396bb68047d9d75"
-BACKEND_EXE = "convex-local-backend.exe"
 BACKEND = ROOT / "temp" / "convex-backend" / BACKEND_TAG / BACKEND_EXE
 # The backend's limits (its crates/common/src/knobs.rs, read from the environment), set to what the CAS world needs,
 # measured on it with scripts/dev_store.py's STORE_CALL log lines and the call times (crates/capsule-store/README.md,
@@ -820,9 +833,9 @@ def backend_binary(args):
         return exe
     if exe != BACKEND:
         raise Refused(f"no Convex backend at {exe}")
-    if sys.platform != "win32" or platform.machine().lower() not in ("amd64", "x86_64"):
-        raise Refused(f"the pinned Convex backend is the Windows x64 build; pass --backend with this platform's build "
-                      f"of {BACKEND_TAG}")
+    if host_platform() not in BACKENDS:
+        raise Refused(f"the pinned Convex backend has Windows x64 and Linux x64 builds only; pass --backend with this "
+                      f"platform's build of {BACKEND_TAG}")
     download = BACKEND.parent / "download" / BACKEND_ZIP
     if not download.is_file():
         print(f"Fetching the Convex backend {BACKEND_TAG} from {BACKEND_URL}.")
@@ -841,6 +854,7 @@ def backend_binary(args):
         part = BACKEND.with_name(BACKEND_EXE + ".part")
         with archive.open(BACKEND_EXE) as source, part.open("wb") as out:
             shutil.copyfileobj(source, out)
+        part.chmod(0o755)  # zipfile drops the executable bit, which Linux needs to run it
         part.replace(BACKEND)
     return BACKEND
 

@@ -4,8 +4,33 @@ Capsuleer builds apps from capsules: schemas and capsule documents make the UI. 
 the first app.
 
 Start CAS and its local store (a self-hosted Convex backend, fetched on the first start) hidden with
-`temp/traceability-venv/Scripts/python.exe -B scripts/cas.py`; add `--stop` to stop both
-([setup](app/README.md#start-against-a-local-store)).
+`temp/traceability-venv/Scripts/python.exe -B scripts/cas.py` on Windows or `temp/traceability-venv/bin/python -B
+scripts/cas.py` on Linux; add `--stop` to stop both ([setup](#setup), [details](app/README.md#start-against-a-local-store)).
+CAS runs on Windows x64 and Linux x64, the platforms the pinned backend is built for.
+
+## Setup
+
+You need Git, Python 3 with venv, Rust (rustup) with the `wasm32-unknown-unknown` target and Node.js 22.12 or later
+(Vite's minimum). Cargo and npm work offline from `vendor/` once these are installed. On Ubuntu 24.04:
+
+```sh
+sudo apt-get update && sudo apt-get install -y git curl build-essential python3-venv
+curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y && . "$HOME/.cargo/env"
+rustup target add wasm32-unknown-unknown
+# Node.js 22.12 or later, for example from https://nodejs.org/en/download (Ubuntu's own package is too old)
+```
+
+Then, from the repository root (on Windows use `temp/traceability-venv/Scripts/python.exe` for the venv's Python):
+
+```sh
+python3 -m venv temp/traceability-venv
+temp/traceability-venv/bin/python -m pip install -r scripts/requirements.lock
+(cd app && npm ci --offline --cache vendor/npm)
+temp/traceability-venv/bin/python -B scripts/cas.py
+```
+
+The first start builds the store and runtime modules and fetches the backend, then prints the address to open in a
+browser. Run it again to reuse what is running; `--stop` stops it, and the store's values stay for the next start.
 
 ## Where things are
 
@@ -24,9 +49,9 @@ Start CAS and its local store (a self-hosted Convex backend, fetched on the firs
 
 ## Checks
 
+With the venv from [Setup](#setup) (`temp/traceability-venv/bin/python` on Linux):
+
 ```powershell
-python -m venv temp/traceability-venv
-temp/traceability-venv/Scripts/python.exe -m pip install -r scripts/requirements.lock
 temp/traceability-venv/Scripts/python.exe -m unittest discover -s scripts/tests -f
 cargo test --offline
 cd app; npm test
