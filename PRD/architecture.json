@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0003",
-  "revision": 44,
+  "revision": 45,
   "document": "architecture",
   "status": "accepted",
   "title": "Architecture",
@@ -11145,8 +11145,8 @@
         {
           "id": "REQ-0148",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0148 r1: REQ-0148 is the admin surface."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0148 r2: the mockup field was set; the behaviour is unchanged. No change needed here."
         },
         {
           "id": "ARC-0013",
@@ -11608,32 +11608,32 @@
         {
           "id": "REQ-0148",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0148 r1: REQ-0148 is the admin surface."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0148 r2: the mockup field was set; the behaviour is unchanged. No change needed here."
         },
         {
           "id": "REQ-0152",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0152 r1: REQ-0152 is the switcher, the hooks and Protect."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0152 r2: the mockup field was set; the behaviour is unchanged. No change needed here."
         },
         {
           "id": "REQ-0153",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0153 r1: REQ-0153 is CreateOrganization."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0153 r2: the mockup field was set; the behaviour is unchanged. No change needed here."
         },
         {
           "id": "REQ-0154",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0154 r1: REQ-0154 is OrganizationProfile."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0154 r2: the mockup field was set; the behaviour is unchanged. No change needed here."
         },
         {
           "id": "REQ-0155",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0155 r1: REQ-0155 is AcceptInvitation."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0155 r2: the mockup field was set; the behaviour is unchanged. No change needed here."
         },
         {
           "id": "ARC-0018",
@@ -11761,8 +11761,8 @@
         {
           "id": "REQ-0152",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0152 r1: REQ-0152's hooks and Protect are React exports."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0152 r2: the mockup field was set; the behaviour is unchanged. No change needed here."
         },
         {
           "id": "ARC-0002",

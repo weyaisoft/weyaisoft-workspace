@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0002",
-  "revision": 43,
+  "revision": 44,
   "document": "product_requirements",
   "status": "accepted",
   "title": "Product Requirements",
@@ -12114,7 +12114,7 @@
     },
     {
       "id": "REQ-0148",
-      "revision": 1,
+      "revision": 2,
       "kind": "requirement",
       "title": "Organisations on the admin page",
       "description": "The admin page gains an Organizations tab listing the app's organisations, an organisation page (members, invitations, metadata, delete) and the user's memberships on the user page (review 14 section 4). App admins act on any organisation whatever their organisation role, including repairing one left without a manager. The mockup covers the Organizations list, the organisation page and the memberships block. It is a new screen in the look the owner has already approved: its mockup is made and shown to him, then built (BRN-0099 ruling 4), for desktop width by the owner's UI rule. Its mockup will be PRD/mockups/REQ-0148.html; the mockup field is set when that file exists and has been shown to him. Check: open the admin page's Organizations tab, open an organisation, change a member's role and revoke an invitation; open a user and see their memberships.",
@@ -12209,8 +12209,20 @@
         {
           "revision": 1,
           "summary": "Added in records pass 23 from .design/evo-auth-spec-review-14.md (master eba9580). The lead accepted it on the author's ruling in review 14 (DEC-0001) and the owner's direction (DEC-0012)."
+        },
+        {
+          "revision": 2,
+          "summary": "The mockup exists and the mockup field names it; the lead looked at its screenshots at desktop size in light and dark and showed them to the owner. The approval note says it was shown and not asked about, under the owner's rule for screens in the approved look."
         }
-      ]
+      ],
+      "mockup": {
+        "path": "PRD/mockups/REQ-0148.html",
+        "approval": {
+          "state": "approved",
+          "date": "2026-11-13",
+          "note": "Not put to the owner as a question. It is drawn in the look he approved for the admin page (design B, REQ-0091) and was shown to him on 13 November 2026; by his rule a screen in the approved look is shown and built, not asked about, so the lead recorded it as approved (DEC-0001). He has said nothing about this screen itself; if he does, this requirement and its mockup change."
+        }
+      }
     },
     {
       "id": "REQ-0149",
@@ -12456,7 +12468,7 @@
     },
     {
       "id": "REQ-0152",
-      "revision": 1,
+      "revision": 2,
       "kind": "requirement",
       "title": "Organisations in React: switching, the hooks and Protect",
       "description": "useOrganization() gives the active organisation, the user's role and has(permission); useOrganizationList() gives the user's memberships, setActive and create (review 14 section 4). OrganizationSwitcher switches between personal and each organisation. <Protect permission role> shows its children only to a user with that permission or role; it only hides UI and protects nothing. It is a new screen in the look the owner has already approved: its mockup is made and shown to him, then built (BRN-0099 ruling 4), for desktop width by the owner's UI rule. Its mockup will be PRD/mockups/REQ-0152.html; the mockup field is set when that file exists and has been shown to him. Check: open the switcher, choose an organisation and see it active; choose personal and see none; see a Protect-wrapped settings link only as an admin.",
@@ -12532,12 +12544,24 @@
         {
           "revision": 1,
           "summary": "Added in records pass 23 from .design/evo-auth-spec-review-14.md (master eba9580). The lead accepted it on the author's ruling in review 14 (DEC-0001) and the owner's direction (DEC-0012)."
+        },
+        {
+          "revision": 2,
+          "summary": "The mockup exists and the mockup field names it; the lead looked at its screenshots at desktop size in light and dark and showed them to the owner. The approval note says it was shown and not asked about, under the owner's rule for screens in the approved look."
         }
-      ]
+      ],
+      "mockup": {
+        "path": "PRD/mockups/REQ-0152.html",
+        "approval": {
+          "state": "approved",
+          "date": "2026-11-13",
+          "note": "Not put to the owner as a question. It is drawn in the look he approved for the admin page (design B, REQ-0091) and was shown to him on 13 November 2026; by his rule a screen in the approved look is shown and built, not asked about, so the lead recorded it as approved (DEC-0001). He has said nothing about this screen itself; if he does, this requirement and its mockup change."
+        }
+      }
     },
     {
       "id": "REQ-0153",
-      "revision": 1,
+      "revision": 2,
       "kind": "requirement",
       "title": "Organisations in React: CreateOrganization",
       "description": "CreateOrganization lets a user create an organisation with a name, a slug and an optional image (review 14 section 4). It is a new screen in the look the owner has already approved: its mockup is made and shown to him, then built (BRN-0099 ruling 4), for desktop width by the owner's UI rule. Its mockup will be PRD/mockups/REQ-0153.html; the mockup field is set when that file exists and has been shown to him. Check: open it, create an organisation and see it in the switcher.",
@@ -12612,12 +12636,24 @@
         {
           "revision": 1,
           "summary": "Added in records pass 23 from .design/evo-auth-spec-review-14.md (master eba9580). The lead accepted it on the author's ruling in review 14 (DEC-0001) and the owner's direction (DEC-0012)."
+        },
+        {
+          "revision": 2,
+          "summary": "The mockup exists and the mockup field names it; the lead looked at its screenshots at desktop size in light and dark and showed them to the owner. The approval note says it was shown and not asked about, under the owner's rule for screens in the approved look."
         }
-      ]
+      ],
+      "mockup": {
+        "path": "PRD/mockups/REQ-0153.html",
+        "approval": {
+          "state": "approved",
+          "date": "2026-11-13",
+          "note": "Not put to the owner as a question. It is drawn in the look he approved for the admin page (design B, REQ-0091) and was shown to him on 13 November 2026; by his rule a screen in the approved look is shown and built, not asked about, so the lead recorded it as approved (DEC-0001). He has said nothing about this screen itself; if he does, this requirement and its mockup change."
+        }
+      }
     },
     {
       "id": "REQ-0154",
-      "revision": 1,
+      "revision": 2,
       "kind": "requirement",
       "title": "Organisations in React: OrganizationProfile",
       "description": "OrganizationProfile shows an organisation's members, its invitations and its settings, with the actions the user's permissions allow: change a role, remove a member or leave, create and revoke an invitation, edit the name, slug and image, and delete (review 14 section 4). It is a new screen in the look the owner has already approved: its mockup is made and shown to him, then built (BRN-0099 ruling 4), for desktop width by the owner's UI rule. Its mockup will be PRD/mockups/REQ-0154.html; the mockup field is set when that file exists and has been shown to him. Check: open it as an admin and see every action; open it as a member and see no settings.",
@@ -12698,12 +12734,24 @@
         {
           "revision": 1,
           "summary": "Added in records pass 23 from .design/evo-auth-spec-review-14.md (master eba9580). The lead accepted it on the author's ruling in review 14 (DEC-0001) and the owner's direction (DEC-0012)."
+        },
+        {
+          "revision": 2,
+          "summary": "The mockup exists and the mockup field names it; the lead looked at its screenshots at desktop size in light and dark and showed them to the owner. The approval note says it was shown and not asked about, under the owner's rule for screens in the approved look."
         }
-      ]
+      ],
+      "mockup": {
+        "path": "PRD/mockups/REQ-0154.html",
+        "approval": {
+          "state": "approved",
+          "date": "2026-11-13",
+          "note": "Not put to the owner as a question. It is drawn in the look he approved for the admin page (design B, REQ-0091) and was shown to him on 13 November 2026; by his rule a screen in the approved look is shown and built, not asked about, so the lead recorded it as approved (DEC-0001). He has said nothing about this screen itself; if he does, this requirement and its mockup change."
+        }
+      }
     },
     {
       "id": "REQ-0155",
-      "revision": 1,
+      "revision": 2,
       "kind": "requirement",
       "title": "Organisations in React: AcceptInvitation",
       "description": "AcceptInvitation, on the page at organizations.invitationUrl, reads evo_invitation, shows the organisation's name and the role, asks a signed-out visitor to sign in first and lets a signed-in user accept (review 14 section 4). It is a new screen in the look the owner has already approved: its mockup is made and shown to him, then built (BRN-0099 ruling 4), for desktop width by the owner's UI rule. Its mockup will be PRD/mockups/REQ-0155.html; the mockup field is set when that file exists and has been shown to him. Check: open an invitation link signed out, sign in, accept and land as a member.",
@@ -12778,8 +12826,20 @@
         {
           "revision": 1,
           "summary": "Added in records pass 23 from .design/evo-auth-spec-review-14.md (master eba9580). The lead accepted it on the author's ruling in review 14 (DEC-0001) and the owner's direction (DEC-0012)."
+        },
+        {
+          "revision": 2,
+          "summary": "The mockup exists and the mockup field names it; the lead looked at its screenshots at desktop size in light and dark and showed them to the owner. The approval note says it was shown and not asked about, under the owner's rule for screens in the approved look."
         }
-      ]
+      ],
+      "mockup": {
+        "path": "PRD/mockups/REQ-0155.html",
+        "approval": {
+          "state": "approved",
+          "date": "2026-11-13",
+          "note": "Not put to the owner as a question. It is drawn in the look he approved for the admin page (design B, REQ-0091) and was shown to him on 13 November 2026; by his rule a screen in the approved look is shown and built, not asked about, so the lead recorded it as approved (DEC-0001). He has said nothing about this screen itself; if he does, this requirement and its mockup change."
+        }
+      }
     }
   ]
 }

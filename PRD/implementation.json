@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 76,
+  "revision": 77,
   "document": "implementation_plan",
   "status": "accepted",
   "title": "Implementation Plan",
@@ -29640,32 +29640,32 @@
         {
           "id": "REQ-0148",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0148 r1: REQ-0148's screen is drawn here."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0148 r2: the mockup field was set; the behaviour is unchanged. No change needed here."
         },
         {
           "id": "REQ-0152",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0152 r1: REQ-0152's screen is drawn here."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0152 r2: the mockup field was set; the behaviour is unchanged. No change needed here."
         },
         {
           "id": "REQ-0153",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0153 r1: REQ-0153's screen is drawn here."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0153 r2: the mockup field was set; the behaviour is unchanged. No change needed here."
         },
         {
           "id": "REQ-0154",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0154 r1: REQ-0154's screen is drawn here."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0154 r2: the mockup field was set; the behaviour is unchanged. No change needed here."
         },
         {
           "id": "REQ-0155",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0155 r1: REQ-0155's screen is drawn here."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0155 r2: the mockup field was set; the behaviour is unchanged. No change needed here."
         },
         {
           "id": "ARC-0079",
@@ -30405,8 +30405,8 @@
         {
           "id": "REQ-0148",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0148 r1: REQ-0148 is built here."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0148 r2: the mockup field was set; the behaviour is unchanged. No change needed here."
         },
         {
           "id": "REQ-0149",
@@ -30792,32 +30792,32 @@
         {
           "id": "REQ-0148",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0148 r1: REQ-0148 is built here."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0148 r2: the mockup field was set; the behaviour is unchanged. No change needed here."
         },
         {
           "id": "REQ-0152",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0152 r1: REQ-0152 is built here."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0152 r2: the mockup field was set; the behaviour is unchanged. No change needed here."
         },
         {
           "id": "REQ-0153",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0153 r1: REQ-0153 is built here."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0153 r2: the mockup field was set; the behaviour is unchanged. No change needed here."
         },
         {
           "id": "REQ-0154",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0154 r1: REQ-0154 is built here."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0154 r2: the mockup field was set; the behaviour is unchanged. No change needed here."
         },
         {
           "id": "REQ-0155",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0155 r1: REQ-0155 is built here."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0155 r2: the mockup field was set; the behaviour is unchanged. No change needed here."
         },
         {
           "id": "ARC-0090",
@@ -32042,8 +32042,8 @@
         {
           "id": "REQ-0148",
           "relation": "verifies",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0148 r1: REQ-0148 is the behaviour this test proves."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0148 r2: the mockup field was set; the behaviour is unchanged. No change needed here."
         },
         {
           "id": "REQ-0149",
@@ -32369,32 +32369,32 @@
         {
           "id": "REQ-0148",
           "relation": "verifies",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0148 r1: REQ-0148 is the behaviour this test proves."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0148 r2: the mockup field was set; the behaviour is unchanged. No change needed here."
         },
         {
           "id": "REQ-0152",
           "relation": "verifies",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0152 r1: REQ-0152 is the behaviour this test proves."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0152 r2: the mockup field was set; the behaviour is unchanged. No change needed here."
         },
         {
           "id": "REQ-0153",
           "relation": "verifies",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0153 r1: REQ-0153 is the behaviour this test proves."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0153 r2: the mockup field was set; the behaviour is unchanged. No change needed here."
         },
         {
           "id": "REQ-0154",
           "relation": "verifies",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0154 r1: REQ-0154 is the behaviour this test proves."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0154 r2: the mockup field was set; the behaviour is unchanged. No change needed here."
         },
         {
           "id": "REQ-0155",
           "relation": "verifies",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0155 r1: REQ-0155 is the behaviour this test proves."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0155 r2: the mockup field was set; the behaviour is unchanged. No change needed here."
         },
         {
           "id": "IMP-0092",
@@ -32516,14 +32516,14 @@
         {
           "id": "REQ-0148",
           "relation": "verifies",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0148 r1: REQ-0148 is the behaviour this test proves."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0148 r2: the mockup field was set; the behaviour is unchanged. No change needed here."
         },
         {
           "id": "REQ-0152",
           "relation": "verifies",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0152 r1: REQ-0152 is the behaviour this test proves."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0152 r2: the mockup field was set; the behaviour is unchanged. No change needed here."
         },
         {
           "id": "IMP-0092",
@@ -32884,14 +32884,14 @@
         {
           "id": "REQ-0148",
           "relation": "verifies",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0148 r1: REQ-0148 is the behaviour this test proves."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0148 r2: the mockup field was set; the behaviour is unchanged. No change needed here."
         },
         {
           "id": "REQ-0152",
           "relation": "verifies",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0152 r1: REQ-0152 is the behaviour this test proves."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0152 r2: the mockup field was set; the behaviour is unchanged. No change needed here."
         },
         {
           "id": "IMP-0092",
