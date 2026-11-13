@@ -13,7 +13,7 @@ import { CONFIG } from "./fakes.js";
 
 const NEWER = {
   ...CONFIG,
-  organizations: { enabled: true },
+  billing: { plans: true },
   providers: [
     { id: "github", label: "GitHub", icon: "github.svg" },
     { id: "acme-sso", label: "Acme", kind: "oidc", order: 2 },
@@ -30,7 +30,7 @@ describe("TST-0121: fields the package does not know", () => {
         { id: "acme-sso", label: "Acme" },
       ],
     });
-    expect(Object.keys(checked)).not.toContain("organizations");
+    expect(Object.keys(checked)).not.toContain("billing");
     expect(Object.isFrozen(checked)).toBe(true);
     expect(Object.isFrozen(checked.providers)).toBe(true);
     for (const provider of checked.providers) {
@@ -49,6 +49,30 @@ describe("TST-0121: fields the package does not know", () => {
     }
   });
 
+  it("read organizations as off when absent or off, and keep each role's key and label alone (ARC-0090)", () => {
+    const off = { enabled: false, roles: [] };
+    expect(checkPublicConfig(NEWER).organizations).toEqual(off);
+    expect(checkPublicConfig({ ...NEWER, organizations: { enabled: false, roles: [{ key: "admin", label: "Admin" }] } }).organizations).toEqual(off);
+    const on = checkPublicConfig({
+      ...NEWER,
+      organizations: { enabled: true, roles: [{ key: "admin", label: "Admin", permissions: ["org:profile:manage"] }, { key: "member", label: "Member" }], creation: "anyone" },
+    }).organizations;
+    expect(on).toEqual({ enabled: true, roles: [{ key: "admin", label: "Admin" }, { key: "member", label: "Member" }] });
+    expect(Object.isFrozen(on)).toBe(true);
+    expect(Object.isFrozen(on.roles)).toBe(true);
+  });
+
+  it("refuse a malformed organizations field by name, never by value", () => {
+    const cases: [unknown, string][] = [
+      ["on", "AuthProvider: publicConfig.organizations must be an object { enabled, roles }"],
+      [{ enabled: "yes", roles: [] }, "AuthProvider: publicConfig.organizations.enabled must be true or false"],
+      [{ enabled: true }, "AuthProvider: publicConfig.organizations.roles must be an array of { key, label }"],
+      [{ enabled: true, roles: [{ key: "Admin", label: "Admin" }] }, "AuthProvider: publicConfig.organizations.roles[0].key must be a role key"],
+      [{ enabled: true, roles: [{ key: "admin", label: "" }] }, "AuthProvider: publicConfig.organizations.roles[0].label must be non-empty text"],
+    ];
+    for (const [value, message] of cases) expect(() => checkPublicConfig({ ...NEWER, organizations: value })).toThrow(message);
+  });
+
   it("do not stop a missing or malformed known field being refused by name", () => {
     const { basePath: _basePath, ...missing } = NEWER;
     expect(() => checkPublicConfig(missing)).toThrow(new TypeError("AuthProvider: publicConfig.basePath must be one or more /segments with no trailing /, as the server config has it"));
@@ -65,6 +89,6 @@ describe("TST-0121: fields the package does not know", () => {
     const props = { publicConfig: NEWER, initialState: { state: "signed-out" } } as unknown as AuthProviderProps;
     renderToString(createElement(AuthProvider, props, createElement(Probe)));
     expect(seen).toEqual(checkPublicConfig(NEWER));
-    expect(Object.keys(seen as object)).not.toContain("organizations");
+    expect(Object.keys(seen as object)).not.toContain("billing");
   });
 });

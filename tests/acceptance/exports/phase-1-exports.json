@@ -300,6 +300,8 @@
         "SignedOut",
         "SignedOutInitialState",
         "UseAuthResult",
+        "UseOrganizationListResult",
+        "UseOrganizationResult",
         "UsePasskeysResult",
         "UseSessionsResult",
         "UseUserResult",
@@ -312,6 +314,8 @@
         "UserResource",
         "defaultLocalization",
         "useAuth",
+        "useOrganization",
+        "useOrganizationList",
         "usePasskeys",
         "useSessions",
         "useUser"

@@ -6,3 +6,14 @@ export { useAuth, type UseAuthResult } from "./useAuth.js";
 export { useUser, type UseUserResult, type UserAccount, type UserResource } from "./useUser.js";
 export { RevokeError, useSessions, type SessionEntry, type UseSessionsResult } from "./useSessions.js";
 export { usePasskeys, type PasskeyActionResult, type UsePasskeysResult, type UserPasskey } from "./usePasskeys.js";
+export {
+  useOrganization,
+  useOrganizationList,
+  type CreatedOrganization,
+  type OrganizationFailure,
+  type OrganizationMembership,
+  type OrganizationResource,
+  type OrganizationResult,
+  type UseOrganizationListResult,
+  type UseOrganizationResult,
+} from "./useOrganization.js";

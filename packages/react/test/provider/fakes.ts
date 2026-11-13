@@ -16,6 +16,7 @@ export const CONFIG: PublicConfig = Object.freeze({
   loopGuardParam: "evo_hs",
   providers: Object.freeze([Object.freeze({ id: "github", label: "GitHub" })]),
   passkeys: false,
+  organizations: Object.freeze({ enabled: false, roles: Object.freeze([]) }),
 });
 
 export const START = new Date("2026-11-12T12:00:00.000Z").getTime();
@@ -40,14 +41,16 @@ export interface TokenClaims {
   /** Seconds the server's clock is ahead of the browser's (negative: behind); iat and exp are on the server's clock. */
   readonly skew?: number;
   readonly name?: string;
+  /** The active organisation claim, as core writes it. */
+  readonly o?: { readonly id: string; readonly slg: string; readonly rol: string };
 }
 
 /** An unsigned access token with core's claim shape. Every token made is scanned for after each test. */
-export function makeToken({ sub = "user_a", sid = SID_A, ttl = 300, name = "Ada Lovelace", skew = 0 }: TokenClaims = {}): string {
+export function makeToken({ sub = "user_a", sid = SID_A, ttl = 300, name = "Ada Lovelace", skew = 0, o }: TokenClaims = {}): string {
   const iat = nowSeconds() + skew;
   const header = b64url(JSON.stringify({ alg: "ES256", typ: "JWT", kid: "k".repeat(43) }));
   const payload = b64url(
-    JSON.stringify({ iss: "http://localhost:3000/api/auth", aud: "app", sub, sid, iat, nbf: iat, exp: iat + ttl, jti: randomPart(16), v: 1, name }),
+    JSON.stringify({ iss: "http://localhost:3000/api/auth", aud: "app", sub, sid, iat, nbf: iat, exp: iat + ttl, jti: randomPart(16), v: 1, name, ...(o === undefined ? {} : { o }) }),
   );
   const token = `${header}.${payload}.${randomPart(64)}`;
   issued.add(token);

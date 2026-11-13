@@ -6,9 +6,10 @@
 // them.
 
 import { type HeldToken, decodeAccessToken } from "./token.js";
-import type { PublicConfig, PublicProvider } from "./types.js";
+import type { PublicConfig, PublicOrganizations, PublicProvider, PublicRole } from "./types.js";
 
 const BASE_PATH = /^(\/[A-Za-z0-9._~-]+)+$/;
+const ROLE_KEY = /^[a-z][a-z0-9_-]{0,31}$/;
 const UAT_NAME = /^(__Host-)?[a-z0-9]+_uat$/;
 const MARKER = /^[a-z0-9]+_hs$/;
 const PROVIDER_ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -77,7 +78,30 @@ export function checkPublicConfig(value: unknown): PublicConfig {
   // An older server sends no passkeys field, which reads as off (ARC-0070, ARC-0073).
   const passkeys = value.passkeys;
   if (passkeys !== undefined && typeof passkeys !== "boolean") refuse("passkeys", "must be true or false");
-  return Object.freeze({ basePath, signInUrl, afterSignOutUrl, uatCookieName, loopGuardParam, providers, passkeys: passkeys === true });
+  const organizations = checkOrganizations(value.organizations);
+  return Object.freeze({ basePath, signInUrl, afterSignOutUrl, uatCookieName, loopGuardParam, providers, passkeys: passkeys === true, organizations });
+}
+
+const ORGANIZATIONS_OFF: PublicOrganizations = Object.freeze({ enabled: false, roles: Object.freeze([]) });
+
+/**
+ * publicConfig.organizations: { enabled, roles: [{ key, label }] }. An older server sends none, which reads as off
+ * (ARC-0090); while it is off the roles are dropped. Members a newer server adds are ignored, as elsewhere.
+ */
+function checkOrganizations(value: unknown): PublicOrganizations {
+  if (value === undefined) return ORGANIZATIONS_OFF;
+  if (!isRecord(value)) refuse("organizations", "must be an object { enabled, roles }");
+  if (typeof value.enabled !== "boolean") refuse("organizations.enabled", "must be true or false");
+  if (!value.enabled) return ORGANIZATIONS_OFF;
+  if (!Array.isArray(value.roles)) refuse("organizations.roles", "must be an array of { key, label }");
+  const roles = value.roles.map((entry: unknown, index): PublicRole => {
+    const field = `organizations.roles[${index}]`;
+    if (!isRecord(entry)) refuse(field, "must be an object { key, label }");
+    if (typeof entry.key !== "string" || !ROLE_KEY.test(entry.key)) refuse(`${field}.key`, "must be a role key of lowercase letters, digits, - and _, starting with a letter");
+    if (typeof entry.label !== "string" || entry.label === "" || hasControl(entry.label)) refuse(`${field}.label`, "must be non-empty text");
+    return Object.freeze({ key: entry.key, label: entry.label });
+  });
+  return Object.freeze({ enabled: true, roles: Object.freeze(roles) });
 }
 
 /** How the provider starts: from a held token, signed out, or (with no initialState) not yet known. */
