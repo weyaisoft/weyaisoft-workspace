@@ -267,6 +267,14 @@
         "ConvexProviderWithEvoAuthProps"
       ],
       "./styles.css": []
+    },
+    "@evo-auth/server": {
+      ".": [
+        "SqliteClock",
+        "SqliteStorage",
+        "SqliteStorageOptions",
+        "createSqliteStorage"
+      ]
     }
   }
 }
