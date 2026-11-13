@@ -84,9 +84,13 @@ export function startTimeAt(ms: number, ceiling = false): string {
   return new Date((ceiling ? Math.ceil(at / 1000) : Math.floor(at / 1000)) * 1000).toUTCString();
 }
 
-/** The current time as a process start time of this platform, rounded down. */
+/**
+ * The current time as a process start time of this platform, rounded down, for the time just before a spawn. Outside
+ * Windows one more second is taken off: ps works a start time out from the boot time in whole seconds, so the table can
+ * show a process as started in the second before the one it was spawned in (seen on Ubuntu 24.04).
+ */
 export function startTimeNow(): string {
-  return startTimeAt(Date.now());
+  return startTimeAt(process.platform === "win32" ? Date.now() : Date.now() - 1000);
 }
 
 /** Whether start time a is no earlier than b, compared exactly; false when either is unreadable. */

@@ -164,13 +164,15 @@ export function startedNoEarlier(a: { readonly created: string }, b: { readonly 
 
 /**
  * The current time as a process start time of this platform, rounded down: a FILETIME count on Windows, a date to the
- * second elsewhere. A process spawned after this call has a start time no earlier than it.
+ * second elsewhere. A process spawned after this call has a start time no earlier than it. Elsewhere one more second is
+ * taken off: ps works a start time out from the boot time in whole seconds, so the table can show a process as started
+ * in the second before the one it was spawned in (seen on Ubuntu 24.04).
  */
 export function startTimeNow(): { readonly created: string } {
   const ms = Date.now();
   // A FILETIME counts 100 ns steps from 1601-01-01, 11,644,473,600,000 ms before the Unix epoch.
   if (process.platform === "win32") return { created: String((BigInt(ms) + 11_644_473_600_000n) * 10_000n) };
-  return { created: new Date(Math.floor(ms / 1000) * 1000).toUTCString() };
+  return { created: new Date((Math.floor(ms / 1000) - 1) * 1000).toUTCString() };
 }
 
 /**
