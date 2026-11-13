@@ -1514,6 +1514,46 @@ export function runStorageContract(
       );
     });
 
+    contractCase("a member grants no role beyond their own, and changes or removes no member above it; app admins and the server API are exempt", [...ORG_FLOWS, "addMember", "setMemberRole", "removeMember"], async () => {
+      const adapter = createAdapter({});
+      const owner = await signIn(adapter);
+      const appAdmin = await signIn(adapter);
+      const policy = orgPolicy({
+        adminUserIds: [appAdmin.userId],
+        roles: { ...orgPolicy().roles, manager: ["org:memberships:read", "org:memberships:manage"] },
+      });
+      const id = await organizationFor(adapter, owner, policy);
+      const add = async (role: string): Promise<SignedIn> => {
+        const signed = await signIn(adapter);
+        same(await adapter.addMember(APP, id, signed.userId, role, policy), { outcome: "added" }, `adding a ${role}`);
+        return signed;
+      };
+      const manager = await add("manager");
+      const member = await add("member");
+      const viewer = await add("viewer");
+      const outsider = await signIn(adapter);
+      const by = memberOf(manager);
+
+      const snapshot = await everything(adapter);
+      same(await adapter.setMemberRole(by, id, manager.userId, "admin", policy), { outcome: "forbidden" }, "a manager promoting themselves to admin");
+      same(await adapter.addMember(by, id, outsider.userId, "admin", policy), { outcome: "forbidden" }, "a manager adding someone as admin");
+      same(await adapter.setMemberRole(by, id, member.userId, "admin", policy), { outcome: "forbidden" }, "a manager giving a member a role above their own");
+      same(await adapter.setMemberRole(by, id, owner.userId, "member", policy), { outcome: "forbidden" }, "a manager demoting an admin");
+      same(await adapter.setMemberRole(by, id, owner.userId, "admin", policy), { outcome: "forbidden" }, "a manager setting an admin's role again");
+      same(await adapter.removeMember(by, id, owner.userId, policy), { outcome: "forbidden" }, "a manager removing an admin");
+      same(await everything(adapter), snapshot, "the tables after the refusals");
+
+      same(await adapter.addMember(by, id, outsider.userId, "member", policy), { outcome: "added" }, "a manager adding a member");
+      same(await adapter.setMemberRole(by, id, member.userId, "manager", policy), { outcome: "updated" }, "a manager giving their own role");
+      same(await adapter.setMemberRole(by, id, member.userId, "viewer", policy), { outcome: "updated" }, "a manager demoting another manager");
+      same(await adapter.removeMember(by, id, viewer.userId, policy), { outcome: "removed" }, "a manager removing a viewer");
+      same(await adapter.setMemberRole(by, id, owner.userId, "manager", policy), { outcome: "forbidden" }, "still no change to an admin");
+
+      same(await adapter.setMemberRole(adminOf(appAdmin), id, manager.userId, "admin", policy), { outcome: "updated" }, "an app admin promoting the manager");
+      same(await adapter.setMemberRole(APP, id, member.userId, "admin", policy), { outcome: "updated" }, "the server API promoting a member");
+      same(await adapter.removeMember(memberOf(outsider), id, outsider.userId, policy), { outcome: "removed" }, "a member leaving needs no rank");
+    });
+
     contractCase("a manager whose user was deleted does not count toward the last-manager rule", [...ORG_FLOWS, "addMember", "setMemberRole", "deleteUserStart"], async () => {
       const adapter = createAdapter({});
       const owner = await signIn(adapter);

@@ -8,6 +8,10 @@
 //   member is answered `not_found`, so they learn nothing of the organisation; a member without the permission is
 //   answered `forbidden`. An app admin and the server API act on any organisation and check no role; an admin is
 //   written on the event as actorUserId, and must be one of policy.adminUserIds.
+// - Nobody grants beyond their own role (review 14 section 11 ruling 1). A member may give a role to anyone, themselves
+//   included, and may change or remove another member, only when the role involved (the role given, and the target's
+//   current role) holds no permission the member's own role lacks (withinRole); otherwise `forbidden`. An app admin
+//   and the server API are exempt; a member leaving is not affected.
 // - The last-manager rule. Every organisation keeps at least one member, whose user is not deleted, with a role
 //   holding org:memberships:manage. A role change, a removal or a leaving that would leave none is refused with
 //   `last_manager`, whoever asks. Managers are counted by reading the organisation's memberships and mapping each role
@@ -242,6 +246,20 @@ function roleHolds(policy: Pick<Policy, "roles">, role: string, permission: stri
   return policy.roles.get(role)?.includes(permission) === true;
 }
 
+/**
+ * True when `role` holds no permission `actorRole` lacks, so a member in `actorRole` may give it, or change or remove
+ * a member holding it. A role not in the policy holds none, so it is always within.
+ */
+function withinRole(policy: Pick<Policy, "roles">, actorRole: string, role: string): boolean {
+  const held = policy.roles.get(actorRole) ?? [];
+  return (policy.roles.get(role) ?? []).every((permission) => held.includes(permission));
+}
+
+/** True when the caller may give `role` or act on a member holding it; an app admin and the server API always may. */
+function mayHandle(allowed: Allowed, policy: Policy, role: string): boolean {
+  return allowed.actorRole === null || withinRole(policy, allowed.actorRole, role);
+}
+
 function permissionsOf(policy: Policy, role: string): readonly string[] {
   return [...(policy.roles.get(role) ?? [])];
 }
@@ -257,6 +275,11 @@ async function membershipOf(tx: Transaction, organizationId: string, userId: str
   return row ?? null;
 }
 
+/** A call that passed authorize: the acting member's role, or null for an app admin and the server API. */
+interface Allowed {
+  readonly actorRole: string | null;
+}
+
 /**
  * The permission check of a member's call: a live user with a membership of the organisation whose role holds
  * `permission` (none asked: any live member). `not_found` for someone who is not a live member, `forbidden` for a
@@ -268,13 +291,13 @@ async function authorize(
   organization: OrganizationDoc,
   permission: string | null,
   policy: Policy,
-): Promise<"ok" | "not_found" | "forbidden"> {
-  if (actor.kind !== "member") return "ok";
+): Promise<Allowed | "not_found" | "forbidden"> {
+  if (actor.kind !== "member") return { actorRole: null };
   const user = await liveUser(tx, actor.userId);
   if (user === null) return "not_found";
   const membership = await membershipOf(tx, organization._id, user._id);
   if (membership === null) return "not_found";
-  if (permission === null || roleHolds(policy, membership.role, permission)) return "ok";
+  if (permission === null || roleHolds(policy, membership.role, permission)) return { actorRole: membership.role };
   return "forbidden";
 }
 
@@ -392,7 +415,7 @@ export async function getOrganization(
   const id = requireNonEmptyString(organizationId, caller, "organizationId");
   const p = policyFor(by, policy, caller);
   const row = await tx.get("organizations", id);
-  if (row === null || (await authorize(tx, by, row, null, p)) !== "ok") return NOT_FOUND;
+  if (row === null || typeof (await authorize(tx, by, row, null, p)) === "string") return NOT_FOUND;
   return { outcome: "found", organization: view(row, by.kind === "app") };
 }
 
@@ -475,7 +498,7 @@ export async function updateOrganization(
   const row = await tx.get("organizations", id);
   if (row === null) return NOT_FOUND;
   const allowed = await authorize(tx, by, row, MANAGE_PROFILE, p);
-  if (allowed !== "ok") return allowed === "forbidden" ? FORBIDDEN : NOT_FOUND;
+  if (typeof allowed === "string") return allowed === "forbidden" ? FORBIDDEN : NOT_FOUND;
   if (given.slug !== undefined && given.slug !== row.slug) {
     const [taken] = await tx.query("organizations", "by_slug", { eq: [given.slug], limit: 1 });
     if (taken !== undefined) return { outcome: "slug_taken" };
@@ -509,7 +532,7 @@ export async function deleteOrganization(
   const row = await tx.get("organizations", id);
   if (row === null) return NOT_FOUND;
   const allowed = await authorize(tx, by, row, DELETE_PROFILE, p);
-  if (allowed !== "ok") return allowed === "forbidden" ? FORBIDDEN : NOT_FOUND;
+  if (typeof allowed === "string") return allowed === "forbidden" ? FORBIDDEN : NOT_FOUND;
   await tx.delete("organizations", row._id);
   await organizationEvent(tx, "organization_deleted", row._id, by.kind === "member" ? by.userId : undefined, by);
   await tx.schedule(0, { operation: "organizationCleanupBatch", organizationId: row._id });
@@ -545,7 +568,8 @@ export async function organizationCleanupBatch(tx: Transaction, organizationId: 
 
 /**
  * Adds an existing user to an organisation with a role (ARC-0086, REQ-0144). A member needs org:memberships:manage. A
- * role that is not a key of the policy is `unknown_role`; a missing, banned or deleted user is `user_not_found`; a
+ * role that is not a key of the policy is `unknown_role`; a member giving a role that holds a permission their own lacks
+ * is `forbidden`; a missing, banned or deleted user is `user_not_found`; a
  * user already in the organisation is `already_member`. Records member_added with the user.
  */
 export async function addMember(
@@ -566,8 +590,9 @@ export async function addMember(
   const row = await tx.get("organizations", id);
   if (row === null) return NOT_FOUND;
   const allowed = await authorize(tx, by, row, MANAGE_MEMBERSHIPS, p);
-  if (allowed !== "ok") return allowed === "forbidden" ? FORBIDDEN : NOT_FOUND;
+  if (typeof allowed === "string") return allowed === "forbidden" ? FORBIDDEN : NOT_FOUND;
   if (!p.roles.has(newRole)) return { outcome: "unknown_role" };
+  if (!mayHandle(allowed, p, newRole)) return FORBIDDEN;
   const user = await liveUser(tx, targetId);
   if (user === null) return { outcome: "user_not_found" };
   if ((await membershipOf(tx, row._id, user._id)) !== null) return { outcome: "already_member" };
@@ -579,7 +604,8 @@ export async function addMember(
 
 /**
  * Changes a member's role (ARC-0086). A member needs org:memberships:manage. A role not in the policy is
- * `unknown_role`; a user with no membership is `not_member`; a change that takes org:memberships:manage from the last
+ * `unknown_role`; a user with no membership is `not_member`; a member giving a role, or changing a member whose
+ * current role, holds a permission their own role lacks is `forbidden`; a change that takes org:memberships:manage from the last
  * member holding it is `last_manager`. The same role again is `updated` with nothing written. Records
  * member_role_changed with the member.
  */
@@ -601,10 +627,11 @@ export async function setMemberRole(
   const row = await tx.get("organizations", id);
   if (row === null) return NOT_FOUND;
   const allowed = await authorize(tx, by, row, MANAGE_MEMBERSHIPS, p);
-  if (allowed !== "ok") return allowed === "forbidden" ? FORBIDDEN : NOT_FOUND;
+  if (typeof allowed === "string") return allowed === "forbidden" ? FORBIDDEN : NOT_FOUND;
   if (!p.roles.has(newRole)) return { outcome: "unknown_role" };
   const membership = await membershipOf(tx, row._id, targetId);
   if (membership === null) return { outcome: "not_member" };
+  if (!mayHandle(allowed, p, newRole) || !mayHandle(allowed, p, membership.role)) return FORBIDDEN;
   if (membership.role === newRole) return { outcome: "updated" };
   if (!roleHolds(p, newRole, MANAGE_MEMBERSHIPS) && (await wouldLeaveNoManager(tx, membership, p))) return { outcome: "last_manager" };
   await tx.patch("memberships", membership._id, { role: newRole, updatedAt: tx.now() });
@@ -620,7 +647,8 @@ async function removeMembership(tx: Transaction, membership: MembershipDoc, by: 
 
 /**
  * Removes a member (ARC-0086). A member removing someone else needs org:memberships:manage; a member removing
- * themselves is leaving (leaveOrganization), which needs no permission. A user with no membership is `not_member`;
+ * themselves is leaving (leaveOrganization), which needs no permission. A user with no membership is `not_member`; a
+ * member removing someone whose role holds a permission their own lacks is `forbidden`;
  * removing the last member holding org:memberships:manage is `last_manager`. Records member_removed with the member.
  */
 export async function removeMember(
@@ -643,9 +671,10 @@ export async function removeMember(
   const row = await tx.get("organizations", id);
   if (row === null) return NOT_FOUND;
   const allowed = await authorize(tx, by, row, MANAGE_MEMBERSHIPS, p);
-  if (allowed !== "ok") return allowed === "forbidden" ? FORBIDDEN : NOT_FOUND;
+  if (typeof allowed === "string") return allowed === "forbidden" ? FORBIDDEN : NOT_FOUND;
   const membership = await membershipOf(tx, row._id, targetId);
   if (membership === null) return { outcome: "not_member" };
+  if (!mayHandle(allowed, p, membership.role)) return FORBIDDEN;
   if (await wouldLeaveNoManager(tx, membership, p)) return { outcome: "last_manager" };
   await removeMembership(tx, membership, by);
   return { outcome: "removed" };
@@ -696,7 +725,7 @@ export async function listMembers(
   const row = await tx.get("organizations", id);
   if (row === null) return NOT_FOUND;
   const allowed = await authorize(tx, by, row, READ_MEMBERSHIPS, p);
-  if (allowed !== "ok") return allowed === "forbidden" ? FORBIDDEN : NOT_FOUND;
+  if (typeof allowed === "string") return allowed === "forbidden" ? FORBIDDEN : NOT_FOUND;
 
   const take = MEMBERS_PAGE_LIMIT + 1;
   let range: IndexRange = { eq: [row._id], limit: take };
