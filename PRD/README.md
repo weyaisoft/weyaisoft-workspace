@@ -124,23 +124,18 @@ accurate.
 
 ## Run the checks
 
-Python 3.11 or newer is supported. Install pinned validation dependencies into
-a virtual environment under `temp/` and use that environment's Python:
+Python 3.11 or newer is supported. Run the checks with the PC's shared Fleet
+interpreter, `~/.fleet/python` (`Scripts/python.exe` on Windows, `bin/python`
+on Linux and macOS). Run `bootstrap/setup_pc.py` from the Fleet kit once per PC
+to create it with the pinned validation dependencies:
 
 ```bash
-python -m venv temp/fleet-venv
+~/.fleet/python/Scripts/python.exe scripts/validate_records.py
 ```
 
-```bash
-temp/fleet-venv/Scripts/python.exe -m pip install -r scripts/requirements.lock
-```
-
-```bash
-temp/fleet-venv/Scripts/python.exe scripts/validate_records.py
-```
-
-On Linux/macOS, the environment executable is `temp/fleet-venv/bin/python`.
-Record the verified executable for this seat in the ignored `.fleet/python`.
+The hook launchers find it on their own when `.fleet/python` is missing or
+names an interpreter that no longer exists. To bind this seat to another
+interpreter, write its path to the ignored `.fleet/python`.
 A project Fleet sets up new has nothing to adopt, so its adoption record says `not_needed`.
 On a project reconciling earlier rules and records, the adoption record stays in progress until consolidation and
 actual checks are complete.

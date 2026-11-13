@@ -4,7 +4,8 @@
 Usage: <validation-python> scripts/session_note.py [--root PATH]   (reads the SessionEnd event JSON on stdin)
 Everything comes from Git; nothing is typed by an agent. The SessionStart brief (session_brief.py) records where
 each session started in .fleet/sessions/<session id>.json and shows the note to the next session. Both files are
-git-ignored. Prints nothing on success; a failure prints one line to stderr and exits 1.
+git-ignored. Prints nothing on success; a failure prints one line to stderr and exits 1. Each run appends one line
+to the PC's Fleet event log (counts only, never commit subjects or file names) when Fleet's PC setup installed it.
 """
 import argparse
 from datetime import datetime
@@ -14,10 +15,37 @@ from pathlib import Path
 import re
 import subprocess
 import sys
+import time
 
 NOTE = '.fleet/last-session.md'
 SESSIONS = '.fleet/sessions'
 HIDDEN = getattr(subprocess, 'CREATE_NO_WINDOW', 0)  # Never open a console window on Windows.
+
+
+_EVENTS = None
+
+
+def log_event(*args, **kwargs):
+    """Append one line to the Fleet event log (fleet_events.py beside this file, else the PC's installed copy under
+    ~/.fleet/memory, which Fleet's PC setup installs). Never raises: a failure to log changes nothing."""
+    global _EVENTS
+    try:
+        if _EVENTS is None:
+            _EVENTS = sys.modules.get('fleet_events') or False
+            folders = (os.path.dirname(os.path.abspath(__file__)),
+                       os.environ.get('FLEET_MEMORY_HOME') or os.path.join(os.path.expanduser('~'), '.fleet', 'memory'))
+            for folder in folders if not _EVENTS else ():
+                candidate = os.path.join(folder, 'fleet_events.py')
+                if os.path.isfile(candidate):
+                    import importlib.util
+                    spec = importlib.util.spec_from_file_location('fleet_events', candidate)
+                    module = importlib.util.module_from_spec(spec)
+                    spec.loader.exec_module(module)
+                    _EVENTS = sys.modules['fleet_events'] = module
+                    break
+        return _EVENTS.record(*args, **kwargs) if _EVENTS else None
+    except Exception:
+        return None
 
 
 def git(root, *args):
@@ -127,8 +155,8 @@ def uncommitted(root):
     return lines
 
 
-def note(root, event):
-    """The note text."""
+def note(root, event, stats=None):
+    """The note text. stats, when given, receives the commit and uncommitted-file counts (None when unknown)."""
     key = session_key(event)
     path = Path(root) / SESSIONS / (key + '.json') if key else None
     start = start_record(path)
@@ -148,15 +176,17 @@ def note(root, event):
     else:
         lines.append(f'Uncommitted files ({len(changed)}):' if changed else 'Uncommitted files: none.')
         lines.extend('- ' + line for line in changed)
+    if stats is not None:
+        stats.update(commits=None if made is None else len(made), uncommitted=None if changed is None else len(changed))
     return '\n'.join(lines) + '\n', path
 
 
-def write(root, event):
+def write(root, event, stats=None):
     """Write the note and drop the session's start record. Outside a Git repository there is nothing to note."""
     root = Path(root)
     if git(root, 'rev-parse', '--show-toplevel') is None:
         return None
-    text, start = note(root, event)
+    text, start = note(root, event, stats)
     target = root / NOTE
     target.parent.mkdir(parents=True, exist_ok=True)
     temporary = target.with_name(target.name + '.tmp')
@@ -180,11 +210,20 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--root', type=Path, default=Path(__file__).resolve().parents[1])
     args = parser.parse_args()
+    started, event, stats = time.perf_counter(), read_event(), {}
     try:
-        write(args.root, read_event())
+        target = write(args.root, event, stats)
     except OSError as exc:
+        log_event('session-note', 'SessionEnd', 'failed', 'write-error', 'The session note could not be written',
+                  hook_input=event, cwd=str(args.root), started=started, detail={'errors': [type(exc).__name__]})
         print(f'Session note not written: {exc}', file=sys.stderr)
         return 1
+    if target is None:
+        log_event('session-note', 'SessionEnd', 'nothing', 'not-git', 'Not a Git repository, so no note',
+                  hook_input=event, cwd=str(args.root), started=started)
+    else:
+        log_event('session-note', 'SessionEnd', 'recorded', 'note', None, hook_input=event, cwd=str(args.root),
+                  started=started, detail=stats)
     return 0
 
 

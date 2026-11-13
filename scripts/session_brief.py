@@ -9,7 +9,9 @@ Writes: the code map, and .fleet/sessions/<session id>.json recording where this
 Git first: the clean worktrees and merged branches that `scripts/housekeeping.py --apply git` would remove, by the
 same rules and the same code (housekeeping.tidy_git), and one line says what went; nothing removed, nothing said. It
 gives up after CLEANUP_TIMEOUT seconds, and a failure is one plain line, never a stack trace. With
-FLEET_READ_ONLY=1 in the environment (fleet.py --check) nothing is written or removed and stdin is not read.
+FLEET_READ_ONLY=1 in the environment (fleet.py --check) nothing is written or removed and stdin is not read. Each run
+appends one line to the PC's Fleet event log (what the cleanup removed, as counts) when Fleet's PC setup installed it,
+except in read-only mode.
 """
 import argparse
 import json
@@ -21,7 +23,7 @@ import threading
 import time
 
 from record_io import resolve_record
-from session_note import HIDDEN, git, read, read_event, record_start
+from session_note import HIDDEN, git, log_event, read, read_event, record_start
 from validate_planning import read_yaml
 
 MAP_NAME = '.fleet/codemap.md'  # Written by scripts/code_map.py.
@@ -153,22 +155,28 @@ def brief(root):
     return '\n'.join(lines)
 
 
-def code_map_line(root):
+def code_map_line(root, stats=None):
+    stats = {} if stats is None else stats
     if os.environ.get('FLEET_READ_ONLY') == '1':
         return f'Code map: {MAP_NAME} was not rebuilt (read-only check).'
     try:
         import code_map  # Here, not at the top: a missing or broken code map must not stop the brief.
         _, count, _ = code_map.write(root)
     except Exception as exc:  # Any failure, including a syntax error or a parser recursion limit.
+        stats['code_map'] = 'failed'
         return f'Code map not rebuilt ({type(exc).__name__}); run scripts/code_map.py, or search the files directly.'
+    stats.update(code_map='rebuilt', code_map_files=count)
     return (f'Code map: {MAP_NAME} lists every folder and file ({count}) with its purpose, entry points and '
             'callers. Search it to find where things live; it is rebuilt at each session start, never edited by hand.')
 
 
-def cleanup_line(root):
+def cleanup_line(root, stats=None):
     """Remove finished branches and worktrees (housekeeping's `--apply git` step) and say so in one line. None when
-    nothing was removed, in read-only mode and outside Git; one plain line when it fails or runs out of time."""
+    nothing was removed, in read-only mode and outside Git; one plain line when it fails or runs out of time. stats,
+    when given, receives the outcome and the counts removed."""
+    stats = {} if stats is None else stats
     if os.environ.get('FLEET_READ_ONLY') == '1' or git(root, 'rev-parse', '--show-toplevel') is None:
+        stats['cleanup'] = 'not-run'
         return None
     outcome = {}
     stop = threading.Event()  # Set when time runs out: the worker then starts no further removal.
@@ -185,13 +193,16 @@ def cleanup_line(root):
     worker.join(CLEANUP_TIMEOUT)
     if worker.is_alive():
         stop.set()
+        stats['cleanup'] = 'timeout'
         return (f'Cleanup of finished branches and worktrees did not finish in {CLEANUP_TIMEOUT} seconds and was '
                 'stopped; run scripts/housekeeping.py --apply git.')
     if 'error' in outcome:
         exc = outcome['error']
         reason = exc.code if isinstance(exc, SystemExit) and isinstance(exc.code, str) else type(exc).__name__
+        stats['cleanup'] = 'failed'
         return f'Cleanup of finished branches and worktrees skipped ({reason[:160]}); run scripts/housekeeping.py --apply git.'
     removed = outcome['removed']
+    stats.update(cleanup='done', removed_branches=len(removed['branches']), removed_worktrees=len(removed['worktrees']))
     parts = []
     for names, one, many, note in ((removed['branches'], 'merged branch', 'merged branches', ''),
                                    (removed['worktrees'], 'finished worktree', 'finished worktrees',
@@ -208,21 +219,30 @@ def main():
     parser.add_argument('--root', type=Path, default=Path(__file__).resolve().parents[1])
     args = parser.parse_args()
     root = Path(args.root)
+    clock, event, stats = time.perf_counter(), {}, {}
+    logging = os.environ.get('FLEET_READ_ONLY') != '1'
     started = ''
-    if os.environ.get('FLEET_READ_ONLY') != '1':
+    if logging:
+        event = read_event()
         try:
-            record_start(root, read_event())
+            record_start(root, event)
         except OSError as exc:  # The brief still prints; the session-end note will say its commits are unknown.
             started = f'\nSession start not recorded ({exc}); the session-end note cannot list its commits.'
-    cleanup = cleanup_line(root)  # Before the brief, so the open branches it lists are the ones left.
+    cleanup = cleanup_line(root, stats)  # Before the brief, so the open branches it lists are the ones left.
     if cleanup:
         started += '\n' + cleanup
     try:
-        context = brief(root) + started + '\n' + code_map_line(root)
+        context = brief(root) + started + '\n' + code_map_line(root, stats)
     except (OSError, ValueError) as exc:
+        if logging:
+            log_event('session-brief', 'SessionStart', 'failed', 'brief-error', 'The session brief could not be built',
+                      hook_input=event, cwd=str(root), started=clock, detail=dict(stats, errors=[type(exc).__name__]))
         print(f'Session brief failed: {exc}', file=sys.stderr)
         return 1
     print(json.dumps({'hookSpecificOutput': {'hookEventName': 'SessionStart', 'additionalContext': context}}))
+    if logging:
+        log_event('session-brief', 'SessionStart', 'injected', 'brief', None, hook_input=event, cwd=str(root),
+                  started=clock, detail=dict(stats, bytes=len(context.encode('utf-8'))))
     return 0
 
 

@@ -6,8 +6,14 @@ history rewrites, writes outside the repository, tests without fail-fast, models
 and timescales. It also gives the shell advice that never blocks (long heredocs, wrong-shell syntax).
 
 No model call, no network, no child process. The rules are narrow on purpose: a wrong block costs more
-than a missed edge. A rule that raises is skipped and logged; a hook that breaks allows the action and
-appends a line to the events log. Usage: hard_lines.py [--host claude|codex]
+than a missed edge. A rule that raises is skipped and logged; a hook that breaks allows the action. Every
+run appends one line to the Fleet event log (bootstrap/EVENTS.md): the decision and the rule names, never
+the command text. After the verdict, an allowed call also gets the pre-tool reminders (reminders.py beside this
+file, when present; bootstrap/REMINDERS.md), which may hand the call back once with the reminder as the reason;
+the PostToolUse and PostCompact events go to them alone, and an unblocked Stop goes to them after the hard lines.
+Every Stop then goes to the turn-end reflection question (reflections.py beside this file, when present;
+bootstrap/REFLECTIONS.md), which may block the stop once to ask the agent why something in the turn happened.
+Usage: hard_lines.py [--host claude|codex]
 """
 
 import json
@@ -19,7 +25,82 @@ import sys
 import tempfile
 import time
 
-LOG_ENV = 'FLEET_HARD_LINES_DIR'
+_EVENTS = None
+_REMINDERS = None
+_REFLECTIONS = None
+
+
+def events_module():
+    """The event log writer (fleet_events.py beside this file, else the PC's installed copy under ~/.fleet/memory),
+    or None. Never raises."""
+    global _EVENTS
+    try:
+        if _EVENTS is None:
+            _EVENTS = sys.modules.get('fleet_events') or False
+            folders = (os.path.dirname(os.path.abspath(__file__)),
+                       os.environ.get('FLEET_MEMORY_HOME') or os.path.join(os.path.expanduser('~'), '.fleet', 'memory'))
+            for folder in folders if not _EVENTS else ():
+                path = os.path.join(folder, 'fleet_events.py')
+                if os.path.isfile(path):
+                    import importlib.util
+                    spec = importlib.util.spec_from_file_location('fleet_events', path)
+                    module = importlib.util.module_from_spec(spec)
+                    spec.loader.exec_module(module)
+                    _EVENTS = sys.modules['fleet_events'] = module
+                    break
+    except Exception:
+        _EVENTS = False
+    return _EVENTS or None
+
+
+def log_event(*args, **kwargs):
+    """Append one line to the Fleet event log. Never raises: a failure to log changes nothing."""
+    try:
+        module = events_module()
+        return module.record(*args, **kwargs) if module else None
+    except Exception:
+        return None
+
+
+def companion(file_name, module_name):
+    """A module beside this file (only there: a project's own copy of this hook has none, so the global hook alone
+    runs it), or False."""
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), file_name)
+    if not os.path.isfile(path):
+        return False
+    import importlib.util
+    spec = importlib.util.spec_from_file_location(module_name, path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def reminder(entry, *args):
+    """Run one entry point of the pre-tool reminders (reminders.py beside this file). Never raises; returns '' when
+    there is nothing to add."""
+    global _REMINDERS
+    try:
+        if _REMINDERS is None:
+            _REMINDERS = False
+            _REMINDERS = companion('reminders.py', 'fleet_reminders')
+        return (getattr(_REMINDERS, entry)(sys.modules[__name__], *args) or '') if _REMINDERS else ''
+    except Exception:
+        return ''
+
+
+def reflection(event, host, blocked):
+    """The turn-end reflection question (reflections.py beside this file, bootstrap/REFLECTIONS.md): a Stop block
+    output, or None. Never raises."""
+    global _REFLECTIONS
+    try:
+        if _REFLECTIONS is None:
+            _REFLECTIONS = False
+            _REFLECTIONS = companion('reflections.py', 'fleet_reflections')
+        return _REFLECTIONS.stopped(sys.modules[__name__], event, host, blocked) if _REFLECTIONS else None
+    except Exception:
+        return None
+
+
 LONG_COMMAND = 5000  # Bash tool commands above ~5,900 characters failed to parse 26-60% of the time.
 MAX_DEPTH = 3  # Nested shells (bash -c "...") are read this deep.
 SHELL_TOOLS = ('shell', 'exec_command', 'shell_command', 'local_shell', 'container.exec')
@@ -1191,7 +1272,7 @@ ADVICE = [
 def advise(event, host):
     """(rule names, advice text) for one hook event: advice only, never a block."""
     tool, command = shell_text(event)
-    if not tool or event.get('is_interrupt'):
+    if not tool or event.get('is_interrupt') or event.get('hook_event_name') not in (None, 'PreToolUse', 'PostToolUseFailure'):
         return [], ''
     failure = event.get('hook_event_name') == 'PostToolUseFailure'
     wanted = ('always',) if host == 'codex' or not failure else ('failure',)
@@ -1366,7 +1447,8 @@ def check_tool(event, host):
         try:
             return function(*args)
         except Exception as error:  # A broken rule never blocks: it is skipped and logged.
-            errors.append(getattr(function, '__name__', 'rule') + ': ' + type(error).__name__ + ': ' + str(error)[:120])
+            # The rule and the error type only: an error's message can quote the command.
+            errors.append(getattr(function, '__name__', 'rule') + ': ' + type(error).__name__)
             return []
 
     found = []
@@ -1399,13 +1481,32 @@ def check_stop(event):
     return []
 
 
-def log(host, event, line):
-    folder = Path(os.environ.get(LOG_ENV) or Path.home() / '.fleet' / 'hard-lines') / 'events'
-    folder.mkdir(parents=True, exist_ok=True)
-    entry = dict({'time': time.strftime('%Y-%m-%dT%H:%M:%S%z'), 'host': host, 'event': event.get('hook_event_name'),
-                  'tool': str(event.get('tool_name') or '')}, **line)  # Never the command text: it can hold secrets.
-    with open(folder / (time.strftime('%Y-%m') + '.jsonl'), 'a', encoding='utf-8') as stream:
-        stream.write(json.dumps(entry) + '\n')
+DECISIONS = {'deny': 'blocked', 'block': 'blocked', 'advice': 'reminded', 'error': 'allowed'}
+HOOK_EVENTS = ('PreToolUse', 'PostToolUse', 'PostToolUseFailure', 'Stop')
+
+
+def log(host, event, entry, started=None):
+    """One event-log line for this run: the decision, the hard lines or advice rules, and rule failures as the rule
+    name and error type. Never the command or reply text: it can hold secrets."""
+    try:
+        kind = event.get('hook_event_name') or 'PreToolUse'
+        if not entry:
+            decision, code = ('nothing', 'interrupt') if event.get('is_interrupt') else (
+                ('allowed', None) if kind in ('PreToolUse', 'Stop') else ('nothing', None))
+            reason, detail = None, None
+        else:
+            decision = DECISIONS.get(entry['decision'], 'failed')
+            names = entry.get('lines') or entry.get('rules') or []
+            code = names[0] if names else {'error': 'rule-error', 'failed': 'hook-error'}.get(entry['decision'])
+            reason = {'blocked': 'Crossed a hard line: ' + ', '.join(names),
+                      'reminded': 'Shell advice: ' + ', '.join(names),
+                      'allowed': 'A rule failed and was skipped; the call was allowed',
+                      'failed': 'The hook broke; the action was allowed'}.get(decision)
+            detail = {key: entry[key] for key in ('lines', 'rules', 'errors') if entry.get(key)}
+        log_event('hard-lines', kind if kind in HOOK_EVENTS else 'PreToolUse', decision, code, reason,
+                  hook_input=event, host=host, started=started, detail=detail)
+    except Exception:
+        pass
 
 
 def detect_host(event, argv):
@@ -1435,14 +1536,27 @@ def respond(event, host):
                                         'permissionDecisionReason': reason}},
                 {'decision': 'deny', 'lines': sorted({line for line, _ in blocks}), 'errors': errors})
     names, text = advise(event, host)
-    if text:
-        return ({'hookSpecificOutput': {'hookEventName': kind, 'additionalContext': text}},
-                {'decision': 'advice', 'rules': names, 'errors': errors})
-    return None, ({'decision': 'error', 'errors': errors} if errors else None)
+    # The pre-tool reminders run only for a call that was allowed, after the hard-line verdict.
+    # Both share one additionalContext, which the host caps at 10,000 characters: the reminders get what is left.
+    got = reminder('before', event, host, 9000 - len(text) - 2 if text else 9000) if kind == 'PreToolUse' else ''
+    extra = got.get('text') or '' if isinstance(got, dict) else ''
+    advice = {'decision': 'advice', 'rules': names, 'errors': errors} if text else (
+        {'decision': 'error', 'errors': errors} if errors else None)
+    if extra and got.get('hand_back'):
+        # A hand-back: this call does not run; the reminder (and any shell advice) is the reason the model reads
+        # before its next action, and its repeat of the call passes with the usual output.
+        reason = '\n\n'.join(part for part in (extra, text) if part)
+        return ({'hookSpecificOutput': {'hookEventName': 'PreToolUse', 'permissionDecision': 'deny',
+                                        'permissionDecisionReason': reason}}, advice)
+    if text or extra:
+        context = '\n\n'.join(part for part in (text, extra) if part)
+        return {'hookSpecificOutput': {'hookEventName': kind, 'additionalContext': context}}, advice
+    return None, advice
 
 
 def main(argv=None):
     argv = sys.argv[1:] if argv is None else argv
+    started = time.perf_counter()
     event, host = {}, 'claude'
     try:
         if hasattr(sys.stdin, 'reconfigure'):
@@ -1451,20 +1565,31 @@ def main(argv=None):
         if not isinstance(event, dict):
             raise ValueError('The event is not a JSON object')
         host = detect_host(event, argv)
+        kind = event.get('hook_event_name')
+        if kind in ('PostToolUse', 'PostCompact'):  # Only the reminders listen here; the hard lines have nothing to say.
+            reminder('after' if kind == 'PostToolUse' else 'compacted', event, host)
+            return 0
         output, entry = respond(event, host)
-        if entry:
-            try:
-                log(host, event, entry)
-            except OSError:
-                pass
         if output:
             sys.stdout.write(json.dumps(output) + '\n')
+            sys.stdout.flush()
+        if kind != 'PostToolUseFailure' or shell_text(event)[0]:
+            log(host, event, entry, started)
+        if kind == 'PostToolUseFailure':
+            reminder('after', event, host)
+        if kind == 'Stop' and not output:  # The turn ends: a handed-back call not made again gets its record.
+            reminder('stopped', event, host)
+        if kind == 'Stop':  # Last, so it reads this stop's own lines; a block here is asked about at a later stop.
+            asked = reflection(event, host, bool(output))
+            if asked and not output:
+                sys.stdout.write(json.dumps(asked) + '\n')
+                sys.stdout.flush()
     except Exception as error:  # Fail open: no output means the host carries on as if there were no hook.
         try:
-            log(host, event if isinstance(event, dict) else {}, {'decision': 'error',
-                'errors': [type(error).__name__ + ': ' + str(error)[:160]]})
+            log(host, event if isinstance(event, dict) else {}, {'decision': 'failed', 'errors': [type(error).__name__]},
+                started)
         except Exception:
-            sys.stderr.write('Fleet hard-line hook failed and could not log: ' + type(error).__name__ + '\n')
+            pass
     return 0
 
 
