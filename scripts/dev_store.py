@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # trace: BRN-0007 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0021 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0030 BRN-0038 BRN-0039 REQ-0025 REQ-0026 ARC-0014 IMP-0010
 # trace: BRN-0008 BRN-0009 BRN-0020 BRN-0022 BRN-0028 BRN-0033 BRN-0034 REQ-0044 REQ-0045 REQ-0046 ARC-0021 IMP-0025
-"""Start a local Fork capsule store loaded with CAS, and print the app address that uses it (ticket 1678).
+"""Start a local Convex capsule store loaded with CAS, and print the app address that uses it (tickets 1678 and 563).
 
 Usage (from the repository root, with the validation venv's Python):
 
@@ -9,91 +9,139 @@ Usage (from the repository root, with the validation venv's Python):
     python -B scripts/dev_store.py --stop
 
 In order, it:
-1. starts the Fork standalone on 127.0.0.1:<port> with its data in <data-dir>/fork and its token-signing key pair
-   in <data-dir>/keys (the standalone creates the pair the first time), hidden, unless something already answers on
-   that port (a standalone it starts is recorded by PID and creation time in <data-dir>/dev-store.json);
-2. builds fork/capsule-store for wasm32 (release, offline) and publishes it with the Fork CLI, using a CLI config
-   it creates in <data-dir> for that server (it logs in with a token the standalone issues), never the operator's;
-3. loads the store's embedded baseline (the files fork/capsule-store/build.rs embeds, in its order) and every JSON
-   file in packages/cas/frame/, sorted, through load_world_batch, planned by run-fork.py's ordered_load_requests;
-4. waits for the scheduled image emit, checks app_image returns an image, and prints the app address.
+1. fetches the pinned self-hosted Convex backend (BACKEND_URL, checked against BACKEND_SHA256) into
+   temp/convex-backend/<tag>/ the first time;
+2. starts it hidden on 127.0.0.1:<port> (its HTTP actions on <port>+1), with the store's data in <data-dir>/<db>/ and
+   the limits in KNOBS, unless this script's own backend for that store already answers there (a backend it starts is
+   recorded by PID and creation time in <data-dir>/dev-store.json);
+3. builds crates/capsule-store for wasm32 (release, offline) and deploys app/convex/ with the Convex CLI, pointed at
+   that backend by its self-hosted URL and admin key;
+4. loads the store's embedded baseline (the files crates/capsule-store/build.rs embeds, in its order) and every JSON
+   file in packages/cas/frame/, sorted, through load_world_batch;
+5. waits for the scheduled image emit, checks app_image returns an image, and prints the app address.
 
-A database it published and loaded is refreshed on the next run through one checked change set containing only
-CAS package differences. Before that, when the checkout ships a newer setting catalogue than the store holds, it
-republishes the store module over the database without clearing it and steps the catalogue through one checked change
-set per released version, in order, each with `catalogues` holding that version's released catalogue
-(capsuleer-schemas/catalogue/releases/, checked against the ledger) and the catalogue text it needs (ticket 2697). A
-refused step stops there; the store keeps the version it reached. Every shipped theme the store's world lacks or
-holds at an older version comes in the first set's `themes`, or in a set of its own when the catalogue needs no step, also
-after the republish. First of all, when the checkout ships a newer core catalogue than the store's world holds, the
-republished module adopts it (adopt_shipped_core: the core changes only with a release, never by change set). Adoption
-also brings back each shipped theme the world holds with other content, whatever its version, and the refresh calls it
-for that alone when such a theme is held at the shipped version or newer, or at a version that isn't a plain whole
-number, which no change set can replace. The
-module is also republished, without clearing, whenever the one this checkout builds differs from the one last published
-to that database (ticket 2759): each publish records the module's sha256 in <data-dir>/dev-store.json, and a database
-with no record is republished once. A refused republish stops the refresh with the host's reason and writes nothing.
-Saved values and person state are never reset.
-`--reset` publishes over its own database
-with its data cleared and loads it again; a new `--db` name
-starts a new one. It refuses to publish over, or reset, a database it didn't create (one it has no record of, or
-whose identity differs from the one it recorded). `--stop` checks the recorded PID and creation time, independent
-of the port. A missing or mismatched process is forgotten without a signal. On Windows the identity check and
-termination use the same process handle, so a reused PID cannot select a different process for termination.
-A matching process that can't be stopped keeps its record, and --stop exits with an error.
+Each store has its own instance secret, made here, and the admin key the backend's keygen derives from it, both in
+<data-dir>/<db>/ (temp/ is ignored) and never printed: the key goes to the CLI in its environment and to the backend's
+admin-only functions (owner_tables, kick_jobs) in a request header.
 
-Every child process starts hidden. The standalone's, cargo's and the CLI's output goes to logs in <data-dir>
-(temp/dev-store/ by default), and the CLI config holding the login token and the standalone's key pair stay there;
-nothing prints a token or a key. CLI calls have no stdin; a failure also reports that call's diagnostic output.
-The live run needs the Fork host and is the lead's; scripts/tests/test_dev_store.py checks it against a fake host.
+A store it loaded is refreshed on the next run through one checked change set containing only CAS package
+differences, after the deploy (which keeps every row; Convex refuses a deploy whose schema the rows don't fit, and then
+the old functions and every row stay). Before that, when the checkout ships a newer setting catalogue than the store
+holds, it steps the catalogue through one checked change set per released version, in order, each with `catalogues`
+holding that version's released catalogue (capsuleer-schemas/catalogue/releases/, checked against the ledger) and the
+catalogue text it needs (ticket 2697). A refused step stops there; the store keeps the version it reached. Every
+shipped theme the store's world lacks or holds at an older version comes in the first set's `themes`, or in a set of
+its own when the catalogue needs no step. First of all, when the checkout ships a newer core catalogue than the
+store's world holds, the store adopts it (adopt_shipped_core: the core changes only with a release, never by change
+set). Adoption also brings back each shipped theme the world holds with other content, whatever its version, and the
+refresh calls it for that alone when such a theme is held at the shipped version or newer, or at a version that isn't
+a plain whole number, which no change set can replace. Saved values and person state are never reset.
+`--reset` clears its own store for that name and loads it again; a new `--db` name starts a new one, stopping this
+script's backend for another name first (that store's data stays). It refuses to use a port something else answers
+on. `--stop` checks the recorded PID and creation time, independent of the port. A missing or mismatched process is
+forgotten without a signal. On Windows the identity check and termination use the same process handle, so a reused
+PID cannot select a different process for termination. A matching process that can't be stopped keeps its record, and
+--stop exits with an error.
+
+Every child process starts hidden. The backend's, cargo's and the CLI's output goes to logs in <data-dir>
+(temp/dev-store/ by default); a failure reports that call's diagnostic output. scripts/tests/test_dev_store.py checks
+it against a fake host.
 """
 import argparse
 import hashlib
-import importlib.util
 import json
 import os
+import platform
 from pathlib import Path
 import re
+import secrets
+import shutil
 import signal
 import subprocess
 import sys
 import time
-import tomllib
 from urllib.error import HTTPError, URLError
-from urllib.parse import quote
 from urllib.request import Request, urlopen
+import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
-STORE = ROOT / "fork" / "capsule-store"
 DATA_DIR = ROOT / "temp" / "dev-store"
-FORK_BIN = Path("E:/Fork/releases/v2.7.0-stopfast-build97-r1-production/bin")
-STANDALONE = FORK_BIN / "spacetimedb-standalone.exe"
-CLI = FORK_BIN / "spacetimedb-cli.exe"
-WASM = STORE / "target" / "wasm32-unknown-unknown" / "release" / "capsule_store.wasm"
+APP_DIR = ROOT / "app"
+CONVEX_CLI = APP_DIR / "node_modules" / "convex" / "bin" / "main.js"
+WASM = ROOT / "target" / "wasm32-unknown-unknown" / "release" / "capsule_store.wasm"
+# The self-hosted Convex backend, pinned: the release tag names the convex-backend commit it was built from.
+BACKEND_TAG = "precompiled-2026-10-30-f5df155"
+BACKEND_ZIP = "convex-local-backend-x86_64-pc-windows-msvc.zip"
+BACKEND_URL = f"https://github.com/get-convex/convex-backend/releases/download/{BACKEND_TAG}/{BACKEND_ZIP}"
+BACKEND_SHA256 = "7f9de50c85a95abb40e71eb702924858645a7bc134ec120fb396bb68047d9d75"
+BACKEND_EXE = "convex-local-backend.exe"
+BACKEND = ROOT / "temp" / "convex-backend" / BACKEND_TAG / BACKEND_EXE
+# The backend's limits (its crates/common/src/knobs.rs, read from the environment), set to what the CAS world needs,
+# measured on it with scripts/dev_store.py's STORE_CALL log lines and the call times (crates/capsule-store/README.md,
+# "Limits"). The defaults stop the store: a call runs the compiler over the whole world in wasm, which takes longer
+# than the default 1 s and more memory than the default 64 MiB, and the world's rows are read whole.
+KNOBS = {
+    "DATABASE_UDF_USER_TIMEOUT_SECONDS": "20",
+    "ISOLATE_MAX_USER_HEAP_SIZE": str(256 << 20),
+    "ISOLATE_MAX_ARRAY_BUFFER_TOTAL_SIZE": str(512 << 20),
+    "TRANSACTION_MAX_READ_SIZE_BYTES": str(128 << 20),
+    "TRANSACTION_MAX_READ_SIZE_ROWS": "200000",
+    "TRANSACTION_MAX_READ_SET_INTERVALS": "32768",
+    "TRANSACTION_MAX_USER_WRITE_SIZE_BYTES": str(64 << 20),
+    "MAX_BYTES_WRITTEN_PER_SECOND": str(64 << 20),
+    "UDF_EXECUTOR_OCC_MAX_RETRIES": "16",
+}
 HIDDEN = getattr(subprocess, "CREATE_NO_WINDOW", 0)  # never open a console window on Windows
 APP = "http://127.0.0.1:5173/"
 DATABASE = re.compile(r"[a-z0-9][a-z0-9-]{0,63}")
 PROFILE = re.compile(r"[a-z][a-z0-9_-]{0,63}")  # a Token, as change-set state[].profile requires
-# How long to wait for a standalone to answer, and for the scheduled emit after the load.
+# How long to wait for the backend to answer, and for the scheduled emit after the load.
 START_SECONDS, IMAGE_SECONDS = 60, 600
+# The most text one load_world_batch request carries; a longer batch goes in chunks (load_plan). CAS loads in one.
+LOAD_BYTES = 4 * 1024 * 1024
 
-_spec = importlib.util.spec_from_file_location("s4_fork", STORE / "run-fork.py")
-run_fork = importlib.util.module_from_spec(_spec)
-_spec.loader.exec_module(run_fork)
-# The one HTTP call: run-fork.py's (status, body, headers); it raises URLError when nothing answers.
-def request(server, route, args=None, *, token=None):
-    if token is None:
-        return run_fork.request(server, route, args)
-    # SQL reads private tables as the database owner. The CLI's isolated login belongs to this server.
-    payload = args.encode("utf-8") if route.endswith("/sql") else run_fork.request_body(args)
-    req = Request(server + route, data=payload, headers={"Content-Type": "application/json",
-                                                       "Authorization": f"Bearer {token}"})
+
+def request(server, route, body=None, *, key=None):
+    """One HTTP call: (status, body text). It raises URLError when nothing answers. `key` is the admin key."""
+    headers = {"Content-Type": "application/json"}
+    if key is not None:
+        headers["Authorization"] = f"Convex {key}"
+    req = Request(server + route, data=None if body is None else json.dumps(body).encode("utf-8"), headers=headers)
     try:
-        response = urlopen(req, timeout=180)
+        response = urlopen(req, timeout=600)
     except HTTPError as error:
         response = error
     with response:
-        return response.status, response.read().decode("utf-8"), {}
+        return response.status, response.read().decode("utf-8")
+
+
+def whole(text):
+    """Convex's JSON spells every number as a float (1.0); the store's numbers are whole, so they read as ints."""
+    value = float(text)
+    return int(value) if value.is_integer() and abs(value) < 2 ** 64 else value
+
+
+class StoreError(Exception):
+    """A store function threw: `reason` is the ConvexError's data (the store's reason) or Convex's message."""
+    def __init__(self, name, status, reason):
+        super().__init__(f"{name} failed (HTTP {status}): {reason}")
+        self.reason = reason
+
+
+def call(server, kind, name, args=None, *, key=None):
+    """A store function by Convex's HTTP API (kind query or mutation): its value, or StoreError."""
+    status, body = request(server, f"/api/{kind}", {"path": f"store:{name}", "args": [args or {}], "format": "json"},
+                           key=key)
+    try:
+        reply = json.loads(body, parse_float=whole)
+    except ValueError:
+        raise Refused(f"store:{name} answered HTTP {status} with no JSON reply") from None
+    if status == 200 and isinstance(reply, dict) and reply.get("status") == "success":
+        return reply.get("value")
+    if isinstance(reply, dict) and reply.get("status") == "error":
+        data = reply.get("errorData")
+        raise StoreError(name, status, data if data is not None else reply.get("errorMessage"))
+    raise Refused(f"store:{name} answered HTTP {status} without Convex's reply shape")
 
 
 FRAME = "packages/cas/frame/"
@@ -114,75 +162,12 @@ def catalogue_source(name):
     return bool(re.fullmatch(r"capsuleer-schemas/catalogue/text\.[^/]+\.json", name)
                 or re.fullmatch(r"capsuleer-schemas/catalogue/refresh@[0-9]+\.text\.[^/]+", name))
 
-
-def owner_name(name):
-    """A column name from the host's SATS-JSON schema: an Option name is {"some": "world"}."""
-    if isinstance(name, dict) and set(name) == {"some"} and isinstance(name["some"], str):
-        return name["some"]
-    raise ValueError("column name")
-
-
-def owner_variant_name(name):
-    """A sum variant's name, or None when the host didn't name it."""
-    try:
-        return owner_name(name)
-    except ValueError:
-        return None
-
-
-def owner_option(algebraic_type):
-    """Whether the host's SATS-JSON column type is Option: {"Sum": {"variants": [some, none]}}."""
-    if not isinstance(algebraic_type, dict) or len(algebraic_type) != 1:
-        raise ValueError("column type")
-    (kind, body), = algebraic_type.items()
-    if kind != "Sum":
-        return False
-    if not isinstance(body, dict) or not isinstance(body.get("variants"), list):
-        raise ValueError("column type")
-    names = [owner_variant_name(variant.get("name")) for variant in body["variants"] if isinstance(variant, dict)]
-    return names == ["some", "none"]
-
-
-def owner_option_value(value):
-    """Some(v) is [0, v] and None is [1, []] in the host's positional SATS-JSON."""
-    if isinstance(value, list) and len(value) == 2 and type(value[0]) is int:
-        tag, payload = value
-        if tag == 0:
-            return payload
-        if tag == 1 and payload == []:
-            return None
-    raise ValueError("option value")
-
-
-def owner_rows(result):
-    """Decode one /sql result's positional SATS-JSON rows into dicts, by its schema's names and Option types."""
-    columns = [(owner_name(element["name"]), owner_option(element["algebraic_type"]))
-               for element in result["schema"]["elements"]]
-    if not columns:
-        raise ValueError("missing columns")
-    rows = []
-    for row in result["rows"]:
-        if not isinstance(row, list) or len(row) != len(columns):
-            raise ValueError("row width")
-        rows.append({name: owner_option_value(value) if optional else value
-                     for (name, optional), value in zip(columns, row, strict=True)})
-    return rows
-
-
-def refresh_cas(args, data, server):
+def refresh_cas(server, key):
     """Step the setting catalogue through each released version when the checkout ships a newer one, and bring in the shipped themes the store lacks or
     holds older or with other content, then diff actual owner tables against CAS's package; apply_change_set decides each
-    set atomically.
+    set atomically. The deploy before it gave the store this checkout's functions and module.
     Never write saved rows."""
-    config = data / f"cli-{args.port}.toml"
-    try:
-        token = tomllib.loads(config.read_text(encoding="utf-8"))["spacetimedb_token"]
-        if not isinstance(token, str) or not token or "\n" in token or "\r" in token:
-            raise ValueError("invalid owner login")
-    except (OSError, ValueError, KeyError):
-        raise Refused(f"CAS refresh needs the owner login in {config}; no store writes attempted") from None
-    route = f"/v1/database/{quote(args.db, safe='')}"
-    rows = owner_tables(server, route, token)
+    rows = owner_tables(server, key)
     # Every plan is made before any write, so a core, package, catalogue or theme this can't read writes nothing.
     core = core_step(rows)
     revision, change, summary, notes = package_change(rows)
@@ -190,25 +175,23 @@ def refresh_cas(args, data, server):
     themes, brought = theme_step(rows)
     taken, replaced, restored = theme_repair(rows)
     stepped = None
-    # A core, catalogue or theme step needs the module this checkout builds; without one, it replaces the published module
-    # only when they differ (ticket 2759), so a store at the shipped versions still gains what a new module adds.
-    published = republish(args, data, server, due=bool(core or step or themes or taken))
     if core or taken:
-        # The core changes only with a release: the republished module adopts the core it ships, checked against the
-        # whole world, before any set that may use what the new core adds. Adoption also brings back each shipped theme
-        # the world holds with other content, whatever its version (shipped_theme_repair), which no change set can; it
-        # takes no content from the caller, so it writes only what the module ships. Then every plan is made again.
-        status, body, _ = request(server, route + "/call/adopt_shipped_core", [], token=token)
-        if status != 200:
+        # The core changes only with a release: the store adopts the core its module ships, checked against the whole
+        # world, before any set that may use what the new core adds. Adoption also brings back each shipped theme the
+        # world holds with other content, whatever its version (shipped_theme_repair), which no change set can; it takes
+        # no content from the caller, so it writes only what the module ships. Then every plan is made again.
+        try:
+            call(server, "mutation", "adopt_shipped_core")
+        except StoreError as error:
             what = (f"adopt the shipped core version {core[1]} over the store's {core[0]}" if core
                     else f"bring back the shipped themes ({restored})")
-            raise Refused(f"CAS refresh couldn't {what} (HTTP {status}); store reason: {body}")
+            raise Refused(f"CAS refresh couldn't {what}; store reason: {error.reason}") from None
         if core:
             print(f"CAS refresh adopted the shipped core catalogue; version {core[0]} to {core[1]}"
                   f"{f'; {restored}' if replaced else ''}.")
         else:
             print(f"CAS refresh brought back the shipped themes; {restored}.")
-        rows = owner_tables(server, route, token)
+        rows = owner_tables(server, key)
         revision, change, summary, notes = package_change(rows)
         step = catalogue_step(rows, revision)
         themes, brought = theme_step(rows)
@@ -227,20 +210,15 @@ def refresh_cas(args, data, server):
             catalogue["themes"] = themes
             proposed = f"{proposed}; {brought}" if proposed else brought
         what = "catalogue step" if step else "theme step"
-        # The step needs a module that ships the new catalogue version; an old store's module may predate catalogues
-        # and themes.
-        if not published:
-            republish(args, data, server)
-            published = True
-        status, body, _ = request(server, route + "/call/apply_change_set",
-                                  [CATALOGUE_NAME, json.dumps(catalogue, ensure_ascii=False)], token=token)
-        if status != 200:
+        try:
+            apply(server, CATALOGUE_NAME, catalogue)
+        except StoreError as error:
             held = f"; the store stays at setting catalogue {step[0]['catalogues'][0]['replaces_version']}" if step else ""
-            raise Refused(f"CAS refresh {what} refused (HTTP {status}){held}; proposed {proposed}; store reason: {body}")
+            raise Refused(f"CAS refresh {what} refused{held}; proposed {proposed}; store reason: {error.reason}") from None
         print(f"CAS refresh {'stepped the setting catalogue' if step else 'brought in the shipped themes'}; {proposed}.")
         stepped = revision + 1
         reached = step and step[0]["catalogues"][0]["version"]
-        rows = owner_tables(server, route, token)
+        rows = owner_tables(server, key)
         revision, change, summary, notes = package_change(rows)
         step = catalogue_step(rows, revision)
         themes, brought = theme_step(rows)
@@ -251,31 +229,30 @@ def refresh_cas(args, data, server):
     if change is None:
         print(f"CAS refresh unchanged; {summary}.")
         return stepped
-    status, body, _ = request(server, route + "/call/apply_change_set",
-                              [REFRESH_NAME, json.dumps(change, ensure_ascii=False)], token=token)
-    if status != 200:
-        raise Refused(f"CAS refresh refused (HTTP {status}); proposed {summary}; store reason: {body}")
+    try:
+        apply(server, REFRESH_NAME, change)
+    except StoreError as error:
+        raise Refused(f"CAS refresh refused; proposed {summary}; store reason: {error.reason}") from None
     print(f"CAS refresh applied; {summary}.")
     return revision + 1
 
 
-def owner_tables(server, route, token):
-    """Every owner table, read as the database owner. Revision comes first: if another writer commits during these
-    reads, the store rejects our stale set. The real Fork host refuses more than one statement per request, so each
-    table is read on its own."""
+def apply(server, name, change):
+    """apply_change_set: the store checks the set whole and keeps it, or refuses it and keeps nothing (StoreError)."""
+    call(server, "mutation", "apply_change_set", {"name": name, "change_set": json.dumps(change, ensure_ascii=False)})
+
+
+def owner_tables(server, key):
+    """The world's own rows (world, document, capsule, text_entry, setting_value), read in one transaction by the
+    admin-only owner_tables query: if another writer commits after it, the store refuses our stale set."""
+    try:
+        rows = call(server, "query", "owner_tables", key=key)
+    except StoreError as error:
+        raise Refused(f"CAS refresh owner read failed ({error}); no store writes attempted") from None
     tables = ("world", "document", "capsule", "text_entry", "setting_value")
-    rows = {}
-    for table in tables:
-        status, body, _ = request(server, route + "/sql", f'SELECT * FROM "{table}"', token=token)
-        if status != 200:
-            raise Refused(f"CAS refresh owner read of {table} failed (HTTP {status}); no store writes attempted")
-        try:
-            results = json.loads(body)
-            if not isinstance(results, list) or len(results) != 1:
-                raise ValueError("missing table")
-            rows[table] = owner_rows(results[0])
-        except (ValueError, KeyError, TypeError, IndexError, AttributeError):
-            raise Refused(f"CAS refresh owner read of {table} was malformed; no store writes attempted") from None
+    if not isinstance(rows, dict) or any(not isinstance(rows.get(t), list) or not all(isinstance(r, dict) for r in rows[t])
+                                         for t in tables):
+        raise Refused("CAS refresh owner read was malformed; no store writes attempted")
     return rows
 
 
@@ -548,7 +525,7 @@ def capsule_content(capsule):
 
 def setting_migrations(folder):
     """Every setting-catalogue migration in the catalogue folder (setting-migration-<version>.json), in version order,
-    as fork/capsule-store/build.rs and capsule_compiler::setting_migrations list them."""
+    as crates/capsule-store/build.rs and capsule_compiler::setting_migrations list them."""
     found = []
     for path in Path(folder).glob("setting-migration-*.json"):
         number = path.stem.removeprefix("setting-migration-")
@@ -561,12 +538,12 @@ def world_documents(root=ROOT):
     """The [name, text] pairs to load, named by their path from root: the store's embedded baseline in the order
     build.rs embeds it, then every JSON file in packages/cas/frame/, sorted by name."""
     root = Path(root)
-    build = (root / "fork/capsule-store/build.rs").read_text(encoding="utf-8")
+    build = (root / "crates/capsule-store/build.rs").read_text(encoding="utf-8")
     catalogue = re.findall(r'"(catalogue/[^"]+\.json)"', build)
     folders = re.findall(r'paths\.extend\(files\(&schemas\.join\("([^"]+)"\)\)\)', build)
     migrations = 'paths.extend(migrations(&schemas.join("catalogue")));' in build
     if not catalogue or not folders or not migrations:
-        raise RuntimeError("fork/capsule-store/build.rs no longer lists its baseline as this script reads it")
+        raise RuntimeError("crates/capsule-store/build.rs no longer lists its baseline as this script reads it")
     schemas = root / "capsuleer-schemas"
 
     def json_files(folder):
@@ -579,9 +556,39 @@ def world_documents(root=ROOT):
     return [[p.relative_to(root).as_posix(), p.read_text(encoding="utf-8")] for p in paths]
 
 
-def load_plan(documents, max_bytes=run_fork.DEFAULT_LOAD_BYTES):
-    """The load_world_batch [batch, finish] arguments: one dependency batch, chunked by run-fork.py."""
-    return run_fork.ordered_load_requests([[list(d) for d in documents]], max_bytes)
+def load_plan(documents, max_bytes=LOAD_BYTES):
+    """The load_world_batch {batch, finish} arguments for one dependency batch of [name, text] documents: whole when it
+    fits in max_bytes of request JSON, else numbered chunks of its text that the store stages (lib.rs
+    load_ordered_batch), cut at the longest prefix that fits."""
+    def size(batch, finish):
+        return len(json.dumps({"batch": batch, "finish": finish}).encode("utf-8"))
+    batches = [[list(d) for d in documents]]
+    for sequence, docs in enumerate(batches):
+        final = sequence + 1 == len(batches)
+        batch = json.dumps({"sequence": sequence, "total": len(batches), "documents": docs})
+        if size(batch, final) <= max_bytes:
+            yield {"batch": batch, "finish": final}
+            continue
+        text = json.dumps(docs)
+        position, offset = 0, 0
+        while position < len(text):
+            def chunk(length):
+                last = position + length == len(text)
+                return json.dumps(dict(sequence=sequence, total=len(batches), offset=offset,
+                                       text=text[position:position + length], last=last)), final and last
+            low, high = 0, min(len(text) - position, max_bytes)
+            while low < high:
+                middle = (low + high + 1) // 2
+                if size(*chunk(middle)) <= max_bytes:
+                    low = middle
+                else:
+                    high = middle - 1
+            if not low:
+                raise ValueError("the load-byte limit cannot fit the numbered chunk header and one character")
+            batch, finish = chunk(low)
+            yield {"batch": batch, "finish": finish}
+            offset += len(text[position:position + low].encode("utf-8"))
+            position += low
 
 
 def app_address(port, db, profile, *, app=APP):
@@ -613,16 +620,25 @@ def _port(text):
 def argument_parser(*, description=None, data_dir=DATA_DIR, reset=True):
     """The shared store options, also used by the CAS launcher without its own copy of their validation."""
     parser = argparse.ArgumentParser(description=description or __doc__.split("\n\n")[0])
-    parser.add_argument("--port", type=_port, default=3299, help="the standalone's port on 127.0.0.1 (default 3299)")
-    parser.add_argument("--db", type=_pattern(DATABASE, "database name"), default="capsuleer-dev")
+    parser.add_argument("--port", type=_port_below_top, default=3299,
+                        help="the backend's port on 127.0.0.1 (default 3299); its HTTP actions take the next one")
+    parser.add_argument("--db", type=_pattern(DATABASE, "store name"), default="capsuleer-dev",
+                        help="the store's name: each has its own data in <data-dir>/<name>/")
     parser.add_argument("--profile", type=_pattern(PROFILE, "profile (a Token)"), default="owner")
-    parser.add_argument("--data-dir", type=Path, default=data_dir, help=f"data, logs and CLI config (default {data_dir})")
-    parser.add_argument("--standalone", type=Path, default=STANDALONE)
-    parser.add_argument("--cli", type=Path, default=CLI)
+    parser.add_argument("--data-dir", type=Path, default=data_dir, help=f"stores, logs and keys (default {data_dir})")
+    parser.add_argument("--backend", type=Path, default=BACKEND,
+                        help="the Convex backend executable (default: the pinned one, fetched when missing)")
     if reset:
-        parser.add_argument("--reset", action="store_true", help="clear and reload this script's own database")
-    parser.add_argument("--stop", action="store_true", help="stop the standalone this script started")
+        parser.add_argument("--reset", action="store_true", help="clear and reload this script's own store")
+    parser.add_argument("--stop", action="store_true", help="stop the backend this script started")
     return parser
+
+
+def _port_below_top(text):
+    value = _port(text)
+    if value == 65535:
+        raise argparse.ArgumentTypeError("port 65535 leaves no next port for the backend's HTTP actions")
+    return value
 
 
 def parse_args(argv):
@@ -635,7 +651,7 @@ class Refused(Exception):
 
 def answers(server):
     try:
-        request(server, "/v1/ping")
+        request(server, "/version")
         return True
     except (URLError, OSError):
         return False
@@ -643,7 +659,7 @@ def answers(server):
 
 def read_state(data):
     path = data / "dev-store.json"
-    return json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {"standalone": None, "databases": {}}
+    return json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {"backend": None, "databases": {}}
 
 
 def write_state(data, state):
@@ -653,13 +669,13 @@ def write_state(data, state):
     pending.replace(path)
 
 
-def hidden_run(argv, log, *, cwd=None, report_output=False):
+def hidden_run(argv, log, *, cwd=None, env=None, report_output=False):
     """Run a child hidden with no stdin, logging output; optionally report only this call's output on failure."""
     diagnostic = ""
     with open(log, "ab+") as out:
         start = out.tell()
         result = subprocess.run([str(a) for a in argv], stdin=subprocess.DEVNULL, stdout=out, stderr=subprocess.STDOUT,
-                                creationflags=HIDDEN, cwd=cwd)
+                                creationflags=HIDDEN, cwd=cwd, env=env)
         if result.returncode and report_output:
             out.seek(start)
             diagnostic = out.read().decode("utf-8", errors="replace").strip()
@@ -727,64 +743,144 @@ def process_creation_time(pid, *, terminate_if=None):
         kernel.CloseHandle(handle)
 
 
+def owned(record):
+    """Whether a recorded backend is still the process this script started. An identity that can't be read is not."""
+    if not isinstance(record, dict) or type(record.get("creation_time")) is not int:
+        return False
+    try:
+        return process_creation_time(record.get("pid")) == record["creation_time"]
+    except OSError:
+        return False
+
+
 def stop(args, data):
-    state = read_state(data) if data.is_dir() else {"standalone": None, "databases": {}}
-    record = state.get("standalone")
+    state = read_state(data) if data.is_dir() else {"backend": None, "databases": {}}
+    record = state.get("backend")
     if not record:
-        print(f"No standalone started by this script is recorded in {data}; nothing to stop.")
+        print(f"No backend started by this script is recorded in {data}; nothing to stop.")
         return 0
     pid, created = record.get("pid"), record.get("creation_time")
     if type(created) is not int or created < 0:
-        print("The standalone record has no creation time; forgot it without stopping a process.")
+        print("The backend record has no creation time; forgot it without stopping a process.")
     else:
         try:
             current = process_creation_time(pid, terminate_if=created)
             if current == created:
-                print(f"Stopped the standalone this script started (PID {pid}, creation time {created}).")
+                print(f"Stopped the backend this script started (PID {pid}, creation time {created}).")
             else:
-                print(f"PID {pid} no longer matches the recorded standalone; forgot it without stopping a process.")
+                print(f"PID {pid} no longer matches the recorded backend; forgot it without stopping a process.")
         except StopFailed as error:
-            # It is still the standalone this script started, perhaps still running: keep the record for another try.
-            print(f"Could not stop the standalone this script started: {error}; its record is kept.", file=sys.stderr)
+            # It is still the backend this script started, perhaps still running: keep the record for another try.
+            print(f"Could not stop the backend this script started: {error}; its record is kept.", file=sys.stderr)
             return 1
         except OSError as error:
             print(f"Could not verify PID {pid}: {error}; forgot it without stopping a process.", file=sys.stderr)
-    state["standalone"] = None
+    state["backend"] = None
     write_state(data, state)
     return 0
 
 
-def ensure_standalone(args, data, server, state):
+def backend_binary(args):
+    """The backend executable: --backend, else the pinned build, fetched and checked against its sha256 the first time.
+    The download stays in temp/convex-backend/<tag>/download/ beside the executable taken from it."""
+    exe = Path(args.backend)
+    if exe.is_file():
+        return exe
+    if exe != BACKEND:
+        raise Refused(f"no Convex backend at {exe}")
+    if sys.platform != "win32" or platform.machine().lower() not in ("amd64", "x86_64"):
+        raise Refused(f"the pinned Convex backend is the Windows x64 build; pass --backend with this platform's build "
+                      f"of {BACKEND_TAG}")
+    download = BACKEND.parent / "download" / BACKEND_ZIP
+    if not download.is_file():
+        print(f"Fetching the Convex backend {BACKEND_TAG} from {BACKEND_URL}.")
+        download.parent.mkdir(parents=True, exist_ok=True)
+        part = download.with_name(download.name + ".part")
+        with urlopen(BACKEND_URL, timeout=600) as response, part.open("wb") as out:
+            shutil.copyfileobj(response, out)
+        part.replace(download)
+    digest = hashlib.sha256(download.read_bytes()).hexdigest()
+    if digest != BACKEND_SHA256:
+        download.unlink()
+        raise Refused(f"the Convex backend download's sha256 is {digest}, not the pinned {BACKEND_SHA256}; it was deleted")
+    with zipfile.ZipFile(download) as archive:
+        if archive.namelist() != [BACKEND_EXE]:
+            raise Refused(f"the Convex backend download holds {archive.namelist()}, not {BACKEND_EXE} alone")
+        part = BACKEND.with_name(BACKEND_EXE + ".part")
+        with archive.open(BACKEND_EXE) as source, part.open("wb") as out:
+            shutil.copyfileobj(source, out)
+        part.replace(BACKEND)
+    return BACKEND
+
+
+def instance(exe, folder, name):
+    """(secret, admin key) of the store in `folder`: the instance secret is made here the first time, and the admin key
+    is the backend's keygen from it. Both stay in the folder and are never printed or logged."""
+    folder.mkdir(parents=True, exist_ok=True)
+    path = folder / "instance.json"
+    if not path.is_file():
+        pending = path.with_suffix(".next.json")
+        pending.write_text(json.dumps({"name": name, "secret": secrets.token_hex(32)}) + "\n", encoding="utf-8")
+        pending.replace(path)
+    record = json.loads(path.read_text(encoding="utf-8"))
+    secret = record.get("secret")
+    if record.get("name") != name or not isinstance(secret, str) or not re.fullmatch(r"[0-9a-f]{64}", secret):
+        raise Refused(f"{path} doesn't hold this store's instance secret; nothing was started")
+    key_path = folder / "admin_key"
+    if not key_path.is_file():
+        # The key is the child's only output: kept, never logged; a failure reports its exit code alone.
+        made = subprocess.run([str(exe), "keygen", "admin-key", "--instance-name", name, "--instance-secret", secret],
+                              stdin=subprocess.DEVNULL, capture_output=True, text=True, creationflags=HIDDEN)
+        key = made.stdout.strip()
+        if made.returncode or not key or any(c.isspace() for c in key):
+            raise Refused(f"the backend's keygen failed (exit {made.returncode}); nothing was started")
+        key_path.write_text(key + "\n", encoding="utf-8")
+    return secret, key_path.read_text(encoding="utf-8").strip()
+
+
+def ensure_backend(args, data, server, state):
+    """This script's backend for this store, answering on the port: the one already running, or a new one."""
+    record = state.get("backend")
+    ours = owned(record)
+    if ours and record.get("port") != args.port:
+        raise Refused(f"a backend is already recorded for port {record['port']}; stop it before changing ports")
+    if ours and record.get("db") != args.db:
+        # One backend serves one store: the other store's backend stops, and its data stays for its next run.
+        print(f"Stopping this script's backend for {record.get('db')} to start {args.db}'s.")
+        if stop(args, data):
+            raise Refused(f"couldn't stop the backend for {record.get('db')}; nothing was started")
+        state["backend"], ours = None, False
     if answers(server):
-        print(f"Using the standalone already answering on {server}.")
-        return
-    record = state.get("standalone")
-    if record and record.get("port") != args.port:
-        raise Refused(f"a standalone is already recorded for port {record['port']}; stop it before changing ports")
-    log = data / "standalone.log"
-    # The standalone signs its tokens with this key pair and creates it when the files don't exist yet. The keys are
-    # secrets: they stay in the data folder and are never printed.
-    keys = data / "keys"
-    keys.mkdir(parents=True, exist_ok=True)
-    print(f"Starting the Fork standalone on {server} (data {data / 'fork'}, log {log}).")
+        if ours:
+            print(f"Using this script's backend already answering on {server}.")
+            return
+        raise Refused(f"something this script didn't start answers on {server}; nothing was started. Choose another "
+                      "--port.")
+    exe = backend_binary(args)
+    folder = data / args.db
+    secret, _ = instance(exe, folder, args.db)
+    log = folder / "backend.log"
+    print(f"Starting the Convex backend on {server} (data {folder}, log {log}).")
     with open(log, "ab") as out:
-        child = subprocess.Popen([str(args.standalone), "start", "--listen-addr", f"127.0.0.1:{args.port}",
-                                  "--data-dir", str(data / "fork"), "--jwt-pub-key-path", str(keys / "pub.pem"),
-                                  "--jwt-priv-key-path", str(keys / "priv8.pem")], stdin=subprocess.DEVNULL, stdout=out,
+        child = subprocess.Popen([str(exe), str(folder / "db.sqlite3"), "--interface", "127.0.0.1",
+                                  "--port", str(args.port), "--site-proxy-port", str(args.port + 1),
+                                  "--instance-name", args.db, "--instance-secret", secret,
+                                  "--local-storage", str(folder / "storage"), "--disable-beacon"],
+                                 cwd=folder, env={**os.environ, **KNOBS}, stdin=subprocess.DEVNULL, stdout=out,
                                  stderr=subprocess.STDOUT, creationflags=HIDDEN)
     try:
         try:
             created = process_creation_time(child.pid)
         except OSError as error:
-            raise Refused(f"could not read the standalone's creation time: {error}; see {log}") from error
+            raise Refused(f"could not read the backend's creation time: {error}; see {log}") from error
         deadline = time.monotonic() + START_SECONDS
         while not answers(server):
             if child.poll() is not None:
-                raise Refused(f"the standalone exited (code {child.returncode}) before answering; see {log}")
+                raise Refused(f"the backend exited (code {child.returncode}) before answering; see {log}")
             if time.monotonic() > deadline:
-                raise Refused(f"the standalone didn't answer on {server} within {START_SECONDS} s; see {log}")
+                raise Refused(f"the backend didn't answer on {server} within {START_SECONDS} s; see {log}")
             time.sleep(0.5)
-        state["standalone"] = {"pid": child.pid, "creation_time": created, "port": args.port}
+        state["backend"] = {"pid": child.pid, "creation_time": created, "port": args.port, "db": args.db}
         write_state(data, state)
     except BaseException:
         # Popen owns this newly started child (its original handle on Windows), not a recorded/re-resolved PID.
@@ -798,113 +894,79 @@ def ensure_standalone(args, data, server, state):
         raise
 
 
-def identity(server, db):
-    """The database's identity, or None when the server has no such database; anything else is refused."""
-    status, body, _ = request(server, f"/v1/database/{quote(db, safe='')}/identity")
-    if status == 404:
-        return None
-    if status != 200:
-        raise Refused(f"checking whether {db} exists on {server} returned HTTP {status}; nothing was changed")
-    return body.strip()
-
-
-def wait_for_image(server, db, *, min_revision=0):
-    route = f"/v1/database/{quote(db, safe='')}/call/app_image"
-    deadline = time.monotonic() + IMAGE_SECONDS
-    while True:
-        status, body, _ = request(server, route, [])
-        if status == 200:
-            try:
-                reply = json.loads(body)
-            except (ValueError, TypeError):
-                raise Refused(f"{db}'s app_image returned invalid JSON") from None
-            # Fork HTTP calls return positional SATS-JSON: [0, [singleton, revision, image]] or [1, []].
-            option = isinstance(reply, list) and len(reply) == 2 and type(reply[0]) is int
-            row = reply[1] if option and reply[0] == 0 else None
-            if (isinstance(row, list) and len(row) == 3 and type(row[0]) is int and row[0] == 0
-                    and type(row[1]) is int and 0 <= row[1] < 2 ** 64 and isinstance(row[2], str)):
-                if row[1] >= min_revision:
-                    return
-                # An accepted refresh schedules an emit; do not hand the app the previous image.
-                if time.monotonic() > deadline:
-                    raise Refused(f"{db} emitted no app image at revision {min_revision} within {IMAGE_SECONDS} s")
-                time.sleep(1)
-                continue
-            if not (option and reply[0] == 1 and reply[1] == []):
-                raise Refused(f"{db}'s app_image returned malformed positional SATS-JSON")
-        elif status != 404:
-            raise Refused(f"{db}'s app_image failed: HTTP {status}: {body}")
-        if time.monotonic() > deadline:
-            raise Refused(f"{db} emitted no app image within {IMAGE_SECONDS} s; see {server}'s logs")
-        time.sleep(1)
+def clear(args, data, server, state):
+    """Empty this script's own store for --db: its backend stops first, then its rows and files go. The instance
+    secret and admin key stay. Only paths inside <data-dir>/<db>/ are removed."""
+    record = state.get("backend")
+    if owned(record) and record.get("db") == args.db:
+        if stop(args, data):
+            raise Refused(f"couldn't stop the backend for {args.db}; nothing was cleared")
+        state["backend"] = None
+    elif answers(server) and not owned(record):
+        raise Refused(f"something this script didn't start answers on {server}; nothing was cleared. Choose another "
+                      "--port.")
+    folder = data / args.db
+    for name in ("db.sqlite3", "db.sqlite3-wal", "db.sqlite3-shm"):
+        (folder / name).unlink(missing_ok=True)
+    if (folder / "storage").is_dir():
+        shutil.rmtree(folder / "storage")
+    state["databases"].pop(args.db, None)
+    write_state(data, state)
 
 
 def build_store(data):
-    print(f"Building fork/capsule-store for wasm32 (log {data / 'build.log'}).")
-    # Cargo discovers the Fork's vendored sources and build environment from cwd, not --manifest-path.
-    hidden_run(["cargo", "build", "--release", "--offline", "--target", "wasm32-unknown-unknown",
-                "--manifest-path", STORE / "Cargo.toml"], data / "build.log", cwd=STORE)
+    print(f"Building crates/capsule-store for wasm32 (log {data / 'build.log'}).")
+    hidden_run(["cargo", "build", "--release", "--offline", "--target", "wasm32-unknown-unknown", "-p", "capsule-store"],
+               data / "build.log", cwd=ROOT)
     if not Path(WASM).is_file():
         raise Refused(f"the build left no module at {WASM}")
 
 
-def cli_call(args, data, *arguments):
-    return hidden_run([args.cli, "--config-path", data / f"cli-{args.port}.toml", *arguments], data / "cli.log",
-                      report_output=True)
+def deploy(data, server, key):
+    """Deploy app/convex/ to the backend with the Convex CLI, pointed at it by the self-hosted URL and admin key in its
+    environment (never on its command line or in a file the CLI writes). Convex keeps every row; a schema the rows don't
+    fit is refused, and the functions already deployed stay."""
+    node = shutil.which("node")
+    if not node or not CONVEX_CLI.is_file():
+        raise Refused("the Convex CLI is missing; run `npm ci --offline --cache vendor/npm` in app/")
+    print(f"Deploying the store's functions (log {data / 'deploy.log'}).")
+    env = {name: value for name, value in os.environ.items() if not name.startswith("CONVEX_")}
+    env.update(CONVEX_SELF_HOSTED_URL=server, CONVEX_SELF_HOSTED_ADMIN_KEY=key)
+    hidden_run([node, CONVEX_CLI, "deploy", "--yes"], data / "deploy.log", cwd=APP_DIR, env=env, report_output=True)
 
 
-def publish(args, data, server, clear):
-    print(f"Publishing the store to {args.db}{' with its data cleared' if clear else ''} (log {data / 'cli.log'}).")
-    cli_call(args, data, "publish", "--no-config", "--server", server, "--bin-path", WASM,
-             "--yes=all" if clear else "--yes=skip-login", *(["-c"] if clear else []), args.db)
-
-
-def module_hash():
-    """The sha256 of the store module the last build left."""
-    return hashlib.sha256(Path(WASM).read_bytes()).hexdigest()
-
-
-def republish(args, data, server, *, due=True):
-    """Publish this checkout's store module over the database, keeping its data (ticket 2697), and return whether it
-    did. It never clears: the host refuses a module whose tables don't fit the held data, and then the old module and
-    every row stay. Not `due`, it publishes only when the module built differs from the one last published to the
-    database, by the sha256 recorded in the data folder's state (ticket 2759), which a publish records."""
-    before = identity(server, args.db)
-    try:
-        build_store(data)
-        module = module_hash()
-        state = read_state(data)
-        if not due and state["databases"].get(args.db, {}).get("module") == module:
-            return False
-        publish(args, data, server, clear=False)
-    except (Refused, OSError) as error:
-        raise Refused(f"CAS refresh could not republish the store module without clearing it; no store writes "
-                      f"attempted. {error}") from None
-    if identity(server, args.db) != before:
-        raise Refused(f"CAS refresh republished {args.db}, but its identity changed; stopping before any store write")
-    state["databases"].setdefault(args.db, {})["module"] = module
-    write_state(data, state)
-    print(f"CAS refresh republished the store module without clearing {args.db}.")
-    return True
-
-
-def publish_and_load(args, data, server, state, clear):
-    build_store(data)
-    if not (data / f"cli-{args.port}.toml").is_file():
-        cli_call(args, data, "login", "--server-issued-login", server)
-    publish(args, data, server, clear)
-    state["databases"][args.db] = {"identity": identity(server, args.db), "loaded": False, "module": module_hash()}
-    write_state(data, state)
+def load(args, data, server, state):
     documents = world_documents(ROOT)
     plan = list(load_plan(documents))
     print(f"Loading {len(documents)} documents in {len(plan)} requests.")
-    route = f"/v1/database/{quote(args.db, safe='')}/call/load_world_batch"
     for batch in plan:
-        status, body, _ = request(server, route, batch)
-        if status != 200:
-            raise Refused(f"loading {args.db} failed (HTTP {status}): {body}")
-    state["databases"][args.db]["loaded"] = True
+        try:
+            call(server, "mutation", "load_world_batch", batch)
+        except StoreError as error:
+            raise Refused(f"loading {args.db} failed: {error.reason}") from None
+    state["databases"][args.db] = {"loaded": True}
     write_state(data, state)
+
+
+def wait_for_image(server, db, *, min_revision=0):
+    """Until app_image holds an image of min_revision or later, emitted by the scheduled job."""
+    deadline = time.monotonic() + IMAGE_SECONDS
+    while True:
+        try:
+            row = call(server, "query", "app_image")
+        except StoreError as error:
+            raise Refused(f"{db}'s app_image failed: {error.reason}") from None
+        if row is not None:
+            if not (isinstance(row, dict) and type(row.get("revision")) is int and 0 <= row["revision"] < 2 ** 64
+                    and isinstance(row.get("image"), str)):
+                raise Refused(f"{db}'s app_image row is malformed")
+            if row["revision"] >= min_revision:
+                return
+        # An accepted refresh schedules an emit; do not hand the app the previous image.
+        if time.monotonic() > deadline:
+            at = f" at revision {min_revision}" if min_revision else ""
+            raise Refused(f"{db} emitted no app image{at} within {IMAGE_SECONDS} s; see its backend log")
+        time.sleep(1)
 
 
 def run(args):
@@ -914,19 +976,28 @@ def run(args):
     data.mkdir(parents=True, exist_ok=True)
     server = f"http://127.0.0.1:{args.port}"
     state = read_state(data)
-    ensure_standalone(args, data, server, state)
-    found, mine = identity(server, args.db), state["databases"].get(args.db)
+    fresh = args.reset or not state["databases"].get(args.db, {}).get("loaded")
+    if fresh and (data / args.db / "db.sqlite3").exists():
+        # A reset, or a store left half loaded, starts again from empty.
+        clear(args, data, server, state)
+    ensure_backend(args, data, server, state)
+    _, key = instance(backend_binary(args), data / args.db, args.db)
+    build_store(data)
     image_revision = 0
-    if found is not None and (not mine or mine.get("identity") != found):
-        raise Refused(f"{args.db} on {server} wasn't created by this script (no matching record in {data}); "
-                      "refusing to publish over it. Choose another --db.")
-    if found is not None and mine.get("loaded") and not args.reset:
-        try:
-            image_revision = refresh_cas(args, data, server) or 0
-        except (Refused, URLError, OSError) as error:
-            print(f"CAS refresh unavailable; continuing against the existing store. {error}", file=sys.stderr)
+    if fresh:
+        deploy(data, server, key)
+        load(args, data, server, state)
     else:
-        publish_and_load(args, data, server, state, clear=found is not None)
+        try:
+            deploy(data, server, key)
+            image_revision = refresh_cas(server, key) or 0
+        except (Refused, StoreError, URLError, OSError) as error:
+            print(f"CAS refresh unavailable; continuing against the existing store. {error}", file=sys.stderr)
+    # A job whose run failed leaves the queue stopped; this runs it again (store.ts kick_jobs).
+    try:
+        call(server, "mutation", "kick_jobs", key=key)
+    except StoreError as error:
+        print(f"The store's jobs couldn't be restarted: {error.reason}", file=sys.stderr)
     print("Waiting for the store's app image.")
     wait_for_image(server, args.db, min_revision=image_revision)
     print("Open CAS against the store (run `npm run dev` in app/ first):")
@@ -938,7 +1009,7 @@ def main(argv=None):
     args = parse_args(argv)
     try:
         return run(args)
-    except Refused as error:
+    except (Refused, StoreError) as error:
         print(f"dev_store: {error}", file=sys.stderr)
         return 1
 

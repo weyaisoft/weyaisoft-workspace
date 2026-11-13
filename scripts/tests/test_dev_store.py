@@ -1,25 +1,29 @@
 # trace: BRN-0007 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0021 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0030 BRN-0038 BRN-0039 REQ-0025 REQ-0026 ARC-0014 IMP-0010 TST-0008
-"""scripts/dev_store.py starts a local Fork store, publishes and loads CAS into it, and prints the app address (#1678).
+"""scripts/dev_store.py starts a local Convex store, deploys and loads CAS into it, and prints the app address (#1678,
+#563).
 
-The live run needs the Fork host and is the lead's. These tests drive the script against a fake host instead:
-`subprocess.Popen` (the standalone), `subprocess.run` (cargo and the Fork CLI), `os.kill` and `dev_store.request`
-are replaced. `request(server, route, args=None)` is the script's one HTTP call, with run-fork.py's contract (it
-returns status, body and headers, and raises URLError when nothing answers), so the check that a standalone already
-answers on the port goes through it too.
+The live run is checked by hand (the handover of #563 records it). These tests drive the script against a fake host:
+`subprocess.Popen` (the backend), `subprocess.run` (cargo, the backend's keygen and the Convex CLI), `os.kill` and
+`dev_store.request` are replaced. `request(server, route, body=None, *, key=None)` is the script's one HTTP call: it
+returns the status and body, and raises URLError when nothing answers, so the check that a backend already answers on
+the port goes through it too. The fake answers Convex's HTTP API as the real backend does: `/version`, and POST
+`/api/query` or `/api/mutation` with `{"path": "store:<name>", "args": [{...}], "format": "json"}`, replying
+`{"status": "success", "value"}` with every number spelled as a float, or HTTP 560 `{"status": "error", "errorMessage",
+"errorData"}` when the function threw.
 
 The interface the tests fix:
 - `main(argv) -> int`, options `--port`, `--db` (default capsuleer-dev), `--profile` (default owner), `--data-dir`
-  (default `DATA_DIR`, temp/dev-store/ at the root), `--standalone`, `--cli`, `--reset` and `--stop`;
+  (default `DATA_DIR`, temp/dev-store/ at the root), `--backend`, `--reset` and `--stop`;
 - `world_documents(root)`, the [name, text] pairs it loads, named by their path from the root;
-- `load_plan(documents, max_bytes=run_fork.DEFAULT_LOAD_BYTES)`, the [batch, finish] load_world_batch arguments;
+- `load_plan(documents, max_bytes=LOAD_BYTES)`, the {batch, finish} load_world_batch arguments;
 - `app_address(port, db, profile)`;
-- `run_fork` (fork/capsule-store/run-fork.py loaded as a module), `HIDDEN`, `STANDALONE`, and `WASM` (the store's
-  release module, read when the script publishes).
+- `HIDDEN`, `BACKEND`, `KNOBS`, `CONVEX_CLI`, `APP_DIR` and `WASM`.
 """
 import ast
 import contextlib
 import ctypes
 from ctypes import wintypes
+import hashlib
 import io
 import json
 import os
@@ -31,26 +35,25 @@ import subprocess
 import sys
 import tempfile
 import time
+from types import SimpleNamespace
 import unittest
 from unittest import mock
 from urllib.error import URLError
-from urllib.parse import unquote
+import zipfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import dev_store  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 SCRIPT = ROOT / "scripts/dev_store.py"
-STORE = ROOT / "fork/capsule-store"
+STORE = ROOT / "crates/capsule-store"
 PORT = 3299
 SERVER = f"http://127.0.0.1:{PORT}"
-# Test placeholder for the token a standalone issues; never put a real token here.
-TOKEN = "not-a-real-token"  # pragma: allowlist secret
-IDENTITY = "c200" + "0" * 60
+# Test placeholder for the admin key the backend's keygen derives; never put a real key here.
+ADMIN_KEY = "capsuleer-dev|not-a-real-admin-key"  # pragma: allowlist secret
 NAMES = ("capsuleer-dev", "capsuleer-dev-2", "someone-else")
 APP = "http://127.0.0.1:5173/"
-# The live Fork call uses positional SATS-JSON: some(AppImage { singleton, revision, image }).
-IMAGE = '[0, [0, 0, "{\\"built_against\\":{}}"]]'
+IMAGE = {"singleton": 0, "revision": 0, "image": '{"built_against":{}}'}
 
 
 def inside(path, folder):
@@ -66,8 +69,19 @@ def option(argv, flag):
     return None
 
 
+def floats(value):
+    """A value as Convex's JSON spells it: every number a float."""
+    if isinstance(value, bool) or value is None or isinstance(value, str):
+        return value
+    if isinstance(value, (int, float)):
+        return float(value)
+    if isinstance(value, list):
+        return [floats(v) for v in value]
+    return {k: floats(v) for k, v in value.items()}
+
+
 def embedded_baseline(root):
-    """The store's embedded baseline, in the order fork/capsule-store/build.rs embeds it."""
+    """The store's embedded baseline, in the order crates/capsule-store/build.rs embeds it."""
     build = (STORE / "build.rs").read_text(encoding="utf-8")
     catalogue = re.findall(r'"(catalogue/[^"]+\.json)"', build)
     folders = re.findall(r'paths\.extend\(files\(&schemas\.join\("([^"]+)"\)\)\)', build)
@@ -100,52 +114,70 @@ class FakeProcess:
 
 
 class FakeHost:
-    """A Fork standalone on 127.0.0.1:3299 with its databases, the cargo build and the Fork CLI."""
+    """The Convex backend on 127.0.0.1:3299 serving one store (each its own data), the cargo build, the backend's keygen
+    and the Convex CLI's deploy."""
 
-    def __init__(self, root, cli, up=False, databases=()):
-        self.root, self.cli, self.up = root, str(cli), up
+    def __init__(self, root, up=False, databases=()):
+        self.root, self.up = root, up
+        # The store each name's data holds, kept across backend restarts as its data folder is.
         self.databases = {name: {"loaded": True, "batches": [], "calls": []} for name in databases}
-        self.children, self.requests, self.events, self.kills, self.published, self.configs = [], [], [], [], [], []
+        self.serving = databases[0] if up and databases else None  # the store the answering backend serves
+        self.children, self.requests, self.events, self.kills, self.deploys = [], [], [], [], []
         self.started, self.next_pid = [], 4242
         self.creation_times = {}
         self.processes = []
         self.image_after, self.image_calls = 1, 0  # app_image answers with the image from this call on; None: never
-        self.image_reply = IMAGE
+        self.image_value = IMAGE
         self.refuse_load_at = None
-        self.require_clear_confirmation = False
-        self.prompt_at = None
-        self.prompt_message = "A new CLI confirmation is required. [y/N]\nError: Aborted.\n"
+        self.deploy_failure = None  # what a failing deploy prints
 
-    def request(self, server, route, args=None, *, token=None):
-        self.requests.append((server, route, args))
+    # Convex's HTTP API.
+    def request(self, server, route, body=None, *, key=None):
+        self.requests.append((server, route, body))
         if not self.up or server.rstrip("/") != SERVER:
             raise URLError(ConnectionRefusedError(111, "Connection refused"))
-        if route == "/v1/identity":
-            return 200, json.dumps({"identity": IDENTITY, "token": TOKEN}), {}
-        matched = re.fullmatch(r"/v1/database/([^/]+)(?:/identity|/call/([A-Za-z_]+))?", route)
-        if not matched:
-            return 200, "", {}  # /v1/ping and the other server routes answer while it runs
-        database = self.databases.get(unquote(matched[1]))
+        if route == "/version":
+            return 200, "unknown"
+        matched = re.fullmatch(r"/api/(query|mutation)", route)
+        if not matched or not isinstance(body, dict) or body.get("format") != "json":
+            raise AssertionError(f"Unexpected request {route} {body!r}")
+        name, (args,) = body["path"].removeprefix("store:"), body["args"]
+        outcome = self.call(matched[1], name, args, key)
+        if isinstance(outcome, tuple):
+            return outcome
+        if isinstance(outcome, Exception):
+            data = str(outcome)
+            return 560, json.dumps({"status": "error", "errorMessage": f"Uncaught ConvexError: {data}", "errorData": data})
+        return 200, json.dumps({"status": "success", "value": floats(outcome), "logLines": []})
+
+    def call(self, kind, name, args, key):
+        """A store function's value, an Exception for one that threw, or a raw (status, body) reply."""
+        database = self.databases.get(self.serving)
         if database is None:
-            return 404, "database not found", {}
-        call = matched[2]
-        if call is None:
-            return 200, json.dumps(IDENTITY), {}
-        if call == "load_world_batch":
-            database["batches"].append(list(args))
+            raise AssertionError("no store is served")
+        if name in ("kick_jobs", "owner_tables"):
+            # Internal functions answer only the admin key: without it Convex finds no such public function.
+            if key != ADMIN_KEY:
+                return Exception(f"Could not find public function for 'store:{name}'.")
+            database["calls"].append(name)
+            if name == "kick_jobs":
+                return False
+        if name == "load_world_batch":
+            database["batches"].append(dict(args))
             self.events.append("load")
             if self.refuse_load_at == len(database["batches"]) - 1:
-                return 530, "load batch refused: R_TEST packages/cas/frame/app.json", {}
-            database["loaded"] = database["loaded"] or bool(args[1])
-            return 200, "", {}
-        if call == "app_image":
+                return Exception("load batch refused: R_TEST packages/cas/frame/app.json")
+            database["loaded"] = database["loaded"] or bool(args["finish"])
+            return None
+        if name == "app_image":
             self.image_calls += 1
             if database["loaded"] and self.image_after is not None and self.image_calls >= self.image_after:
                 self.events.append("image")
-                return 200, self.image_reply, {}
-            return 200, "[1, []]", {}
-        database["calls"].append(call)
-        return 200, "[]", {}
+                return self.image_value
+            return None
+        if name not in ("kick_jobs", "owner_tables"):
+            database["calls"].append(name)
+        return None
 
     def popen(self, args, **kwargs):
         argv = [str(a) for a in args] if not isinstance(args, str) else [args]
@@ -155,6 +187,10 @@ class FakeHost:
         self.started.append(pid)
         self.creation_times[pid] = pid * 1000
         self.up = True
+        # The backend keeps its rows in the SQLite file it is given, and serves the store whose instance it runs.
+        self.serving = option(argv, "--instance-name")
+        Path(argv[1]).touch()
+        self.databases.setdefault(self.serving, {"loaded": False, "batches": [], "calls": []})
         child = FakeProcess(pid)
         self.processes.append(child)
         return child
@@ -163,51 +199,26 @@ class FakeHost:
         argv = [str(a) for a in args] if not isinstance(args, str) else [args]
         self.children.append(("run", argv, kwargs))
         program = Path(argv[0]).name.lower()
-        if program.startswith("cargo"):
-            self.events.append("build")
-        elif argv[0] == self.cli:
-            command = "publish" if "publish" in argv else "login"
-            clear = any(a == "-c" or a.startswith(("--delete-data", "--clear-database")) for a in argv)
-            # --yes=skip-login consents only to login, not destruction of existing data.
-            confirmed = any(a in ("--yes", "--yes=all", "-y", "-y=all") for a in argv)
-            needs_confirmation = self.require_clear_confirmation and command == "publish" and clear and not confirmed
-            if self.prompt_at == command or needs_confirmation:
-                message = ("This will DESTROY the current capsuleer-dev module, and ALL corresponding data. "
-                           "Are you sure you want to proceed? [y/N]\nError: Aborted.\n"
-                           if needs_confirmation else self.prompt_message)
-                # Model EOF, not an actual input read: a broken caller cannot hang the test runner.
-                sink = kwargs.get("stdout") if kwargs.get("stderr") == subprocess.STDOUT else kwargs.get("stderr")
-                if hasattr(sink, "write"):
-                    sink.write(message.encode("utf-8") if "b" in getattr(sink, "mode", "") else message)
-                    sink.flush()
-                textual = kwargs.get("text") or kwargs.get("encoding") or kwargs.get("universal_newlines")
-                return subprocess.CompletedProcess(args, 1, stdout="" if textual else b"",
-                                                   stderr=message if textual else message.encode("utf-8"))
-            self.fork_cli(argv)
-        elif program.startswith("taskkill") and option(argv, "/PID"):
-            self.kill(int(option(argv, "/PID")))
         textual = kwargs.get("text") or kwargs.get("encoding") or kwargs.get("universal_newlines")
         output = "" if textual else b""
+        if program.startswith("cargo"):
+            self.events.append("build")
+        elif len(argv) > 1 and argv[1] == "keygen":
+            self.events.append("keygen")
+            return subprocess.CompletedProcess(args, 0, stdout=ADMIN_KEY + "\n", stderr="")
+        elif "deploy" in argv:
+            self.events.append("deploy")
+            self.deploys.append((argv, kwargs))
+            if self.deploy_failure is not None:
+                sink = kwargs.get("stdout")
+                sink.write(self.deploy_failure.encode("utf-8"))
+                sink.flush()
+                return subprocess.CompletedProcess(args, 1, stdout=output, stderr=output)
+            self.deployed()
         return subprocess.CompletedProcess(args, 0, stdout=output, stderr=output)
 
-    def fork_cli(self, argv):
-        config = option(argv, "--config-path")
-        self.configs.append(config)
-        if config and inside(config, self.root):
-            # The CLI saves the login the standalone issues it in the config it's given, as the real one does.
-            path = Path(config)
-            path.parent.mkdir(parents=True, exist_ok=True)
-            text = path.read_text(encoding="utf-8") if path.exists() else ""
-            if TOKEN not in text:
-                path.write_text(text + f'\nspacetimedb_token = "{TOKEN}"\n', encoding="utf-8")
-        if "publish" in argv:
-            self.events.append("publish")
-            names = [a for a in argv if a in NAMES]
-            name = names[-1] if names else None
-            clear = any(a == "-c" or a.startswith(("--delete-data", "--clear-database")) for a in argv)
-            self.published.append((name, clear, argv))
-            if name and (clear or name not in self.databases):
-                self.databases[name] = {"loaded": False, "batches": [], "calls": []}
+    def deployed(self):
+        """The store now runs this checkout's functions."""
 
     def kill(self, pid, sig=signal.SIGTERM):
         self.kills.append((pid, sig))
@@ -232,9 +243,6 @@ class FakeHost:
     def loads(self, name):
         return self.databases.get(name, {}).get("batches", [])
 
-    def publish_names(self):
-        return [name for name, _, _ in self.published]
-
 
 class Console(io.StringIO):
     """stdout that notes in the host's events when the app address is first printed."""
@@ -258,19 +266,18 @@ class DevStoreTests(unittest.TestCase):
         self.home = self.tmp / "home"
         self.home.mkdir()
         (self.tmp / "bin").mkdir()
-        self.standalone = self.tmp / "bin/spacetimedb-standalone.exe"
-        self.cli = self.tmp / "bin/spacetimedb-cli.exe"
+        self.backend = self.tmp / "bin/convex-local-backend.exe"
+        self.convex_cli = self.tmp / "bin/convex-main.js"
         self.wasm = self.tmp / "bin/capsule_store.wasm"
-        for path in (self.standalone, self.cli, self.wasm):
+        for path in (self.backend, self.convex_cli, self.wasm):
             path.write_bytes(b"")
-        self.host = FakeHost(self.tmp, self.cli)
+        self.host = FakeHost(self.tmp)
         self.outputs = []
 
     def main(self, *argv, base=True, clock=False):
         """Run the script against the fake host; returns its exit code and what it printed (stdout, stderr)."""
         host = self.host
-        args = ["--port", str(PORT), "--data-dir", str(self.data), "--standalone", str(self.standalone),
-                "--cli", str(self.cli)] if base else []
+        args = ["--port", str(PORT), "--data-dir", str(self.data), "--backend", str(self.backend)] if base else []
         out, err = Console(host), io.StringIO()
         now = [1000.0]
 
@@ -285,6 +292,8 @@ class DevStoreTests(unittest.TestCase):
         with contextlib.ExitStack() as stack:
             stack.enter_context(mock.patch.object(dev_store, "request", host.request))
             stack.enter_context(mock.patch.object(dev_store, "WASM", self.wasm))
+            stack.enter_context(mock.patch.object(dev_store, "CONVEX_CLI", self.convex_cli))
+            stack.enter_context(mock.patch.object(shutil, "which", lambda name: f"/usr/bin/{name}"))
             stack.enter_context(mock.patch.object(subprocess, "Popen", host.popen))
             stack.enter_context(mock.patch.object(subprocess, "run", host.run))
             stack.enter_context(mock.patch.object(os, "kill", host.kill))
@@ -304,9 +313,9 @@ class DevStoreTests(unittest.TestCase):
         return code, out.getvalue(), err.getvalue()
 
     def fresh(self):
-        """Forget the previous run's records but keep the host's databases and whether it's running."""
+        """Forget the previous run's records but keep the host's stores and whether it's running."""
         host = self.host
-        host.children, host.requests, host.events, host.kills, host.published, host.configs = [], [], [], [], [], []
+        host.children, host.requests, host.events, host.kills, host.deploys = [], [], [], [], []
         for database in host.databases.values():
             database["batches"], database["calls"] = [], []
 
@@ -317,8 +326,16 @@ class DevStoreTests(unittest.TestCase):
         self.assertIn(self.address(db, profile), out.splitlines())
 
     def expected_plan(self):
-        return [list(r) for r in dev_store.run_fork.ordered_load_requests([expected_documents()],
-                                                                          dev_store.run_fork.DEFAULT_LOAD_BYTES)]
+        return list(dev_store.load_plan(expected_documents()))
+
+    def state(self):
+        return json.loads((self.data / "dev-store.json").read_text(encoding="utf-8"))
+
+    def starts(self):
+        return [argv for kind, argv, _ in self.host.children if kind == "popen"]
+
+    def store_file(self, db="capsuleer-dev"):
+        return self.data / db / "db.sqlite3"
 
     # Done when 1: the CAS document set and its load planning.
 
@@ -336,8 +353,8 @@ class DevStoreTests(unittest.TestCase):
             copy = root / path.relative_to(ROOT)
             copy.parent.mkdir(parents=True, exist_ok=True)
             copy.write_bytes(path.read_bytes())
-        (root / "fork/capsule-store").mkdir(parents=True)
-        (root / "fork/capsule-store/build.rs").write_bytes((STORE / "build.rs").read_bytes())
+        (root / "crates/capsule-store").mkdir(parents=True)
+        (root / "crates/capsule-store/build.rs").write_bytes((STORE / "build.rs").read_bytes())
         frame = root / "packages/cas/frame"
         frame.mkdir(parents=True)
         for name in ("b.json", "a.json", "notes.txt"):
@@ -346,23 +363,15 @@ class DevStoreTests(unittest.TestCase):
         baseline = [p.relative_to(ROOT).as_posix() for p in embedded_baseline(ROOT)]
         self.assertEqual(names, baseline + ["packages/cas/frame/a.json", "packages/cas/frame/b.json"])
 
-    def test_load_plan_reuses_run_fork_request_planning(self):
-        self.assertEqual(Path(dev_store.run_fork.__file__).resolve(), STORE / "run-fork.py")
-        documents = expected_documents()
-        planner = dev_store.run_fork.ordered_load_requests
-        with mock.patch.object(dev_store.run_fork, "ordered_load_requests", wraps=planner) as planning:
-            plan = [list(r) for r in dev_store.load_plan(documents)]
-        planning.assert_called()
-        self.assertEqual(plan, self.expected_plan())
-
     def check_plan(self, plan, limit, documents):
         text, offset = "", 0
-        for i, (batch, finish) in enumerate(plan):
+        for i, request in enumerate(plan):
             last = i == len(plan) - 1
-            self.assertLessEqual(len(dev_store.run_fork.request_body([batch, finish])), limit)
-            chunk = json.loads(batch)
+            self.assertEqual(set(request), {"batch", "finish"})
+            self.assertLessEqual(len(json.dumps(request).encode("utf-8")), limit)
+            chunk = json.loads(request["batch"])
             self.assertEqual((chunk["sequence"], chunk["total"]), (0, 1))
-            self.assertEqual(finish, last)
+            self.assertEqual(request["finish"], last)
             if "documents" in chunk:
                 self.assertEqual(len(plan), 1)
                 text = json.dumps(chunk["documents"])
@@ -372,14 +381,13 @@ class DevStoreTests(unittest.TestCase):
             text += chunk["text"]
         self.assertEqual(json.loads(text), [list(d) for d in documents])
 
-    def test_cas_load_plan_chunks_under_the_request_limit_keeping_names_and_order(self):
+    def test_cas_loads_in_one_request_and_a_smaller_limit_chunks_it_keeping_names_and_order(self):
         documents = dev_store.world_documents(ROOT)
-        default = [list(r) for r in dev_store.load_plan(documents)]
-        # CAS and the baseline are larger than one 512 KiB request, so the default plan is chunked.
-        self.assertGreater(len(default), 1)
-        self.check_plan(default, dev_store.run_fork.DEFAULT_LOAD_BYTES, documents)
-        small = [list(r) for r in dev_store.load_plan(documents, max_bytes=64 * 1024)]
-        self.assertGreater(len(small), len(default))
+        default = list(dev_store.load_plan(documents))
+        self.assertEqual(len(default), 1)
+        self.check_plan(default, dev_store.LOAD_BYTES, documents)
+        small = list(dev_store.load_plan(documents, max_bytes=64 * 1024))
+        self.assertGreater(len(small), 1)
         self.check_plan(small, 64 * 1024, documents)
 
     # Done when 1 and 5: the address it prints.
@@ -395,71 +403,74 @@ class DevStoreTests(unittest.TestCase):
                 dev_store.app_address(PORT, db, profile)
 
     def test_refuses_a_bad_name_profile_or_port_before_doing_anything(self):
-        for argv in (["--db", "Capsuleer_Dev"], ["--db", "capsuleer dev"], ["--profile", "owner&db=x"],
-                     ["--profile", "1abc"]):
+        for argv in (["--db", "Capsuleer_Dev"], ["--db", "capsuleer dev"], ["--db", "../escape"],
+                     ["--profile", "owner&db=x"], ["--profile", "1abc"]):
             with self.subTest(argv=argv):
                 code, _, _ = self.main(*argv)
                 self.assertNotEqual(code, 0)
-        for port in ("0", "65536", "port"):
+        for port in ("0", "65535", "65536", "port"):
             with self.subTest(port=port):
-                code, _, _ = self.main("--port", port, "--data-dir", str(self.data), "--standalone",
-                                       str(self.standalone), "--cli", str(self.cli), base=False)
+                code, _, _ = self.main("--port", port, "--data-dir", str(self.data), "--backend", str(self.backend),
+                                       base=False)
                 self.assertNotEqual(code, 0)
         self.assertEqual((self.host.children, self.host.requests), ([], []))
 
     def test_defaults(self):
         self.assertEqual(dev_store.DATA_DIR, ROOT / "temp" / "dev-store")
-        self.assertEqual(dev_store.STANDALONE, Path(
-            "E:/Fork/releases/v2.7.0-stopfast-build97-r1-production/bin/spacetimedb-standalone.exe"))
-        self.assertEqual(dev_store.WASM, STORE / "target/wasm32-unknown-unknown/release/capsule_store.wasm")
+        self.assertEqual(dev_store.BACKEND, ROOT / "temp/convex-backend" / dev_store.BACKEND_TAG / "convex-local-backend.exe")
+        self.assertEqual(dev_store.WASM, ROOT / "target/wasm32-unknown-unknown/release/capsule_store.wasm")
+        self.assertEqual(dev_store.CONVEX_CLI, ROOT / "app/node_modules/convex/bin/main.js")
         code, out, _ = self.main()
         self.assertEqual(code, 0)
         self.assert_printed(out, "capsuleer-dev", "owner")
-        self.assertEqual(self.host.publish_names(), ["capsuleer-dev"])
+        self.assertEqual(self.host.serving, "capsuleer-dev")
 
     # Done when 1: the first run, in order.
 
-    def test_first_run_starts_builds_publishes_loads_waits_and_prints_in_that_order(self):
+    def test_first_run_starts_builds_deploys_loads_waits_and_prints_in_that_order(self):
         code, out, _ = self.main("--db", "capsuleer-dev", "--profile", "lead")
         self.assertEqual(code, 0)
         self.assert_printed(out, "capsuleer-dev", "lead")
         events = self.host.events
-        self.assertEqual(sorted(set(events), key=events.index), ["start", "build", "publish", "load", "image", "print"])
+        self.assertEqual(sorted(set(events), key=events.index), ["keygen", "start", "build", "deploy", "load", "image", "print"])
 
-        (start,) = [argv for kind, argv, _ in self.host.children if kind == "popen"]
-        self.assertEqual(start[:5], [str(self.standalone), "start", "--listen-addr", f"127.0.0.1:{PORT}", "--data-dir"])
-        # Round 4 (lead's sign-off): the standalone also needs its key-pair paths; nothing else is added.
-        self.assertEqual(start[6::2], ["--jwt-pub-key-path", "--jwt-priv-key-path"])
-        self.assertEqual(len(start), 10)
-        self.assertTrue(inside(start[5], self.data), start)
+        # The backend listens on loopback only, its HTTP actions on the next port, its data in the store's folder.
+        ((start, kwargs),) = [(argv, kw) for kind, argv, kw in self.host.children if kind == "popen"]
+        folder = self.data / "capsuleer-dev"
+        self.assertEqual(start[:2], [str(self.backend), str(folder / "db.sqlite3")])
+        self.assertEqual(option(start, "--interface"), "127.0.0.1")
+        self.assertEqual((option(start, "--port"), option(start, "--site-proxy-port")), (str(PORT), str(PORT + 1)))
+        self.assertEqual(option(start, "--instance-name"), "capsuleer-dev")
+        self.assertRegex(option(start, "--instance-secret"), r"^[0-9a-f]{64}$")
+        self.assertEqual(Path(option(start, "--local-storage")), folder / "storage")
+        self.assertIn("--disable-beacon", start)
+        # The limits the CAS world needs (dev_store.KNOBS) reach the backend.
+        self.assertTrue(dev_store.KNOBS)
+        for name, value in dev_store.KNOBS.items():
+            self.assertEqual(kwargs["env"][name], value, name)
 
-        (build,) = [(argv, kwargs) for kind, argv, kwargs in self.host.children if Path(argv[0]).name.startswith("cargo")]
-        argv, kwargs = build
-        self.assertEqual(argv[1], "build")
-        self.assertIn("--release", argv)
-        self.assertIn("--offline", argv)
-        self.assertEqual(option(argv, "--target"), "wasm32-unknown-unknown")
-        manifest = option(argv, "--manifest-path")
-        self.assertTrue(Path(manifest).resolve() == STORE / "Cargo.toml" if manifest
-                        else Path(kwargs.get("cwd", ".")).resolve() == STORE, argv)
+        (build, kwargs) = [(argv, kw) for kind, argv, kw in self.host.children if Path(argv[0]).name.startswith("cargo")][0]
+        self.assertEqual(build[1], "build")
+        for flag in ("--release", "--offline"):
+            self.assertIn(flag, build)
+        self.assertEqual((option(build, "--target"), option(build, "-p")), ("wasm32-unknown-unknown", "capsule-store"))
+        self.assertEqual(kwargs.get("cwd"), ROOT)
 
-        ((name, clear, publish),) = self.host.published
-        self.assertEqual(name, "capsuleer-dev")
-        self.assertTrue(any(str(self.wasm) in arg for arg in publish), publish)
-        config = Path(option(publish, "--config-path"))
-        self.assertTrue(SERVER in publish or f"127.0.0.1:{PORT}" in config.read_text(encoding="utf-8"), publish)
+        ((deploy, kwargs),) = self.host.deploys
+        self.assertEqual(deploy[1:], [str(self.convex_cli), "deploy", "--yes"])
+        self.assertEqual(kwargs.get("cwd"), dev_store.APP_DIR)
+        self.assertEqual((kwargs["env"]["CONVEX_SELF_HOSTED_URL"], kwargs["env"]["CONVEX_SELF_HOSTED_ADMIN_KEY"]), (SERVER, ADMIN_KEY))
 
         self.assertEqual(self.host.loads("capsuleer-dev"), self.expected_plan())
         self.assertEqual({server.rstrip("/") for server, _, _ in self.host.requests}, {SERVER})
-        self.assertEqual(self.host.databases["capsuleer-dev"]["calls"], [])
+        # The job queue is started again with the admin key; no other store function is called.
+        self.assertEqual(self.host.databases["capsuleer-dev"]["calls"], ["kick_jobs"])
 
-    def test_uses_a_standalone_that_already_answers_on_the_port(self):
-        self.host.up = True
-        code, out, _ = self.main()
-        self.assertEqual(code, 0)
-        self.assert_printed(out)
-        self.assertNotIn("start", self.host.events)
-        self.assertEqual(self.host.publish_names(), ["capsuleer-dev"])
+    def test_deploy_runs_without_the_operators_convex_deployment(self):
+        with mock.patch.dict(os.environ, {"CONVEX_DEPLOYMENT": "dev:someone-elses", "CONVEX_DEPLOY_KEY": "placeholder"}):
+            self.assertEqual(self.main()[0], 0)
+        ((_, kwargs),) = self.host.deploys
+        self.assertFalse({"CONVEX_DEPLOYMENT", "CONVEX_DEPLOY_KEY"} & set(kwargs["env"]))
 
     def test_waits_for_the_scheduled_image_emit(self):
         self.host.image_after = 3
@@ -475,16 +486,17 @@ class DevStoreTests(unittest.TestCase):
         self.assertNotIn(APP, out + err)
         self.assertGreater(self.host.image_calls, 0)
 
-    def test_malformed_image_on_a_loaded_database_does_not_print_an_address_or_reset_it(self):
+    def test_malformed_image_on_a_loaded_store_does_not_print_an_address_or_clear_it(self):
         self.assertEqual(self.main()[0], 0)
         self.fresh()
-        self.host.image_reply = json.dumps({"some": {"image": "private-body-placeholder"}})
+        self.host.image_value = {"some": {"image": "private-body-placeholder"}}
         code, out, err = self.main(clock=True)
         self.assertEqual(code, 1)
         self.assertIn("app_image", err)
         self.assertNotIn(APP, out + err)
         self.assertNotIn("private-body-placeholder", out + err)
-        self.assertEqual((self.host.published, self.host.loads("capsuleer-dev")), ([], []))
+        self.assertEqual(self.host.loads("capsuleer-dev"), [])
+        self.assertTrue(self.store_file().is_file())
         self.assertTrue(self.state()["databases"]["capsuleer-dev"]["loaded"])
 
     def test_stops_at_a_refused_load_batch_and_reports_it(self):
@@ -495,129 +507,120 @@ class DevStoreTests(unittest.TestCase):
         self.assertIn("R_TEST packages/cas/frame/app.json", out + err)
         self.assertNotIn(APP, out + err)
 
-    # Done when 2: a second run, --reset, a new name, and data it didn't create.
+    # Done when 2: a second run, --reset, a new name, and a port it doesn't own.
 
-    def test_second_run_leaves_a_loaded_database_and_its_saved_state_alone(self):
+    def test_second_run_deploys_and_leaves_a_loaded_store_and_its_saved_state_alone(self):
         self.assertEqual(self.main()[0], 0)
         self.fresh()
         code, out, _ = self.main()
         self.assertEqual(code, 0)
         self.assert_printed(out)
-        self.assertEqual(self.host.published, [])
+        self.assertEqual(self.starts(), [])
+        self.assertEqual(len(self.host.deploys), 1, "each run deploys this checkout's functions, keeping every row")
         self.assertEqual(self.host.loads("capsuleer-dev"), [])
-        self.assertEqual(self.host.databases["capsuleer-dev"]["calls"], [])
         self.assertTrue(self.host.databases["capsuleer-dev"]["loaded"])
+        self.assertTrue(self.store_file().is_file())
 
-    def test_second_run_after_the_standalone_stopped_restarts_it_and_leaves_the_database_alone(self):
+    def test_second_run_after_the_backend_stopped_restarts_it_and_leaves_the_store_alone(self):
         self.assertEqual(self.main()[0], 0)
-        (first,) = [argv for kind, argv, _ in self.host.children if kind == "popen"]
-        self.host.up = False  # the PC restarted; the standalone's data is kept
+        (first,) = self.starts()
+        self.host.up = False  # the PC restarted; the store's data is kept
         self.fresh()
         code, out, _ = self.main()
         self.assertEqual(code, 0)
         self.assert_printed(out)
-        (second,) = [argv for kind, argv, _ in self.host.children if kind == "popen"]
-        self.assertEqual(second, first)
-        self.assertEqual(self.host.published, [])
+        (second,) = self.starts()
+        self.assertEqual(second, first, "the same store, secret and limits")
         self.assertEqual(self.host.loads("capsuleer-dev"), [])
+        self.assertEqual([e for e in self.host.events if e == "keygen"], [], "the admin key is kept")
 
-    def test_reset_starts_its_own_database_fresh_and_deletes_nothing_else(self):
-        self.host.databases["someone-else"] = {"loaded": True, "batches": [], "calls": []}
+    def test_reset_clears_its_own_store_and_loads_it_again_and_deletes_nothing_else(self):
         self.assertEqual(self.main()[0], 0)
-        (start,) = [argv for kind, argv, _ in self.host.children if kind == "popen"]
-        kept = Path(start[5]) / "kept-by-another-database.txt"
-        kept.parent.mkdir(parents=True, exist_ok=True)
-        kept.write_text("another database's data", encoding="utf-8")
+        kept = self.data / "someone-else" / "db.sqlite3"
+        kept.parent.mkdir(parents=True)
+        kept.write_text("another store's data", encoding="utf-8")
+        storage = self.data / "capsuleer-dev" / "storage" / "file"
+        storage.parent.mkdir(parents=True)
+        storage.write_text("stored file", encoding="utf-8")
+        secret = (self.data / "capsuleer-dev" / "instance.json").read_text(encoding="utf-8")
+        self.host.databases["capsuleer-dev"] = {"loaded": True, "batches": [], "calls": [], "saved": "old settings"}
+        (pid,) = self.host.started
         self.fresh()
+        # The fake keeps a store's rows with its SQLite file: one removed takes them with it.
+        original = self.host.popen
+
+        def popen(args, **kwargs):
+            if not Path(str(args[1])).exists():
+                self.host.databases.pop(option([str(a) for a in args], "--instance-name"), None)
+            return original(args, **kwargs)
+
+        self.host.popen = popen
         code, out, _ = self.main("--reset")
         self.assertEqual(code, 0)
         self.assert_printed(out)
-        self.assertEqual([(name, clear) for name, clear, _ in self.host.published], [("capsuleer-dev", True)])
-        self.assertEqual(self.host.loads("capsuleer-dev"), self.expected_plan())
-        self.assertIn("someone-else", self.host.databases)
-        self.assertTrue(kept.is_file())
-
-    # #1959: reset must consent to the CLI's destructive publish prompt, not just skip login.
-
-    def test_reset_confirms_the_clear_and_reloads_an_existing_owned_database(self):
-        self.assertEqual(self.main()[0], 0)
-        self.host.databases["capsuleer-dev"]["saved"] = "old personal settings"
-        foreign = {"loaded": True, "batches": [], "calls": [], "saved": "keep these settings"}
-        self.host.databases["someone-else"] = foreign.copy()
-        self.fresh()
-        self.host.require_clear_confirmation = True
-        code, out, err = self.main("--reset")
-        self.assertEqual(code, 0, out + err)
-        self.assertEqual([(name, clear) for name, clear, _ in self.host.published], [("capsuleer-dev", True)])
+        self.assertIn(pid, self.host.killed(), "the backend stops before its data is cleared")
         self.assertEqual(self.host.loads("capsuleer-dev"), self.expected_plan())
         self.assertNotIn("saved", self.host.databases["capsuleer-dev"])
-        self.assertTrue(self.state()["databases"]["capsuleer-dev"]["loaded"])
-        self.assertEqual(self.host.databases["someone-else"], foreign)
-        self.assert_printed(out)
+        self.assertFalse(storage.exists())
+        self.assertTrue(kept.is_file())
+        self.assertEqual((self.data / "capsuleer-dev" / "instance.json").read_text(encoding="utf-8"), secret)
 
-    def test_retry_of_an_incomplete_owned_database_also_confirms_the_clear(self):
+    def test_its_own_store_left_half_loaded_is_cleared_and_loaded_again(self):
         self.host.refuse_load_at = 0
         self.assertNotEqual(self.main()[0], 0)
-        self.assertFalse(self.state()["databases"]["capsuleer-dev"]["loaded"])
+        self.assertFalse(self.state()["databases"].get("capsuleer-dev", {}).get("loaded"))
+        self.assertTrue(self.store_file().is_file())
         self.host.refuse_load_at = None
         self.fresh()
-        self.host.require_clear_confirmation = True
-        code, out, err = self.main()
-        self.assertEqual(code, 0, out + err)
-        self.assertEqual([(name, clear) for name, clear, _ in self.host.published], [("capsuleer-dev", True)])
+        code, out, _ = self.main()
+        self.assertEqual(code, 0)
+        self.assertEqual(len(self.starts()), 1, "the backend restarts over an empty store")
         self.assertEqual(self.host.loads("capsuleer-dev"), self.expected_plan())
         self.assertTrue(self.state()["databases"]["capsuleer-dev"]["loaded"])
         self.assert_printed(out)
 
-    def test_every_cli_call_gets_devnull_on_first_publish_and_reset(self):
+    def test_every_cli_and_keygen_call_gets_devnull(self):
         self.assertEqual(self.main()[0], 0)
         self.assertEqual(self.main("--reset")[0], 0)
-        calls = [(argv, kwargs) for _, argv, kwargs in self.host.children if argv[0] == str(self.cli)]
-        self.assertEqual(sum("login" in argv for argv, _ in calls), 1)
-        self.assertEqual(sum("publish" in argv for argv, _ in calls), 2)
+        calls = [(argv, kwargs) for _, argv, kwargs in self.host.children if "deploy" in argv or "keygen" in argv]
+        self.assertEqual(sum("deploy" in argv for argv, _ in calls), 2)
+        self.assertEqual(sum("keygen" in argv for argv, _ in calls), 1)
         for argv, kwargs in calls:
             self.assertEqual(kwargs.get("stdin"), subprocess.DEVNULL, argv)
 
-    def assert_cli_prompt_is_reported(self, command, *, reset=False):
-        if reset:
-            self.assertEqual(self.main()[0], 0)
-            self.fresh()
-        self.host.prompt_at = command
-        self.host.prompt_message = f"{command}: confirm the new CLI policy? [y/N]\nError: Aborted.\n"
-        code, out, err = self.main(*(["--reset"] if reset else []))
+    def test_a_failed_deploy_reports_the_cli_output_and_loads_nothing(self):
+        self.host.deploy_failure = "✖ Schema validation failed: café\nError: deploy refused\n"
+        code, out, err = self.main()
         self.assertNotEqual(code, 0)
-        self.assertEqual(self.host.published, [])
         self.assertEqual(self.host.loads("capsuleer-dev"), [])
         self.assertNotIn(APP, out + err)
-        self.assertIn(f"{command}: confirm the new CLI policy? [y/N]", out + err)
-        self.assertIn("Error: Aborted.", out + err)
+        self.assertIn("Schema validation failed: café", out + err)
 
-    def test_a_login_prompt_failure_reports_the_cli_message(self):
-        self.assert_cli_prompt_is_reported("login")
-
-    def test_a_first_publish_prompt_failure_reports_the_cli_message(self):
-        self.assert_cli_prompt_is_reported("publish")
-
-    def test_a_reset_publish_prompt_failure_reports_the_cli_message(self):
-        self.assert_cli_prompt_is_reported("publish", reset=True)
+    def test_a_failed_deploy_on_a_loaded_store_keeps_its_rows_and_still_starts_cas(self):
+        self.assertEqual(self.main()[0], 0)
+        self.fresh()
+        self.host.deploy_failure = "Error: deploy refused\n"
+        code, out, err = self.main()
+        self.assertEqual(code, 0)
+        self.assertIn("CAS refresh unavailable", err)
+        self.assertIn("deploy refused", err)
+        self.assertEqual(self.host.loads("capsuleer-dev"), [])
+        self.assert_printed(out)
 
     def test_cli_failure_does_not_replay_previous_log_contents(self):
         self.assertEqual(self.main()[0], 0)
-        log = self.data / "cli.log"
+        log = self.data / "deploy.log"
         with log.open("ab") as out:
-            out.write(f"earlier CLI output: {TOKEN}\n".encode("utf-8"))
+            out.write(b"earlier CLI output\n")
         self.fresh()
-        self.host.prompt_at = "publish"
+        self.host.deploy_failure = "Error: deploy refused\n"
         code, out, err = self.main("--reset")
         self.assertNotEqual(code, 0)
-        self.assertIn(self.host.prompt_message.strip(), out + err)
+        self.assertIn("Error: deploy refused", out + err)
         self.assertNotIn("earlier CLI output", out + err)
-        self.assertNotIn(TOKEN, out + err)
-        self.assertIn(TOKEN, log.read_text(encoding="utf-8"))
 
     def test_cli_failure_preserves_utf8_diagnostics_and_replaces_invalid_bytes(self):
-        self.host.prompt_at = "login"
-        self.host.prompt_message = "login: café — confirm? [y/N]\nError: Aborted.\n"
+        self.host.deploy_failure = "deploy: café — refused\n"
         original = self.host.run
 
         def run(args, **kwargs):
@@ -630,65 +633,70 @@ class DevStoreTests(unittest.TestCase):
         self.host.run = run
         code, out, err = self.main()
         self.assertNotEqual(code, 0)
-        self.assertIn(self.host.prompt_message.strip(), out + err)
-        self.assertIn("\ufffd", out + err)
+        self.assertIn("deploy: café — refused", out + err)
+        self.assertIn("�", out + err)
         self.assertNotIn("Traceback", out + err)
 
-    def test_a_new_database_name_starts_fresh_and_leaves_the_first_alone(self):
+    def test_a_new_store_name_stops_the_first_backend_starts_its_own_and_leaves_the_first_alone(self):
         self.assertEqual(self.main()[0], 0)
+        (first,) = self.host.started
         self.fresh()
         code, out, _ = self.main("--db", "capsuleer-dev-2")
         self.assertEqual(code, 0)
         self.assert_printed(out, "capsuleer-dev-2")
-        self.assertEqual(self.host.publish_names(), ["capsuleer-dev-2"])
+        self.assertEqual(self.host.killed(), [first])
+        (start,) = self.starts()
+        self.assertEqual(option(start, "--instance-name"), "capsuleer-dev-2")
+        self.assertNotEqual(option(start, "--instance-secret"),
+                            json.loads((self.data / "capsuleer-dev/instance.json").read_text(encoding="utf-8"))["secret"])
         self.assertEqual(self.host.loads("capsuleer-dev-2"), self.expected_plan())
-        self.assertEqual(self.host.loads("capsuleer-dev"), [])
-        self.assertTrue(self.host.databases["capsuleer-dev"]["loaded"])
+        self.assertTrue(self.store_file("capsuleer-dev").is_file())
+        self.assertTrue(self.state()["databases"]["capsuleer-dev"]["loaded"])
 
-    def test_refuses_to_publish_over_a_database_it_did_not_create(self):
-        self.host = FakeHost(self.tmp, self.cli, up=True, databases=["capsuleer-dev"])
+    def test_refuses_a_port_something_else_answers_on(self):
+        self.host = FakeHost(self.tmp, up=True, databases=["someone-else"])
         for argv in ([], ["--reset"]):
             with self.subTest(argv=argv):
                 self.fresh()
                 code, out, err = self.main(*argv)
                 self.assertNotEqual(code, 0)
-                self.assertIn("capsuleer-dev", out + err)
+                self.assertIn(SERVER, out + err)
                 self.assertNotIn(APP, out + err)
-                self.assertEqual(self.host.published, [])
-                self.assertEqual(self.host.loads("capsuleer-dev"), [])
-                self.assertEqual(self.host.databases["capsuleer-dev"]["calls"], [])
+                self.assertEqual((self.host.deploys, self.host.loads("someone-else")), ([], []))
+                self.assertEqual(self.host.databases["someone-else"]["calls"], [])
                 self.assertNotIn("start", self.host.events)
 
     # Done when 3: --stop.
 
-    def test_stop_stops_only_the_standalone_it_started(self):
+    def test_stop_stops_only_the_backend_it_started(self):
         self.assertEqual(self.main()[0], 0)
         (pid,) = self.host.started
-        self.assertEqual(self.state()["standalone"]["creation_time"], self.host.creation_times[pid])
+        self.assertEqual(self.state()["backend"]["creation_time"], self.host.creation_times[pid])
         self.fresh()
         code, _, _ = self.main("--stop")
         self.assertEqual(code, 0)
         self.assertEqual(set(self.host.killed()), {pid})
         self.assertEqual({p for p, _ in self.host.kills}, {pid})
         self.assertFalse(self.host.up)
-        self.assertEqual((self.host.published, self.host.loads("capsuleer-dev")), ([], []))
+        self.assertEqual((self.host.deploys, self.host.loads("capsuleer-dev")), ([], []))
         self.assertNotIn("start", self.host.events)
         for _, argv, _ in self.host.children:
             self.assertFalse("/IM" in argv or Path(argv[0]).name in ("pkill", "killall"), argv)
+        self.assertTrue(self.store_file().is_file(), "a stop keeps the store")
         self.fresh()
         self.main("--stop")  # the record went with it: nothing is left to stop
         self.assertEqual(self.host.killed(), [])
 
-    def test_stop_leaves_a_standalone_it_did_not_start_running(self):
-        self.host.up = True
-        self.assertEqual(self.main()[0], 0)
+    def test_stop_leaves_a_backend_it_did_not_start_running(self):
+        self.host = FakeHost(self.tmp, up=True, databases=["someone-else"])
+        self.main()
         self.fresh()
         self.main("--stop")
         self.assertEqual(self.host.killed(), [])
         self.assertTrue(self.host.up)
         self.assertEqual(self.host.children, [])
 
-    # Done when 4: hidden children, logs in the data folder, credentials kept there.
+    # Done when 4: hidden children, logs in the data folder, keys kept there.
 
     def test_every_child_process_starts_hidden_with_its_log_in_the_data_folder(self):
         self.assertEqual(dev_store.HIDDEN, getattr(subprocess, "CREATE_NO_WINDOW", 0))
@@ -703,7 +711,7 @@ class DevStoreTests(unittest.TestCase):
         ((_, _, start),) = [child for child in self.host.children if child[0] == "popen"]
         self.assertEqual(start.get("stdin"), subprocess.DEVNULL)
         log = getattr(start.get("stdout"), "name", None)
-        self.assertTrue(log and inside(log, self.data), f"the standalone's output goes to {start.get('stdout')!r}")
+        self.assertTrue(log and inside(log, self.data), f"the backend's output goes to {start.get('stdout')!r}")
         errors = start.get("stderr")
         self.assertTrue(errors == subprocess.STDOUT or inside(getattr(errors, "name", "/"), self.data), errors)
 
@@ -722,23 +730,53 @@ class DevStoreTests(unittest.TestCase):
                     and re.fullmatch(r"system|popen|startfile|spawn\w*|exec\w*", n.func.attr)]
         self.assertEqual(unhidden, [])
 
-    def test_cli_uses_a_disposable_config_and_no_credential_leaves_the_data_folder(self):
+    def test_the_secret_and_admin_key_stay_in_the_stores_folder_and_are_never_printed(self):
         self.assertEqual(self.main()[0], 0)
         self.assertEqual(self.main("--db", "capsuleer-dev-2")[0], 0)
         self.assertEqual(self.main("--stop")[0], 0)
-        self.assertTrue(self.host.configs)
-        for config in self.host.configs:
-            self.assertIsNotNone(config, "a Fork CLI call without --config-path uses the operator's config")
-            self.assertTrue(inside(config, self.data), config)
-        self.assertIn(TOKEN, Path(self.host.configs[-1]).read_text(encoding="utf-8"))
+        folder = self.data / "capsuleer-dev"
+        secret = json.loads((folder / "instance.json").read_text(encoding="utf-8"))["secret"]
+        self.assertEqual((folder / "admin_key").read_text(encoding="utf-8").strip(), ADMIN_KEY)
         self.assertEqual(list(self.home.rglob("*")), [])
         for printed in self.outputs:
-            self.assertNotIn(TOKEN, printed)
-        for _, argv, _ in self.host.children:
-            self.assertNotIn(TOKEN, " ".join(argv))
+            self.assertNotIn(ADMIN_KEY, printed)
+            self.assertNotIn(secret, printed)
+        for kind, argv, kwargs in self.host.children:
+            # The key reaches the CLI in its environment only; the secret is the backend's own argument.
+            self.assertNotIn(ADMIN_KEY, " ".join(argv))
+            if kind == "popen":
+                self.assertNotIn(ADMIN_KEY, json.dumps(kwargs.get("env", {})))
         for path in self.tmp.rglob("*"):
-            if path.is_file() and not inside(path, self.data):
-                self.assertNotIn(TOKEN.encode(), path.read_bytes(), path)
+            if path.is_file() and not path.name.startswith(("instance", "admin_key")):
+                self.assertNotIn(ADMIN_KEY.encode(), path.read_bytes(), path)
+                self.assertNotIn(secret.encode(), path.read_bytes(), path)
+
+    def test_the_secret_and_admin_key_are_made_once_per_store(self):
+        self.assertEqual(self.main()[0], 0)
+        folder = self.data / "capsuleer-dev"
+        secret, key = (folder / "instance.json").read_text(encoding="utf-8"), (folder / "admin_key").read_text(encoding="utf-8")
+        self.host.up = False
+        self.fresh()
+        self.assertEqual(self.main()[0], 0)
+        self.assertEqual(((folder / "instance.json").read_text(encoding="utf-8"), (folder / "admin_key").read_text(encoding="utf-8")),
+                         (secret, key))
+        self.assertNotIn("keygen", self.host.events)
+
+    def test_a_failed_keygen_reports_its_exit_alone_and_starts_nothing(self):
+        original = self.host.run
+
+        def run(args, **kwargs):
+            if "keygen" in [str(a) for a in args]:
+                return subprocess.CompletedProcess(args, 2, stdout="partial-key-output", stderr="")
+            return original(args, **kwargs)
+
+        self.host.run = run
+        code, out, err = self.main()
+        self.assertNotEqual(code, 0)
+        self.assertIn("keygen failed (exit 2)", err)
+        self.assertNotIn("partial-key-output", out + err)
+        self.assertEqual(self.starts(), [])
+        self.assertFalse((self.data / "capsuleer-dev" / "admin_key").exists())
 
     # Done when 6: the READMEs say how to run it.
 
@@ -750,80 +788,28 @@ class DevStoreTests(unittest.TestCase):
                 self.assertIn("--stop", text)
         self.assertIn("--reset", (STORE / "README.md").read_text(encoding="utf-8"))
 
-    # Added at the implement stage: edges of the ownership record and --stop.
+    # Edges of the ownership record and --stop.
 
-    def test_build_uses_the_fork_config_directory_on_first_publish_and_reset(self):
-        # Cargo discovers .cargo/config.toml from cwd, even with an absolute --manifest-path.
-        with contextlib.chdir(self.home):
-            for arguments in ((), ("--reset",)):
-                with self.subTest(arguments=arguments):
-                    self.fresh()
-                    self.assertEqual(self.main(*arguments)[0], 0)
-                    (build,) = [kwargs for _, argv, kwargs in self.host.children
-                                if Path(argv[0]).name.startswith("cargo")]
-                    self.assertEqual(build.get("cwd"), STORE)
-
-    def state(self):
-        return json.loads((self.data / "dev-store.json").read_text(encoding="utf-8"))
-
-    def test_a_database_whose_identity_differs_from_the_record_is_not_its_own(self):
-        self.assertEqual(self.main()[0], 0)
-        state = self.state()
-        state["databases"]["capsuleer-dev"]["identity"] = json.dumps("c2" + "f" * 62)
-        (self.data / "dev-store.json").write_text(json.dumps(state), encoding="utf-8")
-        for argv in ([], ["--reset"]):
-            with self.subTest(argv=argv):
-                self.fresh()
-                code, out, err = self.main(*argv)
-                self.assertNotEqual(code, 0)
-                self.assertNotIn(APP, out + err)
-                self.assertEqual((self.host.published, self.host.loads("capsuleer-dev")), ([], []))
-
-    def test_its_own_database_left_half_loaded_is_cleared_and_loaded_again(self):
-        self.host.refuse_load_at = 1
-        self.assertNotEqual(self.main()[0], 0)
-        self.assertFalse(self.state()["databases"]["capsuleer-dev"]["loaded"])
-        self.host.refuse_load_at = None
-        self.fresh()
-        code, out, _ = self.main()
-        self.assertEqual(code, 0)
-        self.assertEqual([(name, clear) for name, clear, _ in self.host.published], [("capsuleer-dev", True)])
-        self.assertEqual(self.host.loads("capsuleer-dev"), self.expected_plan())
-        self.assert_printed(out)
-
-    def test_an_existence_check_that_is_neither_found_nor_missing_changes_nothing(self):
-        self.host.up = True
-        answer = self.host.request
-
-        def failing(server, route, args=None):
-            return (500, "internal error", {}) if route.endswith("/identity") else answer(server, route, args)
-
-        self.host.request = failing
-        code, out, err = self.main()
-        self.assertNotEqual(code, 0)
-        self.assertIn("HTTP 500", err)
-        self.assertNotIn(APP, out + err)
-        self.assertEqual(self.host.published, [])
-
-    def test_stop_kills_nothing_when_its_standalone_has_exited(self):
+    def test_stop_kills_nothing_when_its_backend_has_exited(self):
         self.assertEqual(self.main()[0], 0)
         self.host.up = False
         self.host.creation_times.clear()  # the process exited; port availability alone is not its identity
         self.fresh()
         self.assertEqual(self.main("--stop")[0], 0)
         self.assertEqual(self.host.kills, [])
-        self.assertIsNone(self.state()["standalone"])
+        self.assertIsNone(self.state()["backend"])
 
-    def test_stop_does_not_kill_reused_pid_when_another_server_answers(self):
+    def test_stop_does_not_kill_a_reused_pid_and_a_start_refuses_the_server_answering_there(self):
         self.assertEqual(self.main()[0], 0)
         (pid,) = self.host.started
         self.host.started.remove(pid)  # the original process exited; another server now answers
         self.fresh()
-        self.main()  # reuse the answering server
+        self.assertNotEqual(self.main()[0], 0)
+        self.assertEqual(self.host.deploys, [])
         self.fresh()
         self.main("--stop")
         self.assertEqual(self.host.kills, [])
-        self.assertIsNone(self.state()["standalone"])
+        self.assertIsNone(self.state()["backend"])
         self.assertEqual(self.host.requests, [])
 
     def test_stop_kills_a_matching_identity_even_when_the_port_does_not_answer(self):
@@ -833,18 +819,18 @@ class DevStoreTests(unittest.TestCase):
         self.fresh()
         self.assertEqual(self.main("--stop")[0], 0)
         self.assertEqual(self.host.killed(), [pid])
-        self.assertIsNone(self.state()["standalone"])
+        self.assertIsNone(self.state()["backend"])
         self.assertEqual(self.host.requests, [])
 
-    def test_stop_drops_a_legacy_record_without_a_creation_time_without_killing(self):
+    def test_stop_drops_a_record_without_a_creation_time_without_killing(self):
         self.assertEqual(self.main()[0], 0)
         state = self.state()
-        del state["standalone"]["creation_time"]
+        del state["backend"]["creation_time"]
         dev_store.write_state(self.data, state)
         self.fresh()
         self.assertEqual(self.main("--stop")[0], 0)
         self.assertEqual(self.host.kills, [])
-        self.assertIsNone(self.state()["standalone"])
+        self.assertIsNone(self.state()["backend"])
 
     def test_stop_drops_an_unreadable_identity_without_killing(self):
         self.assertEqual(self.main()[0], 0)
@@ -852,42 +838,29 @@ class DevStoreTests(unittest.TestCase):
         with mock.patch.object(self.host, "process_creation_time", side_effect=PermissionError("denied")):
             self.assertEqual(self.main("--stop")[0], 0)
         self.assertEqual(self.host.kills, [])
-        self.assertIsNone(self.state()["standalone"])
+        self.assertIsNone(self.state()["backend"])
 
-    # Round 4: the lead's sign-off (key pair) and QA's carried note on a failed stop.
-
-    def test_start_command_keeps_the_standalone_key_pair_inside_the_data_folder(self):
+    def test_stop_keeps_the_record_when_the_matching_backend_cannot_be_stopped(self):
         self.assertEqual(self.main()[0], 0)
-        (start,) = [argv for kind, argv, _ in self.host.children if kind == "popen"]
-        public, private = option(start, "--jwt-pub-key-path"), option(start, "--jwt-priv-key-path")
-        self.assertTrue(public and private and public != private, start)
-        for path in (public, private):
-            self.assertTrue(inside(path, self.data / "keys"), path)
-        # The standalone creates the pair; the script creates only the folder, and prints no key path's contents.
-        self.assertTrue((self.data / "keys").is_dir())
-        self.assertNotIn("BEGIN", "".join(self.outputs))
-
-    def test_stop_keeps_the_record_when_the_matching_standalone_cannot_be_stopped(self):
-        self.assertEqual(self.main()[0], 0)
-        record = self.state()["standalone"]
+        record = self.state()["backend"]
         self.fresh()
         with mock.patch.object(self.host, "process_creation_time", side_effect=dev_store.StopFailed("access denied")):
             code, _, err = self.main("--stop")
         self.assertNotEqual(code, 0)
         self.assertIn("access denied", err)
-        self.assertEqual(self.state()["standalone"], record)
+        self.assertEqual(self.state()["backend"], record)
         self.main("--stop")  # a later try still reaches it
         self.assertEqual(self.host.killed(), [record["pid"]])
-        self.assertIsNone(self.state()["standalone"])
+        self.assertIsNone(self.state()["backend"])
 
-    def test_second_port_does_not_replace_live_standalone_record(self):
+    def test_second_port_does_not_replace_live_backend_record(self):
         self.assertEqual(self.main()[0], 0)
-        record = self.state()["standalone"]
+        record = self.state()["backend"]
         self.fresh()
         code, _, _ = self.main("--port", "3300", clock=True)
         self.assertNotEqual(code, 0)
-        self.assertEqual(self.state()["standalone"], record)
-        self.assertEqual([kind for kind, _, _ in self.host.children if kind == "popen"], [])
+        self.assertEqual(self.state()["backend"], record)
+        self.assertEqual(self.starts(), [])
 
     def test_failed_start_is_terminated_and_does_not_write_a_process_record(self):
         code, _, _ = self.main("--port", "3300", clock=True)
@@ -895,20 +868,72 @@ class DevStoreTests(unittest.TestCase):
         self.assertEqual(self.host.processes[0].returncode, -signal.SIGTERM)
         self.assertFalse((self.data / "dev-store.json").exists())
 
-    def test_unreadable_creation_time_cleans_up_the_new_child_without_publishing(self):
+    def test_unreadable_creation_time_cleans_up_the_new_child_without_deploying(self):
         with mock.patch.object(self.host, "process_creation_time", side_effect=PermissionError("denied")):
             self.assertNotEqual(self.main()[0], 0)
         self.assertEqual(self.host.processes[0].returncode, -signal.SIGTERM)
         self.assertFalse((self.data / "dev-store.json").exists())
-        self.assertEqual(self.host.published, [])
+        self.assertEqual(self.host.deploys, [])
 
-    def test_failed_process_record_write_cleans_up_the_new_child_without_publishing(self):
+    def test_failed_process_record_write_cleans_up_the_new_child_without_deploying(self):
         with mock.patch.object(dev_store, "write_state", side_effect=OSError("disk full")):
             with self.assertRaisesRegex(OSError, "disk full"):
                 self.main()
         self.assertEqual(self.host.processes[0].returncode, -signal.SIGTERM)
         self.assertFalse((self.data / "dev-store.json").exists())
-        self.assertEqual(self.host.published, [])
+        self.assertEqual(self.host.deploys, [])
+
+
+class BackendDownloadTests(unittest.TestCase):
+    """The pinned backend is fetched once into temp/convex-backend/<tag>/, checked against its sha256 before use."""
+
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp(prefix="dev-store-backend-"))
+        self.addCleanup(shutil.rmtree, self.tmp, True)
+        self.exe = self.tmp / "convex-backend" / "tag" / dev_store.BACKEND_EXE
+        self.exe.parent.mkdir(parents=True)
+
+    def zipped(self, members):
+        buffer = io.BytesIO()
+        with zipfile.ZipFile(buffer, "w") as archive:
+            for name, data in members.items():
+                archive.writestr(name, data)
+        return buffer.getvalue()
+
+    def fetch(self, body, digest=None):
+        response = mock.MagicMock()
+        response.__enter__.return_value = io.BytesIO(body)
+        with mock.patch.object(dev_store, "BACKEND", self.exe), \
+                mock.patch.object(dev_store, "BACKEND_SHA256", digest or hashlib.sha256(body).hexdigest()), \
+                mock.patch.object(dev_store, "urlopen", return_value=response) as urlopen, \
+                mock.patch.object(sys, "platform", "win32"), mock.patch.object(dev_store.platform, "machine", return_value="AMD64"), \
+                contextlib.redirect_stdout(io.StringIO()):
+            try:
+                return dev_store.backend_binary(SimpleNamespace(backend=self.exe)), urlopen
+            except dev_store.Refused as refused:
+                return refused, urlopen
+
+    def test_a_checked_download_is_unpacked_once_and_kept_beside_its_executable(self):
+        body = self.zipped({dev_store.BACKEND_EXE: b"backend"})
+        exe, urlopen = self.fetch(body)
+        self.assertEqual((exe, exe.read_bytes()), (self.exe, b"backend"))
+        urlopen.assert_called_once_with(dev_store.BACKEND_URL, timeout=600)
+        self.assertEqual((self.exe.parent / "download" / dev_store.BACKEND_ZIP).read_bytes(), body)
+        _, again = self.fetch(body)
+        again.assert_not_called()
+
+    def test_a_download_with_another_digest_is_deleted_and_nothing_is_unpacked(self):
+        refused, _ = self.fetch(self.zipped({dev_store.BACKEND_EXE: b"tampered"}), digest="0" * 64)
+        self.assertIsInstance(refused, dev_store.Refused)
+        self.assertIn("sha256", str(refused))
+        self.assertFalse(self.exe.exists())
+        self.assertFalse((self.exe.parent / "download" / dev_store.BACKEND_ZIP).exists())
+
+    def test_an_archive_holding_anything_but_the_executable_is_refused(self):
+        refused, _ = self.fetch(self.zipped({dev_store.BACKEND_EXE: b"backend", "../escape.exe": b"x"}))
+        self.assertIsInstance(refused, dev_store.Refused)
+        self.assertFalse(self.exe.exists())
+        self.assertFalse((self.tmp / "convex-backend" / "escape.exe").exists())
 
 
 class ProcessCreationTimeTests(unittest.TestCase):
@@ -1036,42 +1061,50 @@ class ProcessCreationTimeTests(unittest.TestCase):
 
 
 class AppImageReplyTests(unittest.TestCase):
-    def test_accepts_the_recorded_positional_app_image_envelope(self):
-        # The lead's recorded envelope was [0, [0, 0, "{\"built_against\":…"]].
-        # IMAGE keeps that envelope, with a complete minimal image string in place of the omitted contents.
-        with mock.patch.object(dev_store, "request", return_value=(200, IMAGE, {})) as request, \
+    """wait_for_image reads app_image through Convex's HTTP API: the row, or null until the first emit."""
+
+    @staticmethod
+    def reply(value, status=200):
+        return status, json.dumps({"status": "success", "value": value, "logLines": []}, ensure_ascii=False)
+
+    def test_accepts_the_row_as_convex_sends_it_with_its_numbers_as_floats(self):
+        with mock.patch.object(dev_store, "request", return_value=self.reply(floats(IMAGE))) as request, \
                 mock.patch.object(time, "monotonic", side_effect=[0, dev_store.IMAGE_SECONDS + 1]), \
                 mock.patch.object(time, "sleep"):
             dev_store.wait_for_image(SERVER, "capsuleer-dev")
-        request.assert_called_once_with(SERVER, "/v1/database/capsuleer-dev/call/app_image", [])
+        request.assert_called_once_with(SERVER, "/api/query", {"path": "store:app_image", "args": [{}], "format": "json"},
+                                        key=None)
 
-    def test_positional_none_waits_until_a_positional_image_arrives(self):
-        with mock.patch.object(dev_store, "request", side_effect=[(200, "[1, []]", {}), (200, IMAGE, {})]) as request, \
+    def test_null_waits_until_an_image_arrives_and_an_older_one_until_the_revision_asked_for(self):
+        replies = [self.reply(None), self.reply(floats(dict(IMAGE, revision=1))), self.reply(floats(dict(IMAGE, revision=2)))]
+        with mock.patch.object(dev_store, "request", side_effect=replies) as request, \
                 mock.patch.object(time, "monotonic", return_value=0), \
                 mock.patch.object(time, "sleep") as sleep:
-            dev_store.wait_for_image(SERVER, "capsuleer-dev")
-        self.assertEqual(request.call_count, 2)
-        sleep.assert_called_once_with(1)
+            dev_store.wait_for_image(SERVER, "capsuleer-dev", min_revision=2)
+        self.assertEqual(request.call_count, 3)
+        self.assertEqual(sleep.call_args_list, [mock.call(1), mock.call(1)])
 
-    def test_accepts_the_u64_revision_boundary_and_unicode_image_text(self):
-        body = json.dumps([0, [0, 2 ** 64 - 1, '{"title":"CAS — café"}']], ensure_ascii=False)
-        with mock.patch.object(dev_store, "request", return_value=(200, body, {})), \
+    def test_accepts_a_large_revision_and_unicode_image_text(self):
+        body = self.reply({"singleton": 0.0, "revision": float(2 ** 53), "image": '{"title":"CAS — café"}'})
+        with mock.patch.object(dev_store, "request", return_value=body), \
                 mock.patch.object(time, "sleep", side_effect=AssertionError("image was not recognised")):
             dev_store.wait_for_image(SERVER, "capsuleer-dev")
 
     def test_malformed_replies_are_refused_without_retrying_or_echoing_the_body(self):
         invalid = [
-            None, {}, {"some": {"singleton": 0, "revision": 0, "image": "private-body-placeholder"}}, {"none": []},
-            [], [0], [0, [0, 0, "image"], "extra"], [2, []], [False, [0, 0, "image"]], [0.0, [0, 0, "image"]],
-            [True, []], [1.0, []], [1, None], [1, [0]],
-            [0, {"singleton": 0, "revision": 0, "image": "image"}], [0, None], [0, []], [0, [0, "image"]],
-            [0, [0, 0, "image", "extra"]], [0, [False, 0, "image"]], [0, [0.0, 0, "image"]], [0, [1, 0, "image"]],
-            [0, [0, -1, "image"]], [0, [0, 1.5, "image"]], [0, [0, True, "image"]], [0, [0, 2 ** 64, "image"]],
-            [0, [0, "0", "image"]], [0, [0, 0, None]], [0, [0, 0, {}]], [0, [0, 0, ["image"]]],
+            {}, [], "image", {"some": {"singleton": 0, "revision": 0, "image": "private-body-placeholder"}},
+            {"singleton": 0, "revision": -1.0, "image": "image"}, {"singleton": 0, "revision": 1.5, "image": "image"},
+            {"singleton": 0, "revision": True, "image": "image"}, {"singleton": 0, "revision": float(2 ** 64), "image": "image"},
+            {"singleton": 0, "revision": "0", "image": "image"}, {"singleton": 0, "revision": 0.0, "image": None},
+            {"singleton": 0, "revision": 0.0, "image": {}}, {"singleton": 0, "revision": 0.0},
         ]
-        for body in [json.dumps(value) for value in invalid] + ["not JSON: private-body-placeholder"]:
+        bodies = [self.reply(value) for value in invalid] + [
+            (200, "not JSON: private-body-placeholder"), (200, json.dumps({"value": "private-body-placeholder"})),
+            (560, json.dumps({"status": "error", "errorMessage": "Server Error", "errorData": None})),
+            (500, json.dumps({"code": "InternalServerError", "message": "private-body-placeholder"}))]
+        for body in bodies:
             with self.subTest(body=body), \
-                    mock.patch.object(dev_store, "request", return_value=(200, body, {})) as request, \
+                    mock.patch.object(dev_store, "request", return_value=body) as request, \
                     mock.patch.object(time, "monotonic", return_value=0), \
                     mock.patch.object(time, "sleep", side_effect=AssertionError("malformed reply was retried")):
                 with self.assertRaises(dev_store.Refused) as refused:

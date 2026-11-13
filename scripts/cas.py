@@ -3,8 +3,9 @@
 """Start CAS's local store and Vite server hidden, or stop the processes recorded in temp/cas.
 
 Run with the validation venv's Python: python -B scripts/cas.py [--stop].
-The database and saved values survive a stop. Logs and process identities live in --data-dir.
-No browser is opened. Dependencies and the runtime must be built before starting.
+The store is a self-hosted Convex backend that scripts/dev_store.py fetches, starts, deploys and loads with CAS on its
+first run. The store and saved values survive a stop. Logs, keys and process identities live in --data-dir.
+No browser is opened. The app's dependencies must be installed (npm ci) before starting.
 """
 import contextlib
 import json
@@ -29,8 +30,8 @@ def parse_args(argv):
     parser.add_argument("--app-port", type=dev_store._port, default=5173)
     args = parser.parse_args(argv)
     args.data_dir = args.data_dir.resolve()
-    if args.port == args.app_port:
-        parser.error("the store and app ports must differ")
+    if args.app_port in (args.port, args.port + 1):
+        parser.error("the app port must differ from the store's port and the next one (its HTTP actions)")
     return args
 
 
@@ -88,7 +89,7 @@ def preflight(args, record):
         raise dev_store.Refused(f"our app PID {record['pid']} is not answering; use --stop before restarting")
     if not app_up:
         free_port(args.app_port)
-    store = dev_store.read_state(args.data_dir).get("standalone") if args.data_dir.exists() else None
+    store = dev_store.read_state(args.data_dir).get("backend") if args.data_dir.exists() else None
     store_owned = matches(store)
     if store_owned and store.get("port") != args.port:
         raise dev_store.Refused(f"our store is recorded on port {store.get('port')}; use --stop before changing ports")
@@ -99,6 +100,8 @@ def preflight(args, record):
         raise dev_store.Refused("our store is not answering; use --stop before restarting")
     if not store_up:
         free_port(args.port)
+        # The backend's HTTP actions listen on the next port.
+        free_port(args.port + 1)
     return app_owned, store_up
 
 
@@ -117,7 +120,7 @@ def build_runtime(data):
 
 def store_args(args):
     return ["--port", str(args.port), "--db", args.db, "--profile", args.profile,
-            "--data-dir", str(args.data_dir), "--standalone", str(args.standalone), "--cli", str(args.cli)]
+            "--data-dir", str(args.data_dir), "--backend", str(args.backend)]
 
 
 def stop(args, record):

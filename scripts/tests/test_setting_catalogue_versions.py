@@ -116,7 +116,7 @@ class ShippedCatalogueTests(unittest.TestCase):
 
 # The core catalogue's content for each shipped version from 2 on. The core changes only with a release (decision
 # revision_writes_rulings Q2), and a store adopts a newer core only when its version is higher than the world's
-# (fork/capsule-store adopt_shipped_core, scripts/dev_store.py core_step), so a change at the same version would never
+# (crates/capsule-store adopt_shipped_core, scripts/dev_store.py core_step), so a change at the same version would never
 # reach an existing store: version 1 gained the layout type, the menu pop-out and dock events and the app_map renderer
 # and type in place after owner's store was built (1 Nov 2026), and his store never saw them. Version 7 gives use its
 # batch_approval (decision use_each_batch_approval), which PR 464 first added at version 6.

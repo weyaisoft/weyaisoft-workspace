@@ -1,7 +1,7 @@
 # trace: BRN-0007 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0021 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0030 BRN-0038 BRN-0039 REQ-0025 REQ-0026 ARC-0014 IMP-0010 TST-0008
 """scripts/cas.py starts the local store and the app's Vite dev server with one command (#1884).
 
-The live run needs Fork and is the lead's. These tests drive the script against fakes: `dev_store.main`
+The live run is checked by hand (the handover of #563 records it). These tests drive the script against fakes: `dev_store.main`
 (the store), `dev_store.request` (the script's one HTTP call, answering only where something listens),
 `dev_store.process_creation_time` (the app server's identity) and `subprocess.Popen`/`subprocess.run`
 (every child). `cas.free_port` also uses the fake host; only the real-bind test touches an ephemeral
@@ -95,18 +95,18 @@ class FakeHost:
             data = Path(argv[argv.index("--data-dir") + 1])
             if (data / "dev-store.json").exists():
                 state = cas.dev_store.read_state(data)
-                state["standalone"] = None
+                state["backend"] = None
                 cas.dev_store.write_state(data, state)
         else:
             self.store_up = True
             # Match dev_store.main's persistent ownership record, so CAS can distinguish this
-            # standalone from a foreign listener when it preflights a second start.
+            # backend from a foreign listener when it preflights a second start.
             data = Path(argv[argv.index("--data-dir") + 1])
             data.mkdir(parents=True, exist_ok=True)
             self.creation_times[4000] = 4000000
             self.alive.add(4000)
-            cas.dev_store.write_state(data, {"standalone": {"pid": 4000, "creation_time": 4000000,
-                                                         "port": STORE_PORT}, "databases": {}})
+            cas.dev_store.write_state(data, {"backend": {"pid": 4000, "creation_time": 4000000,
+                                                      "port": STORE_PORT, "db": "capsuleer-dev"}, "databases": {}})
         return 0
 
     def popen(self, args, **kwargs):
@@ -378,6 +378,11 @@ class CasTests(unittest.TestCase):
         self.assertEqual(self.host.store_calls, [], "the store was started before the taken port was noticed")
         self.assertEqual(self.host.children, [])
 
+    def test_the_app_port_cannot_be_the_stores_or_the_next_one(self):
+        for port in (STORE_PORT, STORE_PORT + 1):
+            with self.subTest(port=port), contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+                cas.parse_args(["--port", str(STORE_PORT), "--app-port", str(port)])
+
     def test_a_failed_store_start_starts_no_app(self):
         self.host.store_code = 1
         code, out, err = self.main()
@@ -401,7 +406,8 @@ class CasTests(unittest.TestCase):
         self.assertEqual(self.host.children, [])
 
     def test_a_non_http_listener_is_refused_before_starting_anything(self):
-        for port in (APP_PORT, STORE_PORT):
+        # The store's backend also takes the next port, for its HTTP actions.
+        for port in (APP_PORT, STORE_PORT, STORE_PORT + 1):
             with self.subTest(port=port):
                 self.host.blocked_ports = {port}
                 code, out, err = self.main()
@@ -503,7 +509,7 @@ class CasTests(unittest.TestCase):
                 code, out, err = self.main("--stop")
                 self.assertEqual(code, 0, err)
                 self.assertFalse((self.data / "cas.json").exists())
-                self.assertIsNone(cas.dev_store.read_state(self.data)["standalone"])
+                self.assertIsNone(cas.dev_store.read_state(self.data)["backend"])
                 self.assertEqual(self.host.stopped, [])
                 self.assertEqual(self.main()[0], 0)
 
