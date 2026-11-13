@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 78,
+  "revision": 79,
   "document": "implementation_plan",
   "status": "accepted",
   "title": "Implementation Plan",
@@ -29830,11 +29830,11 @@
     },
     {
       "id": "IMP-0086",
-      "revision": 1,
+      "revision": 2,
       "kind": "task",
       "title": "Review 14 step 6: passkey storage, flows and endpoints on both adapters, and SQLite schema version 2",
       "description": "Builds: ARC-0073, ARC-0075, ARC-0076, ARC-0077 and ARC-0078 (review 14 section 3). The config rows and the publicConfig field, the sealed challenge cookie, the passkeys table on the in-memory adapter, the Convex component and the SQLite adapter with SCHEMA_VERSION 2 and its migration step, the new contract cases, the passkey flow family and reverifyWithPasskey, the last-method rule, the cleanup, the events and the webhook slot, the endpoints, the passkey_signin bucket and the admin route. Build order (review 14 section 5, BRN-0099): IMP-0081 to IMP-0092 in that order; IMP-0081, IMP-0082 and IMP-0083 do not depend on each other and are built at once (ruling 6). Depends on: IMP-0085, IMP-0081. Paths it may change: packages/core/src/** except src/providers/** and src/hub/**, packages/core/test/**, packages/convex/src/**, packages/convex/test/**, packages/server/src/storage/**, packages/server/test/storage/**, docs/reference/** (the generated reference), docs/security-model.md. Done when: pnpm test:core for the folders it changes (storage, passkeys, handler, selfservice, admin, config, public-config, cookies, revoke, reverify), pnpm test:convex and pnpm test:server test/storage pass, including runStorageContract on all three adapters and a version 1 file migrated to 2; after pnpm build, node tests/acceptance/exports/check-exports.mjs passes (BRN-0080 ruling 7). Checks are the export check and the tests that cover what it changes, never the whole workspace's tests (DEC-0011). Role: complex-coding. Review: the stricter review, up to 5 rounds, by an Opus role (decision in agents.json), covering only what this branch changes, security included. Tests it writes: TST-0125, TST-0126.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0001",
         "BRN-0002",
@@ -29990,11 +29990,26 @@
           "review_note": "Read IMP-0081 r2: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "packages/core/src/storage/flows/passkey.ts",
+          "check": "pnpm test:core test/storage test/reverify; pnpm test:convex; pnpm test:server test/storage",
+          "result": "pass"
+        },
+        {
+          "path": "packages/core/src/selfservice/passkeys.ts",
+          "check": "pnpm test:core",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
           "summary": "Added in records pass 23 from .design/evo-auth-spec-review-14.md (master eba9580). The lead accepted it on the author's ruling in review 14 (DEC-0001) and the owner's direction (DEC-0012)."
+        },
+        {
+          "revision": 2,
+          "summary": "Marked implemented, built in two stages on 2026-11-13. Stage 1, storage (branch head 687a0b0, merged as 5adf345): the passkeys table and its operations on the in-memory adapter, the Convex component and SQLite with SCHEMA_VERSION 2; reviewer A reviewed it as security work and fixed nothing. Stage 2, endpoints (branch head 33304b7, merged as 97382d8): reviewer A answered Clean. The lead read flows/passkey.ts, ways-in.ts, the reverify and migration changes, passkeys/ceremony.ts and the register, sign-in and reverify routes. On the merged result, by the lead: after stage 1, pnpm test:core test/storage test/reverify test/config test/public-config test/audit, 22 files and 719 tests passed; pnpm test:convex, 21 files and 257 passed; pnpm test:server test/storage test/cli, 12 files, 200 passed and 1 skipped (the 0600 file-mode test, which does not run on Windows); pnpm test:react test/provider, 5 files and 175 passed; after stage 2, pnpm test:core, 137 files, 3891 passed and 1 skipped (the signing pipeline and the cookie jar changed, so the whole core project ran); pnpm test:server test/server, 2 files and 13 passed; pnpm check:docs and the export check, each exit 0. As built, where it differs from ARC-0077 and ARC-0078 (review 14 sections 7, 8 and 9): the routes are GET and POST only with ids in the body: POST /passkeys/register/options and /register/verify, /passkeys/signin/options and /signin/verify, /passkeys/reverify/options and /reverify/verify, GET /passkeys, POST /passkeys/rename with { id, name }, POST /passkeys/remove with { id }, and POST /admin/user/passkeys/remove with { userId, passkeyId }; there is no PATCH, DELETE or id in a path. The counter rule is WebAuthn Level 3 section 7.2's: once the stored counter is non-zero a returned value that is not greater, 0 included, is refused. A user holds at most 20 passkeys. Sign-in requires the user handle; reverify accepts a missing one. A name with a control character is refused by name. Removing does not use up the reverification; renaming records no event. Register options already ask for a recent reverification and refuse a 21st passkey. Three refusals a person can act on answer 400 invalid_request with a reason member: passkey_name, passkey_exists and passkey_limit; every other failed ceremony is the generic invalid_request, logged as passkey.<code>. The challenge cookie is sealed with the sign-in flow key under the passkey cookie's own name. Sign-in commits through the signing pipeline as a new kind, passkey_sign_in (pipeline/issue.ts), and the proxy forwards the passkey cookie (proxy/index.ts); both are outside the task's listed paths and were reviewed with the rest. rp.name is the rpId, since there is no app-name setting; user.name is the first account's login, then the display name, then the user id. No name was added to a package's root; on core's ./storage the export check lets through PasskeyDoc, PasskeyFields, PasskeyEntry, PasskeyKey, AddPasskeyOutcome, PasskeySignInOutcome, RenamePasskeyOutcome, RemovePasskeyOutcome and ReverifyWithPasskeyOutcome. Triage, logged and not fixed: (1) the last-way-in rule counts passkeys even when passkeys.enabled is false, so a user who unlinked their only account while passkeys were on has no way in if the operator turns passkeys off; (2) isPasskeyName accepts invisible formatting characters such as U+202E and zero-width spaces, which can make a name display misleadingly in the user's own list; (3) listPasskeys reads up to 100 rows though the cap is 20; (4) docs/configuration.md line 39 lists the rate-limit buckets by hand and does not name passkey_signin. Not checked: no real browser or authenticator (the tests use a software P-256 authenticator through the handler on the in-memory adapter; the three-browser cases are IMP-0087's and the owner's check is TST-0136); RS256 is driven only at the verifier, not through a route; the routes were not run on the Convex or SQLite adapters, which pass every path under basePath to core."
         }
       ]
     },
@@ -30127,8 +30142,8 @@
         {
           "id": "IMP-0086",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read IMP-0086 r1: IMP-0086 is built before this task."
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0086 r2: status moved to implemented with evidence, contract unchanged. No change needed here."
         },
         {
           "id": "IMP-0084",
@@ -30297,8 +30312,8 @@
         {
           "id": "IMP-0086",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read IMP-0086 r1: IMP-0086 is built before this task."
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0086 r2: status moved to implemented with evidence, contract unchanged. No change needed here."
         },
         {
           "id": "IMP-0081",
@@ -31330,11 +31345,11 @@
     },
     {
       "id": "TST-0125",
-      "revision": 1,
+      "revision": 2,
       "kind": "automated_test",
       "title": "Passkeys: the table on three adapters, and SQLite version 1 to 2",
       "description": "Layer: the storage contract and the server's migrations. Proves: REQ-0128 and REQ-0132 at the storage layer (ARC-0076). How: run runStorageContract with the new cases on the in-memory adapter, the Convex component and the SQLite adapter; open a version 1 SQLite file holding users and sessions. Passes when: the unique refusal on a repeated credentialIdHash and the reads through both indexes hold on all three; the version 1 file is backed up, migrated to 2 with its rows intact and the passkeys table present. Written by IMP-0086.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0001",
         "BRN-0002",
@@ -31426,25 +31441,35 @@
         {
           "id": "IMP-0086",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read IMP-0086 r1: IMP-0086 writes or builds what this test runs against."
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0086 r2: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "packages/server/test/storage/migration.test.ts",
+          "check": "pnpm test:server test/storage",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
           "summary": "Added in records pass 23 from .design/evo-auth-spec-review-14.md (master eba9580). The lead accepted it on the author's ruling in review 14 (DEC-0001) and the owner's direction (DEC-0012)."
+        },
+        {
+          "revision": 2,
+          "summary": "Marked implemented: written by IMP-0086 stage 1 as the passkey cases of runStorageContract (packages/core/src/testing/contract.ts), run on the in-memory adapter, the Convex component and SQLite, and packages/server/test/storage/migration.test.ts, which migrates a real version 1 file with data in it to version 2; ran on the merged result by the lead, in the runs recorded on IMP-0086."
         }
       ]
     },
     {
       "id": "TST-0126",
-      "revision": 1,
+      "revision": 2,
       "kind": "automated_test",
       "title": "Passkeys: flows and endpoints",
       "description": "Layer: core's handler on the in-memory adapter, and the Convex component. Proves: REQ-0128 to REQ-0133 (ARC-0073, ARC-0075, ARC-0077, ARC-0078). How: drive each route with a software authenticator: register with and without a recent reverification and twice on one reverification; sign in; replay a challenge, use one past 120 s, of another purpose or another session; return a user handle of another user; regress the counter, and pass a counter of 0; sign in as a banned and a deleted user; reverify with the user's own and another user's passkey; rename; remove with and without a recent reverification; remove the last method and unlink the last account with a passkey left; fill passkey_signin; remove as an admin; read the auth events, the webhook slot and onUserUpdated; send PATCH and DELETE without Origin. Passes when: each refusal is the generic one and writes nothing, the counter rule logs passkey.counter_regressed, reverification stamps lastVerifiedAt through reverify.ts, the last method is refused, the events and one user.updated each are written while onUserUpdated stays silent, and the admin's removal names the admin. Written by IMP-0086.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0001",
         "BRN-0002",
@@ -31560,15 +31585,25 @@
         {
           "id": "IMP-0086",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read IMP-0086 r1: IMP-0086 writes or builds what this test runs against."
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0086 r2: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "packages/core/test/passkeys/routes.test.ts",
+          "check": "pnpm test:core",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
           "summary": "Added in records pass 23 from .design/evo-auth-spec-review-14.md (master eba9580). The lead accepted it on the author's ruling in review 14 (DEC-0001) and the owner's direction (DEC-0012)."
+        },
+        {
+          "revision": 2,
+          "summary": "Marked implemented: written by IMP-0086 as packages/core/test/passkeys/routes.test.ts and ceremony.test.ts (stage 2) and the passkey cases of the storage contract and the reverify and webhook-slot tests (stage 1); the routes are driven with a software P-256 authenticator through the handler on the in-memory adapter; ran on the merged result by the lead, in the runs recorded on IMP-0086. The item's PATCH and DELETE case does not apply: the routes are POST only (review 14 section 7 ruling 3). The routes are not driven on the Convex component."
         }
       ]
     },
