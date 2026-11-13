@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 61,
+  "revision": 62,
   "document": "implementation_plan",
   "status": "accepted",
   "title": "Implementation Plan",
@@ -26746,11 +26746,11 @@
     },
     {
       "id": "IMP-0075",
-      "revision": 1,
+      "revision": 2,
       "kind": "task",
       "title": "Phase 2 T3: schema versions, migrations and backup",
       "description": "Builds: ARC-0061 (review 13 section 4 with section 17 D). user_version, the ordered migration list, the backup copy outside any transaction, BEGIN EXCLUSIVE with the recheck, the refusal of a newer file, and backup <dest> with its refusal of an existing target; the command-line wiring is T6's. Build order (review 13 section 15 and section 17's lead note), after the shared sign-in server (IMP-0066 to IMP-0070, all merged): IMP-0072, then T1 to T8 as IMP-0073 to IMP-0080. Depends on: IMP-0073. Paths it may change: packages/server/src/** (except src/cli/**), packages/server/test/**. Done when: pnpm test:server passes (TST-0113); after pnpm build, node tests/acceptance/exports/check-exports.mjs passes (BRN-0080 ruling 7); pnpm lint and pnpm check:lint pass. Role: complex-coding. Review: the standard review, up to 3 rounds, by an Opus role (decision in agents.json, since it is storage integrity), covering only what this branch changes. Tests it writes: TST-0113.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0001",
         "BRN-0002",
@@ -26840,11 +26840,26 @@
           "review_note": "Read IMP-0073 r3: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "packages/server/src/storage/migrations.ts",
+          "check": "pnpm test:server",
+          "result": "pass"
+        },
+        {
+          "path": "packages/server/src/storage/migrate.ts",
+          "check": "pnpm test:server",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
           "summary": "Added in records pass 20 from .design/evo-auth-spec-review-13.md (master 06d9d50, section 17 at 6b0177d). The lead accepted it on the author's ruling in review 13 (DEC-0001), phase 2 being part of the build spec the owner asked to have built."
+        },
+        {
+          "revision": 2,
+          "summary": "Marked implemented (branch commit 16ae0a4, merged on 2026-11-13): the review passed its first round with no findings; pnpm test:server exited 0 on the merged result (131 passed, 1 skipped). As built: migrations.ts holds the step type, the empty production list and indexedFieldStep(table, field); migrate.ts holds migrate(options) returning current, migrated (with the backup's file name) or refused; the adapter settles the version by reading only, before any pragma that writes; the backup is <file>.pre-v<N>-<UTC timestamp>.bak (for example 20261113T104512Z), created empty with an exclusive create and filled by VACUUM INTO, moving to -2, -3 when a name is taken; when BEGIN EXCLUSIVE cannot get the lock, or the recheck finds another version, the open fails or decides again and the copy just made is removed; backup(dest) runs through the queue and refuses an existing destination. Measured on SQLite 3.53.1: VACUUM INTO accepts an empty existing target and refuses a non-empty one. The timestamp's form is not yet in the server guide (IMP-0080)."
         }
       ]
     },
@@ -27210,8 +27225,8 @@
         {
           "id": "IMP-0075",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read IMP-0075 r1: IMP-0075 built migrations and backup."
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0075 r2: status moved to implemented with evidence, contract unchanged. No change needed here."
         },
         {
           "id": "IMP-0076",
@@ -27992,11 +28007,11 @@
     },
     {
       "id": "TST-0113",
-      "revision": 1,
+      "revision": 2,
       "kind": "automated_test",
       "title": "Server: migrations, refusal of a newer file, and backup",
       "description": "Layer: server package. Proves: REQ-0116 (ARC-0061). How: with a test migration list, open a file at an older version; open one at a newer version; start a command-line write between the backup copy and the migration; run backup to a new path while another connection holds an uncommitted write, then to the same path again; open the copy. Passes when: the older file gets <file>.pre-v<N>-<timestamp>.bak first and then the new version with its rows intact, the steps applied once under BEGIN EXCLUSIVE after the recheck; the newer file is refused naming both versions and is unchanged; the backup holds the committed rows only, the second backup is refused, and the copy opens in WAL with the same version. Written by IMP-0075.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0001",
         "BRN-0002",
@@ -28076,15 +28091,25 @@
         {
           "id": "IMP-0075",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read IMP-0075 r1: IMP-0075 builds it."
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0075 r2: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "packages/server/test/storage/migration.test.ts",
+          "check": "pnpm test:server",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
           "summary": "Added in records pass 20 from .design/evo-auth-spec-review-13.md (master 06d9d50, section 17 at 6b0177d). The lead accepted it on the author's ruling in review 13 (DEC-0001), phase 2 being part of the build spec the owner asked to have built."
+        },
+        {
+          "revision": 2,
+          "summary": "Marked implemented: written by IMP-0075; migrating an older file after its backup, the refusal of a newer file unchanged, the recheck under BEGIN EXCLUSIVE and backup ran in pnpm test:server, exit 0 on the merged result."
         }
       ]
     },
