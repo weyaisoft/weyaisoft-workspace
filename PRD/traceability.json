@@ -579,7 +579,7 @@
           "review_note": "Mapped when the file was added; reviewed against revision 4."
         }
       ],
-      "reviewed_sha256": "9a3421f4daa83569b5b162a7a079c56ff60cd99963b7ddd2e1be83158f0165d7"
+      "reviewed_sha256": "3bacc1cba04ed1dea9c23df557dc0b13d091a62053014d535c10edf5e469ab1a"
     },
     {
       "path": ".design/evo-auth-spec-review-12.md",
@@ -8499,7 +8499,7 @@
           "review_note": "Status moved to implemented with evidence; contract unchanged"
         }
       ],
-      "reviewed_sha256": "4e6f5475b5e4ee80ddb29c30f3a07edb7d309d06f53c09ca7bb9cb84f405e14e"
+      "reviewed_sha256": "dd57a0bd7b260e7fe33dcafa72dfae42b42c344847891c2cec050aa931bef7bd"
     },
     {
       "path": "docs/troubleshooting.md",
