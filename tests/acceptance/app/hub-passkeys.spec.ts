@@ -95,20 +95,21 @@ function rerunRequest(): { readonly url: string; readonly verifier: string; read
   return { url: url.href, verifier, state };
 }
 
-/** Answers the client's callback in the page itself and resolves with the address the hub sent the browser to. */
-async function catchCallback(page: Page): Promise<() => Promise<URL>> {
-  let reached: (url: URL) => void = () => undefined;
-  const caught = new Promise<URL>((resolve) => {
-    reached = resolve;
+/**
+ * Resolves with the next address the hub sends the browser to at the client's callback. The hub reaches it by a
+ * redirect, which a route cannot intercept in every engine, so the request is watched instead. The app's callback then
+ * refuses it before any use of the code, since this browser holds no flow cookie of the app's, so the code is left for
+ * the test to redeem.
+ */
+function nextCallback(page: Page): Promise<URL> {
+  return new Promise<URL>((resolve) => {
+    const seen = (request: import("@playwright/test").Request): void => {
+      if (!request.url().startsWith(`${APP_HUB_CALLBACK}?`)) return;
+      page.off("request", seen);
+      resolve(new URL(request.url()));
+    };
+    page.on("request", seen);
   });
-  await page.route(
-    (url) => url.href.startsWith(`${APP_HUB_CALLBACK}?`),
-    async (route) => {
-      reached(new URL(route.request().url()));
-      await route.fulfill({ status: 200, contentType: "text/plain", body: "callback reached" });
-    },
-  );
-  return () => caught;
 }
 
 /** Redeems a code at the hub's token endpoint as the client would, and returns the id_token's claims. */
@@ -167,13 +168,12 @@ test("a passkey-only hub user re-confirms for a client with a fresh auth_time, a
   allowRefusals(guards);
   const user = fakeUser(9602);
   const credential = await passkeyOnlyAtHub(page, hub, user);
-  const reached = await catchCallback(page);
-
   // The client asks for a re-confirmation: the hub's sign-in page confirms with the passkey by itself and goes back.
   const first = rerunRequest();
   const before = Math.floor(Date.now() / 1000);
+  const reached = nextCallback(page);
   await page.goto(first.url);
-  const answered = await reached();
+  const answered = await reached;
   expect(answered.searchParams.get("state")).toBe(first.state);
   const code = answered.searchParams.get("code");
   expect(code, `the hub answered ${answered.search}`).not.toBeNull();
@@ -181,12 +181,13 @@ test("a passkey-only hub user re-confirms for a client with a fresh auth_time, a
   expect(typeof claims["auth_time"]).toBe("number");
   expect(claims["auth_time"] as number).toBeGreaterThanOrEqual(before);
   expect((await context.credentials.get({ id: credential.id }))[0]?.signCount).toBeGreaterThan(credential.signCount);
+  // The app's own callback, without a sign-in of its own in this browser, refused the visit; its page has loaded.
+  await page.waitForURL((url) => url.origin === APP_ORIGIN, { timeout: 60_000 });
+  await settle(page);
 
   // A second request whose prompt is cancelled: the device no longer offers the passkey, which the browser reports as a
   // cancel. The page stays with Try again and Cancel and no refusal line; Cancel goes back, and the client gets
   // login_required.
-  await page.unrouteAll({ behavior: "wait" });
-  const reachedAgain = await catchCallback(page);
   await context.credentials.delete(credential.id);
   const second = rerunRequest();
   await page.goto(second.url);
@@ -195,8 +196,9 @@ test("a passkey-only hub user re-confirms for a client with a fresh auth_time, a
   await expect(page.getByRole("button", { name: "Try again" })).toBeVisible({ timeout: 30_000 });
   await expect(page.getByRole("alert")).toHaveCount(0);
   await shot(page, browserName, "hub-confirm-cancelled.png");
+  const reachedAgain = nextCallback(page);
   await page.getByRole("button", { name: "Cancel", exact: true }).click();
-  const refused = await reachedAgain();
+  const refused = await reachedAgain;
   expect(refused.searchParams.get("error")).toBe("login_required");
   expect(refused.searchParams.get("state")).toBe(second.state);
   expect(refused.searchParams.has("code")).toBe(false);
