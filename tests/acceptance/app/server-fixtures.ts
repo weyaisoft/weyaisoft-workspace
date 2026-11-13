@@ -160,7 +160,8 @@ export function userRow(page: Page, name: string): Locator {
  */
 export async function untilUsersPage(page: Page, holds: () => Promise<boolean>, message: string): Promise<void> {
   if (new URL(page.url()).pathname !== "/users") await page.goto("/users");
-  await expect(page.getByRole("heading", { name: "Users" })).toBeVisible();
+  // Exact: the empty table's own heading, "No users yet", also holds the word.
+  await expect(page.getByRole("heading", { name: "Users", exact: true })).toBeVisible();
   await settle(page);
   await expect
     .poll(
