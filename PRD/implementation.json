@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 65,
+  "revision": 66,
   "document": "implementation_plan",
   "status": "accepted",
   "title": "Implementation Plan",
@@ -26517,8 +26517,8 @@
         {
           "id": "ARC-0058",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Read ARC-0058 r2: the pass 20 choice that createSqliteStorage takes no settings or hooks and createServer supplies them is now marked as accepted by the author; this item was revised in the same pass for its own changes (see its history). Earlier note: ARC-0058 is the package."
+          "reviewed_revision": 3,
+          "review_note": "Read ARC-0058 r3: it now states start() in createServer's result and the root's exports as built. IMP-0073 built the package and its adapter; start() and the export list are IMP-0076's, so its contract is unchanged."
         },
         {
           "id": "ARC-0059",
@@ -26529,8 +26529,8 @@
         {
           "id": "ARC-0060",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Read ARC-0060 r2: a writer past busy_timeout (errcode 5) is answered as plain unavailable, logged as handler.failed, with no Retry-After and no core change; this item was revised in the same pass for its own changes (see its history). Earlier note: ARC-0060 is the adapter."
+          "reviewed_revision": 3,
+          "review_note": "Read ARC-0060 r3: it now records the log events for a busy database, the lt and lte difference from the other adapters, and the opening order, context members and internal operations as built. The records now say what IMP-0073 built, checked against the source on master e154516; its contract is unchanged."
         },
         {
           "id": "ARC-0063",
@@ -26699,8 +26699,8 @@
         {
           "id": "ARC-0062",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read ARC-0062 r1: ARC-0062 is the jobs table, runner and lease."
+          "reviewed_revision": 2,
+          "review_note": "Read ARC-0062 r2: it now records the attempts column, the backoff, the event names, the 10-second look for other processes' jobs, and the lost-lease retake as the author's ruling and not built. The records now say what IMP-0074 built, checked against the source on master e154516; its contract is unchanged."
         },
         {
           "id": "IMP-0073",
@@ -26830,8 +26830,8 @@
         {
           "id": "ARC-0061",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read ARC-0061 r1: ARC-0061 is migrations and backup."
+          "reviewed_revision": 2,
+          "review_note": "Read ARC-0061 r2: it now records the copy's name form and -N suffix, its removal in two cases, migrate run with the server stopped and the measurement that VACUUM INTO accepts an empty target. The records now say what IMP-0075 built, checked against the source on master e154516; its contract is unchanged."
         },
         {
           "id": "IMP-0073",
@@ -26943,8 +26943,8 @@
         {
           "id": "REQ-0119",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0119 r2: trustedProxies entries and the peer address are compared as normalised IP literals, and a busy database is plain unavailable without Retry-After; this item was revised in the same pass for its own changes (see its history). Earlier note: REQ-0119 is the behaviour this builds."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0119 r3: it now states createServer's result with start(), which starts the background work without binding a port. IMP-0076 built start() (merged as 1df9bbb); its contract is unchanged."
         },
         {
           "id": "REQ-0115",
@@ -26955,8 +26955,8 @@
         {
           "id": "ARC-0065",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Read ARC-0065 r2: trustedProxies entries and the peer address are compared as normalised IP literals, and a busy database is plain unavailable; this item was revised in the same pass for its own changes (see its history). Earlier note: ARC-0065 is createServer and the glue."
+          "reviewed_revision": 3,
+          "review_note": "Read ARC-0065 r3: it now states start(), close() and the as-built createServer rules. The records now say what IMP-0076 built, checked against the source on master e154516; its contract is unchanged."
         },
         {
           "id": "IMP-0073",
@@ -27095,8 +27095,8 @@
         {
           "id": "REQ-0118",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0118 r2: user.updated now also covers ban, unban, link and unlink (onUserUpdated unchanged), and verifyWebhook checks the signature over the raw body bytes before parsing; this item was revised in the same pass for its own changes (see its history). Earlier note: REQ-0118 is the behaviour this builds."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0118 r3: it now records the as-built delivery rules: failed at the first failed attempt at or after 72 hours, one-at-a-time sends, redelivery of a failed row only, the secret's exact 32 bytes, the delivery id form and revoke-all sending user.updated. The records now say what IMP-0077 built across its two stages, checked against the source on master e154516; its contract is unchanged."
         },
         {
           "id": "REQ-0024",
@@ -27107,8 +27107,8 @@
         {
           "id": "ARC-0064",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Read ARC-0064 r2: one rule for user.updated (ban, unban, link and unlink included), command-line writes create delivery rows but never deliver them, and verifyWebhook checks the signature before parsing; this item was revised in the same pass for its own changes (see its history). Earlier note: ARC-0064 is the webhooks design."
+          "reviewed_revision": 3,
+          "review_note": "Read ARC-0064 r3: it now records the as-built webhook rules: the 72-hour rule, ordering, redelivery, ids, secrets, revoke-all and the exports. The records now say what IMP-0077 built across its two stages, checked against the source on master e154516; its contract is unchanged."
         },
         {
           "id": "IMP-0076",
@@ -27257,8 +27257,8 @@
         {
           "id": "REQ-0121",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0121 r1: REQ-0121 is the command line."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0121 r2: records pass 22 and the lead's step at its merge wrote in what phase 2 built; the contract this item depends on is unchanged. No change needed here."
         },
         {
           "id": "REQ-0116",
@@ -27269,8 +27269,8 @@
         {
           "id": "ARC-0067",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Read ARC-0067 r2: a command-line write creates delivery rows but never delivers them, and the options choice is marked as accepted by the author; this item was revised in the same pass for its own changes (see its history). Earlier note: ARC-0067 is the command line design."
+          "reviewed_revision": 4,
+          "review_note": "Read ARC-0067 r4: records pass 22 and the lead's step at its merge wrote in what phase 2 built; the contract this item depends on is unchanged. No change needed here."
         },
         {
           "id": "IMP-0075",
@@ -27445,8 +27445,8 @@
         {
           "id": "REQ-0118",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0118 r2: user.updated now also covers ban, unban, link and unlink (onUserUpdated unchanged), and verifyWebhook checks the signature over the raw body bytes before parsing; nothing this item says is affected, so it needs no change. Earlier note: REQ-0118's webhooks are received here."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0118 r3: records pass 22 and the lead's step at its merge wrote in what phase 2 built; the contract this item depends on is unchanged. No change needed here."
         },
         {
           "id": "REQ-0120",
@@ -27589,14 +27589,14 @@
         {
           "id": "REQ-0123",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0123 r1: REQ-0123 is running it for real."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0123 r2: records pass 22 and the lead's step at its merge wrote in what phase 2 built; the contract this item depends on is unchanged. No change needed here."
         },
         {
           "id": "ARC-0069",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read ARC-0069 r1: ARC-0069 is the deployment and guide."
+          "reviewed_revision": 2,
+          "review_note": "Read ARC-0069 r2: records pass 22 and the lead's step at its merge wrote in what phase 2 built; the contract this item depends on is unchanged. No change needed here."
         },
         {
           "id": "IMP-0078",
@@ -27944,8 +27944,8 @@
         {
           "id": "REQ-0119",
           "relation": "verifies",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0119 r2: trustedProxies entries and the peer address are compared as normalised IP literals, and a busy database is plain unavailable without Retry-After; this item was revised in the same pass for its own changes (see its history). Earlier note: REQ-0119's busy answer."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0119 r3: it now states createServer's result with start(), which starts the background work without binding a port. The busy-writer rule it checks (plain unavailable, no Retry-After) and the listen rules are unchanged."
         },
         {
           "id": "IMP-0073",
@@ -28391,8 +28391,8 @@
         {
           "id": "REQ-0118",
           "relation": "verifies",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0118 r2: user.updated now also covers ban, unban, link and unlink (onUserUpdated unchanged), and verifyWebhook checks the signature over the raw body bytes before parsing; this item was revised in the same pass for its own changes (see its history). Earlier note: REQ-0118 is the behaviour."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0118 r3: it now records the as-built delivery rules: failed at the first failed attempt at or after 72 hours, one-at-a-time sends, redelivery of a failed row only, the secret's exact 32 bytes, the delivery id form and revoke-all sending user.updated. The events, payload, headers, signature and refusals it checks are unchanged; revoke-all sending user.updated is added to the requirement's list."
         },
         {
           "id": "IMP-0077",
@@ -28513,8 +28513,8 @@
         {
           "id": "REQ-0118",
           "relation": "verifies",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0118 r2: user.updated now also covers ban, unban, link and unlink (onUserUpdated unchanged), and verifyWebhook checks the signature over the raw body bytes before parsing; nothing this item says is affected, so it needs no change. Earlier note: REQ-0118 is the behaviour."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0118 r3: it now records the as-built delivery rules: failed at the first failed attempt at or after 72 hours, one-at-a-time sends, redelivery of a failed row only, the secret's exact 32 bytes, the delivery id form and revoke-all sending user.updated. The give-up rule is now stated as the first failed attempt at or after 72 hours; the cases it runs are not changed by this pass."
         },
         {
           "id": "IMP-0077",
@@ -28626,8 +28626,8 @@
         {
           "id": "REQ-0119",
           "relation": "verifies",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0119 r2: trustedProxies entries and the peer address are compared as normalised IP literals, and a busy database is plain unavailable without Retry-After; this item was revised in the same pass for its own changes (see its history). Earlier note: REQ-0119 is the behaviour."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0119 r3: it now states createServer's result with start(), which starts the background work without binding a port. The listen rules, client address and close() it checks are unchanged; start() is added to the result."
         },
         {
           "id": "IMP-0076",
@@ -28746,14 +28746,14 @@
         {
           "id": "REQ-0121",
           "relation": "verifies",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0121 r1: REQ-0121 is the command line."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0121 r2: records pass 22 and the lead's step at its merge wrote in what phase 2 built; the contract this item depends on is unchanged. No change needed here."
         },
         {
           "id": "REQ-0123",
           "relation": "verifies",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0123 r1: REQ-0123's SIGTERM behaviour."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0123 r2: records pass 22 and the lead's step at its merge wrote in what phase 2 built; the contract this item depends on is unchanged. No change needed here."
         },
         {
           "id": "IMP-0078",
@@ -28916,8 +28916,8 @@
         {
           "id": "REQ-0118",
           "relation": "verifies",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0118 r2: user.updated now also covers ban, unban, link and unlink (onUserUpdated unchanged), and verifyWebhook checks the signature over the raw body bytes before parsing; nothing this item says is affected, so it needs no change. Earlier note: REQ-0118's webhooks seen by the app."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0118 r3: records pass 22 and the lead's step at its merge wrote in what phase 2 built; the contract this item depends on is unchanged. No change needed here."
         },
         {
           "id": "REQ-0120",
@@ -28942,10 +28942,10 @@
     },
     {
       "id": "TST-0120",
-      "revision": 1,
+      "revision": 2,
       "kind": "user_check",
       "title": "Owner's check of phase 2: the server on the Ubuntu machine, with its users by webhook",
-      "description": "The owner's check of REQ-0124 (review 13 section 15), his own (BRN-0096 ruling 3), run on the Ubuntu machine as section 16 places it; TST-0119 proves the same path on loopback. It signs in with a real GitHub sign-in app for the example's address, which only the owner can create (REQ-0050 item 1), as TST-0106 does for the hub.",
+      "description": "The owner's check of REQ-0124 (review 13 section 15), his own (BRN-0096 ruling 3), run on the Ubuntu machine as section 16 places it; TST-0119 proves the same path on loopback. It signs in with a real GitHub sign-in app for the example's address, which only the owner can create (REQ-0050 item 1), as TST-0106 does for the hub. The server needs Node 26 (>=26.3 <27) and the Ubuntu machine's own Node is v22.22.1 (checked read-only by the lead on 13 November 2026: Ubuntu 26.04.1 LTS, systemd 259), so the lead puts a private Node 26 in the server's own folder when the check is prepared and the unit runs the server on it; the machine's Node is untouched, and the owner sets nothing up (ARC-0069).",
       "status": "accepted",
       "origin_ids": [
         "BRN-0001",
@@ -29024,8 +29024,8 @@
         {
           "id": "REQ-0124",
           "relation": "verifies",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0124 r1: REQ-0124 is the goal this checks."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0124 r2: it now says the check needs a Node 26 on the Ubuntu machine. The check's steps are unchanged; its description now carries the Node 26 point."
         },
         {
           "id": "IMP-0079",
@@ -29051,6 +29051,10 @@
         {
           "revision": 1,
           "summary": "Added in records pass 20 from .design/evo-auth-spec-review-13.md (master 06d9d50, section 17 at 6b0177d). The lead accepted it on the author's ruling in review 13 (DEC-0001), phase 2 being part of the build spec the owner asked to have built."
+        },
+        {
+          "revision": 2,
+          "summary": "Records pass 22 (master e154516): the Ubuntu machine has Node v22.22.1 on its path and the server needs Node >=26.3 <27, so the check needs a Node 26 there; the lead's default is a private copy in the server's own folder, set up by the lead when the check is prepared. The steps are unchanged."
         }
       ],
       "steps": [

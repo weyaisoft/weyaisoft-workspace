@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0002",
-  "revision": 38,
+  "revision": 39,
   "document": "product_requirements",
   "status": "accepted",
   "title": "Product Requirements",
@@ -9264,8 +9264,8 @@
         {
           "id": "BRN-0095",
           "relation": "derives_from",
-          "reviewed_revision": 2,
-          "review_note": "Read BRN-0095 r2: section 18 added: ban, unban, link and unlink send user.updated, a busy database is plain unavailable with no core change, the pass 20 choices are accepted and three refinements are added; nothing this item says is affected, so it needs no change. Earlier note: BRN-0095 is review 13 with section 17; this requirement states the behaviour of the sections it cites."
+          "reviewed_revision": 3,
+          "review_note": "Read BRN-0095 r3: it adds section 19 (start(), and the author's ruling that a lost lease is retaken, recorded as not built under the owner's edge-case rule). This requirement is unaffected by section 19."
         },
         {
           "id": "REQ-0038",
@@ -9347,8 +9347,8 @@
         {
           "id": "BRN-0095",
           "relation": "derives_from",
-          "reviewed_revision": 2,
-          "review_note": "Read BRN-0095 r2: section 18 added: ban, unban, link and unlink send user.updated, a busy database is plain unavailable with no core change, the pass 20 choices are accepted and three refinements are added; nothing this item says is affected, so it needs no change. Earlier note: BRN-0095 is review 13 with section 17; this requirement states the behaviour of the sections it cites."
+          "reviewed_revision": 3,
+          "review_note": "Read BRN-0095 r3: it adds section 19 (start(), and the author's ruling that a lost lease is retaken, recorded as not built under the owner's edge-case rule). This requirement is unaffected by section 19."
         },
         {
           "id": "REQ-0115",
@@ -9425,8 +9425,8 @@
         {
           "id": "BRN-0095",
           "relation": "derives_from",
-          "reviewed_revision": 2,
-          "review_note": "Read BRN-0095 r2: section 18 added: ban, unban, link and unlink send user.updated, a busy database is plain unavailable with no core change, the pass 20 choices are accepted and three refinements are added; nothing this item says is affected, so it needs no change. Earlier note: BRN-0095 is review 13 with section 17; this requirement states the behaviour of the sections it cites."
+          "reviewed_revision": 3,
+          "review_note": "Read BRN-0095 r3: it adds section 19 (start(), and the author's ruling that a lost lease is retaken, recorded as not built under the owner's edge-case rule). The requirement's lease rule (a second server on the file refuses to start) is unchanged; retaking a lost lease is not built."
         },
         {
           "id": "REQ-0115",
@@ -9451,10 +9451,10 @@
     },
     {
       "id": "REQ-0118",
-      "revision": 2,
+      "revision": 3,
       "kind": "requirement",
       "title": "Server: signed webhooks for apps whose database is elsewhere, and in-process hooks kept",
-      "description": "An app whose database is elsewhere learns of user changes through signed webhooks in the Standard Webhooks format (https://www.standardwebhooks.com/), so existing receiver libraries work (review 13 section 7). Events: user.created; user.updated, which fires for every change to a user's row or accounts other than creation and deletion, so name and metadata changes, ban, unban, link and unlink each send it (review 13 section 18 points 1 and 4); user.deleted. No session events. Payload: { \"type\", \"timestamp\" (milliseconds), \"data\": { \"user\": <AuthApiUser> } }, and for user.deleted \"data\": { \"id\" }; a receiver keeps the row with the highest user.updatedAt. Headers: webhook-id (the delivery's id, the same on every retry), webhook-timestamp (seconds) and webhook-signature: v1,<base64 HMAC-SHA256 of \"{id}.{timestamp}.{body}\">. Each endpoint has its own secret, whsec_ plus 32 random bytes in base64, from EVO_AUTH_WEBHOOK_{ID}_SECRET; during a rotation EVO_AUTH_WEBHOOK_{ID}_SECRET_PREVIOUS adds a second signature to the same header. Endpoints are listed on createServer as webhooks: [{ id, url }], not in core's config; a URL must be https, or http on loopback; every endpoint gets every event. A change and its deliveries commit together or not at all. Delivery is at least once: POST with a 10-second timeout, no redirect followed, any 2xx counts as delivered; retries after 5 s, 30 s, 2 min, 10 min, 30 min, 1 h, 3 h and 6 h, then every 6 h; 72 hours after the first attempt the delivery is marked failed and kept, and the command line lists it and can send it again (REQ-0121). There is no ordering promise. A receiver checks a delivery with verifyWebhook({ secrets, headers, body, now? }) from @evo-auth/core, which uses only Web Crypto so it works in any backend, refuses a timestamp more than 5 minutes off, compares in constant time, accepts any listed secret, and throws WebhookError; it checks the signature over the raw body bytes before parsing and returns the parsed event only after that passes (section 18). In-process hooks stay for an app in the same process: createServer({ hooks }) runs them inside the operation's transaction with the contract they have on Convex (REQ-0024); the app's own onUserUpdated keeps its narrower rule (ban and unban do not fire it, link and unlink fire no hook), so nothing changes on Convex. Check: in the second example, sign in for the first time and see yourself in the app's own user list; change your name at the provider, sign in again and see the change; stop the app's receiver, change the name again, start the receiver and see the change arrive; ban, unban, link a second account and unlink it, and see exactly one change arrive for each; delete your account and see the row go; send the receiver a delivery with a wrong signature, or a timestamp ten minutes old, and see it refused.",
+      "description": "An app whose database is elsewhere learns of user changes through signed webhooks in the Standard Webhooks format (https://www.standardwebhooks.com/), so existing receiver libraries work (review 13 section 7). Events: user.created; user.updated, which fires for every change to a user's row or accounts other than creation and deletion, so name and metadata changes, ban, unban, link, unlink and revoking all of a user's sessions each send it (review 13 section 18 points 1 and 4; revoke-all by the lead's ruling on IMP-0077 stage 1); user.deleted. No session events. Payload: { \"type\", \"timestamp\" (milliseconds), \"data\": { \"user\": <AuthApiUser> } }, and for user.deleted \"data\": { \"id\" }; a receiver keeps the row with the highest user.updatedAt. Headers: webhook-id (the delivery's id, the same on every retry), webhook-timestamp (seconds) and webhook-signature: v1,<base64 HMAC-SHA256 of \"{id}.{timestamp}.{body}\">. Each endpoint has its own secret, whsec_ plus the base64 of exactly 32 random bytes, from EVO_AUTH_WEBHOOK_{ID}_SECRET; during a rotation EVO_AUTH_WEBHOOK_{ID}_SECRET_PREVIOUS adds a second signature to the same header. Endpoints are listed on createServer as webhooks: [{ id, url }], not in core's config; a URL must be https, or http on loopback; every endpoint gets every event. A change and its deliveries commit together or not at all. Delivery is at least once: POST with a 10-second timeout, no redirect followed, any 2xx counts as delivered; retries after 5 s, 30 s, 2 min, 10 min, 30 min, 1 h, 3 h and 6 h, then every 6 h; a delivery is marked failed at the first failed attempt made 72 hours or more after its first attempt (on the schedule that is attempt 20, 76 hours 42 minutes 35 seconds after the first) and kept, and the command line lists it and can send it again (REQ-0121). There is no ordering promise: sends go out one at a time, earliest due first, so a slow endpoint can hold the others up for as long as 10 seconds per attempt. A delivery for an endpoint that is no longer listed is left alone and not sent; only a failed delivery can be sent again, and it keeps its id. A delivery's id is msg_ plus 16 random bytes in base64url. A receiver checks a delivery with verifyWebhook({ secrets, headers, body, now? }) from @evo-auth/core, which uses only Web Crypto so it works in any backend, refuses a timestamp more than 5 minutes off, compares in constant time, accepts any listed secret, and throws WebhookError; it checks the signature over the raw body bytes before parsing and returns the parsed event only after that passes (section 18). In-process hooks stay for an app in the same process: createServer({ hooks }) runs them inside the operation's transaction with the contract they have on Convex (REQ-0024); the app's own onUserUpdated keeps its narrower rule (ban and unban do not fire it, link and unlink fire no hook), so nothing changes on Convex. Check: in the second example, sign in for the first time and see yourself in the app's own user list; change your name at the provider, sign in again and see the change; stop the app's receiver, change the name again, start the receiver and see the change arrive; ban, unban, link a second account and unlink it, and see exactly one change arrive for each; delete your account and see the row go; send the receiver a delivery with a wrong signature, or a timestamp ten minutes old, and see it refused.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -9508,8 +9508,8 @@
         {
           "id": "BRN-0095",
           "relation": "derives_from",
-          "reviewed_revision": 2,
-          "review_note": "Read BRN-0095 r2: section 18 added: ban, unban, link and unlink send user.updated, a busy database is plain unavailable with no core change, the pass 20 choices are accepted and three refinements are added; this item was revised in the same pass for its own changes (see its history). Earlier note: BRN-0095 is review 13 with section 17; this requirement states the behaviour of the sections it cites."
+          "reviewed_revision": 3,
+          "review_note": "Read BRN-0095 r3: it adds section 19 (start(), and the author's ruling that a lost lease is retaken, recorded as not built under the owner's edge-case rule). Section 19 does not touch it; this pass's changes to it come from the merged source."
         },
         {
           "id": "REQ-0115",
@@ -9533,15 +9533,19 @@
         {
           "revision": 2,
           "summary": "Records pass 21 from .design/evo-auth-spec-review-13.md section 18 (master 2c8edec): one rule for which changes send user.updated (every operation that writes a user's row or accounts, except creation and deletion; ban, unban, link and unlink included; onUserUpdated unchanged) from section 18 points 1 and 4, and the raw-bytes-before-parsing refinement of verifyWebhook; the author's rulings."
+        },
+        {
+          "revision": 3,
+          "summary": "Records pass 22 from .design/evo-auth-spec-review-13.md (master e154516): as built by IMP-0077 (merged as 0541931 and 5fcdd6d): revoke-all sends user.updated; the 72-hour rule is at the first failed attempt at or after 72 hours (attempt 20 on the schedule); a secret is whsec_ plus the base64 of exactly 32 bytes; sends go one at a time, earliest due first; rows of an unlisted endpoint are left and not sent; only a failed row can be redelivered and keeps its id; delivery ids are msg_ plus 16 random bytes in base64url. No behaviour is added beyond what was built."
         }
       ]
     },
     {
       "id": "REQ-0119",
-      "revision": 2,
+      "revision": 3,
       "kind": "requirement",
       "title": "Server: listening and the client address",
-      "description": "The server listens on 127.0.0.1 unless told otherwise, and the port must be given; a host that is not loopback is refused unless listen.public is true. It has no TLS of its own: Caddy or nginx in front terminates TLS (review 13 section 8). The client address: a request through createAuthProxy carries it in the proxy-secret headers, as today; otherwise it is the connection's address, or the rightmost X-Forwarded-For entry only when the connection comes from an address in trustedProxies, which is empty unless set; the entries and the connection's address are compared as normalised IP literals, so ::ffff:127.0.0.1 and 127.0.0.1 cannot disagree (review 13 section 18). Outside development mode (cookies.devMode) at least one of the proxy secret or trustedProxies must be set, or the server refuses to start, the rule the Convex adapter already applies to the proxy secret. A request that meets a busy database is answered like any other storage failure, unavailable (503) without Retry-After (section 18 point 2, which corrects section 17). Check: start the server on host 0.0.0.0 without listen.public and see it refuse, naming listen.public; start it without a port and see it refuse; start it without devMode and with neither the proxy secret nor trustedProxies and see it refuse, naming both; behind a proxy listed in trustedProxies, see the sign-in limit count the address the proxy put last in X-Forwarded-For, from an address not listed see the header ignored, and with 127.0.0.1 listed see a peer shown as ::ffff:127.0.0.1 treated as listed.",
+      "description": "The server listens on 127.0.0.1 unless told otherwise, and the port must be given; a host that is not loopback is refused unless listen.public is true. It has no TLS of its own: Caddy or nginx in front terminates TLS (review 13 section 8). createServer returns { handler, start(), listen(), close() } (review 13 section 19): listen() calls start() and then binds the port, and start() takes the job runner's lease and starts the runner and the webhook delivery without binding one, so an app that mounts only handler in its own Node server calls start() once at boot and nothing runs in the background until it does; the background work starts once however often either is called, and close() stops it. The client address: a request through createAuthProxy carries it in the proxy-secret headers, as today; otherwise it is the connection's address, or the rightmost X-Forwarded-For entry only when the connection comes from an address in trustedProxies, which is empty unless set; the entries and the connection's address are compared as normalised IP literals, so ::ffff:127.0.0.1 and 127.0.0.1 cannot disagree (review 13 section 18). Outside development mode (cookies.devMode) at least one of the proxy secret or trustedProxies must be set, or the server refuses to start, the rule the Convex adapter already applies to the proxy secret. A request that meets a busy database is answered like any other storage failure, unavailable (503) without Retry-After (section 18 point 2, which corrects section 17). Check: start the server on host 0.0.0.0 without listen.public and see it refuse, naming listen.public; start it without a port and see it refuse; start it without devMode and with neither the proxy secret nor trustedProxies and see it refuse, naming both; behind a proxy listed in trustedProxies, see the sign-in limit count the address the proxy put last in X-Forwarded-For, from an address not listed see the header ignored, and with 127.0.0.1 listed see a peer shown as ::ffff:127.0.0.1 treated as listed.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -9596,8 +9600,8 @@
         {
           "id": "BRN-0095",
           "relation": "derives_from",
-          "reviewed_revision": 2,
-          "review_note": "Read BRN-0095 r2: section 18 added: ban, unban, link and unlink send user.updated, a busy database is plain unavailable with no core change, the pass 20 choices are accepted and three refinements are added; this item was revised in the same pass for its own changes (see its history). Earlier note: BRN-0095 is review 13 with section 17; this requirement states the behaviour of the sections it cites."
+          "reviewed_revision": 3,
+          "review_note": "Read BRN-0095 r3: it adds section 19 (start(), and the author's ruling that a lost lease is retaken, recorded as not built under the owner's edge-case rule). Section 19's start() is stated in this requirement's own revision 3."
         },
         {
           "id": "REQ-0115",
@@ -9621,6 +9625,10 @@
         {
           "revision": 2,
           "summary": "Records pass 21 from .design/evo-auth-spec-review-13.md section 18 (master 2c8edec): a busy database is plain unavailable with no Retry-After (point 2); trustedProxies entries and the peer address compared as normalised IP literals (the first refinement); the author's rulings."
+        },
+        {
+          "revision": 3,
+          "summary": "Records pass 22 from .design/evo-auth-spec-review-13.md (master e154516): section 19: createServer's result gains start(), which starts the background work without binding a port; listen() calls it; a handler-only app calls it once at boot (built by IMP-0076, merged as 1df9bbb). The author's further ruling that a lost lease is retaken is not built (the lead's note under the owner's edge-case rule) and is recorded in ARC-0062."
         }
       ]
     },
@@ -9686,8 +9694,8 @@
         {
           "id": "BRN-0095",
           "relation": "derives_from",
-          "reviewed_revision": 2,
-          "review_note": "Read BRN-0095 r2: section 18 added: ban, unban, link and unlink send user.updated, a busy database is plain unavailable with no core change, the pass 20 choices are accepted and three refinements are added; nothing this item says is affected, so it needs no change. Earlier note: BRN-0095 is review 13 with section 17; this requirement states the behaviour of the sections it cites."
+          "reviewed_revision": 3,
+          "review_note": "Read BRN-0095 r3: it adds section 19 (start(), and the author's ruling that a lost lease is retaken, recorded as not built under the owner's edge-case rule). This requirement is unaffected by section 19."
         },
         {
           "id": "REQ-0105",
@@ -9712,10 +9720,10 @@
     },
     {
       "id": "REQ-0121",
-      "revision": 1,
+      "revision": 2,
       "kind": "requirement",
       "title": "Server: the evo-auth-server command line, and evo-auth init --server",
-      "description": "evo-auth-server has: start; migrate; backup <dest>; check, which reports the file's schema version, the lease, the webhook URLs and whether each needed secret is present; users ban <id>, users unban <id> and users delete <id>, which open the database and act through createAuthApi, replacing Convex's npx convex run; webhooks failed, which lists failed deliveries; and webhooks redeliver <id> (review 13 sections 10 and 11). Its commands never run jobs (REQ-0117). Core's evo-auth keeps init, keys and check; init gains --server, which writes the server options; --convex has no meaning for a server project. Check: run evo-auth init --server in a new folder and see the server options written; run evo-auth-server check and see the file version, the lease and each webhook URL, with a missing webhook secret named; run evo-auth-server users ban with your id and see your next page load signed out; run evo-auth-server webhooks failed and see the deliveries that gave up.",
+      "description": "evo-auth-server has: start; migrate; backup <dest>; check, which reports the file's schema version, the lease, the webhook URLs and whether each needed secret is present; users ban <id>, users unban <id> and users delete <id>, which open the database and act through createAuthApi, replacing Convex's npx convex run; webhooks failed, which lists failed deliveries; and webhooks redeliver <id> (review 13 sections 10 and 11). Its commands never run jobs (REQ-0117). Every command reads the server options file, evo-auth.server.mjs in the working folder or the file --options <file> names: a module whose default export is { config, database: { path }, listen, trustedProxies?, webhooks?, hooks? }, in which a relative database.path is read against the options file's folder. Exit codes: 0 done, 1 refused or failed, 2 unknown command or option. Core's evo-auth keeps init, keys and check; init gains --server, which writes the server options file with the config imported from the app's evo-auth.config.ts, so the app and the server share one config; --convex has no meaning for a server project. Check: run evo-auth init --server in a new folder and see the server options written; run evo-auth-server check and see the file version, the lease and each webhook URL, with a missing webhook secret named; run evo-auth-server users ban with your id and see your next page load signed out; run evo-auth-server webhooks failed and see the deliveries that gave up.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -9772,8 +9780,8 @@
         {
           "id": "BRN-0095",
           "relation": "derives_from",
-          "reviewed_revision": 2,
-          "review_note": "Read BRN-0095 r2: section 18 added: ban, unban, link and unlink send user.updated, a busy database is plain unavailable with no core change, the pass 20 choices are accepted and three refinements are added; nothing this item says is affected, so it needs no change. Earlier note: BRN-0095 is review 13 with section 17; this requirement states the behaviour of the sections it cites."
+          "reviewed_revision": 3,
+          "review_note": "Read BRN-0095 r3: it adds section 19 (start(), and the author's ruling that a lost lease is retaken, recorded as not built under the owner's edge-case rule). Section 19 does not touch it; this pass's changes to it come from the merged source."
         },
         {
           "id": "REQ-0115",
@@ -9793,6 +9801,10 @@
         {
           "revision": 1,
           "summary": "Added in records pass 20 from .design/evo-auth-spec-review-13.md (master 06d9d50, section 17 at 6b0177d). The lead accepted it on the author's ruling in review 13 (DEC-0001), phase 2 being part of the build spec the owner asked to have built."
+        },
+        {
+          "revision": 2,
+          "summary": "Records pass 22 from .design/evo-auth-spec-review-13.md (master e154516): as built by IMP-0078 stage 1 (merged as 392f25a): the options file is evo-auth.server.mjs with its default export's members, --options <file> on every command, a relative database.path read against the file's folder, init --server writing it with the config imported from evo-auth.config.ts, and the exit codes 0, 1 and 2. The commands are unchanged; start, check, users and webhooks are stage 2."
         }
       ]
     },
@@ -9858,14 +9870,14 @@
         {
           "id": "BRN-0095",
           "relation": "derives_from",
-          "reviewed_revision": 2,
-          "review_note": "Read BRN-0095 r2: section 18 added: ban, unban, link and unlink send user.updated, a busy database is plain unavailable with no core change, the pass 20 choices are accepted and three refinements are added; nothing this item says is affected, so it needs no change. Earlier note: BRN-0095 is review 13 with section 17; this requirement states the behaviour of the sections it cites."
+          "reviewed_revision": 3,
+          "review_note": "Read BRN-0095 r3: it adds section 19 (start(), and the author's ruling that a lost lease is retaken, recorded as not built under the owner's edge-case rule). This requirement is unaffected by section 19."
         },
         {
           "id": "BRN-0096",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Read BRN-0096 r1: BRN-0096 holds the lead's rulings this requirement applies."
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0096 r2: it adds rulings 5 (how phase 2 was built) and 6 (the gaps the reviews logged, no task opened). No ruling changes what the users page shows."
         },
         {
           "id": "REQ-0115",
@@ -9876,8 +9888,8 @@
         {
           "id": "REQ-0118",
           "relation": "derives_from",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0118 r2: user.updated now also covers ban, unban, link and unlink (onUserUpdated unchanged), and verifyWebhook checks the signature over the raw body bytes before parsing; nothing this item says is affected, so it needs no change. Earlier note: REQ-0118 is the webhooks that fill the example's users table."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0118 r3: it now records the as-built delivery rules: failed at the first failed attempt at or after 72 hours, one-at-a-time sends, redelivery of a failed row only, the secret's exact 32 bytes, the delivery id form and revoke-all sending user.updated. The page still shows only what a delivery carries; the delivery rules do not change it."
         }
       ],
       "evidence": [],
@@ -9902,10 +9914,10 @@
     },
     {
       "id": "REQ-0123",
-      "revision": 1,
+      "revision": 2,
       "kind": "requirement",
       "title": "Server: running it for real on a Linux machine",
-      "description": "One process per database file. The file lives at /var/lib/evo-auth/auth.db, the directory with mode 0700 and the file 0600, owned by the user evo-auth. Backups run evo-auth-server backup from a systemd timer. The docs ship a systemd unit with User=evo-auth, ProtectSystem=strict, ReadWritePaths=/var/lib/evo-auth, NoNewPrivileges=yes and Restart=on-failure. There is no container image. Logs are core's line format on standard output, which journald keeps. On SIGTERM the server stops accepting requests, finishes the operation in progress, releases the lease and exits (review 13 section 13). The server guide states the measured operations-per-second figure as a measurement (BRN-0096 ruling 2). Check: install the unit from the guide on the Ubuntu machine, start it with systemctl and see journalctl show the server's lines; see the file's mode 0600 and its directory's 0700; run systemctl stop and see it exit cleanly, then start it and see it start at once.",
+      "description": "One process per database file. The file lives at /var/lib/evo-auth/auth.db, the directory with mode 0700 and the file 0600, owned by the user evo-auth. Backups run evo-auth-server backup from a systemd timer. The docs ship a systemd unit with User=evo-auth, ProtectSystem=strict, ReadWritePaths=/var/lib/evo-auth, NoNewPrivileges=yes and Restart=on-failure. There is no container image. Core's log lines go to standard error (core's default sink is console.warn), which journald keeps as it keeps standard output. On SIGTERM the server stops accepting requests, finishes the operation in progress, releases the lease and exits (review 13 section 13). The server guide states the measured operations-per-second figure as a measurement (BRN-0096 ruling 2). Check: install the unit from the guide on the Ubuntu machine, start it with systemctl and see journalctl show the server's lines; see the file's mode 0600 and its directory's 0700; run systemctl stop and see it exit cleanly, then start it and see it start at once.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -9962,14 +9974,14 @@
         {
           "id": "BRN-0095",
           "relation": "derives_from",
-          "reviewed_revision": 2,
-          "review_note": "Read BRN-0095 r2: section 18 added: ban, unban, link and unlink send user.updated, a busy database is plain unavailable with no core change, the pass 20 choices are accepted and three refinements are added; nothing this item says is affected, so it needs no change. Earlier note: BRN-0095 is review 13 with section 17; this requirement states the behaviour of the sections it cites."
+          "reviewed_revision": 3,
+          "review_note": "Read BRN-0095 r3: it adds section 19 (start(), and the author's ruling that a lost lease is retaken, recorded as not built under the owner's edge-case rule). Section 19 does not touch it; this pass's change to it comes from the merged source."
         },
         {
           "id": "BRN-0096",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Read BRN-0096 r1: BRN-0096 holds the lead's rulings this requirement applies."
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0096 r2: it adds rulings 5 (how phase 2 was built) and 6 (the gaps the reviews logged, no task opened). No ruling changes what this requirement says beyond the log stream."
         },
         {
           "id": "REQ-0115",
@@ -9983,15 +9995,19 @@
         {
           "revision": 1,
           "summary": "Added in records pass 20 from .design/evo-auth-spec-review-13.md (master 06d9d50, section 17 at 6b0177d). The lead accepted it on the author's ruling in review 13 (DEC-0001), phase 2 being part of the build spec the owner asked to have built."
+        },
+        {
+          "revision": 2,
+          "summary": "Records pass 22 from .design/evo-auth-spec-review-13.md (master e154516): core's log lines go to standard error, not standard output (packages/core/src/log/index.ts writes them with console.warn); journald keeps both, so nothing a user does differs. The wording of review 13 section 13 said standard output."
         }
       ]
     },
     {
       "id": "REQ-0124",
-      "revision": 1,
+      "revision": 2,
       "kind": "goal",
       "title": "Goal of phase 2: an app with no Convex runs Evo Auth on its own server, and learns of users by webhook",
-      "description": "Review 13 section 15, after the shared sign-in server (REQ-0114): on the Ubuntu machine the owner starts the server with its service file and opens the second example; he signs in and sees his name in the app's own user list, which arrived by webhook; restarts the server and is still signed in; bans himself with evo-auth-server users ban, refreshes the page and is signed out; stops the app's receiver, changes his name, starts the receiver again and sees the change arrive. It covers REQ-0115 to REQ-0123. The three-browser subset proves the same path on loopback (TST-0119); the owner's own check is TST-0120 (BRN-0096 ruling 3).",
+      "description": "Review 13 section 15, after the shared sign-in server (REQ-0114): on the Ubuntu machine the owner starts the server with its service file and opens the second example; he signs in and sees his name in the app's own user list, which arrived by webhook; restarts the server and is still signed in; bans himself with evo-auth-server users ban, refreshes the page and is signed out; stops the app's receiver, changes his name, starts the receiver again and sees the change arrive. It covers REQ-0115 to REQ-0123. The server needs Node 26 (>=26.3 <27) and the machine's own Node is v22.22.1 (checked read-only by the lead on 13 November 2026: Ubuntu 26.04.1 LTS, systemd 259), so the check runs the server on a Node 26 that the lead puts in the server's own folder when the check is prepared, the machine's Node untouched (ARC-0069). The three-browser subset proves the same path on loopback (TST-0119); the owner's own check is TST-0120 (BRN-0096 ruling 3).",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -10053,14 +10069,14 @@
         {
           "id": "BRN-0095",
           "relation": "derives_from",
-          "reviewed_revision": 2,
-          "review_note": "Read BRN-0095 r2: section 18 added: ban, unban, link and unlink send user.updated, a busy database is plain unavailable with no core change, the pass 20 choices are accepted and three refinements are added; nothing this item says is affected, so it needs no change. Earlier note: BRN-0095 is review 13 with section 17; this requirement states the behaviour of the sections it cites."
+          "reviewed_revision": 3,
+          "review_note": "Read BRN-0095 r3: it adds section 19 (start(), and the author's ruling that a lost lease is retaken, recorded as not built under the owner's edge-case rule). The goal's wording is unchanged apart from the Node 26 sentence."
         },
         {
           "id": "BRN-0096",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Read BRN-0096 r1: BRN-0096 holds the lead's rulings this requirement applies."
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0096 r2: it adds rulings 5 (how phase 2 was built) and 6 (the gaps the reviews logged, no task opened). Ruling 3 still makes the owner's check his own."
         },
         {
           "id": "REQ-0115",
@@ -10083,14 +10099,14 @@
         {
           "id": "REQ-0118",
           "relation": "derives_from",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0118 r2: user.updated now also covers ban, unban, link and unlink (onUserUpdated unchanged), and verifyWebhook checks the signature over the raw body bytes before parsing; nothing this item says is affected, so it needs no change. Earlier note: REQ-0118 is one of the behaviours this goal covers."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0118 r3: it now records the as-built delivery rules: failed at the first failed attempt at or after 72 hours, one-at-a-time sends, redelivery of a failed row only, the secret's exact 32 bytes, the delivery id form and revoke-all sending user.updated. The goal's wording is unchanged."
         },
         {
           "id": "REQ-0119",
           "relation": "derives_from",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0119 r2: trustedProxies entries and the peer address are compared as normalised IP literals, and a busy database is plain unavailable without Retry-After; nothing this item says is affected, so it needs no change. Earlier note: REQ-0119 is one of the behaviours this goal covers."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0119 r3: it now states createServer's result with start(), which starts the background work without binding a port. The goal's wording is unchanged."
         },
         {
           "id": "REQ-0120",
@@ -10101,8 +10117,8 @@
         {
           "id": "REQ-0121",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0121 r1: REQ-0121 is one of the behaviours this goal covers."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0121 r2: it now states the options file's name and form, --options and the exit codes. The goal's wording is unchanged."
         },
         {
           "id": "REQ-0122",
@@ -10113,8 +10129,8 @@
         {
           "id": "REQ-0123",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0123 r1: REQ-0123 is one of the behaviours this goal covers."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0123 r2: it now says core's log lines go to standard error, which journald keeps. The goal's wording is unchanged."
         }
       ],
       "evidence": [],
@@ -10122,6 +10138,10 @@
         {
           "revision": 1,
           "summary": "Added in records pass 20 from .design/evo-auth-spec-review-13.md (master 06d9d50, section 17 at 6b0177d). The lead accepted it on the author's ruling in review 13 (DEC-0001), phase 2 being part of the build spec the owner asked to have built."
+        },
+        {
+          "revision": 2,
+          "summary": "Records pass 22 from .design/evo-auth-spec-review-13.md (master e154516): the Ubuntu machine has Node v22.22.1 on its path and the server needs Node >=26.3 <27, so the owner's check needs a Node 26 there; the lead's default is a private copy in the server's own folder, set up by the lead when the check is prepared, so the owner is asked to set up nothing."
         }
       ]
     }
