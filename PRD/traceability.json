@@ -5545,8 +5545,8 @@
         },
         {
           "id": "REQ-0110",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 18: the hub's three-browser suite as built, with review 12 section 10 points 10 to 13"
         },
         {
           "id": "REQ-0111",
@@ -5565,23 +5565,23 @@
         },
         {
           "id": "ARC-0051",
-          "reviewed_revision": 4,
-          "review_note": "Merged with IMP-0069"
+          "reviewed_revision": 5,
+          "review_note": "Records pass 18: the hub's three-browser suite as built, with review 12 section 10 points 10 to 13"
         },
         {
           "id": "ARC-0054",
-          "reviewed_revision": 4,
-          "review_note": "Mapped when the file was added; reviewed against revision 4."
+          "reviewed_revision": 5,
+          "review_note": "Records pass 18: the hub's three-browser suite as built, with review 12 section 10 points 10 to 13"
         },
         {
           "id": "ARC-0056",
-          "reviewed_revision": 3,
-          "review_note": "Mapped when the file was added; reviewed against revision 3."
+          "reviewed_revision": 4,
+          "review_note": "Records pass 18: the hub's three-browser suite as built, with review 12 section 10 points 10 to 13"
         },
         {
           "id": "IMP-0069",
-          "reviewed_revision": 4,
-          "review_note": "Mapped when the file was added; reviewed against revision 4."
+          "reviewed_revision": 5,
+          "review_note": "Records pass 18: the hub's three-browser suite as built, with review 12 section 10 points 10 to 13"
         }
       ],
       "reviewed_sha256": "df1e68bdf68a326fdcf397cb7fdf6e5e44f6e6f8b01815b58d2441b09c966ab4"
@@ -290474,11 +290474,11 @@
         },
         {
           "id": "DOC-0003",
-          "reviewed_revision": 34,
-          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
+          "reviewed_revision": 35,
+          "review_note": "Records pass 18: the hub's three-browser suite as built, with review 12 section 10 points 10 to 13"
         }
       ],
-      "reviewed_sha256": "eac8ee108478576aecca12b08574556915ac3bb850ded192afe6be6fb4540019"
+      "reviewed_sha256": "a31553e74bde424cfb202b8ef0c043a9c08b8f101c5475e77951e7315bd17190"
     },
     {
       "path": "PRD/brainstorm.json",
@@ -290508,11 +290508,11 @@
         },
         {
           "id": "DOC-0001",
-          "reviewed_revision": 31,
-          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
+          "reviewed_revision": 32,
+          "review_note": "Records pass 18: the hub's three-browser suite as built, with review 12 section 10 points 10 to 13"
         }
       ],
-      "reviewed_sha256": "3a3bac912a50facde091fa1c292be84d64d067659b5e7f6648717d7f1b2ff2c1"
+      "reviewed_sha256": "80394f6291b81efc3d438510084de77c2ce2b31048b78821273eca299a37c6ec"
     },
     {
       "path": "PRD/implementation.json",
@@ -290542,11 +290542,11 @@
         },
         {
           "id": "DOC-0004",
-          "reviewed_revision": 52,
-          "review_note": "IMP-0067, TST-0100 and TST-0101 marked implemented"
+          "reviewed_revision": 53,
+          "review_note": "Records pass 18: the hub's three-browser suite as built, with review 12 section 10 points 10 to 13"
         }
       ],
-      "reviewed_sha256": "b5c829b17302069d75d72509525de71873974e999e4ec23d8c773be8b1d6814b"
+      "reviewed_sha256": "48ac2b1d1cb65d5e8fae53177efce2e508683bb17b36017f7368aff709a3e74c"
     },
     {
       "path": "PRD/prd.json",
@@ -290576,11 +290576,11 @@
         },
         {
           "id": "DOC-0002",
-          "reviewed_revision": 33,
-          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
+          "reviewed_revision": 34,
+          "review_note": "Records pass 18: the hub's three-browser suite as built, with review 12 section 10 points 10 to 13"
         }
       ],
-      "reviewed_sha256": "7d98ae6ae804ead63fc7e2deab392b5b7e10e9de4f5c2bd96a5fd7edd91a70e6"
+      "reviewed_sha256": "c06a31fcd98cc699057a807ca8f289f2991740a358f685f78c5eec10a61ce3de"
     },
     {
       "path": "PRD/traceability.json",
@@ -294210,8 +294210,8 @@
         },
         {
           "id": "REQ-0110",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 18: the hub's three-browser suite as built, with review 12 section 10 points 10 to 13"
         },
         {
           "id": "REQ-0111",
@@ -294220,18 +294220,18 @@
         },
         {
           "id": "ARC-0054",
-          "reviewed_revision": 4,
-          "review_note": "Mapped when the file was added; reviewed against revision 4."
+          "reviewed_revision": 5,
+          "review_note": "Records pass 18: the hub's three-browser suite as built, with review 12 section 10 points 10 to 13"
         },
         {
           "id": "ARC-0056",
-          "reviewed_revision": 3,
-          "review_note": "Mapped when the file was added; reviewed against revision 3."
+          "reviewed_revision": 4,
+          "review_note": "Records pass 18: the hub's three-browser suite as built, with review 12 section 10 points 10 to 13"
         },
         {
           "id": "TST-0104",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 18: the hub's three-browser suite as built, with review 12 section 10 points 10 to 13"
         }
       ],
       "reviewed_sha256": "71a4d324b445fbb88af315164a06d2ed3121c2e314d380b729950cb625482c3a"
@@ -294599,8 +294599,8 @@
         },
         {
           "id": "REQ-0110",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 18: the hub's three-browser suite as built, with review 12 section 10 points 10 to 13"
         },
         {
           "id": "REQ-0111",
@@ -294619,18 +294619,18 @@
         },
         {
           "id": "ARC-0056",
-          "reviewed_revision": 3,
-          "review_note": "Mapped when the file was added; reviewed against revision 3."
+          "reviewed_revision": 4,
+          "review_note": "Records pass 18: the hub's three-browser suite as built, with review 12 section 10 points 10 to 13"
         },
         {
           "id": "TST-0104",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 18: the hub's three-browser suite as built, with review 12 section 10 points 10 to 13"
         },
         {
           "id": "TST-0105",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 18: the hub's three-browser suite as built, with review 12 section 10 points 10 to 13"
         }
       ],
       "reviewed_sha256": "137097a7694facb0767730759c4d7160ab209e16f968686eeca68ad020806d0f"
@@ -294988,8 +294988,8 @@
         },
         {
           "id": "ARC-0051",
-          "reviewed_revision": 4,
-          "review_note": "Merged with IMP-0069"
+          "reviewed_revision": 5,
+          "review_note": "Records pass 18: the hub's three-browser suite as built, with review 12 section 10 points 10 to 13"
         },
         {
           "id": "ARC-0052",
@@ -294998,13 +294998,13 @@
         },
         {
           "id": "ARC-0056",
-          "reviewed_revision": 3,
-          "review_note": "Mapped when the file was added; reviewed against revision 3."
+          "reviewed_revision": 4,
+          "review_note": "Records pass 18: the hub's three-browser suite as built, with review 12 section 10 points 10 to 13"
         },
         {
           "id": "TST-0105",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 18: the hub's three-browser suite as built, with review 12 section 10 points 10 to 13"
         }
       ],
       "reviewed_sha256": "2162d2205ca6ec71a1f939d9b153673dea73068324293fa4377331f48b3e05db"
@@ -295372,8 +295372,8 @@
         },
         {
           "id": "REQ-0110",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 18: the hub's three-browser suite as built, with review 12 section 10 points 10 to 13"
         },
         {
           "id": "REQ-0111",
@@ -295397,23 +295397,23 @@
         },
         {
           "id": "ARC-0054",
-          "reviewed_revision": 4,
-          "review_note": "Mapped when the file was added; reviewed against revision 4."
+          "reviewed_revision": 5,
+          "review_note": "Records pass 18: the hub's three-browser suite as built, with review 12 section 10 points 10 to 13"
         },
         {
           "id": "ARC-0056",
-          "reviewed_revision": 3,
-          "review_note": "Mapped when the file was added; reviewed against revision 3."
+          "reviewed_revision": 4,
+          "review_note": "Records pass 18: the hub's three-browser suite as built, with review 12 section 10 points 10 to 13"
         },
         {
           "id": "TST-0104",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 18: the hub's three-browser suite as built, with review 12 section 10 points 10 to 13"
         },
         {
           "id": "TST-0105",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 18: the hub's three-browser suite as built, with review 12 section 10 points 10 to 13"
         }
       ],
       "reviewed_sha256": "58f6c3b257b81101b58e41e26e34285b00f3b4df4a2e6c0a553509656b3a81ce"
@@ -295776,8 +295776,8 @@
         },
         {
           "id": "REQ-0110",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 18: the hub's three-browser suite as built, with review 12 section 10 points 10 to 13"
         },
         {
           "id": "REQ-0111",
@@ -295791,18 +295791,18 @@
         },
         {
           "id": "ARC-0051",
-          "reviewed_revision": 4,
-          "review_note": "Merged with IMP-0069"
+          "reviewed_revision": 5,
+          "review_note": "Records pass 18: the hub's three-browser suite as built, with review 12 section 10 points 10 to 13"
         },
         {
           "id": "ARC-0056",
-          "reviewed_revision": 3,
-          "review_note": "Mapped when the file was added; reviewed against revision 3."
+          "reviewed_revision": 4,
+          "review_note": "Records pass 18: the hub's three-browser suite as built, with review 12 section 10 points 10 to 13"
         },
         {
           "id": "TST-0104",
-          "reviewed_revision": 2,
-          "review_note": "Mapped when the file was added; reviewed against revision 2."
+          "reviewed_revision": 3,
+          "review_note": "Records pass 18: the hub's three-browser suite as built, with review 12 section 10 points 10 to 13"
         }
       ],
       "reviewed_sha256": "570e389f9971ce337fa7fa267ee269cecfec240a4db7fa98482f53989cadeff1"
@@ -363743,8 +363743,8 @@
         },
         {
           "id": "ARC-0054",
-          "reviewed_revision": 4,
-          "review_note": "Records pass 16 (e546c6a): IMP-0071, IMP-0066 and IMP-0068 as built; review 11 section G point 5 and review 12 section 10"
+          "reviewed_revision": 5,
+          "review_note": "Records pass 18: the hub's three-browser suite as built, with review 12 section 10 points 10 to 13"
         },
         {
           "id": "TST-0102",
@@ -364097,8 +364097,8 @@
         },
         {
           "id": "ARC-0054",
-          "reviewed_revision": 4,
-          "review_note": "Records pass 16 (e546c6a): IMP-0071, IMP-0066 and IMP-0068 as built; review 11 section G point 5 and review 12 section 10"
+          "reviewed_revision": 5,
+          "review_note": "Records pass 18: the hub's three-browser suite as built, with review 12 section 10 points 10 to 13"
         },
         {
           "id": "TST-0102",
@@ -364451,13 +364451,13 @@
         },
         {
           "id": "REQ-0110",
-          "reviewed_revision": 2,
-          "review_note": "IMP-0068 merged (440899a): the app side of the shared sign-in server"
+          "reviewed_revision": 3,
+          "review_note": "Records pass 18: the hub's three-browser suite as built, with review 12 section 10 points 10 to 13"
         },
         {
           "id": "ARC-0054",
-          "reviewed_revision": 4,
-          "review_note": "Records pass 16 (e546c6a): IMP-0071, IMP-0066 and IMP-0068 as built; review 11 section G point 5 and review 12 section 10"
+          "reviewed_revision": 5,
+          "review_note": "Records pass 18: the hub's three-browser suite as built, with review 12 section 10 points 10 to 13"
         },
         {
           "id": "TST-0102",
@@ -364810,8 +364810,8 @@
         },
         {
           "id": "ARC-0054",
-          "reviewed_revision": 4,
-          "review_note": "Records pass 16 (e546c6a): IMP-0071, IMP-0066 and IMP-0068 as built; review 11 section G point 5 and review 12 section 10"
+          "reviewed_revision": 5,
+          "review_note": "Records pass 18: the hub's three-browser suite as built, with review 12 section 10 points 10 to 13"
         },
         {
           "id": "TST-0102",
@@ -365164,8 +365164,8 @@
         },
         {
           "id": "ARC-0054",
-          "reviewed_revision": 4,
-          "review_note": "Records pass 16 (e546c6a): IMP-0071, IMP-0066 and IMP-0068 as built; review 11 section G point 5 and review 12 section 10"
+          "reviewed_revision": 5,
+          "review_note": "Records pass 18: the hub's three-browser suite as built, with review 12 section 10 points 10 to 13"
         },
         {
           "id": "TST-0102",
@@ -366281,8 +366281,8 @@
         },
         {
           "id": "ARC-0051",
-          "reviewed_revision": 4,
-          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
+          "reviewed_revision": 5,
+          "review_note": "Records pass 18: the hub's three-browser suite as built, with review 12 section 10 points 10 to 13"
         },
         {
           "id": "ARC-0052",
@@ -366660,13 +366660,13 @@
         },
         {
           "id": "ARC-0051",
-          "reviewed_revision": 4,
-          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
+          "reviewed_revision": 5,
+          "review_note": "Records pass 18: the hub's three-browser suite as built, with review 12 section 10 points 10 to 13"
         },
         {
           "id": "ARC-0054",
-          "reviewed_revision": 4,
-          "review_note": "IMP-0067 merged (852df77): the hub's authorize, token and discovery routes and id_token minting"
+          "reviewed_revision": 5,
+          "review_note": "Records pass 18: the hub's three-browser suite as built, with review 12 section 10 points 10 to 13"
         },
         {
           "id": "TST-0100",

@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0002",
-  "revision": 33,
+  "revision": 34,
   "document": "product_requirements",
   "status": "accepted",
   "title": "Product Requirements",
@@ -8714,10 +8714,10 @@
     },
     {
       "id": "REQ-0110",
-      "revision": 2,
+      "revision": 3,
       "kind": "requirement",
       "title": "Hub: fallback is configuration only",
-      "description": "Fallback is configuration only (review 12 section 5): an app either runs on its own with its own providers, as today, or lists evoHub() beside its own github(), shown as two buttons. When the hub is down, its button fails with the generic oauth_failed and the other button still works. Not built, by design: automatic failover, health checks, switching providers at run time, caching hub users, and syncing users between the hub and an app. Check: in an app that lists evoHub() and github(), stop the hub, click the hub's button and see the sign-in refused with oauth_failed; click GitHub and sign in.",
+      "description": "Fallback is configuration only (review 12 section 5): an app either runs on its own with its own providers, as today, or lists evoHub() beside its own github(), shown as two buttons. When the hub cannot be reached, the browser cannot open its sign-in address and no session is made; when the hub fails during the exchange, the sign-in ends with the generic oauth_failed; either way the other button still works (review 12 section 10 point 10, correcting section 5). Probing the hub first would be the health check ruled out below. Not built, by design: automatic failover, health checks, switching providers at run time, caching hub users, and syncing users between the hub and an app. Check: in an app that lists evoHub() and github(), stop the hub, click the hub's button and see that the browser cannot open the hub's address and that the app is still signed out; click GitHub and sign in.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -8767,6 +8767,10 @@
         {
           "revision": 2,
           "summary": "Accepted on 2026-11-13: the owner approved the shared sign-in page's mockup and said to build it (\"ah ok do it then\"), having been shown the lead's reading of \"so server plus fallback.\" (BRN-0082) and raised nothing against it. Status draft to accepted; the contract is unchanged."
+        },
+        {
+          "revision": 3,
+          "summary": "Records pass 18: a hub that is down, as review 12 section 10 point 10 corrects section 5: unreachable, the browser cannot open its sign-in address and no session is made; failing during the exchange, oauth_failed; either way the other button works; the check a person can follow reworded to match."
         }
       ]
     },
@@ -9036,10 +9040,10 @@
     },
     {
       "id": "REQ-0114",
-      "revision": 2,
+      "revision": 3,
       "kind": "goal",
       "title": "Goal of the hub build: the owner's apps sign in through one shared server, with a fallback",
-      "description": "Review 12 section 8, after explicit linking (REQ-0096) and before phase 2's server: the owner starts the hub, an app whose config lists only evoHub({ url }) and has no provider variables signs people in through it, a second app does the same without asking for GitHub again, and an app that also lists its own github() still signs in when the hub is stopped. It covers REQ-0105 to REQ-0113. The owner checks it with TST-0106.",
+      "description": "Review 12 section 8, after explicit linking (REQ-0096) and before phase 2's server: the owner starts the hub, an app whose config lists only evoHub({ url }) and has no provider variables signs people in through it, a second app does the same without asking for GitHub again, and an app that also lists its own github() still signs in when the hub is stopped. It covers REQ-0105 to REQ-0113. The three-browser suite proves the path (TST-0104 and TST-0105); \"a second app ... without asking for GitHub again\" is proven across two apps on two origins, the second on localhost:3002, by the case \"a second app on another origin signs the same hub user in without asking GitHub again\": the fake GitHub's request count is unchanged across the second sign-in, the second app's account has a providerUserId equal to the hub user's id and to the first app's, the two apps' own user ids differ, each app has its own cookies, and an id_token the hub issues to the second app's origin carries that origin as its audience (review 12 section 10 point 12); signing in again to the same app is proven beside it. The owner checks it by hand with TST-0106 once the hub has a real GitHub sign-in app (section 10 point 11).",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -9143,8 +9147,8 @@
         {
           "id": "REQ-0110",
           "relation": "derives_from",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0110 r2: status moved from draft to accepted on the owner's approval; the contract is unchanged. No change needed here."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0110 r3: a hub that is down: unreachable, the browser cannot open its address and no session is made; failing during the exchange, oauth_failed; the check reworded (review 12 section 10 point 10); the goal's clause that an app with its own github() still signs in with the hub stopped stays true; no change here."
         },
         {
           "id": "REQ-0111",
@@ -9174,6 +9178,10 @@
         {
           "revision": 2,
           "summary": "Accepted on 2026-11-13: the owner approved the shared sign-in page's mockup and said to build it (\"ah ok do it then\"), having been shown the lead's reading of \"so server plus fallback.\" (BRN-0082) and raised nothing against it. Status draft to accepted; the contract is unchanged."
+        },
+        {
+          "revision": 3,
+          "summary": "Records pass 18: the proof of \"a second app does the same without asking for GitHub again\" across two apps (review 12 section 10 point 12), and the owner's check by hand waiting for a real GitHub sign-in app for the hub (point 11)."
         }
       ]
     }

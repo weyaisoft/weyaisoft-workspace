@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0001",
-  "revision": 31,
+  "revision": 32,
   "document": "brainstorm",
   "status": "accepted",
   "title": "Brainstorm",
@@ -4943,6 +4943,112 @@
         {
           "revision": 2,
           "summary": "Records pass 17, lead addition: the reason for the policy ruling (5) replaced with the lead's own: the hash keeps the refused-site page the same bytes for every refused request; one policy in the header, in one place, since the handler's overwrite had pushed the rest into a meta element; a route's own policy kept only when its frame-ancestors is exactly 'none'."
+        }
+      ]
+    },
+    {
+      "id": "BRN-0091",
+      "revision": 1,
+      "kind": "decision",
+      "title": "The spec author's rulings from building the hub's three-browser cases and the sign-in page (review 12 section 10 points 10 to 13)",
+      "description": "Source: .design/evo-auth-spec-review-12.md section 10 points 10 to 13, the spec author's rulings of 13 November 2026 (DEC-0001); they win over anything older. In brief, with the author's confidence. (10) A hub that is down (95%): section 5's sentence that a hub that is down fails its button with oauth_failed described a failure the design cannot produce, since the app's start route does not contact the hub and sends the browser straight to it. Corrected everywhere to: an unreachable hub means the browser cannot open its sign-in address and no session is made; a failure during the exchange ends with oauth_failed; either way the other provider still works. Probing the hub first would be the health check section 5 rules out. The code stays (REQ-0110, ARC-0054, TST-0104, docs/providers.md; BRN-0083 keeps section 5's words as it recorded them). (11) The owner's check waits for a real provider (90%): the three-browser suite is the proof; TST-0106's check by hand waits for a real GitHub OAuth app for the hub, since clicking through the fake would show nothing the suite does not already prove; no demo stack is added (TST-0106, REQ-0114). (12) \"Not asked again\" is proven across two apps (88%): signing in twice to the same app does not prove reuse across different apps, which is what the hub exists for; a second app runs in the same hub worker on localhost:3002, which the loopback rule already allows, with no clash on port 3000, and its sign-in must not reach the fake GitHub again; sent to IMP-0069's developer as a change before its merge (ARC-0056, TST-0104, REQ-0114). (13) A rerun and the user's other linked providers (92%): with more than one provider a rerun goes to the provider of the user's primary account and the page never offers another, but the sealed rerun is not bound to that provider, so a person who opens another linked provider's reverify start by hand, with the same way back, completes the rerun there, since storage.reverify accepts any account at that provider linked to the session's user. The code stays; the comment and ARC-0051 say what is true, with the clause that a rerun completed through another linked provider is only as fresh as that provider can make it (an oauth2() provider cannot force a new login, as docs/security-model.md says for linking). Nothing becomes weaker: the person still needs that user's hub session in that browser, and could reach the same provider on a first sign-in anyway. No planned feature depends on \"primary provider only\"; if an app is ever allowed to ask for a particular strength of sign-in, that change binds the provider into the sealed rerun at the same time (ARC-0051, IMP-0070).",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0014",
+        "BRN-0017",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0088",
+        "BRN-0089",
+        "BRN-0091"
+      ],
+      "links": [
+        {
+          "id": "BRN-0089",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0089 r1: the author's rulings of section 10 points 6 to 9; points 10 to 13 follow from building the three-browser cases and the sign-in page."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added in records pass 18 from .design/evo-auth-spec-review-12.md section 10 points 10 to 13 (8e83592 and 582ab93); accepted on the spec author's rulings (DEC-0001)."
+        }
+      ]
+    },
+    {
+      "id": "BRN-0092",
+      "revision": 1,
+      "kind": "decision",
+      "title": "The lead's rulings while building and merging the hub's three-browser cases (IMP-0069) and building the sign-in page (IMP-0070)",
+      "description": "Rulings the lead made after BRN-0090, while IMP-0069 (the hub in the three-browser suite and docs/hub.md; branch commits 1133aba and 54843d6, merged as 6db13b6) was built, reviewed and merged, and IMP-0070 (the sign-in page, not yet merged) was built and reviewed. They are the lead's, within DEC-0001, not the owner's words, and each comes with its reason. (1) IMP-0069's two gaps, a hub that is down cannot produce oauth_failed and \"not asked again\" was proven on one app only, were put to the spec's author when its developer reported them, before the merge. Reason: both changed what the records said the feature does, which is the author's to rule (review 12 section 10 points 10 and 12). (2) The second app was added as a fix on the same branch (54843d6) and reviewed as its own round, the fix only. Reason: the author ruled before the merge, and a round on the fix alone judges the new case and the stack's second app without reopening what the first round passed. (3) The full suite on 6f5cfd0 exited 0, and IMP-0067 was marked implemented on that run. Reason: the full suite on the default branch was what IMP-0067 still owed (BRN-0090). (4) The full suite on 6db13b6 failed at two browser cases from the suite's browser guard, not from a case's own steps: in Firefox, admin.spec.ts, a Convex sync socket \"interrupted while the page was loading\"; in WebKit, hub.spec.ts's hub sign-out case, a token request refused \"due to access control checks\". Each is what that engine reports when a navigation cuts a connection or request short. Reason: it is the third failure of that kind, so the guard itself is being fixed and no test is patched for it; merges wait for the fix. Recorded as a ruling only: the fix is in review and is described when it merges. (5) For IMP-0070 (not yet merged) the lead accepted the developer's data: icon and img-src data: in the page's policy, subject to the security review, which passed. Reason: Firefox requests /favicon.ico on its own, default-src 'none' refused it, and the suite's guard failed the case on that policy violation. (6) The profile's Connect button's accessible name, \"Connect a Evo account\", was given to IMP-0070 to correct, to \"Connect an account on {provider}\". Reason: it is this feature's wording, from evoHub()'s default label Evo. Recorded as a ruling only. Known gaps from the reviews and the merges, logged and not work: the log count in three refusal cases (hub-refusals.spec.ts cases 2 to 4) cannot fully tell which request was refused, and the other assertions do not depend on it; a duplicated comment in hub-stack.ts; the second app's deployment log is not attached when a case fails; Cancel keeps a code= already in redirect_uri beside error=access_denied, and the app refuses on error first; no test checks a provider label's escaping, and the code escapes it; the guard's allowance for the 400 of the hub's authorize route matches that path on any origin; a listening entry on 127.0.0.1:3000 with no owner that refuses connections is a leftover of the system's, not a run.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0014",
+        "BRN-0017",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0078",
+        "BRN-0079",
+        "BRN-0080",
+        "BRN-0081",
+        "BRN-0085",
+        "BRN-0086",
+        "BRN-0087",
+        "BRN-0090",
+        "BRN-0092"
+      ],
+      "links": [
+        {
+          "id": "BRN-0090",
+          "relation": "derives_from",
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0090 r2: the lead's rulings on the hub's routes; these follow them for the three-browser cases and the sign-in page."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added in records pass 18 for the lead's rulings after BRN-0090, from the build, reviews and merge of IMP-0069 (6db13b6), the full-suite runs on 6f5cfd0 and 6db13b6, and the build and review of IMP-0070; the lead accepted it under DEC-0010. The rulings are the lead's, within DEC-0001, not the owner's words."
         }
       ]
     }
