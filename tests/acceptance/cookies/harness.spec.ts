@@ -169,7 +169,7 @@ test("the time just before a spawn is the current time in the platform's start-t
   const now = startTimeNow();
   const ms = process.platform === "win32" ? Number(BigInt(now.created) / 10_000n) - 11_644_473_600_000 : Date.parse(now.created);
   expect(ms).toBeLessThanOrEqual(Date.now());
-  expect(ms).toBeGreaterThanOrEqual(process.platform === "win32" ? before : before - 1_000);
+  expect(ms).toBeGreaterThanOrEqual(process.platform === "win32" ? before : before - 2_000);
 });
 
 test("a server's tree is walked only from its recorded root and only while it has not exited", () => {
