@@ -574,6 +574,21 @@
   "path": ".design.parts.title.base.text_colour",
   "message": "T_CONTRAST: theme dark capsule contrast.normal part title state base: text_colour #777777 against background #ffffff is 4.48:1; requires 4.5:1"
  },
+ "control-switch-not-bool.json": {
+  "code": "T_CONTROL",
+  "path": ".put[0].capsule.bindings[0].port",
+  "message": "control: a switch's value is a bool"
+ },
+ "control-switch-unbound.json": {
+  "code": "T_CONTROL",
+  "path": ".put[0].capsule",
+  "message": "control: a switch shows the variable its value port is bound to, and it has no such binding"
+ },
+ "control-value-run-lifetime.json": {
+  "code": "T_CONTROL",
+  "path": ".put[1].capsule.bindings[0].source.ref",
+  "message": "control: a value sets its variable, so the variable outlasts a run (lifetime session, device, person or world)"
+ },
  "convert-across-dimensions.json": {
   "code": "T_UNIT_DIMENSION",
   "path": ".capsules[0].logic.op",
@@ -988,6 +1003,16 @@
   "code": "R_HOME_CYCLE",
   "path": ".capsules[0].home",
   "message": "home chain loops back"
+ },
+ "input-choice-empty.json": {
+  "code": "T_INPUT_CHOICES",
+  "path": ".put[0].capsule",
+  "message": "input: a choice input lists at least one choice"
+ },
+ "input-text-choices.json": {
+  "code": "T_INPUT_CHOICES",
+  "path": ".put[0].capsule.content.props.choices",
+  "message": "input: a text input takes no choices"
  },
  "json-broken.json": {
   "code": "P_JSON",

@@ -439,6 +439,8 @@
   "type.chart.locked_reason": "Fixed for chart capsules: the type sets this, so it can't be changed here.",
   "type.control": "Control",
   "type.control.locked_reason": "Fixed for control capsules: the type sets this, so it can't be changed here.",
+  "type.input": "Input",
+  "type.input.locked_reason": "Fixed for input capsules: the type sets this, so it can't be changed here.",
   "type.dock": "Dock",
   "type.dock.locked_reason": "Fixed for dock capsules: the type sets this, so it can't be changed here.",
   "type.group": "Group",

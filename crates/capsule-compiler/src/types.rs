@@ -147,6 +147,56 @@ pub(super) fn props(
         }
     }
 }
+/// Goal 28b: what a control's kind (renderer-contracts.json control v2) and an input's kind need beyond their props. A
+/// switch, value or chip shows the variable its value port is bound to: a switch's is a bool, a value's a number, a
+/// chip's a plain value; a switch or value sets it, so it outlasts a run, as the host keeps only such values. A choice
+/// input lists at least one choice, each value once, and no other input lists any.
+fn interaction(w: &World, renderer: &str, c: &Value, ports: &[Value], id: &str, path: &str, errors: &mut Vec<Diagnostic>) {
+    let props = &c["content"]["props"];
+    if renderer == "control" {
+        let kind = props["kind"].as_str().unwrap_or("button");
+        if kind == "button" {
+            return;
+        }
+        let bound = list(&c["bindings"]).iter().position(|b| b["port"] == "value" && b["source"]["kind"] == "variable");
+        let Some(i) = bound else {
+            issue(errors, "T_CONTROL", id, path, format!("control: a {kind} shows the variable its value port is bound to, and it has no such binding"));
+            errors.last_mut().unwrap().fix = "Declare an in port named value and bind it to a variable (bindings source kind variable).".into();
+            return;
+        };
+        let at = format!("{path}.bindings[{i}]");
+        let vt = ports.iter().find(|p| p["name"] == "value").map(|p| &p["value_type"]);
+        let fits = |kinds: &[&str]| vt.is_some_and(|t| kinds.contains(&s(&t["kind"])));
+        let (fit, wants) = match kind {
+            "switch" => (fits(&["bool"]), "a bool"),
+            "value" => (fits(&["int", "decimal"]), "a whole number or a decimal"),
+            _ => (fits(&["bool", "int", "decimal", "text", "choice", "date"]), "a bool, number, text, choice or date"),
+        };
+        if vt.is_some() && !fit {
+            issue(errors, "T_CONTROL", id, &format!("{at}.port"), format!("control: a {kind}'s value is {wants}"));
+        }
+        let variable = w.get("capsule", s(&list(&c["bindings"])[i]["source"]["ref"]));
+        if kind != "chip" && variable.is_some_and(|v| w.op(v)["lifetime"] == "run") {
+            issue(errors, "T_CONTROL", id, &format!("{at}.source.ref"),
+                format!("control: a {kind} sets its variable, so the variable outlasts a run (lifetime session, device, person or world)"));
+        }
+    } else if renderer == "input" {
+        let kind = props["kind"].as_str().unwrap_or("text");
+        let choices = list(&props["choices"]);
+        let at = format!("{path}.content.props.choices");
+        if kind == "choice" && choices.is_empty() {
+            issue(errors, "T_INPUT_CHOICES", id, path, "input: a choice input lists at least one choice");
+        } else if kind != "choice" && !choices.is_empty() {
+            issue(errors, "T_INPUT_CHOICES", id, &at, format!("input: a {kind} input takes no choices"));
+        }
+        let mut seen = BTreeSet::new();
+        for (n, choice) in choices.iter().enumerate() {
+            if !seen.insert(s(&choice["value"])) {
+                issue(errors, "T_INPUT_CHOICES", id, &format!("{at}[{n}].value"), format!("input: choice {} is listed twice", s(&choice["value"])));
+            }
+        }
+    }
+}
 
 // One entry: only unchanged base worlds are reused; each proposed trial is checked afresh.
 #[derive(Default)]
@@ -1484,6 +1534,7 @@ pub(super) fn trial(w: &World, schemas: &Schemas, errors: &mut Vec<Diagnostic>, 
             if let Some(contract) = renderer_contract(schemas, renderer) {
                 props(w, schemas, renderer, contract, &c["content"]["props"], id, &format!("{path}.content.props"), errors, &mut values);
             }
+            interaction(w, renderer, c, ps, id, path, errors);
             layout(w, schemas, t, c, id, path, errors, &mut values);
         }
         for (i, b) in list(&c["bindings"]).iter().enumerate() {

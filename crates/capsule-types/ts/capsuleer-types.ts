@@ -3125,7 +3125,7 @@ export namespace package {
 export namespace renderer_contracts {
 
   /**
-   * What each catalogue renderer reads from a capsule's content.props, looked up by renderer id: const.renderers.<renderer id>. The const is the one table every reader uses, in the format renderer-props.schema.json describes; a document valid against this schema is exactly that table. A renderer that takes no props says so in no_props, with where it reads its inputs instead; bar's one input, about, marks the app's brand, and app_map's, view, picks what the map draws.
+   * What each catalogue renderer reads from a capsule's content.props, looked up by renderer id: const.renderers.<renderer id>. The const is the one table every reader uses, in the format renderer-props.schema.json describes; a document valid against this schema is exactly that table. A renderer that takes no props says so in no_props, with where it reads its inputs instead; bar's one input, about, marks the app's brand; app_map's, view, picks what the map draws; control's kind picks button, switch, value or chip; and input's kind and choices pick the field and its options.
    */
   export type RendererContracts = {
     schema: "capsuleer/renderer-contracts@1";
@@ -3182,9 +3182,23 @@ export namespace renderer_contracts {
         no_props: "Takes no props. It draws a labelled text field; Enter reads the command against the session's image and the capsules' capability lists (the runtime's command call) and saves the steps as one change set through the store; Escape clears it. A refusal keeps the text and shows its reason and choices under the field; without a store it says why.";
       };
       control: {
-        version: 1;
-        props: Record<string, never>;
-        no_props: "Takes no props in version 1. It reads its label from text.title_key and its look from settings. Which kind it is (button, switch, value or chip) and what it shows or acts on are not decided yet (README, Renderer input contracts).";
+        version: 2;
+        props: {
+          kind: {
+            purpose: "Which control it is. button - runs each script whose button trigger names it, on a click, Enter or Space. switch - flips its bound bool variable. value - edits its bound number. chip - shows its bound variable's value.";
+            value_type: {
+              kind: "choice";
+              values: [
+                "button",
+                "switch",
+                "value",
+                "chip"
+              ];
+            };
+            required: false;
+            default: "button";
+          };
+        };
       };
       dock: {
         version: 1;
@@ -3205,6 +3219,53 @@ export namespace renderer_contracts {
         version: 1;
         props: Record<string, never>;
         no_props: "Takes no props. It draws the store's history, not the image or a host: the saved change sets read through the store's history procedure, newest first, each with its revision, saved time, maker, intent and counts; without a store it says why.";
+      };
+      input: {
+        version: 1;
+        props: {
+          kind: {
+            purpose: "What it takes and the event it raises: text (input.text), number (input.number), date (input.date) on Enter, or choice (input.choice) when a new choice is picked.";
+            value_type: {
+              kind: "choice";
+              values: [
+                "text",
+                "number",
+                "date",
+                "choice"
+              ];
+            };
+            required: false;
+            default: "text";
+          };
+          choices: {
+            purpose: "A choice input's options, in order: the value token it sends and the text key of its label. Only a choice input takes them, and it needs at least one.";
+            value_type: {
+              kind: "list";
+              item: {
+                kind: "object";
+                fields: {
+                  value: {
+                    kind: "text";
+                    max_bytes: 64;
+                    format: "token";
+                  };
+                  label_key: {
+                    kind: "text";
+                    max_bytes: 160;
+                    format: "text_key";
+                  };
+                };
+                required: [
+                  "value",
+                  "label_key"
+                ];
+              };
+              max_items: 64;
+            };
+            required: false;
+            default: [];
+          };
+        };
       };
       keymap: {
         version: 1;

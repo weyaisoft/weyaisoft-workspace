@@ -1382,10 +1382,10 @@ Props are checked against the contract's inputs:
 - every value must fit its input's value type;
 - an optional input left out takes its default.
 
-One renderer takes a prop: `bar`'s optional `about` (bool, default false) makes the bar's title the app's brand, a
+Four renderers take props. `bar`'s optional `about` (bool, default false) makes the bar's title the app's brand, a
 button that opens the About panel. CAS's header sets it in its own document (`packages/cas/frame/header.json`), so no
-capsule is the brand by its id. Every other input the examples and catalogue give a renderer already has a home
-elsewhere:
+capsule is the brand by its id. `app_map`'s `view` picks what the map draws. `control` (version 2) and `input` (version
+1) are decided below. Every other input the examples and catalogue give a renderer already has a home elsewhere:
 
 - settings: table columns, sort and paging; chart height, legend and range; menu items; keymap bindings
 - the capsule's hosts: its children, nodes, steps or tabs
@@ -1394,13 +1394,12 @@ elsewhere:
 - the family binding: a tab's record, a setting field's setting
 - the logic op: a logic node
 
-No valid example sets `content.props`, so each one passes its renderer's contract empty. These inputs aren't
-decided yet. Each stays out of the contracts until it is:
+Valid examples other than the controls and inputs set no `content.props`, so they pass their renderer's contract
+empty. These inputs aren't decided yet. Each stays out of the contracts until it is:
 
 - **table**: where its rows come from (a data source, bindings or ports).
 - **chart**: where its series come from.
 - **text**: which text key it shows beyond its label, and where its placeholder values come from.
-- **control**: which kind it is (button, switch, value or chip), and what it shows or acts on.
 
 `cargo test --offline -p capsule-compiler --test renderer_props` checks:
 
@@ -1427,13 +1426,55 @@ optional one without, a value type that isn't one, a default of the wrong type, 
 capc checks every capsule's `content.props` against the contract its type's renderer declares
 here. It refuses a prop the contract doesn't name (`setting_field: unknown prop setting`), a required input left out
 (`missing required prop`) and a value that doesn't fit its input's value type. Each reason names the capsule, the
-renderer and the prop. A capsule with no props, or `props: {}`, passes, because no version 1 renderer takes props. A
+renderer and the prop. A capsule with no props, or `props: {}`, passes, because no renderer has a required prop. A
 renderer with no contract here isn't checked. capc also runs the props examples: `valid/` passes, and each
 `invalid/` example is refused with the reason pinned in `invalid/expect.json`. capc gives that check to callers as
 `Session::renderer_props`. The retired validate.mjs worded a choice outside its values differently, so
 `value-out-of-range.json` pins only the input it names.
 
 The app image carries `content` as the capsule has it, so these contracts also govern the props it holds.
+
+### Controls and inputs (goal 28b)
+
+**control**, version 2, takes one prop, `kind` (choice, default `button`):
+
+- `button` draws its label (`text.title_key`) as a button. A click, Enter or Space raises `gesture.press` on the capsule,
+  and each script whose trigger is `{on: button, ref: <the control>}` runs from that trigger, with the press's payload.
+- `switch` flips the variable its `value` port is bound to (`bindings`, source kind `variable`): a bool.
+- `value` edits that variable, a whole number or a decimal: a number field with steps of one either side. Enter or
+  leaving the field sets it; a value that doesn't fit is refused where it was typed and changes nothing.
+- `chip` shows that variable's value: a bool, number, text, choice or date.
+
+A switch or value field sets its variable as a value the host keeps (the runtime's `keep` op), the way lasting values
+are given back to a session, so the variable must outlast a run: its lifetime is session, device, person or world, and
+the page keeps the value where that lifetime says (`app/src/lasting.ts`). Anything the session holds is read back at
+once, so what a script or a set changes shows straight away.
+
+**input**, version 1, takes `kind` (choice: `text`, `number`, `date` or `choice`; default `text`) and `choices` (a list
+of `{value, label_key}`, default empty). Its label is `text.title_key`. Enter in a text, number or date field with a
+value in it, or a new choice picked in a choice input, raises the input's event with `capsule` (the input) and `value`:
+
+| Kind | Event | `value` |
+| --- | --- | --- |
+| text | `input.text` | text, plain, up to 1024 bytes |
+| number | `input.number` | decimal, unit none |
+| date | `input.date` | date (YYYY-MM-DD) |
+| choice | `input.choice` | the choice's value token |
+
+A script starts on one with an event trigger (`{on: event, ref: input.text}`); one that serves one input among several
+compares `capsule`. A number that isn't one, or a date that isn't whole, is refused in the field and sends nothing; a
+text, number or date field clears once its value is sent.
+
+capc checks what the props can't say (`T_CONTROL`, `T_INPUT_CHOICES`):
+
+- a switch, value or chip has a `value` port bound to a variable; a switch's is a bool, a value's a whole number or a
+  decimal, a chip's a bool, number, text, choice or date (the binding's own type check, `T_BINDING_TYPE`, still holds);
+- a switch's or value field's variable outlasts a run;
+- a choice input lists at least one choice, each value once, and no other input lists any.
+
+Each has a refused example in `examples/invalid/` (`control-switch-unbound`, `control-switch-not-bool`,
+`control-value-run-lifetime`, `input-choice-empty`, `input-text-choices`), and `examples/valid/controls-and-inputs.json`
+uses every kind. CAS's Door page (`packages/cas/frame/pages.tally*.json`) is built from them.
 
 ## State machines
 
