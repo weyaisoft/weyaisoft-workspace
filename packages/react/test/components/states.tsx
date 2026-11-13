@@ -27,6 +27,7 @@ import {
   sessionsReply,
   settle,
 } from "./setup.js";
+import { REGISTER_OPTIONS, REVERIFY_OPTIONS, SIGN_IN_OPTIONS, assertion, fake, held, registration, supportPasskeys, throws } from "./webauthn.js";
 
 /** What a state is rendered with: the user's data and the provider's options. */
 export interface StateData {
@@ -40,6 +41,8 @@ export interface StateData {
   readonly localization?: AuthContextValue["localization"];
   /** The signed-in user's id, which UserProfile shows; user_a when left out. */
   readonly userId?: string;
+  /** Two passkey names; the states that list passkeys show them. */
+  readonly passkeyNames?: readonly [string, string];
 }
 
 export const ENGLISH_DATA: StateData = {
@@ -74,13 +77,13 @@ function accountsOf(data: StateData, both: boolean): { provider: string; provide
   return ids.map((id, i) => ({ provider: id, providerUserId: `${id}-1`, login: data.login, linkedAt: NOW - 86_400_000 * (300 - i) }));
 }
 
-function queueProfile(data: StateData, truncated = true, both = false): void {
+function queueProfile(data: StateData, truncated = true, both = false, accounts = true): void {
   api.current.on(
     "GET",
     "/me",
     ok({
       user: { id: data.userId ?? "user_a", displayName: data.name, avatarUrl: null, publicMetadata: {}, createdAt: NOW - 86_400_000 * 400 },
-      accounts: accountsOf(data, both),
+      accounts: accounts ? accountsOf(data, both) : [],
       session: { id: SID_1, expiresAt: NOW + 86_400_000 * 30 },
     }),
   );
@@ -104,6 +107,101 @@ const connectButton = (root: ParentNode): HTMLElement => root.querySelectorAll("
 const disconnectButton = (root: ParentNode): HTMLElement => root.querySelector(".evo-account-row button") as HTMLElement;
 
 const q = (root: ParentNode, selector: string): HTMLElement => root.querySelector<HTMLElement>(selector) as HTMLElement;
+
+// ---- passkeys ----
+
+/** The same data with passkeys on in the public config, and a browser that can use them. */
+function withPasskeys(data: StateData): StateData {
+  supportPasskeys();
+  return { ...data, config: { ...data.config, passkeys: true } };
+}
+
+const WINDOWS_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36";
+
+/** Two passkeys: one synced and used, one on this device only and never used; or none. */
+function passkeyList(data: StateData, count: 0 | 1 | 2 = 2): unknown {
+  const [first, second] = data.passkeyNames ?? ["Work laptop", "Personal phone"];
+  const all = [
+    { id: "pk_1", name: first, createdAt: NOW - 86_400_000 * 20, lastUsedAt: NOW - 3_600_000, synced: true },
+    { id: "pk_2", name: second, createdAt: NOW - 86_400_000 * 3, lastUsedAt: null, synced: false },
+  ];
+  return ok({ passkeys: all.slice(0, count) });
+}
+
+/** The profile with passkeys on: GET /me, /sessions and /passkeys. */
+async function passkeyProfile(data: StateData, count: 0 | 1 | 2 = 2, accounts = true): Promise<Rendered> {
+  const on = withPasskeys(data);
+  queueProfile(on, false, false, accounts);
+  api.current.on("GET", "/passkeys", passkeyList(on, count));
+  return mountWith(context(on), () => createElement(UserProfile));
+}
+
+const passkeyButton = (root: ParentNode, label: "rename" | "remove"): HTMLElement =>
+  root.querySelectorAll<HTMLElement>(".evo-passkey-row .evo-revoke-button")[label === "rename" ? 0 : 1] as HTMLElement;
+const addButton = (root: ParentNode): HTMLElement => q(root, "button[data-evo-add]");
+const choice = (root: ParentNode, index: number): HTMLElement => root.querySelectorAll<HTMLElement>("[data-evo-choices] .evo-provider-button")[index] as HTMLElement;
+
+/** Clicks Add with a refused add options call, so the dialog asks for a confirmation. */
+async function addAsksToConfirm(data: StateData, count: 0 | 2): Promise<Rendered> {
+  const tab = await passkeyProfile(data, count);
+  api.current.on("POST", "/passkeys/register/options", refused(403, "reverification_required"));
+  await click(addButton(tab.container));
+  return tab;
+}
+
+/** The naming row, opened after a confirmation with a passkey, on a Windows browser. */
+async function naming(data: StateData): Promise<Rendered> {
+  Object.defineProperty(navigator, "userAgent", { configurable: true, get: () => WINDOWS_AGENT });
+  const tab = await addAsksToConfirm(data, 2);
+  api.current.on("POST", "/passkeys/reverify/options", ok(REVERIFY_OPTIONS));
+  api.current.on("POST", "/passkeys/reverify/verify", ok({ done: true }));
+  fake.gets.push(assertion());
+  await click(choice(tab.container, 0));
+  delete (navigator as { userAgent?: string }).userAgent;
+  return tab;
+}
+
+/** Continue on the naming row with the add options answered and the browser's answer given. */
+async function create(data: StateData, browser: unknown, verify: Parameters<typeof api.current.on>[2] | null): Promise<Rendered> {
+  const tab = await naming(data);
+  api.current.on("POST", "/passkeys/register/options", ok(REGISTER_OPTIONS));
+  fake.creates.push(browser);
+  if (verify !== null) api.current.on("POST", "/passkeys/register/verify", verify);
+  await click(q(tab.container, ".evo-passkey-edit button[type=submit]"));
+  return tab;
+}
+
+async function renaming(data: StateData): Promise<Rendered> {
+  const tab = await passkeyProfile(data);
+  await click(passkeyButton(tab.container, "rename"));
+  return tab;
+}
+
+async function rename(data: StateData, reply: Parameters<typeof api.current.on>[2] | "hold"): Promise<Rendered> {
+  const tab = await renaming(data);
+  if (reply === "hold") api.current.hold("POST", "/passkeys/rename");
+  else api.current.on("POST", "/passkeys/rename", reply);
+  if (reply !== "hold" && "status" in reply && reply.status === 200) api.current.on("GET", "/passkeys", passkeyList(data));
+  await click(q(tab.container, ".evo-passkey-edit button[type=submit]"));
+  return tab;
+}
+
+async function removing(data: StateData): Promise<Rendered> {
+  const tab = await passkeyProfile(data);
+  await click(passkeyButton(tab.container, "remove"));
+  return tab;
+}
+
+async function remove(data: StateData, reply: Parameters<typeof api.current.on>[2] | "hold"): Promise<Rendered> {
+  const tab = await removing(data);
+  if (reply === "hold") api.current.hold("POST", "/passkeys/remove");
+  else api.current.on("POST", "/passkeys/remove", reply);
+  if (reply !== "hold" && "status" in reply && reply.status === 200) api.current.on("GET", "/passkeys", passkeyList(data, 1));
+  await click(q(tab.container, ".evo-dialog button.evo-confirm-button"));
+  return tab;
+}
+
+const signedOut = (data: StateData): AuthContextValue => context(data, { isSignedIn: false, userId: null, sessionId: null, user: null });
 
 /** Each state by name. Each one leaves its component mounted; the caller unmounts it. */
 export const STATES: Readonly<Record<string, (data: StateData) => Promise<Rendered>>> = {
@@ -289,6 +387,113 @@ export const STATES: Readonly<Record<string, (data: StateData) => Promise<Render
   "UserProfile, back from a disconnect's reverification": async (data) => {
     locate(`/account?${pendingReturn(`unlink.${data.config.providers[1]?.id}`, { me: data.userId ?? "user_a" })}`);
     return profileWithTwo(data);
+  },
+
+  "SignIn, with a passkey button": (data) => mountWith(signedOut(withPasskeys(data)), () => createElement(SignIn)),
+
+  "SignIn, waiting for the passkey": async (data) => {
+    const tab = await mountWith(signedOut(withPasskeys(data)), () => createElement(SignIn));
+    api.current.on("POST", "/passkeys/signin/options", ok(SIGN_IN_OPTIONS));
+    fake.gets.push(held().promise);
+    await click(q(tab.container, "li:last-child > .evo-provider-button"));
+    return tab;
+  },
+
+  "SignIn, passkey refused": async (data) => {
+    const tab = await mountWith(signedOut(withPasskeys(data)), () => createElement(SignIn));
+    api.current.on("POST", "/passkeys/signin/options", ok(SIGN_IN_OPTIONS));
+    api.current.on("POST", "/passkeys/signin/verify", refused(400, "invalid_request"));
+    fake.gets.push(assertion());
+    await click(q(tab.container, "li:last-child > .evo-provider-button"));
+    return tab;
+  },
+
+  "UserProfile, passkeys listed": (data) => passkeyProfile(data),
+
+  "UserProfile, no passkeys": (data) => passkeyProfile(data, 0),
+
+  "UserProfile, a passkey is the only way to sign in": (data) => passkeyProfile(data, 1, false),
+
+  "UserProfile, renaming a passkey": renaming,
+
+  "UserProfile, saving a passkey name": (data) => rename(data, "hold"),
+
+  "UserProfile, passkey renamed": (data) => rename(data, ok({ done: true })),
+
+  "UserProfile, passkey name refused": (data) => rename(data, { status: 400, body: { error: "invalid_request", reason: "passkey_name" } }),
+
+  "UserProfile, passkey rename failed": (data) => rename(data, refused(503, "unavailable")),
+
+  "UserProfile, adding asks to confirm, with a passkey offered": (data) => addAsksToConfirm(data, 2),
+
+  "UserProfile, adding asks to confirm with the provider": (data) => addAsksToConfirm(data, 0),
+
+  "UserProfile, confirming with a passkey": async (data) => {
+    const tab = await addAsksToConfirm(data, 2);
+    api.current.on("POST", "/passkeys/reverify/options", ok(REVERIFY_OPTIONS));
+    fake.gets.push(held().promise);
+    await click(choice(tab.container, 0));
+    return tab;
+  },
+
+  "UserProfile, passkey confirmation failed": async (data) => {
+    const tab = await addAsksToConfirm(data, 2);
+    api.current.on("POST", "/passkeys/reverify/options", ok(REVERIFY_OPTIONS));
+    api.current.on("POST", "/passkeys/reverify/verify", refused(400, "invalid_request"));
+    fake.gets.push(assertion());
+    await click(choice(tab.container, 0));
+    return tab;
+  },
+
+  "UserProfile, naming a new passkey": naming,
+
+  "UserProfile, back from the provider to add a passkey": async (data) => {
+    locate(`/account?${pendingReturn("passkey-add", { me: data.userId ?? "user_a" })}`);
+    return passkeyProfile(data);
+  },
+
+  "UserProfile, creating a passkey": (data) => create(data, held().promise, null),
+
+  "UserProfile, passkey added": async (data) => {
+    const tab = await naming(data);
+    const [first, second] = data.passkeyNames ?? ["Work laptop", "Personal phone"];
+    api.current.on("POST", "/passkeys/register/options", ok(REGISTER_OPTIONS));
+    api.current.on("POST", "/passkeys/register/verify", ok({ id: "pk_3" }));
+    api.current.on("GET", "/passkeys", ok({ passkeys: [
+      { id: "pk_1", name: first, createdAt: NOW - 86_400_000 * 20, lastUsedAt: NOW - 3_600_000, synced: true },
+      { id: "pk_3", name: second, createdAt: NOW, lastUsedAt: null, synced: false },
+    ] }));
+    fake.creates.push(registration());
+    await click(q(tab.container, ".evo-passkey-edit button[type=submit]"));
+    return tab;
+  },
+
+  "UserProfile, this device already has a passkey": (data) => create(data, throws("InvalidStateError"), null),
+
+  "UserProfile, passkey already registered": (data) => create(data, registration(), { status: 400, body: { error: "invalid_request", reason: "passkey_exists" } }),
+
+  "UserProfile, adding a passkey failed": (data) => create(data, registration(), refused(503, "unavailable")),
+
+  "UserProfile, too many passkeys": async (data) => {
+    const tab = await passkeyProfile(data);
+    api.current.on("POST", "/passkeys/register/options", { status: 400, body: { error: "invalid_request", reason: "passkey_limit" } });
+    await click(addButton(tab.container));
+    return tab;
+  },
+
+  "UserProfile, removing a passkey": removing,
+
+  "UserProfile, removing a passkey in flight": (data) => remove(data, "hold"),
+
+  "UserProfile, removing a passkey asks to confirm": (data) => remove(data, refused(403, "reverification_required")),
+
+  "UserProfile, passkey removed": (data) => remove(data, ok({ done: true })),
+
+  "UserProfile, passkey removal failed": (data) => remove(data, refused(503, "unavailable")),
+
+  "UserProfile, back from the provider to remove a passkey": async (data) => {
+    locate(`/account?${pendingReturn("passkey-remove.pk_2", { me: data.userId ?? "user_a" })}`);
+    return passkeyProfile(data);
   },
 
   "UserProfile, cannot reverify from this page": async (data) => {

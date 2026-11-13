@@ -151,6 +151,8 @@ export const defaultAdminLocalization = Object.freeze({
   eventUserDeleted: "User deleted",
   eventReverified: "Confirmed identity",
   eventRedirectFallback: "Redirect fell back",
+  eventPasskeyAdded: "Passkey added",
+  eventPasskeyRemoved: "Passkey removed",
   reasonSignOut: "Signed out",
   reasonSelf: "By the user",
   reasonAdmin: "By an admin",
@@ -188,6 +190,16 @@ export const defaultAdminLocalization = Object.freeze({
   toastBanned: "{name} is banned",
   toastUnbanned: "{name} is unbanned",
   toastDeleted: "{name} was deleted",
+
+  passkeysEmpty: "No passkeys.",
+  passkeysNote: "Only {name} can add or rename passkeys.",
+  removePasskeyTooltip: "Remove passkey",
+  removeUserPasskeyTitle: "Remove {name}'s passkey?",
+  removeUserPasskeyBodyNone: "This passkey will stop working for sign-in. {name}'s linked accounts still work.",
+  removeUserPasskeyBodyOne: "This passkey will stop working for sign-in. {name}'s other passkey and linked accounts still work.",
+  removeUserPasskeyBodyMany: "This passkey will stop working for sign-in. {name}'s other passkeys and linked accounts still work.",
+  removePasskeyLastMethod: "This is {name}'s only way to sign in, so it can't be removed. To stop them signing in, ban them instead, or delete the user.",
+  toastPasskeyRemoved: "Passkey removed",
 });
 
 /** A key of the admin section of the localization. */

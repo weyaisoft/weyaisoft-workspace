@@ -12,8 +12,9 @@
 //   - an exported name is named for a feature phase 1 leaves out (REQ-0038 to REQ-0040 and REQ-0070): a dashboard, webhook,
 //     organisation, role, permission, invitation, passkey, MFA, SMS, SAML, SCIM, wallet, billing, impersonation, satellite
 //     domain or JWT template, even when it is on the list; the exceptions are the two receiver names of signed webhooks,
-//     verifyWebhook and WebhookError, on @evo-auth/core's main entry only (ARC-0064), and the nine passkey record and
-//     answer types listed in LEFT_OUT_EXCEPTIONS, on @evo-auth/core's ./storage entry only (ARC-0076, ARC-0077);
+//     verifyWebhook and WebhookError, on @evo-auth/core's main entry only (ARC-0064), the nine passkey record and
+//     answer types listed in LEFT_OUT_EXCEPTIONS, on @evo-auth/core's ./storage entry only (ARC-0076, ARC-0077), and
+//     usePasskeys with its three types, on @evo-auth/react's main entry only (ARC-0079);
 //   - the declarations an entry point reaches use RegExp as the type of a member or a parameter, which phase 1 takes nowhere
 //     in its options (RegExp redirect origins are left out, REQ-0070).
 // The list for @evo-auth/core's main entry is checked against ARC-0002's list of names by a review; this check holds the
@@ -49,7 +50,7 @@ const LEFT_OUT = [
 
 // The names a left-out pattern does not refuse, by package and entry point: exactly these, and nowhere else. On
 // @evo-auth/core's ./storage, the passkey record and answer types the adapters need, which the Convex component's
-// declarations name (ARC-0076, ARC-0077).
+// declarations name (ARC-0076, ARC-0077). On @evo-auth/react's main entry, usePasskeys and its types (ARC-0079).
 const LEFT_OUT_EXCEPTIONS = {
   "@evo-auth/core": {
     ".": new Set(["verifyWebhook", "WebhookError"]),
@@ -64,6 +65,9 @@ const LEFT_OUT_EXCEPTIONS = {
       "RemovePasskeyOutcome",
       "ReverifyWithPasskeyOutcome",
     ]),
+  },
+  "@evo-auth/react": {
+    ".": new Set(["usePasskeys", "UsePasskeysResult", "UserPasskey", "PasskeyActionResult"]),
   },
 };
 

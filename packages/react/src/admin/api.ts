@@ -53,6 +53,15 @@ export interface DetailAccount {
 
 export type Json = null | boolean | number | string | readonly Json[] | { readonly [key: string]: Json };
 
+/** One of the user's passkeys, as GET /admin/user lists them while passkeys are on. */
+export interface AdminPasskey {
+  readonly id: string;
+  readonly name: string;
+  readonly createdAt: number;
+  readonly lastUsedAt: number | null;
+  readonly synced: boolean;
+}
+
 export interface UserDetail {
   readonly id: string;
   readonly displayName: string;
@@ -62,6 +71,8 @@ export interface UserDetail {
   readonly publicMetadata: { readonly [key: string]: Json };
   readonly accounts: readonly DetailAccount[];
   readonly isAdmin: boolean;
+  /** The user's passkeys; undefined when the answer carries none, because the server has passkeys off. */
+  readonly passkeys: readonly AdminPasskey[] | undefined;
 }
 
 export interface AdminSession {
@@ -174,6 +185,17 @@ function account(entry: unknown): DetailAccount | undefined {
   return { provider, login, linkedAt, email, emailVerified };
 }
 
+function passkey(entry: unknown): AdminPasskey | undefined {
+  if (!isRecord(entry)) return undefined;
+  const id = str(entry.id);
+  const name = str(entry.name);
+  const createdAt = time(entry.createdAt);
+  const lastUsedAt = nullable(entry.lastUsedAt, time);
+  const synced = typeof entry.synced === "boolean" ? entry.synced : undefined;
+  if (id === undefined || name === undefined || createdAt === undefined || lastUsedAt === undefined || synced === undefined) return undefined;
+  return { id, name, createdAt, lastUsedAt, synced };
+}
+
 function readDetail(body: unknown): UserDetail | undefined {
   if (!isRecord(body) || !isRecord(body.user) || typeof body.isAdmin !== "boolean") return undefined;
   const user = body.user;
@@ -184,9 +206,11 @@ function readDetail(body: unknown): UserDetail | undefined {
   const bannedAt = nullable(user.bannedAt, time);
   const metadata = json(user.publicMetadata);
   const accounts = list(body.accounts, account);
+  const passkeys = body.passkeys === undefined ? undefined : list(body.passkeys, passkey);
+  if (body.passkeys !== undefined && passkeys === undefined) return undefined;
   if (id === undefined || displayName === undefined || avatarUrl === undefined || createdAt === undefined || bannedAt === undefined) return undefined;
   if (metadata === undefined || metadata === null || typeof metadata !== "object" || Array.isArray(metadata) || accounts === undefined) return undefined;
-  return { id, displayName, avatarUrl, createdAt, bannedAt, publicMetadata: metadata as { readonly [key: string]: Json }, accounts, isAdmin: body.isAdmin };
+  return { id, displayName, avatarUrl, createdAt, bannedAt, publicMetadata: metadata as { readonly [key: string]: Json }, accounts, isAdmin: body.isAdmin, passkeys };
 }
 
 function session(entry: unknown): AdminSession | undefined {
@@ -239,13 +263,23 @@ const readDone = (body: unknown): true | undefined => (isRecord(body) && body.do
 
 // ---- requests ----------------------------------------------------------------------------------------------------------
 
-async function call<T>(getToken: GetToken, url: string, method: "GET" | "POST", read: (body: unknown) => T | undefined, json?: string): Promise<Outcome<T>> {
-  let answer;
+type Answer = Awaited<ReturnType<typeof authedRequest>>;
+
+async function send(getToken: GetToken, url: string, method: "GET" | "POST", json?: string): Promise<Answer | undefined> {
   try {
-    answer = await authedRequest(getToken, url, method, json);
+    return await authedRequest(getToken, url, method, json);
   } catch {
-    return { kind: "failed" };
+    return undefined;
   }
+}
+
+async function call<T>(getToken: GetToken, url: string, method: "GET" | "POST", read: (body: unknown) => T | undefined, json?: string): Promise<Outcome<T>> {
+  return outcomeOf(await send(getToken, url, method, json), read);
+}
+
+/** What an answer comes to: undefined is no answer at all, null is no token. */
+function outcomeOf<T>(answer: Answer | undefined, read: (body: unknown) => T | undefined): Outcome<T> {
+  if (answer === undefined) return { kind: "failed" };
   if (answer === null) return { kind: "signed-out" };
   const code = isRecord(answer.body) ? answer.body.error : undefined;
   if (answer.status === 200) {
@@ -275,6 +309,11 @@ export interface AdminApi {
   write(action: WriteAction, userId: string): Promise<Outcome<true>>;
   revoke(userId: string, sessionId: string): Promise<Outcome<true>>;
   revokeAll(userId: string): Promise<Outcome<true>>;
+  /**
+   * POST /admin/user/passkeys/remove. "last-method" is the server's refusal (400) of the user's last way to sign in,
+   * which the admin cannot remove either (review 14 section 8).
+   */
+  removePasskey(userId: string, passkeyId: string): Promise<Outcome<true> | { readonly kind: "last-method" }>;
 }
 
 export function adminApi(getToken: GetToken, basePath: string): AdminApi {
@@ -288,5 +327,10 @@ export function adminApi(getToken: GetToken, basePath: string): AdminApi {
     write: (action, userId) => call(getToken, `${base}/user/${action}`, "POST", readDone, JSON.stringify({ userId })),
     revoke: (userId, sessionId) => call(getToken, `${base}/sessions/revoke`, "POST", readDone, JSON.stringify({ userId, sessionId })),
     revokeAll: (userId) => call(getToken, `${base}/sessions/revoke-all`, "POST", readDone, JSON.stringify({ userId })),
+    removePasskey: async (userId, passkeyId) => {
+      const answer = await send(getToken, `${base}/user/passkeys/remove`, "POST", JSON.stringify({ userId, passkeyId }));
+      if (answer !== undefined && answer !== null && answer.status === 400) return { kind: "last-method" };
+      return outcomeOf(answer, readDone);
+    },
   };
 }

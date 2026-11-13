@@ -23,6 +23,7 @@ describe("index", () => {
         "UserProfile",
         "defaultLocalization",
         "useAuth",
+        "usePasskeys",
         "useSessions",
         "useUser",
       ].sort(),

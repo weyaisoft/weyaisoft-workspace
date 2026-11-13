@@ -27,6 +27,8 @@ export interface DialogProps {
   readonly initialFocus?: RefObject<HTMLElement | null>;
   /** alertdialog for a confirmation of a destructive action. */
   readonly role?: "dialog" | "alertdialog";
+  /** The narrow layout of a confirmation, with the icon beside the title, for a dialog that is not an alertdialog. */
+  readonly compact?: boolean;
   /** A decorative icon shown beside the title, hidden from assistive technology. */
   readonly icon?: ReactNode;
   readonly children?: ReactNode;
@@ -34,7 +36,7 @@ export interface DialogProps {
   readonly footer?: ReactNode;
 }
 
-export function Dialog({ title, onClose, returnFocus, initialFocus, role = "dialog", icon, children, footer }: DialogProps): ReactNode {
+export function Dialog({ title, onClose, returnFocus, initialFocus, role = "dialog", compact = false, icon, children, footer }: DialogProps): ReactNode {
   const part = usePartClass();
   const text = useLocalization();
   const ref = useRef<HTMLDialogElement>(null);
@@ -82,7 +84,7 @@ export function Dialog({ title, onClose, returnFocus, initialFocus, role = "dial
   };
 
   return (
-    <dialog ref={ref} className={part("dialog")} role={role === "alertdialog" ? "alertdialog" : undefined} aria-modal="true" aria-labelledby={titleId} onKeyDown={handleKeyDown} onCancel={handleCancel}>
+    <dialog ref={ref} className={part("dialog")} role={role === "alertdialog" ? "alertdialog" : undefined} data-evo-compact={compact ? "" : undefined} aria-modal="true" aria-labelledby={titleId} onKeyDown={handleKeyDown} onCancel={handleCancel}>
       <div className={part("dialogHeader")}>
         {icon === undefined ? null : (
           <span data-evo-dialog-icon="" aria-hidden="true">
