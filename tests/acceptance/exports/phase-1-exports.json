@@ -251,6 +251,10 @@
         "useSessions",
         "useUser"
       ],
+      "./admin": [
+        "AdminPanel",
+        "AdminPanelProps"
+      ],
       "./convex": [
         "ConvexProviderWithEvoAuth",
         "ConvexProviderWithEvoAuthProps"

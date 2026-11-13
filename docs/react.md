@@ -85,7 +85,7 @@ Start sign-in with `SignInButton` or a link, never with a form: a content securi
 | --- | --- |
 | `SignIn` | A card with one button per provider. Takes `redirect?`. Renders nothing while loading or signed in. |
 | `UserButton` | The avatar as a menu button with the profile and sign out. Takes no props. |
-| `UserProfile` | Linked accounts with Disconnect, Connect for each other configured provider, sessions with Revoke, a "Sign out everywhere" button that is always shown, and account deletion. Takes no props and renders nothing when signed out, so give the page its own signed-out content. |
+| `UserProfile` | The user's own id with a copy button, linked accounts with Disconnect, Connect for each other configured provider, sessions with Revoke, a "Sign out everywhere" button that is always shown, and account deletion. Takes no props and renders nothing when signed out, so give the page its own signed-out content. |
 
 Import the stylesheet from your own origin, as a link or an import, so a strict `style-src 'self'` allows it:
 
@@ -102,6 +102,33 @@ A user can hold one account at each configured provider and sign in with any of 
 - **Connect** opens a confirmation. Its confirm sends `POST {basePath}/{provider}/link` with `{ "redirect": "<this page>" }` and the access token. When the last confirmation with the provider is too old, the answer is `403 reverification_required` and the browser goes to the provider and back, as for deletion; the confirmation then opens again and nothing is sent until the user confirms once more. With a recent confirmation the answer is `200 { "url": "..." }`, and the browser goes to that provider page to choose the account. On the way back the page's address carries `evo_linked=1`, and the profile says "Connected {login} on {provider}", so a wrong account can be disconnected at once. Each completed link uses up the confirmation, so a second link asks for a new one.
 - **Disconnect** opens a confirmation. Its confirm sends `POST {basePath}/account/unlink` with `{ "provider": "...", "providerUserId": "..." }`, behind the same recent confirmation. The last account cannot be disconnected.
 
+## The admin page
+
+`AdminPanel` comes from its own entry, so nothing of it is in the bundle of a page that does not import it:
+
+```tsx
+import { AdminPanel } from "@evo-auth/react/admin";
+
+export function AdminPage() {
+  return <AdminPanel />;
+}
+```
+
+Mount it inside `AuthProvider` on a page of its own. It calls the [admin routes](server-api.md#the-admin-routes) with the signed-in user's access token and shows what they answer:
+
+- the users, newest first, 100 a page, with an exact search by user id, login or email and a filter for banned users;
+- a user's details, linked accounts, public metadata (read-only), live sessions with Revoke and "Revoke all sessions", and events;
+- Ban, Unban and Delete user, each behind a confirmation;
+- the events of the whole app, with each user and admin by name.
+
+The server decides who is an admin. For anyone not in `admins.userIds`, signed out, or with the list empty, the routes answer 404 and the panel shows only "Not available". The panel offers no Ban, Unban, Delete or Revoke for your own account or another admin's; the server refuses those anyway.
+
+Ban, unban and delete ask for a recent confirmation with the provider, as account deletion does: the first time, the browser goes to the provider and back, the confirmation opens again, and nothing is sent until you confirm once more. Before it leaves, the page keeps only your user id, the action, the target user's id, a random nonce and an expiry ten minutes on in this tab's `sessionStorage`, and the address back carries only the nonce. The confirmation reopens only when that nonce matches the entry this tab stored, the entry has not expired and it is yours; the entry and the nonce are removed either way. So a link cannot open a confirmation: someone else's link, an old one, or one opened in another tab is a plain visit to the page. When the browser refuses `sessionStorage`, the round trip still happens and nothing reopens; click the action again and it goes through, since your confirmation is fresh. Revoking sessions needs no confirmation with the provider.
+
+To give yourself access, see [Admins](configuration.md#admins): copy the id `UserProfile` shows under your name into `admins.userIds` and deploy.
+
+`AdminPanel` takes `appearance` and `localization`, merged over the provider's. It is laid out for desktop widths, about 1,200 pixels wide. Its strings are listed under [Admin page strings](#admin-page-strings).
+
 ## Look
 
 ```tsx
@@ -114,11 +141,11 @@ A user can hold one account at each configured provider and sign in with any of 
 >
 ```
 
-`classNames` maps a component's named part to a class added beside the default. The parts are `card`, `header`, `title`, `providerList`, `providerButton`, `userButton`, `trigger`, `avatar`, `avatarImage`, `avatarInitials`, `menu`, `menuItem`, `message`, `dialog`, `dialogHeader`, `dialogTitle`, `dialogClose`, `dialogBody`, `dialogFooter`, `profile`, `profileHeader`, `profileName`, `section`, `sectionTitle`, `list`, `accountRow`, `sessionRow`, `rowLabel`, `rowText`, `meta`, `currentBadge`, `notice`, `retryButton`, `revokeButton`, `dangerZone`, `deleteButton`, `cancelButton`, `confirmButton` and `reverifyButton`.
+`classNames` maps a component's named part to a class added beside the default. The parts are `card`, `header`, `title`, `providerList`, `providerButton`, `userButton`, `trigger`, `avatar`, `avatarImage`, `avatarInitials`, `menu`, `menuItem`, `message`, `dialog`, `dialogHeader`, `dialogTitle`, `dialogClose`, `dialogBody`, `dialogFooter`, `profile`, `profileHeader`, `profileName`, `section`, `sectionTitle`, `list`, `accountRow`, `sessionRow`, `rowLabel`, `rowText`, `meta`, `currentBadge`, `notice`, `retryButton`, `revokeButton`, `dangerZone`, `deleteButton`, `cancelButton`, `confirmButton`, `reverifyButton`, `profileId` and `copyButton`. `AdminPanel` adds `adminPanel`, `adminHeader`, `adminTitle`, `adminDescription`, `segmented`, `segment`, `surface`, `toolbar`, `search`, `searchInput`, `searchClear`, `searchScope`, `scopeMenu`, `scopeMenuLabel`, `scopeMenuItem`, `resultBar`, `table`, `userRow`, `person`, `personName`, `personLogin`, `badge`, `providerChip`, `idChip`, `footer`, `button`, `breadcrumb`, `userHeader`, `userName`, `userMeta`, `userActions`, `lockLine`, `tabs`, `tab`, `banner`, `adminCard`, `cardHeader`, `cardTitle`, `details`, `metadata`, `account`, `adminSessionRow`, `adminRevokeButton`, `eventRow`, `eventDay`, `emptyState`, `skeleton`, `dialogUser`, `consequence`, `adminMessage` and `toast`. Its confirmation dialog is the same dialog as `UserProfile`'s, so the `dialog` parts and `cancelButton`, `confirmButton` and `reverifyButton` apply to it too.
 
 `variables` sets CSS custom properties, applied after mount through the CSSOM, which a strict `style-src` does not block. The components render no `style` attribute. The variables, light by default and dark under `prefers-color-scheme` or `data-evo-theme="dark"`, are:
 
-- Colours, each after `--evo-color`: the neutral scale `-neutral-0`, `-25`, `-50`, `-75`, `-100` and `-200` to `-900` in steps of 100; `-bg`, `-bg-subtle`, `-bg-hover`, `-bg-pressed` and `-canvas`; `-text`, `-text-muted` and `-text-subtle`; `-border`, `-border-subtle` and `-border-strong`; `-accent`, `-accent-hover`, `-accent-subtle`, `-accent-border`, `-accent-text` and `-on-accent`; `-focus` and `-focus-ring`; `-danger`, `-danger-solid`, `-danger-hover`, `-danger-subtle`, `-danger-border` and `-on-danger`; `-success`, `-warning`, `-info` and `-violet`, each with `-subtle` and `-border`; `-avatar-1-bg` and `-avatar-1-fg` to `-avatar-8-bg` and `-avatar-8-fg`; `-tile-ink`, `-tile-amber`, `-tile-teal` and `-on-tile`; `-code-bg`, `-code-border`, `-code-gutter`, `-code-key`, `-code-string`, `-code-number`, `-code-literal` and `-code-punct`; `-scrim`, `-toast-bg`, `-toast-text`, `-skeleton` and `-skeleton-shine`.
+- Colours, each after `--evo-color`: the neutral scale `-neutral-0`, `-25`, `-50`, `-75`, `-100` and `-200` to `-900` in steps of 100; `-bg`, `-bg-subtle`, `-bg-hover`, `-bg-pressed` and `-canvas`; `-text`, `-text-muted` and `-text-subtle`; `-border`, `-border-subtle` and `-border-strong`; `-accent`, `-accent-hover`, `-accent-subtle`, `-accent-border`, `-accent-text` and `-on-accent`; `-focus` and `-focus-ring`; `-danger`, `-danger-solid`, `-danger-hover`, `-danger-subtle`, `-danger-border`, `-danger-outline` and `-on-danger`; `-success`, `-warning`, `-info` and `-violet`, each with `-subtle` and `-border`; `-avatar-1-bg` and `-avatar-1-fg` to `-avatar-8-bg` and `-avatar-8-fg`; `-tile-ink`, `-tile-amber`, `-tile-teal` and `-on-tile`; `-code-bg`, `-code-border`, `-code-gutter`, `-code-key`, `-code-string`, `-code-number`, `-code-literal` and `-code-punct`; `-scrim`, `-toast-bg`, `-toast-text`, `-skeleton` and `-skeleton-shine`.
 - Shadows: `--evo-shadow-xs`, `-sm`, `-md`, `-lg` and `-inset`, and `--evo-focus-ring`.
 - Radii: `--evo-radius-xs`, `-sm`, `-control`, `-md`, `-lg`, `-xl` and `-full`.
 - Spacing: `--evo-space-1` to `--evo-space-8`.
@@ -173,6 +200,9 @@ Every word the components show comes from `defaultLocalization`. Override any of
 | `deleteReverifyAgain` | {provider} needs to confirm it's you again. |
 | `reverifyStart` | Continue with {provider} |
 | `deleteUnavailable` | Your account can't be deleted from this page. |
+| `userIdLabel` | ID |
+| `copyUserId` | Copy user id |
+| `copiedUserId` | Copied |
 | `connectTitle` | Connect another account |
 | `connectAccount` | Connect |
 | `connectAccountLabel` | Connect a {provider} account |
@@ -204,6 +234,10 @@ localization={{ "signInWith.github": "Continue with your GitHub account" }}
 ```
 
 A key that names a provider the public config does not list is never read.
+
+### Admin page strings
+
+`AdminPanel`'s own strings are overridden the same way, in the provider's `localization` or the panel's. It also uses `cancel`, `close`, `retry`, `loading`, `accountsTitle`, `accountLinked`, `sessionsTitle`, `sessionDevice`, `sessionUnknown`, `revokeSession`, `revokeSessionLabel`, `revoking`, `revokingSessionLabel`, `deleteReverifyAgain`, `reverifyStart`, `userIdLabel`, `copyUserId` and `copiedUserId` from the table above. Its keys and their English text are in `packages/react/src/admin/strings.ts`, for example `adminTitle` (Admin), `searchPlaceholderLogin` (Exact login, such as adalovelace), `notAvailableTitle` (Not available), `banTitle` (Ban {name}?) and `banReturned` (You confirmed with {provider}. Confirm once more to ban {name}.).
 
 ## With Convex
 

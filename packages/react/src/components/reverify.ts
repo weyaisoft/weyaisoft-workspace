@@ -10,6 +10,10 @@
 // unlink.{provider}: the return reopens that confirmation and nothing is sent before another click. A link's own return
 // carries evo_connect={provider}, which the profile adds to the redirect it gives the link start, and evo_linked=1, which
 // the server adds, so the profile can show which account was connected.
+//
+// AdminPanel uses the same round trip for ban, unban and delete. Its pending action stays in this tab's sessionStorage
+// beside a random nonce, and its evo_reverified value carries only that nonce, so a link someone else made matches
+// nothing here and opens nothing; the value opens only the panel's confirmation, never UserProfile's.
 
 import { isRelativeRedirect } from "../controls/redirect.js";
 import type { PublicConfig } from "../provider/index.js";
@@ -81,8 +85,16 @@ export function readMarkers(search: string): Markers {
  * the redirect rule accepts.
  */
 export function returnPath(pathname: string, search: string, inMenu: boolean, action: ReverifiedAction = "delete"): string | null {
+  return returnPathWith(pathname, search, action, inMenu);
+}
+
+/**
+ * The redirect back to this page with evo_reverified set to `pending` (encoded), and evo_profile=menu when inMenu: its
+ * path and query with any earlier markers removed, or null when that is not a relative path the redirect rule accepts.
+ */
+export function returnPathWith(pathname: string, search: string, pending: string, inMenu: boolean): string | null {
   const { rest } = readMarkers(search);
-  const markers = `${REVERIFIED_PARAM}=${encodeURIComponent(action)}${inMenu ? `&${PROFILE_PARAM}=menu` : ""}`;
+  const markers = `${REVERIFIED_PARAM}=${encodeURIComponent(pending)}${inMenu ? `&${PROFILE_PARAM}=menu` : ""}`;
   const value = `${pathname}${rest === "" ? "?" : `${rest}&`}${markers}`;
   return isRelativeRedirect(value) ? value : null;
 }
@@ -130,4 +142,86 @@ export function removeMarkers(): void {
   const { pathname, search, hash } = window.location;
   const { rest } = readMarkers(search);
   window.history.replaceState(window.history.state, "", `${pathname}${rest}${hash}`);
+}
+
+// ---- a pending action kept in this tab across the round trip ----------------------------------------------------------
+
+/** How long a stored pending action stays good: a fixed ten minutes, enough for a provider's sign-in page. */
+export const PENDING_LIFETIME_MS = 600_000;
+
+/** The shape of a nonce: 16 random bytes in base64url, 22 characters. */
+export const NONCE_PATTERN = /^[A-Za-z0-9_-]{22}$/;
+
+/** 16 bytes from crypto.getRandomValues, in base64url without padding. */
+export function newNonce(): string {
+  const bytes = crypto.getRandomValues(new Uint8Array(16));
+  let binary = "";
+  for (const byte of bytes) binary += String.fromCharCode(byte);
+  return btoa(binary).replaceAll("+", "-").replaceAll("/", "_").replace(/=+$/, "");
+}
+
+/** This tab's sessionStorage, or null when the browser refuses it. */
+function tabStorage(): Storage | null {
+  try {
+    return typeof window === "undefined" ? null : window.sessionStorage;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Stores fields under key in this tab's sessionStorage with a new nonce and an expiry PENDING_LIFETIME_MS from now, and
+ * returns the nonce for the return marker. When the storage refuses, nothing is stored and the nonce is still returned:
+ * the round trip goes ahead and its return then matches nothing.
+ */
+export function storePending(key: string, fields: Readonly<Record<string, string>>, now: number = Date.now()): string {
+  const nonce = newNonce();
+  try {
+    tabStorage()?.setItem(key, JSON.stringify({ ...fields, nonce, expiresAt: now + PENDING_LIFETIME_MS }));
+  } catch {
+    // Nothing stored: the return opens nothing, and the action is clicked again.
+  }
+  return nonce;
+}
+
+/**
+ * The fields of the entry under key when its nonce is exactly `nonce`, it has not expired and its expiry is no further
+ * off than PENDING_LIFETIME_MS; otherwise null, as for an entry that is missing or does not parse. Reads only: it
+ * deletes nothing, so a render may call it twice. The caller checks the fields' shape.
+ */
+export function readStoredPending(key: string, nonce: string, now: number = Date.now()): Readonly<Record<string, unknown>> | null {
+  let raw: string | null;
+  try {
+    raw = tabStorage()?.getItem(key) ?? null;
+  } catch {
+    return null;
+  }
+  if (raw === null) return null;
+  let entry: unknown;
+  try {
+    entry = JSON.parse(raw);
+  } catch {
+    return null;
+  }
+  if (typeof entry !== "object" || entry === null || Array.isArray(entry)) return null;
+  const record = entry as Record<string, unknown>;
+  if (typeof record.nonce !== "string" || !NONCE_PATTERN.test(record.nonce) || record.nonce !== nonce) return null;
+  if (typeof record.expiresAt !== "number" || !(record.expiresAt > now) || record.expiresAt > now + PENDING_LIFETIME_MS) return null;
+  return record;
+}
+
+/** Deletes the entry under key, if the storage allows. */
+export function forgetPending(key: string): void {
+  try {
+    tabStorage()?.removeItem(key);
+  } catch {
+    // Nothing to delete where nothing could be stored.
+  }
+}
+
+/** readStoredPending, then forgetPending: the entry is gone afterwards, matched or not. */
+export function takePending(key: string, nonce: string, now: number = Date.now()): Readonly<Record<string, unknown>> | null {
+  const entry = readStoredPending(key, nonce, now);
+  forgetPending(key);
+  return entry;
 }

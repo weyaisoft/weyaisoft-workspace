@@ -64,6 +64,8 @@ function declarations(body: string): [string, string][] {
 function rules(text: string): Rule[] {
   const out: Rule[] = [];
   for (const { prelude, body } of blocks(stripComments(text))) {
+    // A @keyframes block holds keyframes, not rules: it has no selector to scope and no colour.
+    if (prelude.startsWith("@keyframes")) continue;
     if (prelude.startsWith("@media")) {
       for (const inner of blocks(body)) out.push({ media: prelude, selector: inner.prelude, declarations: declarations(inner.body) });
     } else {
@@ -156,6 +158,8 @@ const PAIRS: readonly (readonly [string, string, number, string])[] = [
   ["on-danger", "danger-solid", 4.5, "the labels of Delete account and the confirm button"],
   ["on-danger", "danger-hover", 4.5, "those buttons when hovered"],
   ["danger-solid", "bg", 3, "the fill of a danger button against its surface"],
+  ["danger-outline", "bg", 3, "the outline of the admin page's soft danger button, its only edge"],
+  ["danger-outline", "danger-subtle", 3, "that outline when the button is hovered"],
   ["success", "bg", 4.5, "success text"],
   ["success", "success-subtle", 4.5, "a success badge"],
   ["warning", "bg", 4.5, "warning text"],
@@ -349,10 +353,10 @@ describe("colour literals", () => {
 
 describe("specificity", () => {
   it("every rule is one :where() so a single class of the app's wins, and nothing is !important", () => {
-    // A pseudo-element cannot sit inside :where(), so the provider tile's letter and the dialog's backdrop follow it; a
-    // single class of the app's with the same pseudo-element still wins.
+    // A pseudo-element cannot sit inside :where(), so the provider tile's letter, the dialog's backdrop and the admin
+    // search's placeholder follow it; a single class of the app's with the same pseudo-element still wins.
     const loose = RULES.filter((rule) => {
-      const selector = rule.selector.replace(/::(before|backdrop)$/, "");
+      const selector = rule.selector.replace(/::(before|backdrop|placeholder)$/, "");
       if (!selector.startsWith(":where(") || !selector.endsWith(")")) return true;
       let depth = 0;
       for (let i = ":where".length; i < selector.length; i++) {

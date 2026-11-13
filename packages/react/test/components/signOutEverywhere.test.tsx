@@ -50,7 +50,10 @@ describe("TST-0078: the Sign out everywhere button", () => {
   it("is reached by Tab after the revoke controls and before delete account", async () => {
     loadedProfile();
     const tab = await mount(UserProfile);
-    expect(tabOrder(tab.container).map((element) => element.textContent)).toEqual(["Revoke", "Revoke", "Sign out everywhere", "Delete account"]);
+    // The copy control of the user's own id, in the header, comes first.
+    const order = tabOrder(tab.container);
+    expect(order[0]?.getAttribute("aria-label")).toBe("Copy user id");
+    expect(order.slice(1).map((element) => element.textContent)).toEqual(["Revoke", "Revoke", "Sign out everywhere", "Delete account"]);
   });
 
   it("while its request is in flight it carries aria-busy and its busy name, and a second press sends nothing", async () => {

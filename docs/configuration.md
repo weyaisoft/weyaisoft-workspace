@@ -65,8 +65,8 @@ Everything the auth endpoints answer is under `basePath`, matched exactly: no tr
 
 To make yourself an admin:
 
-1. Sign in to your app and read your user id: it is `user.id` in the answer of `GET {basePath}/me`.
-2. Add that id to the config and deploy:
+1. Sign in to your app and open the page with `UserProfile` (or the profile in `UserButton`'s menu). Your user id is under your name; copy it with the button beside it. It is also `user.id` in the answer of `GET {basePath}/me`.
+2. Add that id to `admins.userIds` in the module that builds your config, the one both your server and your Convex functions import, and deploy:
 
    ```ts
    export const authConfig = validateConfig({
@@ -76,7 +76,7 @@ To make yourself an admin:
    });
    ```
 
-3. Your requests to the admin routes now pass the admin check. Anyone else still gets 404.
+3. Your requests to the admin routes now pass the admin check, and a page that mounts `AdminPanel` shows you the users. Anyone else still gets 404, and the page shows them only "Not available".
 
 Removing an admin also needs a deploy, and an admin cannot ban, unban, delete or revoke the sessions of another listed admin, or their own. The routes are described in [Server API](server-api.md#the-admin-routes) and their protections in the [security model](security-model.md#the-admin-routes).
 

@@ -16,6 +16,10 @@
       "types": "./dist/convex/index.d.ts",
       "default": "./dist/convex/index.js"
     },
+    "./admin": {
+      "types": "./dist/admin/index.d.ts",
+      "default": "./dist/admin/index.js"
+    },
     "./styles.css": "./dist/styles.css"
   },
   "types": "./dist/index.d.ts",

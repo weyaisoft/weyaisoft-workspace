@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root.js'
 import { Route as IndexRouteImport } from './routes/index.js'
+import { Route as AdminRouteImport } from './routes/admin.js'
 import { Route as ProfileRouteImport } from './routes/profile.js'
 import { Route as ProtectedRouteImport } from './routes/protected.js'
 import { Route as SignInRouteImport } from './routes/sign-in.js'
@@ -18,6 +19,11 @@ import { Route as AuthSplatRouteImport } from './routes/auth/$.js'
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminRoute = AdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ProfileRoute = ProfileRouteImport.update({
@@ -43,6 +49,7 @@ const AuthSplatRoute = AuthSplatRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/admin': typeof AdminRoute
   '/profile': typeof ProfileRoute
   '/protected': typeof ProtectedRoute
   '/sign-in': typeof SignInRoute
@@ -50,6 +57,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/admin': typeof AdminRoute
   '/profile': typeof ProfileRoute
   '/protected': typeof ProtectedRoute
   '/sign-in': typeof SignInRoute
@@ -58,6 +66,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/admin': typeof AdminRoute
   '/profile': typeof ProfileRoute
   '/protected': typeof ProtectedRoute
   '/sign-in': typeof SignInRoute
@@ -65,14 +74,22 @@ export interface FileRoutesById {
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/profile' | '/protected' | '/sign-in' | '/auth/$'
+  fullPaths: '/' | '/admin' | '/profile' | '/protected' | '/sign-in' | '/auth/$'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/profile' | '/protected' | '/sign-in' | '/auth/$'
-  id: '__root__' | '/' | '/profile' | '/protected' | '/sign-in' | '/auth/$'
+  to: '/' | '/admin' | '/profile' | '/protected' | '/sign-in' | '/auth/$'
+  id:
+    | '__root__'
+    | '/'
+    | '/admin'
+    | '/profile'
+    | '/protected'
+    | '/sign-in'
+    | '/auth/$'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AdminRoute: typeof AdminRoute
   ProfileRoute: typeof ProfileRoute
   ProtectedRoute: typeof ProtectedRoute
   SignInRoute: typeof SignInRoute
@@ -86,6 +103,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin': {
+      id: '/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/profile': {
@@ -121,6 +145,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AdminRoute: AdminRoute,
   ProfileRoute: ProfileRoute,
   ProtectedRoute: ProtectedRoute,
   SignInRoute: SignInRoute,

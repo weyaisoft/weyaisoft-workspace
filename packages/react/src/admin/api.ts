@@ -1,0 +1,292 @@
+// SPDX-License-Identifier: MIT
+// trace: BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0029 BRN-0031 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 BRN-0067 BRN-0068 BRN-0069 BRN-0070 BRN-0071 BRN-0072 BRN-0073 BRN-0074 BRN-0075 BRN-0076 BRN-0077 REQ-0091 REQ-0098 REQ-0102 ARC-0046 ARC-0047 IMP-0062
+// How AdminPanel calls the admin routes (ARC-0046, ARC-0047). Each request takes its access token from getToken() for
+// itself, through the hooks' authedRequest, and drops it when the call ends: the token goes only in the Authorization
+// header, never in an address, state, storage, a log or an error. The panel decides nothing: the server refuses, and the
+// panel reads the answer. Each body is read field by field into the shapes below, so only the fields the panel shows are
+// kept, and only in component state (REQ-0102); a body that does not have the documented shape is a failed load.
+
+import { type GetToken, authedRequest, isRecord } from "../hooks/request.js";
+
+/** What one admin request came to. */
+export type Outcome<T> =
+  | { readonly kind: "ok"; readonly value: T }
+  /** 404: on a read of the list or the site's events, the routes are not available to this caller. */
+  | { readonly kind: "not-found" }
+  | { readonly kind: "reverify" }
+  | { readonly kind: "rate-limited" }
+  | { readonly kind: "unavailable" }
+  /** Any other answer, a body without the documented shape, or no answer at all. */
+  | { readonly kind: "failed" }
+  /** getToken gave no token: nobody is signed in. */
+  | { readonly kind: "signed-out" };
+
+export type SearchBy = "id" | "login" | "email";
+
+export interface ListUser {
+  readonly id: string;
+  readonly displayName: string;
+  readonly avatarUrl: string | null;
+  readonly createdAt: number;
+  readonly bannedAt: number | null;
+  readonly login: string | null;
+  readonly providers: readonly string[];
+  readonly isAdmin: boolean;
+  /** undefined when the response carries no email field; null when it says the user has none. */
+  readonly email: string | null | undefined;
+}
+
+export interface UsersPage {
+  readonly users: readonly ListUser[];
+  readonly nextCursor: string | null;
+  readonly truncated: boolean;
+}
+
+export interface DetailAccount {
+  readonly provider: string;
+  readonly login: string;
+  readonly linkedAt: number;
+  /** undefined when the response carries no email field; null when the account has none. */
+  readonly email: string | null | undefined;
+  readonly emailVerified: boolean | undefined;
+}
+
+export type Json = null | boolean | number | string | readonly Json[] | { readonly [key: string]: Json };
+
+export interface UserDetail {
+  readonly id: string;
+  readonly displayName: string;
+  readonly avatarUrl: string | null;
+  readonly createdAt: number;
+  readonly bannedAt: number | null;
+  readonly publicMetadata: { readonly [key: string]: Json };
+  readonly accounts: readonly DetailAccount[];
+  readonly isAdmin: boolean;
+}
+
+export interface AdminSession {
+  readonly sessionId: string;
+  readonly createdAt: number;
+  readonly expiresAt: number;
+  readonly userAgent: string;
+}
+
+export interface SessionList {
+  readonly sessions: readonly AdminSession[];
+  readonly truncated: boolean;
+}
+
+export interface AdminEvent {
+  readonly type: string;
+  readonly at: number;
+  readonly userId: string | undefined;
+  readonly sessionId: string | undefined;
+  readonly reason: string | undefined;
+  readonly actorUserId: string | undefined;
+}
+
+export interface EventName {
+  readonly displayName: string;
+  readonly login: string | undefined;
+}
+
+export interface EventsPage {
+  readonly events: readonly AdminEvent[];
+  readonly names: ReadonlyMap<string, EventName>;
+  readonly nextCursor: string | null;
+}
+
+export type WriteAction = "ban" | "unban" | "delete";
+
+// ---- field readers: each returns undefined for a value of the wrong type ---------------------------------------------
+
+const str = (value: unknown): string | undefined => (typeof value === "string" ? value : undefined);
+const time = (value: unknown): number | undefined => (typeof value === "number" && Number.isFinite(value) ? value : undefined);
+const nullable = <T>(value: unknown, read: (value: unknown) => T | undefined): T | null | undefined => (value === null ? null : read(value));
+
+function json(value: unknown, depth = 0): Json | undefined {
+  if (depth > 32) return undefined;
+  if (value === null || typeof value === "boolean" || typeof value === "string") return value;
+  if (typeof value === "number") return Number.isFinite(value) ? value : undefined;
+  if (Array.isArray(value)) {
+    const items = value.map((item) => json(item, depth + 1));
+    return items.includes(undefined) ? undefined : (items as Json[]);
+  }
+  if (isRecord(value)) {
+    const out: Record<string, Json> = {};
+    for (const [key, item] of Object.entries(value)) {
+      const read = json(item, depth + 1);
+      if (read === undefined) return undefined;
+      out[key] = read;
+    }
+    return out;
+  }
+  return undefined;
+}
+
+/** A list of entries, each read by `read`; undefined when the value is not an array or any entry fails. */
+function list<T>(value: unknown, read: (entry: unknown) => T | undefined): T[] | undefined {
+  if (!Array.isArray(value)) return undefined;
+  const out: T[] = [];
+  for (const entry of value) {
+    const item = read(entry);
+    if (item === undefined) return undefined;
+    out.push(item);
+  }
+  return out;
+}
+
+function listUser(entry: unknown): ListUser | undefined {
+  if (!isRecord(entry)) return undefined;
+  const id = str(entry.id);
+  const displayName = str(entry.displayName);
+  const avatarUrl = nullable(entry.avatarUrl, str);
+  const createdAt = time(entry.createdAt);
+  const bannedAt = nullable(entry.bannedAt, time);
+  const login = entry.login === undefined ? null : str(entry.login);
+  const providers = list(entry.providers, str);
+  const isAdmin = typeof entry.isAdmin === "boolean" ? entry.isAdmin : undefined;
+  const email = entry.email === undefined ? undefined : nullable(entry.email, str);
+  if (id === undefined || displayName === undefined || avatarUrl === undefined || createdAt === undefined || bannedAt === undefined) return undefined;
+  if (login === undefined || providers === undefined || isAdmin === undefined) return undefined;
+  if (entry.email !== undefined && email === undefined) return undefined;
+  return { id, displayName, avatarUrl, createdAt, bannedAt, login, providers: [...new Set(providers)], isAdmin, email };
+}
+
+function readUsers(body: unknown): UsersPage | undefined {
+  if (!isRecord(body)) return undefined;
+  const users = list(body.users, listUser);
+  if (users === undefined) return undefined;
+  const nextCursor = body.nextCursor === undefined ? null : nullable(body.nextCursor, str);
+  if (nextCursor === undefined) return undefined;
+  return { users, nextCursor, truncated: body.truncated === true };
+}
+
+function account(entry: unknown): DetailAccount | undefined {
+  if (!isRecord(entry)) return undefined;
+  const provider = str(entry.provider);
+  const login = str(entry.login);
+  const linkedAt = time(entry.linkedAt);
+  const email = entry.email === undefined ? undefined : nullable(entry.email, str);
+  const emailVerified = entry.emailVerified === undefined ? undefined : typeof entry.emailVerified === "boolean" ? entry.emailVerified : null;
+  if (provider === undefined || login === undefined || linkedAt === undefined) return undefined;
+  if ((entry.email !== undefined && email === undefined) || emailVerified === null) return undefined;
+  return { provider, login, linkedAt, email, emailVerified };
+}
+
+function readDetail(body: unknown): UserDetail | undefined {
+  if (!isRecord(body) || !isRecord(body.user) || typeof body.isAdmin !== "boolean") return undefined;
+  const user = body.user;
+  const id = str(user.id);
+  const displayName = str(user.displayName);
+  const avatarUrl = nullable(user.avatarUrl, str);
+  const createdAt = time(user.createdAt);
+  const bannedAt = nullable(user.bannedAt, time);
+  const metadata = json(user.publicMetadata);
+  const accounts = list(body.accounts, account);
+  if (id === undefined || displayName === undefined || avatarUrl === undefined || createdAt === undefined || bannedAt === undefined) return undefined;
+  if (metadata === undefined || metadata === null || typeof metadata !== "object" || Array.isArray(metadata) || accounts === undefined) return undefined;
+  return { id, displayName, avatarUrl, createdAt, bannedAt, publicMetadata: metadata as { readonly [key: string]: Json }, accounts, isAdmin: body.isAdmin };
+}
+
+function session(entry: unknown): AdminSession | undefined {
+  if (!isRecord(entry)) return undefined;
+  const sessionId = str(entry.sessionId);
+  const createdAt = time(entry.createdAt);
+  const expiresAt = time(entry.expiresAt);
+  const userAgent = str(entry.userAgent);
+  if (sessionId === undefined || createdAt === undefined || expiresAt === undefined || userAgent === undefined) return undefined;
+  return { sessionId, createdAt, expiresAt, userAgent };
+}
+
+function readSessions(body: unknown): SessionList | undefined {
+  if (!isRecord(body)) return undefined;
+  const sessions = list(body.sessions, session);
+  return sessions === undefined ? undefined : { sessions, truncated: body.truncated === true };
+}
+
+const optionalText = (value: unknown): string | undefined | null => (value === undefined ? undefined : (str(value) ?? null));
+
+function event(entry: unknown): AdminEvent | undefined {
+  if (!isRecord(entry)) return undefined;
+  const type = str(entry.type);
+  const at = time(entry.at);
+  const userId = optionalText(entry.userId);
+  const sessionId = optionalText(entry.sessionId);
+  const reason = optionalText(entry.reason);
+  const actorUserId = optionalText(entry.actorUserId);
+  if (type === undefined || at === undefined || userId === null || sessionId === null || reason === null || actorUserId === null) return undefined;
+  return { type, at, userId, sessionId, reason, actorUserId };
+}
+
+function readEvents(body: unknown): EventsPage | undefined {
+  if (!isRecord(body) || !isRecord(body.users)) return undefined;
+  const events = list(body.events, event);
+  const nextCursor = body.nextCursor === undefined ? null : nullable(body.nextCursor, str);
+  if (events === undefined || nextCursor === undefined) return undefined;
+  const names = new Map<string, EventName>();
+  for (const [id, entry] of Object.entries(body.users)) {
+    if (!isRecord(entry)) return undefined;
+    const displayName = str(entry.displayName);
+    const login = optionalText(entry.login);
+    if (displayName === undefined || login === null) return undefined;
+    names.set(id, { displayName, login });
+  }
+  return { events, names, nextCursor };
+}
+
+const readDone = (body: unknown): true | undefined => (isRecord(body) && body.done === true ? true : undefined);
+
+// ---- requests ----------------------------------------------------------------------------------------------------------
+
+async function call<T>(getToken: GetToken, url: string, method: "GET" | "POST", read: (body: unknown) => T | undefined, json?: string): Promise<Outcome<T>> {
+  let answer;
+  try {
+    answer = await authedRequest(getToken, url, method, json);
+  } catch {
+    return { kind: "failed" };
+  }
+  if (answer === null) return { kind: "signed-out" };
+  const code = isRecord(answer.body) ? answer.body.error : undefined;
+  if (answer.status === 200) {
+    const value = read(answer.body);
+    return value === undefined ? { kind: "failed" } : { kind: "ok", value };
+  }
+  if (answer.status === 404) return { kind: "not-found" };
+  if (answer.status === 403 && code === "reverification_required") return { kind: "reverify" };
+  if (answer.status === 429) return { kind: "rate-limited" };
+  if (answer.status === 503) return { kind: "unavailable" };
+  return { kind: "failed" };
+}
+
+function query(path: string, params: Readonly<Record<string, string | null | undefined>>): string {
+  const search = new URLSearchParams();
+  for (const [name, value] of Object.entries(params)) if (value !== null && value !== undefined) search.append(name, value);
+  const text = search.toString();
+  return text === "" ? path : `${path}?${text}`;
+}
+
+/** The admin routes under basePath, each answering an Outcome. */
+export interface AdminApi {
+  users(input: { readonly search: string | null; readonly searchBy: SearchBy; readonly banned: boolean; readonly cursor: string | null }): Promise<Outcome<UsersPage>>;
+  user(userId: string): Promise<Outcome<UserDetail>>;
+  sessions(userId: string): Promise<Outcome<SessionList>>;
+  events(userId: string | null, cursor: string | null): Promise<Outcome<EventsPage>>;
+  write(action: WriteAction, userId: string): Promise<Outcome<true>>;
+  revoke(userId: string, sessionId: string): Promise<Outcome<true>>;
+  revokeAll(userId: string): Promise<Outcome<true>>;
+}
+
+export function adminApi(getToken: GetToken, basePath: string): AdminApi {
+  const base = `${basePath}/admin`;
+  return {
+    users: ({ search, searchBy, banned, cursor }) =>
+      call(getToken, query(`${base}/users`, search === null ? { banned: banned ? "1" : null, cursor } : { search, searchBy, banned: banned ? "1" : null }), "GET", readUsers),
+    user: (userId) => call(getToken, query(`${base}/user`, { userId }), "GET", readDetail),
+    sessions: (userId) => call(getToken, query(`${base}/user/sessions`, { userId }), "GET", readSessions),
+    events: (userId, cursor) => call(getToken, query(`${base}/events`, { userId, cursor }), "GET", readEvents),
+    write: (action, userId) => call(getToken, `${base}/user/${action}`, "POST", readDone, JSON.stringify({ userId })),
+    revoke: (userId, sessionId) => call(getToken, `${base}/sessions/revoke`, "POST", readDone, JSON.stringify({ userId, sessionId })),
+    revokeAll: (userId) => call(getToken, `${base}/sessions/revoke-all`, "POST", readDone, JSON.stringify({ userId })),
+  };
+}

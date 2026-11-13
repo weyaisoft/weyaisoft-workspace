@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // trace: BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0029 BRN-0031 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 REQ-0028 REQ-0029 REQ-0067 REQ-0077 ARC-0018 ARC-0019 IMP-0019
-// UserProfile (ARC-0018, REQ-0028): the user's name and picture, linked accounts, live sessions with revoke and sign out
-// everywhere, and delete account behind a confirmation dialog. It works on a page of its own or inside UserButton's
+// UserProfile (ARC-0018, REQ-0028): the user's name and picture, their own id with a copy control (REQ-0098), linked
+// accounts, live sessions with revoke and sign out everywhere, and delete account behind a confirmation dialog. It works on a page of its own or inside UserButton's
 // dialog.
 //
 // Sign out everywhere: one click sends POST {basePath}/sessions/revoke-all through useSessions().revokeAll(), with no
@@ -93,10 +93,45 @@ function LoadFailed({ part, text, onRetry }: { part: PartClass; text: ResolvedLo
 export function UserProfile(_props: UserProfileProps): ReactNode {
   const { userId, mayReturn } = useIdentity();
   if (userId === null) return null;
-  return <ProfileBody key={userId} mayReturn={mayReturn} />;
+  return <ProfileBody key={userId} userId={userId} mayReturn={mayReturn} />;
 }
 
-function ProfileBody({ mayReturn }: { readonly mayReturn: boolean }): ReactNode {
+/**
+ * The signed-in user's own id (REQ-0098), small and in monospace with a copy control on its row, so an operator can put
+ * it in admins.userIds.
+ */
+function UserIdLine({ userId, part, text }: { readonly userId: string; readonly part: PartClass; readonly text: ResolvedLocalization }): ReactNode {
+  const [copied, setCopied] = useState(false);
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  useEffect(() => () => clearTimeout(timer.current), []);
+  const copy = (): void => {
+    const clipboard = typeof navigator === "undefined" ? undefined : navigator.clipboard;
+    void clipboard?.writeText(userId).catch(() => undefined);
+    setCopied(true);
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => setCopied(false), 1400);
+  };
+  return (
+    <p className={part("profileId")}>
+      <span data-evo-label="">{text.userIdLabel}</span>
+      <span>{userId}</span>
+      <button type="button" className={part("copyButton")} aria-label={copied ? text.copiedUserId : text.copyUserId} data-evo-copied={copied ? "" : undefined} onClick={copy}>
+        <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+          {copied ? (
+            <path d="M3.25 8.5 6.5 11.5l6.25-7" />
+          ) : (
+            <>
+              <rect x="5.25" y="5.25" width="8.5" height="8.5" rx="1.75" />
+              <path d="M10.75 5.25v-1.5a1.5 1.5 0 0 0-1.5-1.5h-5.5a1.5 1.5 0 0 0-1.5 1.5v5.5a1.5 1.5 0 0 0 1.5 1.5h1.5" />
+            </>
+          )}
+        </svg>
+      </button>
+    </p>
+  );
+}
+
+function ProfileBody({ userId, mayReturn }: { readonly userId: string; readonly mayReturn: boolean }): ReactNode {
   const { getToken, publicConfig } = useAuthContext();
   const host = useContext(ProfileHostContext);
   const userResult = useUser();
@@ -419,9 +454,12 @@ function ProfileBody({ mayReturn }: { readonly mayReturn: boolean }): ReactNode 
     <div ref={rootRef} className={`${ROOT_CLASS} ${part("profile")}`} role="group" aria-labelledby={nameId}>
       <div className={part("profileHeader")}>
         <Avatar name={user.name} picture={user.picture} />
-        <p id={nameId} className={part("profileName")}>
-          {user.name}
-        </p>
+        <div>
+          <p id={nameId} className={part("profileName")}>
+            {user.name}
+          </p>
+          <UserIdLine userId={userId} part={part} text={text} />
+        </div>
       </div>
 
       <div className={part("section")}>

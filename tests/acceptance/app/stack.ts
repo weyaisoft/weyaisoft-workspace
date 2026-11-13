@@ -2,8 +2,10 @@
 // The real stack one browser project runs against, hidden and on the loopback address only: a fake GitHub and a fake
 // OpenID Connect provider, the pinned local Convex backend (started through the local-backend suite's own helpers), a
 // scratch copy of the example app in which only shared/providers.ts differs (it lists githubForTesting() and an oidc()
-// provider pointed at the fake, which is goal 1 of REQ-0103: a second provider added by configuration alone), that
-// copy's Convex functions deployed as a self-hosted deployment, and the copy's dev server on port 3000. Throwaway values are made in memory and reach a child only through its environment or
+// provider pointed at the fake, which is goal 1 of REQ-0103: a second provider added by configuration alone; and the
+// admins list of shared/auth-config.ts while a test sets it with listAdmins), that copy's Convex functions deployed as
+// a self-hosted deployment, and the copy's dev server on port 3000. Throwaway values are made in memory and reach a
+// child only through its environment or
 // its standard input; nothing here prints or writes one.
 //
 // Every long-lived process is registered when it starts and stopped through the handle it was started with (the dev
@@ -40,6 +42,9 @@ export const OIDC_AVATAR_URL = "https://avatars.evo-auth.invalid/oidc/acme.png";
 const APP_ENTRIES = ["package.json", "vite.config.ts", "src", "shared", "convex"] as const;
 /** The one file the copy changes (ARC-0024). */
 export const SWAPPED_FILE = "shared/providers.ts";
+/** The shared config module, which listAdmins rewrites in the copy, and the example's empty admins list in it. */
+const CONFIG_FILE = "shared/auth-config.ts";
+const EMPTY_ADMINS = "admins: { userIds: [] },";
 
 /**
  * What the example's shared/providers.ts becomes in the copy: the fake GitHub, and a second provider added by
@@ -319,6 +324,11 @@ export interface Stack {
   appOutput(): string;
   /** The auth events the component has stored, read with the Convex command line as a developer would. */
   events(): Promise<StoredEvent[]>;
+  /**
+   * Lists these user ids in admins.userIds of the copy's shared config module and deploys the copy's Convex functions
+   * again, as an operator does (REQ-0098); an empty list puts the example's config back.
+   */
+  listAdmins(userIds: readonly string[]): Promise<void>;
   /** Stops everything this stack started, confirms each process is gone and its ports are closed, and removes its folders. */
   stop(): Promise<void>;
 }
@@ -575,6 +585,13 @@ async function startStackOnce(): Promise<Stack> {
           .split("\n")
           .filter((line) => line.trim().startsWith("{"))
           .map((line) => JSON.parse(line) as StoredEvent);
+      },
+      async listAdmins(userIds) {
+        const file = join(activeCopy.path, CONFIG_FILE);
+        const example = readFileSync(join(EXAMPLE_DIR, CONFIG_FILE), "utf8");
+        if (!example.includes(EMPTY_ADMINS)) throw new Error(`the example's ${CONFIG_FILE} no longer holds ${EMPTY_ADMINS}`);
+        writeFileSync(file, userIds.length === 0 ? example : example.replace(EMPTY_ADMINS, `admins: { userIds: ${JSON.stringify(userIds)} },`));
+        await deployCopy(activeRun, activeCopy.path);
       },
       async stop() {
         try {

@@ -37,6 +37,8 @@ export interface StateData {
   readonly config: PublicConfig;
   readonly appearance?: AuthContextValue["appearance"];
   readonly localization?: AuthContextValue["localization"];
+  /** The signed-in user's id, which UserProfile shows; user_a when left out. */
+  readonly userId?: string;
 }
 
 export const ENGLISH_DATA: StateData = {
@@ -61,8 +63,8 @@ function sessions(data: StateData): readonly SessionSpec[] {
 }
 
 function context(data: StateData, over: Partial<AuthContextValue> = {}): AuthContextValue {
-  const user = { id: "user_a", name: data.name, picture: null };
-  return makeContext({ user, publicConfig: data.config, appearance: data.appearance, localization: data.localization, ...over }).value;
+  const user = { id: data.userId ?? "user_a", name: data.name, picture: null };
+  return makeContext({ userId: user.id, user, publicConfig: data.config, appearance: data.appearance, localization: data.localization, ...over }).value;
 }
 
 /** The user's accounts: one at the first provider, or one at each of the first two. */
@@ -76,7 +78,7 @@ function queueProfile(data: StateData, truncated = true, both = false): void {
     "GET",
     "/me",
     ok({
-      user: { id: "user_a", displayName: data.name, avatarUrl: null, publicMetadata: {}, createdAt: NOW - 86_400_000 * 400 },
+      user: { id: data.userId ?? "user_a", displayName: data.name, avatarUrl: null, publicMetadata: {}, createdAt: NOW - 86_400_000 * 400 },
       accounts: accountsOf(data, both),
       session: { id: SID_1, expiresAt: NOW + 86_400_000 * 30 },
     }),
@@ -109,7 +111,7 @@ export const STATES: Readonly<Record<string, (data: StateData) => Promise<Render
   "UserButton, closed with initials": (data) => mountWith(context(data), () => createElement(UserButton)),
 
   "UserButton, closed with a picture": (data) =>
-    mountWith(context(data, { user: { id: "user_a", name: data.name, picture: data.picture } }), () => createElement(UserButton)),
+    mountWith(context(data, { user: { id: data.userId ?? "user_a", name: data.name, picture: data.picture } }), () => createElement(UserButton)),
 
   "UserButton, menu open": async (data) => {
     const tab = await mountWith(context(data), () => createElement(UserButton));
@@ -118,7 +120,7 @@ export const STATES: Readonly<Record<string, (data: StateData) => Promise<Render
   },
 
   "UserButton, sign out failed": async (data) => {
-    const value = makeContext({ user: { id: "user_a", name: data.name, picture: null }, publicConfig: data.config, appearance: data.appearance, localization: data.localization });
+    const value = makeContext({ userId: data.userId ?? "user_a", user: { id: data.userId ?? "user_a", name: data.name, picture: null }, publicConfig: data.config, appearance: data.appearance, localization: data.localization });
     value.signOut.mockRejectedValue(new Error("signOut: the server answered 503"));
     const tab = await mountWith(value.value, () => createElement(UserButton));
     await click(q(tab.container, "button.evo-trigger"));
@@ -142,6 +144,12 @@ export const STATES: Readonly<Record<string, (data: StateData) => Promise<Render
   },
 
   "UserProfile, loaded with three sessions, truncated": profile,
+
+  "UserProfile, own id copied": async (data) => {
+    const tab = await profile(data);
+    await click(q(tab.container, "button.evo-copy-button"));
+    return tab;
+  },
 
   "UserProfile, failed with retry": (data) => {
     api.current.on("GET", "/me", refused(503, "unavailable"));
