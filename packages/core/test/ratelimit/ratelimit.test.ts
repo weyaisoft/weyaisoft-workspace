@@ -492,11 +492,11 @@ describe("the redirect_fallback pair", () => {
 });
 
 describe("the helpers", () => {
-  it("bucketKey gives bucket:subject for each of the nine names and refuses any other name or an empty subject", () => {
-    expect(RATE_LIMIT_BUCKETS.map((definition) => definition.bucket)).toHaveLength(9);
+  it("bucketKey gives bucket:subject for each of the eleven names and refuses any other name or an empty subject", () => {
+    expect(RATE_LIMIT_BUCKETS.map((definition) => definition.bucket)).toHaveLength(11);
     for (const { bucket } of RATE_LIMIT_BUCKETS) expect(bucketKey(bucket, "x")).toBe(`${bucket}:x`);
     const subject = "private-subject-text-98765";
-    for (const bad of ["token", "handshake", "signout", "reverify", "start", "refresh_refusal_session", "", "Callback_refusal"]) {
+    for (const bad of ["refresh", "handshake", "signout", "reverify", "start", "refresh_refusal_session", "", "Callback_refusal", "Token"]) {
       expect(() => bucketKey(bad as RateLimitBucket, subject)).toThrow(TypeError);
       try {
         bucketKey(bad as RateLimitBucket, subject);
@@ -555,17 +555,18 @@ describe("the helpers", () => {
 
   it("callback_refusal ignores successes: no helper counts one into it, and only the per-address buckets are accepted", async () => {
     expect(Object.keys(ratelimitModule).sort()).toEqual(["ADDRESS_BUCKETS", "accountSubject", "bucketKey", "checkAddressBuckets", "countRefusal"]);
-    expect([...ADDRESS_BUCKETS]).toEqual(["redirect_fallback", "callback_refusal", "self_read"]);
+    expect([...ADDRESS_BUCKETS]).toEqual(["redirect_fallback", "callback_refusal", "self_read", "authorize", "token"]);
     const adapter = makeAdapter();
     const rateLimits = settings();
-    for (const bucket of ["sign_in_account", "session_refresh", "self_service", "redirect_fallback_site", "token", "handshake"]) {
+    for (const bucket of ["sign_in_account", "session_refresh", "self_service", "redirect_fallback_site", "refresh", "handshake"]) {
       await expect(countRefusal(adapter, bucket as never, "addr", rateLimits)).rejects.toThrow(TypeError);
       await expect(checkAddressBuckets(adapter, [bucket as never], "addr", rateLimits)).rejects.toThrow(TypeError);
     }
     expect(adapter.dump("rateLimits")).toEqual([]);
   });
 
-  it("has exactly the nine bucket names, none for the handshake, token, sign-out or reverify start", () => {
+  // token is the hub's token route (ARC-0051), counting its refusals; the refresh exchange at {basePath}/token has none.
+  it("has exactly the eleven bucket names, none for the handshake, the refresh exchange, sign-out or reverify start", () => {
     expect(RATE_LIMIT_BUCKETS.map((definition) => definition.bucket).sort()).toEqual(
       [
         "admin_read",
@@ -577,6 +578,8 @@ describe("the helpers", () => {
         "self_service",
         "session_refresh",
         "sign_in_account",
+        "authorize",
+        "token",
       ].sort(),
     );
   });

@@ -8,6 +8,7 @@ import { httpAction } from "./_generated/server.js";
 import { components } from "./_generated/api.js";
 import { fromEnv, type SecretsEnv } from "@evo-auth/core";
 import {
+  base64urlDecode,
   base64urlEncode,
   deriveOAuthFlowKey,
   deriveRefreshMacKey,
@@ -20,6 +21,7 @@ import {
   seal,
   signEs256,
 } from "../../../../../core/dist/crypto/index.js";
+import { mintIdToken } from "../../../../../core/dist/hub/index.js";
 import { accountSubject } from "../../../../../core/dist/ratelimit/index.js";
 import { createAccessTokenSigner } from "../../../../../core/dist/tokens/sign.js";
 import { storageSettings } from "../../../../dist/client/component.js";
@@ -133,10 +135,10 @@ const encodeJson = (value: object): string => base64urlEncode(new TextEncoder().
 
 /**
  * TST-0107: signs in a user on the hub's own deployment through the component, as a sign-in callback does, so the session
- * is live; then, with the deployment's signing key, signs that session's access token and two tokens shaped as the
- * hub's id_token (ARC-0053: iss the hub's publicUrl, sub the user, aud one string, iat, exp at most 300 s later, nonce,
- * auth_time and name, no sid), one with aud a client's origin, as the hub gives an app, and one with aud the hub's own
- * appId, the control that shows what the audience alone decides. It answers with the tokens and the session's state.
+ * is live; then, with the deployment's signing key, signs that session's access token and mints the hub's id_token for
+ * a client with mintIdToken, as the token route does (ARC-0053: aud the client's origin, no sid). The control is the
+ * same token with aud the hub's own appId, which mintIdToken refuses to write, signed the same way here: it shows what
+ * the audience alone decides. It answers with the tokens and the session's state.
  */
 export const hubTokensProbe = httpAction(async (ctx) => {
   const sessionId = newSessionId();
@@ -165,27 +167,25 @@ export const hubTokensProbe = httpAction(async (ctx) => {
     jti: newJti(),
     issuedAtMs: now,
   });
-  const iat = Math.floor(now / 1000);
-  const idToken = async (aud: string): Promise<string> => {
-    const claims = {
-      iss: hubConfig.publicUrl,
-      sub: signedIn.userId,
-      aud,
-      iat,
-      exp: iat + 300,
-      nonce: newNonce(),
-      auth_time: Math.floor(signedIn.createdAt / 1000),
-      name: profile.displayName,
-    };
-    const input = `${encodeJson({ alg: "ES256", typ: "JWT", kid: signingKey.kid })}.${encodeJson(claims)}`;
-    return `${input}.${base64urlEncode(await signEs256(signingKey.key, input))}`;
-  };
+  const idToken = await mintIdToken(hubConfig, signingKey, {
+    clientId: HUB_CLIENT,
+    userId: signedIn.userId,
+    nonce: newNonce(),
+    authTime: signedIn.createdAt,
+    user: { displayName: profile.displayName, avatarUrl: profile.avatarUrl, login: profile.login },
+    issuedAtMs: now,
+  });
+  const [header, payload] = idToken.split(".") as [string, string, string];
+  const claims = JSON.parse(new TextDecoder().decode(base64urlDecode(payload) as Uint8Array)) as Record<string, unknown>;
+  const controlInput = `${header}.${encodeJson({ ...claims, aud: hubConfig.appId })}`;
+  const idTokenForAppId = `${controlInput}.${base64urlEncode(await signEs256(signingKey.key, controlInput))}`;
   return json({
     userId: signedIn.userId,
     sessionId,
     live: live.outcome,
     accessToken,
-    idToken: await idToken(HUB_CLIENT),
-    idTokenForAppId: await idToken(hubConfig.appId),
+    idToken,
+    idTokenForAppId,
+    claimNames: Object.keys(claims),
   });
 });

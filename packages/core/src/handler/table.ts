@@ -4,8 +4,9 @@
 // as the request URL's parser wrote it: no trailing slash, no doubled slash, no percent-encoded segment and no other
 // letter case reaches a route, and a route that reads no query refuses a path that carries one. The provider routes
 // exist only for a provider id the config lists, compared exactly, and hand the route the config's own provider
-// object. The nine admin paths (ARC-0046) exist only when the caller says the admins list is not empty; otherwise
-// they are a path the table does not list, for every method. Nothing here reads a header.
+// object. The nine admin paths (ARC-0046) exist only when the caller says the admins list is not empty, and the hub's
+// three paths (ARC-0051) only when it says hub mode is on; otherwise they are a path the table does not list, for
+// every method. Nothing here reads a header.
 
 import type { AdminRouteName } from "../admin/index.js";
 import type { ConfigProvider } from "../config/index.js";
@@ -25,6 +26,9 @@ export type RouteName =
   | "unlink"
   | "link"
   | "jwks"
+  | "hubAuthorize"
+  | "hubToken"
+  | "hubDiscovery"
   | AdminRouteName;
 
 /** One path of the table: the route it runs, its methods (the Allow header of a 405) and whether it reads a query. */
@@ -69,6 +73,16 @@ const ADMIN: ReadonlyMap<string, RouteEntry> = new Map([
 ]);
 
 /**
+ * The hub's paths (ARC-0051), each relative to basePath: authorize, a navigation that reads its query; token, a POST
+ * with a form body and no query; and the discovery document.
+ */
+const HUB: ReadonlyMap<string, RouteEntry> = new Map([
+  ["/oidc/authorize", entry("hubAuthorize", GET, true)],
+  ["/oidc/token", entry("hubToken", POST, false)],
+  ["/.well-known/openid-configuration", entry("hubDiscovery", GET, false)],
+]);
+
+/**
  * The three paths under /{provider}: start and callback, GET navigations that read their query (redirect, intent, code,
  * state), and link, the same-origin POST that starts a link (ARC-0048) with a JSON body and no query.
  */
@@ -89,14 +103,15 @@ const NOT_FOUND: PathMatch = Object.freeze({ found: false });
  * Matches the request URL's path against the table under `basePath`. A path outside basePath, basePath itself, a path
  * the table does not list, a provider segment that is not exactly one of `providers`' ids, and a query on a route
  * that reads none are all the same not found. The admin paths are listed only when `adminRoutes` is true, which the
- * handler passes when admins.userIds is not empty.
+ * handler passes when admins.userIds is not empty, and the hub's only when `hubRoutes` is true, which it passes when
+ * hub.enabled is true.
  */
-export function matchPath(url: URL, basePath: string, providers: readonly ConfigProvider[], adminRoutes = false): PathMatch {
+export function matchPath(url: URL, basePath: string, providers: readonly ConfigProvider[], adminRoutes = false, hubRoutes = false): PathMatch {
   const { pathname } = url;
   if (!pathname.startsWith(`${basePath}/`)) return NOT_FOUND;
   const rest = pathname.slice(basePath.length);
 
-  let route = FIXED.get(rest) ?? (adminRoutes ? ADMIN.get(rest) : undefined);
+  let route = FIXED.get(rest) ?? (adminRoutes ? ADMIN.get(rest) : undefined) ?? (hubRoutes ? HUB.get(rest) : undefined);
   let provider: ConfigProvider | null = null;
   if (route === undefined) {
     const parts = rest.split("/");
