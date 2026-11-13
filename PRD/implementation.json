@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 54,
+  "revision": 55,
   "document": "implementation_plan",
   "status": "accepted",
   "title": "Implementation Plan",
@@ -24430,11 +24430,11 @@
     },
     {
       "id": "IMP-0069",
-      "revision": 6,
+      "revision": 7,
       "kind": "task",
       "title": "Hub step 4: the hub in the three-browser suite, and the docs",
       "description": "Builds: ARC-0056 (review 12 sections 7 and 8). The acceptance stack starts a real hub (a copy of the example with hub.enabled, an appId that is not an origin (ARC-0050), http://localhost in hub.allowedClients and the fake GitHub) on 127.0.0.1:3001 and an app on localhost:3000 whose providers are only evoHub({ url }), plus a copy listing evoHub() and github(); the cases of TST-0104 and TST-0105. docs/hub.md (new) says how to run a hub, list the sites that may use it (with the wildcard's remaining case said plainly: a hub on a shared hosting name such as my-hub.vercel.app, or at myhub.co.uk, could list a wildcard that lets every app on that host use it, so a wildcard is only for a domain you own; review 12 section 10 point 4), point an app at it with one line, move users over by linking, and what fallback is and is not; the example's CSP recipe for a hub sends frame-ancestors 'none'. Build order (review 12 section 8): after IMP-0063 (merged as 143b769) and IMP-0062 (the admin page; the author's order, not a code dependency, so not a link: the lead decides whether the hub starts before IMP-0062 merges, as IMP-0063 did), and before phase 2's server: IMP-0066 and IMP-0068 side by side, then IMP-0067, then IMP-0069, then IMP-0070 once the owner has approved the chooser's mockup. Depends on: IMP-0067, IMP-0068, IMP-0024, IMP-0050. Paths it may change: tests/acceptance/app/**, tests/acceptance/setup/**, examples/tanstack-convex/shared/**, docs/hub.md, README.md (its list of guides), docs/security-model.md, and docs/providers.md for its one sentence on a hub that is down (the lead's widening, review 12 section 10 point 10). Done when: pnpm test:browser --grep \"hub\" passes in Chromium, Firefox and WebKit (TST-0104, TST-0105), and pnpm check:docs passes. Role: complex-coding. Review: security review covering only what this branch changes, up to 5 rounds (it carries the refusal cases of review 12 section 7); the docs get an ordinary review. Tests it writes: TST-0104, TST-0105. As built (branch commits 1133aba and 54843d6, merged as 6db13b6): the stack of ARC-0056 in tests/acceptance/app/hub-stack.ts, with its fixtures in tests/acceptance/app/hub-fixtures.ts (the worker option hubApp and the helpers the cases share), and eleven hub cases in each engine: four in hub.spec.ts and five in hub-refusals.spec.ts on the hub-only stack, and two in hub-fallback.spec.ts on the copy that also lists github(); TST-0104 and TST-0105 say which case proves what. tests/acceptance/app/stack.ts only exports helpers the hub's stack reuses (the copy's entries and config file, the rule for variables a server must not inherit, the port check, the deploy and the Convex command line), with no change of behaviour. docs/hub.md (new) says what the merged code does, including that a hub has one provider until the sign-in page exists (true at 6db13b6; IMP-0070, merged as 5acbfdc, later changed that passage and added the guide's section on the hub's sign-in page, so this sentence describes the guide as this task left it, not as it is now), that an exact origin must be https unless its host is localhost or 127.0.0.1, and what a person sees when the hub is down (review 12 section 10 point 10); README.md's list of guides gains it; docs/providers.md's sentence on a hub that is down takes point 10's wording. docs/security-model.md and examples/tanstack-convex/shared/** were not changed by this task: the example's own policy already sends frame-ancestors 'none' on every page, and the copies are made from the example. The security review passed 1133aba with no findings; the second app (section 10 point 12) and the corrected wording for a hub that is down (point 10) were then added as a fix on the same branch, 54843d6, which a second round, on the fix only, passed with no findings (one mutant of the new case caught). On 54843d6 pnpm test:browser --grep \"hub\" passed in three engines (40 passed) and the whole suite passed (121 passed), as its git note records. The full suite on the merge, 6db13b6, failed at two browser cases from the suite's browser guard, not from a case's own steps (BRN-0092); this item stays accepted until the lead marks it.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0001",
         "BRN-0002",
@@ -24553,7 +24553,18 @@
           "review_note": "Read IMP-0050 r11: the browser harness."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "tests/acceptance/app/hub-stack.ts",
+          "check": "pnpm check:repo",
+          "result": "pass"
+        },
+        {
+          "path": "docs/hub.md",
+          "check": "pnpm check:repo",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
@@ -24578,16 +24589,20 @@
         {
           "revision": 6,
           "summary": "Records pass 19 (the lead's addition): one clause that IMP-0070 later changed docs/hub.md's passage on a hub's one provider and added its section on the sign-in page, so this as-built text describes the guide at 6db13b6. What this task built is not rewritten; status unchanged."
+        },
+        {
+          "revision": 7,
+          "summary": "Marked implemented (merged as 6db13b6): the security review passed both rounds with no findings, then described from the merged source by records pass 18 (6b3ddbd); pnpm check:repo passed all nineteen steps on the default branch at 5acbfdc, after the browser guard's fix (0f3ed4e), recorded in docs/tested-versions.json."
         }
       ]
     },
     {
       "id": "IMP-0070",
-      "revision": 6,
+      "revision": 7,
       "kind": "task",
       "title": "Hub step 5: the sign-in chooser page",
       "description": "Builds: ARC-0055 (review 12 sections 1 and 7). Waits for the owner's approval of the mockup PRD/mockups/REQ-0113.html; built to it on the approved tokens. The chooser rendered by core at authorize when the hub has more than one provider, and the removal of IMP-0066's refusal of hub mode with more than one provider. The page also has a Cancel link back to the app with error=access_denied and the request's state, the refused-site state in the same approved look (from this task on, what a refusal before the redirect is validated shows), no consent screen and no name or logo supplied by the app; a user already signed in to the hub skips it (review 12 section 9). The acceptance stack gains a two-provider hub (the fake OIDC provider beside its GitHub), chosen through a worker option, for the page's cases only; every other hub case keeps the one-provider hub (ARC-0056). Build order (review 12 section 8): after IMP-0063 (merged as 143b769) and IMP-0062 (the admin page; the author's order, not a code dependency, so not a link: the lead decides whether the hub starts before IMP-0062 merges, as IMP-0063 did), and before phase 2's server: IMP-0066 and IMP-0068 side by side, then IMP-0067, then IMP-0069, then IMP-0070 once the owner has approved the chooser's mockup. Depends on: IMP-0067, IMP-0069; the owner's approval of REQ-0113's mockup. Paths it may change: packages/core/src/hub/**, packages/core/src/config/**, packages/core/test/hub/**, packages/core/test/config/**, tests/acceptance/app/**, docs/hub.md. Done when: pnpm test:core test/hub test/config passes (TST-0103); pnpm test:browser --grep \"chooser\" passes in Chromium, Firefox and WebKit; and screenshots of the page at desktop width, taken in a real browser, match the approved mockup with no overflow or clipped text. Role: frontend. Review: security review covering only what this branch changes (the page carries the authorize request in its links), up to 5 rounds. Tests it writes: TST-0103. What review 12 section 10 and the lead's rulings assign to this task, as its developer was briefed and as built (below): with more than one provider, a rerun for prompt=login or max_age=0 goes to the provider of the user's primary account, picked by the hub, with no page shown and never offered through another linked provider, sealed in the oauth cookie as ARC-0051 and ARC-0035 give it (section 10 point 6); the sealed rerun is not bound to that provider, so a fresh sign-in at any provider linked to the same user, its reverify start opened by hand with the same way back, also satisfies it, only as fresh as that provider can make it (section 10 point 13, ARC-0051); prompt=none never shows the sign-in page, and with no live hub session it is login_required to redirect_uri, as with one provider (section 10 point 7); the refused-site page, shown for a refusal before the redirect is validated, is a 400 with the error code invalid_request, keeping the count in the authorize bucket and every header and echoing no input; for the page's Content-Security-Policy the lead accepted a style hash in place of ARC-0055's nonce and ruled that the whole policy is sent in the header, the handler keeping a hub route's own policy only when its frame-ancestors directive is exactly 'none' (BRN-0090); the page names its own icon as a data: address, and its policy, sent whole in the header, is default-src 'none'; style-src with the stylesheet's hash; img-src data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none' (BRN-0092; ARC-0055 states it as the page's contract); the profile's Connect button's accessible name, and its confirmation's title, read \"Connect an account on {provider}\" from the React package's localization table, in place of \"Connect a Evo account\" for the hub (BRN-0092). Its paths gain packages/convex/test/client/hub.test.ts, the part of packages/core/src/handler/index.ts that sets the hub paths' policy, and, where the removed one-provider refusal changes what they pin or say, packages/core/test/handler/**, docs/configuration.md and docs/reference/** (the lead's brief); and docs/security-model.md for one sentence (the rerun's provider), packages/react/src/localization/index.ts with the tests that pin the Connect name (packages/react/test/components/linking.test.tsx, packages/react/test/components/pending.test.tsx and packages/react/test/hooks/localization.test.tsx), docs/react.md, and packages/core/test/hub/rerun-prompt-token.test.ts for one case (the lead's widenings). As built (branch t3/imp-0070-shared-sign-in-page, last commit 934c232, merged as 5acbfdc after the browser guard's fix, 0f3ed4e, with which it shares tests/acceptance/app/fixtures.ts), in four stages, each with its checks in its git note. Stage 1 (6326d1a), the page in core: the sign-in page and the refused-site page in packages/core/src/hub/page.ts, answered by the authorize route in packages/core/src/hub/routes.ts (the refused-site page a 400 for a refusal before the redirect is validated, counted in the authorize bucket); the refusal of more than one provider removed from packages/core/src/config/validate.ts, with the setting's text in definition.ts, docs/configuration.md and docs/reference/configuration.md; the rerun's provider, the user's primary account's, read with getSelf, and oauth_failed on the hub when the hub no longer lists it; TST-0103's core cases in packages/core/test/hub/chooser.test.ts; and screenshots of every state of the mockup, light and dark, matching it. Stage 1b (7e85c24), the policy in the header: each page's whole policy sent in the Content-Security-Policy header with no meta policy, its stylesheet allowed by the SHA-256 hash, and the handler's rule (applyHubHeaders and holdsFrameAncestorsNone, called from packages/core/src/handler/index.ts for the hub's paths only), with packages/convex/test/client/hub.test.ts's refused client now the 400 page. Stage 1c (2de2866), master's rulings merged in (9f4fa44, review 12 section 10 points 6 to 9): the many-provider rerun sealed as point 6 gives it, prompt=none never reaching the page, and packages/core/test/hub/rerun-prompt-token.test.ts's refused client under prompt=none expecting the refused-site page. Stage 2 (6090639), the three-browser cases, with master's hub stack (6db13b6) merged in: the two-provider hub through the worker option hubProviders (tests/acceptance/app/hub-stack.ts and hub-fixtures.ts, ARC-0056); the eight cases of tests/acceptance/app/hub-chooser.spec.ts in each engine; the page's data: icon and img-src data: in its policy; the guard's allowance for the 400 of the hub's authorize route (tests/acceptance/app/fixtures.ts); refusal case 1 of hub-refusals.spec.ts expecting the refused-site page; the Connect name \"Connect an account on {provider}\" and its confirmation title \"Connect an account on {provider}?\" in packages/react/src/localization/index.ts, with linking.test.tsx, pending.test.tsx, localization.test.tsx, tests/acceptance/app/linking.spec.ts, hub-fallback.spec.ts and docs/react.md's table, the visible text Connect unchanged; docs/hub.md's section on the page; and docs/security-model.md's sentence on the rerun's provider. Then 934c232, wording only (docs/hub.md, docs/security-model.md and comment lines of routes.ts, on a rerun completed through another linked provider), checked by the lead and not sent back for another round (BRN-0093). The paths it changed are those above: the task's own paths and the lead's widenings already listed. Review: the strictest security review, one round on the whole branch (6db13b6..6090639, 13 November 2026): PASS with no findings; five of the nine named mutants and a control were run, each caught, and the reviewer's run of the chooser cases in three engines passed; its notes are logged in BRN-0092 and BRN-0093. This item stays accepted until the full suite has run on the default branch (BRN-0093).",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0001",
         "BRN-0002",
@@ -24678,11 +24693,22 @@
         {
           "id": "IMP-0069",
           "relation": "depends_on",
-          "reviewed_revision": 6,
-          "review_note": "Read IMP-0069 r6: one clause that IMP-0070 later changed docs/hub.md's passage on a hub's one provider; what IMP-0069 built is unchanged; no change here."
+          "reviewed_revision": 7,
+          "review_note": "Read IMP-0069 r7: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "packages/core/src/hub/page.ts",
+          "check": "pnpm check:repo",
+          "result": "pass"
+        },
+        {
+          "path": "packages/core/src/hub/routes.ts",
+          "check": "pnpm check:repo",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
@@ -24707,6 +24733,10 @@
         {
           "revision": 6,
           "summary": "Records pass 19: as built by its branch, merged as 5acbfdc: the four stages (the pages in core; the policy in the header; master's rulings merged in; the three-browser cases), the wording commit 934c232, the paths it changed within its paths and the lead's widenings, and the security review's verdict, PASS with no findings. Status unchanged."
+        },
+        {
+          "revision": 7,
+          "summary": "Marked implemented (merged as 5acbfdc): the strictest security review passed its first round with no findings, then described from the merged source by records pass 19 (5f1c315); pnpm check:repo passed all nineteen steps on the default branch at 5acbfdc, recorded in docs/tested-versions.json."
         }
       ]
     },
@@ -25372,11 +25402,11 @@
     },
     {
       "id": "TST-0103",
-      "revision": 6,
+      "revision": 7,
       "kind": "automated_test",
       "title": "Hub: the sign-in chooser page",
       "description": "Layer: core, and the three-browser suite. Proves: REQ-0113. How: send authorize to a hub with one provider and to one with two, with no hub session, from an allowed client; read the page; follow each link; click Cancel; send authorize from a site the hub does not list; send it again while signed in to the hub; take screenshots at desktop width of the chooser and the refused-site state. Passes when: with one provider there is no page and the provider's start follows; with two the page names the client's origin, escaped, links each provider's start with the authorize request as its redirect, carries frame-ancestors 'none', default-src 'none' and no script, and each link leads to a signed-in app in Chromium, Firefox and WebKit; the screenshots match the approved mockup. Cancel lands on the app's redirect_uri with error=access_denied and the state; the refused site gets the refused-site state with no input echoed; a user signed in to the hub gets no chooser; no consent step follows a pick; the page shows no name or logo supplied by the app (review 12 section 9). Written by IMP-0070. The rulings assigned to IMP-0070 add (built, below): with two providers, a hub user signed in who sends prompt=login or max_age=0 is sent with no page to the start of their primary account's provider with intent=reverify, the rerun sealed in the oauth cookie; with two providers and no hub session, prompt=none answers login_required to redirect_uri with the state and shows no page; the refused-site page is a 400 with invalid_request, the same whatever the refused request contained; the page's Content-Security-Policy is sent whole in the header with its style allowed by a hash, and the handler keeps a hub route's own policy only when its frame-ancestors directive is exactly 'none'. Its three-browser cases, as the lead briefed them (built, below), each in Chromium, Firefox and WebKit against the two-provider hub of the stack's worker option: the page shows and names the requesting origin; it has no script and no form, makes no request but itself, and is sent the whole policy (default-src 'none'; style-src with the stylesheet's hash; img-src data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'); each provider's button signs in to the app; Cancel lands on the app with error=access_denied and the state; a site the hub does not list gets the refused-site page; a hub user already signed in gets no page; prompt=none never shows it. As built (5acbfdc). Core, packages/core/test/hub/chooser.test.ts on the in-memory adapter: \"when the page shows\" proves one provider with no page and the provider's start, two providers with the page naming the client's origin and a button for each in configured order, a user signed in to the hub getting a code at once, and prompt=login with no hub session showing the page with plain sign-in links; \"what the page carries\" proves the whole policy in the header with the style hash matching the inline stylesheet and no meta policy, no script, inline event handler, style attribute, form or external resource, the heading, language, title and the hub's host, each provider link exactly its start with the rebuilt authorize path as the redirect passing the redirect rule, Cancel as the validated redirect_uri with only error=access_denied and the state added, an origin needing escaping written as text with no element or attribute the site chose, a long origin broken after its dots with its text unchanged, and \"This computer\" for a site on this computer only; \"after the page\" proves that picking either provider signs in at the hub and returns a code at once, with no consent step, that the token route accepts; \"the refused-site page\" proves the same bytes whatever the refused request held, quoting none of it, and the error code invalid_request with no button, link or form under the whole policy; \"a rerun with more than one provider\" proves the primary account's provider, not the first configured, with no page, staying with the earliest-linked account's provider after another is linked, a rerun refused upstream answering login_required and no code, a successful rerun's auth_time at or after its start, no page at any step, and oauth_failed on the hub when the hub no longer lists that provider; the header rule keeps a policy holding frame-ancestors 'none' exactly and replaces a missing policy and eight other forms (no directive, 'none' with a host, another source list, an empty directive, a later 'none', the name inside another directive, two policies joined by a comma, the keyword unquoted); \"prompt=none with more than one provider\" proves login_required and no page with no session, an ended session and a banned user, a code with a live session, and the refused-site page still for a client off the list; and a first sign-in through the page with prompt=login or max_age=0 is satisfied by that sign-in. packages/core/test/hub/routes.test.ts proves each refusal before the redirect is validated, a repeated client_id included, is the refused-site page quoting nothing and never redirecting, and packages/core/test/hub/rerun-prompt-token.test.ts that a refused client under prompt=none still gets it. On Convex, packages/convex/test/client/hub.test.ts, \"refuses an authorize request from a client off the list on the hub\": a 400 HTML document with no Location, the whole policy with the style hash computed from the body, no-referrer, no-store, no CORS header, nothing of the request, and the same bytes for a redirect_uri off the client's origin. Three browsers, tests/acceptance/app/hub-chooser.spec.ts against the two-provider hub (hubProviders \"github-and-acme\"), eight cases in each engine: the page shows for a visitor with no hub session (status 200, on the hub, its title, the app's origin http://localhost:3000 marked This computer, the two buttons in order, Cancel, the hub's host); the page as the browser received it has no script, no form and no request but itself (the browser asks for nothing but the authorize address), no meta policy, inline handler or style attribute, and carries the whole policy with no-store and no-referrer; picking GitHub leads to the hub's fake GitHub, asked once more, and picking Acme ID to the fake OIDC provider, GitHub not asked, each back to the app signed in with the app's own cookies beside the hub's; Cancel lands on the app's callback with exactly error=access_denied and the state, and no session; a site the hub does not list gets the refused-site page at the address asked, a 400 with the whole policy, nothing of the request in its body and no request to the site; a person already signed in to the hub gets no page and GitHub is not asked again; and prompt=none with no hub session never gets an HTML answer from authorize and lands on the app's callback with exactly error=login_required and the state. The screenshots: the lead compared the developer's renders, from the HTML core returns and as the running hub served it, with the approved mockup's and found nothing to fix (REQ-0113).",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0001",
         "BRN-0002",
@@ -25455,11 +25485,27 @@
         {
           "id": "IMP-0070",
           "relation": "depends_on",
-          "reviewed_revision": 6,
-          "review_note": "Read IMP-0070 r6: as built in four stages and merged as 5acbfdc, the security review PASS; this test's as-built cases are added in the same pass."
+          "reviewed_revision": 7,
+          "review_note": "Read IMP-0070 r7: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "packages/core/test/hub/chooser.test.ts",
+          "check": "pnpm test:core",
+          "result": "pass"
+        },
+        {
+          "path": "packages/convex/test/client/hub.test.ts",
+          "check": "pnpm test:convex",
+          "result": "pass"
+        },
+        {
+          "path": "tests/acceptance/app/hub-chooser.spec.ts",
+          "check": "pnpm test:browser",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
@@ -25484,16 +25530,20 @@
         {
           "revision": 6,
           "summary": "Records pass 19: as built (5acbfdc): which file and case proves each sentence, in packages/core/test/hub/chooser.test.ts, routes.test.ts and rerun-prompt-token.test.ts, packages/convex/test/client/hub.test.ts, and the eight cases of tests/acceptance/app/hub-chooser.spec.ts in each engine. Status unchanged."
+        },
+        {
+          "revision": 7,
+          "summary": "Marked implemented: written by IMP-0070; its files ran in test:core and test:convex, steps 11 and 12 of the gate on 5acbfdc, and its eight browser cases in Chromium, Firefox and WebKit in test:browser, step 17."
         }
       ]
     },
     {
       "id": "TST-0104",
-      "revision": 3,
+      "revision": 4,
       "kind": "automated_test",
       "title": "Hub in three browsers: sign in through the hub, a second sign-in, migration, fallback and sign-out",
       "description": "Layer: the three-browser suite, with a real hub on 127.0.0.1:3001, an app on localhost:3000 and, in the hub-only stack, a second app on localhost:3002 (ARC-0056). Proves: REQ-0105, REQ-0107, REQ-0108, REQ-0109, REQ-0110 and REQ-0111 (review 12 section 8's acceptance check). How: open the hub's discovery document; sign in to the app, whose only provider is evoHub(), through the hub and the fake GitHub; sign out of the app and sign in again; sign in to the second app in the same browser; in the copy that lists evoHub() and github(), sign in with GitHub, connect the hub account from the profile, sign out and sign in through the hub; sign out on the hub; stop the hub after it has sent a code back, and stop it before a sign-in, and use both buttons. Passes when: the discovery document names the hub's issuer and endpoints; the app lands signed in with its own cookies on its own origin and the account's providerUserId is the hub user's id; signing in again to the same app completes without the fake GitHub being asked again; a second app on another origin signs the same hub user in without asking GitHub again (review 12 section 10 point 12): the fake GitHub's request count is unchanged across the second app's sign-in, the second app's account has a providerUserId equal to the hub user's id and to the first app's, the two apps' own user ids differ, each app has its own cookies (the second's under its own prefix) and the first still answers signed in, and an id_token the hub issues to the second app's origin carries that origin as its audience; the linked user is the same user through either button; after hub sign-out the app is still signed in; with the hub unreachable the browser cannot open its sign-in address and no session is made, when the hub fails during the exchange the sign-in ends with oauth_failed and no session, and either way GitHub signs in (section 10 point 10). Written by IMP-0069. As built (6db13b6), each case in Chromium, Firefox and WebKit. tests/acceptance/app/hub.spec.ts, on the hub-only stack: \"the hub publishes its discovery document, and its pages and routes are never framed\" (the issuer, the authorize, token and JWKS addresses, none as the only token method and S256, with frame-ancestors 'none' on the document and on the hub's own sign-in page); \"a person signs in to the app through the hub, and signing in again does not ask GitHub\" (the card shows the hub's button alone; one request to the fake GitHub for the first sign-in and none for the second; the app's three cookies on localhost and the hub's on 127.0.0.1, with different session values; the app's account has providerUserId equal to the user id the hub's own GET /me answers, and the app's user id differs from it; the app's own access token; the second sign-in lands in the same app user); \"a second app on another origin signs the same hub user in without asking GitHub again\" (each assertion of the second app above, the request count taken just before the second app's sign-in; the audience is read from a second authorization the test makes as that client, with the browser's hub session, and redeems itself, since an app does not show its id_token; the second app's own sign-in succeeding also means its own id_token check accepted the audience; the same id_token's subject is the hub user and its issuer the hub); \"signing out on the hub ends only the hub's session; the app stays signed in\" (the hub's token route answers 401 and the app's 200 after a reload, for the same app user, and the next sign-in through the hub asks GitHub once more). tests/acceptance/app/hub-fallback.spec.ts, on the copy with both buttons: \"a GitHub user connects the hub account from the profile, then signs in through the hub as the same user\" (accounts github and evo on one user, the same user id after a sign-in through the hub, and no new request to the hub's GitHub); \"with the hub stopped its button fails, and GitHub still signs in\" (the hub stopped after it sent a code back: the app shows oauth_failed, holds no session cookie and answers 401; the hub stopped before the button is pressed: the browser's request to the hub's authorize address is seen, which every engine reports, with no assertion on a browser's own error page, then no session cookie and 401; then GitHub signs in).",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0001",
         "BRN-0002",
@@ -25602,11 +25652,22 @@
         {
           "id": "IMP-0069",
           "relation": "depends_on",
-          "reviewed_revision": 6,
-          "review_note": "Read IMP-0069 r6: one clause that IMP-0070 later changed docs/hub.md's passage on a hub's one provider; what IMP-0069 built is unchanged; no change here."
+          "reviewed_revision": 7,
+          "review_note": "Read IMP-0069 r7: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "tests/acceptance/app/hub.spec.ts",
+          "check": "pnpm test:browser",
+          "result": "pass"
+        },
+        {
+          "path": "tests/acceptance/app/hub-fallback.spec.ts",
+          "check": "pnpm test:browser",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
@@ -25619,16 +25680,20 @@
         {
           "revision": 3,
           "summary": "Records pass 18: the second app on another origin as review 12 section 10 point 12 gives it, and what that case asserts; a hub that is down as section 10 point 10 words it; and as built (6db13b6): which case in hub.spec.ts and hub-fallback.spec.ts proves each sentence."
+        },
+        {
+          "revision": 4,
+          "summary": "Marked implemented: written by IMP-0069; its cases ran in Chromium, Firefox and WebKit in test:browser, step 17 of the gate on 5acbfdc."
         }
       ]
     },
     {
       "id": "TST-0105",
-      "revision": 4,
+      "revision": 5,
       "kind": "automated_test",
       "title": "Hub in three browsers: the five refusal cases",
       "description": "Layer: the three-browser suite, against the real hub (ARC-0056). Proves: REQ-0112 and REQ-0106 (review 12 section 7). How: with a live hub session in the browser, so the hub would otherwise issue a code at once, start a sign-in from an origin the hub does not list; send authorize with a redirect_uri the token request does not repeat; redeem a code twice; redeem one with a wrong PKCE verifier; send authorize without a nonce; each driven as an attacker would, never by reaching into the hub's storage. Passes when: the unlisted origin is refused on the hub with no redirect to it; the mismatched redirect, the reused code and the wrong verifier are refused at the token endpoint, 400 invalid_request, and when the app is the one redeeming it shows oauth_failed with no session; the missing nonce is refused before any code is issued; each in Chromium, Firefox and WebKit. Written by IMP-0069. As built (6db13b6), in tests/acceptance/app/hub-refusals.spec.ts on the hub-only stack, each case in three engines. \"1. a client the hub does not list is refused on the hub, with no redirect to it\": the browser opens a crafted authorize request as http://127.0.0.1:3000 and as https://evil.example; each gets the hub's refused-site page at the address asked, a 400 and never a redirect, with the heading \"Sign-in refused\" and the error code invalid_request (as IMP-0070 built it, 5acbfdc), no request reaches the client's origin, and the hub logs hub.authorize_refused. \"2. a redirect_uri the token request does not repeat is refused at the token endpoint\", \"3. a code redeemed twice is refused at the token endpoint\" and \"4. a wrong PKCE verifier is refused at the token endpoint\" each run twice. First as a client, the code asked for by the test's own HTTP client sharing the browser's cookies (its hub session) and redeemed by the test: a code bound to one redirect_uri presented with another is 400 invalid_request, and a second code presented with its own redirect_uri is 200 with an id_token; a first redemption is 200 and the identical second 400 invalid_request; a verifier of the right form that is not the challenge's is 400 invalid_request. Then with the app redeeming, its start made with the browser's cookie jar and its request changed on the way: the authorize request's redirect_uri changed; the code taken on its way back to the app and redeemed first with another verifier; the code_challenge swapped; each time the app shows oauth_failed, holds no session or refresh cookie and answers 401 at its token route, and the hub's log of hub.token_refused grows. \"5. an authorize request with no nonce is refused before any code is issued\": the same request with a nonce gets a code (the control); with the nonce taken out of the app's request, the hub answers, to the test's HTTP client sharing the browser's cookies, a 303 to the app's callback with error=invalid_request, the state and no code, and the app shows oauth_failed with no session.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0001",
         "BRN-0002",
@@ -25713,11 +25778,17 @@
         {
           "id": "IMP-0069",
           "relation": "depends_on",
-          "reviewed_revision": 6,
-          "review_note": "Read IMP-0069 r6: one clause that IMP-0070 later changed docs/hub.md's passage on a hub's one provider; what IMP-0069 built is unchanged; no change here."
+          "reviewed_revision": 7,
+          "review_note": "Read IMP-0069 r7: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "tests/acceptance/app/hub-refusals.spec.ts",
+          "check": "pnpm test:browser",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
@@ -25734,6 +25805,10 @@
         {
           "revision": 4,
           "summary": "Records pass 19: refusal case 1 as IMP-0070 changed it (5acbfdc): a client the hub does not list gets the 400 refused-site page at the address asked, not a redirect to the hub's sign-in address; it still proves no request reaches the client's origin. Status unchanged."
+        },
+        {
+          "revision": 5,
+          "summary": "Marked implemented: written by IMP-0069, its first case changed by IMP-0070 to expect the refused-site page; its cases ran in Chromium, Firefox and WebKit in test:browser, step 17 of the gate on 5acbfdc."
         }
       ]
     },
@@ -25822,14 +25897,14 @@
         {
           "id": "IMP-0069",
           "relation": "depends_on",
-          "reviewed_revision": 6,
-          "review_note": "Read IMP-0069 r6: one clause that IMP-0070 later changed docs/hub.md's passage on a hub's one provider; what IMP-0069 built is unchanged; no change here."
+          "reviewed_revision": 7,
+          "review_note": "Read IMP-0069 r7: status moved to implemented with evidence, contract unchanged. No change needed here."
         },
         {
           "id": "TST-0104",
           "relation": "depends_on",
-          "reviewed_revision": 3,
-          "review_note": "Read TST-0104 r3: the second app's case and its assertions, a down hub as section 10 point 10 words it, and which case proves what; TST-0104 is the proof of the path; carried in this item, revised in the same pass."
+          "reviewed_revision": 4,
+          "review_note": "Read TST-0104 r4: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
       "evidence": [],

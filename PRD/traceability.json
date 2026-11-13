@@ -5580,8 +5580,8 @@
         },
         {
           "id": "IMP-0069",
-          "reviewed_revision": 6,
-          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
+          "reviewed_revision": 7,
+          "review_note": "IMP-0069, IMP-0070, TST-0103, TST-0104 and TST-0105 marked implemented"
         },
         {
           "id": "REQ-0113",
@@ -5595,8 +5595,8 @@
         },
         {
           "id": "IMP-0070",
-          "reviewed_revision": 6,
-          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
+          "reviewed_revision": 7,
+          "review_note": "IMP-0069, IMP-0070, TST-0103, TST-0104 and TST-0105 marked implemented"
         }
       ],
       "reviewed_sha256": "3be53480154c973e91ad12b5d0c161e384ab4af1b3f5e2d2c4367139d62b1238"
@@ -290557,11 +290557,11 @@
         },
         {
           "id": "DOC-0004",
-          "reviewed_revision": 54,
-          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
+          "reviewed_revision": 55,
+          "review_note": "IMP-0069, IMP-0070, TST-0103, TST-0104 and TST-0105 marked implemented"
         }
       ],
-      "reviewed_sha256": "0a6ce6a4aaa871edf9eb2855e85208cd70f2c69a6afc630ba1ea008db038734d"
+      "reviewed_sha256": "8446952e16a16bc87f154278a05668b27a0d14fb59d3317e1435cb68560e5dd2"
     },
     {
       "path": "PRD/prd.json",
@@ -290653,7 +290653,7 @@
           "review_note": "Starter mapping; inspect before recording content review."
         }
       ],
-      "reviewed_sha256": "2adea30084c276c2b98addaa16f3e69f8dfa4a6a7f07bf215ebae856de7d476a"
+      "reviewed_sha256": "c70538c3f4acbd1cf4c029d1c60934ad47457c19979729529130936e5f8d7c1c"
     },
     {
       "path": "decisions.json",
@@ -290711,7 +290711,7 @@
           "review_note": "Starter mapping; inspect before recording content review."
         }
       ],
-      "reviewed_sha256": "912b88c810b3d2edb225d8049c84648dfe524c0bbd0031d3904f11d1334f0c85"
+      "reviewed_sha256": "857705e3b441e016d593ce054c3164508d4a3dd3b168300a9d4ad117e2a2f8e5"
     },
     {
       "path": "patterns.json",
@@ -294609,8 +294609,8 @@
         },
         {
           "id": "TST-0104",
-          "reviewed_revision": 3,
-          "review_note": "Records pass 18: the hub's three-browser suite as built, with review 12 section 10 points 10 to 13"
+          "reviewed_revision": 4,
+          "review_note": "IMP-0069, IMP-0070, TST-0103, TST-0104 and TST-0105 marked implemented"
         }
       ],
       "reviewed_sha256": "fa1a49679dcda2c98a5aa8bd5feb995577e43d212dd321849041c6bc7539ba41"
@@ -295003,13 +295003,13 @@
         },
         {
           "id": "TST-0104",
-          "reviewed_revision": 3,
-          "review_note": "Records pass 18: the hub's three-browser suite as built, with review 12 section 10 points 10 to 13"
+          "reviewed_revision": 4,
+          "review_note": "IMP-0069, IMP-0070, TST-0103, TST-0104 and TST-0105 marked implemented"
         },
         {
           "id": "TST-0105",
-          "reviewed_revision": 4,
-          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
+          "reviewed_revision": 5,
+          "review_note": "IMP-0069, IMP-0070, TST-0103, TST-0104 and TST-0105 marked implemented"
         }
       ],
       "reviewed_sha256": "0614da8f8992afc4dc4098b7e9df1284e7f1ee5790b933c000efd94f0c91a480"
@@ -295382,8 +295382,8 @@
         },
         {
           "id": "TST-0105",
-          "reviewed_revision": 4,
-          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
+          "reviewed_revision": 5,
+          "review_note": "IMP-0069, IMP-0070, TST-0103, TST-0104 and TST-0105 marked implemented"
         }
       ],
       "reviewed_sha256": "209ec088bf2fd161efda4d3865a2da3a0bbb77feea160bd3598e68eadebcd044"
@@ -295786,13 +295786,13 @@
         },
         {
           "id": "TST-0104",
-          "reviewed_revision": 3,
-          "review_note": "Merged with IMP-0070"
+          "reviewed_revision": 4,
+          "review_note": "IMP-0069, IMP-0070, TST-0103, TST-0104 and TST-0105 marked implemented"
         },
         {
           "id": "TST-0105",
-          "reviewed_revision": 4,
-          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
+          "reviewed_revision": 5,
+          "review_note": "IMP-0069, IMP-0070, TST-0103, TST-0104 and TST-0105 marked implemented"
         },
         {
           "id": "REQ-0113",
@@ -295806,8 +295806,8 @@
         },
         {
           "id": "TST-0103",
-          "reviewed_revision": 6,
-          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
+          "reviewed_revision": 7,
+          "review_note": "IMP-0069, IMP-0070, TST-0103, TST-0104 and TST-0105 marked implemented"
         }
       ],
       "reviewed_sha256": "ed9602e0efed987d3475671ba05129ea85b4e234d5328f635c4108578f7fc8a5"
@@ -296195,8 +296195,8 @@
         },
         {
           "id": "TST-0104",
-          "reviewed_revision": 3,
-          "review_note": "Records pass 18: the hub's three-browser suite as built, with review 12 section 10 points 10 to 13"
+          "reviewed_revision": 4,
+          "review_note": "IMP-0069, IMP-0070, TST-0103, TST-0104 and TST-0105 marked implemented"
         }
       ],
       "reviewed_sha256": "570e389f9971ce337fa7fa267ee269cecfec240a4db7fa98482f53989cadeff1"
@@ -366710,8 +366710,8 @@
         },
         {
           "id": "IMP-0070",
-          "reviewed_revision": 6,
-          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
+          "reviewed_revision": 7,
+          "review_note": "IMP-0069, IMP-0070, TST-0103, TST-0104 and TST-0105 marked implemented"
         }
       ],
       "reviewed_sha256": "8bbae69a5798b862ce422b829785f9da99973fd337b5f54ae89d27a7d0af827c"
@@ -368181,8 +368181,8 @@
         },
         {
           "id": "TST-0103",
-          "reviewed_revision": 6,
-          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
+          "reviewed_revision": 7,
+          "review_note": "IMP-0069, IMP-0070, TST-0103, TST-0104 and TST-0105 marked implemented"
         }
       ],
       "reviewed_sha256": "f46e31e8430900c1282c1dd0c045b940558fd8d7f85cdaca68664c4dafe71394"
@@ -368565,8 +368565,8 @@
         },
         {
           "id": "TST-0103",
-          "reviewed_revision": 6,
-          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
+          "reviewed_revision": 7,
+          "review_note": "IMP-0069, IMP-0070, TST-0103, TST-0104 and TST-0105 marked implemented"
         }
       ],
       "reviewed_sha256": "e5635aa0b8f1df6c8c4475bd77223dae36a87888da0d5c6e2eb4f1b4989e013d"
@@ -368929,8 +368929,8 @@
         },
         {
           "id": "IMP-0070",
-          "reviewed_revision": 6,
-          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
+          "reviewed_revision": 7,
+          "review_note": "IMP-0069, IMP-0070, TST-0103, TST-0104 and TST-0105 marked implemented"
         }
       ],
       "reviewed_sha256": "a5feb1f5a78079187eff2c786bf0adf65e65e2f6362905ea07db146244815e30"
@@ -369278,8 +369278,8 @@
         },
         {
           "id": "TST-0103",
-          "reviewed_revision": 6,
-          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
+          "reviewed_revision": 7,
+          "review_note": "IMP-0069, IMP-0070, TST-0103, TST-0104 and TST-0105 marked implemented"
         }
       ],
       "reviewed_sha256": "5e0ba27b2b85852033934798d415c0c588c4875929beb01a08a03e64ccd05dfa"
@@ -369627,8 +369627,8 @@
         },
         {
           "id": "TST-0103",
-          "reviewed_revision": 6,
-          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
+          "reviewed_revision": 7,
+          "review_note": "IMP-0069, IMP-0070, TST-0103, TST-0104 and TST-0105 marked implemented"
         }
       ],
       "reviewed_sha256": "b86e62a9d4ef3f05233c409bfb07a25fac307a06ee38d8640bb5bbcb7e16b893"

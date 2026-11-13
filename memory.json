@@ -21,7 +21,8 @@
     "owner_items": [
       "A GitHub OAuth app, only for real GitHub sign-in; tests use a fake GitHub.",
       "A git remote, if a backup push or release downloads are wanted.",
-      "The go-ahead for each release tag and tarball upload; npm publishing."
+      "The go-ahead for each release tag and tarball upload; npm publishing.",
+      "A GitHub sign-in app for the shared sign-in server, for the owner's own by-hand check of it (TST-0106), and where that server is hosted; the three-browser suite proves the path with a fake GitHub meanwhile."
     ],
     "convex_local_backend": "CONVEX_AGENT_MODE=anonymous runs a local Convex backend with no account; Convex cloud behaviour is unverified.",
     "sub_agents_in_t3_code": "In T3 Code the roadshow-progress mod shows nothing. Agents that change files run through T3 Code's delegate_task with the model and effort agents.json names; cleanup at merge uses plain git."
@@ -138,18 +139,5 @@
       ]
     }
   ],
-  "active_tasks": [
-    {
-      "id": "TASK-0008",
-      "status": "in_progress",
-      "outcome": "A sign-in server all the owner's apps share: Google and GitHub are set up on it once, an app points at it with no provider setup of its own, and an app can still run on its own with its own provider credentials.",
-      "acceptance_check": "As review 12 section 8 gives it: start the hub; start a copy of the example whose config lists only the hub, with no GitHub variables, sign in through the hub and land back signed in; start a second app the same way and sign in without being asked for GitHub again; stop the hub and sign in to an app that also lists its own provider. The three-browser suite covers the same path, and the full suite passes on the default branch.",
-      "evidence": [
-        "The owner approved the shared sign-in page's mockup (PRD/mockups/REQ-0113.html) on 2026-11-13, shown beside the app's sign-in card with the shared server's button and the app's own provider: \"ah ok do it then not even a fucking quersiton\". He raised nothing against the lead's reading of \"so server plus fallback.\", shown in that picture. The first two tasks (IMP-0066, IMP-0068) are being built; the approval and the drafts' acceptance are recorded in the planning records after records pass 15 merges.",
-        "IMP-0066 (hub mode, the client rule, the code store) and IMP-0068 (the evoHub() preset) are merged, reviewed and implemented; pnpm check:repo passed all 19 steps on the default branch at 430b39a (changelog, 2026-11-13). The routes (IMP-0067), the three-browser suite (IMP-0069) and the sign-in page (IMP-0070) remain.",
-        "IMP-0067 (the hub's authorize, token and discovery routes) and the spec author's four rulings on them are merged, reviewed and implemented; pnpm check:repo passed all 19 steps on the default branch at 6f5cfd0 (changelog, 2026-11-13). The three-browser suite with a real hub (IMP-0069) and the sign-in page (IMP-0070) are built on their branches and remain to be merged."
-      ],
-      "blockers": []
-    }
-  ]
+  "active_tasks": []
 }

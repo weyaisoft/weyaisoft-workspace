@@ -1209,6 +1209,68 @@
         "Logged, not fixed (BRN-0090): the missing test for a reverify start whose target differs from the pending rerun; the way back loaded between start and the callback is an ordinary request; two interleaved prompt=login requests; a callback refusal leaves the app with no answer; under a wildcard each subdomain named makes its own token-bucket row; the final reload of revoke.spec.ts is open to the same race; the stack's stop check cannot tell another run's server from its own. Also: the profile's Connect button's accessible name reads \"Connect a Evo account\".",
         "The owner's items are unchanged: whether to open-source, the release go-ahead and a git remote, the licence holder, a GitHub OAuth app (now also what his by-hand check of the shared server waits for), one real OpenID Connect sign-in, and where the shared server is hosted."
       ]
+    },
+    {
+      "date": "2026-11-13",
+      "task_id": "TASK-0008",
+      "status": "verified",
+      "summary": "The shared sign-in server is built, reviewed, merged and verified: a deployment in hub mode signs people in for any app on its list, an app points at it with one line and no provider setup of its own, a second app signs the same person in without the provider being asked again, and an app that also lists its own provider still signs in when the hub is down. Its sign-in page is built to the mockup the owner approved.",
+      "changes": [
+        "IMP-0069 merged as 6db13b6: the three-browser suite starts a real hub on 127.0.0.1:3001, an app on localhost:3000 whose only provider is evoHub(), a second app on localhost:3002 and a copy that also lists GitHub; eleven hub cases in each engine; docs/hub.md is the guide.",
+        "IMP-0070 merged as 5acbfdc: the hub's sign-in page for a hub with more than one provider (plain HTML, no script, the requesting site named by its validated origin only, Cancel back to the site), the refused-site page (status 400, the same bytes for every refused request), the whole policy in the header, the removed refusal of hub mode with more than one provider, eight three-browser cases on a two-provider hub, and the profile's Connect button's accessible name, now \"Connect an account on {provider}\".",
+        "The browser guard's fix merged as 0f3ed4e: the full suite on 6db13b6 failed at two cases because an engine reported a navigation cutting a load short, the third failure of that kind, each in a different case. The guard now treats three such reports as expected, each as narrowly as experiments in the three engines allow, and tests/acceptance/app/guard.spec.ts proves in both directions that real failures still fail, a real cross-origin refusal among them. No product code changed.",
+        "The spec author's ruling of review 12 section 10 point 13 (582ab93): a rerun is sent to the provider of the user's primary account and never offered through another, and can be completed at another linked provider by hand; the code stays and the wording says so.",
+        "Records pass 18 (6b3ddbd) and pass 19 (5f1c315): IMP-0069, IMP-0070 and the guard as built, review 12 section 10 points 10 to 13, BRN-0091 to BRN-0093. IMP-0069, IMP-0070, TST-0103, TST-0104 and TST-0105 marked implemented. The records hold 442 items.",
+        "TASK-0008 is closed. TST-0106, the owner's own by-hand check, stays accepted and waits for a GitHub sign-in app for the shared server, as the spec's author ruled (review 12 section 10 point 11).",
+        "Each merged change's worktree and branch were removed and its agents' processes stopped."
+      ],
+      "verification": [
+        {
+          "check": "pnpm check:repo on the default branch at 5acbfdc, by the lead",
+          "result": "pass",
+          "details": "All 19 steps in 21.0 min; test:core 3570 passed and 1 skipped in 124 files; test:convex 236 in 21; test:react 1125 in 32; the example's tests 103 in 14; test:local-backend 36 in 3; test:browser 196 passed in Chromium, Firefox and WebKit. It covers IMP-0069, IMP-0070 and the guard's fix. In the git note on 5acbfdc; the run is in docs/tested-versions.json (ad415f2)."
+        },
+        {
+          "check": "TASK-0008's acceptance check: the three-browser suite covers the path of review 12 section 8, and the full suite passes on the default branch",
+          "result": "pass",
+          "details": "In the run on 5acbfdc, in each of the three engines: hub.spec.ts signs in to an app that lists only the hub and lands back signed in, signs the same hub user in to a second app on another origin without the fake GitHub being asked again, and shows hub sign-out leaving the app signed in; hub-fallback.spec.ts stops the hub and signs in through the app's own GitHub. The owner's own by-hand check (TST-0106) has not been run: it waits for a GitHub sign-in app for the hub."
+        },
+        {
+          "check": "pnpm check:repo on the default branch at 6db13b6, by the lead",
+          "result": "fail",
+          "details": "Stopped at step 17 of 19, test:browser: 119 passed, 2 failed, both from the suite's browser guard and not from a case's own steps (admin.spec.ts in Firefox, hub.spec.ts's hub sign-out case in WebKit). Fixed in 0f3ed4e and passed on 5acbfdc."
+        },
+        {
+          "check": "security review of each whole branch by a reviewer agent",
+          "result": "pass",
+          "details": "IMP-0069: two rounds, no findings (the second on the second-app fix). IMP-0070: one round of the strictest review, no findings; a control and five mutants caught. The guard's fix: one review, no findings; five mutants caught and a real cross-origin refusal shown still to fail in eight forms. In the git notes on 1133aba, 54843d6, 6090639 and 16e6424."
+        },
+        {
+          "check": "records passes 18 and 19 and the marking: item-by-item diff against the previous records, validate_traceability.py, validate_records.py --ready, pnpm check:docs",
+          "result": "pass",
+          "details": "In the git notes on 6b3ddbd, 5f1c315 and this commit. Records only."
+        }
+      ],
+      "evidence": [
+        "git notes on 6db13b6, 0f3ed4e, 5acbfdc, 6b3ddbd and 5f1c315",
+        "docs/tested-versions.json",
+        ".design/evo-auth-spec-review-12.md",
+        "docs/hub.md",
+        "packages/core/src/hub/page.ts",
+        "packages/core/src/hub/routes.ts",
+        "tests/acceptance/app/hub.spec.ts",
+        "tests/acceptance/app/hub-fallback.spec.ts",
+        "tests/acceptance/app/hub-chooser.spec.ts",
+        "tests/acceptance/app/guard.spec.ts",
+        "PRD/mockups/REQ-0113.html",
+        "PRD/implementation.json"
+      ],
+      "remaining_work": [
+        "The owner's own by-hand check of the shared server (TST-0106) waits for a GitHub sign-in app for it; where the server is hosted is asked when it is ready to deploy (on a domain he owns, for a wildcard in the allowed sites to be safe).",
+        "Not in this version, by design (review 12): a subject per app, back-channel logout, propagated deletion, automatic failover between the hub and an app's own provider.",
+        "Logged, not fixed (BRN-0090, BRN-0092, BRN-0093): WebKit's own line for a reset Convex sync socket is not covered by the guard and has not happened in a run; a rerun can be completed at another linked provider by hand; Cancel keeps a code= already in redirect_uri beside the error, and the app refuses on the error first; no test checks a provider label's escaping, the code escapes it; pnpm lint does not read tests/; the stack's stop check cannot tell another run's server on its port from its own, so browser runs go one at a time across checkouts.",
+        "The owner's other items are unchanged: whether to open-source, the release go-ahead and a git remote, the licence holder, and one real OpenID Connect sign-in."
+      ]
     }
   ]
 }
