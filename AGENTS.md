@@ -24,7 +24,11 @@ Workflow
 Project facts
 - Repo: Capsuleer; default branch main.
 - Layout: README.md is the entry point, scripts/ holds maintained tools, temp/ is ignored scratch, .fleet/ is Fleet runtime (do not edit).
-- Build, test and run commands: not set yet. The first agent to learn them replaces this line.
+- Commands, from the repo root. PY is temp/traceability-venv/Scripts/python.exe (setup: README Checks).
+  - Run CAS: PY -B scripts/cas.py (hidden; --stop stops it). First run npm ci --offline --cache vendor/npm in app/.
+  - Python test: PY -B -m unittest -f scripts.tests.<module>
+  - Rust test: cargo test --offline -p <crate>
+  - App, in app/: npm run build; npm test -- <file> (builds the wasm first).
 
 Skills: workflow, testing, debugging, unslop. Load when the work calls for them.
 A Stop check sends a final reply back once for clear AI-prose tells; unslop covers the rest.
