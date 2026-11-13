@@ -13,7 +13,7 @@ import { CONFIG } from "./fakes.js";
 
 const NEWER = {
   ...CONFIG,
-  passkeys: { enabled: true },
+  organizations: { enabled: true },
   providers: [
     { id: "github", label: "GitHub", icon: "github.svg" },
     { id: "acme-sso", label: "Acme", kind: "oidc", order: 2 },
@@ -30,12 +30,22 @@ describe("TST-0121: fields the package does not know", () => {
         { id: "acme-sso", label: "Acme" },
       ],
     });
-    expect(Object.keys(checked)).not.toContain("passkeys");
+    expect(Object.keys(checked)).not.toContain("organizations");
     expect(Object.isFrozen(checked)).toBe(true);
     expect(Object.isFrozen(checked.providers)).toBe(true);
     for (const provider of checked.providers) {
       expect(Object.keys(provider)).toEqual(["id", "label"]);
       expect(Object.isFrozen(provider)).toBe(true);
+    }
+  });
+
+  it("read passkeys as true only for true, as false when absent, and refuse any other value by name", () => {
+    expect(checkPublicConfig({ ...NEWER, passkeys: true }).passkeys).toBe(true);
+    expect(checkPublicConfig({ ...NEWER, passkeys: false }).passkeys).toBe(false);
+    const { passkeys: _passkeys, ...older } = { ...NEWER, passkeys: true };
+    expect(checkPublicConfig(older).passkeys).toBe(false);
+    for (const value of ["true", 1, null, { enabled: true }]) {
+      expect(() => checkPublicConfig({ ...NEWER, passkeys: value })).toThrow(new TypeError("AuthProvider: publicConfig.passkeys must be true or false"));
     }
   });
 
@@ -55,6 +65,6 @@ describe("TST-0121: fields the package does not know", () => {
     const props = { publicConfig: NEWER, initialState: { state: "signed-out" } } as unknown as AuthProviderProps;
     renderToString(createElement(AuthProvider, props, createElement(Probe)));
     expect(seen).toEqual(checkPublicConfig(NEWER));
-    expect(Object.keys(seen as object)).not.toContain("passkeys");
+    expect(Object.keys(seen as object)).not.toContain("organizations");
   });
 });

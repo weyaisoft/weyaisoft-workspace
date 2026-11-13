@@ -52,6 +52,8 @@ export interface PublicConfig {
   /** The loop-guard marker's query parameter name, such as evo_hs (ARC-0027). */
   readonly loopGuardParam: string;
   readonly providers: readonly PublicProvider[];
+  /** True when the server has passkeys switched on (ARC-0073); false when it says otherwise or, being older, says nothing. */
+  readonly passkeys: boolean;
 }
 
 /**

@@ -7,8 +7,12 @@
 import { readFileSync, readdirSync, rmSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 import { describe, expect, it } from "vitest";
+import { SCHEMA_VERSION } from "../../src/storage/schema.js";
 import { secondConnection } from "../storage/support.js";
 import { liveProject, runWith, start } from "./support.js";
+
+/** A version only a newer release would write. */
+const NEWER = SCHEMA_VERSION + 1;
 
 function setVersion(path: string, version: number): void {
   const database = new DatabaseSync(path);
@@ -30,7 +34,7 @@ describe("evo-auth-server check", () => {
     expect(result.out.split("\n")).toEqual([
       "Server options: evo-auth.server.mjs",
       `Database: ${live.database}`,
-      "  Schema version 1; this release reads 1.",
+      `  Schema version ${SCHEMA_VERSION}; this release reads ${SCHEMA_VERSION}.`,
       "  Runner lease: free; no server is running the background work on this file.",
       "Webhook endpoints:",
       "  app: http://127.0.0.1:9/hook",
@@ -80,10 +84,10 @@ describe("evo-auth-server check", () => {
 
   it("reports a file another release wrote, both versions named, and exits 1", async () => {
     const live = await liveProject();
-    setVersion(live.database, 2);
+    setVersion(live.database, NEWER);
     const result = await runWith(live.dir, { env: live.env }, "check");
     expect(result.code).toBe(1);
-    expect(result.out).toContain("  Schema version 2; this release reads 1.");
+    expect(result.out).toContain(`  Schema version ${NEWER}; this release reads ${SCHEMA_VERSION}.`);
     expect(result.out).toContain("PROBLEM: the file was written by a newer release, which this release does not read.");
   });
 
