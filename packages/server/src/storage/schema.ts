@@ -10,7 +10,8 @@
 // index over its fields. AUTOINCREMENT keeps seq from reusing the number of a deleted highest row.
 //
 // The jobs table (ARC-0062) is the server's own: id, runAt and the ScheduledJob as JSON, with seq ordering jobs due
-// at the same time.
+// at the same time, and attempts, the failed runs so far. runner_lease, also the server's own, names the one server
+// that runs the jobs.
 //
 // Core declares a field's type only in TypeScript, so the column type of each indexed field is written in
 // INDEXED_COLUMN_TYPES below, checked against core's declarations by the compiler (the field exists, its type gives that
@@ -22,6 +23,7 @@ import { INDEXES, TABLE_NAMES, UNIQUE_INDEXES, type TableFields, type TableName 
 export const SCHEMA_VERSION = 1;
 
 export const JOBS_TABLE = "jobs";
+export const LEASE_TABLE = "runner_lease";
 
 type ColumnType = "INTEGER" | "TEXT";
 
@@ -87,6 +89,17 @@ function shapeOf(table: TableName): TableShape {
 
 export const TABLES: ReadonlyMap<TableName, TableShape> = new Map(TABLE_NAMES.map((table) => [table, shapeOf(table)]));
 
+/**
+ * The runner's own table (ARC-0062): runner_lease holds at most one row, the server that runs the jobs and when its
+ * lease expires. The jobs table's attempts column counts a job's failed runs; after a failure its runAt is the next
+ * attempt, so both survive a restart.
+ */
+function runnerStatements(): string[] {
+  return [
+    `CREATE TABLE ${quoted(LEASE_TABLE)} (${quoted("id")} INTEGER PRIMARY KEY CHECK (${quoted("id")} = 1), ${quoted("holder")} TEXT NOT NULL, ${quoted("expiresAt")} INTEGER NOT NULL) STRICT`,
+  ];
+}
+
 /** The statements that create version 1's tables and indexes, in order. */
 export function schemaStatements(): string[] {
   const statements: string[] = [];
@@ -110,8 +123,9 @@ export function schemaStatements(): string[] {
   }
   const jobs = quoted(JOBS_TABLE);
   statements.push(
-    `CREATE TABLE ${jobs} (${quoted("seq")} INTEGER PRIMARY KEY AUTOINCREMENT, ${quoted("id")} TEXT NOT NULL UNIQUE, ${quoted("runAt")} INTEGER NOT NULL, ${quoted("job")} TEXT NOT NULL) STRICT`,
+    `CREATE TABLE ${jobs} (${quoted("seq")} INTEGER PRIMARY KEY AUTOINCREMENT, ${quoted("id")} TEXT NOT NULL UNIQUE, ${quoted("runAt")} INTEGER NOT NULL, ${quoted("job")} TEXT NOT NULL, ${quoted("attempts")} INTEGER NOT NULL DEFAULT 0) STRICT`,
     `CREATE INDEX ${quoted(`${JOBS_TABLE}_by_runAt`)} ON ${jobs} (${quoted("runAt")}, ${quoted("seq")})`,
+    ...runnerStatements(),
   );
   return statements;
 }

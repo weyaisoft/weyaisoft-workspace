@@ -66,6 +66,10 @@ export interface SqliteAdapter extends SqliteStorage {
   pendingJobs(): PendingJob[];
   /** Runs the earliest pending job as its operation, deleting its row in the same transaction; null when there is none. */
   runNextJob(context: OperationContext): Promise<PendingJob | null>;
+  /** As transact, with the connection for the server's own tables (jobs, runner_lease) inside the same transaction. */
+  transactWithTables<R>(context: OperationContext, fn: (tx: Transaction, tables: Connection) => Promise<R>): Promise<R>;
+  /** Calls `listener` after each commit of an operation that scheduled a job; returns the function that removes it. */
+  onJobCommitted(listener: () => void): () => void;
   /** The connection's journal mode, synchronous level and busy timeout, as SQLite reports them. */
   pragmas(): { readonly journalMode: SqlValue; readonly synchronous: SqlValue; readonly busyTimeout: SqlValue };
 }
@@ -133,6 +137,8 @@ class SqliteTransaction implements Transaction {
   readonly settings: OperationContext["settings"];
   readonly hooks: OperationContext["hooks"];
   private open = true;
+  /** True once the transaction has scheduled a job. */
+  scheduled = false;
 
   constructor(
     private readonly connection: Connection,
@@ -299,6 +305,7 @@ class SqliteTransaction implements Transaction {
     this.assertOpen();
     if (typeof delayMs !== "number" || !Number.isFinite(delayMs) || delayMs < 0) throw new Error("schedule: the delay is a number of milliseconds, 0 or more");
     const id = newId();
+    this.scheduled = true;
     this.connection.run(`INSERT INTO ${quoted(JOBS_TABLE)} ("id", "runAt", "job") VALUES (?, ?, ?)`, [id, Math.ceil(this.startedAt + delayMs), JSON.stringify(job)]);
     return id;
   }
@@ -335,7 +342,7 @@ function prepare(connection: Connection): void {
 
 type AnyFlow = (tx: Transaction, ...args: unknown[]) => Promise<unknown>;
 
-function runJob(tx: Transaction, job: ScheduledJob): Promise<unknown> {
+export function runJob(tx: Transaction, job: ScheduledJob): Promise<unknown> {
   switch (job.operation) {
     case "cleanupBatch":
       return flows.cleanupBatch(tx, job.userId);
@@ -352,7 +359,7 @@ function runJob(tx: Transaction, job: ScheduledJob): Promise<unknown> {
   }
 }
 
-function readContext(context: unknown): OperationContext {
+export function readContext(context: unknown): OperationContext {
   const { settings, hooks } = (context ?? {}) as { readonly settings?: unknown; readonly hooks?: unknown };
   if (settings === null || typeof settings !== "object" || hooks === null || typeof hooks !== "object") {
     throw new TypeError("SqliteStorage.operations: the context must be { settings, hooks }");
@@ -379,6 +386,22 @@ export function openSqliteStorage(options: SqliteStorageOptions): SqliteAdapter 
   // Marks the asynchronous flow of a running operation, so an operation started from inside it is refused at once
   // instead of waiting for the operation it is part of, which would never finish.
   const inside = new AsyncLocalStorage<true>();
+  const jobListeners = new Set<() => void>();
+
+  // Tells the listeners that a committed operation scheduled a job. They run outside the operation's asynchronous
+  // context, so a timer or promise a listener starts is not marked as part of the operation, and the storage calls it
+  // makes later are not refused as calls from inside it.
+  function jobCommitted(): void {
+    inside.exit(() => {
+      for (const listener of jobListeners) {
+        try {
+          listener();
+        } catch {
+          // A listener's failure does not change the outcome of an operation that has committed.
+        }
+      }
+    });
+  }
 
   async function execute<R>(context: OperationContext, fn: (tx: Transaction) => Promise<R>): Promise<R> {
     const tx = new SqliteTransaction(connection, clock.now(), context);
@@ -389,6 +412,7 @@ export function openSqliteStorage(options: SqliteStorageOptions): SqliteAdapter 
         const result = await fn(tx);
         tx.end();
         connection.exec("COMMIT");
+        if (tx.scheduled) jobCommitted();
         return result;
       } catch (error) {
         tx.end();
@@ -455,6 +479,14 @@ export function openSqliteStorage(options: SqliteStorageOptions): SqliteAdapter 
         await runJob(tx, next.job);
         return next;
       }),
+    transactWithTables: <R>(context: OperationContext, fn: (tx: Transaction, tables: Connection) => Promise<R>): Promise<R> =>
+      enqueue(() => execute(context, (tx) => fn(tx, connection))),
+    onJobCommitted(listener: () => void): () => void {
+      jobListeners.add(listener);
+      return () => {
+        jobListeners.delete(listener);
+      };
+    },
     pragmas: () => ({
       journalMode: connection.get("PRAGMA journal_mode", [])?.["journal_mode"] ?? null,
       synchronous: connection.get("PRAGMA synchronous", [])?.["synchronous"] ?? null,
