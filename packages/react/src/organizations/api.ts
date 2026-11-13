@@ -2,7 +2,7 @@
 // The organisation routes under {basePath} (ARC-0085, ARC-0090), each as one call that resolves to a result and never
 // rejects. Signed-in calls take their token from getToken() for themselves through the hooks' authedRequest and drop it
 // when the call ends. Ids travel in the JSON body of a POST and in the query of a GET; an invitation's token travels
-// only in a POST body, never in an address (review 14 section 7 ruling 3).
+// only in a POST body, never in an address.
 //
 // Refusals: the routes answer 400 invalid_request with a `reason` a screen tells apart, 404 not_found for an
 // organisation the caller is not a live member of, 403 reverification_required (deleting only) and 429 rate_limited.

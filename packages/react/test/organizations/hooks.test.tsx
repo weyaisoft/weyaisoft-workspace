@@ -1,4 +1,4 @@
-// TST-0133, the hooks: useOrganization takes the active organisation from the token's o claim and its permissions from
+// The organisation hooks: useOrganization takes the active organisation from the token's o claim and its permissions from
 // GET /organizations/detail, never from the role's name; useOrganizationList lists the user's organisations with
 // canCreate, creates one, and setActive replaces the held access token through POST /organizations/active inside the
 // refresh lock. With organisations off nothing is requested.

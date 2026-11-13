@@ -35,6 +35,16 @@ export type {
 } from "./hooks/index.js";
 export { defaultLocalization } from "./localization/index.js";
 export type { LocalizationKey, ResolvedLocalization } from "./localization/index.js";
-export { SignIn, UserButton, UserProfile } from "./components/index.js";
-export type { SignInProps, UserButtonProps, UserProfileProps } from "./components/index.js";
+export { AcceptInvitation, CreateOrganization, OrganizationProfile, OrganizationSwitcher, Protect, SignIn, UserButton, UserProfile } from "./components/index.js";
+export type {
+  AcceptInvitationProps,
+  CreatedOrganizationSummary,
+  CreateOrganizationProps,
+  OrganizationProfileProps,
+  OrganizationSwitcherProps,
+  ProtectProps,
+  SignInProps,
+  UserButtonProps,
+  UserProfileProps,
+} from "./components/index.js";
 export type { AppearancePart } from "./appearance/index.js";

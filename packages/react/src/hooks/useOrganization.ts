@@ -132,7 +132,7 @@ export function useOrganizationList(): UseOrganizationListResult {
 
   return useMemo(
     () => ({
-      isLoaded: isSignedIn && enabled ? value !== undefined : isLoaded,
+      isLoaded: isSignedIn && enabled ? value !== undefined || failed : isLoaded,
       failed,
       organizations: value?.organizations ?? NONE,
       canCreate: value?.canCreate ?? false,

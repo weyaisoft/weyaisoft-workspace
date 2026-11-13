@@ -29,6 +29,8 @@ export interface DialogProps {
   readonly role?: "dialog" | "alertdialog";
   /** The narrow layout of a confirmation, with the icon beside the title, for a dialog that is not an alertdialog. */
   readonly compact?: boolean;
+  /** The narrow layout of a form: the standard header, a padded body and a footer band, at form width. */
+  readonly narrow?: boolean;
   /** A decorative icon shown beside the title, hidden from assistive technology. */
   readonly icon?: ReactNode;
   readonly children?: ReactNode;
@@ -36,7 +38,7 @@ export interface DialogProps {
   readonly footer?: ReactNode;
 }
 
-export function Dialog({ title, onClose, returnFocus, initialFocus, role = "dialog", compact = false, icon, children, footer }: DialogProps): ReactNode {
+export function Dialog({ title, onClose, returnFocus, initialFocus, role = "dialog", compact = false, narrow = false, icon, children, footer }: DialogProps): ReactNode {
   const part = usePartClass();
   const text = useLocalization();
   const ref = useRef<HTMLDialogElement>(null);
@@ -84,7 +86,7 @@ export function Dialog({ title, onClose, returnFocus, initialFocus, role = "dial
   };
 
   return (
-    <dialog ref={ref} className={part("dialog")} role={role === "alertdialog" ? "alertdialog" : undefined} data-evo-compact={compact ? "" : undefined} aria-modal="true" aria-labelledby={titleId} onKeyDown={handleKeyDown} onCancel={handleCancel}>
+    <dialog ref={ref} className={part("dialog")} role={role === "alertdialog" ? "alertdialog" : undefined} data-evo-compact={compact ? "" : undefined} data-evo-narrow={narrow ? "" : undefined} aria-modal="true" aria-labelledby={titleId} onKeyDown={handleKeyDown} onCancel={handleCancel}>
       <div className={part("dialogHeader")}>
         {icon === undefined ? null : (
           <span data-evo-dialog-icon="" aria-hidden="true">
