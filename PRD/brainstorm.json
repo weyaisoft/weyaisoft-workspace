@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0001",
-  "revision": 29,
+  "revision": 30,
   "document": "brainstorm",
   "status": "accepted",
   "title": "Brainstorm",
@@ -4733,6 +4733,108 @@
         {
           "revision": 1,
           "summary": "Added in records pass 15 for the lead's rulings after BRN-0085, from the build, the two review rounds and the merge of IMP-0062 (bb66482); the lead accepted it under DEC-0010. The rulings are the lead's, within DEC-0001, not the owner's words."
+        }
+      ]
+    },
+    {
+      "id": "BRN-0087",
+      "revision": 1,
+      "kind": "decision",
+      "title": "The lead's rulings while building the profile's pending actions and the hub's first two tasks (IMP-0071, IMP-0066, IMP-0068)",
+      "description": "Rulings the lead made after BRN-0086, while the profile's pending actions (IMP-0071, merged as 99e4a20), the hub's first step (IMP-0066, merged as 8fce2b0) and its app side (IMP-0068, merged as 430b39a) were built, reviewed and merged. They are the lead's, within DEC-0001, not the owner's words, and each comes with its reason. (1) The hub's first two tasks started on the owner's approval of 13 November 2026 while their items were still drafts on the developers' checkouts, and the acceptance was recorded on master in sequence (3eaedf5). Reason: the owner had approved building the hub and its sign-in page, so the acceptance was settled; the developers built to the items as written. (2) IMP-0068's developer stopped before coding, because createAuth required both credential variables for every provider (requireProviderCredentials in packages/core/src/create-auth.ts), outside the task's paths. The paths were widened to packages/core/src/create-auth.ts, packages/core/test/handler/** and packages/core/test/cli-check/**, and the exemption was tied to the preset's identity, the same unforgeable test that lets only the preset use tokenAuth \"none\", never to the provider id evo. Reason: an exemption by id would let a provider an app writes with the id evo skip its credentials; and the stop was right, since the records did not say. (3) ARC-0054 did not say what evo-auth check does when the hub does not answer; the lead ruled that check treats it exactly as an oidc() provider whose discovery document cannot be read, and the spec's author confirmed it (review 12 section 10 point 3). Reason: one rule for every oidc() provider, and a hub that does not answer is a sign-in that cannot work. (4) Two notes from IMP-0068's first review, which had passed, were sent back as changes before the merge: the public ProviderCredentials type had made clientSecret optional, which would have changed what every app-written provider receives, so it went back to clientSecret: string with an internal type for the preset; and docs/command-line.md lacked init --hub, so it gained it and the path joined IMP-0068's list. Reason: a public type is a contract with every app, and a command the docs do not describe is unfinished; both changes were reviewed as a second round. (5) The wildcard question was put to the spec's author while IMP-0066's security review ran, and the fix the author ruled (review 12 section 10 point 1) was built on the branch and reviewed as a second round before the merge. Reason: as first built, hub.allowedClients accepted https://*.com, a design gap for the author to close, and a change to auth logic is reviewed on its own. (6) The full suite ran once after both hub merges, on 430b39a, and exited 0 with all 19 gate steps passed; it did not run after IMP-0071, whose change was confined to the React profile and menu, and for which the lead ran the React component, hook and admin tests. Reason: the hub merges change shared core (createAuth, the handler, config validation, storage) and the component's schema, which is wide impact by the testing rule (DEC-0011); the profile change is not. Known gaps from the reviews, logged and not work. From IMP-0071's review: a crafted evo_linked=1 still shows a true Connected line for the most recently linked account, however long ago it was linked (a follow-up, low priority: bind the line to a Connect this tab started); a crafted profile- marker, or evo_linked=1 with evo_profile=menu, opens the person's own profile dialog and nothing else; an evo_reverified value that is neither screen's stays in the address; the wording of the comment at packages/react/src/components/host.ts:10; a link cancelled at the provider from the menu leaves evo_connect and evo_profile in the address. From IMP-0066's reviews: a client_id with a literal star host passes under a wildcard entry (it is under the owner's own domain); with a hub on localhost, 127.0.0.1 on the same port is accepted as a client; redeemAuthCode returns raw fields, so each of the token route's three comparisons is mutated in IMP-0067's review; two mutants of the wildcard rule (the https requirement on the hub, the IP-literal refusal) survive as equivalent. From IMP-0068's reviews: EvoHubOptions is not a root export, as OidcOptions is not; two copies of @evo-auth/core in one app fail closed; a spread preset with endpoints: [] skips the production loopback-endpoint check, as any oidc() provider can; hubUrlProblem accepts percent-encoding in the path.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0014",
+        "BRN-0017",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0078",
+        "BRN-0079",
+        "BRN-0080",
+        "BRN-0081",
+        "BRN-0085",
+        "BRN-0086",
+        "BRN-0087"
+      ],
+      "links": [
+        {
+          "id": "BRN-0086",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0086 r1: the lead's earlier rulings, from the admin page; these follow them."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added in records pass 16 for the lead's rulings after BRN-0086, from the build, reviews and merges of IMP-0071 (99e4a20), IMP-0066 (8fce2b0) and IMP-0068 (430b39a); the lead accepted it under DEC-0010. The rulings are the lead's, within DEC-0001, not the owner's words."
+        }
+      ]
+    },
+    {
+      "id": "BRN-0088",
+      "revision": 1,
+      "kind": "decision",
+      "title": "The spec author's rulings of 13 November 2026: the profile's display markers and the hub's first two tasks (review 11 section G point 5, review 12 section 10)",
+      "description": "Source: .design/evo-auth-spec-review-11.md section G point 5 and .design/evo-auth-spec-review-12.md section 10, the spec author's rulings of 13 November 2026 (DEC-0001); where they differ from earlier text, they win. In brief, with the author's confidence. Review 11 section G point 5 (92%): all three of UserProfile's pending actions (delete, link.{provider} and unlink.{provider}) move to the stored entry, on the profile page and in UserButton's menu, so the product has one mechanism for every pending action; evo_profile, evo_connect and evo_linked stay display-only and are removed once read, and the Connected banner takes its text from GET /me's most recently linked account, never from the address (REQ-0028, REQ-0096, ARC-0018, ARC-0048; built by IMP-0071). Review 12 section 10 opens with TST-0107's result: a token shaped as the hub's id_token is refused by the hub's own deployment, and the control showed that Convex accepts a token with aud the hub's appId and no sid, which only getEvoIdentity refuses, so the audience alone keeps id_tokens out at the Convex layer, which section 9's two rules protect. (1) A wildcard is allowed only as https://*.<the hub's own parent domain> (90%): https://*.com, https://*.co.uk and https://*.convex.site are refused, with no public-suffix list (ARC-0050, REQ-0106, REQ-0112; built by IMP-0066). (2) A code may outlive the hub session that issued it, by at most 60 s (88%): redeemAuthCode does not check that session, and ARC-0052 says why. (3) evo-auth check treats a hub that does not answer as it treats any oidc() provider in that state, exit code 1 whether or not another provider is listed, and prints both extra lines either way (94%; the lead's ruling, confirmed; ARC-0054, built by IMP-0068). For information, accepted by the author: IMP-0068's paths were widened to packages/core/src/create-auth.ts, with the exemption decided by the preset's unforgeable identity, never by the id evo; the code store's redirect_uri is visible ASCII only, and the token route compares the stored string with the presented one byte for byte, before any URL parsing (IMP-0067). (4) The wildcard rule's remaining case, said plainly (88%): a hub on a shared hosting name, such as my-hub.vercel.app or my-hub.pages.dev, or at myhub.co.uk, can validly list a wildcard over that shared parent; the hub docs and the generated reference state it, and evo-auth check warns for every wildcard (ARC-0050; built by IMP-0067, docs/hub.md by IMP-0069). (5) One spelling per origin (94%): a trailing dot is refused in publicUrl's host, in every hub.allowedClients entry and in an incoming client_id (ARC-0050, REQ-0112; built by IMP-0067). The author's rating for points 4 and 5: Complexity Trivial, Confidence 90%.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0014",
+        "BRN-0017",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0088"
+      ],
+      "links": [
+        {
+          "id": "BRN-0083",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0083 r1: review 12, the author's design of the hub; section 10 rules on its first two tasks as built, and review 11 section G point 5 on the profile's markers."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added in records pass 16 from .design/evo-auth-spec-review-11.md section G point 5 (44c7404, its marker names corrected in 3eaedf5) and .design/evo-auth-spec-review-12.md section 10 (776e31f; points 4 and 5 in d5a7cb9); accepted on the spec author's rulings (DEC-0001)."
         }
       ]
     }
