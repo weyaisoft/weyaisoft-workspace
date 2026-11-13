@@ -39,11 +39,11 @@ export const OIDC_PROVIDER = { id: "acme", label: "Acme ID" } as const;
 export const OIDC_AVATAR_URL = "https://avatars.evo-auth.invalid/oidc/acme.png";
 
 // What the app is made of: everything Vite and Start read to serve it. Nothing else of the example is copied.
-const APP_ENTRIES = ["package.json", "vite.config.ts", "src", "shared", "convex"] as const;
+export const APP_ENTRIES = ["package.json", "vite.config.ts", "src", "shared", "convex"] as const;
 /** The one file the copy changes (ARC-0024). */
 export const SWAPPED_FILE = "shared/providers.ts";
 /** The shared config module, which listAdmins rewrites in the copy, and the example's empty admins list in it. */
-const CONFIG_FILE = "shared/auth-config.ts";
+export const CONFIG_FILE = "shared/auth-config.ts";
 const EMPTY_ADMINS = "admins: { userIds: [] },";
 
 /**
@@ -72,7 +72,7 @@ function swappedProviders(loginBase: string, apiBase: string, oidcUrls: FakeOidc
 }
 
 // Variables of this process that must never reach the app server: it gets only the values below.
-const INHERITED = /^(EVO_AUTH_|VITE_|CONVEX_|NODE_ENV$|NODE_OPTIONS$|PLAYWRIGHT|PW_|FORCE_COLOR$|DEBUG_COLORS$)/;
+export const INHERITED = /^(EVO_AUTH_|VITE_|CONVEX_|NODE_ENV$|NODE_OPTIONS$|PLAYWRIGHT|PW_|FORCE_COLOR$|DEBUG_COLORS$)/;
 
 /** The loopback addresses on which something accepts a connection on the port. */
 async function busyHosts(port: number): Promise<string[]> {
@@ -172,7 +172,7 @@ export async function startWhenPortFree<T>(
 }
 
 /** Whether a TCP connection to the port on the loopback address is refused. */
-async function refuses(port: number): Promise<boolean> {
+export async function refuses(port: number): Promise<boolean> {
   return new Promise((done) => {
     const socket = net.connect({ host: "127.0.0.1", port });
     socket.setTimeout(3_000, () => {
@@ -244,15 +244,15 @@ function makeCopy(loginBase: string, apiBase: string, oidcUrls: FakeOidcUrls): {
 // ---- the Convex command line, against the copy ----
 
 const convexPackage = createRequire(join(REPO_ROOT, "packages", "convex", "package.json")).resolve("convex/package.json");
-const CLI_MAIN = join(dirname(convexPackage), (JSON.parse(readFileSync(convexPackage, "utf8")) as { bin: Record<string, string> }).bin["convex"] ?? "bin/main.js");
-const VITE_BIN = join(EXAMPLE_DIR, "node_modules", "vite", "bin", "vite.js");
+export const CLI_MAIN = join(dirname(convexPackage), (JSON.parse(readFileSync(convexPackage, "utf8")) as { bin: Record<string, string> }).bin["convex"] ?? "bin/main.js");
+export const VITE_BIN = join(EXAMPLE_DIR, "node_modules", "vite", "bin", "vite.js");
 
 /**
  * The environment the local-backend suite gives the command line (its home, profile, cache and temporary folders under
  * the run's scratch; the deployment and its admin key), for a run in the copy's folder: the suite's helper runs its
  * command line in its own fixture folder only.
  */
-function cliEnvironment(run: Run): NodeJS.ProcessEnv {
+export function cliEnvironment(run: Run): NodeJS.ProcessEnv {
   const env: NodeJS.ProcessEnv = {
     PATH: process.env["PATH"],
     HOME: run.home,
@@ -274,7 +274,7 @@ function cliEnvironment(run: Run): NodeJS.ProcessEnv {
 }
 
 /** Deploys the copy's Convex functions to the run's deployment, with standard input closed. */
-async function deployCopy(run: Run, copyDir: string): Promise<void> {
+export async function deployCopy(run: Run, copyDir: string): Promise<void> {
   mkdirSync(join(run.home, "tmp"), { recursive: true });
   const result = await run.runChild(process.execPath, [CLI_MAIN, "deploy", "--yes", "--typecheck", "disable", "--codegen", "disable"], {
     cwd: copyDir,
