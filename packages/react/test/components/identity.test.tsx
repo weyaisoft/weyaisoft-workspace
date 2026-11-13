@@ -28,10 +28,12 @@ import {
   meReply,
   mount,
   mountWith,
+  pendingReturn,
   press,
   refused,
   sessionsReply,
   settle,
+  storedMarker,
 } from "./setup.js";
 
 installComponents();
@@ -101,7 +103,7 @@ describe("UserProfile keeps nothing of one user for the next", () => {
   });
 
   it.each(switches)("a confirmation reopened by a return from reverification, %s", async (_name, change) => {
-    locate("/account?evo_reverified=delete");
+    locate(`/account?${pendingReturn("delete")}`);
     loadedProfile();
     const tab = await mount(UserProfile);
     expect(tab.container.textContent).toContain("You confirmed with GitHub");
@@ -315,7 +317,7 @@ describe("the reverification provider must be in the public config", () => {
       { provider: "gitlab", login: "ada" },
       { provider: "github", login: "ada-lovelace" },
     ]);
-    expect(assign.mock.calls).toEqual([[`/api/auth/github/start?intent=reverify&redirect=${encodeURIComponent("/account?evo_reverified=delete")}`]]);
+    expect(assign.mock.calls).toEqual([[`/api/auth/github/start?intent=reverify&redirect=${encodeURIComponent(`/account?${storedMarker()}`)}`]]);
   });
 
   it.each(["..", "GitHub", "github ", ""])("a provider id of %j is not configured: no navigation", async (provider) => {

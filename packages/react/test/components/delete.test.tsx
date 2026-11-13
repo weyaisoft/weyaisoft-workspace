@@ -1,7 +1,8 @@
 // trace: BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0029 BRN-0031 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 REQ-0028 REQ-0029 REQ-0067 REQ-0077 ARC-0018 ARC-0019 IMP-0019 TST-0018
 // TST-0018, deleting the account with reverification (REQ-0028): no delete is sent without a click on this page load,
 // and an address alone never does more than open the confirmation. A first confirm answered 403 goes to the reverify
-// start with the exact URL; the return reopens the confirmation, removes the markers and sends nothing; the second
+// start with the exact URL, its marker carrying the nonce of the pending delete stored for this tab; the return that
+// matches it reopens the confirmation, removes the markers and sends nothing; the second
 // confirm sends the delete; a second 403 shows a control and never navigates by itself; evo_profile=menu routes the
 // return to UserButton and its absence to a UserProfile on the page; a location the redirect rule refuses navigates
 // nowhere; other refusals leave the dialog open with a message.
@@ -10,7 +11,7 @@ import { createElement } from "react";
 import { describe, expect, it } from "vitest";
 
 import { UserButton, UserProfile } from "../../src/components/index.js";
-import { readMarkers, returnPath, reverifyUrl } from "../../src/components/reverify.js";
+import { readMarkers, returnPathWith, reverifyUrl } from "../../src/components/reverify.js";
 import { advance } from "../provider/fakes.js";
 import {
   api,
@@ -28,10 +29,12 @@ import {
   modalDialogs,
   mount,
   mountWith,
+  pendingReturn,
   press,
   refused,
   sessionsReply,
   settle,
+  storedMarker,
   THREE_SESSIONS,
 } from "./setup.js";
 
@@ -128,7 +131,7 @@ describe("the first confirm", () => {
     api.current.on("POST", "/account/delete", refused(403, REVERIFY));
     await openConfirmByKeys(tab.container);
     await confirmByKeys(tab.container);
-    expect(assign.mock.calls).toEqual([[startUrl("/account?tab=security&evo_reverified=delete")]]);
+    expect(assign.mock.calls).toEqual([[startUrl(`/account?tab=security&${storedMarker()}`)]]);
   });
 
   it("from UserButton's dialog, the redirect also carries evo_profile=menu", async () => {
@@ -140,12 +143,12 @@ describe("the first confirm", () => {
     api.current.on("POST", "/account/delete", refused(403, REVERIFY));
     await openConfirmByKeys(tab.container.querySelector("dialog") as HTMLDialogElement);
     await confirmByKeys(tab.container);
-    expect(assign.mock.calls).toEqual([[startUrl("/dashboard?evo_reverified=delete&evo_profile=menu")]]);
+    expect(assign.mock.calls).toEqual([[startUrl(`/dashboard?${storedMarker()}&evo_profile=menu`)]]);
   });
 
   it("markers already in the address are replaced, not repeated", () => {
-    expect(returnPath("/a", "?evo_reverified=old&x=1&evo_profile=other", false)).toBe("/a?x=1&evo_reverified=delete");
-    expect(returnPath("/a", "?evo%5Freverified=delete", true)).toBe("/a?evo_reverified=delete&evo_profile=menu");
+    expect(returnPathWith("/a", "?evo_reverified=old&x=1&evo_profile=other", "profile-n", false)).toBe("/a?x=1&evo_reverified=profile-n");
+    expect(returnPathWith("/a", "?evo%5Freverified=delete", "profile-n", true)).toBe("/a?evo_reverified=profile-n&evo_profile=menu");
     expect(reverifyUrl({ basePath: "/api/auth", providers: [{ id: "git hub", label: "Git hub" }] }, "git hub", "/a?b=1")).toBe(
       "/api/auth/git%20hub/start?intent=reverify&redirect=%2Fa%3Fb%3D1",
     );
@@ -213,7 +216,7 @@ describe("the first confirm", () => {
 
 describe("back from reverification", () => {
   it("on a page: the confirmation opens, the markers leave the address bar, the rest stays, and nothing is sent", async () => {
-    locate("/account?tab=security&evo_reverified=delete&x=%20y#danger");
+    locate(`/account?tab=security&${pendingReturn("delete")}&x=%20y#danger`);
     history.replaceState({ app: 1 }, "", currentPath());
     loadedProfile();
     const tab = await mount(UserProfile);
@@ -229,7 +232,7 @@ describe("back from reverification", () => {
   });
 
   it("the second confirm sends the delete", async () => {
-    locate("/account?evo_reverified=delete");
+    locate(`/account?${pendingReturn("delete")}`);
     loadedProfile();
     const tab = await mount(UserProfile);
     api.current.on("POST", "/account/delete", { status: 200, body: { deleted: true } });
@@ -239,7 +242,7 @@ describe("back from reverification", () => {
   });
 
   it("a second 403 shows a control to start again and does not navigate by itself; the control does, on a click", async () => {
-    locate("/account?evo_reverified=delete");
+    locate(`/account?${pendingReturn("delete")}`);
     loadedProfile();
     const tab = await mount(UserProfile);
     api.current.on("POST", "/account/delete", refused(403, REVERIFY));
@@ -252,11 +255,11 @@ describe("back from reverification", () => {
     expect(again.textContent).toBe("Continue with GitHub");
     await focus(again);
     await press("Enter");
-    expect(assign.mock.calls).toEqual([[startUrl("/account?evo_reverified=delete")]]);
+    expect(assign.mock.calls).toEqual([[startUrl(`/account?${storedMarker()}`)]]);
   });
 
   it("the markers alone never send a delete, through re-renders and identity updates", async () => {
-    locate("/account?evo_reverified=delete");
+    locate(`/account?${pendingReturn("delete")}`);
     loadedProfile();
     const context = makeContext();
     const tab = await mount(UserProfile, context.value);
@@ -267,7 +270,7 @@ describe("back from reverification", () => {
   });
 
   it("the markers while signed out are removed, the rest of the address kept, and nothing is asked for", async () => {
-    locate("/account?tab=a&evo_reverified=delete#top");
+    locate(`/account?tab=a&${pendingReturn("delete")}#top`);
     const tab = await mount(UserProfile, makeContext({ isSignedIn: false }).value);
     expect(tab.container.innerHTML).toBe("");
     expect(currentPath()).toBe("/account?tab=a#top");
@@ -283,7 +286,7 @@ describe("back from reverification", () => {
   });
 
   it("evo_profile=menu routes the return to UserButton, not to a UserProfile on the page", async () => {
-    locate("/home?evo_reverified=delete&evo_profile=menu");
+    locate(`/home?${pendingReturn("delete")}&evo_profile=menu`);
     api.current.on("GET", "/me", meReply(), meReply());
     api.current.on("GET", "/sessions", sessionsReply(THREE_SESSIONS), sessionsReply(THREE_SESSIONS));
     const tab = await mountWith(makeContext().value, () => createElement("div", null, createElement(UserButton), createElement("main", null, createElement(UserProfile))));
@@ -297,7 +300,7 @@ describe("back from reverification", () => {
   });
 
   it("without evo_profile the return goes to the UserProfile on the page and UserButton stays closed", async () => {
-    locate("/home?evo_reverified=delete");
+    locate(`/home?${pendingReturn("delete")}`);
     loadedProfile();
     const tab = await mountWith(makeContext().value, () => createElement("div", null, createElement(UserButton), createElement("main", null, createElement(UserProfile))));
     expect(tab.container.querySelector(".evo-user-button > dialog")).toBeNull();
@@ -314,7 +317,7 @@ describe("back from reverification", () => {
   });
 
   it("in UserButton's dialog: the second confirm sends the delete, a second 403 keeps evo_profile=menu on the control", async () => {
-    locate("/home?evo_reverified=delete&evo_profile=menu");
+    locate(`/home?${pendingReturn("delete")}&evo_profile=menu`);
     loadedProfile();
     const tab = await mount(UserButton);
     api.current.on("POST", "/account/delete", refused(403, REVERIFY));
@@ -322,11 +325,11 @@ describe("back from reverification", () => {
     expect(deletes()).toBe(1);
     expect(assign).not.toHaveBeenCalled();
     await click(tab.container.querySelector("button.evo-reverify-button"));
-    expect(assign.mock.calls).toEqual([[startUrl("/home?evo_reverified=delete&evo_profile=menu")]]);
+    expect(assign.mock.calls).toEqual([[startUrl(`/home?${storedMarker()}&evo_profile=menu`)]]);
   });
 
   it("closing the reopened confirmation sends nothing; Delete account later needs its own confirm", async () => {
-    locate("/account?evo_reverified=delete");
+    locate(`/account?${pendingReturn("delete")}`);
     loadedProfile();
     const tab = await mount(UserProfile);
     await press("Escape");

@@ -15,8 +15,7 @@ import { Dialog } from "./dialog.js";
 import { ProfileHostContext } from "./host.js";
 import { Icon, type IconName } from "./icons.js";
 import { useIdentity } from "./identity.js";
-import { readMarkers, removeMarkers } from "./reverify.js";
-import { accountAction } from "./reverify.js";
+import { isProfileMarker, readMarkers, removeMarkers } from "./reverify.js";
 import { UserProfile } from "./userProfile.js";
 
 /** UserButton takes no props; its look comes from the provider's appearance and its text from the localization. */
@@ -67,21 +66,17 @@ function UserButtonBody({ mayReturn }: { readonly mayReturn: boolean }): ReactNo
     };
   }, []);
 
-  // Back from reverification started in this menu's dialog: reopen the dialog, whose profile reopens the confirmation.
-  // Only the first identity this button knew may act on the markers.
+  // Back from reverification or from a link started in this menu's dialog (evo_profile=menu): reopen the dialog and
+  // nothing else. The profile inside reads the marker, checks it against its stored entry, deletes the entry and removes
+  // the markers; this button never reads the entry, so it is read once. The values earlier versions put in the address
+  // open nothing and are removed here. Only the first identity this button knew may act on the markers.
   useEffect(() => {
     if (!mayReturn || checkedReturn.current) return;
     checkedReturn.current = true;
     const markers = readMarkers(window.location.search);
-    // Back from a connect or disconnect started in this menu's dialog, or from a completed link: reopen the dialog, whose
-    // profile reads those markers, acts on them and removes them from the address (ARC-0048).
-    if (markers.profile === "menu" && (accountAction(markers.reverified) !== null || markers.linked === "1")) {
-      setProfile({ returned: false });
-      return;
-    }
-    if (markers.reverified !== "delete" || markers.profile !== "menu") return;
-    removeMarkers();
-    setProfile({ returned: true });
+    if (markers.profile !== "menu") return;
+    if (markers.reverified?.startsWith("profile-") === true || markers.linked === "1") setProfile({ returned: true });
+    else if (isProfileMarker(markers.reverified)) removeMarkers();
   }, [mayReturn]);
 
   useLayoutEffect(() => {

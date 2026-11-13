@@ -295,7 +295,14 @@ test("no page overflows at 320 px, signed out or signed in", async ({ page, newC
 // ---- the pages the example's review asked to cover ----
 
 test("the reverification markers are removed from the address when the page settles signed out", async ({ page }) => {
-  for (const path of ["/profile?evo_reverified=delete&evo_profile=page", "/?evo_profile=menu&evo_reverified=delete&keep=1"]) {
+  // The profile's marker carries only a nonce (profile-{nonce}); the old values are kept so their removal stays covered.
+  const marker = "evo_reverified=profile-Zq3xN0_aYb-7c8D9e1F2gH";
+  for (const path of [
+    `/profile?${marker}&evo_profile=page`,
+    "/profile?evo_reverified=delete&evo_profile=page",
+    `/?evo_linked=1&evo_profile=menu&${marker}&evo_connect=github&keep=1`,
+    "/?evo_profile=menu&evo_reverified=delete&keep=1",
+  ]) {
     await page.goto(path);
     await expect(page.locator(".site-account").getByRole("link", { name: "Sign in" })).toBeVisible();
     await expect.poll(() => new URL(page.url()).search).not.toMatch(/evo_reverified|evo_profile/);

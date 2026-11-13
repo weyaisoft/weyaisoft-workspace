@@ -14,13 +14,22 @@
 // start with a redirect back here (ARC-0037); back on the page the confirmation reopens and nothing is sent until the
 // user confirms again. A second 403 shows a control to start reverification again and never navigates by itself.
 //
+// The pending action is carried as every pending action in the product is (REQ-0028, ARC-0018, reverify.ts): before
+// leaving, the profile stores the signed-in user's id, the action and a random nonce in this tab's sessionStorage, and
+// the return marker carries only the nonce. Back on the page the confirmation and its "You confirmed with ..." line open
+// only when the nonce matches the stored entry, unexpired and this user's, and the action is one the profile offers
+// now; the entry is deleted once read and the marker removed, matched or not. Anything else is a plain visit, so a link
+// someone else made opens nothing. When sessionStorage refuses the entry, reverification still starts and the return
+// opens nothing; the user's next click goes through because the confirmation with the provider is fresh.
+//
 // Connecting and disconnecting accounts (ARC-0048, review 11 section F): each configured provider the user holds no
 // account at has Connect, and each account has Disconnect while another remains. Each opens a confirmation; its confirm
 // sends POST {basePath}/{provider}/link with {redirect} or POST {basePath}/account/unlink with {provider,
 // providerUserId}. A link's 200 {url} is the provider's authorize address, which the browser then goes to; a 403
 // reverification_required goes through the same reverification round trip as deleting, and the return reopens that
 // confirmation and sends nothing until the user confirms again. Back from a link with evo_linked=1, the profile says
-// which account was connected, so a wrong one can be disconnected at once.
+// which account was connected, so a wrong one can be disconnected at once: the account GET /me lists with the latest
+// linkedAt, never one the address names, so a crafted address cannot choose the account that line names.
 
 import { type ReactNode, useContext, useEffect, useId, useRef, useState } from "react";
 
@@ -35,8 +44,8 @@ import { Dialog } from "./dialog.js";
 import { ProfileHostContext } from "./host.js";
 import { Icon, ProviderTile } from "./icons.js";
 import { useIdentity } from "./identity.js";
-import { readMarkers, removeMarkers, returnPath, reverifyProvider, reverifyUrl } from "./reverify.js";
-import { accountAction, connectPath } from "./reverify.js";
+import { type ProfileAction, connectPath, forgetPending, isProfileMarker, readMarkers, readProfileReturn, rememberProfileAction } from "./reverify.js";
+import { PROFILE_PENDING_KEY, removeMarkers, returnPathWith, reverifyProvider, reverifyUrl } from "./reverify.js";
 import { Moment } from "./time.js";
 import { describeUserAgent } from "./userAgent.js";
 
@@ -48,6 +57,22 @@ type DeleteProblem = "failed" | "again" | "unavailable";
 
 /** A connect or disconnect waiting for its confirmation: the kind and the provider id. */
 type AccountAction = { readonly kind: "link" | "unlink"; readonly provider: string };
+
+/**
+ * The account GET /me lists as the most recently linked: the one with the latest linkedAt, or undefined when there is
+ * none or two share the latest time, so the line never names an account that may not be the one just linked.
+ */
+function latestLinked<T extends { readonly linkedAt: number }>(accounts: readonly T[] | undefined): T | undefined {
+  let latest: T | undefined;
+  let tied = false;
+  for (const account of accounts ?? []) {
+    if (latest === undefined || account.linkedAt > latest.linkedAt) {
+      latest = account;
+      tied = false;
+    } else if (account.linkedAt === latest.linkedAt) tied = true;
+  }
+  return tied ? undefined : latest;
+}
 
 /** The provider's authorize address from a link start's 200 body, or null when it is not an http or https address. */
 function authorizeAddress(body: unknown): string | null {
@@ -146,6 +171,8 @@ function ProfileBody({ userId, mayReturn }: { readonly userId: string; readonly 
   const [revokeFailed, setRevokeFailed] = useState(false);
   const [revokingAll, setRevokingAll] = useState(false);
   const [revokeAllFailed, setRevokeAllFailed] = useState(false);
+  const inMenu = host !== null;
+  const hostReturned = host?.returned === true;
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [returned, setReturned] = useState(false);
   const [deleting, setDeleting] = useState(false);
@@ -161,15 +188,14 @@ function ProfileBody({ userId, mayReturn }: { readonly userId: string; readonly 
   const [actionReturned, setActionReturned] = useState(false);
   const [actionBusy, setActionBusy] = useState(false);
   const [actionProblem, setActionProblem] = useState<DeleteProblem | null>(null);
-  const [connected, setConnected] = useState<string | null>(null);
+  // A connect or disconnect the stored entry asked for, waiting for GET /me to tell whether the profile offers it now.
+  const [awaiting, setAwaiting] = useState<AccountAction | null>(null);
+  const [linkedReturn, setLinkedReturn] = useState(false);
   const actionBusyRef = useRef(false);
   const actionOpenerRef = useRef<HTMLButtonElement | null>(null);
   const actionCancelRef = useRef<HTMLButtonElement | null>(null);
-  const checkedAccountReturn = useRef(false);
   const connectId = useId();
   const user = userResult.user;
-  const inMenu = host !== null;
-  const hostReturned = host?.returned === true;
 
   useEffect(() => {
     latestAccounts.current = accounts;
@@ -182,44 +208,40 @@ function ProfileBody({ userId, mayReturn }: { readonly userId: string; readonly 
     };
   }, []);
 
-  // Back from reverification: on a page of its own the profile reacts to evo_reverified=delete only without evo_profile;
-  // inside UserButton's dialog, UserButton has read and removed the markers and says so through the host. Only the
-  // first identity this profile knew may act on them.
+  // Back from reverification or from a link, read once after the first render (the server and the first browser render
+  // show a plain profile) and only by the first identity this profile knew. On a page of its own the profile reads the
+  // address only without evo_profile; inside UserButton's dialog only with evo_profile=menu, when UserButton opened the
+  // dialog for that return. No other component reads the profile's stored entry. The entry is deleted and the markers
+  // leave the address once read, matched or not; the ref keeps React's development double effect from reading again.
   useEffect(() => {
     if (!mayReturn || checkedReturn.current) return;
     checkedReturn.current = true;
-    if (inMenu) {
-      if (!hostReturned) return;
-    } else {
-      const markers = readMarkers(window.location.search);
-      if (markers.reverified !== "delete" || markers.profile !== null) return;
-      removeMarkers();
-    }
-    setReturned(true);
-    setConfirmOpen(true);
-  }, [mayReturn, inMenu, hostReturned]);
-
-  // Back from a connect or disconnect's reverification, or from a completed link: on a page of its own the profile acts
-  // on the markers only without evo_profile, and inside UserButton's dialog only with evo_profile=menu, which UserButton
-  // reopened the dialog for. The markers are removed once read. Only a provider the public config lists is acted on,
-  // and only the first identity this profile knew may act on the markers.
-  useEffect(() => {
-    if (!mayReturn || checkedAccountReturn.current) return;
-    checkedAccountReturn.current = true;
+    if (inMenu && !hostReturned) return;
     const markers = readMarkers(window.location.search);
     if (markers.profile !== (inMenu ? "menu" : null)) return;
-    const listed = (id: string | null): id is string => id !== null && publicConfig.providers.some((provider) => provider.id === id);
-    const back = accountAction(markers.reverified);
-    if (back === null && markers.linked === null && markers.connect === null) return;
+    const marker = isProfileMarker(markers.reverified) ? markers.reverified : null;
+    if (marker === null && markers.linked === null && markers.connect === null) return;
+    const back = marker === null ? null : readProfileReturn(marker, userId);
+    if (marker !== null) forgetPending(PROFILE_PENDING_KEY);
     removeMarkers();
-    const linked = markers.linked === "1" && listed(markers.connect) ? markers.connect : null;
-    if ((back === null || !listed(back.provider)) && linked === null) return;
-    if (back !== null && listed(back.provider)) {
-      setAction(back);
-      setActionReturned(true);
-    }
-    if (linked !== null) setConnected(linked);
-  }, [mayReturn, inMenu, publicConfig]);
+    if (markers.linked === "1") setLinkedReturn(true);
+    if (back?.kind === "delete") {
+      setReturned(true);
+      setConfirmOpen(true);
+    } else if (back !== null) setAwaiting(back);
+  }, [mayReturn, inMenu, hostReturned, userId]);
+
+  // A returned connect or disconnect opens only when the profile offers it now: the provider is still configured, and
+  // the user holds no account there (connect), or holds one there and another besides (disconnect).
+  useEffect(() => {
+    if (awaiting === null || accounts === undefined) return;
+    setAwaiting(null);
+    const configured = publicConfig.providers.some((provider) => provider.id === awaiting.provider);
+    const held = accounts.some((account) => account.provider === awaiting.provider);
+    if (!configured || (awaiting.kind === "link" ? held : !held || accounts.length < 2)) return;
+    setAction(awaiting);
+    setActionReturned(true);
+  }, [awaiting, accounts, publicConfig]);
 
   if (user === null) return null;
 
@@ -229,7 +251,7 @@ function ProfileBody({ userId, mayReturn }: { readonly userId: string; readonly 
   const reverifyLabel = labelOf(reverifyProvider(accounts, publicConfig) ?? providers[0]?.id ?? "");
   // One account per provider (ARC-0048): Connect is offered for each configured provider the user holds none at.
   const unheld = providers.filter((provider) => !(accounts ?? []).some((account) => account.provider === provider.id));
-  const connectedAccount = connected === null ? undefined : accounts?.find((account) => account.provider === connected);
+  const connectedAccount = linkedReturn ? latestLinked(accounts) : undefined;
   const actionAccount = action === null ? undefined : accounts?.find((account) => account.provider === action.provider);
   const actionTitle =
     action === null
@@ -270,12 +292,22 @@ function ProfileBody({ userId, mayReturn }: { readonly userId: string; readonly 
     );
   };
 
+  // The reverification start for a pending action, with the action stored for this tab and a return marker carrying
+  // only its nonce; null, with nothing left stored, when there is no provider to reverify with or the page's address is
+  // not one the redirect rule accepts.
+  const reverifyFor = (pending: ProfileAction): string | null => {
+    const provider = reverifyProvider(latestAccounts.current, publicConfig);
+    if (provider === null) return null;
+    const { pathname, search } = window.location;
+    const target = returnPathWith(pathname, search, rememberProfileAction(userId, pending), inMenu);
+    const url = target === null ? null : reverifyUrl(publicConfig, provider, target);
+    if (url === null) forgetPending(PROFILE_PENDING_KEY);
+    return url;
+  };
+
   // Only ever called from a click: on the confirm button of a first attempt, or on the control shown after a second 403.
   const startReverification = (): void => {
-    const provider = reverifyProvider(latestAccounts.current, publicConfig);
-    const { pathname, search } = window.location;
-    const target = provider === null ? null : returnPath(pathname, search, inMenu);
-    const url = provider === null || target === null ? null : reverifyUrl(publicConfig, provider, target);
+    const url = reverifyFor({ kind: "delete" });
     if (url === null) {
       setProblem("unavailable");
       return;
@@ -285,10 +317,7 @@ function ProfileBody({ userId, mayReturn }: { readonly userId: string; readonly 
 
   // A connect or disconnect: only ever started from a click on its confirm button, or on the control after a second 403.
   const startAccountReverification = (pending: AccountAction): void => {
-    const provider = reverifyProvider(latestAccounts.current, publicConfig);
-    const { pathname, search } = window.location;
-    const target = provider === null ? null : returnPath(pathname, search, inMenu, `${pending.kind}.${pending.provider}`);
-    const url = provider === null || target === null ? null : reverifyUrl(publicConfig, provider, target);
+    const url = reverifyFor(pending);
     if (url === null) {
       setActionProblem("unavailable");
       return;
@@ -361,7 +390,7 @@ function ProfileBody({ userId, mayReturn }: { readonly userId: string; readonly 
         actionBusyRef.current = false;
         setActionBusy(false);
         setAction(null);
-        setConnected(null);
+        setLinkedReturn(false);
         userResult.reload();
         return;
       }

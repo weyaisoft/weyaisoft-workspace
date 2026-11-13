@@ -2,8 +2,9 @@
 // TST-0093, the React half: UserProfile's Connect account and Disconnect (ARC-0048, review 11 section F). Each runs the
 // reverification round trip and a confirm click before its request: a first confirm answered 403 goes to the reverify
 // start, the return reopens the confirmation and sends nothing, and only the next confirm sends the link start or the
-// unlink. A link start's 200 {url} sends the browser to that address; the return with evo_linked=1 says which account
-// was connected. An address alone never sends a request.
+// unlink. The reverification's return reopens a confirmation only when it matches the pending action stored for this
+// tab. A link start's 200 {url} sends the browser to that address; the return with evo_linked=1 says which account was
+// connected: the most recently linked one. An address alone never sends a request.
 
 import { describe, expect, it } from "vitest";
 
@@ -21,9 +22,12 @@ import {
   maybeByText,
   meReply,
   mount,
+  NOW,
   ok,
+  pendingReturn,
   refused,
   sessionsReply,
+  storedMarker,
   THREE_SESSIONS,
   withConfig,
 } from "./setup.js";
@@ -51,7 +55,7 @@ function twoAccounts(): void {
     "/me",
     meReply([
       { provider: "github", login: "ada-lovelace", providerUserId: "gh-1" },
-      { provider: "gitlab", login: "ada-gl", providerUserId: "gl-9" },
+      { provider: "gitlab", login: "ada-gl", providerUserId: "gl-9", linkedAt: NOW - 86_400_000 },
     ]),
   );
   api.current.on("GET", "/sessions", sessionsReply(THREE_SESSIONS));
@@ -86,11 +90,11 @@ describe("Connect account", () => {
     expect(links()).toBe(1);
     expect(api.current.calls.find((call) => call.path === "/gitlab/link")?.authorization).toMatch(/^Bearer token-\d+$/);
     expect(bodyOf("/gitlab/link")).toEqual({ redirect: "/account?tab=linked&evo_connect=gitlab" });
-    expect(assign.mock.calls).toEqual([[startUrl("/account?tab=linked&evo_reverified=link.gitlab")]]);
+    expect(assign.mock.calls).toEqual([[startUrl(`/account?tab=linked&${storedMarker()}`)]]);
   });
 
   it("back from reverification the confirmation reopens with the markers removed and nothing sent; the confirm click sends the link start and goes to the provider", async () => {
-    locate("/account?tab=linked&evo_reverified=link.gitlab");
+    locate(`/account?tab=linked&${pendingReturn("link.gitlab")}`);
     oneAccount();
     const root = await profile();
     expect(dialogOf(root)?.querySelector("h2")?.textContent).toBe("Connect a GitLab account?");
@@ -104,14 +108,14 @@ describe("Connect account", () => {
   });
 
   it("a second 403 after the return shows a control and does not navigate by itself; the control does, on a click", async () => {
-    locate("/account?evo_reverified=link.gitlab");
+    locate(`/account?${pendingReturn("link.gitlab")}`);
     oneAccount();
     const root = await profile();
     api.current.on("POST", "/gitlab/link", refused(403, REVERIFY));
     await confirm(root);
     expect(assign).not.toHaveBeenCalled();
     await click(byText(root, "button.evo-reverify-button", "Continue with GitHub"));
-    expect(assign.mock.calls).toEqual([[startUrl("/account?evo_reverified=link.gitlab")]]);
+    expect(assign.mock.calls).toEqual([[startUrl(`/account?${storedMarker()}`)]]);
   });
 
   it("a 200 whose url is not an http or https address navigates nowhere and says so", async () => {
@@ -125,7 +129,7 @@ describe("Connect account", () => {
   });
 
   it("a marker naming a provider the public config does not list opens nothing and sends nothing", async () => {
-    locate("/account?evo_reverified=link.elsewhere");
+    locate(`/account?${pendingReturn("link.elsewhere")}`);
     oneAccount();
     const root = await profile();
     expect(dialogOf(root)).toBeNull();
@@ -160,7 +164,7 @@ describe("from UserButton's dialog", () => {
     api.current.on("POST", "/gitlab/link", refused(403, REVERIFY));
     await confirm(root);
     expect(bodyOf("/gitlab/link")).toEqual({ redirect: "/dashboard?evo_connect=gitlab&evo_profile=menu" });
-    expect(assign.mock.calls).toEqual([[startUrl("/dashboard?evo_reverified=link.gitlab&evo_profile=menu")]]);
+    expect(assign.mock.calls).toEqual([[startUrl(`/dashboard?${storedMarker()}&evo_profile=menu`)]]);
   });
 
   it("back from a completed link started in the dialog, the dialog reopens on the profile with the Connected line, and the markers are removed", async () => {
@@ -175,7 +179,7 @@ describe("from UserButton's dialog", () => {
   });
 
   it("back from a disconnect's reverification started in the dialog, the dialog reopens on that confirmation and sends nothing", async () => {
-    locate("/dashboard?evo_reverified=unlink.gitlab&evo_profile=menu");
+    locate(`/dashboard?${pendingReturn("unlink.gitlab")}&evo_profile=menu`);
     twoAccounts();
     const root = (await mount(UserButton, withConfig(TWO).value)).container;
     expect(root.querySelector('dialog[role="alertdialog"] h2')?.textContent).toBe("Disconnect ada-gl on GitLab?");
@@ -203,11 +207,11 @@ describe("Disconnect", () => {
     await confirm(root);
     expect(unlinks()).toBe(1);
     expect(bodyOf("/account/unlink")).toEqual({ provider: "gitlab", providerUserId: "gl-9" });
-    expect(assign.mock.calls).toEqual([[startUrl("/account?evo_reverified=unlink.gitlab")]]);
+    expect(assign.mock.calls).toEqual([[startUrl(`/account?${storedMarker()}`)]]);
   });
 
   it("back from reverification the confirmation reopens and sends nothing; the confirm's 200 closes it and loads the accounts again", async () => {
-    locate("/account?evo_reverified=unlink.gitlab");
+    locate(`/account?${pendingReturn("unlink.gitlab")}`);
     twoAccounts();
     const root = await profile();
     expect(dialogOf(root)?.querySelector("h2")?.textContent).toBe("Disconnect ada-gl on GitLab?");
