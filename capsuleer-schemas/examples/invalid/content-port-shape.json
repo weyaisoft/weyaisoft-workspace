@@ -1,0 +1,79 @@
+{
+ "schema": "capsuleer/package@1",
+ "name": "contentportshape",
+ "version": "1.0.0",
+ "publisher": "capsuleer",
+ "requires": {
+  "schema_versions": {
+   "capsule": 1
+  },
+  "renderers": [
+   "table"
+  ]
+ },
+ "capsules": [
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "contentportshape.table",
+   "type": {
+    "id": "table",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "contentportshape"
+   },
+   "text": {
+    "title_key": "capsule.sales.table.title",
+    "intent": "List the shop's orders, rush orders first.",
+    "description": "Part of a refused example in capsuleer-schemas: A table of the orders variable with its columns, sort, paging, pinning and status tones."
+   },
+   "home": {
+    "capsule": "sales.page",
+    "host": "main"
+   },
+   "content": {
+    "props": {}
+   },
+   "ports": [
+    {
+     "name": "rows",
+     "direction": "in",
+     "value_type": {
+      "kind": "list",
+      "item": {
+       "kind": "date"
+      },
+      "max_items": 50
+     }
+    }
+   ],
+   "bindings": [
+    {
+     "port": "rows",
+     "source": {
+      "kind": "variable",
+      "ref": "sales.closed"
+     }
+    }
+   ],
+   "values": {
+    "content.table.sort": [
+     {
+      "column": "placed",
+      "desc": true
+     }
+    ],
+    "content.table.page_size": 10
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "contentportshape"
+    },
+    "created_ms": 1794528000000
+   }
+  }
+ ]
+}

@@ -19,6 +19,8 @@ const TEXT_KEYS: &[&str] = &[
     "message_key",
 ];
 const MENU_SETTINGS: &[&str] = &["content.menu.items", "content.keymap.bindings"];
+// The text renderer's placeholders prop (renderer-contracts.json): its text's {name}s are the capsule's input ports.
+const BODY_KEY: &str = "body_key";
 const WHOLE_WORDS: &[&str] = &[
     "todo",
     "tbd",
@@ -186,6 +188,12 @@ impl State {
                 };
                 if let Some(field) = field {
                     self.reference(&op[field], &format!("{path}.logic.op.{field}"), cap);
+                }
+                // Goal 28a: the text keys a version 2 table, chart or text names in its props (renderer-contracts.json).
+                let props = &node["content"]["props"];
+                self.reference(&props[BODY_KEY], &format!("{path}.content.props.{BODY_KEY}"), cap);
+                for (field, key) in entries(&props["label_keys"]) {
+                    self.reference(key, &format!("{path}.content.props.label_keys.{field}"), cap);
                 }
                 for setting in MENU_SETTINGS {
                     self.collect(
@@ -401,6 +409,7 @@ pub(super) fn check(w: &World, errors: &mut Vec<Diagnostic>) {
                 }
             }
         }
+        placeholders(w, id, c, path, errors);
         let op = w.op(c);
         if op["name"] == "log" && !base.contains_key(s(&op["message_key"])) {
             issue(
@@ -426,6 +435,37 @@ pub(super) fn check(w: &World, errors: &mut Vec<Diagnostic>) {
                 &format!("{path}.logic.op.reason_key"),
                 "fail needs a non-empty reason",
             );
+        }
+    }
+}
+
+/// The {name}s in a text, or why it has none: an unclosed brace.
+fn names(text: &str) -> Result<BTreeSet<&str>, ()> {
+    let (mut found, mut rest) = (BTreeSet::new(), text);
+    while let Some(open) = rest.find('{') {
+        let close = rest[open..].find('}').ok_or(())? + open;
+        found.insert(&rest[open + 1..close]);
+        rest = &rest[close + 1..];
+    }
+    Ok(found)
+}
+/// Goal 28a: a text capsule's body_key text, in every locale that has it, names exactly its input ports as {name}s, so
+/// each placeholder is filled and each input is shown.
+fn placeholders(w: &World, id: &str, c: &Value, path: &str, errors: &mut Vec<Diagnostic>) {
+    let Some(key) = c["content"]["props"][BODY_KEY].as_str() else { return };
+    let inputs: BTreeSet<&str> = list(&c["ports"]).iter().filter(|p| p["direction"] == "in").map(|p| s(&p["name"])).collect();
+    let at = format!("{path}.content.props.{BODY_KEY}");
+    for (locale, table) in &w.text.locales {
+        let Some(text) = table.get(key) else { continue };
+        let Ok(named) = names(text) else {
+            issue(errors, "TXT_PLACEHOLDER_PORT", id, &at, format!("text key {key} has an unclosed placeholder in {locale}"));
+            continue;
+        };
+        for name in named.difference(&inputs) {
+            issue(errors, "TXT_PLACEHOLDER_PORT", id, &at, format!("text key {key} names {{{name}}} in {locale}, which is not an input port"));
+        }
+        for name in inputs.difference(&named) {
+            issue(errors, "TXT_PLACEHOLDER_PORT", id, &at, format!("input port {name} is not named in text key {key} in {locale}"));
         }
     }
 }

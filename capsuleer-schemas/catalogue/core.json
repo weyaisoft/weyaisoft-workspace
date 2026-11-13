@@ -1,7 +1,7 @@
 {
  "schema": "capsuleer/core@1",
  "log_levels": ["debug", "info", "warning", "error"],
- "version": 12,
+ "version": 13,
  "frame_pairs": [
   {
    "foreground": "text",
@@ -176,7 +176,7 @@
   },
   {
    "id": "table",
-   "version": 1,
+   "version": 2,
    "forms": [
     "full",
     "compact",
@@ -186,7 +186,7 @@
   },
   {
    "id": "chart",
-   "version": 1,
+   "version": 2,
    "forms": [
     "full",
     "compact",
@@ -196,7 +196,7 @@
   },
   {
    "id": "text",
-   "version": 1,
+   "version": 2,
    "forms": [
     "full",
     "compact",
@@ -1704,7 +1704,10 @@
     },
     {
      "name": "row",
-     "label_key": "part.row"
+     "label_key": "part.row",
+     "states": [
+      "hover"
+     ]
     },
     {
      "name": "cell",
@@ -5384,6 +5387,42 @@
       "to": "capsule"
      },
      "purpose": "The capsule pressed."
+    }
+   ]
+  },
+  {
+   "id": "table.row_selected",
+   "purpose": "A row of a table selected by a click, a tap or Enter on it, reported once each time. A script that starts on this event reads which row it was.",
+   "raised_by": [
+    "renderer"
+   ],
+   "payload": [
+    {
+     "name": "capsule",
+     "value_type": {
+      "kind": "ref",
+      "to": "capsule"
+     },
+     "purpose": "The table whose row was selected."
+    },
+    {
+     "name": "row",
+     "value_type": {
+      "kind": "int",
+      "min": 0,
+      "max": 1023,
+      "unit": "count"
+     },
+     "purpose": "The row's place in the list bound to the table's rows port, from 0, whatever the sort and page."
+    },
+    {
+     "name": "key",
+     "value_type": {
+      "kind": "text",
+      "max_bytes": 256,
+      "format": "plain"
+     },
+     "purpose": "The value of the table's key field in that row, as text; empty when the table names no key field."
     }
    ]
   },

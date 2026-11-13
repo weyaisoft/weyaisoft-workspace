@@ -1,0 +1,40 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.pages.wholesale",
+  "type": {
+    "id": "page",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.pages.wholesale.title",
+    "help_key": "cas.pages.wholesale.help",
+    "intent": "Show the roastery's wholesale orders and revenue in one place.",
+    "description": "The Wholesale page draws a text summary whose figures come from shared variables, a chart of monthly revenue by channel from a program's output, and the month's wholesale orders as a table bound to a shared variable. Selecting an order runs a script that names it in the summary."
+  },
+  "home": {
+    "capsule": "cas.app",
+    "host": "contents"
+  },
+  "state_fields": {
+    "folded": {
+      "value_type": {
+        "kind": "bool"
+      },
+      "default": false,
+      "lifetime": "person",
+      "audience": "local"
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1794528000000
+  }
+}

@@ -1674,16 +1674,16 @@ export namespace capsule {
 
   export interface CapsuleBindingsItemSource {
     /**
-     * table_field: a live data table's field (<table>.<field>); setting: a setting's resolved value; context: supplied by the caller; variable: a shared variable capsule's value (ref is its id).
+     * table_field: a live data table's field (<table>.<field>); setting: a setting's resolved value; context: supplied by the caller; variable: a shared variable capsule's value (ref is its id); output: a program's interface output, read by a content capsule such as a table, chart or text (ref is <program id>/<port>; a logic capsule takes a program's output by wire or use instead).
      */
     kind: CapsuleBindingsItemSourceKind;
     ref: string;
   }
 
   /**
-   * table_field: a live data table's field (<table>.<field>); setting: a setting's resolved value; context: supplied by the caller; variable: a shared variable capsule's value (ref is its id).
+   * table_field: a live data table's field (<table>.<field>); setting: a setting's resolved value; context: supplied by the caller; variable: a shared variable capsule's value (ref is its id); output: a program's interface output, read by a content capsule such as a table, chart or text (ref is <program id>/<port>; a logic capsule takes a program's output by wire or use instead).
    */
-  export type CapsuleBindingsItemSourceKind = "table_field" | "setting" | "context" | "variable";
+  export type CapsuleBindingsItemSourceKind = "table_field" | "setting" | "context" | "variable" | "output";
 
   export interface StateField {
     value_type: value_types.ValueType;
@@ -3125,7 +3125,7 @@ export namespace package {
 export namespace renderer_contracts {
 
   /**
-   * What each catalogue renderer reads from a capsule's content.props, looked up by renderer id: const.renderers.<renderer id>. The const is the one table every reader uses, in the format renderer-props.schema.json describes; a document valid against this schema is exactly that table. A renderer that takes no props says so in no_props, with where it reads its inputs instead; bar's one input, about, marks the app's brand, and app_map's, view, picks what the map draws.
+   * What each catalogue renderer reads from a capsule's content.props, looked up by renderer id: const.renderers.<renderer id>. The const is the one table every reader uses, in the format renderer-props.schema.json describes; a document valid against this schema is exactly that table. A renderer that takes no props says so in no_props, with where it reads its inputs instead. Version 2 of table, chart and text reads input ports too: table and chart draw the records bound to their rows port, and text fills its body's {placeholders} from its other input ports; bar's one input, about, marks the app's brand, and app_map's, view, picks what the map draws.
    */
   export type RendererContracts = {
     schema: "capsuleer/renderer-contracts@1";
@@ -3172,9 +3172,90 @@ export namespace renderer_contracts {
         no_props: "Takes no props. Its value is its value port, filled by its binding (a table field), with the port's value type and unit; the field it stands for is its family binding (kind cell).";
       };
       chart: {
-        version: 1;
-        props: Record<string, never>;
-        no_props: "Takes no props in version 1. Height, legend, crosshair, range and line count are the settings content.chart.height, content.chart.legend, content.chart.crosshair, content.chart.range and content.chart.max_lines; its toolbar is a host. Where its series come from is not decided yet (README, Renderer input contracts).";
+        version: 2;
+        ports: {
+          rows: {
+            purpose: "The points it draws, one record per x value: a list of records bound to a shared variable or a program's output. With it, x and y must be given; without it the capsule draws its empty state.";
+            shape: "records";
+            needs: [
+              "x",
+              "y"
+            ];
+          };
+        };
+        props: {
+          kind: {
+            purpose: "How each series is drawn: line, bar (bars side by side per x value) or area (filled under its line).";
+            value_type: {
+              kind: "choice";
+              values: [
+                "line",
+                "bar",
+                "area"
+              ];
+            };
+            required: false;
+            default: "line";
+          };
+          x: {
+            purpose: "The record field along the x axis: a timestamp, date, number or label. content.chart.range windows a timestamp axis to its last 1, 6 or 24 hours.";
+            value_type: {
+              kind: "optional";
+              of: {
+                kind: "text";
+                max_bytes: 64;
+                format: "token";
+              };
+            };
+            required: false;
+            field_of: "rows";
+            field_kinds: [
+              "timestamp",
+              "date",
+              "int",
+              "decimal",
+              "text",
+              "choice"
+            ];
+            default: null;
+          };
+          y: {
+            purpose: "The numeric record fields drawn as series, one line, bar set or area each, in order; content.chart.max_lines draws the first that many. They share one unit.";
+            value_type: {
+              kind: "list";
+              item: {
+                kind: "text";
+                max_bytes: 64;
+                format: "token";
+              };
+              min_items: 0;
+              max_items: 50;
+              unique: true;
+            };
+            required: false;
+            field_of: "rows";
+            field_kinds: [
+              "int",
+              "decimal"
+            ];
+            default: [];
+          };
+          label_keys: {
+            purpose: "Each series' legend name, as a text key by record field. A series without one is named by its field name.";
+            value_type: {
+              kind: "map";
+              value: {
+                kind: "text";
+                max_bytes: 128;
+                format: "text_key";
+              };
+              max_entries: 64;
+            };
+            required: false;
+            default: Record<string, never>;
+            field_of: "rows";
+          };
+        };
       };
       command: {
         version: 1;
@@ -3242,14 +3323,106 @@ export namespace renderer_contracts {
         no_props: "Takes no props. The record it selects is its family binding (kind record), its label is text.title_key, and its look is settings.";
       };
       table: {
-        version: 1;
-        props: Record<string, never>;
-        no_props: "Takes no props in version 1. Columns, sort, page size and pinning are the settings content.table.columns, content.table.sort, content.table.page_size and content.table.pinned_first; its toolbar and filters are its hosts. Where its rows come from is not decided yet (README, Renderer input contracts).";
+        version: 2;
+        ports: {
+          rows: {
+            purpose: "The records it draws, in order: a list of records bound to a shared variable or a program's output. Without it the capsule draws its empty state.";
+            shape: "records";
+          };
+        };
+        props: {
+          key: {
+            purpose: "The record field that identifies a row. Selecting a row raises table.row_selected with this field's value as text as its key; without it the key is empty.";
+            value_type: {
+              kind: "optional";
+              of: {
+                kind: "text";
+                max_bytes: 64;
+                format: "token";
+              };
+            };
+            required: false;
+            default: null;
+            field_of: "rows";
+            field_kinds: [
+              "text",
+              "int",
+              "choice",
+              "date"
+            ];
+          };
+          pinned: {
+            purpose: "A true/false record field marking pinned rows, which draw first in the pinned_row part while content.table.pinned_first is on.";
+            value_type: {
+              kind: "optional";
+              of: {
+                kind: "text";
+                max_bytes: 64;
+                format: "token";
+              };
+            };
+            required: false;
+            default: null;
+            field_of: "rows";
+            field_kinds: [
+              "bool"
+            ];
+          };
+          label_keys: {
+            purpose: "Each column's heading, as a text key by record field. A column without one is headed by its field name.";
+            value_type: {
+              kind: "map";
+              value: {
+                kind: "text";
+                max_bytes: 128;
+                format: "text_key";
+              };
+              max_entries: 64;
+            };
+            required: false;
+            default: Record<string, never>;
+            field_of: "rows";
+          };
+          tones: {
+            purpose: "A tone for values of the records' choice fields: each value named draws its chip in the theme's colour for that tone (accent, gain, warning or loss); neutral, and any value not named, stays plain.";
+            value_type: {
+              kind: "map";
+              value: {
+                kind: "choice";
+                values: [
+                  "neutral",
+                  "accent",
+                  "gain",
+                  "warning",
+                  "loss"
+                ];
+              };
+              max_entries: 64;
+            };
+            required: false;
+            default: Record<string, never>;
+            values_of: "rows";
+          };
+        };
       };
       text: {
-        version: 1;
-        props: Record<string, never>;
-        no_props: "Takes no props in version 1. It reads its label from text.title_key and its look from settings. Which text key it shows beyond its label, and where its placeholder values come from, are not decided yet (README, Renderer input contracts).";
+        version: 2;
+        props: {
+          body_key: {
+            purpose: "The text it shows under its title, as a text key. Each {name} in it is filled from the capsule's input port of that name; blank lines split paragraphs.";
+            value_type: {
+              kind: "optional";
+              of: {
+                kind: "text";
+                max_bytes: 128;
+                format: "text_key";
+              };
+            };
+            required: false;
+            default: null;
+          };
+        };
+        placeholders: "body_key";
       };
     };
   };
@@ -3261,7 +3434,7 @@ export namespace renderer_contracts {
 export namespace renderer_props {
 
   /**
-   * The format of the renderer contract table (schemas/renderer-contracts.json): for each catalogue renderer, keyed by its id, the inputs it reads from a capsule's content.props - each input's name, value type, whether it's required and, if not, its default. A renderer that takes no props says so in no_props, with where it reads its inputs instead (settings, text keys, hosts, bindings, family binding, logic). A prop the contract doesn't name is refused, a required one must be given, and every value must fit its input's value type; an optional input left out takes its default.
+   * The format of the renderer contract table (schemas/renderer-contracts.json): for each catalogue renderer, keyed by its id, the inputs it reads from a capsule's content.props - each input's name, value type, whether it's required and, if not, its default. A content renderer also lists the input ports it reads (ports), each a list of records filled by a binding, and may name a text-key prop whose {placeholders} name the capsule's other input ports (placeholders); a prop may name fields of a port's records (field_of, field_kinds) or values of their choice fields (values_of). A renderer that takes no props says so in no_props, with where it reads its inputs instead (settings, text keys, hosts, bindings, family binding, logic). A prop the contract doesn't name is refused, a required one must be given, and every value must fit its input's value type; an optional input left out takes its default.
    */
   export interface RendererProps {
     schema: RendererPropsSchema;
@@ -3286,6 +3459,14 @@ export namespace renderer_props {
      * Required when props is empty: that it takes no props, and where it reads its inputs instead.
      */
     no_props?: string;
+    /**
+     * The input ports it reads, keyed by port name. A capsule that declares one declares it as an input whose value type has the port's shape and binds it to a shared variable or a program's output. An input port the contract doesn't name is refused, unless placeholders is set.
+     */
+    ports?: Record<string, Port>;
+    /**
+     * A text-key prop whose text's {name} placeholders are filled from the capsule's other input ports: each placeholder names one of them, each of them is named, and each is bound.
+     */
+    placeholders?: value_types.Token;
   }
 
   /**
@@ -3297,18 +3478,59 @@ export namespace renderer_props {
     purpose: string;
     value_type: value_types.ValueType;
     required: PropPurposeRequired;
+    field_of?: value_types.Token;
+    field_kinds?: FieldKinds;
+    values_of?: value_types.Token;
   }
 
   export type PropPurposeRequired = true;
+
+  /**
+   * The value type kinds the named fields may have. The fields one list prop names share one unit.
+   */
+  export type FieldKinds = Array<value_types.Token>;
 
   export interface PropPurpose1 {
     purpose: string;
     value_type: value_types.ValueType;
     required: PropPurpose1Required;
     default: unknown;
+    field_of?: value_types.Token;
+    field_kinds?: FieldKinds;
+    values_of?: value_types.Token;
   }
 
   export type PropPurpose1Required = false;
+
+  /**
+   * One input port the renderer reads. A capsule may leave it out; it then draws its empty state.
+   */
+  export interface Port {
+    purpose: string;
+    /**
+     * records: a list whose item is a record (an object value type).
+     */
+    shape: PortShape;
+    /**
+     * Optional props that must be given when the capsule declares this port.
+     */
+    needs?: Array<value_types.Token>;
+  }
+
+  /**
+   * records: a list whose item is a record (an object value type).
+   */
+  export type PortShape = "records";
+
+  /**
+   * The input port whose records this prop names fields of: a text value, each item of a list, and each key of a map must be a field of that port's record type, when the capsule declares the port.
+   */
+  export type FieldOf = value_types.Token;
+
+  /**
+   * The input port whose records this map prop names choice values of: each key must be a value of one of that port's record fields of kind choice, when the capsule declares the port.
+   */
+  export type ValuesOf = value_types.Token;
 }
 
 /**

@@ -1,0 +1,38 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.pages.wholesale.growth",
+  "type": {
+    "id": "variable",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.pages.wholesale.growth.title",
+    "help_key": "cas.pages.wholesale.growth.help",
+    "intent": "Compare this month's orders with October's at the same point.",
+    "description": "How much more this month's wholesale orders are worth than October's were by the same day, as a percentage."
+  },
+  "logic": {
+    "op": {
+      "name": "variable",
+      "value_type": {
+        "kind": "decimal",
+        "unit": "percent"
+      },
+      "value": "7.9",
+      "audience": "shared",
+      "lifetime": "session"
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1794528000000
+  }
+}

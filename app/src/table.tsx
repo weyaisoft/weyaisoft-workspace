@@ -1,0 +1,110 @@
+// trace: REQ-0023 ARC-0012 IMP-0012
+// Goal 28a: a version 2 table's rows (renderer-contracts.json table). The records bound to its rows port, in the
+// columns content.table.columns lists (every field of the record, in order, when it lists none), sorted by
+// content.table.sort until a heading is pressed, content.table.page_size to a page, rows its pinned field marks drawn
+// first while content.table.pinned_first is on. Pressing a row (a click, or Enter or Space on it) selects it and raises
+// table.row_selected with its place in the bound list and its key field's value as text. Sort, page and selection are the
+// view's own and last while it is drawn. Headings, rows and pager buttons are the capsule's focus stops (src/keys.ts), so
+// pressing one keeps focus on it rather than moving it to the capsule; a disabled pager button is none, as Tab can't stop there.
+import { useMemo, useState, type KeyboardEvent } from 'react'
+import type { RendererView } from './renderers'
+import { STATE_WORDS } from './capsule-state'
+import { compare, recordFields, records, shown, words, type ValueType } from './content'
+
+type Sort = { column: string; desc: boolean }[]
+const NUMERIC = new Set(['int', 'decimal'])
+
+export function Table({ view }: { view: RendererView }) {
+  const rowsPort = view.ports.find(p => p.direction === 'in' && p.name === 'rows')
+  const fields = new Map(recordFields(rowsPort?.value_type))
+  const listed = view.readSetting('content.table.columns')
+  const columns = (Array.isArray(listed) && listed.length ? listed as string[] : [...fields.keys()]).filter(c => fields.has(c))
+  const stated = view.readSetting('content.table.sort')
+  const [sort, setSort] = useState<Sort>(() => Array.isArray(stated) ? stated as Sort : [])
+  const [page, setPage] = useState(0)
+  const [selected, setSelected] = useState<number | undefined>(undefined)
+  const all = records(view.values?.rows)
+  const key = typeof view.inputs.key === 'string' ? view.inputs.key : undefined
+  const pinned = typeof view.inputs.pinned === 'string' ? view.inputs.pinned : undefined
+  const pinFirst = view.readSetting('content.table.pinned_first') !== false && pinned !== undefined
+  const labels = (view.inputs.label_keys ?? {}) as Record<string, string>
+  const tones = (view.inputs.tones ?? {}) as Record<string, string>
+  const size = typeof view.readSetting('content.table.page_size') === 'number' ? view.readSetting('content.table.page_size') as number : 25
+  const ordered = useMemo(() => (all ?? []).map((record, at) => ({ record, at })).sort((a, b) => {
+    if (pinFirst) {
+      const pa = a.record[pinned!] === true, pb = b.record[pinned!] === true
+      if (pa !== pb) return pa ? -1 : 1
+    }
+    for (const { column, desc } of sort) {
+      const order = compare(a.record[column], b.record[column], fields.get(column))
+      if (order) return desc ? -order : order
+    }
+    return a.at - b.at
+  }), [all, sort, pinFirst, pinned, fields])
+  // No records: the frame draws the capsule's empty state (src/capsule-state.ts), while state.show_empty is on.
+  if (!all || !all.length) return null
+  if (!columns.length) {
+    let empty: string
+    try { empty = view.word('cas.state.empty') } catch { empty = STATE_WORDS.empty }
+    return <p className="table-empty" {...view.part('empty_state')}>{empty}</p>
+  }
+  const pages = Math.max(1, Math.ceil(ordered.length / size)), at = Math.min(page, pages - 1)
+  const shownRows = ordered.slice(at * size, at * size + size)
+  const heading = (column: string) => { try { return labels[column] ? view.word(labels[column]) : words(column) } catch { return words(column) } }
+  const press = (column: string) => {
+    setSort(previous => previous[0]?.column === column ? [{ column, desc: !previous[0].desc }] : [{ column, desc: false }])
+    setPage(0)
+  }
+  const choose = (record: Record<string, unknown>, place: number) => {
+    setSelected(place)
+    view.select?.(place, key !== undefined && record[key] !== undefined && record[key] !== null ? String(record[key]) : '')
+  }
+  const keyed = (event: KeyboardEvent, record: Record<string, unknown>, place: number) => {
+    if (event.key !== 'Enter' && event.key !== ' ') return
+    event.preventDefault()
+    choose(record, place)
+  }
+  const first = at * size + 1, last = at * size + shownRows.length
+  return <div className="table-view">
+    <div className="table-scroll">
+      <table className="table-grid" {...view.part('table')} aria-rowcount={ordered.length + 1}>
+        <thead><tr>{columns.map(column => {
+          const by = sort[0]?.column === column ? sort[0].desc ? 'descending' : 'ascending' : 'none'
+          const type = fields.get(column)
+          return <th key={column} scope="col" aria-sort={by} data-numeric={NUMERIC.has(type?.kind ?? '') || undefined} {...view.part('header_cell')}>
+            <button type="button" className="table-sort" data-focus-stop="" onClick={() => press(column)}>
+              <span>{heading(column)}</span>
+              <svg className="table-sort-mark" viewBox="0 0 10 10" aria-hidden="true" data-sort={by}>
+                <path d="M2 4 5 1 8 4" /><path d="M2 6 5 9 8 6" />
+              </svg>
+            </button>
+          </th>
+        })}</tr></thead>
+        <tbody>{shownRows.map(({ record, at: place }) => {
+          const isPinned = pinFirst && record[pinned!] === true
+          return <tr key={place} tabIndex={0} data-focus-stop="" aria-selected={selected === place} data-pinned={isPinned || undefined}
+            onClick={() => choose(record, place)} onKeyDown={event => keyed(event, record, place)}
+            {...view.part(isPinned ? 'pinned_row' : 'row')}>
+            {columns.map(column => <Cell key={column} view={view} value={record[column]} type={fields.get(column)} tones={tones} />)}
+          </tr>
+        })}</tbody>
+      </table>
+    </div>
+    {pages > 1 || ordered.length > size ? <nav className="table-pager" aria-label="Pages" {...view.part('pager')}>
+      <span className="table-count">{first}–{last} of {ordered.length}</span>
+      <button type="button" data-focus-stop={at === 0 ? undefined : ""} aria-label="Previous page" disabled={at === 0} onClick={() => setPage(at - 1)}>
+        <svg viewBox="0 0 10 10" aria-hidden="true"><path d="M6.5 1.5 3 5l3.5 3.5" /></svg></button>
+      <span className="table-page">{at + 1} / {pages}</span>
+      <button type="button" data-focus-stop={at >= pages - 1 ? undefined : ""} aria-label="Next page" disabled={at >= pages - 1} onClick={() => setPage(at + 1)}>
+        <svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3.5 1.5 7 5 3.5 8.5" /></svg></button>
+    </nav> : <p className="table-pager table-count" {...view.part('pager')}>{ordered.length} rows</p>}
+  </div>
+}
+
+// One cell: numbers right-aligned in tabular figures, a choice as a chip in the tone the table's tones prop gives its value.
+function Cell({ view, value, type, tones }: { view: RendererView; value: unknown; type: ValueType | undefined; tones: Record<string, string> }) {
+  const text = shown(value, type)
+  if (type?.kind === 'choice' && typeof value === 'string')
+    return <td {...view.part('cell')}><span className="table-chip" data-value={value} data-tone={Object.hasOwn(tones, value) ? tones[value] : 'neutral'} {...view.part('chip')}>{text}</span></td>
+  return <td data-numeric={NUMERIC.has(type?.kind ?? '') || undefined} {...view.part('cell')}>{text}</td>
+}

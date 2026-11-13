@@ -24,6 +24,8 @@ export interface BarRuntime {
   status?(program: string): string | undefined
   // Its interface output named count, a whole number of at least 0, or undefined (src/status-line.ts).
   count?(program: string): number | undefined
+  // Goal 28a: the value bound to a content capsule's input port (src/capsule-machines.ts input).
+  input?(capsule: string, port: string): unknown
   // While a capsule draws a timed program's status or count: notify at each step that changes them, until the returned
   // function stops it; stamp counts those changes (src/capsule-machines.ts).
   watch?(program: string, notify: () => void): () => void
@@ -172,6 +174,7 @@ export function useBarRuntime(image: AppImage | undefined, locale: string, compi
     draw,
     status: program => machines?.status(program),
     count: program => machines?.count(program),
+    input: (capsule, port) => machines?.input(capsule, port),
     watch,
     stamp: program => machines?.stamp(program) ?? 0,
     isOpen: id => isShown(machines?.state(id, 'show')),

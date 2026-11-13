@@ -40,7 +40,7 @@ const GALLERY = 'cas.pages.showcase', MAP = 'cas.pages.map', TREE = 'cas.pages.m
 const LIST = 'cas.pages.revisions.list', LINE = 'cas.bar.bottom.command', BAR = 'cas.bar.bottom', BROKEN = 'cas.pages.home.text'
 const THEME_FIELD = 'cas.pages.settings.theme', PROTECTED = 'cas.pages.showcase.protected'
 const CAS_PAGES = [['cas.header.home', HOME], ['cas.header.settings', SETTINGS], ['cas.header.help', 'cas.pages.support'],
-  ['cas.header.gallery', GALLERY], ['cas.header.map', MAP], ['cas.header.history', HISTORY]]
+  ['cas.header.gallery', GALLERY], ['cas.header.map', MAP], ['cas.header.history', HISTORY], ['cas.header.wholesale', 'cas.pages.wholesale']]
 const TRANSPARENT = 'rgba(0, 0, 0, 0)'
 const outDir = join(tmpdir(), `capsuleer-keyboard-pass-${process.pid}`)
 const fixture = name => fileURLToPath(new URL(`./fixtures/themes/${name}.json`, import.meta.url))
