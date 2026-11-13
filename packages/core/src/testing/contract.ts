@@ -1487,7 +1487,7 @@ export function runStorageContract(
       const owner = await signIn(adapter);
       const id = await organizationFor(adapter, owner);
       const appAdmin = await signIn(adapter);
-      const policy = orgPolicy();
+      const policy = orgPolicy({ adminUserIds: [appAdmin.userId] });
       const snapshot = await everything(adapter);
       for (const actor of [memberOf(owner), adminOf(appAdmin), APP]) {
         same(await adapter.setMemberRole(actor, id, owner.userId, "member", policy), { outcome: "last_manager" }, `demoting the last manager (${actor.kind})`);

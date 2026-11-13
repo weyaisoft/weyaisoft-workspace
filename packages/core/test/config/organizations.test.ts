@@ -84,6 +84,7 @@ describe("organisation settings", () => {
     expect(issuesOf(config({ creatorRole: "owner" }))).toEqual([{ setting: "organizations.creatorRole", problem: "must be a key of organizations.roles" }]);
     expect(issuesOf(config({ roles: ROLES }))).toEqual([{ setting: "organizations.creatorRole", problem: "must be a key of organizations.roles" }]);
     expect(issuesOf(config({ creation: "everyone" })).map((issue) => issue.setting)).toEqual(["organizations.creation"]);
+    expect(issuesOf(config({ creatorRole: "member" }))).toEqual([{ setting: "organizations.creatorRole", problem: "must name a role that holds org:memberships:manage" }]);
     expect(issuesOf(config({ creatorRole: "Owner!" })).map((issue) => issue.setting)).toEqual(["organizations.creatorRole"]);
   });
 
@@ -114,7 +115,7 @@ describe("organisation settings", () => {
   });
 
   it("accept an app permission of exactly 48 characters and 32 permissions", () => {
-    const permissions = [`b:${"r".repeat(46)}`, ...Array.from({ length: 31 }, (_, i) => `f${i}:read`)];
+    const permissions = ["org:memberships:manage", `b:${"r".repeat(46)}`, ...Array.from({ length: 30 }, (_, i) => `f${i}:read`)];
     expect(validateConfig(config({ roles: { admin: { label: "Admin", permissions } } })).organizations.roles["admin"]?.permissions).toHaveLength(32);
   });
 

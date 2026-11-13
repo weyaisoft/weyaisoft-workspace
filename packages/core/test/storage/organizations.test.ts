@@ -29,6 +29,7 @@ describe("organisation flows", () => {
       [{ kind: "app" }, input, { ...policy, creatorRole: "owner" }, "createOrganization: policy.creatorRole must be"],
       [{ kind: "app" }, input, { ...policy, roles: { "Bad Key": [] } }, "createOrganization: policy.roles must be"],
       [{ kind: "app" }, input, { ...policy, createLimit: { limit: 0, windowSeconds: 600 } }, "createOrganization: policy.createLimit.limit must be"],
+      [{ kind: "admin", userId: owner }, input, policy, "createOrganization: actor.userId must be a user in policy.adminUserIds"],
     ];
     for (const [actor, given, rules, message] of cases) {
       await expect(adapter.createOrganization(actor as never, owner, given as never, rules as never)).rejects.toThrow(message);

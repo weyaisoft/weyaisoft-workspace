@@ -725,8 +725,13 @@ export function checkConfig(input: unknown): ConfigCheck {
   // whichever of the two is given.
   const roles = resolved.get("organizations.roles");
   const creatorRole = resolved.get("organizations.creatorRole");
-  if (isPlainObject(roles) && typeof creatorRole === "string" && !Object.prototype.hasOwnProperty.call(roles, creatorRole)) {
-    issues.push({ setting: "organizations.creatorRole", problem: "must be a key of organizations.roles" });
+  if (isPlainObject(roles) && typeof creatorRole === "string") {
+    if (!Object.prototype.hasOwnProperty.call(roles, creatorRole)) {
+      issues.push({ setting: "organizations.creatorRole", problem: "must be a key of organizations.roles" });
+    } else if (!(roles[creatorRole] as OrganizationRole).permissions.includes("org:memberships:manage")) {
+      // Every organisation keeps a member who can manage its members, from the moment it is created.
+      issues.push({ setting: "organizations.creatorRole", problem: "must name a role that holds org:memberships:manage" });
+    }
   }
   if (resolved.get("organizations.enabled") === true && resolved.get("organizations.invitationUrl") === null) {
     issues.push({ setting: "organizations.invitationUrl", problem: "is required while organizations.enabled is true" });

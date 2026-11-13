@@ -498,8 +498,8 @@ const SETTING_LIST: readonly SettingDefinition[] = [
     required: false,
     default: "admin",
     defaultText: "admin",
-    limitsText: "a key of organizations.roles",
-    doc: "The role the user who creates an organisation is given.",
+    limitsText: "a key of organizations.roles whose role holds org:memberships:manage",
+    doc: "The role the user who creates an organisation is given. It must hold `org:memberships:manage`, so every organisation starts with a member who can manage its members.",
     sources: ["ARC-0082", "REQ-0138"],
   },
   {

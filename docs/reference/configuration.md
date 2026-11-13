@@ -361,8 +361,8 @@ Every setting appears once, in the order the definition lists it.
 
 - Type: `string`
 - Default: `admin`
-- Limits: a key of organizations.roles
-- Description: The role the user who creates an organisation is given.
+- Limits: a key of organizations.roles whose role holds org:memberships:manage
+- Description: The role the user who creates an organisation is given. It must hold `org:memberships:manage`, so every organisation starts with a member who can manage its members.
 
 #### `organizations.creation`
 

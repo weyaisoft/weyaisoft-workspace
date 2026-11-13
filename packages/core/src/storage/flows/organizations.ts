@@ -7,7 +7,7 @@
 //   the action needs. A role key that is not in the policy holds no permission (roleHolds). Someone who is not a live
 //   member is answered `not_found`, so they learn nothing of the organisation; a member without the permission is
 //   answered `forbidden`. An app admin and the server API act on any organisation and check no role; an admin is
-//   written on the event as actorUserId.
+//   written on the event as actorUserId, and must be one of policy.adminUserIds.
 // - The last-manager rule. Every organisation keeps at least one member, whose user is not deleted, with a role
 //   holding org:memberships:manage. A role change, a removal or a leaving that would leave none is refused with
 //   `last_manager`, whoever asks. Managers are counted by reading the organisation's memberships and mapping each role
@@ -184,6 +184,16 @@ function readActor(actor: unknown, caller: string): Actor {
   throw fault(caller, "actor", rule);
 }
 
+/**
+ * The policy of a call with an actor. An admin's call must name a user in policy.adminUserIds: the admin route checks
+ * admins.userIds first, and this check keeps any other caller from passing a user off as an admin.
+ */
+function policyFor(by: Actor, policy: unknown, caller: string): Policy {
+  const p = readPolicy(policy, caller);
+  if (by.kind === "admin" && !p.adminUserIds.has(by.userId)) throw fault(caller, "actor.userId", "a user in policy.adminUserIds for an admin's call");
+  return p;
+}
+
 function requireRole(value: unknown, caller: string): string {
   if (typeof value !== "string" || !ROLE_KEY_PATTERN.test(value)) throw fault(caller, "role", "a role key");
   return value;
@@ -338,7 +348,7 @@ export async function createOrganization(
   const by = readActor(actor, caller);
   const creatorId = requireNonEmptyString(createdBy, caller, "createdBy");
   const given = readInput(input, caller);
-  const p = readPolicy(policy, caller);
+  const p = policyFor(by, policy, caller);
   if (by.kind === "member" && by.userId !== creatorId) throw fault(caller, "createdBy", "the acting member's own id");
 
   const user = await liveUser(tx, creatorId);
@@ -380,7 +390,7 @@ export async function getOrganization(
   const caller = "getOrganization";
   const by = readActor(actor, caller);
   const id = requireNonEmptyString(organizationId, caller, "organizationId");
-  const p = readPolicy(policy, caller);
+  const p = policyFor(by, policy, caller);
   const row = await tx.get("organizations", id);
   if (row === null || (await authorize(tx, by, row, null, p)) !== "ok") return NOT_FOUND;
   return { outcome: "found", organization: view(row, by.kind === "app") };
@@ -460,7 +470,7 @@ export async function updateOrganization(
   const by = readActor(actor, caller);
   const id = requireNonEmptyString(organizationId, caller, "organizationId");
   const given = readChanges(changes, caller);
-  const p = readPolicy(policy, caller);
+  const p = policyFor(by, policy, caller);
 
   const row = await tx.get("organizations", id);
   if (row === null) return NOT_FOUND;
@@ -494,7 +504,7 @@ export async function deleteOrganization(
   const caller = "deleteOrganization";
   const by = readActor(actor, caller);
   const id = requireNonEmptyString(organizationId, caller, "organizationId");
-  const p = readPolicy(policy, caller);
+  const p = policyFor(by, policy, caller);
 
   const row = await tx.get("organizations", id);
   if (row === null) return NOT_FOUND;
@@ -551,7 +561,7 @@ export async function addMember(
   const id = requireNonEmptyString(organizationId, caller, "organizationId");
   const targetId = requireNonEmptyString(userId, caller, "userId");
   const newRole = requireRole(role, caller);
-  const p = readPolicy(policy, caller);
+  const p = policyFor(by, policy, caller);
 
   const row = await tx.get("organizations", id);
   if (row === null) return NOT_FOUND;
@@ -586,7 +596,7 @@ export async function setMemberRole(
   const id = requireNonEmptyString(organizationId, caller, "organizationId");
   const targetId = requireNonEmptyString(userId, caller, "userId");
   const newRole = requireRole(role, caller);
-  const p = readPolicy(policy, caller);
+  const p = policyFor(by, policy, caller);
 
   const row = await tx.get("organizations", id);
   if (row === null) return NOT_FOUND;
@@ -624,7 +634,7 @@ export async function removeMember(
   const by = readActor(actor, caller);
   const id = requireNonEmptyString(organizationId, caller, "organizationId");
   const targetId = requireNonEmptyString(userId, caller, "userId");
-  const p = readPolicy(policy, caller);
+  const p = policyFor(by, policy, caller);
 
   if (by.kind === "member" && by.userId === targetId) {
     const left = await leave(tx, targetId, id, p);
@@ -681,7 +691,7 @@ export async function listMembers(
   const by = readActor(actor, caller);
   const id = requireNonEmptyString(organizationId, caller, "organizationId");
   if (cursor !== null && typeof cursor !== "string") throw fault(caller, "cursor", "null or a string");
-  const p = readPolicy(policy, caller);
+  const p = policyFor(by, policy, caller);
 
   const row = await tx.get("organizations", id);
   if (row === null) return NOT_FOUND;

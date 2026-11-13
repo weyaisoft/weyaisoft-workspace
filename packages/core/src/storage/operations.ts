@@ -472,8 +472,9 @@ export interface OrganizationPolicy {
 /**
  * Who calls an organisation operation (ARC-0082, ARC-0086). `member`: a signed-in user, by the id a route got from the
  * caller's verified session; the operation checks from storage that the user is a live member whose role holds the
- * permission the action needs. `admin`: an app admin, whom the admin route already checked against admins.userIds; no
- * organisation role is checked and the admin is written on the event as actorUserId. `app`: the server API, which acts
+ * permission the action needs. `admin`: an app admin, whom the admin route already checked against admins.userIds and
+ * who must also be in the policy's adminUserIds; no organisation role is checked and the admin is written on the event
+ * as actorUserId. `app`: the server API, which acts
  * as the app and checks no role. The last-manager rule holds for all three.
  */
 export type OrganizationActor =
