@@ -1,0 +1,402 @@
+// trace: BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0029 BRN-0031 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 BRN-0067 BRN-0068 BRN-0069 BRN-0070 BRN-0071 BRN-0072 BRN-0073 BRN-0074 BRN-0075 BRN-0076 BRN-0077 BRN-0082 BRN-0083 BRN-0084 REQ-0113 TST-0103
+// TST-0103, the core half: the hub's sign-in page and its refused-site page, through auth.handler on the in-memory
+// adapter. The hub has two providers here, both fake GitHubs on loopback (github and gitlab), so a person can sign in
+// through either and the rerun's provider can be told from the first one configured. With one provider there is no
+// page; with two the page names the client's validated origin, escaped, links each provider's start with the rebuilt
+// authorize request, carries a policy that allows nothing but its own stylesheet and no script, form or external
+// resource, and has Cancel back to the site; a signed-in hub user gets no page; the refused-site page quotes nothing; a
+// rerun goes to the provider of the user's primary account. Pages are read with jsdom, which runs no script.
+
+import { JSDOM } from "jsdom";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { base64urlDecode, sha256 } from "../../src/crypto/index.js";
+import { refusedPage } from "../../src/hub/page.js";
+import { validateRedirect } from "../../src/redirect/index.js";
+import { githubForTesting } from "../../src/testing/index.js";
+import { FAKE_GITHUB_CLIENT_ID, type FakeGithub, createFakeGithub } from "../../test-support/index.js";
+import { Browser, ORIGIN, SECOND, type World, authorize, signInDirect, cookieHeader } from "../handler/support.js";
+import {
+  AUTHORIZE,
+  CLIENT,
+  REDIRECT,
+  type Attempt,
+  authorizePath,
+  codeFor,
+  exchange,
+  expectRefusedPage,
+  expectShownOnHub,
+  follow,
+  goodForm,
+  hubWorld,
+  locationOf,
+  newAttempt,
+  sendHub,
+} from "./support.js";
+
+const fakes: FakeGithub[] = [];
+afterEach(async () => {
+  vi.unstubAllGlobals();
+  for (const fake of fakes.splice(0)) await fake.stop();
+});
+
+/** A fake GitHub with its own user, started. */
+async function fakeProvider(id: number, login: string): Promise<{ fake: FakeGithub; urls: { loginBase: string; apiBase: string } }> {
+  const fake = createFakeGithub();
+  fakes.push(fake);
+  const urls = await fake.start();
+  fake.setProfile({ id, login, name: login, avatar_url: null });
+  return { fake, urls };
+}
+
+interface ChooserWorld {
+  readonly world: World;
+  readonly github: FakeGithub;
+  readonly gitlab: FakeGithub;
+}
+
+/** A hub with two providers, github then gitlab, each a fake GitHub with its own user, and a wildcard client entry. */
+async function chooserWorld(): Promise<ChooserWorld> {
+  const github = await fakeProvider(101, "ada");
+  const gitlab = await fakeProvider(202, "grace");
+  const world = await hubWorld({
+    config: {
+      providers: [githubForTesting(github.urls), { ...githubForTesting(gitlab.urls), id: "gitlab", label: "GitLab" }],
+      hub: { enabled: true, allowedClients: [CLIENT, "https://*.example.com", "http://localhost"] },
+    },
+    env: {
+      EVO_AUTH_GITHUB_CLIENT_SECRET: github.fake.clientSecret,
+      EVO_AUTH_GITLAB_CLIENT_ID: FAKE_GITHUB_CLIENT_ID,
+      EVO_AUTH_GITLAB_CLIENT_SECRET: gitlab.fake.clientSecret,
+    },
+  });
+  return { world, github: github.fake, gitlab: gitlab.fake };
+}
+
+function parse(html: string): Document {
+  return new JSDOM(html).window.document;
+}
+
+/** The page's provider links, in order. */
+function providerLinks(document: Document): URL[] {
+  return [...document.querySelectorAll<HTMLAnchorElement>("a.pbtn")].map((link) => new URL(link.getAttribute("href") as string));
+}
+
+/** Shows the page for an attempt with no hub session and returns the response, the body and the parsed document. */
+async function showPage(world: World, attempt: Attempt, browser = new Browser(world)): Promise<{ response: Response; html: string; document: Document }> {
+  const response = await sendHub(browser, authorizePath(attempt));
+  expect(response.status).toBe(200);
+  const html = await response.text();
+  return { response, html, document: parse(html) };
+}
+
+/** Follows one of the page's links through the provider and the callback; returns the callback's answer. */
+async function signInThroughLink(browser: Browser, link: URL): Promise<Response> {
+  const started = await browser.send(link.href);
+  expect(started.status).toBe(302);
+  const back = await authorize(started.headers.get("location") as string);
+  return browser.send(back);
+}
+
+function decodePayload(jwt: string): Record<string, unknown> {
+  return JSON.parse(new TextDecoder().decode(base64urlDecode(jwt.split(".")[1] as string) as Uint8Array)) as Record<string, unknown>;
+}
+
+describe("TST-0103: when the page shows", () => {
+  it("with one provider there is no page: the provider's start follows", async () => {
+    const world = await hubWorld();
+    const response = await sendHub(new Browser(world), authorizePath(await newAttempt()));
+    expect(response.status).toBe(302);
+    const start = locationOf(response);
+    expect(start.origin + start.pathname).toBe(`${world.config.publicUrl}/github/start`);
+    expect(response.headers.get("content-type")).toBeNull();
+  });
+
+  it("with two providers and no hub session the page names the client's origin and has a button for each, in configured order", async () => {
+    const { world } = await chooserWorld();
+    const { response, document } = await showPage(world, await newAttempt());
+    expect(response.headers.get("content-type")).toBe("text/html; charset=utf-8");
+    expect(document.querySelector("h1")?.textContent).toBe("Sign in to continue to");
+    expect(document.querySelector(".origin-text")?.textContent).toBe(CLIENT);
+    expect([...document.querySelectorAll("a.pbtn")].map((link) => link.textContent)).toEqual(["GContinue with GitHub", "GContinue with GitLab"]);
+    expect(providerLinks(document).map((link) => link.pathname)).toEqual([`${world.config.basePath}/github/start`, `${world.config.basePath}/gitlab/start`]);
+  });
+
+  it("a user signed in to the hub gets no page: a code at once", async () => {
+    const { world } = await chooserWorld();
+    const browser = new Browser(world);
+    const { document } = await showPage(world, await newAttempt(), browser);
+    const back = await signInThroughLink(browser, providerLinks(document)[0] as URL);
+    expect(back.status).toBe(303);
+    const attempt = await newAttempt();
+    expect(await codeFor(browser, attempt)).toMatch(/^[A-Za-z0-9_-]{43}$/);
+  });
+
+  it("with prompt=login and no hub session shows the page, whose links are a plain sign-in, not a rerun", async () => {
+    const { world } = await chooserWorld();
+    const { document } = await showPage(world, await newAttempt({ prompt: "login" }));
+    for (const link of providerLinks(document)) expect([...link.searchParams.keys()]).toEqual(["redirect"]);
+  });
+});
+
+describe("TST-0103: what the page carries", () => {
+  it("sends frame-ancestors 'none', no-referrer and no-store, and a policy of default-src 'none' that allows only its own stylesheet", async () => {
+    const { world } = await chooserWorld();
+    const { response, document } = await showPage(world, await newAttempt());
+    expect(response.headers.get("content-security-policy")).toBe("frame-ancestors 'none'");
+    expect(response.headers.get("referrer-policy")).toBe("no-referrer");
+    expect(response.headers.get("cache-control")).toBe("private, no-store");
+    // The policy is the first thing after the character set, before the title and the stylesheet.
+    const head = [...document.head.children].map((element) => element.outerHTML.slice(0, 40));
+    expect(head[0]).toBe('<meta charset="utf-8">');
+    const meta = document.head.children[1] as HTMLMetaElement;
+    expect(meta.getAttribute("http-equiv")).toBe("Content-Security-Policy");
+    const styles = document.querySelectorAll("style");
+    expect(styles).toHaveLength(1);
+    const digest = Buffer.from(await sha256(styles[0]?.textContent as string)).toString("base64");
+    expect(meta.getAttribute("content")).toBe(`default-src 'none'; style-src 'sha256-${digest}'; base-uri 'none'; form-action 'none'`);
+    expect(meta.getAttribute("content")).not.toContain("unsafe");
+  });
+
+  it("carries no script, no inline event handler, no style attribute, no form and no external resource of any kind", async () => {
+    const { world } = await chooserWorld();
+    const { html, document } = await showPage(world, await newAttempt());
+    expect(document.querySelectorAll("script, form, input, button, iframe, object, embed, img, link, base")).toHaveLength(0);
+    for (const element of document.querySelectorAll("*")) {
+      for (const attribute of element.getAttributeNames()) {
+        expect(attribute.startsWith("on"), attribute).toBe(false);
+        expect(["src", "srcset", "style", "action", "formaction", "background", "poster", "data"]).not.toContain(attribute);
+      }
+    }
+    const css = document.querySelector("style")?.textContent as string;
+    expect(css).not.toMatch(/url\(|@import|@font-face/i);
+    // The only URLs in the document are its links: the providers' starts on the hub, and Cancel to the site.
+    const hrefs = [...document.querySelectorAll("[href]")].map((element) => element.getAttribute("href") as string);
+    expect(hrefs).toHaveLength(3);
+    expect(html.match(/https?:\/\//g)?.length).toBe(
+      // The three links, the hub's origin in the title, and the client's origin's scheme on the page.
+      hrefs.length + 2,
+    );
+  });
+
+  it("has a real heading, the page language, a title naming the hub's origin, and the hub's own host by its mark", async () => {
+    const { world } = await chooserWorld();
+    const { document } = await showPage(world, await newAttempt());
+    const hub = new URL(world.config.publicUrl);
+    expect(document.documentElement.lang).toBe("en-GB");
+    expect(document.title).toBe(`Sign in · ${hub.origin}`);
+    expect(document.querySelectorAll("h1")).toHaveLength(1);
+    expect(document.querySelector("main")).not.toBeNull();
+    expect(document.querySelector(".lockup-host")?.textContent).toBe(hub.host);
+    expect(document.querySelector(".hub-foot code")?.textContent).toBe(hub.host);
+    for (const svg of document.querySelectorAll("svg")) expect(svg.getAttribute("aria-hidden")).toBe("true");
+  });
+
+  it("links each provider to exactly its start with the rebuilt authorize request as the redirect, which passes the redirect rule", async () => {
+    const { world } = await chooserWorld();
+    // An unknown parameter and a name or logo an app might send are not carried: the request is rebuilt from the
+    // checked values only.
+    const attempt = await newAttempt();
+    const { document } = await showPage(world, { ...attempt, params: { ...attempt.params, client_name: "Zq Evil", logo_uri: "https://evil.example.org/l.png" } });
+    const links = providerLinks(document);
+    expect(links).toHaveLength(2);
+    for (const [index, id] of ["github", "gitlab"].entries()) {
+      const link = links[index] as URL;
+      expect(link.origin + link.pathname).toBe(`${world.config.publicUrl}/${id}/start`);
+      expect([...link.searchParams.keys()]).toEqual(["redirect"]);
+      const redirect = link.searchParams.get("redirect") as string;
+      expect(redirect.startsWith(`${world.config.basePath}${AUTHORIZE}?`)).toBe(true);
+      expect(Object.fromEntries(new URL(redirect, ORIGIN).searchParams)).toEqual(attempt.params);
+      expect(validateRedirect(redirect, { config: world.config, relativeOnly: true })).toEqual({ target: redirect, fellBack: false });
+    }
+    expect(document.body.textContent).not.toContain("Zq Evil");
+    expect(document.documentElement.outerHTML).not.toContain("evil.example.org");
+  });
+
+  it("links Cancel to the validated redirect_uri with only error=access_denied and the state added", async () => {
+    const { world } = await chooserWorld();
+    const redirect = `${CLIENT}/auth/evo/callback?keep=1`;
+    const attempt = await newAttempt({ redirect_uri: redirect });
+    const { document } = await showPage(world, attempt);
+    const cancel = document.querySelector("a.cancel");
+    expect(cancel?.textContent).toBe("Cancel and go back");
+    const url = new URL(cancel?.getAttribute("href") as string);
+    expect(url.origin + url.pathname).toBe(`${CLIENT}/auth/evo/callback`);
+    expect([...url.searchParams]).toEqual([
+      ["keep", "1"],
+      ["error", "access_denied"],
+      ["state", attempt.state],
+    ]);
+  });
+
+  it("writes an origin holding characters that need escaping as text, with no element or attribute the site chose", async () => {
+    const { world } = await chooserWorld();
+    const client = `https://zq"onfocus='alert(1)'&b.example.com`;
+    const attempt = await newAttempt({ client_id: client, redirect_uri: `${client}/cb` });
+    const { html, document } = await showPage(world, attempt);
+    expect(new URL(client).origin).toBe(client);
+    expect(html).not.toContain(`zq"onfocus`);
+    expect(html).toContain("zq&#34;onfocus=&#39;alert(1)&#39;&#38;b.<wbr>example.<wbr>com");
+    expect(document.querySelector(".origin-text")?.textContent).toBe(client);
+    for (const element of document.querySelectorAll("*")) {
+      for (const attribute of element.getAttributeNames()) expect(attribute.startsWith("on"), attribute).toBe(false);
+    }
+    const tags = new Set([...document.querySelectorAll("*")].map((element) => element.localName));
+    expect([...tags].filter((tag) => !["html", "head", "meta", "title", "style", "body", "div", "main", "span", "svg", "path", "rect", "circle", "section", "h1", "p", "ul", "li", "a", "wbr", "footer", "code"].includes(tag))).toEqual([]);
+  });
+
+  it("breaks a long origin after its dots without changing its text", async () => {
+    const { world } = await chooserWorld();
+    const client = "https://a-rather-long-subdomain.example.com";
+    const { html, document } = await showPage(world, await newAttempt({ client_id: client, redirect_uri: `${client}/cb` }));
+    expect(html).toContain('<span class="origin-host">a-rather-long-subdomain.<wbr>example.<wbr>com</span>');
+    expect(document.querySelector(".origin-text")?.textContent).toBe(client);
+  });
+
+  it("marks a site on this computer, and only such a site", async () => {
+    const { world } = await chooserWorld();
+    const local = "http://localhost:3000";
+    const { document } = await showPage(world, await newAttempt({ client_id: local, redirect_uri: `${local}/cb` }));
+    expect(document.querySelector(".origin")?.classList.contains("origin-local")).toBe(true);
+    expect(document.querySelector(".origin-tag")?.textContent).toBe("This computer");
+    expect(document.querySelector(".origin-host")?.textContent).toBe("localhost");
+    expect(document.querySelector(".origin-port")?.textContent).toBe("3000");
+    const remote = (await showPage(world, await newAttempt())).document;
+    expect(remote.querySelector(".origin-local, .origin-tag")).toBeNull();
+  });
+});
+
+describe("TST-0103: after the page", () => {
+  for (const [index, id] of [
+    [0, "github"],
+    [1, "gitlab"],
+  ] as const) {
+    it(`picking ${id} signs in at the hub and returns a code at once, with no consent step, that the token route accepts`, async () => {
+      const { world } = await chooserWorld();
+      const browser = new Browser(world);
+      const attempt = await newAttempt();
+      const { document } = await showPage(world, attempt, browser);
+      const back = await signInThroughLink(browser, providerLinks(document)[index] as URL);
+      expect(back.status).toBe(303);
+      const answer = await follow(browser, back);
+      expect(answer.status).toBe(303);
+      const location = locationOf(answer);
+      expect(location.origin + location.pathname).toBe(REDIRECT);
+      expect(location.searchParams.get("state")).toBe(attempt.state);
+      const code = location.searchParams.get("code") as string;
+      const token = await exchange(world, goodForm(code, attempt));
+      expect(token.status).toBe(200);
+      const [account] = world.adapter.dump("accounts");
+      expect(account?.provider).toBe(id);
+    });
+  }
+});
+
+describe("TST-0103: the refused-site page", () => {
+  it("is the same bytes whatever the refused request held, and quotes none of it", async () => {
+    const { world } = await chooserWorld();
+    const requests = [
+      { client_id: "https://evil.example.org", redirect_uri: "https://evil.example.org/cb" },
+      { redirect_uri: "https://evil.example.org/auth/evo/callback" },
+      { client_id: null },
+      { client_id: "https://zq\"<script>.example.org", redirect_uri: "https://zq\"<script>.example.org/cb" },
+      { client_id: `${CLIENT}/path`, state: "zq-state-sentinel" },
+    ];
+    const bodies: string[] = [];
+    for (const overrides of requests) {
+      const attempt = await newAttempt(overrides);
+      const body = await expectRefusedPage(world, await sendHub(new Browser(world), authorizePath(attempt)));
+      for (const name of ["client_id", "redirect_uri", "state", "nonce", "code_challenge"]) {
+        const value = attempt.params[name];
+        if (value !== undefined) expect(body.includes(value), name).toBe(false);
+      }
+      bodies.push(body);
+    }
+    expect(new Set(bodies).size).toBe(1);
+    expect(bodies[0]).toBe(await refusedPage(world.config.publicUrl));
+  });
+
+  it("has the error code invalid_request, no button, no link and no form, and the same policy", async () => {
+    const { world } = await chooserWorld();
+    const response = await sendHub(new Browser(world), authorizePath(await newAttempt({ client_id: "https://evil.example.org" })));
+    const document = parse(await expectRefusedPage(world, response));
+    expect(document.querySelector("h1")?.textContent).toBe("Sign-in refused");
+    expect(document.querySelector(".refused-foot code")?.textContent).toBe("invalid_request");
+    expect(document.querySelectorAll("a, button, form, script, input")).toHaveLength(0);
+    expect(document.title).toBe(`Sign-in refused · ${new URL(world.config.publicUrl).origin}`);
+    expect(document.head.children[1]?.getAttribute("content")).toMatch(/^default-src 'none'; style-src 'sha256-[A-Za-z0-9+/]{43}='; base-uri 'none'; form-action 'none'$/);
+  });
+});
+
+describe("TST-0103: a rerun with more than one provider", () => {
+  /** Signs a browser in to the hub through the page's link at `index`; returns the browser. */
+  async function signedInThrough(world: World, index: number): Promise<Browser> {
+    const browser = new Browser(world);
+    const { document } = await showPage(world, await newAttempt(), browser);
+    expect((await signInThroughLink(browser, providerLinks(document)[index] as URL)).status).toBe(303);
+    return browser;
+  }
+
+  it("goes to the provider of the user's primary account, not the first configured, and shows no page", async () => {
+    const { world } = await chooserWorld();
+    const browser = await signedInThrough(world, 1);
+    world.clock.advance(120 * SECOND);
+    const rerunAt = world.clock.now();
+    const attempt = await newAttempt({ prompt: "login" });
+    const toReverify = await sendHub(browser, authorizePath(attempt));
+    expect(toReverify.status).toBe(302);
+    const start = locationOf(toReverify);
+    expect(start.origin + start.pathname).toBe(`${world.config.publicUrl}/gitlab/start`);
+    expect(start.searchParams.get("intent")).toBe("reverify");
+    const reverified = await signInThroughLink(browser, start);
+    expect(reverified.status).toBe(303);
+    const answer = await follow(browser, reverified);
+    const code = locationOf(answer).searchParams.get("code") as string;
+    const token = await exchange(world, goodForm(code, attempt));
+    const { id_token: idToken } = (await token.json()) as { id_token: string };
+    expect(decodePayload(idToken)["auth_time"]).toBe(Math.floor(rerunAt / 1000));
+  });
+
+  it("stays with the earliest-linked account's provider after another provider's account is linked", async () => {
+    const { world } = await chooserWorld();
+    const browser = await signedInThrough(world, 1);
+    // A second account, at the first provider configured, linked later to the same user.
+    world.clock.advance(SECOND);
+    const [user] = world.adapter.dump("users");
+    await world.adapter.transact(async (tx) => {
+      await tx.insert("accounts", { userId: user?._id as string, provider: "github", providerUserId: "101", login: "ada", linkedAt: tx.now() });
+    });
+    expect(world.adapter.dump("accounts").map((row) => row.provider)).toEqual(["gitlab", "github"]);
+    const toReverify = await sendHub(browser, authorizePath(await newAttempt({ max_age: "0" })));
+    expect(locationOf(toReverify).pathname).toBe(`${world.config.basePath}/gitlab/start`);
+  });
+
+  it("is not satisfied by signing in as another account at that provider: auth_time stays the first sign-in", async () => {
+    const { world, gitlab } = await chooserWorld();
+    const signedInAt = world.clock.now();
+    const browser = await signedInThrough(world, 1);
+    world.clock.advance(120 * SECOND);
+    const attempt = await newAttempt({ prompt: "login" });
+    const toReverify = await sendHub(browser, authorizePath(attempt));
+    gitlab.setProfile({ id: 303, login: "mallory", name: "mallory" });
+    const back = await signInThroughLink(browser, locationOf(toReverify));
+    expect(back.status).toBe(303);
+    const answer = await follow(browser, back);
+    const code = locationOf(answer).searchParams.get("code") as string;
+    const token = await exchange(world, goodForm(code, attempt));
+    const { id_token: idToken } = (await token.json()) as { id_token: string };
+    expect(decodePayload(idToken)["auth_time"]).toBe(Math.floor(signedInAt / 1000));
+    expect(world.adapter.dump("accounts").map((row) => row.providerUserId)).toEqual(["202"]);
+  });
+
+  it("is refused on the hub when the hub no longer lists the provider of the user's primary account", async () => {
+    const { world } = await chooserWorld();
+    const direct = await signInDirect(world);
+    await world.adapter.transact(async (tx) => {
+      await tx.insert("accounts", { userId: direct.userId, provider: "acme", providerUserId: "1", login: "zq", linkedAt: tx.now() });
+    });
+    const response = await sendHub(new Browser(world), authorizePath(await newAttempt({ prompt: "login" })), {
+      cookie: cookieHeader(world, direct.uat, [direct.first.value]),
+    });
+    expectShownOnHub(world, response, "oauth_failed");
+  });
+});

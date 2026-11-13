@@ -301,8 +301,8 @@ Every setting appears once, in the order the definition lists it.
 
 - Type: `boolean`
 - Default: `false`
-- Limits: true or false; true needs exactly one provider in providers, an appId that is not a URL origin, such as my-hub, and a publicUrl whose host does not end in a dot
-- Description: Hub mode: this deployment also becomes a small OpenID provider that other Evo Auth apps sign in through, so each sign-in provider is set up once. Off by default, and with it off nothing changes. With it on, `appId` must be set to a name that is not a URL origin, so the hub's own access tokens and the id_tokens it gives apps never share an audience, `providers` must list exactly one provider until the hub's sign-in chooser page exists, and the host of `publicUrl` must not end in a dot, so the hub's own origin has one spelling. It adds the routes `GET {basePath}/oidc/authorize`, `POST {basePath}/oidc/token` and `GET {basePath}/.well-known/openid-configuration`.
+- Limits: true or false; true needs an appId that is not a URL origin, such as my-hub, and a publicUrl whose host does not end in a dot
+- Description: Hub mode: this deployment also becomes a small OpenID provider that other Evo Auth apps sign in through, so each sign-in provider is set up once. Off by default, and with it off nothing changes. With it on, `appId` must be set to a name that is not a URL origin, so the hub's own access tokens and the id_tokens it gives apps never share an audience, and the host of `publicUrl` must not end in a dot, so the hub's own origin has one spelling. With more than one provider in `providers`, a person signing in at the hub picks one on the hub's sign-in page. It adds the routes `GET {basePath}/oidc/authorize`, `POST {basePath}/oidc/token` and `GET {basePath}/.well-known/openid-configuration`.
 
 #### `hub.allowedClients`
 

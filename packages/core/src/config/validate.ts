@@ -553,17 +553,14 @@ export function checkConfig(input: unknown): ConfigCheck {
     });
   }
 
-  // Hub mode (ARC-0050). Until the hub's sign-in chooser page exists it serves exactly one provider. Its appId, the
-  // audience of its own access tokens, must not be an origin, because the id_tokens it gives apps carry a client's
+  // Hub mode (ARC-0050). It serves any number of providers: with more than one, a person signing in at the hub picks
+  // one on the hub's sign-in page (ARC-0055). Its appId, the audience of its own access tokens, must not be an origin, because the id_tokens it gives apps carry a client's
   // origin as their audience, and the two must never meet; appId defaults to the origin of publicUrl, so a hub sets it.
   // Its publicUrl's host must not end in a dot: the client rule compares a client with the hub's own origin exactly,
   // and a dotted spelling of that origin would let the undotted one through (review 12 section 10).
   if (resolved.get("hub.enabled") === true) {
     if (publicUrl !== undefined && publicUrl.hostname.endsWith(".")) {
       issues.push({ setting: "publicUrl", problem: "must not have a host ending in a dot while hub.enabled is true; write the host without the final dot" });
-    }
-    if (Array.isArray(providers) && providers.length > 1) {
-      issues.push({ setting: "hub.enabled", problem: "allows exactly one provider in providers until the hub's sign-in chooser page exists" });
     }
     const appId = resolved.get("appId");
     if (typeof appId === "string" && isUrlOrigin(appId)) {

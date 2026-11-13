@@ -1,7 +1,7 @@
-// trace: BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0029 BRN-0031 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 BRN-0067 BRN-0068 BRN-0069 BRN-0070 BRN-0071 BRN-0072 BRN-0073 BRN-0074 BRN-0075 BRN-0076 BRN-0077 BRN-0082 BRN-0083 BRN-0084 REQ-0105 REQ-0106 REQ-0111 REQ-0112 TST-0100
+// trace: BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0029 BRN-0031 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 BRN-0067 BRN-0068 BRN-0069 BRN-0070 BRN-0071 BRN-0072 BRN-0073 BRN-0074 BRN-0075 BRN-0076 BRN-0077 BRN-0082 BRN-0083 BRN-0084 REQ-0105 REQ-0106 REQ-0111 REQ-0112 REQ-0113 TST-0100 TST-0103
 // TST-0100, the hub's routes: authorize, token and discovery through auth.handler on the in-memory adapter, with the
 // fake GitHub as the hub's provider. Hub mode off answers 404 on the three paths; the discovery document lists what
-// evoHub() expects; refusals before the redirect is validated are shown on the hub and later ones go to redirect_uri
+// evoHub() expects; refusals before the redirect is validated are the hub's refused-site page and later ones go to redirect_uri
 // with the state; a sign-in, a ban and a rerun go through the hub's own sign-in; a code is single use, short-lived and
 // bound to the client, the exact redirect_uri and the PKCE verifier; the buckets count refusals only; the token route's
 // Origin rule; and frame-ancestors 'none' on every response of the three paths.
@@ -23,6 +23,7 @@ import {
   codeFor,
   exchange,
   expectHubHeaders,
+  expectRefusedPage,
   expectSentToClient,
   expectShownOnHub,
   follow,
@@ -108,7 +109,7 @@ describe("TST-0100: the discovery document", () => {
   });
 });
 
-describe("TST-0100: authorize, refusals before the redirect is validated are shown on the hub", () => {
+describe("TST-0100, TST-0103: authorize, refusals before the redirect is validated are the refused-site page", () => {
   const cases: readonly (readonly [string, Record<string, string | null>])[] = [
     ["a client off the list", { client_id: "https://evil.example.org", redirect_uri: "https://evil.example.org/cb" }],
     ["a redirect_uri off the client's origin", { redirect_uri: "https://evil.example.org/auth/evo/callback" }],
@@ -118,24 +119,26 @@ describe("TST-0100: authorize, refusals before the redirect is validated are sho
     ["a client_id whose host ends in a dot", { client_id: `${CLIENT}.`, redirect_uri: "https://notes.example.net./auth/evo/callback" }],
   ];
   for (const [what, overrides] of cases) {
-    it(`refuses ${what} on the hub with invalid_request, quoting nothing and never redirecting to the site`, async () => {
+    it(`refuses ${what} with the refused-site page, quoting nothing and never redirecting to the site`, async () => {
       const world = await hubWorld();
       const attempt = await newAttempt(overrides);
       const response = await sendHub(new Browser(world), authorizePath(attempt));
-      expectShownOnHub(world, response, "invalid_request");
-      const location = response.headers.get("location") as string;
-      // The hub's sign-in page is on the hub's own origin, so that origin, offered as a client, is no quotation.
-      const quoted = Object.values(attempt.params).filter((value) => !value.startsWith(ORIGIN));
-      for (const value of quoted) expect(location.includes(value), "the refusal quotes the request").toBe(false);
+      const body = await expectRefusedPage(world, response);
+      // The page is the same constant whatever the request held. Its words include fixed values such as "code", so the
+      // values looked for are the request's own; the page names the hub's own origin, which offered as a client is no
+      // quotation.
+      const own = ["client_id", "redirect_uri", "state", "nonce", "code_challenge"].map((name) => attempt.params[name]);
+      const quoted = own.filter((value): value is string => value !== undefined && !value.startsWith(ORIGIN));
+      for (const value of quoted) expect(body.includes(value), "the refusal quotes the request").toBe(false);
       expect(operations(world)).toEqual(["hitRateLimit"]);
     });
   }
 
-  it("refuses a repeated client_id on the hub", async () => {
+  it("refuses a repeated client_id with the refused-site page", async () => {
     const world = await hubWorld();
     const attempt = await newAttempt();
     const response = await sendHub(new Browser(world), authorizePath(attempt, `&client_id=${encodeURIComponent(OTHER_CLIENT)}`));
-    expectShownOnHub(world, response, "invalid_request");
+    await expectRefusedPage(world, response);
   });
 
   it("makes no storage call but the refusal's one hit before the client rule passes", async () => {
@@ -475,7 +478,7 @@ describe("TST-0100: the authorize and token buckets count refusals only", () => 
   it("after 20 refusals from one address in 600 s, the next authorize is rate_limited on the hub, even a good one", async () => {
     const { world, browser } = await signedIn();
     const off = await newAttempt({ client_id: "https://evil.example.org", redirect_uri: "https://evil.example.org/cb" });
-    for (let n = 0; n < 20; n += 1) expectShownOnHub(world, await sendHub(browser, authorizePath(off)), "invalid_request");
+    for (let n = 0; n < 20; n += 1) await expectRefusedPage(world, await sendHub(browser, authorizePath(off)));
     const limited = await sendHub(browser, authorizePath(await newAttempt()));
     expectShownOnHub(world, limited, "rate_limited");
     expect(limited.headers.get("retry-after")).toMatch(/^[1-9][0-9]*$/);

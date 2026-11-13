@@ -1,4 +1,4 @@
-// trace: BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0029 BRN-0031 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 BRN-0067 BRN-0068 BRN-0069 BRN-0070 BRN-0071 BRN-0072 BRN-0073 BRN-0074 BRN-0075 BRN-0076 BRN-0077 BRN-0082 BRN-0083 BRN-0084 REQ-0105 REQ-0106 REQ-0108 REQ-0111 REQ-0112 TST-0100 TST-0101
+// trace: BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0029 BRN-0031 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 BRN-0067 BRN-0068 BRN-0069 BRN-0070 BRN-0071 BRN-0072 BRN-0073 BRN-0074 BRN-0075 BRN-0076 BRN-0077 BRN-0082 BRN-0083 BRN-0084 REQ-0105 REQ-0106 REQ-0108 REQ-0111 REQ-0112 REQ-0113 TST-0100 TST-0101 TST-0103
 // Shared support for the hub's route tests: a hub world (the handler tests' world with hub mode on, an appId that is not
 // an origin and two allowed clients), an authorize request built from its parameters, a token request, the hub's
 // session made through its own sign-in, and a fetch that answers the hub's published URLs from the world's handler,
@@ -7,6 +7,7 @@
 
 import { expect, vi } from "vitest";
 import { codeChallengeS256, newCodeVerifier, newNonce, newState } from "../../src/crypto/index.js";
+import { refusedPage } from "../../src/hub/page.js";
 import { type Browser, ORIGIN, type World, type WorldOptions, authorize, createWorld, request } from "../handler/support.js";
 
 export const CLIENT = "https://notes.example.net";
@@ -87,6 +88,19 @@ export function expectShownOnHub(world: World, response: Response, error: string
   expect(location.origin).toBe(new URL(world.config.publicUrl).origin);
   expect(location.pathname).toBe(world.config.signInUrl);
   expect([...location.searchParams]).toEqual([["error", error]]);
+}
+
+/**
+ * The refused-site page (ARC-0055): a 400 HTML document with no-store, exactly the hub's refused page, whatever the
+ * request held; never a redirect.
+ */
+export async function expectRefusedPage(world: World, response: Response): Promise<string> {
+  expect(response.status).toBe(400);
+  expect(response.headers.get("content-type")).toBe("text/html; charset=utf-8");
+  expect(response.headers.get("location")).toBeNull();
+  const body = await response.text();
+  expect(body).toBe(await refusedPage(world.config.publicUrl));
+  return body;
 }
 
 /** The refusal sent to the client: a 303 to the redirect_uri with error=invalid_request and the state, when given. */
