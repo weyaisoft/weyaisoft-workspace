@@ -34,12 +34,15 @@ export interface ReplacedSession {
 
 /**
  * An auth event as a flow gives it to recordEvent; `at` and `expiresAt` are set by the writer from the time and the
- * retention setting. It has no sessionId: an event that names a session is written with its session row.
+ * retention setting. It has no sessionId: an event that names a session is written with its session row. `provider`
+ * and `providerUserId` name the provider account of an account_linked or account_unlinked event, and only those.
  */
 export interface AuthEventInput {
   readonly type: AuthEventType;
   readonly userId?: string;
   readonly reason?: RevokeReason;
+  readonly provider?: string;
+  readonly providerUserId?: string;
 }
 
 /** A session as a signed-in user may see it: no nonce hash, no revocation detail. */
@@ -61,8 +64,11 @@ export interface SelfUser {
   readonly publicMetadata: Metadata;
 }
 
-/** One linked account as /me lists it: three members of the accounts record, no provider user id. */
-export type SelfAccount = Readonly<Pick<AccountFields, "provider" | "login" | "linkedAt">>;
+/**
+ * One linked account as /me lists it: four members of the accounts record. providerUserId names the account to unlink
+ * (ARC-0048); no email and no lowercase search form.
+ */
+export type SelfAccount = Readonly<Pick<AccountFields, "provider" | "providerUserId" | "login" | "linkedAt">>;
 
 /**
  * What the signing pipeline needs after a commit (ARC-0034 step 2): the session id and generation the new token
@@ -100,6 +106,21 @@ export type SignOutOutcome = { readonly outcome: "signed_out" } | { readonly out
 export type ReverifyStartOutcome = { readonly outcome: "accepted" } | { readonly outcome: "reuse" } | { readonly outcome: "refused" };
 
 export type ReverifyOutcome = { readonly outcome: "reverified" } | { readonly outcome: "refused" };
+
+/**
+ * linkAccount's answer (ARC-0048). `linked`: the account row was inserted for the session's user. `unchanged`: the user
+ * already holds this account, so nothing was written. `refused`: anything else, with nothing written.
+ */
+export type LinkAccountOutcome = { readonly outcome: "linked" } | { readonly outcome: "unchanged" } | { readonly outcome: "refused" };
+
+/**
+ * unlinkAccount's answer (ARC-0048). `unlinked`: the row is deleted. `not_found`: no such account, or another user's.
+ * `last_account`: it is the user's only account, so nothing was written.
+ */
+export type UnlinkAccountOutcome =
+  | { readonly outcome: "unlinked" }
+  | { readonly outcome: "not_found" }
+  | { readonly outcome: "last_account" };
 
 /**
  * `revoked`: the session was live and is now revoked. `already_ended`: the session was not live (revoked, expired, or
@@ -218,7 +239,10 @@ export interface AdminUserView {
     readonly bannedAt: number | null;
     readonly publicMetadata: Metadata;
   };
-  readonly accounts: readonly (SelfAccount & { readonly email?: string; readonly emailVerified: boolean })[];
+  readonly accounts: readonly (Readonly<Pick<AccountFields, "provider" | "login" | "linkedAt">> & {
+    readonly email?: string;
+    readonly emailVerified: boolean;
+  })[];
 }
 
 /** One live session as the admin sees it. */
@@ -248,6 +272,8 @@ export interface AdminEventEntry {
   readonly sessionId?: string;
   readonly reason?: RevokeReason;
   readonly actorUserId?: string;
+  readonly provider?: string;
+  readonly providerUserId?: string;
 }
 
 /** A name on an events page: the user's id, displayName and the primary account's login when there is one. */
@@ -301,6 +327,14 @@ export interface Operations {
   revokeSession(tx: Transaction, sessionId: string, reason: RevokeReason, actorUserId?: string): Promise<RevokeSessionOutcome>;
   revokeAllSessions(tx: Transaction, userId: string, actorUserId?: string): Promise<RevokeAllSessionsOutcome>;
   reverify(tx: Transaction, sessionId: string, account: ProviderAccount): Promise<ReverifyOutcome>;
+  /**
+   * The link callback's change (ARC-0048): links the profile's provider account to the user of `sessionId`, the
+   * session sealed in the attempt. `maxAgeSeconds` is reverification.maxAgeSeconds, the window the session's
+   * lastVerifiedAt must still be within.
+   */
+  linkAccount(tx: Transaction, sessionId: string, profile: SignInProfile, maxAgeSeconds: number): Promise<LinkAccountOutcome>;
+  /** POST /account/unlink's change (ARC-0048): removes one of the user's accounts while another remains. */
+  unlinkAccount(tx: Transaction, userId: string, account: ProviderAccount): Promise<UnlinkAccountOutcome>;
   banUser(tx: Transaction, userId: string, actorUserId?: string): Promise<BanUserOutcome>;
   unbanUser(tx: Transaction, userId: string, actorUserId?: string): Promise<UnbanUserOutcome>;
   setPublicMetadata(tx: Transaction, userId: string, metadata: Metadata): Promise<SetMetadataOutcome>;
@@ -362,6 +396,8 @@ export const OPERATION_NAMES = Object.freeze([
   "adminGetUser",
   "adminListSessions",
   "adminListEvents",
+  "linkAccount",
+  "unlinkAccount",
 ] as const satisfies readonly OperationName[]);
 
 // Compile-time check that OPERATION_NAMES lists every operation: this fails to compile if one is missing.

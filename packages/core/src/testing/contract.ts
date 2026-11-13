@@ -173,6 +173,8 @@ const PROBES: Readonly<Partial<Record<OperationName, Probe>>> = {
   adminGetUser: (a) => a.adminGetUser("users:0"),
   adminListSessions: (a) => a.adminListSessions("users:0"),
   adminListEvents: (a) => a.adminListEvents({ userId: null, cursor: null }),
+  linkAccount: (a) => a.linkAccount(newSessionId(), profile(), 600),
+  unlinkAccount: (a) => a.unlinkAccount("users:0", { provider: "github", providerUserId: newNonce() }),
 };
 
 /** A sweep's outcome as its members in a fixed order, since an adapter may hand back an object with its keys reordered. */
@@ -654,6 +656,146 @@ export function runStorageContract(
       same(await email(), "first@example.com", "users.email after a sign-in through the later account");
       await signIn(adapter, { ...primary, email: "changed@example.com" });
       same(await email(), "changed@example.com", "users.email after a sign-in through the primary account");
+    });
+
+    // Explicit linking and unlinking (ARC-0048, REQ-0096, TST-0093): never by email, one account per provider per user.
+    const LINK_FLOWS: readonly OperationName[] = [...SIGN_IN_FLOWS, "reverify", "linkAccount", "checkSession"];
+    const LINK_WINDOW_SECONDS = 600;
+
+    /** Every table's rows, for the cases that check an operation wrote nothing. */
+    const everything = async (adapter: StorageContractAdapter): Promise<string> =>
+      JSON.stringify(await Promise.all(TABLE_NAMES.map((table) => rows(adapter, table))));
+
+    /** Signs a user in and reverifies the session through the account it signed in with, as the reverify callback does. */
+    async function verifiedUser(adapter: StorageContractAdapter, who: SignInProfile = profile()): Promise<SignedIn> {
+      const signed = await signIn(adapter, who);
+      const outcome = await adapter.reverify(signed.sessionId, { provider: who.provider, providerUserId: who.providerUserId });
+      same(outcome.outcome, "reverified", "reverify of the session's own account");
+      return signed;
+    }
+
+    const lastVerifiedAt = async (adapter: StorageContractAdapter, sessionId: string): Promise<number | undefined> => {
+      const check = await adapter.checkSession(sessionId);
+      return check.outcome === "live" ? check.session.lastVerifiedAt : undefined;
+    };
+
+    contractCase("linkAccount links an account to a freshly reverified session's user, records account_linked with no session id, and clears lastVerifiedAt", LINK_FLOWS, async () => {
+      const adapter = createAdapter({});
+      const a = await verifiedUser(adapter);
+      const sessionsBefore = JSON.stringify(await rows(adapter, "sessions"));
+      const second = { ...profile(), provider: "other", login: "Second-Login", email: "Second@Example.com", emailVerified: true };
+      same(await adapter.linkAccount(a.sessionId, second, LINK_WINDOW_SECONDS), { outcome: "linked" }, "the link");
+      const accounts = (await rows(adapter, "accounts")).filter((row) => row.userId === a.userId);
+      same(accounts.map((row) => [row.provider, row.providerUserId]), [["github", accounts[0]?.providerUserId], ["other", second.providerUserId]], "the user's accounts");
+      const linked = accounts[1];
+      same([linked?.login, linked?.loginLower, linked?.email, linked?.emailLower, linked?.emailVerified], ["Second-Login", "second-login", "Second@Example.com", "second@example.com", true], "the linked account's fields");
+      const events = (await rows(adapter, "authEvents")).filter((row) => row.type === "account_linked");
+      same(events.map((row) => [row.userId, row.provider, row.providerUserId, row.sessionId]), [[a.userId, "other", second.providerUserId, undefined]], "the account_linked events");
+      same(await lastVerifiedAt(adapter, a.sessionId), undefined, "lastVerifiedAt after the link");
+      // Only lastVerifiedAt changed on the session row: no session was created, rotated or revoked.
+      const after = (await rows(adapter, "sessions")).map(({ lastVerifiedAt: _dropped, ...rest }) => rest);
+      const before = (JSON.parse(sessionsBefore) as Doc<"sessions">[]).map(({ lastVerifiedAt: _dropped, ...rest }) => rest);
+      same(after, before, "the session rows apart from lastVerifiedAt");
+      const throughSecond = await signIn(adapter, second);
+      same(throughSecond.userId, a.userId, "the user a sign-in through the linked account reaches");
+      same((await rows(adapter, "users")).length, 1, "users after signing in through both accounts");
+    });
+
+    contractCase("linkAccount refuses, writing nothing, without a fresh reverification, after one link has used it, for a stale one, and for an ended session", LINK_FLOWS, async () => {
+      const adapter = createAdapter({});
+      const fresh = await signIn(adapter);
+      let snapshot = await everything(adapter);
+      same(await adapter.linkAccount(fresh.sessionId, { ...profile(), provider: "other" }, LINK_WINDOW_SECONDS), { outcome: "refused" }, "a link from a session never reverified");
+      same(await everything(adapter), snapshot, "the tables after that refusal");
+
+      const a = await verifiedUser(adapter);
+      same(await adapter.linkAccount(a.sessionId, { ...profile(), provider: "other" }, LINK_WINDOW_SECONDS), { outcome: "linked" }, "the first link");
+      snapshot = await everything(adapter);
+      same(await adapter.linkAccount(a.sessionId, { ...profile(), provider: "third" }, LINK_WINDOW_SECONDS), { outcome: "refused" }, "a second link on the same reverification");
+      same(await everything(adapter), snapshot, "the tables after the second link");
+
+      const b = await verifiedUser(adapter);
+      adapter.clock.advance(LINK_WINDOW_SECONDS * 1000 + 1);
+      snapshot = await everything(adapter);
+      same(await adapter.linkAccount(b.sessionId, { ...profile(), provider: "other" }, LINK_WINDOW_SECONDS), { outcome: "refused" }, "a link one millisecond after the window");
+      same(await everything(adapter), snapshot, "the tables after the stale link");
+
+      const c = await verifiedUser(adapter);
+      await adapter.revokeSession(c.sessionId, "self");
+      snapshot = await everything(adapter);
+      same(await adapter.linkAccount(c.sessionId, { ...profile(), provider: "other" }, LINK_WINDOW_SECONDS), { outcome: "refused" }, "a link whose sealed session has ended");
+      same(await everything(adapter), snapshot, "the tables after the ended session's link");
+    });
+
+    contractCase("linkAccount refuses, writing nothing, for a banned user's session", [...LINK_FLOWS, "banUser"], async () => {
+      const adapter = createAdapter({});
+      const a = await verifiedUser(adapter);
+      await adapter.banUser(a.userId);
+      const snapshot = await everything(adapter);
+      same(await adapter.linkAccount(a.sessionId, { ...profile(), provider: "other" }, LINK_WINDOW_SECONDS), { outcome: "refused" }, "a link from a banned user's session");
+      same(await everything(adapter), snapshot, "the tables after the banned user's link");
+    });
+
+    contractCase("linkAccount refuses another user's account and a second account at one provider, and an account the user holds changes nothing", LINK_FLOWS, async () => {
+      const adapter = createAdapter({});
+      const ownerOfB = profile();
+      const b = await signIn(adapter, ownerOfB);
+      const a = await verifiedUser(adapter);
+      let snapshot = await everything(adapter);
+      same(await adapter.linkAccount(a.sessionId, ownerOfB, LINK_WINDOW_SECONDS), { outcome: "refused" }, "a link to user B's account");
+      same(await everything(adapter), snapshot, "the tables after the link to B's account");
+      same((await rows(adapter, "accounts")).find((row) => row.providerUserId === ownerOfB.providerUserId)?.userId, b.userId, "the owner of B's account");
+
+      same(await adapter.linkAccount(a.sessionId, profile(), LINK_WINDOW_SECONDS), { outcome: "refused" }, "a second github account for user A");
+      same(await everything(adapter), snapshot, "the tables after the second account at one provider");
+
+      const [own] = (await rows(adapter, "accounts")).filter((row) => row.userId === a.userId);
+      same(await adapter.linkAccount(a.sessionId, { ...profile(), providerUserId: own?.providerUserId ?? "" }, LINK_WINDOW_SECONDS), { outcome: "unchanged" }, "a link to the account A holds");
+      same(await everything(adapter), snapshot, "the tables after the link to A's own account");
+    });
+
+    contractCase("unlinkAccount removes one of two accounts, recomputes users.email from the earliest remaining, and refuses the last, a missing and another user's account", [...LINK_FLOWS, "unlinkAccount"], async () => {
+      const adapter = createAdapter({});
+      const first = { ...profile(), email: "first@example.com" };
+      const a = await verifiedUser(adapter, first);
+      const second = { ...profile(), provider: "other", email: "second@example.com" };
+      same(await adapter.linkAccount(a.sessionId, second, LINK_WINDOW_SECONDS), { outcome: "linked" }, "the link");
+      const b = await signIn(adapter);
+      const bAccount = (await rows(adapter, "accounts")).find((row) => row.userId === b.userId);
+
+      let snapshot = await everything(adapter);
+      same(await adapter.unlinkAccount(a.userId, { provider: bAccount?.provider ?? "", providerUserId: bAccount?.providerUserId ?? "" }), { outcome: "not_found" }, "unlinking B's account from A");
+      same(await adapter.unlinkAccount(a.userId, { provider: "github", providerUserId: newNonce() }), { outcome: "not_found" }, "unlinking a missing account");
+      same(await everything(adapter), snapshot, "the tables after the two not_found answers");
+
+      same(await adapter.unlinkAccount(a.userId, { provider: first.provider, providerUserId: first.providerUserId }), { outcome: "unlinked" }, "unlinking the primary account");
+      same((await adapter.getUser(a.userId))?.email, "second@example.com", "users.email after the primary account is unlinked");
+      same((await rows(adapter, "accounts")).filter((row) => row.userId === a.userId).map((row) => row.provider), ["other"], "A's accounts after the unlink");
+      const events = (await rows(adapter, "authEvents")).filter((row) => row.type === "account_unlinked");
+      same(events.map((row) => [row.userId, row.provider, row.providerUserId, row.sessionId]), [[a.userId, "github", first.providerUserId, undefined]], "the account_unlinked events");
+
+      snapshot = await everything(adapter);
+      same(await adapter.unlinkAccount(a.userId, { provider: second.provider, providerUserId: second.providerUserId }), { outcome: "last_account" }, "unlinking the last account");
+      same(await everything(adapter), snapshot, "the tables after the last account's refusal");
+    });
+
+    contractCase("the admin's event list shows account_linked and account_unlinked with provider and providerUserId", [...LINK_FLOWS, "unlinkAccount", "adminListEvents"], async () => {
+      const adapter = createAdapter({});
+      const a = await verifiedUser(adapter);
+      const second = { ...profile(), provider: "other" };
+      await adapter.linkAccount(a.sessionId, second, LINK_WINDOW_SECONDS);
+      await adapter.unlinkAccount(a.userId, { provider: second.provider, providerUserId: second.providerUserId });
+      const page = await adapter.adminListEvents({ userId: a.userId, cursor: null });
+      check(page.outcome === "page", "adminListEvents gave no page");
+      const shown = page.events.filter((event) => event.type === "account_linked" || event.type === "account_unlinked");
+      same(
+        shown.map((event) => [event.type, event.userId, event.provider, event.providerUserId, "sessionId" in event]).sort(),
+        [
+          ["account_linked", a.userId, "other", second.providerUserId, false],
+          ["account_unlinked", a.userId, "other", second.providerUserId, false],
+        ],
+        "the link events on the admin's page",
+      );
     });
 
     contractCase("sign-in refuses a session id that already exists", SIGN_IN_FLOWS, async () => {

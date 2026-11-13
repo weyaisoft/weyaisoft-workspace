@@ -12,6 +12,8 @@ import { useIdentityResource } from "./resource.js";
 /** A linked sign-in account, as GET /me lists it. */
 export interface UserAccount {
   readonly provider: string;
+  /** The account's id at the provider: what POST /account/unlink names it by (ARC-0048). */
+  readonly providerUserId: string;
   readonly login: string;
   /** Milliseconds since the epoch. */
   readonly linkedAt: number;
@@ -54,8 +56,16 @@ function parseProfile(body: unknown, userId: string): Profile | null {
   if (id !== userId || !isRecord(publicMetadata) || !isNumber(createdAt)) return null;
   const accounts: UserAccount[] = [];
   for (const entry of body.accounts as unknown[]) {
-    if (!isRecord(entry) || typeof entry.provider !== "string" || typeof entry.login !== "string" || !isNumber(entry.linkedAt)) return null;
-    accounts.push(Object.freeze({ provider: entry.provider, login: entry.login, linkedAt: entry.linkedAt }));
+    if (
+      !isRecord(entry) ||
+      typeof entry.provider !== "string" ||
+      typeof entry.providerUserId !== "string" ||
+      typeof entry.login !== "string" ||
+      !isNumber(entry.linkedAt)
+    ) {
+      return null;
+    }
+    accounts.push(Object.freeze({ provider: entry.provider, providerUserId: entry.providerUserId, login: entry.login, linkedAt: entry.linkedAt }));
   }
   return { publicMetadata, accounts: Object.freeze(accounts), createdAt };
 }

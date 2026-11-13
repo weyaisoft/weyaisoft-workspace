@@ -48,6 +48,8 @@ export interface ApiCall {
   readonly method: string;
   readonly path: string;
   readonly authorization: string | undefined;
+  /** The request body as sent, when there is one. */
+  readonly body?: string;
 }
 
 /** The routes under CONFIG.basePath, each answering from its own queue. A request with nothing queued is recorded and fails. */
@@ -78,7 +80,7 @@ export class Api {
     const url = String(input);
     const path = url.startsWith(CONFIG.basePath) ? url.slice(CONFIG.basePath.length) : url;
     const headers = (init?.headers ?? {}) as Record<string, string>;
-    this.calls.push({ method, path, authorization: headers.Authorization });
+    this.calls.push({ method, path, authorization: headers.Authorization, ...(typeof init?.body === "string" ? { body: init.body } : {}) });
     const next = this.#queues.get(`${method} ${path}`)?.shift();
     if (next === undefined) {
       this.unexpected.push(`${method} ${path}`);
@@ -130,10 +132,18 @@ export const THREE_SESSIONS: readonly SessionSpec[] = [
   { id: SID_3, userAgent: UA_UNKNOWN },
 ];
 
-export function meReply(accounts: readonly { provider: string; login: string; linkedAt?: number }[] = [{ provider: "github", login: "ada-lovelace" }], sub = "user_a"): ApiReply {
+export function meReply(
+  accounts: readonly { provider: string; login: string; linkedAt?: number; providerUserId?: string }[] = [{ provider: "github", login: "ada-lovelace" }],
+  sub = "user_a",
+): ApiReply {
   return ok({
     user: { id: sub, displayName: "Ada Lovelace", avatarUrl: null, publicMetadata: {}, createdAt: NOW - 86_400_000 * 400 },
-    accounts: accounts.map((account) => ({ provider: account.provider, login: account.login, linkedAt: account.linkedAt ?? NOW - 86_400_000 * 300 })),
+    accounts: accounts.map((account) => ({
+      provider: account.provider,
+      providerUserId: account.providerUserId ?? `${account.provider}-${account.login}`,
+      login: account.login,
+      linkedAt: account.linkedAt ?? NOW - 86_400_000 * 300,
+    })),
     session: { id: SID_1, expiresAt: NOW + 86_400_000 * 30 },
   });
 }

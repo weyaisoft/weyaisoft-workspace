@@ -22,6 +22,8 @@ export type RouteName =
   | "revoke"
   | "revokeAll"
   | "delete"
+  | "unlink"
+  | "link"
   | "jwks"
   | AdminRouteName;
 
@@ -49,6 +51,7 @@ const FIXED: ReadonlyMap<string, RouteEntry> = new Map([
   ["/sessions/revoke", entry("revoke", POST, false)],
   ["/sessions/revoke-all", entry("revokeAll", POST, false)],
   ["/account/delete", entry("delete", POST, false)],
+  ["/account/unlink", entry("unlink", POST, false)],
   ["/.well-known/jwks.json", entry("jwks", GET, false)],
 ]);
 
@@ -65,10 +68,14 @@ const ADMIN: ReadonlyMap<string, RouteEntry> = new Map([
   ["/admin/sessions/revoke-all", entry("adminRevokeAll", POST, false)],
 ]);
 
-/** The two paths under /{provider}: both GET navigations that read their query (redirect, intent, code, state). */
+/**
+ * The three paths under /{provider}: start and callback, GET navigations that read their query (redirect, intent, code,
+ * state), and link, the same-origin POST that starts a link (ARC-0048) with a JSON body and no query.
+ */
 const PROVIDER_ROUTES: ReadonlyMap<string, RouteEntry> = new Map([
   ["start", entry("start", GET, true)],
   ["callback", entry("callback", GET, true)],
+  ["link", entry("link", POST, false)],
 ]);
 
 /** The path's route and, for a provider route, the config's provider object; or no route at all. */

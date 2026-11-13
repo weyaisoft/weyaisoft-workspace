@@ -167,7 +167,7 @@ export function sessions(ids: readonly string[], truncated = false): Reply {
 export const meReply = (accounts: readonly { provider: string; login: string }[] = [{ provider: "github", login: "ghopper" }]): Reply =>
   ok({
     user: { id: ME, displayName: "Grace Hopper", avatarUrl: null, publicMetadata: {}, createdAt: NOW - 86_400_000 * 300 },
-    accounts: accounts.map((account) => ({ ...account, linkedAt: NOW - 86_400_000 * 300 })),
+    accounts: accounts.map((account) => ({ ...account, providerUserId: `${account.provider}-${account.login}`, linkedAt: NOW - 86_400_000 * 300 })),
     session: { id: SID_1, expiresAt: NOW + 86_400_000 * 30 },
   });
 

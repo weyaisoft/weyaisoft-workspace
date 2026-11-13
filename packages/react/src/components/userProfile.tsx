@@ -13,6 +13,14 @@
 // browser goes to afterSignOutUrl. On 403 reverification_required the browser goes to the provider's reverification
 // start with a redirect back here (ARC-0037); back on the page the confirmation reopens and nothing is sent until the
 // user confirms again. A second 403 shows a control to start reverification again and never navigates by itself.
+//
+// Connecting and disconnecting accounts (ARC-0048, review 11 section F): each configured provider the user holds no
+// account at has Connect, and each account has Disconnect while another remains. Each opens a confirmation; its confirm
+// sends POST {basePath}/{provider}/link with {redirect} or POST {basePath}/account/unlink with {provider,
+// providerUserId}. A link's 200 {url} is the provider's authorize address, which the browser then goes to; a 403
+// reverification_required goes through the same reverification round trip as deleting, and the return reopens that
+// confirmation and sends nothing until the user confirms again. Back from a link with evo_linked=1, the profile says
+// which account was connected, so a wrong one can be disconnected at once.
 
 import { type ReactNode, useContext, useEffect, useId, useRef, useState } from "react";
 
@@ -28,6 +36,7 @@ import { ProfileHostContext } from "./host.js";
 import { Icon, ProviderTile } from "./icons.js";
 import { useIdentity } from "./identity.js";
 import { readMarkers, removeMarkers, returnPath, reverifyProvider, reverifyUrl } from "./reverify.js";
+import { accountAction, connectPath } from "./reverify.js";
 import { Moment } from "./time.js";
 import { describeUserAgent } from "./userAgent.js";
 
@@ -36,6 +45,20 @@ export type UserProfileProps = Record<string, never>;
 
 /** What the confirmation dialog says after a refused delete. */
 type DeleteProblem = "failed" | "again" | "unavailable";
+
+/** A connect or disconnect waiting for its confirmation: the kind and the provider id. */
+type AccountAction = { readonly kind: "link" | "unlink"; readonly provider: string };
+
+/** The provider's authorize address from a link start's 200 body, or null when it is not an http or https address. */
+function authorizeAddress(body: unknown): string | null {
+  if (!isRecord(body) || typeof body.url !== "string") return null;
+  try {
+    const url = new URL(body.url);
+    return url.protocol === "https:" || url.protocol === "http:" ? url.href : null;
+  } catch {
+    return null;
+  }
+}
 
 /** The text describing a session's device: browser and system, one of them, or the raw user agent. */
 export function deviceText(userAgent: string, text: ResolvedLocalization): string {
@@ -134,6 +157,16 @@ function ProfileBody({ userId, mayReturn }: { readonly userId: string; readonly 
   const checkedReturn = useRef(false);
   const accounts = userResult.user?.accounts;
   const latestAccounts = useRef(accounts);
+  const [action, setAction] = useState<AccountAction | null>(null);
+  const [actionReturned, setActionReturned] = useState(false);
+  const [actionBusy, setActionBusy] = useState(false);
+  const [actionProblem, setActionProblem] = useState<DeleteProblem | null>(null);
+  const [connected, setConnected] = useState<string | null>(null);
+  const actionBusyRef = useRef(false);
+  const actionOpenerRef = useRef<HTMLButtonElement | null>(null);
+  const actionCancelRef = useRef<HTMLButtonElement | null>(null);
+  const checkedAccountReturn = useRef(false);
+  const connectId = useId();
   const user = userResult.user;
   const inMenu = host !== null;
   const hostReturned = host?.returned === true;
@@ -166,12 +199,44 @@ function ProfileBody({ userId, mayReturn }: { readonly userId: string; readonly 
     setConfirmOpen(true);
   }, [mayReturn, inMenu, hostReturned]);
 
+  // Back from a connect or disconnect's reverification, or from a completed link: on a page of its own the profile acts
+  // on the markers only without evo_profile, and inside UserButton's dialog only with evo_profile=menu, which UserButton
+  // reopened the dialog for. The markers are removed once read. Only a provider the public config lists is acted on,
+  // and only the first identity this profile knew may act on the markers.
+  useEffect(() => {
+    if (!mayReturn || checkedAccountReturn.current) return;
+    checkedAccountReturn.current = true;
+    const markers = readMarkers(window.location.search);
+    if (markers.profile !== (inMenu ? "menu" : null)) return;
+    const listed = (id: string | null): id is string => id !== null && publicConfig.providers.some((provider) => provider.id === id);
+    const back = accountAction(markers.reverified);
+    if (back === null && markers.linked === null && markers.connect === null) return;
+    removeMarkers();
+    const linked = markers.linked === "1" && listed(markers.connect) ? markers.connect : null;
+    if ((back === null || !listed(back.provider)) && linked === null) return;
+    if (back !== null && listed(back.provider)) {
+      setAction(back);
+      setActionReturned(true);
+    }
+    if (linked !== null) setConnected(linked);
+  }, [mayReturn, inMenu, publicConfig]);
+
   if (user === null) return null;
 
   const { basePath, providers } = publicConfig;
   const labelOf = (id: string): string => providers.find((provider) => provider.id === id)?.label ?? id;
   const placeOf = (id: string): number => providers.findIndex((provider) => provider.id === id);
   const reverifyLabel = labelOf(reverifyProvider(accounts, publicConfig) ?? providers[0]?.id ?? "");
+  // One account per provider (ARC-0048): Connect is offered for each configured provider the user holds none at.
+  const unheld = providers.filter((provider) => !(accounts ?? []).some((account) => account.provider === provider.id));
+  const connectedAccount = connected === null ? undefined : accounts?.find((account) => account.provider === connected);
+  const actionAccount = action === null ? undefined : accounts?.find((account) => account.provider === action.provider);
+  const actionTitle =
+    action === null
+      ? ""
+      : action.kind === "link"
+        ? formatMessage(text.connectConfirmTitle, { provider: labelOf(action.provider) })
+        : formatMessage(text.unlinkConfirmTitle, { login: actionAccount?.login ?? "", provider: labelOf(action.provider) });
 
   const revoke = (id: string): void => {
     if (revoking.includes(id)) return;
@@ -216,6 +281,100 @@ function ProfileBody({ userId, mayReturn }: { readonly userId: string; readonly 
       return;
     }
     navigation.assign(url);
+  };
+
+  // A connect or disconnect: only ever started from a click on its confirm button, or on the control after a second 403.
+  const startAccountReverification = (pending: AccountAction): void => {
+    const provider = reverifyProvider(latestAccounts.current, publicConfig);
+    const { pathname, search } = window.location;
+    const target = provider === null ? null : returnPath(pathname, search, inMenu, `${pending.kind}.${pending.provider}`);
+    const url = provider === null || target === null ? null : reverifyUrl(publicConfig, provider, target);
+    if (url === null) {
+      setActionProblem("unavailable");
+      return;
+    }
+    navigation.assign(url);
+  };
+
+  const openAction = (next: AccountAction, opener: HTMLButtonElement): void => {
+    actionOpenerRef.current = opener;
+    setActionReturned(false);
+    setActionProblem(null);
+    setAction(next);
+  };
+
+  const closeAction = (): void => {
+    setAction(null);
+    setActionProblem(null);
+  };
+
+  const confirmAction = async (): Promise<void> => {
+    const pending = action;
+    if (pending === null || actionBusyRef.current) return;
+    if (!providers.some((provider) => provider.id === pending.provider)) {
+      setActionProblem("unavailable");
+      return;
+    }
+    let path: string;
+    let json: string;
+    if (pending.kind === "link") {
+      const redirect = connectPath(window.location.pathname, window.location.search, pending.provider, inMenu);
+      if (redirect === null) {
+        setActionProblem("unavailable");
+        return;
+      }
+      path = `${basePath}/${encodeURIComponent(pending.provider)}/link`;
+      json = JSON.stringify({ redirect });
+    } else {
+      const account = latestAccounts.current?.find((entry) => entry.provider === pending.provider);
+      if (account === undefined) {
+        setActionProblem("unavailable");
+        return;
+      }
+      path = `${basePath}/account/unlink`;
+      json = JSON.stringify({ provider: account.provider, providerUserId: account.providerUserId });
+    }
+    actionBusyRef.current = true;
+    setActionBusy(true);
+    setActionProblem(null);
+    // A token is used only while this user's profile is still mounted: after a change of user it is not sent.
+    const tokenForThisUser: typeof getToken = async (options) => {
+      const token = await getToken(options);
+      return mounted.current ? token : null;
+    };
+    let answer;
+    try {
+      answer = await authedRequest(tokenForThisUser, path, "POST", json);
+    } catch {
+      answer = null;
+    }
+    if (!mounted.current) return;
+    if (answer !== null && answer.status === 200) {
+      if (pending.kind === "link") {
+        const address = authorizeAddress(answer.body);
+        if (address !== null) {
+          // The provider's page; the busy state stays until the browser leaves.
+          navigation.assign(address);
+          return;
+        }
+      } else {
+        actionBusyRef.current = false;
+        setActionBusy(false);
+        setAction(null);
+        setConnected(null);
+        userResult.reload();
+        return;
+      }
+    }
+    actionBusyRef.current = false;
+    setActionBusy(false);
+    const code = answer !== null && isRecord(answer.body) ? answer.body.error : undefined;
+    if (answer !== null && answer.status === 403 && code === "reverification_required") {
+      if (actionReturned) setActionProblem("again");
+      else startAccountReverification(pending);
+      return;
+    }
+    setActionProblem("failed");
   };
 
   const openConfirm = (): void => {
@@ -317,13 +476,55 @@ function ProfileBody({ userId, mayReturn }: { readonly userId: string; readonly 
                   <span className={part("rowText")}>{account.login}</span>
                 </div>
                 <Moment className={part("meta")} at={account.linkedAt} text={text.accountLinked} />
+                {accounts.length > 1 ? (
+                  <button
+                    type="button"
+                    className={part("revokeButton")}
+                    aria-label={formatMessage(text.unlinkAccountLabel, { login: account.login, provider: labelOf(account.provider) })}
+                    onClick={(event) => openAction({ kind: "unlink", provider: account.provider }, event.currentTarget)}
+                  >
+                    {text.unlinkAccount}
+                  </button>
+                ) : null}
               </li>
             ))}
           </ul>
         ) : null}
+        {connectedAccount !== undefined ? (
+          <p role="status" className={part("notice")}>
+            <Avatar name={connectedAccount.login} picture={null} />{" "}
+            {formatMessage(text.accountConnected, { login: connectedAccount.login, provider: labelOf(connectedAccount.provider) })}
+          </p>
+        ) : null}
         {userResult.failed ? <LoadFailed part={part} text={text} onRetry={userResult.reload} /> : null}
         {accounts === undefined && !userResult.failed ? <p className={part("notice")}>{text.loading}</p> : null}
       </div>
+
+      {accounts !== undefined && unheld.length > 0 ? (
+        <div className={part("section")}>
+          <h3 id={connectId} className={part("sectionTitle")}>
+            {text.connectTitle}
+          </h3>
+          <ul className={part("list")} aria-labelledby={connectId}>
+            {unheld.map((provider) => (
+              <li key={provider.id} className={part("accountRow")}>
+                <ProviderTile index={placeOf(provider.id)} label={provider.label} />
+                <div>
+                  <span className={part("rowLabel")}>{provider.label}</span>
+                </div>
+                <button
+                  type="button"
+                  className={part("revokeButton")}
+                  aria-label={formatMessage(text.connectAccountLabel, { provider: provider.label })}
+                  onClick={(event) => openAction({ kind: "link", provider: provider.id }, event.currentTarget)}
+                >
+                  {text.connectAccount}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
 
       <div className={part("section")}>
         <h3 id={sessionsId} className={part("sectionTitle")}>
@@ -406,6 +607,59 @@ function ProfileBody({ userId, mayReturn }: { readonly userId: string; readonly 
             <p role="alert" className={part("message")}>
               {formatMessage(text.deleteReverifyAgain, { provider: reverifyLabel })}{" "}
               <button type="button" className={part("reverifyButton")} onClick={startReverification}>
+                {formatMessage(text.reverifyStart, { provider: reverifyLabel })}
+              </button>
+            </p>
+          ) : null}
+        </Dialog>
+      ) : null}
+
+      {action !== null ? (
+        <Dialog
+          role={action.kind === "unlink" ? "alertdialog" : "dialog"}
+          title={actionTitle}
+          onClose={closeAction}
+          returnFocus={actionOpenerRef}
+          initialFocus={actionCancelRef}
+          footer={
+            <>
+              <button ref={actionCancelRef} type="button" className={part("cancelButton")} onClick={closeAction}>
+                {text.cancel}
+              </button>
+              <button
+                type="button"
+                className={part("confirmButton")}
+                aria-disabled={actionBusy ? true : undefined}
+                aria-busy={actionBusy ? true : undefined}
+                onClick={() => void confirmAction()}
+              >
+                {actionBusy ? (action.kind === "link" ? text.connecting : text.unlinking) : action.kind === "link" ? formatMessage(text.connectConfirm, { provider: labelOf(action.provider) }) : text.unlinkConfirm}
+              </button>
+            </>
+          }
+        >
+          <p>{action.kind === "link" ? formatMessage(text.connectConfirmBody, { provider: labelOf(action.provider) }) : text.unlinkConfirmBody}</p>
+          {actionReturned && actionProblem === null ? (
+            <p className={part("notice")}>
+              {action.kind === "link"
+                ? formatMessage(text.connectReturned, { provider: reverifyLabel, target: labelOf(action.provider) })
+                : formatMessage(text.unlinkReturned, { provider: reverifyLabel, login: actionAccount?.login ?? "" })}
+            </p>
+          ) : null}
+          {actionProblem === "failed" ? (
+            <p role="alert" className={part("message")}>
+              {action.kind === "link" ? text.connectFailed : text.unlinkFailed}
+            </p>
+          ) : null}
+          {actionProblem === "unavailable" ? (
+            <p role="alert" className={part("message")}>
+              {text.accountActionUnavailable}
+            </p>
+          ) : null}
+          {actionProblem === "again" ? (
+            <p role="alert" className={part("message")}>
+              {formatMessage(text.deleteReverifyAgain, { provider: reverifyLabel })}{" "}
+              <button type="button" className={part("reverifyButton")} onClick={() => startAccountReverification(action)}>
                 {formatMessage(text.reverifyStart, { provider: reverifyLabel })}
               </button>
             </p>

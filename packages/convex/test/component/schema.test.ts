@@ -39,7 +39,8 @@ const REQ_0020: Record<string, readonly string[]> = {
   rateLimits: ["key", "windowStart", "count", "expiresAt"],
   cleanupJobs: ["key", "jobId"],
   // actorUserId? from review 11 (ARC-0045): the admin who made the change, on events an admin route wrote.
-  authEvents: ["type", "userId?", "sessionId?", "reason?", "actorUserId?", "at", "expiresAt"],
+  // provider? and providerUserId? from review 11 section D (ARC-0048): the account of account_linked and account_unlinked.
+  authEvents: ["type", "userId?", "sessionId?", "reason?", "actorUserId?", "provider?", "providerUserId?", "at", "expiresAt"],
 };
 
 /** ARC-0005's indexes, with ARC-0045's admin indexes, the search's among them; every table also has Convex's own creation-time index. */
@@ -121,6 +122,8 @@ describe("component boundary", () => {
         "deleteUserStart",
         "hitRateLimit",
         "recordEvent",
+        "linkAccount",
+        "unlinkAccount",
       ].map((name) => [name, "public mutation" as const]),
     ),
     queries: Object.fromEntries(
@@ -277,7 +280,7 @@ describe("committed _generated files", () => {
         (expected[name] ??= {})[exportName] = [`${value.isMutation ? "mutation" : "query"} internal`, normal(typeOf(JSON.parse(value.exportArgs())))];
       }
     }
-    expect(Object.keys(expected.mutations ?? {}).length).toBe(14);
+    expect(Object.keys(expected.mutations ?? {}).length).toBe(16);
     expect(Object.keys(expected.queries ?? {}).length).toBe(9);
     expect(generatedFunctions()).toEqual(expected);
   });

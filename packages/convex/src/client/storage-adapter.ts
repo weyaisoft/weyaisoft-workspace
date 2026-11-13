@@ -65,6 +65,25 @@ export function createStorageAdapter(component: EvoAuthComponent, binding: Bindi
       binding.mutate("reverifyStart", mutations.reverifyStart, { sessionId, candidates: plain(candidates) }),
     reverify: (sessionId, account) =>
       binding.mutate("reverify", mutations.reverify, { sessionId, account: { provider: account.provider, providerUserId: account.providerUserId } }),
+    linkAccount: (sessionId, profile, maxAgeSeconds) =>
+      binding.mutate("linkAccount", mutations.linkAccount, {
+        sessionId,
+        profile: {
+          provider: profile.provider,
+          providerUserId: profile.providerUserId,
+          login: profile.login,
+          displayName: profile.displayName,
+          avatarUrl: profile.avatarUrl,
+          ...(profile.email === undefined ? {} : { email: profile.email }),
+          ...(profile.emailVerified === undefined ? {} : { emailVerified: profile.emailVerified }),
+        },
+        maxAgeSeconds,
+      }),
+    unlinkAccount: (userId, account) =>
+      binding.mutate("unlinkAccount", mutations.unlinkAccount, {
+        userId,
+        account: { provider: account.provider, providerUserId: account.providerUserId },
+      }),
     hitRateLimit: (key, limit, windowSeconds, peek) =>
       binding.mutate("hitRateLimit", mutations.hitRateLimit, peek === undefined ? { key, limit, windowSeconds } : { key, limit, windowSeconds, peek }),
     recordEvent: (event) => binding.mutate("recordEvent", mutations.recordEvent, { event: { type: event.type } }),

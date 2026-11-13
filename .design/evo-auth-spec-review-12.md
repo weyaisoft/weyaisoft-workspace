@@ -81,3 +81,29 @@ The lead's reading, read back to the owner: one sign-in server all his apps shar
 - Button label: "Sign in with Evo".
 
 Lead's defaults taken (lead's choices, not the owner's): the three with workable defaults stand as suggested until he says otherwise; the hosting question is asked when the hub is ready to deploy.
+
+
+## 9. The drafting's choices, ruled (13 November 2026)
+
+Review 12 was drafted into requirements, architecture, tasks and tests (records pass 14, all `draft`). Where it left room the drafting chose, and found one possible hole. The lead put the hole and thirteen choices to the author, who ruled as follows (author thread, run 74). Where this section differs from sections 1 to 8, this section wins.
+
+**The hub's own origin as a client (the author's confidence 88%).** If the allowed-sites list included the hub's own origin, an id_token minted for that client would have `aud` equal to the hub's own app id, and Convex's token check on the hub's deployment might accept it as the hub's access token for up to 300 s; core's verifier refuses it for lacking `sid`, but whether Convex's check reads `sid` or a `typ` header is unverified, so neither may be what protects the hub. Ruling: the client rule always refuses the hub's own origin, whatever the list says; and hub mode refuses, at config validation, an `appId` that parses as an origin, so access tokens (`aud = appId`) and id_tokens (`aud = <client origin>`) can never share an audience. A test on the local backend mints an id_token on the hub, sends it to the hub's own Convex deployment as a Bearer token and expects it refused; it is written in the first hub task, not the last, because it is the one property that depends on how Convex behaves. Reason: refusing the hub's origin covers the one route known, and disjoint audiences cover any route not thought of.
+
+**The choices.**
+1. Stands: `hub.enabled`, default off; hub mode with more than one provider is refused at config validation until the chooser page exists (95%).
+2. Stands: errors found before the redirect is validated show the hub's own page with `error=invalid_request`; errors after it go back to the app in the standard OpenID error form. The hub's error page never echoes any input (93%).
+3. Stands, with the characters pinned: `state` and `nonce` are 1 to 255 printable ASCII characters; the code challenge is exactly 43 base64url characters (95%).
+4. Stands: for `prompt=login` and `max_age=0` the hub runs its own reverification once, then returns to authorize without those two parameters; `auth_time` is the time of that fresh upstream sign-in, and the app's own check decides freshness (88%).
+5. Stands, with one addition: the token route skips the Origin check for a request with no `Origin` header, as from the app's server, refuses one that carries an `Origin` other than the client's own origin, and sends no CORS headers (90%).
+6. Stands: the token response carries an `access_token` of random bytes the hub never stores or accepts, not a JWT, with `token_type` `Bearer`; a token response must carry one (92%).
+7. Stands: a code is used up by its first redemption attempt, even a refused one (95%).
+8. Stands: a user banned or deleted between authorize and redemption is refused at redemption (95%).
+9. Changed: the buckets count refusals only, in the `callback_refusal` pattern: `authorize` and `token`, each per address, 20 per 600 s. Successful sign-ins are already limited per account, and a bucket counting successes per address would block an office behind one address (82%).
+10. Stands: `evoHub({ url })` takes the hub's full public address with its base path; the provider id defaults to `evo`; the client id is the app's own origin from `publicUrl`; `evo-auth check` says no client secret is needed (92%).
+11. Stands: the chooser is a plain HTML page served by core, with a strict CSP and `frame-ancestors 'none'`, and shows no name or logo supplied by the app, only the origin it validated (90%).
+12. Stands: a new `docs/hub.md` (95%).
+13. Stands: the build order is (a) hub mode, the allowed-sites rule and the code store, beside (b) the app side; then (c) the authorize, token and discovery routes with id_token minting; then (d) the hub in the three-browser suite and the docs; then (e) the chooser page once its mockup is approved (90%).
+
+**What the chooser page shows.** The requesting origin and the provider buttons; a Cancel link that returns to the app with `error=access_denied` and its `state`; and the refused-site state of choice 2, in the same approved look. There is no consent screen in this version, because only the owner's own sites are allowed. A user already signed in to the hub skips the chooser.
+
+The author's rating: Complexity Medium, Confidence 87%.

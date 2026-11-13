@@ -44,8 +44,8 @@ export const LIST_USERS_PAGE_LIMIT = 100;
 
 /**
  * The most linked accounts getSelf reads for one user. Sign-in finds or creates an account by (provider,
- * providerUserId) and creates a new user for a new account; nothing links a second account to a user (REQ-0014,
- * ARC-0009), so a user has one account and this bound cannot cut a real user's list short.
+ * providerUserId) and creates a new user for a new account; only an explicit link adds an account to a user, one per
+ * provider (ARC-0048), so this bound cannot cut a real user's list short.
  */
 export const SELF_ACCOUNTS_LIMIT = 100;
 
@@ -277,8 +277,9 @@ export async function listUsers(tx: Transaction, cursor: string | null, limit: n
  * by_sessionId and its user and applies sessionIsLive; a missing session, a missing user or a session that is not live
  * is `not_live`, which carries nothing about the user. A live session also reads the user's accounts through
  * accounts.by_userId, at most SELF_ACCOUNTS_LIMIT rows. The answer is built field by field: the user's id, display
- * name, avatar URL, creation time and publicMetadata, never privateMetadata; each account's provider, login and
- * linkedAt, never the provider user id; the session's id and times and user agent, never a nonce hash. Writes nothing.
+ * name, avatar URL, creation time and publicMetadata, never privateMetadata; each account's provider, providerUserId
+ * (which names the account to unlink, ARC-0048), login and linkedAt, never an email or a lowercase search form; the
+ * session's id and times and user agent, never a nonce hash. Nothing of an event is read. Writes nothing.
  * `sessionId` must be a non-empty string; anything else is a TypeError naming it, before any read.
  */
 export async function getSelf(tx: Transaction, sessionId: string): Promise<GetSelfOutcome> {
@@ -299,7 +300,12 @@ export async function getSelf(tx: Transaction, sessionId: string): Promise<GetSe
       createdAt: user.createdAt,
       publicMetadata: user.publicMetadata,
     },
-    accounts: accounts.map((account) => ({ provider: account.provider, login: account.login, linkedAt: account.linkedAt })),
+    accounts: accounts.map((account) => ({
+      provider: account.provider,
+      providerUserId: account.providerUserId,
+      login: account.login,
+      linkedAt: account.linkedAt,
+    })),
     session: {
       sessionId: session.sessionId,
       createdAt: session.createdAt,
@@ -478,7 +484,8 @@ async function listPage(tx: Transaction, banned: boolean, cursor: string | null)
       const parsed = bannedCursor(cursor);
       if (parsed === null) return { outcome: "invalid_cursor" };
       const row = await tx.get("users", parsed.id);
-      if (row === null) return { outcome: "invalid_cursor" };
+      // The row must be the one the cursor named by its own id, as the plain cursor checks through makeCursor.
+      if (row === null || row._id !== parsed.id) return { outcome: "invalid_cursor" };
       range = row.bannedAt === parsed.at ? { gt: 0, limit: take, after: row._id } : { gt: parsed.at, limit: take };
     }
     rows = await tx.query("users", "by_bannedAt", range);
@@ -600,6 +607,8 @@ function eventEntry(event: AuthEventDoc): AdminEventEntry {
     ...(event.sessionId === undefined ? {} : { sessionId: event.sessionId }),
     ...(event.reason === undefined ? {} : { reason: event.reason }),
     ...(event.actorUserId === undefined ? {} : { actorUserId: event.actorUserId }),
+    ...(event.provider === undefined ? {} : { provider: event.provider }),
+    ...(event.providerUserId === undefined ? {} : { providerUserId: event.providerUserId }),
   };
 }
 
@@ -634,7 +643,7 @@ async function namesOf(tx: Transaction, events: readonly AuthEventDoc[]): Promis
 /**
  * The admin's event list (ARC-0045, REQ-0100): the events whose userId is `userId`, through authEvents.by_userId, or
  * with `userId` null every event of the site, through authEvents.by_at; newest first, ADMIN_EVENTS_PAGE_LIMIT per page,
- * with `nextCursor` (null when no event follows). Each event is {type, at, userId?, sessionId?, reason?, actorUserId?},
+ * with `nextCursor` (null when no event follows). Each event is {type, at, userId?, sessionId?, reason?, actorUserId?, provider?, providerUserId?},
  * and `users` names every user and actor on the page (namesOf). A missing user, or one marked deleted, is `not_found`;
  * a cursor this code did not write, one naming no event (the sweep may have removed it) or one from another user's list
  * is `invalid_cursor`. Writes nothing.
@@ -642,18 +651,24 @@ async function namesOf(tx: Transaction, events: readonly AuthEventDoc[]): Promis
 export async function adminListEvents(tx: Transaction, input: AdminListEventsInput): Promise<AdminListEventsOutcome> {
   requireListEventsInput(input);
   const { userId, cursor } = input;
-  if (userId !== null && !isListed(await tx.get("users", userId))) return { outcome: "not_found" };
+  // From here on the user is named by the id its row has, never by the text given.
+  let ownerId: string | null = null;
+  if (userId !== null) {
+    const user = await tx.get("users", userId);
+    if (!isListed(user)) return { outcome: "not_found" };
+    ownerId = user._id;
+  }
   let after: string | undefined;
   if (cursor !== null) {
     const id = cursorId(cursor, EVENTS_CURSOR_PREFIX);
     const row = id === null ? null : await tx.get("authEvents", id);
-    if (row === null || (userId !== null && row.userId !== userId)) return { outcome: "invalid_cursor" };
+    if (row === null || row._id !== id || (ownerId !== null && row.userId !== ownerId)) return { outcome: "invalid_cursor" };
     after = row._id;
   }
   const take = ADMIN_EVENTS_PAGE_LIMIT + 1;
   const base: IndexRange = after === undefined ? { order: "desc", limit: take } : { order: "desc", limit: take, after };
   const rows =
-    userId === null ? await tx.query("authEvents", "by_at", base) : await tx.query("authEvents", "by_userId", { ...base, eq: [userId] });
+    ownerId === null ? await tx.query("authEvents", "by_at", base) : await tx.query("authEvents", "by_userId", { ...base, eq: [ownerId] });
   const page = rows.slice(0, ADMIN_EVENTS_PAGE_LIMIT);
   const last = page[page.length - 1];
   const nextCursor = rows.length > ADMIN_EVENTS_PAGE_LIMIT && last !== undefined ? `${EVENTS_CURSOR_PREFIX}${toBase64url(last._id)}` : null;

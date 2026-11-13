@@ -67,13 +67,19 @@ function context(data: StateData, over: Partial<AuthContextValue> = {}): AuthCon
   return makeContext({ userId: user.id, user, publicConfig: data.config, appearance: data.appearance, localization: data.localization, ...over }).value;
 }
 
-function queueProfile(data: StateData, truncated = true): void {
+/** The user's accounts: one at the first provider, or one at each of the first two. */
+function accountsOf(data: StateData, both: boolean): { provider: string; providerUserId: string; login: string; linkedAt: number }[] {
+  const ids = data.config.providers.slice(0, both ? 2 : 1).map((provider) => provider.id);
+  return ids.map((id, i) => ({ provider: id, providerUserId: `${id}-1`, login: data.login, linkedAt: NOW - 86_400_000 * (300 - i) }));
+}
+
+function queueProfile(data: StateData, truncated = true, both = false): void {
   api.current.on(
     "GET",
     "/me",
     ok({
       user: { id: data.userId ?? "user_a", displayName: data.name, avatarUrl: null, publicMetadata: {}, createdAt: NOW - 86_400_000 * 400 },
-      accounts: [{ provider: "github", login: data.login, linkedAt: NOW - 86_400_000 * 300 }],
+      accounts: accountsOf(data, both),
       session: { id: SID_1, expiresAt: NOW + 86_400_000 * 30 },
     }),
   );
@@ -84,6 +90,17 @@ async function profile(data: StateData): Promise<Rendered> {
   queueProfile(data);
   return mountWith(context(data), () => createElement(UserProfile));
 }
+
+/** The profile of a user holding an account at each of the first two providers, so each has Disconnect. */
+async function profileWithTwo(data: StateData): Promise<Rendered> {
+  queueProfile(data, true, true);
+  return mountWith(context(data), () => createElement(UserProfile));
+}
+
+/** The Connect button of the second provider, in the section after the linked accounts. */
+const connectButton = (root: ParentNode): HTMLElement => root.querySelectorAll(".evo-section")[1]?.querySelector("button") as HTMLElement;
+/** The Disconnect button of the first account. */
+const disconnectButton = (root: ParentNode): HTMLElement => root.querySelector(".evo-account-row button") as HTMLElement;
 
 const q = (root: ParentNode, selector: string): HTMLElement => root.querySelector<HTMLElement>(selector) as HTMLElement;
 
@@ -143,14 +160,14 @@ export const STATES: Readonly<Record<string, (data: StateData) => Promise<Render
   "UserProfile, failed revoke": async (data) => {
     const tab = await profile(data);
     api.current.on("POST", "/sessions/revoke", refused(429, "rate_limited"));
-    await click(q(tab.container, "button.evo-revoke-button"));
+    await click(q(tab.container, ".evo-session-row button.evo-revoke-button"));
     return tab;
   },
 
   "UserProfile, revoking": async (data) => {
     const tab = await profile(data);
     api.current.hold("POST", "/sessions/revoke");
-    await click(q(tab.container, "button.evo-revoke-button"));
+    await click(q(tab.container, ".evo-session-row button.evo-revoke-button"));
     return tab;
   },
 
@@ -202,6 +219,75 @@ export const STATES: Readonly<Record<string, (data: StateData) => Promise<Render
     await focus(q(tab.container, "button.evo-confirm-button"));
     await press("Enter");
     return tab;
+  },
+
+  "UserProfile, connect confirmation": async (data) => {
+    const tab = await profile(data);
+    await click(connectButton(tab.container));
+    return tab;
+  },
+
+  "UserProfile, connecting": async (data) => {
+    const tab = await profile(data);
+    api.current.hold("POST", `/${data.config.providers[1]?.id}/link`);
+    await click(connectButton(tab.container));
+    await click(q(tab.container, "button.evo-confirm-button"));
+    return tab;
+  },
+
+  "UserProfile, connect failed": async (data) => {
+    const tab = await profile(data);
+    api.current.on("POST", `/${data.config.providers[1]?.id}/link`, refused(429, "rate_limited"));
+    await click(connectButton(tab.container));
+    await click(q(tab.container, "button.evo-confirm-button"));
+    return tab;
+  },
+
+  "UserProfile, connect not possible from this page": async (data) => {
+    locate(`/${"a".repeat(2_100)}`);
+    const tab = await profile(data);
+    await click(connectButton(tab.container));
+    await click(q(tab.container, "button.evo-confirm-button"));
+    return tab;
+  },
+
+  "UserProfile, back from a connect's reverification": async (data) => {
+    locate(`/account?evo_reverified=link.${data.config.providers[1]?.id}`);
+    return profile(data);
+  },
+
+  "UserProfile, back from a completed link": async (data) => {
+    locate(`/account?evo_connect=${data.config.providers[0]?.id}&evo_linked=1`);
+    return profile(data);
+  },
+
+  "UserProfile, two accounts with Disconnect": profileWithTwo,
+
+  "UserProfile, disconnect confirmation": async (data) => {
+    const tab = await profileWithTwo(data);
+    await click(disconnectButton(tab.container));
+    return tab;
+  },
+
+  "UserProfile, disconnecting": async (data) => {
+    const tab = await profileWithTwo(data);
+    api.current.hold("POST", "/account/unlink");
+    await click(disconnectButton(tab.container));
+    await click(q(tab.container, "button.evo-confirm-button"));
+    return tab;
+  },
+
+  "UserProfile, disconnect failed": async (data) => {
+    const tab = await profileWithTwo(data);
+    api.current.on("POST", "/account/unlink", refused(429, "rate_limited"));
+    await click(disconnectButton(tab.container));
+    await click(q(tab.container, "button.evo-confirm-button"));
+    return tab;
+  },
+
+  "UserProfile, back from a disconnect's reverification": async (data) => {
+    locate(`/account?evo_reverified=unlink.${data.config.providers[1]?.id}`);
+    return profileWithTwo(data);
   },
 
   "UserProfile, cannot reverify from this page": async (data) => {

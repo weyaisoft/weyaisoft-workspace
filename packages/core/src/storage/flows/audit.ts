@@ -4,8 +4,10 @@
 // transaction, so the event exists exactly when the change it records committed, and sweepAuthEvents removes expired
 // rows behind the cleanupJobs record `authevents_sweep`. recordEvent refuses an event that names a session;
 // recordSessionEvent writes those, is no flow or operation, and is called only by writeSessionEvents (purge.ts). The
-// row holds only type, userId, sessionId, reason, actorUserId, at and expiresAt: the writer refuses any other field in
-// the event, so a token, a token hash, a secret, an address or a redirect value cannot be passed in. actorUserId is a
+// row holds only type, userId, sessionId, reason, actorUserId, provider, providerUserId, at and expiresAt: the writer
+// refuses any other field in the event, so a token, a token hash, a secret, an address or a redirect value cannot be
+// passed in. provider and providerUserId belong to account_linked and account_unlinked alone, which must carry both,
+// with the bounds of the account fields (ARC-0048). actorUserId is a
 // separate, optional argument that only the admin flows pass (ARC-0045): the admin who made the change. `at` is tx.now() and `expiresAt` is `at`
 // plus the retention setting in force at that moment; changing the setting rewrites no row already written. A wrong
 // argument is a fault in the calling code, never request input, so it throws a TypeError that names the field and never
@@ -25,7 +27,12 @@ export const EVENT_SWEEP_IDLE_DELAY_MS = 600_000;
 
 const EVENT_TYPES: ReadonlySet<string> = new Set(AUTH_EVENT_TYPES);
 const REASONS: ReadonlySet<string> = new Set(REVOKE_REASONS);
-const ALLOWED_FIELDS: ReadonlySet<string | symbol> = new Set(["type", "userId", "sessionId", "reason"]);
+const ALLOWED_FIELDS: ReadonlySet<string | symbol> = new Set(["type", "userId", "sessionId", "reason", "provider", "providerUserId"]);
+const ACCOUNT_EVENTS: ReadonlySet<string> = new Set(["account_linked", "account_unlinked"]);
+/** The provider id grammar of ARC-0043, which an event's provider follows as an account's does (ARC-0048). */
+const PROVIDER_ID = /^[a-z][a-z0-9]{1,31}$/;
+/** The longest providerUserId an event holds, the account field's bound (ARC-0040, ARC-0048). */
+const MAX_PROVIDER_USER_ID_LENGTH = 255;
 
 function requireNonEmptyString(value: unknown, name: string): asserts value is string {
   if (typeof value !== "string" || value.length === 0) throw new TypeError(`recordEvent: ${name} must be a non-empty string`);
@@ -36,12 +43,12 @@ function requireNonEmptyString(value: unknown, name: string): asserts value is s
  * locals, and the checks and the write use those copies, so a getter cannot answer differently the second time. A
  * property that is present but undefined counts as not given.
  */
-function checkedFields(event: unknown): Pick<AuthEventFields, "type" | "userId" | "sessionId" | "reason"> {
+function checkedFields(event: unknown): Pick<AuthEventFields, "type" | "userId" | "sessionId" | "reason" | "provider" | "providerUserId"> {
   if (event === null || typeof event !== "object") throw new TypeError("recordEvent: event must be an object");
   for (const key of Reflect.ownKeys(event)) {
     if (!ALLOWED_FIELDS.has(key)) {
       const named = typeof key === "symbol" ? "a symbol property" : `the property "${key}"`;
-      throw new TypeError(`recordEvent: event may hold only type, userId, sessionId and reason, not ${named}`);
+      throw new TypeError(`recordEvent: event may hold only type, userId, sessionId, reason, provider and providerUserId, not ${named}`);
     }
   }
   const source = event as Record<string, unknown>;
@@ -49,6 +56,8 @@ function checkedFields(event: unknown): Pick<AuthEventFields, "type" | "userId" 
   const userId = source.userId;
   const sessionId = source.sessionId;
   const reason = source.reason;
+  const provider = source.provider;
+  const providerUserId = source.providerUserId;
 
   if (typeof type !== "string" || !EVENT_TYPES.has(type)) throw new TypeError("recordEvent: type must be one of the auth event types");
   if (userId !== undefined) requireNonEmptyString(userId, "userId");
@@ -58,12 +67,22 @@ function checkedFields(event: unknown): Pick<AuthEventFields, "type" | "userId" 
   }
   if (reason !== undefined && type !== "session_revoked") throw new TypeError("recordEvent: reason is allowed only on a session_revoked event");
   if (reason === undefined && type === "session_revoked") throw new TypeError("recordEvent: a session_revoked event needs a reason");
+  if (ACCOUNT_EVENTS.has(type)) {
+    if (typeof provider !== "string" || !PROVIDER_ID.test(provider)) throw new TypeError("recordEvent: provider must be a provider id");
+    if (typeof providerUserId !== "string" || providerUserId.length === 0 || providerUserId.length > MAX_PROVIDER_USER_ID_LENGTH) {
+      throw new TypeError(`recordEvent: providerUserId must be text of 1 to ${MAX_PROVIDER_USER_ID_LENGTH} characters`);
+    }
+  } else if (provider !== undefined || providerUserId !== undefined) {
+    throw new TypeError("recordEvent: provider and providerUserId are allowed only on account_linked and account_unlinked");
+  }
 
   return {
     type: type as AuthEventType,
     ...(userId === undefined ? {} : { userId: userId as string }),
     ...(sessionId === undefined ? {} : { sessionId: sessionId as string }),
     ...(reason === undefined ? {} : { reason: reason as RevokeReason }),
+    ...(provider === undefined ? {} : { provider: provider as string }),
+    ...(providerUserId === undefined ? {} : { providerUserId: providerUserId as string }),
   };
 }
 

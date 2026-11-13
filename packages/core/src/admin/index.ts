@@ -385,6 +385,8 @@ function eventEntry(event: AdminEventEntry): AdminEventEntry {
     ...(event.sessionId === undefined ? {} : { sessionId: event.sessionId }),
     ...(event.reason === undefined ? {} : { reason: event.reason }),
     ...(event.actorUserId === undefined ? {} : { actorUserId: event.actorUserId }),
+    ...(event.provider === undefined ? {} : { provider: event.provider }),
+    ...(event.providerUserId === undefined ? {} : { providerUserId: event.providerUserId }),
   };
 }
 

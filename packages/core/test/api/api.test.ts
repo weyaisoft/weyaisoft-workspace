@@ -317,7 +317,7 @@ describe("TST-0016: the server API on the in-memory adapter", () => {
     expect(live.user.id).toBe(browser.userId);
     expect(live.session.sessionId).toBe(browser.sessionId);
     expect(live.accounts).toHaveLength(1);
-    expect(Object.keys(live.accounts[0] ?? {}).sort()).toEqual(["linkedAt", "login", "provider"]);
+    expect(Object.keys(live.accounts[0] ?? {}).sort()).toEqual(["linkedAt", "login", "provider", "providerUserId"]);
 
     await world.adapter.revokeSession(browser.sessionId, "self");
     expect(await world.adapter.getSelf(browser.sessionId)).toEqual({ outcome: "not_live" });

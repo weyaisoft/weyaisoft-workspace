@@ -64,7 +64,7 @@ interface CoreMeBody {
     readonly publicMetadata: unknown;
     readonly createdAt: number;
   };
-  readonly accounts: readonly { readonly provider: string; readonly login: string; readonly linkedAt: number }[];
+  readonly accounts: readonly { readonly provider: string; readonly providerUserId: string; readonly login: string; readonly linkedAt: number }[];
   readonly session: { readonly id: string; readonly expiresAt: number };
 }
 

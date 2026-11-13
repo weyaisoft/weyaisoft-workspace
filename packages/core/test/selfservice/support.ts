@@ -79,7 +79,16 @@ export async function createWorld(options: WorldOptions = {}): Promise<World> {
   const adapter = createMemoryAdapter({ clock, settings });
   const calls: string[] = [];
   const logged: [string, ErrorCode | undefined][] = [];
-  const names = ["checkSession", "getSelf", "listSessions", "revokeSession", "revokeAllSessions", "deleteUserStart", "hitRateLimit"] as const;
+  const names = [
+    "checkSession",
+    "getSelf",
+    "listSessions",
+    "revokeSession",
+    "revokeAllSessions",
+    "deleteUserStart",
+    "unlinkAccount",
+    "hitRateLimit",
+  ] as const;
   const storage = Object.fromEntries(
     names.map((name) => [
       name,

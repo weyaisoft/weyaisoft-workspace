@@ -98,7 +98,7 @@ When a user confirms who they are before a sensitive action, `oidc()` sends `pro
 
 ### What evo-auth check compares
 
-For each `oidc()` provider, `evo-auth check` reads `{issuer}/.well-known/openid-configuration` and compares its `issuer`, `authorization_endpoint`, `token_endpoint`, `jwks_uri` and, when you set one, `userinfo_endpoint` with your config. Each one that differs or is missing is a problem that names the member and your option. A `token_endpoint_auth_methods_supported` list that does not include `client_secret_basic` is a problem too, because sign-in through `oidc()` cannot work with that service; a document without the list passes, since `client_secret_basic` is the default. A document that cannot be read is a problem. See [the command line](command-line.md#evo-auth-check).
+For each `oidc()` provider, `evo-auth check` reads `{issuer}/.well-known/openid-configuration` and compares its `issuer`, `authorization_endpoint`, `token_endpoint`, `jwks_uri` and, when you set one, `userinfo_endpoint` with your config. Each one that differs or is missing is a problem that names the member and your option. A `token_endpoint_auth_methods_supported` list that does not include `client_secret_basic` is a problem too, because sign-in through `oidc()` cannot work with that service; a document without the list passes, since `client_secret_basic` is the default. A document that cannot be read is a problem. A provider made by `oidc()` whose settings `evo-auth check` cannot read, which happens when your config imports another copy of `@evo-auth/core` than the one running the command, is a problem too: check names it and says its discovery document was not compared. A provider you wrote yourself is not compared and not reported, whatever its `kind`, and neither is an `oidc()` provider whose `fetchProfile` you replaced, because check then treats it as your own. See [the command line](command-line.md#evo-auth-check).
 
 ## What a provider object is
 
@@ -236,6 +236,14 @@ export default validateConfig({
 ```
 
 With this config, set `EVO_AUTH_ACME_CLIENT_ID` and `EVO_AUTH_ACME_CLIENT_SECRET` on the auth side, and register `https://app.example.com/auth/acme/callback` with the service.
+
+## Linking a second provider to a user
+
+A sign-in through a provider account that no user holds makes a new user, even when another user has the same email. A signed-in user adds another provider's account to their own user with Connect in `UserProfile` (see [React components](react.md#connecting-and-disconnecting-accounts)); after that, signing in through either account reaches the same user. Each user can hold one account per provider.
+
+The link starts with `POST {basePath}/{provider}/link`, which needs the access token, passes the Origin check and needs a recent confirmation with the provider. It answers `200 { "url": "..." }`, the provider's authorize address, and sets the sign-in cookie with the link sealed in it. The provider is asked to reauthenticate as for a reverification: `oidc()` sends `prompt=login` and `max_age=0`, `github()` asks the user to choose the account, and `oauth2()` sends nothing, so with an `oauth2()` provider the account linked is whichever one is signed in at the provider in that browser. The callback links the account only when the session that started the link is still live and its confirmation still recent, and refuses with `oauth_failed`, changing nothing, when another user holds the account or the user already holds an account at that provider. A completed link writes the account row and an `account_linked` event, changes no session, sets no session cookie, and returns to the page with `evo_linked=1`.
+
+`POST {basePath}/account/unlink` with `{ "provider": "...", "providerUserId": "..." }` removes one of the user's accounts while another remains and records `account_unlinked`.
 
 ## See also
 
