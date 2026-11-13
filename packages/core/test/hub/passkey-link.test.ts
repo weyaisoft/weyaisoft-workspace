@@ -12,9 +12,22 @@ import { sha256 } from "../../src/crypto/digest.js";
 import { base64urlDecode, base64urlEncode, utf8 } from "../../src/crypto/encoding.js";
 import { credentialIdHash } from "../../src/passkeys/ceremony.js";
 import { validateRedirect } from "../../src/redirect/index.js";
-import { Browser, ORIGIN, type World, signInDirect } from "../handler/support.js";
+import { Browser, ORIGIN, SECOND, type World, cookieHeader, signInDirect } from "../handler/support.js";
 import { type Authenticator, UP, UV, authData, clientData, concat, newEs256Authenticator } from "../passkeys/authenticator.js";
-import { AUTHORIZE, REDIRECT, type Attempt, authorizePath, exchange, expectRefusedPage, goodForm, hubWorld, locationOf, newAttempt, sendHub } from "./support.js";
+import {
+  AUTHORIZE,
+  REDIRECT,
+  type Attempt,
+  authorizePath,
+  exchange,
+  expectRefusedPage,
+  expectShownOnHub,
+  goodForm,
+  hubWorld,
+  locationOf,
+  newAttempt,
+  sendHub,
+} from "./support.js";
 
 const RP_ID = new URL(ORIGIN).hostname;
 
@@ -69,9 +82,8 @@ async function passkeyOnlyUser(world: World): Promise<{ userId: string; auth: Au
   return { userId, auth };
 }
 
-/** What the hub's sign-in page does with the passkey: the two sign-in routes, from the browser, with no session. */
-async function passkeySignIn(browser: Browser, auth: Authenticator, userId: string): Promise<void> {
-  const options = await browser.send("/passkeys/signin/options", { method: "POST" });
+/** A passkey assertion for the challenge in an options response, as a browser sends it. */
+async function assertion(options: Response, auth: Authenticator, userId: string): Promise<Record<string, unknown>> {
   expect(options.status).toBe(200);
   const challenge = base64urlDecode(((await options.json()) as { challenge: string }).challenge) as Uint8Array;
   const data = clientData({ type: "webauthn.get", challenge, origin: ORIGIN });
@@ -90,7 +102,26 @@ async function passkeySignIn(browser: Browser, auth: Authenticator, userId: stri
     },
     clientExtensionResults: {},
   };
+  return credential;
+}
+
+/**
+ * What the hub's sign-in page does with the passkey: the two sign-in routes, from the browser, with no session.
+ * Returns the access token the sign-in gave.
+ */
+async function passkeySignIn(browser: Browser, auth: Authenticator, userId: string): Promise<string> {
+  const options = await browser.send("/passkeys/signin/options", { method: "POST" });
+  const credential = await assertion(options, auth, userId);
   const verified = await browser.send("/passkeys/signin/verify", { method: "POST", body: JSON.stringify({ credential }) });
+  expect(verified.status).toBe(200);
+  return ((await verified.json()) as { accessToken: string }).accessToken;
+}
+
+/** What the hub's sign-in page does with intent=reverify: the two reverify routes, as the signed-in person. */
+async function passkeyReverify(browser: Browser, bearer: string, auth: Authenticator, userId: string): Promise<void> {
+  const options = await browser.send("/passkeys/reverify/options", { method: "POST", bearer });
+  const credential = await assertion(options, auth, userId);
+  const verified = await browser.send("/passkeys/reverify/verify", { method: "POST", bearer, body: JSON.stringify({ credential }) });
   expect(verified.status).toBe(200);
 }
 
@@ -99,9 +130,13 @@ function wayBack(link: URL): string {
   return new URL(link.searchParams.get("redirect") as string, ORIGIN).href;
 }
 
-function subOf(idToken: string): unknown {
+function claims(idToken: string): Record<string, unknown> {
   const payload = base64urlDecode(idToken.split(".")[1] as string) as Uint8Array;
-  return (JSON.parse(new TextDecoder().decode(payload)) as Record<string, unknown>)["sub"];
+  return JSON.parse(new TextDecoder().decode(payload)) as Record<string, unknown>;
+}
+
+function subOf(idToken: string): unknown {
+  return claims(idToken)["sub"];
 }
 
 describe("the hub's sign-in page with passkeys", () => {
@@ -198,5 +233,125 @@ describe("the hub's sign-in page with passkeys", () => {
     const response = await sendHub(new Browser(world), authorizePath(await newAttempt()));
     expect(response.status).toBe(302);
     expect(locationOf(response).pathname).toBe(`${world.config.basePath}/github/start`);
+  });
+});
+
+describe("a rerun for a person with no account at a listed provider", () => {
+  /** A passkey-only person signed in to the hub with their passkey, some time ago. */
+  async function signedInWithPasskey(world: World): Promise<{ browser: Browser; bearer: string; userId: string; auth: Authenticator }> {
+    const { userId, auth } = await passkeyOnlyUser(world);
+    const browser = new Browser(world);
+    const bearer = await passkeySignIn(browser, auth, userId);
+    world.clock.advance(120 * SECOND);
+    return { browser, bearer, userId, auth };
+  }
+
+  /** Asks for a rerun with prompt=login; checks it is sent to the passkey link with the marker and the rerun sealed. */
+  async function rerunToLink(world: World, browser: Browser, attempt: Attempt): Promise<URL> {
+    const response = await sendHub(browser, authorizePath(attempt));
+    expect(response.status).toBe(302);
+    expect(response.headers.get("content-type")).toBeNull();
+    expect(response.headers.getSetCookie().some((line) => line.startsWith(`${world.cookies.names.oauth}=`))).toBe(true);
+    const link = locationOf(response);
+    expect(link.origin + link.pathname).toBe(`${new URL(world.config.publicUrl).origin}${world.config.signInUrl}`);
+    expect([...link.searchParams]).toEqual([
+      ["intent", "reverify"],
+      ["redirect", link.searchParams.get("redirect") as string],
+    ]);
+    const { prompt: _prompt, max_age: _maxAge, ...plain } = attempt.params;
+    expect(Object.fromEntries(new URL(link.searchParams.get("redirect") as string, ORIGIN).searchParams)).toEqual(plain);
+    return link;
+  }
+
+  it("signed in with only a passkey, prompt=login sends them to the passkey link with intent=reverify, not to a provider or the chooser", async () => {
+    const world = await passkeyHub();
+    const { browser } = await signedInWithPasskey(world);
+    await rerunToLink(world, browser, await newAttempt({ prompt: "login" }));
+  });
+
+  it("after a passkey reverification the way back yields a code whose auth_time is the reverification's", async () => {
+    const world = await passkeyHub();
+    const { browser, bearer, userId, auth } = await signedInWithPasskey(world);
+    const rerunAt = world.clock.now();
+    const attempt = await newAttempt({ prompt: "login" });
+    const link = await rerunToLink(world, browser, attempt);
+    world.clock.advance(5 * SECOND);
+    const reverifiedAt = world.clock.now();
+    await passkeyReverify(browser, bearer, auth, userId);
+    const answer = await sendHub(browser, wayBack(link));
+    expect(answer.status).toBe(303);
+    const location = locationOf(answer);
+    expect(location.origin + location.pathname).toBe(REDIRECT);
+    expect(location.searchParams.get("state")).toBe(attempt.state);
+    expect(answer.headers.getSetCookie().some((line) => line.startsWith(`${world.cookies.names.oauth}=`) && /; Max-Age=0(;|$)/.test(line))).toBe(true);
+    const token = await exchange(world, goodForm(location.searchParams.get("code") as string, attempt));
+    expect(token.status).toBe(200);
+    const idToken = claims(((await token.json()) as { id_token: string }).id_token);
+    expect(idToken["sub"]).toBe(userId);
+    expect(idToken["auth_time"]).toBe(Math.floor(reverifiedAt / 1000));
+    expect(idToken["auth_time"]).toBeGreaterThanOrEqual(Math.floor(rerunAt / 1000));
+  });
+
+  it("a way back with no fresh verification (the prompt cancelled) yields login_required at the client, never the sign-in page again", async () => {
+    const world = await passkeyHub();
+    const { browser } = await signedInWithPasskey(world);
+    const attempt = await newAttempt({ max_age: "0" });
+    const link = await rerunToLink(world, browser, attempt);
+    const before = world.responses.length;
+    const answer = await sendHub(browser, wayBack(link));
+    expect(answer.status).toBe(303);
+    expect(answer.headers.get("content-type")).toBeNull();
+    const location = locationOf(answer);
+    expect(location.origin + location.pathname).toBe(REDIRECT);
+    expect([...location.searchParams]).toEqual([
+      ["error", "login_required"],
+      ["state", attempt.state],
+    ]);
+    expect(world.adapter.dump("authCodes")).toEqual([]);
+    for (const response of world.responses.slice(before)) {
+      expect(response.headers.get("content-type")?.startsWith("text/html") ?? false).toBe(false);
+      expect(response.headers.get("location") ?? "").not.toContain(world.config.signInUrl);
+    }
+  });
+
+  it("a person whose only account is at a provider since removed reverifies with the passkey too", async () => {
+    const world = await passkeyHub();
+    const direct = await signInDirect(world);
+    await world.adapter.transact(async (tx) => {
+      await tx.insert("accounts", { userId: direct.userId, provider: "acme", providerUserId: "1", login: "zq", linkedAt: tx.now() });
+    });
+    world.clock.advance(SECOND);
+    const response = await sendHub(new Browser(world), authorizePath(await newAttempt({ prompt: "login" })), {
+      cookie: cookieHeader(world, direct.uat, [direct.first.value]),
+    });
+    expect(response.status).toBe(302);
+    const link = locationOf(response);
+    expect(link.pathname).toBe(world.config.signInUrl);
+    expect(link.searchParams.get("intent")).toBe("reverify");
+  });
+
+  it("a person with an account at a listed provider keeps the provider rerun, with passkeys on", async () => {
+    const world = await passkeyHub();
+    const direct = await signInDirect(world);
+    await world.adapter.transact(async (tx) => {
+      await tx.insert("accounts", { userId: direct.userId, provider: "github", providerUserId: "101", login: "ada", linkedAt: tx.now() });
+    });
+    world.clock.advance(SECOND);
+    const response = await sendHub(new Browser(world), authorizePath(await newAttempt({ prompt: "login" })), {
+      cookie: cookieHeader(world, direct.uat, [direct.first.value]),
+    });
+    expect(response.status).toBe(302);
+    const start = locationOf(response);
+    expect(start.origin + start.pathname).toBe(`${world.config.publicUrl}/github/start`);
+    expect(start.searchParams.get("intent")).toBe("reverify");
+  });
+
+  it("with passkeys off a person with no account at a listed provider is refused on the hub as before", async () => {
+    const world = await hubWorld();
+    const direct = await signInDirect(world);
+    const response = await sendHub(new Browser(world), authorizePath(await newAttempt({ prompt: "login" })), {
+      cookie: cookieHeader(world, direct.uat, [direct.first.value]),
+    });
+    expectShownOnHub(world, response, "oauth_failed");
   });
 });
