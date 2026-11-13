@@ -31,7 +31,7 @@ pnpm check:public    # public files, licence headers, no machine paths, no keys 
 pnpm run check:packed
 ```
 
-`pnpm check:public` reads the built output, so run `pnpm build` and the example's build (`pnpm --filter evo-auth-example-tanstack-convex build`) first.
+`pnpm check:public` reads the built output, so run `pnpm build` and both examples' builds (`pnpm --filter evo-auth-example-tanstack-convex build` and `pnpm --filter evo-auth-example-tanstack-server build`) first.
 
 ## Rules the code follows
 

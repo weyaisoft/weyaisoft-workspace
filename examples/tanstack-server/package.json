@@ -5,10 +5,10 @@
   "type": "module",
   "license": "MIT",
   "scripts": {
-    "dev": "vite dev",
+    "dev": "node --env-file-if-exists=.env.local node_modules/vite/bin/vite.js dev",
     "build": "vite build",
-    "start": "vite preview",
-    "server": "node --env-file-if-exists=.env.server.local --import ./server/resolve-ts.mjs server/start.ts",
+    "start": "node --env-file-if-exists=.env.local node_modules/vite/bin/vite.js preview",
+    "server": "evo-auth-server start",
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run --bail 1"
   },

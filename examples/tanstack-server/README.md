@@ -1,0 +1,106 @@
+<!-- trace: BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0029 BRN-0031 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 BRN-0067 BRN-0068 BRN-0069 BRN-0070 BRN-0071 BRN-0072 BRN-0073 BRN-0074 BRN-0075 BRN-0076 BRN-0077 BRN-0078 BRN-0079 BRN-0082 BRN-0083 BRN-0084 BRN-0094 BRN-0095 BRN-0096 REQ-0117 REQ-0118 REQ-0120 REQ-0122 ARC-0068 IMP-0079 -->
+
+# Example: TanStack Start on the Evo Auth server
+
+A TanStack Start app that signs people in with GitHub through `@evo-auth/server`, and keeps its own copy of its users,
+filled by signed webhooks from that server. It runs as two processes on one machine:
+
+- the Evo Auth server, `evo-auth-server start`, on `http://127.0.0.1:3011`, with its SQLite file in `data/`;
+- the app, on `http://localhost:3010`. The browser only ever talks to the app: it relays everything under `/auth` to
+  the server, and the server sends its webhooks to the app's `/webhooks/evo-auth`. The app keeps its users table in
+  `data/app.sqlite`.
+
+The settings are in `server/settings.ts` and `shared/auth-config.ts`. `evo-auth.server.mjs` is the options file every
+`evo-auth-server` command reads. Secrets live only in two git-ignored files in this folder, `.env.server.local` for the
+server and `.env.local` for the app; `.env.example` lists the names.
+
+## Run it
+
+You need Node 26.3 or later and pnpm 10.
+
+1. **Build the workspace.** In the repository root:
+
+   ```
+   pnpm install
+   pnpm build
+   pnpm install
+   ```
+
+   The second `pnpm install` links the `evo-auth-server` command, whose file the build makes.
+
+2. **Make a GitHub OAuth app** (GitHub, Settings, Developer settings, OAuth Apps, New OAuth App), with the homepage URL
+   `http://localhost:3010` and the authorization callback URL `http://localhost:3010/auth/github/callback`. Keep its
+   client id, and generate a client secret.
+
+3. **Write the server's variables** into `.env.server.local`. In this folder, `examples/tanstack-server`, run these two
+   commands. The first writes the signing key and the public key set; the second adds the master secret, the proxy
+   secret and the webhook secret, each made from random bytes:
+
+   ```
+   pnpm exec evo-auth keys generate --file .env.server.local
+   node -e "const r = (n) => require('node:crypto').randomBytes(n); require('node:fs').appendFileSync('.env.server.local', 'EVO_AUTH_SECRET=' + r(32).toString('base64url') + '\nEVO_AUTH_PROXY_SECRET=' + r(32).toString('base64url') + '\nEVO_AUTH_WEBHOOK_APP_SECRET=whsec_' + r(32).toString('base64') + '\n')"
+   ```
+
+   Then open `.env.server.local` and add the GitHub app's two values:
+
+   ```
+   EVO_AUTH_GITHUB_CLIENT_ID=<the client id>
+   EVO_AUTH_GITHUB_CLIENT_SECRET=<the client secret>
+   ```
+
+4. **Write the app's variables** into `.env.local`: the same `EVO_AUTH_PUBLIC_KEYS`, `EVO_AUTH_PROXY_SECRET` and
+   `EVO_AUTH_WEBHOOK_APP_SECRET` lines as the server's file. This command copies those three lines:
+
+   ```
+   node -e "const fs = require('node:fs'); const names = ['EVO_AUTH_PUBLIC_KEYS', 'EVO_AUTH_PROXY_SECRET', 'EVO_AUTH_WEBHOOK_APP_SECRET']; const lines = fs.readFileSync('.env.server.local', 'utf8').split(/\r?\n/).filter((line) => names.some((name) => line.startsWith(name + '='))); fs.writeFileSync('.env.local', lines.join('\n') + '\n')"
+   ```
+
+5. **Start the server and the app**, each in its own terminal, in this folder:
+
+   ```
+   pnpm run server
+   ```
+
+   ```
+   pnpm dev
+   ```
+
+   Write `run` in the first: `pnpm server` is one of pnpm's own commands. `pnpm run server` runs
+   `evo-auth-server start`, which loads `.env.server.local` through `evo-auth.server.mjs` and prints
+   `evo-auth-server is listening on http://127.0.0.1:3011` once it is up. `pnpm dev` gives Node `.env.local` with
+   `--env-file-if-exists` and serves the app on `http://127.0.0.1:3010/`.
+
+6. **Open `http://localhost:3010`** (as `localhost`, the address the config names), choose Sign in, and sign in with
+   GitHub.
+
+7. **Open the users page**, `http://localhost:3010/users` (Users in the header). You are listed, marked "You", with the
+   name GitHub gives you; the line at the top says the last webhook was `user.created`. The page reads the app's own
+   table when it loads and when you press Refresh.
+
+To see a row go, delete your account on the profile page (`/profile`, Delete account; you confirm with GitHub first).
+The server sends `user.deleted` and the row leaves the users page; sign in again to come back as a new user.
+
+Stop each process with Ctrl+C. Everything the two processes keep is in `data/`; delete that folder to start again
+empty.
+
+## Commands you can run against the server's file
+
+Every `evo-auth-server` command run in this folder reads `evo-auth.server.mjs` and, through it, `.env.server.local`:
+
+```
+pnpm exec evo-auth-server check
+pnpm exec evo-auth-server users ban <user id>
+pnpm exec evo-auth-server webhooks failed
+```
+
+`check` reports the database's schema version, the runner lease, the webhook endpoint and which secrets are present,
+by name only. The `users` commands need no webhook secret; they record the webhooks their change calls for, and the
+running server sends them.
+
+## Before you deploy it anywhere but your own machine
+
+- `shared/auth-config.ts`: `publicUrl` becomes your https origin plus `/auth`, and `cookies: { devMode: true }` goes.
+- `server/settings.ts`: the webhook endpoint's `url` becomes your https origin plus `/webhooks/evo-auth`.
+- The GitHub app's callback URL becomes `publicUrl` plus `/github/callback`.
+
+The server guide, `docs/server.md` in the repository, covers running the server for real.
