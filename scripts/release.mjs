@@ -3,9 +3,9 @@
 //
 //   pnpm run release                       dry run, the default. In order: (1) the production-cookie gate, (2) a clean build and
 //                                          the packed-manifest check (pnpm run check:packed), (3) the CHANGELOG rule, (4) pnpm
-//                                          pack of the three packages into temp/release/<version>/, (5) release-notes.md with
+//                                          pack of the four packages into temp/release/<version>/, (5) release-notes.md with
 //                                          one SHA-256 line per tarball. It stops there: no tag, no upload, nothing sent to npm.
-//   pnpm run release --install-proof       the dry run, then an empty scratch project under temp/ installs the three tarballs
+//   pnpm run release --install-proof       the dry run, then an empty scratch project under temp/ installs the four tarballs
 //                                          by file path, `evo-auth init` there prints the install command, `evo-auth check`
 //                                          runs, and a copy of the tarballs with one byte changed is shown not to match the notes
 //   pnpm run release --self-test           every fixture under scripts/fixtures/release, a run of the real check-schema.mjs on a
@@ -64,6 +64,7 @@ const PACKAGES = [
   ["packages/core", "@evo-auth/core"],
   ["packages/convex", "@evo-auth/convex"],
   ["packages/react", "@evo-auth/react"],
+  ["packages/server", "@evo-auth/server"],
 ];
 const BROWSERS = ["chromium", "firefox", "webkit"];
 const NOTES_FILE = "release-notes.md";
@@ -318,7 +319,7 @@ function notesFaults(folder, version) {
     else if (sha256(join(folder, file)) !== matching[0][1]) faults.push(`${file} no longer matches its line in the notes: the notes say ${matching[0][1]}, the file is ${sha256(join(folder, file))}`);
   }
   for (const [listed] of lines) {
-    if (!PACKAGES.some(([, name]) => tarballName(name, version) === listed)) faults.push(`the notes hold a hash line for ${listed}, which is not one of the three tarballs`);
+    if (!PACKAGES.some(([, name]) => tarballName(name, version) === listed)) faults.push(`the notes hold a hash line for ${listed}, which is not one of the release's tarballs`);
   }
   return faults;
 }
@@ -512,7 +513,10 @@ function runInstallProof({ version, folder, hashes }) {
     const command = init.stdout.split(/\r?\n/).map((line) => line.trim()).find((line) => line.startsWith("npm install "));
     if (command === undefined) fail("evo-auth init printed no install command");
     const printed = [...command.matchAll(/([^\s"\\/]+\.tgz)/g)].map((match) => match[1]);
-    const expected = hashes.map(([file]) => file);
+    // init prints the install command of a Convex app: every tarball this run made except the server's, which a Convex
+    // app does not install.
+    const server = tarballName("@evo-auth/server", version);
+    const expected = hashes.map(([file]) => file).filter((file) => file !== server);
     if (printed.join() !== expected.join()) fail(`evo-auth init printed the tarballs ${printed.join(", ")}, not ${expected.join(", ")}`);
     console.log(`  evo-auth init printed an install command naming ${printed.join(", ")}`);
 
@@ -655,7 +659,7 @@ function selfTest() {
   listed(join(fixtureRoot, "cookies"), COOKIE_FIXTURES);
   for (const [name, expected] of COOKIE_FIXTURES) expectOutcome(`cookies/${name}`, cookieGate(join(fixtureRoot, "cookies", name)).faults, expected);
 
-  console.log("Tarballs against the notes (three generated files, no real tarball):");
+  console.log("Tarballs against the notes (one generated file per package, no real tarball):");
   const scratch = makeScratch("release-self-test");
   try {
     const version = "0.1.0";
