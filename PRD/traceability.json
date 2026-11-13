@@ -2522,6 +2522,35 @@
       "reviewed_sha256": "44fbf543f0504640fc6c33fcd73fa239c27e11d1e3f6fc4ce2bf48cfa34c87bb"
     },
     {
+      "path": "PRODUCT.md",
+      "role": "support",
+      "mode": "inline",
+      "reason": "Mapped from its trace comment (BRN-0001 REQ-0001 ARC-0001 IMP-0001).",
+      "references": [
+        {
+          "id": "BRN-0001",
+          "reviewed_revision": 2,
+          "review_note": "Mapped when the file was added; reviewed against revision 2."
+        },
+        {
+          "id": "REQ-0001",
+          "reviewed_revision": 2,
+          "review_note": "Mapped when the file was added; reviewed against revision 2."
+        },
+        {
+          "id": "ARC-0001",
+          "reviewed_revision": 2,
+          "review_note": "Mapped when the file was added; reviewed against revision 2."
+        },
+        {
+          "id": "IMP-0001",
+          "reviewed_revision": 2,
+          "review_note": "Mapped when the file was added; reviewed against revision 2."
+        }
+      ],
+      "reviewed_sha256": "36217c213bdeef0ade198334917c6268d705a66ea9ba2b4e5d13e958eca94ad5"
+    },
+    {
       "path": "README.md",
       "role": "implementation",
       "mode": "inline",
