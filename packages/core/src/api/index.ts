@@ -78,6 +78,8 @@ export interface AuthApiOrganization {
   readonly createdBy: string;
   readonly createdAt: number;
   readonly updatedAt: number;
+  /** The number of its memberships. */
+  readonly memberCount: number;
   readonly publicMetadata: Metadata;
   readonly privateMetadata: Metadata;
 }
@@ -283,6 +285,7 @@ function toAuthApiOrganization(view: OrganizationView): AuthApiOrganization {
     createdBy: view.createdBy,
     createdAt: view.createdAt,
     updatedAt: view.updatedAt,
+    memberCount: view.memberCount,
     publicMetadata: view.publicMetadata,
     privateMetadata: view.privateMetadata ?? {},
   };

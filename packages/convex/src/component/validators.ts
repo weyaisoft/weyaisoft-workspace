@@ -135,7 +135,7 @@ export const tableFields = {
     lastUsedAt: v.optional(v.number()),
   },
   // Organisations, their memberships and invitations (ARC-0081): new tables, so a deployment written before them needs
-  // no backfill.
+  // no backfill. memberCount (review 14 section 12 ruling 3) came before any release of the tables.
   organizations: {
     name: v.string(),
     slug: v.string(),
@@ -145,6 +145,7 @@ export const tableFields = {
     updatedAt: v.number(),
     publicMetadata: metadata,
     privateMetadata: metadata,
+    memberCount: v.number(),
   },
   memberships: {
     organizationId: v.string(),

@@ -508,6 +508,8 @@ export interface OrganizationView {
   readonly createdBy: string;
   readonly createdAt: number;
   readonly updatedAt: number;
+  /** The number of its memberships (review 14 section 12 ruling 3). */
+  readonly memberCount: number;
   readonly publicMetadata: Metadata;
   readonly privateMetadata?: Metadata;
 }
@@ -542,13 +544,14 @@ export interface MyOrganizationEntry {
   readonly permissions: readonly string[];
 }
 
-/** One organisation as the admin's list shows it: the profile fields, no metadata. */
+/** One organisation as the admin's list shows it: the profile fields and the member count, no metadata. */
 export interface AdminOrganizationEntry {
   readonly id: string;
   readonly name: string;
   readonly slug: string;
   readonly imageUrl: string | null;
   readonly createdAt: number;
+  readonly memberCount: number;
 }
 
 /**

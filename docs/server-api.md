@@ -64,7 +64,7 @@ With `organizations.enabled` set to `true` in the config, the server API also ac
 
 The server API acts as the app, so it checks no organisation role. One rule holds for it as for everyone: every organisation keeps at least one member whose role holds `org:memberships:manage`. A role change or removal that would leave none is refused as `last_manager`, with nothing written. Deleting a user is not stopped by it: their memberships are removed with their other rows, and an organisation left with no such member is repaired with `setMemberRole` or `addMember`.
 
-`AuthApiOrganization` has `id`, `name`, `slug`, `imageUrl` (an https URL or `null`), `createdBy`, `createdAt`, `updatedAt`, `publicMetadata` and `privateMetadata`. A slug is 1 to 40 characters, each `a` to `z`, `0` to `9` or `-`; a name is 1 to 64 characters with no control character. Anything else is a `TypeError` that names the argument. `AuthApiMembership`, a row of `listMembers`, has `organizationId`, `userId`, `role`, `createdAt`, `updatedAt`, `displayName` and `avatarUrl`. A member whose role is no longer in `organizations.roles` keeps the role as stored and holds no permissions; `evo-auth-server check` reports such memberships.
+`AuthApiOrganization` has `id`, `name`, `slug`, `imageUrl` (an https URL or `null`), `createdBy`, `createdAt`, `updatedAt`, `memberCount` (the exact number of its memberships), `publicMetadata` and `privateMetadata`. A slug is 1 to 40 characters, each `a` to `z`, `0` to `9` or `-`; a name is 1 to 64 characters with no control character. Anything else is a `TypeError` that names the argument. `AuthApiMembership`, a row of `listMembers`, has `organizationId`, `userId`, `role`, `createdAt` (when the user joined), `updatedAt`, `displayName` and `avatarUrl`. A member whose role is no longer in `organizations.roles` keeps the role as stored and holds no permissions; `evo-auth-server check` reports such memberships.
 
 Creating, deleting, adding, removing and changing a role record the auth events `organization_created`, `organization_deleted`, `member_added`, `member_removed` and `member_role_changed`, each with the organisation's id. No webhook is sent for them yet.
 
@@ -146,9 +146,9 @@ With `organizations.enabled` set to `true`, the handler also serves these routes
 | `POST {basePath}/organizations/members/remove` | body `{ organizationId, userId }` | `{ done: true }` | `org:memberships:manage`, none for yourself |
 | `POST {basePath}/organizations/leave` | body `{ organizationId }` | `{ done: true }` | membership |
 
-- `organizations` lists the caller's own memberships, oldest first and at most 100, each `{ id, name, slug, imageUrl, role }`. `canCreate` is `true` when `organizations.creation` is `"anyone"`, or when it is `"admins"` and the caller is in `admins.userIds`; creating still checks the rule itself.
-- An `organization` in an answer is `{ id, name, slug, imageUrl, createdAt }`. Metadata is not sent to members. `permissions` are those `organizations.roles` gives the caller's role now.
-- A member is `{ userId, displayName, avatarUrl, role, createdAt }`, 100 a page.
+- `organizations` lists the caller's own memberships, oldest first and at most 100, each `{ id, name, slug, imageUrl, memberCount, role }`. `canCreate` is `true` when `organizations.creation` is `"anyone"`, or when it is `"admins"` and the caller is in `admins.userIds`; creating still checks the rule itself.
+- An `organization` in an answer is `{ id, name, slug, imageUrl, createdAt, memberCount }`. Metadata is not sent to members. `permissions` are those `organizations.roles` gives the caller's role now.
+- A member is `{ userId, displayName, avatarUrl, role, createdAt }`, 100 a page; `createdAt` is when they joined.
 - Removing yourself is leaving. Deleting needs the session to have confirmed within `reverification.maxAgeSeconds` (`403 reverification_required`); the permission is checked first, so a member who may not delete is never asked to confirm.
 - Someone who is not a member of the organisation gets `404 not_found` on every route about it, the same answer as for an organisation that does not exist.
 - The refusals a screen tells apart are `400` with `{ error: "invalid_request", reason }`: `forbidden` (the caller's role lacks the permission), `role_above_own` (the role given, or the member's current role, holds a permission the caller's own role lacks), `last_manager`, `unknown_role`, `not_member`, `slug_taken` and `creation_not_allowed`. A full `organization_create` bucket is `429 rate_limited`.
@@ -191,7 +191,7 @@ With `organizations.enabled` also `true`, the admin acts on any organisation, wh
 | `POST {basePath}/admin/organization/members/role` | body `{ organizationId, userId, role }` | `{ done: true }` |
 | `POST {basePath}/admin/organization/members/remove` | body `{ organizationId, userId }` | `{ done: true }` |
 
-- The list pages 100 organisations in creation order, each `{ id, name, slug, imageUrl, createdAt }`. One organisation adds `createdBy`, `updatedAt` and `publicMetadata`, with a page of its members as on the member's route. `privateMetadata` is never sent.
+- The list pages 100 organisations in creation order, each `{ id, name, slug, imageUrl, createdAt, memberCount }`. One organisation adds `createdBy`, `updatedAt` and `publicMetadata`, with a page of its members as on the member's route. `privateMetadata` is never sent.
 - `GET /admin/user` adds `memberships`, each `{ organizationId, name, slug, imageUrl, role }`.
 - The admin may give any role, but the last-manager rule holds for them too. An admin may add themselves or another admin to an organisation, to repair it.
 - Delete needs a recent confirmation, asked only once the organisation is known to exist.

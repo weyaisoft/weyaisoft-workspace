@@ -15,8 +15,12 @@
 // - The last-manager rule. Every organisation keeps at least one member, whose user is not deleted, with a role
 //   holding org:memberships:manage. A role change, a removal or a leaving that would leave none is refused with
 //   `last_manager`, whoever asks. Managers are counted by reading the organisation's memberships and mapping each role
-//   through the policy, so a change to organizations.roles takes effect at once; nothing is stored as a counter. A
-//   user's deletion is not stopped by it (cleanupBatch, revoke.ts).
+//   through the policy, so a change to organizations.roles takes effect at once; no manager count is stored. A user's
+//   deletion is not stopped by it (cleanupBatch, revoke.ts).
+// - The member count (review 14 section 12 ruling 3). The organisation row's memberCount is the number of its
+//   memberships rows. Every membership is written by insertMembership and deleted by deleteMembership, which change the
+//   count in the same operation, so no path changes one without the other. A row written before the field existed has
+//   no count: memberCountOf works it out from the memberships, and the next membership change writes it.
 // - Creation writes the organisation and the creator's membership in creatorRole in one operation. A member's
 //   creation follows organizations.creation and counts the organization_create bucket per user, once a creation
 //   succeeds; the server API's and an admin's do neither.
@@ -62,6 +66,7 @@ import {
   type AuthEventType,
   type Metadata,
   type MembershipDoc,
+  type MembershipFields,
   type OrganizationDoc,
   type UserDoc,
 } from "../records.js";
@@ -80,6 +85,8 @@ export const MEMBERS_PAGE_LIMIT = 100;
 export const MY_ORGANIZATIONS_LIMIT = 100;
 /** How many memberships the last-manager count reads at a time. */
 const MANAGER_SCAN_PAGE = 100;
+/** How many memberships a count worked out from the rows reads at a time. */
+const COUNT_SCAN_PAGE = 1000;
 
 /** The rate-limit bucket that counts a member's creations (ARC-0082). */
 export const ORGANIZATION_CREATE_BUCKET = "organization_create";
@@ -332,7 +339,52 @@ async function organizationEvent(tx: Transaction, type: AuthEventType, organizat
   await recordEvent(tx, { type, organizationId, ...(userId === undefined ? {} : { userId }) }, actor.kind === "admin" ? actor.userId : undefined);
 }
 
-function view(row: OrganizationDoc, withPrivate: boolean): OrganizationView {
+/** The number of the organisation's memberships rows, read a page at a time. */
+async function countMemberships(tx: Transaction, organizationId: string): Promise<number> {
+  let count = 0;
+  let after: string | undefined;
+  for (;;) {
+    const range: IndexRange = after === undefined ? { eq: [organizationId], limit: COUNT_SCAN_PAGE } : { eq: [organizationId], limit: COUNT_SCAN_PAGE, after };
+    const rows = await tx.query("memberships", "by_organizationId", range);
+    count += rows.length;
+    if (rows.length < COUNT_SCAN_PAGE) return count;
+    after = (rows[rows.length - 1] as MembershipDoc)._id;
+  }
+}
+
+/** The organisation's member count: the stored field, or, on a row written before it existed, the rows counted. */
+export async function memberCountOf(tx: Transaction, row: OrganizationDoc): Promise<number> {
+  const stored: unknown = (row as { readonly memberCount?: unknown }).memberCount;
+  return typeof stored === "number" ? stored : countMemberships(tx, row._id);
+}
+
+/**
+ * Writes the count after a membership of the organisation was inserted (+1) or deleted (-1) in this operation. An
+ * organisation that is gone has no count to keep. A row with no stored count gets the rows counted, which already
+ * include the change.
+ */
+async function changeCount(tx: Transaction, organizationId: string, delta: 1 | -1): Promise<void> {
+  const row = await tx.get("organizations", organizationId);
+  if (row === null) return;
+  const stored: unknown = (row as { readonly memberCount?: unknown }).memberCount;
+  const memberCount = typeof stored === "number" ? stored + delta : await countMemberships(tx, row._id);
+  await tx.patch("organizations", row._id, { memberCount });
+}
+
+/** Inserts a membership and adds it to its organisation's count, in the same operation. */
+export async function insertMembership(tx: Transaction, fields: MembershipFields): Promise<string> {
+  const id = await tx.insert("memberships", fields);
+  await changeCount(tx, fields.organizationId, 1);
+  return id;
+}
+
+/** Deletes a membership and takes it from its organisation's count, when the organisation still exists. */
+export async function deleteMembership(tx: Transaction, membership: MembershipDoc): Promise<void> {
+  await tx.delete("memberships", membership._id);
+  await changeCount(tx, membership.organizationId, -1);
+}
+
+async function view(tx: Transaction, row: OrganizationDoc, withPrivate: boolean): Promise<OrganizationView> {
   return {
     id: row._id,
     name: row.name,
@@ -341,6 +393,7 @@ function view(row: OrganizationDoc, withPrivate: boolean): OrganizationView {
     createdBy: row.createdBy,
     createdAt: row.createdAt,
     updatedAt: row.updatedAt,
+    memberCount: await memberCountOf(tx, row),
     publicMetadata: row.publicMetadata,
     ...(withPrivate ? { privateMetadata: row.privateMetadata } : {}),
   };
@@ -394,13 +447,14 @@ export async function createOrganization(
     updatedAt: now,
     publicMetadata: {},
     privateMetadata: {},
+    memberCount: 0,
   });
-  await tx.insert("memberships", { organizationId: id, userId: user._id, role: p.creatorRole, createdAt: now, updatedAt: now });
+  await insertMembership(tx, { organizationId: id, userId: user._id, role: p.creatorRole, createdAt: now, updatedAt: now });
   if (by.kind === "member") await hitRateLimit(tx, bucketKey(user._id), p.createLimit.limit, p.createLimit.windowSeconds);
   await organizationEvent(tx, "organization_created", id, user._id, by);
   const row = await tx.get("organizations", id);
   if (row === null) throw new Error("createOrganization: the organisation row cannot be read back");
-  return { outcome: "created", organization: view(row, by.kind === "app") };
+  return { outcome: "created", organization: await view(tx, row, by.kind === "app") };
 }
 
 /** One organisation; a member's call needs only a live membership. privateMetadata only for the server API. */
@@ -416,7 +470,7 @@ export async function getOrganization(
   const p = policyFor(by, policy, caller);
   const row = await tx.get("organizations", id);
   if (row === null || typeof (await authorize(tx, by, row, null, p)) === "string") return NOT_FOUND;
-  return { outcome: "found", organization: view(row, by.kind === "app") };
+  return { outcome: "found", organization: await view(tx, row, by.kind === "app") };
 }
 
 function organizationsCursor(row: OrganizationDoc): string {
@@ -460,7 +514,9 @@ export async function listOrganizations(tx: Transaction, cursor: string | null, 
   }
   const page = await organizationRows(tx, cursor, limit);
   if (page === null) throw fault(caller, "cursor", "the nextCursor of an earlier page, passed back unchanged");
-  return { organizations: page.rows.map((row) => view(row, true)), nextCursor: page.nextCursor };
+  const organizations: OrganizationView[] = [];
+  for (const row of page.rows) organizations.push(await view(tx, row, true));
+  return { organizations, nextCursor: page.nextCursor };
 }
 
 /** The admin's page of organisations in creation order, profile fields only (ARC-0086). */
@@ -468,13 +524,10 @@ export async function adminListOrganizations(tx: Transaction, cursor: string | n
   if (cursor !== null && typeof cursor !== "string") throw fault("adminListOrganizations", "cursor", "null or a string");
   const page = await organizationRows(tx, cursor, ORGANIZATIONS_PAGE_LIMIT);
   if (page === null) return { outcome: "invalid_cursor" };
-  const organizations: AdminOrganizationEntry[] = page.rows.map((row) => ({
-    id: row._id,
-    name: row.name,
-    slug: row.slug,
-    imageUrl: row.imageUrl,
-    createdAt: row.createdAt,
-  }));
+  const organizations: AdminOrganizationEntry[] = [];
+  for (const row of page.rows) {
+    organizations.push({ id: row._id, name: row.name, slug: row.slug, imageUrl: row.imageUrl, createdAt: row.createdAt, memberCount: await memberCountOf(tx, row) });
+  }
   return { outcome: "page", organizations, nextCursor: page.nextCursor };
 }
 
@@ -510,7 +563,7 @@ export async function updateOrganization(
   if (Object.keys(patch).length > 0) await tx.patch("organizations", row._id, { ...patch, updatedAt: tx.now() });
   const updated = await tx.get("organizations", row._id);
   if (updated === null) throw new Error("updateOrganization: the organisation row cannot be read back");
-  return { outcome: "updated", organization: view(updated, by.kind === "app") };
+  return { outcome: "updated", organization: await view(tx, updated, by.kind === "app") };
 }
 
 /**
@@ -551,7 +604,7 @@ export async function organizationCleanupBatch(tx: Transaction, organizationId: 
 
   let left = ORGANIZATION_CLEANUP_BATCH_SIZE;
   const memberships = await tx.query("memberships", "by_organizationId", { eq: [id], limit: left });
-  for (const row of memberships) await tx.delete("memberships", row._id);
+  for (const row of memberships) await deleteMembership(tx, row);
   left -= memberships.length;
   if (left > 0) {
     const invitations = await tx.query("invitations", "by_organizationId", { eq: [id], limit: left });
@@ -597,7 +650,7 @@ export async function addMember(
   if (user === null) return { outcome: "user_not_found" };
   if ((await membershipOf(tx, row._id, user._id)) !== null) return { outcome: "already_member" };
   const now = tx.now();
-  await tx.insert("memberships", { organizationId: row._id, userId: user._id, role: newRole, createdAt: now, updatedAt: now });
+  await insertMembership(tx, { organizationId: row._id, userId: user._id, role: newRole, createdAt: now, updatedAt: now });
   await organizationEvent(tx, "member_added", row._id, user._id, by);
   return { outcome: "added" };
 }
@@ -641,7 +694,7 @@ export async function setMemberRole(
 
 /** Deletes a membership and records member_removed; the caller has checked the last-manager rule. */
 async function removeMembership(tx: Transaction, membership: MembershipDoc, by: Actor): Promise<void> {
-  await tx.delete("memberships", membership._id);
+  await deleteMembership(tx, membership);
   await organizationEvent(tx, "member_removed", membership.organizationId, membership.userId, by);
 }
 
@@ -771,7 +824,7 @@ export async function listMyOrganizations(tx: Transaction, userId: string, polic
   for (const membership of rows.slice(0, MY_ORGANIZATIONS_LIMIT)) {
     const organization = await tx.get("organizations", membership.organizationId);
     if (organization === null) continue;
-    organizations.push({ organization: view(organization, false), role: membership.role, permissions: permissionsOf(p, membership.role) });
+    organizations.push({ organization: await view(tx, organization, false), role: membership.role, permissions: permissionsOf(p, membership.role) });
   }
   return { outcome: "found", organizations, truncated: rows.length > MY_ORGANIZATIONS_LIMIT };
 }

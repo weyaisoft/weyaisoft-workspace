@@ -75,7 +75,7 @@ const REQ_0020: Record<string, readonly string[]> = {
     "lastUsedAt?",
   ],
   // Organisations, memberships and invitations (ARC-0081): new tables.
-  organizations: ["name", "slug", "imageUrl", "createdBy", "createdAt", "updatedAt", "publicMetadata", "privateMetadata"],
+  organizations: ["name", "slug", "imageUrl", "createdBy", "createdAt", "updatedAt", "publicMetadata", "privateMetadata", "memberCount"],
   memberships: ["organizationId", "userId", "role", "createdAt", "updatedAt"],
   invitations: ["organizationId", "role", "tokenHash", "invitedBy", "createdAt", "expiresAt"],
 };

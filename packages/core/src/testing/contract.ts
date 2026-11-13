@@ -333,6 +333,7 @@ function organizationRow(slug: string, now: number) {
     updatedAt: now,
     publicMetadata: {},
     privateMetadata: {},
+    memberCount: 0,
   };
 }
 
@@ -1633,6 +1634,58 @@ export function runStorageContract(
       same((await rows(adapter, "organizations")).map((row) => row._id), [id, keptId], "the organisations, kept");
     });
 
+    /** Each organisation's memberCount beside the number of its memberships rows, and the rows of organisations that are gone. */
+    async function counts(adapter: StorageContractAdapter): Promise<{ readonly stored: [string, number][]; readonly rows: [string, number][]; readonly orphans: number }> {
+      const organizations = await rows(adapter, "organizations");
+      const memberships = await rows(adapter, "memberships");
+      const ids = new Set(organizations.map((row) => row._id));
+      return {
+        stored: organizations.map((row) => [row._id, row.memberCount]),
+        rows: organizations.map((row) => [row._id, memberships.filter((membership) => membership.organizationId === row._id).length]),
+        orphans: memberships.filter((membership) => !ids.has(membership.organizationId)).length,
+      };
+    }
+
+    async function countsAgree(adapter: StorageContractAdapter, what: string): Promise<void> {
+      const found = await counts(adapter);
+      same(found.stored, found.rows, `each organisation's memberCount against its memberships rows, ${what}`);
+    }
+
+    contractCase(
+      "memberCount equals the memberships rows after creating, adding, removing, leaving, deleting an organisation and deleting a user",
+      [...ORG_FLOWS, "addMember", "removeMember", "leaveOrganization", "getOrganization", "deleteOrganization", "organizationCleanupBatch", "deleteUserStart", "cleanupBatch", "adminListOrganizations"],
+      async () => {
+        const adapter = createAdapter({});
+        const owner = await signIn(adapter);
+        const id = await organizationFor(adapter, owner);
+        const otherId = await organizationFor(adapter, owner);
+        await countsAgree(adapter, "after creating two");
+        same((await counts(adapter)).stored.map(([, count]) => count), [1, 1], "the counts after creating");
+        const first = await joined(adapter, id, "member");
+        const second = await joined(adapter, id, "member");
+        const leaver = await joined(adapter, otherId, "member");
+        await countsAgree(adapter, "after adding");
+        same(await adapter.removeMember(memberOf(owner), id, first.userId, orgPolicy()), { outcome: "removed" }, "removing a member");
+        await countsAgree(adapter, "after removing");
+        same(await adapter.leaveOrganization(leaver.userId, otherId, orgPolicy()), { outcome: "left" }, "leaving");
+        await countsAgree(adapter, "after leaving");
+        const found = await adapter.getOrganization(memberOf(owner), id, orgPolicy());
+        same(found.outcome === "found" ? found.organization.memberCount : null, 2, "the count a member reads");
+        const listed = await adapter.adminListOrganizations(null);
+        same(listed.outcome === "page" ? listed.organizations.map((entry) => entry.memberCount) : null, [2, 1], "the counts the admin's list reads");
+
+        same((await adapter.deleteUserStart(second.userId)).outcome, "started", "deleting a member's user");
+        same((await adapter.cleanupBatch(second.userId)).outcome, "done", "the user's cleanup");
+        await countsAgree(adapter, "after the user-deletion chain");
+        same((await counts(adapter)).stored.map(([, count]) => count), [1, 1], "the counts after the user-deletion chain");
+
+        same(await adapter.deleteOrganization(APP, id, orgPolicy()), { outcome: "deleted" }, "deleting an organisation");
+        same((await adapter.organizationCleanupBatch(id)).outcome, "done", "its cleanup batch");
+        await countsAgree(adapter, "after deleting an organisation and its batches");
+        same((await counts(adapter)).orphans, 0, "memberships left of the deleted organisation");
+      },
+    );
+
     contractCase("listMembers pages through an organisation's members with their names, and listMyOrganizations gives each role's permissions", [...ORG_FLOWS, "addMember", "listMembers", "listMyOrganizations"], async () => {
       const adapter = createAdapter({});
       const owner = await signIn(adapter);
@@ -1676,7 +1729,7 @@ export function runStorageContract(
       check(first.nextCursor !== null, "a cursor while organisations remain");
       const admin = await adapter.adminListOrganizations(null);
       check(admin.outcome === "page", "the admin's first page");
-      same([admin.organizations.length, Object.keys(admin.organizations[0] ?? {}).sort()], [100, ["createdAt", "id", "imageUrl", "name", "slug"]], "the admin's entries");
+      same([admin.organizations.length, Object.keys(admin.organizations[0] ?? {}).sort()], [100, ["createdAt", "id", "imageUrl", "memberCount", "name", "slug"]], "the admin's entries");
       same(await adapter.deleteOrganization(APP, ids[99] as string, orgPolicy()), { outcome: "deleted" }, "deleting the page's last organisation");
       same((await adapter.listOrganizations(first.nextCursor, 100)).organizations.map((entry) => entry.id), [ids[100]], "the page after it");
       same(await adapter.adminListOrganizations("organizations.x"), { outcome: "invalid_cursor" }, "a cursor no page gave");

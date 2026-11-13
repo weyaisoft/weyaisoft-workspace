@@ -696,7 +696,7 @@ function unnamed(operation: string): Error {
   return new Error(`${operation} gave an outcome the storage interface does not name`);
 }
 
-/** GET /admin/organizations?cursor: a page of 100 organisations in creation order, profile fields only. */
+/** GET /admin/organizations?cursor: a page of 100 organisations in creation order, profile fields and member counts. */
 async function organizations(c: Context, url: URL): Promise<Response> {
   const query = readOrganizationQuery(url, ["cursor"]);
   const cursor = query?.get("cursor") ?? null;
@@ -705,7 +705,14 @@ async function organizations(c: Context, url: URL): Promise<Response> {
   switch (result?.outcome) {
     case "page":
       return success({
-        organizations: result.organizations.map((entry) => ({ id: entry.id, name: entry.name, slug: entry.slug, imageUrl: entry.imageUrl, createdAt: entry.createdAt })),
+        organizations: result.organizations.map((entry) => ({
+          id: entry.id,
+          name: entry.name,
+          slug: entry.slug,
+          imageUrl: entry.imageUrl,
+          createdAt: entry.createdAt,
+          memberCount: entry.memberCount,
+        })),
         nextCursor: result.nextCursor,
       });
     case "invalid_cursor":
@@ -740,6 +747,7 @@ async function organization(c: Context, url: URL, caller: Caller): Promise<Respo
           createdBy: view.createdBy,
           createdAt: view.createdAt,
           updatedAt: view.updatedAt,
+          memberCount: view.memberCount,
           publicMetadata: view.publicMetadata,
         },
         members: page.members.map(memberView),

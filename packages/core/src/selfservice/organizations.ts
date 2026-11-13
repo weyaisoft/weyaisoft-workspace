@@ -213,9 +213,16 @@ export function readChanges(record: Record<string, unknown>): { name?: string; s
   return Object.keys(changes).length === 0 ? null : changes;
 }
 
-/** The fields of an organisation a member sees: no metadata, no creator. */
-export function organizationProfile(view: OrganizationView): { id: string; name: string; slug: string; imageUrl: string | null; createdAt: number } {
-  return { id: view.id, name: view.name, slug: view.slug, imageUrl: view.imageUrl, createdAt: view.createdAt };
+/** The fields of an organisation a member sees: no metadata, no creator; the member count. */
+export function organizationProfile(view: OrganizationView): {
+  id: string;
+  name: string;
+  slug: string;
+  imageUrl: string | null;
+  createdAt: number;
+  memberCount: number;
+} {
+  return { id: view.id, name: view.name, slug: view.slug, imageUrl: view.imageUrl, createdAt: view.createdAt, memberCount: view.memberCount };
 }
 
 /** One member as a members page shows it: the five fields, built one by one. */
@@ -264,7 +271,7 @@ function unnamed(operation: string): Error {
 }
 
 /**
- * GET {basePath}/organizations: 200 { organizations: [{ id, name, slug, imageUrl, role }], canCreate }, the caller's
+ * GET {basePath}/organizations: 200 { organizations: [{ id, name, slug, imageUrl, memberCount, role }], canCreate }, the caller's
  * memberships oldest first (at most 100), and whether the caller may create one: organizations.creation "anyone", or
  * "admins" and the caller in admins.userIds (review 14 section 9 ruling 9). Refusals as GET /me.
  */
@@ -281,6 +288,7 @@ async function list(run: OrganizationRun, request: Request): Promise<Response> {
       name: entry.organization.name,
       slug: entry.organization.slug,
       imageUrl: entry.organization.imageUrl,
+      memberCount: entry.organization.memberCount,
       role: entry.role,
     })),
     canCreate: config.organizations.creation === "anyone" || isAppAdmin(config, caller.userId),
@@ -290,7 +298,7 @@ async function list(run: OrganizationRun, request: Request): Promise<Response> {
 /**
  * POST {basePath}/organizations with { name, slug, imageUrl? }: the token and checkSession (401), the body (400
  * invalid_request), one self_service hit (429), then createOrganization as the caller, who becomes its first member in
- * organizations.creatorRole. 200 { organization: { id, name, slug, imageUrl, createdAt }, role }. Refusals:
+ * organizations.creatorRole. 200 { organization: { id, name, slug, imageUrl, createdAt, memberCount }, role }. Refusals:
  * creation_not_allowed, slug_taken, and 429 rate_limited for a full organization_create bucket.
  */
 async function create(run: OrganizationRun, request: Request): Promise<Response> {
@@ -327,7 +335,7 @@ async function create(run: OrganizationRun, request: Request): Promise<Response>
 }
 
 /**
- * GET {basePath}/organizations/detail?organizationId: 200 { organization: { id, name, slug, imageUrl, createdAt },
+ * GET {basePath}/organizations/detail?organizationId: 200 { organization: { id, name, slug, imageUrl, createdAt, memberCount },
  * role, permissions }, the caller's role and the permissions organizations.roles gives it now. Someone who is not a live
  * member, and an organisation that does not exist, are 404 not_found. Refusals otherwise as GET /me, and 400
  * invalid_request for a malformed query.
@@ -349,7 +357,7 @@ async function detail(run: OrganizationRun, request: Request): Promise<Response>
 
 /**
  * POST {basePath}/organizations/update with { organizationId, name?, slug?, imageUrl? }, one or more of the three:
- * updateOrganization as the caller (org:profile:manage). 200 { organization: { id, name, slug, imageUrl, createdAt } }.
+ * updateOrganization as the caller (org:profile:manage). 200 { organization: { id, name, slug, imageUrl, createdAt, memberCount } }.
  * Refusals: 404 not_found, forbidden, slug_taken.
  */
 async function update(run: OrganizationRun, request: Request): Promise<Response> {
