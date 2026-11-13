@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 81,
+  "revision": 82,
   "document": "implementation_plan",
   "status": "accepted",
   "title": "Implementation Plan",
@@ -30015,10 +30015,10 @@
     },
     {
       "id": "IMP-0087",
-      "revision": 1,
+      "revision": 2,
       "kind": "task",
       "title": "Review 14 step 7: passkeys in React, the admin block and the three-browser cases",
-      "description": "Builds: ARC-0079, ARC-0080 and usePasskeys' place in ARC-0091 (review 14 section 3). SignIn's passkey button, UserProfile's Passkeys section, usePasskeys(), the confirm-identity dialog's passkey choice, AdminPanel's passkeys block, each to its mockup, and the three-browser cases with the virtual authenticator in all three engines. Build order (review 14 section 5, BRN-0099): IMP-0081 to IMP-0092 in that order; IMP-0081, IMP-0082 and IMP-0083 do not depend on each other and are built at once (ruling 6). Depends on: IMP-0086, IMP-0084. Paths it may change: packages/react/src/**, packages/react/test/**, tests/acceptance/**, examples/tanstack-convex/**, docs/react.md, docs/passkeys.md (new), docs/security-model.md. Done when: pnpm test:react passes; the three-browser cases pass in all three engines (pnpm test:browser), and, since this task is three-browser cases, the full suite (pnpm check:repo) passes once on its final commit; after pnpm build, node tests/acceptance/exports/check-exports.mjs passes (BRN-0080 ruling 7). Role: frontend. Review: the standard review, up to 3 rounds, by the review role in agents.json, covering only what this branch changes, security included. Tests it writes: TST-0127, TST-0128. The owner's check TST-0136 is his own and blocks nothing.",
+      "description": "Builds: ARC-0079, ARC-0080 and usePasskeys' place in ARC-0091 (review 14 section 3). SignIn's passkey button, UserProfile's Passkeys section, usePasskeys(), the confirm-identity dialog's passkey choice, AdminPanel's passkeys block, each to its mockup, and the three-browser cases with the virtual authenticator in all three engines. Build order (review 14 section 5, BRN-0099): IMP-0081 to IMP-0092 in that order; IMP-0081, IMP-0082 and IMP-0083 do not depend on each other and are built at once (ruling 6). Depends on: IMP-0086, IMP-0084. Paths it may change: packages/react/src/**, packages/react/test/**, tests/acceptance/**, examples/tanstack-convex/**, docs/react.md, docs/passkeys.md (new), docs/security-model.md. Done when: pnpm test:react passes; its own three-browser spec files pass in all three engines (pnpm exec playwright test <its spec files>), run in a VM on the Ubuntu server through the fleet-vm skill and not on the Windows PC; neither the whole browser suite nor the full suite (pnpm check:repo) is run for it, since impact picks the tests (DEC-0011, the owner's testing rule; the owner on 13 November 2026); after pnpm build, node tests/acceptance/exports/check-exports.mjs passes (BRN-0080 ruling 7). Role: frontend. Review: the standard review, up to 3 rounds, by the review role in agents.json, covering only what this branch changes, security included. Tests it writes: TST-0127, TST-0128. The owner's check TST-0136 is his own and blocks nothing.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0001",
@@ -30157,6 +30157,10 @@
         {
           "revision": 1,
           "summary": "Added in records pass 23 from .design/evo-auth-spec-review-14.md (master eba9580). The lead accepted it on the author's ruling in review 14 (DEC-0001) and the owner's direction (DEC-0012)."
+        },
+        {
+          "revision": 2,
+          "summary": "The Done-when line no longer asks for the whole three-browser suite and the full suite: the task's own browser spec files run, in a VM on the Ubuntu server (DEC-0011; the owner on 13 November 2026, after the lead copied the old line into a brief and a full suite ran on his PC). The old line was the spec author's wording, not the owner's rule."
         }
       ]
     },
@@ -30762,10 +30766,10 @@
     },
     {
       "id": "IMP-0092",
-      "revision": 1,
+      "revision": 2,
       "kind": "task",
       "title": "Review 14 step 12: organisations in React and on the admin page, and the three-browser cases",
-      "description": "Builds: ARC-0090 and the React names of ARC-0091 (review 14 section 4). useOrganization, useOrganizationList, OrganizationSwitcher, CreateOrganization, OrganizationProfile, AcceptInvitation and Protect; AdminPanel's Organizations tab, organisation page and memberships block; each to its mockup; the example's pages for the owner's walk-through (the AcceptInvitation page at invitationUrl and a settings page behind Protect); and the three-browser cases in all three engines. Build order (review 14 section 5, BRN-0099): IMP-0081 to IMP-0092 in that order; IMP-0081, IMP-0082 and IMP-0083 do not depend on each other and are built at once (ruling 6). Depends on: IMP-0084, IMP-0089, IMP-0090. Paths it may change: packages/react/src/**, packages/react/test/**, tests/acceptance/**, examples/tanstack-convex/**, docs/react.md, docs/organizations.md (new). Done when: pnpm test:react passes; the three-browser cases pass in all three engines (pnpm test:browser), and, since this task is three-browser cases, the full suite (pnpm check:repo) passes once on its final commit; after pnpm build, node tests/acceptance/exports/check-exports.mjs passes (BRN-0080 ruling 7). Role: frontend. Review: the standard review, up to 3 rounds, by the review role in agents.json, covering only what this branch changes, security included. Tests it writes: TST-0133, TST-0134. The owner's check TST-0137 is his own and blocks nothing.",
+      "description": "Builds: ARC-0090 and the React names of ARC-0091 (review 14 section 4). useOrganization, useOrganizationList, OrganizationSwitcher, CreateOrganization, OrganizationProfile, AcceptInvitation and Protect; AdminPanel's Organizations tab, organisation page and memberships block; each to its mockup; the example's pages for the owner's walk-through (the AcceptInvitation page at invitationUrl and a settings page behind Protect); and the three-browser cases in all three engines. Build order (review 14 section 5, BRN-0099): IMP-0081 to IMP-0092 in that order; IMP-0081, IMP-0082 and IMP-0083 do not depend on each other and are built at once (ruling 6). Depends on: IMP-0084, IMP-0089, IMP-0090. Paths it may change: packages/react/src/**, packages/react/test/**, tests/acceptance/**, examples/tanstack-convex/**, docs/react.md, docs/organizations.md (new). Done when: pnpm test:react passes; its own three-browser spec files pass in all three engines (pnpm exec playwright test <its spec files>), run in a VM on the Ubuntu server through the fleet-vm skill and not on the Windows PC; neither the whole browser suite nor the full suite (pnpm check:repo) is run for it, since impact picks the tests (DEC-0011, the owner's testing rule; the owner on 13 November 2026); after pnpm build, node tests/acceptance/exports/check-exports.mjs passes (BRN-0080 ruling 7). Role: frontend. Review: the standard review, up to 3 rounds, by the review role in agents.json, covering only what this branch changes, security included. Tests it writes: TST-0133, TST-0134. The owner's check TST-0137 is his own and blocks nothing.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0001",
@@ -30910,6 +30914,10 @@
         {
           "revision": 1,
           "summary": "Added in records pass 23 from .design/evo-auth-spec-review-14.md (master eba9580). The lead accepted it on the author's ruling in review 14 (DEC-0001) and the owner's direction (DEC-0012)."
+        },
+        {
+          "revision": 2,
+          "summary": "The Done-when line no longer asks for the whole three-browser suite and the full suite: the task's own browser spec files run, in a VM on the Ubuntu server (DEC-0011; the owner on 13 November 2026, after the lead copied the old line into a brief and a full suite ran on his PC). The old line was the spec author's wording, not the owner's rule."
         }
       ]
     },
@@ -31737,8 +31745,8 @@
         {
           "id": "IMP-0087",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read IMP-0087 r1: IMP-0087 writes or builds what this test runs against."
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0087 r2: its Done-when line now names the task's own browser spec files in a VM, not the full suite (DEC-0011). No change needed here."
         }
       ],
       "evidence": [],
@@ -31860,8 +31868,8 @@
         {
           "id": "IMP-0087",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read IMP-0087 r1: IMP-0087 writes or builds what this test runs against."
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0087 r2: its Done-when line now names the task's own browser spec files in a VM, not the full suite (DEC-0011). No change needed here."
         }
       ],
       "evidence": [],
@@ -32499,8 +32507,8 @@
         {
           "id": "IMP-0092",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read IMP-0092 r1: IMP-0092 writes or builds what this test runs against."
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0092 r2: its Done-when line now names the task's own browser spec files in a VM, not the full suite (DEC-0011). No change needed here."
         }
       ],
       "evidence": [],
@@ -32628,8 +32636,8 @@
         {
           "id": "IMP-0092",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read IMP-0092 r1: IMP-0092 writes or builds what this test runs against."
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0092 r2: its Done-when line now names the task's own browser spec files in a VM, not the full suite (DEC-0011). No change needed here."
         }
       ],
       "evidence": [],
@@ -32861,8 +32869,8 @@
         {
           "id": "IMP-0087",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read IMP-0087 r1: IMP-0087 writes or builds what this test runs against."
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0087 r2: its Done-when line now names the task's own browser spec files in a VM, not the full suite (DEC-0011). No change needed here."
         }
       ],
       "evidence": [],
@@ -32996,8 +33004,8 @@
         {
           "id": "IMP-0092",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read IMP-0092 r1: IMP-0092 writes or builds what this test runs against."
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0092 r2: its Done-when line now names the task's own browser spec files in a VM, not the full suite (DEC-0011). No change needed here."
         }
       ],
       "evidence": [],
