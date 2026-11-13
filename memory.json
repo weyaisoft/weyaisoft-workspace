@@ -139,5 +139,16 @@
       ]
     }
   ],
-  "active_tasks": []
+  "active_tasks": [
+    {
+      "id": "TASK-0010",
+      "status": "in_progress",
+      "outcome": "Toward a complete product (DEC-0012): organisations with roles, permissions and invitations; passkeys; a Google preset; and whatever must be reserved so that several isolated apps on one server is an addition and not a rewrite.",
+      "acceptance_check": "Set by the spec author's design (review 14) and copied here when the records pass that follows it is merged; until then: in the example app a person signs in with a passkey and with Google's preset against a fake provider, creates an organisation, invites a second person who joins it, and a page limited to one role refuses the other, each in the three-browser suite.",
+      "evidence": [
+        "Opened on 2026-11-13 on the owner's \"yes\" (DEC-0012). The spec's author was asked for the design as review 14 (DEC-0001)."
+      ],
+      "blockers": []
+    }
+  ]
 }

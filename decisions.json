@@ -137,6 +137,20 @@
         "A task's own acceptance check that names pnpm check:repo on the default branch is unchanged: it is run when the task is closed.",
         "No nightly run is scheduled; the sentence that named one is gone."
       ]
+    },
+    {
+      "id": "DEC-0012",
+      "date": "2026-11-13",
+      "status": "accepted",
+      "title": "Build toward a complete product, and keep a hosted service possible without committing to one",
+      "context": "With phases 1 and 2 built, the spec's author had ruled that phase 3 (organisations, roles and permissions, invitations) waits for a project that needs it (review 13 section 20), and the lead recommended leaving it unbuilt. On 13 November 2026 the owner answered: \"this isnt just about my apps i already highlighted i might opensource this so having a complete product is probably the best route and prevents work further down the line dont you think? push back if you disagree\", then \"lets think about it another way then what if i wanted to SaaS this?\". The lead agreed that organisations are costly to add late, said that passkeys and a Google preset are what a newcomer misses before organisations, and that a hosted service needs many isolated customers on one service, which the design does not have. The lead asked: \"Do you want it designed so a hosted service stays possible, without committing to running one? My default is yes.\" The owner answered: \"yes\".",
+      "decision": "The owner's decision, in the lead's words that he accepted: Evo Auth is designed so that a hosted service stays possible, without committing to running one. Section 20's \"phase 3 waits for a project\" no longer holds. The spec's author settles two designs on paper so that neither forces a rewrite: organisations with roles, permissions and invitations, and several isolated apps on one server. Then passkeys, a Google preset and organisations are built. The order and the detail are the author's (DEC-0001) and are the lead's proposal, not the owner's words.",
+      "consequences": [
+        "No hosted service, customer dashboard, billing or company single sign-on is built; hosting it is decided only if outside users appear.",
+        "Email sign-in needs a mail-sending account, which is the owner's to decide and was not asked for.",
+        "The owner has still not decided whether to open-source; the design assumes he may.",
+        "Organisations and passkeys are auth logic and get the stricter review."
+      ]
     }
   ]
 }
