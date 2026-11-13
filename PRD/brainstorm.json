@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0001",
-  "revision": 27,
+  "revision": 28,
   "document": "brainstorm",
   "status": "accepted",
   "title": "Brainstorm",
@@ -4630,6 +4630,57 @@
         {
           "revision": 1,
           "summary": "Recorded in records pass 13 from the events of 12 November 2026 from .design/evo-auth-spec-review-12.md (ac547af); accepted on the spec author's review 12, with the lead's defaults taken meanwhile under DEC-0010; the owner can change any of them."
+        }
+      ]
+    },
+    {
+      "id": "BRN-0085",
+      "revision": 1,
+      "kind": "decision",
+      "title": "The lead's rulings while building explicit linking (IMP-0063)",
+      "description": "Rulings the lead made after BRN-0081, while explicit linking (IMP-0063, merged as 143b769) was built and reviewed. They are the lead's, within DEC-0001, not the owner's words, and each comes with its reason. (1) The developer of IMP-0063 was told to stop before building the link start if the records did not say how it was protected from another site beyond fresh verification, the sealed attempt and reauthentication. The developer stopped: nothing in A6, ARC-0048 or ARC-0042 stopped a page on another site from navigating a freshly reverified browser to the GET start with intent=link. Reason: that is a design question for the spec's author, not one to settle by guessing; the author's answer is review 11 section F (the same-origin POST link start). (2) The Connected line UserProfile shows after a link has an initials avatar, not a picture. Reason: an account row stores no picture, and the login with the provider's label already identifies the account. (3) UserButton reopens its dialog on the profile after a link or unlink round trip started there. Reason: the Connected line is section F's answer to a wrong account being linked, so it must be seen on the path a user takes, which is the menu's dialog. (4) Link and unlink fire none of the hooks of REQ-0024, even when they change users.email. Reason: IMP-0063's contract named no hook; a link creates no user and signs no one in, so onUserCreated and onSignIn do not apply; and, as with ban and unban (ARC-0013), not every write to a user fires onUserUpdated. Known gaps from the security review of IMP-0063 (PASS, no findings), logged and not work: a crafted address can make the profile show a true but stale Connected line (the line is read from GET /me's account at the provider the address names, never from the address itself); unlinking does not revoke sessions signed in through the removed account; no test puts a sign-in or reverify seal through the link branch; the two races (two link callbacks for one user, and a link finishing while another user's first sign-in creates the same account) are tested in sequence only.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0014",
+        "BRN-0017",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0078",
+        "BRN-0079",
+        "BRN-0080",
+        "BRN-0081",
+        "BRN-0085"
+      ],
+      "links": [
+        {
+          "id": "BRN-0081",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0081 r1: the lead's earlier rulings; these follow them."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added in records pass 14 for the lead's rulings after BRN-0081, from the build and security review of IMP-0063 (merged as 143b769); the lead accepted it under DEC-0010. The rulings are the lead's, within DEC-0001, not the owner's words."
         }
       ]
     }
