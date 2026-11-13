@@ -79,6 +79,6 @@ export function createWebhooks(options: WebhooksOptions, internals: DeliveryInte
   return Object.freeze({ hooks, webhookSlot, loop });
 }
 
-export { readWebhookEndpoints, webhookSecretVariables, type WebhookEndpoint, type WebhookEndpointInput } from "./endpoints.js";
+export { readWebhookEndpoints, readWebhookEndpointsUnsigned, webhookSecretVariables, type WebhookEndpoint, type WebhookEndpointInput } from "./endpoints.js";
 export { redeliverWebhook, type RedeliverOutcome } from "./outbox.js";
 export type { DeliveryLoop, DeliveryStep } from "./delivery.js";

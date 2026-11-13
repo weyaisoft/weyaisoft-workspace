@@ -139,8 +139,11 @@ function readHooks(value: unknown): Hooks {
   return Object.freeze(hooks) as Hooks;
 }
 
-/** The settings the flows read, each from the setting its StorageSettings doc names, as the Convex client derives them. */
-function storageSettings(config: AuthConfig): StorageSettings {
+/**
+ * The settings the flows read, each from the setting its StorageSettings doc names, as the Convex client derives them.
+ * The command line derives them with this same function, so a command runs with the settings the server does.
+ */
+export function storageSettings(config: AuthConfig): StorageSettings {
   const { sign_in_account: signIn, session_refresh: refresh } = config.rateLimits;
   return Object.freeze({
     sessionLifetimeSeconds: config.session.lifetimeSeconds,
