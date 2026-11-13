@@ -2699,8 +2699,8 @@
         },
         {
           "id": "REQ-0113",
-          "reviewed_revision": 4,
-          "review_note": "Hub drafts accepted on the owner's approval (13 Nov 2026); IMP-0062, TST-0091 and TST-0092 marked implemented"
+          "reviewed_revision": 5,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         }
       ],
       "reviewed_sha256": "3aa20f2dd912be533a59c7441c86a62b790f99d98b9bea2c178de236c00d8558"
@@ -3047,8 +3047,8 @@
         },
         {
           "id": "ARC-0010",
-          "reviewed_revision": 16,
-          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
+          "reviewed_revision": 17,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "ARC-0012",
@@ -3725,8 +3725,8 @@
         },
         {
           "id": "ARC-0010",
-          "reviewed_revision": 16,
-          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
+          "reviewed_revision": 17,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "ARC-0012",
@@ -4079,8 +4079,8 @@
         },
         {
           "id": "ARC-0010",
-          "reviewed_revision": 16,
-          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
+          "reviewed_revision": 17,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "ARC-0012",
@@ -4433,8 +4433,8 @@
         },
         {
           "id": "ARC-0010",
-          "reviewed_revision": 16,
-          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
+          "reviewed_revision": 17,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "ARC-0012",
@@ -4787,8 +4787,8 @@
         },
         {
           "id": "ARC-0010",
-          "reviewed_revision": 16,
-          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
+          "reviewed_revision": 17,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "ARC-0012",
@@ -5141,8 +5141,8 @@
         },
         {
           "id": "ARC-0010",
-          "reviewed_revision": 16,
-          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
+          "reviewed_revision": 17,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "ARC-0012",
@@ -5525,8 +5525,8 @@
         },
         {
           "id": "REQ-0106",
-          "reviewed_revision": 4,
-          "review_note": "Mapped when the file was added; reviewed against revision 4."
+          "reviewed_revision": 5,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "REQ-0107",
@@ -5555,18 +5555,18 @@
         },
         {
           "id": "REQ-0112",
-          "reviewed_revision": 5,
-          "review_note": "Merged with IMP-0069"
+          "reviewed_revision": 6,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "ARC-0050",
-          "reviewed_revision": 5,
-          "review_note": "Merged with IMP-0069"
+          "reviewed_revision": 6,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "ARC-0051",
-          "reviewed_revision": 5,
-          "review_note": "Merged with IMP-0070"
+          "reviewed_revision": 6,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "ARC-0054",
@@ -5575,28 +5575,28 @@
         },
         {
           "id": "ARC-0056",
-          "reviewed_revision": 4,
-          "review_note": "Merged with IMP-0070"
+          "reviewed_revision": 5,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0069",
-          "reviewed_revision": 5,
-          "review_note": "Merged with IMP-0070"
+          "reviewed_revision": 6,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "REQ-0113",
-          "reviewed_revision": 4,
-          "review_note": "REQ-0113 r4 read: the hub's sign-in page and its refused-site page."
+          "reviewed_revision": 5,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "ARC-0055",
-          "reviewed_revision": 4,
-          "review_note": "Merged with IMP-0070"
+          "reviewed_revision": 5,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0070",
-          "reviewed_revision": 5,
-          "review_note": "Merged with IMP-0070"
+          "reviewed_revision": 6,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         }
       ],
       "reviewed_sha256": "3be53480154c973e91ad12b5d0c161e384ab4af1b3f5e2d2c4367139d62b1238"
@@ -6263,8 +6263,8 @@
         },
         {
           "id": "ARC-0010",
-          "reviewed_revision": 16,
-          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
+          "reviewed_revision": 17,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "ARC-0012",
@@ -6617,8 +6617,8 @@
         },
         {
           "id": "ARC-0010",
-          "reviewed_revision": 16,
-          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
+          "reviewed_revision": 17,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "ARC-0012",
@@ -6971,8 +6971,8 @@
         },
         {
           "id": "ARC-0010",
-          "reviewed_revision": 16,
-          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
+          "reviewed_revision": 17,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "ARC-0012",
@@ -7325,8 +7325,8 @@
         },
         {
           "id": "ARC-0010",
-          "reviewed_revision": 16,
-          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
+          "reviewed_revision": 17,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "ARC-0012",
@@ -7679,8 +7679,8 @@
         },
         {
           "id": "ARC-0010",
-          "reviewed_revision": 16,
-          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
+          "reviewed_revision": 17,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "ARC-0012",
@@ -8221,8 +8221,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "ARC-0038",
@@ -8565,8 +8565,8 @@
         },
         {
           "id": "ARC-0010",
-          "reviewed_revision": 16,
-          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
+          "reviewed_revision": 17,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "ARC-0012",
@@ -8889,8 +8889,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "ARC-0038",
@@ -9233,8 +9233,8 @@
         },
         {
           "id": "ARC-0010",
-          "reviewed_revision": 16,
-          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
+          "reviewed_revision": 17,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "ARC-0012",
@@ -9557,8 +9557,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "ARC-0038",
@@ -25065,8 +25065,8 @@
         },
         {
           "id": "ARC-0026",
-          "reviewed_revision": 10,
-          "review_note": "records pass 10"
+          "reviewed_revision": 11,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0007",
@@ -25384,8 +25384,8 @@
         },
         {
           "id": "ARC-0026",
-          "reviewed_revision": 10,
-          "review_note": "records pass 10"
+          "reviewed_revision": 11,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0007",
@@ -25703,8 +25703,8 @@
         },
         {
           "id": "ARC-0026",
-          "reviewed_revision": 10,
-          "review_note": "records pass 10"
+          "reviewed_revision": 11,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0007",
@@ -26326,13 +26326,13 @@
         },
         {
           "id": "ARC-0010",
-          "reviewed_revision": 16,
-          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
+          "reviewed_revision": 17,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "ARC-0026",
-          "reviewed_revision": 10,
-          "review_note": "records pass 10"
+          "reviewed_revision": 11,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0013",
@@ -26620,8 +26620,8 @@
         },
         {
           "id": "ARC-0026",
-          "reviewed_revision": 10,
-          "review_note": "records pass 10"
+          "reviewed_revision": 11,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0007",
@@ -26964,13 +26964,13 @@
         },
         {
           "id": "ARC-0010",
-          "reviewed_revision": 16,
-          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
+          "reviewed_revision": 17,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "ARC-0026",
-          "reviewed_revision": 10,
-          "review_note": "records pass 10"
+          "reviewed_revision": 11,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0013",
@@ -27283,13 +27283,13 @@
         },
         {
           "id": "ARC-0010",
-          "reviewed_revision": 16,
-          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
+          "reviewed_revision": 17,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "ARC-0026",
-          "reviewed_revision": 10,
-          "review_note": "records pass 10"
+          "reviewed_revision": 11,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0013",
@@ -27602,13 +27602,13 @@
         },
         {
           "id": "ARC-0010",
-          "reviewed_revision": 16,
-          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
+          "reviewed_revision": 17,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "ARC-0026",
-          "reviewed_revision": 10,
-          "review_note": "records pass 10"
+          "reviewed_revision": 11,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0013",
@@ -28255,13 +28255,13 @@
         },
         {
           "id": "ARC-0010",
-          "reviewed_revision": 16,
-          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
+          "reviewed_revision": 17,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "ARC-0026",
-          "reviewed_revision": 10,
-          "review_note": "records pass 10"
+          "reviewed_revision": 11,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "ARC-0028",
@@ -28559,8 +28559,8 @@
         },
         {
           "id": "ARC-0026",
-          "reviewed_revision": 10,
-          "review_note": "records pass 10"
+          "reviewed_revision": 11,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0007",
@@ -28918,8 +28918,8 @@
         },
         {
           "id": "ARC-0026",
-          "reviewed_revision": 10,
-          "review_note": "records pass 10"
+          "reviewed_revision": 11,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "ARC-0032",
@@ -30119,8 +30119,8 @@
         },
         {
           "id": "ARC-0026",
-          "reviewed_revision": 10,
-          "review_note": "records pass 10"
+          "reviewed_revision": 11,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "ARC-0032",
@@ -40414,8 +40414,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0022",
@@ -40693,8 +40693,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0022",
@@ -41251,8 +41251,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0022",
@@ -41530,8 +41530,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0022",
@@ -42088,8 +42088,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0022",
@@ -42367,8 +42367,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0022",
@@ -42925,8 +42925,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0022",
@@ -48436,8 +48436,8 @@
         },
         {
           "id": "ARC-0026",
-          "reviewed_revision": 10,
-          "review_note": "records pass 10"
+          "reviewed_revision": 11,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "TST-0057",
@@ -50858,8 +50858,8 @@
         },
         {
           "id": "ARC-0010",
-          "reviewed_revision": 16,
-          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
+          "reviewed_revision": 17,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "ARC-0011",
@@ -53953,8 +53953,8 @@
         },
         {
           "id": "REQ-0106",
-          "reviewed_revision": 4,
-          "review_note": "Mapped when the file was added; reviewed against revision 4."
+          "reviewed_revision": 5,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "REQ-0111",
@@ -53963,8 +53963,8 @@
         },
         {
           "id": "REQ-0112",
-          "reviewed_revision": 5,
-          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
+          "reviewed_revision": 6,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "TST-0100",
@@ -54232,8 +54232,8 @@
         },
         {
           "id": "ARC-0026",
-          "reviewed_revision": 10,
-          "review_note": "records pass 10"
+          "reviewed_revision": 11,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "TST-0057",
@@ -98469,8 +98469,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "ARC-0032",
@@ -99269,8 +99269,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -100714,8 +100714,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "ARC-0038",
@@ -101028,8 +101028,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "ARC-0038",
@@ -101342,8 +101342,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "ARC-0038",
@@ -101910,8 +101910,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -102229,8 +102229,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -102548,8 +102548,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -102867,8 +102867,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -103186,8 +103186,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -103505,8 +103505,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -103824,8 +103824,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -104143,8 +104143,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -104462,8 +104462,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -104781,8 +104781,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -105100,8 +105100,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -105419,8 +105419,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -105738,8 +105738,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -106057,8 +106057,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -106376,8 +106376,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -106695,8 +106695,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -107014,8 +107014,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -107333,8 +107333,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -107652,8 +107652,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -107971,8 +107971,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -108290,8 +108290,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -108609,8 +108609,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -108928,8 +108928,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -109247,8 +109247,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -109566,8 +109566,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -109885,8 +109885,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -110204,8 +110204,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -110523,8 +110523,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -110842,8 +110842,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -111161,8 +111161,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -111480,8 +111480,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -111799,8 +111799,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -112118,8 +112118,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -112437,8 +112437,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -112756,8 +112756,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -113075,8 +113075,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -113394,8 +113394,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -113713,8 +113713,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -114032,8 +114032,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -114351,8 +114351,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -114670,8 +114670,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -114989,8 +114989,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -115308,8 +115308,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -115627,8 +115627,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -115946,8 +115946,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -116265,8 +116265,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -116584,8 +116584,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -116903,8 +116903,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -117222,8 +117222,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -117541,8 +117541,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -117860,8 +117860,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -118179,8 +118179,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -118498,8 +118498,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -118817,8 +118817,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -119136,8 +119136,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -119455,8 +119455,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -119774,8 +119774,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -120093,8 +120093,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -120412,8 +120412,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -120731,8 +120731,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -121050,8 +121050,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -121369,8 +121369,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -121688,8 +121688,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -122007,8 +122007,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -122326,8 +122326,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -122645,8 +122645,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -122964,8 +122964,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -123283,8 +123283,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -123602,8 +123602,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -123921,8 +123921,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -124240,8 +124240,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -124559,8 +124559,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -124878,8 +124878,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -125197,8 +125197,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -125516,8 +125516,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -125835,8 +125835,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -126154,8 +126154,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -126473,8 +126473,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -126792,8 +126792,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -127111,8 +127111,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -127430,8 +127430,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -127749,8 +127749,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -128068,8 +128068,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -128387,8 +128387,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -128706,8 +128706,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -129025,8 +129025,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -129344,8 +129344,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -129663,8 +129663,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -129982,8 +129982,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -130301,8 +130301,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -130620,8 +130620,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -130939,8 +130939,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -131258,8 +131258,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -131577,8 +131577,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -131896,8 +131896,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -132215,8 +132215,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -132534,8 +132534,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -132853,8 +132853,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -133172,8 +133172,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -133491,8 +133491,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -133810,8 +133810,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -134129,8 +134129,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -134448,8 +134448,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -134767,8 +134767,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -135086,8 +135086,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -135405,8 +135405,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -135724,8 +135724,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -136043,8 +136043,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -136362,8 +136362,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -136681,8 +136681,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -137000,8 +137000,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -137319,8 +137319,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -137638,8 +137638,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -137957,8 +137957,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -138276,8 +138276,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -138595,8 +138595,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -138914,8 +138914,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -139233,8 +139233,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -139552,8 +139552,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -139871,8 +139871,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -140190,8 +140190,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -140509,8 +140509,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -140828,8 +140828,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -141147,8 +141147,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -141466,8 +141466,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -141785,8 +141785,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -142104,8 +142104,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -142423,8 +142423,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -142742,8 +142742,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -143061,8 +143061,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -143380,8 +143380,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -143699,8 +143699,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -144018,8 +144018,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -144337,8 +144337,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -144656,8 +144656,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -144975,8 +144975,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -145294,8 +145294,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -145613,8 +145613,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -145932,8 +145932,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -146251,8 +146251,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -146570,8 +146570,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -146889,8 +146889,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -147208,8 +147208,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -147527,8 +147527,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -147846,8 +147846,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -148165,8 +148165,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -148484,8 +148484,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -148803,8 +148803,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -149122,8 +149122,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -149441,8 +149441,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -149760,8 +149760,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -150079,8 +150079,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -150398,8 +150398,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -150717,8 +150717,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -151036,8 +151036,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -151355,8 +151355,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -151674,8 +151674,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -151993,8 +151993,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -152312,8 +152312,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -152631,8 +152631,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -152950,8 +152950,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -153269,8 +153269,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -153588,8 +153588,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -153907,8 +153907,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -154226,8 +154226,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -154545,8 +154545,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -154864,8 +154864,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -155183,8 +155183,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -155502,8 +155502,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -155821,8 +155821,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -156140,8 +156140,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -156459,8 +156459,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -156778,8 +156778,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -157107,8 +157107,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -157436,8 +157436,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -157765,8 +157765,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -158094,8 +158094,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -158423,8 +158423,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -158752,8 +158752,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -159081,8 +159081,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -159410,8 +159410,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -159739,8 +159739,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -160068,8 +160068,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -160397,8 +160397,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -160726,8 +160726,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -161055,8 +161055,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -161384,8 +161384,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -161713,8 +161713,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -162042,8 +162042,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -162371,8 +162371,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -162700,8 +162700,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -163029,8 +163029,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -163358,8 +163358,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -163687,8 +163687,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -164016,8 +164016,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -164345,8 +164345,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -164674,8 +164674,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -165003,8 +165003,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -165332,8 +165332,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -165661,8 +165661,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -165990,8 +165990,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -166319,8 +166319,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -166648,8 +166648,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -166977,8 +166977,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -167306,8 +167306,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -167635,8 +167635,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -167964,8 +167964,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -168293,8 +168293,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -168622,8 +168622,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -168951,8 +168951,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -169280,8 +169280,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -169609,8 +169609,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -169938,8 +169938,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -170267,8 +170267,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -170596,8 +170596,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -170925,8 +170925,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -171254,8 +171254,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -171583,8 +171583,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -171912,8 +171912,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -172241,8 +172241,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -172570,8 +172570,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -172899,8 +172899,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -173228,8 +173228,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -173557,8 +173557,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -173886,8 +173886,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -174215,8 +174215,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -174544,8 +174544,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -174873,8 +174873,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -175202,8 +175202,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -175531,8 +175531,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -175860,8 +175860,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -176189,8 +176189,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -176518,8 +176518,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -176832,8 +176832,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -177146,8 +177146,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -177460,8 +177460,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -177774,8 +177774,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -178088,8 +178088,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -178402,8 +178402,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -178716,8 +178716,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -179030,8 +179030,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -179344,8 +179344,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -179658,8 +179658,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -179972,8 +179972,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -180286,8 +180286,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -269525,8 +269525,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "ARC-0038",
@@ -269839,8 +269839,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "ARC-0038",
@@ -270153,8 +270153,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "ARC-0038",
@@ -270467,8 +270467,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "ARC-0038",
@@ -270781,8 +270781,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "ARC-0038",
@@ -271095,8 +271095,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "ARC-0038",
@@ -271409,8 +271409,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "ARC-0038",
@@ -271723,8 +271723,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "ARC-0038",
@@ -272037,8 +272037,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "ARC-0038",
@@ -272351,8 +272351,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "ARC-0038",
@@ -272665,8 +272665,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "ARC-0038",
@@ -272979,8 +272979,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "ARC-0038",
@@ -273293,8 +273293,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "ARC-0038",
@@ -273607,8 +273607,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "ARC-0038",
@@ -273921,8 +273921,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "ARC-0038",
@@ -274235,8 +274235,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "ARC-0038",
@@ -274549,8 +274549,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "ARC-0038",
@@ -274863,8 +274863,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "ARC-0038",
@@ -275177,8 +275177,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "ARC-0038",
@@ -275491,8 +275491,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "ARC-0038",
@@ -275805,8 +275805,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "ARC-0038",
@@ -276119,8 +276119,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "ARC-0038",
@@ -276433,8 +276433,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "ARC-0038",
@@ -276747,8 +276747,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "ARC-0038",
@@ -277061,8 +277061,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "ARC-0038",
@@ -277375,8 +277375,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "ARC-0038",
@@ -277689,8 +277689,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "ARC-0038",
@@ -278003,8 +278003,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "ARC-0038",
@@ -278317,8 +278317,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "ARC-0038",
@@ -278631,8 +278631,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "ARC-0038",
@@ -278945,8 +278945,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "ARC-0038",
@@ -279259,8 +279259,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "ARC-0038",
@@ -279573,8 +279573,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "ARC-0038",
@@ -279887,8 +279887,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "ARC-0038",
@@ -280201,8 +280201,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "ARC-0038",
@@ -280515,8 +280515,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "ARC-0038",
@@ -280829,8 +280829,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "ARC-0038",
@@ -281143,8 +281143,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "ARC-0038",
@@ -281457,8 +281457,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "ARC-0038",
@@ -281771,8 +281771,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "ARC-0038",
@@ -282085,8 +282085,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "ARC-0038",
@@ -282399,8 +282399,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "ARC-0038",
@@ -282713,8 +282713,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "ARC-0038",
@@ -283027,8 +283027,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "ARC-0038",
@@ -283341,8 +283341,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "ARC-0038",
@@ -283655,8 +283655,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "ARC-0038",
@@ -283969,8 +283969,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "ARC-0038",
@@ -284283,8 +284283,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "ARC-0038",
@@ -284597,8 +284597,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "ARC-0038",
@@ -284911,8 +284911,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "ARC-0038",
@@ -285225,8 +285225,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "ARC-0038",
@@ -285539,8 +285539,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "ARC-0038",
@@ -285853,8 +285853,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "ARC-0038",
@@ -286167,8 +286167,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "ARC-0038",
@@ -286481,8 +286481,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "ARC-0038",
@@ -286795,8 +286795,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "ARC-0038",
@@ -287109,8 +287109,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "ARC-0038",
@@ -287423,8 +287423,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "ARC-0038",
@@ -287737,8 +287737,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "ARC-0038",
@@ -288051,8 +288051,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "ARC-0038",
@@ -288365,8 +288365,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "ARC-0038",
@@ -288654,8 +288654,8 @@
         },
         {
           "id": "ARC-0026",
-          "reviewed_revision": 10,
-          "review_note": "records pass 10"
+          "reviewed_revision": 11,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "ARC-0039",
@@ -289321,8 +289321,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -290489,11 +290489,11 @@
         },
         {
           "id": "DOC-0003",
-          "reviewed_revision": 35,
-          "review_note": "Records pass 18: the hub's three-browser suite as built, with review 12 section 10 points 10 to 13"
+          "reviewed_revision": 36,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         }
       ],
-      "reviewed_sha256": "a31553e74bde424cfb202b8ef0c043a9c08b8f101c5475e77951e7315bd17190"
+      "reviewed_sha256": "5a759b3a1d9efd4f39d1afebb51a6d5306871c5dd6bcdaa57a4b7042b89349fb"
     },
     {
       "path": "PRD/brainstorm.json",
@@ -290523,11 +290523,11 @@
         },
         {
           "id": "DOC-0001",
-          "reviewed_revision": 32,
-          "review_note": "Records pass 18: the hub's three-browser suite as built, with review 12 section 10 points 10 to 13"
+          "reviewed_revision": 33,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         }
       ],
-      "reviewed_sha256": "80394f6291b81efc3d438510084de77c2ce2b31048b78821273eca299a37c6ec"
+      "reviewed_sha256": "be598432bedb37aa7ecb1e77b0b5d31130e5bbaa1c3e7bd67b468b16981d7d19"
     },
     {
       "path": "PRD/implementation.json",
@@ -290557,11 +290557,11 @@
         },
         {
           "id": "DOC-0004",
-          "reviewed_revision": 53,
-          "review_note": "Records pass 18: the hub's three-browser suite as built, with review 12 section 10 points 10 to 13"
+          "reviewed_revision": 54,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         }
       ],
-      "reviewed_sha256": "48ac2b1d1cb65d5e8fae53177efce2e508683bb17b36017f7368aff709a3e74c"
+      "reviewed_sha256": "0a6ce6a4aaa871edf9eb2855e85208cd70f2c69a6afc630ba1ea008db038734d"
     },
     {
       "path": "PRD/prd.json",
@@ -290591,11 +290591,11 @@
         },
         {
           "id": "DOC-0002",
-          "reviewed_revision": 34,
-          "review_note": "Records pass 18: the hub's three-browser suite as built, with review 12 section 10 points 10 to 13"
+          "reviewed_revision": 35,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         }
       ],
-      "reviewed_sha256": "c06a31fcd98cc699057a807ca8f289f2991740a358f685f78c5eec10a61ce3de"
+      "reviewed_sha256": "633ce99606cd8477ca8fd7e7d62c1c6f359e915444e45d723537f3839998345e"
     },
     {
       "path": "PRD/traceability.json",
@@ -293487,8 +293487,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -293826,8 +293826,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -294190,8 +294190,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Mapped when the file was added; reviewed against revision 13."
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -294604,8 +294604,8 @@
         },
         {
           "id": "ARC-0056",
-          "reviewed_revision": 4,
-          "review_note": "Records pass 18: the hub's three-browser suite as built, with review 12 section 10 points 10 to 13"
+          "reviewed_revision": 5,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "TST-0104",
@@ -294958,8 +294958,8 @@
         },
         {
           "id": "REQ-0106",
-          "reviewed_revision": 4,
-          "review_note": "Mapped when the file was added; reviewed against revision 4."
+          "reviewed_revision": 5,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "REQ-0107",
@@ -294988,18 +294988,18 @@
         },
         {
           "id": "REQ-0112",
-          "reviewed_revision": 5,
-          "review_note": "Merged with IMP-0069"
+          "reviewed_revision": 6,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Mapped when the file was added; reviewed against revision 13."
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "ARC-0056",
-          "reviewed_revision": 4,
-          "review_note": "Records pass 18: the hub's three-browser suite as built, with review 12 section 10 points 10 to 13"
+          "reviewed_revision": 5,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "TST-0104",
@@ -295008,8 +295008,8 @@
         },
         {
           "id": "TST-0105",
-          "reviewed_revision": 3,
-          "review_note": "Records pass 18: the hub's three-browser suite as built, with review 12 section 10 points 10 to 13"
+          "reviewed_revision": 4,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         }
       ],
       "reviewed_sha256": "0614da8f8992afc4dc4098b7e9df1284e7f1ee5790b933c000efd94f0c91a480"
@@ -295352,23 +295352,23 @@
         },
         {
           "id": "REQ-0106",
-          "reviewed_revision": 4,
-          "review_note": "Mapped when the file was added; reviewed against revision 4."
+          "reviewed_revision": 5,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "REQ-0112",
-          "reviewed_revision": 5,
-          "review_note": "Merged with IMP-0069"
+          "reviewed_revision": 6,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "ARC-0050",
-          "reviewed_revision": 5,
-          "review_note": "Merged with IMP-0069"
+          "reviewed_revision": 6,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "ARC-0051",
-          "reviewed_revision": 5,
-          "review_note": "Records pass 18: the hub's three-browser suite as built, with review 12 section 10 points 10 to 13"
+          "reviewed_revision": 6,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "ARC-0052",
@@ -295377,13 +295377,13 @@
         },
         {
           "id": "ARC-0056",
-          "reviewed_revision": 4,
-          "review_note": "Records pass 18: the hub's three-browser suite as built, with review 12 section 10 points 10 to 13"
+          "reviewed_revision": 5,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "TST-0105",
-          "reviewed_revision": 3,
-          "review_note": "Records pass 18: the hub's three-browser suite as built, with review 12 section 10 points 10 to 13"
+          "reviewed_revision": 4,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         }
       ],
       "reviewed_sha256": "209ec088bf2fd161efda4d3865a2da3a0bbb77feea160bd3598e68eadebcd044"
@@ -295731,8 +295731,8 @@
         },
         {
           "id": "REQ-0106",
-          "reviewed_revision": 4,
-          "review_note": "Mapped when the file was added; reviewed against revision 4."
+          "reviewed_revision": 5,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "REQ-0107",
@@ -295761,18 +295761,18 @@
         },
         {
           "id": "REQ-0112",
-          "reviewed_revision": 5,
-          "review_note": "Merged with IMP-0069"
+          "reviewed_revision": 6,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Mapped when the file was added; reviewed against revision 13."
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "ARC-0050",
-          "reviewed_revision": 5,
-          "review_note": "Merged with IMP-0069"
+          "reviewed_revision": 6,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "ARC-0054",
@@ -295781,8 +295781,8 @@
         },
         {
           "id": "ARC-0056",
-          "reviewed_revision": 4,
-          "review_note": "Merged with IMP-0070"
+          "reviewed_revision": 5,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "TST-0104",
@@ -295791,23 +295791,23 @@
         },
         {
           "id": "TST-0105",
-          "reviewed_revision": 3,
-          "review_note": "Merged with IMP-0070"
+          "reviewed_revision": 4,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "REQ-0113",
-          "reviewed_revision": 4,
-          "review_note": "REQ-0113 r4 read: the hub's sign-in page and its refused-site page."
+          "reviewed_revision": 5,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "ARC-0055",
-          "reviewed_revision": 4,
-          "review_note": "Merged with IMP-0070"
+          "reviewed_revision": 5,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "TST-0103",
-          "reviewed_revision": 5,
-          "review_note": "Merged with IMP-0070"
+          "reviewed_revision": 6,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         }
       ],
       "reviewed_sha256": "ed9602e0efed987d3475671ba05129ea85b4e234d5328f635c4108578f7fc8a5"
@@ -296180,18 +296180,18 @@
         },
         {
           "id": "REQ-0112",
-          "reviewed_revision": 5,
-          "review_note": "Merged with IMP-0069"
+          "reviewed_revision": 6,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "ARC-0051",
-          "reviewed_revision": 5,
-          "review_note": "Records pass 18: the hub's three-browser suite as built, with review 12 section 10 points 10 to 13"
+          "reviewed_revision": 6,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "ARC-0056",
-          "reviewed_revision": 4,
-          "review_note": "Records pass 18: the hub's three-browser suite as built, with review 12 section 10 points 10 to 13"
+          "reviewed_revision": 5,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "TST-0104",
@@ -296863,8 +296863,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -297227,8 +297227,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -297551,8 +297551,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -297895,8 +297895,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -298219,8 +298219,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -298568,8 +298568,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -298877,8 +298877,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -299226,8 +299226,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -299570,8 +299570,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -299934,8 +299934,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -300253,8 +300253,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "ARC-0032",
@@ -300552,8 +300552,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "ARC-0032",
@@ -300851,8 +300851,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "ARC-0032",
@@ -301150,8 +301150,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "ARC-0032",
@@ -301444,8 +301444,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "ARC-0032",
@@ -301743,8 +301743,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "ARC-0032",
@@ -302042,8 +302042,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "ARC-0032",
@@ -302341,8 +302341,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "ARC-0032",
@@ -302685,8 +302685,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "ARC-0029",
@@ -303019,8 +303019,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0024",
@@ -303313,8 +303313,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "ARC-0032",
@@ -303607,8 +303607,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "ARC-0032",
@@ -303901,8 +303901,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "ARC-0032",
@@ -304195,8 +304195,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "ARC-0032",
@@ -304489,8 +304489,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "ARC-0032",
@@ -304788,8 +304788,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "ARC-0038",
@@ -305102,8 +305102,8 @@
         },
         {
           "id": "ARC-0025",
-          "reviewed_revision": 13,
-          "review_note": "Records pass 13"
+          "reviewed_revision": 14,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "ARC-0038",
@@ -314490,8 +314490,8 @@
         },
         {
           "id": "ARC-0026",
-          "reviewed_revision": 10,
-          "review_note": "records pass 10"
+          "reviewed_revision": 11,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "ARC-0039",
@@ -314773,8 +314773,8 @@
         },
         {
           "id": "ARC-0026",
-          "reviewed_revision": 10,
-          "review_note": "records pass 10"
+          "reviewed_revision": 11,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "ARC-0039",
@@ -320268,8 +320268,8 @@
         },
         {
           "id": "ARC-0010",
-          "reviewed_revision": 16,
-          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
+          "reviewed_revision": 17,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "ARC-0012",
@@ -352292,8 +352292,8 @@
         },
         {
           "id": "ARC-0026",
-          "reviewed_revision": 10,
-          "review_note": "records pass 10"
+          "reviewed_revision": 11,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "ARC-0039",
@@ -355063,8 +355063,8 @@
         },
         {
           "id": "ARC-0026",
-          "reviewed_revision": 10,
-          "review_note": "Mapped when the file was added; reviewed against revision 10."
+          "reviewed_revision": 11,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "ARC-0037",
@@ -362337,18 +362337,18 @@
         },
         {
           "id": "REQ-0106",
-          "reviewed_revision": 4,
-          "review_note": "Records pass 16 (e546c6a): IMP-0071, IMP-0066 and IMP-0068 as built; review 11 section G point 5 and review 12 section 10"
+          "reviewed_revision": 5,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "REQ-0112",
-          "reviewed_revision": 5,
-          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
+          "reviewed_revision": 6,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "ARC-0050",
-          "reviewed_revision": 5,
-          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
+          "reviewed_revision": 6,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0066",
@@ -362701,18 +362701,18 @@
         },
         {
           "id": "REQ-0106",
-          "reviewed_revision": 4,
-          "review_note": "Records pass 16 (e546c6a): IMP-0071, IMP-0066 and IMP-0068 as built; review 11 section G point 5 and review 12 section 10"
+          "reviewed_revision": 5,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "REQ-0112",
-          "reviewed_revision": 5,
-          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
+          "reviewed_revision": 6,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "ARC-0050",
-          "reviewed_revision": 5,
-          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
+          "reviewed_revision": 6,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0066",
@@ -363065,13 +363065,13 @@
         },
         {
           "id": "REQ-0106",
-          "reviewed_revision": 4,
-          "review_note": "Records pass 16 (e546c6a): IMP-0071, IMP-0066 and IMP-0068 as built; review 11 section G point 5 and review 12 section 10"
+          "reviewed_revision": 5,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "REQ-0112",
-          "reviewed_revision": 5,
-          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
+          "reviewed_revision": 6,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "ARC-0052",
@@ -363424,13 +363424,13 @@
         },
         {
           "id": "REQ-0106",
-          "reviewed_revision": 4,
-          "review_note": "Records pass 16 (e546c6a): IMP-0071, IMP-0066 and IMP-0068 as built; review 11 section G point 5 and review 12 section 10"
+          "reviewed_revision": 5,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "REQ-0112",
-          "reviewed_revision": 5,
-          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
+          "reviewed_revision": 6,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "TST-0098",
@@ -363439,8 +363439,8 @@
         },
         {
           "id": "REQ-0113",
-          "reviewed_revision": 4,
-          "review_note": "REQ-0113 r4 read: the hub's sign-in page and its refused-site page."
+          "reviewed_revision": 5,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         }
       ],
       "reviewed_sha256": "7507351eaa3d53649286c9a2fa920a66b76159f5c140ebb9b1915764204d5e07"
@@ -363783,13 +363783,13 @@
         },
         {
           "id": "REQ-0106",
-          "reviewed_revision": 4,
-          "review_note": "Records pass 16 (e546c6a): IMP-0071, IMP-0066 and IMP-0068 as built; review 11 section G point 5 and review 12 section 10"
+          "reviewed_revision": 5,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "REQ-0112",
-          "reviewed_revision": 5,
-          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
+          "reviewed_revision": 6,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "TST-0098",
@@ -365917,8 +365917,8 @@
         },
         {
           "id": "REQ-0106",
-          "reviewed_revision": 4,
-          "review_note": "IMP-0067 merged (852df77): the hub's authorize, token and discovery routes and id_token minting"
+          "reviewed_revision": 5,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "REQ-0111",
@@ -365927,8 +365927,8 @@
         },
         {
           "id": "REQ-0112",
-          "reviewed_revision": 5,
-          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
+          "reviewed_revision": 6,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "TST-0100",
@@ -366281,8 +366281,8 @@
         },
         {
           "id": "REQ-0106",
-          "reviewed_revision": 4,
-          "review_note": "IMP-0067 merged (852df77): the hub's authorize, token and discovery routes and id_token minting"
+          "reviewed_revision": 5,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "REQ-0108",
@@ -366296,8 +366296,8 @@
         },
         {
           "id": "REQ-0112",
-          "reviewed_revision": 5,
-          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
+          "reviewed_revision": 6,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "ARC-0053",
@@ -366655,8 +366655,8 @@
         },
         {
           "id": "REQ-0106",
-          "reviewed_revision": 4,
-          "review_note": "IMP-0067 merged (852df77): the hub's authorize, token and discovery routes and id_token minting"
+          "reviewed_revision": 5,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "REQ-0108",
@@ -366670,18 +366670,18 @@
         },
         {
           "id": "REQ-0112",
-          "reviewed_revision": 5,
-          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
+          "reviewed_revision": 6,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "ARC-0050",
-          "reviewed_revision": 5,
-          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
+          "reviewed_revision": 6,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "ARC-0051",
-          "reviewed_revision": 5,
-          "review_note": "Merged with IMP-0070"
+          "reviewed_revision": 6,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "ARC-0052",
@@ -366700,18 +366700,18 @@
         },
         {
           "id": "REQ-0113",
-          "reviewed_revision": 4,
-          "review_note": "REQ-0113 r4 read: the hub's sign-in page and its refused-site page."
+          "reviewed_revision": 5,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "ARC-0055",
-          "reviewed_revision": 4,
-          "review_note": "Merged with IMP-0070"
+          "reviewed_revision": 5,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0070",
-          "reviewed_revision": 5,
-          "review_note": "Merged with IMP-0070"
+          "reviewed_revision": 6,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         }
       ],
       "reviewed_sha256": "8bbae69a5798b862ce422b829785f9da99973fd337b5f54ae89d27a7d0af827c"
@@ -367059,8 +367059,8 @@
         },
         {
           "id": "REQ-0106",
-          "reviewed_revision": 4,
-          "review_note": "IMP-0067 merged (852df77): the hub's authorize, token and discovery routes and id_token minting"
+          "reviewed_revision": 5,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "REQ-0111",
@@ -367069,13 +367069,13 @@
         },
         {
           "id": "REQ-0112",
-          "reviewed_revision": 5,
-          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
+          "reviewed_revision": 6,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "ARC-0051",
-          "reviewed_revision": 5,
-          "review_note": "Records pass 18: the hub's three-browser suite as built, with review 12 section 10 points 10 to 13"
+          "reviewed_revision": 6,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "ARC-0054",
@@ -367433,8 +367433,8 @@
         },
         {
           "id": "REQ-0106",
-          "reviewed_revision": 4,
-          "review_note": "IMP-0067 merged (852df77): the hub's authorize, token and discovery routes and id_token minting"
+          "reviewed_revision": 5,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "REQ-0111",
@@ -367443,13 +367443,13 @@
         },
         {
           "id": "REQ-0112",
-          "reviewed_revision": 5,
-          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
+          "reviewed_revision": 6,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "ARC-0050",
-          "reviewed_revision": 5,
-          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
+          "reviewed_revision": 6,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "TST-0100",
@@ -367802,8 +367802,8 @@
         },
         {
           "id": "REQ-0112",
-          "reviewed_revision": 5,
-          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
+          "reviewed_revision": 6,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "TST-0101",
@@ -368156,8 +368156,8 @@
         },
         {
           "id": "REQ-0106",
-          "reviewed_revision": 4,
-          "review_note": "IMP-0067 merged (852df77): the hub's authorize, token and discovery routes and id_token minting"
+          "reviewed_revision": 5,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "REQ-0111",
@@ -368166,8 +368166,8 @@
         },
         {
           "id": "REQ-0112",
-          "reviewed_revision": 5,
-          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
+          "reviewed_revision": 6,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "TST-0100",
@@ -368176,13 +368176,13 @@
         },
         {
           "id": "REQ-0113",
-          "reviewed_revision": 4,
-          "review_note": "REQ-0113 r4 read: the hub's sign-in page and its refused-site page."
+          "reviewed_revision": 5,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "TST-0103",
-          "reviewed_revision": 5,
-          "review_note": "Merged with IMP-0070"
+          "reviewed_revision": 6,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         }
       ],
       "reviewed_sha256": "f46e31e8430900c1282c1dd0c045b940558fd8d7f85cdaca68664c4dafe71394"
@@ -368530,8 +368530,8 @@
         },
         {
           "id": "REQ-0106",
-          "reviewed_revision": 4,
-          "review_note": "IMP-0067 merged (852df77): the hub's authorize, token and discovery routes and id_token minting"
+          "reviewed_revision": 5,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "REQ-0108",
@@ -368545,8 +368545,8 @@
         },
         {
           "id": "REQ-0112",
-          "reviewed_revision": 5,
-          "review_note": "Records pass 17: the hub's routes as built, with review 12 section 10 points 6 to 9"
+          "reviewed_revision": 6,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "TST-0100",
@@ -368560,13 +368560,13 @@
         },
         {
           "id": "REQ-0113",
-          "reviewed_revision": 4,
-          "review_note": "REQ-0113 r4 read: the hub's sign-in page and its refused-site page."
+          "reviewed_revision": 5,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "TST-0103",
-          "reviewed_revision": 5,
-          "review_note": "Merged with IMP-0070"
+          "reviewed_revision": 6,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         }
       ],
       "reviewed_sha256": "e5635aa0b8f1df6c8c4475bd77223dae36a87888da0d5c6e2eb4f1b4989e013d"
@@ -368914,23 +368914,23 @@
         },
         {
           "id": "REQ-0113",
-          "reviewed_revision": 4,
-          "review_note": "Mapped when the file was added; reviewed against revision 4."
+          "reviewed_revision": 5,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "ARC-0051",
-          "reviewed_revision": 5,
-          "review_note": "Merged with IMP-0070"
+          "reviewed_revision": 6,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "ARC-0055",
-          "reviewed_revision": 4,
-          "review_note": "Merged with IMP-0070"
+          "reviewed_revision": 5,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "IMP-0070",
-          "reviewed_revision": 5,
-          "review_note": "Merged with IMP-0070"
+          "reviewed_revision": 6,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         }
       ],
       "reviewed_sha256": "a5feb1f5a78079187eff2c786bf0adf65e65e2f6362905ea07db146244815e30"
@@ -369273,13 +369273,13 @@
         },
         {
           "id": "REQ-0113",
-          "reviewed_revision": 4,
-          "review_note": "Mapped when the file was added; reviewed against revision 4."
+          "reviewed_revision": 5,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "TST-0103",
-          "reviewed_revision": 5,
-          "review_note": "Merged with IMP-0070"
+          "reviewed_revision": 6,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         }
       ],
       "reviewed_sha256": "5e0ba27b2b85852033934798d415c0c588c4875929beb01a08a03e64ccd05dfa"
@@ -369622,13 +369622,13 @@
         },
         {
           "id": "REQ-0113",
-          "reviewed_revision": 4,
-          "review_note": "Mapped when the file was added; reviewed against revision 4."
+          "reviewed_revision": 5,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         },
         {
           "id": "TST-0103",
-          "reviewed_revision": 5,
-          "review_note": "Merged with IMP-0070"
+          "reviewed_revision": 6,
+          "review_note": "Records pass 19: the sign-in page and the browser guard as built"
         }
       ],
       "reviewed_sha256": "b86e62a9d4ef3f05233c409bfb07a25fac307a06ee38d8640bb5bbcb7e16b893"

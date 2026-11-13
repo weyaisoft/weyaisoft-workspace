@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0001",
-  "revision": 32,
+  "revision": 33,
   "document": "brainstorm",
   "status": "accepted",
   "title": "Brainstorm",
@@ -5049,6 +5049,62 @@
         {
           "revision": 1,
           "summary": "Added in records pass 18 for the lead's rulings after BRN-0090, from the build, reviews and merge of IMP-0069 (6db13b6), the full-suite runs on 6f5cfd0 and 6db13b6, and the build and review of IMP-0070; the lead accepted it under DEC-0010. The rulings are the lead's, within DEC-0001, not the owner's words."
+        }
+      ]
+    },
+    {
+      "id": "BRN-0093",
+      "revision": 1,
+      "kind": "decision",
+      "title": "The lead's rulings on the browser guard's fix and on merging the hub's sign-in page (IMP-0070)",
+      "description": "Rulings the lead made after BRN-0092, while the acceptance suite's browser guard was fixed (branch commits 9945daf and 16e6424, merged as 0f3ed4e) and IMP-0070, the hub's sign-in page, was reviewed and merged (last branch commit 934c232, merged as 5acbfdc). They are the lead's, within DEC-0001, not the owner's words, and each comes with its reason. (1) The guard was fixed, not the three tests whose cases it had failed; BRN-0092 ruling 4 named the fix as in review, and this is its outcome. Reason: the guard had failed three full runs, each time a different test, engine and message, and each time an engine reporting that a navigation cut a load short; fixing each test as it tripped is a rule people kept missing, and the guard is the mechanism. What it now allows was settled by experiment in the three engines, each allowance beside a control for the real failure the same report could be mistaken for, and both directions are cases in tests/acceptance/app/guard.spec.ts (ARC-0025). (2) Firefox's console line \"The connection to <ws url> was interrupted while the page was loading.\" was first left a problem by the guard's developer, because a real server reset writes the same line; the lead ruled it expected for the suite's own Convex sync socket only, a ws: socket on a loopback host at /api/<version>/sync (16e6424). Reason: neither end of that socket is this product's code, the Convex client reconnects by itself, a backend that is really down fails a test through its own steps, and left a problem it failed a long run now and then with nothing to fix in this repository. (3) The guard's review used the Opus reviewer, not the ordinary review role. Reason: the guard is what makes the suite fail on a real browser error, and a guard loosened too far passes every test and tells nobody. The review passed with no findings: its own probe of a real cross-origin refusal in eight forms found each still a problem, and five mutants of the guard were each caught. (4) The sign-in page was merged straight after the guard fix, and one full suite run on the default branch covers both merges. Reason: both changes are wide (shared core and test infrastructure, and they share tests/acceptance/app/fixtures.ts), and the failure the earlier full run showed was the guard's. IMP-0069, IMP-0070, TST-0103, TST-0104 and TST-0105 stay accepted until that run has passed. (5) The sign-in page's three wording corrections after its review (934c232: docs/hub.md, docs/security-model.md and comment lines of packages/core/src/hub/routes.ts, saying what a rerun completed through another linked provider gives, review 12 section 10 point 13) were checked by the lead as words only and not sent back for another review round. Reason: the diff from the reviewed commit touches no code line, and the wording is the author's ruling. Known gaps, logged and not work: WebKit's own line for a reset Convex sync socket (\"WebSocket network error: error code 56\") is not covered and stays a problem; it has not happened in a run. The guard's record of loads cut short is keyed by URL, not by request. pnpm lint does not read tests/. The sign-in page's case \"no request but itself\" cannot see a data: address or a favicon request; the policy-violation guard is what catches the latter. A rerun can be completed at another linked provider by opening that provider's reverify start by hand (review 12 section 10 point 13; already recorded in ARC-0051). Implemented items keep older wording and are left as the record rules require: IMP-0066's \"until IMP-0070\"; IMP-0067's list of the hub's storage operations and its refusals \"shown on the hub\"; TST-0100's \"refused on the hub\", still true as the page; and IMP-0024's and IMP-0025's lists of expected console lines without the hub's 400.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0014",
+        "BRN-0017",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0078",
+        "BRN-0079",
+        "BRN-0080",
+        "BRN-0081",
+        "BRN-0085",
+        "BRN-0086",
+        "BRN-0087",
+        "BRN-0090",
+        "BRN-0092",
+        "BRN-0093"
+      ],
+      "links": [
+        {
+          "id": "BRN-0092",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0092 r1: the lead's rulings on the hub's three-browser cases and the sign-in page, ruling 4 naming the guard's fix as in review; these give that fix's outcome and the sign-in page's merge."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added in records pass 19 for the lead's rulings after BRN-0092, from the browser guard's fix (merged as 0f3ed4e) and the review and merge of IMP-0070 (merged as 5acbfdc); the lead accepted it under DEC-0010. The rulings are the lead's, within DEC-0001, not the owner's words."
         }
       ]
     }
