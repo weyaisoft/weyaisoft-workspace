@@ -8,6 +8,7 @@
 // - passkeySignIn finds the user by the credential hash only, never by email and never by the user handle alone; the
 //   handle must equal the passkey's owner. A banned or deleted user is refused. The counter rule refuses a counter that
 //   did not move forward. It starts the session exactly as completeSignIn does.
+// - A user holds at most PASSKEYS_PER_USER passkeys; addPasskey answers too_many for one more.
 // - renamePasskey and removePasskey act on one of the user's own rows; removal by the user needs a recent
 //   reverification, by an admin it does not and records the admin as actor. Neither may remove the last way in.
 // - reverifyWithPasskey lives in the reverify family, which stays the only writer of lastVerifiedAt.
@@ -40,6 +41,9 @@ import { leavesAWayIn } from "./ways-in.js";
 
 /** The most of a user's passkeys listPasskeys reads, oldest first. */
 export const PASSKEYS_LIMIT = 100;
+
+/** The most passkeys one user may hold: addPasskey refuses another with too_many. */
+export const PASSKEYS_PER_USER = 20;
 
 /** The COSE algorithms a passkey may use (ARC-0073): ES256 and RS256. */
 export const PASSKEY_ALGORITHMS: readonly number[] = Object.freeze([-7, -257]);
@@ -168,16 +172,17 @@ export function readAssertion(assertion: unknown, caller: string): PasskeyAssert
 }
 
 /**
- * The counter rule (ARC-0077): true when the stored and the returned counter are both non-zero and the returned one is
- * not greater, which suggests a cloned authenticator. A counter of 0 passes: synced passkeys always report 0.
+ * The counter rule (ARC-0077, WebAuthn Level 3 section 7.2): once the stored counter is non-zero, a returned counter that
+ * is not greater than it, 0 included, suggests a cloned authenticator and is refused. A stored 0 passes any returned
+ * value: synced passkeys report 0 every time, and an authenticator that starts counting later starts the rule then.
  */
 export function counterRegressed(stored: number, returned: number): boolean {
-  return stored !== 0 && returned !== 0 && returned <= stored;
+  return stored !== 0 && returned <= stored;
 }
 
 /**
  * What a passing assertion writes on its passkey: the highest counter seen, the backup flags it reported and
- * lastUsedAt. A returned 0 leaves a stored non-zero counter in place, so the rule keeps holding for a later assertion.
+ * lastUsedAt. Under the counter rule a passing counter is never lower than the stored one, so this is the returned one.
  */
 export function passkeyUse(passkey: PasskeyDoc, given: PasskeyAssertion, now: number): Patch<"passkeys"> {
   return {
@@ -227,8 +232,10 @@ export async function getPasskeyByCredentialHash(tx: Transaction, credentialIdHa
  * 2. The session by its id and its user; a missing session, or one sessionIsLive refuses (revoked, expired, its user
  *    banned, deleted or revoked-all), is `refused`.
  * 3. The session's lastVerifiedAt must be set and tx.now() minus it from 0 up to maxAgeSeconds; otherwise `refused`.
- * 4. A passkey already stored with that credential hash, the user's own or anyone's, is `refused`.
- * 5. The row is inserted for the session's user; passkey_added is recorded with the user; the session's lastVerifiedAt
+ * 4. A passkey already stored with that credential hash, the user's own or anyone's, is `refused`. It is read before
+ *    the insert in the same operation, so the unique index never has to refuse it.
+ * 5. A user who already holds PASSKEYS_PER_USER passkeys gets `too_many`.
+ * 6. The row is inserted for the session's user; passkey_added is recorded with the user; the session's lastVerifiedAt
  *    is cleared, so another passkey or link needs another reverification; the webhook slot gets user.updated.
  * No session is created, replaced, rotated or revoked; nothing is issued; no bucket is counted.
  */
@@ -246,6 +253,8 @@ export async function addPasskey(tx: Transaction, sessionId: string, registratio
 
   const [existing] = await tx.query("passkeys", "by_credentialIdHash", { eq: [given.credentialIdHash], limit: 1 });
   if (existing !== undefined) return REFUSED;
+  const held = await tx.query("passkeys", "by_userId", { eq: [user._id], limit: PASSKEYS_PER_USER });
+  if (held.length >= PASSKEYS_PER_USER) return { outcome: "too_many" };
 
   const id = await tx.insert("passkeys", {
     userId: user._id,

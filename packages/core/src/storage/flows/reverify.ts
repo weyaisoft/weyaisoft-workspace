@@ -122,8 +122,8 @@ export async function reverify(tx: Transaction, sessionId: string, account: Prov
  *    banned, deleted or revoked-all), is `refused`.
  * 3. The passkey by credentialIdHash must exist and belong to the session's user, and a user handle, when the
  *    authenticator returned one, must be that user's id; otherwise `refused`.
- * 4. The counter rule: `counter_regressed` when the stored and returned counters are both non-zero and the returned one
- *    is not greater.
+ * 4. The counter rule: `counter_regressed` when the stored counter is non-zero and the returned one, 0 included, is not
+ *    greater.
  * 5. The passkey's counter, backup flags and lastUsedAt are written, then the session is stamped through the same write
  *    reverify makes. Nothing else changes; no session is created, replaced or revoked; nothing is issued.
  * Every answer but `reverified` writes nothing, and none says which check failed beyond the counter.

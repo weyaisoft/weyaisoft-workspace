@@ -403,16 +403,19 @@ export interface PasskeyKey {
 }
 
 /**
- * addPasskey's answer. `added`: the row is stored for the session's user, with its id. `refused`: anything else, with
- * nothing written: no live session, a banned or deleted user, no recent reverification, or a credential already stored
- * for any user.
+ * addPasskey's answer. `added`: the row is stored for the session's user, with its id. `too_many`: the user already
+ * holds 20 passkeys. `refused`: anything else: no live session, a banned or deleted user, no recent reverification, or
+ * a credential already stored for any user. Neither refusal writes anything.
  */
-export type AddPasskeyOutcome = { readonly outcome: "added"; readonly id: string } | { readonly outcome: "refused" };
+export type AddPasskeyOutcome =
+  | { readonly outcome: "added"; readonly id: string }
+  | { readonly outcome: "too_many" }
+  | { readonly outcome: "refused" };
 
 /**
  * passkeySignIn's answer. `signed_in` as completeSignIn gives it. `refused`: no passkey has that hash, the user handle is
- * missing or names another user, or the user is missing, banned or deleted. `counter_regressed`: the counter rule
- * refused the assertion. `session_exists`: the new session id is taken. Nothing is written for any but `signed_in`.
+ * missing or names another user, or the user is missing, banned or deleted. `counter_regressed`: the stored counter is
+ * non-zero and the returned one, 0 included, is not greater. `session_exists`: the new session id is taken. Nothing is written for any but `signed_in`.
  * A route answers `refused` and `counter_regressed` with the same generic refusal.
  */
 export type PasskeySignInOutcome =

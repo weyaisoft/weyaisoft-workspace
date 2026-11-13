@@ -1079,6 +1079,22 @@ export function runStorageContract(
       same(await everything(adapter), snapshot, "the tables after the banned user's add");
     });
 
+    contractCase("addPasskey stores a user's 20th passkey and answers too_many for a 21st, writing nothing", PASSKEY_FLOWS, async () => {
+      const adapter = createAdapter({});
+      const first = profile();
+      const a = await verifiedUser(adapter, first);
+      const now = adapter.clock.now();
+      await adapter.transact(async (tx) => {
+        for (let i = 0; i < 19; i += 1) await tx.insert("passkeys", passkeyRow(a.userId, String(i).padStart(43, "p"), now));
+      });
+      await addedPasskey(adapter, a);
+      same((await adapter.listPasskeys(a.userId))?.length, 20, "the user's passkeys after the 20th");
+      same(await adapter.reverify(a.sessionId, { provider: first.provider, providerUserId: first.providerUserId }), { outcome: "reverified" }, "a fresh reverification");
+      const snapshot = await everything(adapter);
+      same(await adapter.addPasskey(a.sessionId, await registrationFor(), PASSKEY_WINDOW_SECONDS), { outcome: "too_many" }, "a 21st passkey");
+      same(await everything(adapter), snapshot, "the tables after the 21st, the reverification kept");
+    });
+
     contractCase("addPasskey refuses a credential already stored, for another user or the same one, writing nothing", PASSKEY_FLOWS, async () => {
       const adapter = createAdapter({});
       const a = await verifiedUser(adapter);
@@ -1144,7 +1160,7 @@ export function runStorageContract(
       same(await everything(adapter), snapshot, "the tables after the deleted user's sign-in");
     });
 
-    contractCase("the counter rule: a returned counter not above a non-zero stored one is counter_regressed with nothing written, and 0 always passes", [...PASSKEY_FLOWS, "passkeySignIn"], async () => {
+    contractCase("the counter rule: once the stored counter is non-zero, a returned one not above it, 0 included, is counter_regressed with nothing written; a stored 0 passes any", [...PASSKEY_FLOWS, "passkeySignIn"], async () => {
       const adapter = createAdapter({});
       const a = await verifiedUser(adapter);
       const { registration, id } = await addedPasskey(adapter, a, { signCount: 5 });
@@ -1155,12 +1171,18 @@ export function runStorageContract(
       same(await everything(adapter), snapshot, "the tables after the regressed counters");
       same(await attempt(6), "signed_in", "a higher counter");
       same(await stored(), 6, "the counter after the higher one");
-      same(await attempt(0), "signed_in", "a counter of 0 against a stored 6");
-      same(await stored(), 6, "the counter after a returned 0, which keeps the highest seen");
+      const beforeZero = await everything(adapter);
+      same(await attempt(0), "counter_regressed", "a counter of 0 against a stored 6");
+      same(await everything(adapter), beforeZero, "the tables after the returned 0");
+      same(await stored(), 6, "the counter after the refused 0");
       const synced = await verifiedUser(adapter);
       const zero = await addedPasskey(adapter, synced, { signCount: 0 });
-      const twice = async () => (await adapter.passkeySignIn(assertionOf(zero.registration, synced.userId, 0), "contract-agent", null, newSessionId(), await nonceHash(newNonce()))).outcome;
-      same([await twice(), await twice()], ["signed_in", "signed_in"], "a synced passkey reporting 0 twice");
+      const syncedAttempt = async (count: number) =>
+        (await adapter.passkeySignIn(assertionOf(zero.registration, synced.userId, count), "contract-agent", null, newSessionId(), await nonceHash(newNonce()))).outcome;
+      same([await syncedAttempt(0), await syncedAttempt(0)], ["signed_in", "signed_in"], "a synced passkey reporting 0 twice");
+      same(await syncedAttempt(3), "signed_in", "a stored 0 meeting a returned 3");
+      same((await rows(adapter, "passkeys")).find((row) => row._id === zero.id)?.signCount, 3, "the counter stored from the first non-zero one");
+      same(await syncedAttempt(0), "counter_regressed", "a 0 once the stored counter is 3");
     });
 
     contractCase("reverifyWithPasskey stamps the session as reverify does, only with the session user's own passkey", [...PASSKEY_FLOWS, "reverifyWithPasskey", "banUser"], async () => {
@@ -1174,6 +1196,7 @@ export function runStorageContract(
       same(await adapter.reverifyWithPasskey(a.sessionId, assertionOf(bKey.registration, b.userId, 0)), { outcome: "refused" }, "user B's passkey on user A's session");
       same(await adapter.reverifyWithPasskey(a.sessionId, assertionOf(registration, b.userId, 3)), { outcome: "refused" }, "user A's passkey with user B's handle");
       same(await adapter.reverifyWithPasskey(a.sessionId, assertionOf(registration, a.userId, 2)), { outcome: "counter_regressed" }, "a counter that did not move");
+      same(await adapter.reverifyWithPasskey(a.sessionId, assertionOf(registration, a.userId, 0)), { outcome: "counter_regressed" }, "a counter of 0 against a stored 2");
       same(await adapter.reverifyWithPasskey(newSessionId(), assertionOf(registration, a.userId, 3)), { outcome: "refused" }, "an unknown session");
       same(await everything(adapter), snapshot, "the tables after the refusals");
 
