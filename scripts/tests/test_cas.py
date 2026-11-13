@@ -551,6 +551,22 @@ class CasTests(unittest.TestCase):
         self.assertEqual(self.host.store_calls, [])
 
 
+class FreePortTests(unittest.TestCase):
+    @unittest.skipIf(sys.platform == "win32", "Windows doesn't hold a closed connection's port against a new bind")
+    def test_a_port_held_only_by_a_just_closed_connection_is_free(self):
+        # Restarting right after --stop: the browser's connections to the stopped app linger (TIME_WAIT) on its port.
+        with socket.socket() as listener:
+            listener.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)  # as Node and the backend listen
+            listener.bind(("127.0.0.1", 0))
+            listener.listen()
+            port = listener.getsockname()[1]
+            client = socket.create_connection(("127.0.0.1", port))
+            served, _ = listener.accept()
+        served.close()  # the server's end closes first, so the closing connection keeps the port
+        client.close()
+        cas.free_port(port)
+
+
 class HostPortIsolationTests(unittest.TestCase):
     def test_fake_suite_passes_while_default_app_port_is_occupied(self):
         with socket.socket() as listener:

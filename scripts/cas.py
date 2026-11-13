@@ -67,9 +67,13 @@ def matches(record):
 
 
 def free_port(port):
-    """Also catch listeners that don't speak HTTP; don't mistake them for a free port."""
+    """Also catch listeners that don't speak HTTP; don't mistake them for a free port. Elsewhere than Windows,
+    SO_REUSEADDR lets the probe past connections still closing on the port (a restart right after --stop), as Node and
+    the backend bind, while a listener still refuses it; on Windows it would let the probe share a listener's port."""
     try:
         with socket.socket() as probe:
+            if sys.platform != "win32":
+                probe.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
             probe.bind(("127.0.0.1", port))
     except OSError as error:
         raise dev_store.Refused(f"port {port} is taken or unavailable; nothing was started") from error
