@@ -33413,8 +33413,8 @@
         },
         {
           "id": "IMP-0063",
-          "reviewed_revision": 3,
-          "review_note": "Records pass 14 (aa7c102): explicit linking as built under review 11 section F; the shared sign-in server as drafts with review 12 section 9"
+          "reviewed_revision": 4,
+          "review_note": "IMP-0063 and TST-0093 marked implemented (merge 143b769, full suite exit 0)"
         }
       ],
       "reviewed_sha256": "4feeb6e8506164aa4ac737ca90fa169b1a98a04d86244597ba614902cffb2d14"
@@ -54396,8 +54396,8 @@
         },
         {
           "id": "TST-0093",
-          "reviewed_revision": 3,
-          "review_note": "Records pass 14 (aa7c102): explicit linking as built under review 11 section F; the shared sign-in server as drafts with review 12 section 9"
+          "reviewed_revision": 4,
+          "review_note": "IMP-0063 and TST-0093 marked implemented (merge 143b769, full suite exit 0)"
         }
       ],
       "reviewed_sha256": "531687254c5dc9ec5612b553a6004401d9374f9506e87665a001f4342a659240"
@@ -80835,8 +80835,8 @@
         },
         {
           "id": "TST-0093",
-          "reviewed_revision": 3,
-          "review_note": "Records pass 14 (aa7c102): explicit linking as built under review 11 section F; the shared sign-in server as drafts with review 12 section 9"
+          "reviewed_revision": 4,
+          "review_note": "IMP-0063 and TST-0093 marked implemented (merge 143b769, full suite exit 0)"
         }
       ],
       "reviewed_sha256": "c23cef6df18cb6621dc28624becf63a43f3a3bef694a66a3f58aa9a6a43be303"
@@ -282221,11 +282221,11 @@
         },
         {
           "id": "DOC-0004",
-          "reviewed_revision": 42,
-          "review_note": "Records pass 14 (aa7c102): explicit linking as built under review 11 section F; the shared sign-in server as drafts with review 12 section 9"
+          "reviewed_revision": 43,
+          "review_note": "IMP-0063 and TST-0093 marked implemented (merge 143b769, full suite exit 0)"
         }
       ],
-      "reviewed_sha256": "7153e64c8bcc28773d0f42036c9d433ed24d8906d1d38ea44ba60c1ce9956a93"
+      "reviewed_sha256": "c0892a6cac6c533c8ffd25a4f17dd51ef2143b530425e72985692e96738ef6f0"
     },
     {
       "path": "PRD/prd.json",
@@ -282317,7 +282317,7 @@
           "review_note": "Starter mapping; inspect before recording content review."
         }
       ],
-      "reviewed_sha256": "358bdf41e5bad3b0ef8354be8a992a5727b01263548b26a851154c28006edaa1"
+      "reviewed_sha256": "af4e88ae61d85f8c0631d6becddee5dd79e196ae2722b20665f94b193a426725"
     },
     {
       "path": "decisions.json",
@@ -282375,7 +282375,7 @@
           "review_note": "Starter mapping; inspect before recording content review."
         }
       ],
-      "reviewed_sha256": "9b7ac340c377cd67b69aa5a4da8a0dbf1da9330df216f7e5cdaabfb3f0cd43d3"
+      "reviewed_sha256": "3685c8c6db4749f0b94d2796a25dbf084f2ae8a3615e10cd378ce8e6d25eaa42"
     },
     {
       "path": "patterns.json",
@@ -285510,8 +285510,8 @@
         },
         {
           "id": "TST-0093",
-          "reviewed_revision": 3,
-          "review_note": "Records pass 14 (aa7c102): explicit linking as built under review 11 section F; the shared sign-in server as drafts with review 12 section 9"
+          "reviewed_revision": 4,
+          "review_note": "IMP-0063 and TST-0093 marked implemented (merge 143b769, full suite exit 0)"
         }
       ],
       "reviewed_sha256": "9a803b887e185de047d7302838aab6d8ce7dcb1a33cefd5a6dcb949eb7868ad4"

@@ -140,16 +140,6 @@
   ],
   "active_tasks": [
     {
-      "id": "TASK-0006",
-      "status": "in_progress",
-      "outcome": "An app adds an OAuth 2 or OpenID Connect sign-in provider by configuration, with no change inside Evo Auth, and can supply a provider of its own.",
-      "acceptance_check": "The example app signs a user in through a second, configured provider against a fake, in the three-browser suite, and pnpm check:repo passes on the default branch.",
-      "evidence": [
-        "The acceptance check is met on the default branch at 5ddb646: tests/acceptance/app/second-provider.spec.ts passed in Chromium, Firefox and WebKit and pnpm check:repo passed all 19 steps (docs/tested-versions.json). The task stays in progress for IMP-0063, explicit linking (changelog, 2026-11-12)."
-      ],
-      "blockers": []
-    },
-    {
       "id": "TASK-0007",
       "status": "in_progress",
       "outcome": "An app can mount an admin page from the React package where an administrator sees users and their sessions and can ban, unban, revoke and delete.",

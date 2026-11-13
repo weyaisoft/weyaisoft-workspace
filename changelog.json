@@ -1004,6 +1004,54 @@
         "Logged, not fixed: no test fails if the bound on the admin search's index read is removed; an email stored with spaces at either end cannot be found by the admin search; no boundary test for a 2047-bit RSA key; the Convex adapter's jobPending accepts a second spelling of a job id; no test for the oidc() rule that an email and its flag come from one answer; docs/server-api.md does not name email among what a hook's stored document carries; a check test (test/cli-check/check.test.ts) timed out at 5 s under load once and passed alone; no gate type-checks the test folders.",
         "The owner's items are unchanged: whether to open-source, the release go-ahead and a git remote, the licence holder, a GitHub OAuth app, and one real OpenID Connect sign-in."
       ]
+    },
+    {
+      "date": "2026-11-13",
+      "task_id": "TASK-0006",
+      "status": "verified",
+      "summary": "Providers by configuration are done: an app adds an OAuth 2 or OpenID Connect sign-in provider by configuration with no change inside Evo Auth, can supply a provider of its own, and a signed-in user can connect a second provider and disconnect one. Explicit linking (IMP-0063), the last task under TASK-0006, is merged, verified by the full suite on the default branch and marked implemented.",
+      "changes": [
+        "Explicit linking and unlinking merged as 143b769 (branch commit 5f7394a): a link starts with POST {basePath}/{provider}/link behind the Bearer token, the Origin check and a recent reverification; the GET start with intent=link is refused (review 11 section F); never by email; one account per provider per user; a completed link clears the reverification.",
+        "Records pass 14 merged as d12e363: the linking items say what the merged code does (ARC-0048, ARC-0042, REQ-0096, IMP-0063, TST-0093, ARC-0037, ARC-0010, REQ-0065, REQ-0100), BRN-0085 holds the lead's rulings since BRN-0081, and the shared sign-in server is drafted as REQ-0105 to REQ-0114, ARC-0050 to ARC-0056, IMP-0066 to IMP-0070 and TST-0098 to TST-0107, every one a draft. The records hold 432 items.",
+        "IMP-0063 and TST-0093 marked implemented.",
+        "Review 12 gained section 9 (11b2617), the spec author's rulings on the choices made while drafting the shared sign-in server; PRODUCT.md (6cc562f) points the design tools at the planning records."
+      ],
+      "verification": [
+        {
+          "check": "pnpm check:repo on the default branch at 143b769, by the lead",
+          "result": "pass",
+          "details": "All 19 steps in 11.4 min; test:browser 85 passed in Chromium, Firefox and WebKit, with tests/acceptance/app/linking.spec.ts and second-provider.spec.ts inside it. Output in the git note on 143b769; the run is in docs/tested-versions.json (0f92ccd)."
+        },
+        {
+          "check": "TASK-0006's acceptance check: a second, configured provider signs a user in against a fake in the three-browser suite, and pnpm check:repo passes on the default branch",
+          "result": "pass",
+          "details": "Met at 5ddb646 and again at 143b769, in the runs recorded in docs/tested-versions.json. Not done: a sign-in against a real provider; tests use fakes."
+        },
+        {
+          "check": "security review of the whole linking branch by a reviewer agent",
+          "result": "pass",
+          "details": "One round, no findings; in the git note on 5f7394a."
+        },
+        {
+          "check": "records pass 14 and the marking: item-by-item diff against the previous records, validate_traceability.py, validate_records.py --ready, pnpm check:docs",
+          "result": "pass",
+          "details": "In the git note on d12e363. Records only."
+        }
+      ],
+      "evidence": [
+        "git notes on 143b769, 5f7394a and d12e363",
+        "docs/tested-versions.json",
+        ".design/evo-auth-spec-review-11.md",
+        "tests/acceptance/app/linking.spec.ts",
+        "tests/acceptance/app/second-provider.spec.ts",
+        "PRD/implementation.json"
+      ],
+      "remaining_work": [
+        "TASK-0007: the admin page (IMP-0062, branch t3/imp-0062-frontend-stage-1 at b96c8c0) is in its security review; the lead compared its screenshots with the approved mockup. Then merge, tests on the merged result, records as built.",
+        "TASK-0008: the shared sign-in server's drafts wait for the owner to confirm the lead's reading and to approve the chooser page's mockup, which is being made.",
+        "Logged from the linking review, not fixed: a crafted address can make the profile show a true but stale Connected line; unlinking does not revoke sessions signed in through the removed account; no test puts a sign-in or reverify seal through the link branch; the two link races are tested in sequence only.",
+        "The owner's items are unchanged: whether to open-source, the release go-ahead and a git remote, the licence holder, a GitHub OAuth app, and one real OpenID Connect sign-in."
+      ]
     }
   ]
 }
