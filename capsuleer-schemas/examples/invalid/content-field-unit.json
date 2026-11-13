@@ -1,0 +1,117 @@
+{
+ "schema": "capsuleer/package@1",
+ "name": "contentfieldunit",
+ "version": "1.0.0",
+ "publisher": "capsuleer",
+ "requires": {
+  "schema_versions": {
+   "capsule": 1
+  },
+  "renderers": [
+   "chart"
+  ]
+ },
+ "capsules": [
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "contentfieldunit.chart",
+   "type": {
+    "id": "chart",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "contentfieldunit"
+   },
+   "text": {
+    "title_key": "capsule.sales.chart.title",
+    "intent": "Show the monthly takings by channel.",
+    "description": "Part of a refused example in capsuleer-schemas: A bar chart of the monthly takings program's output, one bar set for the shop and one for the web."
+   },
+   "home": {
+    "capsule": "sales.page",
+    "host": "main"
+   },
+   "content": {
+    "props": {
+     "kind": "line",
+     "x": "placed",
+     "y": [
+      "total",
+      "weight"
+     ]
+    }
+   },
+   "ports": [
+    {
+     "name": "rows",
+     "direction": "in",
+     "value_type": {
+      "kind": "list",
+      "item": {
+       "kind": "object",
+       "fields": {
+        "order": {
+         "kind": "text",
+         "max_bytes": 16,
+         "format": "plain"
+        },
+        "placed": {
+         "kind": "date"
+        },
+        "status": {
+         "kind": "choice",
+         "values": [
+          "open",
+          "shipped"
+         ]
+        },
+        "total": {
+         "kind": "decimal",
+         "unit": "none",
+         "min": "0"
+        },
+        "weight": {
+         "kind": "decimal",
+         "unit": "percent"
+        },
+        "rush": {
+         "kind": "bool"
+        }
+       },
+       "required": [
+        "order",
+        "placed",
+        "status",
+        "total",
+        "weight",
+        "rush"
+       ]
+      },
+      "max_items": 50
+     }
+    }
+   ],
+   "bindings": [
+    {
+     "port": "rows",
+     "source": {
+      "kind": "variable",
+      "ref": "sales.orders"
+     }
+    }
+   ],
+   "values": {
+    "content.chart.range": "all"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "contentfieldunit"
+    },
+    "created_ms": 1794528000000
+   }
+  }
+ ]
+}

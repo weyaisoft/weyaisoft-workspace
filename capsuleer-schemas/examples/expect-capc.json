@@ -549,6 +549,61 @@
   "path": ".capsules[0].ports[1].value_type",
   "message": "compare ports sharing T must have the same value type"
  },
+ "content-field-kind.json": {
+  "code": "T_FIELD_KIND",
+  "path": ".capsules[0].content.props.y[1]",
+  "message": "chart.y: field month is date, not one of int, decimal"
+ },
+ "content-field-unit.json": {
+  "code": "T_FIELD_UNIT",
+  "path": ".capsules[0].content.props",
+  "message": "chart.y: its fields mix units none, percent"
+ },
+ "content-field-unknown.json": {
+  "code": "T_FIELD_UNKNOWN",
+  "path": ".capsules[0].values.content.table.columns[2]",
+  "message": "content.table.columns: state is not a field of rows's records"
+ },
+ "content-field-value.json": {
+  "code": "T_FIELD_VALUE",
+  "path": ".capsules[0].content.props.tones.lost",
+  "message": "table.tones: lost is not a value of a choice field of rows's records"
+ },
+ "content-output-source.json": {
+  "code": "T_BINDING_SOURCE",
+  "path": ".capsules[0].bindings[0].source.ref",
+  "message": "output binding names sales.monthly/weeks, which is no program's output"
+ },
+ "content-output-type.json": {
+  "code": "T_BINDING_TYPE",
+  "path": ".capsules[0].bindings[0]",
+  "message": "output binding type differs from port"
+ },
+ "content-placeholder.json": {
+  "code": "TXT_PLACEHOLDER_PORT",
+  "path": ".capsules[0].content.props.body_key",
+  "message": "text key sales.summary.stray names {placed} in en-GB, which is not an input port"
+ },
+ "content-port-needs.json": {
+  "code": "T_PORT_NEEDS",
+  "path": ".capsules[0].content.props",
+  "message": "chart: input port rows needs prop x"
+ },
+ "content-port-shape.json": {
+  "code": "T_PORT_SHAPE",
+  "path": ".capsules[0].ports[0].value_type",
+  "message": "table: input port rows must be a list of records"
+ },
+ "content-port-unbound.json": {
+  "code": "T_PORT_UNBOUND",
+  "path": ".capsules[0].ports[0]",
+  "message": "table: input port rows has no binding"
+ },
+ "content-port-unknown.json": {
+  "code": "T_PORT_UNKNOWN",
+  "path": ".capsules[0].ports[0]",
+  "message": "table: reads no input port records"
+ },
  "contrast-alpha.json": {
   "code": "T_CONTRAST",
   "path": ".design.parts.title.base.text_colour",
@@ -574,15 +629,20 @@
   "path": ".design.parts.title.base.text_colour",
   "message": "T_CONTRAST: theme dark capsule contrast.normal part title state base: text_colour #777777 against background #ffffff is 4.48:1; requires 4.5:1"
  },
+ "control-chip-list.json": {
+  "code": "T_PORT_SHAPE",
+  "path": ".put[1].capsule.ports[0].value_type",
+  "message": "control: input port value must be a bool, whole number, decimal, text, choice or date"
+ },
  "control-switch-not-bool.json": {
   "code": "T_CONTROL",
-  "path": ".put[0].capsule.bindings[0].port",
+  "path": ".put[0].capsule.ports[0].value_type",
   "message": "control: a switch's value is a bool"
  },
  "control-switch-unbound.json": {
   "code": "T_CONTROL",
   "path": ".put[0].capsule",
-  "message": "control: a switch shows the variable its value port is bound to, and it has no such binding"
+  "message": "control: a switch reads its value port, and it declares none"
  },
  "control-value-run-lifetime.json": {
   "code": "T_CONTROL",

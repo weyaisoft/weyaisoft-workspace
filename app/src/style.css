@@ -116,7 +116,59 @@ body { margin: 0; }
 .live-problem { color: var(--theme-loss); }
 .effect-notice { display: flex; align-items: baseline; gap: 8px; }
 .effect-notice-dismiss { margin-left: auto; min-width: 24px; min-height: 24px; padding: 2px 6px; border: 0; background: none; color: inherit; font: inherit; line-height: 1; cursor: pointer; }
-.chart-space { width: 100%; border-bottom: 1px solid var(--theme-line_2); }
+/* Goal 28a: a chart's plot (src/chart.tsx), drawn from theme tokens; a capsule's design.parts restyle its chart, grid,
+   axis, series, legend and crosshair parts. */
+.chart-view { display: flex; flex-direction: column; gap: 10px; margin-top: 8px; line-height: 1.45; }
+.chart-space { position: relative; width: 100%; }
+.chart-space svg { display: block; overflow: visible; }
+.chart-grid line { stroke: var(--theme-line_2); stroke-width: 1; }
+.chart-axis text { fill: var(--theme-text_2); line-height: 1.45; font-size: 11px; font-variant-numeric: tabular-nums; }
+.chart-line { fill: none; stroke-width: 2.25; stroke-linejoin: round; stroke-linecap: round; }
+.chart-area { opacity: 0.14; }
+.chart-crosshair line { stroke: var(--theme-text_2); stroke-dasharray: 3 3; }
+.chart-crosshair circle { stroke: var(--theme-surface_2); stroke-width: 2; }
+.chart-legend { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 0; padding: 0; list-style: none; color: var(--theme-text_2); line-height: 1.45; font-size: 13px; }
+.chart-legend li { display: inline-flex; align-items: center; gap: 7px; }
+.chart-swatch { width: 10px; height: 10px; border-radius: 3px; }
+.chart-tip { position: absolute; top: 8px; display: grid; gap: 4px; min-width: 168px; padding: 8px 10px; border: 1px solid var(--theme-line_2);
+  border-radius: calc(var(--theme-radius) * 0.6); background: var(--theme-surface); color: var(--theme-text); line-height: 1.45; font-size: 12px; pointer-events: none; box-shadow: var(--theme-panel_shadow); }
+.chart-tip span { display: flex; align-items: center; gap: 6px; color: var(--theme-text_2); }
+.chart-tip i { width: 8px; height: 8px; border-radius: 2px; }
+.chart-tip b { margin-left: auto; padding-left: 12px; color: var(--theme-text); font-weight: 600; font-variant-numeric: tabular-nums; }
+.chart-empty, .table-empty { margin: 8px 0 0; color: var(--theme-text_2); }
+/* A table's rows (src/table.tsx): a heading row that sorts, rows that select, a pager. */
+.table-view { margin-top: 8px; line-height: 1.45; }
+.table-scroll { overflow-x: auto; }
+.table-grid { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; line-height: 1.45; font-size: 14px; }
+.table-grid th { padding: 0; border-bottom: 1px solid var(--theme-line_2); color: var(--theme-text_2); font-weight: 600; line-height: 1.45; font-size: 12.5px; text-align: left; white-space: nowrap; }
+.table-grid th[data-numeric], .table-grid td[data-numeric] { text-align: right; }
+.table-sort { display: inline-flex; align-items: center; gap: 6px; width: 100%; padding: 8px 12px; border: 0; background: none; color: inherit; font: inherit; text-align: inherit; cursor: pointer; }
+th[data-numeric] .table-sort { flex-direction: row-reverse; }
+.table-sort:hover { color: var(--theme-text); }
+.table-sort-mark { width: 9px; height: 9px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.4; opacity: 0.35; }
+.table-sort-mark:not([data-sort="none"]) { opacity: 1; color: var(--theme-accent); }
+.table-sort-mark[data-sort="ascending"] path:last-child, .table-sort-mark[data-sort="descending"] path:first-child { opacity: 0; }
+.table-grid td { padding: 9px 12px; border-bottom: 1px solid var(--theme-line_2); white-space: nowrap; }
+.table-grid tbody tr { cursor: pointer; }
+.table-grid tbody tr:hover { background: var(--theme-surface); }
+.table-grid tbody tr:focus-visible { outline: 2px solid var(--theme-accent); outline-offset: -2px; }
+.table-grid tbody tr[aria-selected="true"] { background: color-mix(in srgb, var(--theme-accent) 16%, transparent); box-shadow: inset 3px 0 var(--theme-accent); }
+.table-grid tr[data-pinned] td:first-child::before { content: ""; display: inline-block; width: 6px; height: 6px; margin-right: 8px; border-radius: 50%; background: var(--theme-warning, var(--theme-accent)); vertical-align: middle; }
+.table-chip { display: inline-block; padding: 1px 9px; border: 1px solid var(--theme-line_2); border-radius: 999px; color: var(--theme-text); line-height: 1.45; font-size: 12.5px; }
+.table-chip:not([data-tone="neutral"]) { --tone: var(--theme-accent); border-color: color-mix(in srgb, var(--tone) 45%, transparent); background: color-mix(in srgb, var(--tone) 14%, transparent); }
+.table-chip[data-tone="gain"] { --tone: var(--theme-gain, var(--theme-accent)); }
+.table-chip[data-tone="warning"] { --tone: var(--theme-warning, var(--theme-accent)); }
+.table-chip[data-tone="loss"] { --tone: var(--theme-loss); }
+.table-pager { display: flex; align-items: center; justify-content: flex-end; gap: 10px; margin: 0; padding-top: 10px; color: var(--theme-text_2); line-height: 1.45; font-size: 13px; }
+.table-pager .table-count { margin-right: auto; }
+.table-pager button { display: inline-grid; place-items: center; width: 26px; height: 26px; padding: 0; border: 1px solid var(--theme-line_2); border-radius: 6px; background: none; color: var(--theme-text); cursor: pointer; }
+.table-pager button:disabled { opacity: 0.4; cursor: default; }
+.table-pager svg { width: 10px; height: 10px; fill: none; stroke: currentColor; stroke-width: 1.6; }
+/* A text's body (src/text-body.tsx), its filled values marked. */
+.text-body { margin-top: 6px; color: var(--theme-text); line-height: 1.55; max-width: 72ch; }
+.text-body p { margin: 0 0 0.6em; }
+.text-body p:last-child { margin-bottom: 0; }
+.text-value { font-weight: 650; font-variant-numeric: tabular-nums; }
 /* A setting field (src/setting-field.tsx): label, value with its unit, provenance tag and reset in one row that wraps
    on a narrow screen, and a refusal on its own line below. */
 .setting-field { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }

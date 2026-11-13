@@ -1,0 +1,37 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.pages.wholesale.on_select.start",
+  "type": {
+    "id": "step",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.pages.wholesale.on_select.start.title",
+    "help_key": "cas.pages.wholesale.on_select.start.help",
+    "intent": "Start when a row of a table is selected.",
+    "description": "A trigger on the table.row_selected event, whose key output is the selected row's order number."
+  },
+  "home": {
+    "capsule": "cas.pages.wholesale.on_select",
+    "host": "steps"
+  },
+  "logic": {
+    "op": {
+      "name": "trigger",
+      "on": "event",
+      "ref": "table.row_selected"
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1794528000000
+  }
+}

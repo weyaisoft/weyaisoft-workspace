@@ -79,9 +79,6 @@ export interface RuntimeSession {
   state(machine: string, instance?: string): string | undefined
   states(instance?: string): Record<string, string>
   snapshot(): RuntimeSnapshot
-  // Goal 28b: the shared variables' values a run set or the host gave, by id (the ABI's inspect op), which a switch, value
-  // field or chip shows; a variable neither has touched holds its declared value.
-  shared?(): Record<string, RuntimeValue>
   // Gives the session the values the host holds after runs, replacing what those runs left (as after a replay); gives the
   // entries it refused and every lasting value it then holds.
   keep?(kept: Kept[]): { keptRefused: NonNullable<RuntimeSession['keptRefused']>; lasting: Lasting[] }
@@ -146,13 +143,6 @@ export async function loadRuntime(source: BufferSource | Response): Promise<Runt
     const request = <T>(op: string, fields = {}) => call<T>({ op, session, ...fields })
     const given = (kept: Kept[]) => kept.map(({ variable, instance, value }) => ({ variable, instance: instance ?? null, value }))
     const snapshot = () => request<{ machines: RuntimeSnapshot }>('inspect').machines
-    // The session holds a lasting value the host gave it apart from what its runs set, so both are read.
-    const shared = () => {
-      const { shared, lasting } = request<{ shared: Record<string, RuntimeValue>; lasting: Lasting[] }>('inspect')
-      const values = { ...shared }
-      for (const entry of lasting) if (entry.instance === null) values[entry.variable] = { state: 'known', value: entry.value }
-      return values
-    }
     const states = (instance?: string) => Object.fromEntries(Object.entries(snapshot()).flatMap(([id, machine]) => {
       const state = instance === undefined ? machine.state : machine.instances?.[instance]?.state
       return state === undefined ? [] : [[id, state]]
@@ -173,7 +163,7 @@ export async function loadRuntime(source: BufferSource | Response): Promise<Runt
           'keep', { kept: given(kept) })
         return { keptRefused, lasting }
       },
-      snapshot, shared, states, state: (machine, instance) => states(instance)[machine],
+      snapshot, states, state: (machine, instance) => states(instance)[machine],
       leftOut: Object.fromEntries(Object.entries(leftOut).map(([id, refusal]) => [id, new RuntimeRefusal(refusal.code, refusal.reason).message])),
       keptRefused,
       close() { if (!closed) { request('close'); closed = true } },

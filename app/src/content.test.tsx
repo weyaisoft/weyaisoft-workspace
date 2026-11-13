@@ -1,0 +1,75 @@
+// trace: REQ-0023 ARC-0012 IMP-0012
+// Goal 28a: the version 2 table, chart and text renderers draw what their bound input ports hold, with the settings
+// and props their contracts name (renderer-contracts.json), from the Wholesale page's own documents in CAS's image.
+import '@testing-library/jest-dom/vitest'
+import { cleanup, fireEvent, render, within } from '@testing-library/react'
+import { afterEach, expect, test, vi } from 'vitest'
+import { renderers, type RendererView } from './renderers'
+import { resolveProps, rendererContracts, setting, text, type AppImage } from './image'
+import cas from '../cas-image.json'
+
+afterEach(cleanup)
+const image = cas as unknown as AppImage
+// A capsule of CAS's image as the engine hands it to its renderer, its input ports holding values.
+function view(id: string, values: Record<string, unknown>, settings: Record<string, unknown> = {}): RendererView {
+  const capsule = image.capsules[id]
+  const renderer = capsule.renderer!
+  return { title: text(image, 'en-GB', capsule.text.title_key), form: 'full', hosts: {}, ports: capsule.ports, values,
+    inputs: resolveProps(id, rendererContracts[renderer], capsule.declaration.content?.props ?? {}),
+    readSetting: name => Object.hasOwn(settings, name) ? settings[name] : setting(capsule, name),
+    word: key => text(image, 'en-GB', key), part: name => ({ 'data-part': name, 'data-part-of': id }) }
+}
+const variable = (id: string) => image.capsules[id].declaration.logic!.op!.value
+
+test('a table draws its rows pinned first, sorted, paged, and a pressed row is selected and raised with its key', () => {
+  const select = vi.fn()
+  const v = { ...view('cas.pages.wholesale.table', { rows: variable('cas.pages.wholesale.orders') }), select }
+  const { container, getByRole } = render(<renderers.table {...v} />)
+  const rows = () => [...container.querySelectorAll('tbody tr')].map(row => [...row.querySelectorAll('td')].map(cell => cell.textContent))
+  expect(rows()).toHaveLength(10)
+  // Priority orders first, then newest first; dates, choices and values as a person reads them.
+  expect(rows().slice(0, 3).map(row => row[0])).toEqual(['AR-1142', 'AR-1140', 'AR-1141'])
+  expect(rows()[2]).toEqual(['AR-1141', 'The Copper Kettle', 'York', '12 Nov 2026', 'Roasting', '36', '882.00'])
+  expect(within(getByRole('navigation')).getByText('1–10 of 18')).toBeInTheDocument()
+  fireEvent.click(getByRole('button', { name: 'Next page' }))
+  expect(rows()).toHaveLength(8)
+  // A heading sorts by its column, pressed again the other way; pinned rows stay first.
+  const value = getByRole('button', { name: /Value/ })
+  fireEvent.click(value)
+  fireEvent.click(value)
+  expect(value.closest('th')).toHaveAttribute('aria-sort', 'descending')
+  expect(rows().slice(0, 3).map(row => row[6])).toEqual(['1,410.00', '612.00', '1,692.00'])
+  fireEvent.keyDown(container.querySelectorAll('tbody tr')[2], { key: 'Enter' })
+  expect(select).toHaveBeenCalledWith(8, 'AR-1134')
+  expect(container.querySelectorAll('tbody tr')[2]).toHaveAttribute('aria-selected', 'true')
+})
+
+test('a table with no rows bound draws nothing of its own, so its frame says it is empty', () => {
+  const { container } = render(<renderers.table {...view('cas.pages.wholesale.table', { rows: [] })} />)
+  expect(container.querySelector('table')).toBeNull()
+})
+
+test('a chart draws a line for each series up to its line count, named in its legend', () => {
+  const rows = (image.capsules['cas.pages.wholesale.monthly.figures'].declaration.logic!.op!.value) as unknown[]
+  const v = view('cas.pages.wholesale.channels', { rows }, { 'content.chart.max_lines': 2 })
+  const { container } = render(<renderers.chart {...v} />)
+  // jsdom measures no width, so the plot waits for one; the legend draws at once.
+  expect([...container.querySelectorAll('.chart-legend li')].map(item => item.textContent)).toEqual(['Wholesale', 'Online shop'])
+  Object.defineProperty(HTMLElement.prototype, 'clientWidth', { configurable: true, get: () => 800 })
+  try {
+    const { container: drawn } = render(<renderers.chart {...v} />)
+    const lines = drawn.querySelectorAll('polyline.chart-line')
+    expect(lines).toHaveLength(2)
+    expect(lines[0].getAttribute('points')!.split(' ')).toHaveLength(12)
+    expect([...drawn.querySelectorAll('.chart-axis text')].map(t => t.textContent)).toContain('Sept')
+  } finally { delete (HTMLElement.prototype as { clientWidth?: number }).clientWidth }
+})
+
+test('a text fills each placeholder of its body from its input ports, formatted by their value types', () => {
+  const values = { cafes: 13, bags: 1574, revenue: '13994.00', growth: '7.9', awaiting: 3, roasting: 3, selected: 'AR-1139' }
+  const { container } = render(<renderers.text {...view('cas.pages.wholesale.summary', values)} />)
+  expect(container.querySelector('.text-body')).toHaveTextContent(
+    '13 cafés have ordered 1,574 bags of coffee so far this month, worth £13,994.00. That is 7.9% more than October by the same day.' +
+    '3 orders are waiting for payment and 3 are on the roaster. Order in focus: AR-1139.')
+  expect(container.querySelectorAll('.text-body p')).toHaveLength(2)
+})

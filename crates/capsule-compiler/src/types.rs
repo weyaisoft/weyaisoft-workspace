@@ -147,10 +147,13 @@ pub(super) fn props(
         }
     }
 }
-/// Goal 28b: what a control's kind (renderer-contracts.json control v2) and an input's kind need beyond their props. A
-/// switch, value or chip shows the variable its value port is bound to: a switch's is a bool, a value's a number, a
-/// chip's a plain value; a switch or value sets it, so it outlasts a run, as the host keeps only such values. A choice
-/// input lists at least one choice, each value once, and no other input lists any.
+/// The value kinds a port of shape value takes (goal 28b): one plain value.
+const PLAIN: [&str; 6] = ["bool", "int", "decimal", "text", "choice", "date"];
+/// Goal 28b: what a control's kind (renderer-contracts.json control v2) and an input's kind need beyond their props and
+/// ports (content_ports checks the value port's shape and that it is bound). A switch, value or chip reads its value
+/// port, so declares it: a switch's is a bool, a value field's a whole number or a decimal. A switch or value field sets
+/// it, so it is bound to a shared variable that outlasts a run, as the host keeps only such values. A choice input lists
+/// at least one choice, each value once, and no other input lists any.
 fn interaction(w: &World, renderer: &str, c: &Value, ports: &[Value], id: &str, path: &str, errors: &mut Vec<Diagnostic>) {
     let props = &c["content"]["props"];
     if renderer == "control" {
@@ -158,26 +161,27 @@ fn interaction(w: &World, renderer: &str, c: &Value, ports: &[Value], id: &str, 
         if kind == "button" {
             return;
         }
-        let bound = list(&c["bindings"]).iter().position(|b| b["port"] == "value" && b["source"]["kind"] == "variable");
-        let Some(i) = bound else {
-            issue(errors, "T_CONTROL", id, path, format!("control: a {kind} shows the variable its value port is bound to, and it has no such binding"));
-            errors.last_mut().unwrap().fix = "Declare an in port named value and bind it to a variable (bindings source kind variable).".into();
+        let Some(i) = ports.iter().position(|p| p["name"] == "value" && p["direction"] == "in") else {
+            issue(errors, "T_CONTROL", id, path, format!("control: a {kind} reads its value port, and it declares none"));
+            errors.last_mut().unwrap().fix = "Declare an in port named value and bind it to a shared variable (bindings source kind variable).".into();
             return;
         };
-        let at = format!("{path}.bindings[{i}]");
-        let vt = ports.iter().find(|p| p["name"] == "value").map(|p| &p["value_type"]);
-        let fits = |kinds: &[&str]| vt.is_some_and(|t| kinds.contains(&s(&t["kind"])));
-        let (fit, wants) = match kind {
-            "switch" => (fits(&["bool"]), "a bool"),
-            "value" => (fits(&["int", "decimal"]), "a whole number or a decimal"),
-            _ => (fits(&["bool", "int", "decimal", "text", "choice", "date"]), "a bool, number, text, choice or date"),
-        };
-        if vt.is_some() && !fit {
-            issue(errors, "T_CONTROL", id, &format!("{at}.port"), format!("control: a {kind}'s value is {wants}"));
+        let at = format!("{path}.ports[{i}].value_type");
+        let vt = s(&ports[i]["value_type"]["kind"]);
+        if kind == "switch" && vt != "bool" {
+            issue(errors, "T_CONTROL", id, &at, "control: a switch's value is a bool");
+        } else if kind == "value" && !["int", "decimal"].contains(&vt) {
+            issue(errors, "T_CONTROL", id, &at, "control: a value field's value is a whole number or a decimal");
         }
-        let variable = w.get("capsule", s(&list(&c["bindings"])[i]["source"]["ref"]));
-        if kind != "chip" && variable.is_some_and(|v| w.op(v)["lifetime"] == "run") {
-            issue(errors, "T_CONTROL", id, &format!("{at}.source.ref"),
+        if kind == "chip" {
+            return;
+        }
+        let Some((n, b)) = list(&c["bindings"]).iter().enumerate().find(|(_, b)| b["port"] == "value") else { return };
+        let at = format!("{path}.bindings[{n}].source");
+        if b["source"]["kind"] != "variable" {
+            issue(errors, "T_CONTROL", id, &format!("{at}.kind"), format!("control: a {kind} sets its value, so its value port is bound to a shared variable"));
+        } else if w.get("capsule", s(&b["source"]["ref"])).is_some_and(|v| w.op(v)["lifetime"] == "run") {
+            issue(errors, "T_CONTROL", id, &format!("{at}.ref"),
                 format!("control: a {kind} sets its variable, so the variable outlasts a run (lifetime session, device, person or world)"));
         }
     } else if renderer == "input" {
@@ -194,6 +198,104 @@ fn interaction(w: &World, renderer: &str, c: &Value, ports: &[Value], id: &str, 
             if !seen.insert(s(&choice["value"])) {
                 issue(errors, "T_INPUT_CHOICES", id, &format!("{at}[{n}].value"), format!("input: choice {} is listed twice", s(&choice["value"])));
             }
+        }
+    }
+}
+
+/// The settings whose values name record fields of a content renderer's port (goal 28a): a table's columns, and the
+/// column of each of its sort keys.
+const FIELD_SETTINGS: &[(&str, &str)] = &[("content.table.columns", "rows"), ("content.table.sort", "rows")];
+/// Goal 28a: a version 2 content renderer's input ports (renderer-contracts.json ports and placeholders). Each port the
+/// contract names has its shape and the props it needs, any other input port is refused unless the contract fills
+/// placeholders from them (text.rs checks those names), and every input port is bound. Props marked field_of, and the
+/// capsule's own FIELD_SETTINGS values, name fields of that port's records, of the kinds field_kinds allows; the
+/// fields one list prop names share one unit. A map prop marked values_of names values of its choice fields. A capsule that doesn't declare the port has no fields to check.
+fn content_ports(renderer: &str, contract: &Value, c: &Value, cap: &str, path: &str, errors: &mut Vec<Diagnostic>) {
+    if contract.get("ports").is_none() && contract.get("placeholders").is_none() {
+        return;
+    }
+    let inputs: Vec<(usize, &Value)> = list(&c["ports"]).iter().enumerate().filter(|(_, p)| p["direction"] == "in").collect();
+    let declared = |name: &str| inputs.iter().find(|(_, p)| p["name"] == name).copied();
+    for (name, port) in entries(&contract["ports"]) {
+        if let Some((i, p)) = declared(name) {
+            if port["shape"] == "records" && !(p["value_type"]["kind"] == "list" && p["value_type"]["item"]["kind"] == "object") {
+                issue(errors, "T_PORT_SHAPE", cap, &format!("{path}.ports[{i}].value_type"), format!("{renderer}: input port {name} must be a list of records"));
+            }
+            if port["shape"] == "value" && !PLAIN.contains(&s(&p["value_type"]["kind"])) {
+                issue(errors, "T_PORT_SHAPE", cap, &format!("{path}.ports[{i}].value_type"), format!("{renderer}: input port {name} must be a bool, whole number, decimal, text, choice or date"));
+            }
+            for need in list(&port["needs"]).iter().map(s).filter(|need| c["content"]["props"].get(*need).is_none_or(Value::is_null)) {
+                issue(errors, "T_PORT_NEEDS", cap, &format!("{path}.content.props"), format!("{renderer}: input port {name} needs prop {need}"));
+            }
+        }
+    }
+    for (i, p) in &inputs {
+        let name = s(&p["name"]);
+        if contract["ports"].get(name).is_none() && contract.get("placeholders").is_none() {
+            issue(errors, "T_PORT_UNKNOWN", cap, &format!("{path}.ports[{i}]"), format!("{renderer}: reads no input port {name}"));
+            errors.last_mut().unwrap().nearest = nearest(name, entries(&contract["ports"]).map(|(n, _)| n.as_str()));
+        } else if !list(&c["bindings"]).iter().any(|b| b["port"] == p["name"]) {
+            issue(errors, "T_PORT_UNBOUND", cap, &format!("{path}.ports[{i}]"), format!("{renderer}: input port {name} has no binding"));
+            errors.last_mut().unwrap().fix = "Bind it to a shared variable (kind variable) or a program's output (kind output, <program id>/<port>).".into();
+        }
+    }
+    let records = |port: &str| {
+        declared(port).map(|(_, p)| &p["value_type"]["item"]["fields"]).filter(|fields| fields.is_object())
+    };
+    // What names fields: its label, each field with where it is named, the kinds allowed, the port, and whether it is a
+    // list (whose fields share a unit).
+    let mut named: Vec<(String, Vec<(String, String)>, &Value, &str, bool)> = vec![];
+    for (name, input) in entries(&contract["props"]) {
+        let (Some(port), Some(v)) = (input["field_of"].as_str(), c["content"]["props"].get(name)) else { continue };
+        let at = format!("{path}.content.props.{name}");
+        let fields = match v {
+            Value::String(f) => vec![(f.clone(), at)],
+            Value::Array(items) => items.iter().enumerate().map(|(i, f)| (s(f).to_string(), format!("{at}[{i}]"))).collect(),
+            Value::Object(map) => map.keys().map(|f| (f.clone(), format!("{at}.{f}"))).collect(),
+            _ => vec![],
+        };
+        named.push((format!("{renderer}.{name}"), fields, &input["field_kinds"], port, v.is_array()));
+    }
+    // A map prop marked values_of names values of the port's choice fields.
+    for (name, input) in entries(&contract["props"]) {
+        let (Some(port), Some(map)) = (input["values_of"].as_str(), c["content"]["props"][name.as_str()].as_object()) else { continue };
+        let Some(record) = records(port) else { continue };
+        let choices: BTreeSet<&str> = entries(record).filter(|(_, t)| t["kind"] == "choice").flat_map(|(_, t)| list(&t["values"]).iter().map(s)).collect();
+        for value in map.keys().filter(|value| !choices.contains(value.as_str())) {
+            issue(errors, "T_FIELD_VALUE", cap, &format!("{path}.content.props.{name}.{value}"), format!("{renderer}.{name}: {value} is not a value of a choice field of {port}'s records"));
+            errors.last_mut().unwrap().nearest = nearest(value, choices.iter().copied());
+        }
+    }
+    for (setting, port) in FIELD_SETTINGS {
+        if contract["ports"].get(*port).is_none() {
+            continue;
+        }
+        let at = format!("{path}.values.{setting}");
+        let fields = list(&c["values"][*setting]).iter().enumerate()
+            .map(|(i, v)| (s(if v.is_object() { &v["column"] } else { v }).to_string(), format!("{at}[{i}]"))).collect();
+        named.push((setting.to_string(), fields, &Value::Null, port, false));
+    }
+    for (label, fields, kinds, port, many) in named {
+        let Some(record) = records(port) else { continue };
+        let mut units = BTreeSet::new();
+        for (field, at) in fields {
+            let Some(t) = record.get(&field) else {
+                issue(errors, "T_FIELD_UNKNOWN", cap, &at, format!("{label}: {field} is not a field of {port}'s records"));
+                errors.last_mut().unwrap().nearest = nearest(&field, entries(record).map(|(n, _)| n.as_str()));
+                continue;
+            };
+            let kind = s(&t["kind"]);
+            if kinds.is_array() && !list(kinds).iter().any(|k| k == kind) {
+                let allowed: Vec<&str> = list(kinds).iter().map(s).collect();
+                issue(errors, "T_FIELD_KIND", cap, &at, format!("{label}: field {field} is {kind}, not one of {}", allowed.join(", ")));
+                continue;
+            }
+            // A value type without a unit is in none.
+            units.insert(t["unit"].as_str().unwrap_or("none").to_string());
+        }
+        if many && units.len() > 1 {
+            let units: Vec<&str> = units.iter().map(String::as_str).collect();
+            issue(errors, "T_FIELD_UNIT", cap, &format!("{path}.content.props"), format!("{label}: its fields mix units {}", units.join(", ")));
         }
     }
 }
@@ -1533,6 +1635,7 @@ pub(super) fn trial(w: &World, schemas: &Schemas, errors: &mut Vec<Diagnostic>, 
             let renderer = s(&t["renderer"]);
             if let Some(contract) = renderer_contract(schemas, renderer) {
                 props(w, schemas, renderer, contract, &c["content"]["props"], id, &format!("{path}.content.props"), errors, &mut values);
+                content_ports(renderer, contract, c, id, path, errors);
             }
             interaction(w, renderer, c, ps, id, path, errors);
             layout(w, schemas, t, c, id, path, errors, &mut values);
@@ -1549,6 +1652,27 @@ pub(super) fn trial(w: &World, schemas: &Schemas, errors: &mut Vec<Diagnostic>, 
                 );
                 errors.last_mut().unwrap().nearest =
                     nearest(s(&b["port"]), ps.iter().map(|p| s(&p["name"])));
+            }
+            // Goal 28a: a content capsule (a table, chart or text) reads a program's interface output by an output
+            // binding, <program id>/<port>; a logic capsule takes one by wire or use instead.
+            if b["source"]["kind"] == "output" {
+                let at = format!("{path}.bindings[{i}]");
+                let target = s(&b["source"]["ref"]);
+                let (program, port) = target.rsplit_once('/').unwrap_or((target, ""));
+                let out = w
+                    .get("capsule", program)
+                    .filter(|v| w.op(v)["name"] == "program")
+                    .and_then(|_| all.get(program))
+                    .and_then(|ps| ps.iter().find(|x| x["direction"] == "out" && x["name"] == port));
+                if !o.is_null() {
+                    issue(errors, "T_BINDING_SOURCE", id, &at, "a logic capsule takes a program's output by wire or use, not an output binding");
+                } else if let Some(x) = out {
+                    if p.is_some_and(|p| !same_type(&p["value_type"], &x["value_type"])) {
+                        issue(errors, "T_BINDING_TYPE", id, &at, "output binding type differs from port");
+                    }
+                } else {
+                    issue(errors, "T_BINDING_SOURCE", id, &format!("{at}.source.ref"), format!("output binding names {target}, which is no program's output"));
+                }
             }
             if b["source"]["kind"] == "variable" {
                 if let (Some(p), Some(v)) = (p, w.get("capsule", s(&b["source"]["ref"]))) {

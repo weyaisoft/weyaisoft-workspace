@@ -1,0 +1,202 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.pages.wholesale.summary",
+  "type": {
+    "id": "text",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.pages.wholesale.summary.title",
+    "help_key": "cas.pages.wholesale.summary.help",
+    "intent": "Sum up this month's wholesale orders in a sentence or two.",
+    "description": "A text whose body names this month's cafés, bags, revenue, growth on October, orders awaiting payment and on the roaster, and the order in focus, each filled from a shared variable."
+  },
+  "home": {
+    "capsule": "cas.pages.wholesale",
+    "host": "main"
+  },
+  "content": {
+    "props": {
+      "body_key": "cas.pages.wholesale.summary.body"
+    }
+  },
+  "ports": [
+    {
+      "name": "cafes",
+      "direction": "in",
+      "value_type": {
+        "kind": "int",
+        "min": 0,
+        "max": 999,
+        "unit": "count"
+      }
+    },
+    {
+      "name": "bags",
+      "direction": "in",
+      "value_type": {
+        "kind": "int",
+        "min": 0,
+        "max": 99999,
+        "unit": "count"
+      }
+    },
+    {
+      "name": "revenue",
+      "direction": "in",
+      "value_type": {
+        "kind": "decimal",
+        "unit": "none",
+        "min": "0"
+      }
+    },
+    {
+      "name": "growth",
+      "direction": "in",
+      "value_type": {
+        "kind": "decimal",
+        "unit": "percent"
+      }
+    },
+    {
+      "name": "awaiting",
+      "direction": "in",
+      "value_type": {
+        "kind": "int",
+        "min": 0,
+        "max": 999,
+        "unit": "count"
+      }
+    },
+    {
+      "name": "roasting",
+      "direction": "in",
+      "value_type": {
+        "kind": "int",
+        "min": 0,
+        "max": 999,
+        "unit": "count"
+      }
+    },
+    {
+      "name": "selected",
+      "direction": "in",
+      "value_type": {
+        "kind": "text",
+        "max_bytes": 256,
+        "format": "plain"
+      }
+    }
+  ],
+  "bindings": [
+    {
+      "port": "cafes",
+      "source": {
+        "kind": "variable",
+        "ref": "cas.pages.wholesale.cafes"
+      }
+    },
+    {
+      "port": "bags",
+      "source": {
+        "kind": "variable",
+        "ref": "cas.pages.wholesale.bags"
+      }
+    },
+    {
+      "port": "revenue",
+      "source": {
+        "kind": "variable",
+        "ref": "cas.pages.wholesale.revenue"
+      }
+    },
+    {
+      "port": "growth",
+      "source": {
+        "kind": "variable",
+        "ref": "cas.pages.wholesale.growth"
+      }
+    },
+    {
+      "port": "awaiting",
+      "source": {
+        "kind": "variable",
+        "ref": "cas.pages.wholesale.awaiting"
+      }
+    },
+    {
+      "port": "roasting",
+      "source": {
+        "kind": "variable",
+        "ref": "cas.pages.wholesale.roasting"
+      }
+    },
+    {
+      "port": "selected",
+      "source": {
+        "kind": "variable",
+        "ref": "cas.pages.wholesale.selected"
+      }
+    }
+  ],
+  "values": {
+    "placement.order": 1,
+    "behaviour.foldable": false,
+    "design.parts": {
+      "frame": {
+        "base": {
+          "background": {
+            "token": "surface"
+          },
+          "border_width": 0,
+          "padding": [
+            4,
+            4,
+            4,
+            4
+          ]
+        }
+      },
+      "title": {
+        "base": {
+          "font_size": 13,
+          "font_weight": 600,
+          "text_colour": {
+            "token": "text_2"
+          }
+        }
+      },
+      "body": {
+        "base": {
+          "font_size": 21,
+          "font_weight": 400,
+          "text_colour": {
+            "token": "text"
+          }
+        }
+      }
+    }
+  },
+  "state_fields": {
+    "folded": {
+      "value_type": {
+        "kind": "bool"
+      },
+      "default": false,
+      "lifetime": "person",
+      "audience": "local"
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1794528000000
+  }
+}

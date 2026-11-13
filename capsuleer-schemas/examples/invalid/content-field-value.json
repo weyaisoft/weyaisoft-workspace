@@ -1,0 +1,132 @@
+{
+ "schema": "capsuleer/package@1",
+ "name": "contentfieldvalue",
+ "version": "1.0.0",
+ "publisher": "capsuleer",
+ "requires": {
+  "schema_versions": {
+   "capsule": 1
+  },
+  "renderers": [
+   "table"
+  ]
+ },
+ "capsules": [
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "contentfieldvalue.table",
+   "type": {
+    "id": "table",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "contentfieldvalue"
+   },
+   "text": {
+    "title_key": "capsule.sales.table.title",
+    "intent": "List the shop's orders, rush orders first.",
+    "description": "Part of a refused example in capsuleer-schemas: A table of the orders variable with its columns, sort, paging, pinning and status tones."
+   },
+   "home": {
+    "capsule": "sales.page",
+    "host": "main"
+   },
+   "content": {
+    "props": {
+     "key": "order",
+     "pinned": "rush",
+     "label_keys": {
+      "total": "sales.total"
+     },
+     "tones": {
+      "open": "warning",
+      "lost": "loss"
+     }
+    }
+   },
+   "ports": [
+    {
+     "name": "rows",
+     "direction": "in",
+     "value_type": {
+      "kind": "list",
+      "item": {
+       "kind": "object",
+       "fields": {
+        "order": {
+         "kind": "text",
+         "max_bytes": 16,
+         "format": "plain"
+        },
+        "placed": {
+         "kind": "date"
+        },
+        "status": {
+         "kind": "choice",
+         "values": [
+          "open",
+          "shipped"
+         ]
+        },
+        "total": {
+         "kind": "decimal",
+         "unit": "none",
+         "min": "0"
+        },
+        "weight": {
+         "kind": "decimal",
+         "unit": "percent"
+        },
+        "rush": {
+         "kind": "bool"
+        }
+       },
+       "required": [
+        "order",
+        "placed",
+        "status",
+        "total",
+        "weight",
+        "rush"
+       ]
+      },
+      "max_items": 50
+     }
+    }
+   ],
+   "bindings": [
+    {
+     "port": "rows",
+     "source": {
+      "kind": "variable",
+      "ref": "sales.orders"
+     }
+    }
+   ],
+   "values": {
+    "content.table.columns": [
+     "order",
+     "placed",
+     "status",
+     "total"
+    ],
+    "content.table.sort": [
+     {
+      "column": "placed",
+      "desc": true
+     }
+    ],
+    "content.table.page_size": 10
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "contentfieldvalue"
+    },
+    "created_ms": 1794528000000
+   }
+  }
+ ]
+}

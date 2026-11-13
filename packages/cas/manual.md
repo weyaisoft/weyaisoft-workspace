@@ -327,6 +327,13 @@
 - Intent: Name the application in its header.
 - Description: The app title is shared with the root capsule through the base text table.
 
+### cas.header.wholesale
+
+- Type: tab
+- Title: Wholesale
+- Intent: Brand, title and page tabs for CAS.
+- Description: The top bar holds the app title and one tab for each page.
+
 ### cas.machines.bar_count
 
 - Type: state_machine
@@ -437,49 +444,49 @@
 - Type: bar
 - Title: Navigation
 - Intent: Find the six CAS pages.
-- Description: The left bar lists Home, Settings, Help, Gallery, Map and History.
+- Description: The left bar lists Home, Settings, Help, Gallery, Map, History and Wholesale.
 
 ### cas.navigation.gallery
 
 - Type: tab
 - Title: Gallery
 - Intent: Find the six CAS pages.
-- Description: The left bar lists Home, Settings, Help, Gallery, Map and History.
+- Description: The left bar lists Home, Settings, Help, Gallery, Map, History and Wholesale.
 
 ### cas.navigation.help
 
 - Type: tab
 - Title: Help
 - Intent: Find the six CAS pages.
-- Description: The left bar lists Home, Settings, Help, Gallery, Map and History.
+- Description: The left bar lists Home, Settings, Help, Gallery, Map, History and Wholesale.
 
 ### cas.navigation.history
 
 - Type: tab
 - Title: History
 - Intent: Find the six CAS pages.
-- Description: The left bar lists Home, Settings, Help, Gallery, Map and History.
+- Description: The left bar lists Home, Settings, Help, Gallery, Map, History and Wholesale.
 
 ### cas.navigation.home
 
 - Type: tab
 - Title: Home
 - Intent: Find the six CAS pages.
-- Description: The left bar lists Home, Settings, Help, Gallery, Map and History.
+- Description: The left bar lists Home, Settings, Help, Gallery, Map, History and Wholesale.
 
 ### cas.navigation.map
 
 - Type: tab
 - Title: Map
 - Intent: Find the six CAS pages.
-- Description: The left bar lists Home, Settings, Help, Gallery, Map and History.
+- Description: The left bar lists Home, Settings, Help, Gallery, Map, History and Wholesale.
 
 ### cas.navigation.settings
 
 - Type: tab
 - Title: Settings
 - Intent: Find the six CAS pages.
-- Description: The left bar lists Home, Settings, Help, Gallery, Map and History.
+- Description: The left bar lists Home, Settings, Help, Gallery, Map, History and Wholesale.
 
 ### cas.navigation.tally
 
@@ -487,6 +494,13 @@
 - Title: Door
 - Intent: Open the Door page.
 - Description: The navigation entry for the Door page.
+
+### cas.navigation.wholesale
+
+- Type: tab
+- Title: Wholesale
+- Intent: Find the six CAS pages.
+- Description: The left bar lists Home, Settings, Help, Gallery, Map, History and Wholesale.
 
 ### cas.pages.home
 
@@ -1502,6 +1516,132 @@
 - Title: Undo one
 - Intent: Take one guest off.
 - Description: A button whose press runs the tally script, which takes one off the count but not below zero.
+
+### cas.pages.wholesale
+
+- Type: page
+- Title: Wholesale
+- Intent: Show the roastery's wholesale orders and revenue in one place.
+- Description: The Wholesale page draws a text summary whose figures come from shared variables, a chart of monthly revenue by channel from a program's output, and the month's wholesale orders as a table bound to a shared variable. Selecting an order runs a script that names it in the summary.
+
+### cas.pages.wholesale.awaiting
+
+- Type: variable
+- Title: Orders awaiting payment
+- Intent: Count the orders waiting for payment.
+- Description: The number of this month's orders still waiting for the café's payment, which the summary names.
+
+### cas.pages.wholesale.bags
+
+- Type: variable
+- Title: Bags ordered
+- Intent: Count the bags of coffee ordered this month.
+- Description: The bags of roasted coffee across this month's wholesale orders, which the summary names.
+
+### cas.pages.wholesale.cafes
+
+- Type: variable
+- Title: Cafés ordering
+- Intent: Count the cafés that have ordered this month.
+- Description: The number of different cafés with a wholesale order this month, which the summary names.
+
+### cas.pages.wholesale.channels
+
+- Type: chart
+- Title: Revenue by channel (£)
+- Intent: Show how each sales channel's revenue moved over the last year.
+- Description: A line chart of the monthly revenue program's output: one line each for wholesale, the online shop and the roastery café, November 2025 to October 2026, in pounds.
+
+### cas.pages.wholesale.growth
+
+- Type: variable
+- Title: Growth on October
+- Intent: Compare this month's orders with October's at the same point.
+- Description: How much more this month's wholesale orders are worth than October's were by the same day, as a percentage.
+
+### cas.pages.wholesale.monthly
+
+- Type: program
+- Title: Monthly revenue
+- Intent: Give the last twelve months of revenue by sales channel.
+- Description: A program whose months output is one record per month with the revenue in pounds from wholesale, the online shop and the roastery café. The revenue chart reads it through an output binding.
+
+### cas.pages.wholesale.monthly.figures
+
+- Type: rule
+- Title: Revenue figures
+- Intent: Hold the monthly revenue figures from the accounts.
+- Description: A constant list of twelve monthly records, November 2025 to October 2026, with wholesale, online shop and café revenue in pounds.
+
+### cas.pages.wholesale.on_select
+
+- Type: script
+- Title: Focus the selected order
+- Intent: Name the order last selected in the orders table.
+- Description: Starts when a row of a table is selected and sets the order in focus to the row's key, its order number, so the summary names it.
+
+### cas.pages.wholesale.on_select.end
+
+- Type: step
+- Title: Done
+- Intent: End the script once the order is in focus.
+- Description: Returns once the order in focus is set.
+
+### cas.pages.wholesale.on_select.focus
+
+- Type: step
+- Title: Set the order in focus
+- Intent: Set the order in focus to the selected order.
+- Description: Writes the selected row's key to the shared order-in-focus variable.
+
+### cas.pages.wholesale.on_select.start
+
+- Type: step
+- Title: Row selected
+- Intent: Start when a row of a table is selected.
+- Description: A trigger on the table.row_selected event, whose key output is the selected row's order number.
+
+### cas.pages.wholesale.orders
+
+- Type: variable
+- Title: Wholesale orders
+- Intent: Hold this month's wholesale orders for the orders table.
+- Description: A shared list of order records: number, café, city, date placed, status, bags of coffee, value in pounds and whether it is a priority. The orders table reads it through its rows binding.
+
+### cas.pages.wholesale.revenue
+
+- Type: variable
+- Title: Wholesale revenue
+- Intent: Total this month's wholesale order value in pounds.
+- Description: The value of this month's wholesale orders in pounds, which the summary names.
+
+### cas.pages.wholesale.roasting
+
+- Type: variable
+- Title: Orders on the roaster
+- Intent: Count the orders being roasted.
+- Description: The number of this month's orders being roasted now, which the summary names.
+
+### cas.pages.wholesale.selected
+
+- Type: variable
+- Title: Order in focus
+- Intent: Hold the order last selected in the orders table.
+- Description: The number of the order last selected in the orders table, set by the selection script, which the summary names.
+
+### cas.pages.wholesale.summary
+
+- Type: text
+- Title: November so far
+- Intent: Sum up this month's wholesale orders in a sentence or two.
+- Description: A text whose body names this month's cafés, bags, revenue, growth on October, orders awaiting payment and on the roaster, and the order in focus, each filled from a shared variable.
+
+### cas.pages.wholesale.table
+
+- Type: table
+- Title: Orders this month
+- Intent: List this month's wholesale orders, priority orders first.
+- Description: A table of the shared orders list: order number, café, city, date placed, status, bags and value, newest first, ten to a page, with priority orders pinned to the top. Selecting a row raises table.row_selected.
 
 ### cas.tests.showcase.compact
 

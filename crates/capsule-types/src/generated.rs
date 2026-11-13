@@ -2277,14 +2277,14 @@ pub mod capsule {
     #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
     #[serde(deny_unknown_fields)]
     pub struct CapsuleBindingsItemSource {
-        /// table_field: a live data table's field (<table>.<field>); setting: a setting's resolved value; context: supplied by the caller; variable: a shared variable capsule's value (ref is its id).
+        /// table_field: a live data table's field (<table>.<field>); setting: a setting's resolved value; context: supplied by the caller; variable: a shared variable capsule's value (ref is its id); output: a program's interface output, read by a content capsule such as a table, chart or text (ref is <program id>/<port>; a logic capsule takes a program's output by wire or use instead).
         #[serde(rename = "kind")]
         pub kind: CapsuleBindingsItemSourceKind,
         #[serde(rename = "ref")]
         pub ref_: String,
     }
 
-    /// table_field: a live data table's field (<table>.<field>); setting: a setting's resolved value; context: supplied by the caller; variable: a shared variable capsule's value (ref is its id).
+    /// table_field: a live data table's field (<table>.<field>); setting: a setting's resolved value; context: supplied by the caller; variable: a shared variable capsule's value (ref is its id); output: a program's interface output, read by a content capsule such as a table, chart or text (ref is <program id>/<port>; a logic capsule takes a program's output by wire or use instead).
     #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Deserialize)]
     pub enum CapsuleBindingsItemSourceKind {
         #[serde(rename = "table_field")]
@@ -2295,6 +2295,8 @@ pub mod capsule {
         Context,
         #[serde(rename = "variable")]
         Variable,
+        #[serde(rename = "output")]
+        Output,
     }
 
     #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
@@ -5007,15 +5009,15 @@ pub mod package {
 pub mod renderer_contracts {
 
     json_const!(
-        /// What each catalogue renderer reads from a capsule's content.props, looked up by renderer id: const.renderers.<renderer id>. The const is the one table every reader uses, in the format renderer-props.schema.json describes; a document valid against this schema is exactly that table. A renderer that takes no props says so in no_props, with where it reads its inputs instead; bar's one input, about, marks the app's brand; app_map's, view, picks what the map draws; control's kind picks button, switch, value or chip; and input's kind and choices pick the field and its options.
-        RendererContracts = r#"{"schema":"capsuleer/renderer-contracts@1","renderers":{"app":{"version":1,"props":{},"no_props":"Takes no props. It draws the capsules in its contents host, its current page and bars, each by its own renderer, and reads its look and behaviour from its settings."},"app_map":{"version":1,"props":{"view":{"purpose":"What it draws. capsules - the image's capsules as a tree by home, with titles, ids and a search field. types - each capsule type in the capability matrix with its renderer, forms, parts, hosts, events and actions. drives - what drives what in the matrix, by event, op, effect and value type.","value_type":{"kind":"choice","values":["capsules","types","drives"]},"required":false,"default":"capsules"}}},"bar":{"version":1,"props":{"about":{"purpose":"True makes the bar's title the app's brand, a button that opens the About panel; false leaves it plain text. The bar reads everything else from settings and draws its body host.","value_type":{"kind":"bool"},"required":false,"default":false}}},"cell":{"version":1,"props":{},"no_props":"Takes no props. Its value is its value port, filled by its binding (a table field), with the port's value type and unit; the field it stands for is its family binding (kind cell)."},"chart":{"version":1,"props":{},"no_props":"Takes no props in version 1. Height, legend, crosshair, range and line count are the settings content.chart.height, content.chart.legend, content.chart.crosshair, content.chart.range and content.chart.max_lines; its toolbar is a host. Where its series come from is not decided yet (README, Renderer input contracts)."},"command":{"version":1,"props":{},"no_props":"Takes no props. It draws a labelled text field; Enter reads the command against the session's image and the capsules' capability lists (the runtime's command call) and saves the steps as one change set through the store; Escape clears it. A refusal keeps the text and shows its reason and choices under the field; without a store it says why."},"control":{"version":2,"props":{"kind":{"purpose":"Which control it is. button - runs each script whose button trigger names it, on a click, Enter or Space. switch - flips its bound bool variable. value - edits its bound number. chip - shows its bound variable's value.","value_type":{"kind":"choice","values":["button","switch","value","chip"]},"required":false,"default":"button"}}},"dock":{"version":1,"props":{},"no_props":"Takes no props. It draws one capsule from its tabs host at a time and the rest as tabs or icons, each labelled by its own text.title_key; its form and look are settings."},"frame":{"version":1,"props":{},"no_props":"Takes no props. Its heading is text.title_key, its body is the capsules in its children host, and its status line, toolbar, fold, edges and look are settings and Design parts."},"group":{"version":1,"props":{},"no_props":"Takes no props. It draws the capsules in its members host, with its optional label from text.title_key and its fold and look from settings."},"history":{"version":1,"props":{},"no_props":"Takes no props. It draws the store's history, not the image or a host: the saved change sets read through the store's history procedure, newest first, each with its revision, saved time, maker, intent and counts; without a store it says why."},"input":{"version":1,"props":{"kind":{"purpose":"What it takes and the event it raises: text (input.text), number (input.number), date (input.date) on Enter, or choice (input.choice) when a new choice is picked.","value_type":{"kind":"choice","values":["text","number","date","choice"]},"required":false,"default":"text"},"choices":{"purpose":"A choice input's options, in order: the value token it sends and the text key of its label. Only a choice input takes them, and it needs at least one.","value_type":{"kind":"list","item":{"kind":"object","fields":{"value":{"kind":"text","max_bytes":64,"format":"token"},"label_key":{"kind":"text","max_bytes":160,"format":"text_key"}},"required":["value","label_key"]},"max_items":64},"required":false,"default":[]}}},"keymap":{"version":1,"props":{},"no_props":"Takes no props. Its bindings are the setting content.keymap.bindings and whether it shows hints is content.keymap.show_hints."},"logic_graph":{"version":1,"props":{},"no_props":"Takes no props. It draws the capsules in its nodes or steps host with a program's wires and verdict or a script's flow, and its own interface ports."},"logic_node":{"version":1,"props":{},"no_props":"Takes no props. It draws its logic op (logic.op, or its type's op) and its resolved ports, with the op's parameters as written in the capsule."},"menu":{"version":1,"props":{},"no_props":"Takes no props. Its items are the setting content.menu.items and how it opens is content.menu.opens."},"page":{"version":1,"props":{},"no_props":"Takes no props. It draws the capsules in its main host and reads its title from text.title_key and its layout and look from its settings."},"setting_field":{"version":1,"props":{},"no_props":"Takes no props. The setting it edits is its family binding (kind setting, key <capsule id>/<setting id>); its label, value type, provenance and reset come from that setting's definition and layers."},"tab":{"version":1,"props":{},"no_props":"Takes no props. The record it selects is its family binding (kind record), its label is text.title_key, and its look is settings."},"table":{"version":1,"props":{},"no_props":"Takes no props in version 1. Columns, sort, page size and pinning are the settings content.table.columns, content.table.sort, content.table.page_size and content.table.pinned_first; its toolbar and filters are its hosts. Where its rows come from is not decided yet (README, Renderer input contracts)."},"text":{"version":1,"props":{},"no_props":"Takes no props in version 1. It reads its label from text.title_key and its look from settings. Which text key it shows beyond its label, and where its placeholder values come from, are not decided yet (README, Renderer input contracts)."}}}"#
+        /// What each catalogue renderer reads from a capsule's content.props, looked up by renderer id: const.renderers.<renderer id>. The const is the one table every reader uses, in the format renderer-props.schema.json describes; a document valid against this schema is exactly that table. A renderer that takes no props says so in no_props, with where it reads its inputs instead. Version 2 of table, chart and text reads input ports too: table and chart draw the records bound to their rows port, and text fills its body's {placeholders} from its other input ports; control version 2 reads one plain value on its value port (a switch flips it, a value field edits it, a chip shows it) and its kind picks button, switch, value or chip; input's kind and choices pick the field and its options; bar's one input, about, marks the app's brand, and app_map's, view, picks what the map draws.
+        RendererContracts = r#"{"schema":"capsuleer/renderer-contracts@1","renderers":{"app":{"version":1,"props":{},"no_props":"Takes no props. It draws the capsules in its contents host, its current page and bars, each by its own renderer, and reads its look and behaviour from its settings."},"app_map":{"version":1,"props":{"view":{"purpose":"What it draws. capsules - the image's capsules as a tree by home, with titles, ids and a search field. types - each capsule type in the capability matrix with its renderer, forms, parts, hosts, events and actions. drives - what drives what in the matrix, by event, op, effect and value type.","value_type":{"kind":"choice","values":["capsules","types","drives"]},"required":false,"default":"capsules"}}},"bar":{"version":1,"props":{"about":{"purpose":"True makes the bar's title the app's brand, a button that opens the About panel; false leaves it plain text. The bar reads everything else from settings and draws its body host.","value_type":{"kind":"bool"},"required":false,"default":false}}},"cell":{"version":1,"props":{},"no_props":"Takes no props. Its value is its value port, filled by its binding (a table field), with the port's value type and unit; the field it stands for is its family binding (kind cell)."},"chart":{"version":2,"ports":{"rows":{"purpose":"The points it draws, one record per x value: a list of records bound to a shared variable or a program's output. With it, x and y must be given; without it the capsule draws its empty state.","shape":"records","needs":["x","y"]}},"props":{"kind":{"purpose":"How each series is drawn: line, bar (bars side by side per x value) or area (filled under its line).","value_type":{"kind":"choice","values":["line","bar","area"]},"required":false,"default":"line"},"x":{"purpose":"The record field along the x axis: a timestamp, date, number or label. content.chart.range windows a timestamp axis to its last 1, 6 or 24 hours.","value_type":{"kind":"optional","of":{"kind":"text","max_bytes":64,"format":"token"}},"required":false,"field_of":"rows","field_kinds":["timestamp","date","int","decimal","text","choice"],"default":null},"y":{"purpose":"The numeric record fields drawn as series, one line, bar set or area each, in order; content.chart.max_lines draws the first that many. They share one unit.","value_type":{"kind":"list","item":{"kind":"text","max_bytes":64,"format":"token"},"min_items":0,"max_items":50,"unique":true},"required":false,"field_of":"rows","field_kinds":["int","decimal"],"default":[]},"label_keys":{"purpose":"Each series' legend name, as a text key by record field. A series without one is named by its field name.","value_type":{"kind":"map","value":{"kind":"text","max_bytes":128,"format":"text_key"},"max_entries":64},"required":false,"default":{},"field_of":"rows"}}},"command":{"version":1,"props":{},"no_props":"Takes no props. It draws a labelled text field; Enter reads the command against the session's image and the capsules' capability lists (the runtime's command call) and saves the steps as one change set through the store; Escape clears it. A refusal keeps the text and shows its reason and choices under the field; without a store it says why."},"control":{"version":2,"ports":{"value":{"purpose":"What a switch flips, a value field edits or a chip shows: one plain value. A switch's and a value field's is bound to a shared variable, which they set; a chip's may also be a program's output. A button reads none.","shape":"value"}},"props":{"kind":{"purpose":"Which control it is. button - runs each script whose button trigger names it, on a click, Enter or Space. switch - flips its value, a bool. value - edits its value, a number. chip - shows its value.","value_type":{"kind":"choice","values":["button","switch","value","chip"]},"required":false,"default":"button"}}},"dock":{"version":1,"props":{},"no_props":"Takes no props. It draws one capsule from its tabs host at a time and the rest as tabs or icons, each labelled by its own text.title_key; its form and look are settings."},"frame":{"version":1,"props":{},"no_props":"Takes no props. Its heading is text.title_key, its body is the capsules in its children host, and its status line, toolbar, fold, edges and look are settings and Design parts."},"group":{"version":1,"props":{},"no_props":"Takes no props. It draws the capsules in its members host, with its optional label from text.title_key and its fold and look from settings."},"history":{"version":1,"props":{},"no_props":"Takes no props. It draws the store's history, not the image or a host: the saved change sets read through the store's history procedure, newest first, each with its revision, saved time, maker, intent and counts; without a store it says why."},"input":{"version":1,"props":{"kind":{"purpose":"What it takes and the event it raises: text (input.text), number (input.number), date (input.date) on Enter, or choice (input.choice) when a new choice is picked.","value_type":{"kind":"choice","values":["text","number","date","choice"]},"required":false,"default":"text"},"choices":{"purpose":"A choice input's options, in order: the value token it sends and the text key of its label. Only a choice input takes them, and it needs at least one.","value_type":{"kind":"list","item":{"kind":"object","fields":{"value":{"kind":"text","max_bytes":64,"format":"token"},"label_key":{"kind":"text","max_bytes":160,"format":"text_key"}},"required":["value","label_key"]},"max_items":64},"required":false,"default":[]}}},"keymap":{"version":1,"props":{},"no_props":"Takes no props. Its bindings are the setting content.keymap.bindings and whether it shows hints is content.keymap.show_hints."},"logic_graph":{"version":1,"props":{},"no_props":"Takes no props. It draws the capsules in its nodes or steps host with a program's wires and verdict or a script's flow, and its own interface ports."},"logic_node":{"version":1,"props":{},"no_props":"Takes no props. It draws its logic op (logic.op, or its type's op) and its resolved ports, with the op's parameters as written in the capsule."},"menu":{"version":1,"props":{},"no_props":"Takes no props. Its items are the setting content.menu.items and how it opens is content.menu.opens."},"page":{"version":1,"props":{},"no_props":"Takes no props. It draws the capsules in its main host and reads its title from text.title_key and its layout and look from its settings."},"setting_field":{"version":1,"props":{},"no_props":"Takes no props. The setting it edits is its family binding (kind setting, key <capsule id>/<setting id>); its label, value type, provenance and reset come from that setting's definition and layers."},"tab":{"version":1,"props":{},"no_props":"Takes no props. The record it selects is its family binding (kind record), its label is text.title_key, and its look is settings."},"table":{"version":2,"ports":{"rows":{"purpose":"The records it draws, in order: a list of records bound to a shared variable or a program's output. Without it the capsule draws its empty state.","shape":"records"}},"props":{"key":{"purpose":"The record field that identifies a row. Selecting a row raises table.row_selected with this field's value as text as its key; without it the key is empty.","value_type":{"kind":"optional","of":{"kind":"text","max_bytes":64,"format":"token"}},"required":false,"default":null,"field_of":"rows","field_kinds":["text","int","choice","date"]},"pinned":{"purpose":"A true/false record field marking pinned rows, which draw first in the pinned_row part while content.table.pinned_first is on.","value_type":{"kind":"optional","of":{"kind":"text","max_bytes":64,"format":"token"}},"required":false,"default":null,"field_of":"rows","field_kinds":["bool"]},"label_keys":{"purpose":"Each column's heading, as a text key by record field. A column without one is headed by its field name.","value_type":{"kind":"map","value":{"kind":"text","max_bytes":128,"format":"text_key"},"max_entries":64},"required":false,"default":{},"field_of":"rows"},"tones":{"purpose":"A tone for values of the records' choice fields: each value named draws its chip in the theme's colour for that tone (accent, gain, warning or loss); neutral, and any value not named, stays plain.","value_type":{"kind":"map","value":{"kind":"choice","values":["neutral","accent","gain","warning","loss"]},"max_entries":64},"required":false,"default":{},"values_of":"rows"}}},"text":{"version":2,"props":{"body_key":{"purpose":"The text it shows under its title, as a text key. Each {name} in it is filled from the capsule's input port of that name; blank lines split paragraphs.","value_type":{"kind":"optional","of":{"kind":"text","max_bytes":128,"format":"text_key"}},"required":false,"default":null}},"placeholders":"body_key"}}}"#
     );
 }
 
 /// Types from renderer-props.schema.json (urn:capsuleer:renderer-props:1).
 pub mod renderer_props {
 
-    /// The format of the renderer contract table (schemas/renderer-contracts.json): for each catalogue renderer, keyed by its id, the inputs it reads from a capsule's content.props - each input's name, value type, whether it's required and, if not, its default. A renderer that takes no props says so in no_props, with where it reads its inputs instead (settings, text keys, hosts, bindings, family binding, logic). A prop the contract doesn't name is refused, a required one must be given, and every value must fit its input's value type; an optional input left out takes its default.
+    /// The format of the renderer contract table (schemas/renderer-contracts.json): for each catalogue renderer, keyed by its id, the inputs it reads from a capsule's content.props - each input's name, value type, whether it's required and, if not, its default. A content renderer also lists the input ports it reads (ports), each a list of records filled by a binding, and may name a text-key prop whose {placeholders} name the capsule's other input ports (placeholders); a prop may name fields of a port's records (field_of, field_kinds) or values of their choice fields (values_of). A renderer that takes no props says so in no_props, with where it reads its inputs instead (settings, text keys, hosts, bindings, family binding, logic). A prop the contract doesn't name is refused, a required one must be given, and every value must fit its input's value type; an optional input left out takes its default.
     #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
     #[serde(deny_unknown_fields)]
     pub struct RendererProps {
@@ -5042,6 +5044,12 @@ pub mod renderer_props {
         /// Required when props is empty: that it takes no props, and where it reads its inputs instead.
         #[serde(rename = "no_props", default, deserialize_with = "crate::present")]
         pub no_props: Option<String>,
+        /// The input ports it reads, keyed by port name. A capsule that declares one declares it as an input whose value type has the port's shape and binds it to a shared variable or a program's output. An input port the contract doesn't name is refused, unless placeholders is set.
+        #[serde(rename = "ports", default, deserialize_with = "crate::present")]
+        pub ports: Option<std::collections::BTreeMap<String, Port>>,
+        /// A text-key prop whose text's {name} placeholders are filled from the capsule's other input ports: each placeholder names one of them, each of them is named, and each is bound.
+        #[serde(rename = "placeholders", default, deserialize_with = "crate::present")]
+        pub placeholders: Option<super::value_types::Token>,
     }
 
     /// One input. A required input has no default; an optional one always has one, which must fit its value type.
@@ -5061,11 +5069,20 @@ pub mod renderer_props {
         pub value_type: super::value_types::ValueType,
         #[serde(rename = "required")]
         pub required: PropPurposeRequired,
+        #[serde(rename = "field_of", default, deserialize_with = "crate::present")]
+        pub field_of: Option<super::value_types::Token>,
+        #[serde(rename = "field_kinds", default, deserialize_with = "crate::present")]
+        pub field_kinds: Option<FieldKinds>,
+        #[serde(rename = "values_of", default, deserialize_with = "crate::present")]
+        pub values_of: Option<super::value_types::Token>,
     }
 
     json_const!(
         PropPurposeRequired = r#"true"#
     );
+
+    /// The value type kinds the named fields may have. The fields one list prop names share one unit.
+    pub type FieldKinds = Vec<super::value_types::Token>;
 
     #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
     #[serde(deny_unknown_fields)]
@@ -5078,11 +5095,46 @@ pub mod renderer_props {
         pub required: PropPurpose1Required,
         #[serde(rename = "default")]
         pub default: serde_json::Value,
+        #[serde(rename = "field_of", default, deserialize_with = "crate::present")]
+        pub field_of: Option<super::value_types::Token>,
+        #[serde(rename = "field_kinds", default, deserialize_with = "crate::present")]
+        pub field_kinds: Option<FieldKinds>,
+        #[serde(rename = "values_of", default, deserialize_with = "crate::present")]
+        pub values_of: Option<super::value_types::Token>,
     }
 
     json_const!(
         PropPurpose1Required = r#"false"#
     );
+
+    /// One input port the renderer reads. A capsule may leave it out; it then draws its empty state.
+    #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
+    #[serde(deny_unknown_fields)]
+    pub struct Port {
+        #[serde(rename = "purpose")]
+        pub purpose: String,
+        /// records: a list whose item is a record (an object value type). value: one plain value, a bool, whole number, decimal, text, choice or date.
+        #[serde(rename = "shape")]
+        pub shape: PortShape,
+        /// Optional props that must be given when the capsule declares this port.
+        #[serde(rename = "needs", default, deserialize_with = "crate::present")]
+        pub needs: Option<Vec<super::value_types::Token>>,
+    }
+
+    /// records: a list whose item is a record (an object value type). value: one plain value, a bool, whole number, decimal, text, choice or date.
+    #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Deserialize)]
+    pub enum PortShape {
+        #[serde(rename = "records")]
+        Records,
+        #[serde(rename = "value")]
+        Value,
+    }
+
+    /// The input port whose records this prop names fields of: a text value, each item of a list, and each key of a map must be a field of that port's record type, when the capsule declares the port.
+    pub type FieldOf = super::value_types::Token;
+
+    /// The input port whose records this map prop names choice values of: each key must be a value of one of that port's record fields of kind choice, when the capsule declares the port.
+    pub type ValuesOf = super::value_types::Token;
 }
 
 /// Types from schema-index.schema.json (urn:capsuleer:schema-index:1).

@@ -183,19 +183,25 @@ function fits(type: Fields, value: unknown): boolean {
     case 'bool': return typeof value === 'boolean'
     case 'text': return typeof value === 'string' &&
       (typeof type.max_bytes !== 'number' || new TextEncoder().encode(value).length <= type.max_bytes) &&
-      (type.format !== 'text_key' || /^[a-z][a-z0-9_-]*(\.[a-z0-9_-]+)*$/.test(value))
+      (type.format !== 'text_key' || /^[a-z][a-z0-9_-]*(\.[a-z0-9_-]+)*$/.test(value)) &&
+      (type.format !== 'token' || /^[a-z][a-z0-9_-]{0,63}$/.test(value))
     case 'int': return typeof value === 'number' && Number.isSafeInteger(value) &&
       (typeof type.min !== 'number' || value >= type.min) && (typeof type.max !== 'number' || value <= type.max)
     case 'choice': return Array.isArray(type.values) && type.values.includes(value)
-    // An input's choices (goal 28b): a list of records, each item and field checked by its own type.
-    case 'list': return Array.isArray(value) && (typeof type.max_items !== 'number' || value.length <= type.max_items) &&
-      (typeof type.min_items !== 'number' || value.length >= type.min_items) && value.every(item => fits(type.item as Fields, item))
+    // Goal 28a: version 2 table, chart and text inputs (an optional field, a list of fields, a map of text keys).
+    case 'optional': return value === null || fits(type.of as Fields, value)
+    case 'list': return Array.isArray(value) && value.length <= (type.max_items as number) &&
+      value.length >= ((type.min_items as number | undefined) ?? 0) && value.every(item => fits(type.item as Fields, item)) &&
+      (type.unique !== true || new Set(value.map(item => JSON.stringify(item))).size === value.length)
+    case 'map': return object(value) && Object.keys(value).length <= (type.max_entries as number) &&
+      Object.entries(value).every(([key, item]) => /^[a-z][a-z0-9_-]{0,63}$/.test(key) && fits(type.value as Fields, item))
+    // An input's choices (goal 28b): each a record, every field checked by its own type.
     case 'object': {
       const fields = (type.fields ?? {}) as Record<string, Fields>, required = (type.required ?? []) as string[]
       return object(value) && Object.keys(value).every(key => Object.hasOwn(fields, key) && fits(fields[key], value[key])) &&
         required.every(key => Object.hasOwn(value, key))
     }
-    // A kind no catalogue renderer's contract declares has no reader; one must be added before a contract uses it.
+    // An input kind no contract uses yet must get a reader before use.
     default: throw Error(`Unsupported renderer input kind: ${String(type.kind)}.`)
   }
 }

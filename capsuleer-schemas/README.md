@@ -1382,24 +1382,60 @@ Props are checked against the contract's inputs:
 - every value must fit its input's value type;
 - an optional input left out takes its default.
 
-Four renderers take props. `bar`'s optional `about` (bool, default false) makes the bar's title the app's brand, a
-button that opens the About panel. CAS's header sets it in its own document (`packages/cas/frame/header.json`), so no
-capsule is the brand by its id. `app_map`'s `view` picks what the map draws. `control` (version 2) and `input` (version
-1) are decided below. Every other input the examples and catalogue give a renderer already has a home elsewhere:
+`bar`'s optional `about` (bool, default false) makes the bar's title the app's brand, a button that opens the About
+panel. CAS's header sets it in its own document (`packages/cas/frame/header.json`), so no capsule is the brand by its
+id. `control` and `input` are decided under Controls and inputs below. Other inputs have a home elsewhere:
 
-- settings: table columns, sort and paging; chart height, legend and range; menu items; keymap bindings
+- settings: table columns, sort, paging and pinning; chart height, legend, crosshair, range and line count; menu items;
+  keymap bindings
 - the capsule's hosts: its children, nodes, steps or tabs
 - `text.title_key`: its label
-- bindings and ports: a cell's value and unit
+- bindings and ports: a cell's value and unit, and a table's, chart's or text's content (below)
 - the family binding: a tab's record, a setting field's setting
 - the logic op: a logic node
 
-Valid examples other than the controls and inputs set no `content.props`, so they pass their renderer's contract
-empty. These inputs aren't decided yet. Each stays out of the contracts until it is:
+### Content renderers (version 2: table, chart, text)
 
-- **table**: where its rows come from (a data source, bindings or ports).
-- **chart**: where its series come from.
-- **text**: which text key it shows beyond its label, and where its placeholder values come from.
+Goal 28a decided where a table's rows, a chart's series and a text's body come from. A contract may also list the
+input `ports` its renderer reads, each with a `shape` (`records`: a list whose item is an object) and the props it
+`needs` once declared, and may name a text-key prop whose `{placeholders}` are the capsule's other input ports
+(`placeholders`). A prop may mark that it names fields of a port's records (`field_of`, with the `field_kinds` those
+fields may have) or values of their choice fields (`values_of`).
+
+A content capsule declares the port as an input on itself and binds it (`bindings`) to where the value comes from:
+
+- `variable`: a shared variable, read as a run would read it (its last committed value, else its declared value);
+- `output`: a program's interface output, `ref` `<program id>/<port>`, evaluated as a status line's program is. Only a
+  content capsule takes an output binding; a logic capsule takes a program's output by wire or use.
+
+The renderers:
+
+- **table**: draws the records bound to `rows`, in `content.table.columns` (every record field, in order, when it lists
+  none), sorted by `content.table.sort` until a heading is pressed, `content.table.page_size` to a page with a pager.
+  Props: `key` names the field that identifies a row, `pinned` a true/false field whose rows draw first in the
+  `pinned_row` part while `content.table.pinned_first` is on, `label_keys` each column's heading as a text key, and
+  `tones` a tone (neutral, accent, gain, warning or loss) for values of its choice fields, which draw as chips. Pressing
+  a row (a click, or Enter or Space) selects it and raises the core event `table.row_selected` with the table, the
+  row's place in the bound list and its key field's value as text, so a script that starts on it can react.
+- **chart**: draws the records bound to `rows`, one per x value. Props: `x` the x-axis field (a timestamp, date, number
+  or label), `y` the numeric fields drawn as series (sharing one unit), `kind` line, bar or area, and `label_keys` each
+  series' legend name. With `rows` declared, `x` and `y` must be given. It uses `content.chart.height`, `legend`,
+  `crosshair`, `range` (h1, h6 and h24 window a timestamp axis to its last hours; fit fits the y axis to the values)
+  and `max_lines` (it draws the first that many series). Series take the theme's colours in order.
+- **text**: shows `body_key`'s text under its title, each `{name}` filled from its input port of that name, formatted by
+  its value type (grouped numbers, a percent sign, UK dates); blank lines split paragraphs.
+
+A table or chart with no records bound is empty (Goal 21's capsule states), so its frame says so. capc checks every
+content capsule: the port's shape (`T_PORT_SHAPE`), an input port the contract doesn't read (`T_PORT_UNKNOWN`), an
+unbound input port (`T_PORT_UNBOUND`), a prop the port needs (`T_PORT_NEEDS`), a field a prop or table setting names
+that the records lack (`T_FIELD_UNKNOWN`) or whose kind it can't take (`T_FIELD_KIND`), series that mix units
+(`T_FIELD_UNIT`), a tone for a value no choice field has (`T_FIELD_VALUE`), an output binding to no program's output
+(`T_BINDING_SOURCE`) or of another type (`T_BINDING_TYPE`, as for a variable binding), and a body whose placeholders and
+input ports differ in any locale (`TXT_PLACEHOLDER_PORT`). The text keys `body_key` and `label_keys` name must resolve
+(`TXT_MISSING_KEY`). `examples/valid/content-display.json` uses all three renderers and both binding kinds; each check
+has a refused `examples/invalid/content-*.json`, pinned in `expect-capc.json`. CAS's Wholesale page
+(`packages/cas/frame/pages.wholesale*.json`) is built from them.
+
 
 `cargo test --offline -p capsule-compiler --test renderer_props` checks:
 
@@ -1411,7 +1447,7 @@ empty. These inputs aren't decided yet. Each stays out of the contracts until it
 Values are checked by capc's own value checker. The test runs it on a probe capsule whose one setting has the
 input's value type.
 
-The catalogue contracts take no props, so `examples/renderer-props/synthetic-contracts.json` holds a contract for a
+`examples/renderer-props/synthetic-contracts.json` holds a contract for a
 renderer that doesn't exist, with inputs: a required text key, an optional size and an optional choice. With it:
 
 - `valid/` props resolve with their defaults.
@@ -1426,7 +1462,7 @@ optional one without, a value type that isn't one, a default of the wrong type, 
 capc checks every capsule's `content.props` against the contract its type's renderer declares
 here. It refuses a prop the contract doesn't name (`setting_field: unknown prop setting`), a required input left out
 (`missing required prop`) and a value that doesn't fit its input's value type. Each reason names the capsule, the
-renderer and the prop. A capsule with no props, or `props: {}`, passes, because no renderer has a required prop. A
+renderer and the prop. A capsule with no props, or `props: {}`, passes unless its contract requires one. A
 renderer with no contract here isn't checked. capc also runs the props examples: `valid/` passes, and each
 `invalid/` example is refused with the reason pinned in `invalid/expect.json`. capc gives that check to callers as
 `Session::renderer_props`. The retired validate.mjs worded a choice outside its values differently, so
@@ -1440,10 +1476,14 @@ The app image carries `content` as the capsule has it, so these contracts also g
 
 - `button` draws its label (`text.title_key`) as a button. A click, Enter or Space raises `gesture.press` on the capsule,
   and each script whose trigger is `{on: button, ref: <the control>}` runs from that trigger, with the press's payload.
-- `switch` flips the variable its `value` port is bound to (`bindings`, source kind `variable`): a bool.
-- `value` edits that variable, a whole number or a decimal: a number field with steps of one either side. Enter or
-  leaving the field sets it; a value that doesn't fit is refused where it was typed and changes nothing.
-- `chip` shows that variable's value: a bool, number, text, choice or date.
+- `switch` flips the value on its `value` port: a bool.
+- `value` edits it, a whole number or a decimal: a number field with steps of one either side. Enter or leaving the
+  field sets it; a value that doesn't fit is refused where it was typed and changes nothing.
+- `chip` shows it: a bool, number, text, choice or date.
+
+The contract names the port in the content renderers' format: `ports.value`, shape `value` (one plain value: a bool,
+whole number, decimal, text, choice or date). A switch, value field or chip declares it as an input and binds it like a
+content capsule's port: to a shared variable, or for a chip also to a program's output.
 
 A switch or value field sets its variable as a value the host keeps (the runtime's `keep` op), the way lasting values
 are given back to a session, so the variable must outlast a run: its lifetime is session, device, person or world, and
@@ -1461,19 +1501,21 @@ value in it, or a new choice picked in a choice input, raises the input's event 
 | date | `input.date` | date (YYYY-MM-DD) |
 | choice | `input.choice` | the choice's value token |
 
-A script starts on one with an event trigger (`{on: event, ref: input.text}`); one that serves one input among several
-compares `capsule`. A number that isn't one, or a date that isn't whole, is refused in the field and sends nothing; a
+A script starts on one with an event trigger (`{on: event, ref: input.text}`). Like `table.row_selected`, the event is
+the same for every input of its kind, so a script that serves one input among several compares `capsule` (issue #584
+asks for a trigger scoped to its capsule). A number that isn't one, or a date that isn't whole, is refused in the field and sends nothing; a
 text, number or date field clears once its value is sent.
 
 capc checks what the props can't say (`T_CONTROL`, `T_INPUT_CHOICES`):
 
-- a switch, value or chip has a `value` port bound to a variable; a switch's is a bool, a value's a whole number or a
-  decimal, a chip's a bool, number, text, choice or date (the binding's own type check, `T_BINDING_TYPE`, still holds);
-- a switch's or value field's variable outlasts a run;
+- a switch, value or chip declares its `value` port; a switch's is a bool, a value field's a whole number or a decimal;
+  the port's shape (`T_PORT_SHAPE`), its binding (`T_PORT_UNBOUND`) and the binding's type (`T_BINDING_TYPE`) are the
+  content renderers' checks;
+- a switch's or value field's port is bound to a shared variable, which outlasts a run;
 - a choice input lists at least one choice, each value once, and no other input lists any.
 
 Each has a refused example in `examples/invalid/` (`control-switch-unbound`, `control-switch-not-bool`,
-`control-value-run-lifetime`, `input-choice-empty`, `input-text-choices`), and `examples/valid/controls-and-inputs.json`
+`control-value-run-lifetime`, `control-chip-list`, `input-choice-empty`, `input-text-choices`), and `examples/valid/controls-and-inputs.json`
 uses every kind. CAS's Door page (`packages/cas/frame/pages.tally*.json`) is built from them.
 
 ## State machines

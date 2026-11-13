@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { FoldStore } from './fold'
 import { type AppImage } from './image'
 import { LastingHost } from './lasting'
-import { loadRuntime, type Effect, type RuntimeValue, type Trace } from './runtime'
+import { loadRuntime, type Effect, type Trace } from './runtime'
 import { storedRows, type StoredValueError } from './store'
 import { compiledSource, isFloating, isShown, kinds, machineBindings, machineInputs, startCapsuleMachines, type CapsuleMachines, type CapsuleStates, type MachineKind,
   type ProgramClock } from './capsule-machines'
@@ -24,6 +24,8 @@ export interface BarRuntime {
   status?(program: string): string | undefined
   // Its interface output named count, a whole number of at least 0, or undefined (src/status-line.ts).
   count?(program: string): number | undefined
+  // Goal 28a: the value bound to a content capsule's input port (src/capsule-machines.ts input).
+  input?(capsule: string, port: string): unknown
   // While a capsule draws a timed program's status or count: notify at each step that changes them, until the returned
   // function stops it; stamp counts those changes (src/capsule-machines.ts).
   watch?(program: string, notify: () => void): () => void
@@ -44,8 +46,6 @@ export interface BarRuntime {
   raise?(event: string, payload: { capsule: string } & Record<string, unknown>, fresh?: boolean): boolean
   // Goal 28b: a button control pressed runs the scripts whose button triggers name it; false when no session is open.
   press?(id: string): boolean
-  // A shared variable's value now, which a switch, value field or chip shows, or undefined while no session is open.
-  variable?(id: string): RuntimeValue | undefined
   // A switch flipped or a value field changed sets its variable: the reason it was refused, or undefined once it is set.
   setVariable?(id: string, value: unknown): string | undefined
   // Goal 15: a capsule's token, worked out by the session on screen against the stored values the image's layers take
@@ -190,6 +190,7 @@ export function useBarRuntime(image: AppImage | undefined, locale: string, compi
     draw,
     status: program => machines?.status(program),
     count: program => machines?.count(program),
+    input: (capsule, port) => machines?.input(capsule, port),
     watch,
     stamp: program => machines?.stamp(program) ?? 0,
     isOpen: id => isShown(machines?.state(id, 'show')),
@@ -204,7 +205,6 @@ export function useBarRuntime(image: AppImage | undefined, locale: string, compi
     },
     raise,
     press,
-    variable: id => machines?.variable(id),
     setVariable,
     token,
     traceFor: id => kinds.map(kind => machines?.failures[id]?.[kind]?.trace).find(Boolean),

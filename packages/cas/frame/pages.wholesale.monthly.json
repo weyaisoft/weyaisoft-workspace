@@ -1,0 +1,82 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.pages.wholesale.monthly",
+  "type": {
+    "id": "program",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.pages.wholesale.monthly.title",
+    "help_key": "cas.pages.wholesale.monthly.help",
+    "intent": "Give the last twelve months of revenue by sales channel.",
+    "description": "A program whose months output is one record per month with the revenue in pounds from wholesale, the online shop and the roastery café. The revenue chart reads it through an output binding."
+  },
+  "logic": {
+    "op": {
+      "name": "program"
+    }
+  },
+  "ports": [
+    {
+      "name": "months",
+      "direction": "out",
+      "value_type": {
+        "kind": "list",
+        "item": {
+          "kind": "object",
+          "fields": {
+            "month": {
+              "kind": "date"
+            },
+            "wholesale": {
+              "kind": "decimal",
+              "unit": "none",
+              "min": "0"
+            },
+            "online": {
+              "kind": "decimal",
+              "unit": "none",
+              "min": "0"
+            },
+            "cafe": {
+              "kind": "decimal",
+              "unit": "none",
+              "min": "0"
+            }
+          },
+          "required": [
+            "month",
+            "wholesale",
+            "online",
+            "cafe"
+          ]
+        },
+        "max_items": 36
+      }
+    }
+  ],
+  "wires": [
+    {
+      "from": {
+        "capsule": "cas.pages.wholesale.monthly.figures",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.wholesale.monthly",
+        "port": "months"
+      }
+    }
+  ],
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1794528000000
+  }
+}

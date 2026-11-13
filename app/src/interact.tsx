@@ -8,7 +8,7 @@
 import { useId, useState, type KeyboardEvent, type ReactNode } from 'react'
 import type { BarRuntime } from './bar-runtime'
 import type { Capsule, Fields } from './image'
-import type { RuntimeValue } from './runtime'
+import { bindingOf } from './content'
 import type { RendererView } from './renderers'
 import { Icon } from './forms'
 
@@ -16,8 +16,8 @@ import { Icon } from './forms'
 export interface Act {
   // A button's press: gesture.press into the scripts whose button triggers name it.
   press(): void
-  // The bound variable's value now, and its port's value type.
-  value?: RuntimeValue
+  // The value bound to its value port (a shared variable's, or a program's output for a chip), and the port's value type.
+  value?: unknown
   valueType?: { kind: string; unit?: string }
   // Sets the bound variable: the reason it was refused, or undefined once it is set.
   set(value: unknown): string | undefined
@@ -26,11 +26,10 @@ export interface Act {
 }
 
 export function acting(id: string, capsule: Capsule, machines?: BarRuntime): Act {
-  const bindings = (capsule.declaration as { bindings?: { port: string; source: { kind: string; ref: string } }[] }).bindings
-  const variable = bindings?.find(b => b.port === 'value' && b.source.kind === 'variable')?.source.ref
+  const binding = bindingOf(capsule, 'value'), variable = binding?.source.kind === 'variable' ? binding.source.ref : undefined
   return {
     press: () => { machines?.press?.(id) },
-    value: variable === undefined ? undefined : machines?.variable?.(variable),
+    value: binding === undefined ? undefined : machines?.input?.(id, 'value'),
     valueType: capsule.ports.find(port => port.name === 'value')?.value_type,
     // setVariable gives undefined once the value is set, so only a missing session says it hasn't started.
     set: value => variable === undefined ? 'It is bound to no variable.'
@@ -63,9 +62,8 @@ export function decimal(text: string): string | undefined {
   return DECIMAL.test(out) ? out : undefined
 }
 // A known value as the page shows it: a number as written, a date in the locale's numbers, a bool in words.
-function shown(word: Word, value: RuntimeValue | undefined, kind: string | undefined): string {
-  if (value?.state !== 'known' || value.value === '') return '–'
-  const v = value.value
+function shown(word: Word, v: unknown, kind: string | undefined): string {
+  if (v === undefined || v === null || v === '') return '–'
   if (typeof v === 'boolean') return said(word, v ? WORDS.yes : WORDS.no)
   if (kind === 'date' && typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v)) {
     const [y, m, d] = v.split('-').map(Number)
@@ -97,7 +95,7 @@ export function ControlRenderer(v: RendererView) {
     return face(<button type="button" className="control-button" data-focus-stop="" aria-label={named} {...v.part('label')} onClick={act.press}>
       {titled ? v.title : <Icon name={v.readSetting('appearance.icon')} title={v.title} part={v.part('icon')} />}</button>)
   if (kind === 'switch') {
-    const on = act.value?.state === 'known' && act.value.value === true
+    const on = act.value === true
     return face(<span className="control-switch-row">
       <button type="button" role="switch" aria-checked={on} aria-label={named} className="control-switch" data-focus-stop=""
         onClick={() => setRefusal(act.set(!on))}>
@@ -114,7 +112,7 @@ export function ControlRenderer(v: RendererView) {
     </span>)
   // value: a number field with Less and More beside it; Enter or leaving the field sets the variable.
   const whole = act.valueType?.kind === 'int'
-  const current = act.value?.state === 'known' ? String(act.value.value) : undefined
+  const current = act.value === undefined || act.value === null ? undefined : String(act.value)
   const put = (text: string) => {
     const number = decimal(text)
     if (number === undefined || (whole && number.includes('.'))) { setRefusal(said(v.word, WORDS.not_number)); return }

@@ -26,7 +26,9 @@ function door(storage = memory()) {
   lasting.adopt(undefined)
   return { machines: startCapsuleMachines(runtime, cas, 'en-GB', cas, {}, { lasting }), storage }
 }
-const value = (machines, name) => machines.variable(`${T}.${name}`)?.value
+// Each variable as the control or chip bound to it reads it (input), and the count as the summary line gives it.
+const BOUND = { open: `${P}.open`, capacity: `${P}.capacity`, last_guest: `${P}.now.last_chip`, ticket: `${P}.now.ticket_chip`, date: `${P}.now.date_chip` }
+const value = (machines, name) => name === 'count' ? machines.status(T).split(' ')[0] : machines.input(BOUND[name], 'value')
 
 test('Check one in and Undo one run the tally script; the count never goes below zero, and the summary follows it', () => {
   const { machines } = door()
@@ -61,7 +63,8 @@ test('a switch and a value field set their variables; a value that does not fit 
 
 test('each input event reaches its script: a name checks a guest in, a group adds its size, a choice and a date are kept', () => {
   const { machines } = door()
-  expect(machines.raise('input.text', { capsule: `${P}.add.guest`, value: 'Ana Ruiz' }, true)).toBe(1)
+  // Every script that starts on input.text runs, the shared examples' one too (issue #584); the Tally script is one.
+  expect(machines.raise('input.text', { capsule: `${P}.add.guest`, value: 'Ana Ruiz' }, true)).toBeGreaterThan(0)
   machines.raise('input.number', { capsule: `${P}.add.group`, value: '4' }, true)
   machines.raise('input.choice', { capsule: `${P}.add.ticket_type`, value: 'concession' }, true)
   machines.raise('input.date', { capsule: `${P}.add.date`, value: '2026-11-20' }, true)
