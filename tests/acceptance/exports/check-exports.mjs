@@ -12,8 +12,10 @@
 //   - an exported name is named for a feature phase 1 leaves out (REQ-0038 to REQ-0040 and REQ-0070): a dashboard, webhook,
 //     organisation, role, permission, invitation, passkey, MFA, SMS, SAML, SCIM, wallet, billing, impersonation, satellite
 //     domain or JWT template, even when it is on the list; the exceptions are the two receiver names of signed webhooks,
-//     verifyWebhook and WebhookError, on @evo-auth/core's main entry only (ARC-0064), and the nine passkey record and
-//     answer types listed in LEFT_OUT_EXCEPTIONS, on @evo-auth/core's ./storage entry only (ARC-0076, ARC-0077);
+//     verifyWebhook and WebhookError, on @evo-auth/core's main entry only (ARC-0064), the nine passkey record and
+//     answer types listed in LEFT_OUT_EXCEPTIONS, on @evo-auth/core's ./storage entry only (ARC-0076, ARC-0077), and
+//     the organisation names listed there: AuthApiOrganization on the main entry and the record, input and answer types
+//     the adapters need on ./storage (ARC-0081, ARC-0086, ARC-0087);
 //   - the declarations an entry point reaches use RegExp as the type of a member or a parameter, which phase 1 takes nowhere
 //     in its options (RegExp redirect origins are left out, REQ-0070).
 // The list for @evo-auth/core's main entry is checked against ARC-0002's list of names by a review; this check holds the
@@ -48,11 +50,12 @@ const LEFT_OUT = [
 ];
 
 // The names a left-out pattern does not refuse, by package and entry point: exactly these, and nowhere else. On
-// @evo-auth/core's ./storage, the passkey record and answer types the adapters need, which the Convex component's
-// declarations name (ARC-0076, ARC-0077).
+// @evo-auth/core's ./storage, the passkey and organisation record and answer types the adapters need, which the Convex
+// component's declarations name (ARC-0076, ARC-0077, ARC-0081, ARC-0087); on its main entry, the server API's
+// organisation row (ARC-0086).
 const LEFT_OUT_EXCEPTIONS = {
   "@evo-auth/core": {
-    ".": new Set(["verifyWebhook", "WebhookError"]),
+    ".": new Set(["verifyWebhook", "WebhookError", "AuthApiOrganization"]),
     "./storage": new Set([
       "PasskeyDoc",
       "PasskeyFields",
@@ -63,6 +66,21 @@ const LEFT_OUT_EXCEPTIONS = {
       "RenamePasskeyOutcome",
       "RemovePasskeyOutcome",
       "ReverifyWithPasskeyOutcome",
+      "AdminListOrganizationsOutcome",
+      "CreateOrganizationOutcome",
+      "DeleteOrganizationOutcome",
+      "GetOrganizationOutcome",
+      "InvitationDoc",
+      "InvitationFields",
+      "LeaveOrganizationOutcome",
+      "ListMyOrganizationsOutcome",
+      "OrganizationActor",
+      "OrganizationDoc",
+      "OrganizationFields",
+      "OrganizationPage",
+      "OrganizationPolicy",
+      "SetMemberRoleOutcome",
+      "UpdateOrganizationOutcome",
     ]),
   },
 };

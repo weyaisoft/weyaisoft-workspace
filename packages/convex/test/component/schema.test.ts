@@ -16,7 +16,20 @@ type Any = any;
 /** REQ-0020's records, field by field; `?` marks an optional field. users.id is the document id, so it is not a field. */
 const REQ_0020: Record<string, readonly string[]> = {
   // email? from review 11 (ARC-0044): the primary account's email, display data only.
-  users: ["displayName", "avatarUrl", "createdAt", "updatedAt", "bannedAt?", "deletedAt?", "revokedAllAt?", "publicMetadata", "privateMetadata", "email?"],
+  // lastActiveOrganizationId? from review 14 (ARC-0081): where a new session starts its active organisation.
+  users: [
+    "displayName",
+    "avatarUrl",
+    "createdAt",
+    "updatedAt",
+    "bannedAt?",
+    "deletedAt?",
+    "revokedAllAt?",
+    "publicMetadata",
+    "privateMetadata",
+    "email?",
+    "lastActiveOrganizationId?",
+  ],
   // email?, emailVerified?, loginLower? and emailLower? from review 11 (ARC-0044, section D).
   accounts: ["userId", "provider", "providerUserId", "login", "linkedAt", "email?", "emailVerified?", "loginLower?", "emailLower?"],
   sessions: [
@@ -35,12 +48,15 @@ const REQ_0020: Record<string, readonly string[]> = {
     "previousNonceHash?",
     "previousUsedAt?",
     "userAgent",
+    // activeOrganizationId? from review 14 (ARC-0081): the session's active organisation.
+    "activeOrganizationId?",
   ],
   rateLimits: ["key", "windowStart", "count", "expiresAt"],
   cleanupJobs: ["key", "jobId"],
   // actorUserId? from review 11 (ARC-0045): the admin who made the change, on events an admin route wrote.
   // provider? and providerUserId? from review 11 section D (ARC-0048): the account of account_linked and account_unlinked.
-  authEvents: ["type", "userId?", "sessionId?", "reason?", "actorUserId?", "provider?", "providerUserId?", "at", "expiresAt"],
+  // organizationId? from review 14 (ARC-0087): the organisation of an organisation event.
+  authEvents: ["type", "userId?", "sessionId?", "reason?", "actorUserId?", "provider?", "providerUserId?", "organizationId?", "at", "expiresAt"],
   // The hub's one-time codes (ARC-0052): a new table.
   authCodes: ["codeHash", "clientId", "redirectUri", "codeChallenge", "nonce", "userId", "authTime", "expiresAt"],
   // A user's passkeys (ARC-0076): a new table.
@@ -58,6 +74,10 @@ const REQ_0020: Record<string, readonly string[]> = {
     "createdAt",
     "lastUsedAt?",
   ],
+  // Organisations, memberships and invitations (ARC-0081): new tables.
+  organizations: ["name", "slug", "imageUrl", "createdBy", "createdAt", "updatedAt", "publicMetadata", "privateMetadata"],
+  memberships: ["organizationId", "userId", "role", "createdAt", "updatedAt"],
+  invitations: ["organizationId", "role", "tokenHash", "invitedBy", "createdAt", "expiresAt"],
 };
 
 /** ARC-0005's indexes, with ARC-0045's admin indexes, the search's among them; every table also has Convex's own creation-time index. */
@@ -75,6 +95,9 @@ const ARC_0005_INDEXES: Record<string, Record<string, readonly string[]>> = {
   authEvents: { by_at: ["at"], by_userId: ["userId"], by_userId_actorUserId: ["userId", "actorUserId"], by_expiresAt: ["expiresAt"] },
   authCodes: { by_codeHash: ["codeHash"], by_expiresAt: ["expiresAt"] },
   passkeys: { by_userId: ["userId"], by_credentialIdHash: ["credentialIdHash"] },
+  organizations: { by_slug: ["slug"] },
+  memberships: { by_organizationId_userId: ["organizationId", "userId"], by_userId: ["userId"], by_organizationId: ["organizationId"] },
+  invitations: { by_tokenHash: ["tokenHash"], by_organizationId: ["organizationId"], by_expiresAt: ["expiresAt"] },
 };
 
 function exported(table: string): { fields: string[]; indexes: Record<string, string[]> } {
@@ -150,6 +173,15 @@ describe("component boundary", () => {
         "renamePasskey",
         "removePasskey",
         "reverifyWithPasskey",
+        "createOrganization",
+        "updateOrganization",
+        "deleteOrganization",
+        "addMember",
+        "setMemberRole",
+        "removeMember",
+        "leaveOrganization",
+        "setOrganizationPublicMetadata",
+        "setOrganizationPrivateMetadata",
       ].map((name) => [name, "public mutation" as const]),
     ),
     queries: Object.fromEntries(
@@ -165,12 +197,21 @@ describe("component boundary", () => {
         "adminListEvents",
         "listPasskeys",
         "getPasskeyByCredentialHash",
+        "getOrganization",
+        "listOrganizations",
+        "listMembers",
+        "listMyOrganizations",
+        "getMembership",
+        "adminListOrganizations",
       ].map(
         (name) => [name, "public query" as const],
       ),
     ),
     jobs: Object.fromEntries(
-      ["cleanupBatch", "sweepRateLimits", "sweepAuthEvents", "sweepSessions", "sweepAuthCodes"].map((name) => [name, "internal mutation" as const]),
+      ["cleanupBatch", "sweepRateLimits", "sweepAuthEvents", "sweepSessions", "sweepAuthCodes", "organizationCleanupBatch"].map((name) => [
+        name,
+        "internal mutation" as const,
+      ]),
     ),
   };
 
@@ -320,8 +361,8 @@ describe("committed _generated files", () => {
         (expected[name] ??= {})[exportName] = [`${value.isMutation ? "mutation" : "query"} internal`, normal(typeOf(JSON.parse(value.exportArgs())))];
       }
     }
-    expect(Object.keys(expected.mutations ?? {}).length).toBe(23);
-    expect(Object.keys(expected.queries ?? {}).length).toBe(11);
+    expect(Object.keys(expected.mutations ?? {}).length).toBe(32);
+    expect(Object.keys(expected.queries ?? {}).length).toBe(17);
     expect(generatedFunctions()).toEqual(expected);
   });
 });

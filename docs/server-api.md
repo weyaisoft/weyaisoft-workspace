@@ -9,7 +9,7 @@ This page is for a developer who needs to act on users from server code: read, l
 | --- | --- | --- |
 | The auth endpoints | `createAuth(config, secrets, { logger?, clock? })` | `{ handler }` |
 | One request | `auth.handler(request, { storage, connectionAddress? })` | `Promise<Response>` |
-| The server API on a storage adapter | `createAuthApi(storage)` | `AuthApi` |
+| The server API on a storage adapter | `createAuthApi(storage, config?)` | `AuthApi` |
 | The server API on Convex | `createAuthApi(components.evoauth, { config, hooks })` | `(ctx: AuthApiCtx) => AuthApi` |
 
 On Convex you do not call `createAuth` yourself: `registerRoutes` does it for each request. See the [Convex guide](convex.md).
@@ -43,6 +43,30 @@ Answers that are not failures come back as outcomes, never thrown: `not_found` f
 `AuthApiUser` has `id`, `displayName`, `avatarUrl`, `createdAt`, `updatedAt`, `publicMetadata`, `privateMetadata`, `email`, and `bannedAt`, `deletedAt` and `revokedAllAt` when set. Times are milliseconds since the epoch. `PublicUser` is the browser's view: the same without `privateMetadata` and `email`.
 
 `email` is the email of the user's primary account, the earliest linked one, as its provider gave it, or `null`. It is display data only. EVO_AUTH never finds, links or merges users by email, so two users may show the same address, and a provider's word that it verified an address is stored but grants nothing. Do not use `email` to decide who a user is or what they may do; use `id`. `GET {basePath}/me` does not return it.
+
+## Organisations
+
+With `organizations.enabled` set to `true` in the config, the server API also acts on organisations. On a storage adapter, pass the object `validateConfig` returned as the second argument, `createAuthApi(storage, config)`; on Convex, `createAuthApi(components.evoauth, { config })` already has it. Without the config, or while `organizations.enabled` is `false`, each organisation method rejects with a `TypeError` that names the setting, and the user methods work as before.
+
+| Method | What it does |
+| --- | --- |
+| `createOrganization({ name, slug, imageUrl?, createdBy })` | Creates an organisation with `createdBy` as its first member, in `organizations.creatorRole`. It works for any user whatever `organizations.creation` says, and is not counted in the `organization_create` bucket. A slug another organisation has is `slug_taken`; a missing, banned or deleted user is `user_not_found`. |
+| `getOrganization(organizationId)` | The organisation, or `null`. |
+| `listOrganizations({ cursor?, limit? })` | One page of organisations in creation order, like `listUsers`. |
+| `updateOrganization(organizationId, { name?, slug?, imageUrl? })` | Changes the profile. A slug another organisation has is `slug_taken`. |
+| `deleteOrganization(organizationId)` | Deletes the organisation at once; its memberships and invitations are removed in batches. |
+| `addMember(organizationId, userId, role)` | Adds an existing user with a role from `organizations.roles`. A role that is not there is `unknown_role`; a missing, banned or deleted user is `user_not_found`; a member is `already_member`. |
+| `setMemberRole(organizationId, userId, role)` | Changes a member's role. |
+| `removeMember(organizationId, userId)` | Removes a member. |
+| `listMembers(organizationId, { cursor? })` | One page of up to 100 members, oldest first, each with the user's `displayName` and `avatarUrl`. |
+| `setOrganizationPublicMetadata(organizationId, metadata)` | Replaces the organisation's `publicMetadata`, under the rules for a user's. |
+| `setOrganizationPrivateMetadata(organizationId, metadata)` | Replaces the organisation's `privateMetadata`. |
+
+The server API acts as the app, so it checks no organisation role. One rule holds for it as for everyone: every organisation keeps at least one member whose role holds `org:memberships:manage`. A role change or removal that would leave none is refused as `last_manager`, with nothing written. Deleting a user is not stopped by it: their memberships are removed with their other rows, and an organisation left with no such member is repaired with `setMemberRole` or `addMember`.
+
+`AuthApiOrganization` has `id`, `name`, `slug`, `imageUrl` (an https URL or `null`), `createdBy`, `createdAt`, `updatedAt`, `publicMetadata` and `privateMetadata`. A slug is 1 to 40 characters, each `a` to `z`, `0` to `9` or `-`; a name is 1 to 64 characters with no control character. Anything else is a `TypeError` that names the argument. `AuthApiMembership`, a row of `listMembers`, has `organizationId`, `userId`, `role`, `createdAt`, `updatedAt`, `displayName` and `avatarUrl`. A member whose role is no longer in `organizations.roles` keeps the role as stored and holds no permissions; `evo-auth-server check` reports such memberships.
+
+Creating, deleting, adding, removing and changing a role record the auth events `organization_created`, `organization_deleted`, `member_added`, `member_removed` and `member_role_changed`, each with the organisation's id. No webhook is sent for them yet.
 
 ## Metadata
 

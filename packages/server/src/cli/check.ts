@@ -7,7 +7,13 @@
 // or wrong and 0 otherwise. The URL is shown without any user name, password, query or fragment, which could hold a
 // credential. A provider's client credentials are reported only when they are faulty: core has no way to say, from the
 // outside, which providers need none.
+//
+// Organisations (ARC-0082): it prints a fingerprint of organizations.roles, the SHA-256 of their canonical JSON (object
+// keys sorted at every level, lists in their order) in base64url, so the configs of the auth server and of each app that
+// checks permissions can be compared; and, when the file is at this release's version, it names each role memberships
+// hold that is not in organizations.roles, with how many hold it, as a problem: those memberships have no permissions.
 
+import { createHash } from "node:crypto";
 import { existsSync } from "node:fs";
 import { fromEnv, isValidatedConfig, type AuthSecrets } from "@evo-auth/core";
 import { LEASE_TABLE, quoted } from "../storage/schema.js";
@@ -48,6 +54,28 @@ interface FileState {
   readonly version: number;
   /** When the runner lease row expires; null when the file holds no lease row. */
   readonly leaseExpiresAt: number | null;
+  /** Each role the memberships hold, with how many hold it; empty when the file is at another version. */
+  readonly roles: readonly { readonly role: unknown; readonly count: number }[];
+}
+
+/** A role key as organizations.roles names one; any other text from the file is not printed. */
+const ROLE_KEY = /^[a-z][a-z0-9_-]{0,31}$/;
+
+/** JSON with every object's keys sorted, at every level; lists keep their order. */
+function canonicalJson(value: unknown): string {
+  if (Array.isArray(value)) return `[${value.map(canonicalJson).join(",")}]`;
+  if (value !== null && typeof value === "object") {
+    const entries = Object.keys(value)
+      .sort()
+      .map((key) => `${JSON.stringify(key)}:${canonicalJson((value as Record<string, unknown>)[key])}`);
+    return `{${entries.join(",")}}`;
+  }
+  return JSON.stringify(value);
+}
+
+/** The fingerprint of the roles: the SHA-256 of their canonical JSON, in base64url (ARC-0082). */
+export function rolesFingerprint(roles: unknown): string {
+  return createHash("sha256").update(canonicalJson(roles)).digest("base64url");
 }
 
 /** Reads the file's version and its lease row through a connection that is only asked to read. */
@@ -57,9 +85,12 @@ function readFileState(path: string): FileState {
     connection.exec("PRAGMA busy_timeout = 5000");
     connection.exec("PRAGMA query_only = ON");
     const version = readVersion(connection);
-    if (version !== SCHEMA_PLAN.version) return { version, leaseExpiresAt: null };
+    if (version !== SCHEMA_PLAN.version) return { version, leaseExpiresAt: null, roles: [] };
     const lease = connection.get(`SELECT "expiresAt" FROM ${quoted(LEASE_TABLE)} WHERE "id" = 1`, []);
-    return { version, leaseExpiresAt: lease === undefined ? null : Number(lease["expiresAt"]) };
+    const roles = connection
+      .all(`SELECT json_extract("doc", '$.role') AS "role", count(*) AS "count" FROM ${quoted("memberships")} GROUP BY 1 ORDER BY 1`, [])
+      .map((row) => ({ role: row["role"], count: Number(row["count"]) }));
+    return { version, leaseExpiresAt: lease === undefined ? null : Number(lease["expiresAt"]), roles };
   } finally {
     connection.close();
   }
@@ -78,6 +109,7 @@ export async function checkCommand(io: CliIo, optionsFile: string | undefined): 
   io.out(`Server options: ${loaded.shown}`);
   const config = isValidatedConfig(options.config) ? options.config : undefined;
   if (config === undefined) problem("config is not the object core's validateConfig returns.");
+  else io.out(`Organisation roles: fingerprint ${rolesFingerprint(config.organizations.roles)}`);
 
   io.out(`Database: ${loaded.databasePath}`);
   if (!existsSync(loaded.databasePath)) {
@@ -102,6 +134,15 @@ export async function checkCommand(io: CliIo, optionsFile: string | undefined): 
         if (state.leaseExpiresAt === null) io.out("  Runner lease: free; no server is running the background work on this file.");
         else if (state.leaseExpiresAt > Date.now()) io.out(`  Runner lease: held until ${utc(state.leaseExpiresAt)}.`);
         else io.out(`  Runner lease: expired at ${utc(state.leaseExpiresAt)}, so free; no server is running the background work on this file.`);
+        if (config !== undefined) {
+          const roles = config.organizations.roles;
+          const missing = state.roles.filter(({ role }) => typeof role !== "string" || !Object.prototype.hasOwnProperty.call(roles, role));
+          if (missing.length === 0) io.out("  Memberships: every role they hold is in organizations.roles.");
+          for (const { role, count } of missing) {
+            const named = typeof role === "string" && ROLE_KEY.test(role) ? `the role ${role}` : "a role that is not a role key";
+            problem(`${count} ${count === 1 ? "membership holds" : "memberships hold"} ${named}, which is not in organizations.roles, so ${count === 1 ? "it has" : "they have"} no permissions.`);
+          }
+        }
       }
     }
   }

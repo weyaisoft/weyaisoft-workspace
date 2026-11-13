@@ -36,7 +36,6 @@ import type {
   SetMetadataOutcome,
   Storage,
   UnbanUserOutcome,
-  UserDoc,
 } from "../storage/index.js";
 import type { OrganizationPolicy, OrganizationView } from "../storage/operations.js";
 import { toAuthApiUser, type AuthApiUser } from "./user.js";

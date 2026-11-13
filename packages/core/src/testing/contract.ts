@@ -1570,8 +1570,12 @@ export function runStorageContract(
       same(await adapter.getMembership(id, owner.userId, orgPolicy()), null, "a membership of the deleted organisation");
       const events = (await rows(adapter, "authEvents")).filter((row) => row.type === "organization_deleted");
       same(events.map((row) => [row.userId, row.organizationId]), [[owner.userId, id]], "the deletion event");
-      same(await adapter.organizationCleanupBatch(id), { outcome: "more", deleted: 1_000 }, "the first batch");
-      same(await adapter.organizationCleanupBatch(id), { outcome: "done", deleted: 2 }, "the second batch");
+      const batch = async () => {
+        const result = await adapter.organizationCleanupBatch(id);
+        return [result.outcome, result.deleted];
+      };
+      same(await batch(), ["more", 1_000], "the first batch");
+      same(await batch(), ["done", 2], "the second batch");
       same((await rows(adapter, "memberships")).map((row) => row.organizationId), [keptId], "the memberships left");
       same((await rows(adapter, "invitations")).map((row) => row.organizationId), [keptId], "the invitations left");
       await refused(adapter.organizationCleanupBatch(keptId), "a cleanup of an organisation that still exists");

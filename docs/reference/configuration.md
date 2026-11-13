@@ -277,6 +277,20 @@ Every setting appears once, in the order the definition lists it.
 - Limits: a whole number from 1 to 86400 (1 day)
 - Description: Length in seconds of the fixed window of the `token` bucket; `rateLimits.token.limit` says what the bucket counts.
 
+#### `rateLimits.organization_create.limit`
+
+- Type: `integer`
+- Default: `10`
+- Limits: a whole number from 1 to 1000000
+- Description: Requests allowed per window in the `organization_create` bucket. Organisations a signed-in user creates, per user, counted once a creation succeeds. The server API's creations are not counted.
+
+#### `rateLimits.organization_create.windowSeconds`
+
+- Type: `integer`
+- Default: `600`
+- Limits: a whole number from 1 to 86400 (1 day)
+- Description: Length in seconds of the fixed window of the `organization_create` bucket; `rateLimits.organization_create.limit` says what the bucket counts.
+
 ### `authEvents`
 
 #### `authEvents.retentionSeconds`
@@ -326,6 +340,43 @@ Every setting appears once, in the order the definition lists it.
 - Default: the host name of publicUrl
 - Limits: a lower-case host name that equals the host name of publicUrl or is a parent domain of it (a suffix after a dot) with at least two labels; a parent domain only when the host of publicUrl is a name, not an IP address; at most 253 characters
 - Description: The relying party id passkeys are bound to. The browser lets a passkey be used only on this host name and the ones under it, so set it to a parent domain, such as `example.com` for a `publicUrl` at `https://auth.example.com/auth`, only when passkeys made here must also work on its other subdomains. Changing it later makes every passkey already added unusable. Checked at start-up whenever it is set, and used only when `passkeys.enabled` is true.
+
+### `organizations`
+
+#### `organizations.enabled`
+
+- Type: `boolean`
+- Default: `false`
+- Limits: true or false; true needs organizations.invitationUrl
+- Description: Organisations: groups of the app's users, each member with a role from `organizations.roles`. Off by default, and with it off nothing changes. Every organisation keeps at least one member whose role holds `org:memberships:manage`, so a change of role, a removal or a leaving that would leave none is refused, whoever asks.
+
+#### `organizations.roles`
+
+- Type: `Record<string, Role>`
+- Default: { admin: { label: "Admin", permissions: the five system permissions }, member: { label: "Member", permissions: \["org:memberships:read"\] } }
+- Limits: an object mapping each role key (a lower-case letter, then lower-case letters, digits, - and \_, at most 32 characters) to { label, permissions }: a label of 1 to 64 characters with no control character, and a list of at most 32 different permissions, each one of the five system permissions (org:profile:manage, org:profile:delete, org:memberships:read, org:memberships:manage, org:invitations:manage) or an app permission feature:action in lower-case letters, digits, - and \_, each part starting with a letter, neither part org, at most 48 characters; at least one role
+- Description: The roles a member of an organisation can have and what each may do. Core checks the five system permissions; an app checks its own `feature:action` permissions. Roles live here, not in the database, so a change takes effect at the next deploy: a membership whose role is no longer listed holds no permissions until it is given another, and `evo-auth-server check` reports such memberships. It also prints a fingerprint of the roles, so two configs can be compared by it.
+
+#### `organizations.creatorRole`
+
+- Type: `string`
+- Default: `admin`
+- Limits: a key of organizations.roles
+- Description: The role the user who creates an organisation is given.
+
+#### `organizations.creation`
+
+- Type: `string`
+- Default: `anyone`
+- Limits: anyone or admins
+- Description: Who may create an organisation: `anyone` signed in, or `admins`, the users in `admins.userIds`. The server API may create one for any user either way. Creations are counted per user in the `organization_create` rate-limit bucket.
+
+#### `organizations.invitationUrl`
+
+- Type: `string`
+- Default: none (required while organizations.enabled is true)
+- Limits: a relative path starting with exactly one / (not // or /\\), with no backslash, only visible ASCII characters (U+0021 to U+007E; percent-encode any other character) and no . or .. segment before any ? or #, plain or written with %2e or %2E, or an absolute http or https URL with no user name or password, written exactly as a URL parser writes it back (lower-case scheme and host, the host in its ASCII (xn--) form, no default port, no dot segments, a / before any ? or #, and non-ASCII characters in the path, query and fragment percent-encoded; a bare origin may leave out the final /), whose origin is in allowedRedirectOrigins; no spaces, other whitespace or control characters; at most 2,048 characters
+- Description: The page of the app where a person opens an invitation link to join an organisation: an invitation's link is this address with the invitation token added. Required while `organizations.enabled` is true.
 
 ### `providers`
 

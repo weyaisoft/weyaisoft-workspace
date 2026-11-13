@@ -13,8 +13,50 @@ import { control } from "./control.js";
 import { HOOKS, appRows, createWorld, sessionIdOf, signIn, type Any, type World } from "./support.js";
 
 const FOUR = ["exchangeRefresh", "signOut", "reverifyStart", "completeSignIn"];
-const API_METHODS = ["banUser", "deleteUser", "getUser", "listUsers", "revokeAllSessions", "revokeSession", "setPrivateMetadata", "setPublicMetadata", "unbanUser"];
-const STORAGE_OPERATIONS = ["banUser", "deleteUserStart", "getUser", "listUsers", "revokeAllSessions", "revokeSession", "setPrivateMetadata", "setPublicMetadata", "unbanUser"];
+const API_METHODS = [
+  "addMember",
+  "banUser",
+  "createOrganization",
+  "deleteOrganization",
+  "deleteUser",
+  "getOrganization",
+  "getUser",
+  "listMembers",
+  "listOrganizations",
+  "listUsers",
+  "removeMember",
+  "revokeAllSessions",
+  "revokeSession",
+  "setMemberRole",
+  "setOrganizationPrivateMetadata",
+  "setOrganizationPublicMetadata",
+  "setPrivateMetadata",
+  "setPublicMetadata",
+  "unbanUser",
+  "updateOrganization",
+];
+const STORAGE_OPERATIONS = [
+  "addMember",
+  "banUser",
+  "createOrganization",
+  "deleteOrganization",
+  "deleteUserStart",
+  "getOrganization",
+  "getUser",
+  "listMembers",
+  "listOrganizations",
+  "listUsers",
+  "removeMember",
+  "revokeAllSessions",
+  "revokeSession",
+  "setMemberRole",
+  "setOrganizationPrivateMetadata",
+  "setOrganizationPublicMetadata",
+  "setPrivateMetadata",
+  "setPublicMetadata",
+  "unbanUser",
+  "updateOrganization",
+];
 
 const write = (world: World, entry: string, op: string, args: unknown[]): Promise<Any> =>
   world.t.mutation(internal["functions"]?.["apiWrite"], { entry, op, args });
@@ -49,7 +91,7 @@ describe("createAuthApi", () => {
     expect((await appRows(world, "appLog")).map((row) => row.entry)).toEqual(["a", "b", "c", "d", "e", "f", "g"]);
   });
 
-  it("holds none of exchangeRefresh, signOut, reverifyStart or completeSignIn, and builds from only the nine AuthApiStorage operations", async () => {
+  it("holds none of exchangeRefresh, signOut, reverifyStart or completeSignIn, and builds from only the AuthApiStorage operations", async () => {
     const { world } = await setUp();
     const ctx = { runQuery: () => Promise.reject(new Error("not called")), runMutation: () => Promise.reject(new Error("not called")) };
     const apiObject = createAuthApi(components.evoauth, { config: world.config })(ctx);

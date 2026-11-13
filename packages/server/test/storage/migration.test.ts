@@ -2,7 +2,8 @@
 // TST-0113: schema versions, migrations, the refusal of a newer file, and backup. The machinery's cases run from a test
 // list: the older file is a current file without users.bannedAt and its index, labelled with an older version, and the
 // list's last step adds them back with indexedFieldStep. TST-0125: a real version 1 file, made from the version 1
-// statements kept in schema-v1.ts, is migrated to version 2 by this release's own list.
+// statements kept in schema-v1.ts, is migrated by this release's own list. TST-0129: a real version 2 file, made from the
+// statements kept in schema-v2.ts and holding users, sessions and a passkey, is migrated to version 3.
 
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
@@ -13,7 +14,9 @@ import { openSqliteStorage, type OpenInternals, type SqliteAdapter } from "../..
 import { SqliteFailure, openConnection, type Connection } from "../../src/storage/driver.js";
 import { migrate } from "../../src/storage/migrate.js";
 import { SchemaVersionRefusal, indexedFieldStep, timestamp, type SchemaPlan } from "../../src/storage/migrations.js";
+import { SCHEMA_VERSION } from "../../src/storage/schema.js";
 import { SCHEMA_V1_STATEMENTS } from "./schema-v1.js";
+import { SCHEMA_V2_STATEMENTS } from "./schema-v2.js";
 import { closeAfter, context, freshPath, secondConnection } from "./support.js";
 
 const AT = Date.UTC(2026, 10, 13, 10, 45, 12, 345);
@@ -307,14 +310,14 @@ describe("TST-0125: a version 1 file holding users and sessions", () => {
     });
   }
 
-  it("is backed up, then migrated to version 2 by this release's list, its rows intact and the passkeys table present", async () => {
+  it("is backed up, then migrated to the current version by this release's list, its rows intact and the passkeys table present", async () => {
     const path = freshPath();
     versionOneFile(path);
     expect(schemaOf(path).some((line) => line.includes("passkeys"))).toBe(false);
     const copy = `${path}.pre-v1-${STAMP}.bak`;
     const adapter = open(path, {});
-    expect(adapter.opened).toEqual({ kind: "migrated", from: 1, to: 2, backup: copy });
-    expect(versionOf(path)).toBe(2);
+    expect(adapter.opened).toEqual({ kind: "migrated", from: 1, to: SCHEMA_VERSION, backup: copy });
+    expect(versionOf(path)).toBe(SCHEMA_VERSION);
 
     const [stored, sessions] = await adapter.transact(context(), async (tx) => [
       await tx.get("users", "v1-user"),
@@ -356,7 +359,7 @@ describe("TST-0125: a version 1 file holding users and sessions", () => {
     expect(copiesOf(path)).toEqual([basename(copy)]);
 
     // Opened again it is current, and its schema is a new file's.
-    expect(open(path, {}).opened).toEqual({ kind: "current", version: 2 });
+    expect(open(path, {}).opened).toEqual({ kind: "current", version: SCHEMA_VERSION });
     const created = freshPath();
     expect(open(created, {}).opened).toEqual({ kind: "fresh" });
     expect(schemaOf(path)).toEqual(schemaOf(created));
@@ -371,17 +374,171 @@ describe("TST-0125: a version 1 file holding users and sessions", () => {
   });
 });
 
+describe("TST-0129: a version 2 file holding users, sessions and a passkey", () => {
+  const passkey = {
+    userId: "v2-user",
+    credentialId: "v2-credential",
+    credentialIdHash: "p".repeat(43),
+    publicKey: "pQECAyYgASFYIA",
+    algorithm: -7,
+    signCount: 3,
+    transports: ["internal"],
+    backupEligible: true,
+    backedUp: true,
+    name: "Passkey on Windows",
+    createdAt: 2,
+  };
+  const session = {
+    sessionId: "v2-session-id",
+    userId: "v2-user",
+    createdAt: 1,
+    lastActiveAt: 1,
+    expiresAt: 2,
+    purgeAt: 3,
+    eventsUntil: 1,
+    userAgent: "Version Two Browser",
+    currentGeneration: 0,
+    currentNonceHashes: ["v2-hash"],
+  };
+
+  /** A version 2 file as a release before organisations wrote it: its own statements, two users, a session and a passkey. */
+  function versionTwoFile(path: string): void {
+    withConnection(path, (c) => {
+      for (const statement of SCHEMA_V2_STATEMENTS) c.exec(statement);
+      for (const [id, name] of [
+        ["v2-user", "Version Two"],
+        ["v2-other", "Other"],
+      ]) {
+        c.run(`INSERT INTO "users" ("_id", "_creationTime", "doc", "bannedAt") VALUES (?, ?, ?, ?)`, [id, 1, JSON.stringify(user(name as string)), null]);
+      }
+      c.run(`INSERT INTO "sessions" ("_id", "_creationTime", "doc", "sessionId", "userId", "purgeAt") VALUES (?, ?, ?, ?, ?, ?)`, [
+        "v2-session",
+        1,
+        JSON.stringify(session),
+        session.sessionId,
+        session.userId,
+        session.purgeAt,
+      ]);
+      c.run(`INSERT INTO "passkeys" ("_id", "_creationTime", "doc", "userId", "credentialIdHash") VALUES (?, ?, ?, ?, ?)`, [
+        "v2-passkey",
+        2,
+        JSON.stringify(passkey),
+        passkey.userId,
+        passkey.credentialIdHash,
+      ]);
+      c.exec("PRAGMA user_version = 2");
+    });
+  }
+
+  it("is backed up, then migrated to version 3, its rows intact and the three organisation tables present with their indexes", async () => {
+    const path = freshPath();
+    versionTwoFile(path);
+    const copy = `${path}.pre-v2-${STAMP}.bak`;
+    const adapter = open(path, {});
+    expect(adapter.opened).toEqual({ kind: "migrated", from: 2, to: 3, backup: copy });
+    expect(versionOf(path)).toBe(3);
+
+    const [users, sessions, passkeys] = await adapter.transact(context(), async (tx) => [
+      (await tx.query("users", "by_creationTime")).map((row) => [row._id, row.displayName]),
+      (await tx.query("sessions", "by_sessionId", { eq: [session.sessionId] })).map((row) => [row._id, row.userId, row.userAgent, row.activeOrganizationId]),
+      (await tx.query("passkeys", "by_credentialIdHash", { eq: [passkey.credentialIdHash] })).map((row) => [row._id, row.userId, row.signCount]),
+    ]);
+    expect(users).toEqual([
+      ["v2-user", "Version Two"],
+      ["v2-other", "Other"],
+    ]);
+    expect(sessions).toEqual([["v2-session", "v2-user", "Version Two Browser", undefined]]);
+    expect(passkeys).toEqual([["v2-passkey", "v2-user", 3]]);
+
+    // The new tables take rows, keep their unique indexes and answer through their indexes.
+    const organization = {
+      name: "Acme",
+      slug: "acme",
+      imageUrl: null,
+      createdBy: "v2-user",
+      createdAt: 5,
+      updatedAt: 5,
+      publicMetadata: {},
+      privateMetadata: {},
+    };
+    const [orgId, memberId, invitationId] = await adapter.transact(context(), async (tx) => {
+      const id = await tx.insert("organizations", organization);
+      return [
+        id,
+        await tx.insert("memberships", { organizationId: id, userId: "v2-user", role: "admin", createdAt: 5, updatedAt: 5 }),
+        await tx.insert("invitations", { organizationId: id, role: "member", tokenHash: "t".repeat(43), invitedBy: "v2-user", createdAt: 5, expiresAt: 9 }),
+      ];
+    });
+    await expect(adapter.transact(context(), (tx) => tx.insert("organizations", { ...organization, name: "Other" }))).rejects.toThrow();
+    await expect(
+      adapter.transact(context(), (tx) => tx.insert("memberships", { organizationId: orgId, userId: "v2-user", role: "member", createdAt: 6, updatedAt: 6 })),
+    ).rejects.toThrow();
+    await expect(
+      adapter.transact(context(), (tx) => tx.insert("invitations", { organizationId: orgId, role: "admin", tokenHash: "t".repeat(43), invitedBy: "v2-other", createdAt: 6, expiresAt: 9 })),
+    ).rejects.toThrow();
+    const found = await adapter.transact(context(), async (tx) => [
+      (await tx.query("organizations", "by_slug", { eq: ["acme"] })).map((row) => row._id),
+      (await tx.query("memberships", "by_organizationId_userId", { eq: [orgId, "v2-user"] })).map((row) => row._id),
+      (await tx.query("memberships", "by_userId", { eq: ["v2-user"] })).map((row) => row._id),
+      (await tx.query("memberships", "by_organizationId", { eq: [orgId] })).map((row) => row._id),
+      (await tx.query("invitations", "by_tokenHash", { eq: ["t".repeat(43)] })).map((row) => row._id),
+      (await tx.query("invitations", "by_expiresAt", { lte: 9 })).map((row) => row._id),
+    ]);
+    expect(found).toEqual([[orgId], [memberId], [memberId], [memberId], [invitationId], [invitationId]]);
+    await adapter.close();
+
+    // The copy is the file as it was: version 2, its rows, no organisation table.
+    withConnection(copy, (c) => {
+      expect(Number(c.get("PRAGMA user_version", [])?.["user_version"])).toBe(2);
+      expect(c.all(`SELECT "_id" FROM "passkeys"`, []).map((row) => row["_id"])).toEqual(["v2-passkey"]);
+      expect(c.get(`SELECT count(*) AS "n" FROM "sqlite_schema" WHERE "tbl_name" IN ('organizations', 'memberships', 'invitations')`, [])?.["n"]).toBe(0);
+    });
+
+    // Opened again it is current, and its schema is a new file's.
+    expect(open(path, {}).opened).toEqual({ kind: "current", version: 3 });
+    const created = freshPath();
+    expect(open(created, {}).opened).toEqual({ kind: "fresh" });
+    expect(schemaOf(path)).toEqual(schemaOf(created));
+    const objects = (table: string) => schemaOf(path).filter((line) => line.split(" ")[2] === table).map((line) => line.split(" ").slice(0, 2).join(" "));
+    expect(objects("organizations")).toEqual([
+      "table organizations",
+      "index organizations_by_creationTime",
+      "index organizations_by_slug",
+      "index organizations_by_slug_unique",
+      "index sqlite_autoindex_organizations_1",
+    ]);
+    expect(objects("memberships")).toEqual([
+      "table memberships",
+      "index memberships_by_creationTime",
+      "index memberships_by_organizationId",
+      "index memberships_by_organizationId_userId",
+      "index memberships_by_organizationId_userId_unique",
+      "index memberships_by_userId",
+      "index sqlite_autoindex_memberships_1",
+    ]);
+    expect(objects("invitations")).toEqual([
+      "table invitations",
+      "index invitations_by_creationTime",
+      "index invitations_by_expiresAt",
+      "index invitations_by_organizationId",
+      "index invitations_by_tokenHash",
+      "index invitations_by_tokenHash_unique",
+      "index sqlite_autoindex_invitations_1",
+    ]);
+  });
+});
+
 describe("a newer file", () => {
   it("is refused naming both versions, and not a byte of it changes", async () => {
     for (const [version, plan] of [
-      [3, undefined],
+      [SCHEMA_VERSION + 1, undefined],
       [4, testPlan([])],
     ] as const) {
       const path = freshPath();
       await olderFile(path, version);
       const before = hashOf(path);
       expect(() => open(path, plan === undefined ? {} : { plan })).toThrow(
-        `the database file is at schema version ${version}; this version of @evo-auth/server reads version ${plan === undefined ? 2 : 3}`,
+        `the database file is at schema version ${version}; this version of @evo-auth/server reads version ${plan === undefined ? SCHEMA_VERSION : 3}`,
       );
       expect(hashOf(path)).toBe(before);
       expect(journalOf(path)).toBe("delete");
@@ -396,7 +553,11 @@ describe("migrate", () => {
     await olderFile(path, 1);
     expect(await migrate({ path, clock }, { plan: testPlan([]) })).toEqual({ outcome: "migrated", from: 1, to: 3, backup: `${basename(path)}.pre-v1-${STAMP}.bak` });
     expect(await migrate({ path, clock }, { plan: testPlan([]) })).toEqual({ outcome: "current", version: 3 });
-    expect(await migrate({ path, clock })).toEqual({ outcome: "refused", reason: "the database file is at schema version 3; this version of @evo-auth/server reads version 2" });
+    withConnection(path, (c) => c.exec(`PRAGMA user_version = ${SCHEMA_VERSION + 1}`));
+    expect(await migrate({ path, clock })).toEqual({
+      outcome: "refused",
+      reason: `the database file is at schema version ${SCHEMA_VERSION + 1}; this version of @evo-auth/server reads version ${SCHEMA_VERSION}`,
+    });
     const missing = freshPath();
     expect(await migrate({ path: missing })).toEqual({ outcome: "refused", reason: "there is no database file at that path" });
     expect(existsSync(missing)).toBe(false);
@@ -423,13 +584,13 @@ describe("backup", () => {
 
     withConnection(dest, (c) => {
       expect(c.get("PRAGMA journal_mode", [])?.["journal_mode"]).toBe("delete");
-      expect(Number(c.get("PRAGMA user_version", [])?.["user_version"])).toBe(2);
+      expect(Number(c.get("PRAGMA user_version", [])?.["user_version"])).toBe(SCHEMA_VERSION);
       expect(c.all(`SELECT "_id" FROM "users"`, []).map((row) => row["_id"])).toEqual([committed]);
     });
     if (process.platform !== "win32") expect(statSync(dest).mode & 0o777).toBe(0o600);
 
     const restored = open(dest, {});
-    expect(restored.opened).toEqual({ kind: "current", version: 2 });
+    expect(restored.opened).toEqual({ kind: "current", version: SCHEMA_VERSION });
     expect(restored.pragmas().journalMode).toBe("wal");
     expect((await restored.transact(context(), (tx) => tx.get("users", committed)))?.displayName).toBe("Committed");
   });

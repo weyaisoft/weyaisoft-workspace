@@ -547,8 +547,11 @@ function walk(input: Record<string, unknown>, prefix: string, given: Map<string,
   for (const key of Object.keys(input)) {
     const path = prefix === "" ? key : `${prefix}.${key}`;
     const value = input[key];
-    if (LEAVES.has(path)) {
-      if (value !== undefined) given.set(path, value);
+    const leaf = LEAVES.get(path);
+    if (leaf !== undefined) {
+      // A setting whose default is no value holds null until it is given, so a validated config checked again reads
+      // its null as not given.
+      if (value !== undefined && !(value === null && leaf.derivedDefault === "none")) given.set(path, value);
     } else if (GROUPS.has(path)) {
       if (value === undefined) continue;
       if (isPlainObject(value)) walk(value, path, given, issues);
