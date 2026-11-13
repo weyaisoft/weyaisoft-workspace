@@ -75,6 +75,8 @@ export interface Connection {
   all(sql: string, values: readonly Bindable[]): Row[];
   /** True while a transaction is open on this connection. */
   readonly inTransaction: boolean;
+  /** Drops the cached prepared statements, so each is prepared again against the current schema. */
+  forgetStatements(): void;
   close(): void;
 }
 
@@ -131,6 +133,7 @@ export function openConnection(path: string): Connection {
     get inTransaction() {
       return database.isOpen && database.isTransaction;
     },
+    forgetStatements: () => statements.clear(),
     close: () =>
       guard(() => {
         statements.clear();
