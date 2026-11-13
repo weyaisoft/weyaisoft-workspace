@@ -381,9 +381,10 @@ export async function hubAuthorize(request: Request, ctx: HubRouteContext): Prom
     const started: { readonly outcome?: unknown } | null | undefined = await storage.reverifyStart(verified.sessionId, verified.candidates);
     if (started?.outcome === "reuse") return refuseReuse(ctx, authorize);
     if (started?.outcome !== "accepted") return toSignIn();
-    // The rerun goes to the provider of the user's primary account, the earliest linked, chosen here and never offered
-    // as a choice: the reverify callback then accepts only an account at that provider already linked to this
-    // session's user (ARC-0037), so another provider or another person's account cannot satisfy it.
+    // The hub sends the rerun to the provider of the user's primary account, the earliest linked, chosen here, and never
+    // offers another. The reverify callback accepts only an account linked to this session's user (ARC-0037), so
+    // another person's account cannot satisfy it; a fresh sign-in at any provider linked to the same user does, as it
+    // would on a first sign-in.
     const self: { readonly outcome?: unknown; readonly accounts?: readonly { readonly provider?: unknown }[] } | null | undefined =
       await storage.getSelf(verified.sessionId);
     if (self?.outcome !== "found") return toSignIn();

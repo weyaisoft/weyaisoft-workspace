@@ -5599,7 +5599,7 @@
           "review_note": "IMP-0070 r4 read: records pass 17 adds the rerun's provider, prompt=none, the 400 refused-site page and the policy in the header, all as built here."
         }
       ],
-      "reviewed_sha256": "f6a43a2630d9dbd602f386b76385f4692f841cde9abe6b8bf88c70cb4e421b63"
+      "reviewed_sha256": "3be53480154c973e91ad12b5d0c161e384ab4af1b3f5e2d2c4367139d62b1238"
     },
     {
       "path": "docs/providers.md",
@@ -7364,7 +7364,7 @@
           "review_note": "Marking IMP-0042 and IMP-0025"
         }
       ],
-      "reviewed_sha256": "6c18bbc91bea2bada9cf109f7f5fe19c8729f2933a6f5eef6d95d95a1bb40e1b"
+      "reviewed_sha256": "e1d567f12bb0d46ed331b2b398f7d86218a9aa90c9900e828c9e2b4382d8afc0"
     },
     {
       "path": "docs/server-api.md",
@@ -367412,7 +367412,7 @@
           "review_note": "IMP-0070 r4 read: records pass 17 adds the rerun's provider, prompt=none, the 400 refused-site page and the policy in the header, all as built here."
         }
       ],
-      "reviewed_sha256": "8781bb6c29aba6b4aa6900427804af5d08b63b6be807d3ec9074202381f7899a"
+      "reviewed_sha256": "8bbae69a5798b862ce422b829785f9da99973fd337b5f54ae89d27a7d0af827c"
     },
     {
       "path": "packages/core/test/cli-check/hub-discovery.test.ts",
