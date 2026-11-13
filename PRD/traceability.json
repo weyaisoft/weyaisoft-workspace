@@ -8416,8 +8416,8 @@
         },
         {
           "id": "IMP-0080",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "IMP-0080 marked implemented on 2026-11-13"
         }
       ],
       "reviewed_sha256": "f678b7212806a9bd0f4d98e48eda4c96373a985c3cdad316f10757302f589646"
@@ -320472,11 +320472,11 @@
         },
         {
           "id": "DOC-0004",
-          "reviewed_revision": 66,
-          "review_note": "Records pass 22 (phase 2 as built) merged on 2026-11-13: links advanced to the current records"
+          "reviewed_revision": 67,
+          "review_note": "IMP-0080 marked implemented on 2026-11-13"
         }
       ],
-      "reviewed_sha256": "5d37939738c162368e845895e7d4a00fd31925844e7ffa2966d693f17c97f728"
+      "reviewed_sha256": "49f945329376f36df291b4d424497227d76ff92cb4914c56feaa515269e638ba"
     },
     {
       "path": "PRD/prd.json",

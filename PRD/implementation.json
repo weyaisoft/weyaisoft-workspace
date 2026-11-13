@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 66,
+  "revision": 67,
   "document": "implementation_plan",
   "status": "accepted",
   "title": "Implementation Plan",
@@ -27507,11 +27507,11 @@
     },
     {
       "id": "IMP-0080",
-      "revision": 1,
+      "revision": 2,
       "kind": "task",
       "title": "Phase 2 T8: the server guide, the systemd unit and the security model",
       "description": "Builds: ARC-0069 (review 13 sections 13 and 16). docs/server.md with the unit, the timer, the file's place and modes, backup and restore, the measured operations-per-second figure from IMP-0073's report, and everything ARC-0069 lists; docs/security-model.md's server section; README.md's list of guides; docs/supported-versions.md gains the server's Node range; CHANGELOG.md. Whether Node 26 is installed on the Ubuntu machine is checked, read-only, when the guide reaches the service file, and the result is in the report (section 16). Build order (review 13 section 15 and section 17's lead note), after the shared sign-in server (IMP-0066 to IMP-0070, all merged): IMP-0072, then T1 to T8 as IMP-0073 to IMP-0080. Depends on: IMP-0078, IMP-0079, IMP-0025. Paths it may change: docs/server.md, docs/security-model.md, README.md, docs/supported-versions.md, docs/command-line.md, CHANGELOG.md. Done when: pnpm check:docs and pnpm check:snippets pass, and the guide names every item of REQ-0123. Role: standard-coding. Review: the standard review, up to 3 rounds, by the review role (Sonnet), covering only what this branch changes.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0001",
         "BRN-0002",
@@ -27617,11 +27617,31 @@
           "review_note": "Read IMP-0025 r18: IMP-0025 built the documentation guides this joins."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "docs/server.md",
+          "check": "pnpm check:docs",
+          "result": "pass"
+        },
+        {
+          "path": "docs/server.md",
+          "check": "pnpm check:snippets",
+          "result": "pass"
+        },
+        {
+          "path": "docs/security-model.md",
+          "check": "pnpm check:docs",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
           "summary": "Added in records pass 20 from .design/evo-auth-spec-review-13.md (master 06d9d50, section 17 at 6b0177d). The lead accepted it on the author's ruling in review 13 (DEC-0001), phase 2 being part of the build spec the owner asked to have built."
+        },
+        {
+          "revision": 2,
+          "summary": "Marked implemented (branch commit 611ae27, merged on 2026-11-13): the review passed in one round with no findings, each fact an operator acts on checked against the code; pnpm check:docs and pnpm check:snippets exited 0 on 611ae27, and pnpm check:docs again on the merged result. As built: docs/server.md has thirteen sections (what it is, install and set up, the options file, listening with Caddy and nginx, mounting the handler, webhooks, the database file, upgrading, backup and restore, running it as a service, logs, things to know, the commands), docs/security-model.md gained the server section, README.md and docs/supported-versions.md name the server, CHANGELOG.md's Unreleased entry names phase 2, and scripts/check-snippets.mjs lists the server package. The guide says which commands read the service's secrets (start and check) and which run from a plain shell (backup, migrate, users, webhooks), and gives the measurement of 466 operations a second as one machine's, not a promise. The Ubuntu machine was checked read-only by the lead on 13 November 2026: Ubuntu 26.04.1 LTS, systemd 259 and Node v22.22.1 on the path, older than the server needs, so the guide tells an operator how to check their Node and to point the unit at a Node 26 binary. Not exercised: the unit files, the timer, the backup script and the Caddy and nginx examples have not been run anywhere, and the guide says so; the owner's check on the Ubuntu machine (TST-0120) is their first real run. A step for going live (removing cookies.devMode and setting an https publicUrl) is added as a follow-up from the review's note."
         }
       ]
     },
@@ -29036,8 +29056,8 @@
         {
           "id": "IMP-0080",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read IMP-0080 r1: IMP-0080 writes the guide and the service file."
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0080 r2: status moved to implemented with evidence, contract unchanged. No change needed here."
         },
         {
           "id": "TST-0119",
