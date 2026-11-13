@@ -12,8 +12,8 @@
 // ARC-0051 gives in its order: a tripped bucket comes before every other refusal, because a refusal's own hit then
 // answers rate_limited.
 //
-// A person with no live hub session signs in at the hub: with one provider straight at its start, with more than one
-// through the hub's sign-in page (ARC-0055). A refusal found before the redirect is validated is the refused-site page,
+// A person with no live hub session signs in at the hub: with one way in straight at its one provider's start, with
+// more than one (counting the passkey as one when passkeys are on) through the hub's sign-in page (ARC-0055). A refusal found before the redirect is validated is the refused-site page,
 // which quotes nothing of the request.
 //
 // Nothing a response says quotes the request, except the validated redirect_uri and the state it was given, and the
@@ -265,6 +265,23 @@ function authorizePath(config: AuthConfig, request: AuthorizeRequest): string {
   return `${config.basePath}${HUB_PATHS.authorize}?${query.toString()}`;
 }
 
+/**
+ * The sign-in page's passkey link (ARC-0055): with passkeys on, the hub's own signInUrl, resolved against the hub's
+ * origin as a navigation refusal resolves it, with `back` (authorizePath's way back, which already passed the redirect
+ * rule) set as its redirect parameter, the name the provider starts take. The hub's React sign-in page runs the passkey
+ * ceremony there and returns to that path, where authorize checks the request again from the start. Undefined with
+ * passkeys off, and when signInUrl is an absolute URL on another origin than the hub's: the passkeys and the hub's
+ * session live at the hub, and the authorize request is not handed to another site.
+ */
+function passkeySignInUrl(config: AuthConfig, back: string): string | undefined {
+  if (!config.passkeys.enabled) return undefined;
+  const hub = new URL(config.publicUrl).origin;
+  const url = new URL(config.signInUrl, hub);
+  if (url.origin !== hub) return undefined;
+  url.searchParams.set("redirect", back);
+  return url.href;
+}
+
 /** The validated redirect_uri with these parameters set in its query: the only place the hub sends a client to. */
 function clientUrl(redirectUri: string, values: Readonly<Record<string, string>>): string {
   const url = new URL(redirectUri);
@@ -306,7 +323,7 @@ async function pendingRerun(request: Request, ctx: HubRouteContext, back: string
  * valid); the authorize request as a relative redirect, which must pass the redirect rule (ARC-0033) or is refused on
  * the hub; then the hub's own session through the refresh values whose MAC verifies. With no live session (none,
  * ended, or its user banned or deleted) the person signs in at the hub with the authorize request as the redirect:
- * with one provider a 302 to its start, with more than one the hub's sign-in page (ARC-0055). With prompt=login or
+ * with one provider and passkeys off a 302 to its start, otherwise the hub's sign-in page (ARC-0055). With prompt=login or
  * max_age=0, a 302 to the hub's reverification at the provider of the user's primary account, with the same redirect
  * and the rerun sealed in the oauth cookie with its start time; no page is shown for a rerun. Otherwise a code bound
  * to the request and a 303 to redirect_uri with code and state. Coming back with that sealed rerun, a code is issued
@@ -355,16 +372,19 @@ export async function hubAuthorize(request: Request, ctx: HubRouteContext): Prom
     url.searchParams.set("redirect", back);
     return url.href;
   };
-  // The hub's own sign-in: its one provider's start, or with more than one the sign-in page, whose links are those
-  // starts in configured order and whose Cancel returns to the site with access_denied and the state.
+  // The hub's own sign-in: with one way in, its one provider's start; with more than one, counting the passkey as one
+  // when passkeys are on, the sign-in page, whose links are those starts in configured order, then the passkey link,
+  // and whose Cancel returns to the site with access_denied and the state.
   const signIn = async (): Promise<Response> => {
     const [first, ...others] = config.providers;
     if (first === undefined) throw new Error("hubAuthorize: hub mode needs a provider");
-    if (others.length === 0) return redirectTo(302, startUrl(first.id, false));
+    const passkeyHref = passkeySignInUrl(config, back);
+    if (others.length === 0 && passkeyHref === undefined) return redirectTo(302, startUrl(first.id, false));
     const html = await chooserPage({
       publicUrl: config.publicUrl,
       clientId: authorize.clientId,
       providers: config.providers.map((provider) => ({ label: provider.label, href: startUrl(provider.id, false) })),
+      passkeyHref,
       cancelHref: clientUrl(authorize.redirectUri, { error: "access_denied", state: authorize.state }),
     });
     return hubPage(200, html);
