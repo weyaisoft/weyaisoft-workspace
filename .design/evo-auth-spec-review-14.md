@@ -270,3 +270,35 @@ Within DEC-0001, each the lead's and not the owner's words:
 - **Mockups.** Every new screen is in the look the owner has already approved, so each mockup is made, shown to him and built; none is put to him as a question (his rule of 13 November). The author's "owner review" for step 4 is read that way.
 - **The owner's by-hand checks** (Google, Windows Hello, the organisation walk-through) are his own checks, like TST-0106, and block nothing. The Google check needs a Google OAuth client from him and the passkey check needs his PC; the three-browser suite proves each path with a fake provider or a virtual authenticator meanwhile.
 - **Steps 1, 2 and 3 do not depend on each other** and are built at once.
+
+## 7. Rulings after the spike and the records pass (2026-11-13)
+
+The spike of section 5 step 3 is recorded in `docs/spikes/webauthn.md`: both unproven facts hold. Records pass 23 found four points that needed the author's ruling. The author's reply, as given.
+
+1. **Passkeys at the hub: the chooser page gets a plain link, and still no script.** The chooser page stays as built: no script, same content policy. When passkeys are on, it adds one link, "Sign in with a passkey". The link goes to the hub's own `signInUrl` and carries the current authorize request as the place to return to. That is a hub-origin address, so the existing redirect rule allows it. The hub's React sign-in page runs the passkey ceremony, which gives the person a hub session, and the browser goes back to authorize, which now issues the code. Two changes follow:
+   - **When the chooser shows.** Today it shows only when the hub has more than one provider. That becomes "more than one way in", counting the passkey as one. Otherwise a hub with one provider plus passkeys sends everyone straight to that provider, and someone who has only a passkey cannot get in at all.
+   - **No loop on `prompt=login`.** The trip back uses the same return-to-authorize path the provider links already use, so a request carrying `prompt=login` does not send the person round in a circle. If they are already signed in at the hub, the hub page does a passkey reverification instead of a fresh sign-in.
+
+   So the person with only a passkey clicks the link, uses their passkey, and lands back at the client app signed in. That is a hub case in the three-browser suite. Confidence: 85%.
+
+2. **The `o` claim on Convex: keep it as an object.** Convex's custom-JWT documentation says nested claims come through `getUserIdentity()` as dotted keys; its example reads `identity["properties.id"]`. So `getEvoIdentity` reads `o.id`, `o.slg` and `o.rol`, and also accepts an `o` object if the runtime passes one whole. IMP-0089 confirms which form actually arrives, with a token carrying `o` read through `getUserIdentity()` on the local backend, before its dependants are briefed. If neither form comes through, the fallback is flat claims named `o_id`, `o_slg` and `o_rol`, and never a JSON string, which means a second parse and escaped quotes eating into the 1,200-byte budget. Either way the token's shape is settled before any release. The author would not go flat from the start: the documentation answers the question, and the object matches Clerk's claim. Confidence: 80%. It is the only ruling here that rests on documentation and not on something run.
+
+3. **Routes: the existing style.** GET and POST only, fixed paths, ids in the JSON body: for example `POST /passkeys/rename`, `POST /passkeys/remove`, `POST /organizations/members/remove` and `POST /organizations/active`. Reads stay GET wherever the existing GET routes already take parameters. This adds no path parsing and no new methods through the proxy, and the existing Origin and CSRF rules carry over unchanged. The REST shapes of sections 3 and 4 (PATCH, DELETE and id segments) are replaced by this. One security rule goes with it: **the invitation token never appears in a request address.** Preview and accept are both POST with the token in the body, `POST /invitations/preview` and `POST /invitations/accept`, which keeps it out of server logs and out of the Referer header; and `AcceptInvitation` reads the token from the link, then removes it from the address bar with `history.replaceState`. Confidence: 85%.
+
+4. **The export check: exact names per task, and the pattern deleted at the end.** Each task's brief lists the exact names it lets through, as `verifyWebhook` was, never a looser pattern. The last task of each feature (step 7 for passkeys, step 12 for organisations) deletes that feature's left-out pattern and its exceptions, so the exception list does not keep growing. Where names go:
+   - **core root:** `hasPermission`; `OrganizationChangeEvent` beside `UserChangeEvent`; the API row types `AuthApiOrganization`, `AuthApiMembership` and `AuthApiInvitation`. `google` needs no exception. Server API methods such as `createOrganization` are members of `createAuthApi`'s result, not exports.
+   - **core `./storage`:** the record types the adapters need: the passkey, organisation, membership and invitation fields.
+   - **never exported:** the WebAuthn internals: CBOR, COSE and the signature conversion.
+   - **react root:** `usePasskeys`, `useOrganization`, `useOrganizationList`, `OrganizationSwitcher`, `CreateOrganization`, `OrganizationProfile`, `AcceptInvitation` and `Protect`. `react/admin` exports nothing new.
+   - **convex root:** `requireMembership`, plus `hasPermission` re-exported from core so there is one implementation. `getEvoIdentity` gains a field, not a name.
+
+   Confidence: 80%.
+
+**What the spike changes: almost nothing.**
+
+- **Credential encoding.** WebKit on Windows has no `toJSON`, so React turns credentials into JSON by hand as well as converting the base64url by hand, and never calls `credential.toJSON()`.
+- **Ed25519** works on Convex but stays out: no normal authenticator offers only Ed25519, and the browser suite cannot produce one.
+- **Server-side checks.** The rp.id hash check, the user-verification refusal and the synced label tested in core are the right split. A real browser would block a wrong rp.id itself, but the server checks it anyway.
+- **Signature format.** The spike verified raw `r||s` signatures. A WebAuthn ES256 signature arrives DER-encoded, so the conversion from DER is ours and needs its own test vectors.
+
+Author's rating for these rulings: complexity low, confidence 82%. Author's source: Convex custom JWT documentation (docs.convex.dev/auth/advanced/custom-jwt).
