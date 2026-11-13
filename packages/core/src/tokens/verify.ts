@@ -12,13 +12,13 @@
 //   (c) kid a string naming a key of the set as it stands now: unknown_kid;
 //   (d) a raw 64-byte signature valid over the signing input: bad_signature;
 //   (e) claims: iss (wrong_iss), aud (wrong_aud; an array is refused), v (bad_version), then the types of the
-//       version-1 claims (malformed), then nbf (not_yet_valid) and exp (expired).
+//       version-1 claims (malformed), then nbf (not_yet_valid) and exp (expired). A claim outside the version-1 list
+//       is ignored and left out of the result.
 // A missing iss, aud or v, or one of the wrong type, is malformed. The result is a value, never a throw, for anything
 // a caller hands in, and a failure carries only its code: never the token, a claim or a key.
 
 import {
   type AccessTokenClaims,
-  CLAIM_NAMES,
   MAX_TOKEN_LENGTH,
   TOKEN_VERSION,
   cutName,
@@ -63,7 +63,6 @@ export interface AccessTokenVerifierOptions {
   readonly clock?: () => number;
 }
 
-const CLAIM_SET: ReadonlySet<string> = new Set(CLAIM_NAMES);
 const fatalUtf8 = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true });
 
 const FAILURES = new Map<AccessTokenFailure, VerifyAccessTokenResult>(
@@ -168,8 +167,9 @@ export function createAccessTokenVerifier(
     if (!Object.hasOwn(payload, "v")) return fail("malformed");
     if (payload.v !== TOKEN_VERSION) return fail("bad_version");
 
-    // Version 1 has exactly the fixed claim list; picture alone may be absent.
-    for (const member of Object.keys(payload)) if (!CLAIM_SET.has(member)) return fail("malformed");
+    // Every version 1 claim is required but picture. A member outside that list is ignored, as RFC 7519 section 4
+    // has it, so a newer issuer can add a claim without a new v (REQ-0125, ARC-0070); it is never read and never
+    // returned, since the claims below are built from the known names alone.
     const sub = own(payload, "sub");
     const sid = own(payload, "sid");
     const iat = own(payload, "iat");

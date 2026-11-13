@@ -292,7 +292,7 @@ describe("TST-0003: the table of bad tokens", () => {
     expect(performance.now() - started).toBeLessThan(50);
   });
 
-  it("returns malformed for a validly signed token whose claims are missing, extra or of the wrong type", async () => {
+  it("returns malformed for a validly signed token whose claims are missing or of the wrong type", async () => {
     const without = (name: string): Record<string, unknown> => {
       const body = claims();
       delete body[name];
@@ -326,10 +326,15 @@ describe("TST-0003: the table of bad tokens", () => {
       claims({ picture: null }),
       claims({ picture: "http://avatars.example.com/u/1" }),
       claims({ picture: `https://e.example/${"a".repeat(512)}` }),
-      claims({ privateMetadata: { role: "admin" } }),
-      claims({ publicMetadata: {} }),
     ];
     for (const body of bodies) await expectFailure(await forge(goodHeader(), body), "malformed");
+  });
+
+  it("accepts a validly signed token with a claim outside the fixed list and leaves that claim out of claims", async () => {
+    for (const extra of [{ privateMetadata: { role: "admin" } }, { publicMetadata: {} }]) {
+      const body = claims();
+      expect(await verify(await forge(goodHeader(), { ...body, ...extra }))).toEqual({ ok: true, claims: body });
+    }
   });
 
   it("handles hostile JSON inside a validly signed token: deep nesting, overflowing numbers, __proto__, lone surrogates", async () => {
@@ -338,13 +343,17 @@ describe("TST-0003: the table of bad tokens", () => {
       body.replace(/"exp":\d+/, '"exp":1e400'),
       body.replace(/"iat":\d+/, '"iat":-1e400'),
       body.replace(/"nbf":\d+/, '"nbf":18000000000000000000'),
-      body.replace(/^\{/, '{"__proto__":{"admin":true},'),
       body.replace(/"sub":"[^"]*"/, '"sub":"\\ud800"'),
       body.replace(/"name":"[^"]*"/, '"name":"a\\udc00b"'),
       `{"iss":${"[".repeat(400)}${"]".repeat(400)}}`,
       `${'{"a":'.repeat(400)}1${"}".repeat(400)}`,
     ];
     for (const text of raw) await expectFailure(await forge(goodHeader(), text), "malformed");
+    // A __proto__ member in the payload is an unknown claim: ignored, absent from claims, and no prototype changes.
+    const proto = await verify(await forge(goodHeader(), body.replace(/^\{/, '{"__proto__":{"admin":true},')));
+    expect(proto).toEqual({ ok: true, claims: JSON.parse(body) });
+    expect(proto.ok && Object.getPrototypeOf(proto.claims)).toBe(Object.prototype);
+    expect(proto.ok && (proto.claims as unknown as Record<string, unknown>).admin).toBeUndefined();
     // A __proto__ member in the header is an ordinary ignored member; it neither supplies alg nor kid.
     await expectFailure(await forge('{"__proto__":{"alg":"ES256","kid":"x"}}', claims()), "unsupported_alg");
     // Deep nesting in the header is refused or ignored without a throw.

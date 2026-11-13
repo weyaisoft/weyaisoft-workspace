@@ -14,6 +14,8 @@ Sign-in uses three long-lived cookies, all first-party to your app, and one shor
 | uat | `__Host-evo_uat` | `{signedInSeconds}.{sessionId}`, or `0` when signed out. Says whether a session exists, so a page knows to try the handshake. | Yes | `/` |
 | Sign-in (sealed) | `__Host-evo_oauth` | The sign-in attempt in progress (its state, PKCE verifier and OpenID Connect nonce among it), sealed with a key derived from `EVO_AUTH_SECRET`. Lives 600 seconds and is cleared when the sign-in finishes. | No | `/` |
 
+An access token is verified with the public keys alone: the ES256 signature, then `iss`, `aud`, `v`, the type and limits of every other claim, and `nbf` and `exp`. A claim the verifier does not know is ignored and never returned to your code, and every claim it knows is checked as before, so a newer server can add a claim without older apps refusing its tokens.
+
 The refresh cookie's path keeps it off page routes, so only the auth endpoints ever see it. The server never returns a refresh value to a page.
 
 A page request with an expired access token and a `uat` that names a session gets a 307 to `{basePath}/handshake`. The handshake rotates the refresh token, sets the cookies and sends the browser back once. A browser that is prefetching is refused, so a prefetch never rotates a token. A loop guard ends a repeated handshake signed out.

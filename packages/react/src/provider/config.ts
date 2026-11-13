@@ -8,7 +8,6 @@
 import { type HeldToken, decodeAccessToken } from "./token.js";
 import type { PublicConfig, PublicProvider } from "./types.js";
 
-const KEYS: readonly string[] = ["basePath", "signInUrl", "afterSignOutUrl", "uatCookieName", "loopGuardParam", "providers"];
 const BASE_PATH = /^(\/[A-Za-z0-9._~-]+)+$/;
 const UAT_NAME = /^(__Host-)?[a-z0-9]+_uat$/;
 const MARKER = /^[a-z0-9]+_hs$/;
@@ -54,7 +53,6 @@ function checkProviders(value: unknown): readonly PublicProvider[] {
     value.map((entry: unknown, index): PublicProvider => {
       const field = `providers[${index}]`;
       if (!isRecord(entry)) refuse(field, "must be an object { id, label }");
-      for (const key of Object.keys(entry)) if (key !== "id" && key !== "label") refuse(`${field}.${key}`, "is not a provider field");
       if (typeof entry.id !== "string" || !PROVIDER_ID.test(entry.id)) refuse(`${field}.id`, "must be a provider id of lowercase letters, digits and single hyphens");
       if (typeof entry.label !== "string" || entry.label === "" || hasControl(entry.label)) refuse(`${field}.label`, "must be non-empty text");
       return Object.freeze({ id: entry.id, label: entry.label });
@@ -62,10 +60,13 @@ function checkProviders(value: unknown): readonly PublicProvider[] {
   );
 }
 
-/** Checks the publicConfig prop and returns a frozen copy, refusing any missing, extra or malformed field. */
+/**
+ * Checks the publicConfig prop and returns a frozen copy of its known fields, refusing any missing or malformed one.
+ * A field this package does not know, at the top level or in a provider entry, is ignored and left out of the copy,
+ * so a newer server's publicConfig still works with an older package (REQ-0125, ARC-0070).
+ */
 export function checkPublicConfig(value: unknown): PublicConfig {
   if (!isRecord(value)) throw new TypeError("AuthProvider: publicConfig must be an object");
-  for (const key of Object.keys(value)) if (!KEYS.includes(key)) refuse(key, "is not a public config field");
   const { basePath, signInUrl, afterSignOutUrl, uatCookieName, loopGuardParam } = value;
   if (!isBasePath(basePath)) refuse("basePath", "must be one or more /segments with no trailing /, as the server config has it");
   if (!isTarget(signInUrl)) refuse("signInUrl", "must be a path on this site or an absolute http or https URL");
