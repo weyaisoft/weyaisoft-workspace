@@ -34,6 +34,7 @@ function parseUrl(value: string): URL | undefined {
  *   when it is not the default; nothing after the origin;
  * - https://*.<domain>, where the star is the whole first label and the only star, with no port and nothing after;
  * - exactly http://localhost or http://127.0.0.1, which match that host over http on any port.
+ * A host ending in a dot is refused in every form, so each origin has one spelling (review 12 section 10).
  */
 export function parseClientEntry(entry: unknown): ClientEntry | undefined {
   if (typeof entry !== "string") return undefined;
@@ -48,11 +49,12 @@ export function parseClientEntry(entry: unknown): ClientEntry | undefined {
     const sample = `https://a.${domain}`;
     const url = parseUrl(sample);
     if (url === undefined || url.origin !== sample || url.port !== "" || url.hostname !== `a.${domain}`) return undefined;
+    if (domain.endsWith(".")) return undefined;
     return { kind: "wildcard", domain };
   }
   if (entry.includes("*")) return undefined;
   const url = parseUrl(entry);
-  if (url === undefined || url.origin !== entry) return undefined;
+  if (url === undefined || url.origin !== entry || url.hostname.endsWith(".")) return undefined;
   if (url.protocol === "https:") return { kind: "exact", origin: entry };
   if (url.protocol === "http:" && LOOPBACK_HOSTS.has(url.hostname)) return { kind: "exact", origin: entry };
   return undefined;
@@ -122,7 +124,8 @@ const ACCEPT: ClientCheck = Object.freeze({ ok: true });
 /**
  * The client rule (ARC-0050): decides an authorize or token request's client_id and redirect_uri. client_id must be a
  * bare origin, equal to the origin the URL parser gives for it (no path, query, fragment, user information or default
- * port), https unless its host is localhost or 127.0.0.1, never the hub's own origin (the origin of publicUrl), whatever
+ * port) and whose host does not end in a dot (one spelling per origin, so the own-origin and list checks stay exact),
+ * https unless its host is localhost or 127.0.0.1, never the hub's own origin (the origin of publicUrl), whatever
  * hub.allowedClients says, and matched by an entry of hub.allowedClients. redirect_uri must be at most 2,048 visible
  * ASCII characters and parse as an absolute URL with no fragment and no user information, whose origin equals client_id.
  * With hub.enabled false every client is refused. A config validateConfig did not return is a fault of the calling
@@ -134,7 +137,7 @@ export function checkClient(config: AuthConfig, clientId: unknown, redirectUri: 
 
   if (typeof clientId !== "string") return REFUSE_CLIENT;
   const client = parseUrl(clientId);
-  if (client === undefined || client.origin !== clientId) return REFUSE_CLIENT;
+  if (client === undefined || client.origin !== clientId || client.hostname.endsWith(".")) return REFUSE_CLIENT;
   if (client.protocol !== "https:" && !(client.protocol === "http:" && LOOPBACK_HOSTS.has(client.hostname))) return REFUSE_CLIENT;
   if (clientId === new URL(config.publicUrl).origin) return REFUSE_CLIENT;
   const listed = config.hub.allowedClients.some((text) => {

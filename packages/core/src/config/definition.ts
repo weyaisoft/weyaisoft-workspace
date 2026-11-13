@@ -69,7 +69,7 @@ export interface SettingDefinition {
 }
 
 /**
- * The nine rate-limit buckets and their defaults (ARC-0011, REQ-0019). Each name is the setting
+ * The eleven rate-limit buckets and their defaults (ARC-0011, REQ-0019, ARC-0051). Each name is the setting
  * rateLimits.<name>.{limit, windowSeconds} and the prefix of the bucket's storage keys.
  */
 export interface RateLimitBucketDefinition {
@@ -133,6 +133,18 @@ export const RATE_LIMIT_BUCKETS = Object.freeze([
     limit: 30,
     windowSeconds: 600,
     doc: "Admin POST routes under `{basePath}/admin/` (ban, unban, delete, session revoke, revoke all) per session, counted once the caller has passed the admin check.",
+  }),
+  Object.freeze({
+    bucket: "authorize",
+    limit: 20,
+    windowSeconds: 600,
+    doc: "Refused requests to the hub's `GET {basePath}/oidc/authorize` per client address, in hub mode only. Only a refusal counts, so a sign-in through the hub never does.",
+  }),
+  Object.freeze({
+    bucket: "token",
+    limit: 20,
+    windowSeconds: 600,
+    doc: "Refused requests to the hub's `POST {basePath}/oidc/token` per client address, in hub mode only. Only a refusal counts, so a code exchanged correctly never does.",
   }),
 ] as const satisfies readonly RateLimitBucketDefinition[]);
 
@@ -379,8 +391,8 @@ const SETTING_LIST: readonly SettingDefinition[] = [
     default: false,
     defaultText: "false",
     limitsText:
-      "true or false; true needs exactly one provider in providers and an appId that is not a URL origin, such as my-hub",
-    doc: "Hub mode: this deployment also becomes a small OpenID provider that other Evo Auth apps sign in through, so each sign-in provider is set up once. Off by default, and with it off nothing changes. With it on, `appId` must be set to a name that is not a URL origin, so the hub's own access tokens and the id_tokens it gives apps never share an audience, and `providers` must list exactly one provider until the hub's sign-in chooser page exists.",
+      "true or false; true needs exactly one provider in providers, an appId that is not a URL origin, such as my-hub, and a publicUrl whose host does not end in a dot",
+    doc: "Hub mode: this deployment also becomes a small OpenID provider that other Evo Auth apps sign in through, so each sign-in provider is set up once. Off by default, and with it off nothing changes. With it on, `appId` must be set to a name that is not a URL origin, so the hub's own access tokens and the id_tokens it gives apps never share an audience, `providers` must list exactly one provider until the hub's sign-in chooser page exists, and the host of `publicUrl` must not end in a dot, so the hub's own origin has one spelling. It adds the routes `GET {basePath}/oidc/authorize`, `POST {basePath}/oidc/token` and `GET {basePath}/.well-known/openid-configuration`.",
     sources: ["ARC-0050", "REQ-0105", "REQ-0112"],
   },
   {
@@ -391,8 +403,8 @@ const SETTING_LIST: readonly SettingDefinition[] = [
     derivedDefault: "emptyList",
     defaultText: "[] (no site may use the hub)",
     limitsText:
-      "a list of entries, each an exact https origin (scheme, host and port only, written as a URL parser writes it back), an exact http origin on localhost or 127.0.0.1, https://*.<parent> where <parent> is the host of publicUrl without its first label, publicUrl is https and <parent> has two labels or more, and the star stands for exactly one label (no port), or exactly http://localhost or http://127.0.0.1, which match that host on any port",
-    doc: "The sites that may sign in through the hub, by origin. An app's client id is its own origin, so an app needs no registration at the hub; the hub accepts a sign-in request only from a client listed here, and never from its own origin, whatever the list says. A wildcard may cover only the hub's own parent domain: for a hub at `https://auth.example.com`, `https://*.example.com` is accepted and matches `https://notes.example.com`, and every other site is listed as an exact origin. Empty by default, which refuses every site: without the list any site could use the hub's provider apps to sign people in and receive their identity. Read only when `hub.enabled` is true.",
+      "a list of entries, each an exact https origin (scheme, host and port only, written as a URL parser writes it back, with no dot at the end of the host), an exact http origin on localhost or 127.0.0.1, https://*.<parent> where <parent> is the host of publicUrl without its first label, publicUrl is https and <parent> has two labels or more, and the star stands for exactly one label (no port), or exactly http://localhost or http://127.0.0.1, which match that host on any port",
+    doc: "The sites that may sign in through the hub, by origin. An app's client id is its own origin, so an app needs no registration at the hub; the hub accepts a sign-in request only from a client listed here, and never from its own origin, whatever the list says. A wildcard may cover only the hub's own parent domain: for a hub at `https://auth.example.com`, `https://*.example.com` is accepted and matches `https://notes.example.com`, and every other site is listed as an exact origin. Use a wildcard only for a domain you own: on a shared hosting name, such as a hub at `https://my-hub.vercel.app` listing `https://*.vercel.app`, it lets every app anyone hosts there sign in through the hub, and `evo-auth check` warns about every wildcard. Empty by default, which refuses every site: without the list any site could use the hub's provider apps to sign people in and receive their identity. Read only when `hub.enabled` is true.",
     sources: ["ARC-0050", "REQ-0106", "REQ-0112"],
   },
   {

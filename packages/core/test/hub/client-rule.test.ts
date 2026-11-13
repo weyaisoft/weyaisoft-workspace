@@ -166,3 +166,25 @@ describe("TST-0098: checkClient, the redirect_uri", () => {
     }
   });
 });
+
+describe("one spelling per origin: a client_id whose host ends in a dot (review 12 section 10)", () => {
+  it("is refused, whether an exact entry or a wildcard would otherwise cover it", () => {
+    expect(answer(listed, "https://app.example.com.", "https://app.example.com./cb")).toEqual(REFUSED_CLIENT);
+    expect(answer(listed, "https://notes.example.org.", "https://notes.example.org./cb")).toEqual(REFUSED_CLIENT);
+    expect(answer(listed, "http://localhost.:3000", "http://localhost.:3000/cb")).toEqual(REFUSED_CLIENT);
+  });
+
+  it("keeps the hub's own origin refused: a publicUrl of https://auth.example.com./auth is refused, so the undotted origin can never pass under https://*.example.com", () => {
+    expect(() =>
+      validateConfig({ publicUrl: "https://auth.example.com./auth", appId: "evo-hub", hub: { enabled: true, allowedClients: ["https://*.example.com"] }, providers: [github()] }),
+    ).toThrow(/publicUrl/);
+    const undotted = validateConfig({
+      publicUrl: "https://auth.example.com/auth",
+      appId: "evo-hub",
+      hub: { enabled: true, allowedClients: ["https://*.example.com"] },
+      providers: [github()],
+    });
+    expect(answer(undotted, "https://auth.example.com")).toEqual(REFUSED_CLIENT);
+    expect(answer(undotted, "https://notes.example.com")).toEqual(ACCEPTED);
+  });
+});

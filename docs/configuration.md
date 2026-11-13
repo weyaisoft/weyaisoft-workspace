@@ -94,13 +94,25 @@ A provider's id is a lower-case letter followed by 1 to 31 lower-case letters or
 
 Hub mode makes one Evo Auth deployment a shared sign-in server: a small OpenID provider that your other Evo Auth apps sign in through, so each sign-in provider is set up once, at the hub. Two settings control it, and both are off or empty by default; with `hub.enabled` unset or `false`, nothing about a deployment changes.
 
-- `hub.enabled` switches hub mode on. While it is `true`, `providers` must list exactly one provider, and `appId` must be set to a name that is not a URL origin, such as `my-hub`. `appId` is the audience of the hub's own access tokens and defaults to the origin of `publicUrl`; the id_tokens the hub gives apps carry the app's origin as their audience, and refusing an origin as `appId` keeps the two audiences from ever meeting.
+- `hub.enabled` switches hub mode on. While it is `true`, `providers` must list exactly one provider, and `appId` must be set to a name that is not a URL origin, such as `my-hub`. `appId` is the audience of the hub's own access tokens and defaults to the origin of `publicUrl`; the id_tokens the hub gives apps carry the app's origin as their audience, and refusing an origin as `appId` keeps the two audiences from ever meeting. The host of `publicUrl` must not end in a dot (`https://auth.example.com./auth`), so the hub's own origin has one spelling.
 - `hub.allowedClients` lists the sites that may sign in through the hub. An app needs no registration at the hub: its client id is its own origin. The list is **empty by default, which refuses every site**. Each entry is one of:
-  - an exact origin, such as `https://app.example.com`, written as a URL parser writes it back (lower case, no default port, no path or trailing `/`); plain `http` only on `localhost` or `127.0.0.1`;
+  - an exact origin, such as `https://app.example.com`, written as a URL parser writes it back (lower case, no default port, no path or trailing `/`, no dot at the end of the host); plain `http` only on `localhost` or `127.0.0.1`;
   - a wildcard over the hub's own parent domain only: for a hub at `https://auth.example.com`, `https://*.example.com`, where the star stands for exactly one label, so it matches `https://notes.example.com`, and not `https://example.com` or `https://a.b.example.com`; it takes no port. A wildcard over any other domain is refused (`https://*.com`, `https://*.co.uk`, `https://*.convex.site`), and so is every wildcard for a hub that is not https, sits on an IP address or a single-label host, or whose parent would be a single label (a hub at `example.com`): list such sites as exact origins;
   - exactly `http://localhost` or `http://127.0.0.1`, which match that host over `http` on any port.
 
-  Any other entry is refused at start-up, naming `hub.allowedClients` and its position. Whatever the list says, the hub never accepts its own origin, the origin of `publicUrl`, as a client.
+  Any other entry is refused at start-up, naming `hub.allowedClients` and its position. Whatever the list says, the hub never accepts its own origin, the origin of `publicUrl`, as a client, nor a client id whose host ends in a dot.
+
+  **Use a wildcard only for a domain you own.** The wildcard rule cannot tell `auth.example.com` from a hub on a shared hosting name: a hub at `https://my-hub.vercel.app` may list `https://*.vercel.app`, and then every app anyone hosts there can sign people in through your hub (`myhub.co.uk` with `https://*.co.uk` is the same case). `evo-auth check` prints a warning for every wildcard in the list, naming the domain it covers; it is a warning, not a problem, and does not change the exit code.
+
+With hub mode on, three routes join the table, and with it off they are missing routes like any other path:
+
+| Method and path | Purpose |
+| --- | --- |
+| `GET {basePath}/oidc/authorize` | An app sends the person here to sign in. A request from a site the list does not allow, or with a `redirect_uri` off that site's origin, is refused on the hub's own sign-in page (`signInUrl`) with `error=invalid_request`, never sent back to the site. With the site allowed, other mistakes go back to its `redirect_uri` with `error=invalid_request`. A person not signed in to the hub signs in with the hub's provider first; one already signed in gets a code at once. `prompt=login` or `max_age=0` makes them confirm with the provider again first. |
+| `POST {basePath}/oidc/token` | The app's server exchanges the one-time code for an id_token. It is called without an `Origin` header; one that is not the app's own origin is refused. |
+| `GET {basePath}/.well-known/openid-configuration` | The hub's discovery document, which `evo-auth check` in an app compares with `evoHub()`. |
+
+Each refused request to the first two counts toward the `authorize` or `token` bucket of the client address (`rateLimits.authorize` and `rateLimits.token`, 20 in 600 seconds by default); a sign-in that succeeds never counts. Every answer on the three paths carries `Content-Security-Policy: frame-ancestors 'none'`.
 
 ```ts
 export const authConfig = validateConfig({

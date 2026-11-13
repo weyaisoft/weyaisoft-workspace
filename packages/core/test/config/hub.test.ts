@@ -54,6 +54,8 @@ describe("TST-0098: hub.allowedClients", () => {
     ["user information", `https://zq-user@app.${SENTINEL}`],
     ["a star in front of a host", `*${SENTINEL}`],
     ["not a URL", "zq-sentinel-not-a-url"],
+    ["an exact origin whose host ends in a dot", `https://app.${SENTINEL}.`],
+    ["an exact loopback origin whose host ends in a dot", "http://localhost.:3000"],
   ];
 
   for (const [what, entry] of BAD) {
@@ -95,6 +97,11 @@ describe("TST-0098: a wildcard covers only the hub's own parent domain", () => {
   it("refuses https://*.com for a hub at https://auth.example.com", () => wildcardRefused("https://*.com"));
   it("refuses https://*.co.uk for a hub at https://auth.example.com", () => wildcardRefused("https://*.co.uk"));
   it("refuses https://*.convex.site for a hub at https://auth.example.com", () => wildcardRefused("https://*.convex.site"));
+  it("refuses https://*.example.com. (a trailing dot) for a hub at https://auth.example.com", () => {
+    const error = refusal(base({ enabled: true, allowedClients: ["https://app.example.com", "https://*.example.com."] }));
+    expect(error.issues.map((issue) => issue.setting)).toEqual(["hub.allowedClients[1]"]);
+    expect(exposedText(error)).not.toContain("https://*.example.com.");
+  });
   it("refuses https://*.other.example for a hub at https://auth.example.com", () => wildcardRefused("https://*.other.example"));
   it("refuses a wildcard over a deeper or a higher domain than the parent", () => {
     wildcardRefused("https://*.auth.example.com");
@@ -166,5 +173,17 @@ describe("TST-0098: hub.enabled", () => {
 
   it("refuses a hub.enabled that is not a boolean", () => {
     expect(refusal(base({ enabled: "true" })).issues.map((issue) => issue.setting)).toEqual(["hub.enabled"]);
+  });
+});
+
+describe("one spelling per origin: a publicUrl whose host ends in a dot (review 12 section 10)", () => {
+  it("is refused in hub mode, naming publicUrl and never its value", () => {
+    const error = refusal(base({ enabled: true, allowedClients: ["https://*.example.com"] }, { publicUrl: "https://auth.example.com./auth" }));
+    expect(error.issues).toEqual([{ setting: "publicUrl", problem: expect.stringContaining("must not have a host ending in a dot while hub.enabled is true") }]);
+    expect(exposedText(error)).not.toContain("auth.example.com.");
+  });
+
+  it("stays accepted with hub mode off, as before", () => {
+    expect(validateConfig(base({ enabled: false }, { publicUrl: "https://auth.example.com./auth" })).publicUrl).toBe("https://auth.example.com./auth");
   });
 });

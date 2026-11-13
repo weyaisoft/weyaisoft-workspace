@@ -38,6 +38,10 @@ const EXPECTED_SETTINGS = [
   "rateLimits.admin_read.windowSeconds",
   "rateLimits.admin_write.limit",
   "rateLimits.admin_write.windowSeconds",
+  "rateLimits.authorize.limit",
+  "rateLimits.authorize.windowSeconds",
+  "rateLimits.token.limit",
+  "rateLimits.token.windowSeconds",
   "authEvents.retentionSeconds",
   "admins.userIds",
   "hub.enabled",
@@ -45,7 +49,7 @@ const EXPECTED_SETTINGS = [
   "providers",
 ];
 
-/** The nine rate-limit buckets with their defaults: [name, limit, windowSeconds]. */
+/** The eleven rate-limit buckets with their defaults: [name, limit, windowSeconds]. */
 const EXPECTED_BUCKETS: readonly (readonly [string, number, number])[] = [
   ["redirect_fallback_site", 100, 600],
   ["redirect_fallback", 1, 600],
@@ -56,6 +60,8 @@ const EXPECTED_BUCKETS: readonly (readonly [string, number, number])[] = [
   ["self_service", 30, 600],
   ["admin_read", 300, 600],
   ["admin_write", 30, 600],
+  ["authorize", 20, 600],
+  ["token", 20, 600],
 ];
 
 const EXPECTED_ENV = [
@@ -105,7 +111,7 @@ describe("configuration definition", () => {
     expect(by.get("authEvents.retentionSeconds")).toMatchObject({ default: 7_776_000, min: 86_400, max: 34_560_000 });
   });
 
-  it("names the nine rate-limit buckets with their defaults and limits", () => {
+  it("names the eleven rate-limit buckets with their defaults and limits", () => {
     const by = new Map(SETTINGS.map((s) => [s.name, s]));
     expect(RATE_LIMIT_BUCKETS.map((b) => [b.bucket, b.limit, b.windowSeconds])).toEqual(EXPECTED_BUCKETS);
     for (const [bucket, limit, windowSeconds] of EXPECTED_BUCKETS) {
@@ -121,7 +127,7 @@ describe("configuration definition", () => {
 
   it("makes every seconds setting a whole number with a range", () => {
     const seconds = SETTINGS.filter((s) => s.name.endsWith("Seconds"));
-    expect(seconds.length).toBe(15);
+    expect(seconds.length).toBe(17);
     for (const s of seconds) {
       expect(s.type, s.name).toBe("integer");
       expect(s.min, s.name).toBeTypeOf("number");

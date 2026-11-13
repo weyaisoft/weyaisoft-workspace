@@ -20,6 +20,11 @@
 // check asks no EVO_AUTH_{ID}_* variable, prints the origin the hub must list in hub.allowedClients (this app's
 // own) and says no client secret is needed; it names no callback URL to register, since the hub has no registration.
 //
+// On the hub's own deployment, check prints one warning for each wildcard in hub.allowedClients, naming the domain it
+// covers: a wildcard is for a domain the operator owns, and on a shared hosting name it would let every app on that
+// host sign in through the hub (review 12 section 10). A warning is a note: it is not a problem and leaves the exit
+// code as it was.
+//
 // The env file is read, never written. Its variables are the only environment check reads; the running process's own
 // environment is not consulted, so the report describes the file the deployments are set from.
 
@@ -34,6 +39,7 @@ import { CONFIG_FILE } from "./templates.js";
 import { CLIENT_ADDRESS_MODES, type ClientAddressMode } from "../address/index.js";
 import { ENV_VARIABLES, PROVIDER_ID_PATTERN, providerCredentialNames } from "../config/definition.js";
 import { type AuthConfig, checkConfig } from "../config/validate.js";
+import { parseClientEntry } from "../hub/clients.js";
 import { type Es256PrivateJwk, importSigningKey, importVerifyKey, jwkThumbprintSync, signEs256, verifyEs256 } from "../crypto/ecdsa.js";
 import { base64urlDecode } from "../crypto/encoding.js";
 import { KeysError, PUBLIC_KEYS_VARIABLE, type PublicKeySet, buildJwks, isKeyLive, loadSigningKey, publicSetOf } from "../keys/index.js";
@@ -452,6 +458,20 @@ export function whenRemoved(removeAfter: number): string {
   return `${date}T${two(at.getHours())}:${two(at.getMinutes())}:${two(at.getSeconds())}${zone}`;
 }
 
+/**
+ * One warning line for each wildcard entry of hub.allowedClients, naming its position and the domain it covers, in
+ * the list's order. The domain comes from the config, never from a variable.
+ */
+export function wildcardWarnings(config: AuthConfig): string[] {
+  return config.hub.allowedClients.flatMap((text, index) => {
+    const entry = parseClientEntry(text);
+    if (entry?.kind !== "wildcard") return [];
+    return [
+      `WARNING: hub.allowedClients[${index}] is a wildcard: every site at https://<name>.${entry.domain} may sign in through this hub. Use a wildcard only for a domain you own; a hub on a shared hosting name such as my-hub.vercel.app would otherwise let every app on that host sign in through it.`,
+    ];
+  });
+}
+
 /** The client-address mode the deployment runs in: proxy with a proxy secret, otherwise by host and cookie mode. */
 function addressMode(proxySecretSet: boolean, convex: boolean, devMode: boolean): ClientAddressMode | null {
   if (proxySecretSet) return PROXY_MODE;
@@ -610,6 +630,7 @@ export async function check(io: CliIo, args: readonly string[]): Promise<number>
 
   report.heading("Deployment");
   if (config !== null) {
+    for (const line of wildcardWarnings(config)) report.note(line);
     for (const provider of config.providers) {
       // The shared sign-in server has nothing to register: it accepts any callback on an origin it allows.
       if (isEvoHubProvider(provider)) continue;

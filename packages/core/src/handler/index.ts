@@ -9,9 +9,14 @@
 // routes' operations included when admins.userIds is not empty), which throws
 // a TypeError because it is a fault in the calling code, not a request; then, for everything after it, the cache
 // headers on whatever response leaves (Cache-Control: private, no-store and Vary: Cookie; the JWKS route sets its
-// own Cache-Control); the client address; the path; 404 or 405; the Origin check for every POST; then the route.
-// Storage is never touched before the route runs. Anything thrown after the wiring check is logged by event name and
-// answered unavailable, with nothing of the exception in the response.
+// own Cache-Control); the client address; the path; 404 or 405; the Origin check for every POST but the hub's token
+// route; then the route. Storage is never touched before the route runs. Anything thrown after the wiring check is
+// logged by event name and answered unavailable, with nothing of the exception in the response.
+//
+// In hub mode (ARC-0051) the table also holds the hub's three paths, and every response to a request on one of them,
+// whatever answered it, carries Content-Security-Policy: frame-ancestors 'none' and Referrer-Policy: no-referrer. The
+// hub's token route is called by an app's server, which sends no Origin, so it applies its own Origin rule (the
+// client's own origin, or none) after its body and client checks, instead of the allowedOrigins check.
 //
 // No decision here reads Sec-Fetch-Mode, Accept, Accept-Language or User-Agent; the handler itself reads only the
 // Origin header (and resolveClientAddress the proxy's two headers). Only Fetch types are used.
@@ -26,6 +31,7 @@ import type { AuthConfig } from "../config/index.js";
 import type { AuthCookieJar } from "../cookies/index.js";
 import { AuthError, renderAuthError } from "../errors/index.js";
 import { handshake } from "../handshake/index.js";
+import { HUB_PATHS, HUB_RESPONSE_HEADERS, HUB_STORAGE_OPERATIONS, type HubRouteContext, hubAuthorize, hubDiscovery, hubToken } from "../hub/index.js";
 import { JWKS_CACHE_CONTROL } from "../keys/index.js";
 import type { Logger } from "../log/index.js";
 import { callback, start } from "../oauth/index.js";
@@ -124,11 +130,12 @@ function readWiring(request: unknown, context: unknown, operations: readonly (ke
   return { storage: storage as Storage, context: context as AuthHandlerContext };
 }
 
-/** The response as it leaves: the same status, body and headers, with the cache headers set. */
-function withCacheHeaders(response: Response, cacheControl: string): Response {
+/** The response as it leaves: the same status, body and headers, with the cache headers and any extra headers set. */
+function withCacheHeaders(response: Response, cacheControl: string, extra: Readonly<Record<string, string>> | null): Response {
   const headers = new Headers(response.headers);
   headers.set("Cache-Control", cacheControl);
   headers.set("Vary", "Cookie");
+  for (const [name, value] of Object.entries(extra ?? {})) headers.set(name, value);
   return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
 }
 
@@ -143,9 +150,17 @@ export function createHandler(pieces: HandlerPieces): AuthHandler {
   const allowedOrigins: ReadonlySet<string> = new Set(config.allowedOrigins);
   // With no admins the admin paths are not in the table at all (ARC-0046): every method on them is not found.
   const adminRoutes = config.admins.userIds.length > 0;
-  const operations: readonly (keyof Storage)[] = adminRoutes
-    ? [...new Set<keyof Storage>([...HANDLER_STORAGE_OPERATIONS, ...ADMIN_STORAGE_OPERATIONS])]
-    : HANDLER_STORAGE_OPERATIONS;
+  // With hub mode off the hub's paths are not in the table either: every method on them is not found.
+  const hubRoutes = config.hub.enabled;
+  const operations: readonly (keyof Storage)[] = [
+    ...new Set<keyof Storage>([
+      ...HANDLER_STORAGE_OPERATIONS,
+      ...(adminRoutes ? ADMIN_STORAGE_OPERATIONS : []),
+      ...(hubRoutes ? HUB_STORAGE_OPERATIONS : []),
+    ]),
+  ];
+  // The full paths whose every response carries the hub's headers.
+  const hubPaths: ReadonlySet<string> = new Set(hubRoutes ? Object.values(HUB_PATHS).map((path) => `${config.basePath}${path}`) : []);
   // The responses that leave with the JWKS route's public Cache-Control; every other one is private, no-store.
   const publicResponses = new WeakSet<Response>();
 
@@ -167,14 +182,15 @@ export function createHandler(pieces: HandlerPieces): AuthHandler {
       return json(address.error);
     }
 
-    const match = matchPath(new URL(request.url), config.basePath, config.providers, adminRoutes);
+    const match = matchPath(new URL(request.url), config.basePath, config.providers, adminRoutes, hubRoutes);
     if (!match.found) return json(new AuthError("not_found"));
     const { route } = match;
     if (!route.methods.includes(request.method)) return json(new AuthError("method_not_allowed", { allow: route.methods }));
 
     // The CSRF defence (REQ-0017): before the body or any cookie is read and before any bucket. A repeated header
-    // reaches here joined into one value, which is never an exact listed origin.
-    if (request.method === "POST") {
+    // reaches here joined into one value, which is never an exact listed origin. The hub's token route is the one POST
+    // an app's server calls; it applies its own Origin rule (ARC-0051).
+    if (request.method === "POST" && route.name !== "hubToken") {
       const origin = request.headers.get("origin");
       if (origin === null || origin === "null" || !allowedOrigins.has(origin)) return json(new AuthError("origin_refused"));
     }
@@ -198,6 +214,7 @@ export function createHandler(pieces: HandlerPieces): AuthHandler {
     const selfService = (): SelfServiceContext => ({ config, verifier: pieces.verifier, storage, cookies, addressHash, clock, logger });
     const refresh = (): RefreshRouteContext => ({ config, cookies, macKey, logger, storage, pipeline });
     const admin = (): AdminContext => ({ config, verifier: pieces.verifier, storage, clock, logger });
+    const hub = (): HubRouteContext => ({ config, secrets, storage, cookies, macKey, logger, clock, addressHash });
 
     switch (route.name) {
       case "start":
@@ -224,6 +241,12 @@ export function createHandler(pieces: HandlerPieces): AuthHandler {
         return handleUnlinkAccount(request, selfService());
       case "link":
         return handleLinkStart(request, { ...selfService(), provider: provider as OAuth2Provider, secrets, flowKey, cookies });
+      case "hubAuthorize":
+        return hubAuthorize(request, hub());
+      case "hubToken":
+        return hubToken(request, hub());
+      case "hubDiscovery":
+        return hubDiscovery(config);
       case "jwks": {
         const response = new Response(pieces.jwks, { status: 200, headers: { "Content-Type": "application/json" } });
         publicResponses.add(response);
@@ -245,6 +268,7 @@ export function createHandler(pieces: HandlerPieces): AuthHandler {
       logger("handler.failed", "unavailable");
       response = json(new AuthError("unavailable"));
     }
-    return withCacheHeaders(response, publicResponses.has(response) ? JWKS_CACHE_CONTROL : PRIVATE_NO_STORE);
+    const extra = hubPaths.has(new URL(request.url).pathname) ? HUB_RESPONSE_HEADERS : null;
+    return withCacheHeaders(response, publicResponses.has(response) ? JWKS_CACHE_CONTROL : PRIVATE_NO_STORE, extra);
   }
 }
