@@ -320,3 +320,30 @@ The passkey mockups (`PRD/mockups/REQ-0133.html`, `REQ-0135.html`, `REQ-0136.htm
 4. **A passkey is offered for every reverified action alike; none is provider-only.** Removing a passkey, deleting the account, disconnecting an account and the admin's ban, unban and delete all go through the one reverify flow that stamps `lastVerifiedAt`. A passkey with user verification is the strongest reverification the product has, stronger than Google's or GitHub's account picker, so refusing it anywhere would weaken that action. Removing a passkey after confirming with that same passkey is fine, because it proves the user holds it. Confidence: 90%.
 
 Author's rating: complexity trivial, confidence 86%. Author's recommendation: `excludeCredentials` in the add options is the one new requirement here; without it the "already has a passkey" message can never appear.
+
+## 9. Rulings after passkey storage was built (2026-11-13)
+
+The developer of passkey storage (IMP-0086 stage 1) made choices where the design left room, and the organisation mockups raised two points. The lead gave a default for each of twelve points; the author's reply, as given: eleven stand, and point 1 is corrected.
+
+**Passkey storage**
+
+1. **The counter rule is corrected.** Section 3's rule ("refuse only when both counters are non-zero") was weaker than WebAuthn Level 3 section 7.2, which says: "If authData.signCount is nonzero or credentialRecord.signCount is nonzero", a value "less than or equal to" the stored one is "a signal, but not proof, that the authenticator may be cloned". The rule: once the stored counter is non-zero, any returned value that is not greater is refused, a returned 0 included, and logged as `passkey.counter_regressed`. Synced passkeys, which report 0 every time, pass. The stored value is the highest seen. Confidence: 80%; the author knows of no normal authenticator that drops from a non-zero counter back to 0, and on security the stricter side is taken.
+2. **The user handle.** Sign-in refuses a response with no user handle. Reverify accepts a missing one and checks it when present; the passkey must be the session user's either way. It matches section 7.2: when the user is identified first, a present handle must equal theirs; when they are not, the handle must be present. Confidence: 90%.
+3. **A passkey name with a control character is refused by name, not cleaned.** This replaces section 8 ruling 3's "control characters removed": telling the user is better than silently changing what they typed. Confidence: 85%.
+4. **Removing a passkey does not use up the reverification**, as unlinking an account does not; adding one does. Confidence: 85%.
+5. **Renaming a passkey records no auth event and fires no webhook.** The name is not in the webhook payload, and auth events are for security changes. Confidence: 85%.
+6. **`rpId` has no public-suffix check.** When set it must equal publicUrl's hostname or be a parent domain of it with at least two labels, and never when the host is an IP address. A wrong value fails safe, because the browser refuses the ceremony; the docs say so. Confidence: 85%.
+7. **At most 20 passkeys per user**, refused at add with a plain message. Confidence: 85%.
+8. **The verify endpoint compares the credential id with the browser's own copy** and refuses a mismatch, plus two more checks at registration that section 7.1 says the server should fail the ceremony on: a credential id longer than 1023 bytes, and a credential id already registered for any user, which gets the plain refusal and not a storage error from the unique index. Confidence: 90%.
+
+**Organisations**
+
+9. **`GET /organizations` answers `{ organizations, canCreate }`**, computed on the server for the caller, so the switcher can leave out "Create organisation" when `organizations.creation` is `"admins"` and the person is not an app admin. Nothing about it goes in publicConfig, and the create endpoint still enforces the rule itself. Confidence: 90%.
+10. **The mockups' presentation is confirmed**: the organisation page reached from the switcher as "Manage", creating as a dialog, and tabs for Members, Invitations and Settings. Nothing in the design depends on the shape. Endpoints take the organisation id in the body, so "Manage" works for any organisation the person belongs to, not only the active one. Confidence: 90%.
+
+**Order**
+
+11. **The hub chooser's passkey link (section 7 ruling 1) goes into the passkey React task** (section 5 step 7), with `packages/core/src/hub/**` in its paths and the stricter review on the hub part. It carries the rule that the chooser shows whenever there is more than one way in. Confidence: 85%.
+12. **Organisation storage (step 8) starts as soon as passkey storage is merged, in parallel with the passkey endpoints**, provided the endpoints change no schema and leave `records.ts` alone. If they turn out to need either, that is merged first and organisation storage branches after it. Confidence: 85%.
+
+Author's rating: complexity low, confidence 85%. Author's source: WebAuthn Level 3 (w3.org/TR/webauthn-3), sections 7.1 and 7.2.
