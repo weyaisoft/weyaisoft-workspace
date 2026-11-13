@@ -176,3 +176,20 @@ A spike ran `node:sqlite` on the installed Node 26.3.0 (bundled SQLite 3.53.1). 
 **Busy past `busy_timeout` (errcode 5):** core's existing `unavailable` 503, with `Retry-After: 1`, logged by event name. Author's confidence: 92%.
 
 Lead's note: the contract case of point C is its own small task ahead of T1 (it changes the shared contract suite and both existing adapters' runs), so the build order is that task, then T1 to T8.
+
+## 18. Rulings after the records pass read the source (2026-11-13)
+
+Records pass 20 found four places where sections 7 and 17 and the merged code disagree. The author ruled on each. Where a ruling here differs from sections 7 or 17, this section wins.
+
+1. **Which changes send `user.updated`: one rule.** An internal webhook slot in core fires on every operation that writes a user's row or accounts, except creation and deletion, which have their own events. So ban, unban, link and unlink each send `user.updated`. The app's own `onUserUpdated` keeps its narrower rule (ARC-0013: ban and unban do not fire it; link and unlink fire no hook), so nothing changes on Convex and the existing test of that rule still holds. Reason: a receiver keeping a copy needs every change, and one rule avoids a growing list of exceptions. Author's confidence: 90%.
+2. **A busy database answers plain `unavailable`, with no core change.** Section 17's "`Retry-After: 1`" was the author's mistake: core allows `Retry-After` only on `rate_limited`. A writer that waits past `busy_timeout` (errcode 5) is answered like any other storage throw, logged as `handler.failed`. It only happens when a command-line write overlaps a request, which is rare and not worth a special case. Author's confidence: 93%.
+3. **The export check** allows exactly `verifyWebhook` and `WebhookError`, and still refuses any other name matching `/webhook/i`. Author's confidence: 96%.
+4. **Link and unlink** are covered by point 1's rule: they write the accounts, so they send `user.updated`, and a receiver's copy of the email does not go stale. Author's confidence: 90%.
+
+**The records pass's choices** are all accepted: a webhook endpoint id follows the provider id pattern and is upper-cased in its variable names; an http webhook URL is allowed for `localhost`, `127.0.0.1` and `[::1]` only; webhook secrets are read from the environment by the server package; `trustedProxies` holds exact IP addresses; `handler(request, { remoteAddress }?)` lets an app that mounts the handler pass the peer address; command-line commands open the database with the same server options; `createSqliteStorage` takes no storage settings or hooks, and `createServer` supplies them per operation. Three refinements:
+
+- `trustedProxies` entries and the peer address are compared as normalised IP literals, so `::ffff:127.0.0.1` and `127.0.0.1` cannot disagree.
+- `verifyWebhook` checks the signature over the raw body bytes before parsing, and returns the parsed event only after that passes.
+- Command-line writes create the delivery rows but never deliver them. The running server's runner sends them, so the lease rule stays the only way delivery happens.
+
+The author's advice for the webhook task: one test where ban, unban, link and unlink each produce exactly one `user.updated` delivery while the app's `onUserUpdated` stays silent for ban and unban.
