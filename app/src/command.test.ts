@@ -104,7 +104,7 @@ test('a command naming effects saves its change set and its requests together, w
   const notify = { effect: 'notify', ports: { to: 'owner', message: 'cas.command.saved' } }
   // An effect on its own saves an empty change set, which its request is tied to.
   expect(await runCommand('notify to owner message cas.command.saved', store, 'en-GB', runtime)).toEqual({ saved: true, asked: ['notify'] })
-  const commands = () => fake.calls.filter(call => call.url.endsWith('/call/apply_command')).map(call => (call.body as string[]).slice(2))
+  const commands = () => fake.calls.filter(call => call.name === 'apply_command').map(call => [call.args!.profile, call.args!.requests])
   expect(commands()).toEqual([[PROFILE, JSON.stringify([notify])]])
   expect(fake.changeSets().map(c => [c.intent, c.set, c.reset]))
     .toEqual([['Command: notify to owner message cas.command.saved', [], []]])
@@ -134,11 +134,14 @@ test('a command naming effects saves its change set and its requests together, w
 })
 
 test('an effect request reply that is malformed, or another profile\'s, is refused', async () => {
-  const row = [1, PROFILE, 4, 'notify', '{"to":"owner","message":"cas.command.saved"}', 'awaiting', 1, 2, 0, '']
+  const row = { id: 1, profile: PROFILE, revision: 4, effect: 'notify', ports: '{"to":"owner","message":"cas.command.saved"}', state: 'awaiting',
+    made_ms: 1, expires_ms: 2, ended_ms: 0, reason: '' }
   const read = (rows: unknown) => loadEffectRequests(address, 0, fakeStore({ image: cas, reply: { effect_requests: { body: JSON.stringify(rows) } } }).fetch)
   expect(await read([row])).toHaveLength(1)
-  for (const bad of [[{ ...row, 1: 'someone' }], [{ ...row, 5: 'approved' }], [{ ...row, 4: '{"to":3}' }], [{ ...row, 4: 'x' }], [row.slice(0, 9)]])
-    await expect(read(bad.map(r => Array.isArray(r) ? r : Object.values(r)))).rejects.toThrow('A store effect request is malformed.')
+  const { reason: _, ...unreasoned } = row
+  for (const bad of [{ ...row, profile: 'someone' }, { ...row, state: 'approved' }, { ...row, ports: '{"to":3}' }, { ...row, ports: 'x' }, unreasoned,
+    Object.values(row)])
+    await expect(read([bad])).rejects.toThrow('A store effect request is malformed.')
   await expect(read({})).rejects.toThrow('not a list of requests')
 })
 

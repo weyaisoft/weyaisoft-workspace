@@ -43,7 +43,7 @@ async function withStore(width, run) {
   const context = await browser.newContext({ viewport: { width, height: width < 700 ? 812 : 900 } })
   const fake = fakeStore({ image: cas, values: [], at: origin }), errors = []
   await context.route('**/*', route => route.request().url().startsWith(`${origin}/`) ? route.continue() : route.abort())
-  await context.route(`${origin}/v1/database/**`, async route => {
+  await context.route(`${origin}/api/*`, async route => {
     const request = route.request(), response = await fake.fetch(request.url(), { method: request.method(),
       headers: request.headers(), body: request.postData() })
     await route.fulfill({ status: response.status, body: await response.text(), contentType: 'application/json' })

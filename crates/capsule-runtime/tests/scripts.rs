@@ -4268,7 +4268,7 @@ mod trace_acceptance {
     }
 
     /// A script whose branch reads behaviour.foldable, with a stored value of that setting (secret or not) among the
-    /// documents the image is emitted from, as the store emits its image (fork/capsule-store emit_app_image); the run
+    /// documents the image is emitted from, as the store emits its image (crates/capsule-store emit_app_image); the run
     /// is given the same value from the shared store, where the runtime reads it.
     fn stored_flag(secret: bool) -> Image {
         let mut docs = compiler_support::base();

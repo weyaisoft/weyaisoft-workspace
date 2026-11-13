@@ -55,7 +55,7 @@ for (const width of [1440, 375]) {
       counts: { put: 0, delete: 0, set: 0, reset: 0, text: 0, state: 0, themes: 0, catalogues: 1, types: 0 } }))
     const fake = fakeStore({ image: cas, values: [], at: origin, revision: 4, history: older }), errors = []
     await context.route('**/*', route => route.request().url().startsWith(`${origin}/`) ? route.continue() : route.abort())
-    await context.route(`${origin}/v1/database/**`, async route => {
+    await context.route(`${origin}/api/*`, async route => {
       const request = route.request(), response = await fake.fetch(request.url(), { method: request.method(),
         headers: request.headers(), body: request.postData() })
       await route.fulfill({ status: response.status, body: await response.text(), contentType: 'application/json' })
@@ -158,7 +158,7 @@ for (const width of [1440, 375]) {
     const context = await browser.newContext({ viewport: { width, height: width === 375 ? 812 : 900 } })
     const fake = fakeStore({ image: cas, values: [], at: origin }), errors = []
     await context.route('**/*', route => route.request().url().startsWith(`${origin}/`) ? route.continue() : route.abort())
-    await context.route(`${origin}/v1/database/**`, async route => {
+    await context.route(`${origin}/api/*`, async route => {
       const request = route.request(), response = await fake.fetch(request.url(), { method: request.method(),
         headers: request.headers(), body: request.postData() })
       await route.fulfill({ status: response.status, body: await response.text(), contentType: 'application/json' })

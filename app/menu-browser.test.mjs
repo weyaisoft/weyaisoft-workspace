@@ -144,10 +144,15 @@ async function open(width, fixture = cas, values, runnerLike = false, prepare) {
   await page.bringToFront()
   const errors = []
   page.on('pageerror', error => errors.push(error.message))
-  // The fake store answers HTTP only, so the app's live-update socket (ticket 1741) is refused and the browser logs
-  // that handshake; the app shows its reconnect note instead. Every other console error still fails the test.
-  const socket = new RegExp(`^WebSocket connection to '${origin.replace(/^http/, 'ws').replace(/[.]/g, '\\.')}/v1/database/capsules/subscribe\\b`)
-  page.on('console', message => { if (message.type() === 'error' && !socket.test(message.text())) errors.push(message.text()) })
+  // The fake store answers HTTP only, so the app's live-update socket (ticket 1741, Convex's sync socket) is refused and
+  // the browser logs that handshake; the app shows its reconnect note instead. Every other console error still fails.
+  const socket = new RegExp(`^WebSocket connection to '${origin.replace(/^http/, 'ws').replace(/[.]/g, '\\.')}/api/[^/']+/sync\\b`)
+  // A store query the store refuses answers HTTP 560 (Convex's reply for a function that threw), which the browser logs
+  // as a failed load; the fake refuses client_world (it holds no documents), and the app then saves unchecked.
+  const refusal = message => /status of 560 /.test(message.text()) && message.location()?.url === `${origin}/api/query`
+  page.on('console', message => {
+    if (message.type() === 'error' && !socket.test(message.text()) && !refusal(message)) errors.push(message.text())
+  })
   // Runner-like runs hold the app's entry script until the committed face has loaded, so the first frame renders in
   // DejaVu rather than swapping into it after geometry was published.
   let heldFont = !runnerLike
@@ -162,7 +167,7 @@ async function open(width, fixture = cas, values, runnerLike = false, prepare) {
   await page.route(`${origin}/__menu__.json`, route => route.fulfill({ json: fixture }))
   const store = values ? fakeStore({ image: fixture, values }) : undefined
   if (store) {
-    await page.route(`${origin}/v1/database/**/call/*`, async route => {
+    await page.route(`${origin}/api/*`, async route => {
       const request = route.request(), response = await store.fetch(request.url().replace(origin, STORE),
         { method: request.method(), headers: request.headers(), body: request.postData() })
       await route.fulfill({ status: response.status, headers: Object.fromEntries(response.headers), body: await response.text() })

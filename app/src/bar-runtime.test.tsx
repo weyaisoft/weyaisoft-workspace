@@ -352,7 +352,7 @@ const KEPT = 'cas.pages.showcase.kept', COUNT = 'cas.machines.bar_count'
 async function barCounts() {
   vi.stubGlobal('crypto', (await vi.importActual<{ webcrypto: Crypto }>('node:crypto')).webcrypto)
   const fake = fakeStore({ image: { capsules: {} } })
-  vi.stubGlobal('fetch', vi.fn(async (url: string, init?: RequestInit) => String(url).includes('/v1/database/') ? fake.fetch(url, init!) : new Response(module)))
+  vi.stubGlobal('fetch', vi.fn(async (url: string, init?: RequestInit) => String(url).includes('/api/') ? fake.fetch(url, init!) : new Response(module)))
   const line = (session: number, device: number, person: number, world: number) =>
     `Bottom bar opened ${session} this session, ${device} on this device, ${person} by you, ${world} by everyone`
   const read = (profile = 'ann') => {

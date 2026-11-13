@@ -5,7 +5,7 @@
 // flow above its frame, as ticket 2618's layout caption is. In the built app against a fake store, at 1440, 375 and
 // 320 px, the status alone, the error alone and both together are each inside the viewport, what the page shows at their
 // centre, and meet no other visible text and no capsule but the app root; with the held layout caption as well, all
-// three stay clear of each other and of every capsule. The temporary build replaces only DbConnection.builder with
+// three stay clear of each other and of every capsule. The temporary build replaces only the revision watcher (src/store-watch.ts) with
 // ticket 1741's test connection, so the socket can be up (no status) or lost; generated files are never edited.
 import { afterAll, beforeAll, expect, test } from 'vitest'
 import { readFile } from 'node:fs/promises'
@@ -26,9 +26,7 @@ beforeAll(async () => {
       name: 'ticket-2645-fake-connection', enforce: 'pre',
       transform(code, id) {
         const path = id.split('?')[0].replaceAll('\\', '/')
-        if (path.endsWith('/src/module_bindings/index.ts')) return code +
-          `\nimport { DbConnection as TestConnection, live as testLive } from ${JSON.stringify(fixture)};\n` +
-          'DbConnection.builder = TestConnection.builder; testLive.tables = tables;\n'
+        if (path.endsWith('/src/store-watch.ts')) return `export * from ${JSON.stringify(fixture)};\nimport { live } from ${JSON.stringify(fixture)};\n`
         if (path.endsWith('/src/main.tsx')) return code +
           `\nimport { live as testLive } from ${JSON.stringify(fixture)};\nwindow.__ticket2645 = testLive;\n`
       },
@@ -55,7 +53,7 @@ async function open(width) {
   const page = await browser.newPage({ viewport: { width, height: { 1440: 900, 375: 812, 320: 568 }[width] } }), errors = []
   page.on('pageerror', error => errors.push(error.message))
   await page.route('**/*', route => route.request().url().startsWith(`${origin}/`) ? route.continue() : route.abort())
-  await page.route(`${origin}/v1/database/**`, async route => {
+  await page.route(`${origin}/api/*`, async route => {
     const request = route.request()
     const response = await store.fetch(request.url(), { method: request.method(), body: request.postData() ?? undefined, headers: request.headers() })
     await route.fulfill({ status: response.status, body: await response.text(), contentType: 'application/json' })

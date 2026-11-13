@@ -15,16 +15,11 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { App } from './App'
 import type { AppImage } from './image'
 import { setFixed } from './fixtures/compiled'
-import { fakeStore, PROFILE, stored, storeQuery, type FakeStore } from './fixtures/store'
+import { fakeStore, PROFILE, stored, storeQuery, type FakeStore, callOf } from './fixtures/store'
 import { live } from './fixtures/live-connection'
 import cas from '../cas-image.json'
 
-vi.mock('./module_bindings', async original => {
-  const actual = await original<typeof import('./module_bindings')>()
-  const fake = await import('./fixtures/live-connection')
-  fake.live.tables = actual.tables
-  return { ...actual, DbConnection: fake.DbConnection }
-})
+vi.mock('./store-watch', async () => ({ watchRevision: (await import('./fixtures/live-connection')).watchRevision }))
 vi.mock('./bar-runtime', async () => {
   const machines = (await import('./fixtures/machines')).machineStub()
   return { useBarRuntime: () => ({ ready: true, hasBindings: false,
@@ -61,8 +56,8 @@ function transport(source: FakeStore) {
   const fake = fakeStore(source)
   const fetcher = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
     const response = await fake.fetch(input, init)
-    if (String(input).endsWith('/apply_change_set') && response.ok && typeof init?.body === 'string') {
-      const change = JSON.parse(JSON.parse(init.body)[1])
+    if (callOf(init) === 'apply_change_set' && response.ok && typeof init?.body === 'string') {
+      const change = JSON.parse(JSON.parse(init.body).args[0].change_set)
       if (!change.check_only) for (const reset of change.reset ?? []) source.values = (source.values ?? []).filter(doc =>
         !(doc.capsule === reset.capsule && doc.setting === reset.setting && doc.scope === reset.scope && doc.person === reset.person))
     }
@@ -188,7 +183,7 @@ test('Edge: a save still in flight counts, so the other field\'s Reset all says 
   const pending = new Promise<void>(resolve => { release = resolve })
   // Hold the write itself: a real 150 ms delay can expire before the assertion runs on a starved machine.
   vi.stubGlobal('fetch', vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
-    if (String(input).endsWith('/apply_change_set')) await pending
+    if (callOf(init) === 'apply_change_set') await pending
     return view.fake.fetcher(input, init)
   }))
   try {

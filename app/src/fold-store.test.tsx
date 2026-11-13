@@ -7,7 +7,7 @@
 // change set with a `state` entry to the store's apply_change_set reducer. A refusal puts the fold back and shows an
 // error on that capsule. state.fold_kept none keeps the fold for the session only, as does a
 // capsule that doesn't declare the field, and without a store folding works as today.
-// The fake Fork host (fixtures/store.ts) answers person_state and apply_change_set as tickets 1624 and 1643 define them.
+// The fake store (fixtures/store.ts) answers person_state and apply_change_set as tickets 1624 and 1643 define them.
 // Expected red on the base commit: the app never reads person_state or sends apply_change_set, so the stored fold isn't
 // applied and no change set arrives; the cas-image test fails because CAS's foldable capsules declare no state field.
 import { act, cleanup, fireEvent, getConfig, render, waitFor } from '@testing-library/react'
@@ -222,7 +222,7 @@ test('Done 5: without a store address, folding works as today and calls no store
   fireEvent.click(control(container, TEXT)!)
   await settle()
   expect(expanded(container, TEXT)).toBe('false')
-  expect(fetcher.mock.calls.some(([url]) => String(url).includes('/v1/database/'))).toBe(false)
+  expect(fetcher.mock.calls.some(([url]) => String(url).includes('/api/'))).toBe(false)
 })
 
 test('Edge: a profile that is not a Token can\'t be written; the fold is put back with an error on the capsule', async () => {

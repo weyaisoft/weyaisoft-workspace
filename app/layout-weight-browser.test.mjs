@@ -32,8 +32,7 @@ beforeAll(async () => {
   await mkdir(evidence, { recursive: true })
   await build({ configFile: 'vite.config.ts', configLoader: 'runner', logLevel: 'silent', build: { outDir, emptyOutDir: true },
     plugins: [{ name: 'weight-spec-live-transport', enforce: 'pre', transform(code, id) {
-      if (id.split('?')[0].replaceAll('\\', '/').endsWith('/src/module_bindings/index.ts')) return code +
-        `\nimport { DbConnection as Fake, live } from ${JSON.stringify(liveFixture)};\nDbConnection.builder = Fake.builder; live.tables = tables; window.__weightLive = live;\n`
+      if (id.split('?')[0].replaceAll('\\', '/').endsWith('/src/store-watch.ts')) return `export * from ${JSON.stringify(liveFixture)};\nimport { live } from ${JSON.stringify(liveFixture)}; window.__weightLive = live;\n`
     } }] })
   server = await preview({ configFile: 'vite.config.ts', configLoader: 'runner', logLevel: 'silent', build: { outDir },
     preview: { host: '127.0.0.1', port: 0 } })
@@ -95,7 +94,7 @@ async function open(width, image, css = '', store) {
     const response = await r.fetch(); await r.fulfill({ response, body: `${await response.text()}\n${css}` })
   })
   await page.route(`${origin}/__weight__.json`, r => r.fulfill({ json: image }))
-  if (store) await page.route(`${origin}/v1/database/**`, async r => {
+  if (store) await page.route(`${origin}/api/*`, async r => {
     const q = r.request(), response = await store.fetch(q.url(), { method: q.method(), headers: q.headers(), body: q.postData() })
     await r.fulfill({ status: response.status, body: await response.text(), contentType: 'application/json' })
   })

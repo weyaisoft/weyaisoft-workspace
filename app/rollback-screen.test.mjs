@@ -52,7 +52,7 @@ test('after Roll back to here… on the revision before three saves, the app dra
   const fake = fakeStore({ image: cas, values: [], at: origin, revision: 3, history: older }), errors = []
   const context = await browser.newContext({ viewport: { width: 1440, height: 900 } })
   await context.route('**/*', route => route.request().url().startsWith(`${origin}/`) ? route.continue() : route.abort())
-  await context.route(`${origin}/v1/database/**`, async route => {
+  await context.route(`${origin}/api/*`, async route => {
     const request = route.request(), response = await fake.fetch(request.url(), { method: request.method(),
       headers: request.headers(), body: request.postData() })
     await route.fulfill({ status: response.status, body: await response.text(), contentType: 'application/json' })

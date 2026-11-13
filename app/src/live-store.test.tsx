@@ -10,16 +10,11 @@ import { givenImage, readImage, type AppImage } from './image'
 import { keptTypes } from './live-store'
 import { imageKinds, kindSchemas, schemaDigests, schemaIds } from './schema-digest'
 import cas from '../cas-image.json'
-import { fakeStore, stored, STORE, DB, type FakeStore } from './fixtures/store'
+import { fakeStore, stored, STORE, DB, type FakeStore, callOf } from './fixtures/store'
 import { live } from './fixtures/live-connection'
 import { revisedType, setFixed } from './fixtures/compiled'
 
-vi.mock('./module_bindings', async original => {
-  const actual = await original<typeof import('./module_bindings')>()
-  const fake = await import('./fixtures/live-connection')
-  fake.live.tables = actual.tables
-  return { ...actual, DbConnection: fake.DbConnection }
-})
+vi.mock('./store-watch', async () => ({ watchRevision: (await import('./fixtures/live-connection')).watchRevision }))
 // Runtime behaviour is covered by its existing tests; no Wasm is needed to test reads.
 vi.mock('./bar-runtime', async () => {
   const machines = (await import('./fixtures/machines')).machineStub()
@@ -76,7 +71,7 @@ test.each(['refresh before acknowledgement', 'refresh after acknowledgement', 'n
     const held = new Promise<void>(resolve => { release = resolve })
     vi.stubGlobal('fetch', vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
       const response = await fake.fetch(input, init)
-      if (!accepted && String(input).endsWith('/call/apply_change_set')) { accepted = true; await held }
+      if (!accepted && callOf(init) === 'apply_change_set') { accepted = true; await held }
       return response
     }))
     const fold = () => at(container, NAV)!.querySelector<HTMLButtonElement>('.fold-toggle')!
@@ -115,7 +110,7 @@ test.each(['reset', 'reset and recreated'] as const)('a newer remote %s wins ove
   const held = new Promise<void>(resolve => { release = resolve })
   vi.stubGlobal('fetch', vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
     const response = await fake.fetch(input, init)
-    if (!accepted && String(input).endsWith('/call/apply_change_set')) { accepted = true; await held }
+    if (!accepted && callOf(init) === 'apply_change_set') { accepted = true; await held }
     return response
   }))
   const fold = () => at(container, NAV)!.querySelector<HTMLButtonElement>('.fold-toggle')!
@@ -146,7 +141,7 @@ test('queued folds keep the latest toggle until their last save settles, then fo
   const releases: (() => void)[] = []
   let sent = 0
   vi.stubGlobal('fetch', vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
-    if (String(input).endsWith('/call/apply_change_set') && sent++ < 2) await new Promise<void>(resolve => releases.push(resolve))
+    if (callOf(init) === 'apply_change_set' && sent++ < 2) await new Promise<void>(resolve => releases.push(resolve))
     return fake.fetch(input, init)
   }))
   const fold = () => at(container, NAV)!.querySelector<HTMLButtonElement>('.fold-toggle')!
@@ -207,33 +202,29 @@ test('a live refresh can remove every page and later restore them without restor
   expect(at(container, 'cas.pages.settings')).toBeNull()
 })
 
-test('fixture: the fake follows generated table names, typed queries and snapshot/update callbacks', async () => {
-  const { DbConnection } = await import('./fixtures/live-connection')
-  const { tables } = await import('./module_bindings')
+test('fixture: the fake watcher subscribes the revision notice and sends its row on subscribe and on every change', async () => {
+  const { watchRevision } = await import('./fixtures/live-connection')
+  const { REVISION_QUERY } = await vi.importActual<typeof import('./store-watch')>('./store-watch')
   const rows: unknown[] = []
-  const connection = DbConnection.builder().withUri(STORE).withDatabaseName(DB).onConnect(conn => {
-    const table = (conn.db as import('./module_bindings').DbConnection['db']).world_revision
-    table.onInsert((_ctx, row) => rows.push(row))
-    table.onUpdate((_ctx, _old, row) => rows.push(row))
-    conn.subscriptionBuilder().subscribe(tables.world_revision)
-  }).build()
+  let connected = 0
+  const watcher = watchRevision(STORE, { connected: () => connected++, row: row => rows.push(row), lost: () => {} })
   await settle()
-  expect(rows).toEqual([{ singleton: 0, worldRevision: 3n, imageRevision: 3n }])
-  live.publish(4n, 4n)
+  expect(connected).toBe(1)
+  expect(rows).toEqual([{ world_revision: 3, image_revision: 3 }])
+  live.publish(4n, undefined)
+  expect(rows).toEqual([{ world_revision: 3, image_revision: 3 }, { world_revision: 4, image_revision: null }])
+  expect(live.connections[0].queries).toEqual([REVISION_QUERY])
+  watcher.close()
+  live.publish(5n, 5n)
   expect(rows).toHaveLength(2)
-  expect(connection.queries[0]).toMatch(/world_revision/)
-  expect(() => Reflect.get(connection.db, 'person_state')).toThrow(/Private/)
-  connection.disconnect()
 })
 
-test.each(['http://127.0.0.1:3000', 'https://localhost:3299', 'http://[::1]:3299'])('Done 1: connects only to the accepted loopback store %s and subscribes only to world_revision', async address => {
+test.each(['http://127.0.0.1:3000', 'https://localhost:3299', 'http://[::1]:3299'])('Done 1: connects only to the accepted loopback store %s and subscribes only to its revision notice', async address => {
   const { fake } = await start({}, address)
   await waitFor(() => expect(live.connections).toHaveLength(1))
   const connection = live.connections[0]
-  expect(new URL(connection.uri.replace(/^ws/, 'http')).origin).toBe(address)
-  expect(connection.database).toBe(DB)
-  expect(connection.queries).toHaveLength(1)
-  expect(connection.queries[0].replaceAll('"', '').trim()).toMatch(/^select\s+\*\s+from\s+world_revision(?:\s+where\s+singleton\s*=\s*0)?\s*;?$/i)
+  expect(new URL(connection.uri).origin).toBe(address)
+  expect(connection.queries).toEqual(['store:read_world_revision'])
   // client_world: the world the app checks change sets against before sending them (goal 26b).
   expect(fake.procedures().every(p => ['app_image', 'setting_values', 'person_state', 'lasting', 'client_world'].includes(p!))).toBe(true)
   expect(fake.valueReads()).toEqual([[undefined, PROFILE]])
@@ -293,7 +284,7 @@ test('Done 2 edge: a revision arriving during initial load wins over the older s
   window.history.replaceState(null, '', query())
   vi.stubGlobal('fetch', vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
     const response = await fake.fetch(input, init)
-    if (!captured && String(input).endsWith('/call/app_image')) { captured = true; await held }
+    if (!captured && callOf(init) === 'app_image') { captured = true; await held }
     return response
   }))
   const { container } = render(<App />)
@@ -332,7 +323,7 @@ test('Done 2 edge: a newer revision arriving during a read is not lost or applie
   let captured = false
   vi.stubGlobal('fetch', vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
     const response = await fetcher(input, init)
-    if (!captured && String(input).endsWith('/call/app_image')) { captured = true; await held }
+    if (!captured && callOf(init) === 'app_image') { captured = true; await held }
     return response
   }))
   source.image = image('Intermediate screen'); publish(fake, 4n, 4n)
@@ -390,7 +381,7 @@ test('Done 3: an unsaved local fold survives refresh despite an older stored fol
   let release!: () => void
   const held = new Promise<void>(resolve => { release = resolve })
   vi.stubGlobal('fetch', vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
-    if (String(input).endsWith('/call/apply_change_set')) await held
+    if (callOf(init) === 'apply_change_set') await held
     return fake.fetch(input, init)
   }))
   const fold = () => at(container, NAV)!.querySelector<HTMLButtonElement>('.fold-toggle')!
@@ -547,14 +538,14 @@ test('Done 1/4 edge: unmount closes the connection and later revisions cannot st
   expect(fake.calls).toHaveLength(baseline); expect(live.connections).toHaveLength(1)
 })
 
-test('Done 5: local-store documentation explains live revisions, static mode, reconnect and binding regeneration', async () => {
+test('Done 5: local-store documentation explains live revisions, static mode, reconnect and the Convex store', async () => {
   const { readFile } = await vi.importActual<{ readFile: (path: string, encoding: 'utf8') => Promise<string> }>('node:fs/promises')
   const section = (await readFile('README.md', 'utf8')).split('### Start against a local store')[1]?.split('\n## ')[0] ?? ''
   expect(section).toMatch(/world_revision/); expect(section).toMatch(/image_revision/)
   expect(section).toMatch(/person.state/i); expect(section).toMatch(/stored values|setting_values/i)
   expect(section).toMatch(/live|without.*reload/i); expect(section).toMatch(/reconnect|backoff/i)
   expect(section).toMatch(/without.*store|static/i)
-  expect(section.replace(/\s+/g, ' ')).toContain('spacetimedb-cli generate --lang typescript --out-dir app/src/module_bindings --bin-path <capsule_store.wasm>')
+  expect(section).toMatch(/Convex/); expect(section).toMatch(/read_world_revision/)
 })
 
 // Goal 20 (REQ-0010): a running app keeps the type versions it started on until it restarts. A new image whose

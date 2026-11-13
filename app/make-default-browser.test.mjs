@@ -38,12 +38,12 @@ for (const width of [1440, 375]) test(`D4 at ${width}px: save a thickness, Make 
   const source = { image: cas, values: [], at: origin }
   const fake = fakeStore(source), errors = []
   await context.route('**/*', route => route.request().url().startsWith(`${origin}/`) ? route.continue() : route.abort())
-  await context.route(`${origin}/v1/database/**`, async route => {
+  await context.route(`${origin}/api/*`, async route => {
     const request = route.request(), response = await fake.fetch(request.url(), { method: request.method(),
       headers: request.headers(), body: request.postData() })
     // An accepted reset removes its rows, as the store does (the fake models set only).
     if (response.ok && request.url().endsWith('/apply_change_set')) {
-      const change = JSON.parse(JSON.parse(request.postData())[1])
+      const change = JSON.parse(JSON.parse(request.postData()).args[0].change_set)
       for (const reset of change.reset ?? []) source.values = source.values.filter(doc => !(doc.capsule === reset.capsule &&
         doc.setting === reset.setting && doc.scope === reset.scope && doc.person === reset.person))
     }

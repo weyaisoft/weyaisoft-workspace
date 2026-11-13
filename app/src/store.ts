@@ -12,6 +12,9 @@ import { fitsSchema } from './keys'
 import { machineStatesFor } from './capsule-machines'
 import type { CommandEffect, StoredRow } from './runtime'
 import { precheck, settle } from './precheck'
+import { ConvexHttpClient } from 'convex/browser'
+import { makeFunctionReference } from 'convex/server'
+import { ConvexError } from 'convex/values'
 
 export interface StoreAddress { store: string; db: string; profile: string; fault?: 'layout-switch' }
 // A stored setting-value document (capsuleer/setting-value@1), as the store keeps it.
@@ -52,38 +55,55 @@ export function storeAddress(query: URLSearchParams): StoreAddress | undefined {
 }
 
 type Fetcher =(input: string, init: RequestInit) => Promise<Response>
-// One procedure or reducer over the Fork host's HTTP API, as fork/capsule-store/run-fork.py calls it, giving the reply
-// text. A redirect could lead off loopback, so none is followed: fetch refuses it, and a reply that says it was
-// redirected is refused too. A reducer's refusal (HTTP 530) names the compiler report's refusals, each led by its code
-// (goal 10) unless its message already starts with it and a colon.
-// keepalive lets a call made as the page goes away (goal 24e's last live-state record) outlive it.
+// The store's entry points (app/convex/store.ts) that write: Convex mutations. Every other one is a query.
+const WRITES = new Set(['apply_change_set', 'apply_command', 'undo_change_set', 'rollback_capsules', 'record_live_state', 'settle_request'])
+// The store's refusal of a call, with its reason: a compiler report's JSON for a refused change set, or the store's words.
+export class StoreRefused extends Error {
+  constructor(readonly reason: string, message: string) { super(message) }
+}
+// One store entry point through the Convex client's HTTP transport (ConvexHttpClient: POST <store>/api/query or
+// /api/mutation), giving its value. A redirect could lead off loopback, so none is followed: fetch refuses it, and a reply
+// that says it was redirected is refused too. A refusal (a ConvexError, whose data is the store's reason) is a
+// StoreRefused; a write's names the compiler report's refusals, each led by its code (goal 10) unless its message
+// already starts with it and a colon. keepalive lets a call made as the page goes away (goal 24e's last live-state
+// record) outlive it.
 // A change set is checked first against the world the app holds (goal 26b, src/precheck.ts): one the compiler refuses
 // is refused here, with its codes, and not sent; once the store saves one, the held world takes it too.
-async function post(address: StoreAddress, name: string, args: unknown[], fetcher: Fetcher, keepalive = false): Promise<string> {
-  const url = `${address.store}/v1/database/${encodeURIComponent(address.db)}/call/${name}`
-  // apply_command (goal 25c) carries its change set in the same place.
-  const change = (name === 'apply_change_set' || name === 'apply_command') && typeof args[0] === 'string' && typeof args[1] === 'string'
-    ? [args[0], args[1]] as const : undefined
+async function call(address: StoreAddress, name: string, args: Record<string, unknown>, fetcher: Fetcher, keepalive = false): Promise<unknown> {
+  // apply_command (goal 25c) carries its change set as apply_change_set does.
+  const change = (name === 'apply_change_set' || name === 'apply_command') && typeof args.name === 'string' && typeof args.change_set === 'string'
+    ? [args.name, args.change_set] as const : undefined
   if (change) {
     const refused = await precheck(address, ...change)
     if (refused !== undefined) throw Error(`Refused before sending: ${(refusalMessages(refused).join('; ') || 'the compiler refused the change')}.`)
   }
-  let response: Response
-  try {
-    response = await fetcher(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(args), redirect: 'error',
-      ...(keepalive ? { keepalive } : {}) })
-  } catch (error) { throw Error(`Cannot reach the store at ${address.store}: ${(error as Error).message}`) }
-  if (response.redirected || response.type === 'opaqueredirect' || (response.url !== '' && response.url !== new URL(url).href))
-    throw Error(`The store's ${name} redirected away from ${address.store}; the app follows no redirect.`)
-  if (response.status === 530) {
-    const text = await response.text(), messages = refusalMessages(text)
-    if (messages.length) throw Error(`The store refused the change: ${messages.join('; ')}.`)
-    // A reducer that returns its own reason (goal 24e's record_live_state) sends it as plain text.
-    if (text.trim() !== '' && !/^[[{]/.test(text.trim())) throw Error(`The store refused it: ${text.trim()}`)
+  const guarded = async (input: RequestInfo | URL, init?: RequestInit): Promise<Response> => {
+    const url = input instanceof Request ? input.url : String(input)
+    let response: Response
+    try { response = await fetcher(url, { ...init, redirect: 'error', ...(keepalive ? { keepalive } : {}) }) }
+    catch (error) { throw Error(`Cannot reach the store at ${address.store}: ${(error as Error).message}`) }
+    if (response.redirected || response.type === 'opaqueredirect' || (response.url !== '' && response.url !== new URL(url).href))
+      throw Error(`The store's ${name} redirected away from ${address.store}; the app follows no redirect.`)
+    // 560 is Convex's reply for a function that threw: the client reads the refusal from it.
+    if (!response.ok && response.status !== 560) throw Error(`The store's ${name} failed: HTTP ${response.status}.`)
+    return response
   }
-  if (!response.ok) throw Error(`The store's ${name} failed: HTTP ${response.status}.`)
+  const client = new ConvexHttpClient(address.store, { skipConvexDeploymentUrlCheck: true, fetch: guarded as typeof fetch, logger: false })
+  let value: unknown
+  try {
+    value = WRITES.has(name) ? await client.mutation(makeFunctionReference<'mutation'>(`store:${name}`), args)
+      : await client.query(makeFunctionReference<'query'>(`store:${name}`), args)
+  } catch (error) {
+    if (!(error instanceof ConvexError)) throw error
+    const reason = typeof error.data === 'string' ? error.data : JSON.stringify(error.data)
+    if (!WRITES.has(name)) throw new StoreRefused(reason, reason)
+    const messages = refusalMessages(reason)
+    if (messages.length) throw new StoreRefused(reason, `The store refused the change: ${messages.join('; ')}.`)
+    // A write that refuses with its own reason (goal 24e's record_live_state) gives it as plain text.
+    throw new StoreRefused(reason, `The store refused it: ${reason.trim()}`)
+  }
   if (change) void settle(address, ...change)
-  return response.text()
+  return value
 }
 // The refusals in a compiler report's text, each with its code; none when the text isn't a report.
 function refusalMessages(text: string): string[] {
@@ -95,65 +115,59 @@ function refusalMessages(text: string): string[] {
     return typeof code === 'string' && code !== '' && !message.startsWith(`${code}:`) ? `${code}: ${message}` : message
   })
 }
-async function call(address: StoreAddress, name: string, args: unknown[], fetcher: Fetcher): Promise<unknown> {
-  const text = await post(address, name, args, fetcher)
-  try { return JSON.parse(text) } catch { throw Error(`The store's ${name} reply is not JSON.`) }
+// A write: the store's value is nothing.
+const post = async (address: StoreAddress, name: string, args: Record<string, unknown>, fetcher: Fetcher, keepalive = false) => {
+  await call(address, name, args, fetcher, keepalive)
 }
-// A read procedure's parsed reply, for src/precheck.ts's client_world.
-export const callStore = (address: StoreAddress, name: string, args: unknown[], fetcher: Fetcher = (input, init) => fetch(input, init)) =>
+// A read's value, for src/precheck.ts's client_world.
+export const callStore = (address: StoreAddress, name: string, args: Record<string, unknown>, fetcher: Fetcher = (input, init) => fetch(input, init)) =>
   call(address, name, args, fetcher)
-const some = (value: string) => ({ some: value }), none = { none: [] }
-
-// HTTP calls return positional SATS-JSON, not the SDK's named records. Field order is defined by
-// AppImage, SettingValue, PersonState and WorldRevision in fork/capsule-store/src/lib.rs.
-function optional<T>(value: unknown, decode: (value: unknown) => T, message: string): T | undefined {
-  if (Array.isArray(value) && value.length === 2) {
-    if (value[0] === 0) return decode(value[1])
-    if (value[0] === 1 && Array.isArray(value[1]) && value[1].length === 0) return undefined
-  }
-  throw Error(message)
+// A read the store refused, with its reason; any other failure is thrown on.
+async function read(address: StoreAddress, name: string, args: Record<string, unknown>, fetcher: Fetcher):
+  Promise<{ value: unknown } | { refused: string }> {
+  try { return { value: await call(address, name, args, fetcher) } }
+  catch (error) { if (error instanceof StoreRefused) return { refused: error.reason }; throw error }
 }
+
+// The store's rows as its reads return them (crates/capsule-store/src/lib.rs): named fields, an absent value null.
 const unsigned = (value: unknown, min = 0): value is number => Number.isSafeInteger(value) && (value as number) >= min
+const text = (value: unknown): value is string => typeof value === 'string'
+const textOrNull = (value: unknown) => value === null || typeof value === 'string'
 function appImageRow(value: unknown): { revision: number; image: string } {
-  if (!Array.isArray(value) || value.length !== 3 || value[0] !== 0 || typeof value[2] !== 'string')
-    throw Error('The store\'s app_image row has no image.')
-  if (!unsigned(value[1])) throw Error('The store\'s app_image row has no world revision.')
-  return { revision: value[1], image: value[2] }
+  if (!object(value) || value.singleton !== 0 || !text(value.image)) throw Error('The store\'s app_image row has no image.')
+  if (!unsigned(value.revision)) throw Error('The store\'s app_image row has no world revision.')
+  return { revision: value.revision, image: value.image }
 }
 function settingValueRow(value: unknown, profile: string): StoredValue {
-  const message = 'A stored setting value row is malformed.'
-  if (!Array.isArray(value) || value.length !== 9 || typeof value[0] !== 'string' || !unsigned(value[1]) ||
-      !value.slice(2, 5).every(v => typeof v === 'string') || !unsigned(value[7], 1) || typeof value[8] !== 'string')
-    throw Error(message)
-  const string = (v: unknown) => { if (typeof v !== 'string') throw Error(message); return v }
-  optional(value[5], string, message)
-  optional(value[6], string, message)
-  return storedValue(value[8], profile)
+  if (!object(value) || !text(value.id) || !unsigned(value.document) || ![value.capsule, value.setting, value.scope].every(text) ||
+      !textOrNull(value.person) || !textOrNull(value.locale) || !unsigned(value.revision, 1) || !text(value.body))
+    throw Error('A stored setting value row is malformed.')
+  return storedValue(value.body, profile)
 }
 function personStateRow(value: unknown, profile: string): StoredState {
-  if (!Array.isArray(value) || value.length !== 6 || !value.slice(0, 4).every(v => typeof v === 'string') ||
-      !unsigned(value[4], 1) || typeof value[5] !== 'string') throw Error('A stored person-state row is malformed.')
-  const [, owner, capsule, field, revision, body] = value
+  if (!object(value) || ![value.id, value.profile, value.capsule, value.field].every(text) || !unsigned(value.revision, 1) || !text(value.value))
+    throw Error('A stored person-state row is malformed.')
+  const { profile: owner, capsule, field, revision } = value as { profile: string; capsule: string; field: string; revision: number }
   if (owner !== profile) throw Error(`The stored state of ${capsule}.${field} belongs to another profile; the store must not send it.`)
   let parsed: unknown
-  try { parsed = JSON.parse(body) } catch { throw Error(`The stored state of ${capsule}.${field} is not JSON.`) }
+  try { parsed = JSON.parse(value.value as string) } catch { throw Error(`The stored state of ${capsule}.${field} is not JSON.`) }
   return { capsule, field, revision, value: parsed }
 }
 // LastingValue: id, profile ('' for a world value), variable, instance ('' for none), revision, value (JSON text).
 function lastingRow(value: unknown, profile: string): StoredLasting {
-  if (!Array.isArray(value) || value.length !== 6 || !value.slice(0, 4).every(v => typeof v === 'string') ||
-      !unsigned(value[4], 1) || typeof value[5] !== 'string' || !value[2]) throw Error('A stored lasting value is malformed.')
-  const [, owner, variable, instance, revision, body] = value
+  if (!object(value) || ![value.id, value.profile, value.variable, value.instance].every(text) || !unsigned(value.revision, 1) ||
+      !text(value.value) || !value.variable) throw Error('A stored lasting value is malformed.')
+  const { profile: owner, variable, instance, revision } = value as { profile: string; variable: string; instance: string; revision: number }
   if (owner !== '' && owner !== profile) throw Error(`The stored value of ${variable} belongs to another profile; the store must not send it.`)
   let parsed: unknown
-  try { parsed = JSON.parse(body) } catch { throw Error(`The stored value of ${variable} is not JSON.`) }
+  try { parsed = JSON.parse(value.value as string) } catch { throw Error(`The stored value of ${variable} is not JSON.`) }
   return { variable, ...instance !== '' && { instance }, ...owner !== '' && { profile: owner }, value: parsed, revision }
 }
-// WorldRevision: singleton, world_revision, image_revision (an option; -1 while no image is emitted).
+// WorldRevision: world_revision and image_revision (null, read as -1, while no image is emitted).
 function worldRevisionRow(value: unknown, message: string): { world: number; image: number } {
-  if (!Array.isArray(value) || value.length !== 3 || value[0] !== 0 || !unsigned(value[1])) throw Error(message)
-  const image = optional(value[2], v => { if (!unsigned(v)) throw Error(message); return v }, message)
-  return { world: value[1], image: image ?? -1 }
+  if (!object(value) || value.singleton !== 0 || !unsigned(value.world_revision) ||
+      !(value.image_revision === null || unsigned(value.image_revision))) throw Error(message)
+  return { world: value.world_revision, image: value.image_revision === null ? -1 : value.image_revision as number }
 }
 
 // Stored values read from a file (goal 24f: the snapshot the screen check draws, as window.capsuleSnapshot gives it): a
@@ -183,7 +197,7 @@ function storedValue(body: unknown, profile: string): StoredValue {
 // Read the active profile's settings independently of the image, for a world-only refresh.
 export async function loadStoredValues(address: StoreAddress, fetcher: Fetcher = (input, init) => fetch(input, init)):
   Promise<StoredValue[]> {
-  const rows = await call(address, 'setting_values', [none, some(address.profile)], fetcher)
+  const rows = await call(address, 'setting_values', { capsule: null, person: address.profile }, fetcher)
   if (!Array.isArray(rows)) throw Error('The store\'s setting_values reply is not a list.')
   return rows.map(entry => settingValueRow(entry, address.profile))
 }
@@ -194,9 +208,9 @@ export async function loadStoredValues(address: StoreAddress, fetcher: Fetcher =
 // image is returned.
 export async function loadStore(address: StoreAddress, fetcher: Fetcher = (input, init) => fetch(input, init)):
   Promise<{ image: AppImage; revision: number; values: StoredValue[] }> {
-  const row = optional(await call(address, 'app_image', [], fetcher), appImageRow,
-    'The store\'s app_image reply is not an optional image.')
-  if (!row) throw Error('The store has no app image yet.')
+  const reply = await call(address, 'app_image', {}, fetcher)
+  if (reply === null) throw Error('The store has no app image yet.')
+  const row = appImageRow(reply)
   let parsed: unknown
   try { parsed = JSON.parse(row.image) } catch { throw Error('The store\'s app image is not JSON.') }
   const image = await readImage(parsed)
@@ -206,17 +220,15 @@ export async function loadStore(address: StoreAddress, fetcher: Fetcher = (input
 
 // Goal 24d (REQ-0045): the app as it stood right after revision, through the store's image_as_of: the image the store
 // would have emitted then, for the profile, and the stored values the profile resolved with then (setting_values_as_of),
-// which the app draws in place of now, read-only. Its reply is a Result: [0, [0, revision, image]], or [1, reason] when
-// the log can't give it (the reason names what). A refusal, a malformed reply, an image for another revision, or values
-// the store can't give are refused; nothing is drawn from now in their place.
+// which the app draws in place of now, read-only. Its reply is the AppImage row, or a refusal when the log can't give
+// it (the reason names what). A refusal, a malformed reply, an image for another revision, or values the store can't
+// give are refused; nothing is drawn from now in their place.
 export async function imageAsOf(address: StoreAddress, revision: number, fetcher: Fetcher = (input, init) => fetch(input, init)):
   Promise<{ image: AppImage; values: StoredValue[] }> {
   if (!unsigned(revision)) throw Error('A revision is a whole number from 0.')
-  const reply = await call(address, 'image_as_of', [revision, some(address.profile)], fetcher)
-  if (Array.isArray(reply) && reply.length === 2 && reply[0] === 1 && typeof reply[1] === 'string')
-    throw Error(reply[1])
-  if (!Array.isArray(reply) || reply.length !== 2 || reply[0] !== 0) throw Error("The store's image_as_of reply is not a result.")
-  const row = appImageRow(reply[1])
+  const reply = await read(address, 'image_as_of', { revision, person: address.profile }, fetcher)
+  if ('refused' in reply) throw Error(reply.refused)
+  const row = appImageRow(reply.value)
   if (row.revision !== revision) throw Error(`The store sent the image of revision ${row.revision} for revision ${revision}.`)
   let parsed: unknown
   try { parsed = JSON.parse(row.image) } catch { throw Error("The store's image as of a revision is not JSON.") }
@@ -243,9 +255,7 @@ export async function historyAsOf(address: StoreAddress, revision: number, fetch
 export async function loadWorldRevision(address: StoreAddress, fetcher: Fetcher = (input, init) => fetch(input, init)):
   Promise<{ world: number; image: number }> {
   const message = 'The store\'s read_world_revision reply is not a world revision row.'
-  const row = optional(await call(address, 'read_world_revision', [], fetcher), value => worldRevisionRow(value, message), message)
-  if (!row) throw Error(message)
-  return row
+  return worldRevisionRow(await call(address, 'read_world_revision', {}, fetcher), message)
 }
 
 // One saved change set as the store's history procedure summarises it (ticket 2759): never its text, which can carry
@@ -255,34 +265,31 @@ export interface HistoryEntry {
   revision: number; name: string; made_by: { kind: string; id: string }; saved_ms: number; intent: string
   counts: Record<typeof HISTORY_COUNTS[number], number>
 }
-// HistoryEntry in fork/capsule-store/src/lib.rs, positionally: revision, name, made_by [kind, id], saved_ms, intent and
-// counts in HISTORY_COUNTS' order.
+// HistoryEntry in crates/capsule-store/src/lib.rs: revision, name, made_by {kind, id}, saved_ms, intent and counts.
 function historyRow(value: unknown): HistoryEntry {
   const message = 'A store history entry is malformed.'
-  if (!Array.isArray(value) || value.length !== 6 || !unsigned(value[0], 1) || typeof value[1] !== 'string' ||
-      !Array.isArray(value[2]) || value[2].length !== 2 || !value[2].every(v => typeof v === 'string') || !unsigned(value[3]) ||
-      typeof value[4] !== 'string' || !Array.isArray(value[5]) || value[5].length !== HISTORY_COUNTS.length || !value[5].every(v => unsigned(v)))
+  const made = object(value) ? value.made_by : undefined, counts = object(value) ? value.counts : undefined
+  if (!object(value) || !unsigned(value.revision, 1) || !text(value.name) || !object(made) || !text(made.kind) || !text(made.id) ||
+      !unsigned(value.saved_ms) || !text(value.intent) || !object(counts) || Object.keys(counts).length !== HISTORY_COUNTS.length ||
+      !HISTORY_COUNTS.every(count => unsigned(counts[count])))
     throw Error(message)
-  const [revision, name, [kind, id], saved_ms, intent, counts] = value as [number, string, [string, string], number, string, number[]]
-  return { revision, name, made_by: { kind, id }, saved_ms, intent,
-    counts: Object.fromEntries(HISTORY_COUNTS.map((count, n) => [count, counts[n]])) as HistoryEntry['counts'] }
+  return { revision: value.revision, name: value.name, made_by: { kind: made.kind, id: made.id }, saved_ms: value.saved_ms, intent: value.intent,
+    counts: Object.fromEntries(HISTORY_COUNTS.map(count => [count, counts[count]])) as HistoryEntry['counts'] }
 }
 // The History page shows this many of the newest entries; older ones stay in the store for the rollback slice.
 export const HISTORY_LIMIT = 100
 
 // The newest saved change sets the profile may see, at most limit, newest first, through the store's history procedure
 // (ticket 2759, goal 24): one holding only another profile's entries is left out, and each counts only the profile's own
-// and shared entries. Its reply is a Result: [0, entries], or [1, reason] when the store can't read its log. Anything
-// malformed, or not newest first, is refused.
+// and shared entries, or a refusal when the store can't read its log. Anything malformed, or not newest first, is
+// refused.
 export async function loadHistory(address: StoreAddress, limit: number, fetcher: Fetcher = (input, init) => fetch(input, init)):
   Promise<HistoryEntry[]> {
   if (!unsigned(limit, 1) || limit > 0xffffffff) throw Error('A history limit is a whole number from 1.')
-  const reply = await call(address, 'history', [limit, some(address.profile)], fetcher)
-  if (Array.isArray(reply) && reply.length === 2 && reply[0] === 1 && typeof reply[1] === 'string')
-    throw Error(`The store could not read its history: ${reply[1]}`)
-  if (!Array.isArray(reply) || reply.length !== 2 || reply[0] !== 0 || !Array.isArray(reply[1]))
-    throw Error('The store\'s history reply is not a list of entries.')
-  const entries = reply[1].map(historyRow)
+  const reply = await read(address, 'history', { limit, person: address.profile }, fetcher)
+  if ('refused' in reply) throw Error(`The store could not read its history: ${reply.refused}`)
+  if (!Array.isArray(reply.value)) throw Error('The store\'s history reply is not a list of entries.')
+  const entries = reply.value.map(historyRow)
   if (entries.length > limit || entries.some((entry, n) => n > 0 && entry.revision >= entries[n - 1].revision))
     throw Error('The store\'s history is not newest first within its limit.')
   return entries
@@ -295,33 +302,31 @@ export async function loadHistory(address: StoreAddress, limit: number, fetcher:
 export async function undoChangeSet(address: StoreAddress, revision: number, fetcher: Fetcher = (input, init) => fetch(input, init)):
   Promise<void> {
   if (!unsigned(revision, 1)) throw Error('A revision is a whole number from 1.')
-  await post(address, 'undo_change_set', [revision, address.profile], fetcher)
+  await post(address, 'undo_change_set', { revision, profile: address.profile }, fetcher)
 }
 
 // A stored value the store's as-of read can't give (goal 7), with the store's reason: one from before its log began, or
 // one a setting catalogue step since may have rewritten. A step that retired every value of a setting is named once, with
 // an empty capsule and scope.
 export interface UnknownValue { capsule: string; setting: string; scope: string; person?: string; locale?: string; reason: string }
-// UnknownValue in fork/capsule-store/src/lib.rs, positionally: id, capsule, setting, scope, person and locale (options), reason.
+// UnknownValue in crates/capsule-store/src/lib.rs: id, capsule, setting, scope, person and locale (or null), reason.
 function unknownRow(value: unknown, profile: string): UnknownValue {
   const message = 'An unknown value in the store\'s as-of reply is malformed.'
-  if (!Array.isArray(value) || value.length !== 7 || !value.slice(0, 4).every(v => typeof v === 'string') || typeof value[6] !== 'string')
-    throw Error(message)
-  const string = (v: unknown) => { if (typeof v !== 'string') throw Error(message); return v }
-  const [, capsule, setting, scope, , , reason] = value as string[]
-  const person = optional(value[4], string, message), locale = optional(value[5], string, message)
+  if (!object(value) || ![value.id, value.capsule, value.setting, value.scope, value.reason].every(text) || !textOrNull(value.person) ||
+      !textOrNull(value.locale)) throw Error(message)
+  const { capsule, setting, scope, reason } = value as Record<string, string>
+  const person = value.person as string | null ?? undefined, locale = value.locale as string | null ?? undefined
   if (scope === 'personal' && person !== profile) throw Error(`The unknown personal value of ${capsule}/${setting} belongs to another person; the store must not send it.`)
   return { capsule, setting, scope, ...(person === undefined ? {} : { person }), ...(locale === undefined ? {} : { locale }), reason }
 }
 // One as-of value in the current setting catalogue's form (REQ-0046): its document carried through every catalogue step
 // since (value), none when a step since retired it (neither), or why that can't be worked out (reason, naming the step).
 export type ForwardValue = { value: StoredValue } | { retired: true } | { reason: string }
-// ForwardValue in fork/capsule-store/src/lib.rs, positionally: id, body and reason (options). Its id must be its value's.
+// ForwardValue in crates/capsule-store/src/lib.rs: id, body and reason (or null). Its id must be its value's.
 function forwardRow(value: unknown, of: StoredValue, id: string, profile: string): ForwardValue {
   const message = 'A current form in the store\'s as-of reply is malformed.'
-  if (!Array.isArray(value) || value.length !== 3 || value[0] !== id) throw Error(message)
-  const string = (v: unknown) => { if (typeof v !== 'string') throw Error(message); return v }
-  const body = optional(value[1], string, message), reason = optional(value[2], string, message)
+  if (!object(value) || value.id !== id || !textOrNull(value.body) || !textOrNull(value.reason)) throw Error(message)
+  const body = value.body as string | null ?? undefined, reason = value.reason as string | null ?? undefined
   if (body !== undefined && reason !== undefined) throw Error(message)
   if (reason !== undefined) return { reason }
   if (body === undefined) return { retired: true }
@@ -332,14 +337,14 @@ function forwardRow(value: unknown, of: StoredValue, id: string, profile: string
 }
 // The stored values the profile resolved with right after revision was saved, through the store's setting_values_as_of
 // (goal 7): the same values setting_values gave then, worked out by the store from its log, what it can't give, named,
-// and each value's current form (forward, in the values' order), which a rollback compares and saves. Its reply is a
-// Result: [0, [revision, values, unknown, forward]], or [1, reason] when the revision is outside the log (the reason names
-// the range it covers). Anything malformed, for another revision or another person, is refused.
+// and each value's current form (forward, in the values' order), which a rollback compares and saves; or a refusal when
+// the revision is outside the log (the reason names the range it covers). Anything malformed, for another revision or
+// another person, is refused.
 export type AsOf = { revision: number; values: StoredValue[]; unknown: UnknownValue[]; forward: ForwardValue[] }
 export async function settingValuesAsOf(address: StoreAddress, revision: number, fetcher: Fetcher = (input, init) => fetch(input, init)):
   Promise<AsOf> {
   if (!unsigned(revision)) throw Error('A revision is a whole number from 0.')
-  const reply = await call(address, 'setting_values_as_of', [revision, none, some(address.profile)], fetcher)
+  const reply = await read(address, 'setting_values_as_of', { revision, capsule: null, person: address.profile }, fetcher)
   return asOfReply(reply, address.profile, 'setting_values_as_of', `as of revision ${revision}`, found => found === revision)
 }
 // The same as of a time (goal 24, REQ-0045): the values that held at timeMs, milliseconds since 1970, at the last
@@ -349,14 +354,14 @@ export async function settingValuesAsOfTime(address: StoreAddress, timeMs: numbe
   Promise<AsOf> {
   // A Date holds at most 8.64e15 ms, so a later time has no date to name.
   if (!unsigned(timeMs) || timeMs > 8.64e15) throw Error('A time is a whole number of milliseconds from 0 to 8640000000000000.')
-  const reply = await call(address, 'setting_values_as_of_time', [timeMs, none, some(address.profile)], fetcher)
+  const reply = await read(address, 'setting_values_as_of_time', { time_ms: timeMs, capsule: null, person: address.profile }, fetcher)
   const when = `at ${new Date(timeMs).toISOString()}`
-  if (Array.isArray(reply) && reply.length === 2 && reply[0] === 1 && typeof reply[1] === 'string') {
-    const message = `The store can't give the values ${when}: ${reply[1]}`
-    const range = /^Time (\d+) is (before your history began|after now); your history covers saved times (\d+) to (\d+) \(milliseconds since 1970\)$/.exec(reply[1])
+  if ('refused' in reply) {
+    const message = `The store can't give the values ${when}: ${reply.refused}`
+    const range = /^Time (\d+) is (before your history began|after now); your history covers saved times (\d+) to (\d+) \(milliseconds since 1970\)$/.exec(reply.refused)
     if (range && Number(range[1]) === timeMs)
       throw new OutsideHistory(message, range[2] === 'after now' ? 'after' : 'before', Number(range[3]), Number(range[4]))
-    if (reply[1] === `History holds no saved changes you can see yet, so it can't look back to time ${timeMs}`)
+    if (reply.refused === `History holds no saved changes you can see yet, so it can't look back to time ${timeMs}`)
       throw new OutsideHistory(message, 'empty')
   }
   return asOfReply(reply, address.profile, 'setting_values_as_of_time', when, found => unsigned(found, 1))
@@ -401,19 +406,19 @@ export function liveRecord(value: unknown): LiveRecord {
 export async function recordLiveState(address: StoreAddress, capsule: string, record: Omit<LiveRecord, 'time_ms' | 'held_ms'>, retention: Retention,
   fresh: boolean, fetcher: Fetcher = (input, init) => fetch(input, init), keepalive = false): Promise<void> {
   if (retention.keep === 'session' || retention.keep === 'device') throw Error('A session or device history is kept in the app, never in the store.')
-  await post(address, 'record_live_state', [address.profile, capsule, JSON.stringify(record), JSON.stringify(retention), fresh], fetcher, keepalive)
+  await post(address, 'record_live_state', { profile: address.profile, capsule, record: JSON.stringify(record), retention: JSON.stringify(retention), fresh },
+    fetcher, keepalive)
 }
-// The profile's live state of a capsule at a time, through the store's live_history_as_of procedure. Its reply is a Result:
-// [0, row] (seq, profile, capsule, time_ms, state, bounds, signals, held_ms, span_ms; LiveRecord in
-// fork/capsule-store/src/lib.rs), or
-// [1, reason], which names the range the history covers (and the gap a time falls in) or that it has none. A row for another profile or capsule, or
-// anything malformed, is refused.
+// The profile's live state of a capsule at a time, through the store's live_history_as_of procedure: its row (LiveRecord in
+// crates/capsule-store/src/lib.rs: seq, profile, capsule, time_ms, state, bounds, signals, held_ms, span_ms), or a refusal
+// whose reason names the range the history covers (and the gap a time falls in) or that it has none. A row for another
+// profile or capsule, or anything malformed, is refused.
 export async function liveHistoryAsOf(address: StoreAddress, capsule: string, timeMs: number,
   fetcher: Fetcher = (input, init) => fetch(input, init)): Promise<LiveAnswer> {
   if (!unsigned(timeMs) || timeMs > 8.64e15) throw Error('A time is a whole number of milliseconds from 0 to 8640000000000000.')
-  const reply = await call(address, 'live_history_as_of', [capsule, timeMs, address.profile], fetcher)
-  if (Array.isArray(reply) && reply.length === 2 && reply[0] === 1 && typeof reply[1] === 'string') {
-    const reason = reply[1], escaped = capsule.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  const reply = await read(address, 'live_history_as_of', { capsule, time_ms: timeMs, profile: address.profile }, fetcher)
+  if ('refused' in reply) {
+    const reason = reply.refused, escaped = capsule.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
     const range = new RegExp(`^Time ${timeMs} is (before|after) ${escaped}'s (?:live history began|last live-state record); its live history covers (\\d+) to (\\d+) \\(milliseconds since 1970\\)$`).exec(reason)
     if (range) return { outside: range[1] as 'before' | 'after', start: Number(range[2]), end: Number(range[3]) }
     const gap = new RegExp(`^Time ${timeMs} is in a gap in ${escaped}'s live history, from (\\d+) to (\\d+), when the app wasn't showing it; its live history covers (\\d+) to (\\d+) \\(milliseconds since 1970\\)$`).exec(reason)
@@ -422,8 +427,8 @@ export async function liveHistoryAsOf(address: StoreAddress, capsule: string, ti
     throw Error(`The store can't give ${capsule}'s live state: ${reason}`)
   }
   const message = 'The store\'s live_history_as_of reply is not a live-state record.'
-  if (!Array.isArray(reply) || reply.length !== 2 || reply[0] !== 0 || !Array.isArray(reply[1]) || reply[1].length !== 9) throw Error(message)
-  const [, profile, row, time, state, bounds, signals, held, span] = reply[1] as unknown[]
+  if (!object(reply.value) || !unsigned(reply.value.seq, 1)) throw Error(message)
+  const { profile, capsule: row, time_ms: time, state, bounds, signals, held_ms: held, span_ms: span } = reply.value
   if (profile !== address.profile || row !== capsule || typeof state !== 'string' || typeof bounds !== 'string' || typeof signals !== 'string' ||
       !unsigned(span)) throw Error(message)
   let parts: [unknown, unknown, unknown]
@@ -432,19 +437,18 @@ export async function liveHistoryAsOf(address: StoreAddress, capsule: string, ti
   if (record.time_ms > timeMs) throw Error(message)
   return { record }
 }
-// An as-of reply: [0, [revision, values, unknown, forward]], or [1, reason]. Anything malformed, for a revision that isn't
-// the one asked for, or for another person, is refused.
-function asOfReply(reply: unknown, profile: string, procedure: string, when: string, wanted: (revision: unknown) => boolean): AsOf {
-  if (Array.isArray(reply) && reply.length === 2 && reply[0] === 1 && typeof reply[1] === 'string')
-    throw Error(`The store can't give the values ${when}: ${reply[1]}`)
-  if (!Array.isArray(reply) || reply.length !== 2 || reply[0] !== 0 || !Array.isArray(reply[1]) || reply[1].length !== 4 ||
-      !wanted(reply[1][0]) || !Array.isArray(reply[1][1]) || !Array.isArray(reply[1][2]) || !Array.isArray(reply[1][3]) ||
-      reply[1][3].length !== reply[1][1].length)
+// An as-of reply (SettingValuesAsOf: revision, values, unknown, forward), or its refusal. Anything malformed, for a
+// revision that isn't the one asked for, or for another person, is refused.
+function asOfReply(reply: { value: unknown } | { refused: string }, profile: string, procedure: string, when: string,
+  wanted: (revision: unknown) => boolean): AsOf {
+  if ('refused' in reply) throw Error(`The store can't give the values ${when}: ${reply.refused}`)
+  const v = reply.value
+  if (!object(v) || !wanted(v.revision) || !Array.isArray(v.values) || !Array.isArray(v.unknown) || !Array.isArray(v.forward) ||
+      v.forward.length !== v.values.length)
     throw Error(`The store's ${procedure} reply is not the values ${when}.`)
-  const [revision, rows, unknown, forward] = reply[1] as [number, unknown[], unknown[], unknown[]]
-  const values = rows.map(entry => settingValueRow(entry, profile))
-  return { revision, values, unknown: unknown.map(entry => unknownRow(entry, profile)),
-    forward: forward.map((entry, n) => forwardRow(entry, values[n], (rows[n] as unknown[])[0] as string, profile)) }
+  const rows = v.values as unknown[], values = rows.map(entry => settingValueRow(entry, profile))
+  return { revision: v.revision as number, values, unknown: (v.unknown as unknown[]).map(entry => unknownRow(entry, profile)),
+    forward: (v.forward as unknown[]).map((entry, n) => forwardRow(entry, values[n], (rows[n] as { id: string }).id, profile)) }
 }
 
 // Rolling back (goal 7, REQ-0046): one change set at the given world revision, through apply_change_set, that makes the
@@ -470,8 +474,8 @@ function rollbackChange(address: StoreAddress, base: number, set: RollbackSet, r
 export async function saveRollback(address: StoreAddress, base: number, set: RollbackSet, reset: RollbackReset,
   intent: string, fetcher: Fetcher = (input, init) => fetch(input, init), definitions?: Definitions): Promise<void> {
   const change = rollbackChange(address, base, set, reset, intent)
-  if (definitions) await post(address, 'rollback_capsules', [definitions.revision, definitions.capsules, JSON.stringify(change)], fetcher)
-  else await post(address, 'apply_change_set', [change.id, JSON.stringify(change)], fetcher)
+  if (definitions) await post(address, 'rollback_capsules', { revision: definitions.revision, capsules: definitions.capsules, change_set: JSON.stringify(change) }, fetcher)
+  else await post(address, 'apply_change_set', { name: change.id, change_set: JSON.stringify(change) }, fetcher)
 }
 
 // A capsule in a rollback's plan (goal 24c, REQ-0046): whether it exists now, its definition as of the revision (present,
@@ -499,13 +503,13 @@ export async function rollbackPlan(address: StoreAddress, revision: number, caps
   reset: RollbackReset, intent: string, fetcher: Fetcher = (input, init) => fetch(input, init)): Promise<RollbackPlan> {
   if (!unsigned(revision)) throw Error('A revision is a whole number from 0.')
   const change = rollbackChange(address, base, set, reset, intent)
-  const reply = await call(address, 'rollback_plan', [revision, capsules, JSON.stringify(change)], fetcher)
-  if (Array.isArray(reply) && reply.length === 2 && reply[0] === 1 && typeof reply[1] === 'string') {
-    const messages = refusalMessages(reply[1])
-    throw Error(`The store can't plan a rollback to revision ${revision}: ${messages.length ? messages.join('; ') : reply[1]}`)
+  const reply = await read(address, 'rollback_plan', { revision, capsules, change_set: JSON.stringify(change) }, fetcher)
+  if ('refused' in reply) {
+    const messages = refusalMessages(reply.refused)
+    throw Error(`The store can't plan a rollback to revision ${revision}: ${messages.length ? messages.join('; ') : reply.refused}`)
   }
   let plan: unknown
-  try { plan = Array.isArray(reply) && reply.length === 2 && reply[0] === 0 && typeof reply[1] === 'string' ? JSON.parse(reply[1]) : undefined }
+  try { plan = typeof reply.value === 'string' ? JSON.parse(reply.value) : undefined }
   catch { plan = undefined }
   if (!object(plan) || plan.revision !== revision || !Array.isArray(plan.listed) || !Array.isArray(plan.chosen) || !object(plan.report) ||
     !Array.isArray(plan.report.refusals) || !plan.report.refusals.every(r => object(r) && typeof r.message === 'string'))
@@ -518,7 +522,7 @@ export interface StoredState { capsule: string; field: string; value: unknown; r
 // The profile's person state, read once at load through person_state(profile, none). The store returns only that
 // profile's rows (REQ-0022), so a row for another profile, or a malformed one, is refused.
 export async function loadPersonState(address: StoreAddress, fetcher: Fetcher = (input, init) => fetch(input, init)): Promise<StoredState[]> {
-  const rows = await call(address, 'person_state', [some(address.profile), none], fetcher)
+  const rows = await call(address, 'person_state', { profile: address.profile, capsule: null }, fetcher)
   if (!Array.isArray(rows)) throw Error('The store\'s person_state reply is not a list.')
   return rows.map(entry => personStateRow(entry, address.profile))
 }
@@ -533,7 +537,7 @@ export async function saveState(address: StoreAddress, base: number, entry: { ca
   const id = `state.${crypto.randomUUID()}`
   const change = { schema: 'capsuleer/change-set@1', id, made_by: { kind: 'person', id: address.profile }, intent,
     base_world_revision: base, check_only: false, put: [], delete: [], text: {}, state: [{ ...entry, profile: address.profile }] }
-  await post(address, 'apply_change_set', [id, JSON.stringify(change)], fetcher)
+  await post(address, 'apply_change_set', { name: id, change_set: JSON.stringify(change) }, fetcher)
 }
 
 // A person- or world-lifetime variable value the store keeps (decision variable_lifetimes): one per variable, machine
@@ -543,7 +547,7 @@ export interface StoredLasting { variable: string; instance?: string; profile?: 
 // The world's lasting values and the profile's own, read through lasting(profile). The store returns no other profile's
 // (REQ-0022), so a row for another profile, or a malformed one, is refused.
 export async function loadLasting(address: StoreAddress, fetcher: Fetcher = (input, init) => fetch(input, init)): Promise<StoredLasting[]> {
-  const rows = await call(address, 'lasting', [some(address.profile)], fetcher)
+  const rows = await call(address, 'lasting', { profile: address.profile }, fetcher)
   if (!Array.isArray(rows)) throw Error('The store\'s lasting reply is not a list.')
   return rows.map(entry => lastingRow(entry, address.profile))
 }
@@ -559,7 +563,7 @@ export async function saveLasting(address: StoreAddress, base: number,
     base_world_revision: base, check_only: false, put: [], delete: [], text: {},
     lasting: entries.map(({ variable, instance, lifetime, value, replaces_revision }) => ({ variable,
       ...instance !== undefined && { instance }, ...lifetime === 'person' && { profile: address.profile }, value, replaces_revision })) }
-  await post(address, 'apply_change_set', [id, JSON.stringify(change)], fetcher)
+  await post(address, 'apply_change_set', { name: id, change_set: JSON.stringify(change) }, fetcher)
 }
 
 // Saves personal setting values for the profile (ticket 1901): one change set at the given world revision whose set
@@ -575,7 +579,7 @@ export async function saveSettings(address: StoreAddress, base: number,
     revision: (replaces_revision ?? 0) + 1, changed_ms: now, changed_by: address.profile } }))
   const change = { schema: 'capsuleer/change-set@1', id, made_by: { kind: 'person', id: address.profile }, intent,
     base_world_revision: base, check_only: false, put: [], delete: [], text: {}, state: [], set }
-  await post(address, 'apply_change_set', [id, JSON.stringify(change)], fetcher)
+  await post(address, 'apply_change_set', { name: id, change_set: JSON.stringify(change) }, fetcher)
 }
 
 // Removes the profile's personal values of the given settings (tickets 1972 and 2029, Reset and Reset all): one change
@@ -589,7 +593,7 @@ export async function resetSetting(address: StoreAddress, base: number, entries:
     base_world_revision: base, check_only: false, put: [], delete: [], text: {}, state: [], set: [],
     reset: entries.map(entry => ({ capsule: entry.capsule, setting: entry.setting, scope: 'personal', person: address.profile,
       revision: entry.revision })) }
-  await post(address, 'apply_change_set', [id, JSON.stringify(change)], fetcher)
+  await post(address, 'apply_change_set', { name: id, change_set: JSON.stringify(change) }, fetcher)
 }
 
 // Make default (ticket 2373): one change set at the given world revision that puts the profile's value as the setting's
@@ -605,7 +609,7 @@ export async function makeDefault(address: StoreAddress, base: number,
     set: [{ replaces_revision, value: { schema: 'capsuleer/setting-value@1', capsule, setting, scope: 'shared', value,
       revision: (replaces_revision ?? 0) + 1, changed_ms: Date.now(), changed_by: address.profile } }],
     reset: [{ capsule, setting, scope: 'personal', person: address.profile, revision }] }
-  await post(address, 'apply_change_set', [id, JSON.stringify(change)], fetcher)
+  await post(address, 'apply_change_set', { name: id, change_set: JSON.stringify(change) }, fetcher)
 }
 
 // Save layout (ticket 2580): one change set at the given world revision that puts the named layout capsule the profile
@@ -616,7 +620,7 @@ export async function saveLayout(address: StoreAddress, base: number, capsule: F
   const id = `layouts.${crypto.randomUUID()}`
   const change = { schema: 'capsuleer/change-set@1', id, made_by: { kind: 'person', id: address.profile }, intent,
     base_world_revision: base, check_only: false, put: [{ capsule, replaces_revision: null }], delete: [], text, state: [] }
-  await post(address, 'apply_change_set', [id, JSON.stringify(change)], fetcher)
+  await post(address, 'apply_change_set', { name: id, change_set: JSON.stringify(change) }, fetcher)
 }
 
 // Moving a use up (goal 20, decision use_revision_latest): one change set at the given world revision that puts the exact
@@ -629,7 +633,7 @@ export async function moveUp(address: StoreAddress, base: number, declaration: F
   const change = { schema: 'capsuleer/change-set@1', id, made_by: { kind: 'person', id: address.profile },
     intent: `Move ${String(declaration.id)} up to revision ${revision}`, base_world_revision: base, check_only: false,
     put: [{ capsule, replaces_revision: current }], delete: [], text: {}, state: [] }
-  await post(address, 'apply_change_set', [id, JSON.stringify(change)], fetcher)
+  await post(address, 'apply_change_set', { name: id, change_set: JSON.stringify(change) }, fetcher)
 }
 
 // Trying a theme (goal 1): one change set at the given world revision carrying the whole theme document and, in the base
@@ -643,7 +647,7 @@ export async function tryTheme(address: StoreAddress, base: number, theme: { id:
   const change = { schema: 'capsuleer/change-set@1', id, made_by: { kind: 'person', id: address.profile }, intent: `Try the theme ${theme.id}`,
     base_world_revision: base, check_only: checkOnly, put: [], delete: [], themes: [theme],
     text: { 'en-GB': { [theme.label_key]: themeName(theme.id) } }, state: [] }
-  await post(address, 'apply_change_set', [id, JSON.stringify(change)], fetcher)
+  await post(address, 'apply_change_set', { name: id, change_set: JSON.stringify(change) }, fetcher)
 }
 export const themeName = (id: string) => id.charAt(0).toUpperCase() + id.slice(1)
 
@@ -663,7 +667,7 @@ export async function applyLayout(address: StoreAddress, base: number,
       revision: (replaces_revision ?? 0) + 1, changed_ms: now, changed_by: address.profile } })),
     reset: reset.map(entry => ({ capsule: entry.capsule, setting: entry.setting, scope: 'personal', person: address.profile,
       revision: entry.revision })) }
-  await post(address, 'apply_change_set', [id, JSON.stringify(change)], fetcher)
+  await post(address, 'apply_change_set', { name: id, change_set: JSON.stringify(change) }, fetcher)
 }
 
 // A strict command's resolved step (ticket 2785), as the runtime's command call gives it (crates/capsule-runtime/src/
@@ -723,8 +727,9 @@ export async function saveCommand(address: StoreAddress, base: number, text: str
       revision: (replaces_revision ?? 0) + 1, changed_ms: now, changed_by: address.profile } })),
     reset: reset.map(entry => ({ capsule: entry.capsule, setting: entry.setting, scope: 'personal', person: address.profile,
       revision: entry.revision })) }
-  if (effects.length) await post(address, 'apply_command', [id, JSON.stringify(change), address.profile, JSON.stringify(effects)], fetcher)
-  else await post(address, 'apply_change_set', [id, JSON.stringify(change)], fetcher)
+  if (effects.length) await post(address, 'apply_command', { name: id, change_set: JSON.stringify(change), profile: address.profile,
+    requests: JSON.stringify(effects) }, fetcher)
+  else await post(address, 'apply_change_set', { name: id, change_set: JSON.stringify(change) }, fetcher)
 }
 
 // Goal 25c (REQ-0048): an effect a saved command named, waiting for the profile's approval or settled: done (approved and
@@ -735,18 +740,17 @@ export interface EffectRequest {
   id: number; revision: number; effect: string; ports: Record<string, string>; state: typeof REQUEST_STATES[number]
   made_ms: number; expires_ms: number; ended_ms: number; reason: string
 }
-// EffectRequest in fork/capsule-store/src/lib.rs, positionally: id, profile, revision, effect, ports (JSON text), state,
-// made_ms, expires_ms, ended_ms, reason.
+// EffectRequest in crates/capsule-store/src/lib.rs: id, profile, revision, effect, ports (JSON text), state, made_ms,
+// expires_ms, ended_ms, reason.
 function effectRequestRow(value: unknown, profile: string): EffectRequest {
   const message = 'A store effect request is malformed.'
-  if (!Array.isArray(value) || value.length !== 10 || !unsigned(value[0], 1) || value[1] !== profile || !unsigned(value[2], 1) ||
-      typeof value[3] !== 'string' || typeof value[4] !== 'string' || !REQUEST_STATES.includes(value[5]) ||
-      ![6, 7, 8].every(n => unsigned(value[n])) || typeof value[9] !== 'string') throw Error(message)
+  if (!object(value) || !unsigned(value.id, 1) || value.profile !== profile || !unsigned(value.revision, 1) || !text(value.effect) ||
+      !text(value.ports) || !REQUEST_STATES.includes(value.state as EffectRequest['state']) ||
+      ![value.made_ms, value.expires_ms, value.ended_ms].every(n => unsigned(n)) || !text(value.reason)) throw Error(message)
   let ports: unknown
-  try { ports = JSON.parse(value[4]) } catch { throw Error(message) }
+  try { ports = JSON.parse(value.ports) } catch { throw Error(message) }
   if (!object(ports) || !Object.values(ports).every(port => typeof port === 'string')) throw Error(message)
-  const [id, , revision, effect, , state, made_ms, expires_ms, ended_ms, reason] = value as [number, string, number, string, string,
-    EffectRequest['state'], number, number, number, string]
+  const { id, revision, effect, state, made_ms, expires_ms, ended_ms, reason } = value as unknown as EffectRequest
   return { id, revision, effect, ports: ports as Record<string, string>, state, made_ms, expires_ms, ended_ms, reason }
 }
 // The profile's effect requests, through the store's effect_requests procedure: every one awaiting, and those that ended
@@ -754,7 +758,7 @@ function effectRequestRow(value: unknown, profile: string): EffectRequest {
 export async function loadEffectRequests(address: StoreAddress, sinceMs: number, fetcher: Fetcher = (input, init) => fetch(input, init)):
   Promise<EffectRequest[]> {
   if (!unsigned(sinceMs)) throw Error('A time is a whole number of milliseconds from 0.')
-  const reply = await call(address, 'effect_requests', [address.profile, sinceMs], fetcher)
+  const reply = await call(address, 'effect_requests', { profile: address.profile, since_ms: sinceMs }, fetcher)
   if (!Array.isArray(reply)) throw Error('The store\'s effect_requests reply is not a list of requests.')
   return reply.map(row => effectRequestRow(row, address.profile))
 }
@@ -763,7 +767,7 @@ export async function loadEffectRequests(address: StoreAddress, sinceMs: number,
 export async function settleRequest(address: StoreAddress, id: number, state: 'done' | 'failed' | 'refused', reason = '',
   fetcher: Fetcher = (input, init) => fetch(input, init)): Promise<void> {
   if (!unsigned(id, 1)) throw Error('An effect request id is a whole number from 1.')
-  await post(address, 'settle_request', [id, address.profile, state, reason], fetcher)
+  await post(address, 'settle_request', { id, profile: address.profile, state, reason }, fetcher)
 }
 
 // ---------- value types ----------

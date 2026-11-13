@@ -2,25 +2,26 @@
 // trace: REQ-0022 REQ-0023 REQ-0025 REQ-0026 REQ-0036 ARC-0012 ARC-0014 IMP-0010 IMP-0012 TST-0008
 // trace: REQ-0045 TST-0030
 // trace: REQ-0046
-// A fake Fork host for the app's store client (ticket 1596). It answers the capsule store's two read procedures on
-// the route fork/capsule-store/run-fork.py calls, POST <store>/v1/database/<db>/call/<name> with a JSON array of
-// arguments, in the host's JSON encoding of the module's return types (fork/capsule-store/src/lib.rs): an Option is
-// [0, value] or [1, []], a row is an array in Rust field order, and AppImage.image and
-// SettingValue.body are JSON text. Every other request fails, so a test sees any request it didn't expect.
+// A fake capsule store for the app's store client (ticket 1596). It answers the store's entry points as the Convex
+// deployment's HTTP API does (app/convex/store.ts, called through ConvexHttpClient): POST <store>/api/query or
+// /api/mutation with {path: "store:<name>", args: [{named arguments}]}, replying {status: "success", value} with the rows
+// the store returns (crates/capsule-store/src/lib.rs: named fields, an absent value null; AppImage.image and
+// SettingValue.body are JSON text), or HTTP 560 {status: "error", errorData: reason} for a refusal (a ConvexError).
+// Every other request fails, so a test sees any request it didn't expect.
 // Ticket 1666 adds the person_state(profile, capsule) procedure (PersonState rows, value as JSON text) and the
-// apply_change_set(name, change_set) reducer on the same route: 200 on acceptance, 530 with the report on refusal.
-// Ticket 1741 adds read_world_revision(), the store's one WorldRevision row ([singleton, world_revision, image_revision]).
+// apply_change_set(name, change_set) mutation: null on acceptance, a refusal with the report on refusal.
+// Ticket 1741 adds read_world_revision(), the store's one WorldRevision row {singleton, world_revision, image_revision}.
 // Ticket 1901 adds apply_change_set's set entries: each stored setting value replaces its address's stored revision (or
 // none) with exactly the next one, and an accepted change set keeps them in values, which setting_values then returns.
 // Ticket 2580 adds reset entries (each removes the stored value at exactly its revision) and the put of a named layout
 // capsule owned by the person who makes the change: the store emits its image with the layout compiled as capc compiles
 // one (no renderer, ports or hosts; every setting off, as the image's other layout capsules have them) and its title text.
 // Ticket 2759 adds history(limit): the store's change set log, newest first, at most limit entries, as the Result the
-// module returns ([0, entries]); each accepted change set adds an entry at the revision it makes, stamped Date.now().
+// module returns; each accepted change set adds an entry at the revision it makes, stamped Date.now().
 // Goal 24 adds its person, as the store's: an accepted change set's set and reset entries count only when shared or that
 // person's own, and one whose every entry is another person's is left out. An entry given in history has no entries to
 // read, so it shows as given.
-// Ticket 2782 adds undo_change_set(revision, profile), as the store's (fork/capsule-store/src/lib.rs undo_change_set):
+// Ticket 2782 adds undo_change_set(revision, profile), as the store's (crates/capsule-store/src/lib.rs undo_change_set):
 // it works out the inverse of the profile's own logged set and reset entries from the change sets it accepted, and
 // applies it through apply_change_set as undo.<revision> (so changeSets() lists it), or refuses with the reason.
 // Goal 1 adds apply_change_set's themes: each is checked as the store checks one and, saved, joins the image's themes
@@ -63,27 +64,16 @@ export function stored(capsule: string, setting: string, scope: ValueDocument['s
   return { schema: 'capsuleer/setting-value@1', capsule, setting, scope, value, revision: 1, changed_ms: 1793059200000,
     changed_by: 'person.one', ...(scope === 'personal' ? { person: PROFILE } : {}), ...extra }
 }
-const option = (value: unknown) => value === undefined || value === null ? [1, []] : [0, value]
-// The host accepts named and positional Option<String> arguments (and null/string shorthand).
-// Anything else is false.
+// An optional string argument: a string or null (undefined). Anything else is false.
 function argument(value: unknown): string | undefined | false {
   if (value === null) return undefined
   if (typeof value === 'string') return value
-  if (Array.isArray(value) && value.length === 2) {
-    if (value[0] === 1 && Array.isArray(value[1]) && value[1].length === 0) return undefined
-    if (value[0] === 0 && typeof value[1] === 'string') return value[1]
-  }
-  if (value && typeof value === 'object' && !Array.isArray(value)) {
-    const entries = Object.entries(value)
-    if (entries.length === 1 && entries[0][0] === 'none' && Array.isArray(entries[0][1]) && entries[0][1].length === 0) return undefined
-    if (entries.length === 1 && entries[0][0] === 'some' && typeof entries[0][1] === 'string') return entries[0][1]
-  }
   return false
 }
 // The SettingValue row the store returns for one document.
 export function row(doc: ValueDocument, index = 0) {
-  return [`value-${index}`, 100 + index, doc.capsule, doc.setting, doc.scope,
-    option(doc.person), option(doc.locale), doc.revision, JSON.stringify(doc)]
+  return { id: `value-${index}`, document: 100 + index, capsule: doc.capsule, setting: doc.setting, scope: doc.scope,
+    person: doc.person ?? null, locale: doc.locale ?? null, revision: doc.revision, body: JSON.stringify(doc) }
 }
 
 // A stored person-state row (ticket 1643): one per capsule, field and profile, as the store keeps it.
@@ -91,7 +81,7 @@ export interface StateRow { capsule: string; field: string; profile: string; val
 type Procedure = 'app_image' | 'setting_values' | 'person_state' | 'apply_change_set' | 'read_world_revision' | 'history' | 'undo_change_set'
   | 'setting_values_as_of' | 'setting_values_as_of_time' | 'lasting' | 'rollback_plan' | 'rollback_capsules' | 'image_as_of'
   | 'record_live_state' | 'live_history_as_of' | 'apply_command' | 'settle_request' | 'effect_requests' | 'client_world'
-// A capsule in a rollback plan, as the store's rollback_plan writes it (fork/capsule-store/src/lib.rs RollbackCapsule).
+// A capsule in a rollback plan, as the store's rollback_plan writes it (crates/capsule-store/src/lib.rs RollbackCapsule).
 export interface PlannedJson { id: string; now: boolean; then: 'present' | 'absent' | 'unknown'; reason?: string
   added_by?: { capsule: string; field: string; side: 'refers' | 'needed' } }
 // Decision variable_lifetimes (12d): a stored person- or world-lifetime variable value; profile '' for a world value and
@@ -106,10 +96,11 @@ export interface FakeStore {
   // Ticket 1666: the profiles' stored person state, and the world revision app_image reports (3 unless given).
   state?: StateRow[]
   revision?: number
-  // A procedure's raw reply text and HTTP status, replacing the encoded one.
+  // An entry point's reply in place of the fake's: body is its value's JSON, or with status 530 the refusal's reason
+  // (a ConvexError's data); any other status is that HTTP failure with body as its text.
   reply?: Partial<Record<Procedure, { status?: number; body: string }>>
   unreachable?: boolean
-  // Ticket 1666: only apply_change_set fails to reach the store (reads still answer).
+  // Ticket 1666: only the writes fail to reach the store (reads still answer).
   unreachableWrites?: boolean
   // Ticket 1666: milliseconds each reply waits, so overlapping writes can be probed.
   latency?: number
@@ -129,13 +120,13 @@ export interface FakeStore {
   // failed or refused).
   requests?: RequestRow[]
 }
-// Goal 25c: an effect request as the store keeps it (EffectRequest in fork/capsule-store/src/lib.rs), ports as JSON text.
+// Goal 25c: an effect request as the store keeps it (EffectRequest in crates/capsule-store/src/lib.rs), ports as JSON text.
 export interface RequestRow { id: number; profile: string; revision: number; effect: string; ports: string; state: string
   made_ms: number; expires_ms: number; ended_ms: number; reason: string }
 // Each requestable effect's port names and its request lifetime, as the shipped core catalogue gives them.
 const REQUESTABLE = new Map(core.effects.flatMap(e => 'request_lifetime_ms' in e
   ? [[e.id, { ports: e.ports.map(p => p.name), lifetime: e.request_lifetime_ms as number }] as const] : []))
-// Goal 24e: a live-state row as the store keeps it (LiveRecord in fork/capsule-store/src/lib.rs), its parts as JSON text.
+// Goal 24e: a live-state row as the store keeps it (LiveRecord in crates/capsule-store/src/lib.rs), its parts as JSON text.
 export interface LiveRow { seq: number; profile: string; capsule: string; time_ms: number; state: string; bounds: string; signals: string
   held_ms: number; span_ms: number }
 // Where a capsule's rows (seq order) still cover at `now`, as the store's live_cover: how many of the oldest a span lets
@@ -150,10 +141,43 @@ function liveCover(rows: LiveRow[], now: number): [number, number] {
   return [gone, rows[gone] ? Math.max(rows[gone].time_ms, from) : from]
 }
 const TOKEN = /^[a-z][a-z0-9_-]{0,63}$/
-// A refusal as the store's reducer returns it: HTTP 530 with the compiler's report (fork/capsule-store/run-fork.py).
-const refused = (code: string, path: string, message: string) => new Response(JSON.stringify({ refusals: [{ phase: 'resolve', code,
-  capsule: '', path, message, fix: '', nearest: [] }], skipped: [], documents: 0 }), { status: 530, headers: { 'Content-Type': 'application/json' } })
-export interface Call { url: string; method?: string; body: unknown; headers: Record<string, string> }
+// What the fake's handler gives: an entry point's value, its refusal (a ConvexError's data), or an HTTP reply as is.
+type Outcome = { value: unknown } | { refused: string } | Response
+// A refusal as the store's mutation throws it: a ConvexError carrying the compiler's report.
+const refused = (code: string, path: string, message: string): Outcome => ({ refused: JSON.stringify({ refusals: [{ phase: 'resolve', code,
+  capsule: '', path, message, fix: '', nearest: [] }], skipped: [], documents: 0 }) })
+const json = { 'Content-Type': 'application/json' }
+// Outcomes as Convex's HTTP API sends them: a function that threw replies 560 with the error's data.
+function reply(outcome: Outcome): Response {
+  if (outcome instanceof Response) return outcome
+  if ('refused' in outcome) return new Response(JSON.stringify({ status: 'error', errorMessage: `Uncaught ConvexError: ${outcome.refused}`,
+    errorData: outcome.refused, logLines: [] }), { status: 560, headers: json })
+  return new Response(JSON.stringify({ status: 'success', value: outcome.value, logLines: [] }), { status: 200, headers: json })
+}
+// A refusal as Convex replies with it, for tests that answer a call themselves: the reason is the ConvexError's data.
+export const refusalReply = (reason: unknown) => reply({ refused: typeof reason === 'string' ? reason : JSON.stringify(reason) })
+// Each entry point's arguments by name, in the order the fake's handler takes them.
+const ARGS: Record<Procedure, string[]> = { app_image: [], setting_values: ['capsule', 'person'], person_state: ['profile', 'capsule'],
+  apply_change_set: ['name', 'change_set'], read_world_revision: [], history: ['limit', 'person'], undo_change_set: ['revision', 'profile'],
+  setting_values_as_of: ['revision', 'capsule', 'person'], setting_values_as_of_time: ['time_ms', 'capsule', 'person'], lasting: ['profile'],
+  rollback_plan: ['revision', 'capsules', 'change_set'], rollback_capsules: ['revision', 'capsules', 'change_set'], image_as_of: ['revision', 'person'],
+  record_live_state: ['profile', 'capsule', 'record', 'retention', 'fresh'], live_history_as_of: ['capsule', 'time_ms', 'profile'],
+  apply_command: ['name', 'change_set', 'profile', 'requests'], settle_request: ['id', 'profile', 'state', 'reason'],
+  effect_requests: ['profile', 'since_ms'], client_world: ['profile'] }
+// The store's mutations; every other entry point is a query.
+const MUTATIONS = new Set<Procedure>(['apply_change_set', 'undo_change_set', 'rollback_capsules', 'record_live_state', 'apply_command', 'settle_request'])
+// A request the fake answered: its route and body as sent, and the entry point and named arguments it called.
+export interface Call { url: string; method?: string; body: unknown; headers: Record<string, string>; name?: string; args?: Record<string, unknown> }
+// A call's entry point and its named arguments.
+const named = (call: Pick<Call, 'body'>) => {
+  const body = call.body as { path?: unknown; args?: unknown } | undefined
+  return { name: typeof body?.path === 'string' ? body.path.replace(/^store:/, '') : undefined,
+    args: (Array.isArray(body?.args) ? body.args[0] : undefined) as Record<string, unknown> | undefined }
+}
+// The store entry point a request calls, from its body ({path: "store:<name>"}); undefined for any other request.
+export function callOf(init?: { body?: unknown }): string | undefined {
+  try { return named({ body: JSON.parse(String(init?.body)) }).name } catch { return undefined }
+}
 export function fakeStore(store: FakeStore) {
   const calls: Call[] = []
   // The store's mutable world: its revision and person-state rows, changed only by an accepted apply_change_set.
@@ -188,40 +212,43 @@ export function fakeStore(store: FakeStore) {
   const fetch = vi.fn(async (input: RequestInfo | URL, init: RequestInit = {}): Promise<Response> => {
     const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url
     const body = typeof init.body === 'string' ? JSON.parse(init.body) : init.body
-    calls.push({ url, method: init.method, body, headers: Object.fromEntries(new Headers(init.headers).entries()) })
+    calls.push({ url, method: init.method, body, headers: Object.fromEntries(new Headers(init.headers).entries()), ...named({ body }) })
     if (store.latency) await new Promise(resolve => setTimeout(resolve, store.latency))
     if (store.unreachable) throw new TypeError('Failed to fetch')
-    const name = /\/v1\/database\/[^/]+\/call\/([a-z_]+)$/.exec(url)?.[1] as Procedure | undefined
-    if (!url.startsWith(at + '/v1/database/') || init.method !== 'POST' || !name ||
-        !['app_image', 'setting_values', 'person_state', 'apply_change_set', 'read_world_revision', 'history', 'undo_change_set',
-          'setting_values_as_of', 'setting_values_as_of_time', 'lasting', 'rollback_plan', 'rollback_capsules', 'image_as_of',
-          'record_live_state', 'live_history_as_of', 'apply_command', 'settle_request', 'effect_requests', 'client_world'].includes(name))
+    const { name, args } = named({ body }) as { name?: Procedure; args?: Record<string, unknown> }
+    const kind = url === `${at}/api/query` ? 'query' : url === `${at}/api/mutation` ? 'mutation' : undefined
+    if (!kind || init.method !== 'POST' || !name || !Object.hasOwn(ARGS, name) || (kind === 'mutation') !== MUTATIONS.has(name))
       return new Response('not found', { status: 404 })
     if (['apply_change_set', 'undo_change_set', 'rollback_capsules', 'apply_command', 'settle_request'].includes(name) && store.unreachableWrites)
       throw new TypeError('Failed to fetch')
     const raw = store.reply?.[name]
-    if (raw) return new Response(raw.body, { status: raw.status ?? 200, headers: { 'Content-Type': 'application/json' } })
+    if (raw) return reply((raw.status ?? 200) === 200 ? { value: JSON.parse(raw.body) } : raw.status === 530 ? { refused: raw.body }
+      : new Response(raw.body, { status: raw.status }))
+    if (!args || typeof args !== 'object' || Object.keys(args).sort().join() !== [...ARGS[name]].sort().join())
+      return new Response(`${name} takes ${ARGS[name].join(', ') || 'no arguments'}`, { status: 400 })
+    return reply(await handle(name, ARGS[name].map(key => args[key])))
+  })
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- each entry point reads its own arguments
+  async function handle(name: Procedure, body: any[]): Promise<Outcome> {
     if (name === 'app_image' && store.image === undefined) throw Error('fakeStore: no image configured')
     let reply: unknown
     if (name === 'app_image') {
-      if (!Array.isArray(body) || body.length !== 0) return new Response('app_image takes no arguments', { status: 400 })
-      reply = option(store.image === null ? undefined : [0, world.revision, JSON.stringify(store.image)])
+      reply = store.image === null ? null : { singleton: 0, revision: world.revision, image: JSON.stringify(store.image) }
     } else if (name === 'client_world') {
       // Goal 26b: the fake holds an image and values, not the documents a world is built from, so it gives none, as a
       // store refuses one it can't build; the app then sends change sets unchecked (src/precheck.ts).
-      reply = [1, 'The fake store holds no documents, so it has no world to give.']
+      return { refused: 'The fake store holds no documents, so it has no world to give.' }
     } else if (name === 'read_world_revision') {
       // Ticket 1741: the store's WorldRevision row; the fake emits its image at every world revision, as app_image says.
-      if (!Array.isArray(body) || body.length !== 0) return new Response('read_world_revision takes no arguments', { status: 400 })
-      reply = option([0, world.revision, option(store.image === null ? undefined : world.revision)])
+      reply = { singleton: 0, world_revision: world.revision, image_revision: store.image === null ? null : world.revision }
     } else if (name === 'history') {
       // history(limit, person): the newest entries the person may see first, never a change set's text (REQ-0022, REQ-0045).
       const person = Array.isArray(body) && body.length === 2 ? argument(body[1]) : false
       if (!Array.isArray(body) || person === false || !Number.isSafeInteger(body[0]) || body[0] < 0 || body[0] > 0xffffffff)
         return new Response('history takes a u32 limit and an optional person', { status: 400 })
       const seen = [...world.log].reverse().flatMap(e => shownTo(e, person) ?? [])
-      reply = [0, seen.slice(0, body[0]).map(e => [e.revision, e.name, [e.made_by.kind, e.made_by.id], e.saved_ms,
-        e.intent, HISTORY_COUNTS.map(count => e.counts[count])])]
+      reply = seen.slice(0, body[0] as number).map(e => ({ revision: e.revision, name: e.name, made_by: { ...e.made_by }, saved_ms: e.saved_ms,
+        intent: e.intent, counts: Object.fromEntries(HISTORY_COUNTS.map(count => [count, e.counts[count]])) }))
     } else if (name === 'undo_change_set') {
       if (!Array.isArray(body) || body.length !== 2 || !Number.isSafeInteger(body[0]) || body[0] < 1 || typeof body[1] !== 'string')
         return new Response('undo_change_set takes a u64 revision and a profile', { status: 400 })
@@ -263,20 +290,23 @@ export function fakeStore(store: FakeStore) {
       }
       const undo = { schema: 'capsuleer/change-set@1', id: at, made_by: { kind: 'person', id: profile }, intent: `Undo revision ${revision}`,
         base_world_revision: world.revision, check_only: false, put: [], delete: [], text: {}, state: [], set, reset }
-      return fetch(url.replace(/undo_change_set$/, 'apply_change_set'), { method: 'POST', headers: init.headers,
-        body: JSON.stringify([at, JSON.stringify(undo)]) })
+      // The store's undo applies its change set as a write of its own, so the fake lists it as an apply_change_set call.
+      const args = { name: at, change_set: JSON.stringify(undo) }
+      calls.push({ url: `${STORE}/api/mutation`, method: 'POST', body: { path: 'store:apply_change_set', args: [args], format: 'convex_encoded_json' },
+        headers: {}, name: 'apply_change_set', args })
+      return handle('apply_change_set', [args.name, args.change_set])
     } else if (name === 'setting_values_as_of_time') {
       if (!Array.isArray(body) || body.length !== 3 || !Number.isSafeInteger(body[0]) || body[0] < 0 || argument(body[1]) === false || argument(body[2]) === false)
         return new Response('setting_values_as_of_time takes a u64 time and two optional strings', { status: 400 })
       // Only the entries history shows the person count, for the answer and for the range a refusal names.
       const time = body[0] as number, now = Date.now(), shown = world.log.filter(e => shownTo(e, argument(body[2]) as string | undefined))
       const oldest = shown[0], range = oldest && `your history covers saved times ${oldest.saved_ms} to ${now} (milliseconds since 1970)`
-      if (!oldest) reply = [1, `History holds no saved changes you can see yet, so it can't look back to time ${time}`]
-      else if (time < oldest.saved_ms) reply = [1, `Time ${time} is before your history began; ${range}`]
-      else if (time > now) reply = [1, `Time ${time} is after now; ${range}`]
+      if (!oldest) return { refused: `History holds no saved changes you can see yet, so it can't look back to time ${time}` }
+      else if (time < oldest.saved_ms) return { refused: `Time ${time} is before your history began; ${range}` }
+      else if (time > now) return { refused: `Time ${time} is after now; ${range}` }
       else {
         const by = shown.findIndex(e => e.saved_ms > time), revision = shown[(by < 0 ? shown.length : by) - 1].revision
-        return fetch(url.replace(/_time$/, ''), { method: 'POST', headers: init.headers, body: JSON.stringify([revision, body[1], body[2]]) })
+        return handle('setting_values_as_of', [revision, body[1], body[2]])
       }
     } else if (name === 'apply_command') {
       // apply_command(name, change_set, profile, requests), as the store's: each request is {effect, ports} of an effect a
@@ -285,7 +315,7 @@ export function fakeStore(store: FakeStore) {
       if (!Array.isArray(body) || body.length !== 4 || !body.every(a => typeof a === 'string'))
         return new Response('apply_command takes four strings', { status: 400 })
       const [named, text, profile, asked] = body as string[]
-      const no = (reason: string) => new Response(reason, { status: 530 })
+      const no = (reason: string): Outcome => ({ refused: reason })
       if (!profile) return no('A command\'s requests need the profile they are for.')
       let list: unknown
       try { list = JSON.parse(asked) } catch { return no('A command\'s requests are not JSON') }
@@ -296,8 +326,8 @@ export function fakeStore(store: FakeStore) {
         if (Object.keys(ports).sort().join() !== [...effect.ports].sort().join() || !Object.values(ports).every(v => typeof v === 'string' && v !== ''))
           return no(`Request ${at}: ${request.effect} takes exactly its ports ${effect.ports.join(', ')}.`)
       }
-      const applied = await fetch(url.replace(/apply_command$/, 'apply_change_set'), { method: 'POST', headers: init.headers, body: JSON.stringify([named, text]) })
-      if (!applied.ok) return applied
+      const applied = await handle('apply_change_set', [named, text])
+      if (!('value' in applied)) return applied
       const now = Date.now()
       for (const { effect, ports } of list as { effect: string; ports: Record<string, string> }[])
         requests.push({ id: (requests.at(-1)?.id ?? 0) + 1, profile, revision: world.revision, effect, ports: JSON.stringify(ports),
@@ -309,7 +339,7 @@ export function fakeStore(store: FakeStore) {
       if (!Array.isArray(body) || body.length !== 4 || !Number.isSafeInteger(body[0]) || !body.slice(1).every(a => typeof a === 'string'))
         return new Response('settle_request takes a u64 and three strings', { status: 400 })
       const [id, profile, state, reason] = body as [number, string, string, string]
-      const no = (text: string) => new Response(text, { status: 530 }), now = Date.now()
+      const no = (text: string): Outcome => ({ refused: text }), now = Date.now()
       const request = requests.find(r => r.id === id && r.profile === profile)
       if (!request) return no(`"${profile}" has no effect request ${id}.`)
       if (!['done', 'failed', 'refused'].includes(state)) return no(`An effect request settles as done, failed or refused, not "${state}".`)
@@ -317,7 +347,7 @@ export function fakeStore(store: FakeStore) {
       if (request.state !== 'awaiting') return no(`Effect request ${id} is already ${request.state}.`)
       if (now >= request.expires_ms) return no(`Effect request ${id} expired before it was settled.`)
       Object.assign(request, { state, reason, ended_ms: now })
-      return new Response('', { status: 200 })
+      return { value: null }
     } else if (name === 'effect_requests') {
       // effect_requests(profile, since_ms): the profile's requests awaiting or ended at or after since_ms, one past its
       // expiry as expired at its expiry.
@@ -326,7 +356,7 @@ export function fakeStore(store: FakeStore) {
       const now = Date.now()
       reply = requests.filter(r => r.profile === body[0]).map(r => r.state === 'awaiting' && now >= r.expires_ms
         ? { ...r, state: 'expired', ended_ms: r.expires_ms } : r).filter(r => r.state === 'awaiting' || r.ended_ms >= body[1])
-        .map(r => [r.id, r.profile, r.revision, r.effect, r.ports, r.state, r.made_ms, r.expires_ms, r.ended_ms, r.reason])
+        .map(r => ({ ...r }))
     } else if (name === 'record_live_state') {
       // record_live_state(profile, capsule, record, retention, fresh), as the store's: stamps the time; unless fresh, moves
       // the capsule's last record's held_ms to now and adds none when the record equals it; and drops what the retention
@@ -334,7 +364,7 @@ export function fakeStore(store: FakeStore) {
       if (!Array.isArray(body) || body.length !== 5 || !body.slice(0, 4).every(a => typeof a === 'string') || typeof body[4] !== 'boolean')
         return new Response('record_live_state takes four strings and a bool', { status: 400 })
       const [profile, capsule, text, keepText] = body as string[], fresh = body[4] as boolean
-      const no = (reason: string) => new Response(reason, { status: 530 })
+      const no = (reason: string): Outcome => ({ refused: reason })
       const record = JSON.parse(text) as Record<string, unknown>, keep = JSON.parse(keepText) as Record<string, unknown>
       if (!profile) return no('A live-state record names its profile')
       if (Object.keys(record).sort().join() !== 'box,signals,state') return no('A live-state record is {state, box, signals}')
@@ -353,10 +383,10 @@ export function fakeStore(store: FakeStore) {
       }
       const gone = keep.keep === 'count' ? Math.max(0, rows.length - (keep.count as number)) : keep.keep === 'span' ? liveCover(rows, now)[0] : 0
       for (const row of rows.slice(0, gone)) live.splice(live.indexOf(row), 1)
-      return new Response('', { status: 200 })
+      return { value: null }
     } else if (name === 'live_history_as_of') {
-      // live_history_as_of(capsule, time_ms, profile), as the store's: [0, row], the profile's last record by then, or
-      // [1, reason] naming the times its history covers (and the gap a time falls in), or that it has none.
+      // live_history_as_of(capsule, time_ms, profile), as the store's: the profile's last record by then, or a
+      // refusal naming the times its history covers (and the gap a time falls in), or that it has none.
       if (!Array.isArray(body) || body.length !== 3 || typeof body[0] !== 'string' || !Number.isSafeInteger(body[1]) || body[1] < 0 ||
           typeof body[2] !== 'string') return new Response('live_history_as_of takes a string, a u64 and a string', { status: 400 })
       const [capsule, time, profile] = body as [string, number, string]
@@ -366,18 +396,19 @@ export function fakeStore(store: FakeStore) {
       let at = rows.length - 1
       while (at > 0 && rows[at].time_ms > time) at -= 1
       const row = rows[at]
-      reply = end === undefined ? [1, `${capsule} has no live history for ${profile}, so nothing is known of time ${time}`]
-        : time < start ? [1, `Time ${time} is before ${capsule}'s live history began; ${range}`]
-        : time > end ? [1, `Time ${time} is after ${capsule}'s last live-state record; ${range}`]
-        : time > row.held_ms ? [1, `Time ${time} is in a gap in ${capsule}'s live history, from ${row.held_ms} to ${rows[at + 1].time_ms}, when the app wasn't showing it; ${range}`]
-        : [0, [row!.seq, row!.profile, row!.capsule, row!.time_ms, row!.state, row!.bounds, row!.signals, row!.held_ms, row!.span_ms]]
+      if (end === undefined) return { refused: `${capsule} has no live history for ${profile}, so nothing is known of time ${time}` }
+      if (time < start) return { refused: `Time ${time} is before ${capsule}'s live history began; ${range}` }
+      if (time > end) return { refused: `Time ${time} is after ${capsule}'s last live-state record; ${range}` }
+      if (time > row.held_ms) return { refused: `Time ${time} is in a gap in ${capsule}'s live history, from ${row.held_ms} to ${rows[at + 1].time_ms}, when the app wasn't showing it; ${range}` }
+      reply = { ...row }
     } else if (name === 'image_as_of') {
-      // image_as_of(revision, person), as the store's: [0, [0, revision, image]], or [1, reason] when it can't redraw it.
+      // image_as_of(revision, person), as the store's: the AppImage row, or a refusal when it can't redraw it.
       const person = Array.isArray(body) && body.length === 2 ? argument(body[1]) : false
       if (!Array.isArray(body) || !Number.isSafeInteger(body[0]) || body[0] < 0 || person === false)
         return new Response('image_as_of takes a u64 revision and an optional string', { status: 400 })
       const drawn = store.asOfImage ? store.asOfImage(body[0] as number, person) : `The fake store draws no revision`
-      reply = typeof drawn === 'string' ? [1, drawn] : [0, [0, body[0], JSON.stringify(drawn)]]
+      if (typeof drawn === 'string') return { refused: drawn }
+      reply = { singleton: 0, revision: body[0], image: JSON.stringify(drawn) }
     } else if (name === 'setting_values_as_of') {
       // setting_values_as_of(revision, capsule, person), as the store's: the values right after revision, from the current
       // ones with each later kept change set's set and reset entries undone, newest first, and what the log can't give,
@@ -402,15 +433,15 @@ export function fakeStore(store: FakeStore) {
         for (const gone of resets(change)) put(address(gone), written(address(gone), gone.revision, r), gone, 'reset', r)
       }
       const shown = (doc: Partial<ValueDocument>) => (capsule === undefined || doc.capsule === capsule) && (doc.scope !== 'personal' || (person !== undefined && doc.person === person))
-      reply = oldest === undefined ? [1, `History holds no saved changes yet, so it can't look back to revision ${revision}`]
-        : revision < oldest - 1 ? [1, `Revision ${revision} is before the log began; ${range}`]
-        : revision > world.revision ? [1, `Revision ${revision} is after now; ${range}`]
-        : gap !== undefined ? [1, `The log has no entry for revision ${gap}, so it can't look back past it`]
-        : [0, [revision, held.filter(shown).map((doc, index) => row(doc, index)), unknown.filter(([, doc]) => shown(doc))
-          .map(([reason, doc]) => [address(doc), doc.capsule, doc.setting, doc.scope, option(doc.scope === 'personal' ? doc.person : undefined),
-            option(doc.scope === 'locale' ? doc.locale : undefined), reason]),
-          // With no catalogue step, each value's current form is the value itself.
-          held.filter(shown).map((doc, index) => [row(doc, index)[0], option(JSON.stringify(doc)), option(undefined)])]]
+      if (oldest === undefined) return { refused: `History holds no saved changes yet, so it can't look back to revision ${revision}` }
+      if (revision < oldest - 1) return { refused: `Revision ${revision} is before the log began; ${range}` }
+      if (revision > world.revision) return { refused: `Revision ${revision} is after now; ${range}` }
+      if (gap !== undefined) return { refused: `The log has no entry for revision ${gap}, so it can't look back past it` }
+      reply = { revision, values: held.filter(shown).map((doc, index) => row(doc, index)), unknown: unknown.filter(([, doc]) => shown(doc))
+        .map(([reason, doc]) => ({ id: address(doc), capsule: doc.capsule, setting: doc.setting, scope: doc.scope,
+          person: doc.scope === 'personal' ? doc.person ?? null : null, locale: doc.scope === 'locale' ? doc.locale ?? null : null, reason })),
+        // With no catalogue step, each value's current form is the value itself.
+        forward: held.filter(shown).map((doc, index) => ({ id: row(doc, index).id, body: JSON.stringify(doc), reason: null })) }
     } else if (name === 'rollback_plan' || name === 'rollback_capsules') {
       if (!Array.isArray(body) || body.length !== 3 || !Number.isSafeInteger(body[0]) || body[0] < 0 || !Array.isArray(body[1]) ||
           body[1].some(c => typeof c !== 'string') || typeof body[2] !== 'string')
@@ -420,12 +451,12 @@ export function fakeStore(store: FakeStore) {
       const chosen = plan.chosen ?? capsules.map(id => ({ id, now: true, then: 'present' as const }))
       const report = { refusals: (plan.refusals ?? []).map(message => ({ phase: 'resolve', code: 'R_ROLLBACK', capsule: '', path: `rollback.${revision}`,
         message, fix: '', nearest: [] })), skipped: [], documents: 0 }
-      if (name === 'rollback_plan') reply = [0, JSON.stringify({ revision, listed: plan.listed ?? [], chosen, report })]
-      else if (report.refusals.length) return new Response(JSON.stringify(report), { status: 530, headers: { 'Content-Type': 'application/json' } })
+      if (name === 'rollback_plan') reply = JSON.stringify({ revision, listed: plan.listed ?? [], chosen, report })
+      else if (report.refusals.length) return { refused: JSON.stringify(report) }
       else {
         let id: unknown
-        try { id = JSON.parse(body[2]).id } catch { return refused('S_PARSE', `rollback.${revision}`, 'the change set is not JSON') }
-        return fetch(url.replace(/rollback_capsules$/, 'apply_change_set'), { method: 'POST', headers: init.headers, body: JSON.stringify([id, body[2]]) })
+        try { id = JSON.parse(body[2] as string).id } catch { return refused('S_PARSE', `rollback.${revision}`, 'the change set is not JSON') }
+        return handle('apply_change_set', [id, body[2]])
       }
     } else if (name === 'person_state') {
       // person_state(profile, capsule) returns only that profile's rows, optionally for one capsule; with no profile,
@@ -433,15 +464,15 @@ export function fakeStore(store: FakeStore) {
       const [profile, capsule] = Array.isArray(body) && body.length === 2 ? body.map(argument) : [false, false]
       if (profile === false || capsule === false) return new Response('person_state takes two optional strings', { status: 400 })
       reply = profile === undefined ? [] : world.state.filter(r => r.profile === profile && (capsule === undefined || r.capsule === capsule))
-        .map(r => [JSON.stringify([r.capsule, r.field, r.profile]), r.profile, r.capsule, r.field,
-          r.revision, JSON.stringify(r.value)])
+        .map(r => ({ id: JSON.stringify([r.capsule, r.field, r.profile]), profile: r.profile, capsule: r.capsule, field: r.field,
+          revision: r.revision, value: JSON.stringify(r.value) }))
     } else if (name === 'lasting') {
       // lasting(profile): the world's values and that profile's own, never another profile's (12d, REQ-0022).
       const [profile] = Array.isArray(body) && body.length === 1 ? body.map(argument) : [false]
       if (profile === false) return new Response('lasting takes one optional string', { status: 400 })
       reply = world.lasting.filter(r => r.profile === '' || (profile !== undefined && r.profile === profile))
-        .map(r => [JSON.stringify([r.variable, r.instance || undefined, r.profile || undefined]), r.profile, r.variable, r.instance, r.revision,
-          JSON.stringify(r.value)])
+        .map(r => ({ id: JSON.stringify([r.variable, r.instance || undefined, r.profile || undefined]), profile: r.profile, variable: r.variable,
+          instance: r.instance, revision: r.revision, value: JSON.stringify(r.value) }))
     } else if (name === 'apply_change_set') {
       // apply_change_set(name, change_set): the store checks a person-state change as the compiler does (tickets 1624,
       // 1643) and writes it, or refuses with HTTP 530 and writes nothing. A fold change carries only state entries.
@@ -527,7 +558,7 @@ export function fakeStore(store: FakeStore) {
         if (entry.replaces_revision !== null || capsule.revision !== 1 || Object.hasOwn(image?.capsules ?? {}, String(capsule.id)))
           return refused('R_REPLACES_REVISION', `${path}.replaces_revision`, `${String(capsule.id)} already exists`)
       }
-      // Goal 1: themes, checked as the store checks a theme (fork/capsule-store via capc): a held theme only at a newer
+      // Goal 1: themes, checked as the store checks a theme (crates/capsule-store via capc): a held theme only at a newer
       // version, the default theme's token names and kinds, and every colour pair the CAS frame draws (core's frame_pairs),
       // refused with capc's T_CONTRAST wording, which names the theme and the pair. The image then carries the theme.
       const themes = (Array.isArray(change.themes) ? change.themes : []) as Theme[]
@@ -546,7 +577,7 @@ export function fakeStore(store: FakeStore) {
             `${pair.background}: token(${pair.foreground}) against token(${pair.background}) is ${ratio.toFixed(2)}:1; requires ${need}:1`)
         }
       }
-      if (change.check_only) return new Response('', { status: 200 })
+      if (change.check_only) return { value: null }
       for (const theme of themes) held!.themes = { ...held!.themes, [theme.id]: theme }
       if (themes.length) for (const [locale, entries] of Object.entries(change.text as Record<string, Record<string, string>>))
         for (const [key, text] of Object.entries(entries)) (image!.text[locale] ??= {})[key] = { text, source: { text: locale, path: `/entries/${key}` } }
@@ -585,7 +616,7 @@ export function fakeStore(store: FakeStore) {
           text: Object.values(change.text as Record<string, Record<string, string>>).reduce((n, keys) => n + Object.keys(keys).length, 0),
           state: count('state') + count('state_reset') + count('lasting') + count('lasting_reset'), themes: count('themes'), catalogues: count('catalogues'), types: count('types') } })
       kept.set(world.revision, change)
-      return new Response('', { status: 200 })
+      return { value: null }
     } else {
       // setting_values(capsule, person) filters as the store does (lead's rule, ticket 1596): by capsule when given;
       // every non-personal value, plus only the given person's personal values. With no person, no personal values.
@@ -596,17 +627,17 @@ export function fakeStore(store: FakeStore) {
           (doc.scope !== 'personal' || (person !== undefined && doc.person === person)))
         .map(({ doc, index }) => row(doc, index))
     }
-    return new Response(JSON.stringify(reply), { status: 200, headers: { 'Content-Type': 'application/json' } })
-  })
-  const procedures = () => calls.map(call => /\/call\/([a-z_]+)$/.exec(call.url)?.[1])
+    return { value: reply }
+  }
+  const procedures = () => calls.map(call => named(call).name)
   // Each setting_values call's decoded [capsule, person] arguments.
-  const valueReads = () => calls.filter(call => call.url.endsWith('/call/setting_values') && Array.isArray(call.body))
-    .map(call => (call.body as unknown[]).map(argument))
+  const valueReads = () => calls.map(named).filter(call => call.name === 'setting_values' && call.args)
+    .map(call => [argument(call.args!.capsule), argument(call.args!.person)])
   // Ticket 1666: each apply_change_set call's parsed change set, and each person_state call's decoded arguments.
-  const changeSets = () => calls.filter(call => call.url.endsWith('/call/apply_change_set') && Array.isArray(call.body))
-    .map(call => JSON.parse((call.body as string[])[1]) as Record<string, unknown>)
-  const stateReads = () => calls.filter(call => call.url.endsWith('/call/person_state') && Array.isArray(call.body))
-    .map(call => (call.body as unknown[]).map(argument))
+  const changeSets = () => calls.map(named).filter(call => call.name === 'apply_change_set' && typeof call.args?.change_set === 'string')
+    .map(call => JSON.parse(call.args!.change_set as string) as Record<string, unknown>)
+  const stateReads = () => calls.map(named).filter(call => call.name === 'person_state' && call.args)
+    .map(call => [argument(call.args!.profile), argument(call.args!.capsule)])
   // Another writer changing a row behind the app's back, as a second tab would.
   const write = (row: StateRow) => {
     world.state = world.state.filter(r => !(r.capsule === row.capsule && r.field === row.field && r.profile === row.profile))
@@ -619,5 +650,5 @@ export function fakeStore(store: FakeStore) {
     if (index < 0) values.push(doc); else values[index] = doc
     world.revision += 1
   }
-  return { fetch, calls, procedures, valueReads, changeSets, stateReads, write, writeValue, world, live, requests }
+  return { fetch, calls, procedures, valueReads, changeSets, stateReads, write, writeValue, world, live, requests, named }
 }

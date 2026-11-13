@@ -8,16 +8,11 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import { App, ImageView } from './App'
 import type { AppImage } from './image'
 import { setFixed } from './fixtures/compiled'
-import { fakeStore, PROFILE, stored, storeQuery, type FakeStore } from './fixtures/store'
+import { fakeStore, PROFILE, stored, storeQuery, type FakeStore, callOf, refusalReply } from './fixtures/store'
 import { live } from './fixtures/live-connection'
 import cas from '../cas-image.json'
 
-vi.mock('./module_bindings', async original => {
-  const actual = await original<typeof import('./module_bindings')>()
-  const fake = await import('./fixtures/live-connection')
-  fake.live.tables = actual.tables
-  return { ...actual, DbConnection: fake.DbConnection }
-})
+vi.mock('./store-watch', async () => ({ watchRevision: (await import('./fixtures/live-connection')).watchRevision }))
 vi.mock('./bar-runtime', async () => {
   const machines = (await import('./fixtures/machines')).machineStub()
   return { useBarRuntime: () => ({ ready: true, hasBindings: false,
@@ -45,7 +40,7 @@ function transport(source: FakeStore) {
     const response = await fake.fetch(input, init)
     const url = String(input)
     if (url.endsWith('/apply_change_set') && response.ok && typeof init?.body === 'string') {
-      const change = JSON.parse(JSON.parse(init.body)[1])
+      const change = JSON.parse(JSON.parse(init.body).args[0].change_set)
       if (!change.check_only) for (const reset of change.reset ?? []) source.values = (source.values ?? []).filter(doc =>
         !(doc.capsule === reset.capsule && doc.setting === reset.setting && doc.scope === reset.scope && doc.person === reset.person))
     }
@@ -353,8 +348,8 @@ test.each([
 const refuseFirstWrite = () => {
   const real = globalThis.fetch
   let writes = 0
-  vi.stubGlobal('fetch', vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => String(input).endsWith('/apply_change_set') && writes++ === 0
-    ? new Response(JSON.stringify({ refusals: [{ code: 'R_REPLACES_REVISION', path: 'settings', message: 'First write refused.' }] }), { status: 530 })
+  vi.stubGlobal('fetch', vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => callOf(init) === 'apply_change_set' && writes++ === 0
+    ? refusalReply({ refusals: [{ code: 'R_REPLACES_REVISION', path: 'settings', message: 'First write refused.' }] })
     : real(input, init)))
 }
 test('Order: a refused write followed by a kept one leaves no refusal on the field', async () => {

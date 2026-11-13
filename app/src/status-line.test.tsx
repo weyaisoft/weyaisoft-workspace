@@ -48,12 +48,7 @@ vi.mock('./runtime', async original => {
     }
   } }) }
 })
-vi.mock('./module_bindings', async original => {
-  const actual = await original<typeof import('./module_bindings')>()
-  const fake = await import('./fixtures/live-connection')
-  fake.live.tables = actual.tables
-  return { ...actual, DbConnection: fake.DbConnection }
-})
+vi.mock('./store-watch', async () => ({ watchRevision: (await import('./fixtures/live-connection')).watchRevision }))
 
 type Shape = { value?: string; show?: boolean; form?: string; design?: unknown }
 // The valid status-line example's two panels, placed under the app: one whose status output is wired from a

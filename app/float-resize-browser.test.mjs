@@ -54,7 +54,7 @@ async function open(width, long = false, given = fixture(long)) {
   const fake = fakeStore({ image: given, values: [] })
   page.on('pageerror', error => errors.push(error.message))
   await page.route('**/*', route => route.request().url().startsWith(`${origin}/`) ? route.continue() : route.abort())
-  await page.route(`${origin}/v1/database/**/call/*`, async route => {
+  await page.route(`${origin}/api/*`, async route => {
     const request = route.request(), response = await fake.fetch(request.url().replace(origin, STORE),
       { method: request.method(), headers: request.headers(), body: request.postData() })
     await route.fulfill({ status: response.status, headers: Object.fromEntries(response.headers), body: await response.text() })

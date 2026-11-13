@@ -68,7 +68,7 @@ async function open(width, { image = cas, history } = {}) {
   // The store's world revision is its newest History entry's, so a change set the page saves (opening the bottom bar saves
   // its opening counts, goal 12d) comes after it.
   const fake = fakeStore({ image, values: [], history, revision: history?.at(-1)?.revision })
-  await page.route(`${origin}/v1/database/**/call/*`, async route => {
+  await page.route(`${origin}/api/*`, async route => {
     const request = route.request(), response = await fake.fetch(request.url().replace(origin, STORE),
       { method: request.method(), headers: request.headers(), body: request.postData() })
     await route.fulfill({ status: response.status, headers: Object.fromEntries(response.headers), body: await response.text() })

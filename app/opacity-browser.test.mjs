@@ -52,7 +52,7 @@ for (const width of [1440, 375]) for (const [name, id, value, scope] of [
       // Use the real store load path: the runtime must receive the compiled image with descriptors, while Draw
       // receives the resolved image. A resolved image fed through ?image= is not a valid compiler output.
       const source = { image, values: [] }, fake = fakeStore(source)
-      await page.route(`${origin}/v1/database/**/call/*`, async route => {
+      await page.route(`${origin}/api/*`, async route => {
         const request = route.request()
         const response = await fake.fetch(request.url().replace(origin, STORE),
           { method: request.method(), headers: request.headers(), body: request.postData() })

@@ -156,18 +156,15 @@ try {
   server = await preview({ configFile: 'vite.config.ts', configLoader: 'runner', build: { outDir }, preview: { host: '127.0.0.1', port: 0 } })
   const origin = `http://127.0.0.1:${server.httpServer.address().port}`
   browser = await chromium.launch({ headless: true, ...(process.platform === 'win32' || process.env.CAPSULEER_CHROME === '1' ? { channel: 'chrome' } : {}) })
-  // Goal 27c: with --store every page refuses the calls that write (store writes go only through these HTTP calls; the
-  // WebSocket only subscribes), so the check saves nothing to the store, and a refused write's 530 is the check's own
-  // and isn't counted as a console error.
-  const writes = new Set(['apply_change_set', 'apply_command', 'record_live_state', 'rollback_capsules', 'settle_request', 'undo_change_set'])
-  const isWrite = url => Boolean(store) && url.startsWith(`${store.origin}/v1/database/`) && /\/call\/[^/]+$/.test(new URL(url).pathname)
-    && writes.has(new URL(url).pathname.split('/').pop())
+  // Goal 27c: with --store every page refuses the calls that write (store writes go only through Convex's HTTP mutation
+  // route; the WebSocket only subscribes), so the check saves nothing to the store, and a refused write's 530 is the
+  // check's own and isn't counted as a console error.
+  const isWrite = url => Boolean(store) && url === `${store.origin}/api/mutation`
   // Each store-backed page proves it refuses writes: a malformed write call must get the check's own 530 (were the
   // refusal missing, the store would refuse the malformed call itself, so the probe writes nothing either way).
   async function refusesWrites(page) {
-    const db = option('--db') ?? 'capsuleer-dev'
     const status = await page.evaluate(async url => (await fetch(url, { method: 'POST', body: '"screen-check probe"' })).status,
-      `${store.origin}/v1/database/${encodeURIComponent(db)}/call/record_live_state`)
+      `${store.origin}/api/mutation`)
     if (status !== 530) throw Error(`store-backed shell: a write call wasn't refused by the check (status ${status})`)
   }
   async function open(width, height) {

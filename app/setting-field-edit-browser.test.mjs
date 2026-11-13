@@ -48,7 +48,7 @@ function startupJournal(p, width, windowName, errors) {
   const elapsed = () => Math.round(performance.now() - started)
   p.on('pageerror', error => { errors.push(error.message); journal.messages.push({ at: elapsed(), pageerror: error.message }) })
   p.on('console', message => journal.messages.push({ at: elapsed(), type: message.type(), text: message.text() }))
-  // Include the document, JS (including index-*.js), wasm, cas-image JSON and every /v1/database call. Record
+  // Include the document, JS (including index-*.js), wasm, cas-image JSON and every store call. Record
   // only request metadata; the fake store's data is not needed to diagnose asset loading or a blocked main thread.
   p.on('request', request => {
     const entry = { url: request.url(), method: request.method(), type: request.resourceType(), start: elapsed() }
@@ -74,8 +74,7 @@ beforeAll(async () => {
   await build({ configFile: 'vite.config.ts', configLoader: 'runner', logLevel: 'silent', build: { outDir, emptyOutDir: true },
     plugins: [{ name: 'ticket-1972-live-transport', enforce: 'pre', transform(code, id) {
       const path = id.split('?')[0].replaceAll('\\', '/')
-      if (path.endsWith('/src/module_bindings/index.ts')) return code +
-        `\nimport { DbConnection as Fake, live } from ${JSON.stringify(liveFixture)};\nDbConnection.builder = Fake.builder; live.tables = tables; window.__settingsLive = live;\n`
+      if (path.endsWith('/src/store-watch.ts')) return `export * from ${JSON.stringify(liveFixture)};\nimport { live } from ${JSON.stringify(liveFixture)}; window.__settingsLive = live;\n`
     } }] })
   server = await preview({ configFile: 'vite.config.ts', configLoader: 'runner', logLevel: 'silent', build: { outDir },
     preview: { host: '127.0.0.1', port: 0 } })
@@ -118,7 +117,7 @@ for (const width of [1440, 375]) test(`D5/D6 save, live second window, reload an
     const request = route.request(), response = await fake.fetch(request.url(), { method: request.method(),
       headers: request.headers(), body: request.postData() })
     if (response.ok && request.url().endsWith('/apply_change_set')) {
-      const change = JSON.parse(JSON.parse(request.postData())[1])
+      const change = JSON.parse(JSON.parse(request.postData()).args[0].change_set)
       for (const reset of change.reset ?? []) source.values = source.values.filter(doc => !(doc.capsule === reset.capsule &&
         doc.setting === reset.setting && doc.scope === reset.scope && doc.person === reset.person))
     }
@@ -141,7 +140,7 @@ for (const width of [1440, 375]) test(`D5/D6 save, live second window, reload an
       const context = await browser.newContext({ viewport: { width, height: width === 375 ? 812 : 900 } })
       contexts.push(context)
       await context.route('**/*', route => route.request().url().startsWith(`${origin}/`) ? route.continue() : route.abort())
-      await context.route(`${origin}/v1/database/**`, serve)
+      await context.route(`${origin}/api/*`, serve)
       const p = await context.newPage(), journal = startupJournal(p, width, windowName, errors)
       pages.push(p)
       const prefix = join(outDir, `startup-${width}-${windowName}`)
@@ -226,7 +225,7 @@ async function cogWindow(width, changeImage = () => {}) {
   try {
     await page.bringToFront()
     await page.route('**/*', route => route.request().url().startsWith(`${origin}/`) ? route.continue() : route.abort())
-    await page.route(`${origin}/v1/database/**`, async route => {
+    await page.route(`${origin}/api/*`, async route => {
       const request = route.request(), response = await fake.fetch(request.url(), { method: request.method(),
         headers: request.headers(), body: request.postData() })
       await route.fulfill({ status: response.status, body: await response.text(), contentType: 'application/json' })

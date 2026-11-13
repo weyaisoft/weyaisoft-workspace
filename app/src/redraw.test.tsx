@@ -12,12 +12,7 @@ import { live } from './fixtures/live-connection'
 import { fakeStore, stored, STORE, DB, PROFILE, storeQuery, type FakeStore } from './fixtures/store'
 import cas from '../cas-image.json'
 
-vi.mock('./module_bindings', async original => {
-  const actual = await original<typeof import('./module_bindings')>()
-  const fake = await import('./fixtures/live-connection')
-  fake.live.tables = actual.tables
-  return { ...actual, DbConnection: fake.DbConnection }
-})
+vi.mock('./store-watch', async () => ({ watchRevision: (await import('./fixtures/live-connection')).watchRevision }))
 vi.mock('./bar-runtime', async () => {
   const machines = (await import('./fixtures/machines')).machineStub()
   return { useBarRuntime: () => ({ ready: true, hasBindings: false,
@@ -68,16 +63,16 @@ test('the store\'s image as of a revision is read with the values then, and ever
   const got = await imageAsOf(address, 3, fake.fetch)
   expect(got.image.text['en-GB']['cas.history.redraw.open'].text).toBe('Then wording')
   expect(got.values.map(v => [v.capsule, v.setting, v.value])).toEqual([['cas.app', 'layout.width', 900]])
-  const call = fake.calls.find(c => c.url.endsWith('/call/image_as_of'))!
-  expect(call.body).toEqual([3, { some: PROFILE }])
+  const call = fake.calls.find(c => c.name === 'image_as_of')!
+  expect(call.args).toEqual({ revision: 3, person: PROFILE })
   // The store's reason, named; a malformed reply; an image for another revision; and a revision that isn't one.
   const refusing = fakeStore({ image: drawn, history: [entry(2)], asOfImage: () => 'Revision 1 revised themes, and a redraw can\'t put themes back yet' })
   await expect(imageAsOf(address, 1, refusing.fetch)).rejects.toThrow(/^Revision 1 revised themes, and a redraw can't put themes back yet$/)
-  const malformed = fakeStore({ image: drawn, reply: { image_as_of: { body: JSON.stringify([0, 'image']) } } })
+  const malformed = fakeStore({ image: drawn, reply: { image_as_of: { body: JSON.stringify('image') } } })
   await expect(imageAsOf(address, 1, malformed.fetch)).rejects.toThrow('The store\'s app_image row has no image.')
-  const other = fakeStore({ image: drawn, reply: { image_as_of: { body: JSON.stringify([0, [0, 2, JSON.stringify(drawn)]]) } } })
+  const other = fakeStore({ image: drawn, reply: { image_as_of: { body: JSON.stringify({ singleton: 0, revision: 2, image: JSON.stringify(drawn) }) } } })
   await expect(imageAsOf(address, 1, other.fetch)).rejects.toThrow('The store sent the image of revision 2 for revision 1.')
-  const garbled = fakeStore({ image: drawn, reply: { image_as_of: { body: JSON.stringify([0, [0, 1, '{']]) } } })
+  const garbled = fakeStore({ image: drawn, reply: { image_as_of: { body: JSON.stringify({ singleton: 0, revision: 1, image: '{' }) } } })
   await expect(imageAsOf(address, 1, garbled.fetch)).rejects.toThrow('The store\'s image as of a revision is not JSON.')
   await expect(imageAsOf(address, -1, fake.fetch)).rejects.toThrow('A revision is a whole number from 0.')
 })
@@ -101,7 +96,7 @@ test('How it looked… draws the app as of that revision, read-only, and Back to
   await waitFor(() => expect(within(list()!).getAllByText('Then wording')).toHaveLength(2))
   expect(inert()).not.toBeNull()
   expect(back.closest('[inert]')).toBeNull()
-  expect(fake.calls.filter(c => c.url.endsWith('/call/image_as_of')).map(c => c.body)).toEqual([[3, { some: PROFILE }]])
+  expect(fake.calls.filter(c => c.name === 'image_as_of').map(c => c.args)).toEqual([{ revision: 3, person: PROFILE }])
   // Nothing is saved while it shows.
   expect(fake.calls.some(c => /apply_change_set|undo_change_set|rollback_capsules/.test(c.url))).toBe(false)
   fireEvent.click(back)
@@ -115,7 +110,7 @@ test('How it looked… draws the app as of that revision, read-only, and Back to
 test('a redraw lists the History entries as they stood right after its revision', async () => {
   const drawn = await then()
   // The fake can't walk values back past an entry given without its text, so the values as of 2 are given.
-  await withStore({ asOfImage: () => drawn, reply: { setting_values_as_of: { body: JSON.stringify([0, [2, [], [], []]]) } } })
+  await withStore({ asOfImage: () => drawn, reply: { setting_values_as_of: { body: JSON.stringify({ revision: 2, values: [], unknown: [], forward: [] }) } } })
   fireEvent.click(opener(2))
   await screen.findByRole('region', { name: 'How the app looked right after revision 2. Nothing here can be changed.' })
   await waitFor(() => expect(within(list()!).getAllByRole('listitem').map(e => e.dataset.revision)).toEqual(['2']))
@@ -128,10 +123,10 @@ test('the entries as of a revision are the newest the page showed then, read fur
   const fake = fakeStore({ image: await image(), history: many, revision: 151 })
   const got = await historyAsOf(address, 120, fake.fetch)
   expect(got.map(e => e.revision)).toEqual(Array.from({ length: HISTORY_LIMIT }, (_, n) => 120 - n))
-  expect(fake.calls.filter(c => c.url.endsWith('/call/history')).map(c => c.body)).toEqual([[HISTORY_LIMIT, { some: PROFILE }], [HISTORY_LIMIT + 31, { some: PROFILE }]])
+  expect(fake.calls.filter(c => c.name === 'history').map(c => c.args)).toEqual([{ limit: HISTORY_LIMIT, person: PROFILE }, { limit: HISTORY_LIMIT + 31, person: PROFILE }])
   const few = fakeStore({ image: await image(), history: [entry(2), entry(3)], revision: 3 })
   expect((await historyAsOf(address, 2, few.fetch)).map(e => e.revision)).toEqual([2])
-  expect(few.calls.filter(c => c.url.endsWith('/call/history'))).toHaveLength(1)
+  expect(few.calls.filter(c => c.name === 'history')).toHaveLength(1)
   await expect(historyAsOf(address, -1, few.fetch)).rejects.toThrow('A revision is a whole number from 0.')
 })
 

@@ -20,12 +20,7 @@ import { DB, STORE, fakeStore, stored, type FakeStore } from './fixtures/store'
 import { live } from './fixtures/live-connection'
 import cas from '../cas-image.json'
 
-vi.mock('./module_bindings', async original => {
-  const actual = await original<typeof import('./module_bindings')>()
-  const fake = await import('./fixtures/live-connection')
-  fake.live.tables = actual.tables
-  return { ...actual, DbConnection: fake.DbConnection }
-})
+vi.mock('./store-watch', async () => ({ watchRevision: (await import('./fixtures/live-connection')).watchRevision }))
 vi.mock('./bar-runtime', async () => {
   const machines = (await import('./fixtures/machines')).machineStub()
   return { useBarRuntime: () => ({ ready: true, hasBindings: false,
@@ -126,7 +121,10 @@ test('D2 a saved layout records the person\'s own stored values of the layout se
 
 test('D2 Save layout writes one change set: one put of a layout capsule the person owns, which capc accepts', async () => {
   const sent: string[] = []
-  const fetcher = async (_: string, init: RequestInit) => { sent.push(JSON.parse(String(init.body))[1]); return new Response('') }
+  const fetcher = async (_: string, init: RequestInit) => {
+    sent.push(JSON.parse(String(init.body)).args[0].change_set)
+    return new Response(JSON.stringify({ status: 'success', value: null }))
+  }
   const shown = image(), { capsule, text } = layoutCapsule(shown, 'en-GB', ANN, 'Desk', layoutEntries(shown, values, ANN), 1793059200000, 'desk')
   await saveLayout({ store: STORE, db: DB, profile: ANN }, 0, capsule, text, 'Save layout Desk', fetcher)
   expect(sent).toHaveLength(1)

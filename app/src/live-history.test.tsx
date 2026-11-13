@@ -13,15 +13,10 @@ import { confirmLive, forgetSession, historyCapsules, liveStateAt, liveStateInSe
 import { ukWall } from './history-diff'
 import { liveHistoryAsOf, recordLiveState, type LiveBox, type StoreAddress } from './store'
 import { live } from './fixtures/live-connection'
-import { fakeStore, STORE, DB, PROFILE, storeQuery } from './fixtures/store'
+import { fakeStore, STORE, DB, PROFILE, storeQuery, callOf, type FakeStore } from './fixtures/store'
 import cas from '../cas-image.json'
 
-vi.mock('./module_bindings', async original => {
-  const actual = await original<typeof import('./module_bindings')>()
-  const fake = await import('./fixtures/live-connection')
-  fake.live.tables = actual.tables
-  return { ...actual, DbConnection: fake.DbConnection }
-})
+vi.mock('./store-watch', async () => ({ watchRevision: (await import('./fixtures/live-connection')).watchRevision }))
 vi.mock('./bar-runtime', async () => {
   const machines = (await import('./fixtures/machines')).machineStub()
   return { useBarRuntime: () => ({ ready: true, hasBindings: false,
@@ -80,8 +75,8 @@ test('the store keeps a capsule\'s records as the retention says and answers a t
   await at(NOON + 2000, 2)
   await at(NOON + 3000, 3) // the third goes past the count of 2, so the oldest goes
   expect(fake.live.map(r => [r.capsule, r.time_ms])).toEqual([[LIST, NOON + 2000], [LIST, NOON + 3000]])
-  expect(fake.calls.filter(c => c.url.endsWith('/call/record_live_state')).at(-1)!.body)
-    .toEqual([PROFILE, LIST, JSON.stringify(record(3)), JSON.stringify({ keep: 'count', count: 2 }), false])
+  expect(fake.calls.filter(c => c.name === 'record_live_state').at(-1)!.args)
+    .toEqual({ profile: PROFILE, capsule: LIST, record: JSON.stringify(record(3)), retention: JSON.stringify({ keep: 'count', count: 2 }), fresh: false })
   const held = (time: number, x: number, until = time) => ({ record: { time_ms: time, ...record(x), held_ms: until } })
   expect(await liveHistoryAsOf(address, LIST, NOON + 2500, fake.fetch)).toEqual(held(NOON + 2000, 2, NOON + 3000))
   expect(await liveHistoryAsOf(address, LIST, NOON + 3000, fake.fetch)).toEqual(held(NOON + 3000, 3))
@@ -131,15 +126,15 @@ test('the store keeps a capsule\'s records as the retention says and answers a t
 
 test('a reply for another profile or capsule, a later time or a malformed record is refused', async () => {
   const row = (profile: string, capsule: string, time: number, box = JSON.stringify(record(1).box), held: unknown = time, span: unknown = 0) =>
-    ({ live_history_as_of: { body: JSON.stringify([0, [1, profile, capsule, time, '{}', box, '{}', held, span]]) } })
-  const ask = async (reply: ReturnType<typeof row>) => liveHistoryAsOf(address, LIST, NOON, fakeStore({ image: await image(), reply }).fetch)
+    ({ live_history_as_of: { body: JSON.stringify({ seq: 1, profile, capsule, time_ms: time, state: '{}', bounds: box, signals: '{}', held_ms: held, span_ms: span }) } })
+  const ask = async (reply: FakeStore['reply']) => liveHistoryAsOf(address, LIST, NOON, fakeStore({ image: await image(), reply }).fetch)
   expect(await ask(row(PROFILE, LIST, NOON))).toEqual({ record: { time_ms: NOON, state: {}, box: record(1).box, signals: {}, held_ms: NOON } })
   for (const reply of [row('someone', LIST, NOON), row(PROFILE, 'cas.app', NOON), row(PROFILE, LIST, NOON + 1),
-    row(PROFILE, LIST, NOON, undefined, NOON, -1), { live_history_as_of: { body: JSON.stringify([0, [1, PROFILE, LIST, NOON, '{}', 'null', '{}']]) } }])
+    row(PROFILE, LIST, NOON, undefined, NOON, -1), { live_history_as_of: { body: JSON.stringify([0, [1, PROFILE, LIST, NOON, '{}', 'null', '{}', NOON, 0]]) } }])
     await expect(ask(reply)).rejects.toThrow('The store\'s live_history_as_of reply is not a live-state record.')
   await expect(ask(row(PROFILE, LIST, NOON, JSON.stringify({ x: 1, y: 2, width: -1, height: 3 })))).rejects.toThrow('A live-state record is malformed.')
   await expect(ask(row(PROFILE, LIST, NOON, undefined, NOON - 1))).rejects.toThrow('A live-state record is malformed.')
-  await expect(ask({ live_history_as_of: { body: JSON.stringify([1, 'The store is having a bad day']) } }))
+  await expect(ask({ live_history_as_of: { status: 530, body: 'The store is having a bad day' } }))
     .rejects.toThrow(`The store can't give ${LIST}'s live state: The store is having a bad day`)
 })
 
@@ -256,16 +251,16 @@ test('a reopened page records afresh, so the time it was closed is a gap, and a 
 })
 
 test('a store history records again with keepalive as the page goes away, and only its first record in a page is fresh', async () => {
-  const kept = await image({ 'state.history_keep': 'person' }), fake = fakeStore({ image: kept }), sent: [unknown[], boolean][] = []
+  const kept = await image({ 'state.history_keep': 'person' }), fake = fakeStore({ image: kept }), sent: [{ fresh?: unknown }[], boolean][] = []
   vi.stubGlobal('fetch', (url: string, init: RequestInit) => {
-    if (String(url).endsWith('/call/record_live_state')) sent.push([JSON.parse(init.body as string), !!init.keepalive])
+    if (callOf(init) === 'record_live_state') sent.push([JSON.parse(init.body as string).args, !!init.keepalive])
     return fake.fetch(url, init)
   })
   const hook = renderHook(() => useLiveHistory(kept, address, () => undefined, () => ({}), false))
   await waitFor(() => expect(sent).toHaveLength(1))
   window.dispatchEvent(new Event('pagehide'))
   await waitFor(() => expect(sent).toHaveLength(2))
-  expect(sent.map(([body, keepalive]) => [body[4], keepalive])).toEqual([[true, false], [false, true]])
+  expect(sent.map(([body, keepalive]) => [body[0].fresh, keepalive])).toEqual([[true, false], [false, true]])
   hook.unmount()
 })
 

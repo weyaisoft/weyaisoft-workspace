@@ -23,8 +23,7 @@ beforeAll(async () => {
   mint = JSON.parse(await readFile(fixture('mint'), 'utf8'))
   await build({ configFile: 'vite.config.ts', configLoader: 'runner', logLevel: 'silent', build: { outDir, emptyOutDir: true },
     plugins: [{ name: 'try-theme-test-transport', enforce: 'pre', transform(code, id) {
-      if (id.split('?')[0].replaceAll('\\', '/').endsWith('/src/module_bindings/index.ts')) return code +
-        `\nimport { DbConnection as Fake, live } from ${JSON.stringify(liveFixture)};\nDbConnection.builder = Fake.builder; live.tables = tables;\n`
+      if (id.split('?')[0].replaceAll('\\', '/').endsWith('/src/store-watch.ts')) return `export * from ${JSON.stringify(liveFixture)};\nimport { live } from ${JSON.stringify(liveFixture)};\n`
     } }] })
   server = await preview({ configFile: 'vite.config.ts', configLoader: 'runner', logLevel: 'silent', build: { outDir },
     preview: { host: '127.0.0.1', port: 0 } })
@@ -59,7 +58,7 @@ for (const width of [1440, 375]) test(`a theme tried from a file by keyboard is 
   const fake = fakeStore(source), errors = []
   const context = await browser.newContext({ viewport: { width, height: width === 375 ? 812 : 900 } })
   await context.route('**/*', route => route.request().url().startsWith(`${origin}/`) ? route.continue() : route.abort())
-  await context.route(`${origin}/v1/database/**`, async route => {
+  await context.route(`${origin}/api/*`, async route => {
     const request = route.request(), response = await fake.fetch(request.url(), { method: request.method(),
       headers: request.headers(), body: request.postData() })
     await route.fulfill({ status: response.status, body: await response.text(), contentType: 'application/json' })

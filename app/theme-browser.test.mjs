@@ -21,8 +21,7 @@ beforeAll(async () => {
   cas = JSON.parse(await readFile('cas-image.json', 'utf8'))
   await build({ configFile: 'vite.config.ts', configLoader: 'runner', logLevel: 'silent', build: { outDir, emptyOutDir: true },
     plugins: [{ name: 'theme-test-transport', enforce: 'pre', transform(code, id) {
-      if (id.split('?')[0].replaceAll('\\', '/').endsWith('/src/module_bindings/index.ts')) return code +
-        `\nimport { DbConnection as Fake, live } from ${JSON.stringify(liveFixture)};\nDbConnection.builder = Fake.builder; live.tables = tables; window.__themeLive = live;\n`
+      if (id.split('?')[0].replaceAll('\\', '/').endsWith('/src/store-watch.ts')) return `export * from ${JSON.stringify(liveFixture)};\nimport { live } from ${JSON.stringify(liveFixture)}; window.__themeLive = live;\n`
     } }] })
   server = await preview({ configFile: 'vite.config.ts', configLoader: 'runner', logLevel: 'silent', build: { outDir },
     preview: { host: '127.0.0.1', port: 0 } })
@@ -71,11 +70,11 @@ for (const width of [1440, 375]) test(`Light from Settings restyles the whole sh
   const fieldId = 'cas.pages.settings.theme'
   const context = await browser.newContext({ viewport: { width, height: width === 375 ? 812 : 900 } })
   await context.route('**/*', route => route.request().url().startsWith(`${origin}/`) ? route.continue() : route.abort())
-  await context.route(`${origin}/v1/database/**`, async route => {
+  await context.route(`${origin}/api/*`, async route => {
     const request = route.request(), response = await fake.fetch(request.url(), { method: request.method(),
       headers: request.headers(), body: request.postData() })
     if (response.ok && request.url().endsWith('/apply_change_set')) {
-      const change = JSON.parse(JSON.parse(request.postData())[1])
+      const change = JSON.parse(JSON.parse(request.postData()).args[0].change_set)
       for (const reset of change.reset ?? []) source.values = source.values.filter(doc => !(doc.capsule === reset.capsule &&
         doc.setting === reset.setting && doc.scope === reset.scope && doc.person === reset.person))
     }
@@ -195,7 +194,7 @@ for (const width of [1440, 375]) test(`at ${width} px Light picked by keyboard o
   const fake = fakeStore(source), errors = []
   const context = await browser.newContext({ viewport: { width, height: width === 375 ? 812 : 900 } })
   await context.route('**/*', route => route.request().url().startsWith(`${origin}/`) ? route.continue() : route.abort())
-  await context.route(`${origin}/v1/database/**`, async route => {
+  await context.route(`${origin}/api/*`, async route => {
     const request = route.request(), response = await fake.fetch(request.url(), { method: request.method(),
       headers: request.headers(), body: request.postData() })
     await route.fulfill({ status: response.status, body: await response.text(), contentType: 'application/json' })

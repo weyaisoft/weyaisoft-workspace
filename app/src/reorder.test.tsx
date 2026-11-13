@@ -17,12 +17,7 @@ import demo from '../demo-image.json'
 import cas from '../cas-image.json'
 import { machineStub } from './fixtures/machines'
 
-vi.mock('./module_bindings', async original => {
-  const actual = await original<typeof import('./module_bindings')>()
-  const fake = await import('./fixtures/live-connection')
-  fake.live.tables = actual.tables
-  return { ...actual, DbConnection: fake.DbConnection }
-})
+vi.mock('./store-watch', async () => ({ watchRevision: (await import('./fixtures/live-connection')).watchRevision }))
 // A machine-driven float for the regressions below: useBarRuntime reports afloat whatever this list holds.
 const floated = vi.hoisted(() => ({ ids: [] as string[] }))
 vi.mock('./bar-runtime', () => ({ useBarRuntime: () => ({ ready: true, hasBindings: false,
