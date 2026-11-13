@@ -10,6 +10,9 @@ import type { Page } from "@playwright/test";
 
 import { type FakeUser, clickWhenHydrated, expect, fakeUser, sessionIdOf, settle, signIn, test } from "./fixtures.js";
 
+// A click, navigation or load wait that does not finish fails at that call rather than at the test's own limit.
+test.use({ actionTimeout: 60_000, navigationTimeout: 90_000 });
+
 const NOT_AVAILABLE = "This page isn't available. If you expected to see it, ask whoever runs this app.";
 
 /** The signed-in user's own id, as UserProfile shows it under the name. */
@@ -41,14 +44,14 @@ test("an administrator finds, revokes, bans, unbans and deletes a user from the 
   const admin = fakeUser(7101);
   const target = fakeUser(7102);
   const other = fakeUser(7103);
-  // Pages of the app open in this test. Listing the admins rewrites the copy's config, and the development server then
-  // reloads every open page; each finishes loading and is then parked on about:blank, so no reload cuts a load short.
-  const open: Page[] = [page];
+  // The second user's and the other user's pages. Listing the admins rewrites the copy's config, and the development
+  // server then reloads every open page: before each change every page is parked on about:blank, the admin's once it has
+  // finished loading (the others have loaded long before), so no reload cuts a load short.
+  const others: Page[] = [];
   const park = async (): Promise<void> => {
-    for (const each of open) {
-      await settle(each);
-      await each.goto("about:blank");
-    }
+    for (const each of others) await each.goto("about:blank");
+    await settle(page);
+    await page.goto("about:blank");
   };
 
   // The admin signs in and copies their own id from the profile page. With the list empty the page is not available.
@@ -66,13 +69,13 @@ test("an administrator finds, revokes, bans, unbans and deletes a user from the 
     // that page's next reads with 401: those lines are expected there only.
     const firstContext = await newContext();
     const first = await firstContext.newPage();
-    open.push(first);
+    others.push(first);
     await first.clock.install();
     await signIn(first, stack, target, "/protected");
     const secondContext = await newContext();
     guards.at(-1)?.allowed.push(/status of 401\b/);
     const second = await secondContext.newPage();
-    open.push(second);
+    others.push(second);
     await signIn(second, stack, target, "/profile");
     const targetId = await ownId(second);
     const firstSession = (await sessionIdOf(firstContext)) as string;
@@ -116,8 +119,11 @@ test("an administrator finds, revokes, bans, unbans and deletes a user from the 
 
     // The banned user's other session has ended, and they cannot sign in.
     await second.reload();
-    await expect(second.locator(".site-account").getByRole("link", { name: "Sign in" })).toBeVisible({ timeout: 30_000 });
-    await settle(second);
+    const signInLink = second.locator(".site-account").getByRole("link", { name: "Sign in" });
+    await expect(signInLink).toBeVisible({ timeout: 30_000 });
+    // The page has hydrated, so its scripts have loaded and the next navigation cuts nothing short. (Chromium can leave
+    // this page's refused POST /auth/token counted as in flight, so a wait for network idle would not end.)
+    await expect.poll(() => signInLink.evaluate((element) => Object.keys(element).some((key) => key.startsWith("__reactProps$")))).toBe(true);
     answerAs(stack, target);
     await second.goto("/sign-in?redirect=%2Fprotected");
     await clickWhenHydrated(second.getByRole("button", { name: "Sign in with GitHub" }));
@@ -150,7 +156,7 @@ test("an administrator finds, revokes, bans, unbans and deletes a user from the 
     // A signed-in user who is not listed sees only the not-available state.
     const otherContext = await newContext();
     const otherPage = await otherContext.newPage();
-    open.push(otherPage);
+    others.push(otherPage);
     await signIn(otherPage, stack, other, "/");
     await expectNotAvailable(otherPage);
   } finally {
